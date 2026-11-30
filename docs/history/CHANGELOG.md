@@ -3776,3 +3776,11 @@ Developer-reported local validation on exact `main` HEAD `b251f83ca6bf587a9fe2ec
 - Added focused regressions for extras propagation, incomplete closure, orphan wheels, version mismatch and tampered resolver metadata.
 - Source commits: `bbd122cfc85866a283ab63e319ce3768c1ffdd3a`, `87225e7e0029fae23bfa7f0abc1486cd365cc008`, `973785daa6a949f85f4b4f31d3bc8f75cbbaa089`, `149e1cb51355eda2c28e873621e79f4b456c3735`; test commits: `4d51b3566f806e756a1ee31b7e43bd979ff06433`, `844fc950b903cdaabbf0f1ec30e4299bc2293c07`.
 - Local focused tests, Ruff, compileall and diff-check are pending. This does not clear human native/license/provenance review or make a signed/installable Runtime candidate.
+
+## 2026-11-30 — Diffusers install-time host revalidation and focused validation
+
+Added `diffusers_install_host_policy.py` and integrated it into Runtime Manifest v2 installation. Immediately before archive acquisition, Diffusers installation now independently revalidates the exact target against the current host: Apple Silicon macOS 15+ with a positive Metal capability probe for `darwin/arm64/metal/macos-arm64`, or Linux x86_64 with verified NVIDIA device/memory evidence for `linux/x86_64/cuda/generic`. Unsupported tuples and inconclusive probes fail closed with a safe install error. This is package-install host eligibility only; it does not establish CogVideoX/MPS inference support.
+
+Added seven focused policy regression tests. Developer-local validation subsequently passed: 71 focused tests, targeted Ruff (`All checks passed!`), targeted compileall and `git diff --check`. See `docs/history/VALIDATION_LOG.md` for exact commands and evidence provenance.
+
+Commits: `0447b27ba50217fe88daf9b18a4bf14fc5733081`, `b1a80e60c59bcfb47708d120922e523c7fc2f382`, `1d9eb4c12cf71c0dc3cb1c14ca75f10cc24d2593`, `6e4fd9a23e000385e2837fc6a761b2d8b2f123fd`.
