@@ -478,8 +478,25 @@ class RequestWorker:
         provider_names: list[str] | None = None,
         semantic_intent=None,
         already_queued: bool = False,
+        computer_use_feedback_operation_id: str | None = None,
+        computer_use_feedback_digest: str | None = None,
     ) -> bool:
         if type(already_queued) is not bool:
+            return False
+        if already_queued:
+            if (
+                not isinstance(computer_use_feedback_operation_id, str)
+                or len(computer_use_feedback_operation_id) != 32
+                or any(char not in "0123456789abcdef" for char in computer_use_feedback_operation_id)
+                or not isinstance(computer_use_feedback_digest, str)
+                or len(computer_use_feedback_digest) != 64
+                or any(char not in "0123456789abcdef" for char in computer_use_feedback_digest)
+            ):
+                return False
+        elif (
+            computer_use_feedback_operation_id is not None
+            or computer_use_feedback_digest is not None
+        ):
             return False
         existing = self._tasks.get(request_id)
         if existing is not None and not existing.done():
@@ -494,7 +511,17 @@ class RequestWorker:
 
         if already_queued:
             queued_state = request_manager.get(request_id)
-            if not isinstance(queued_state, dict) or queued_state.get("status") != "queued":
+            if (
+                not isinstance(queued_state, dict)
+                or queued_state.get("request_id") != request_id
+                or queued_state.get("status") != "queued"
+                or queued_state.get("computer_use_enabled") is not True
+                or queued_state.get("computer_use_feedback_operation_id")
+                != computer_use_feedback_operation_id
+                or queued_state.get("computer_use_feedback_digest")
+                != computer_use_feedback_digest
+                or queued_state.get("computer_use_feedback_state") != "queued"
+            ):
                 return False
         elif not request_manager.update_status(request_id, "queued"):
             return False
