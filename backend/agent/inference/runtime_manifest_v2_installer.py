@@ -1357,6 +1357,8 @@ class RuntimeManifestV2Installer:
             60,
             environment=install_env,
         )
+        if checkpoint is not None:
+            checkpoint({"stage": "installing", "completed": 3, "total": 5})
 
         if package.runtime_id == "diffusers":
             self._run_diffusers_install_smoke(
@@ -1367,7 +1369,7 @@ class RuntimeManifestV2Installer:
                 checkpoint=checkpoint,
             )
         elif checkpoint is not None:
-            checkpoint({"stage": "installing", "completed": 5, "total": 5})
+            checkpoint({"stage": "installing", "completed": 4, "total": 5})
 
         installed_bytes = 0
         entry_count = 0
@@ -1469,8 +1471,6 @@ class RuntimeManifestV2Installer:
                 header = stream.read(12)
             if len(header) < 12 or header[4:8] != b"ftyp":
                 raise RuntimeV2InstallError("diffusers_install_smoke_video_invalid")
-            if checkpoint is not None:
-                checkpoint({"stage": "installing", "completed": 5, "total": 5})
         except RuntimeV2InstallError as exc:
             if str(exc) in {
                 "runtime_install_cancelled",

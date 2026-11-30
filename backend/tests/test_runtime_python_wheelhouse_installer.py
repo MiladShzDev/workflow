@@ -141,7 +141,7 @@ class SignedPythonWheelhouseInstallerTests(unittest.TestCase):
         self.assertEqual(len(calls), 2)
         self.assertEqual(
             [event["completed"] for event in checkpoints],
-            [4, 5],
+            [4],
         )
         self.assertIn("CogVideoXPipeline", calls[0][0][3])
         self.assertIn("torch.backends.mps.is_available()", calls[0][0][3])
