@@ -772,3 +772,13 @@ Capability discovery now checks the exact owning Request through RequestStateMan
 This is a source-level hardening of lease publication only. It does not add concrete remote discovery adapters or production RequestWorker/ProviderBridge context wiring, and does not dispatch Tools, create Operations, authorize Actions or access Workspace. Regression source covers cancellation during discovery. Validation: NOT RUN by explicit request; no PASS is claimed.
 
 Source: `backend/agent/computer_use/provider_tool_capability_negotiation.py`; regression source: `backend/tests/test_provider_tool_capability_negotiation.py`.
+
+## 2026-11-30 — ADR-080 CU-B selected Chat specialty eligibility
+
+The trusted capability-profile resolver now requires the exact enabled API/Local Provider definition bound to the Session to declare either `chat` or `text-generation` before it can receive a Computer Use Tool profile. This aligns CU-B eligibility with the existing Add Model **Text & conversation** specialty and prevents a Coding-only, Research-only, Vision-only or otherwise non-chat Provider from entering the text Tool transport path merely because its protocol adapter is configured.
+
+Specialty metadata is an eligibility signal only. It does **not** establish Tool Calling support, select a Tool adapter, expand the Backend Tool Schema Registry or grant execution authority. The adapter remains an explicit trusted Provider configuration value from the closed OpenAI Chat Completions / Ollama Chat pair catalogue. Provider wire declarations remain untrusted and are intersected with the Backend-owned schema ceiling. Tool admission remains separate from dispatch, Operation/Action authorization and Workspace access.
+
+Regression source adds negative cases for empty, Coding-only and Research-only capability declarations. Validation was NOT RUN by explicit request; no PASS is claimed.
+
+The selected Chat specialty is the text capability gate only; Tool Calling compatibility remains independently bound to the explicit reviewed transport adapter.
