@@ -31,6 +31,15 @@ class SessionNotFound(LookupError):
     """The requested Session does not exist."""
 
 
+def _reject_duplicate_json_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
 class ComputerUseSessionStore:
     """Single-backend durable Session store with CAS and append-only events.
 
@@ -272,8 +281,8 @@ class ComputerUseSessionStore:
             if not line or len(line) > self.MAX_EVENT_BYTES:
                 raise ValueError("Session event ledger contains an invalid record size")
             try:
-                event = json.loads(line)
-            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                event = json.loads(line, object_pairs_hook=_reject_duplicate_json_keys)
+            except (UnicodeDecodeError, ValueError, RecursionError) as exc:
                 raise ValueError("Session event ledger contains invalid JSON") from exc
             required = {
                 "schema_version", "event_id", "session_id", "sequence",
@@ -411,9 +420,12 @@ class ComputerUseSessionStore:
         latest = events[-1]["snapshot"]
         if snapshot_raw is not None:
             try:
-                snapshot = json.loads(snapshot_raw.decode("utf-8"))
+                snapshot = json.loads(
+                    snapshot_raw.decode("utf-8"),
+                    object_pairs_hook=_reject_duplicate_json_keys,
+                )
                 validate_session_snapshot(snapshot)
-            except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
+            except (UnicodeDecodeError, ValueError, RecursionError):
                 snapshot = None
             if snapshot is not None and snapshot["revision"] > latest["revision"]:
                 raise ValueError("Session snapshot is ahead of its event ledger")
