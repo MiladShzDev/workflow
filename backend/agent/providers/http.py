@@ -69,7 +69,12 @@ class DynamicHTTPProvider(BaseAIProvider):
                 raise TypeError("computer_use_tool_request must be a ProviderToolTransportRequest")
             if configuration.get("computer_use_tool_adapter") != computer_use_tool_request.adapter_id:
                 raise ValueError("Provider Tool adapter does not match trusted runtime configuration")
-            if {"model", "messages", "tools", "stream", "prompt", "request_id"}.intersection(body):
+            reserved_fields = {"model", "messages", "tools", "stream", "prompt"}
+            if (
+                reserved_fields.intersection(body)
+                or request_id_field in reserved_fields
+                or request_id_field in body
+            ):
                 raise ValueError("Tool-enabled Provider body cannot override protocol-owned fields")
             if computer_use_tool_request.adapter_id not in {"openai_chat_completions_v1", "ollama_chat_v1"}:
                 raise ValueError("Provider Tool transport adapter is unsupported")
