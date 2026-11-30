@@ -3333,3 +3333,7 @@ The developer-reported v2 supply-chain audit CLI generated reports for 49 packag
 ## 2026-11-30 — Diffusers offline video-export smoke implementation (LOCAL VALIDATION PENDING)
 
 The target-host wheelhouse builder's explicit disposable-venv smoke now covers the actual `diffusers.utils.export_to_video` helper using synthetic frames and validates a bounded MP4 output. This closes the prior gap where the smoke checked package installation, CogVideoX import and MPS availability but did not exercise the Python video-export path. The smoke remains opt-in and was not run; no inference, installable runtime, signed manifest, or MPS CogVideoX support is claimed. Source: `3e66e4d5d0687573cfdced7b6b496fa14504af2e`; tests: `829997ce5337410e0e7b6125373f9310fac19200`, `84bd621f8901191436dca04fe2724e94f3deda11`.
+
+## 2026-11-30 — Diffusers focused validation checkpoint
+
+Developer-reported focused builder tests passed (10 tests); targeted compileall and repository-root `git diff --check` completed without diagnostics. Targeted Ruff initially reported one `I001` import-order issue in the test module. Import order was corrected in commit `a39fc7ff0d41b49947c59cec363be9004a01066c`; Ruff rerun on the corrected HEAD remains pending. Validation details are recorded in `docs/history/VALIDATION_LOG.md`. This does not validate offline package installation, MP4 export on the target runtime, inference, native dependency closure, licensing, or publisher provenance.
