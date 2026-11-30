@@ -1,3 +1,42 @@
+## 2026-11-30 — PEP 740 wheelhouse provenance verifier (SOURCE + REGRESSION COMMITTED; TARGET-HOST RUN PENDING)
+
+Added `backend/scripts/verify_diffusers_pypi_provenance.py` and focused tests. The review-only tool consumes the existing wheelhouse ZIP, its builder audit JSON, and a separately reviewed publisher-repository allowlist. For every wheel it:
+
+1. Validates the package inventory, exact archive membership, local wheel size and SHA-256.
+2. Fetches the exact PyPI release JSON and requires matching filename, download URL, SHA-256 and non-yanked status.
+3. Fetches the file's PEP 740 provenance from PyPI's Integrity API; absence and API errors are separate outcomes.
+4. Invokes `pypi-attestations verify pypi --repository ... --provenance-file ... <local-wheel>` only when a human-reviewed expected GitHub repository exists in the allowlist. The verifier checks the local wheel against the provenance and the expected repository identity.
+
+The allowlist is intentionally not generated from the attestation itself. Do not infer the expected publisher from the same untrusted provenance record. Example input:
+
+```json
+{
+  "schema": "myagent.pypi-publisher-allowlist.v1",
+  "publishers": {
+    "reviewed-project": "https://github.com/owner/repository"
+  }
+}
+```
+
+Run from `backend/` after preparing that allowlist:
+
+```bash
+python scripts/verify_diffusers_pypi_provenance.py \
+  --archive /path/to/diffusers-macos-arm64-cp314-wheelhouse.zip \
+  --wheelhouse-audit /path/to/wheelhouse-audit.json \
+  --publisher-allowlist /path/to/publisher-allowlist.json \
+  --output /path/to/provenance-audit.json \
+  --verifier /path/to/pypi-attestations
+```
+
+Install the verifier in a dedicated tooling environment, not the application Runtime. PyPI's documentation currently describes the CLI as experimental/unstable; record its exact version with the resulting evidence and re-review the command contract when upgrading it. The script does not install or import wheels, download package artifacts, sign a manifest, or modify Runtime trust. `publisher_identity_verified=false`, `signed=false`, and `installable=false` remain unchanged even when all checks pass; output is evidence for manual release review only.
+
+Local isolated harness validation: 7 focused tests passed and `compileall` completed without diagnostics. Ruff was unavailable in this execution environment; Ruff, repository `git diff --check`, target-host execution against the actual 49-wheel archive, and live PEP 740 cryptographic verification remain pending. No provenance PASS or release approval is claimed.
+
+Source commit: `f22e819771147ee2b565ee40c7eff768d728636b`. Regression commit: `1c4168529892e389a74589dd955a6e9d04e53b59`.
+
+Official API and verifier references: https://docs.pypi.org/api/integrity/ ; https://docs.pypi.org/attestations/consuming-attestations/ ; https://github.com/pypi/pypi-attestations
+
 ## 2026-11-30 — Diffusers CPython 3.14 dependency provenance review (PARTIAL; ACQUISITION NOT APPROVED)
 
 The three newly surfaced HTTP/Hub distributions were checked against their exact PyPI release-file pages. PyPI reports file-level publish attestations for all three selected wheels:
