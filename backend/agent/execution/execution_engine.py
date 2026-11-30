@@ -79,7 +79,7 @@ class ExecutionEngine:
         provider_cancelled = await self.bridge.cancel(request_id)
         return process_cancelled or provider_cancelled
 
-    async def execute(self, project_id: str, capability: str, task: str, request_id: str, provider_name: str | None = None, provider_names: list[str] | None = None, semantic_intent=None) -> dict:
+    async def execute(self, project_id: str, capability: str, task: str, request_id: str, provider_name: str | None = None, provider_names: list[str] | None = None, semantic_intent=None, computer_use_tool_turn=None) -> dict:
         context = self.context
         self.context_tracker.task_started(task)
         task_index = len(context.get_context()["tasks"]) - 1
@@ -244,6 +244,16 @@ class ExecutionEngine:
         intent_kind = getattr(semantic_intent, "phase25_kind", None)
         intent_kind = getattr(intent_kind, "value", intent_kind)
         if intent_kind in {"CHAT", "QUESTION"}:
+            if computer_use_tool_turn is not None:
+                return {
+                    "success": False,
+                    "project": project_id,
+                    "task": task,
+                    "status": "computer_use_tool_turn_requires_execution_route",
+                    "reason": "Computer Use Tool turns cannot use the response-only chat/question route",
+                    "route": route,
+                    "context": context.get_context(),
+                }
             self._logger.info(
                 "LIFECYCLE provider_response_only START request_id=%s provider=%s kind=%s",
                 request_id,
@@ -293,6 +303,7 @@ class ExecutionEngine:
             provider_task,
             request_id,
             interaction_kind="execution",
+            computer_use_tool_turn=computer_use_tool_turn,
         )
         self._logger.info(
             "LIFECYCLE provider_execution RESPONSE request_id=%s success=%s",
