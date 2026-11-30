@@ -1,3 +1,9 @@
+## 2026-11-30 — PEP 740 verifier follow-up
+
+- Corrected the Integrity API request to use PyPI's documented vendor media type and added a regression assertion.
+- Formatted the verifier and focused tests. Seven isolated harness tests pass; compileall passes. Ruff and live cryptographic verification remain pending.
+- Source: `a6a8e4b6`; regression: `264ab912`, `c903db1c`.
+
 ## 2026-11-30 — Diffusers PEP 740 wheel provenance verification
 
 - Added a review-only verifier for existing wheelhouse artifacts, exact PyPI release digest/URL matching, Integrity API provenance retrieval, and PEP 740 verification against a human-reviewed expected GitHub repository.
