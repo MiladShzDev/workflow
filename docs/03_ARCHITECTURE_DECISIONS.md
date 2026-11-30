@@ -4581,6 +4581,14 @@ The Task API's `computer_use_enabled` flag and single-Provider validation do not
 - Regression source updates cover RequestWorker turn preparation. No tests, Ruff, formatting, compileall, static/type checks or live Provider calls were run; validation is NOT RUN and no PASS is claimed.
 - Source commits: `d265e5d5fde00de3b88008dc001883628ace1ebb`, `3c7a977fe0ae0fdb189d046824e2d6f35571599e`, `e131ce154c477f6f8c4860a7bc6333d6f36a5f68`. Regression commit: `166ace185b8a4387b2800de1e7b17ab811044424`.
 
+### CU-B-13 implementation note — fail-closed handling for admitted calls without a dispatcher (2026-11-30)
+
+- RequestWorker now recognizes the typed `ProviderToolResponseAdmission` returned through ExecutionEngine and verifies Session/iteration/interaction/Tool Call correlation plus the durable admission receipt identity.
+- Because no trusted dispatcher is registered in the current CU-B composition, the exact admitted call is explicitly rejected under the owning Request fence using `ToolCallRejected`; only then are the exact Provider interaction and iteration completed.
+- The Request returns `computer_use_tool_dispatch_unavailable` as a failure. The raw Provider arguments and admission object are not copied into the durable Request response. No Operation, Action, Workspace authority or execution success is created.
+- Regression source covers exact active-call rejection and the RequestWorker path. Tests, Ruff, formatting, compileall, static/type checks and live Provider calls were NOT RUN; no PASS is claimed.
+- Source commits: `deb73279e727ca05f5b29dc57cac58814c012401`, `e7b17d69cf70c73622ab00d4dbc73b80aaae985b`, `c7b25485f5d57b8f57ca08cf853d45f8c029cc29`. Regression commit: `e5d4056360415e3a22cecf673754dfedc9392858`.
+
 ### Implementation plan
 
 - CU-A — Session Domain, identity, state machine, durable store and event ledger.
