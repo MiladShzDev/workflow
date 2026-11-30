@@ -1,9 +1,9 @@
 ## 2026-11-30 — Chat image-generation dot-matrix loader and live progress (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-- Replaced the old 3D particle morph with the supplied black-screen dot-matrix design: **Sketching it out**, 25 × 25 animated blue dots and a lower-right dark percentage pill.
+- Replaced the old 3D particle morph with the supplied black-screen dot-matrix design: **Sketching it out**, 28 × 26 animated blue dots and a lower-right dark percentage pill.
 - Added real MLX-Gen JSON-event progress streaming, a bounded authenticated Backend progress endpoint scoped to request and conversation, and Desktop polling with cancellation/disposal cleanup. Progress is monotonic, capped at 99 until transient asset registration succeeds, and becomes 100 only after success.
 - Added Backend regressions for streamed event parsing and request/conversation isolation, plus Desktop service and Widget coverage for progress decoding and the new visual.
-- Source commits: `fc46729d3772c6df5222f38591a02f53c08c6d64`, `0a7e551e403b74db8e7cb6ba44aac92b4ebfda02`, `0172034d1f9927081f32d7fe38bcf183ec12962e`, `c10a64f5dd8b12642fb6113964bd37c8cd714761`, `960d0953595e027b6d033465ccab28e94f7f596f`, `4ca48c519955d4c1cae70f055dbc94ee711ed925`, `e3b50a10f37cd94ce5504d814c3fec0359fe48b2`, `1d39915130761ab54c412a193eb281566f5ed174`, `4de71f97956422483786629f054f1566ef42248d`.
+- Source commits: `fc46729d3772c6df5222f38591a02f53c08c6d64`, `0a7e551e403b74db8e7cb6ba44aac92b4ebfda02`, `0172034d1f9927081f32d7fe38bcf183ec12962e`, `c10a64f5dd8b12642fb6113964bd37c8cd714761`, `960d0953595e027b6d033465ccab28e94f7f596f`, `4ca48c519955d4c1cae70f055dbc94ee711ed925`, `e3b50a10f37cd94ce5504d814c3fec0359fe48b2`, `1d39915130761ab54c412a193eb281566f5ed174`, `4de71f97956422483786629f054f1566ef42248d`, `f28df21ba84d1805f06c5ea4e053c11104bff7e9`, `fbaa94217863a9508aab4aaef79b660afa2e4d0c`, `ca9d1cd0fa3543093e2262ad05cafcc9de02b157`, `ed769ad54dc8cf847dbf754ea6b17a730e64c562`, `b929477bae3681194c6e95e11ae5ce2f50813ac7`.
 - Developer-local validation and manual macOS visual acceptance remain pending; no PASS is claimed.
 
 ---
