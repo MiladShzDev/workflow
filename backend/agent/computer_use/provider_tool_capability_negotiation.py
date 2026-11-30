@@ -98,12 +98,10 @@ class ProviderToolCapabilityNegotiationService:
         adapter_registry: ProviderToolDiscoveryAdapterRegistry,
         tool_registry: ProviderToolSchemaRegistry,
     ) -> None:
-        if not isinstance(session_store, ComputerUseSessionStore):
-            raise TypeError("session_store must be a ComputerUseSessionStore")
-        if not isinstance(profile_resolver, ProviderToolCapabilityProfileResolver):
-            raise TypeError(
-                "profile_resolver must be a ProviderToolCapabilityProfileResolver"
-            )
+        if not callable(getattr(session_store, "get", None)):
+            raise TypeError("session_store must expose get(session_id)")
+        if not callable(getattr(profile_resolver, "resolve", None)):
+            raise TypeError("profile_resolver must expose resolve(session)")
         if not isinstance(adapter_registry, ProviderToolDiscoveryAdapterRegistry):
             raise TypeError(
                 "adapter_registry must be a ProviderToolDiscoveryAdapterRegistry"
