@@ -2,7 +2,7 @@
 
 - Corrected the Chat image-generation loader to align with the conversation-wide direction (RTL right / LTR left), increased visible dot-matrix wave motion, and made progress parsing accept the selected FLUX model's MLX-Gen runtime progress or step / total_steps fallback.
 - Desktop now performs an immediate progress read followed by non-overlapping 350 ms polling. Numeric progress remains runtime-derived, monotonic and capped at 99 until successful transient asset registration.
-- Implementation commits: Backend `75f4d565c7e61458967d90f0f135961439319faa`; FLUX event and API regression tests `6ccc51a90ba0c31eb76791e5b090b808a130a3c1`, `650e224f2a7d4c04aa3c9a7d18b7eb7acd24c890`; Desktop alignment/animation `f5169839f97f18c70008b897dce4352bc815093b`; Desktop alignment/animation test `ac825f65ae1c76c476acd3685279986257b64c30`; immediate polling `f866bbbad89bd4e751dd19827c97bf4bf85753da`.
+- Implementation commits: Backend `75f4d565c7e61458967d90f0f135961439319faa`; FLUX event and API regression tests `6ccc51a90ba0c31eb76791e5b090b808a130a3c1`, `650e224f2a7d4c04aa3c9a7d18b7eb7acd24c890`; Desktop alignment/animation `f5169839f97f18c70008b897dce4352bc815093b`; Desktop alignment/animation test `a2c40055778d7530bdb9ecd71889e827ccca7d0e`; immediate polling `f866bbbad89bd4e751dd19827c97bf4bf85753da`.
 - Canonical details: [ADR-125](architecture/ADR-125-mlxgen-image-generation-progress.md), [Multimodal Chat Contract](protocols/MULTIMODAL_CHAT_CONTRACT.md), [Visual Acceptance](desktop/CONVERSATION_VISUAL_ACCEPTANCE.md), [Validation Log](history/VALIDATION_LOG.md).
 - Developer-local Backend/Flutter tests, formatter, analyzer and macOS visual acceptance remain pending; no PASS is claimed.
 
