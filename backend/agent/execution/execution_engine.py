@@ -511,15 +511,6 @@ class ExecutionEngine:
 
         return await self._execute_actions(project_id, task, request_id, selected_provider, {**route, "selected_provider": selected_provider, "consensus": decision.get("consensus", False), "support": decision.get("support", 0)}, selected_actions, task_index, context, {"result": decision.get("result", ""), "metadata": decision.get("metadata", {}), "raw": decision.get("raw"), "semantic": decision.get("semantic")}, "response_action_executed", None, "multi-provider execution completed", "multi-provider action execution failed", capability=capability)
 
-    async def _build_local_actions_async(self, task: str, request_id: str):
-        semantic_intent = await self.semantic_analyzer.analyze_async(
-            task,
-            request_id,
-        )
-        structured_intent = self.intent_converter.convert(semantic_intent)
-        actions = self.action_mapper.map(structured_intent)
-        return actions, structured_intent
-
     def _build_local_actions(self, task: str):
         semantic_intent = self.semantic_analyzer.analyze(task)
         structured_intent = self.intent_converter.convert(semantic_intent)
