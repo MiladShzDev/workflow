@@ -1,3 +1,13 @@
+## 2026-11-30 — Diffusers standalone signed-candidate review isolation
+
+The Diffusers engine-card review now resolves only the signed Runtime Manifest v2 catalog and filters the exact Diffusers runtime identity. It no longer triggers unrelated OpenVINO/MLX-LM PyPI discovery or llama.cpp GitHub release discovery. The existing signed wheelhouse path remains authoritative: explicit one-time consent, fresh manifest/replay/candidate validation, bounded artifact download and digest verification, private extraction, isolated offline CPython installation, Diffusers import/MPS-or-CUDA/video-export smoke, and inactive Registry publication. No unsigned or direct-PyPI Diffusers fallback was added.
+
+Source: `backend/agent/inference/runtime_consent_provider.py` — `74c50f9360d6d480de058007052e443cc6571cc8`.
+Regression: `backend/tests/test_runtime_consent_provider.py` — `cdb97355fb6bf701e7be9731a22dee9a1e3c8dc3`.
+Local validation: pending developer-local execution; no PASS is claimed. No installable Diffusers release artifact or packaged trust/replay configuration is claimed by this source change.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B selected Chat specialty eligibility gate
 
 The trusted capability-profile resolver now requires the exact Session-bound enabled API/Local Provider to declare `chat` or `text-generation` before resolving a Computer Use Tool profile. Added regression source rejecting empty, Coding-only and Research-only capability declarations. This uses the existing Add Model **Text & conversation** specialty as an eligibility gate only; it does not infer Tool Calling support from specialty metadata. The explicit reviewed transport adapter and closed Backend Tool Schema Registry remain independent requirements.
