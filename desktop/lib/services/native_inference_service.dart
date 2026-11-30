@@ -1220,6 +1220,10 @@ Fresh local AX evidence:
     String? operationId,
     String? approvalId,
     String? operationDigest,
+    int? maxTokens,
+    int? threads,
+    int? gpuLayers,
+    int? contextSize,
     http.Client? client,
   }) {
     if (!const {'gguf', 'ollama'}.contains(modelKind) &&
@@ -1270,6 +1274,10 @@ Fresh local AX evidence:
         providerId: providerId,
         conversationId: conversationId,
         requestId: requestId,
+        maxTokens: maxTokens ?? 512,
+        threads: threads ?? 4,
+        gpuLayers: gpuLayers ?? 0,
+        contextSize: contextSize ?? 4096,
         client: client,
       );
     }
