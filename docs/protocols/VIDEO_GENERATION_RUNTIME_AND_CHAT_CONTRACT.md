@@ -1,7 +1,7 @@
 # Video Generation Runtime and Chat Contract
 
 **Batch:** VG-01 — Model-Agnostic Video Generation Runtime and Chat Integration  
-**Status:** CONTRACT REGISTERED — generic signed Python wheelhouse provisioning and Backend Diffusers Linux/macOS arm64 package-target validation passed; Desktop macOS review-gate follow-up validation is pending; engine release admission, actual installation and video execution remain open  
+**Status:** CONTRACT REGISTERED — Backend + Desktop package-target source validation passed; Diffusers macOS root dependency candidates audited; transitive lock, signed release admission, actual installation and video execution remain open  
 **Architecture decision:** ADR-124  
 **Normative dependencies:** ADR-123, Native Inference Engine Contract, Runtime Package Installation Contract, Runtime Install Consent API Contract, Runtime Activation/Rollback Contract, Chat Model Selection Contract, Chat Asset Management Contract
 
@@ -239,3 +239,14 @@ The managed Diffusers package-review targets are `linux/x86_64/cuda/generic` and
 Each target release artifact must contain its complete pinned wheel closure, including its compatible PyTorch build and all pipeline dependencies. `prepare_runtime_manifest_v2.py` records actual wheel identities, tags, sizes and SHA-256 values from the archive; it does not resolve or download dependencies. The existing installer creates the venv in private staging and installs only the signed wheels offline. The resulting Registry record remains inactive until the separate activation flow succeeds.
 
 Signed Python wheelhouse limits are 2 GiB per wheel, 6 GiB aggregate and 8 GiB installed size. These are upper bounds, not proof that a chosen release fits. Exact target-specific dependency pins, wheel inventory, complete license/SBOM, signed manifest and trust/replay configuration have not yet been admitted. macOS package-install eligibility does not imply MPS inference: the current CogVideoX adapter remains Linux x86_64 CUDA-only.
+
+
+## 3.2.3 Diffusers macOS arm64 / CPython 3.14 dependency audit (2026-11-30)
+
+The current root candidate baseline is `torch==2.15.0`, `diffusers==0.43.0`, `transformers==5.24.1`, `accelerate==1.16.0`, with `torchvision==0.29.2` conditional on the selected CogVideoX import/runtime path. This is not a complete lock. No transitive versions may be admitted until active PEP 508 requirements and markers are resolved for standard CPython 3.14 / macOS arm64 and the complete wheel set is validated. The dedicated audit records per-release wheel/provenance findings and required gates in `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`.
+
+PyTorch 2.15 requires macOS 15+ for MPS. Its CPython 3.14 arm64 wheel exists but PyPI reports no provenance. TorchVision 0.29.2 publishes a universal macOS arm64 wheel and is ABI-compatible with torch 2.15; its metadata excludes Python 3.14.1, while the reported host is 3.14.6. PyPI reports no provenance for TorchVision 0.29.2 and Accelerate 1.16.0. Diffusers 0.43.0 and Transformers 5.24.1 report PyPI provenance. These facts are release-review inputs, not publisher authentication or runtime acceptance.
+
+The package scope is CogVideoX T2V only; model weights remain separate. Training, CUDA/ROCm/XPU, audio and quantization extras are excluded absent a demonstrated requirement. `torchaudio`, `torchcodec` and `torchvision` must not be added gratuitously. Video export dependencies and all tokenizer/Hub/native dependencies must be established from the exact import graph and locked metadata.
+
+No wheelhouse archive, complete transitive lock, SBOM, offline install, signed manifest, trust/replay configuration or MPS video adapter has been delivered. The CogVideoX adapter host matrix remains Linux x86_64 CUDA only; macOS MPS execution is not enabled.
