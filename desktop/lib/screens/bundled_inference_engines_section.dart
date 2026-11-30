@@ -285,6 +285,18 @@ class _BundledInferenceEnginesSectionState
                       : 0),
             )
           : 0;
+      final rootPackageSummary = packageArtifacts is List
+          ? packageArtifacts
+              .whereType<Map>()
+              .where((item) => const {
+                    'torch',
+                    'diffusers',
+                    'transformers',
+                    'accelerate',
+                  }.contains(item['project']))
+              .map((item) => '${item['project']} ${item['version']}')
+              .join(' · ')
+          : '';
       final trustSummary = candidate['source_kind'] == 'direct_upstream_pypi'
           ? 'PyPI release metadata only. Publisher identity is not independently verified; no signed-candidate binding exists.'
           : candidate['source_kind'] == 'direct_upstream_release'
@@ -343,6 +355,14 @@ class _BundledInferenceEnginesSectionState
             if (isDiffusersPyPi)
               Text(
                 '$packageCount wheels · ${(packageBytes / (1024 * 1024)).toStringAsFixed(1)} MiB · PyPI SHA-256 checked; publisher provenance not verified',
+                style: const TextStyle(
+                  color: MyAgentTokens.textSecondary,
+                  fontSize: 10,
+                ),
+              ),
+            if (isDiffusersPyPi && rootPackageSummary.isNotEmpty)
+              Text(
+                rootPackageSummary,
                 style: const TextStyle(
                   color: MyAgentTokens.textSecondary,
                   fontSize: 10,
