@@ -228,6 +228,11 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
         before = external_ledger.read_bytes()
         with self.assertRaisesRegex(ValueError, "symlink"):
             self.store.get(session["session_id"])
+        with self.assertRaisesRegex(ValueError, "symlink"):
+            self.store._append_event({
+                "session_id": session["session_id"],
+                "event_type": "test",
+            })
         self.assertEqual(external_ledger.read_bytes(), before)
 
     def test_snapshot_directory_replacement_with_symlink_fails_closed(self):
@@ -244,6 +249,8 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
         before = external_snapshot.read_bytes()
         with self.assertRaisesRegex(ValueError, "symlink"):
             self.store.get(session["session_id"])
+        with self.assertRaisesRegex(ValueError, "symlink"):
+            self.store._write_snapshot(session)
         self.assertEqual(external_snapshot.read_bytes(), before)
 
     def test_snapshot_directory_replacement_with_another_directory_fails_closed(self):
