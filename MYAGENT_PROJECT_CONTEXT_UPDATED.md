@@ -4,6 +4,7 @@ The Chat image-generation loader now follows the supplied black-screen blue dot-
 
 Canonical details:
 - [Project Context](docs/00_PROJECT_CONTEXT.md)
+- [ADR-125 — Image Generation Progress](docs/architecture/ADR-125-mlxgen-image-generation-progress.md)
 - [Multimodal Chat Contract](docs/protocols/MULTIMODAL_CHAT_CONTRACT.md)
 - [Conversation Visual Acceptance](docs/desktop/CONVERSATION_VISUAL_ACCEPTANCE.md)
 - [Validation Log](docs/history/VALIDATION_LOG.md)
