@@ -1,3 +1,20 @@
+## 2026-11-30 — ADR-080 CU-A LF-only Session event-ledger separator validation
+
+Developer-reported local Backend validation from `backend/`:
+
+```bash
+pytest -q \
+  tests/test_computer_use_session_store.py \
+  tests/test_computer_use_task_session_lifecycle.py \
+  tests/test_session_provider_interaction_correlation.py
+```
+
+**PASS: 50 passed, 1 warning in 0.37s.** The warning is AnyIO's `PytestRemovedIn10Warning` for the deprecated `CallSpec2` alias. No test failures were reported.
+
+This run validates the LF-only event-ledger record separator hardening, including rejection of a CRLF ledger terminator, alongside the Session Store, Task Session lifecycle and Provider interaction correlation suites. This is focused local regression evidence only; it does not establish live macOS/TCC responsible-process attribution, full CU-A acceptance, CU-B readiness or ADR-080 E2E acceptance. E2E remains deferred until CU-A through CU-H and required dependencies are complete.
+
+Source commit: `7eefef8ca854ef9d1af3abe1eca504e063715592`; regression test commit: `50c6c6b945b98df95e815e853d7c1855235b9e2d`.
+
 ## 2026-11-30 — ADR-080 CU-A Session Store snapshot nesting recovery validation
 
 Developer-reported local Backend validation from `backend/`:
