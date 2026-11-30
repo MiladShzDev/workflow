@@ -60,6 +60,7 @@ class TrustedProviderToolConsumerTests(unittest.TestCase):
                 approval_store=ComputerUseApprovalStore(str(Path(self.temp.name) / "approvals")),
                 policy_version_resolver="untrusted",
                 allowed_action_types_resolver=lambda _session: frozenset(),
+                workspace_root_id_resolver=lambda _session: "workspace-1",
             )
 
 
