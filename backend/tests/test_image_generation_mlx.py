@@ -1,3 +1,4 @@
+import json
 import os
 import unittest
 from unittest.mock import patch
@@ -6,6 +7,54 @@ from agent.inference.image_generation_mlx import (
     MlxGenError,
     MlxGenImageGenerationAdapter,
 )
+
+
+class _AsyncPipe:
+    def __init__(self, chunks):
+        self._chunks = list(chunks)
+
+    async def readline(self):
+        return self._chunks.pop(0) if self._chunks else b""
+
+    async def read(self, _size):
+        return b""
+
+
+class _ProgressProcess:
+    def __init__(self, stdout):
+        self.stdout = _AsyncPipe(stdout)
+        self.stderr = _AsyncPipe([])
+        self.returncode = None
+
+    async def wait(self):
+        self.returncode = 0
+        return self.returncode
+
+
+class MlxGenProgressStreamTests(unittest.IsolatedAsyncioTestCase):
+    async def test_run_delivers_json_runtime_events_as_the_process_streams(self):
+        event = {"type": "runtime", "phase": "denoise", "progress": 0.41, "step": 9, "total_steps": 22}
+        process = _ProgressProcess([
+            (json.dumps(event) + "\n").encode("utf-8"),
+            b"not-json\n",
+            b"",
+        ])
+
+        async def process_factory(*_args, **_kwargs):
+            return process
+
+        adapter = MlxGenImageGenerationAdapter(object(), process_factory=process_factory)
+        received = []
+        code, stdout, stderr = await adapter._run(
+            ["mlxgen", "generate", "--json-events"],
+            timeout=2,
+            on_event=received.append,
+        )
+
+        self.assertEqual(code, 0)
+        self.assertEqual(stderr, b"")
+        self.assertIn(b'"progress": 0.41', stdout)
+        self.assertEqual(received, [event])
 
 
 class MlxGenImageGenerationAdapterTests(unittest.TestCase):
