@@ -3,7 +3,6 @@ from __future__ import annotations
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from agent.computer_use.provider_tool_adapter import ProviderToolAdapterError
 from agent.computer_use.provider_tool_capabilities import (
     TrustedProviderToolCapabilityProfile,
 )
