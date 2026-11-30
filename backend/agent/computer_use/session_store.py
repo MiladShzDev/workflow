@@ -1,18 +1,18 @@
 """Durable snapshot and append-only event ledger for Computer Use Sessions."""
 from __future__ import annotations
 
-from contextlib import contextmanager
 import errno
 import fcntl
 import json
 import os
-from pathlib import Path
 import stat
 import threading
-from typing import Any, Iterator
 import uuid
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any
 
-from agent.computer_use.session_lifecycle import assert_request_session_binding
 from agent.computer_use.session_domain import (
     SESSION_EVENT_TYPES,
     TERMINAL_SESSION_STATUSES,
@@ -20,10 +20,11 @@ from agent.computer_use.session_domain import (
     apply_session_event,
     canonical_json,
     parse_utc,
-    validate_session_snapshot,
     utc_now,
     utc_stamp,
+    validate_session_snapshot,
 )
+from agent.computer_use.session_lifecycle import assert_request_session_binding
 
 
 class SessionNotFound(LookupError):
