@@ -1,3 +1,11 @@
+## 2026-11-30 — Diffusers Apple Silicon offline package target (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The signed Diffusers CPython wheelhouse candidate gate now accepts `darwin/arm64/metal/macos-arm64` for Apple Silicon with positive Metal detection, while retaining the existing `linux/x86_64/cuda/generic` target. The change reuses the existing signed Manifest v2 candidate, exact-host wheel-tag checks, one-time consent, offline managed installer and inactive Registry lifecycle. Intel macOS, macOS CPU/generic and Windows remain unsupported by this Diffusers package rule.
+
+This is package review/offline-install eligibility only. The CogVideoX adapter remains Linux x86_64 CUDA-only; no macOS MPS inference, activation/readiness, production release admission or real installation is claimed. Exact macOS PyTorch/Diffusers dependency pins, complete immutable wheelhouse, provenance, license/SBOM, signed probes and release trust/replay configuration remain open. Developer-local macOS validation is pending; see the VG-01.2 section in the roadmap and the ADR-124 contract update.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-A strict Session event-ledger record separators (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 Review found that `bytes.splitlines()` treats CRLF and other ASCII line-boundary bytes as record separators, although the durable Session ledger is emitted as LF-delimited canonical records. This could accept a ledger using non-contract record delimiters during replay. The reader now splits only on LF and rejects raw carriage returns in records; JSON-escaped control characters remain valid. Added a regression that converts the ledger terminator to CRLF and requires fail-closed rejection.

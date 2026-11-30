@@ -1,12 +1,21 @@
 # VG-01 — Model-Agnostic Video Generation Runtime and Chat Integration
 
-**Status:** DIFFUSERS SIGNED-PACKAGE REVIEW AND PYTHON MANIFEST DRAFTING IMPLEMENTED (LOCAL VALIDATION PENDING); RELEASE ADMISSION AND VIDEO EXECUTION OPEN  
+**Status:** DIFFUSERS SIGNED-PACKAGE REVIEW SUPPORTS LINUX CUDA AND MACOS ARM64/METAL TARGETS (LOCAL VALIDATION PENDING); RELEASE ADMISSION AND VIDEO EXECUTION OPEN  
 **Decision:** ADR-124  
 **Normative contract:** docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md  
 **Target branch:** main  
 **Validation owner:** developer-local macOS environment; maintainer supplies commands and fixes source from reported evidence
 
 ## Goal
+
+## VG-01.2 — Diffusers macOS package-install target (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Extend the existing signed-candidate installability gate to admit `darwin/arm64/metal/macos-arm64` for Diffusers, while retaining `linux/x86_64/cuda/generic`.
+- The macOS tuple is Apple Silicon + positively detected Metal only. Exact CPython minor and wheel-tag compatibility, signed complete dependency closure, provenance, license/SBOM and signed probes remain mandatory.
+- The generic Manifest v2 wheelhouse installer, one-time consent, durable install operation and inactive Registry publication are reused unchanged.
+- This is package review/installation eligibility only. The current CogVideoX adapter remains Linux/CUDA-only; no MPS inference, activation/readiness or video Chat delivery is claimed.
+- Focused local validation is pending. Next: developer runs the listed consent-provider tests and Ruff on macOS, reports exact output, then we fix any failures before proceeding to freeze the exact PyTorch/Diffusers macOS wheelhouse and release evidence.
+
 
 Deliver local video generation in ordinary MYAGENT Chat for every model whose exact architecture, artifacts, Runtime adapter, host target and generation mode are verified. Wan 2.2 is one model candidate, not the product boundary.
 
@@ -30,7 +39,7 @@ This rule applies to Diffusers/PyTorch, ComfyUI, stable-diffusion.cpp and any fu
 ## Current baseline and known gaps
 
 - The bundled inference catalog currently contains 31 unique engine identities.
-- Diffusers has a narrow CogVideoX T2V driver for a pre-provisioned Linux x86_64 CUDA Runtime. It is not a macOS support claim and does not persist Chat video assets.
+- Diffusers package review/offline-install target admission now includes Apple Silicon `darwin/arm64/metal/macos-arm64` as well as Linux CUDA; the CogVideoX T2V driver remains Linux x86_64 CUDA only. No MPS execution or Chat video asset persistence is enabled.
 - ComfyUI has a restricted T2I adapter, not a video-generation adapter.
 - stable-diffusion.cpp is catalogued for GGUF + video_generation but managed Runtime installation and an accepted video driver are not established.
 - Chat Model Selection includes a planned Video Generation specialty, but the contract keeps it unavailable until a complete typed end-to-end path exists.

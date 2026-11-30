@@ -132,7 +132,10 @@ class RuntimeConsentCandidateProvider:
         if getattr(candidate, "runtime_id", None) == "diffusers":
             return (
                 getattr(candidate, "target", None)
-                == ("linux", "x86_64", "cuda", "generic")
+                in {
+                    ("linux", "x86_64", "cuda", "generic"),
+                    ("darwin", "arm64", "metal", "macos-arm64"),
+                }
                 and getattr(candidate.package, "python_environment", None) is not None
             )
         return True

@@ -24,7 +24,7 @@ from tests.test_runtime_consent_workflow import direct_upstream_review
 
 
 class RuntimeConsentCandidateProviderTests(unittest.TestCase):
-    def test_diffusers_candidate_requires_linux_cuda_and_managed_python_environment(self):
+    def test_diffusers_candidate_accepts_linux_cuda_and_macos_arm64_metal(self):
         python_environment = SimpleNamespace(
             implementation="cpython",
             version=f"{sys.version_info.major}.{sys.version_info.minor}",
@@ -43,12 +43,24 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
         )
         self.assertTrue(RuntimeConsentCandidateProvider._candidate_installable(candidate))
 
+        candidate.target = ("darwin", "arm64", "metal", "macos-arm64")
+        self.assertTrue(RuntimeConsentCandidateProvider._candidate_installable(candidate))
+
         package.python_environment = None
         self.assertFalse(RuntimeConsentCandidateProvider._candidate_installable(candidate))
 
         package.python_environment = python_environment
-        candidate.target = ("darwin", "arm64", "metal", "macos-arm64")
-        self.assertFalse(RuntimeConsentCandidateProvider._candidate_installable(candidate))
+        for unsupported_target in (
+            ("darwin", "arm64", "cpu", "generic"),
+            ("darwin", "x86_64", "metal", "macos-arm64"),
+            ("linux", "x86_64", "cpu", "generic"),
+            ("windows", "x86_64", "cpu", "generic"),
+        ):
+            with self.subTest(target=unsupported_target):
+                candidate.target = unsupported_target
+                self.assertFalse(
+                    RuntimeConsentCandidateProvider._candidate_installable(candidate)
+                )
 
     def test_python_environment_candidate_fails_closed_on_windows(self):
         package = SimpleNamespace(

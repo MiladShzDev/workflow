@@ -80,12 +80,18 @@ Adapter registration declares only source-verified task/mode, format and host su
 
 No row may be marked supported until source, host, adapter, provisioning and local validation evidence exist. If a candidate cannot meet the target host/security contract, report it as unsupported rather than silently substituting another Runtime.
 
+### 3.2.2 Diffusers Apple Silicon package-install target (source change; local validation pending)
+
+The managed Diffusers wheelhouse candidate gate accepts `darwin/arm64/metal/macos-arm64` in addition to the existing `linux/x86_64/cuda/generic` target. The macOS tuple is limited to Apple Silicon with a positive Metal capability probe. The candidate must still carry exactly one managed CPython environment package, the exact host Python implementation/minor, a complete signed dependency closure, complete review metadata and signed probe policies; every wheel filename/tag is checked against the actual host's supported wheel tags. Intel macOS, macOS CPU/generic and Windows targets remain rejected for Diffusers.
+
+This change enables only signed package review and offline installation through the existing Manifest v2 consent/installer/Registry path. It does not change the Diffusers video adapter's Linux/CUDA execution tuple, does not enable MPS inference, and does not claim an installable release until a complete immutable macOS wheelhouse, provenance, license/SBOM, signed probes, trust/replay configuration and local installation evidence are available.
+
 ### 3.2 Hardware-family-agnostic Runtime installation
 ### 3.2.1 Initial host-target foundation (2026-11-29)
 
 The existing `PlatformTarget`/`PlatformCapabilityDetector` contract is now explicitly documented and regression-covered as an OS/CPU/backend/ABI family identity, not a device-model identity. Apple Silicon M1/M2/M3/M4 profiles with the same positively probed Metal capability resolve to the same `darwin/arm64/metal/macos-arm64` target and therefore select the same target-matched package. Intel macOS remains a distinct `darwin/x86_64/cpu/generic` target in this baseline test.
 
-The Diffusers package path now reuses the signed Manifest v2 CPython wheelhouse installer and existing consent/Registry lifecycle for Linux x86_64 CUDA. This does not claim macOS video execution, prove that a given PyTorch/Diffusers release supports every Mac generation, or admit an actual release artifact. Focused local validation passed: 28 related unittests, targeted Ruff, compileall and repository-root diff-check; see `docs/history/VALIDATION_LOG.md`.
+The Diffusers package path reuses the signed Manifest v2 CPython wheelhouse installer and existing consent/Registry lifecycle for Linux x86_64 CUDA and now admits the Apple Silicon `darwin/arm64/metal/macos-arm64` target for signed package review/offline installation. This is a package-install target only: the CogVideoX adapter remains Linux/CUDA-only, and no MPS video execution is implied. A macOS candidate still requires a complete signed wheelhouse whose every wheel matches the actual CPython minor and macOS host tags. This target-admission source change is awaiting developer-local validation; it does not admit an actual release artifact.
 
 
 Runtime installation is defined per engine and supported host compatibility tuple, never per developer device model. An installer must not encode assumptions such as “M4 only” or select artifacts solely because they match the machine used during development.

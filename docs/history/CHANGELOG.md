@@ -1,3 +1,11 @@
+## 2026-11-30 — Diffusers Apple Silicon offline package target (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Extended Diffusers signed CPython wheelhouse candidate eligibility to retain Linux x86_64 CUDA and admit Apple Silicon `darwin/arm64/metal/macos-arm64`.
+- Added regression coverage for both admitted targets and explicit rejection of macOS CPU/generic, Intel macOS, Linux CPU and Windows targets; managed Python environment remains required.
+- Reuses the existing signed Manifest v2, consent, offline installer and inactive Registry lifecycle. No parallel installer or online pip resolver was added.
+- This is package review/install eligibility only. CogVideoX video execution remains Linux/CUDA-only; no MPS inference, release artifact admission or real installation is claimed.
+- Developer-local macOS unittest, Ruff, compileall and diff-check are pending.
+
 ## 2026-11-29 — Diffusers managed package path (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Diffusers engine card now exposes a standalone signed-package review without requiring a selected model. Backend admits only a signed CPython wheelhouse candidate for `linux/x86_64/cuda/generic`, with exact host Python minor, complete provenance and signed probes. Approval reuses the existing consent/install-operation/managed-installer/Registry lifecycle; the Runtime remains inactive after installation.
