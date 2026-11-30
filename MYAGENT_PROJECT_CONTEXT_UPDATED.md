@@ -1,3 +1,9 @@
+## 2026-11-30 — CU-A workspace identity validation hardening (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+`create_session_snapshot` now rejects control characters in a non-null `workspace_id`, in addition to enforcing its existing type, non-empty and length constraints. This keeps the durable Workspace identity field aligned with the control-character rejection already applied to Request, Conversation, Provider and Model identifiers. Added a focused regression test. Source commit: `e3178abe0cda7f2942084e9f1b02dcad6effe720`; test commit: `78466721c0907156f8267786f8041d21f5ea83b4`. No tests, formatter, analyzer, macOS/TCC checks or Computer Use runtime operations were executed for this batch; developer-local validation remains pending. CU-A remains PARTIAL and CU-B remains BLOCKED; this is a narrow identity-validation improvement, not full CU-A acceptance.
+
+---
+
 ## 2026-11-30 — Tokenizers upstream license evidence
 
 Follow-up upstream license evidence: PyPI's tokenizers 0.23.3 release page declares Apache Software License and reports full provenance for all 24 release files; the upstream huggingface/tokenizers repository identifies Apache-2.0. The supplied wheel SPDX dump shows no bundled license file and no License / License-Expression value, but it did not print the recorded license_classifiers field. Therefore this is a missing wheel-local license-text / SBOM-metadata reconciliation item, not evidence that the project has no license. Verify the wheel's license_classifiers and retain the exact upstream v0.23.3 LICENSE text in the release notice inventory. References: https://pypi.org/project/tokenizers/0.23.3/ and https://github.com/huggingface/tokenizers/blob/main/LICENSE. PyPI's metadata does not by itself prove the wheel archive contains the license text.
