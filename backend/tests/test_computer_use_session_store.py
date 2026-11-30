@@ -95,6 +95,22 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid JSON"):
             self.store.get(session["session_id"])
 
+    def test_event_ledger_nesting_scan_ignores_brackets_inside_json_strings(self):
+        session = self.create()
+        ledger = self.store._events_path(session["session_id"])
+        raw = ledger.read_text(encoding="utf-8")
+        self.assertIn('"payload":{"request_id":', raw)
+        ledger.write_text(
+            raw.replace(
+                '"payload":{"request_id":',
+                '"payload":{"note":"[\\\\{\\\\]\\\\}","request_id":',
+                1,
+            ),
+            encoding="utf-8",
+        )
+
+        self.assertEqual(self.store.get(session["session_id"]), session)
+
     def test_bounded_reader_rejects_fifo_without_blocking(self):
         import os
         target = self.root / "fifo-session-file"
