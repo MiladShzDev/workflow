@@ -43,7 +43,7 @@ This path installs the Diffusers Python engine only. It does not activate the Ru
 
 The consent API supports two distinct candidate identities:
 - `signed_manifest_v2`: the existing signed Manifest v2 identity and trust/replay checks remain unchanged.
-- `direct_upstream_pypi`: OpenVINO-only identity bound to `https://pypi.org`, exact macOS arm64 CPU target, CPython version, candidate fingerprint and wheelhouse fingerprint. Manifest sequence/digest are null; no synthetic signed-manifest fields are accepted.
+- `direct_upstream_pypi`: runtime-scoped identity bound to `https://pypi.org`, an exact admitted host target, CPython version, candidate fingerprint and wheelhouse fingerprint. Current identities are OpenVINO on macOS arm64/CPU, MLX-LM on macOS arm64/Metal, and Diffusers on macOS arm64/Metal (macOS 15+). Manifest sequence/digest are null; no synthetic signed-manifest fields are accepted.
 
 For Direct Upstream review, Backend freshly resolves the three OpenVINO root distributions and their bounded dependency closure from PyPI, revalidates the already-acquired wheelhouse and returns exact per-wheel project/version/filename/URL/size/SHA-256 metadata. These digests retain their source meaning: they are PyPI release metadata values, not a MYAGENT signature or publisher-identity proof. The user-facing Install/Update action is the explicit consent; Backend binds it to the short-lived review and exact installed-version baseline, re-resolves PyPI and the wheelhouse before consuming the one-time approval, and starts the existing durable install operation. No second confirmation step is introduced.
 
