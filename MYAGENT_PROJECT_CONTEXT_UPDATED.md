@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-B selected Chat specialty eligibility
+
+The trusted capability-profile resolver now requires the exact enabled API/Local Provider definition bound to the Session to declare either `chat` or `text-generation` before it can receive a Computer Use Tool profile. This aligns CU-B eligibility with the existing Add Model **Text & conversation** specialty. Coding-only, Research-only, Vision-only and other non-chat Provider definitions cannot enter the text Tool transport path merely because an adapter is configured.
+
+This specialty metadata is only an eligibility signal; it does not establish Tool Calling support or execution authority. CU-B still requires the explicit reviewed transport adapter and Backend-owned Tool Schema Registry. Provider declarations remain untrusted. Tool admission is not dispatch and does not authorize Operations, Actions or Workspace access.
+
+Regression source rejects empty, Coding-only and Research-only declarations. Validation was NOT RUN by explicit request; no PASS is claimed.
+
+Scope: `backend/agent/computer_use/provider_tool_capability_profile_resolver.py`, `backend/tests/test_provider_tool_capability_profile_resolver.py`.
+
+---
+
 ## 2026-11-30 — ChatGPT outbound prompt body verification (LOCAL VALIDATION PENDING)
 
 Desktop ChatGPT WebView now verifies the outgoing conversation POST body against the exact original prompt, correlated to the active request ID and capture generation. Verification reads a bounded cloned Fetch body, parses JSON with bounded traversal, and stores only status/body length. Mismatch or unreadable payload fails closed; the original request is not delayed or consumed. This currently covers the Fetch JSON path only; other transport/body formats are not accepted as verified.
