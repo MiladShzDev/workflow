@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-E feedback routing (PARTIAL; VALIDATION NOT RUN)
+
+Verified terminal Operation feedback now resumes the original non-terminal Request through the same Session-bound Provider/Model. The TaskRunner checks the exact OperationVerified / Reconciled event and digest, immutable Request/Session/Conversation/Provider/Model/fingerprint bindings, idle Session slots, cancellation and deadline. It sends only the bounded feedback projection plus the original admitted Task context. A durable RequestState claim atomically queues one continuation, and RequestWorker opens the next Backend-owned iteration through the existing turn-preparation/capability-negotiation path. Duplicate finalization cannot enqueue the same Operation twice.
+
+No Action is executed or retried by this path. Unknown outcomes, cancellation, expiry and terminal Requests fail closed. Approval-rejection feedback is not implemented yet. Regression source exists but was not executed. No tests, lint, formatting, compile/static checks or live Provider calls were run; no PASS is claimed.
+
+**Command:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, live Provider request, macOS/TCC operation or E2E was executed for this CU-E batch.
+
+**Regression source:** backend/tests/test_request_state_persistence.py adds coverage for operation-bound feedback claim idempotency, invalid digest/operation rejection and rollback of a refused queue. These tests are source-only and have not been executed.
+
+**Result:** NOT RUN / NOT VERIFIED. No PASS is claimed. Source was committed directly to main; validation must be performed locally before treating CU-E as accepted.
+
 ## 2026-11-30 — ADR-080 CU-D RequestWorker trusted dispatch integration (PARTIAL; VALIDATION NOT RUN)
 
 Registered one reviewed immutable Provider Tool schema: `propose_operation`. Its argument contract is deliberately narrow: one application target and exactly one `LAUNCH_APPLICATION` or `FOCUS_APPLICATION` Action; no Workspace paths, content bindings, visual capture, remote disclosure, arbitrary Actions or Provider-authored approval. The existing `OperationCoordinator` is its only trusted consumer path and persists a pending user-approval Operation; it does not execute an Action.
