@@ -1,3 +1,7 @@
+
+### Image-generation loader visual treatment follow-up — 2026-11-30
+
+The transparent chat loader uses a softly rounded 14 px `MyAgentTokens.primaryBright` border and matching neon halo. Dot-wave motion is approximately 30% faster, with increased glow blur/opacity. Its monotonic elapsed-time ticker remains continuous and is not reset at cycle boundaries. This presentation refinement does not affect runtime-derived progress, request scoping or success-only 100% semantics. Local validation remains pending.
 undefined# Multimodal Chat Contract
 
 **Status:** Batch 1 focused validation confirmed; Batch 2 focused Backend validation passed (developer-reported); Batches 3–4 real Apple Silicon runtime/visual acceptance pending; Batch 5 focused Backend (53/53) and Desktop (84/84) tests plus compileall/Ruff passed (developer-reported), analyzer/formatter/full-suite follow-up pending; Batch 6 integration regression and acceptance protocol committed, local/full-device evidence pending.
