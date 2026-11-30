@@ -1,3 +1,15 @@
+## 2026-11-30 — Diffusers macOS arm64 wheelhouse supply-chain audit tooling
+
+- Added an independent, non-installing target-host audit tool for the generated Diffusers CPython 3.14 wheelhouse.
+- Cross-checks the archive fingerprint and wheel inventory against both the builder audit and pip resolver report; revalidates wheel size, SHA-256, target tags and distribution metadata.
+- Emits a package-level SPDX 2.3 SBOM, PyPI PURLs, package hashes, raw license metadata and bounded hashes of bundled license/notice files. License conclusions remain `NOASSERTION` pending human review.
+- Scans Mach-O payloads and records `otool -L` dependencies and `lipo -archs` output when macOS tooling is available; unresolved dependencies/tooling gaps remain manual-review conditions.
+- The tool does not execute package code and cannot mark a candidate signed, trusted or installable. Offline install smoke remains gated on supply-chain/provenance review.
+- Added focused tests for SBOM/license inventory generation, archive digest rejection and traversal rejection. Developer-local validation of the new tool is pending.
+- Source commits: `7841f9acccc581222486a7d435be665bd5afd849`, `3825b13213118ac568315f2d98125be5c9d4bfbf`, `e511c4a950740ee0775874e65e94fab14cb87d94`, `7758643abe2ab12a3e7b417334229cb80e9066c4`; test commit: `eb361ba555f5d576f47dcfad27acdc62ed083e53`.
+
+---
+
 ## 2026-11-30 — Computer Use Local GGUF model eligibility
 
 - Fixed Desktop Computer Use model selection to admit explicitly selected Local GGUF Providers alongside Local Ollama. Both already have implemented text-only proposal-generation paths with exact Provider/model/request correlation; GGUF visual inference remains unsupported.
