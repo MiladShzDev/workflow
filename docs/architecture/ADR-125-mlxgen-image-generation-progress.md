@@ -1,4 +1,4 @@
-# ADR-125 — Authoritative MLX-Gen Image-Generation Progress in Chat
+# ADR-125 — Authoritative FLUX/MLX-Gen Image-Generation Progress in Chat
 
 **Date:** 2026-11-30  
 **Status:** ACCEPTED — source implementation committed; developer-local validation pending  
@@ -7,19 +7,19 @@
 
 ## Context
 
-Ordinary Chat image generation and editing already run through the exact manually selected local MLX-Gen runtime and return a request-owned transient asset. Desktop previously received only a coarse stage label while the long-running request was pending, so it could not render an authoritative percentage.
+Ordinary Chat image generation and editing, including the selected FLUX model family supported by the pinned runtime, run through the exact manually selected local MLX-Gen runtime and return a request-owned transient asset. Desktop previously received only a coarse stage label while the long-running request was pending, so it could not render an authoritative percentage.
 
-MLX-Gen 0.38.0 exposes a documented `--json-events` command mode. It writes newline-delimited JSON runtime events to stdout, moves human CLI text to stderr, and provides step-based `progress` values from 0.0 to 1.0 together with phase/step metadata. The existing generate and edit invocations already use this mode; the Backend adapter previously waited for process completion before consuming stdout.
+MLX-Gen 0.38.0 exposes a documented `--json-events` command mode. It writes newline-delimited JSON runtime events to stdout, moves human CLI text to stderr, and provides step-based `progress` values from 0.0 to 1.0 together with phase/step metadata. Runtime events can omit `progress` while still carrying `step` and `total_steps`. The existing generate and edit invocations already use this mode; the Backend adapter previously waited for process completion before consuming stdout.
 
 ## Decision
 
-1. **Runtime progress is authoritative.** Do not derive a percentage from elapsed time, expected duration, animation phase or a client-side counter. Only MLX-Gen runtime events may advance the displayed percentage.
+1. **Runtime progress is authoritative.** Do not derive a percentage from elapsed time, expected duration, animation phase or a client-side counter. Only MLX-Gen runtime events may advance the displayed percentage. Prefer normalized `progress`; when absent, derive the fraction from the same event's `step / total_steps`.
 2. **Consume the existing JSONL stream incrementally.** Backend reads stdout line-by-line while concurrently draining stderr, forwards only bounded JSON objects with `type=runtime`, and continues to preserve the existing subprocess timeout, cancellation and stderr-size limits. Unknown event fields are ignored.
 3. **Keep progress request-scoped and in memory.** Backend maintains a bounded registry (maximum 32 recent requests) keyed by the exact request ID and bound conversation ID. The registry stores only progress/phase/status/step metadata; it does not persist prompts, model output, asset bytes or event logs.
 4. **Expose an authenticated read endpoint.** `GET /api/v1/image-generation/progress/{request_id}?conversation_id=...` returns progress only when both opaque identifiers match. The endpoint does not expose progress from another conversation.
-5. **Use bounded Desktop polling.** Flutter polls the exact active local-image request every 350 ms, ignores transient not-yet-registered/network errors, prevents overlapping polls for one request, and cancels polling on completion, failure, cancellation or disposal. The existing generation/edit POST response and transient asset lifecycle remain unchanged.
-6. **Preserve honest completion semantics.** Normalize runtime `progress` to an integer percentage and keep it monotonic, capped at 99 while the task and asset registration are active. Report 100 only after the Backend has successfully registered and returned the transient image asset. A failure or cancellation never becomes 100%.
-7. **Render the supplied visual reference.** Desktop uses a square black frame, the **Sketching it out** title, a 28 × 26 blue dot matrix with a softly moving wave field, and a dark lower-right percentage pill. The dot animation is decorative; it does not drive the numeric progress. The painter reuses its drawing Paint instance across dots to keep per-frame allocations bounded.
+5. **Use bounded Desktop polling.** Flutter immediately reads the exact active local-image request, then polls every 350 ms, ignores transient not-yet-registered/network errors, prevents overlapping polls for one request, and cancels polling on completion, failure, cancellation or disposal. The existing generation/edit POST response and transient asset lifecycle remain unchanged.
+6. **Preserve honest completion semantics.** Normalize runtime `progress`, or the runtime step ratio when `progress` is omitted, to an integer percentage and keep it monotonic, capped at 99 while the task and asset registration are active. Report 100 only after the Backend has successfully registered and returned the transient image asset. A failure or cancellation never becomes 100%.
+7. **Render the supplied visual reference.** Desktop uses a square black frame, the **Sketching it out** title, a visibly animated 28 × 26 blue dot matrix with a travelling wave/ripple field, and a dark lower-right percentage pill. The dot animation is decorative; it does not drive the numeric progress. The painter reuses its drawing Paint instance across dots to keep per-frame allocations bounded.
 
 ## Rationale
 
