@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-E startup recovery claim-validation bypass (NOT RUN)
+
+**Source changes:** Removed the startup recovery shortcut that treated a matching `computer_use_feedback_operation_id` as proof of dispatch. Every durable feedback candidate now goes through `resume_computer_use_feedback`, the central validator for exact Operation ID, feedback digest, queued claim state and Request lifecycle.
+
+**Regression source:** Updated `backend/tests/test_task_runner_computer_use_feedback_recovery.py` to verify that startup delegates pre-existing claims to the central validator, rejects a mismatched claim, and counts an exact claim only after the resume path returns `already_dispatched`.
+
+**Commands:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, macOS/TCC operations or E2E were executed.
+
+**Result:** SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+
+Source commit: `cb88946b08b48f1666b59e3a0e4c381f44c59198`. Regression commit: `afa5c528853e077f5ffa9daf34e1dcb8bfe2e762`.
+
 ## 2026-11-30 — Diffusers dependency provenance spot-check (PARTIAL; NO INSTALL VALIDATION)
 
 **Evidence:** PyPI's exact release-file pages show publish attestations for the selected wheels of `huggingface-hub==2.5.0`, `httpx2==2.17.0` and `httpcore2==2.16.2`. The attestations identify the Hugging Face repository for the Hub wheel and `pydantic/httpx2` for both HTTP-stack wheels; exact wheel SHA-256 values and publishing commits are recorded in `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`.
