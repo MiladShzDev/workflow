@@ -63,6 +63,25 @@ class SessionBoundProviderToolCapabilities:
     adapter_id: str
     negotiated: NegotiatedProviderToolCapabilities
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.session_id, str) or not _SESSION_ID.fullmatch(self.session_id):
+            raise ProviderToolAdapterError("Negotiated Session identity is invalid")
+        if type(self.session_revision) is not int or self.session_revision < 0:
+            raise ProviderToolAdapterError("Negotiated Session revision is invalid")
+        if (
+            not isinstance(self.adapter_id, str)
+            or not _ADAPTER_ID.fullmatch(self.adapter_id)
+            or not isinstance(self.negotiated, NegotiatedProviderToolCapabilities)
+        ):
+            raise ProviderToolAdapterError("Negotiated Provider Tool adapter result is invalid")
+        if (
+            self.negotiated.provider_id != self.provider_id
+            or self.negotiated.model_id != self.model_id
+            or self.negotiated.provider_fingerprint != self.provider_fingerprint
+            or self.negotiated.adapter_id != self.adapter_id
+        ):
+            raise ProviderToolAdapterError("Negotiated capability destination binding is inconsistent")
+
     def assert_current_session(
         self,
         session: Mapping[str, Any],
@@ -165,6 +184,9 @@ class ProviderToolAdapterHandshake:
                 declaration,
                 registry,
             )
+            # A slow handshake must not return a capability set after the
+            # Session deadline. Callers still re-check the live revision before use.
+            _validate_session_for_handshake(session, now=now)
         except (ProviderToolCapabilityError, TypeError) as exc:
             raise ProviderToolAdapterError("Provider Tool capability negotiation failed closed") from exc
         return SessionBoundProviderToolCapabilities(
