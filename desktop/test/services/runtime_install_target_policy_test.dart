@@ -14,7 +14,7 @@ void main() {
     );
   });
 
-  test('accepts Apple Silicon macOS Metal target as a host profile and manifest tuple', () {
+  test('accepts macOS Metal host and manifest targets', () {
     expect(
       supportsDiffusersStandaloneReviewTarget({
         'os_name': 'darwin',
@@ -76,7 +76,10 @@ void main() {
       isFalse,
     );
     expect(supportsDiffusersStandaloneReviewTarget(null), isFalse);
-    expect(supportsDiffusersStandaloneReviewTarget('darwin/arm64/metal'), isFalse);
+    expect(
+      supportsDiffusersStandaloneReviewTarget('darwin/arm64/metal'),
+      isFalse,
+    );
     expect(supportsDiffusersStandaloneReviewTarget({}), isFalse);
   });
 }
