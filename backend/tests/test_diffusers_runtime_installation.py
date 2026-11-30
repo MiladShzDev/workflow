@@ -234,7 +234,7 @@ class DiffusersRuntimeInstallationContractTests(unittest.TestCase):
         async def acquire(root):
             client = httpx.AsyncClient(
                 transport=httpx.MockTransport(
-                    lambda request: httpx.Response(200, content=b"", request=request)
+                    lambda request: httpx.Response(200, headers={"Content-Length": "1024"}, content=b"x" * 1024, request=request)
                 )
             )
             try:
