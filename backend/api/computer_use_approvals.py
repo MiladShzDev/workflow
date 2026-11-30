@@ -1,5 +1,6 @@
 """Chat Computer Use proposal review and fail-closed execution API."""
 import base64
+import logging
 import binascii
 import hashlib
 import json
@@ -52,6 +53,8 @@ from starlette.concurrency import run_in_threadpool
 from core.agent_container import container
 from api.conversations import store as conversation_store
 from api.local_client_auth import require_local_desktop_client
+
+_logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/api/v1/computer-use",
@@ -1323,7 +1326,7 @@ async def finalize_operation_api(
                 operation_id,
             )
         except Exception as exc:
-            logger.exception(
+            _logger.exception(
                 "COMPUTER_USE_PROVIDER_FEEDBACK_DISPATCH_FAILED request_id=%s operation_id=%s error_type=%s",
                 payload.request_id,
                 operation_id,

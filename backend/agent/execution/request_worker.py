@@ -477,7 +477,10 @@ class RequestWorker:
         provider_name: str | None = None,
         provider_names: list[str] | None = None,
         semantic_intent=None,
+        already_queued: bool = False,
     ) -> bool:
+        if type(already_queued) is not bool:
+            return False
         existing = self._tasks.get(request_id)
         if existing is not None and not existing.done():
             return False
@@ -489,7 +492,11 @@ class RequestWorker:
         if pending_count >= self.max_pending_requests:
             return False
 
-        if not request_manager.update_status(request_id, "queued"):
+        if already_queued:
+            queued_state = request_manager.get(request_id)
+            if not isinstance(queued_state, dict) or queued_state.get("status") != "queued":
+                return False
+        elif not request_manager.update_status(request_id, "queued"):
             return False
 
         process_coro = self.process(

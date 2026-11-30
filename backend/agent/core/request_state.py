@@ -721,13 +721,15 @@ class RequestStateManager:
             updated = deepcopy(state)
             updated["computer_use_feedback_operation_id"] = operation_id
             updated["computer_use_feedback_digest"] = feedback_digest
-            updated["computer_use_feedback_state"] = "prepared"
+            updated["computer_use_feedback_state"] = "queued"
+            updated["status"] = "queued"
             updated["updated_at"] = self._now()
             try:
                 self.store.save(request_id, updated)
             except Exception:
                 return False
             self.requests[request_id] = updated
+            request_metrics.status_changed(request_id, "awaiting_computer_use", "queued")
             return True
 
     def clear_computer_use_feedback_preparation(
@@ -741,21 +743,23 @@ class RequestStateManager:
             state = self.requests.get(request_id)
             if (
                 not isinstance(state, dict)
-                or state.get("status") != "awaiting_computer_use"
+                or state.get("status") != "queued"
                 or state.get("computer_use_feedback_operation_id") != operation_id
-                or state.get("computer_use_feedback_state") != "prepared"
+                or state.get("computer_use_feedback_state") != "queued"
             ):
                 return False
             updated = deepcopy(state)
             updated.pop("computer_use_feedback_operation_id", None)
             updated.pop("computer_use_feedback_digest", None)
             updated.pop("computer_use_feedback_state", None)
+            updated["status"] = "awaiting_computer_use"
             updated["updated_at"] = self._now()
             try:
                 self.store.save(request_id, updated)
             except Exception:
                 return False
             self.requests[request_id] = updated
+            request_metrics.status_changed(request_id, "queued", "awaiting_computer_use")
             return True
 
     def bind_computer_use_operation(

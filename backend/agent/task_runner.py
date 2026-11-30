@@ -216,6 +216,7 @@ class TaskRunner:
             task=continuation,
             request_manager=self.request_manager,
             provider_name=session["provider_id"],
+            already_queued=True,
         )
         if not submitted:
             self.request_manager.clear_computer_use_feedback_preparation(
