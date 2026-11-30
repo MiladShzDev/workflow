@@ -143,7 +143,8 @@ def _license_inventory(archive: ZipFile, dist_info: str) -> tuple[list[dict], st
         total += info.file_size
         if total > MAX_LICENSE_BYTES:
             raise DiffusersWheelhouseAuditError("wheel_license_total_size_limit")
-        digest, size = _sha256_stream(archive.open(info))
+        with archive.open(info) as stream:
+            digest, size = _sha256_stream(stream)
         records.append({"path": info.filename, "size_bytes": size, "sha256": digest})
     return records, ""
 
@@ -247,7 +248,8 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
                 member = wheel_members[item["filename"]]
                 if not 1 <= member.file_size <= MAX_WHEEL_BYTES:
                     raise DiffusersWheelhouseAuditError("wheel_size_limit")
-                digest, size = _sha256_stream(outer.open(member))
+                with outer.open(member) as stream:
+                    digest, size = _sha256_stream(stream)
                 if digest != item["sha256"] or size != item.get("size_bytes"):
                     raise DiffusersWheelhouseAuditError("wheel_digest_or_size_mismatch")
                 wheel_path = staging / item["filename"]
@@ -281,7 +283,12 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
                             "license_expression": metadata.get("License-Expression"),
                             "license_classifiers": metadata.get_all("Classifier", []),
                         }
+                        wheel_seen = set()
                         for info in infos:
+                            member_name = _safe_member(info)
+                            if member_name in wheel_seen:
+                                raise DiffusersWheelhouseAuditError("wheel_duplicate_member")
+                            wheel_seen.add(member_name)
                             if _macho_magic(wheel, info):
                                 if len(native_files) >= MAX_NATIVE_FILES:
                                     raise DiffusersWheelhouseAuditError("native_file_count_limit")
@@ -331,7 +338,8 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
 
         native_status = "no_macho_payload_detected" if not native_results else (
             "system_dependencies_only" if all(
-                row["status"] == "inspected" for row in native_results
+                row["status"] == "inspected" and "arm64" in row["architectures"]
+                for row in native_results
             ) and not unresolved else "manual_review_required"
         )
         document = {
