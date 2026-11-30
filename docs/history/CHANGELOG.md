@@ -3721,3 +3721,10 @@ Developer-reported local validation on exact `main` HEAD `b251f83ca6bf587a9fe2ec
 - Developer reported 10 focused unittest cases passing; compileall and repository-root diff-check completed without diagnostics.
 - The same validation exposed one Ruff `I001` import-order finding in the test module. Corrected the import order only; source commit: `a39fc7ff0d41b49947c59cec363be9004a01066c`.
 - Ruff rerun on the corrected HEAD remains pending. No package installation or inference smoke was run.
+
+
+## 2026-11-30 — Diffusers wheelhouse builder Ruff revalidation
+
+- Developer reran targeted Ruff after the test-module import-order correction; both `scripts/prepare_diffusers_macos_wheelhouse.py` and `tests/test_prepare_diffusers_macos_wheelhouse.py` passed with `All checks passed!`.
+- This closes the targeted lint follow-up only; it is not a repository-wide lint claim. No offline installation smoke, video export against the built environment, inference, supply-chain approval, signing or installability is implied.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`.
