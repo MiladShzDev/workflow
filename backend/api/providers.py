@@ -255,8 +255,8 @@ async def send_prompt(
         prompt_fingerprint,
     )
 
-    # Stage A: generic natural-language requests must be admitted before
-    # the worker can enter the provider execution path.
+    # Local admission handles explicit project contracts only. Generic
+    # requests continue unchanged; no Provider request classification occurs.
     try:
         admission = await container.application_intent_integration.evaluate_async(
             request_id=request_id,
@@ -264,7 +264,7 @@ async def send_prompt(
         )
     except Exception:
         _logger.exception(
-            "SEMANTIC_ADMISSION failed request_id=%s provider=%s",
+            "LOCAL_REQUEST_GATE failed request_id=%s provider=%s",
             request_id,
             provider,
         )
