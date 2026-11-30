@@ -1,3 +1,12 @@
+## 2026-11-30 — ADR-080 CU-E expiry terminalization proof fence
+
+- Moved expiry terminalization behind exact durable Session feedback-event lookup and feedback projection/digest validation.
+- Missing or invalid feedback can no longer release the Request Operation scope or terminalize the Request.
+- Retained idle-slot, cancellation and admitted-Action fences; no Provider continuation or side-effect replay.
+- Added regression source for missing durable feedback.
+- Tests and static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+- Source: `8dc036b2`; regression: `3ee26177`.
+
 ## 2026-11-30 — ADR-080 CU-E expired feedback lifecycle closure
 
 - Expired idle feedback continuations now release only the exact terminal Operation scope and terminalize the parent Request with a bounded failure reason.
