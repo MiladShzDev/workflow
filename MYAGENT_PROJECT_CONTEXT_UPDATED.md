@@ -1,3 +1,9 @@
+## 2026-11-30 — Local GGUF Computer Use tuning forwarding (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+The selected Local GGUF route in Desktop Local Chat and Computer Use now receives the effective settings from the existing Local AI Setup tuning store (`max_tokens`, `threads`, `gpu_layers`, `context_size`). The separate Computer Use operation target-resolution inference path is covered as well. Ollama remains isolated; direct callers without explicit tuning retain the established GGUF defaults. This is a bounded inference-configuration correction, not proof that `EMPTY_MODEL_RESPONSE` is resolved. Developer-local Flutter test/format/analyzer validation is pending.
+
+Canonical details: `docs/protocols/LOCAL_GGUF_INFERENCE.md`, `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`, `docs/history/CHANGELOG.md`. No validation PASS is claimed.
+
 ## 2026-11-30 — Diffusers audit PyTorch license inventory bound (SOURCE + TEST COMMITTED; LOCAL REVALIDATION PENDING)
 
 Developer-local audit output identified `torch-2.15.0.dist-info` with 61 license/notice files, exceeding the previous per-wheel cap of 32. Raised that count ceiling to 128 while retaining the 2 MiB license-byte bound and all other archive/wheel/member limits. Added regression coverage for acceptance of 61 files and rejection of 129; the new test also fixes its nested-context Ruff pattern. Source commit: `c211efc24a795f00612d318da7d1dc6c6d8097f7`; test commit: `930be3769f3b8e1f2d28cb462ef7ec0c5976787a`. Local validation and the audit CLI rerun remain pending. A larger inventory ceiling is not license approval; inspect the emitted license paths and hashes. No signed or installable runtime and no MPS inference are claimed.
