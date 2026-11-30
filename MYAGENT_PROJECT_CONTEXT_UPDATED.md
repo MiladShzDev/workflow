@@ -3606,3 +3606,8 @@ Added a discovery-adapter allowlist and Session-bound negotiation service. The s
 ## 2026-11-30 — ADR-080 CU-B Request-fenced capability lease completion
 
 Capability negotiation now brackets asynchronous discovery with the RequestStateManager cancellation/deadline/identity fence. It checks the exact Request/Conversation/Provider/Model/fingerprint binding before and after discovery, then re-reads and validates the durable Session while the Request fence is held. Network I/O remains outside the lock. Regression source added for cancellation during discovery; validation NOT RUN by explicit request, no PASS claimed. Concrete discovery adapters and production RequestWorker/ProviderBridge wiring remain open.
+
+
+### 2026-11-30 — Semantic classifier import-spacing follow-up
+
+Applied the exact Ruff `I001` diff supplied by the developer: removed one extra blank line between the `get_all_providers` import and `_logger` in `backend/agent/semantic/nlu.py` (commit `0ee9ef13d1cb3b300a3c96d0d4ff156da0434e14`). The previously reported focused pytest (5 passed, 2 subtests) and compileall/diff-check results predate this final whitespace-only source commit. Latest Ruff and regression rerun are pending; do not claim final clean validation until reported.
