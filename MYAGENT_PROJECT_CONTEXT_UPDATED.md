@@ -1,3 +1,13 @@
+## 2026-11-30 — Stage-A classification marker formatting compatibility
+
+The semantic classifier now tolerates a narrowly bounded Markdown fence around the request-specific BEGIN/END markers and an optional JSON fence around the payload. It still requires exactly one matching marker pair for the active request ID, in order; arbitrary surrounding prose, duplicate/mismatched markers and invalid classification data remain fail-closed. Focused regression cases cover these acceptance/rejection boundaries.
+
+Source: `backend/agent/semantic/nlu.py` — `2a51de742ce4ba1ea39eee555bb27673f75275d2`.
+Tests: `backend/tests/test_provider_first_semantic_routing.py` — `eae606856111bb7d71d551beb0f6dccafc3c6cf3`, `37b27f5f624768d9c56a7a202ef6dddd30abc0a2`, `fff725c19948dfb24c28cf336168fda325725bb9`.
+Validation: pytest, Ruff, compileall and diff check NOT RUN in this environment. See `docs/history/VALIDATION_LOG.md`; no PASS is claimed.
+
+---
+
 ## 2026-11-30 — Diffusers scoped consent API dispatch (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The authenticated Runtime consent review API now routes `runtime_id=diffusers` through `list_reviews_for_runtime("diffusers")`. The provider resolves only signed Runtime Manifest v2 candidates and filters the Diffusers identity, avoiding unrelated OpenVINO/MLX-LM PyPI and llama.cpp GitHub discovery. Added API and provider regression tests for the scoped route and fail-closed behavior.
