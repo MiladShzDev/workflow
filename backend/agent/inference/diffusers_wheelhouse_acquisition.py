@@ -14,8 +14,8 @@ import re
 import shutil
 import tempfile
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable
 from urllib.parse import urlsplit
 
 import httpx
@@ -385,12 +385,24 @@ class DiffusersWheelhouseAcquirer:
                     0o600,
                 )
                 with os.fdopen(descriptor, "wb") as stream:
-                    async for chunk in response.aiter_raw(1024 * 1024):
+                    async def response_chunks():
+                        # Mock transports may return an already-buffered response;
+                        # production network streams remain incremental.
+                        if response.is_stream_consumed:
+                            if response.content:
+                                yield response.content
+                            return
+                        async for response_chunk in response.aiter_raw(1024 * 1024):
+                            yield response_chunk
+
+                    async for chunk in response_chunks():
                         received += len(chunk)
                         if progress is not None:
                             progress["current_received_bytes"] = received
                         if cancelled is not None and cancelled():
-                            raise DiffusersWheelhouseAcquisitionError("runtime_install_cancelled")
+                            raise DiffusersWheelhouseAcquisitionError(
+                                "runtime_install_cancelled"
+                            )
                         if progress_callback is not None and progress is not None:
                             progress_callback(
                                 {
