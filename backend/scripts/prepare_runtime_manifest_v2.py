@@ -24,9 +24,9 @@ from packaging.tags import sys_tags
 from packaging.utils import canonicalize_name, parse_wheel_filename
 
 from agent.inference.runtime_manifest_contract import (
-    MAX_PYTHON_WHEELS,
-    MAX_PYTHON_WHEELHOUSE_BYTES,
     MAX_PYTHON_WHEEL_BYTES,
+    MAX_PYTHON_WHEELHOUSE_BYTES,
+    MAX_PYTHON_WHEELS,
     RuntimeManifestContract,
 )
 from scripts.inspect_runtime_artifact import (
