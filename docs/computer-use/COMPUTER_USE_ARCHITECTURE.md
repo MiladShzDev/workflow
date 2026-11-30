@@ -4,7 +4,7 @@ The new `ProviderToolRequestAdmissionService` composes durable Session admission
 
 This is still an admission receipt only. No invocation, dispatch, Operation, Action or Workspace authority is granted. Concrete Provider-specific adapters and TaskRunner response wiring remain open. Tests, formatting, static checks and compile validation were not run by request.
 
-Commits: `d3ae2ada23baae2b2d8fad055bfeade715c2d778`, `442a540869d7f02f3701d9ea6700d10421768c56`, `1da0245e3943364837854377e2c493d7f090fee6`.
+Commits: `d3ae2ada23baae2b2d8fad055bfeade715c2d778`, `442a540869d7f02f3701d9ea6700d10421768c56`, `1da0245e3943364837854377e2c493d7f090fee6`, `c403743e4750ea3a021c3cad59129735b92470e7`.
 
 ---
 
