@@ -323,7 +323,7 @@ class DiffusersRuntimeInstallationContractTests(unittest.TestCase):
         self.assertTrue(review.approval_ready)
         self.assertEqual(review.identity.runtime_id, "diffusers")
         self.assertEqual(review.identity.source_kind, "direct_upstream_pypi")
-        self.assertFalse(review.publisher_identity_verified)
+        self.assertFalse(review.to_dict()["publisher_identity_verified"])
         self.assertEqual(len(review.package_artifacts), 4)
 
     def test_resolver_rejects_non_macos_target_before_network(self):
