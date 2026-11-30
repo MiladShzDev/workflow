@@ -1,3 +1,13 @@
+## 2026-11-30 — Computer Use model-selection policy developer validation (PARTIAL)
+
+Developer-reported execution from `desktop/`:
+
+- `flutter test test/computer_use_model_selection_policy_test.dart` — **PASS: 4 tests, 0 failures** (`00:00 +4: All tests passed!`).
+- `flutter analyze lib/main.dart lib/models/computer_use_model_selection_policy.dart test/computer_use_model_selection_policy_test.dart` — reported one `info` diagnostic: `avoid_relative_lib_imports` at the policy test import. The test import was changed to `package:desktop/models/computer_use_model_selection_policy.dart` in commit `c0a97c83f9c4a6edf3fc9a8a29e0ed791703a2a1`.
+- Re-run the focused Flutter test, formatter and analyzer after pulling that import correction. Clean analyzer/formatter validation is pending; no PASS is claimed for those commands.
+
+---
+
 
 ## 2026-11-30 — Diffusers wheel metadata rejection diagnostics (SOURCE + REGRESSION TEST COMMITTED; TARGET BUILD PENDING)
 
