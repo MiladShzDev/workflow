@@ -1,3 +1,16 @@
+## 2026-11-30 — Diffusers runtime-scoped consent API dispatch
+
+The authenticated Runtime consent review API now routes `runtime_id=diffusers` through the provider's signed-catalog-only review method. The Desktop Diffusers card therefore no longer triggers broad OpenVINO/MLX-LM PyPI or llama.cpp GitHub discovery. Added API regression coverage proving the scoped method is called and the broad review method is not; provider regression coverage proves unrelated upstream resolvers are not invoked and missing signed catalog configuration fails closed.
+
+API source: `backend/api/runtime_consent.py` — `dd0fca849afc571f26d356dd7a3a7c5976562113`.
+API regression: `backend/tests/test_runtime_consent_api.py` — `8edf200cbc20d3bb9d3afe4607f6d0fb92598d5c`.
+Provider source: `backend/agent/inference/runtime_consent_provider.py` — `74c50f9360d6d480de058007052e443cc6571cc8`.
+Provider regression: `backend/tests/test_runtime_consent_provider.py` — `cdb97355fb6bf701e7be9731a22dee9a1e3c8dc3`.
+
+Local validation remains pending. The signed Diffusers release artifact and production trust/replay inputs are not present; no end-to-end package installation or PASS is claimed.
+
+---
+
 ## 2026-11-30 — Diffusers standalone signed-candidate review isolation
 
 The Diffusers engine-card review now resolves only the signed Runtime Manifest v2 catalog and filters the exact Diffusers runtime identity. It no longer triggers unrelated OpenVINO/MLX-LM PyPI discovery or llama.cpp GitHub release discovery. The existing signed wheelhouse path remains authoritative: explicit one-time consent, fresh manifest/replay/candidate validation, bounded artifact download and digest verification, private extraction, isolated offline CPython installation, Diffusers import/MPS-or-CUDA/video-export smoke, and inactive Registry publication. No unsigned or direct-PyPI Diffusers fallback was added.
