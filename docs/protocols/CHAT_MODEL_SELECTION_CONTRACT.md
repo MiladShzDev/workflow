@@ -1,3 +1,12 @@
+## 2026-11-30 — Preserve single-provider Chat response-only routing (SOURCE + REGRESSION CODE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Ordinary Chat selects exactly one Provider and must submit it as `provider_name`, not as a one-element `provider_names` collection. The latter is reserved for explicit Multi-Provider execution and enters the multi-provider action path before CHAT/QUESTION response-only routing.
+- Desktop `TaskService` now supports the mutually exclusive single-provider and multi-provider request fields. The Chat Composer dispatches its exact selected Provider through `provider_name`; explicit multi-provider callers retain `provider_names`.
+- Added request-payload regressions for valid single-provider selection, blank IDs and conflicting selection fields. Local Flutter tests, formatter and analyzer have not been run; no PASS is claimed.
+- Source commits: `be10770b5d8042e987f1a8602e8cfe5819b6da99`, `be90da56e43c93373018a9c0ec8477e394590aea`; regression commit: `73870c050b638e78ad413666b6603a91db9be40c`.
+
+
+
 ## 2026-11-20 — Constrained image-intent recovery through the selected text model (FOCUSED AUTOMATED VALIDATION PASS)
 
 - Direct image intent is classified before ordinary text dispatch. Persian image-delivery phrases such as «یک تصویر ... به من بده» are now recognized as image-generation requests.
