@@ -1,3 +1,11 @@
+## 2026-11-30 — PEP 740 verifier API correction
+
+The new provenance verifier uses the documented PyPI Integrity API media type and tests that request header. The isolated mocked harness reports 7 passing tests; compileall passes. Ruff and live verification against the actual 49-wheel target-host archive remain pending. No Runtime trust, signing, or installability status is promoted. Details: `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`.
+
+Final source includes `a6a8e4b6`; final regression includes `264ab912` and `c903db1c`.
+
+---
+
 ## 2026-11-30 — Diffusers PEP 740 provenance verifier (SOURCE + REGRESSION COMMITTED; LIVE REVIEW PENDING)
 
 Added a review-only wheelhouse provenance audit tool. It matches local wheel bytes and exact PyPI release metadata, retrieves per-file PEP 740 provenance, and invokes cryptographic verification only against an explicit human-reviewed expected publisher repository. It does not install/import packages or promote Runtime trust, signed status, or installability. Local isolated harness: 7 tests passed; compileall passed. Ruff and live target-host verification remain pending. See `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
