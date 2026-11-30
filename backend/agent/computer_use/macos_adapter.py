@@ -22,6 +22,7 @@ from agent.computer_use.outcome_verification import (
     ActionOutcomeVerificationRequest,
 )
 from agent.computer_use.operation_terminal_verification import (
+    OPERATION_TERMINAL_CONDITION_PROPERTIES,
     OperationStateVerificationAttestation,
     OperationStateVerificationRequest,
 )
@@ -825,10 +826,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in application)
         ):
             return None
-        allowed_conditions = {
-            "application_running": "running",
-            "application_focused": "frontmost",
-        }
+        allowed_conditions = OPERATION_TERMINAL_CONDITION_PROPERTIES
         if (
             not request.success_conditions
             or len(request.success_conditions) > 8
