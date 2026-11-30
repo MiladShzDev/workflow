@@ -160,6 +160,11 @@ class ApplicationIntentIntegrationBoundary:
         if is_explicit:
             return self.evaluate(request_id=request_id, task=normalized)
 
+        _logger.info(
+            "SEMANTIC_ADMISSION_START request_id=%s request_chars=%s provider_first=true",
+            request_id,
+            len(normalized),
+        )
         try:
             classifier = getattr(self._semantic_resolver, "classify_async", None)
             classification = None
@@ -176,9 +181,14 @@ class ApplicationIntentIntegrationBoundary:
                     len(resolution.evidence),
                 )
                 if classified_kind in {Phase25IntentKind.CHAT, Phase25IntentKind.QUESTION}:
-                    # The first provider conversation is complete. Returning this
-                    # minimal classification causes ExecutionEngine to start a new
-                    # response-only provider conversation with the original prompt.
+                    # Stage A is control-plane metadata only. ExecutionEngine must
+                    # continue with Stage B using the original user prompt.
+                    _logger.info(
+                        "SEMANTIC_ADMISSION_RESPONSE_ONLY_ROUTE request_id=%s kind=%s stage_b_required=true operations=%s",
+                        request_id,
+                        classified_kind,
+                        len(classification.operations),
+                    )
                     return ApplicationIntentIntegrationResult(
                         handled=False,
                         resolved_intent=classification,
