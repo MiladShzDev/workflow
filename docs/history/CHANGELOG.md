@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-E duplicate feedback claim digest binding
+
+- A duplicate feedback claim is acknowledged only when Operation ID, validated feedback digest, queued claim state and Request queued/running lifecycle all match.
+- Same-Operation claims with inconsistent digest or lifecycle metadata fail closed; no second Provider submission is attempted.
+- Added regression source for exact duplicate claims and mismatched digest claims.
+- Tests and static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+- Source: `de16b2ed`; regression: `5b2ccb56`.
+
 ## 2026-11-30 — Diffusers PyPI empty Requires-Python metadata compatibility
 
 - Treat an empty PyPI `Requires-Python` field as no declared Python constraint for root and transitive dependency releases, including wheel-file metadata.
