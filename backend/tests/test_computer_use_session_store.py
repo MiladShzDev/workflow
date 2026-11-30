@@ -81,9 +81,14 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
         ledger = self.store._events_path(session["session_id"])
         raw = ledger.read_text(encoding="utf-8")
         nested = "[" * 1100 + "0" + "]" * 1100
-        self.assertIn('"payload":{}', raw)
+        payload_prefix = '"payload":{"request_id":'
+        self.assertIn(payload_prefix, raw)
         ledger.write_text(
-            raw.replace('"payload":{}', f'"payload":{{"nested":{nested}}}', 1),
+            raw.replace(
+                payload_prefix,
+                '"payload":{"nested":' + nested + ',"request_id":',
+                1,
+            ),
             encoding="utf-8",
         )
 
