@@ -1,3 +1,9 @@
+## 2026-11-30 — Diffusers audit test lint correction
+
+- Reordered standard-library imports in `backend/tests/test_audit_diffusers_macos_wheelhouse.py`.
+- Combined the aggregate-entry-limit patch and expected exception assertion into one multi-context `with` statement, resolving the reported Ruff `I001` and `SIM117` findings.
+- Test-only commit: `9920de5be990af0b6d49da04b8d3601f42146110`. Developer-local revalidation remains pending; no lint PASS is claimed.
+
 ## 2026-11-30 — Diffusers macOS arm64 wheelhouse supply-chain audit tooling
 
 - Added an independent, non-installing target-host audit tool for the generated Diffusers CPython 3.14 wheelhouse.
