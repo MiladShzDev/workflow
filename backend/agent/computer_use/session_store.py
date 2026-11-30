@@ -7,8 +7,8 @@ import fcntl
 import json
 import os
 from pathlib import Path
-import threading
 import stat
+import threading
 from typing import Any, Iterator
 import uuid
 
@@ -152,16 +152,14 @@ class ComputerUseSessionStore:
         mode: int | None = None,
     ) -> tuple[int, int]:
         nofollow = getattr(os, "O_NOFOLLOW", None)
-        if nofollow is None:
-            raise RuntimeError("Session storage requires O_NOFOLLOW support")
+        directory_flag = getattr(os, "O_DIRECTORY", None)
+        if nofollow is None or directory_flag is None:
+            raise RuntimeError("Session storage requires O_NOFOLLOW and O_DIRECTORY support")
         try:
-            descriptor = os.open(
-                path,
-                os.O_RDONLY | nofollow | getattr(os, "O_DIRECTORY", 0),
-            )
+            descriptor = os.open(path, os.O_RDONLY | nofollow | directory_flag)
         except OSError as exc:
-            if exc.errno == errno.ELOOP:
-                raise ValueError(f"{label} must not be a symlink") from exc
+            if exc.errno in (errno.ELOOP, errno.ENOTDIR):
+                raise ValueError(f"{label} must be a real directory, not a symlink") from exc
             raise ValueError(f"{label} is unavailable") from exc
         try:
             metadata = os.fstat(descriptor)
@@ -178,16 +176,14 @@ class ComputerUseSessionStore:
         if expected is None:
             raise ValueError(f"{label} is not a registered Session directory")
         nofollow = getattr(os, "O_NOFOLLOW", None)
-        if nofollow is None:
-            raise RuntimeError("Session storage requires O_NOFOLLOW support")
+        directory_flag = getattr(os, "O_DIRECTORY", None)
+        if nofollow is None or directory_flag is None:
+            raise RuntimeError("Session storage requires O_NOFOLLOW and O_DIRECTORY support")
         try:
-            descriptor = os.open(
-                path,
-                os.O_RDONLY | nofollow | getattr(os, "O_DIRECTORY", 0),
-            )
+            descriptor = os.open(path, os.O_RDONLY | nofollow | directory_flag)
         except OSError as exc:
-            if exc.errno == errno.ELOOP:
-                raise ValueError(f"{label} must not be a symlink") from exc
+            if exc.errno in (errno.ELOOP, errno.ENOTDIR):
+                raise ValueError(f"{label} must be a real directory, not a symlink") from exc
             raise
         try:
             metadata = os.fstat(descriptor)
