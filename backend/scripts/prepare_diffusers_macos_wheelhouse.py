@@ -224,9 +224,16 @@ def _verify_wheel(path: Path, expected: dict[str, object]) -> int:
     try:
         with ZipFile(path) as archive:
             entries = archive.infolist()
+            # Wheels may bundle vendored distributions with their own nested
+            # dist-info trees (for example setuptools). The wheel's canonical
+            # metadata is the single dist-info/METADATA at archive root.
             metadata_files = [
                 info for info in entries
-                if info.filename.endswith(".dist-info/METADATA")
+                if (
+                    len(info.filename.split("/")) == 2
+                    and info.filename.split("/")[0].endswith(".dist-info")
+                    and info.filename.split("/")[1] == "METADATA"
+                )
             ]
             metadata_sizes = [
                 info.file_size for info in metadata_files[:5]
