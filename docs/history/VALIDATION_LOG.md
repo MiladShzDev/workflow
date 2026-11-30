@@ -1,3 +1,17 @@
+## 2026-11-30 — Local GGUF Computer Use tuning forwarding Flutter validation (PARTIAL PASS; ANALYZER INFORMATION DIAGNOSTICS)
+
+Developer-reported local execution from `desktop/` after `git pull --ff-only origin main` fast-forwarded the checkout from `dad652ae7` to `5b7079b9e`:
+
+- `flutter test test/native_inference_service_test.dart` — **PASS: 130 tests, 0 failures** (`00:17 +130: All tests passed!`).
+- `flutter analyze lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart` — completed and reported **86 info-level diagnostics**, all shown as style/lint suggestions (including `prefer_interpolation_to_compose_strings`, `use_null_aware_elements` and `curly_braces_in_flow_control_structures`). No warning- or error-level diagnostics appeared in the supplied output. This is **not a clean analyzer result**; the info diagnostics are not claimed as fixed or newly introduced by this change.
+- `git diff --check` — no diagnostics were printed after the analyzer output; recorded as **PASS (no whitespace errors reported)**.
+- The supplied output does not show a `dart format` invocation/result; formatter validation is **not claimed**.
+- Flutter dependency resolution completed and noted 22 packages with newer versions incompatible with the current dependency constraints.
+
+**Status: FOCUSED REGRESSION TEST PASS; ANALYZER HAS 86 INFO DIAGNOSTICS; FORMATTER NOT VERIFIED.** This validates the service test suite only. It does not prove that the Gemma 3 GGUF model now succeeds in a live Computer Use session or that `EMPTY_MODEL_RESPONSE` is resolved. Manual runtime verification with `gemma-3-4b-it-q4_0.gguf` and the selected Local AI Setup profile remains pending. The supplied pull output identifies checkout `5b7079b9e`; no more specific full local HEAD SHA was supplied.
+
+---
+
 ## 2026-11-30 — Tokenizers upstream license evidence follow-up
 
 Follow-up upstream license evidence: PyPI's tokenizers 0.23.3 release page declares Apache Software License and reports full provenance for all 24 release files; the upstream huggingface/tokenizers repository identifies Apache-2.0. The supplied wheel SPDX dump shows no bundled license file and no License / License-Expression value, but it did not print the recorded license_classifiers field. Therefore this is a missing wheel-local license-text / SBOM-metadata reconciliation item, not evidence that the project has no license. Verify the wheel's license_classifiers and retain the exact upstream v0.23.3 LICENSE text in the release notice inventory. References: https://pypi.org/project/tokenizers/0.23.3/ and https://github.com/huggingface/tokenizers/blob/main/LICENSE. PyPI's metadata does not by itself prove the wheel archive contains the license text.
