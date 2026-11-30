@@ -23,7 +23,6 @@ from agent.providers.registry import ProviderRegistry as DefinitionRegistry
 from agent.response.pipeline import ResponsePipeline
 from agent.router.provider_registry import get_provider
 
-
 _runtime_provider_manager = None
 _runtime_definition_registry: DefinitionRegistry | None = None
 _runtime_credential_resolver: ProviderCredentialResolver | None = None
