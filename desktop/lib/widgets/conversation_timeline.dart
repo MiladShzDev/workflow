@@ -285,18 +285,18 @@ class ConversationTimeline extends StatelessWidget {
               duration: const Duration(milliseconds: 420),
               switchInCurve: Curves.easeOutCubic,
               switchOutCurve: Curves.easeInCubic,
-              child: Center(
+              child: Align(
+                alignment: isRightToLeftConversation
+                    ? Alignment.centerRight
+                    : Alignment.centerLeft,
                 key: ValueKey<String>(
-                  'image-generation-placeholder-center-${imageGenerationRequestId ?? 'active'}',
+                  'image-generation-placeholder-align-${imageGenerationRequestId ?? 'active'}',
                 ),
-                child: Transform.translate(
-                  offset: const Offset(7, 0),
-                  child: _ImageGenerationPlaceholder(
-                    key: ValueKey<String>(
-                      'image-generation-placeholder-${imageGenerationRequestId ?? 'active'}',
-                    ),
-                    progressPercent: imageGenerationProgressPercent ?? 0,
+                child: _ImageGenerationPlaceholder(
+                  key: ValueKey<String>(
+                    'image-generation-placeholder-${imageGenerationRequestId ?? 'active'}',
                   ),
+                  progressPercent: imageGenerationProgressPercent ?? 0,
                 ),
               ),
             );
@@ -791,10 +791,10 @@ class _ImageGenerationDotMatrixPainter extends CustomPainter {
     final bottom = size.height * 0.955;
     final spacingX = (right - left) / (columns - 1);
     final spacingY = (bottom - top) / (rows - 1);
-    final upperCenterX = 0.25 + 0.07 * math.sin(phase * 0.7);
-    final upperCenterY = 0.28 + 0.035 * math.cos(phase * 0.55);
-    final lowerCenterX = 0.67 + 0.055 * math.cos(phase * 0.62);
-    final lowerCenterY = 0.64 + 0.045 * math.sin(phase * 0.48);
+    final upperCenterX = 0.27 + 0.15 * math.sin(phase * 0.85);
+    final upperCenterY = 0.29 + 0.10 * math.cos(phase * 0.72);
+    final lowerCenterX = 0.68 + 0.13 * math.cos(phase * 0.78);
+    final lowerCenterY = 0.65 + 0.11 * math.sin(phase * 0.68);
     final paint = Paint();
 
     for (var row = 0; row < rows; row++) {
@@ -806,17 +806,20 @@ class _ImageGenerationDotMatrixPainter extends CustomPainter {
         final lowerDistance = math.pow((nx - lowerCenterX) / 0.34, 2) +
             math.pow((ny - lowerCenterY) / 0.30, 2);
         final diagonal = ny -
-            (0.20 + nx * 0.54 + 0.045 * math.sin(nx * 8 + phase));
-        final ridge = math.exp(-math.pow(diagonal / 0.18, 2)) * 0.42;
-        final upper = math.exp(-upperDistance * 1.65);
-        final lower = math.exp(-lowerDistance * 1.75);
+            (0.20 +
+                nx * 0.54 +
+                0.11 * math.sin(nx * 7.5 - phase * 1.45 + ny * 1.8));
+        final ridge = math.exp(-math.pow(diagonal / 0.17, 2)) * 0.58;
+        final upper = math.exp(-upperDistance * 1.8);
+        final lower = math.exp(-lowerDistance * 1.9);
         final intensity = math.max(upper, math.max(lower, ridge));
-        final ripple = 0.08 *
-            (0.5 + 0.5 * math.sin(nx * 10 + ny * 7 - phase * 1.2));
+        final ripple = 0.20 *
+            (0.5 +
+                0.5 * math.sin(nx * 13 + ny * 9 - phase * 2.1));
         final strength = (intensity + ripple).clamp(0.0, 1.0).toDouble();
-        final radius = (0.65 + strength * 1.55).toDouble();
+        final radius = (0.55 + strength * 1.95).toDouble();
         paint.color = dotColor.withValues(
-          alpha: (0.10 + strength * 0.82).clamp(0.0, 1.0).toDouble(),
+          alpha: (0.08 + strength * 0.90).clamp(0.0, 1.0).toDouble(),
         );
         canvas.drawCircle(
           Offset(left + column * spacingX, top + row * spacingY),
