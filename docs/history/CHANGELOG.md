@@ -1,4 +1,9 @@
-## 2026-11-30 — Diffusers macOS Desktop review target (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-30 — Diffusers macOS Desktop target review gate validation PASS
+
+- Developer-reported Desktop validation passed after fast-forward pull: target-policy Flutter tests **4/4 PASS**, targeted Flutter analyze **No issues found**, and `git diff --check` clean.
+- Dart format was not run and was not required for this validation checkpoint.
+- Together with the previously recorded Backend 70/70 tests, Ruff and compileall, the Backend + Desktop source-validation slice is PASS.
+- Signed wheelhouse admission, offline installation, activation/readiness, MPS inference, CogVideoX execution and Chat delivery remain unvalidated.
 
 - Fixed both Desktop host-target gates: the standalone Diffusers review affordance and the post-review signed-candidate filter, which previously admitted only Linux x86_64 CUDA despite Backend support for Apple Silicon Metal.
 - Centralized exact target eligibility and now admit Linux x86_64 CUDA plus macOS arm64 Metal; Intel macOS, CPU fallback, Linux CPU, Windows and malformed targets remain rejected.
