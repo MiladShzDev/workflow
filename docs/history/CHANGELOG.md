@@ -1,3 +1,12 @@
+## 2026-11-30 — ADR-080 CU-E atomic feedback Worker admission
+
+- Added RequestStateManager.run_computer_use_feedback_dispatch_admission() to validate the exact queued feedback claim and register a Worker task under the Request admission/cancellation lock.
+- Changed RequestWorker.submit(already_queued=True) to use this atomic boundary instead of a separate get() followed by task registration.
+- Added regression source for cancellation-lock exclusion, mismatched digest rejection and immediate cancellation after registration.
+- Validation: NOT RUN by explicit instruction. No PASS claimed; CU-E remains PARTIAL.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E startup recovery snapshot isolation
 
 - Added lock-consistent, deep-copied `RequestStateManager.snapshot_requests(status=...)`; synchronized `get` and `list_requests` reads with the existing Request admission/cancellation lock.
