@@ -1,24 +1,15 @@
-## 2026-11-30 — Diffusers Desktop macOS target review gate (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-11-30 — Diffusers Desktop macOS target review gate LOCAL VALIDATION PASS
 
-A follow-up repository review found that Backend candidate eligibility accepted `darwin/arm64/metal/macos-arm64`, but `NativeInferenceScreen._standaloneReviewRuntimeIds()` still exposed the Diffusers standalone review only for Linux x86_64 CUDA. This prevented the macOS UI from reaching the already-implemented Backend candidate review.
+Developer-reported local validation after `git pull --ff-only origin main` (pull completed as a fast-forward):
 
-The Desktop gate now delegates to a pure host-target policy that accepts exactly:
-- `linux/x86_64/cuda/generic`
-- `darwin/arm64/metal/macos-arm64`
+- `flutter test test/services/runtime_install_target_policy_test.dart` — **PASS: 4 tests**.
+- `flutter analyze lib/screens/native_inference_screen.dart lib/services/runtime_install_target_policy.dart test/services/runtime_install_target_policy_test.dart` — **PASS: No issues found**.
+- `git diff --check` — **PASS: no diagnostics**.
+- Dart format was intentionally not run; it was not needed for this validation checkpoint.
 
-Intel macOS, macOS CPU/generic, Linux CPU, Windows and malformed targets remain rejected. Added focused policy tests for both admitted tuples and the negative cases. The review affordance and the post-review candidate filter now both recognize the same two exact target tuples. Candidate matching remains restricted to installable `signed_manifest_v2` Diffusers packages; Backend signed-candidate validation, explicit consent, offline installation and inactive Registry publication remain authoritative. The UI status message names the resolved host target.
+This validates the Desktop Diffusers target policy, including Linux x86_64 CUDA and macOS arm64 Metal host/manifest tuple acceptance, with Intel macOS, CPU fallback, Linux CPU, Windows and malformed targets rejected. Combined with the separately recorded 70 passing Backend tests, targeted Ruff and compileall, the Backend + Desktop source-validation slice is PASS.
 
-Commits: initial affordance/policy/tests `dc75f64d145f55443f806621885af6d2e456b0a7`, `08f87fd0451735c1a21d710e42ded1df7c50fec3`, `e8a848b4f402e9240e12afd843affcb0355cb29e`; candidate-filter/map-shape follow-up `28ff7023a5c9de6e96958665449e325aa4e78604`, `e54bbf9a579dced0cae187c1dbee3f94e9c42f1e`, `d6219dec72b6147cab01233d021a461e3a4a625f`; test formatting `135cdc99ce446fb4c1d675cc2d7cc8cde590c5b3`.
-
-Developer-local validation from `desktop/` is pending. Run:
-
-```bash
-flutter test test/services/runtime_install_target_policy_test.dart
-dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/services/runtime_install_target_policy.dart test/services/runtime_install_target_policy_test.dart
-flutter analyze lib/screens/native_inference_screen.dart lib/services/runtime_install_target_policy.dart test/services/runtime_install_target_policy_test.dart
-```
-
-Then run `git diff --check` from the repository root. No UI validation PASS or actual package installation is claimed.
+This does not validate the actual signed Diffusers wheelhouse, offline package installation, runtime activation/readiness, MPS inference, CogVideoX generation or Chat delivery. Those remain release/runtime gates.
 
 ## 2026-11-30 — VG-01.2 Diffusers macOS arm64 package-target local validation PASS
 
