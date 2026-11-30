@@ -5,19 +5,10 @@ import uuid
 from datetime import datetime, timedelta
 from typing import Any
 
-from agent.workspace import WorkspaceManager
-from agent.orchestrator import Orchestrator
-from agent.planner.planner import ActionPlanner
-from agent.execution.request_worker import RequestWorker
-from agent.context.project_context import ProjectContext
-from agent.core.request_state import RequestStateManager
-from agent.storage.history_metadata_store import HistoryMetadataStore
-from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
-from agent.project.project_mission_initialization import ProjectMissionInitializationBoundary
-from agent.project.project_control_plane_materializer import ProjectControlPlaneMaterializer
-from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
-from agent.execution.coding_task_decomposer import CodingTaskDecomposer
-from agent.storage.conversation_store import ConversationStore
+from agent.computer_use.operation_feedback import (
+    validate_approval_rejection_feedback,
+    validate_operation_feedback,
+)
 from agent.computer_use.session_domain import (
     SESSION_MAX_LIFETIME_SECONDS,
     SESSION_RESOURCE_BUDGET,
@@ -28,12 +19,29 @@ from agent.computer_use.session_domain import (
     parse_utc,
     utc_now,
 )
-from agent.computer_use.operation_feedback import (
-    validate_approval_rejection_feedback,
-    validate_operation_feedback,
-)
 from agent.computer_use.session_lifecycle import assert_request_session_binding
 from agent.computer_use.session_store import ComputerUseSessionStore
+from agent.context.project_context import ProjectContext
+from agent.core.request_state import RequestStateManager
+from agent.execution.coding_task_decomposer import CodingTaskDecomposer
+from agent.execution.request_worker import RequestWorker
+from agent.orchestrator import Orchestrator
+from agent.planner.planner import ActionPlanner
+from agent.project.project_control_plane_materializer import (
+    ProjectControlPlaneMaterializer,
+)
+from agent.project.project_mission_initialization import (
+    ProjectMissionInitializationBoundary,
+)
+from agent.runtime.application_intent_integration import (
+    ApplicationIntentIntegrationBoundary,
+)
+from agent.runtime.project_execution_application import (
+    ProjectExecutionApplicationBoundary,
+)
+from agent.storage.conversation_store import ConversationStore
+from agent.storage.history_metadata_store import HistoryMetadataStore
+from agent.workspace import WorkspaceManager
 
 
 class TaskRunner:
@@ -1082,8 +1090,11 @@ class TaskRunner:
                 self.project_control_plane_materializer.set_lifecycle_status(project_id, "building")
                 def report_resume_progress(task_id: str, label: str, active: bool) -> None:
                     is_verification = label.endswith("در حال بررسی نتیجه...") or "project_verification" in task_id.casefold()
-                    if active and is_verification:
-                        if self.project_control_plane_materializer.lifecycle_status(project_id) == "building":
+                    if (
+                        active
+                        and is_verification
+                        and self.project_control_plane_materializer.lifecycle_status(project_id) == "building"
+                    ):
                             self.project_control_plane_materializer.set_lifecycle_status(project_id, "verifying")
                     self._set_progress(request_id, task_id, label, active=active)
 
