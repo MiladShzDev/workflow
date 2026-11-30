@@ -190,7 +190,7 @@ class PrepareDiffusersMacosWheelhouseTests(unittest.TestCase):
             def fake_run(arguments):
                 self.assertIn("export_to_video", arguments[2])
                 Path(arguments[-1]).write_bytes(
-                    b"\\x00\\x00\\x00\\x18ftypmp42\\x00\\x00\\x00\\x00"
+                    b"\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00"
                 )
                 return ""
             with patch(
