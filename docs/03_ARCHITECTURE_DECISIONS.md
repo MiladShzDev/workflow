@@ -5036,3 +5036,13 @@ Source commits: 121b1bf0dba30fba9981e85c85b34935a91f61fc, 333a4b87981250cb9b5150
 **Consequences:** A stale Session, changed destination, cancelled/terminal Request or elapsed Request deadline fails closed. The lease remains descriptive and in-memory. No concrete remote discovery adapter, production RequestWorker/ProviderBridge context wiring, Tool dispatch, Operation or Action authority is added.
 
 **Status:** Source and regression code committed; validation NOT RUN by explicit request. No PASS is claimed.
+
+## 2026-11-30 — ADR-080 CU-B selected Chat specialty eligibility
+
+The trusted capability-profile resolver now requires the exact enabled API/Local Provider definition bound to the Session to declare either `chat` or `text-generation` before it can receive a Computer Use Tool profile. This aligns CU-B eligibility with the existing Add Model **Text & conversation** specialty and prevents a Coding-only, Research-only, Vision-only or otherwise non-chat Provider from entering the text Tool transport path merely because its protocol adapter is configured.
+
+Specialty metadata is an eligibility signal only. It does **not** establish Tool Calling support, select a Tool adapter, expand the Backend Tool Schema Registry or grant execution authority. The adapter remains an explicit trusted Provider configuration value from the closed OpenAI Chat Completions / Ollama Chat pair catalogue. Provider wire declarations remain untrusted and are intersected with the Backend-owned schema ceiling. Tool admission remains separate from dispatch, Operation/Action authorization and Workspace access.
+
+Regression source adds negative cases for empty, Coding-only and Research-only capability declarations. Validation was NOT RUN by explicit request; no PASS is claimed.
+
+**Status:** Source and regression code committed; validation NOT RUN by explicit request.
