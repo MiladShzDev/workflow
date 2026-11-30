@@ -43,7 +43,9 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             return_value={"success": True, "status": "queued"},
         )
 
-    def _expired_feedback_context(self, *, active_operation_id=None, session_status="feedback"):
+    def _expired_feedback_context(
+        self, *, active_operation_id=None, session_status="feedback", iteration_number=20,
+    ):
         state = {
             "request_id": self.request_id,
             "status": "awaiting_computer_use",
@@ -66,7 +68,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             "provider_fingerprint": "f" * 64,
             "deadline_at": "2000-01-01T00:00:00+00:00",
             "status": session_status,
-            "iteration_number": 20,
+            "iteration_number": iteration_number,
             "resource_budget": dict(SESSION_RESOURCE_BUDGET),
             "active_operation_id": active_operation_id,
             "active_iteration_id": None,
@@ -164,6 +166,26 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         )
         self.request_worker.submit.assert_not_called()
         self.request_manager.prepare_computer_use_feedback.assert_not_called()
+
+    async def test_allows_feedback_continuation_at_last_available_iteration(self):
+        self._expired_feedback_context(iteration_number=19)
+        self.request_manager.get.return_value["deadline_at"] = "2099-01-01T00:00:00+00:00"
+        self.session_store.find_by_request.return_value["deadline_at"] = "2099-01-01T00:00:00+00:00"
+        self.request_manager.prepare_computer_use_feedback.return_value = True
+        self.request_worker.submit = AsyncMock(return_value=True)
+        self.runner._coding_task_decomposer.decompose = Mock(return_value=None)
+
+        with (
+            patch("agent.task_runner.assert_request_session_binding"),
+            patch("agent.task_runner.validate_operation_feedback"),
+        ):
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(result["status"], "queued")
+        self.request_worker.submit.assert_awaited_once()
+        self.request_manager.set_response.assert_not_called()
 
     async def test_rejects_malformed_session_resource_budget_before_claim(self):
         self._expired_feedback_context()
