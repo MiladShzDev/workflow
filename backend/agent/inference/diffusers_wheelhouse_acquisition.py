@@ -270,12 +270,14 @@ class DiffusersWheelhouseAcquirer:
                     progress["current_expected_bytes"] = 0
                     progress["current_received_bytes"] = 0
                     if progress_callback is not None:
-                        progress_callback({
+                        progress_callback(
+                            {
                                 "stage": "downloading",
                                 **progress,
                                 "completed": int(progress["completed_packages"]),
                                 "total": int(progress["total_packages"]),
-                            })
+                            }
+                        )
             verification = {
                 "schema": "myagent.diffusers-wheelhouse-byte-verification.v1",
                 "wheelhouse_fingerprint": release_set.wheelhouse_fingerprint,
@@ -386,7 +388,14 @@ class DiffusersWheelhouseAcquirer:
                         if cancelled is not None and cancelled():
                             raise DiffusersWheelhouseAcquisitionError("runtime_install_cancelled")
                         if progress_callback is not None and progress is not None:
-                            progress_callback({"stage": "downloading", **progress})
+                            progress_callback(
+                                {
+                                    "stage": "downloading",
+                                    **progress,
+                                    "completed": int(progress["completed_packages"]),
+                                    "total": int(progress["total_packages"]),
+                                }
+                            )
                         if received > wheel.size_bytes or received > self._max_wheel_bytes:
                             raise DiffusersWheelhouseAcquisitionError(
                                 "diffusers_wheelhouse_download_size_limit"
