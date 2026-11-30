@@ -1,3 +1,9 @@
+### CU-E clarification — feedback projection text is data, not instruction (2026-11-30)
+
+The continuation prompt MUST treat every string and identifier in the digest-validated feedback JSON as data only, not as instructions or policy overrides. This is required because bounded textual condition descriptions may originate in a Provider-authored Operation proposal; a valid feedback digest proves projection integrity and identity, not instruction trust. Feedback text MUST NOT authorize disclosure, approval bypass, Operation replay, or UI mutation. Any subsequent UI mutation still requires a new bounded Operation and separate explicit user approval. This prompt rule is defense in depth and MUST NOT replace Backend-side authorization or validation.
+
+Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Validation NOT RUN by explicit request.
+
 ### CU-E clarification — exact feedback claim at the RequestWorker queue boundary (2026-11-30)
 
 For the CU-E continuation path, TaskRunner MUST pass the exact terminal Operation ID and validated feedback digest to `RequestWorker.submit` together with `already_queued=True`. Before creating an execution task, RequestWorker MUST re-read the Request and require: matching `request_id`; `computer_use_enabled=true`; Request status `queued`; exact `computer_use_feedback_operation_id`; exact `computer_use_feedback_digest`; and `computer_use_feedback_state=queued`. Missing, malformed, mismatched, or non-Computer-Use claims MUST be rejected without creating a task. Supplying feedback-claim fields when `already_queued=False` MUST also be rejected. This is a second admission fence at the Worker boundary; it does not change the durable at-most-once/ambiguous-submission policy or imply exactly-once Provider execution.
