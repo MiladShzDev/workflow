@@ -333,6 +333,30 @@ class NaturalLanguageIntentResolver:
                 raise ValueError("provider returned an invalid request classification")
             return resolved
         payload = await classifier(text=normalized, request_id=request_id)
+        # Correlate the Provider transport envelope without recording prompts,
+        # response text, credentials, or arbitrary Provider-controlled values.
+        if isinstance(payload, dict):
+            raw_response = payload.get("response")
+            response_type = type(raw_response).__name__
+            response_length = len(raw_response) if isinstance(raw_response, str) else None
+            response_keys = sorted(str(key) for key in raw_response) if isinstance(raw_response, dict) else []
+            envelope_keys = sorted(str(key) for key in payload.keys())
+            _logger.info(
+                "SEMANTIC_CLASSIFICATION_PROVIDER_RETURN request_id=%s payload_type=dict envelope_keys=%s success=%s response_type=%s response_length=%s response_keys=%s",
+                request_id,
+                envelope_keys,
+                payload.get("success") if isinstance(payload.get("success"), bool) else "invalid_or_missing",
+                response_type,
+                response_length if response_length is not None else "na",
+                response_keys,
+            )
+        else:
+            _logger.info(
+                "SEMANTIC_CLASSIFICATION_PROVIDER_RETURN request_id=%s payload_type=%s response_length=%s",
+                request_id,
+                type(payload).__name__,
+                len(payload) if isinstance(payload, str) else "na",
+            )
         data = self._unwrap_provider_payload(payload)
         if not isinstance(data, dict):
             envelope = payload if isinstance(payload, dict) else {}
