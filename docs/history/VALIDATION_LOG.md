@@ -1,3 +1,27 @@
+## 2026-11-30 — Diffusers managed offline install smoke focused validation (PASS; DEVELOPER-REPORTED)
+
+Developer-reported local macOS validation from `backend/` on the developer's current checkout:
+
+```bash
+.venv/bin/python -m pytest -q tests/test_runtime_python_wheelhouse_installer.py
+```
+
+**Result:** `10 passed in 0.13s`.
+
+```bash
+.venv/bin/ruff check agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_python_wheelhouse_installer.py
+```
+
+**Result:** `All checks passed!`.
+
+Targeted `compileall` for `agent/inference/runtime_manifest_v2_installer.py` and `tests/test_runtime_python_wheelhouse_installer.py` completed with no diagnostics. Repository-root `git diff --check` also completed with no diagnostics.
+
+**Status:** Focused Diffusers installer regression tests, targeted Ruff, compileall and whitespace validation **PASS**, based on the developer-supplied terminal output. This is not a repository-wide test/lint result and does not establish a signed/installable Diffusers candidate, wheelhouse supply-chain approval, actual offline installation on the target host, CogVideoX MPS inference or model/video generation.
+
+Evidence provenance: exact commands and output supplied by the developer in the project conversation; the assistant did not execute local validation. The exact local checkout SHA was not included in the supplied output.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B RequestWorker Provider-turn lifecycle integration (VALIDATION DEFERRED BY REQUEST)
 
 **Scope:** `backend/agent/computer_use/provider_tool_interaction_lifecycle.py`, `backend/agent/execution/request_worker.py`, `backend/core/agent_container.py`, `backend/tests/test_provider_tool_interaction_lifecycle.py`.
