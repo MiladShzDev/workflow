@@ -1,3 +1,23 @@
+## 2026-11-30 — Diffusers standalone signed-candidate review isolation (LOCAL VALIDATION PENDING)
+
+**Scope:** `backend/agent/inference/runtime_consent_provider.py`, `backend/tests/test_runtime_consent_provider.py`, and `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`.
+
+**Implementation:** The Diffusers card review now calls only the trusted signed-catalog resolver and returns only Diffusers candidates. It does not perform unrelated PyPI or GitHub release discovery. Regression tests cover the signed-only resolver path and fail-closed behavior when the signed catalog is unavailable.
+
+**Commands required on the developer Mac (from `backend/`):**
+```bash
+.venv/bin/python -m unittest tests.test_runtime_consent_provider -v
+.venv/bin/ruff check agent/inference/runtime_consent_provider.py tests/test_runtime_consent_provider.py
+.venv/bin/python -m compileall -q agent/inference/runtime_consent_provider.py tests/test_runtime_consent_provider.py
+git diff --check
+```
+
+**Result:** NOT RUN in this source-edit session. No PASS is claimed. Full local acceptance still requires the exact signed Diffusers release artifact and packaged trust/replay configuration, followed by an actual Review → consent → download → verify → offline install → inactive Registry test on the supported host.
+
+Source commit: `74c50f9360d6d480de058007052e443cc6571cc8`. Regression commit: `cdb97355fb6bf701e7be9731a22dee9a1e3c8dc3`.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B Chat specialty eligibility gate (VALIDATION NOT RUN)
 
 - Source: `backend/agent/computer_use/provider_tool_capability_profile_resolver.py` — `702d68abe24bfda9187d710a50b92d386758ea06`.
