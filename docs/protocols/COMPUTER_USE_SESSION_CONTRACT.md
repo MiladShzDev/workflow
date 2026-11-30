@@ -763,3 +763,12 @@ Added ProviderToolDiscoveryAdapterRegistry and ProviderToolCapabilityNegotiation
 The lease is descriptive and in-memory. No concrete remote OpenAI/Ollama discovery implementation, production AgentContainer/RequestWorker/ProviderBridge wiring, negotiated Provider request, Tool dispatch, Operation creation, Action authorization or Workspace access is added. Regression source is committed. Validation: NOT RUN by explicit request; no PASS is claimed.
 
 Source commits: 121b1bf0dba30fba9981e85c85b34935a91f61fc, 333a4b87981250cb9b5150c77f55607332d0c2ae, d8d4243fcad1c4b4d19cff232c608b4e4beb21bc, caf1c19a5c766eba9dd08bd1b3b3b1ab28f4bf0d. Regression source commit: 46af5150540fc9431a63cd043de1074d11ae8f6d.
+
+
+## 2026-11-30 — ADR-080 CU-B Request-fenced capability lease completion
+
+Capability discovery now checks the exact owning Request through RequestStateManager before the asynchronous handshake and again after it completes. Both checks use the immutable Request/Conversation/Provider/Model/fingerprint binding and the serialized Request cancellation/deadline fence. After discovery, Backend re-reads the durable Session and validates the exact Session-bound lease while the Request fence is held. Provider/network I/O is never performed while holding that lock.
+
+This is a source-level hardening of lease publication only. It does not add concrete remote discovery adapters or production RequestWorker/ProviderBridge context wiring, and does not dispatch Tools, create Operations, authorize Actions or access Workspace. Regression source covers cancellation during discovery. Validation: NOT RUN by explicit request; no PASS is claimed.
+
+Source: `backend/agent/computer_use/provider_tool_capability_negotiation.py`; regression source: `backend/tests/test_provider_tool_capability_negotiation.py`.
