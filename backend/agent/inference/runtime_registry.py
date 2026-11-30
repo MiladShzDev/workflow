@@ -114,6 +114,7 @@ class RuntimeRecord:
             allowed_targets = {
                 "openvino": PlatformTarget("darwin", "arm64", "cpu", "macos-arm64"),
                 "mlx-lm": PlatformTarget("darwin", "arm64", "metal", "macos-arm64"),
+                "diffusers": PlatformTarget("darwin", "arm64", "metal", "macos-arm64"),
             }
             if (
                 self.runtime_id not in allowed_targets
