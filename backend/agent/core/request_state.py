@@ -1135,10 +1135,27 @@ class RequestStateManager:
         )
 
     def get(self, request_id: str):
-        state = self.requests.get(request_id)
-        if state is None:
-            return None
-        return deepcopy(state)
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if state is None:
+                return None
+            return deepcopy(state)
+
+    def snapshot_requests(
+        self,
+        *,
+        status: str | None = None,
+    ) -> list[dict[str, Any]]:
+        """Return one isolated, lock-consistent snapshot of persisted Request state."""
+        if status is not None and status not in self.ALLOWED_TRANSITIONS:
+            raise ValueError(f"Unknown request status: {status}")
+        with self._computer_use_admission_lock:
+            snapshots = [
+                request
+                for request in self.requests.values()
+                if status is None or request.get("status") == status
+            ]
+            return deepcopy(snapshots)
 
     def list_requests(
         self,
@@ -1153,16 +1170,17 @@ class RequestStateManager:
         if status is not None and status not in self.ALLOWED_TRANSITIONS:
             raise ValueError(f"Unknown request status: {status}")
 
-        requests = [
-            request
-            for request in self.requests.values()
-            if status is None or request.get("status") == status
-        ]
-        requests.sort(
-            key=lambda request: request.get("created_at", ""),
-            reverse=True,
-        )
-        return deepcopy(requests[offset : offset + limit])
+        with self._computer_use_admission_lock:
+            requests = [
+                request
+                for request in self.requests.values()
+                if status is None or request.get("status") == status
+            ]
+            requests.sort(
+                key=lambda request: request.get("created_at", ""),
+                reverse=True,
+            )
+            return deepcopy(requests[offset : offset + limit])
 
     def retry_terminal_cleanup(self) -> int:
         """Retry terminal cleanup callbacks that failed earlier in this process."""
