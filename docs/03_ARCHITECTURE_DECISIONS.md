@@ -5125,3 +5125,15 @@ Specialty metadata is an eligibility signal only. It does **not** establish Tool
 Regression source adds negative cases for empty, Coding-only and Research-only capability declarations. Validation was NOT RUN by explicit request; no PASS is claimed.
 
 **Status:** Source and regression code committed; validation NOT RUN by explicit request.
+
+## ADR-081 — Provider output-only request contract (2026-11-30)
+
+**Decision:** Web/Cloud Providers do not classify original user requests. Generic requests bypass Provider-backed semantic admission and continue unchanged through the local request path. Explicit local project prefixes retain the existing deterministic local admission behavior. Every text request sent through ProviderBridge is wrapped in a single output-only instruction contract that requires the requested artifact/answer only, forbids unsolicited prefaces/conclusions/follow-up offers, and follows explicit user output formats. Internal lifecycle metadata remains transport-only and is not interpolated into prompt text.
+
+**Context:** The former Provider-first admission flow sent user prompts to a Provider for CHAT/QUESTION/TASK/PROJECT classification and then issued a separate request. ProviderBridge also included the interaction kind in the response prompt and carried broad media-oriented instructions that could lead to unnecessary commentary.
+
+**Rationale:** Request classification is not a Provider responsibility. A single deterministic output contract reduces extra prose and keeps the original user request authoritative. Explicitly requested explanations remain valid output; the contract suppresses only unsolicited explanation.
+
+**Consequences:** Generic requests no longer depend on Provider classifier confidence or classification retries. Response/action parsing and the ActionProtocol → ActionValidator → ActionExecutor security boundary remain in place. Local validation and live WebView E2E are required before acceptance.
+
+**Status:** IMPLEMENTED IN SOURCE / NOT LOCALLY VALIDATED.
