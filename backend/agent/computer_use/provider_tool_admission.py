@@ -141,8 +141,6 @@ class ProviderToolAdmissionService:
         session = self._session_store.get(call.session_id)
         if session is None:
             raise ProviderToolAdmissionError("Provider Tool Session does not exist")
-        if capabilities.session_id != call.session_id:
-            raise ProviderToolAdmissionError("Negotiated capabilities belong to another Session")
         try:
             capabilities.assert_current_session(session)
         except ProviderToolAdapterError as exc:
