@@ -7,7 +7,6 @@ explicitly injected trusted handler. Unknown outcomes are non-retryable.
 from __future__ import annotations
 
 import hashlib
-import json
 from dataclasses import dataclass
 from typing import Any, Callable, Mapping
 
@@ -17,8 +16,9 @@ from agent.computer_use.provider_tool_contract import (
     ProviderToolCall,
     ProviderToolResult,
 )
-from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
 from agent.computer_use.operation_coordinator import OperationCoordinator
+from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
+from agent.computer_use.session_domain import canonical_json
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.core.request_state import RequestStateManager
 
@@ -144,13 +144,11 @@ class TrustedProviderToolConsumer:
             self._reject_if_still_active(call)
             return self._result(call, "rejected", {"error_code": "tool_call_rejected"})
         except Exception:
-            # An unexpected handler failure may have occurred after a read/capture
-            # boundary began. Clear only the exact Tool Call slot; never replay it.
+            # Trusted handlers are observation/proposal-only and cannot dispatch
+            # Actions. Reject the call and clear its exact slot; no Action outcome
+            # is represented as unknown or as independently verified success.
             self._reject_if_still_active(call)
-            return self._result(
-                call, "unknown", {"error_code": "tool_outcome_unknown"},
-                retryable=False, reconciliation=True,
-            )
+            return self._result(call, "rejected", {"error_code": "tool_handler_failed"})
 
     def _reject_if_still_active(self, call: ProviderToolCall) -> None:
         try:
