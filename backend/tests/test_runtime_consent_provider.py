@@ -173,6 +173,85 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
         self.assertEqual(current, reviewed)
         self.assertIsNone(changed)
 
+    def test_diffusers_card_review_uses_only_signed_manifest_candidates(self):
+        provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
+        diffusers_review = SimpleNamespace(
+            identity=SimpleNamespace(runtime_id="diffusers")
+        )
+        unrelated_review = SimpleNamespace(
+            identity=SimpleNamespace(runtime_id="openvino")
+        )
+
+        async def exercise():
+            with (
+                patch.object(
+                    provider,
+                    "_resolve_reviews",
+                    return_value=(diffusers_review, unrelated_review),
+                ) as signed_resolver,
+                patch.object(
+                    provider,
+                    "_resolve_openvino_direct_review",
+                    new=AsyncMock(return_value=None),
+                ) as openvino_resolver,
+                patch.object(
+                    provider,
+                    "_resolve_mlx_lm_direct_review",
+                    new=AsyncMock(return_value=None),
+                ) as mlx_resolver,
+                patch.object(
+                    provider,
+                    "_resolve_llama_cpp_direct_review",
+                    new=AsyncMock(return_value=None),
+                ) as llama_resolver,
+            ):
+                reviews = await provider.list_reviews_for_runtime("diffusers")
+
+            signed_resolver.assert_called_once_with()
+            openvino_resolver.assert_not_awaited()
+            mlx_resolver.assert_not_awaited()
+            llama_resolver.assert_not_awaited()
+            return reviews
+
+        self.assertEqual(asyncio.run(exercise()), (diffusers_review,))
+
+    def test_diffusers_card_review_fails_closed_when_signed_catalog_unavailable(self):
+        provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
+
+        async def exercise():
+            with (
+                patch.object(
+                    provider,
+                    "_resolve_reviews",
+                    side_effect=RuntimeConsentCandidateProviderError(
+                        "runtime_acquisition_config_unavailable"
+                    ),
+                ),
+                patch.object(
+                    provider,
+                    "_resolve_openvino_direct_review",
+                    new=AsyncMock(return_value=None),
+                ) as openvino_resolver,
+                patch.object(
+                    provider,
+                    "_resolve_mlx_lm_direct_review",
+                    new=AsyncMock(return_value=None),
+                ) as mlx_resolver,
+                patch.object(
+                    provider,
+                    "_resolve_llama_cpp_direct_review",
+                    new=AsyncMock(return_value=None),
+                ) as llama_resolver,
+            ):
+                reviews = await provider.list_reviews_for_runtime("diffusers")
+
+            openvino_resolver.assert_not_awaited()
+            mlx_resolver.assert_not_awaited()
+            llama_resolver.assert_not_awaited()
+            return reviews
+
+        self.assertEqual(asyncio.run(exercise()), ())
+
     def test_llama_cpp_card_review_skips_unrelated_upstream_resolvers(self):
         provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
         signed = object()
