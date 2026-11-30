@@ -20,6 +20,7 @@ from agent.execution.coding_task_decomposer import CodingTaskDecomposer
 from agent.storage.conversation_store import ConversationStore
 from agent.computer_use.session_domain import (
     SESSION_MAX_LIFETIME_SECONDS,
+    SESSION_RESOURCE_BUDGET,
     build_policy_fingerprint,
     build_task_postcondition_manifest,
     create_session_snapshot,
@@ -221,6 +222,40 @@ class TaskRunner:
                 operation_id,
             )
             return {"success": False, "status": "feedback_deadline_elapsed", "request_terminalized": True}
+
+        resource_budget = session.get("resource_budget")
+        iteration_number = session.get("iteration_number")
+        if (
+            resource_budget != SESSION_RESOURCE_BUDGET
+            or type(iteration_number) is not int
+            or iteration_number < 0
+        ):
+            return {"success": False, "status": "feedback_session_budget_invalid"}
+        if iteration_number >= resource_budget["max_iterations"]:
+            # Do not enqueue a continuation that cannot open another bounded
+            # Session iteration. Close only the exact, already-verified Operation.
+            if not self.request_manager.release_operation_scope(request_id, operation_id):
+                return {"success": False, "status": "feedback_operation_scope_release_rejected"}
+            if not self.request_manager.set_response(
+                request_id,
+                {
+                    "success": False,
+                    "status": "failed",
+                    "reason": "computer_use_iteration_budget_exhausted",
+                },
+            ):
+                return {"success": False, "status": "feedback_budget_terminalization_rejected"}
+            self._logger.info(
+                "Computer Use iteration budget exhausted; Request terminalized request_id=%s operation_id=%s iteration_number=%s",
+                request_id,
+                operation_id,
+                iteration_number,
+            )
+            return {
+                "success": False,
+                "status": "feedback_iteration_budget_exhausted",
+                "request_terminalized": True,
+            }
 
         original_task = state.get("prompt")
         if not isinstance(original_task, str) or not original_task.strip():
