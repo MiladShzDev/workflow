@@ -4096,3 +4096,9 @@ Applied the exact one-line whitespace correction reported by developer-local `ru
 ## 2026-11-30 — Safe diagnostics for ChatGPT outbound prompt mismatch
 
 Added metadata-only diagnostics to the Desktop ChatGPT Fetch probe so `outbound_prompt_mismatch` can be distinguished between invalid JSON and a successfully parsed request body that does not contain the exact original prompt. Diagnostics expose only body source, parse status, expected prompt length, number of visited string values and longest string length; no request content or prompt fragments are logged. The exact-match fail-closed gate is unchanged. Source commits: `6834b8cb6ca839d94807b08cca2e6fd7a8039b34`, `fcc3cc41cbc229f70f037c3c72973707b8f95c92`. Local validation pending.
+
+## 2026-11-30 — Provider output-only request contract
+
+Removed Provider-backed semantic classification from generic ApplicationIntentIntegration admission. ProviderBridge now wraps both ordinary execution prompts and response-only prompts with an output-only contract: return the requested answer/artifact only, honor explicit output formats, and omit unsolicited introductions, conclusions, follow-up offers and explanations. Interaction-kind labels are no longer included in Provider-visible prompt text. TaskRunner progress now describes local request gating rather than semantic classification, and conversation context is attached locally without a classification result. Updated Provider and Semantic Request contracts and focused regressions.
+
+Source commits: `2c2c37ceed4c4c99efb348ce61d50d76d57b6b52`, `c7fe958d17af0695e5c4b9f35daadeabc066d368`, `3e0b4136690801b8bde61b81fea5a84e160a807f`, `0b83b1e579f2c584a9cf8dff055233a591be5651`, `fb36fc495c8e6ba7ce99aa7373e5c9bd4bf29c27`, `d44e0a192b11f665e70e5c05433a0d0cc99a5fc2`, `901753b8b77ffb8fe6ae8eb86e931e97da1c335e`, `19e6db89776788933c91e9c42a9fe90283416f71`, `875c08f7d0c1602f500d92ec8ed44f93e8e6c7b1`, `b0e47c494f0b6ba9dde6a68a9be5a270114018b6`.
