@@ -3,7 +3,7 @@
 Scope: `trusted_tool_consumer.py`, `operation_coordinator.py`, `request_state.py`, AgentContainer composition, `test_computer_use_trusted_tool_consumer.py` and `test_computer_use_request_operation_binding.py`.
 
 - Regression source added for handler/schema mismatch, missing admission receipt, trusted policy resolver requirements, and exact Request Operation binding/rollback.
-- Added RequestStateManager atomic transition from `running` to `awaiting_computer_use` with exact Operation identity; no live approval or Action execution was attempted.
+- Added RequestStateManager atomic transition from `running` to `awaiting_computer_use` with exact Operation identity, trusted Workspace-root resolution, OperationTextStager integration and idempotent Operation retry lookup; no live approval or Action execution was attempted.
 - No tests, Ruff, formatter, compileall, static/type checks, live Provider calls, Tool dispatch, Operation approval/execution, TCC or E2E were run in this source-edit session.
 - No local command result is available. **Status: NOT RUN. No PASS is claimed.**
 - Production Tool dispatch remains disabled: the default Registry is empty and RequestWorker's no-dispatch fail-closed branch remains active.
