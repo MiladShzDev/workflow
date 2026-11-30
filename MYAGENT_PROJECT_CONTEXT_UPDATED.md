@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-A strict Session event-ledger record separators (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+Review found that `bytes.splitlines()` treats CRLF and other ASCII line-boundary bytes as record separators, although the durable Session ledger is emitted as LF-delimited canonical records. This could accept a ledger using non-contract record delimiters during replay. The reader now splits only on LF and rejects raw carriage returns in records; JSON-escaped control characters remain valid. Added a regression that converts the ledger terminator to CRLF and requires fail-closed rejection.
+
+Source commit: `7eefef8ca854ef9d1af3abe1eca504e063715592`; test commit: `50c6c6b945b98df95e815e853d7c1855235b9e2d`. Focused local validation is pending. CU-A remains PARTIAL; live macOS/TCC responsible-process attribution remains unproven; CU-B remains BLOCKED; ADR-080 E2E remains deferred until CU-A through CU-H and required dependencies are complete.
+
 ## 2026-11-30 — ADR-080 CU-A Session snapshot nesting recovery locally validated
 
 Developer-reported local Backend validation for the three focused suites (Session Store, Task Session lifecycle and Provider interaction correlation): **49 passed, 1 AnyIO PytestRemovedIn10Warning, 0 failures (0.36s)**. Exact terminal output was supplied by the developer. Validation Log entry: `docs/history/VALIDATION_LOG.md`, commit `10923dbef8e41c231563714f8a9b1cdb68b2e816`.
