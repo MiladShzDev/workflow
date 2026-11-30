@@ -3684,6 +3684,38 @@ Return only the text actually captured by the trusted local observation mechanis
   );
 
   test(
+    'reads request-scoped local image generation progress',
+    () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.path, '/api/v1/image-generation/progress/request-id');
+        expect(request.url.queryParameters['conversation_id'], 'conversation-id');
+        expect(request.headers['authorization'], startsWith('Bearer '));
+        return http.Response(
+          jsonEncode({
+            'request_id': 'request-id',
+            'progress_percent': 41,
+            'phase': 'denoise',
+            'status': 'running',
+            'step': 9,
+            'total_steps': 22,
+          }),
+          200,
+        );
+      });
+      final result = await NativeInferenceService.getImageGenerationProgress(
+        requestId: 'request-id',
+        conversationId: 'conversation-id',
+        client: client,
+      );
+      expect(result['progress_percent'], 41);
+      expect(result['step'], 9);
+      expect(result['total_steps'], 22);
+    },
+  );
+
+  test(
     'requests local image generation and returns only a transient asset',
     () async {
       await _initializeLocalBackendAuthForTest();
