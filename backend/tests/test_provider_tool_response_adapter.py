@@ -204,6 +204,32 @@ class ProviderToolResponseAdapterTests(unittest.TestCase):
         self.assertEqual(first.tool_call_id, changed.tool_call_id)
         self.assertNotEqual(first.to_dict()["arguments"], changed.to_dict()["arguments"])
 
+    def test_ollama_idless_calls_are_stable_for_replay_and_distinct_on_changed_args(self):
+        adapter = OllamaChatToolResponseAdapter()
+
+        def parse(application_id):
+            return adapter.parse_tool_calls(
+                response={
+                    "message": {
+                        "tool_calls": [{
+                            "function": {
+                                "name": "observe_application",
+                                "arguments": {"application_id": application_id},
+                            },
+                        }],
+                    },
+                },
+                context=self.context,
+            )[0]
+
+        first = parse("com.example.first")
+        replay = parse("com.example.first")
+        changed = parse("com.example.changed")
+
+        self.assertEqual(first.tool_call_id, replay.tool_call_id)
+        self.assertEqual(first.tool_call_id, replay.tool_call_id)
+        self.assertNotEqual(first.tool_call_id, changed.tool_call_id)
+
     def test_context_requires_backend_opaque_correlation_ids(self):
         with self.assertRaises(ProviderToolResponseAdapterError):
             ProviderToolResponseContext(
