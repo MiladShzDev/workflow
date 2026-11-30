@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-B selected Chat specialty eligibility
+
+The trusted capability-profile resolver now requires the exact enabled API/Local Provider definition bound to the Session to declare either `chat` or `text-generation` before it can receive a Computer Use Tool profile. This aligns CU-B eligibility with the existing Add Model **Text & conversation** specialty. Coding-only, Research-only, Vision-only and other non-chat Provider definitions cannot enter the text Tool transport path merely because an adapter is configured.
+
+This specialty metadata is only an eligibility signal; it does not establish Tool Calling support or execution authority. CU-B still requires the explicit reviewed transport adapter and Backend-owned Tool Schema Registry. Provider declarations remain untrusted. Tool admission is not dispatch and does not authorize Operations, Actions or Workspace access.
+
+Regression source rejects empty, Coding-only and Research-only declarations. Validation was NOT RUN by explicit request; no PASS is claimed.
+
+Next: wire a trusted Session-bound capability lease and `ProviderToolTurnContext` through RequestWorker → ExecutionEngine → ProviderBridge, then implement the trusted Tool consumer/Operation Coordinator.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B RequestWorker Provider-turn lifecycle integration
 
 The production RequestWorker now opens a durable Provider turn for each Computer Use-enabled Request: under the owning Request cancellation/deadline/identity fence it activates the Session, starts one iteration and starts one Provider interaction before dispatching the existing ProviderBridge request. On a returned Provider response, it closes the exact interaction and iteration under the same Request fence. AgentContainer composes the lifecycle service into the production RequestWorker. Missing lifecycle composition fails closed before Provider dispatch.
