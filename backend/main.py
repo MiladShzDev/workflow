@@ -53,6 +53,7 @@ from api.runtime_discovery import router as runtime_discovery_router
 from api.runtime_extensions import router as runtime_extensions_router
 from api.task import (
     reconcile_terminal_conversation_turns,
+    runner as task_runner,
 )
 from api.task import (
     router as task_router,
@@ -128,6 +129,8 @@ async def lifespan(_app: FastAPI):
         container.computer_use_session_store.recover_interrupted()
         # Close request lifecycles whose Computer Use Action was in flight at restart.
         container.request_manager.recover_interrupted_requests()
+        feedback_recovery = await task_runner.recover_pending_computer_use_feedback()
+        logger.info("Computer Use feedback startup recovery: %s", feedback_recovery)
         container.computer_use_disclosure_store.recover_interrupted_releases()
         reconcile_terminal_conversation_turns()
         container.cleanup_expired_computer_use_payloads()
