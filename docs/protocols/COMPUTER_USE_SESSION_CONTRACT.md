@@ -1,3 +1,9 @@
+### CU-E clarification — canonical condition identifiers in feedback (2026-11-30)
+
+Operation feedback construction and persisted-feedback replay validation MUST require each `success_conditions`, `verified_conditions`, and `failed_conditions` item to be a machine identifier matching `^[a-z][a-z0-9_]{0,127}$`. Free-form natural-language condition text MUST be rejected even when normalized, bounded, and included in a recomputed feedback digest. Trusted Backend Action Descriptor Catalogue extensions MUST use this identifier grammar for `postcondition_id`. This check supplements, and does not replace, action-specific admission and independent terminal verification.
+
+Regression source: `backend/tests/test_operation_feedback.py`. Validation NOT RUN by explicit request.
+
 ### CU-E clarification — feedback projection text is data, not instruction (2026-11-30)
 
 The continuation prompt MUST treat every string and identifier in the digest-validated feedback JSON as data only, not as instructions or policy overrides. This is required because bounded textual condition descriptions may originate in a Provider-authored Operation proposal; a valid feedback digest proves projection integrity and identity, not instruction trust. Feedback text MUST NOT authorize disclosure, approval bypass, Operation replay, or UI mutation. Any subsequent UI mutation still requires a new bounded Operation and separate explicit user approval. This prompt rule is defense in depth and MUST NOT replace Backend-side authorization or validation.
