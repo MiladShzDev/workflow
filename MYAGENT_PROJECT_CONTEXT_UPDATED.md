@@ -3159,3 +3159,10 @@ A bounded source-only cleanup in `backend/tests/test_macos_computer_use_verifica
 ## 2026-11-30 — ADR-080 CU-A Session Store validation checkpoint
 
 Developer-reported local macOS validation for the Session Store directory-descriptor hardening: 53 focused tests passed in 0.45s with one non-blocking AnyIO `PytestRemovedIn10Warning`; targeted Ruff reported `All checks passed!`; targeted compileall and repository-root `git diff --check` completed without diagnostics. This validates only the focused Session Store/lifecycle/Provider-correlation regression slice. Live macOS TCC responsible-process attribution remains unproven. CU-A remains PARTIAL, CU-B remains BLOCKED, and ADR-080 E2E remains deferred until CU-A through CU-H and required dependencies are complete. See `docs/history/VALIDATION_LOG.md`, `docs/history/CHANGELOG.md` and `docs/roadmap/CURRENT_PHASE.md`.
+
+
+## 2026-11-30 — Diffusers macOS arm64 CPython 3.14 wheelhouse builder (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `backend/scripts/prepare_diffusers_macos_wheelhouse.py` with focused tests. It is a target-host release builder (Apple Silicon macOS, CPython 3.14.6+, macOS 15+), not an application downloader. It resolves the audited pinned roots with pip, accepts binary wheels only, verifies downloaded wheel bytes against the resolver report, and runs an isolated offline venv / `pip check` / CogVideoX import / MPS availability smoke. The optional torchvision root remains opt-in.
+
+The output consists of a deterministic wheelhouse ZIP, exact hash lock, pip resolution report and audit JSON. It remains PyPI-metadata-only, unsigned and non-installable. Native dylib closure, full licenses/SBOM, provenance, signed probes, signed Manifest v2, trusted endpoint/replay configuration and application installation remain open. No MPS inference support is implied. Source commits: `4c40f4da823e7571a2225cdcac20f634127f78c3`, `05e6a62ea3639acc78e693e2fc731378d4ec004b`, `c48bae12fbc16bb9869e6a53646d7f9fa9eecdcc`, `b79dc250697e48080cc019685d2f4ced0e26d743`. Local validation and target-host build are pending.
