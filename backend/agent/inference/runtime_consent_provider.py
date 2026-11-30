@@ -440,14 +440,6 @@ class RuntimeConsentCandidateProvider:
             )
             if target.backend != "metal":
                 return None
-            import platform as host_platform
-            from packaging.version import Version
-            try:
-                macos_version = Version(host_platform.mac_ver()[0])
-            except (TypeError, ValueError) as exc:
-                raise RuntimeConsentCandidateProviderError("diffusers_macos_version_unavailable") from exc
-            if macos_version < Version("15.0"):
-                return None
             python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
             release_set = await MlxLmPyPiReleaseResolver().resolve(
                 os_name=target.os_name,
@@ -546,6 +538,18 @@ class RuntimeConsentCandidateProvider:
                 metal_supported=SystemProfiler._metal_support(),
             )
             if target.backend != "metal":
+                return None
+            import platform as host_platform
+
+            from packaging.version import Version
+
+            try:
+                macos_version = Version(host_platform.mac_ver()[0])
+            except (TypeError, ValueError) as exc:
+                raise RuntimeConsentCandidateProviderError(
+                    "diffusers_macos_version_unavailable"
+                ) from exc
+            if macos_version < Version("15.0"):
                 return None
             python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
             release_set = await DiffusersPyPiReleaseResolver().resolve(
