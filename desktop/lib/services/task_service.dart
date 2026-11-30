@@ -217,6 +217,7 @@ class TaskService {
   static Future<Map<String, dynamic>?> createTask(
     String task, {
     List<String>? providerNames,
+    String? providerName,
     String? conversationId,
     bool computerUseEnabled = false,
   }) async {
@@ -225,6 +226,7 @@ class TaskService {
     final queued = await queueTask(
       task,
       providerNames: providerNames,
+      providerName: providerName,
       conversationId: conversationId,
       computerUseEnabled: computerUseEnabled,
     );
@@ -262,6 +264,7 @@ class TaskService {
   static Future<Map<String, dynamic>?> queueTask(
     String task, {
     List<String>? providerNames,
+    String? providerName,
     String? conversationId,
     bool computerUseEnabled = false,
   }) async {
@@ -270,6 +273,14 @@ class TaskService {
       return null;
     }
 
+    if (providerName != null && providerName.trim().isEmpty) {
+      debugPrint('TASK QUEUE ERROR: providerName must be non-empty');
+      return null;
+    }
+    if (providerName != null && providerNames != null) {
+      debugPrint('TASK QUEUE ERROR: providerName and providerNames are mutually exclusive');
+      return null;
+    }
     if (providerNames != null &&
         (providerNames.isEmpty ||
             providerNames.any((providerName) => providerName.trim().isEmpty))) {
@@ -287,6 +298,9 @@ class TaskService {
         'computer_use_enabled': computerUseEnabled,
       };
       if (conversationId != null && conversationId.trim().isNotEmpty) payload['conversation_id'] = conversationId;
+      if (providerName != null) {
+        payload['provider_name'] = providerName;
+      }
       if (providerNames != null) {
         payload['provider_names'] = providerNames;
       }
