@@ -1,3 +1,11 @@
+## 2026-11-30 — Diffusers Mach-O dependency audit correction (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer-provided audit output showed 49 packages and 66 inspected arm64 Mach-O payloads, but the original dependency classifier treated every non-system otool -L entry as unresolved. That incorrectly conflated dylib self-identifiers (including Delocate /DLC/ IDs) with dependencies and did not resolve @loader_path or @rpath. The audit now records otool -D install IDs, omits only the leading matching self-ID from dependencies, extracts LC_RPATH, and resolves wheel-local @loader_path / @rpath references against extracted wheel payloads. Truly unresolved absolute paths remain blockers. Added focused regression tests for install-ID filtering, LC_RPATH, bundled loader/rpath resolution and unresolved absolute paths. Source/test commits: afc8ba22149b87f3df963e79a139eb6198b90b17, 99485adb4028df96c90d414d3e7b126598b59a65, ce0b81b0e4129274d1a25d15f5e288cdbab0cde0, 61cdc49abc099f6f9c3fcc30fe43beff4fd2f395, a7df5dbcaf5693a82e0f2051486e007c5a9ae701. Local revalidation and regenerated audit remain pending. No installable/signed candidate or MPS inference is claimed.
+
+Canonical details: docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md; evidence: docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-30 — Local GGUF Computer Use tuning forwarding (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 The selected Local GGUF route in Desktop Local Chat and Computer Use now receives the effective settings from the existing Local AI Setup tuning store (`max_tokens`, `threads`, `gpu_layers`, `context_size`). The separate Computer Use operation target-resolution inference path is covered as well. Ollama remains isolated; direct callers without explicit tuning retain the established GGUF defaults. This is a bounded inference-configuration correction, not proof that `EMPTY_MODEL_RESPONSE` is resolved. Developer-local Flutter test/format/analyzer validation is pending.
