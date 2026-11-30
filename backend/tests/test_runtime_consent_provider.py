@@ -173,13 +173,16 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
         self.assertEqual(current, reviewed)
         self.assertIsNone(changed)
 
-    def test_diffusers_card_review_uses_only_signed_manifest_candidates(self):
+    def test_diffusers_card_review_uses_signed_and_official_pypi_candidates(self):
         provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
         diffusers_review = SimpleNamespace(
             identity=SimpleNamespace(runtime_id="diffusers")
         )
         unrelated_review = SimpleNamespace(
             identity=SimpleNamespace(runtime_id="openvino")
+        )
+        direct_review = SimpleNamespace(
+            identity=SimpleNamespace(runtime_id="diffusers")
         )
 
         async def exercise():
@@ -189,6 +192,16 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                     "_resolve_reviews",
                     return_value=(diffusers_review, unrelated_review),
                 ) as signed_resolver,
+                patch.object(
+                    provider,
+                    "_resolve_diffusers_direct_review",
+                    new=AsyncMock(return_value=direct_review),
+                ) as diffusers_resolver,
+                patch.object(
+                    provider,
+                    "_resolve_diffusers_direct_review",
+                    new=AsyncMock(return_value=None),
+                ) as diffusers_resolver,
                 patch.object(
                     provider,
                     "_resolve_openvino_direct_review",
@@ -208,12 +221,17 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                 reviews = await provider.list_reviews_for_runtime("diffusers")
 
             signed_resolver.assert_called_once_with()
+            diffusers_resolver.assert_awaited_once_with()
+            diffusers_resolver.assert_awaited_once_with()
             openvino_resolver.assert_not_awaited()
             mlx_resolver.assert_not_awaited()
             llama_resolver.assert_not_awaited()
             return reviews
 
-        self.assertEqual(asyncio.run(exercise()), (diffusers_review,))
+        self.assertEqual(
+            asyncio.run(exercise()),
+            (diffusers_review, direct_review),
+        )
 
     def test_diffusers_card_review_fails_closed_when_signed_catalog_unavailable(self):
         provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
