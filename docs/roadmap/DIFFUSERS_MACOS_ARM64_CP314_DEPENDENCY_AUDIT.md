@@ -182,3 +182,14 @@ Rerun the focused audit/builder tests, targeted Ruff, compileall and repository-
 ## 11. Offline video-export smoke gate (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 The opt-in disposable-venv smoke now exercises the adapter's actual Diffusers export helper with two synthetic RGB frames and verifies that the resulting artifact is a bounded regular MP4 file with an `ftyp` signature. This checks that the resolved wheelhouse includes a working Python-side video-export path, rather than stopping at CogVideoX pipeline import and MPS availability. The check runs only together with the explicit `--run-offline-install-smoke` flag, after supply-chain review; no model weights are downloaded and no inference is run. The report records `video_export_smoke` separately, while native-library and license review remains a distinct release gate. Local tests, Ruff, compileall and diff-check are pending; no smoke PASS is claimed.
+
+
+## 10. SPDX dependency-graph completeness (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+The audit now derives SPDX `DEPENDS_ON` relationships from the exact PEP 508 `Requires-Dist` metadata in the pip resolver report. It evaluates target-host markers, propagates requested extras transitively, verifies every active dependency against the resolved wheel/version inventory, and rejects missing dependencies, incompatible versions, orphan wheels, direct-URL requirements and incomplete root requirements. The audit report records `dependency_graph_complete` and the dependency relationship count.
+
+The builder's package-level dependency metadata is now compared with the pip resolver report before it is used, preventing a modified builder audit JSON from changing the SBOM graph independently of the resolver evidence. The wheel METADATA checks remain in place.
+
+This improves SBOM dependency traceability; it does not approve licenses, native-library portability, PyPI publisher identity, signing, or installability. The audit tool still does not install or execute package code.
+
+Source: `bbd122cfc85866a283ab63e319ce3768c1ffdd3a`, `87225e7e0029fae23bfa7f0abc1486cd365cc008`. Tests: `4d51b3566f806e756a1ee31b7e43bd979ff06433`, `844fc950b903cdaabbf0f1ec30e4299bc2293c07`. Focused tests, Ruff, compileall and `git diff --check` require developer-local validation; no PASS is claimed.
