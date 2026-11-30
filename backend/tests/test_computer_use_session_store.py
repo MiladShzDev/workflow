@@ -48,6 +48,10 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
     def create(self):
         return self.store.create(self.make_snapshot(), idempotency_key="create-session-1")
 
+    def test_snapshot_rejects_control_characters_in_workspace_identity(self):
+        with self.assertRaisesRegex(ValueError, "workspace_id is invalid"):
+            self.make_snapshot(workspace_id="workspace\\nforged")
+
     def test_snapshot_with_duplicate_json_keys_is_repaired_from_event_ledger(self):
         session = self.create()
         snapshot = self.store._snapshot_path(session["session_id"])
