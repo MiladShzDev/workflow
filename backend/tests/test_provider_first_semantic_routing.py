@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import unittest
 
 from agent.domain.intelligence import IntelligenceDecisionKind
@@ -14,20 +16,35 @@ class _SemanticProvider:
         self.intent_class = intent_class
         self.calls = []
 
-    async def interpret(self, *, text: str, request_id: str):
+    async def classify(self, *, text: str, request_id: str):
         self.calls.append((text, request_id))
-        return {
+        token = hashlib.sha256(request_id.encode("utf-8")).hexdigest()[:20]
+        payload = {
             "schema_version": "1",
             "language": "en",
             "confidence": 0.99,
             "intent_class": self.intent_class,
             "evidence": ["Intent is represented by the provider semantic envelope."],
-            "goal": text,
+            "goal": "classification only",
             "entities": {},
             "requirements": [],
             "constraints": {},
             "operations": [],
         }
+        marked_response = (
+            f"MYAGENT_SEMANTIC_BEGIN_{token}\\n"
+            f"{json.dumps(payload)}\\n"
+            f"MYAGENT_SEMANTIC_END_{token}"
+        )
+        return {
+            "success": True,
+            "request_id": request_id,
+            "provider": "test-provider",
+            "response": marked_response,
+        }
+
+    async def interpret(self, *, text: str, request_id: str):
+        raise AssertionError("CHAT/QUESTION classification must not request an operation graph")
 
 
 class ProviderFirstSemanticRoutingTests(unittest.IsolatedAsyncioTestCase):
