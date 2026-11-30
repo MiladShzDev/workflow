@@ -771,7 +771,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       );
       final candidates = reviewed.where((candidate) {
         return candidate['runtime_id'] == runtimeId &&
-            candidate['source_kind'] == 'signed_manifest_v2' &&
+            (candidate['source_kind'] == 'signed_manifest_v2' ||
+                candidate['source_kind'] == 'direct_upstream_pypi') &&
             candidate['installable'] == true &&
             supportsDiffusersStandaloneReviewTarget(candidate['target']);
       }).toList(growable: false);
@@ -787,9 +788,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _runtimeConsentCandidates =
             candidates.length == 1 ? candidates : const [];
         _runtimeConsentMessage = candidates.length == 1
-            ? 'A signed Diffusers CPython wheelhouse for $targetLabel is ready. Install downloads and verifies the immutable package, creates a managed environment offline, and leaves the Runtime inactive.'
+            ? candidates.single['source_kind'] == 'direct_upstream_pypi'
+                ? 'The official PyPI Diffusers/PyTorch wheelhouse for $targetLabel is ready. Install downloads the exact reviewed wheels, verifies every SHA-256, installs offline into a managed environment, and leaves the Runtime inactive.'
+                : 'A signed Diffusers CPython wheelhouse for $targetLabel is ready. Install downloads and verifies the immutable package, creates a managed environment offline, and leaves the Runtime inactive.'
             : candidates.isEmpty
-                ? 'No trusted, installable Diffusers package is available for $targetLabel. A signed wheelhouse and configured release trust are required; upstream package metadata alone cannot authorize installation.'
+                ? 'No compatible official PyPI wheelhouse or signed Diffusers package is available for $targetLabel.'
                 : 'More than one installable Diffusers package matched $targetLabel. Installation is withheld until the signed release selection is unambiguous.';
       });
     } catch (exception) {
