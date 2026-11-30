@@ -138,6 +138,7 @@ from agent.computer_use.provider_tool_discovery_adapters import (
 )
 from agent.computer_use.provider_tool_interaction_lifecycle import ProviderToolInteractionLifecycle
 from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
+from agent.computer_use.provider_tool_definitions import build_computer_use_tool_registry
 from agent.computer_use.provider_tool_request_admission import (
     ProviderToolRequestAdmissionService,
 )
@@ -435,9 +436,10 @@ class AgentContainer:
             request_state_manager=self.request_manager,
             session_store=self.computer_use_session_store,
         )
-        # The default Tool Registry is intentionally empty: wiring discovery and
-        # transport does not enable any Tool until a reviewed schema is registered.
-        self.provider_tool_schema_registry = ProviderToolSchemaRegistry()
+        # Closed reviewed allowlist: only the bounded propose_operation Tool is
+        # registered. Its sole consumer path creates a pending approval record;
+        # no Provider-authored Action is dispatched or executed here.
+        self.provider_tool_schema_registry = build_computer_use_tool_registry()
         self.provider_tool_adapter_registry = ProviderToolAdapterRegistry()
         self.provider_tool_discovery_adapter_registry = ProviderToolDiscoveryAdapterRegistry(
             (
@@ -723,13 +725,15 @@ class AgentContainer:
             ),
             proposal_stager=OperationTextStager(self.computer_use_payload_store),
         )
-        return TrustedProviderToolConsumer(
+        consumer = TrustedProviderToolConsumer(
             request_state_manager=self.request_manager,
             session_store=self.computer_use_session_store,
             schema_registry=self.provider_tool_schema_registry,
             handlers=handlers,
             operation_coordinator=operation_coordinator,
         )
+        self.request_worker.configure_computer_use_tool_consumer(consumer)
+        return consumer
 
     def build_operation_action_execution_use_case(
         self,
