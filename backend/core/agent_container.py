@@ -710,6 +710,10 @@ class AgentContainer:
         The default Provider Tool Schema Registry remains empty. This factory
         does not register schemas, advertise Tools, or grant Action authority.
         """
+        if handlers:
+            raise ValueError(
+                "This reviewed Tool set exposes only the built-in propose_operation handler"
+            )
         self._register_computer_use_approval_store(approval_store)
         operation_coordinator = OperationCoordinator(
             request_state_manager=self.request_manager,
@@ -728,7 +732,7 @@ class AgentContainer:
             request_state_manager=self.request_manager,
             session_store=self.computer_use_session_store,
             schema_registry=self.provider_tool_schema_registry,
-            handlers=handlers,
+            handlers=None,
             operation_coordinator=operation_coordinator,
         )
         self.request_worker.configure_computer_use_tool_consumer(consumer)
