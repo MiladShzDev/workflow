@@ -394,6 +394,96 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         release_scope.assert_called_once_with(self.request_id, self.operation_id)
         resume_feedback.assert_awaited_once_with(self.request_id, self.operation_id)
 
+    def test_rejected_feedback_retry_requires_existing_session_decision_event(self):
+        from api import task as task_api
+
+        rejected = {
+            "operation_id": self.operation_id,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "provider_id": "provider-api",
+            "model_id": "gpt-4o-mini",
+            "approval_id": self.approval_id,
+            "operation_digest": self.digest,
+            "status": "rejected",
+            "decision_at": "2026-11-30T12:00:00+00:00",
+        }
+        request_state = {
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "status": "awaiting_computer_use",
+            "computer_use_enabled": True,
+            "provider": "provider-api",
+            "computer_use_provider_id": "provider-api",
+            "computer_use_model_id": "gpt-4o-mini",
+            "computer_use_provider_fingerprint": "2" * 64,
+            "computer_use_operation_id": None,
+        }
+        session = {
+            "session_id": "1" * 32,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "provider_id": "provider-api",
+            "model_id": "gpt-4o-mini",
+            "provider_fingerprint": "2" * 64,
+            "policy_fingerprint": "3" * 64,
+            "status": "active",
+            "active_operation_id": None,
+            "revision": 8,
+        }
+        event = {
+            "event_type": "ApprovalDecided",
+            "payload": {
+                "operation_id": self.operation_id,
+                "decision": "rejected",
+                "operation_digest": self.digest,
+                "feedback": {"outcome": "approval_rejected"},
+            },
+        }
+        with (
+            patch.object(approval_api.approval_store, "get_operation", return_value=rejected),
+            patch.object(
+                approval_api.conversation_store,
+                "find_request_conversation",
+                return_value=self.conversation_id,
+            ),
+            patch.object(approval_api.container.request_manager, "get", return_value=request_state),
+            patch.object(
+                approval_api.container.computer_use_session_store,
+                "find_by_request",
+                return_value=session,
+            ),
+            patch.object(
+                approval_api.container.computer_use_session_store,
+                "list_events",
+                return_value=[event],
+            ),
+            patch.object(
+                approval_api.container.computer_use_session_store,
+                "record_event",
+            ) as record_event,
+            patch.object(approval_api.approval_store, "decide_operation", return_value=rejected),
+            patch.object(
+                task_api.runner,
+                "resume_computer_use_feedback",
+                new_callable=AsyncMock,
+                return_value={"success": True, "status": "queued"},
+            ) as resume_feedback,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/decision",
+                json={
+                    "conversation_id": self.conversation_id,
+                    "approval_id": self.approval_id,
+                    "digest": self.digest,
+                    "decision": "rejected",
+                },
+            )
+
+        self.assertTrue(response.json()["success"])
+        record_event.assert_not_called()
+        resume_feedback.assert_awaited_once_with(self.request_id, self.operation_id)
+
     def test_approval_stops_when_operation_cannot_be_bound_to_request(self):
         operation = {
             "operation_id": self.operation_id,
