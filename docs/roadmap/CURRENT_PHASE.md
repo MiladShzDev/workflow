@@ -127,3 +127,7 @@ For implementation tracking, CU-A's defined code scope is Session domain/model, 
 - The validated slice includes directory identity verification and descriptor-relative lock, event ledger, snapshot read/write, temporary-file publication/cleanup and directory fsync, plus symlink and directory-replacement regressions.
 - Relevant source/test/lint commits: `dc76def3`, `95204e5e`, `3d5912e6`, `dcaf8458`, `4c74d77d`, `c501c8ba`, `0b43e537`, `40c9b7d9`.
 - This is focused local validation only. Live macOS TCC responsible-process attribution remains unproven; CU-A remains PARTIAL, CU-B remains BLOCKED, and ADR-080 E2E remains deferred until full CU-A through CU-H implementation and required dependencies are complete.
+
+## 2026-11-30 — Diffusers offline video-export smoke implementation (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+The opt-in target-host wheelhouse smoke now exercises `diffusers.utils.export_to_video` with synthetic RGB frames and verifies bounded MP4 output. The report and CLI expose a separate `video_export_smoke` result; this is distinct from human review of native dependencies and licenses. No wheel installation smoke was executed in this change, no model inference was run, and no installable or signed runtime is claimed. Focused tests, Ruff, compileall and diff-check await developer-local execution. See [Diffusers dependency audit](DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md).
