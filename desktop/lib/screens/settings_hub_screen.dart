@@ -75,7 +75,6 @@ class SettingsHubScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 13),
-                      const SizedBox(height: 13),
                       _SettingsTile(
                         icon: Icons.accessibility_new_rounded,
                         title: 'Computer Use Permissions',
@@ -95,6 +94,7 @@ class SettingsHubScreen extends StatelessWidget {
                           MaterialPageRoute(builder: (_) => const RunningApplicationsDiagnosticScreen()),
                         ),
                       ),
+                      const SizedBox(height: 13),
                       _SettingsTile(
                         icon: Icons.folder_special_rounded,
                         title: 'Workspace Location',
