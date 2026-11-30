@@ -1,3 +1,20 @@
+## 2026-11-30 — ADR-080 CU-A Session Store / lifecycle / Provider correlation regression validation
+
+Developer-reported local Backend validation from `backend/`:
+
+```bash
+pytest -q \
+  tests/test_computer_use_session_store.py \
+  tests/test_computer_use_task_session_lifecycle.py \
+  tests/test_session_provider_interaction_correlation.py
+```
+
+**PASS: 48 passed, 1 warning in 0.37s.** The warning is AnyIO's `PytestRemovedIn10Warning` for the deprecated `CallSpec2` alias. No test failures were reported.
+
+This run includes the Session event-ledger JSON nesting-depth guard (maximum depth 64), the 1,100-level nested JSON rejection regression, and coverage that bracket characters inside JSON strings do not count as structural nesting. It also covers Session Store, Task Session lifecycle and Provider interaction correlation. This is focused local regression evidence only; it does not establish live macOS/TCC responsible-process attribution, full CU-A acceptance, CU-B readiness or ADR-080 E2E acceptance. E2E remains deferred until CU-A through CU-H and required dependencies are complete.
+
+Relevant source/test commits: `d9725db63ca8ea25ab61ef80a4e03dddf7693c77`, `cb62add270ce9268245a6169f472674d9dba00eb`, `b507878707a9e121154354366cc47cf895f05d0c`.
+
 ## 2026-11-29 — Diffusers managed package path (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 No local test or validation command has been executed for this source batch. Per project policy, acceptance evidence must come from the developer's local environment; no PASS is inferred from the existing generic wheelhouse validation.
