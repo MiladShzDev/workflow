@@ -57,13 +57,13 @@ def _tool_registry():
     ))
 
 
-def _provider(*, enabled=True, configuration=None, provider_type=ProviderType.API):
+def _provider(*, enabled=True, configuration=None, provider_type=ProviderType.API, capabilities=("text-generation",)):
     return ProviderDefinition(
         id="provider_api",
         display_name="Configured API Provider",
         provider_type=provider_type,
         endpoint="https://provider.example.test/v1/chat/completions",
-        capabilities=("text-generation",),
+        capabilities=capabilities,
         enabled=enabled,
         configuration=configuration or {
             "protocol": "openai_chat_completions",
@@ -111,6 +111,13 @@ class ProviderToolCapabilityProfileResolverTests(unittest.TestCase):
             profile.tool_schema_versions,
             (("observe_application", "1.0"),),
         )
+
+    def test_provider_without_text_specialty_cannot_resolve_computer_use_profile(self):
+        for capabilities in ((), ("code-generation",), ("web-browsing",)):
+            with self.subTest(capabilities=capabilities), self.assertRaises(
+                ProviderToolCapabilityProfileResolverError
+            ):
+                self._resolver(_provider(capabilities=capabilities)).resolve(self.session)
 
     def test_empty_backend_tool_registry_resolves_empty_profile(self):
         profile = self._resolver(registry=ProviderToolSchemaRegistry()).resolve(self.session)
