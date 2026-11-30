@@ -1,3 +1,9 @@
+## 2026-11-30 — CU-A workspace identity validation hardening (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+`create_session_snapshot` now rejects control characters in a non-null `workspace_id`, in addition to enforcing its existing type, non-empty and length constraints. This keeps the durable Workspace identity field aligned with the control-character rejection already applied to Request, Conversation, Provider and Model identifiers. Added a focused regression test. Source commit: `e3178abe0cda7f2942084e9f1b02dcad6effe720`; test commit: `78466721c0907156f8267786f8041d21f5ea83b4`. No tests, formatter, analyzer, macOS/TCC checks or Computer Use runtime operations were executed for this batch; developer-local validation remains pending. CU-A remains PARTIAL and CU-B remains BLOCKED; this is a narrow identity-validation improvement, not full CU-A acceptance.
+
+---
+
 ## 2026-11-30 — Local GGUF Computer Use applies saved inference tuning (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 For an explicitly selected Local GGUF Provider, Desktop loads the existing Local AI Setup tuning and forwards its effective `max_tokens`, `threads`, `gpu_layers` and `context_size` values through the Local Chat inference adapter to the text-only GGUF generation endpoint. The same tuning is applied to the separate Computer Use operation target-resolution inference call. This changes inference resource/response settings only; it does not add screenshot payload support to GGUF, change provider selection, introduce fallback, or authorize model output to execute actions. Ollama remains on its independent path and does not receive GGUF tuning fields. Local Flutter validation remains pending.
