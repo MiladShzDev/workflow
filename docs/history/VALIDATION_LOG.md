@@ -1,3 +1,5 @@
+**Commit evidence:** source `64b828ba88be31accaa123f7a26e60e0ae977c37`, `51da3414b83be720fbebbcef3cdc4141023d0f7a`; regression source `e0e38b32259a1b5c7006c09dede9fbdc7a20ec45`, `d406beb6aeee94030f9382b2f473133a62e4e441`. No tests or static checks were executed.
+
 ## 2026-11-30 — ADR-080 CU-E atomic feedback Worker admission (NOT RUN)
 
 - Source: backend/agent/core/request_state.py, backend/agent/execution/request_worker.py.
