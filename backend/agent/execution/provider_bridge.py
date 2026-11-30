@@ -12,6 +12,8 @@ from agent.providers.credential_resolver import ProviderCredentialResolutionErro
 from agent.providers.registry import ProviderRegistry as DefinitionRegistry
 from agent.router.provider_registry import get_provider
 from agent.response.pipeline import ResponsePipeline
+from agent.providers.http import DynamicHTTPProvider
+from agent.computer_use.provider_tool_turn import ProviderToolTurnContext, ProviderToolTurnError
 
 
 _runtime_provider_manager = None
@@ -95,6 +97,7 @@ class ProviderBridge:
         request_id: str,
         *,
         interaction_kind: str = "execution",
+        computer_use_tool_turn: ProviderToolTurnContext | None = None,
     ) -> dict[str, Any]:
         if not isinstance(provider_name, str) or not provider_name.strip():
             return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider name must be a non-empty string", "result": "", "actions": []}
@@ -135,6 +138,19 @@ class ProviderBridge:
             result = {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider not connected", "result": "", "actions": []}
             await event_manager.publish({"type": "provider_error", "request_id": request_id, "provider": provider_name, "result": result})
             return result
+        tool_transport_request = None
+        if computer_use_tool_turn is not None:
+            if not isinstance(computer_use_tool_turn, ProviderToolTurnContext):
+                return {"success": False, "provider": provider_name, "request_id": request_id,
+                        "reason": "Computer Use Provider Tool turn context is invalid", "result": "", "actions": []}
+            if not isinstance(provider, DynamicHTTPProvider):
+                return {"success": False, "provider": provider_name, "request_id": request_id,
+                        "reason": "Selected Provider runtime has no reviewed Tool transport", "result": "", "actions": []}
+            try:
+                tool_transport_request = computer_use_tool_turn.build_transport_request()
+            except ProviderToolTurnError:
+                return {"success": False, "provider": provider_name, "request_id": request_id,
+                        "reason": "Provider Tool request could not be prepared safely", "result": "", "actions": []}
         await event_manager.publish({"type": "provider_started", "request_id": request_id, "provider": provider_name})
         started_at = time.perf_counter()
         try:
@@ -144,12 +160,20 @@ class ProviderBridge:
                 or parameter.kind is inspect.Parameter.VAR_KEYWORD
                 for parameter in send_parameters
             )
-            if accepts_interaction_kind:
+            if tool_transport_request is not None:
+                send_parameters = inspect.signature(provider.send).parameters.values()
+                if not any(
+                    parameter.name == "computer_use_tool_request"
+                    or parameter.kind is inspect.Parameter.VAR_KEYWORD
+                    for parameter in send_parameters
+                ):
+                    raise ProviderToolTurnError("Selected Provider runtime does not accept typed Tool requests")
                 raw_result = await provider.send(
-                    prompt,
-                    request_id,
-                    interaction_kind=interaction_kind,
+                    prompt, request_id, interaction_kind=interaction_kind,
+                    computer_use_tool_request=tool_transport_request,
                 )
+            elif accepts_interaction_kind:
+                raw_result = await provider.send(prompt, request_id, interaction_kind=interaction_kind)
             else:
                 # Keep compatibility with legacy/static provider adapters that
                 # implement the original two-argument send contract. Inspect
@@ -189,6 +213,19 @@ class ProviderBridge:
                 })
                 return result
 
+            if computer_use_tool_turn is not None:
+                admission = computer_use_tool_turn.admit_response(raw_result)
+                if admission is not None:
+                    result = {
+                        "success": True, "provider": provider_name, "request_id": request_id,
+                        "result": "", "actions": [], "tool_call_admission": admission,
+                        "raw": raw_result,
+                    }
+                    await event_manager.publish({
+                        "type": "provider_tool_call_admitted",
+                        "request_id": request_id, "provider": provider_name,
+                    })
+                    return result
             pipeline_result = self.response_pipeline.process(raw_result)
             structured_response = pipeline_result["response"]
             normalized_actions = pipeline_result["actions"]

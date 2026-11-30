@@ -53,6 +53,11 @@ class ProviderToolResponseIngress:
         self._adapter = adapter
         self._request_admission = request_admission
 
+    @property
+    def adapter_id(self) -> str:
+        """Stable decoder identity for the paired request/response transport."""
+        return self._adapter.adapter_id
+
     def admit_response(
         self,
         *,

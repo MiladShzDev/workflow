@@ -9,6 +9,7 @@ from agent.providers.http import DynamicHTTPProvider
 from agent.providers.models import ProviderDefinition, ProviderType
 from agent.providers.secrets import InMemorySecretStore
 from agent.providers.credential_resolver import ProviderCredentialResolver
+from agent.computer_use.provider_tool_turn import ProviderToolTransportRequest
 
 
 class ProviderRuntimeFactoryTests(unittest.TestCase):
@@ -141,6 +142,53 @@ class ProviderManagerDefinitionDrivenTests(unittest.TestCase):
 
 
 class DynamicHTTPProviderTests(unittest.IsolatedAsyncioTestCase):
+    async def test_tool_send_uses_exact_protocol_and_negotiated_declarations(self):
+        for adapter_id in ("openai_chat_completions_v1", "ollama_chat_v1"):
+            definition = ProviderDefinition(
+                id="api-provider", display_name="API Provider",
+                provider_type=ProviderType.API, endpoint="https://example.test/infer",
+                configuration={"computer_use_tool_adapter": adapter_id},
+            )
+            provider = DynamicHTTPProvider(definition)
+            response = Mock()
+            response.raise_for_status = Mock()
+            response.json = lambda: {"choices": []} if adapter_id.startswith("openai") else {"message": {}}
+            client = AsyncMock()
+            client.__aenter__.return_value = client
+            client.__aexit__.return_value = False
+            client.post.return_value = response
+            request = ProviderToolTransportRequest(
+                adapter_id=adapter_id, model_id="model-v1",
+                tool_declarations=({"type": "function", "function": {
+                    "name": "observe_application", "description": "Observe one application",
+                    "parameters": {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
+                }},),
+            )
+            with patch("agent.providers.http.httpx.AsyncClient", return_value=client):
+                await provider.send("observe the app", "request-1", computer_use_tool_request=request)
+            sent = client.post.await_args.kwargs["json"]
+            self.assertEqual(sent["model"], "model-v1")
+            self.assertEqual(sent["messages"], [{"role": "user", "content": "observe the app"}])
+            self.assertEqual(sent["tools"], list(request.tool_declarations))
+            self.assertIs(sent["stream"], False)
+
+    async def test_tool_send_rejects_unmatched_runtime_adapter(self):
+        definition = ProviderDefinition(
+            id="api-provider", display_name="API Provider",
+            provider_type=ProviderType.API, endpoint="https://example.test/infer",
+            configuration={"computer_use_tool_adapter": "ollama_chat_v1"},
+        )
+        provider = DynamicHTTPProvider(definition)
+        request = ProviderToolTransportRequest(
+            adapter_id="openai_chat_completions_v1", model_id="model-v1",
+            tool_declarations=({"type": "function", "function": {
+                "name": "observe_application", "description": "Observe",
+                "parameters": {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
+            }},),
+        )
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            await provider.send("observe", "request-1", computer_use_tool_request=request)
+
     async def test_send_uses_declarative_request_and_preserves_json_response(self):
         definition = ProviderDefinition(
             id="api-provider",

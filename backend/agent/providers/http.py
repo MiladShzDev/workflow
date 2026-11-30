@@ -7,6 +7,7 @@ import httpx
 from agent.providers.core.base_provider import BaseAIProvider
 from agent.providers.credential_resolver import ProviderCredentialResolver
 from agent.providers.models import ProviderDefinition
+from agent.computer_use.provider_tool_turn import ProviderToolTransportRequest
 
 
 class DynamicHTTPProvider(BaseAIProvider):
@@ -38,6 +39,7 @@ class DynamicHTTPProvider(BaseAIProvider):
         request_id: str,
         *,
         interaction_kind: str = "execution",
+        computer_use_tool_request: ProviderToolTransportRequest | None = None,
     ) -> Any:
         if not isinstance(message, str):
             raise ValueError("message must be a string")
@@ -59,8 +61,25 @@ class DynamicHTTPProvider(BaseAIProvider):
             if not isinstance(static_body, dict):
                 raise ValueError("configuration.body must be an object")
             body.update(static_body)
-        body[prompt_field] = message
-        body[request_id_field] = request_id
+        if computer_use_tool_request is None:
+            body[prompt_field] = message
+            body[request_id_field] = request_id
+        else:
+            if not isinstance(computer_use_tool_request, ProviderToolTransportRequest):
+                raise TypeError("computer_use_tool_request must be a ProviderToolTransportRequest")
+            if configuration.get("computer_use_tool_adapter") != computer_use_tool_request.adapter_id:
+                raise ValueError("Provider Tool adapter does not match trusted runtime configuration")
+            if {"model", "messages", "tools", "stream", "prompt", "request_id"}.intersection(body):
+                raise ValueError("Tool-enabled Provider body cannot override protocol-owned fields")
+            if computer_use_tool_request.adapter_id not in {"openai_chat_completions_v1", "ollama_chat_v1"}:
+                raise ValueError("Provider Tool transport adapter is unsupported")
+            body.update({
+                "model": computer_use_tool_request.model_id,
+                "messages": [{"role": "user", "content": message}],
+                "tools": computer_use_tool_request.to_wire()["tool_declarations"],
+                "stream": False,
+            })
+            body[request_id_field] = request_id
 
         timeout = float(configuration.get("timeout_seconds", 60.0))
         if timeout <= 0 or timeout > 300:
@@ -77,10 +96,14 @@ class DynamicHTTPProvider(BaseAIProvider):
         try:
             payload = response.json()
         except ValueError:
+            if computer_use_tool_request is not None:
+                raise ValueError("Tool-enabled Provider response must be a JSON object")
             return {"result": response.text}
 
         if isinstance(payload, dict):
             return payload
+        if computer_use_tool_request is not None:
+            raise ValueError("Tool-enabled Provider response must be a JSON object")
         if isinstance(payload, str):
             return {"result": payload}
         return {"result": str(payload)}
