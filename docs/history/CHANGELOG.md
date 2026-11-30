@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-D Trusted Tool Consumer and Operation Coordinator (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+Added a trusted consumer for exact admitted Provider Tool Calls, requiring the durable admission digest, immutable schema Registry and explicitly injected handler. Added Request-fenced Operation proposal coordination using canonical `ComputerUseOperation` validation and durable pending-approval persistence. Session records ToolCall completion and Operation proposal events; no Provider approval, Action admission/dispatch or Workspace mutation is granted. AgentContainer exposes the composition factory. Default Registry remains empty and RequestWorker remains fail-closed; no Tool is enabled. Regression source added. Tests and static validation NOT RUN.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-C bounded unified Observation Tool Result seam
 
 Added a trusted result assembler for correlated AX and optional Operation-owned Visual Evidence. AX snapshots are Request/Application-bound, bounded and redacted for secure/editable and obvious credential/OTP values. Visual metadata requires the exact approved Operation, one-shot Desktop consent and live evidence ownership/expiry. The single Tool Result contains opaque references and metadata only; image bytes are not serialized. Local/API image-processing consents remain independent and are reported as not dispatched; dual-destination fan-out is rejected. AgentContainer composes the assembler, but no Provider Tool is enabled because the closed Registry remains empty pending CU-D's trusted dispatcher.
