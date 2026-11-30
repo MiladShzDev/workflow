@@ -122,6 +122,58 @@ void main() {
     });
   });
 
+  test('queueTask rejects a blank providerName before sending HTTP request', () async {
+    final client = _FakeHttpClient([]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.queueTask(
+      'run task',
+      providerName: '   ',
+    );
+
+    expect(result, isNull);
+    expect(client.requests, isEmpty);
+  });
+
+  test('queueTask rejects conflicting single and multi-provider selections', () async {
+    final client = _FakeHttpClient([]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.queueTask(
+      'run task',
+      providerName: 'chatgpt',
+      providerNames: <String>['provider-a', 'provider-b'],
+    );
+
+    expect(result, isNull);
+    expect(client.requests, isEmpty);
+  });
+
+  test('queueTask sends one selected provider through provider_name', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'id': 'request-single-provider',
+        'status': 'queued',
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final result = await TaskService.queueTask(
+      'say hello',
+      providerName: 'chatgpt',
+    );
+
+    expect(result?['id'], 'request-single-provider');
+    expect(client.requests, hasLength(1));
+    final request = client.requests.single as http.Request;
+    expect(jsonDecode(request.body), {
+      'task': 'say hello',
+      'provider_name': 'chatgpt',
+      'computer_use_enabled': false,
+    });
+  });
+
   test('queueTask still sends a valid task unchanged', () async {
     final client = _FakeHttpClient([
       _jsonResponse({
