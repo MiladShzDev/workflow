@@ -27,7 +27,10 @@ from agent.computer_use.session_domain import (
     parse_utc,
     utc_now,
 )
-from agent.computer_use.operation_feedback import (\n    validate_approval_rejection_feedback,\n    validate_operation_feedback,\n)
+from agent.computer_use.operation_feedback import (
+    validate_approval_rejection_feedback,
+    validate_operation_feedback,
+)
 from agent.computer_use.session_lifecycle import assert_request_session_binding
 from agent.computer_use.session_store import ComputerUseSessionStore
 

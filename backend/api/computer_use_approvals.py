@@ -16,7 +16,9 @@ from agent.computer_use.approval_store import ApprovalConflict, ApprovalNotFound
 from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
-from agent.computer_use.operation_models import ComputerUseOperation, OperationValidationError\nfrom agent.computer_use.operation_feedback import build_approval_rejection_feedback\nfrom agent.computer_use.session_lifecycle import assert_request_session_binding
+from agent.computer_use.operation_models import ComputerUseOperation, OperationValidationError
+from agent.computer_use.operation_feedback import build_approval_rejection_feedback
+from agent.computer_use.session_lifecycle import assert_request_session_binding
 from agent.computer_use.operation_text_staging import OperationTextStager, OperationTextStagingError
 from agent.computer_use.operation_content_preview import (
     OperationContentPreviewResolver,
@@ -494,106 +496,7 @@ async def create_operation(payload: OperationProposalRequest):
         )
     except (OperationValidationError, OperationTextStagingError, ValueError, OSError) as exc:
         return {"success": False, "status": "invalid_operation", "message": str(exc)}
-    session_store = container.computer_use_session_store
-
-    def persist_decision_event():
-        session = session_store.find_by_request(existing["request_id"])
-        if not isinstance(session, dict):
-            raise ValueError("durable Computer Use Session is unavailable")
-        assert_request_session_binding(request_state, session)
-        event_payload = {
-            "operation_id": operation_id,
-            "decision": payload.decision,
-            "operation_digest": record.get("operation_digest"),
-        }
-        if payload.decision == "rejected":
-            event_payload["feedback"] = build_approval_rejection_feedback(session, record)
-        return session_store.record_event(
-            session["session_id"],
-            expected_revision=session["revision"],
-            event_type="ApprovalDecided",
-            payload=event_payload,
-            idempotency_key=f"approval-decided:{operation_id}:{payload.decision}",
-        )
-
-    try:
-        current_operation = request_state.get("computer_use_operation_id")
-        if current_operation == operation_id:
-            allowed, _ = await run_in_threadpool(
-                container.request_manager.run_if_operation_scope_active,
-                existing["request_id"],
-                operation_id,
-                persist_decision_event,
-            )
-            if not allowed:
-                return {"success": False, "status": "computer_use_operation_scope_rejected"}
-        elif current_operation is None and payload.decision == "rejected":
-            # A prior attempt may have persisted the rejection event and released
-            # the Request scope before queue submission failed. Verify the durable
-            # event before allowing an idempotent dispatch retry.
-            session = await run_in_threadpool(
-                session_store.find_by_request, existing["request_id"],
-            )
-            matching = isinstance(session, dict) and any(
-                event.get("event_type") == "ApprovalDecided"
-                and event.get("payload", {}).get("operation_id") == operation_id
-                and event.get("payload", {}).get("decision") == "rejected"
-                for event in await run_in_threadpool(
-                    session_store.list_events, session["session_id"],
-                )
-            )
-            if not matching:
-                return {"success": False, "status": "computer_use_operation_scope_rejected"}
-        else:
-            return {"success": False, "status": "computer_use_operation_scope_rejected"}
-    except Exception as exc:
-        _logger.exception(
-            "COMPUTER_USE_APPROVAL_SESSION_EVENT_FAILED request_id=%s operation_id=%s error_type=%s",
-            existing["request_id"],
-            operation_id,
-            type(exc).__name__,
-        )
-        return {"success": False, "status": "session_decision_persistence_failed"}
-
-    provider_feedback = None
-    if payload.decision == "rejected":
-        if request_state.get("computer_use_operation_id") == operation_id:
-            released = await run_in_threadpool(
-                container.request_manager.release_operation_scope,
-                existing["request_id"],
-                operation_id,
-            )
-            if not released:
-                return {
-                    "success": False,
-                    "status": "rejected_operation_scope_release_failed",
-                    "operation": record,
-                }
-        try:
-            from api.task import runner as task_runner
-
-            provider_feedback = await task_runner.resume_computer_use_feedback(
-                existing["request_id"],
-                operation_id,
-            )
-        except Exception as exc:
-            _logger.exception(
-                "COMPUTER_USE_APPROVAL_REJECTION_FEEDBACK_FAILED request_id=%s operation_id=%s error_type=%s",
-                existing["request_id"],
-                operation_id,
-                type(exc).__name__,
-            )
-            provider_feedback = {
-                "success": False,
-                "status": "feedback_dispatch_failed",
-                "error_type": type(exc).__name__,
-            }
-    return {
-        "success": True,
-        "operation": record,
-        "provider_feedback": provider_feedback,
-        "execution_enabled": _execution_enabled(),
-    }
+    return {"success": True, "operation": record, "execution_enabled": _execution_enabled()}
 
 
 @router.post("/sessions/{request_id}/api-inference")
@@ -836,7 +739,104 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
         return {"success": False, "status": "conflict", "message": str(exc)}
     except ValueError as exc:
         return {"success": False, "status": "invalid_request", "message": str(exc)}
-    return {"success": True, "operation": record, "execution_enabled": _execution_enabled()}
+
+    session_store = container.computer_use_session_store
+
+    def persist_decision_event():
+        session = session_store.find_by_request(existing["request_id"])
+        if not isinstance(session, dict):
+            raise ValueError("durable Computer Use Session is unavailable")
+        assert_request_session_binding(request_state, session)
+        event_payload = {
+            "operation_id": operation_id,
+            "decision": payload.decision,
+            "operation_digest": record.get("operation_digest"),
+        }
+        if payload.decision == "rejected":
+            event_payload["feedback"] = build_approval_rejection_feedback(session, record)
+        return session_store.record_event(
+            session["session_id"],
+            expected_revision=session["revision"],
+            event_type="ApprovalDecided",
+            payload=event_payload,
+            idempotency_key=f"approval-decided:{operation_id}:{payload.decision}",
+        )
+
+    try:
+        current_operation = request_state.get("computer_use_operation_id")
+        if current_operation == operation_id:
+            allowed, _ = await run_in_threadpool(
+                container.request_manager.run_if_operation_scope_active,
+                existing["request_id"],
+                operation_id,
+                persist_decision_event,
+            )
+            if not allowed:
+                return {"success": False, "status": "computer_use_operation_scope_rejected"}
+        elif current_operation is None and payload.decision == "rejected":
+            session = await run_in_threadpool(
+                session_store.find_by_request, existing["request_id"],
+            )
+            matching = isinstance(session, dict) and any(
+                event.get("event_type") == "ApprovalDecided"
+                and event.get("payload", {}).get("operation_id") == operation_id
+                and event.get("payload", {}).get("decision") == "rejected"
+                for event in await run_in_threadpool(
+                    session_store.list_events, session["session_id"],
+                )
+            )
+            if not matching:
+                return {"success": False, "status": "computer_use_operation_scope_rejected"}
+        else:
+            return {"success": False, "status": "computer_use_operation_scope_rejected"}
+    except Exception as exc:
+        _logger.exception(
+            "COMPUTER_USE_APPROVAL_SESSION_EVENT_FAILED request_id=%s operation_id=%s error_type=%s",
+            existing["request_id"],
+            operation_id,
+            type(exc).__name__,
+        )
+        return {"success": False, "status": "session_decision_persistence_failed"}
+
+    provider_feedback = None
+    if payload.decision == "rejected":
+        if request_state.get("computer_use_operation_id") == operation_id:
+            released = await run_in_threadpool(
+                container.request_manager.release_operation_scope,
+                existing["request_id"],
+                operation_id,
+            )
+            if not released:
+                return {
+                    "success": False,
+                    "status": "rejected_operation_scope_release_failed",
+                    "operation": record,
+                }
+        try:
+            from api.task import runner as task_runner
+
+            provider_feedback = await task_runner.resume_computer_use_feedback(
+                existing["request_id"],
+                operation_id,
+            )
+        except Exception as exc:
+            _logger.exception(
+                "COMPUTER_USE_APPROVAL_REJECTION_FEEDBACK_FAILED request_id=%s operation_id=%s error_type=%s",
+                existing["request_id"],
+                operation_id,
+                type(exc).__name__,
+            )
+            provider_feedback = {
+                "success": False,
+                "status": "feedback_dispatch_failed",
+                "error_type": type(exc).__name__,
+            }
+    return {
+        "success": True,
+        "operation": record,
+        "provider_feedback": provider_feedback,
+        "execution_enabled": _execution_enabled(),
+    }
 
 
 @router.post("/operations/{operation_id}/text-inference")

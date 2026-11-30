@@ -10,7 +10,10 @@ from typing import Any, Mapping
 from urllib.parse import urlsplit
 import uuid
 
-from agent.computer_use.operation_feedback import (\n    validate_approval_rejection_feedback,\n    validate_operation_feedback,\n)
+from agent.computer_use.operation_feedback import (
+    validate_approval_rejection_feedback,
+    validate_operation_feedback,
+)
 
 
 SESSION_SCHEMA_VERSION = 1

@@ -215,6 +215,9 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "computer_use_enabled": True,
             "provider": "provider-api",
             "computer_use_model_id": "gpt-4o-mini",
+            "computer_use_provider_id": "provider-api",
+            "computer_use_provider_fingerprint": "2" * 64,
+            "computer_use_operation_id": self.operation_id,
         }
         order = []
         session = {
