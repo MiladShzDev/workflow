@@ -3,8 +3,8 @@ import json
 import logging
 import uuid
 
-import httpx
 from fastapi import APIRouter
+import httpx
 from pydantic import BaseModel, field_validator
 
 from agent.providers.core.webview_controller import WebViewController
