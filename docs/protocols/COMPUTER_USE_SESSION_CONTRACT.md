@@ -178,7 +178,7 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 ### 3.2 هنوز پیاده‌سازی نشده
 
 - Primitiveهای immutable و versioned برای Provider Tool Call/Result در `backend/agent/computer_use/provider_tool_contract.py` پیاده‌سازی شده‌اند؛ تست متمرکز آن طبق گزارش محلی توسعه‌دهنده PASS شده است. Trusted Provider Tool Schema Registry در `backend/agent/computer_use/provider_tool_registry.py` نیز source-implemented است و تست متمرکز آن طبق گزارش محلی توسعه‌دهنده PASS شده است؛ Registry پیش‌فرض خالی می‌ماند و هیچ Tool عملیاتی را فعال نمی‌کند.
-- رابط type-safe برای Provider Tool Adapter و Session-bound capability handshake در `provider_tool_adapter.py` source-implemented است؛ handshake فقط capability discovery را انجام می‌دهد و Provider declaration را با trusted profile و Registry بسته تطبیق می‌دهد. Generic Tool-call admission، dispatch و اتصال concrete adapterها به TaskRunner هنوز پیاده‌سازی/متصل نشده‌اند.
+- رابط type-safe برای Provider Tool Adapter و Session-bound capability handshake در `provider_tool_adapter.py` source-implemented است؛ handshake فقط capability discovery را انجام می‌دهد و Provider declaration را با trusted profile و Registry بسته تطبیق می‌دهد. Generic Tool-call admission اکنون به‌صورت Session-bound و durable در `provider_tool_admission.py` source-implemented شده است؛ این مرحله صرفاً admission event و receipt ثبت می‌کند. Request-level admission wiring، dispatch و اتصال concrete adapterها به TaskRunner هنوز پیاده‌سازی/متصل نشده‌اند.
 - پس از terminal verification، Session event ledger یک feedback projection محدود و digest-bound از نتیجه Operation، هویت دقیق Provider/Model به‌همراه Provider و policy fingerprint، Action outcomeهای independently verified و opaque evidence referenceها را ذخیره می‌کند. ارسال این feedback به Provider و replanning loop عمومی هنوز پیاده‌سازی نشده‌اند.
 - Replanning loop عمومی در TaskRunner.
 - independent Action-level reconciliation برای Launch/Focus پس از dispatch و بازیابی read-only Operation terminal verification از recovery marker در Backend وجود دارد؛ اتصال نتیجه‌ی terminal Operation به Session نیز در سورس پیاده‌سازی شده است. validation محلی این batch و E2E هنوز لازم است.
@@ -333,6 +333,20 @@ Result تولیدشده توسط Tool یا Provider، به‌خودی‌خود �
 **Durable Operation feedback handoff:** پس از ثبت terminal Operation، Backend باید یک projection نسخه‌دار و digest-bound را در همان Session event ledger ثبت کند. این projection فقط هویت Session/Request/Conversation/Provider/Model/Operation، وضعیت terminal، success conditionهای independently verified یا failed conditionهای independently verified، Action outcomeهای دارای evidence و opaque evidence referenceها را حمل می‌کند. متن خام UI، screenshot، prompt، محتوای Evidence، Provider output و داده آزاد از این مرز عبور نمی‌کنند. replay باید digest و binding دقیق projection را دوباره اعتبارسنجی کند. این handoff ذخیره‌شده هنوز Provider dispatch، capability یا replanning را مجاز نمی‌کند.
 
 **Trusted Tool Schema Registry:** نام Tool و schema آرگومان باید از Registry immutableای resolve شوند که فقط Backend composition مورد اعتماد آن را می‌سازد. Registry با مجموعه ثبت‌شده بسته است؛ Tool ثبت‌نشده یا آرگومان خارج از schema دقیق رد می‌شود. Schema projection برای Provider صرفاً توصیفی است و مجوز اجرا نیست. Registry پیش‌فرض خالی است؛ نام‌های منطقی فهرست‌شده در این قرارداد تا زمان تعریف و ثبت schema، capability و handler مورد اعتماد به Provider عرضه یا فعال نمی‌شوند. Capability profile عمومی Provider جایگزین مجوز اجرای Tool نیست.
+
+### 7.1 Session-bound generic Tool admission (CU-B)
+
+The Backend admission service MUST apply the following order before any future dispatch integration:
+
+1. Parse the Provider envelope through `ProviderToolCall.from_untrusted` and validate the exact arguments with the immutable trusted `ProviderToolSchemaRegistry`.
+2. Load the durable Session and require the negotiated capability lease to match the exact Session ID, revision, Provider ID, Model ID and Provider fingerprint. The requested Tool name must be in that lease's negotiated advertised set.
+3. Require exact equality with the active `iteration_id` and `provider_interaction_id`, an empty active Tool Call slot, an eligible non-terminal Session, no cancellation and an unexpired deadline.
+4. Derive the canonical idempotency key as `tc:` plus SHA-256 of canonical JSON for the tuple `(session_id, iteration_id, provider_interaction_id, tool_call_id)`; reject any envelope whose key differs.
+5. Persist `ToolCallAdmitted` using the exact capability revision as SessionStore CAS input. SessionStore serializes the event under its durable lock and applies the Session-owned `max_tool_calls` budget in the same transition. A revision race, cancellation, expiry, terminal state or exhausted budget fails closed.
+
+The event ledger retains the exact correlation IDs, Tool name, schema version and SHA-256 of the complete validated envelope; raw Provider arguments are not copied into the durable event payload. An exact duplicate returns its original admission receipt. Reuse of a Tool Call ID with a different envelope is rejected. Any Session revision mutation invalidates the negotiated capability lease; a fresh handshake is required before another Tool Call can be admitted.
+
+This admission receipt is descriptive durable state only. It has no invocation or dispatch method and does not create an Operation, approve an Operation, authorize an Action, access the Workspace or complete Request-level admission. Request status, dispatch marker, cancellation propagation and the final execution boundary must still be validated by the future trusted TaskRunner/dispatcher integration. No Tool is executable merely because it has been admitted.
 
 ## 8. Operation و Approval Boundary
 
