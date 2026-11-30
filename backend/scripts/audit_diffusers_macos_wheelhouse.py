@@ -22,6 +22,7 @@ from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
 from zipfile import BadZipFile, ZipFile
 
+from packaging.tags import sys_tags
 from packaging.utils import canonicalize_name, parse_wheel_filename
 
 MAX_REPORT_BYTES = 32 * 1024 * 1024
@@ -108,11 +109,16 @@ def _resolver_inventory(payload: dict) -> dict[str, dict]:
             raise DiffusersWheelhouseAuditError("pip_resolution_artifact_invalid")
         filename = parsed.path.rsplit("/", 1)[-1]
         try:
-            wheel_name, wheel_version, _build, _tags = parse_wheel_filename(filename)
+            wheel_name, wheel_version, _build, tags = parse_wheel_filename(filename)
         except (TypeError, ValueError) as exc:
             raise DiffusersWheelhouseAuditError("pip_resolution_wheel_invalid") from exc
         project = canonicalize_name(name)
-        if canonicalize_name(str(wheel_name)) != project or str(wheel_version) != version or project in result:
+        if (
+            canonicalize_name(str(wheel_name)) != project
+            or str(wheel_version) != version
+            or not tags.intersection(set(sys_tags()))
+            or project in result
+        ):
             raise DiffusersWheelhouseAuditError("pip_resolution_identity_invalid")
         result[project] = {
             "project": project, "version": version, "filename": filename,
@@ -220,6 +226,8 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
     packages = audit_doc.get("packages")
     if not isinstance(packages, list) or len(packages) != len(resolver) or len(packages) > MAX_WHEELS:
         raise DiffusersWheelhouseAuditError("wheelhouse_inventory_invalid")
+    if audit_doc.get("package_count") != len(packages):
+        raise DiffusersWheelhouseAuditError("wheelhouse_package_count_mismatch")
     expected = {}
     for item in packages:
         if not isinstance(item, dict):
@@ -256,6 +264,7 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
             if set(wheel_members) != {item["filename"] for item in expected.values()}:
                 raise DiffusersWheelhouseAuditError("wheelhouse_archive_inventory_mismatch")
 
+            verified_wheelhouse_bytes = 0
             for project in sorted(expected):
                 item = expected[project]
                 member = wheel_members[item["filename"]]
@@ -265,6 +274,7 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
                     digest, size = _sha256_stream(stream)
                 if digest != item["sha256"] or size != item.get("size_bytes"):
                     raise DiffusersWheelhouseAuditError("wheel_digest_or_size_mismatch")
+                verified_wheelhouse_bytes += size
                 wheel_path = staging / item["filename"]
                 with outer.open(member) as source, wheel_path.open("xb") as target:
                     shutil.copyfileobj(source, target, 1024 * 1024)
@@ -334,6 +344,9 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
                     "comment": comment,
                 })
 
+            if verified_wheelhouse_bytes != audit_doc.get("wheelhouse_size_bytes"):
+                raise DiffusersWheelhouseAuditError("wheelhouse_total_size_mismatch")
+
         native_results = []
         unresolved = []
         for wheel_name, member_name, wheel_path, info in native_files:
@@ -359,7 +372,7 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
         document = {
             "spdxVersion": "SPDX-2.3", "dataLicense": "CC0-1.0",
             "SPDXID": "SPDXRef-DOCUMENT", "name": "MYAGENT Diffusers macOS arm64 CPython 3.14 wheelhouse",
-            "documentNamespace": f"https://myagent.invalid/spdx/diffusers/{archive_digest}",
+            "documentNamespace": f"https://spdx.org/spdxdocs/myagent-diffusers-{archive_digest}",
             "creationInfo": {"creators": ["Tool: MYAGENT-Diffusers-Wheelhouse-Audit"], "created": "2026-11-30T00:00:00Z"},
             "packages": sbom_packages,
             "relationships": [{"spdxElementId": "SPDXRef-DOCUMENT", "relationshipType": "DESCRIBES", "relatedSpdxElement": row["SPDXID"]} for row in sbom_packages],
