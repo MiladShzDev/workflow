@@ -3698,3 +3698,7 @@ Applied the exact Ruff `I001` diff supplied by the developer: removed one extra 
 ### 2026-11-30 — ChatGPT outbound prompt mismatch diagnostics
 
 The Desktop WebView Fetch probe now distinguishes invalid JSON from parsed JSON that does not contain the exact original Stage-A prompt, and emits bounded metadata only: body source, parse status, expected prompt character count, visited string count and longest string length. The exact-match fail-closed gate is unchanged. No prompt, request body, object keys, hashes, cookies or tokens are logged. Source commits: `6834b8cb6ca839d94807b08cca2e6fd7a8039b34`, `fcc3cc41cbc229f70f037c3c72973707b8f95c92`. Local Flutter validation and live macOS E2E remain pending; see `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-11-30 — Provider output-only request contract update
+
+Generic requests bypass Provider-backed semantic classification. ProviderBridge sends the original request with an output-only contract, without embedding internal interaction labels in prompt text. Explicit local project admission remains unchanged. Provider output remains untrusted and all Workspace mutation continues through ActionProtocol → ActionValidator → ActionExecutor. See docs/protocols/PROVIDER_CONTRACT.md, docs/protocols/SEMANTIC_REQUEST_CONTRACT.md, docs/history/CHANGELOG.md and docs/history/VALIDATION_LOG.md. Local validation and live WebView E2E are pending; no PASS is claimed.
