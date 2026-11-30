@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E atomic feedback Worker admission (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+The pre-queued feedback continuation now validates its exact durable claim and registers its local RequestWorker task under the same Request admission/cancellation lock. Cancellation either wins before task creation or observes the registered task. Regression source covers lock exclusion, digest mismatch and immediate cancellation. Tests/static validation NOT RUN; CU-E remains PARTIAL. See docs/00_PROJECT_CONTEXT.md, docs/03_ARCHITECTURE_DECISIONS.md, docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E startup recovery snapshot isolation (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 TaskRunner startup feedback recovery now enumerates `awaiting_computer_use` Requests through a lock-consistent, deep-copied RequestStateManager snapshot. Request `get` and `list_requests` reads are synchronized with the same admission/cancellation lock. The snapshot is only a candidate list; each candidate still passes the exact durable feedback/digest/identity/lifecycle/claim checks in `resume_computer_use_feedback`. Regression source committed. Tests and static validation NOT RUN; CU-E remains PARTIAL. See `docs/00_PROJECT_CONTEXT.md`, `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`, `docs/history/CHANGELOG.md` and `docs/history/VALIDATION_LOG.md`.
