@@ -228,3 +228,10 @@ The release-builder entrypoint is `backend/scripts/prepare_diffusers_macos_wheel
 This tool emits an unsigned deterministic wheelhouse archive, exact requirements lock with hashes, resolver report and audit JSON. Its output is explicitly metadata-trust-only and non-installable. It does not publish to the application, create a signed candidate, sign a manifest, configure trust/replay state, perform native dylib or SBOM/license review, or enable inference. Release admission continues through the existing Runtime Manifest v2, explicit consent, host revalidation and offline managed installer. The Registry remains inactive after installation.
 
 Local target-host execution and focused test validation are pending; no artifact or install PASS is claimed.
+
+
+### Diffusers SPDX dependency-graph audit follow-up (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+The target-host audit now emits SPDX `DEPENDS_ON` relationships derived from the pip resolver's `Requires-Dist` metadata. PEP 508 environment markers are evaluated on the target macOS host, requested extras are propagated transitively, and unresolved active dependencies, incompatible versions, orphan wheels and direct-URL dependencies fail the audit. The builder's dependency metadata is cross-checked against the pip resolver report before SBOM generation.
+
+This is SBOM traceability and closure-validation hardening only. It does not clear the outstanding native, license, provenance or release-owner review gates, and does not create a signed or installable candidate. See `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`.
