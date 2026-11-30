@@ -556,6 +556,13 @@ async def generate_image(payload: dict, request: Request):
         or not required.issubset(payload)
     ):
         raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_GENERATION_REQUEST"})
+    if any(
+        not isinstance(payload.get(key), str)
+        or not payload[key].strip()
+        or len(payload[key]) > 128
+        for key in ("request_id", "conversation_id")
+    ):
+        raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_GENERATION_REQUEST"})
     activations = getattr(request.app.state, "image_generation_activations", None)
     if not isinstance(activations, dict):
         raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_SELECTION_REQUIRED"})
@@ -658,6 +665,11 @@ async def edit_image(payload: dict, request: Request):
     ):
         if not isinstance(payload.get(key), str):
             raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_EDIT_REQUEST"})
+    if any(
+        not payload[key].strip() or len(payload[key]) > 128
+        for key in ("request_id", "conversation_id")
+    ):
+        raise HTTPException(status_code=422, detail={"code": "INVALID_IMAGE_EDIT_REQUEST"})
     activations = getattr(request.app.state, "image_generation_activations", None)
     if not isinstance(activations, dict):
         raise HTTPException(status_code=409, detail={"code": "IMAGE_MODEL_SELECTION_REQUIRED"})
