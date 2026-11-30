@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-A Session storage directory anchoring (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+The Session Store now anchors lock, event-ledger and snapshot access to verified directory descriptors. It captures device/inode identity for the storage root and sessions/events directories, uses no-follow directory-only opens, verifies identity before use, and performs file operations and snapshot publication relative to those descriptors. Directory permissions are applied with descriptor-based `fchmod`. Replacing a Session directory with a symlink or a different directory fails closed. Regression tests cover read/write paths for replaced directories. Local validation is pending; CU-A remains PARTIAL, CU-B remains BLOCKED, and ADR-080 E2E remains deferred.
+
+Source: `dc76def38cd680134469b003a758af8b4c1cd000`, `95204e5eadf113177873140b502a8047b2d05f18`, `3d5912e64a43a9a10b206292b8145e9933690ca9`. Tests: `dcaf84586906d7a5b4bbf1225a99c8e4783752ef`, `4c74d77db45c98e7643ee7ffab68fa631bac6124`, `c501c8ba17462a6a8afc3abe3d3018b6c77fbd08`.
+
+---
+
 ## 2026-11-30 — Diffusers Apple Silicon offline package target (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The signed Diffusers CPython wheelhouse candidate gate now accepts `darwin/arm64/metal/macos-arm64` for Apple Silicon with positive Metal detection, while retaining the existing `linux/x86_64/cuda/generic` target. The change reuses the existing signed Manifest v2 candidate, exact-host wheel-tag checks, one-time consent, offline managed installer and inactive Registry lifecycle. Intel macOS, macOS CPU/generic and Windows remain unsupported by this Diffusers package rule.
