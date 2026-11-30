@@ -6080,3 +6080,9 @@ Developer-reported validation after fast-forwarding `main` to `ad37c96d4100734b6
 Source inspection identified the two failing tests' mocked `otool` stdout fixtures encoded literal backslash-`n` characters rather than actual line breaks. The parser consumes line-oriented `otool` output, so the fixtures never presented separate output lines. Corrected only the test fixtures to use newline delimiters; production parser behavior was not changed. Test commit: `0b84ff8bbc710ccb60fe1158018f313cbc4ba591`.
 
 **Status: TEST FIX COMMITTED; LOCAL REVALIDATION PENDING.** Rerun the focused unittest suite, Ruff, compileall and diff-check on the updated checkout. The successful audit CLI output is not a native-closure or license approval. Do not run offline installation smoke, sign a manifest or enable acquisition while native dependencies, license notices and publisher provenance remain under review.
+
+## 2026-11-30 — Diffusers video-export smoke regression (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+Added an opt-in offline video-export smoke to the target-host Diffusers wheelhouse builder. It uses synthetic frames with `diffusers.utils.export_to_video` and checks the resulting MP4 file type/size. Added tests for successful output validation and malformed MP4 rejection. This log entry records implementation only: the tests, targeted Ruff, compileall and `git diff --check` have not yet been run locally. The smoke must not be run until the release owner completes the required supply-chain review.
+
+Source: `3e66e4d5d0687573cfdced7b6b496fa14504af2e`; tests: `829997ce5337410e0e7b6125373f9310fac19200`, `84bd621f8901191436dca04fe2724e94f3deda11`.
