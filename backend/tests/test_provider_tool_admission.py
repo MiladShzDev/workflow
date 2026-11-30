@@ -137,7 +137,7 @@ class ProviderToolAdmissionTests(unittest.TestCase):
             "idempotency_key": idempotency_key,
         })
 
-    def test_admission_persists_exact_validated_envelope_and_consumes_budget(self):
+    def test_admission_persists_validated_envelope_digest_and_consumes_budget(self):
         receipt = self.service.admit(
             call=self.call,
             capabilities=self.capabilities,
