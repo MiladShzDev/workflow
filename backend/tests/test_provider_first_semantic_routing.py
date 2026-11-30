@@ -8,7 +8,10 @@ from agent.domain.intelligence import IntelligenceDecisionKind
 from agent.runtime.application_intent_integration import (
     ApplicationIntentIntegrationBoundary,
 )
-from agent.semantic.nlu import NaturalLanguageIntentResolver
+from agent.semantic.nlu import (
+    ExistingProviderLanguageInterpreter,
+    NaturalLanguageIntentResolver,
+)
 
 
 class _SemanticProvider:
@@ -48,6 +51,39 @@ class _SemanticProvider:
 
 
 class ProviderFirstSemanticRoutingTests(unittest.IsolatedAsyncioTestCase):
+    def test_classification_marker_extraction_accepts_markdown_fences_only(self):
+        request_id = "fenced-classifier-response"
+        begin, end = ExistingProviderLanguageInterpreter._response_markers(
+            request_id
+        )
+        payload = json.dumps(
+            {
+                "intent_class": "CHAT",
+                "confidence": 0.99,
+                "language": "en",
+                "evidence": ["A greeting is a conversational request."],
+            }
+        )
+        response = f"```text\\n{begin}\\n```json\\n{payload}\\n```\\n{end}\\n```"
+        self.assertEqual(
+            ExistingProviderLanguageInterpreter._extract_marked_response(
+                response, request_id
+            ),
+            payload,
+        )
+        self.assertIsNone(
+            ExistingProviderLanguageInterpreter._extract_marked_response(
+                f"Here is the result:\\n{begin}\\n{payload}\\n{end}",
+                request_id,
+            )
+        )
+        self.assertIsNone(
+            ExistingProviderLanguageInterpreter._extract_marked_response(
+                f"{begin}\\n{payload}\\n{end}",
+                "different-request",
+            )
+        )
+
     async def test_chat_and_question_are_provider_classified_without_workspace_actions(self):
         for prompt, intent_class in (
             ("say hello", "CHAT"),
