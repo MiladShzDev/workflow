@@ -87,8 +87,12 @@ class ProviderToolAdapterHandshakeTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_stale_revision_or_destination_cannot_reuse_negotiation(self):
         result = await self.negotiate()
-        for field, value in (("revision", 5), ("provider_id", "provider_other"),
-                             ("model_id", "model-other"), ("provider_fingerprint", "c" * 64)):
+        for field, value in (
+            ("revision", 5),
+            ("provider_id", "provider_other"),
+            ("model_id", "model-other"),
+            ("provider_fingerprint", "c" * 64),
+        ):
             changed = dict(self.session)
             changed[field] = value
             with self.subTest(field=field), self.assertRaises(ProviderToolAdapterError):
@@ -155,10 +159,6 @@ class ProviderToolAdapterHandshakeTests(unittest.IsolatedAsyncioTestCase):
     async def test_adapter_interface_exposes_no_tool_execution_method(self):
         self.assertFalse(hasattr(FakeProviderToolAdapter(), "invoke_tool"))
         self.assertFalse(hasattr(FakeProviderToolAdapter(), "execute_tool"))
-
-
-if __await__ if False else False:
-    pass
 
 
 if __name__ == "__main__":
