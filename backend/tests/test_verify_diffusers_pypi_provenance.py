@@ -31,8 +31,11 @@ class _Client:
     def __init__(self, *, provenance_status: int = 200, digest: str | None = None):
         self.provenance_status = provenance_status
         self.digest = digest
+        self.accept_headers: list[str] = []
 
-    def get(self, url: str):
+    def get(self, url: str, *, headers: dict[str, str] | None = None):
+        if headers:
+            self.accept_headers.append(headers.get("Accept", ""))
         if "/integrity/" in url:
             if self.provenance_status == 404:
                 return _Response(404)
@@ -135,6 +138,9 @@ class DiffusersPypiProvenanceAuditTests(unittest.TestCase):
             self.assertFalse(result["installable"])
             args = run.call_args.args[0]
             self.assertIn("https://github.com/example/demo-pkg", args)
+            self.assertIn(
+                "application/vnd.pypi.integrity.v1+json", client.accept_headers
+            )
 
     def test_missing_provenance_does_not_invoke_verifier(self):
         with tempfile.TemporaryDirectory() as directory:
