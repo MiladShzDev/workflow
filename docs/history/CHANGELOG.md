@@ -3911,3 +3911,12 @@ Added ProviderToolDiscoveryAdapterRegistry and ProviderToolCapabilityNegotiation
 This is composition infrastructure only: no concrete remote OpenAI/Ollama discovery implementation is registered, no AgentContainer/RequestWorker/ProviderBridge integration is added, and no negotiated Provider request, Tool dispatch, Operation, Action authorization or Workspace access occurs. The lease is descriptive and in-memory.
 
 Source commits: 121b1bf0dba30fba9981e85c85b34935a91f61fc, 333a4b87981250cb9b5150c77f55607332d0c2ae, d8d4243fcad1c4b4d19cff232c608b4e4beb21bc, caf1c19a5c766eba9dd08bd1b3b3b1ab28f4bf0d. Regression source commit: 46af5150540fc9431a63cd043de1074d11ae8f6d. Validation: NOT RUN by explicit request; no PASS is claimed. CU-B remains partial.
+
+
+## 2026-11-30 — ADR-080 CU-B Request-fenced capability lease completion
+
+Hardened Provider capability negotiation so the exact owning Request is checked through RequestStateManager before discovery begins and again after the asynchronous handshake completes. Both checks use the immutable Request/Session binding (Request, Conversation, Provider, Model and Provider fingerprint) and the existing serialized cancellation/deadline fence. The post-handshake callback re-reads the durable Session and validates the Session-bound lease while the Request fence is held; a cancelled/terminal Request, expired deadline, identity drift or changed Session revision rejects the result. Network/Provider discovery remains outside the Request lock.
+
+This does not add concrete OpenAI/Ollama discovery implementations or production AgentContainer/RequestWorker/ProviderBridge wiring. It does not dispatch Tools, create Operations, authorize Actions or access Workspace. Regression source includes Request cancellation during async discovery; validation was NOT RUN by explicit request and no PASS is claimed.
+
+Source commits: 83af6cce4b60a326f0ab8a74a0f766e315021260, c35cdf0698ada6490f977ada5757daf6618f61d0. Regression source commit: 202d09948d2d64555d9a83d450ea5f393a4f3d4f.
