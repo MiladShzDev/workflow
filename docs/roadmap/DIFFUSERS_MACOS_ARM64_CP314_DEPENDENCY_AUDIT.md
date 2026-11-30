@@ -50,7 +50,7 @@ PyPI metadata SHA-256 values are useful for byte-consistency checks, but they do
 
 ## 6. Current decision
 
-The root candidate versions are sufficiently evidenced to start a disposable target-host solve, but the complete dependency closure and native-library closure are not yet established. No wheelhouse archive was built or downloaded in this checkpoint; no SBOM was generated; no package was installed; no manifest was signed; no trusted acquisition config was changed. The CogVideoX adapter remains Linux x86_64 CUDA-only, and macOS MPS video generation remains unsupported/unproven by MYAGENT.
+The root candidate versions have been resolved on the developer-reported Apple Silicon macOS CPython 3.14.6 host. The generated wheelhouse contains 49 packages (194,594,003 wheel bytes); its ZIP is 194,603,389 bytes with SHA-256 `49ba2594841599476f8fb45dd40c7ec985d06a7e1ae40444d0d29add8780aec3`. The builder reported `pip_resolved_dependency_closure_complete=true`, which means pip produced a resolver closure for this host; it is not a provenance, native-library or license acceptance. The independent SPDX/license/native audit tool is now committed, but its local execution is pending. No package has been installed, no manifest has been signed, and no trusted acquisition config has changed. The CogVideoX adapter remains Linux x86_64 CUDA-only, and macOS MPS video generation remains unsupported/unproven by MYAGENT.
 
 ## 7. Official references
 
@@ -91,3 +91,31 @@ The builder:
 The output remains explicitly `pypi_release_metadata_only`, `publisher_identity_verified=false`, `signed=false`, and `installable=false`. The smoke proves only package installation, pipeline import and MPS backend availability; it does not generate a video or validate the video-export dependency (which remains a separate unresolved requirement). A successful target-host smoke is necessary but insufficient for release admission. Native dylib closure, full per-distribution license/SBOM inventory, upstream provenance review, signed health/capability probes, immutable artifact publication, signed Manifest v2, and release-owned trust/replay configuration remain mandatory. No production config values or private signing keys are added to the repository.
 
 **Validation status:** six focused builder unit tests passed on the developer host; targeted compileall and repository diff-check completed without diagnostics. The initial Ruff run found two style diagnostics, corrected in source commit `d0efd9a2f5c92ab2f712a0940911f46348797292`; post-fix local Ruff/test rerun is pending. The target-host wheelhouse build was interrupted during `pip download`, so no completed wheelhouse/dependency closure, offline smoke, signed manifest, or application installation is claimed.
+
+
+## 8. Independent wheelhouse supply-chain audit tool (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added:
+- `backend/scripts/audit_diffusers_macos_wheelhouse.py`
+- `backend/tests/test_audit_diffusers_macos_wheelhouse.py`
+
+Run after the target-host builder has completed, using its three outputs:
+
+```bash
+cd backend
+.venv/bin/python scripts/audit_diffusers_macos_wheelhouse.py \
+  --archive /tmp/diffusers-macos-arm64-cp314/diffusers-macos-arm64-cp314-wheelhouse.zip \
+  --wheelhouse-audit /tmp/diffusers-macos-arm64-cp314/wheelhouse-audit.json \
+  --pip-report /tmp/diffusers-macos-arm64-cp314/pip-resolution-report.json \
+  --output-dir /tmp/diffusers-macos-arm64-cp314/supply-chain-audit
+```
+
+The audit tool:
+- rechecks the outer archive digest/size and exact wheel inventory against both the builder audit and pip resolver report;
+- checks target CPython/macOS wheel tags, each wheel's size/SHA-256 and canonical root `.dist-info/METADATA` identity/requirements;
+- emits a package-level SPDX 2.3 SBOM with per-package SHA-256 and PyPI PURL;
+- records raw license metadata and bounded hashes/sizes/paths for packaged license/notice files, while leaving SPDX license conclusions as `NOASSERTION` and requiring human legal review;
+- scans wheel members for Mach-O payloads and, where available, uses macOS `otool -L` and `lipo -archs` to record dynamic dependencies and architectures. Non-system dependencies, missing tooling, inspection errors or missing arm64 slices remain manual-review conditions;
+- never installs, imports or executes package code and always reports publisher identity unverified, unsigned and non-installable.
+
+This is a package-level SBOM and native dependency inventory, not a publisher attestation, legal approval, complete native closure proof, signed release or installation test. It does not change Runtime Manifest v2 or application acquisition configuration. Offline install smoke remains blocked until the resulting reports and upstream provenance have been reviewed.
