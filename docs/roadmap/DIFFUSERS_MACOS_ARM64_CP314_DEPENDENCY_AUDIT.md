@@ -84,7 +84,7 @@ The builder:
 - refuses non-macOS, non-arm64, non-CPython-3.14.6+, and macOS older than 15.0;
 - asks pip's resolver to solve the pinned roots on the target host with binary wheels only, then validates the bounded JSON install report, canonical package identities, wheel tags, HTTPS PyPI file host, and SHA-256 metadata;
 - downloads exact selected wheels only, verifies actual file size, wheel identity, target tags and SHA-256 against the resolver report, and rejects unexpected/missing files;
-- installs the complete wheel set into a disposable isolated venv with `--no-index`, `--no-deps`, `--require-hashes`, runs `pip check`, imports the selected CogVideoX pipeline, and checks that MPS is built and available;
+- can optionally install the wheel set into a disposable isolated venv with `--no-index`, `--no-deps`, `--require-hashes`, run `pip check`, import the selected CogVideoX pipeline, and check MPS availability. This execution is disabled by default and requires the explicit `--run-offline-install-smoke` flag because installing untrusted wheels can execute package hooks or `.pth` code;
 - measures the disposable validation environment and emits a deterministic ZIP wheelhouse plus `requirements.lock.txt`, the pip resolution report and a machine-readable audit record;
 - uses bounded package/wheelhouse/installed-size limits and streams archive/hash I/O; it does not place downloaded packages in the application Runtime directory.
 
