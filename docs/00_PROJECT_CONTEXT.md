@@ -1,6 +1,6 @@
 ## 2026-11-30 — ADR-080 CU-D implementation progress (PARTIAL; VALIDATION NOT RUN)
 
-Source added for `TrustedProviderToolConsumer`, `OperationCoordinator` and AgentContainer composition. The consumer requires exact durable admission correlation and trusted Registry/handler binding. The coordinator creates only canonical pending-approval Operations and records Session proposal lifecycle under the Request fence. Default Registry remains empty; RequestWorker's fail-closed no-dispatch behavior is unchanged. This does not enable Provider Tool dispatch or Action execution. See `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`. Regression source added; validation NOT RUN.
+Source added for `TrustedProviderToolConsumer`, `OperationCoordinator` and AgentContainer composition. The consumer requires exact durable admission correlation and trusted Registry/handler binding. The coordinator validates the effective Action policy, binds the Operation to the Request's `awaiting_computer_use` state, and records Session proposal lifecycle under the Request fence. Default Registry remains empty; RequestWorker's fail-closed no-dispatch behavior is unchanged. This does not enable Provider Tool dispatch or Action execution. See `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`. Regression source added; validation NOT RUN.
 
 ---
 
