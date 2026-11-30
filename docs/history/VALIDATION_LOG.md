@@ -6438,3 +6438,13 @@ Implementation commits: source hardening `b0aaacd380a971d64cf2c97c8c8360d58207e6
 - Scope: resolve a trusted Tool capability ceiling from the exact enabled DynamicHTTPProvider definition, immutable Session destination fingerprint, reviewed request/response adapter pair and closed Backend Tool Schema Registry. Provider config cannot expand the Tool set.
 - Validation: NOT RUN by explicit request. No pytest, Ruff, formatter, compileall, static/type checks, Provider calls, Tool dispatch, Computer Use operation or E2E was executed. No PASS is claimed.
 - Remaining: concrete capability discovery, handshake/turn composition, RequestWorker/ProviderBridge integration, trusted Tool dispatch and feedback/replanning.
+
+
+## 2026-11-30 — ADR-080 CU-B capability negotiation composition (VALIDATION NOT RUN)
+
+- Source: backend/agent/computer_use/provider_tool_capability_negotiation.py.
+- Regression source: backend/tests/test_provider_tool_capability_negotiation.py.
+- Source commits: 121b1bf0dba30fba9981e85c85b34935a91f61fc, 333a4b87981250cb9b5150c77f55607332d0c2ae, d8d4243fcad1c4b4d19cff232c608b4e4beb21bc; regression source commit: e62af6ffbc5195552046e28912d59401983bb26b.
+- Commands: NOT RUN by explicit user request. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
+- Result: NOT RUN / NOT VERIFIED. No PASS is claimed.
+- Boundary: no concrete remote discovery adapter is registered; no production AgentContainer/RequestWorker/ProviderBridge wiring, durable capability authority, Tool dispatch, Operation/Action authorization or Workspace access is introduced.
