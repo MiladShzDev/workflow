@@ -1,3 +1,13 @@
+## 2026-11-30 — Stage-A classifier rejection diagnostics
+
+Admission exceptions now include a bounded allow-listed reason code (never provider-controlled free text), such as `classification_markers_missing`, `intent_class_invalid`, or `confidence_out_of_range`. This improves diagnosis without weakening fail-closed validation.
+
+Source: `backend/agent/semantic/nlu.py` — `dae8cba5a50fb6b754591e6e806a13627ff766d0`.
+Regression: `backend/tests/test_provider_first_semantic_routing.py` — `61366906bdfc228bed2d1b340a587c2cc96f05bb`.
+Validation: NOT RUN; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-30 — Stage-A classification marker formatting compatibility
 
 The semantic classifier now tolerates a narrowly bounded Markdown fence around the request-specific BEGIN/END markers and an optional JSON fence around the payload. It still requires exactly one matching marker pair for the active request ID, in order; arbitrary surrounding prose, duplicate/mismatched markers and invalid classification data remain fail-closed. Focused regression cases cover these acceptance/rejection boundaries.
