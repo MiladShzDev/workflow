@@ -1,3 +1,10 @@
+## 2026-11-30 — Provider output-only final import-spacing cleanup (LOCAL RECHECK PENDING)
+
+**Scope:** `backend/agent/execution/provider_bridge.py` and `backend/agent/runtime/application_intent_integration.py`.
+
+**Evidence:** Developer-provided `ruff check --select I --diff` output identified exactly one extra blank line after each module's import block. Both whitespace-only findings were corrected directly on `main` (`6c53c2b4ca8ab6ea3a585648f4f6717f1519f063`, `18668ad3b8148a9fa8816c789bf5cfc5ea089e50`). The developer's 45 focused pytest tests passed before these final whitespace-only changes. No Ruff, pytest, compileall, or diff-check rerun after these two commits has been reported; final lint status remains PENDING and no post-cleanup PASS is claimed.
+
+
 ## 2026-11-30 — ADR-080 CU-E pre-approval terminal-condition admission fence
 
 - Reject Task-level Operation proposals before persistence unless success conditions exactly match trusted Action Descriptor postconditions and the shared terminal-verifier supported set; repeat the check for idempotent retries.
