@@ -6,6 +6,12 @@
 **Target branch:** main  
 **Validation owner:** developer-local macOS environment; maintainer supplies commands and fixes source from reported evidence
 
+## 2026-11-30 — Diffusers macOS arm64 / CPython 3.14 root dependency candidates audited (TRANSITIVE LOCK AND ARTIFACT NOT BUILT)
+
+Added the dedicated audit `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`. Official release metadata supports this candidate root set for a target-host solve: `torch==2.15.0`, `diffusers==0.43.0`, `transformers==5.24.1`, `accelerate==1.16.0`, and conditional `torchvision==0.29.2`. PyTorch 2.15 supports CPython 3.11–3.15 and requires macOS 15+ for MPS; its CPython 3.14 arm64 wheel exists but PyPI reports no provenance. TorchVision 0.29.2 has a universal macOS arm64 wheel, excludes Python 3.14.1 (not the reported 3.14.6), is ABI-compatible with torch 2.15, but PyPI reports no provenance. Accelerate 1.16.0 also has no PyPI provenance. Diffusers 0.43.0 and Transformers 5.24.1 report PyPI provenance.
+
+These are root pins only, **not a dependency lock**. No transitive dependency graph, native-library closure, wheelhouse, SBOM, offline install, signed manifest or MPS pipeline smoke has been produced. The exact solve and wheelhouse build must run on the target macOS arm64 CPython 3.14 host; the existing manifest-draft builder validates against the build host's supported tags. Do not alter the empty acquisition config, invent signing/trust values, or enable macOS CogVideoX execution. The existing MYAGENT CogVideoX adapter remains Linux/CUDA-only.
+
 ## Goal
 
 ## VG-01.2 — Diffusers macOS package-install target (SOURCE + FOCUSED LOCAL VALIDATION PASS)
