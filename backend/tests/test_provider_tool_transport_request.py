@@ -1,0 +1,63 @@
+from __future__ import annotations
+
+import pytest
+
+from agent.computer_use.provider_tool_turn import (
+    ProviderToolTransportRequest,
+    ProviderToolTurnError,
+)
+
+
+def _declaration() -> dict:
+    return {
+        "type": "function",
+        "function": {
+            "name": "observe_ui",
+            "description": "Observe the current UI",
+            "parameters": {
+                "type": "object",
+                "properties": {"window": {"type": "string"}},
+            },
+        },
+    }
+
+
+def test_transport_request_isolated_from_input_and_output_mutation() -> None:
+    declaration = _declaration()
+    request = ProviderToolTransportRequest(
+        adapter_id="openai_chat_completions_v1",
+        model_id="model-1",
+        tool_declarations=(declaration,),
+    )
+
+    declaration["function"]["name"] = "mutated_input"
+    first_wire = request.to_wire()
+    first_wire["tool_declarations"][0]["function"]["parameters"]["properties"]["window"][
+        "type"
+    ] = "integer"
+    exposed = request.tool_declarations
+    exposed[0]["function"]["name"] = "mutated_property"
+
+    assert request.to_wire()["tool_declarations"] == [_declaration()]
+
+
+def test_transport_request_rejects_non_json_or_oversized_declarations() -> None:
+    invalid = _declaration()
+    invalid["function"]["parameters"]["unexpected"] = float("nan")
+
+    with pytest.raises(ProviderToolTurnError):
+        ProviderToolTransportRequest(
+            adapter_id="openai_chat_completions_v1",
+            model_id="model-1",
+            tool_declarations=(invalid,),
+        )
+
+    invalid_key = _declaration()
+    invalid_key["function"]["parameters"][1] = "not-json-object-key"
+
+    with pytest.raises(ProviderToolTurnError):
+        ProviderToolTransportRequest(
+            adapter_id="openai_chat_completions_v1",
+            model_id="model-1",
+            tool_declarations=(invalid_key,),
+        )
