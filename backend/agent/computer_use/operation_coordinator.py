@@ -36,6 +36,7 @@ class OperationCoordinator:
         session_store: ComputerUseSessionStore,
         approval_store: ComputerUseApprovalStore,
         policy_version_resolver: Callable[[Mapping[str, Any]], str],
+        allowed_action_types_resolver: Callable[[Mapping[str, Any]], set[str] | frozenset[str]],
     ) -> None:
         if not isinstance(request_state_manager, RequestStateManager):
             raise TypeError("request_state_manager must be a RequestStateManager")
@@ -45,10 +46,13 @@ class OperationCoordinator:
             raise TypeError("approval_store must be a ComputerUseApprovalStore")
         if not callable(policy_version_resolver):
             raise TypeError("policy_version_resolver must be trusted and callable")
+        if not callable(allowed_action_types_resolver):
+            raise TypeError("allowed_action_types_resolver must be trusted and callable")
         self._requests = request_state_manager
         self._sessions = session_store
         self._approvals = approval_store
         self._policy_version = policy_version_resolver
+        self._allowed_action_types = allowed_action_types_resolver
 
     def propose(
         self,
@@ -78,6 +82,13 @@ class OperationCoordinator:
             )
         except (OperationValidationError, TypeError, ValueError) as exc:
             raise OperationCoordinatorError("Operation proposal failed canonical validation") from exc
+        allowed_action_types = self._allowed_action_types(session)
+        requested_action_types = set(operation.to_dict()["scope"]["allowed_action_types"])
+        if (
+            not isinstance(allowed_action_types, (set, frozenset))
+            or not requested_action_types.issubset(allowed_action_types)
+        ):
+            raise OperationCoordinatorError("Operation Action scope exceeds the trusted effective policy")
 
         # Verify the Request fence before durable proposal creation. Provider/OS
         # work is never performed while holding this lock.
