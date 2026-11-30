@@ -6,7 +6,7 @@ This closes the parent-directory replacement gap left by file-level `O_NOFOLLOW`
 
 Source commits: `dc76def38cd680134469b003a758af8b4c1cd000`, `95204e5eadf113177873140b502a8047b2d05f18`, `3d5912e64a43a9a10b206292b8145e9933690ca9`. Test commits: `dcaf84586906d7a5b4bbf1225a99c8e4783752ef`, `4c74d77db45c98e7643ee7ffab68fa631bac6124`, `c501c8ba17462a6a8afc3abe3d3018b6c77fbd08`.
 
-Focused local validation is pending. CU-A remains PARTIAL; CU-B remains BLOCKED; ADR-080 E2E remains deferred until CU-A through CU-H and required dependencies are complete.
+Developer-reported focused macOS validation: 53 tests passed in 0.45s across Session Store, Task Session lifecycle and Provider interaction correlation; targeted Ruff reported `All checks passed!`; targeted compileall and repository-root `git diff --check` completed without diagnostics. One non-blocking AnyIO `PytestRemovedIn10Warning` remains. The developer output did not include `git rev-parse HEAD`, so the exact tested checkout SHA is not asserted. This validates the directory-descriptor hardening slice only; live macOS/TCC responsible-process attribution remains unproven. CU-A remains PARTIAL; CU-B remains BLOCKED; ADR-080 E2E remains deferred until CU-A through CU-H and required dependencies are complete.
 
 ---
 
