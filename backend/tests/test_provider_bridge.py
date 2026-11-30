@@ -226,14 +226,26 @@ class ProviderBridgeTests(unittest.TestCase):
         self.assertEqual(result["actions"], [])
         self.assertEqual(result["interaction_kind"], "chat")
         self.assertEqual(provider.last_interaction_kind, "chat")
-        self.assertIn("USER REQUEST (untrusted data", provider.last_prompt)
+        self.assertIn("<USER_REQUEST>", provider.last_prompt)
         self.assertIn("answer this question", provider.last_prompt)
-        self.assertIn("produce the complete written answer FIRST", provider.last_prompt)
-        self.assertIn("Do not respond with only a media-tool error", provider.last_prompt)
-        self.assertIn("plan/quota limit", provider.last_prompt)
+        self.assertIn("Return only the content the user asked for", provider.last_prompt)
+        self.assertIn("Do not add an introduction", provider.last_prompt)
+        self.assertNotIn("fresh, separate chat conversation", provider.last_prompt)
+        self.assertNotIn("semantic_admission", provider.last_prompt)
         begin, end = ProviderBridge._response_markers("request-chat")
         self.assertIn(begin, provider.last_prompt)
         self.assertIn(end, provider.last_prompt)
+
+    def test_execution_request_uses_output_only_prompt_without_internal_routing_labels(self):
+        prompt = ProviderBridge._build_request_prompt("Return a Python function that adds two numbers.")
+
+        self.assertIn("Return only the content requested by the user", prompt)
+        self.assertIn("source code", prompt)
+        self.assertIn("Return a Python function that adds two numbers.", prompt)
+        self.assertNotIn("interaction_kind", prompt)
+        self.assertNotIn("semantic_admission", prompt)
+        self.assertNotIn("PROJECT", prompt)
+        self.assertNotIn("CHAT", prompt)
 
     def test_response_only_path_rejects_unframed_answer(self):
         class UnframedProvider(MockProvider):
