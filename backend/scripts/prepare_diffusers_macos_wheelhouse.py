@@ -312,6 +312,38 @@ def _write_deterministic_archive(wheelhouse: Path, destination: Path) -> None:
                 shutil.copyfileobj(source, target, length=1024 * 1024)
 
 
+
+def _run_offline_video_export_smoke(python: Path, validation_env: Path) -> None:
+    """Exercise the exact Diffusers video-export helper with synthetic frames."""
+    output = validation_env / "video-export-smoke.mp4"
+    if output.exists() or output.is_symlink():
+        raise WheelhouseBuildError("diffusers_video_export_smoke_output_exists")
+    script = (
+        "import sys; "
+        "from pathlib import Path; "
+        "from PIL import Image; "
+        "from diffusers.utils import export_to_video; "
+        "frames = [Image.new('RGB', (16, 16), (0, 0, 0)) for _ in range(2)]; "
+        "export_to_video(frames, sys.argv[1], fps=2)"
+    )
+    _run([str(python), "-c", script, str(output)])
+    try:
+        metadata = output.lstat()
+        if (
+            not output.is_file()
+            or output.is_symlink()
+            or metadata.st_size < 16
+            or metadata.st_size > 16 * 1024 * 1024
+        ):
+            raise ValueError
+        with output.open("rb") as stream:
+            header = stream.read(12)
+        if len(header) < 12 or header[4:8] != b"ftyp":
+            raise ValueError
+    except (OSError, ValueError) as exc:
+        raise WheelhouseBuildError("diffusers_video_export_smoke_invalid") from exc
+
+
 def build(
     output_dir: Path,
     *,
@@ -377,6 +409,7 @@ def build(
         installed_bytes = None
         offline_smoke = "not_run_untrusted_wheels"
         pipeline_import_smoke = "not_run"
+        video_export_smoke = "not_run"
         mps_available = None
         if run_offline_smoke:
             # Installing a wheel executes package installation hooks and may
@@ -401,9 +434,11 @@ def build(
                     "assert torch.backends.mps.is_available()"
                 ),
             ])
+            _run_offline_video_export_smoke(python, validation_env)
             installed_bytes = _measure_tree(validation_env)
             offline_smoke = "passed"
             pipeline_import_smoke = "passed"
+            video_export_smoke = "passed"
             mps_available = True
             shutil.rmtree(validation_env)
 
@@ -427,8 +462,9 @@ def build(
             "pip_resolved_dependency_closure_complete": True,
             "offline_install_smoke": offline_smoke,
             "cogvideox_pipeline_import_smoke": pipeline_import_smoke,
+            "video_export_smoke": video_export_smoke,
             "mps_backend_available": mps_available,
-            "video_export_dependency_review": "pending",
+            "video_export_dependency_review": "pending_human_native_and_license_review",
             "inference_generation_tested": False,
             "trust_status": "pypi_release_metadata_only",
             "publisher_identity_verified": False,
