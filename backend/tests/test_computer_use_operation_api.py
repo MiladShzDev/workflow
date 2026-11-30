@@ -217,6 +217,18 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "computer_use_model_id": "gpt-4o-mini",
         }
         order = []
+        session = {
+            "session_id": "1" * 32,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "provider_id": "provider-api",
+            "model_id": "gpt-4o-mini",
+            "provider_fingerprint": "2" * 64,
+            "policy_fingerprint": "3" * 64,
+            "status": "waiting_approval",
+            "active_operation_id": self.operation_id,
+            "revision": 7,
+        }
 
         def bind(*args, **kwargs):
             order.append("bind")
@@ -233,12 +245,32 @@ class ComputerUseOperationApiTests(unittest.TestCase):
                 "find_request_conversation",
                 return_value=self.conversation_id,
             ),
-            patch.object(approval_api.container.request_manager, "get", return_value=request_state),
+            patch.object(approval_api.container.request_manager, "get", return_value={
+                **request_state,
+                "computer_use_provider_id": "provider-api",
+                "computer_use_provider_fingerprint": "2" * 64,
+                "computer_use_operation_id": self.operation_id,
+            }),
             patch.object(
                 approval_api.container.request_manager,
                 "bind_computer_use_operation",
                 side_effect=bind,
             ) as bind_operation,
+            patch.object(
+                approval_api.container.request_manager,
+                "run_if_operation_scope_active",
+                side_effect=lambda _request_id, _operation_id, callback: (True, callback()),
+            ),
+            patch.object(
+                approval_api.container.computer_use_session_store,
+                "find_by_request",
+                return_value=session,
+            ),
+            patch.object(
+                approval_api.container.computer_use_session_store,
+                "record_event",
+                return_value={"session": {**session, "status": "active"}},
+            ) as record_session_event,
             patch.object(approval_api.approval_store, "decide_operation", side_effect=decide) as decide_operation,
         ):
             response = self.client.post(
@@ -253,6 +285,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
 
         self.assertTrue(response.json()["success"])
         self.assertEqual(order, ["bind", "decide"])
+        record_session_event.assert_called_once()
         bind_operation.assert_called_once_with(
             self.request_id,
             self.operation_id,

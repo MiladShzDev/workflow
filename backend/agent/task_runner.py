@@ -27,7 +27,7 @@ from agent.computer_use.session_domain import (
     parse_utc,
     utc_now,
 )
-from agent.computer_use.operation_feedback import validate_operation_feedback
+from agent.computer_use.operation_feedback import (\n    validate_approval_rejection_feedback,\n    validate_operation_feedback,\n)
 from agent.computer_use.session_lifecycle import assert_request_session_binding
 from agent.computer_use.session_store import ComputerUseSessionStore
 
@@ -133,7 +133,7 @@ class TaskRunner:
         except (TypeError, ValueError):
             return {"success": False, "status": "request_session_binding_mismatch"}
         if (
-            session.get("status") != "feedback"
+            session.get("status") not in {"feedback", "active"}
             or session.get("active_operation_id") is not None
             or session.get("active_iteration_id") is not None
             or session.get("active_provider_interaction_id") is not None
@@ -152,28 +152,47 @@ class TaskRunner:
         feedback_event = None
         for event in reversed(store.list_events(session["session_id"])):
             payload = event.get("payload")
+            if not isinstance(payload, dict) or payload.get("operation_id") != operation_id:
+                continue
             if (
                 event.get("event_type") in {"OperationVerified", "Reconciled"}
-                and isinstance(payload, dict)
-                and payload.get("operation_id") == operation_id
+                and isinstance(payload.get("feedback"), dict)
+            ):
+                feedback_event = event
+                break
+            if (
+                event.get("event_type") == "ApprovalDecided"
+                and payload.get("decision") == "rejected"
                 and isinstance(payload.get("feedback"), dict)
             ):
                 feedback_event = event
                 break
         if feedback_event is None:
-            return {"success": False, "status": "verified_feedback_not_found"}
+            return {"success": False, "status": "resolved_feedback_event_not_found"}
 
         payload = feedback_event["payload"]
         feedback = payload["feedback"]
         try:
-            validate_operation_feedback(
-                feedback,
-                session=session,
-                operation_id=operation_id,
-                operation_status=payload.get("operation_status"),
-            )
+            if feedback.get("outcome") == "approval_rejected":
+                if session.get("status") != "active" or feedback_event.get("event_type") != "ApprovalDecided":
+                    return {"success": False, "status": "approval_rejection_session_state_mismatch"}
+                validate_approval_rejection_feedback(
+                    feedback,
+                    session=session,
+                    operation_id=operation_id,
+                    operation_digest=payload.get("operation_digest"),
+                )
+            else:
+                if session.get("status") != "feedback" or feedback_event.get("event_type") not in {"OperationVerified", "Reconciled"}:
+                    return {"success": False, "status": "operation_feedback_session_state_mismatch"}
+                validate_operation_feedback(
+                    feedback,
+                    session=session,
+                    operation_id=operation_id,
+                    operation_status=payload.get("operation_status"),
+                )
         except (TypeError, ValueError):
-            return {"success": False, "status": "verified_feedback_invalid"}
+            return {"success": False, "status": "resolved_feedback_invalid"}
 
         original_task = state.get("prompt")
         if not isinstance(original_task, str) or not original_task.strip():
@@ -191,7 +210,7 @@ class TaskRunner:
             "Never infer success beyond the verified conditions in this projection.\n\n"
             "Original user task:\n"
             + original_task
-            + "\n\nTrusted Backend Operation feedback (versioned JSON):\n"
+            + "\n\nTrusted Backend Computer Use feedback (versioned JSON):\n"
             + feedback_json
         )
         if not self.request_manager.prepare_computer_use_feedback(

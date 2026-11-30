@@ -358,3 +358,88 @@ def validate_operation_feedback(
     feedback_digest = _digest(unsigned.pop("feedback_digest"), "feedback_digest")
     if hashlib.sha256(_canonical(unsigned)).hexdigest() != feedback_digest:
         raise OperationFeedbackError("Persisted Operation feedback digest is invalid")
+
+
+def build_approval_rejection_feedback(
+    session: Mapping[str, Any], operation: Mapping[str, Any],
+) -> dict[str, Any]:
+    """Build bounded feedback for a user-rejected Operation, not an execution failure."""
+    if not isinstance(session, Mapping) or not isinstance(operation, Mapping):
+        raise OperationFeedbackError("Session and Operation must be objects")
+    operation_id = _opaque(operation.get("operation_id"), "operation_id")
+    operation_digest = _digest(operation.get("operation_digest"), "operation_digest")
+    if operation.get("status") != "rejected":
+        raise OperationFeedbackError("Only a durably rejected Operation can produce rejection feedback")
+    for field in ("request_id", "conversation_id", "provider_id", "model_id"):
+        expected = session.get(field)
+        if not isinstance(expected, str) or not expected or operation.get(field) != expected:
+            raise OperationFeedbackError(f"Rejected Operation {field} does not match its Session")
+    decision_at = _timestamp(operation.get("decision_at"), "decision_at")
+    feedback = {
+        "schema_version": FEEDBACK_SCHEMA_VERSION,
+        "outcome": "approval_rejected",
+        "session_id": _opaque(session.get("session_id"), "session_id"),
+        "request_id": session["request_id"],
+        "conversation_id": session["conversation_id"],
+        "provider_id": session["provider_id"],
+        "model_id": session["model_id"],
+        "provider_fingerprint": _digest(session.get("provider_fingerprint"), "provider_fingerprint"),
+        "policy_fingerprint": _digest(session.get("policy_fingerprint"), "policy_fingerprint"),
+        "operation_id": operation_id,
+        "operation_digest": operation_digest,
+        "decision": "rejected",
+        "decision_at": decision_at,
+    }
+    feedback["feedback_digest"] = hashlib.sha256(_canonical(feedback)).hexdigest()
+    validate_approval_rejection_feedback(
+        feedback, session=session, operation_id=operation_id,
+        operation_digest=operation_digest,
+    )
+    return feedback
+
+
+def validate_approval_rejection_feedback(
+    value: Any, *, session: Mapping[str, Any], operation_id: str,
+    operation_digest: str,
+) -> None:
+    """Validate the immutable projection persisted with ApprovalDecided(rejected)."""
+    required = {
+        "schema_version", "outcome", "session_id", "request_id", "conversation_id",
+        "provider_id", "model_id", "provider_fingerprint", "policy_fingerprint",
+        "operation_id", "operation_digest", "decision", "decision_at", "feedback_digest",
+    }
+    if not isinstance(value, Mapping) or set(value) != required:
+        raise OperationFeedbackError("Approval rejection feedback fields are invalid")
+    if (
+        value.get("schema_version") != FEEDBACK_SCHEMA_VERSION
+        or value.get("outcome") != "approval_rejected"
+        or value.get("decision") != "rejected"
+    ):
+        raise OperationFeedbackError("Approval rejection feedback version or outcome is invalid")
+    expected = {
+        "session_id": session.get("session_id"),
+        "request_id": session.get("request_id"),
+        "conversation_id": session.get("conversation_id"),
+        "provider_id": session.get("provider_id"),
+        "model_id": session.get("model_id"),
+        "provider_fingerprint": session.get("provider_fingerprint"),
+        "policy_fingerprint": session.get("policy_fingerprint"),
+        "operation_id": operation_id,
+        "operation_digest": operation_digest,
+    }
+    for field, expected_value in expected.items():
+        actual = value.get(field)
+        if field in {"session_id", "operation_id"}:
+            actual = _opaque(actual, field)
+        elif field in {"provider_fingerprint", "policy_fingerprint", "operation_digest"}:
+            actual = _digest(actual, field)
+        elif not isinstance(actual, str) or not actual or len(actual) > 256:
+            raise OperationFeedbackError(f"Approval rejection feedback {field} is invalid")
+        if actual != expected_value:
+            raise OperationFeedbackError(f"Approval rejection feedback {field} does not match Session")
+    _timestamp(value.get("decision_at"), "decision_at")
+    digest = _digest(value.get("feedback_digest"), "feedback_digest")
+    unsigned = dict(value)
+    unsigned.pop("feedback_digest")
+    if hashlib.sha256(_canonical(unsigned)).hexdigest() != digest:
+        raise OperationFeedbackError("Approval rejection feedback digest is invalid")

@@ -10,7 +10,7 @@ from typing import Any, Mapping
 from urllib.parse import urlsplit
 import uuid
 
-from agent.computer_use.operation_feedback import validate_operation_feedback
+from agent.computer_use.operation_feedback import (\n    validate_approval_rejection_feedback,\n    validate_operation_feedback,\n)
 
 
 SESSION_SCHEMA_VERSION = 1
@@ -681,6 +681,20 @@ def apply_session_event(
     elif event_type == "ReconciliationRequired":
         if snapshot["active_operation_id"] != require_opaque_payload_id("operation_id"):
             raise SessionConflict("Reconciliation does not match the active Operation")
+    if (
+        event_type == "ApprovalDecided"
+        and payload.get("decision") == "rejected"
+        and "feedback" in payload
+    ):
+        try:
+            validate_approval_rejection_feedback(
+                payload["feedback"],
+                session=snapshot,
+                operation_id=require_opaque_payload_id("operation_id"),
+                operation_digest=payload.get("operation_digest"),
+            )
+        except (TypeError, ValueError) as exc:
+            raise SessionConflict("Approval rejection feedback payload is invalid") from exc
     if event_type in {"OperationVerified", "Reconciled"} and "feedback" in payload:
         try:
             validate_operation_feedback(
