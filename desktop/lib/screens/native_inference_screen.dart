@@ -770,17 +770,16 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         runtimeId: runtimeId,
       );
       final candidates = reviewed.where((candidate) {
-        final target = candidate['target'];
         return candidate['runtime_id'] == runtimeId &&
             candidate['source_kind'] == 'signed_manifest_v2' &&
             candidate['installable'] == true &&
-            target is List &&
-            target.length == 4 &&
-            target[0] == 'linux' &&
-            target[1] == 'x86_64' &&
-            target[2] == 'cuda' &&
-            target[3] == 'generic';
+            supportsDiffusersStandaloneReviewTarget(candidate['target']);
       }).toList(growable: false);
+      final system = status?['system'];
+      final hostTarget = system is Map ? system['runtime_target'] : null;
+      final targetLabel = hostTarget is Map && hostTarget['os_name'] == 'darwin'
+          ? 'Apple Silicon macOS arm64/Metal'
+          : 'Linux x86_64/CUDA';
       if (!mounted) return;
       setState(() {
         _runtimeConsentReviewModelId = reviewScope;
@@ -788,10 +787,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _runtimeConsentCandidates =
             candidates.length == 1 ? candidates : const [];
         _runtimeConsentMessage = candidates.length == 1
-            ? 'A signed Diffusers CPython wheelhouse for Linux x86_64/CUDA is ready. Install downloads and verifies the immutable package, creates a managed environment offline, and leaves the Runtime inactive.'
+            ? 'A signed Diffusers CPython wheelhouse for $targetLabel is ready. Install downloads and verifies the immutable package, creates a managed environment offline, and leaves the Runtime inactive.'
             : candidates.isEmpty
-                ? 'No trusted, installable Diffusers package is available for Linux x86_64/CUDA. A signed wheelhouse and configured release trust are required; upstream package metadata alone cannot authorize installation.'
-                : 'More than one installable Diffusers package matched Linux x86_64/CUDA. Installation is withheld until the signed release selection is unambiguous.';
+                ? 'No trusted, installable Diffusers package is available for $targetLabel. A signed wheelhouse and configured release trust are required; upstream package metadata alone cannot authorize installation.'
+                : 'More than one installable Diffusers package matched $targetLabel. Installation is withheld until the signed release selection is unambiguous.';
       });
     } catch (exception) {
       if (!mounted) return;
