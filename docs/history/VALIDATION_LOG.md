@@ -6391,3 +6391,29 @@ python -m compileall -q agent/computer_use/session_store.py
 The validation covers the Session Store directory-descriptor anchoring and directory-identity checks, symlink/replacement fail-closed regressions, Session lifecycle and Provider interaction correlation. The lint rerun validates the import-order, `collections.abc.Iterator` and `ClassVar` cleanup. The developer output did not include `git rev-parse HEAD`; the exact tested checkout SHA is therefore not asserted. Relevant source/test commits: `dc76def38cd680134469b003a758af8b4c1cd000`, `95204e5eadf113177873140b502a8047b2d05f18`, `3d5912e64a43a9a10b206292b8145e9933690ca9`, `dcaf84586906d7a5b4bbf1225a99c8e4783752ef`, `4c74d77db45c98e7643ee7ffab68fa631bac6124`, `c501c8ba17462a6a8afc3abe3d3018b6c77fbd08`, `0b43e5371897d95d4f27a8de1440d7a5c7e666de`, `40c9b7d9bc57ab205a8125d9dd51121d378ef71c`.
 
 **Scope limitation:** this is focused local regression/lint/compile validation only. It does not prove live macOS TCC responsible-process attribution, full CU-A acceptance, CU-B readiness or ADR-080 E2E acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED; E2E remains deferred until CU-A through CU-H and required dependencies are complete.
+
+
+## 2026-11-30 — Diffusers macOS arm64 CPython 3.14 wheelhouse builder
+
+**Status: PENDING — no local validation evidence supplied.**
+
+Source added:
+- `backend/scripts/prepare_diffusers_macos_wheelhouse.py`
+- `backend/tests/test_prepare_diffusers_macos_wheelhouse.py`
+
+Required developer-local validation from `backend/`:
+
+```bash
+.venv/bin/python -m unittest tests.test_prepare_diffusers_macos_wheelhouse -v
+.venv/bin/ruff check scripts/prepare_diffusers_macos_wheelhouse.py tests/test_prepare_diffusers_macos_wheelhouse.py
+.venv/bin/python -m compileall -q scripts/prepare_diffusers_macos_wheelhouse.py tests/test_prepare_diffusers_macos_wheelhouse.py
+git diff --check
+```
+
+Then, on the actual Apple Silicon macOS CPython 3.14.6+ host (not a Linux cross-target environment):
+
+```bash
+.venv/bin/python scripts/prepare_diffusers_macos_wheelhouse.py --output-dir /tmp/diffusers-macos-arm64-cp314
+```
+
+The second command performs live PyPI resolution/download, verifies the wheelhouse and tests an isolated offline installation. It has not been run by the maintainer in this phase. No test count, target-host build result, artifact digest, or installation PASS is recorded.
