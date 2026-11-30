@@ -1,3 +1,15 @@
+## ADR-080 amendment — CU-E durable feedback startup recovery (2026-11-30)
+
+**Decision:** Recover an unclaimed feedback continuation only from the latest durable feedback-bearing Session event associated with a persisted Request that remains in `awaiting_computer_use`. Startup delegates to the existing TaskRunner resume path, which revalidates the immutable Request/Session binding, feedback digest, deadline, cancellation state and idle lifecycle slots. Request Operation scope release is idempotent so the crash window between durable Session event commit and Request-scope release can be repaired.
+
+**Context:** The Session event ledger and Request store are durable independently. A process can stop after the Session records an OperationVerified/Reconciled event or a rejected ApprovalDecided event but before the API route releases the Request Operation scope and submits feedback to RequestWorker.
+
+**Rationale:** Use the Session event as the durable outcome evidence and the existing Request feedback claim as the at-most-once dispatch fence. Do not introduce a second outbox or a new replay authority for Actions/Operations.
+
+**Consequences:** Startup scans only non-terminal `awaiting_computer_use` Requests and uses the latest eligible event. A matching persisted feedback claim suppresses duplicate dispatch. A crash after a claim is persisted but before queue submission may leave the continuation undispatched; a Request interrupted after queue acceptance remains subject to existing fail-closed restart recovery. Exactly-once Provider execution is not claimed.
+
+**Status:** Source implementation and regression source committed; validation NOT RUN by explicit request. CU-E remains PARTIAL.
+
 ## ADR-125 — Authoritative MLX-Gen Image-Generation Progress in Chat (2026-11-30)
 
 **Decision:** Use the selected FLUX model's MLX-Gen 0.38.0 `--json-events` runtime events as the sole source of image-generation/edit percentage. Prefer `progress`; when omitted, derive the fraction from runtime `step / total_steps`. Backend consumes JSONL incrementally, stores bounded in-memory progress scoped to exact request and conversation IDs, and exposes an authenticated read endpoint. Desktop immediately reads then polls the active request at 350 ms and renders the blue dot-matrix reference aligned to conversation direction (RTL right / LTR left). The wave must visibly animate. Progress is monotonic, capped at 99 until transient asset registration succeeds, and reaches 100 only after success; elapsed-time simulation is prohibited.
