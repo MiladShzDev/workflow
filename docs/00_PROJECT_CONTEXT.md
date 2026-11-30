@@ -1,3 +1,9 @@
+## 2026-11-30 — Diffusers direct PyPI root wheel selection fix (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The direct PyPI resolver now selects all four pinned root distributions using canonical project identity, exact parsed wheel version and the same ordered CPython/macOS arm64 compatibility tags used by dependency resolution. Removed the incomplete root-project regex map and the stale hard-coded Diffusers 0.32.2 filename. Missing compatible wheels and equal-best ambiguous candidates fail with bounded resolver errors. Regression source exercises the full four-root resolver path and rejects incompatible-platform and unpinned-version wheel filenames.
+
+Source: `backend/agent/inference/diffusers_pypi_acquisition.py`; tests: `backend/tests/test_diffusers_runtime_installation.py`. Local pytest/unittest, Ruff, compileall and diff-check have NOT RUN in this environment; no PASS is claimed. Live PyPI resolution, managed offline installation and inference remain unverified.
+
 ## 2026-11-30 — ADR-080 CU-E ambiguous feedback queue submission (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 TaskRunner now preserves the durable Request feedback claim when RequestWorker submission raises an exception. An exception does not prove that queue acceptance failed; clearing the claim could dispatch the same feedback twice. Only an explicit `False` submission result releases the preparation claim for the existing bounded retry path. Ambiguous outcomes remain fail-closed and are not replayed. No Action or prior Operation is replayed.
