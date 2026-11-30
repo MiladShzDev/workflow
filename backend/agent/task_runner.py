@@ -209,15 +209,21 @@ class TaskRunner:
             if self._coding_task_decomposer.decompose(original_task) is not None
             else "text-generation"
         )
-        submitted = await self._request_worker.submit(
-            request_id=request_id,
-            project_id="default",
-            capability=capability,
-            task=continuation,
-            request_manager=self.request_manager,
-            provider_name=session["provider_id"],
-            already_queued=True,
-        )
+        try:
+            submitted = await self._request_worker.submit(
+                request_id=request_id,
+                project_id="default",
+                capability=capability,
+                task=continuation,
+                request_manager=self.request_manager,
+                provider_name=session["provider_id"],
+                already_queued=True,
+            )
+        except Exception:
+            self.request_manager.clear_computer_use_feedback_preparation(
+                request_id, operation_id=operation_id,
+            )
+            raise
         if not submitted:
             self.request_manager.clear_computer_use_feedback_preparation(
                 request_id, operation_id=operation_id,

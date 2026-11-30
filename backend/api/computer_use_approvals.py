@@ -1,9 +1,9 @@
 """Chat Computer Use proposal review and fail-closed execution API."""
 import base64
-import logging
 import binascii
 import hashlib
 import json
+import logging
 import re
 import secrets
 from datetime import datetime, timedelta, timezone
