@@ -1,3 +1,7 @@
+### CU-E clarification — terminal expired Session with verified feedback (2026-11-30)
+
+A Session whose durable status is `expired` MAY enter the Request expiry-closure path only if the exact durable feedback-bearing event for the requested Operation is found and its event type, identity and feedback projection/digest validate. Deadline comparison MUST be sampled after this validation. The same idle-slot, non-cancellation and no-admitted-Action fences remain mandatory. This permits terminal cleanup after a crash between Session expiry and Request terminalization; it does not permit replay or resume of an expired Provider turn.
+
 ## 2026-11-30 — ADR-080 CU-E durable feedback startup recovery
 
 After Session and Request restart recovery, Backend startup inspects persisted Requests still in `awaiting_computer_use`. For each Task-level Computer Use Request, it resolves the exact durable Session and selects the latest feedback-bearing `OperationVerified`, `Reconciled`, or `ApprovalDecided(decision=rejected)` event. It then delegates to `TaskRunner.resume_computer_use_feedback`; all existing immutable identity, feedback digest, deadline, cancellation, Session state and idle-slot checks remain mandatory. No event payload is trusted solely because startup found it.
