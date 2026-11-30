@@ -1,3 +1,9 @@
+### CU-E clarification — exact feedback claim at the RequestWorker queue boundary (2026-11-30)
+
+For the CU-E continuation path, TaskRunner MUST pass the exact terminal Operation ID and validated feedback digest to `RequestWorker.submit` together with `already_queued=True`. Before creating an execution task, RequestWorker MUST re-read the Request and require: matching `request_id`; `computer_use_enabled=true`; Request status `queued`; exact `computer_use_feedback_operation_id`; exact `computer_use_feedback_digest`; and `computer_use_feedback_state=queued`. Missing, malformed, mismatched, or non-Computer-Use claims MUST be rejected without creating a task. Supplying feedback-claim fields when `already_queued=False` MUST also be rejected. This is a second admission fence at the Worker boundary; it does not change the durable at-most-once/ambiguous-submission policy or imply exactly-once Provider execution.
+
+Regression source: `backend/tests/test_request_worker.py` and `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Validation NOT RUN by explicit request.
+
 ### CU-E clarification — startup recovery cannot bypass feedback-claim validation (2026-11-30)
 
 Startup recovery MUST pass every candidate durable feedback event to `TaskRunner.resume_computer_use_feedback`, even when the persisted Request already contains the same `computer_use_feedback_operation_id`. The startup scanner MUST NOT increment `already_dispatched` or skip the resume path based only on Operation ID. The central resume path is the sole authority for checking the exact validated feedback digest, `computer_use_feedback_state=queued`, and Request status `queued` or `running`. A mismatch MUST be counted as rejected/fail-closed and MUST NOT trigger another Provider submission. This preserves the at-most-once policy and does not claim exactly-once delivery.
