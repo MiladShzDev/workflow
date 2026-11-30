@@ -1,3 +1,14 @@
+## 2026-11-30 — Computer Use model-selection policy Flutter validation PASS
+
+Developer-reported local validation from `desktop/` after `git pull origin main` fast-forwarded the checkout to `ff55b03e8`:
+
+- `flutter test test/computer_use_model_selection_policy_test.dart` — **PASS: 4 tests, 0 failures** (`00:01 +4: All tests passed!`).
+- `flutter analyze lib/main.dart lib/models/computer_use_model_selection_policy.dart test/computer_use_model_selection_policy_test.dart` — **PASS: No issues found!** (ran in 1.6s).
+- Flutter dependency resolution noted 22 packages with newer versions incompatible with the current dependency constraints; dependency resolution and both validation commands completed successfully.
+- Dart formatter was not included in the supplied command output and is not claimed as validated.
+
+This confirms the focused model-selection policy regression suite and scoped analyzer are clean for the reported checkout. It does not establish live Computer Use operation, visual inference capability for GGUF, macOS/TCC responsible-process attribution, or ADR-080 acceptance. No E2E or broader acceptance is inferred.
+
 ## 2026-11-30 — Diffusers wheel root METADATA selection (SOURCE + REGRESSION TEST COMMITTED; TARGET BUILD PENDING)
 
 Developer-local validation on the preceding diagnostic build: 7 focused wheelhouse tests passed; targeted Ruff reported all checks passed; targeted compileall completed without diagnostics. The next real build rejected `setuptools-84.2.1-py3-none-any.whl` because the verifier counted 13 `*.dist-info/METADATA` paths. Inspection of the ZIP structure diagnostic shows the verifier incorrectly counted nested vendored-package metadata as if each were the wheel's own metadata. The wheel format's canonical distribution metadata is the single top-level `{distribution}-{version}.dist-info/METADATA`; nested vendored dist-info trees must not count toward that cardinality. The verifier now selects only a two-component archive path with a top-level `.dist-info` directory and `METADATA` filename. Tests cover both acceptance of nested vendored metadata and rejection of multiple top-level metadata files. No size/count security limits were relaxed, and no wheel code was executed. Re-run focused validation and the target-host build; no completed wheelhouse is claimed yet.
