@@ -46,6 +46,7 @@ class ProviderToolAdapter(Protocol):
     async def discover_tool_capabilities(
         self,
         *,
+        provider_id: str,
         model_id: str,
     ) -> Mapping[str, Any]:
         """Return the Provider's untrusted versioned capability declaration."""
@@ -174,7 +175,10 @@ class ProviderToolAdapterHandshake:
         if not callable(discover) or not inspect.iscoroutinefunction(discover):
             raise ProviderToolAdapterError("Provider Tool adapter handshake method is unavailable")
         try:
-            raw_declaration = await discover(model_id=session["model_id"])
+            raw_declaration = await discover(
+                provider_id=session["provider_id"],
+                model_id=session["model_id"],
+            )
         except Exception as exc:
             raise ProviderToolAdapterError("Provider Tool capability discovery failed") from exc
         try:
