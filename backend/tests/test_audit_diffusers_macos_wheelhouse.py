@@ -4,8 +4,8 @@ import hashlib
 import json
 import tempfile
 import unittest
-from unittest.mock import patch
 from pathlib import Path
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from scripts.audit_diffusers_macos_wheelhouse import (
@@ -130,15 +130,17 @@ class DiffusersWheelhouseAuditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             archive, audit_doc, resolver = self._fixture(root)
-            with patch(
-                "scripts.audit_diffusers_macos_wheelhouse.MAX_TOTAL_WHEEL_ENTRIES",
-                0,
-            ):
-                with self.assertRaisesRegex(
+            with (
+                patch(
+                    "scripts.audit_diffusers_macos_wheelhouse.MAX_TOTAL_WHEEL_ENTRIES",
+                    0,
+                ),
+                self.assertRaisesRegex(
                     DiffusersWheelhouseAuditError,
                     "wheelhouse_total_entry_limit",
-                ):
-                    audit(archive, audit_doc, resolver, root / "audit-output")
+                ),
+            ):
+                audit(archive, audit_doc, resolver, root / "audit-output")
 
     def test_rejects_parent_traversal_member(self) -> None:
         class Info:
