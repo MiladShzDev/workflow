@@ -324,6 +324,149 @@ class DiffusersRuntimeInstallationContractTests(unittest.TestCase):
         self.assertEqual(review.identity.source_kind, "direct_upstream_pypi")
         self.assertEqual(len(review.package_artifacts), 4)
 
+    def test_resolver_selects_pinned_wheels_for_all_four_root_projects(self):
+        expected = {
+            "torch": "torch-2.15.0-cp314-cp314-macosx_14_0_arm64.whl",
+            "diffusers": "diffusers-0.43.0-py3-none-any.whl",
+            "transformers": "transformers-5.24.1-py3-none-any.whl",
+            "accelerate": "accelerate-1.16.0-py3-none-any.whl",
+        }
+
+        def handler(request):
+            _empty, _pypi, project, version, _json = request.url.path.split("/")
+            filename = expected[project]
+            payload = {
+                "info": {
+                    "name": project,
+                    "version": version,
+                    "requires_python": ">=3.10",
+                    "requires_dist": [],
+                },
+                "urls": [
+                    {
+                        "filename": filename,
+                        "packagetype": "bdist_wheel",
+                        "yanked": False,
+                        "requires_python": ">=3.10",
+                        "url": f"https://files.pythonhosted.org/packages/aa/bb/{filename}",
+                        "size": 128,
+                        "digests": {"sha256": "a" * 64},
+                    }
+                ],
+            }
+            return httpx.Response(200, json=payload, request=request)
+
+        async def resolve_roots():
+            async with httpx.AsyncClient(
+                transport=httpx.MockTransport(handler)
+            ) as client:
+                resolver = DiffusersPyPiReleaseResolver(client=client)
+                return {
+                    project: await resolver._resolve_wheel(
+                        client,
+                        project=project,
+                        version=version,
+                        python_version="3.14",
+                    )
+                    for project, version in DIFFUSERS_PYPI_VERSIONS.items()
+                }
+
+        resolved = asyncio.run(resolve_roots())
+        self.assertEqual(
+            {project: wheel.filename for project, wheel in resolved.items()},
+            expected,
+        )
+        self.assertEqual(
+            {project: wheel.version for project, wheel in resolved.items()},
+            DIFFUSERS_PYPI_VERSIONS,
+        )
+
+    def test_resolver_rejects_root_wheel_with_incompatible_platform_tag(self):
+        filename = "torch-2.15.0-cp314-cp314-manylinux_2_28_aarch64.whl"
+
+        def handler(request):
+            payload = {
+                "info": {
+                    "name": "torch",
+                    "version": "2.15.0",
+                    "requires_python": ">=3.10",
+                    "requires_dist": [],
+                },
+                "urls": [
+                    {
+                        "filename": filename,
+                        "packagetype": "bdist_wheel",
+                        "yanked": False,
+                        "url": f"https://files.pythonhosted.org/packages/aa/bb/{filename}",
+                        "size": 128,
+                        "digests": {"sha256": "a" * 64},
+                    }
+                ],
+            }
+            return httpx.Response(200, json=payload, request=request)
+
+        async def resolve():
+            async with httpx.AsyncClient(
+                transport=httpx.MockTransport(handler)
+            ) as client:
+                return await DiffusersPyPiReleaseResolver(
+                    client=client
+                )._resolve_wheel(
+                    client,
+                    project="torch",
+                    version="2.15.0",
+                    python_version="3.14",
+                )
+
+        with self.assertRaisesRegex(
+            DiffusersPyPiResolutionError,
+            "diffusers_pypi_wheel_not_found",
+        ):
+            asyncio.run(resolve())
+
+    def test_resolver_rejects_root_wheel_with_unpinned_version(self):
+        filename = "torch-2.14.0-cp314-cp314-macosx_14_0_arm64.whl"
+
+        def handler(request):
+            payload = {
+                "info": {
+                    "name": "torch",
+                    "version": "2.15.0",
+                    "requires_python": ">=3.10",
+                    "requires_dist": [],
+                },
+                "urls": [
+                    {
+                        "filename": filename,
+                        "packagetype": "bdist_wheel",
+                        "yanked": False,
+                        "url": f"https://files.pythonhosted.org/packages/aa/bb/{filename}",
+                        "size": 128,
+                        "digests": {"sha256": "a" * 64},
+                    }
+                ],
+            }
+            return httpx.Response(200, json=payload, request=request)
+
+        async def resolve():
+            async with httpx.AsyncClient(
+                transport=httpx.MockTransport(handler)
+            ) as client:
+                return await DiffusersPyPiReleaseResolver(
+                    client=client
+                )._resolve_wheel(
+                    client,
+                    project="torch",
+                    version="2.15.0",
+                    python_version="3.14",
+                )
+
+        with self.assertRaisesRegex(
+            DiffusersPyPiResolutionError,
+            "diffusers_pypi_wheel_not_found",
+        ):
+            asyncio.run(resolve())
+
     def test_resolver_rejects_non_macos_target_before_network(self):
         with self.assertRaisesRegex(
             DiffusersPyPiResolutionError,
