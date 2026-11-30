@@ -1,3 +1,17 @@
+## 2026-11-30 — Diffusers CPython 3.14 dependency provenance review (PARTIAL; ACQUISITION NOT APPROVED)
+
+The three newly surfaced HTTP/Hub distributions were checked against their exact PyPI release-file pages. PyPI reports file-level publish attestations for all three selected wheels:
+
+- `huggingface-hub==2.5.0`: `huggingface_hub-2.5.0-py3-none-any.whl`, SHA-256 `f8565260f2031f5a62301d01d8d80bf6f889390f3c3f1b1cfe6d7e10b5a02db8`; PyPI publish attestation identifies GitHub Actions and `huggingface/huggingface_hub`, commit `9dc578a8979c964ff8db0740027aa2fd40470014`. [PyPI release](https://pypi.org/project/huggingface-hub/2.5.0/)
+- `httpx2==2.17.0`: `httpx2-2.17.0-py3-none-any.whl`, SHA-256 `4345a932391496a082b65929f72260dbc9ce5cd2d21bcb28d00f0569935a6eb1`; PyPI publish attestation identifies GitHub Actions and `pydantic/httpx2`, commit `cf13c4b5099006c5043e392abaafcf89a5a0604d`. [PyPI release](https://pypi.org/project/httpx2/2.17.0/)
+- `httpcore2==2.16.2`: `httpcore2-2.16.2-py3-none-any.whl`, SHA-256 `16051ae2a42f776007543f32de9349a317b23d2cbb4e1456b4bac0e88b87419a`; PyPI publish attestation identifies GitHub Actions and `pydantic/httpx2`, commit `781ea16caf2a5ade6e18b7504b3fe62fe902c4fa`. [PyPI release](https://pypi.org/project/httpcore2/2.16.2/)
+
+These are positive provenance signals for those exact wheel files, not a local Sigstore verification, safety certification, or proof of application compatibility. The PyPI pages describe `httpx2` / `httpcore2` as a separately maintained HTTP stack; do not infer drop-in API compatibility with `httpx` / `httpcore`. The universal `py3-none-any` tags and the resolver's successful CPython 3.14 metadata solve establish wheel/marker eligibility only, not a successful Hugging Face Hub transfer or CogVideoX runtime.
+
+**Review boundary:** only these 3 of the 49 resolved package records have been individually checked here. The other 46 wheel artifacts still need file-level provenance/owner/license review; native-library and license/SBOM review remain separate. The root resolver fingerprint `9ab98a14e1b7f7afc607c7c2afd818b289c81cc0b6893dac2b2a0aeeba39df82` is metadata-only and time-sensitive because transitive versions are not frozen across future resolutions.
+
+**Decision:** proceed with no automatic trust promotion. Keep `publisher_identity_verified=false`, `signed_candidate_bound=false`, and `installable=false`. Do not run downloaded wheels or claim an approved wheelhouse until the remaining artifact review and a target-host compatibility smoke are complete. In particular, test the Hub client path with the selected HTTP stack, offline `pip check`, exact imports, MPS availability and video-export smoke on the actual macOS arm64 / CPython 3.14.6 host. Actual model inference remains a separate gate.
+
 ## 2026-11-30 — Audit report target-field collision corrected; focused validation PASS
 
 The audit implementation no longer reuses the target-host metadata variable as a wheel extraction output stream. The regression suite now checks that the target tuple serialized into `supply-chain-audit.json` exactly matches the audit function's returned target metadata.
