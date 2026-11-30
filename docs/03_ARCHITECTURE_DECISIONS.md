@@ -5025,3 +5025,14 @@ Added ProviderToolDiscoveryAdapterRegistry and ProviderToolCapabilityNegotiation
 This is composition infrastructure only: no concrete remote OpenAI/Ollama discovery implementation is registered, no AgentContainer/RequestWorker/ProviderBridge integration is added, and no negotiated Provider request, Tool dispatch, Operation, Action authorization or Workspace access occurs. The lease is descriptive and in-memory.
 
 Source commits: 121b1bf0dba30fba9981e85c85b34935a91f61fc, 333a4b87981250cb9b5150c77f55607332d0c2ae, d8d4243fcad1c4b4d19cff232c608b4e4beb21bc, caf1c19a5c766eba9dd08bd1b3b3b1ab28f4bf0d. Regression source commit: 46af5150540fc9431a63cd043de1074d11ae8f6d. Validation: NOT RUN by explicit request; no PASS is claimed. CU-B remains partial.
+
+
+### ADR-080 implementation note — CU-B Request-fenced capability lease completion (2026-11-30)
+
+**Decision refinement:** Capability discovery is bracketed by the existing RequestStateManager Computer Use cancellation/deadline/identity fence. The exact Request/Conversation/Provider/Model/fingerprint binding is checked before discovery and after its asynchronous completion. The post-await callback re-reads the durable Session and validates the lease revision while the Request lock is held. Provider/network I/O remains outside the lock.
+
+**Rationale:** A Session-only re-read does not serialize lease publication against parent Request cancellation or terminalization. The Request fence closes that publication race without holding the lock across network I/O.
+
+**Consequences:** A stale Session, changed destination, cancelled/terminal Request or elapsed Request deadline fails closed. The lease remains descriptive and in-memory. No concrete remote discovery adapter, production RequestWorker/ProviderBridge context wiring, Tool dispatch, Operation or Action authority is added.
+
+**Status:** Source and regression code committed; validation NOT RUN by explicit request. No PASS is claimed.
