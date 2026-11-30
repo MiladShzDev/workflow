@@ -113,6 +113,8 @@ class DiffusersWheelhouseAuditTests(unittest.TestCase):
             self.assertEqual(result["package_count"], 1)
             self.assertTrue(result["target_host_verified"])
             self.assertEqual(result["target"]["os"], "darwin")
+            saved_report = json.loads((output / "supply-chain-audit.json").read_text())
+            self.assertEqual(saved_report["target"], result["target"])
             self.assertEqual(result["native_review_status"], "no_macho_payload_detected")
             self.assertEqual(result["license_review_status"], "manual_review_required")
             sbom = json.loads((output / "diffusers-wheelhouse.spdx.json").read_text())
