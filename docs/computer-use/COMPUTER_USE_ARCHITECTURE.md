@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E durable feedback startup recovery (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+Backend startup now scans durable non-terminal Computer Use Requests still awaiting approval/continuation, finds the latest feedback-bearing Session event, and routes it through the same TaskRunner identity/digest/deadline/cancellation validation. Request Operation scope release is idempotent, repairing a crash after the Session event commit but before Request-scope release. Existing Request feedback claims suppress duplicate dispatch.
+
+This is at-most-once recovery, not exactly-once Provider execution. A claimed continuation is not replayed after restart if queue acceptance is uncertain; queued/running Request interruption continues through existing fail-closed recovery. No Action or prior Operation is replayed. Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Tests and static validation NOT RUN; CU-E remains PARTIAL.
+
 ## 2026-11-30 — CU-D RequestWorker dispatch boundary (PARTIAL; VALIDATION NOT RUN)
 
 The production RequestWorker now consumes exact admitted Provider Tool Calls through the composed `TrustedProviderToolConsumer`. The only registered Tool is the immutable, Backend-authored `propose_operation` schema, intentionally restricted to one application and exactly one `LAUNCH_APPLICATION` or `FOCUS_APPLICATION` Action; Workspace paths, content bindings, visual capture, remote disclosure and arbitrary Actions are excluded. The trusted `OperationCoordinator` creates only a pending user-approval Operation and binds its exact ID to the Request's `awaiting_computer_use` state. RequestWorker closes the matching Session interaction and iteration and does not terminalize that approval-waiting Request.
