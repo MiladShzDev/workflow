@@ -1,3 +1,10 @@
+## 2026-11-30 — ADR-080 CU-E canonical feedback condition identifiers
+
+- Require condition values in feedback construction and replay validation to use the canonical machine-identifier grammar.
+- Reject free-form Provider-authored text even when bounded, normalized and re-digested.
+- Added regression source for builder and persisted replay validation. Tests and static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+- Source: `0e99b4af`; regression: `1ddef391`.
+
 ## 2026-11-30 — Provider output-only lint cleanup
 
 - Narrowed ActionProtocol normalization catches to TypeError/ValueError and capability-profile initialization handling to expected persistence/metadata failures, with warning logs.
