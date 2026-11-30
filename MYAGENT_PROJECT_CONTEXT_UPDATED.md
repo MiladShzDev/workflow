@@ -1,3 +1,11 @@
+## 2026-11-30 — Diffusers audit license-file limit diagnostic (SOURCE + TEST COMMITTED; LOCAL REVALIDATION PENDING)
+
+The developer-reported audit CLI rejected the current wheelhouse with `wheel_license_file_count_limit` after 12 focused tests and targeted Ruff passed. The per-wheel bound remains 32. Added bounded diagnostic context identifying the wheel dist-info directory and observed/allowed count, plus a regression test for 33 license/notice files. Source commit: `b80d612b7c9b26143c5eed5ccc31dff171ace19a`; test commit: `b0e81b2d67318adcdf186deae834c7013bbf4096`. Rerun local validation and the audit CLI before deciding whether the observed wheel contents are legitimate and whether any policy change is justified. No supply-chain audit output, installable candidate, signed release or MPS inference is claimed.
+
+Canonical details: `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`; evidence: `docs/history/VALIDATION_LOG.md`; history: `docs/history/CHANGELOG.md`.
+
+---
+
 ## Current project note — FLUX Chat image loader correction (2026-11-30)
 
 The Chat image loader is corrected to align with the conversation direction (RTL right / LTR left), with stronger visible wave motion. Progress uses the selected FLUX model's MLX-Gen runtime events: normalized progress or step / total_steps when progress is omitted. Desktop immediately reads request-scoped progress and then polls every 350 ms. Progress remains monotonic and reaches 100 only after successful transient asset registration.
