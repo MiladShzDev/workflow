@@ -1,7 +1,7 @@
 # Video Generation Runtime and Chat Contract
 
 **Batch:** VG-01 — Model-Agnostic Video Generation Runtime and Chat Integration  
-**Status:** CONTRACT REGISTERED — generic signed Python wheelhouse provisioning and Diffusers Linux/macOS arm64 package-target source validation locally passed; engine release admission, actual installation and video execution remain open  
+**Status:** CONTRACT REGISTERED — generic signed Python wheelhouse provisioning and Backend Diffusers Linux/macOS arm64 package-target validation passed; Desktop macOS review-gate follow-up validation is pending; engine release admission, actual installation and video execution remain open  
 **Architecture decision:** ADR-124  
 **Normative dependencies:** ADR-123, Native Inference Engine Contract, Runtime Package Installation Contract, Runtime Install Consent API Contract, Runtime Activation/Rollback Contract, Chat Model Selection Contract, Chat Asset Management Contract
 
