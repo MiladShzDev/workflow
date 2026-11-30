@@ -4105,7 +4105,8 @@ JSON.stringify({
     String requestBody,
     String expectedPrompt,
   ) {
-    if (requestBody.isEmpty || expectedPrompt.isEmpty ||
+    if (requestBody.isEmpty ||
+        expectedPrompt.isEmpty ||
         utf8.encode(requestBody).length > 2 * 1024 * 1024) {
       return false;
     }
