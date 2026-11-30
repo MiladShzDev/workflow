@@ -5,7 +5,7 @@
 - Emits a package-level SPDX 2.3 SBOM, PyPI PURLs, package hashes, raw license metadata and bounded hashes of bundled license/notice files. License conclusions remain `NOASSERTION` pending human review.
 - Scans Mach-O payloads and records `otool -L` dependencies and `lipo -archs` output when macOS tooling is available; unresolved dependencies/tooling gaps remain manual-review conditions.
 - The tool does not execute package code and cannot mark a candidate signed, trusted or installable. Offline install smoke remains gated on supply-chain/provenance review.
-- Added focused tests for SBOM/license inventory generation, archive digest rejection and traversal rejection. Developer-local validation of the new tool is pending.
+- Added focused tests for SBOM/license inventory generation, archive digest rejection, traversal rejection and aggregate archive-entry limits. A developer-local run exposed uninitialized aggregate counters plus Ruff findings; source commit `ac4a20acdd27194ab7844f373cc6c8804aeca57f` fixes the counters/import/style issues and test commit `ce5bf7d5826691775fad32047b95e640794efaaa` adds the aggregate-bound regression. Corrective local revalidation remains pending.
 - Source commits: `7841f9acccc581222486a7d435be665bd5afd849`, `3825b13213118ac568315f2d98125be5c9d4bfbf`, `e511c4a950740ee0775874e65e94fab14cb87d94`, `7758643abe2ab12a3e7b417334229cb80e9066c4`, `b675119a069a13bafbc86d23488278560f20f786`, `5437945de72ba1d93c8ee0f59738ae79b17ba266`, `235246335c1e5dfa334e03f8ce7fe1405af36fea`; test commits: `eb361ba555f5d576f47dcfad27acdc62ed083e53`, `823a1c55d8ec8db2c1aadc4a87e13a3c2c495665`.
 
 ---
