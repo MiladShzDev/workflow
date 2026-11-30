@@ -322,6 +322,8 @@ class TaskRunner:
                 request_manager=self.request_manager,
                 provider_name=session["provider_id"],
                 already_queued=True,
+                computer_use_feedback_operation_id=operation_id,
+                computer_use_feedback_digest=feedback["feedback_digest"],
             )
         except Exception:
             # Submission may have crossed the queue-acceptance boundary before
