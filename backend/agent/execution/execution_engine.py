@@ -321,6 +321,45 @@ class ExecutionEngine:
             bridge_result.get("success") if isinstance(bridge_result, dict) else None,
         )
 
+        tool_call_admission = (
+            bridge_result.get("tool_call_admission")
+            if isinstance(bridge_result, dict)
+            else None
+        )
+        if tool_call_admission is not None:
+            failure = {
+                "success": False,
+                "provider": provider,
+                "request_id": request_id,
+                "reason": "computer_use_tool_dispatch_unavailable",
+                "result": "",
+                "actions": [],
+            }
+            context.update_task(
+                task_index,
+                "failed",
+                "Provider Tool Call admitted but no trusted dispatcher is installed",
+                failure,
+                [],
+            )
+            await event_manager.publish({
+                "type": "execution_result_ready",
+                "request_id": request_id,
+                "provider": provider,
+                "result": failure,
+            })
+            return {
+                "success": False,
+                "project": project_id,
+                "task": task,
+                "provider": provider,
+                "status": "failed",
+                "reason": "computer_use_tool_dispatch_unavailable",
+                "tool_call_admission": tool_call_admission,
+                "route": route,
+                "context": context.get_context(),
+            }
+
         if not self._is_valid_provider_result(bridge_result, provider, request_id):
             failure = {
                 "success": False,
