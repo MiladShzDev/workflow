@@ -1,3 +1,12 @@
+## 2026-11-30 — ChatGPT outbound prompt body verification
+
+Added request-correlated verification of the actual ChatGPT conversation POST body. The bridge checks the exact original prompt in bounded JSON read from a cloned Fetch Request/init body, without delaying or consuming the original request. It retains only verification status and body length, and fails closed on mismatch or unreadable data. Added focused pure-Dart regression coverage. Live WebView compatibility and local Flutter validation remain pending.
+
+Source: `desktop/lib/services/webview_bridge_service.dart` — `cdf680d50d408a4694b6b24b9a1b47284b3eb930`.
+Tests: `desktop/test/services/webview_bridge_service_test.dart` — `ca62922fa14d7a87d0363b4be24a445a2cc8d541`.
+
+---
+
 ## 2026-11-30 — Diffusers audit JSON target-field collision fix and focused validation
 
 Renamed the wheel extraction output streams in `audit_diffusers_macos_wheelhouse.py` so they no longer shadow the target-host metadata variable. Added a regression assertion that the serialized supply-chain report preserves the same target metadata returned by the audit function.
