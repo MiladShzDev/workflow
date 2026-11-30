@@ -1,3 +1,12 @@
+## 2026-11-30 — ChatGPT outbound prompt body verification (LOCAL VALIDATION PENDING)
+
+Desktop ChatGPT WebView now verifies the outgoing conversation POST body against the exact original prompt, correlated to the active request ID and capture generation. Verification reads a bounded cloned Fetch body, parses JSON with bounded traversal, and stores only status/body length. Mismatch or unreadable payload fails closed; the original request is not delayed or consumed. This currently covers the Fetch JSON path only; other transport/body formats are not accepted as verified.
+
+Source: `desktop/lib/services/webview_bridge_service.dart` — `cdf680d50d408a4694b6b24b9a1b47284b3eb930`.
+Regression: `desktop/test/services/webview_bridge_service_test.dart` — `ca62922fa14d7a87d0363b4be24a445a2cc8d541`.
+Contract: `docs/protocols/PROVIDER_CONTRACT.md`.
+Validation: local Flutter format/test/analyzer and live macOS ChatGPT WebView E2E are NOT RUN; no PASS is claimed. Run commands in `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-30 — Diffusers wheelhouse audit focused validation recorded
 
 The audit report's `target` field collision was corrected by giving the wheel extraction output streams distinct local names. A regression assertion now verifies that the persisted JSON target metadata matches the audit return value. Developer-reported local macOS validation passed: 29 focused unittest cases, targeted Ruff (`All checks passed!`), targeted compileall and `git diff --check`. This is a focused validation result only; wheelhouse native dependency closure, legal review, publisher provenance, signing/trust and offline installation remain unverified.
