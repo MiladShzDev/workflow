@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E pre-approval terminal-condition admission fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+Task-level Operation proposal admission now requires the unique success-condition set to exactly match the trusted Action Descriptor Catalogue postconditions for the declared Action types, and requires every condition to exist in the shared independent terminal-verifier mapping. The same check applies to idempotent retries before persistence/binding. The macOS verifier and terminal finalizer now consume one immutable condition-to-state mapping, preventing their supported sets from drifting. Regression source rejects unsupported and Action-unbound conditions; the existing lifecycle proposal uses the canonical supported condition. Tests and static validation NOT RUN; CU-E remains PARTIAL.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E trusted catalogue postcondition grammar (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 ActionDescriptorCatalogue now enforces the canonical postcondition identifier grammar ^[a-z][a-z0-9_]{0,127}$ at trusted catalogue construction, closing the gap between the CU-E feedback contract and the previous normalized-text-only catalogue check. Regression source rejects hyphenated, whitespace-containing and uppercase identifiers. Tests and static validation NOT RUN; CU-E remains PARTIAL.
