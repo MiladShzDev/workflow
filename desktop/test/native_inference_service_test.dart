@@ -2364,6 +2364,10 @@ Return only the text actually captured by the trusted local observation mechanis
         expect(body['provider_id'], 'provider-gguf');
         expect(body['conversation_id'], 'c' * 32);
         expect(body['request_id'], 'local-gguf-cu-1');
+        expect(body['max_tokens'], 1024);
+        expect(body['threads'], 8);
+        expect(body['gpu_layers'], 16);
+        expect(body['context_size'], 8192);
         expect(
           body.keys.where(
             (key) =>
@@ -2405,6 +2409,10 @@ Return only the text actually captured by the trusted local observation mechanis
         providerId: 'provider-gguf',
         conversationId: 'c' * 32,
         requestId: 'local-gguf-cu-1',
+        maxTokens: 1024,
+        threads: 8,
+        gpuLayers: 16,
+        contextSize: 8192,
         client: client,
       );
       expect(result['response'], contains('computer_use_action'));
