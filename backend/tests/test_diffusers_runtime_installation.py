@@ -250,12 +250,11 @@ class DiffusersRuntimeInstallationContractTests(unittest.TestCase):
             finally:
                 await client.aclose()
 
-        with tempfile.TemporaryDirectory() as temporary:
-            with self.assertRaisesRegex(
-                DiffusersWheelhouseAcquisitionError,
-                "runtime_install_cancelled",
-            ):
-                asyncio.run(acquire(Path(temporary) / "wheelhouses"))
+        with tempfile.TemporaryDirectory() as temporary, self.assertRaisesRegex(
+            DiffusersWheelhouseAcquisitionError,
+            "runtime_install_cancelled",
+        ):
+            asyncio.run(acquire(Path(temporary) / "wheelhouses"))
 
     def test_registry_accepts_inactive_diffusers_pypi_runtime_record(self):
         record = RuntimeRecord(
@@ -282,13 +281,12 @@ class DiffusersRuntimeInstallationContractTests(unittest.TestCase):
 
     def test_provider_reviews_official_pypi_candidate_without_preexisting_wheelhouse(self):
         provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
-        storage = SimpleNamespace(app_state_root=Path("/tmp/diffusers-provider-test"))
         profile = SimpleNamespace(os_name="darwin", architecture="arm64")
 
-        with (
+        with tempfile.TemporaryDirectory() as app_state_root, (
             patch(
                 "agent.inference.managed_storage.ManagedInferenceStorage.from_environment",
-                return_value=storage,
+                return_value=SimpleNamespace(app_state_root=Path(app_state_root)),
             ),
             patch(
                 "agent.inference.runtime_consent_provider.SystemProfiler.profile_system",
