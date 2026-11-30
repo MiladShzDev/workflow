@@ -1,3 +1,11 @@
+## 2026-11-30 — Diffusers direct PyPI root wheel selection correction
+
+- Replaced the incomplete project-to-regex map with exact wheel metadata selection for each pinned root distribution.
+- Validates canonical project name, parsed pinned version, CPython/macOS arm64 wheel tags, yanked status and `Requires-Python`; equal-best compatible candidates are rejected as ambiguous.
+- Reuses the same compatibility-tag ranking policy for root and transitive dependency wheel selection.
+- Added regression coverage for all four pinned roots and fail-closed platform/version mismatch cases.
+- Local tests and static validation are pending; no PASS is claimed. Live PyPI acquisition, offline installation and inference remain unverified.
+
 ## 2026-11-30 — ADR-080 CU-E ambiguous feedback queue submission (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 TaskRunner now preserves the durable Request feedback claim when RequestWorker submission raises an exception. An exception does not prove that queue acceptance failed; clearing the claim could dispatch the same feedback twice. Only an explicit `False` submission result releases the preparation claim for the existing bounded retry path. Ambiguous outcomes remain fail-closed and are not replayed. No Action or prior Operation is replayed.
