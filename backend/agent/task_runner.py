@@ -338,7 +338,7 @@ class TaskRunner:
         }
 
     async def recover_pending_computer_use_feedback(self) -> dict[str, int]:
-        """Resume only durable, unclaimed feedback after Request/Session recovery."""
+        """Resume durable feedback through the central claim validator after recovery."""
         recovered = {"scanned": 0, "queued": 0, "already_dispatched": 0, "rejected": 0}
         store = self.computer_use_session_store
         if store is None:
@@ -380,9 +380,9 @@ class TaskRunner:
                     continue
 
                 operation_id = feedback_event["payload"]["operation_id"]
-                if state.get("computer_use_feedback_operation_id") == operation_id:
-                    recovered["already_dispatched"] += 1
-                    continue
+                # Never trust an Operation-ID-only startup shortcut. The resume
+                # path validates the durable feedback digest and the complete
+                # Request claim/lifecycle before acknowledging a duplicate.
                 result = await self.resume_computer_use_feedback(request_id, operation_id)
                 status = result.get("status") if isinstance(result, dict) else None
                 if status in {"queued", "already_dispatched"}:
