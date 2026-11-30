@@ -4,7 +4,7 @@
 - Increased dot-matrix wave/ripple movement so the 28 × 26 blue field visibly animates.
 - Backend progress uses the selected FLUX model's MLX-Gen JSONL runtime event: normalized progress, or step / total_steps when progress is absent. Percentages remain monotonic and 100 is reserved for successful transient asset registration.
 - Desktop starts an immediate request-scoped progress read and then polls every 350 ms without overlapping calls.
-- Added regression coverage for step-only FLUX events, RTL/LTR alignment and animation updates. Developer-local Backend/Flutter validation and macOS visual acceptance remain pending.
+- Added regression coverage for step-only FLUX events, RTL/LTR alignment and animation updates. The alignment assertions use the same bordered timeline content inset as message bubbles. Developer-local Backend/Flutter validation and macOS visual acceptance remain pending.
 
 ---
 
