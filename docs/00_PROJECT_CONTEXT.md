@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-B Provider response decoding and admission ingress (SOURCE + REGRESSION CODE COMMITTED; VALIDATION NOT RUN BY REQUEST)
+
+Added strict response decoders for OpenAI Chat Completions function calls and Ollama `/api/chat` tool calls. Both normalize untrusted wire payloads into Contract v1 `ProviderToolCall` envelopes using Backend-owned Session/iteration/interaction correlation and Backend-canonical idempotency keys. Duplicate JSON keys, malformed/non-object arguments, invalid tool names, mismatched finish reasons and parallel Tool Calls are rejected. Added an admission-only response ingress that requires the decoder adapter ID to match the Session-bound capability lease and delegates to Request-bound durable admission. It does not invoke Tools, create Operations, authorize Actions or touch Workspace. TaskRunner transport wiring and trusted dispatch remain open. Regression source was added; no tests, lint, formatter, compile or live Provider operation was run by request.
+
+Commits: `04d189c6ab7628b771ab58868d56bfbb2994ed5b`, `535f0d266cbe83bc0ec089a2ab45709277619571`, `5d43da9ea584af0be1c01e9cd45ef891df198618`, `aaa2a83e954c74882012613e02725e0cb940007f`, `609e99fd9711c940f22034dfb657a6fe62979641`, `a0f6e38469d0c7c279dc906b6f1409d88c464eba`.
+
+---
+
 ## 2026-11-30 — Diffusers macOS wheelhouse builder validation update
 
 The focused builder suite previously passed 10 tests. After correcting the test module's import ordering, the developer reran targeted Ruff on the builder and its test module; result: `All checks passed!`. The tests were not rerun after this import-only correction. Targeted compileall and `git diff --check` previously completed without diagnostics. This closes the targeted lint gate only; the supply-chain audit and release remain non-installable pending human native/license review, provenance assessment, signed probes, external signing and trust/replay configuration. No offline installation or CogVideoX MPS inference is claimed. See [Validation Log](history/VALIDATION_LOG.md) and [Diffusers release audit](roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md).
