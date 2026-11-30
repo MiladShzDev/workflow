@@ -1,0 +1,96 @@
+from __future__ import annotations
+
+import unittest
+
+from agent.computer_use.provider_tool_contract import ProviderToolCall, ProviderToolContractError
+from agent.computer_use.provider_tool_definitions import build_computer_use_tool_registry
+
+
+def _proposal():
+    return {
+        "intent": {
+            "goal": "Open the editor",
+            "success_conditions": ["The editor is running"],
+        },
+        "scope": {
+            "application_targets": ["com.example.editor"],
+            "allowed_paths": [],
+            "allowed_effects": ["application.launch"],
+            "allowed_action_types": ["LAUNCH_APPLICATION"],
+            "max_action_count": 1,
+            "deadline_seconds": 60,
+        },
+        "content_bindings": [],
+        "visual_observation": {
+            "local_capture_allowed": False,
+            "remote_provider_disclosure_allowed": False,
+        },
+    }
+
+
+def _call(proposal):
+    return ProviderToolCall.from_untrusted({
+        "schema_version": "1.0",
+        "session_id": "a" * 32,
+        "iteration_id": "b" * 32,
+        "provider_interaction_id": "c" * 32,
+        "tool_call_id": "d" * 32,
+        "tool_name": "propose_operation",
+        "arguments": {"proposal": proposal},
+        "idempotency_key": "tc:reviewed-schema",
+    })
+
+
+class ReviewedComputerUseToolDefinitionTests(unittest.TestCase):
+    def setUp(self):
+        self.registry = build_computer_use_tool_registry()
+
+    def test_only_the_pending_operation_proposal_tool_is_registered(self):
+        self.assertEqual(self.registry.names, ("propose_operation",))
+        self.assertEqual(
+            self.registry.advertised_tools()[0]["description"],
+            "Submit one bounded application launch/focus proposal for explicit user approval. This does not execute the Action.",
+        )
+
+    def test_minimal_launch_proposal_passes_closed_schema(self):
+        call = _call(_proposal())
+        self.assertIs(self.registry.validate_call(call), call)
+
+    def test_workspace_paths_content_visual_capture_and_remote_disclosure_are_excluded(self):
+        mutations = []
+        proposal = _proposal()
+        proposal["scope"]["allowed_paths"] = ["../../outside"]
+        mutations.append(proposal)
+        proposal = _proposal()
+        proposal["content_bindings"] = [{"text": "secret"}]
+        mutations.append(proposal)
+        proposal = _proposal()
+        proposal["visual_observation"]["local_capture_allowed"] = True
+        mutations.append(proposal)
+        proposal = _proposal()
+        proposal["visual_observation"]["remote_provider_disclosure_allowed"] = True
+        mutations.append(proposal)
+        for proposal in mutations:
+            with self.subTest(proposal=proposal), self.assertRaises(ProviderToolContractError):
+                self.registry.validate_call(_call(proposal))
+
+    def test_interactive_and_arbitrary_actions_are_not_advertised(self):
+        for action in ("CLICK", "TYPE_TEXT", "DELETE_FILE", "RUN_COMMAND"):
+            proposal = _proposal()
+            proposal["scope"]["allowed_action_types"] = [action]
+            with self.subTest(action=action), self.assertRaises(ProviderToolContractError):
+                self.registry.validate_call(_call(proposal))
+
+    def test_multi_application_and_unknown_proposal_fields_are_rejected(self):
+        proposal = _proposal()
+        proposal["scope"]["application_targets"].append("com.example.other")
+        with self.assertRaises(ProviderToolContractError):
+            self.registry.validate_call(_call(proposal))
+        proposal = _proposal()
+        proposal["provider_approval"] = True
+        with self.assertRaises(ProviderToolContractError):
+            self.registry.validate_call(_call(proposal))
+
+
+if __name__ == "__main__":
+    unittest.main()
