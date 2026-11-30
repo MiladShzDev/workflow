@@ -33,7 +33,13 @@ class _ProgressProcess:
 
 class MlxGenProgressStreamTests(unittest.IsolatedAsyncioTestCase):
     async def test_run_delivers_json_runtime_events_as_the_process_streams(self):
-        event = {"type": "runtime", "phase": "denoise", "progress": 0.41, "step": 9, "total_steps": 22}
+        event = {
+            "type": "runtime",
+            "model": "black-forest-labs/FLUX.2-klein-4B",
+            "phase": "denoise",
+            "step": 9,
+            "total_steps": 22,
+        }
         process = _ProgressProcess([
             (json.dumps(event) + "\n").encode("utf-8"),
             b"not-json\n",
@@ -53,7 +59,7 @@ class MlxGenProgressStreamTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(code, 0)
         self.assertEqual(stderr, b"")
-        self.assertIn(b'"progress": 0.41', stdout)
+        self.assertIn(b'"total_steps": 22', stdout)
         self.assertEqual(received, [event])
 
 
