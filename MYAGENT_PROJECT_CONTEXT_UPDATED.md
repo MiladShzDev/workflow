@@ -3137,3 +3137,7 @@ The import-only cleanup in `backend/tests/test_computer_use_application_intent.p
 ## 2026-11-29 — macOS Computer Use verification test lint cleanup
 
 A bounded source-only cleanup in `backend/tests/test_macos_computer_use_verification.py` consolidated imports, replaced `timezone.utc` with `datetime.UTC`, and aliased the imported process manager to distinguish it from local test doubles. All 16 test methods remain. Source commit: `472f274daaa5539c91ac3dedf905c03379615f2a`. Developer-local Ruff and focused pytest validation are pending; no PASS is claimed.
+
+## 2026-11-30 — ADR-080 CU-A Session Store validation checkpoint
+
+Developer-reported local macOS validation for the Session Store directory-descriptor hardening: 53 focused tests passed in 0.45s with one non-blocking AnyIO `PytestRemovedIn10Warning`; targeted Ruff reported `All checks passed!`; targeted compileall and repository-root `git diff --check` completed without diagnostics. This validates only the focused Session Store/lifecycle/Provider-correlation regression slice. Live macOS TCC responsible-process attribution remains unproven. CU-A remains PARTIAL, CU-B remains BLOCKED, and ADR-080 E2E remains deferred until CU-A through CU-H and required dependencies are complete. See `docs/history/VALIDATION_LOG.md`, `docs/history/CHANGELOG.md` and `docs/roadmap/CURRENT_PHASE.md`.
