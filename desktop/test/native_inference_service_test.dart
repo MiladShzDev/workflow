@@ -2155,6 +2155,10 @@ Return only the text actually captured by the trusted local observation mechanis
         expect(body['prompt'], 'hello from chat');
         expect(body['request_id'], 'local-gguf-chat-1');
         expect(body['computer_use_enabled'], isFalse);
+        expect(body['max_tokens'], 1024);
+        expect(body['threads'], 8);
+        expect(body['gpu_layers'], 16);
+        expect(body['context_size'], 8192);
         return http.Response(
           jsonEncode({
             'status': 'completed',
@@ -2174,6 +2178,10 @@ Return only the text actually captured by the trusted local observation mechanis
         modelPath: '/app/models/dolphin3.gguf',
         prompt: 'hello from chat',
         requestId: 'local-gguf-chat-1',
+        maxTokens: 1024,
+        threads: 8,
+        gpuLayers: 16,
+        contextSize: 8192,
         client: client,
       );
       expect(result['response'], 'GGUF chat response');
@@ -2191,6 +2199,10 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(body['image_media_type'], 'image/jpeg');
       expect(base64Decode(body['image_base64'] as String), image);
       expect(body['computer_use_enabled'], isFalse);
+      expect(body.containsKey('max_tokens'), isFalse);
+      expect(body.containsKey('threads'), isFalse);
+      expect(body.containsKey('gpu_layers'), isFalse);
+      expect(body.containsKey('context_size'), isFalse);
       return http.Response(
         jsonEncode({
           'status': 'completed',
