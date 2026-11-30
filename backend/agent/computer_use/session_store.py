@@ -1022,7 +1022,7 @@ class ComputerUseSessionStore:
             "deferred_provider_interactions": 0,
         }
         with self._locked():
-            session_ids = sorted({path.stem for path in self.events_path.glob("*.jsonl")})
+            session_ids = self._list_session_ids(self.events_path, suffix=".jsonl")
         for session_id in session_ids:
             snapshot = self.get(session_id)
             if snapshot is None or snapshot["status"] in TERMINAL_SESSION_STATUSES:
