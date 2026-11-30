@@ -7,6 +7,8 @@ The explicit approval flow remains mandatory before any Action execution.
 """
 from __future__ import annotations
 
+from typing import Any, Mapping
+
 from agent.computer_use.provider_tool_registry import (
     ProviderToolDefinition,
     ProviderToolSchemaRegistry,
@@ -128,3 +130,26 @@ def build_computer_use_tool_registry() -> ProviderToolSchemaRegistry:
         },
     )
     return ProviderToolSchemaRegistry((definition,))
+
+
+def validate_reviewed_operation_proposal(proposal: Mapping[str, Any]) -> None:
+    """Enforce the cross-field Action/effect pairing not expressible in the schema."""
+    if not isinstance(proposal, Mapping):
+        raise ValueError("Operation proposal must be an object")
+    scope = proposal.get("scope")
+    if not isinstance(scope, Mapping):
+        raise ValueError("Operation proposal scope must be an object")
+    actions = scope.get("allowed_action_types")
+    effects = scope.get("allowed_effects")
+    expected = {
+        "LAUNCH_APPLICATION": "application.launch",
+        "FOCUS_APPLICATION": "application.focus",
+    }
+    if (
+        not isinstance(actions, list)
+        or len(actions) != 1
+        or not isinstance(effects, list)
+        or len(effects) != 1
+        or expected.get(actions[0]) != effects[0]
+    ):
+        raise ValueError("Operation Action type and effect must match the reviewed allowlist")
