@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from types import SimpleNamespace
 from datetime import datetime, timedelta, timezone
 
 from agent.computer_use.provider_tool_capabilities import (
@@ -12,6 +13,10 @@ from agent.computer_use.provider_tool_capability_negotiation import (
     ProviderToolDiscoveryAdapterRegistry,
 )
 from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
+from agent.computer_use.provider_tool_discovery_adapters import (
+    OllamaChatToolDiscoveryAdapter,
+    OpenAIChatCompletionsToolDiscoveryAdapter,
+)
 
 
 class _SessionStore:
@@ -190,6 +195,78 @@ class ProviderToolCapabilityNegotiationServiceTests(unittest.IsolatedAsyncioTest
 
         with self.assertRaises(ProviderToolCapabilityNegotiationError):
             await self._service(store, _DiscoveryAdapter()).negotiate("../" + "a" * 29)
+
+
+
+class ProviderToolDiscoveryAdapterTests(unittest.IsolatedAsyncioTestCase):
+    def _registry(self, *, model_id="model-v1", adapter_id="openai_chat_completions_v1", declarations=None):
+        configuration = {
+            "model_id": model_id,
+            "computer_use_tool_adapter": adapter_id,
+        }
+        if declarations is not None:
+            configuration["computer_use_tool_capabilities"] = declarations
+        definition = SimpleNamespace(
+            id="provider_api",
+            enabled=True,
+            configuration=configuration,
+        )
+        return SimpleNamespace(get=lambda provider_id: definition if provider_id == "provider_api" else None)
+
+    async def test_openai_adapter_reads_only_exact_model_declaration(self):
+        declaration = {"schema_version": "1.0", "tools": []}
+        adapter = OpenAIChatCompletionsToolDiscoveryAdapter(
+            provider_registry=self._registry(declarations={"model-v1": declaration})
+        )
+
+        result = await adapter.discover_tool_capabilities(
+            provider_id="provider_api", model_id="model-v1"
+        )
+
+        self.assertEqual(result, declaration)
+        self.assertIsNot(result, declaration)
+
+    async def test_missing_exact_model_declaration_returns_empty_capability_set(self):
+        adapter = OpenAIChatCompletionsToolDiscoveryAdapter(
+            provider_registry=self._registry(declarations={"other-model": {"schema_version": "1.0", "tools": []}})
+        )
+
+        result = await adapter.discover_tool_capabilities(
+            provider_id="provider_api", model_id="model-v1"
+        )
+
+        self.assertEqual(result, {"schema_version": "1.0", "tools": []})
+
+    async def test_ollama_adapter_rejects_provider_adapter_mismatch(self):
+        adapter = OllamaChatToolDiscoveryAdapter(
+            provider_registry=self._registry(adapter_id="openai_chat_completions_v1")
+        )
+
+        with self.assertRaises(ValueError):
+            await adapter.discover_tool_capabilities(
+                provider_id="provider_api", model_id="model-v1"
+            )
+
+    async def test_provider_model_mismatch_fails_closed(self):
+        adapter = OpenAIChatCompletionsToolDiscoveryAdapter(
+            provider_registry=self._registry(model_id="other-model")
+        )
+
+        with self.assertRaises(ValueError):
+            await adapter.discover_tool_capabilities(
+                provider_id="provider_api", model_id="model-v1"
+            )
+
+    async def test_wildcard_is_not_used_as_model_fallback(self):
+        adapter = OpenAIChatCompletionsToolDiscoveryAdapter(
+            provider_registry=self._registry(declarations={"*": {"schema_version": "1.0", "tools": [{"name": "x", "schema_version": "1.0"}]}})
+        )
+
+        result = await adapter.discover_tool_capabilities(
+            provider_id="provider_api", model_id="model-v1"
+        )
+
+        self.assertEqual(result, {"schema_version": "1.0", "tools": []})
 
 
 if __name__ == "__main__":
