@@ -362,17 +362,48 @@ void main() {
           'download_started': false,
           'activation_started': false,
         };
-  
-        Future<http.Response> responseFor(Map<String, dynamic> candidate) async {
+
+        Future<http.Response> responseFor(
+          Map<String, dynamic> candidate,
+        ) async {
           final client = MockClient((request) async {
             expect(request.url.queryParameters, {'runtime_id': 'diffusers'});
-            return http.Response(jsonEncode({
-              'consent_required': true,
-              'download_started': false,
-              'install_started': false,
-              'candidates': [candidate],
-            }), 200);
-            },
+            return http.Response(
+              jsonEncode({
+                'consent_required': true,
+                'download_started': false,
+                'install_started': false,
+                'candidates': [candidate],
+              }),
+              200,
+            );
+          });
+          try {
+            final result = await NativeInferenceService.reviewRuntimeCandidates(
+              runtimeId: 'diffusers',
+              client: client,
+            );
+            return http.Response(jsonEncode(result), 200);
+          } finally {
+            client.close();
+          }
+        }
+
+        final accepted = await responseFor(directCandidate);
+        expect((jsonDecode(accepted.body) as List), hasLength(1));
+
+        final invalidTarget = Map<String, dynamic>.from(directCandidate)
+          ..['target'] = [
+            'darwin',
+            'arm64',
+            'cpu',
+            'macos-arm64',
+          ];
+        await expectLater(
+          responseFor(invalidTarget),
+          throwsA(isA<FormatException>()),
+        );
+      },
     );
 
     test('prepares the exact MLX-LM Metal wheelhouse before consent review', () async {
