@@ -12,3 +12,8 @@ This is trusted profile resolution only. It does not perform a remote Provider c
 
 Source commit: `e5367caa881eb1711dd7a49d157095a451344201`; regression source commit: `62418cc1bb9919bbc847ebddec576b8a9d9550c6`.
 Validation: NOT RUN by explicit request. No pytest, Ruff, formatter, compileall, static/type checks, Provider calls, Tool dispatch, Computer Use operations or E2E were executed. No PASS is claimed.
+
+
+## 2026-11-30 — ADR-080 CU-B Session-bound capability negotiation composition
+
+Added a discovery-adapter allowlist and Session-bound negotiation service. The service composes trusted profile resolution with the reviewed transport catalogue, performs the injected asynchronous discovery handshake, then re-reads the durable Session and rejects stale revision or destination changes. This is descriptive in-memory capability state only; no concrete remote discovery adapter or production RequestWorker/ProviderBridge wiring is present. Regression source is committed; validation was NOT RUN by request and no PASS is claimed. CU-B remains partial.
