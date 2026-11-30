@@ -116,11 +116,7 @@ class PrepareDiffusersMacosWheelhouseTests(unittest.TestCase):
     def test_reports_wheel_metadata_structure_rejection_details(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             wheel = Path(directory) / "demo_pkg-1.0-py3-none-any.whl"
-            metadata = (
-                "Metadata-Version: 2.1\\n"
-                "Name: demo-pkg\\n"
-                "Version: 1.0\\n\\n"
-            )
+            metadata = "placeholder"
             with ZipFile(wheel, "w") as archive:
                 archive.writestr("demo_pkg-1.0.dist-info/METADATA", metadata)
                 archive.writestr("other-1.0.dist-info/METADATA", metadata)
