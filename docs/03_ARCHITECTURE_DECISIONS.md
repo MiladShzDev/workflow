@@ -4572,6 +4572,15 @@ The Task API's `computer_use_enabled` flag and single-Provider validation do not
 - This is not yet AgentContainer/RequestWorker/ProviderBridge production composition. Tool dispatch, Operation/Action/Workspace authority and feedback/replanning remain out of scope. Tests, Ruff, formatting, compileall and live Provider calls were NOT RUN; no PASS is claimed.
 - Source commits: `9f0530565029e46be72077d4eb9e52ed06391be6`, `fd87952eabaf99f644e5b15151f67c835e1cc5bc`. Regression commits: `6afbbc0ca18575c87bec72722b190968f20df2ae`, `3781bc04bbf96457a088fae6d752abf10145b861`, `d497afb790e6fd7dae8f44fb921c89136c06a1d1`.
 
+### CU-B-12 implementation note — production capability lease and Provider-turn composition (2026-11-30)
+
+- AgentContainer now composes the closed request/response adapter registry, exact-model discovery adapters, trusted capability-profile resolver, Session-bound negotiation service, durable Tool admission service and Request-fenced admission service.
+- RequestWorker now requires a composed Provider Tool turn-preparation callback for Computer Use-enabled Requests. After opening the exact Session iteration/interaction, it negotiates capabilities and creates a turn context bound to the same Session/iteration/interaction. Missing composition fails closed before ExecutionEngine dispatch.
+- ExecutionEngine forwards the typed context to ProviderBridge. ProviderBridge's existing dynamic HTTP path projects only the negotiated declarations, strictly decodes the matching response and passes Tool Calls to Request-fenced admission. Response-only CHAT/QUESTION routing cannot silently bypass the Tool turn.
+- The production Tool Schema Registry is intentionally empty. Therefore no Tool is currently advertised or sent; a reviewed schema and trusted dispatch consumer are still required before any Tool can be enabled. This composition does not create Operation, Action or Workspace authority and does not implement feedback/replanning.
+- Regression source updates cover RequestWorker turn preparation. No tests, Ruff, formatting, compileall, static/type checks or live Provider calls were run; validation is NOT RUN and no PASS is claimed.
+- Source commits: `d265e5d5fde00de3b88008dc001883628ace1ebb`, `3c7a977fe0ae0fdb189d046824e2d6f35571599e`, `e131ce154c477f6f8c4860a7bc6333d6f36a5f68`. Regression commit: `166ace185b8a4387b2800de1e7b17ab811044424`.
+
 ### Implementation plan
 
 - CU-A — Session Domain, identity, state machine, durable store and event ledger.
