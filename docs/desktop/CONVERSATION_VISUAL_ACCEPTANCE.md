@@ -1,15 +1,23 @@
+## 2026-11-30 — FLUX loader correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Corrected the loading placeholder from independent center alignment to the conversation-wide side: right for Persian/RTL and left for English/LTR. It uses the same alignment rule as the completed assistant image.
+- Increased wave-centre travel, diagonal ridge displacement and ripple amplitude so the blue dot field visibly moves through the 4.2-second animation cycle while preserving the reference's black background, blue palette, title and lower-right percentage pill.
+- FLUX progress now accepts the selected model's MLX-Gen JSONL runtime events using progress when supplied, or step / total_steps when the runtime omits progress. Both paths are runtime-derived; no time-based percentage is permitted.
+- Desktop performs an immediate progress read followed by non-overlapping 350 ms polling. Backend progress remains scoped to the exact request/conversation pair, monotonic, capped at 99 until asset registration, and 100 only after success.
+- Automated regression source now checks step-only FLUX events, monotonic percentages, LTR/RTL placement and painter updates. Developer-local Backend/Flutter tests, formatter, analyzer and macOS visual acceptance remain PENDING.
+
 ## 2026-11-20 — Conversation-wide language direction (AUTOMATED VALIDATION PASS; VISUAL ACCEPTANCE PENDING)
 
 - Conversation direction is inferred from non-empty user-authored message text. Arabic-script characters (including Persian) are compared with Latin-script characters; the majority determines RTL/LTR for the entire transcript. If there are no user text messages, assistant text is the fallback; ties/default are LTR.
-- Every user and assistant text bubble uses the same conversation-wide alignment and explicit text direction. User image attachments and generated assistant images follow that same side. Image-generation loading placeholder remains centered.
+- Every user and assistant text bubble uses the same conversation-wide alignment and explicit text direction. User image attachments and generated assistant images follow that same side. Image-generation loading placeholder follows the same conversation-wide alignment: right for RTL and left for LTR; it is not independently centered.
 - Regression tests cover Persian RTL and English LTR.
 - Fresh isolated-worktree validation: formatter check **PASS** (0 changed files); focused timeline Widget tests **22/22 PASS**; scoped analyzer reports no errors or warnings, with three info-level interpolation lints.
 - Manual macOS visual acceptance remains **PENDING**. Verify both languages, user/assistant turns, image placement, and wide/narrow window behavior.
 ## 2026-11-30 — Image-generation dot-matrix reference and live progress (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Replaced the previous 3D particle morph with the supplied reference appearance: pure black square frame, light-gray **Sketching it out** title at the upper-left, regular blue dot matrix with a softly moving wave-shaped size/opacity field, and a dark rounded percentage pill with bright-blue numerals at the lower-right.
-- The dot field is 28 × 26 and animates through a 4.2-second smooth cycle. The frame remains 1:1, centered in the conversation pane, and at most 380 logical pixels wide. The completed image keeps its existing save affordance and conversation-direction alignment.
-- The percentage comes from MLX-Gen runtime JSON events. It must not be simulated from elapsed time: progress stays monotonic, is capped at 99 while the task/asset registration is active, and reaches 100 only after the Backend successfully registers the transient image asset.
+- The dot field is 28 × 26 and animates through a 4.2-second smooth cycle. The frame remains 1:1, follows the conversation-wide direction (RTL right / LTR left), and is at most 380 logical pixels wide. The completed image keeps its existing save affordance and conversation-direction alignment.
+- The percentage comes from MLX-Gen runtime JSON events for the selected FLUX model. Use progress when present and step / total_steps when that field is omitted. It must not be simulated from elapsed time: progress stays monotonic, is capped at 99 while the task/asset registration is active, and reaches 100 only after the Backend successfully registers the transient image asset.
 - Desktop polls the authenticated, request/conversation-scoped progress endpoint every 350 ms and cancels polling on all terminal paths and disposal.
 - Automated regression coverage: streamed JSON event parsing, request/conversation isolation, Desktop progress API decoding, and timeline title/percentage/dot-matrix rendering.
 - Developer-local commands and manual macOS acceptance remain **PENDING**. Verify the screenshot match, continuous wave motion, real percentage changes, 100% only on successful completion, failure/cancellation cleanup, 380-pixel sizing, wide/narrow windows, Persian RTL and English LTR, and no frame drops.
