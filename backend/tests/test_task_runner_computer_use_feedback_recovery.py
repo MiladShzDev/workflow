@@ -28,11 +28,12 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
                 "feedback": {"outcome": "approval_rejected"},
             },
         }]
+        self.request_worker = Mock()
         self.runner = TaskRunner(
             workspace_manager=Mock(),
             orchestrator=Mock(),
             planner=Mock(),
-            request_worker=Mock(),
+            request_worker=self.request_worker,
             context=Mock(),
             request_manager=self.request_manager,
             computer_use_session_store=self.session_store,
