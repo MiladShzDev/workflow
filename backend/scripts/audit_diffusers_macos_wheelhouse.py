@@ -146,7 +146,11 @@ def _license_inventory(archive: ZipFile, dist_info: str) -> tuple[list[dict], st
             ) and not info.is_dir():
                 candidates.append(info)
     if len(candidates) > MAX_LICENSE_FILES:
-        raise DiffusersWheelhouseAuditError("wheel_license_file_count_limit")
+        wheel_label = PurePosixPath(dist_info).name[:200]
+        raise DiffusersWheelhouseAuditError(
+            f"wheel_license_file_count_limit:{wheel_label}:"
+            f"{len(candidates)}>{MAX_LICENSE_FILES}"
+        )
     records = []
     total = 0
     for info in candidates:
