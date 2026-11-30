@@ -6444,7 +6444,7 @@ Implementation commits: source hardening `b0aaacd380a971d64cf2c97c8c8360d58207e6
 
 - Source: backend/agent/computer_use/provider_tool_capability_negotiation.py.
 - Regression source: backend/tests/test_provider_tool_capability_negotiation.py.
-- Source commits: 121b1bf0dba30fba9981e85c85b34935a91f61fc, 333a4b87981250cb9b5150c77f55607332d0c2ae, d8d4243fcad1c4b4d19cff232c608b4e4beb21bc; regression source commit: e62af6ffbc5195552046e28912d59401983bb26b.
+- Source commits: 121b1bf0dba30fba9981e85c85b34935a91f61fc, 333a4b87981250cb9b5150c77f55607332d0c2ae, d8d4243fcad1c4b4d19cff232c608b4e4beb21bc; regression source commit: 46af5150540fc9431a63cd043de1074d11ae8f6d.
 - Commands: NOT RUN by explicit user request. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
 - Result: NOT RUN / NOT VERIFIED. No PASS is claimed.
 - Boundary: no concrete remote discovery adapter is registered; no production AgentContainer/RequestWorker/ProviderBridge wiring, durable capability authority, Tool dispatch, Operation/Action authorization or Workspace access is introduced.
