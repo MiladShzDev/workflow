@@ -114,22 +114,38 @@ class DiffusersWheelhouseAuditTests(unittest.TestCase):
             self.assertEqual(len(comment["license_files"]), 1)
             self.assertEqual(comment["license_metadata"]["license"], "MIT")
 
-    def test_license_file_count_limit_reports_wheel_and_counts(self) -> None:
+    def test_accepts_pytorch_sized_license_inventory(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            wheel_path = Path(directory) / "license-heavy.whl"
-            dist_info = "demo_pkg-1.0.dist-info"
+            wheel_path = Path(directory) / "torch-2.15.0.whl"
+            dist_info = "torch-2.15.0.dist-info"
             with ZipFile(wheel_path, "w") as wheel:
-                for index in range(33):
+                for index in range(61):
                     wheel.writestr(
                         f"{dist_info}/licenses/NOTICE-{index}.txt",
                         "notice",
                     )
             with ZipFile(wheel_path) as wheel:
-                with self.assertRaisesRegex(
+                records, _ = _license_inventory(wheel, dist_info)
+            self.assertEqual(len(records), 61)
+
+    def test_license_file_count_limit_reports_wheel_and_counts(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            wheel_path = Path(directory) / "license-heavy.whl"
+            dist_info = "demo_pkg-1.0.dist-info"
+            with ZipFile(wheel_path, "w") as wheel:
+                for index in range(129):
+                    wheel.writestr(
+                        f"{dist_info}/licenses/NOTICE-{index}.txt",
+                        "notice",
+                    )
+            with (
+                ZipFile(wheel_path) as wheel,
+                self.assertRaisesRegex(
                     DiffusersWheelhouseAuditError,
-                    r"wheel_license_file_count_limit:demo_pkg-1\.0\.dist-info:33>32",
-                ):
-                    _license_inventory(wheel, dist_info)
+                    r"wheel_license_file_count_limit:demo_pkg-1\.0\.dist-info:129>128",
+                ),
+            ):
+                _license_inventory(wheel, dist_info)
 
     def test_rejects_archive_digest_mismatch(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
