@@ -7,6 +7,16 @@ Regression formatting: `backend/tests/test_provider_first_semantic_routing.py` �
 
 Developer validation on the preceding checkout: focused pytest **5 passed, 2 subtests passed**, compileall and `git diff --check` completed without diagnostics; Ruff reported 12 findings. Those results predate this cleanup. Re-run focused pytest, Ruff, compileall and diff-check on the current `main`; no post-cleanup PASS is claimed.
 
+## 2026-11-30 — ADR-080 CU-B fail-closed admitted Tool Call lifecycle
+
+Added Request-fenced `ToolCallRejected` handling for a validly admitted Provider Tool Call when the current production composition has no trusted dispatcher. ExecutionEngine preserves the typed receipt for RequestWorker; RequestWorker verifies exact Session/iteration/interaction/Tool Call identity, records rejection, then completes the Provider interaction and iteration. The Request fails explicitly with `computer_use_tool_dispatch_unavailable`; no raw arguments are persisted and no Operation, Action or Workspace execution is created.
+
+Source: `deb73279e727ca05f5b29dc57cac58814c012401`, `e7b17d69cf70c73622ab00d4dbc73b80aaae985b`, `c7b25485f5d57b8f57ca08cf853d45f8c029cc29`. Regression: `e5d4056360415e3a22cecf673754dfedc9392858`.
+
+Validation: NOT RUN by explicit request; no PASS is claimed.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B capability discovery and Provider-turn production composition
 
 Added the approved exact-model capability declaration boundary and concrete OpenAI Chat Completions v1 / Ollama Chat v1 configured discovery adapters. AgentContainer composes discovery, trusted capability negotiation, the closed request/response adapter pair and Request-fenced admission. RequestWorker prepares the exact Session/iteration/interaction-bound turn context; ExecutionEngine passes it through ProviderBridge to typed request projection, strict response decoding and admission. The production Tool Schema Registry remains empty by design, so no Tool is advertised or sent; dispatch, Operation/Action authority, Workspace access and feedback/replanning remain unimplemented.
