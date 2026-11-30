@@ -1,3 +1,15 @@
+## 2026-11-30 — CU-A Session storage directory identity and descriptor anchoring (SOURCE + REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+Session Store now captures the device/inode identity of its storage root, snapshot directory and event directory through no-follow directory descriptors. Subsequent lock, event-ledger and snapshot operations reopen the expected directory with `O_NOFOLLOW | O_DIRECTORY`, verify the captured identity, and perform file opens, snapshot temporary-file publication/cleanup and directory fsync relative to that descriptor. Snapshot/event directory permissions are applied with descriptor-based `fchmod`, not a path-following chmod.
+
+This closes the parent-directory replacement gap left by file-level `O_NOFOLLOW`: replacing a Session directory with a symlink or a different directory fails closed, while an operation already holding a directory descriptor remains anchored to that directory. Regression tests cover event-directory symlink replacement, snapshot-directory symlink replacement, writes through those replaced paths, and replacement by a different real directory.
+
+Source commits: `dc76def38cd680134469b003a758af8b4c1cd000`, `95204e5eadf113177873140b502a8047b2d05f18`, `3d5912e64a43a9a10b206292b8145e9933690ca9`. Test commits: `dcaf84586906d7a5b4bbf1225a99c8e4783752ef`, `4c74d77db45c98e7643ee7ffab68fa631bac6124`, `c501c8ba17462a6a8afc3abe3d3018b6c77fbd08`.
+
+Focused local validation is pending. CU-A remains PARTIAL; CU-B remains BLOCKED; ADR-080 E2E remains deferred until CU-A through CU-H and required dependencies are complete.
+
+---
+
 ### CU-A Task postcondition capture exception boundary (2026-11-15; FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 Unexpected ordinary exceptions from the trusted adapter/native observer boundary or Evidence Store persistence are converted into explicit fail-closed capture results. They do not escape as partial capture progress or expose an evidence reference map. Added regressions cover unexpected adapter and persistence exceptions. This does not catch process-control exceptions such as KeyboardInterrupt/SystemExit. Developer-reported focused validation: 49 tests and 14 subtests passed; targeted compileall completed without reported errors. This is focused validation only; live macOS/TCC responsible-process attribution and final ADR-080 E2E remain open. CU-A remains PARTIAL; CU-B remains BLOCKED.
