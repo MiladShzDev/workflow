@@ -1,3 +1,11 @@
+## 2026-11-30 — Diffusers macOS arm64 / CPython 3.14 dependency audit (ROOT CANDIDATES ONLY)
+
+Official PyPI/upstream release evidence now identifies the proposed root candidates `torch==2.15.0`, `diffusers==0.43.0`, `transformers==5.24.1`, `accelerate==1.16.0`, and conditional `torchvision==0.29.2`. The dedicated audit is `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`. This is not a complete dependency lock: no transitive closure, native-library audit, wheelhouse, SBOM, offline install or signed release has been produced. PyPI reports no provenance for the selected torch, torchvision and accelerate files; PyTorch 2.15 requires macOS 15+ for MPS.
+
+The existing signed Manifest v2 offline installer and target-specific host-tag validation remain the only approved package path. The checked-in macOS runtime acquisition config remains empty; no placeholder signing/trust values were introduced. The CogVideoX MYAGENT adapter remains Linux x86_64 CUDA-only. macOS MPS video generation, runtime activation/readiness and Chat delivery are not enabled. See the roadmap, ADR-124 and Video Generation / Runtime Package Installation contracts for the exact release gates.
+
+---
+
 ## 2026-11-30 — Diffusers Desktop macOS target review gate LOCAL VALIDATION PASS
 
 Developer-reported local validation after `git pull --ff-only origin main` (pull completed as a fast-forward):
