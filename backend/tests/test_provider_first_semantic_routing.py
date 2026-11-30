@@ -96,6 +96,22 @@ class ProviderFirstSemanticRoutingTests(unittest.IsolatedAsyncioTestCase):
             )
         )
 
+    async def test_classifier_failure_exposes_only_safe_reason_code(self):
+        class _RejectedClassifier:
+            async def classify(self, *, text: str, request_id: str):
+                return {
+                    "success": False,
+                    "request_id": request_id,
+                    "reason": "classification_markers_missing",
+                    "response": "",
+                }
+
+        resolver = NaturalLanguageIntentResolver(_RejectedClassifier())
+        with self.assertRaisesRegex(
+            ValueError, "classification_markers_missing"
+        ):
+            await resolver.classify_async("say hello", "rejected-classifier")
+
     async def test_chat_and_question_are_provider_classified_without_workspace_actions(self):
         for prompt, intent_class in (
             ("say hello", "CHAT"),
