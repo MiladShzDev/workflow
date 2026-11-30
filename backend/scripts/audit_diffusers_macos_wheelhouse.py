@@ -674,6 +674,8 @@ def main(argv: list[str] | None = None) -> int:
         "status": "supply_chain_audit_generated",
         "output_dir": str(args.output_dir),
         "package_count": report["package_count"],
+        "dependency_graph_complete": report["dependency_graph_complete"],
+        "dependency_relationship_count": report["dependency_relationship_count"],
         "native_binary_count": report["native_binary_count"],
         "native_review_status": report["native_review_status"],
         "license_review_status": report["license_review_status"],
