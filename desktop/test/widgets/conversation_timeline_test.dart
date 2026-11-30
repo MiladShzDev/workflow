@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:desktop/design_system/myagent_tokens.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -404,6 +405,18 @@ void main() {
       );
       expect(frame, findsOneWidget);
       expect(tester.getSize(frame), const Size(380, 380));
+      final neonBorder = tester.widget<DecoratedBox>(
+        find.byKey(
+          const ValueKey<String>('image-generation-neon-frame-border'),
+        ),
+      );
+      final borderDecoration = neonBorder.decoration as BoxDecoration;
+      expect(borderDecoration.borderRadius, BorderRadius.circular(14));
+      expect(borderDecoration.border, isA<Border>());
+      expect(
+        (borderDecoration.border! as Border).top.color,
+        MyAgentTokens.primaryBright.withValues(alpha: 0.86),
+      );
       final timeline = find.byKey(
         const ValueKey<String>('conversation-timeline'),
       );
