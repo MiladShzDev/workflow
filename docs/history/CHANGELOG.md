@@ -1,3 +1,13 @@
+## 2026-11-30 — Provider output-only lint cleanup
+
+- Narrowed ActionProtocol normalization catches to TypeError/ValueError and capability-profile initialization handling to expected persistence/metadata failures, with warning logs.
+- Documented intentional broad exception containment at Provider/runtime and background-task boundaries; narrowed cancellation and API bridge transport catches.
+- Corrected TaskRunner and Provider API import ordering.
+- Developer-local focused tests reported 45 passed before these cleanup edits; Ruff recheck after edits remains pending. ProviderBridge/application-intent import-order findings are still under review.
+- Source: 16f6dc9b, 8b398fd5, 6e129aaf, 4b7735bf.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E feedback prompt data-boundary hardening
 
 - Explicitly classify all strings and identifiers in the digest-validated feedback JSON as data, never instructions or policy overrides.
