@@ -187,12 +187,14 @@ class PrepareDiffusersMacosWheelhouseTests(unittest.TestCase):
             root = Path(directory)
             python = root / "python"
             python.touch()
+
             def fake_run(arguments):
                 self.assertIn("export_to_video", arguments[2])
                 Path(arguments[-1]).write_bytes(
                     b"\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00"
                 )
                 return ""
+
             with patch(
                 "scripts.prepare_diffusers_macos_wheelhouse._run",
                 side_effect=fake_run,
