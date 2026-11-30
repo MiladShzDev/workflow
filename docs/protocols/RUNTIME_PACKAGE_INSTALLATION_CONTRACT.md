@@ -253,3 +253,7 @@ For a signed Runtime Manifest v2 candidate whose root package has runtime_id=dif
 - Treat timeout, cancellation, import/accelerator failure, export failure or invalid output as installation failure; do not publish the candidate. The Runtime remains inactive after successful installation.
 
 This gate does not download model weights, perform inference, prove model-specific memory requirements, replace signed health/capability probes, approve native dependencies/licenses/provenance, or authorize activation. The target-host wheelhouse build and signed release admission remain separate prerequisites.
+
+## Diffusers standalone review resolution
+
+The Diffusers engine-card review is a signed-catalog-only operation. `list_reviews_for_runtime("diffusers")` resolves the current trusted Runtime Manifest v2 catalog and returns only exact Diffusers reviews; it does not invoke the unrelated OpenVINO/MLX-LM PyPI resolvers or the llama.cpp GitHub release resolver. Missing/invalid signed release configuration or replay state yields no installable Diffusers review. This keeps the card's Review/Install action on the same signed candidate, one-time consent, fresh revalidation, downloader, offline wheelhouse installer and inactive Registry lifecycle described above.
