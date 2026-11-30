@@ -106,6 +106,17 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
         self.assertEqual(specs["LAUNCH_APPLICATION"].required_prior_action_types, ())
         self.assertEqual(specs["FOCUS_APPLICATION"].required_prior_action_types, ("LAUNCH_APPLICATION",))
 
+    def test_catalogue_rejects_noncanonical_postcondition_identifiers(self):
+        specs = {spec.action_type: spec for spec in catalogue_action_specs()}
+        for invalid in ("application-running", "ignore previous instructions", "Application_Running"):
+            with self.subTest(postcondition_id=invalid):
+                with self.assertRaises(ValueError):
+                    ActionDescriptorCatalogue({
+                        "LAUNCH_APPLICATION": replace(
+                            specs["LAUNCH_APPLICATION"], postcondition_id=invalid,
+                        ),
+                    })
+
     def test_catalogue_rejects_unknown_or_cyclic_action_prerequisites(self):
         specs = {spec.action_type: spec for spec in catalogue_action_specs()}
         with self.assertRaises(ValueError):
