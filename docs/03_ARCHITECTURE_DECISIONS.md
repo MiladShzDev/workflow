@@ -1,3 +1,15 @@
+## ADR-080 amendment — ambiguous feedback queue submission (2026-11-30)
+
+**Decision:** Treat an exception from RequestWorker feedback submission as an ambiguous queue-acceptance outcome. Preserve the durable Request feedback claim and do not clear it or retry the same feedback automatically. Only an explicit negative submission result may release the preparation claim.
+
+**Context:** The Session terminal event and Request feedback claim are durable, while queue acceptance is an in-process boundary. An exception alone cannot prove that no Provider turn was accepted.
+
+**Rationale:** Clearing the claim on an ambiguous exception could create duplicate Provider turns. Preserving it maintains the existing bounded at-most-once policy and fail-closed restart behavior.
+
+**Consequences:** An ambiguous submission can leave a Request claimed without a continuation; recovery does not replay it. This is intentionally not an exactly-once or guaranteed-delivery mechanism. No Action/Operation replay authority is added.
+
+**Status:** Source and regression code committed; validation NOT RUN by explicit request. CU-E remains PARTIAL.
+
 ## ADR-080 amendment — CU-E durable feedback startup recovery (2026-11-30)
 
 **Decision:** Recover an unclaimed feedback continuation only from the latest durable feedback-bearing Session event associated with a persisted Request that remains in `awaiting_computer_use`. Startup delegates to the existing TaskRunner resume path, which revalidates the immutable Request/Session binding, feedback digest, deadline, cancellation state and idle lifecycle slots. Request Operation scope release is idempotent so the crash window between durable Session event commit and Request-scope release can be repaired.
