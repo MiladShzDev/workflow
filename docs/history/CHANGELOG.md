@@ -1,3 +1,13 @@
+## 2026-11-30 — Chat image-generation loader glass/neon refinement (IMPLEMENTED DIRECTLY ON MAIN; LOCAL VALIDATION PENDING)
+
+- Updated `desktop/lib/widgets/conversation_timeline.dart`: removed the black opaque frame and **Sketching it out** heading so the existing Chat glass surface remains visible.
+- Reused `MyAgentTokens.primaryBright` for neon dot-matrix waves and progress text, added a restrained glow, and restyled the percentage pill with the existing glass token.
+- Replaced the 4.2-second repeating animation controller with a monotonic elapsed-time ticker. The wave phase is never normalized or reset at a cycle boundary; runtime percentage remains independent and authoritative.
+- Updated the focused timeline widget regression to assert title removal, no opaque black frame, preserved percentage and animation advancement beyond the former cycle.
+- Local Dart format, focused Flutter test, scoped analyzer and manual macOS visual acceptance have **not** been run. No validation PASS is claimed.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B Session-bound Provider Tool admission (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 Added `backend/agent/computer_use/provider_tool_admission.py` with a fail-closed admission service. It validates the immutable Provider Tool envelope against the closed trusted schema Registry, exact Session-bound negotiated capabilities, active iteration and Provider-interaction correlation, then appends `ToolCallAdmitted` through the durable SessionStore revision/CAS path. The Session domain atomically enforces the existing Tool Call budget. Backend-canonical idempotency binds Session, iteration, Provider interaction and Tool Call IDs; exact duplicate envelopes return the original durable receipt, while changed content reusing a Tool Call ID is rejected.
