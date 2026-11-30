@@ -17,6 +17,10 @@ from contextlib import suppress
 from datetime import UTC, datetime
 from pathlib import Path
 
+from agent.inference.diffusers_install_host_policy import (
+    DiffusersInstallHostPolicyError,
+    validate_diffusers_install_host,
+)
 from agent.inference.runtime_catalog import (
     RuntimeCatalogCandidate,
     TrustedRuntimeCatalogResolver,
@@ -1424,6 +1428,13 @@ class RuntimeManifestV2Installer:
         )
         if current is None or current != candidate or not current.review_metadata_complete:
             raise RuntimeV2InstallError("runtime_candidate_changed_before_install")
+        if current.runtime_id == "diffusers":
+            try:
+                validate_diffusers_install_host(current.target)
+            except DiffusersInstallHostPolicyError as exc:
+                raise RuntimeV2InstallError(
+                    "diffusers_runtime_host_target_unverified"
+                ) from exc
         closure = current.dependency_closure
         python_environment_packages = [
             item for item in closure if item.python_environment is not None
