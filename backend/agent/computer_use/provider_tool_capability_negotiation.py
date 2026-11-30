@@ -93,6 +93,7 @@ class ProviderToolCapabilityNegotiationService:
         profile_resolver: Any,
         adapter_registry: ProviderToolDiscoveryAdapterRegistry,
         tool_registry: ProviderToolSchemaRegistry,
+        request_state_manager: Any,
     ) -> None:
         if not callable(getattr(session_store, "get", None)):
             raise TypeError("session_store must expose get(session_id)")
@@ -104,6 +105,13 @@ class ProviderToolCapabilityNegotiationService:
             )
         if not isinstance(tool_registry, ProviderToolSchemaRegistry):
             raise TypeError("tool_registry must be a ProviderToolSchemaRegistry")
+        if not callable(
+            getattr(request_state_manager, "run_computer_use_session_transition", None)
+        ):
+            raise TypeError(
+                "request_state_manager must expose the Computer Use Request fence"
+            )
+        self._request_state_manager = request_state_manager
         self._session_store = session_store
         self._profile_resolver = profile_resolver
         self._adapter_registry = adapter_registry
@@ -126,6 +134,13 @@ class ProviderToolCapabilityNegotiationService:
                 raise ProviderToolCapabilityNegotiationError(
                     "Computer Use Session is unavailable"
                 )
+            binding = self._request_binding(session)
+            self._run_request_fence(
+                request_id=session["request_id"],
+                binding=binding,
+                session_id=session_id,
+                expected_revision=session.get("revision"),
+            )
             profile = self._profile_resolver.resolve(session)
             if not isinstance(profile, TrustedProviderToolCapabilityProfile):
                 raise ProviderToolCapabilityNegotiationError(
@@ -140,16 +155,68 @@ class ProviderToolCapabilityNegotiationService:
             )
             # The handshake may await a remote Provider. Never trust its original
             # Session snapshot after the await; verify the durable current revision.
-            current = self._session_store.get(session_id)
-            if not isinstance(current, dict) or current.get("session_id") != session_id:
-                raise ProviderToolCapabilityNegotiationError(
-                    "Computer Use Session disappeared during capability discovery"
-                )
-            lease.assert_current_session(current)
-            return lease
+            def confirm_current(_request_state: dict[str, Any]) -> SessionBoundProviderToolCapabilities:
+                current = self._session_store.get(session_id)
+                if not isinstance(current, dict) or current.get("session_id") != session_id:
+                    raise ProviderToolCapabilityNegotiationError(
+                        "Computer Use Session disappeared during capability discovery"
+                    )
+                lease.assert_current_session(current)
+                if self._request_binding(current) != binding:
+                    raise ProviderToolCapabilityNegotiationError(
+                        "Computer Use Request/Session identity changed during capability discovery"
+                    )
+                return lease
+
+            return self._request_state_manager.run_computer_use_session_transition(
+                session["request_id"],
+                session_binding=binding,
+                transition=confirm_current,
+            )
         except ProviderToolCapabilityNegotiationError:
             raise
-        except (ProviderToolAdapterError, ProviderToolCapabilityError, TypeError, ValueError, RuntimeError) as exc:
+        except (ProviderToolAdapterError, ProviderToolCapabilityError, TypeError, ValueError, RuntimeError, OSError) as exc:
             raise ProviderToolCapabilityNegotiationError(
                 "Provider capability discovery failed closed"
             ) from exc
+
+    @staticmethod
+    def _request_binding(session: dict[str, Any]) -> dict[str, str]:
+        fields = {
+            "request_id": session.get("request_id"),
+            "conversation_id": session.get("conversation_id"),
+            "provider_id": session.get("provider_id"),
+            "model_id": session.get("model_id"),
+            "provider_fingerprint": session.get("provider_fingerprint"),
+        }
+        if any(not isinstance(value, str) or not value.strip() for value in fields.values()):
+            raise ProviderToolCapabilityNegotiationError(
+                "Computer Use Request/Session identity binding is incomplete"
+            )
+        return fields
+
+    def _run_request_fence(
+        self,
+        *,
+        request_id: str,
+        binding: dict[str, str],
+        session_id: str,
+        expected_revision: Any,
+    ) -> None:
+        def confirm(_request_state: dict[str, Any]) -> None:
+            current = self._session_store.get(session_id)
+            if (
+                not isinstance(current, dict)
+                or current.get("session_id") != session_id
+                or current.get("revision") != expected_revision
+                or self._request_binding(current) != binding
+            ):
+                raise ProviderToolCapabilityNegotiationError(
+                    "Computer Use Session changed before capability discovery"
+                )
+
+        self._request_state_manager.run_computer_use_session_transition(
+            request_id,
+            session_binding=binding,
+            transition=confirm,
+        )
