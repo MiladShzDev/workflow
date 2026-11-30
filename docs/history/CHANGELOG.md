@@ -1,3 +1,12 @@
+## 2026-11-30 — Diffusers audit PyTorch license inventory bound
+
+- Developer-run audit identified `torch-2.15.0.dist-info` with 61 license/notice files; the previous per-wheel count cap of 32 rejected it.
+- Raised the finite per-wheel file-count cap to 128; retained the 2 MiB per-file/aggregate license-byte bound and all wheelhouse/archive/member limits.
+- Added regression coverage accepting 61 files and rejecting 129. Combined the new test's context managers to address the reported Ruff `SIM117` diagnostic.
+- Source commit: `c211efc24a795f00612d318da7d1dc6c6d8097f7`; test commit: `930be3769f3b8e1f2d28cb462ef7ec0c5976787a`. Developer-local revalidation pending; license contents still require human review.
+
+---
+
 ## 2026-11-30 — Diffusers audit license-file limit diagnostics
 
 - Kept the per-wheel license/notice file bound at 32; did not relax the security limit.
