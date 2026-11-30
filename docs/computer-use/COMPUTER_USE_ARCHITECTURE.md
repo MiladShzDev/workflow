@@ -1,3 +1,7 @@
+## 2026-11-30 — ADR-080 CU-E canonical feedback condition identifiers
+
+The Operation feedback builder and persisted-feedback validator now require machine condition identifiers matching `^[a-z][a-z0-9_]{0,127}$`. Natural-language condition values are rejected even if bounded, normalized and covered by a recomputed feedback digest. Trusted Backend catalogue extensions must use the same identifier grammar. Regression source committed; tests and static validation NOT RUN. CU-E remains PARTIAL.
+
 ## 2026-11-30 — ADR-080 CU-E feedback prompt data-boundary hardening
 
 The continuation prompt distinguishes Backend-validated outcome structure from trust in its text values. All strings and identifiers inside the feedback JSON are explicitly data-only; Provider-authored condition descriptions cannot override policy, bypass approval, replay an Operation or authorize UI mutation. New UI mutation requires a new bounded Operation and separate explicit approval. Regression source committed; tests and static validation NOT RUN. CU-E remains PARTIAL.
