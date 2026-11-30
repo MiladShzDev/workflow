@@ -113,10 +113,39 @@ class PrepareDiffusersMacosWheelhouseTests(unittest.TestCase):
             }
             self.assertGreater(_verify_wheel(wheel, expected), 0)
 
-    def test_reports_wheel_metadata_structure_rejection_details(self) -> None:
+    def test_ignores_nested_vendored_dist_info_metadata(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             wheel = Path(directory) / "demo_pkg-1.0-py3-none-any.whl"
-            metadata = "placeholder"
+            metadata = (
+                "Metadata-Version: 2.1\n"
+                "Name: demo-pkg\n"
+                "Version: 1.0\n\n"
+            )
+            with ZipFile(wheel, "w") as archive:
+                archive.writestr("demo_pkg-1.0.dist-info/METADATA", metadata)
+                archive.writestr(
+                    "demo_pkg/_vendor/other-1.0.dist-info/METADATA",
+                    "vendored metadata",
+                )
+            digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
+            expected = {
+                "project": "demo-pkg",
+                "version": "1.0",
+                "filename": wheel.name,
+                "sha256": digest,
+                "requires_python": None,
+                "requires_dist": [],
+            }
+            self.assertGreater(_verify_wheel(wheel, expected), 0)
+
+    def test_rejects_multiple_root_dist_info_metadata_files(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            wheel = Path(directory) / "demo_pkg-1.0-py3-none-any.whl"
+            metadata = (
+                "Metadata-Version: 2.1\n"
+                "Name: demo-pkg\n"
+                "Version: 1.0\n\n"
+            )
             with ZipFile(wheel, "w") as archive:
                 archive.writestr("demo_pkg-1.0.dist-info/METADATA", metadata)
                 archive.writestr("other-1.0.dist-info/METADATA", metadata)
