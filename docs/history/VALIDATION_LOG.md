@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-E expiry terminalization proof fence (NOT RUN)
+
+**Source changes:** Expiry handling now follows exact durable feedback event lookup and projection/digest validation. Missing/invalid feedback cannot trigger Operation-scope release or Request terminalization. Existing identity, idle lifecycle, cancellation and admitted-Action fences remain in force.
+
+**Regression source:** `backend/tests/test_task_runner_computer_use_feedback_recovery.py` adds a missing-feedback/expired-Request case.
+
+**Command:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, live Provider request, macOS/TCC operation or E2E was executed.
+
+**Result:** NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+
+Source commit: `8dc036b2b52ff1fbdaaaca3abebfbc151afbe164`. Regression commit: `3ee26177a34d4edddd5e09c72215fd8c7c8cf89b`.
+
 ## 2026-11-30 — ADR-080 CU-E expired feedback lifecycle closure (NOT RUN)
 
 **Source changes:** TaskRunner now terminalizes only an expired, idle, identity-matched Request/Session pair. It releases the exact terminal Operation scope and sets a bounded failed Request response; the existing terminal callback reconciles the Session. Active Operation/Action and cancellation fences remain fail-closed.
