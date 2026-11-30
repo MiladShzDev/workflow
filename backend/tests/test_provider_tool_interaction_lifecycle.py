@@ -14,7 +14,7 @@ from agent.computer_use.provider_tool_interaction_lifecycle import (
 from agent.computer_use.provider_tool_contract import ProviderToolCall
 from agent.computer_use.provider_tool_definitions import build_computer_use_tool_registry
 from agent.computer_use.trusted_tool_consumer import TrustedProviderToolConsumer
-from agent.computer_use.operation_coordinator import OperationCoordinator
+from agent.computer_use.operation_coordinator import OperationCoordinator, OperationCoordinatorError
 from agent.computer_use.approval_store import ComputerUseApprovalStore
 from agent.computer_use.provider_tool_admission import ProviderToolAdmission
 from agent.computer_use.provider_tool_response_ingress import ProviderToolResponseAdmission
@@ -247,6 +247,18 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
         self.assertIsNone(session["active_provider_interaction_id"])
         self.assertIsNone(session["active_iteration_id"])
 
+    def test_operation_coordinator_rejects_unverifiable_or_unbound_success_conditions(self):
+        with self.assertRaises(OperationCoordinatorError):
+            OperationCoordinator._validate_terminal_success_conditions({
+                "intent": {"success_conditions": ["application_running", "file_content_matches"]},
+                "scope": {"allowed_action_types": ["LAUNCH_APPLICATION"]},
+            })
+        with self.assertRaises(OperationCoordinatorError):
+            OperationCoordinator._validate_terminal_success_conditions({
+                "intent": {"success_conditions": ["application_focused"]},
+                "scope": {"allowed_action_types": ["LAUNCH_APPLICATION"]},
+            })
+
     def test_request_worker_dispatches_only_to_the_reviewed_operation_consumer(self):
         self.requests.requests["request-1"]["status"] = "queued"
         approval_store = ComputerUseApprovalStore(str(Path(self.temp.name) / "approvals"))
@@ -254,7 +266,7 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
         proposal = {
             "intent": {
                 "goal": "Open the editor",
-                "success_conditions": ["The editor is running"],
+                "success_conditions": ["application_running"],
             },
             "scope": {
                 "application_targets": ["com.example.editor"],
