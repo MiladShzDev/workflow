@@ -671,6 +671,29 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
         request_state.get("computer_use_enabled") is True
         and request_state.get("computer_use_operation_id") == operation_id
     )
+    if (
+        not task_session_operation
+        and request_state.get("computer_use_enabled") is True
+        and request_state.get("computer_use_operation_id") is None
+        and payload.decision == "rejected"
+        and existing.get("status") == "rejected"
+    ):
+        # Recover a retry after the rejection event was committed and the
+        # Request scope released, but feedback queue submission was refused.
+        session_store_for_retry = container.computer_use_session_store
+        retry_session = await run_in_threadpool(
+            session_store_for_retry.find_by_request, existing["request_id"],
+        )
+        if isinstance(retry_session, dict):
+            retry_events = await run_in_threadpool(
+                session_store_for_retry.list_events, retry_session["session_id"],
+            )
+            task_session_operation = any(
+                event.get("event_type") == "ApprovalDecided"
+                and event.get("payload", {}).get("operation_id") == operation_id
+                and event.get("payload", {}).get("decision") == "rejected"
+                for event in retry_events
+            )
     if payload.visual_model_processing_consent and (
         request_state.get("provider") != existing.get("provider_id")
         or request_state.get("computer_use_model_id") != existing.get("model_id")
