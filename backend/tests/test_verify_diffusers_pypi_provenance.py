@@ -87,7 +87,10 @@ class DiffusersPypiProvenanceAuditTests(unittest.TestCase):
             "project": "demo-pkg",
             "version": "1.0",
             "filename": "demo_pkg-1.0-py3-none-any.whl",
-            "url": "https://files.pythonhosted.org/packages/aa/demo_pkg-1.0-py3-none-any.whl",
+            "url": (
+                "https://files.pythonhosted.org/packages/aa/"
+                "demo_pkg-1.0-py3-none-any.whl"
+            ),
             "sha256": "a" * 64,
             "size_bytes": 1,
         }
@@ -156,7 +159,9 @@ class DiffusersPypiProvenanceAuditTests(unittest.TestCase):
                 "schema": "myagent.pypi-publisher-allowlist.v1",
                 "publishers": {},
             }), encoding="utf-8")
-            with patch("scripts.verify_diffusers_pypi_provenance.subprocess.run") as run:
+            with patch(
+                "scripts.verify_diffusers_pypi_provenance.subprocess.run"
+            ) as run:
                 result = audit(
                     archive, audit_doc, empty, root / "out.json",
                     client=_Client(digest=digest),
