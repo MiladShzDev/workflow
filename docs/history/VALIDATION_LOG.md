@@ -1,3 +1,13 @@
+## 2026-11-30 — ADR-080 CU-C observation result projection (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+Added `ObservationToolResultAssembler` and AgentContainer composition. The seam projects a trusted-application AX snapshot and optional approved Operation-owned visual evidence into one correlated Provider Tool Result. It applies Request cancellation and Session revision fencing, bounded element projection and sensitive-value redaction, one-shot capture consent checks, independent local/API processing-consent checks, and a no-fan-out rule. Only opaque references and metadata are serialized; image bytes remain in the memory-only Visual Evidence Store. The result explicitly reports image processing as consented-but-not-dispatched.
+
+This is not an enabled production Tool: the default Tool Schema Registry remains empty and the current dispatcher still fails closed. CU-D must provide the trusted consumer/Operation Coordinator before invocation. No live capture, image inference/disclosure, Action, Workspace access or approval authority was added. Regression source exists but was not executed. Tests, lint, formatter, compile/static checks, live Provider calls, TCC and E2E were NOT RUN; no PASS is claimed.
+
+Source: `observation_tool_result.py` — `d962ae751ea304a4cc073e70b607eb764ce63d06`, `91e959e6b3fee30ba71803f4b1325dcf846e7adc`, `e80a4a4f768adb36d1581baf38bd0d5766484e27`; AgentContainer composition — `03225be85ddffc65e11b2531b7f134b6cfc3bced`. Regression source: `test_computer_use_observation_tool_result.py` — `75561afd801b60ed0fb1fd3d9b2b9e97d635fd93`.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B capability discovery and production turn wiring (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 Product Owner approved a narrow ADR-080 amendment defining capability discovery for the reviewed OpenAI Chat Completions v1 and Ollama Chat v1 adapter pairs. Discovery input is an optional exact-model-keyed `computer_use_tool_capabilities` Provider configuration declaration in the existing v1 envelope. It is advisory/untrusted and can only narrow the trusted adapter profile and closed Tool Schema Registry. Missing declarations produce no advertised Tools; no provider/network probe, inference, model-name inference, metadata-based proof or Provider fallback is allowed. Actual Tool-call protocol acceptance is observed only on the normal Tool-enabled response and remains subject to strict decoding and Request-fenced admission.
