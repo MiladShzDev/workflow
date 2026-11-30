@@ -168,3 +168,13 @@ Record the OS, window sizes, pass/fail for each item, and any screenshot or repr
 
 - Replaced the previous orbital/scanning/shimmer composition with one soft, blurred light moving in randomized directions beneath a semi-transparent frosted-glass layer. Each travel segment uses a medium 4.6–6.8 second duration with smooth easing; the 1:1 frame, rounded 18 px corners, subtle themed border/glow and same-frame generated-image replacement remain.
 - Manual macOS visual acceptance is pending. Confirm the light remains visibly diffused beneath the glass, moves at a comfortable medium pace, stays within the rounded frame and does not jump at segment changes.
+
+
+## 2026-11-30 — Glass-native neon image-generation wave (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+- Removed the opaque black square fill and the decorative **Sketching it out** heading. The loading area is transparent, allowing the existing conversation glass surface and frame to remain visible behind the animation.
+- Recolored the 28 × 26 dot matrix with the existing `MyAgentTokens.primaryBright` cyan-blue accent and added a restrained neon halo. The percentage pill now uses the glass surface token, matching luminous border and accent typography.
+- Replaced the finite 4.2-second repeating controller with a monotonic elapsed-time ticker. Wave phase is not normalized or reset at a cycle boundary, so movement continues without a visible start/stop/replay.
+- Preserved the 1:1 size cap, RTL/LTR conversation alignment, live MLX-Gen progress semantics and success-only 100% behavior.
+- Regression assertions now check title removal, absence of the opaque black frame and animation advancement beyond the former 4.2-second cycle.
+- Developer-local Flutter formatting, focused widget tests, scoped analyzer and manual macOS visual acceptance remain **PENDING**. Verify glow/performance, wide/narrow sizing, Persian RTL, English LTR, and uninterrupted motion during a long generation.
