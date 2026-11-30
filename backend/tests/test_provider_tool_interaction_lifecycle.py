@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -11,6 +12,11 @@ from agent.computer_use.provider_tool_interaction_lifecycle import (
     ProviderToolInteractionLifecycleError,
 )
 from agent.computer_use.provider_tool_contract import ProviderToolCall
+from agent.computer_use.provider_tool_definitions import build_computer_use_tool_registry
+from agent.computer_use.trusted_tool_consumer import TrustedProviderToolConsumer
+from agent.computer_use.operation_coordinator import OperationCoordinator
+from agent.computer_use.approval_store import ComputerUseApprovalStore
+from agent.computer_use.session_domain import canonical_json
 from agent.computer_use.provider_tool_admission import ProviderToolAdmission
 from agent.computer_use.provider_tool_response_ingress import ProviderToolResponseAdmission
 from agent.computer_use.session_domain import create_session_snapshot, build_policy_fingerprint
@@ -237,6 +243,138 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
         self.assertIsNone(session["active_tool_call_id"])
         self.assertIsNone(session["active_provider_interaction_id"])
         self.assertIsNone(session["active_iteration_id"])
+
+    def test_request_worker_dispatches_only_to_the_reviewed_operation_consumer(self):
+        self.requests.requests["request-1"]["status"] = "queued"
+        approval_store = ComputerUseApprovalStore(str(Path(self.temp.name) / "approvals"))
+        active_handle = {}
+        proposal = {
+            "intent": {
+                "goal": "Open the editor",
+                "success_conditions": ["The editor is running"],
+            },
+            "scope": {
+                "application_targets": ["com.example.editor"],
+                "allowed_paths": [],
+                "allowed_effects": ["application.launch"],
+                "allowed_action_types": ["LAUNCH_APPLICATION"],
+                "max_action_count": 1,
+                "deadline_seconds": 60,
+            },
+            "content_bindings": [],
+            "visual_observation": {
+                "local_capture_allowed": False,
+                "remote_provider_disclosure_allowed": False,
+            },
+        }
+
+        class _Stager:
+            def prepare(self, value, *, request_id):
+                self_request_id = request_id
+                if self_request_id != "request-1":
+                    raise ValueError("wrong Request")
+                return value
+
+        coordinator = OperationCoordinator(
+            request_state_manager=self.requests,
+            session_store=self.sessions,
+            approval_store=approval_store,
+            policy_version_resolver=lambda _session: "policy-v1",
+            allowed_action_types_resolver=lambda _session: frozenset({"LAUNCH_APPLICATION"}),
+            workspace_root_id_resolver=lambda _session: "workspace-1",
+            proposal_stager=_Stager(),
+        )
+        consumer = TrustedProviderToolConsumer(
+            request_state_manager=self.requests,
+            session_store=self.sessions,
+            schema_registry=build_computer_use_tool_registry(),
+            operation_coordinator=coordinator,
+        )
+
+        class _Engine:
+            async def execute(_self, *args, **kwargs):
+                handle = active_handle["handle"]
+                call = ProviderToolCall.from_untrusted({
+                    "schema_version": "1.0",
+                    "session_id": handle.session_id,
+                    "iteration_id": handle.iteration_id,
+                    "provider_interaction_id": handle.provider_interaction_id,
+                    "tool_call_id": "e" * 32,
+                    "tool_name": "propose_operation",
+                    "arguments": {"proposal": proposal},
+                    "idempotency_key": "tc:request-worker-proposal",
+                })
+                current = self.sessions.get(handle.session_id)
+                admitted = self.sessions.record_event(
+                    handle.session_id,
+                    expected_revision=current["revision"],
+                    event_type="ToolCallAdmitted",
+                    payload={
+                        "iteration_id": handle.iteration_id,
+                        "provider_interaction_id": handle.provider_interaction_id,
+                        "tool_call_id": call.tool_call_id,
+                    },
+                    idempotency_key="test-worker-reviewed-tool-admitted",
+                )
+                latest = self.sessions.get(handle.session_id)
+                receipt = ProviderToolAdmission(
+                    session_id=handle.session_id,
+                    session_revision=latest["revision"],
+                    tool_call_id=call.tool_call_id,
+                    event_id=admitted["event_id"],
+                    event_sequence=admitted["sequence"],
+                    call_sha256=hashlib.sha256(canonical_json(call.to_dict())).hexdigest(),
+                )
+                return {
+                    "success": True,
+                    "status": "tool_call_admitted",
+                    "tool_call_admission": ProviderToolResponseAdmission(
+                        call=call,
+                        admission=receipt,
+                    ),
+                }
+
+        async def prepare_tool_turn(request_id, interaction):
+            active_handle["handle"] = interaction
+            return object()
+
+        worker = RequestWorker(
+            _Engine(),
+            computer_use_interaction_lifecycle=self.lifecycle,
+            prepare_computer_use_tool_turn=prepare_tool_turn,
+            computer_use_tool_consumer=consumer,
+        )
+        result = asyncio.run(worker.process(
+            request_id="request-1",
+            project_id="default",
+            capability="text-generation",
+            task="Open the editor",
+            request_manager=self.requests,
+            provider_name="provider-local",
+        ))
+        self.assertTrue(result["success"])
+        self.assertEqual(result["status"], "awaiting_computer_use")
+        self.assertEqual(self.requests.get("request-1")["status"], "awaiting_computer_use")
+        self.assertEqual(
+            self.requests.get("request-1")["computer_use_operation_id"],
+            result["operation_id"],
+        )
+        session = self.sessions.get("a" * 32)
+        self.assertEqual(session["status"], "waiting_approval")
+        self.assertIsNone(session["active_tool_call_id"])
+        self.assertIsNone(session["active_provider_interaction_id"])
+        self.assertIsNone(session["active_iteration_id"])
+        event_types = [
+            event["event_type"] for event in self.sessions.list_events("a" * 32)
+        ]
+        self.assertIn("ToolCallCompleted", event_types)
+        self.assertIn("OperationProposed", event_types)
+        self.assertIn("ProviderInteractionCompleted", event_types)
+        self.assertIn("IterationCompleted", event_types)
+        self.assertEqual(
+            approval_store.get_operation(result["operation_id"])["status"],
+            "awaiting_user_approval",
+        )
 
     def test_stale_interaction_completion_is_rejected(self):
         self.lifecycle.activate("a" * 32)
