@@ -1,3 +1,13 @@
+## 2026-11-30 — ADR-080 CU-B Request-bound Provider Tool admission (SOURCE + REGRESSION CODE COMMITTED; VALIDATION NOT RUN BY REQUEST)
+
+The new `ProviderToolRequestAdmissionService` composes durable Session admission with a RequestStateManager cancellation fence. The Request lock remains held while the service validates Request status, deadline and exact Request/Session Provider, Model, Conversation and fingerprint binding, then commits `ToolCallAdmitted` through the existing SessionStore CAS path. Regression source covers valid admission and fail-closed terminal/cancelled/identity-drift cases.
+
+This is still an admission receipt only. No invocation, dispatch, Operation, Action or Workspace authority is granted. Concrete Provider-specific adapters and TaskRunner response wiring remain open. Tests, formatting, static checks and compile validation were not run by request.
+
+Commits: `d3ae2ada23baae2b2d8fad055bfeade715c2d778`, `442a540869d7f02f3701d9ea6700d10421768c56`, `1da0245e3943364837854377e2c493d7f090fee6`.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B Session-bound Provider Tool admission (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 Added `backend/agent/computer_use/provider_tool_admission.py` with a fail-closed admission service. It validates the immutable Provider Tool envelope against the closed trusted schema Registry, exact Session-bound negotiated capabilities, active iteration and Provider-interaction correlation, then appends `ToolCallAdmitted` through the durable SessionStore revision/CAS path. The Session domain atomically enforces the existing Tool Call budget. Backend-canonical idempotency binds Session, iteration, Provider interaction and Tool Call IDs; exact duplicate envelopes return the original durable receipt, while changed content reusing a Tool Call ID is rejected.
