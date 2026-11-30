@@ -150,6 +150,51 @@ class ImageEditingApiTests(unittest.TestCase):
         )
         self.assertEqual(entry["progress_percent"], 100)
 
+    def test_flux_step_only_events_update_monotonic_progress(self):
+        request = Request({"type": "http", "app": self.app})
+        _update_image_progress(
+            request,
+            "flux-request",
+            "conversation-1",
+            event={
+                "type": "runtime",
+                "model": "black-forest-labs/FLUX.2-klein-4B",
+                "phase": "denoise",
+                "step": 11,
+                "total_steps": 22,
+            },
+        )
+        entry = self.app.state.image_generation_progress["flux-request"]
+        self.assertEqual(entry["progress_percent"], 50)
+        self.assertEqual(entry["step"], 11)
+        self.assertEqual(entry["total_steps"], 22)
+
+        _update_image_progress(
+            request,
+            "flux-request",
+            "conversation-1",
+            event={
+                "type": "runtime",
+                "phase": "denoise",
+                "step": 7,
+                "total_steps": 22,
+            },
+        )
+        self.assertEqual(entry["progress_percent"], 50)
+
+        _update_image_progress(
+            request,
+            "flux-request",
+            "conversation-1",
+            event={
+                "type": "runtime",
+                "phase": "complete",
+                "step": 22,
+                "total_steps": 22,
+            },
+        )
+        self.assertEqual(entry["progress_percent"], 99)
+
     def test_edit_requires_the_exact_request_shape(self):
         response = self.client.post(
             "/api/v1/image-generation/edit",
