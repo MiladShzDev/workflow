@@ -289,6 +289,110 @@ void main() {
       );
     });
 
+    test('accepts only Diffusers Direct Upstream reviews pinned to macOS Metal', () async {
+      await _initializeLocalBackendAuthForTest();
+      final directCandidate = <String, dynamic>{
+        'review_id': 'f' * 32,
+        'source_kind': 'direct_upstream_pypi',
+        'upstream_source': 'https://pypi.org',
+        'wheelhouse_fingerprint': 'd' * 64,
+        'python_version': '3.14',
+        'manifest_sequence': null,
+        'manifest_sha256': null,
+        'candidate_fingerprint': 'e' * 64,
+        'runtime_id': 'diffusers',
+        'version': '0.43.0',
+        'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
+        'package_size_bytes': 400,
+        'package_sha256': null,
+        'artifact_url': null,
+        'package_artifacts': [
+          {
+            'project': 'torch',
+            'version': '2.15.0',
+            'filename': 'torch-2.15.0-cp314-cp314-macosx_14_0_arm64.whl',
+            'artifact_url': 'https://files.pythonhosted.org/packages/test/torch.whl',
+            'size_bytes': 100,
+            'sha256': 'a' * 64,
+            'digest_source': 'pypi_release_metadata_unverified',
+          },
+          {
+            'project': 'diffusers',
+            'version': '0.43.0',
+            'filename': 'diffusers-0.43.0-py3-none-any.whl',
+            'artifact_url': 'https://files.pythonhosted.org/packages/test/diffusers.whl',
+            'size_bytes': 100,
+            'sha256': 'b' * 64,
+            'digest_source': 'pypi_release_metadata_unverified',
+          },
+          {
+            'project': 'transformers',
+            'version': '5.24.1',
+            'filename': 'transformers-5.24.1-py3-none-any.whl',
+            'artifact_url': 'https://files.pythonhosted.org/packages/test/transformers.whl',
+            'size_bytes': 100,
+            'sha256': 'c' * 64,
+            'digest_source': 'pypi_release_metadata_unverified',
+          },
+          {
+            'project': 'accelerate',
+            'version': '1.16.0',
+            'filename': 'accelerate-1.16.0-py3-none-any.whl',
+            'artifact_url': 'https://files.pythonhosted.org/packages/test/accelerate.whl',
+            'size_bytes': 100,
+            'sha256': 'd' * 64,
+            'digest_source': 'pypi_release_metadata_unverified',
+          },
+        ],
+        'license_id': '',
+        'source_url': 'https://pypi.org',
+        'source_revision': '',
+        'provenance_url': '',
+        'dependency_ids': <String>[],
+        'is_update': false,
+        'expires_at': '2026-11-30T12:15:00+00:00',
+        'review_metadata_complete': false,
+        'installable': true,
+        'trust_status': 'pypi_release_metadata_only',
+        'publisher_identity_verified': false,
+        'signed_candidate_bound': false,
+        'installation_status': 'not_installed',
+        'download_started': false,
+        'activation_started': false,
+      };
+
+      Future<http.Response> responseFor(Map<String, dynamic> candidate) async {
+        final client = MockClient((request) async {
+          expect(request.url.queryParameters, {'runtime_id': 'diffusers'});
+          return http.Response(jsonEncode({
+            'consent_required': true,
+            'download_started': false,
+            'install_started': false,
+            'candidates': [candidate],
+          }), 200);
+        });
+        try {
+          final result = await NativeInferenceService.reviewRuntimeCandidates(
+            runtimeId: 'diffusers',
+            client: client,
+          );
+          return http.Response(jsonEncode(result), 200);
+        } finally {
+          client.close();
+        }
+      }
+
+      final accepted = await responseFor(directCandidate);
+      expect((jsonDecode(accepted.body) as List), hasLength(1));
+
+      final invalidTarget = Map<String, dynamic>.from(directCandidate)
+        ..['target'] = ['darwin', 'arm64', 'cpu', 'macos-arm64'];
+      await expectLater(
+        responseFor(invalidTarget),
+        throwsA(isA<FormatException>()),
+      );
+    });
+
     test('prepares the exact MLX-LM Metal wheelhouse before consent review', () async {
       await _initializeLocalBackendAuthForTest();
       final fingerprint = 'a' * 64;
