@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-D Trusted Tool Consumer / Operation Coordinator source slice (PARTIAL; VALIDATION NOT RUN)
+
+Added `TrustedProviderToolConsumer` as a strict post-admission dispatch boundary: it requires a validated `ProviderToolCall`, its exact durable admission receipt/digest, the immutable trusted schema Registry and an explicitly injected trusted handler. It revalidates the active Session/Request binding, bounds output through `ProviderToolResult`, and records `ToolCallCompleted`/`ToolCallRejected` under the Request cancellation fence. `propose_operation` is delegated to `OperationCoordinator`; arbitrary Provider-selected handlers are never invoked. Handler failures are rejected and never represented as Action success or unknown Action execution.
+
+Added `OperationCoordinator`: it resolves the exact active Tool Call and Request/Session identity, canonicalizes the proposal through `ComputerUseOperation.from_proposal`, binds the trusted Workspace identity and injected policy-version resolver, persists only a pending user-approval Operation through `ComputerUseApprovalStore`, then records `ToolCallCompleted` and `OperationProposed` under the Request fence. A raced Request terminalization triggers cancellation of unconsumed Operation proposals. It does not approve, claim, admit, dispatch or execute Actions.
+
+AgentContainer exposes a factory to compose these boundaries for a registered approval store. This remains a source/composition slice: the default Tool Schema Registry is empty, no Tool schemas/handlers are registered, and RequestWorker's existing no-dispatch fail-closed path is unchanged. Therefore no Provider Tool is enabled and no live dispatch occurs. CU-E feedback/replanning remains separate. Regression source: `backend/tests/test_computer_use_trusted_tool_consumer.py`. Tests, lint, formatting, compile/static checks and runtime calls were NOT RUN; no PASS is claimed.
+
+Source commits: `adf41ace5382a7d21418c8a9946fa0300acba8bc`, `36fd53a9456c04d041278c5d04b4486c4082f8a9`, `6e3a0399de241f36b8efc3c2ad7468cc1724ef4e`, `1f94e1687caf2897962c3dcebeb37060e420d4d9`, `0049bf92cd49ec6ca541383f47574da088883233`, `1de93ecd9c9f9521ae324173a628985966c05332`, `9f995c6ef2633ecfe1b74ee1474146c247a64870`. Regression commits: `1161923021c8d23393f14c10804268dac8cb7748`, `ce4339010e3b257eaefb099e2d65cf84913e17d9`, `ad65e4f0b241819ec085335b0f63eb0aad12857b`.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B typed Provider Tool transport seam
 
 Added `ProviderToolTurnContext` to bind request projection and response admission to the exact live Session revision and backend-owned iteration/interaction IDs. `ProviderBridge.execute` accepts this typed context; for the supported dynamic HTTP runtime it sends only the negotiated OpenAI Chat Completions or Ollama Chat declaration shape, and sends nothing when the runtime adapter is missing or mismatched. The response is passed through the matching strict decoder and Request-bound admission ingress. Raw Tool arguments remain transient and are not copied into the durable Session event ledger.
