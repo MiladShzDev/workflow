@@ -247,6 +247,7 @@ class DiffusersWheelhouseAcquirer:
             "current_received_bytes": 0,
             "completed_packages": 0,
             "downloaded_bytes": 0,
+            "total_packages": len(release_set.wheels),
         }
         try:
             async with asyncio.timeout(_MAX_ACQUISITION_SECONDS):
@@ -269,7 +270,12 @@ class DiffusersWheelhouseAcquirer:
                     progress["current_expected_bytes"] = 0
                     progress["current_received_bytes"] = 0
                     if progress_callback is not None:
-                        progress_callback({"stage": "downloading", **progress})
+                        progress_callback({
+                                "stage": "downloading",
+                                **progress,
+                                "completed": int(progress["completed_packages"]),
+                                "total": int(progress["total_packages"]),
+                            })
             verification = {
                 "schema": "myagent.diffusers-wheelhouse-byte-verification.v1",
                 "wheelhouse_fingerprint": release_set.wheelhouse_fingerprint,
