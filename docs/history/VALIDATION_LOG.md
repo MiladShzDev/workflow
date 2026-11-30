@@ -1,3 +1,23 @@
+## 2026-11-30 — Diffusers PyPI dependency closure on macOS arm64 / CPython 3.14 (FOCUSED VALIDATION + LIVE RESOLUTION PASS; DEVELOPER-REPORTED)
+
+**Environment/target:** macOS Apple Silicon, `darwin/arm64`, CPython 3.14.6.
+
+**Developer-reported commands and results:**
+- `.venv/bin/python -m pytest tests/test_diffusers_runtime_installation.py -q` — **13 passed in 0.19s**.
+- `.venv/bin/ruff check agent/inference/diffusers_pypi_acquisition.py tests/test_diffusers_runtime_installation.py` — **All checks passed!**
+- `.venv/bin/python -m compileall -q agent/inference/diffusers_pypi_acquisition.py tests/test_diffusers_runtime_installation.py` — completed without diagnostics.
+- Live `DiffusersPyPiReleaseResolver.resolve(...)` against PyPI — **RESOLUTION SUCCESS**, 49 wheel records; wheelhouse fingerprint `9ab98a14e1b7f7afc607c7c2afd818b289c81cc0b6893dac2b2a0aeeba39df82`.
+
+**Pinned roots resolved:** `torch==2.15.0`, `diffusers==0.43.0`, `transformers==5.24.1`, `accelerate==1.16.0`. The remaining 45 records are the resolved dependency closure.
+
+**Scope:** This proves metadata resolution and the focused regression/lint/compile checks only. It does NOT prove wheel bytes were downloaded, hashes reverified against downloaded bytes, offline installation succeeded, `pip check` passed, MPS is operational, or CogVideoX imports/inference work. Publisher identity is not verified by this SHA-256 metadata comparison. The resolved closure includes newer `huggingface-hub` 2.5.0 / `httpx2` / `httpcore2` projects; review their PyPI provenance and compatibility before approving acquisition. No model weights were downloaded.
+
+**Result:** Focused local validation + live PyPI dependency resolution: **PASS (developer-reported evidence)**. Wheel acquisition, isolated offline install and runtime smoke tests: **NOT RUN / NOT VERIFIED**.
+
+Resolver source: `53fbe41ed58d17258da89b4c46893dcde0730574`; regression source: `5a32f9cdca0dfb030b43037dc512870f2557af8c`.
+
+---
+
 ## 2026-11-30 — Diffusers PyPI empty Requires-Python metadata compatibility (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 **Observed live metadata:** The official PyPI JSON release record for `mpmath==1.3.0` reports `info.requires_python=""`, eight `requires_dist` entries and two release files. The resolver incorrectly treated the empty string as malformed metadata and stopped dependency-closure resolution with `diffusers_pypi_release_identity_invalid`.
