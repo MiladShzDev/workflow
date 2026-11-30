@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-E expired feedback lifecycle closure (NOT RUN)
+
+**Source changes:** TaskRunner now terminalizes only an expired, idle, identity-matched Request/Session pair. It releases the exact terminal Operation scope and sets a bounded failed Request response; the existing terminal callback reconciles the Session. Active Operation/Action and cancellation fences remain fail-closed.
+
+**Regression source:** `backend/tests/test_task_runner_computer_use_feedback_recovery.py` adds idle-expiry terminalization and active-Operation exclusion cases.
+
+**Command:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, live Provider request, macOS/TCC operation or E2E was executed.
+
+**Result:** NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+
+Source commit: `fb4485a05122470c52c7b53926e7480cf980f2ce`. Regression commits: `b8000ea9f146a75158c215f6267a5e86c6e480f6`, `645e729944288bf46c8d49666999f532f66b5dfe`.
+
 ## 2026-11-30 — Diffusers PyPI root wheel selection regression (FOCUSED LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
 
 **Source:** `backend/agent/inference/diffusers_pypi_acquisition.py` selects each pinned root distribution by canonical project identity, exact parsed wheel version and the ordered CPython/macOS arm64 compatibility-tag ranking shared with dependency resolution. This removes the incomplete root regex lookup that raised `KeyError: 'torch'` and the stale Diffusers 0.32.2 pattern.
