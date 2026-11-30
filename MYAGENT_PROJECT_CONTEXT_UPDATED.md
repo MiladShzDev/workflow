@@ -1,3 +1,11 @@
+## 2026-11-30 — Diffusers audit test lint correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+The developer-reported focused test suite passed 12 tests, but targeted Ruff found two style findings in the new audit test: import ordering (`I001`) and nested context managers (`SIM117`). Corrected the import order and combined the context managers in test-only commit `9920de5be990af0b6d49da04b8d3601f42146110`. The corrective version still requires developer-local rerun of tests, Ruff, compileall and diff-check. The audit CLI has not been rerun. No supply-chain audit output, signed candidate, installable runtime or MPS inference is claimed.
+
+Canonical details: `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`; evidence: `docs/history/VALIDATION_LOG.md`; history: `docs/history/CHANGELOG.md`.
+
+---
+
 ## 2026-11-30 — Diffusers macOS arm64 wheelhouse supply-chain audit tooling (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added a dedicated non-installing audit tool and regression tests for the generated macOS arm64 / CPython 3.14 Diffusers wheelhouse. The tool cross-checks the archive against the builder audit and pip resolver report, validates each wheel's digest/size/tag/METADATA, emits a package-level SPDX 2.3 SBOM and license-file hash inventory, and inventories Mach-O dependencies/architectures with macOS inspection tools where available. It deliberately does not execute package code and always reports the result unsigned, publisher-unverified and non-installable. Human license and native dependency review remain mandatory.
