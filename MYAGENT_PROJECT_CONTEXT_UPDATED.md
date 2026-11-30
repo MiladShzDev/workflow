@@ -1,6 +1,6 @@
 ## 2026-11-30 — ADR-080 CU-B lifecycle progress
 
-The Backend now has a Request-cancellation-fenced Provider Interaction lifecycle service for durable Session activation, iteration start/completion and Provider interaction start/completion. Backend-generated correlation IDs and SessionStore CAS are used; no Provider transport or Tool execution is wired. Regression source is present; validation was NOT RUN by request. CU-B remains partial. See `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+The Backend now has a Request-cancellation-fenced Provider Interaction lifecycle service for durable Session activation, iteration start/completion and Provider interaction start/completion. Backend-generated correlation IDs and SessionStore CAS are used; no Provider transport or Tool execution is wired. Regression source is present; validation was NOT RUN by request. CU-B remains partial. Implementation commit: `b6997bfdc0e00d3bcc9c9e7ea81a0d9c588a25a0`. See `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-11-30 — ADR-080 CU-B status
 

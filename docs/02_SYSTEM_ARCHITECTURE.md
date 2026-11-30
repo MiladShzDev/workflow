@@ -810,3 +810,5 @@ This batch provides durable lifecycle orchestration only. It does not connect Ta
 
 Source: `backend/agent/core/request_state.py`, `backend/agent/computer_use/provider_tool_interaction_lifecycle.py`. Regression source: `backend/tests/test_provider_tool_interaction_lifecycle.py`.
 Validation: NOT RUN by explicit request. No pytest, Ruff, formatter, compileall, static/type checks, Provider calls, Tool dispatch, macOS/TCC or E2E were executed. No PASS is claimed. CU-B remains partial; Provider transport/TaskRunner integration, response ingress wiring and trusted Tool dispatch remain open.
+
+Implementation commit: `b6997bfdc0e00d3bcc9c9e7ea81a0d9c588a25a0`.

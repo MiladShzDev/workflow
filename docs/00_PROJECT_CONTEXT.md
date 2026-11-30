@@ -1,6 +1,6 @@
 ## Current ADR-080 CU-B implementation note (2026-11-30)
 
-Request-fenced Provider Interaction lifecycle source is present: Session activation, iteration and Provider interaction events are persisted through SessionStore CAS under the parent Request cancellation/deadline/identity lock. This does not yet connect TaskRunner/ProviderBridge transport or dispatch. Validation was not run by request; see the Validation Log.
+Request-fenced Provider Interaction lifecycle source is present: Session activation, iteration and Provider interaction events are persisted through SessionStore CAS under the parent Request cancellation/deadline/identity lock. This does not yet connect TaskRunner/ProviderBridge transport or dispatch. Validation was not run by request; see the Validation Log. Implementation commit: `b6997bfdc0e00d3bcc9c9e7ea81a0d9c588a25a0`.
 
 ## 2026-11-30 — ADR-080 CU-B status
 
