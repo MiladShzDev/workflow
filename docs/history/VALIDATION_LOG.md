@@ -1,3 +1,22 @@
+## 2026-11-30 — Diffusers wheelhouse native audit output and parser correction (DEVELOPER OUTPUT RECORDED; CORRECTIVE LOCAL VALIDATION PENDING)
+
+Developer-reported output from the pre-correction audit:
+- Focused audit/builder unit tests: **PASS: 14 tests**.
+- Targeted Ruff: **PASS: All checks passed**.
+- Targeted compileall and git diff --check: no diagnostics.
+- Audit CLI generated SPDX/native reports: **49 packages**, **66 Mach-O binaries**, native and license review both manual_review_required; publisher identity unverified, unsigned, non-installable.
+- All 66 native payload rows were listed as inspected with an arm64 architecture (charset-normalizer entries were universal2).
+
+Review found the original native classifier was over-reporting: it treated every non-system otool -L entry as unresolved, without excluding a dylib's own leading LC_ID_DYLIB or resolving @loader_path and @rpath. Delocate's /DLC/ prefix is used for install IDs. The audit source now queries otool -D, excludes only a matching leading self-ID, parses LC_RPATH, resolves wheel-local loader/rpath references, and records per-dependency resolution. Added tests for self-ID filtering, rpath extraction, bundled dependency resolution and retention of unresolved absolute dependencies.
+
+The SPDX output has 49 package records. torch==2.15.0 contains 61 license/notice inventory entries. tokenizers==0.23.3 has zero license files and no License / License-Expression value in the generated metadata record; this is a concrete review blocker until upstream licensing evidence is established. All SPDX package licenseDeclared / licenseConcluded values remain NOASSERTION.
+
+Corrective source commits: afc8ba22149b87f3df963e79a139eb6198b90b17, ce0b81b0e4129274d1a25d15f5e288cdbab0cde0. Test commits: 99485adb4028df96c90d414d3e7b126598b59a65, 61cdc49abc099f6f9c3fcc30fe43beff4fd2f395, a7df5dbcaf5693a82e0f2051486e007c5a9ae701.
+
+**Status: CORRECTIVE SOURCE + REGRESSION TESTS COMMITTED; LOCAL REVALIDATION AND FRESH AUDIT PENDING.** The previous native unresolved list is not accepted as a final dependency-closure finding. No installable/signed candidate, offline install smoke or MPS inference is claimed.
+
+---
+
 ## 2026-11-30 — Diffusers audit PyTorch license inventory bound adjustment (LOCAL REVALIDATION PENDING)
 
 Developer-reported latest validation after pulling `323a48435b3acd73c565fec22890f1f2a7671386`:
