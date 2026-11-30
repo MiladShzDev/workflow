@@ -4,7 +4,7 @@ For ChatGPT WebView turns, the Desktop bridge now verifies the actual outgoing `
 
 This is a Fetch-path verification. XHR/non-JSON/unreadable payloads are not accepted as verified. It does not establish live ChatGPT WebView compatibility until local macOS E2E confirms the actual request path and body shape. Regression source includes exact-match, escaped Unicode/newline/quote, malformed JSON, empty prompt and substring-only rejection cases.
 
-Implementation commits: `cdf680d50d408a4694b6b24b9a1b47284b3eb930`; test commit: `ca62922fa14d7a87d0363b4be24a445a2cc8d541`.
+Implementation commits: `cdf680d50d408a4694b6b24b9a1b47284b3eb930`, bounded-read/prompt-memory cleanup `d3f83b6b7e2ecab0645864b93f45435b5e97c3f0`, UTF-8 byte-budget enforcement `3743b901bb31d3bb0849a3e19a8acabc663411fa`, and final guard formatting `cb44225483e5abfd1391fc894b110eb395954336`; test commits: `ca62922fa14d7a87d0363b4be24a445a2cc8d541` and formatting `9484aa72e3637f9e26829b217dac6923121a2087`.
 Local Flutter format/test/analyzer and live macOS WebView E2E: NOT RUN in this environment; no PASS is claimed.
 
 ---
