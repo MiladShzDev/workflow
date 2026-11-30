@@ -64,3 +64,30 @@ The root candidate versions are sufficiently evidenced to start a disposable tar
 - Diffusers installation requirements: https://huggingface.co/docs/diffusers/installation
 - CogVideoX pipeline and memory guidance: https://huggingface.co/docs/diffusers/api/pipelines/cogvideox
 - PyTorch MPS requirements: https://docs.pytorch.org/docs/2.15/notes/mps.html
+
+
+## 7. Target-host wheelhouse builder (source committed; local execution pending)
+
+Added `backend/scripts/prepare_diffusers_macos_wheelhouse.py`. It is deliberately a release-build tool, not an application downloader and not a replacement installer.
+
+Run it from the Backend on the actual Apple Silicon macOS host with CPython 3.14.6 or newer:
+
+```bash
+cd backend
+.venv/bin/python scripts/prepare_diffusers_macos_wheelhouse.py \
+  --output-dir /tmp/diffusers-macos-arm64-cp314
+```
+
+The optional `--include-torchvision` flag adds the separately audited `torchvision==0.29.2` root. It is intentionally excluded by default until the selected CogVideoX import/runtime path proves it is required.
+
+The builder:
+- refuses non-macOS, non-arm64, non-CPython-3.14.6+, and macOS older than 15.0;
+- asks pip's resolver to solve the pinned roots on the target host with binary wheels only, then validates the bounded JSON install report, canonical package identities, wheel tags, HTTPS PyPI file host, and SHA-256 metadata;
+- downloads exact selected wheels only, verifies actual file size, wheel identity, target tags and SHA-256 against the resolver report, and rejects unexpected/missing files;
+- installs the complete wheel set into a disposable isolated venv with `--no-index`, `--no-deps`, `--require-hashes`, runs `pip check`, imports the selected CogVideoX pipeline, and checks that MPS is built and available;
+- measures the disposable validation environment and emits a deterministic ZIP wheelhouse plus `requirements.lock.txt`, the pip resolution report and a machine-readable audit record;
+- uses bounded package/wheelhouse/installed-size limits and streams archive/hash I/O; it does not place downloaded packages in the application Runtime directory.
+
+The output remains explicitly `pypi_release_metadata_only`, `publisher_identity_verified=false`, `signed=false`, and `installable=false`. A successful target-host smoke is necessary but insufficient for release admission. Native dylib closure, full per-distribution license/SBOM inventory, upstream provenance review, signed health/capability probes, immutable artifact publication, signed Manifest v2, and release-owned trust/replay configuration remain mandatory. No production config values or private signing keys are added to the repository.
+
+**Validation status:** source and focused tests are committed; developer-local execution of the builder and tests is pending. No wheelhouse artifact, actual offline smoke, signed manifest, or application installation is claimed.
