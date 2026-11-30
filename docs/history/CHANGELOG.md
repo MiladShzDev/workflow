@@ -2,7 +2,7 @@
 
 Added request-correlated verification of the actual ChatGPT conversation POST body. The bridge checks the exact original prompt in bounded JSON read from a cloned Fetch Request/init body, without delaying or consuming the original request. It retains only verification status and body length, and fails closed on mismatch or unreadable data. Added focused pure-Dart regression coverage. Live WebView compatibility and local Flutter validation remain pending.
 
-Source: `desktop/lib/services/webview_bridge_service.dart` — `cdf680d50d408a4694b6b24b9a1b47284b3eb930`.
+Source: `desktop/lib/services/webview_bridge_service.dart` — `cdf680d50d408a4694b6b24b9a1b47284b3eb930`, with bounded-read and prompt-memory cleanup hardening in `d3f83b6b7e2ecab0645864b93f45435b5e97c3f0`.
 Tests: `desktop/test/services/webview_bridge_service_test.dart` — `ca62922fa14d7a87d0363b4be24a445a2cc8d541`.
 
 ---
