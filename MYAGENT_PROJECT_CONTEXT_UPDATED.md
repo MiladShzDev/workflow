@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-E trusted catalogue postcondition grammar (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+Trusted ActionDescriptorCatalogue registration now rejects postcondition IDs outside ^[a-z][a-z0-9_]{0,127}$, closing the mismatch between the feedback contract and the previous normalized-text-only catalogue validation. Regression source covers hyphenated, whitespace-containing and uppercase identifiers. Tests and static validation NOT RUN; CU-E remains PARTIAL.
+
+Source: eb2113a9fa8268517f2798b9faf9e0e40776a63d; regression: e4da39fd8760e63e62bd57cc4c0591357817654d.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E canonical feedback condition identifiers (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 Operation feedback construction and persisted-feedback replay validation now require condition values to match the machine-identifier grammar `^[a-z][a-z0-9_]{0,127}$`. Free-form Provider-authored natural language is rejected even when normalized, bounded and covered by a recomputed feedback digest. Trusted Backend Action Descriptor Catalogue extensions must use the same grammar for postcondition IDs. Regression source covers both construction and replay rejection. Tests and static validation NOT RUN; CU-E remains PARTIAL.
