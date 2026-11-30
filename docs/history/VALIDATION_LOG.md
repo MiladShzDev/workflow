@@ -6628,3 +6628,8 @@ Results: pytest **5 passed, 2 subtests passed, 1 non-failing AnyIO/PytestRemoved
 ## 2026-11-30 — Semantic classifier final Ruff spacing follow-up
 
 Developer-local report after the previous lint cleanup: focused pytest passed (5 tests, 2 subtests; one non-blocking AnyIO `PytestRemovedIn10Warning`); compileall and repository-root `git diff --check` completed without diagnostics. Ruff reported one remaining `I001`, and `ruff check --diff agent/semantic/nlu.py` identified only one surplus blank line after the provider-registry import. Removed that exact blank line in source commit `0ee9ef13d1cb3b300a3c96d0d4ff156da0434e14`. Ruff and tests have not yet been rerun on this latest commit; validation remains pending and no PASS is claimed for the latest HEAD.
+
+
+## 2026-11-30 — Semantic classifier final Ruff spacing follow-up
+
+Developer-local report after the previous lint cleanup: focused pytest passed (5 tests, 2 subtests; one non-blocking AnyIO `PytestRemovedIn10Warning`); compileall and repository-root `git diff --check` completed without diagnostics. Ruff reported one remaining `I001`, and `ruff check --diff agent/semantic/nlu.py` identified only one surplus blank line after the provider-registry import. Removed that exact blank line in source commit `0ee9ef13d1cb3b300a3c96d0d4ff156da0434e14`. Ruff and tests have not yet been rerun on this latest commit; validation remains pending and no PASS is claimed for the latest HEAD.
