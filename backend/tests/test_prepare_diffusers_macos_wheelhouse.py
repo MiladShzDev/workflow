@@ -25,7 +25,10 @@ class PrepareDiffusersMacosWheelhouseTests(unittest.TestCase):
         digest: str | None = None,
     ) -> dict:
         return {
+            "version": "1",
             "install": [{
+                "is_direct": False,
+                "is_yanked": False,
                 "metadata": {
                     "name": "demo-pkg",
                     "version": "1.0",
