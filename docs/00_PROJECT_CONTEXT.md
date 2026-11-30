@@ -1,3 +1,7 @@
+## 2026-11-30 — Diffusers dependency provenance review (PARTIAL)
+
+PyPI file-level publish attestations were spot-checked for the resolved `huggingface-hub==2.5.0`, `httpx2==2.17.0` and `httpcore2==2.16.2` wheels. Only 3/49 artifacts are reviewed; no trust promotion or installation approval follows. Remaining artifact provenance, licenses/native dependencies, Hub HTTP compatibility and target-host offline smoke are pending. Details: `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`.
+
 ## 2026-11-30 — ADR-080 CU-E duplicate feedback claim digest binding (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 A concurrent duplicate feedback dispatch is now acknowledged only when the persisted Request claim matches the exact Operation ID and feedback digest, has state `queued`, and the Request is `queued` or `running`. Matching only the Operation ID is insufficient. A mismatched digest or claim lifecycle returns `feedback_dispatch_claim_mismatch` and does not submit another Provider turn. Regression source covers exact and mismatched duplicate claims. Tests and static validation NOT RUN; CU-E remains PARTIAL.
