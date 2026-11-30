@@ -1,0 +1,90 @@
+"""Configured, fail-closed Provider Tool capability declarations for ADR-080 CU-B.
+
+The initial discovery boundary reads an exact-model declaration from trusted
+Provider configuration. The declaration remains untrusted input: it can only
+narrow the Backend profile and closed Tool Schema Registry. No network probe or
+model inference is performed.
+"""
+from __future__ import annotations
+
+from collections.abc import Mapping
+from copy import deepcopy
+from typing import Any
+
+
+class ConfiguredProviderToolDiscoveryAdapter:
+    """Read one exact-model advisory declaration for a reviewed wire adapter."""
+
+    adapter_id = ""
+
+    def __init__(self, *, provider_registry: Any) -> None:
+        if not callable(getattr(provider_registry, "get", None)):
+            raise TypeError("provider_registry must expose get(provider_id)")
+        if not isinstance(self.adapter_id, str) or not self.adapter_id:
+            raise TypeError("adapter_id must be a non-empty reviewed identifier")
+        self._provider_registry = provider_registry
+
+    async def discover_tool_capabilities(
+        self,
+        *,
+        provider_id: str,
+        model_id: str,
+    ) -> Mapping[str, Any]:
+        """Return the configured declaration for this exact Provider/model.
+
+        Missing declarations intentionally mean no advertised Tools. Provider
+        metadata and model names are never used to infer support.
+        """
+        if (
+            not isinstance(provider_id, str)
+            or not provider_id.strip()
+            or not isinstance(model_id, str)
+            or not model_id.strip()
+            or len(model_id) > 128
+        ):
+            raise ValueError("Provider/model discovery binding is invalid")
+        definition = self._provider_registry.get(provider_id)
+        if (
+            definition is None
+            or definition.id != provider_id
+            or definition.enabled is not True
+            or definition.configuration.get("computer_use_tool_adapter") != self.adapter_id
+        ):
+            raise ValueError("Provider does not select this reviewed Tool adapter")
+        configuration = definition.configuration
+        body = configuration.get("body")
+        configured_models = {
+            value
+            for value in (
+                configuration.get("model_id"),
+                body.get("model") if isinstance(body, Mapping) else None,
+            )
+            if isinstance(value, str) and value.strip()
+        }
+        if configured_models != {model_id}:
+            raise ValueError("Provider model does not match the discovery destination")
+
+        declarations = configuration.get("computer_use_tool_capabilities")
+        if declarations is None:
+            return {"schema_version": "1.0", "tools": []}
+        if not isinstance(declarations, Mapping):
+            raise ValueError("Provider Tool capability declarations must be model-keyed")
+        # Exact model lookup only. No wildcard or fallback to another model.
+        declaration = declarations.get(model_id)
+        if declaration is None:
+            return {"schema_version": "1.0", "tools": []}
+        if not isinstance(declaration, Mapping):
+            raise ValueError("Exact-model Provider Tool declaration must be an object")
+        return deepcopy(dict(declaration))
+
+
+class OpenAIChatCompletionsToolDiscoveryAdapter(ConfiguredProviderToolDiscoveryAdapter):
+    """Advisory discovery for the reviewed OpenAI Chat Completions v1 pair."""
+
+    adapter_id = "openai_chat_completions_v1"
+
+
+class OllamaChatToolDiscoveryAdapter(ConfiguredProviderToolDiscoveryAdapter):
+    """Advisory discovery for the reviewed Ollama Chat v1 pair."""
+
+    adapter_id = "ollama_chat_v1"
