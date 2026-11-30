@@ -3,7 +3,7 @@
 **Checkpoint:** 2026-11-30  
 **Target:** `darwin/arm64/metal/macos-arm64`, CPython 3.14 (developer host reported 3.14.6)  
 **Scope:** Minimal Diffusers CogVideoX text-to-video runtime package; model weights are excluded.  
-**Status:** ROOT RELEASE CANDIDATES IDENTIFIED; TRANSITIVE LOCK, WHEELHOUSE, SBOM, SIGNED RELEASE AND MPS EXECUTION NOT COMPLETE.
+**Status:** 49-WHEEL ARCHIVE AND PACKAGE-LEVEL SPDX/NATIVE AUDIT GENERATED; CORRECTED NATIVE RE-AUDIT AND HUMAN LICENSE/PROVENANCE REVIEW PENDING; UNSIGNED, NON-INSTALLABLE, NO MPS EXECUTION.
 
 ## 1. Repository constraints
 
@@ -50,7 +50,7 @@ PyPI metadata SHA-256 values are useful for byte-consistency checks, but they do
 
 ## 6. Current decision
 
-The root candidate versions have been resolved on the developer-reported Apple Silicon macOS CPython 3.14.6 host. The generated wheelhouse contains 49 packages (194,594,003 wheel bytes); its ZIP is 194,603,389 bytes with SHA-256 `49ba2594841599476f8fb45dd40c7ec985d06a7e1ae40444d0d29add8780aec3`. The builder reported `pip_resolved_dependency_closure_complete=true`, which means pip produced a resolver closure for this host; it is not a provenance, native-library or license acceptance. The independent SPDX/license/native audit tool is now committed, but its local execution is pending. No package has been installed, no manifest has been signed, and no trusted acquisition config has changed. The CogVideoX adapter remains Linux x86_64 CUDA-only, and macOS MPS video generation remains unsupported/unproven by MYAGENT.
+The root candidate versions have been resolved on the developer-reported Apple Silicon macOS CPython 3.14.6 host. The generated wheelhouse contains 49 packages (194,594,003 wheel bytes); its ZIP is 194,603,389 bytes with SHA-256 49ba2594841599476f8fb45dd40c7ec985d06a7e1ae40444d0d29add8780aec3. The developer generated the SPDX/native audit: 49 packages and 66 Mach-O payloads; the initial report required manual native review because the classifier treated dylib install IDs and relocatable references as unresolved. A corrective parser now distinguishes self install IDs, extracts LC_RPATH and resolves wheel-local @loader_path / @rpath references; its local validation and fresh audit output are pending. The SPDX inventory has a concrete license-evidence gap for tokenizers==0.23.3 (zero bundled license files and no License / License-Expression metadata in the report); Torch carries 61 license/notice files. Human review remains mandatory. No package has been installed, no manifest has been signed, and no trusted acquisition config has changed. The CogVideoX adapter remains Linux x86_64 CUDA-only, and macOS MPS video generation remains unsupported/unproven by MYAGENT.
 
 ## 7. Official references
 
@@ -142,3 +142,25 @@ The developer-run audit CLI rejected the generated wheelhouse with `wheel_licens
 ## 12. PyTorch license inventory bound (SOURCE + TEST COMMITTED; LOCAL REVALIDATION PENDING)
 
 The developer-run audit identified `torch-2.15.0.dist-info` with 61 license/notice files. The former per-wheel count cap of 32 was too low for this observed distribution. The cap is now 128; the 2 MiB per-file and aggregate license-byte bound and all other wheelhouse/archive/member limits remain unchanged. Regression tests cover 61 accepted files and rejection at 129. Re-run focused tests, Ruff, compileall, diff-check and the audit CLI. Review all emitted license paths/hashes; count-limit acceptance does not imply legal approval or publisher provenance.
+
+
+## 8. Developer-generated SPDX/native audit and corrective parser update (2026-11-30)
+
+The developer reported a successful audit CLI run with package_count=49, native_binary_count=66, native_review_status=manual_review_required, license_review_status=manual_review_required, publisher_identity_verified=false, signed=false, and installable=false. The native inventory listed all 66 payloads as inspected with an arm64 slice (the two charset-normalizer binaries were universal2). This confirms that the Mach-O files were inspectable on the host; it does not establish that their dependency closure is portable.
+
+### Native parser finding
+
+The first report listed many @loader_path, @rpath, /DLC/... and /opt/llvm-openmp/lib/libomp.dylib entries as unresolved. The original implementation merely treated every non-/usr/lib and non-/System/Library string from otool -L as unresolved. That is insufficient:
+
+- For a dylib, the leading otool -L entry can be the dylib's own LC_ID_DYLIB, not a dependency. Delocate uses /DLC/ as an install-ID prefix for copied libraries.
+- @loader_path must be resolved relative to the binary containing the load command.
+- @rpath must be resolved against that binary's LC_RPATH entries.
+- A true absolute non-system dependency remains unresolved unless supplied by the wheel or an explicitly admitted runtime component.
+
+The audit parser has therefore been corrected to query otool -D for the install ID, exclude only the leading matching self-ID, parse LC_RPATH from otool -l, and resolve wheel-local @loader_path and @rpath candidates against the extracted wheel tree. The report now records each dependency's resolution status. A fresh audit run is required before accepting any native closure conclusion. The previous /opt/llvm-openmp/lib/libomp.dylib line came from torch/lib/libomp.dylib; it must be checked as an install ID using the corrected report rather than presumed to be a runtime dependency.
+
+### License inventory finding
+
+The generated SPDX 2.3 document contains 49 packages. The wheel inventory reports 61 license/notice files for torch==2.15.0, and zero license files plus absent License / License-Expression fields for tokenizers==0.23.3. Other distributions also have absent license metadata fields but do include license files, so those files require human review. SPDX licenseDeclared and licenseConcluded remain NOASSERTION by design. The SPDX file is an inventory, not legal approval or a complete third-party notice determination.
+
+**Current gate:** rerun the focused tests, Ruff, compileall and diff-check after pulling the parser correction; regenerate the audit; inspect the new unresolved dependency list and tokenizers' upstream licensing evidence. Do not run offline installation smoke, sign a manifest, or enable acquisition until native closure, licenses and publisher provenance have been reviewed.
