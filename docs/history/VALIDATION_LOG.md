@@ -6255,3 +6255,15 @@ pytest -q \
 **PASS: 70 passed, 14 subtests passed, 0 failures/errors** (0.32s). One third-party AnyIO `PytestRemovedIn10Warning` was emitted; it did not fail the run.
 
 This focused result covers the Evidence Store, postcondition evidence capture, verifier and completion finalizer tests, including invalid Unicode and deeply nested JSON fail-closed regressions. It does not establish live macOS/TCC responsible-process attribution, end-to-end Task completion acceptance, or full ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+## 2026-11-30 — ADR-080 CU-A Desktop unverified-completion handling — PASS
+
+Developer-reported local validation from `desktop/`:
+
+```bash
+flutter test test/native_inference_service_test.dart
+```
+
+**PASS: All tests passed (129 tests)**. Flutter dependency resolution reported newer package versions available but incompatible with current dependency constraints; this did not fail the test run.
+
+**Scope:** Confirms the focused NativeInferenceService test file, including the regression test that maps Backend `task_completion_unverified` to a non-terminal/false completion result. This does not validate Dart formatting (no formatter result was provided), live macOS/TCC responsible-process attribution, end-to-end Task completion acceptance, or full ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
