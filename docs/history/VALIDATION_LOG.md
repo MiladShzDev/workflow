@@ -6430,3 +6430,11 @@ Implementation commit: `b6997bfdc0e00d3bcc9c9e7ea81a0d9c588a25a0`.
 - Status: source and regression code committed; local validation pending.
 
 Implementation commits: source hardening `b0aaacd380a971d64cf2c97c8c8360d58207e623`; regression source `e7232c765140bd56ee95e7560aeeba9c9120ade5`. These commits contain source only; no validation result is implied.
+
+## 2026-11-30 — ADR-080 CU-B trusted capability profile resolver (VALIDATION NOT RUN)
+
+- Source: `backend/agent/computer_use/provider_tool_capability_profile_resolver.py` — `e5367caa881eb1711dd7a49d157095a451344201`.
+- Regression source: `backend/tests/test_provider_tool_capability_profile_resolver.py` — `62418cc1bb9919bbc847ebddec576b8a9d9550c6`.
+- Scope: resolve a trusted Tool capability ceiling from the exact enabled DynamicHTTPProvider definition, immutable Session destination fingerprint, reviewed request/response adapter pair and closed Backend Tool Schema Registry. Provider config cannot expand the Tool set.
+- Validation: NOT RUN by explicit request. No pytest, Ruff, formatter, compileall, static/type checks, Provider calls, Tool dispatch, Computer Use operation or E2E was executed. No PASS is claimed.
+- Remaining: concrete capability discovery, handshake/turn composition, RequestWorker/ProviderBridge integration, trusted Tool dispatch and feedback/replanning.
