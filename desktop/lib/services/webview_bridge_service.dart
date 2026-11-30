@@ -3032,6 +3032,7 @@ class WebViewBridgeService {
               var inspectOutboundBody = async function() {
                 var bodyText = null;
                 var bodySource = 'unavailable';
+                var bodyReadLimitExceeded = false;
                 try {
                   if (init && typeof init.body === 'string') {
                     bodyText = init.body;
@@ -3053,6 +3054,7 @@ class WebViewBridgeService {
                         if (byteCount > 2097152) {
                           try { await requestReader.cancel(); } catch (_) {}
                           bodyText = null;
+                          bodyReadLimitExceeded = true;
                           break;
                         }
                         chunks.push(decoder.decode(bytes, {stream: true}));
@@ -3068,7 +3070,8 @@ class WebViewBridgeService {
                 var bodyLength = typeof bodyText === 'string' ? bodyText.length : 0;
                 var bodyByteLength = typeof bodyText === 'string'
                     ? new TextEncoder().encode(bodyText).byteLength : 0;
-                if (typeof bodyText === 'string' && bodyByteLength > 2097152) {
+                if (bodyReadLimitExceeded ||
+                    (typeof bodyText === 'string' && bodyByteLength > 2097152)) {
                   parseStatus = 'body_too_large';
                 } else if (typeof bodyText === 'string' && expectedPrompt.length > 0) {
                   try {
@@ -3115,6 +3118,7 @@ class WebViewBridgeService {
                 if (captureRequestId === String(state.capture_request_id || '') &&
                     captureGeneration === Number(state.capture_generation || 0)) {
                   state.outbound_prompt_status = 'unreadable';
+                  state.outbound_prompt_parse_status = 'inspection_error';
                 }
               });
             }
