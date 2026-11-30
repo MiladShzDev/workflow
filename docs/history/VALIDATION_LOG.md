@@ -6117,7 +6117,7 @@ Developer-reported local validation on macOS, executed from `backend/` after pul
 
 ```bash
 .venv/bin/ruff check \
-  scripts/prepare_diffusers_macos_wheelhouse.py \\
+  scripts/prepare_diffusers_macos_wheelhouse.py \
   tests/test_prepare_diffusers_macos_wheelhouse.py
 ```
 
