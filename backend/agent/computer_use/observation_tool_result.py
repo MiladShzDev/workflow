@@ -170,7 +170,11 @@ class ObservationToolResultAssembler:
             raise ObservationToolResultError("operation_identity_or_state_mismatch")
         scope = envelope.get("scope")
         targets = scope.get("application_targets") if isinstance(scope, Mapping) else None
-        if not isinstance(targets, list) or application_id not in targets:
+        if (
+            not isinstance(targets, list)
+            or len(targets) != 1
+            or targets[0] != application_id
+        ):
             raise ObservationToolResultError("observation_target_outside_operation_scope")
         return operation_id, approval_id, envelope, scope
 
@@ -197,6 +201,7 @@ class ObservationToolResultAssembler:
             or consent.get("conversation_id") != conversation_id
             or consent.get("approved_proposal_digest") != operation.get("decision_request_digest")
             or consent.get("target_application_id") != application_id
+            or consent.get("target_scope") != "unique_visible_application_window"
             or consent.get("capture_mode") != "one_shot"
             or consent.get("max_frames") != 1
             or type(consent.get("retention_seconds")) is not int
@@ -445,6 +450,15 @@ class ObservationToolResultAssembler:
                 )
                 consent = visual.get("desktop_consent")
                 if isinstance(consent, Mapping) and consent.get("granted") is True:
+                    self._capture_consent(
+                        visual,
+                        operation_id=operation_id,
+                        approval_id=operation_record.get("approval_id"),
+                        request_id=request_id,
+                        conversation_id=conversation_id,
+                        application_id=application_id,
+                        operation=operation_record,
+                    )
                     visual_result = {"status": "consented_not_captured"}
         elif operation_record is not None:
             raise ObservationToolResultError("operation_record_invalid")
