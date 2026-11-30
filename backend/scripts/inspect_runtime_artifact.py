@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Inspect a reviewed llama.cpp runtime archive without extracting or executing it.
 
 The report supplies measured size/digest/archive metadata for a manifest draft.
