@@ -347,18 +347,14 @@ class WebViewBridgeService {
         return fail('cancelled');
       }
 
-      final escaped = prompt
-          .replaceAll('\\', '\\\\')
-          .replaceAll("'", "\\'")
-          .replaceAll('\n', '\\n')
-          .replaceAll('\r', '\\r');
+      final encodedPrompt = jsonEncode(prompt);
 
       Object? result;
       try {
         result = await controller
             .runJavaScriptReturningResult('''
 (() => {
-  const text = '$escaped';
+  const text = $encodedPrompt;
   if (window.__myagentNetworkRequestProbe) {
     window.__myagentNetworkRequestProbe.capture_generation =
         Number(window.__myagentNetworkRequestProbe.capture_generation || 0) + 1;
@@ -373,6 +369,9 @@ class WebViewBridgeService {
     window.__myagentNetworkRequestProbe.latest_sse_capture_limit_reached = false;
     window.__myagentNetworkRequestProbe.semantic_sse_capture_limit_reached = false;
     window.__myagentNetworkRequestProbe.capture_request_id = ${jsonEncode(requestId)};
+    window.__myagentNetworkRequestProbe.expected_prompt = text;
+    window.__myagentNetworkRequestProbe.outbound_prompt_status = 'pending';
+    window.__myagentNetworkRequestProbe.outbound_prompt_body_length = 0;
   }
   const isGemini = location.hostname.includes("gemini.google.com");
   const isGrok = location.hostname.includes("grok.com");
@@ -1163,6 +1162,7 @@ class WebViewBridgeService {
             controller,
             requestId: requestId,
             interactionKind: interactionKind,
+            expectedPrompt: prompt,
           );
           if (semanticObservation.failureReason != null) {
             debugPrint(
@@ -2431,6 +2431,7 @@ class WebViewBridgeService {
       _readChatGPTNetworkSemanticResponse(
     WebViewController controller, {
     required String requestId,
+    required String expectedPrompt,
     String interactionKind = 'execution',
   }) async {
     try {
@@ -2471,6 +2472,10 @@ class WebViewBridgeService {
   return JSON.stringify({
     capture_request_id: probe && typeof probe.capture_request_id === 'string' ? probe.capture_request_id : '',
     capture_generation: probe ? Number(probe.capture_generation || 0) : 0,
+    outbound_prompt_status: probe && probe.expected_prompt === ${jsonEncode(expectedPrompt)} &&
+        typeof probe.outbound_prompt_status === 'string'
+        ? probe.outbound_prompt_status : 'mismatch',
+    outbound_prompt_body_length: probe ? Number(probe.outbound_prompt_body_length || 0) : 0,
     semantic_sse: semanticComplete ? semanticText.slice(0, $chatGPTNetworkPayloadChunkSize) : "",
     semantic_sse_length: semanticText.length,
     semantic_buffer_length: semanticBuffer.length,
@@ -2512,6 +2517,18 @@ class WebViewBridgeService {
             decoded['capture_generation'] is! num ||
             (decoded['capture_generation'] as num) <= 0) {
           return const _ChatGPTSemanticObservation(captured: false);
+        }
+        final outboundPromptStatus = decoded['outbound_prompt_status'];
+        if (outboundPromptStatus == 'pending') {
+          return const _ChatGPTSemanticObservation(captured: false);
+        }
+        if (outboundPromptStatus != 'verified') {
+          return _ChatGPTSemanticObservation(
+            captured: false,
+            failureReason: outboundPromptStatus == 'mismatch'
+                ? 'outbound_prompt_mismatch'
+                : 'outbound_prompt_unreadable',
+          );
         }
         final expectedCaptureGeneration =
             (decoded['capture_generation'] as num).toInt();
@@ -2872,6 +2889,9 @@ class WebViewBridgeService {
         semantic_sse_at: 0,
         capture_generation: 0,
         capture_request_id: '',
+        expected_prompt: '',
+        outbound_prompt_status: 'pending',
+        outbound_prompt_body_length: 0,
         latest_sse: '',
         latest_sse_at: 0,
         latest_sse_complete: false,
@@ -2942,6 +2962,88 @@ class WebViewBridgeService {
             method = (init && init.method) || (input && input.method) || 'GET';
           } catch (_) {}
           record('fetch', method, url, null, null);
+          // Verify the actual POST body asynchronously without delaying or
+          // consuming ChatGPT's original request. Retain only bounded metadata.
+          try {
+            var requestUrl = new URL(String(url || ''), targetWindow.location.href);
+            if (requestUrl.hostname === targetWindow.location.hostname &&
+                requestUrl.pathname === '/backend-api/f/conversation' &&
+                String(method).toUpperCase() === 'POST' &&
+                captureRequestId.length > 0 &&
+                captureRequestId === String(state.capture_request_id || '') &&
+                captureGeneration === Number(state.capture_generation || 0)) {
+              state.outbound_prompt_status = 'pending';
+              var expectedPrompt = String(state.expected_prompt || '');
+              var inspectOutboundBody = async function() {
+                var bodyText = null;
+                try {
+                  if (init && typeof init.body === 'string') {
+                    bodyText = init.body;
+                  } else if (input && typeof input.clone === 'function') {
+                    var requestClone = input.clone();
+                    var requestReader = requestClone.body && requestClone.body.getReader
+                        ? requestClone.body.getReader() : null;
+                    if (requestReader) {
+                      var chunks = [];
+                      var byteCount = 0;
+                      var decoder = new TextDecoder();
+                      while (byteCount <= 2097152) {
+                        var part = await requestReader.read();
+                        if (part.done) break;
+                        var bytes = part.value || new Uint8Array();
+                        byteCount += bytes.byteLength;
+                        if (byteCount > 2097152) {
+                          try { await requestReader.cancel(); } catch (_) {}
+                          bodyText = null;
+                          break;
+                        }
+                        chunks.push(decoder.decode(bytes, {stream: true}));
+                      }
+                      if (byteCount <= 2097152) bodyText = chunks.join('') + decoder.decode();
+                    } else if (typeof requestClone.text === 'function') {
+                      bodyText = await requestClone.text();
+                    }
+                  }
+                } catch (_) { bodyText = null; }
+                var status = 'unreadable';
+                var bodyLength = typeof bodyText === 'string' ? bodyText.length : 0;
+                if (typeof bodyText === 'string' && bodyText.length <= 2097152 &&
+                    expectedPrompt.length > 0) {
+                  try {
+                    var payload = JSON.parse(bodyText);
+                    var visited = 0;
+                    var containsPrompt = function(value, depth) {
+                      if (depth > 20 || visited++ >= 5000 || value == null) return false;
+                      if (typeof value === 'string') return value === expectedPrompt;
+                      if (Array.isArray(value)) {
+                        for (var i = 0; i < value.length; i++) {
+                          if (containsPrompt(value[i], depth + 1)) return true;
+                        }
+                      } else if (typeof value === 'object') {
+                        var keys = Object.keys(value);
+                        for (var j = 0; j < keys.length; j++) {
+                          if (containsPrompt(value[keys[j]], depth + 1)) return true;
+                        }
+                      }
+                      return false;
+                    };
+                    status = containsPrompt(payload, 0) ? 'verified' : 'mismatch';
+                  } catch (_) { status = 'mismatch'; }
+                }
+                if (captureRequestId === String(state.capture_request_id || '') &&
+                    captureGeneration === Number(state.capture_generation || 0)) {
+                  state.outbound_prompt_status = status;
+                  state.outbound_prompt_body_length = bodyLength;
+                }
+              };
+              Promise.resolve().then(inspectOutboundBody).catch(function() {
+                if (captureRequestId === String(state.capture_request_id || '') &&
+                    captureGeneration === Number(state.capture_generation || 0)) {
+                  state.outbound_prompt_status = 'unreadable';
+                }
+              });
+            }
+          } catch (_) {}
           var promise = originalFetch.apply(this, arguments);
           return promise.then(function(response) {
             record('fetch-result', method, url, response && response.status, response && response.ok);
@@ -3983,6 +4085,39 @@ JSON.stringify({
     int activeGeneration,
   ) {
     return capturedGeneration == activeGeneration;
+  }
+
+  @visibleForTesting
+  static bool isChatGPTRequestBodyForPrompt(
+    String requestBody,
+    String expectedPrompt,
+  ) {
+    if (requestBody.isEmpty || expectedPrompt.isEmpty ||
+        requestBody.length > 2 * 1024 * 1024) {
+      return false;
+    }
+    dynamic payload;
+    try {
+      payload = jsonDecode(requestBody);
+    } on FormatException {
+      return false;
+    }
+    var visited = 0;
+    bool containsPrompt(dynamic value, int depth) {
+      if (depth > 20 || visited++ >= 5000 || value == null) return false;
+      if (value is String) return value == expectedPrompt;
+      if (value is List) {
+        for (final item in value) {
+          if (containsPrompt(item, depth + 1)) return true;
+        }
+      } else if (value is Map) {
+        for (final item in value.values) {
+          if (containsPrompt(item, depth + 1)) return true;
+        }
+      }
+      return false;
+    }
+    return containsPrompt(payload, 0);
   }
 
   @visibleForTesting
