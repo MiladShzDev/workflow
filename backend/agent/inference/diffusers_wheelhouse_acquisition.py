@@ -252,6 +252,10 @@ class DiffusersWheelhouseAcquirer:
         try:
             async with asyncio.timeout(_MAX_ACQUISITION_SECONDS):
                 for wheel in release_set.wheels:
+                    if cancelled is not None and cancelled():
+                        raise DiffusersWheelhouseAcquisitionError(
+                            "runtime_install_cancelled"
+                        )
                     progress.update({
                         "current_project": wheel.project,
                         "current_expected_bytes": wheel.size_bytes,
