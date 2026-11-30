@@ -12,7 +12,9 @@ from agent.inference.diffusers_pypi_acquisition import (
     DiffusersPyPiReleaseSet,
     DiffusersPyPiWheel,
 )
-from agent.inference.diffusers_runtime_candidate import DiffusersDirectUpstreamCandidate
+from agent.inference.diffusers_runtime_candidate import (
+    DiffusersDirectUpstreamCandidate,
+)
 from agent.inference.diffusers_wheelhouse_contract import (
     DiffusersWheelhouseContract,
     DiffusersWheelhousePackage,
@@ -131,11 +133,21 @@ def mlx_lm_direct_upstream_review():
 
 def diffusers_direct_upstream_review():
     definitions = (
-        ("torch", "2.15.0", "torch-2.15.0-cp314-cp314-macosx_14_0_arm64.whl"),
+        (
+            "torch",
+            "2.15.0",
+            "torch-2.15.0-cp314-cp314-macosx_14_0_arm64.whl",
+        ),
         ("diffusers", "0.43.0", "diffusers-0.43.0-py3-none-any.whl"),
         ("transformers", "5.24.1", "transformers-5.24.1-py3-none-any.whl"),
         ("accelerate", "1.16.0", "accelerate-1.16.0-py3-none-any.whl"),
     )
+    digests = {
+        "torch": "a",
+        "diffusers": "b",
+        "transformers": "c",
+        "accelerate": "d",
+    }
     packages = tuple(
         DiffusersWheelhousePackage(
             project=project,
@@ -143,7 +155,7 @@ def diffusers_direct_upstream_review():
             filename=filename,
             url=f"https://files.pythonhosted.org/packages/test/{filename}",
             size_bytes=100,
-            sha256=("a" if project == "torch" else "b" if project == "diffusers" else "c" if project == "transformers" else "d") * 64,
+            sha256=digests[project] * 64,
             requires_python=">=3.10",
             requires_dist=(),
         )
