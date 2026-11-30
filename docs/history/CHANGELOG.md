@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-E startup recovery claim-validation fence
+
+- Removed the startup shortcut that acknowledged a feedback claim using only its Operation ID.
+- Route all durable startup feedback candidates through the central TaskRunner resume validator.
+- Added regression coverage for mismatched pre-existing claims and exact claims accepted only after central validation.
+- Tests and static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+- Source: `cb88946b`; regression: `afa5c528`.
+
 ## 2026-11-30 — Diffusers dependency provenance spot-check
 
 - Recorded PyPI file-level publish-attestation details for the selected `huggingface-hub==2.5.0`, `httpx2==2.17.0` and `httpcore2==2.16.2` wheels, including artifact digests and publisher repositories.
