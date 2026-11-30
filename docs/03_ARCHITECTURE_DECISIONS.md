@@ -4521,6 +4521,14 @@ The Task API's `computer_use_enabled` flag and single-Provider validation do not
 - This remains admission-only. Concrete Provider-specific adapters, TaskRunner response wiring and trusted Tool dispatch remain open.
 - Commits: `d3ae2ada23baae2b2d8fad055bfeade715c2d778`, `442a540869d7f02f3701d9ea6700d10421768c56`, `1da0245e3943364837854377e2c493d7f090fee6`, `c403743e4750ea3a021c3cad59129735b92470e7`.
 
+### CU-B-06 implementation note — Provider response decoding and admission ingress (2026-11-30)
+
+- Added strict OpenAI Chat Completions and Ollama Chat wire decoders. Provider-selected call IDs are mapped to Backend-owned opaque IDs; idempotency is Backend-canonical and bound to Session/iteration/interaction. Ollama responses without a Provider call ID use a deterministic argument digest for replay identity.
+- Duplicate JSON keys, malformed/non-object arguments, unsupported envelopes and multiple parallel Tool calls are rejected. The current Session contract permits one active Tool Call per interaction.
+- Added an admission-only ingress that requires the response decoder ID to match the Session-bound capability lease and delegates to Request-bound admission. No Tool invocation, Operation creation, Action authorization or Workspace access is introduced.
+- TaskRunner transport/response wiring and trusted dispatch remain open. Regression source is committed, but tests/lint/format/compile were not run by request; no PASS is claimed.
+- Commits: `04d189c6ab7628b771ab58868d56bfbb2994ed5b`, `535f0d266cbe83bc0ec089a2ab45709277619571`, `5d43da9ea584af0be1c01e9cd45ef891df198618`, `aaa2a83e954c74882012613e02725e0cb940007f`, `609e99fd9711c940f22034dfb657a6fe62979641`, `a0f6e38469d0c7c279dc906b6f1409d88c464eba`.
+
 ### Implementation plan
 
 - CU-A — Session Domain, identity, state machine, durable store and event ledger.
