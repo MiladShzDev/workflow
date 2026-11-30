@@ -50,6 +50,8 @@ class DiffusersWheelhouseAuditTests(unittest.TestCase):
                 "backend": "metal",
                 "python_implementation": "cpython",
                 "python_version": "3.14",
+                "python_full_version": "3.14.6",
+                "macos_version": "27.2.1",
             },
             "archive": {
                 "filename": archive_path.name,
