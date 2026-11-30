@@ -119,8 +119,8 @@ from agent.context.context_tracker import ContextTracker
 from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
 from agent.computer_use.session_lifecycle import reconcile_terminal_request_session
-from agent.computer_use.provider_tool_interaction_lifecycle import ProviderToolInteractionLifecycle
 from agent.computer_use.provider_tool_adapter_bindings import ProviderToolAdapterRegistry
+from agent.computer_use.provider_tool_admission import ProviderToolAdmissionService
 from agent.computer_use.provider_tool_capability_negotiation import (
     ProviderToolCapabilityNegotiationService,
     ProviderToolDiscoveryAdapterRegistry,
@@ -132,13 +132,13 @@ from agent.computer_use.provider_tool_discovery_adapters import (
     OllamaChatToolDiscoveryAdapter,
     OpenAIChatCompletionsToolDiscoveryAdapter,
 )
+from agent.computer_use.provider_tool_interaction_lifecycle import ProviderToolInteractionLifecycle
 from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
-from agent.computer_use.provider_tool_admission import ProviderToolAdmissionService
 from agent.computer_use.provider_tool_request_admission import (
     ProviderToolRequestAdmissionService,
 )
-from agent.computer_use.provider_tool_response_ingress import ProviderToolResponseIngress
 from agent.computer_use.provider_tool_response_adapter import ProviderToolResponseContext
+from agent.computer_use.provider_tool_response_ingress import ProviderToolResponseIngress
 from agent.computer_use.provider_tool_turn import ProviderToolTurnContext
 from agent.events.event_manager import event_manager
 from agent.execution.execution_engine import ExecutionEngine
