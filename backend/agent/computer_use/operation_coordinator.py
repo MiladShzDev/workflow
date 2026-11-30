@@ -155,9 +155,12 @@ class OperationCoordinator:
                 latest = self._sessions.get(call.session_id)
             except Exception:
                 latest = None
+            if latest is None:
+                raise OperationCoordinatorError(
+                    "Operation proposal Session outcome is unavailable; reconciliation is required"
+                ) from exc
             if (
-                isinstance(latest, dict)
-                and latest.get("active_operation_id") == persisted_operation_id
+                latest.get("active_operation_id") == persisted_operation_id
                 and latest.get("status") == "waiting_approval"
             ):
                 return {
