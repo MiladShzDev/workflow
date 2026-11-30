@@ -1,3 +1,13 @@
+## 2026-11-30 — ADR-080 CU-D Trusted Tool Consumer / Operation Coordinator (PARTIAL; VALIDATION NOT RUN)
+
+Added `TrustedProviderToolConsumer`, `OperationCoordinator`, AgentContainer composition factory and focused regression source. Consumer dispatch is restricted to admitted calls whose schema exists in the immutable Backend Registry and whose handler is explicitly injected. Operation proposals are canonicalized, stored as pending user-approval Operations, and linked to Session through Request-fenced events. No approval or Action execution authority is created. The default Registry remains empty; RequestWorker's fail-closed no-dispatch behavior is unchanged, so this does not enable Provider Tools. Tests and static checks NOT RUN; no PASS is claimed.
+
+Source: `adf41ace5382a7d21418c8a9946fa0300acba8bc`, `36fd53a9456c04d041278c5d04b4486c4082f8a9`, `6e3a0399de241f36b8efc3c2ad7468cc1724ef4e`, `1f94e1687caf2897962c3dcebeb37060e420d4d9`, `0049bf92cd49ec6ca541383f47574da088883233`, `1de93ecd9c9f9521ae324173a628985966c05332`, `9f995c6ef2633ecfe1b74ee1474146c247a64870`. Regression source: `1161923021c8d23393f14c10804268dac8cb7748`, `ce4339010e3b257eaefb099e2d65cf84913e17d9`, `ad65e4f0b241819ec085335b0f63eb0aad12857b`.
+
+Next: complete production RequestWorker/consumer dispatch only after a reviewed schema and trusted handler set are registered; then implement CU-E feedback/replanning as a separate lifecycle batch.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-C Observation Integration source seam (PARTIAL; VALIDATION NOT RUN)
 
 Added and composed `ObservationToolResultAssembler` as a trusted, bounded projection seam. It correlates one admitted `observe_application` call with the exact live Session iteration/interaction/Tool Call and Request binding; limits the application target to Backend-authorized scope; resolves request-owned AX snapshots; redacts secure/editable and obvious credential/OTP values; and optionally joins one-shot visual evidence only under the exact approved Operation and Desktop capture consent. It emits one typed `ProviderToolResult` containing metadata and opaque references only—never image bytes—and independently reports local/API processing consent without dispatching image inference. Dual local+API consent is rejected to prevent fan-out. Publication is fenced against Request cancellation and Session revision drift.
