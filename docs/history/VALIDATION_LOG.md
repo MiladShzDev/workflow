@@ -6052,3 +6052,15 @@ python -m pytest -q tests/test_runtime_activation_controller.py tests/test_runti
 ```
 
 **Result:** `152 passed, 1 warning, 20 subtests passed in 2.60s`. The sole warning is AnyIO importing the deprecated Pytest `CallSpec2` alias; it is non-failing and originates in the installed AnyIO pytest plugin.
+
+
+## 2026-11-30 — Diffusers Mach-O parser regression fixture correction (LOCAL REVALIDATION PENDING)
+
+Developer-reported validation after fast-forwarding `main` to `ad37c96d4100734b6bdffdbc1066d67b4de99519`:
+- Focused audit/builder unittest suite: **17 passed, 2 failed (19 total)**. Both failures were in `test_otool_dylib_install_id_is_not_reported_as_dependency` and `test_otool_rpaths_extract_lc_rpath_values`.
+- Targeted Ruff: **PASS** (`All checks passed!`). Targeted compileall and repository-root `git diff --check` produced no diagnostics.
+- The v2 audit CLI completed and generated reports for 49 packages / 66 Mach-O binaries. Native and license review remain `manual_review_required`; publisher identity remains unverified, the report unsigned and `installable=false`.
+
+Source inspection identified the two failing tests' mocked `otool` stdout fixtures encoded literal backslash-`n` characters rather than actual line breaks. The parser consumes line-oriented `otool` output, so the fixtures never presented separate output lines. Corrected only the test fixtures to use newline delimiters; production parser behavior was not changed. Test commit: `0b84ff8bbc710ccb60fe1158018f313cbc4ba591`.
+
+**Status: TEST FIX COMMITTED; LOCAL REVALIDATION PENDING.** Rerun the focused unittest suite, Ruff, compileall and diff-check on the updated checkout. The successful audit CLI output is not a native-closure or license approval. Do not run offline installation smoke, sign a manifest or enable acquisition while native dependencies, license notices and publisher provenance remain under review.
