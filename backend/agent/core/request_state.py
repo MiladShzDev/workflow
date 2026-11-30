@@ -280,25 +280,31 @@ class RequestStateManager:
         return True
 
     def update_status(self, request_id: str, status: str) -> bool:
-        state = self.requests.get(request_id)
-        if state is None:
-            return False
+        terminal_state = None
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if state is None:
+                return False
 
-        current = state["status"]
-        if current == status:
-            self._notify_terminal(request_id, state)
-            return True
+            current = state["status"]
+            if current == status:
+                terminal_state = state if status in self.TERMINAL_STATUSES else None
+            else:
+                if status not in self.ALLOWED_TRANSITIONS.get(current, frozenset()):
+                    return False
 
-        if status not in self.ALLOWED_TRANSITIONS.get(current, frozenset()):
-            return False
+                updated_state = deepcopy(state)
+                updated_state["status"] = status
+                updated_state["updated_at"] = self._now()
+                self.store.save(request_id, updated_state)
+                self.requests[request_id] = updated_state
+                request_metrics.status_changed(request_id, current, status)
+                if status in self.TERMINAL_STATUSES:
+                    terminal_state = updated_state
 
-        updated_state = deepcopy(state)
-        updated_state["status"] = status
-        updated_state["updated_at"] = self._now()
-        self.store.save(request_id, updated_state)
-        self.requests[request_id] = updated_state
-        request_metrics.status_changed(request_id, current, status)
-        self._notify_terminal(request_id, updated_state)
+        # Terminal cleanup can perform I/O; keep it outside the admission lock.
+        if terminal_state is not None:
+            self._notify_terminal(request_id, terminal_state)
         return True
 
     def set_response(self, request_id: str, response, *, completion_prepared: bool | None = None):
