@@ -1,3 +1,9 @@
+## 2026-11-30 — Diffusers dependency provenance review (PARTIAL; INSTALL NOT APPROVED)
+
+PyPI file-level publish attestations were checked for the exact resolved wheels of `huggingface-hub==2.5.0`, `httpx2==2.17.0` and `httpcore2==2.16.2`. This is a 3/49 artifact spot-check only; the remaining wheel provenance/license/native review and target-host Hub/HTTP compatibility smoke remain pending. No MYAGENT publisher-identity or signed-candidate claim is made; download execution, offline installation and inference remain unverified. See `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E duplicate feedback claim digest binding (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 TaskRunner no longer treats a matching feedback Operation ID alone as proof that a concurrent feedback dispatch was accepted. The duplicate-claim path now requires the exact durable feedback digest, `computer_use_feedback_state=queued`, and Request status `queued` or `running`. A same-Operation claim with a mismatched digest/state fails closed as `feedback_dispatch_claim_mismatch`; no second Provider submission is attempted. Regression source covers both exact duplicate acceptance and mismatched claims. Tests and static validation NOT RUN; CU-E remains PARTIAL.
