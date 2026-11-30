@@ -15,7 +15,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             "computer_use_enabled": True,
         }
         self.request_manager = Mock()
-        self.request_manager.requests = {self.request_id: self.request_state}
+        self.request_manager.snapshot_requests.return_value = [self.request_state]
         self.session_store = Mock()
         self.session_store.find_by_request.return_value = {
             "session_id": "b" * 32,
@@ -372,6 +372,9 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
     async def test_recovers_durable_unclaimed_rejection_feedback(self):
         result = await self.runner.recover_pending_computer_use_feedback()
 
+        self.request_manager.snapshot_requests.assert_called_once_with(
+            status="awaiting_computer_use",
+        )
         self.assertEqual(result["scanned"], 1)
         self.assertEqual(result["queued"], 1)
         self.runner.resume_computer_use_feedback.assert_awaited_once_with(
