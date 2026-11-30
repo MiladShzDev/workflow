@@ -1,3 +1,9 @@
+## 2026-11-30 — CU-A workspace identity validation hardening (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+`create_session_snapshot` now rejects control characters in a non-null `workspace_id`, in addition to enforcing its existing type, non-empty and length constraints. This keeps the durable Workspace identity field aligned with the control-character rejection already applied to Request, Conversation, Provider and Model identifiers. Added a focused regression test. Source commit: `e3178abe0cda7f2942084e9f1b02dcad6effe720`; test commit: `78466721c0907156f8267786f8041d21f5ea83b4`. No tests, formatter, analyzer, macOS/TCC checks or Computer Use runtime operations were executed for this batch; developer-local validation remains pending. CU-A remains PARTIAL and CU-B remains BLOCKED; this is a narrow identity-validation improvement, not full CU-A acceptance.
+
+---
+
 ## 2026-11-30 — Tokenizers license metadata follow-up
 
 PyPI's tokenizers 0.23.3 release metadata declares Apache Software License and full provenance for all 24 release files; the upstream repository identifies Apache-2.0. The generated wheel inventory still contains zero license files, and the developer's printed SPDX summary omitted the license_classifiers field that the audit records. Treat this as a wheel-local license-text / SBOM reconciliation item, not an unlicensed-package finding. Verify the classifier and retain the exact v0.23.3 LICENSE text in the release notice inventory.
