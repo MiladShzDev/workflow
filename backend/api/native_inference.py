@@ -1653,9 +1653,8 @@ def _register_local_computer_use_request(
     """Bind Local inference identity to the canonical request lifecycle."""
     if metadata is None:
         return
-    from core.agent_container import container
-
     from api.conversations import store as conversation_store
+    from core.agent_container import container
 
     if not isinstance(prompt, str) or not prompt.strip():
         raise HTTPException(status_code=422, detail={"code": "INVALID_INFERENCE_PROMPT"})
