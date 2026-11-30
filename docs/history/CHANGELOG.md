@@ -1,3 +1,14 @@
+## 2026-11-30 — Chat image-generation loader neon frame and motion refinement (SOURCE + REGRESSION UPDATED; LOCAL VALIDATION PENDING)
+
+The transparent image-generation loader now has a softly rounded 14 px frame using `MyAgentTokens.primaryBright`, with a matching restrained neon halo. Dot-matrix wave motion is approximately 30% faster while retaining the monotonic elapsed-time ticker and never resetting at a finite cycle boundary. Glow blur and opacity are increased for a more vivid neon treatment. Runtime progress, request/conversation scoping, RTL/LTR alignment, glass transparency, 1:1 sizing and success-only 100% semantics are unchanged. The focused widget regression asserts the frame radius and design-token border color. Local Dart format, Flutter test, scoped analyzer and macOS visual acceptance remain pending; no PASS is claimed.
+
+- Added a 14 px rounded cyan-blue neon border and matching halo around the transparent loader.
+- Increased wave phase rates by approximately 30% and strengthened glow blur/opacity while retaining continuous non-resetting motion.
+- Added widget regression assertions for the frame radius and design-system border color.
+- Local Flutter formatting/tests/analyzer and macOS visual acceptance remain pending; no PASS is claimed.
+
+---
+
 ## 2026-11-30 — Chat image-generation loader glass/neon refinement (IMPLEMENTED DIRECTLY ON MAIN; LOCAL VALIDATION PENDING)
 
 - Updated `desktop/lib/widgets/conversation_timeline.dart`: removed the black opaque frame and **Sketching it out** heading so the existing Chat glass surface remains visible.
