@@ -5,15 +5,23 @@ from typing import Any
 
 import httpx
 
+from agent.computer_use.provider_tool_turn import (
+    ProviderToolTurnContext,
+    ProviderToolTurnError,
+)
 from agent.events.event_manager import event_manager
-from agent.providers.capability_profile_service import default_capability_profile_service
-from agent.providers.intelligence import CapabilityEvidence, EvidenceSource, utc_now
-from agent.providers.credential_resolver import ProviderCredentialResolutionError, ProviderCredentialResolver
-from agent.providers.registry import ProviderRegistry as DefinitionRegistry
-from agent.router.provider_registry import get_provider
-from agent.response.pipeline import ResponsePipeline
+from agent.providers.capability_profile_service import (
+    default_capability_profile_service,
+)
+from agent.providers.credential_resolver import (
+    ProviderCredentialResolutionError,
+    ProviderCredentialResolver,
+)
 from agent.providers.http import DynamicHTTPProvider
-from agent.computer_use.provider_tool_turn import ProviderToolTurnContext, ProviderToolTurnError
+from agent.providers.intelligence import CapabilityEvidence, EvidenceSource, utc_now
+from agent.providers.registry import ProviderRegistry as DefinitionRegistry
+from agent.response.pipeline import ResponsePipeline
+from agent.router.provider_registry import get_provider
 
 
 _runtime_provider_manager = None
