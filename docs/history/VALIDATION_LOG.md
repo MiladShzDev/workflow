@@ -1,3 +1,14 @@
+## 2026-11-30 — ADR-080 CU-D Trusted Tool Consumer / Operation Coordinator
+
+Scope: `trusted_tool_consumer.py`, `operation_coordinator.py`, AgentContainer composition and `test_computer_use_trusted_tool_consumer.py`.
+
+- Regression source added for handler/schema mismatch, missing admission receipt and trusted policy resolver requirements.
+- No tests, Ruff, formatter, compileall, static/type checks, live Provider calls, Tool dispatch, Operation approval/execution, TCC or E2E were run in this source-edit session.
+- No local command result is available. **Status: NOT RUN. No PASS is claimed.**
+- Production Tool dispatch remains disabled: the default Registry is empty and RequestWorker's no-dispatch fail-closed branch remains active.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-C observation result projection (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 Added `ObservationToolResultAssembler` and AgentContainer composition. The seam projects a trusted-application AX snapshot and optional approved Operation-owned visual evidence into one correlated Provider Tool Result. It applies Request cancellation and Session revision fencing, bounded element projection and sensitive-value redaction, one-shot capture consent checks, independent local/API processing-consent checks, and a no-fan-out rule. Only opaque references and metadata are serialized; image bytes remain in the memory-only Visual Evidence Store. The result explicitly reports image processing as consented-but-not-dispatched.
