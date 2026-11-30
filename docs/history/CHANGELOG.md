@@ -1,3 +1,12 @@
+## 2026-11-30 — Diffusers audit license-file limit diagnostics
+
+- Kept the per-wheel license/notice file bound at 32; did not relax the security limit.
+- Improved the rejection message to include the bounded wheel dist-info label and observed/allowed file counts.
+- Added regression coverage for a wheel with 33 license/notice files.
+- Source commit: `b80d612b7c9b26143c5eed5ccc31dff171ace19a`; test commit: `b0e81b2d67318adcdf186deae834c7013bbf4096`. Developer-local revalidation is pending.
+
+---
+
 ## 2026-11-30 — FLUX Chat loader alignment, motion and progress correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Loader now aligns with the conversation direction (RTL right / LTR left), with no independent centering or translation offset.
