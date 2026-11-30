@@ -8571,3 +8571,10 @@ This is a composition/allowlist primitive only. It does not select Provider conf
 
 Scope: `backend/agent/computer_use/provider_tool_adapter_bindings.py`, `backend/tests/test_provider_tool_adapter_bindings.py`.
 Validation: NOT RUN by explicit request. No pytest, Ruff, formatter, compileall, static/type checks, Provider calls, Tool dispatch, Computer Use runtime, macOS/TCC or E2E were executed. No PASS is claimed. CU-B remains partial; TaskRunner/Provider transport integration and trusted dispatch remain open.
+
+## 2026-11-30 — ADR-080 CU-B Provider Tool transport declaration immutability
+
+ProviderToolTransportRequest now snapshots Provider-facing declarations as bounded canonical JSON bytes at construction. Its public declaration accessor and wire projection return fresh objects, so mutations to the caller's input, a retrieved declaration, or a previous wire payload cannot alter the transport request. Construction rejects non-JSON values, non-string object keys, non-finite numbers, excessive nesting, more than 64 declarations, and payloads above 256 KiB. Added focused regression source in backend/tests/test_provider_tool_transport_request.py.
+
+This is transport-payload integrity hardening only. It does not compose capability discovery, enable Provider transport, dispatch Tools, create Operations, authorize Actions, or access Workspace. Tests and static validation were NOT RUN by explicit request; no PASS is claimed.
+
