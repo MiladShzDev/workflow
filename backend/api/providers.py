@@ -3,8 +3,8 @@ import json
 import logging
 import uuid
 
-from fastapi import APIRouter
 import httpx
+from fastapi import APIRouter
 from pydantic import BaseModel, field_validator
 
 from agent.providers.core.webview_controller import WebViewController
@@ -75,7 +75,7 @@ async def flutter_bridge_sender(
 
             return data
 
-    except Exception as exc:
+    except (httpx.HTTPError, ValueError) as exc:
         return {
             "success": False,
             "provider": provider,
