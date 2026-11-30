@@ -2,7 +2,9 @@
 
 Product Owner approved a narrow ADR-080 amendment defining capability discovery for the reviewed OpenAI Chat Completions v1 and Ollama Chat v1 adapter pairs. Discovery input is an optional exact-model-keyed `computer_use_tool_capabilities` Provider configuration declaration in the existing v1 envelope. It is advisory/untrusted and can only narrow the trusted adapter profile and closed Tool Schema Registry. Missing declarations produce no advertised Tools; no provider/network probe, inference, model-name inference, metadata-based proof or Provider fallback is allowed. Actual Tool-call protocol acceptance is observed only on the normal Tool-enabled response and remains subject to strict decoding and Request-fenced admission.
 
-This is a documentation/contract decision only at this checkpoint. Concrete discovery adapters, AgentContainer/RequestWorker/ProviderBridge wiring and regression source are not yet implemented by this entry. No tests, Ruff, formatter, compileall, static/type checks or live Provider calls were run. Validation: NOT RUN; no PASS is claimed.
+Concrete discovery adapter source and focused regression source have now been committed: `provider_tool_discovery_adapters.py` provides exact-model configured OpenAI/Ollama adapters; `provider_tool_adapter.py` binds discovery to Provider ID plus Model ID. Test fixtures were updated. AgentContainer/RequestWorker/ProviderBridge production composition remains pending. No tests, Ruff, formatter, compileall, static/type checks or live Provider calls were run. Validation: NOT RUN; no PASS is claimed.
+
+Source commits: `9f0530565029e46be72077d4eb9e52ed06391be6`, `fd87952eabaf99f644e5b15151f67c835e1cc5bc`. Regression commits: `6afbbc0ca18575c87bec72722b190968f20df2ae`, `3781bc04bbf96457a088fae6d752abf10145b861`, `d497afb790e6fd7dae8f44fb921c89136c06a1d1`.
 
 ---
 
