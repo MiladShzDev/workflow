@@ -137,7 +137,6 @@ class TaskRunner:
             session_deadline = parse_utc(session.get("deadline_at"), "deadline_at")
         except (TypeError, ValueError):
             return {"success": False, "status": "request_session_binding_or_deadline_invalid"}
-        now = utc_now()
         if (
             session.get("status") not in {"feedback", "active", "expired"}
             or session.get("active_operation_id") is not None
@@ -180,7 +179,7 @@ class TaskRunner:
         feedback = payload["feedback"]
         try:
             if feedback.get("outcome") == "approval_rejected":
-                if session.get("status") != "active" or feedback_event.get("event_type") != "ApprovalDecided":
+                if session.get("status") not in {"active", "expired"} or feedback_event.get("event_type") != "ApprovalDecided":
                     return {"success": False, "status": "approval_rejection_session_state_mismatch"}
                 validate_approval_rejection_feedback(
                     feedback,
@@ -189,7 +188,7 @@ class TaskRunner:
                     operation_digest=payload.get("operation_digest"),
                 )
             else:
-                if session.get("status") != "feedback" or feedback_event.get("event_type") not in {"OperationVerified", "Reconciled"}:
+                if session.get("status") not in {"feedback", "expired"} or feedback_event.get("event_type") not in {"OperationVerified", "Reconciled"}:
                     return {"success": False, "status": "operation_feedback_session_state_mismatch"}
                 validate_operation_feedback(
                     feedback,
@@ -200,6 +199,7 @@ class TaskRunner:
         except (TypeError, ValueError):
             return {"success": False, "status": "resolved_feedback_invalid"}
 
+        now = utc_now()
         if now >= request_deadline or now >= session_deadline:
             # A deadline may close only an idle, unclaimed Request/Session pair.
             # Release the exact terminal Operation binding first; terminal
