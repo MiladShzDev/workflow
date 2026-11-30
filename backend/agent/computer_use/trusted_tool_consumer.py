@@ -1,0 +1,211 @@
+"""Trusted, bounded consumer for admitted ADR-080 Provider Tool Calls.
+
+Provider output is never an executable handler. A call must have a durable
+admission receipt, resolve in the immutable Backend registry, and map to an
+explicitly injected trusted handler. Unknown outcomes are non-retryable.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass
+from typing import Any, Callable, Mapping
+
+from agent.computer_use.provider_tool_admission import ProviderToolAdmission
+from agent.computer_use.provider_tool_contract import (
+    PROVIDER_TOOL_SCHEMA_VERSION,
+    ProviderToolCall,
+    ProviderToolResult,
+)
+from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
+from agent.computer_use.session_store import ComputerUseSessionStore
+from agent.core.request_state import RequestStateManager
+
+
+class TrustedToolConsumerError(ValueError):
+    """A Tool Call cannot cross the trusted consumer boundary."""
+
+
+@dataclass(frozen=True, slots=True)
+class TrustedToolHandlerResult:
+    result: Mapping[str, Any]
+    evidence_refs: tuple[str, ...] = ()
+    operation_id: str | None = None
+
+
+ToolHandler = Callable[[ProviderToolCall, Mapping[str, Any]], TrustedToolHandlerResult]
+
+
+class TrustedProviderToolConsumer:
+    """Dispatch only explicitly registered trusted handlers for admitted calls."""
+
+    def __init__(
+        self,
+        *,
+        request_state_manager: RequestStateManager,
+        session_store: ComputerUseSessionStore,
+        schema_registry: ProviderToolSchemaRegistry,
+        handlers: Mapping[str, ToolHandler] | None = None,
+    ) -> None:
+        if not isinstance(request_state_manager, RequestStateManager):
+            raise TypeError("request_state_manager must be a RequestStateManager")
+        if not isinstance(session_store, ComputerUseSessionStore):
+            raise TypeError("session_store must be a ComputerUseSessionStore")
+        if not isinstance(schema_registry, ProviderToolSchemaRegistry):
+            raise TypeError("schema_registry must be a ProviderToolSchemaRegistry")
+        supplied = dict(handlers or {})
+        if any(
+            not isinstance(name, str)
+            or not callable(handler)
+            or name not in {item["name"] for item in schema_registry.advertised_tools()}
+            for name, handler in supplied.items()
+        ):
+            raise ValueError("Every trusted handler must match a registered Tool schema")
+        self._requests = request_state_manager
+        self._sessions = session_store
+        self._registry = schema_registry
+        self._handlers = dict(supplied)
+
+    def consume(
+        self,
+        *,
+        call: ProviderToolCall,
+        admission: ProviderToolAdmission,
+    ) -> ProviderToolResult:
+        if not isinstance(call, ProviderToolCall) or not isinstance(admission, ProviderToolAdmission):
+            raise TypeError("A validated call and durable admission receipt are required")
+        if (
+            admission.session_id != call.session_id
+            or admission.tool_call_id != call.tool_call_id
+            or admission.call_sha256 != hashlib.sha256(
+                json.dumps(call.to_dict(), ensure_ascii=False, sort_keys=True,
+                           separators=(",", ":"), allow_nan=False).encode("utf-8")
+            ).hexdigest()
+        ):
+            raise TrustedToolConsumerError("Tool Call and durable admission receipt mismatch")
+        try:
+            self._registry.validate_call(call)
+            handler = self._handlers.get(call.tool_name)
+            if handler is None:
+                raise TrustedToolConsumerError("No trusted handler is registered for this Tool")
+            session = self._sessions.get(call.session_id)
+            binding = self._binding(session, call)
+            request_state = self._requests.get(binding["request_id"])
+            if (
+                not isinstance(request_state, dict)
+                or request_state.get("computer_use_enabled") is not True
+                or request_state.get("status") not in {"running", "awaiting_computer_use"}
+            ):
+                raise TrustedToolConsumerError("Owning Request is not active")
+            outcome = handler(call, session)
+            if not isinstance(outcome, TrustedToolHandlerResult):
+                raise TrustedToolConsumerError("Trusted handler returned an invalid result")
+            result_payload = {
+                "schema_version": PROVIDER_TOOL_SCHEMA_VERSION,
+                "session_id": call.session_id,
+                "iteration_id": call.iteration_id,
+                "provider_interaction_id": call.provider_interaction_id,
+                "tool_call_id": call.tool_call_id,
+                "status": "succeeded",
+                "result": dict(outcome.result),
+                "evidence_refs": list(outcome.evidence_refs),
+                "operation_id": outcome.operation_id,
+                "retryable": False,
+                "requires_reconciliation": False,
+            }
+            # Validate the complete result before the durable ToolCallCompleted event.
+            result = ProviderToolResult.from_untrusted(result_payload)
+            self._record_terminal_event(
+                call, binding, "ToolCallCompleted",
+                f"tool-call-completed:{call.tool_call_id}",
+            )
+            return result
+        except TrustedToolConsumerError:
+            self._reject_if_still_active(call)
+            return self._result(call, "rejected", {"error_code": "trusted_tool_unavailable"})
+        except (TypeError, ValueError, RuntimeError):
+            self._reject_if_still_active(call)
+            return self._result(call, "rejected", {"error_code": "tool_call_rejected"})
+        except Exception:
+            # An unexpected handler failure may have occurred after a read/capture
+            # boundary began. Never invite automatic replay of an uncertain outcome.
+            return self._result(
+                call, "unknown", {"error_code": "tool_outcome_unknown"},
+                retryable=False, reconciliation=True,
+            )
+
+    def _reject_if_still_active(self, call: ProviderToolCall) -> None:
+        try:
+            session = self._sessions.get(call.session_id)
+            binding = self._binding(session, call)
+            self._record_terminal_event(
+                call, binding, "ToolCallRejected",
+                f"tool-call-rejected:{call.tool_call_id}",
+            )
+        except (TypeError, ValueError, RuntimeError):
+            return
+
+    def _record_terminal_event(
+        self, call: ProviderToolCall, binding: dict[str, str],
+        event_type: str, idempotency_key: str,
+    ) -> None:
+        def transition(_request: dict[str, Any]) -> dict[str, Any]:
+            current = self._sessions.get(call.session_id)
+            self._binding(current, call)
+            self._sessions.record_event(
+                call.session_id,
+                expected_revision=current["revision"],
+                event_type=event_type,
+                payload={
+                    "iteration_id": call.iteration_id,
+                    "provider_interaction_id": call.provider_interaction_id,
+                    "tool_call_id": call.tool_call_id,
+                },
+                idempotency_key=idempotency_key,
+            )
+            return self._sessions.get(call.session_id)
+        self._requests.run_computer_use_session_transition(
+            binding["request_id"], session_binding=binding, transition=transition,
+        )
+
+    @staticmethod
+    def _binding(session: Any, call: ProviderToolCall) -> dict[str, str]:
+        if (
+            not isinstance(session, dict)
+            or session.get("session_id") != call.session_id
+            or session.get("status") != "active"
+            or session.get("cancellation_state") != "not_cancelled"
+            or session.get("active_iteration_id") != call.iteration_id
+            or session.get("active_provider_interaction_id") != call.provider_interaction_id
+            or session.get("active_tool_call_id") != call.tool_call_id
+        ):
+            raise TrustedToolConsumerError("Tool Call no longer owns the active Session slot")
+        binding = {
+            "request_id": session.get("request_id"),
+            "conversation_id": session.get("conversation_id"),
+            "provider_id": session.get("provider_id"),
+            "model_id": session.get("model_id"),
+            "provider_fingerprint": session.get("provider_fingerprint"),
+        }
+        if any(not isinstance(value, str) or not value.strip() for value in binding.values()):
+            raise TrustedToolConsumerError("Session identity binding is incomplete")
+        return binding
+
+    @staticmethod
+    def _result(
+        call: ProviderToolCall, status: str, result: dict[str, Any],
+        *, retryable: bool = False, reconciliation: bool = False,
+    ) -> ProviderToolResult:
+        return ProviderToolResult.from_untrusted({
+            "schema_version": PROVIDER_TOOL_SCHEMA_VERSION,
+            "session_id": call.session_id,
+            "iteration_id": call.iteration_id,
+            "provider_interaction_id": call.provider_interaction_id,
+            "tool_call_id": call.tool_call_id,
+            "status": status,
+            "result": result,
+            "evidence_refs": [],
+            "operation_id": None,
+            "retryable": retryable,
+            "requires_reconciliation": reconciliation,
+        })
