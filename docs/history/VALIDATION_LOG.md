@@ -6606,3 +6606,18 @@ The previously supplied focused unittest result (58 tests passed), targeted comp
 **Boundary:** this validation does not establish an admitted signed Diffusers release, actual package download, offline installation, Registry publication, or end-to-end inference. Those remain separate acceptance requirements.
 
 Evidence provenance: exact Ruff command and output supplied by the developer; the assistant did not execute the local command.
+
+
+## 2026-11-30 — Stage-A classifier Ruff cleanup (REVALIDATION PENDING)
+
+Developer-reported commands from the pre-cleanup checkout (run from `backend/`):
+
+```bash
+pytest -q tests/test_provider_first_semantic_routing.py
+ruff check agent/semantic/nlu.py tests/test_provider_first_semantic_routing.py
+python -m compileall -q agent/semantic/nlu.py tests/test_provider_first_semantic_routing.py
+cd ..
+git diff --check
+```
+
+Results: pytest **5 passed, 2 subtests passed, 1 non-failing AnyIO/PytestRemovedIn10Warning**; Ruff **FAILED with 12 findings**; compileall and `git diff --check` emitted no diagnostics. The findings prompted targeted cleanup in source commit `6c9410a29a86f6deefc154448f665f2256e00f53` and test commit `1e9218630d841e21b75959f62a35b53d267290e0`. These commits are on the current `main` ancestry. The reported pytest/compileall/diff-check results predate those edits; all four commands must be rerun on current HEAD. **Post-cleanup validation: NOT RUN / NOT VERIFIED.**
