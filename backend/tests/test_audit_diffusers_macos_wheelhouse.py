@@ -5,8 +5,8 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 from types import SimpleNamespace
+from unittest.mock import patch
 from zipfile import ZipFile
 
 from scripts.audit_diffusers_macos_wheelhouse import (
