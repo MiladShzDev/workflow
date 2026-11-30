@@ -1473,7 +1473,7 @@ class RuntimeManifestV2Installer:
         timeout_seconds: int,
         cancelled: Callable[[], bool] | None,
     ) -> None:
-        """Run one bounded MLX-LM provisioning command using the shared process guard."""
+        """Run one bounded Diffusers provisioning command using the shared process guard."""
         try:
             RuntimeManifestV2Installer._run_openvino_command(
                 command,
