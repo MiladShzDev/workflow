@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-B capability-discovery contract amendment (APPROVED; IMPLEMENTATION PENDING)
+
+Product Owner approved a narrow ADR-080 amendment defining capability discovery for the reviewed OpenAI Chat Completions v1 and Ollama Chat v1 adapter pairs. Discovery input is an optional exact-model-keyed `computer_use_tool_capabilities` Provider configuration declaration in the existing v1 envelope. It is advisory/untrusted and can only narrow the trusted adapter profile and closed Tool Schema Registry. Missing declarations produce no advertised Tools; no provider/network probe, inference, model-name inference, metadata-based proof or Provider fallback is allowed. Actual Tool-call protocol acceptance is observed only on the normal Tool-enabled response and remains subject to strict decoding and Request-fenced admission.
+
+This is a documentation/contract decision only at this checkpoint. Concrete discovery adapters, AgentContainer/RequestWorker/ProviderBridge wiring and regression source are not yet implemented by this entry. No tests, Ruff, formatter, compileall, static/type checks or live Provider calls were run. Validation: NOT RUN; no PASS is claimed.
+
+---
+
 ## 2026-11-30 — Safe classifier rejection reason codes (LOCAL VALIDATION PENDING)
 
 Added allow-listed reason codes to classifier rejection exceptions; arbitrary provider response text is not propagated. Regression verifies the `classification_markers_missing` reason is surfaced safely.
