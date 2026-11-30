@@ -251,8 +251,13 @@ class TaskRunner:
                 already_queued=True,
             )
         except Exception:
-            self.request_manager.clear_computer_use_feedback_preparation(
-                request_id, operation_id=operation_id,
+            # Submission may have crossed the queue-acceptance boundary before
+            # raising. Keep the durable claim: clearing it here could replay the
+            # same feedback into a second Provider turn after an ambiguous outcome.
+            self._logger.exception(
+                "Computer Use feedback submission outcome is uncertain request_id=%s operation_id=%s",
+                request_id,
+                operation_id,
             )
             raise
         if not submitted:
