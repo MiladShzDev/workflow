@@ -97,6 +97,12 @@ For implementation tracking, CU-A's defined code scope is Session domain/model, 
 
 ---
 
+## 2026-11-30 — ADR-080 CU-B fail-closed admitted Tool Call lifecycle (SOURCE + REGRESSION CODE COMMITTED; VALIDATION NOT RUN)
+
+When a decoded Provider Tool Call is durably admitted but no trusted dispatcher is registered, ExecutionEngine preserves the typed admission receipt for RequestWorker. RequestWorker checks exact Session/iteration/interaction/Tool Call binding, records `ToolCallRejected` under the Request fence, then closes the interaction and iteration. The Request fails with `computer_use_tool_dispatch_unavailable`; no raw arguments are copied into its durable response and no Operation/Action/Workspace execution occurs. Regression source added; validation NOT RUN.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B production Provider-turn composition (SOURCE + REGRESSION CODE COMMITTED; VALIDATION NOT RUN)
 
 AgentContainer composes exact-model OpenAI/Ollama discovery adapters, the trusted capability profile and Session negotiation service, the closed request/response adapter registry and Request-fenced Tool admission. RequestWorker prepares a Session/iteration/interaction-bound turn context before dispatch; ExecutionEngine passes it to ProviderBridge for typed request projection, strict response decoding and admission. The production Tool Schema Registry remains intentionally empty, so no Tool is advertised or sent. No dispatch, Operation/Action authority, Workspace access or feedback loop is added. Regression source was updated; tests and static validation were NOT RUN.
