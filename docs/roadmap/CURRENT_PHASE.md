@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-B Provider response decoding slice (SOURCE + REGRESSION CODE COMMITTED; VALIDATION PENDING)
+
+Added strict OpenAI Chat Completions and Ollama Chat response decoders plus an admission-only response ingress. Provider wire calls are normalized into Contract v1 envelopes with Backend-owned correlation IDs and idempotency; malformed JSON, duplicate keys and parallel Tool calls fail closed. The ingress requires adapter/capability identity equality and delegates to Request-bound Session admission. It does not dispatch. TaskRunner transport integration and trusted dispatch remain open. No tests or static/compile validation were run by request.
+
+Commits: `04d189c6ab7628b771ab58868d56bfbb2994ed5b`, `535f0d266cbe83bc0ec089a2ab45709277619571`, `5d43da9ea584af0be1c01e9cd45ef891df198618`, `aaa2a83e954c74882012613e02725e0cb940007f`, `609e99fd9711c940f22034dfb657a6fe62979641`, `a0f6e38469d0c7c279dc906b6f1409d88c464eba`.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B Request-bound admission slice (SOURCE + REGRESSION CODE COMMITTED; VALIDATION PENDING)
 
 Implemented the Request-level admission fence for Provider Tool Calls. RequestStateManager serializes durable Session admission against cancellation and validates active Request status, deadline and exact Request/Session identity. Added a composition service and focused regression source. This slice is admission-only; it does not dispatch Tools or create Operations/Actions.
