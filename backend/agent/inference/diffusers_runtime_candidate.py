@@ -1,4 +1,4 @@
-"""Exact, non-installable candidate identity for an acquired Diffusers wheelhouse."""
+"""Exact, non-installable identity for a reviewed or acquired Diffusers wheelhouse."""
 from __future__ import annotations
 
 import hashlib
