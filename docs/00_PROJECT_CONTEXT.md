@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-B source implementation status (VALIDATION NOT RUN)
+
+CU-B's normative scope in sections 7.1 and 10.1 of `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md` is now source-implemented on `main`: exact-model OpenAI Chat Completions v1 / Ollama Chat v1 configured discovery; trusted Chat-specialty and Provider/Model/fingerprint profile resolution; Request-fenced Session-bound capability negotiation; typed Provider turn context through RequestWorker → ExecutionEngine → ProviderBridge; strict paired request projection/response decoding; durable Request-bound Tool Call admission; and fail-closed rejection/turn closure when no trusted dispatcher is composed. The default Tool Schema Registry remains empty by design, so no Tool is advertised or sent. This does not implement dispatch, Operation coordination, Action authorization, Workspace access, or feedback/replanning; those are separate ADR-080 boundaries and must not be implied by CU-B.
+
+Regression source exists for the implemented slices. By explicit instruction, no tests, static checks, formatter, compileall, live Provider calls, real Computer Use operation, or E2E were executed. Validation remains NOT RUN; no PASS is claimed. The next architectural slice is CU-C Observation Integration, not an implicit expansion of CU-B into Operation dispatch.
+
+---
+
 ## 2026-11-30 — Stage-A classifier rejection diagnostics
 
 Admission exceptions now include a bounded allow-listed reason code (never provider-controlled free text), such as `classification_markers_missing`, `intent_class_invalid`, or `confidence_out_of_range`. This improves diagnosis without weakening fail-closed validation.
