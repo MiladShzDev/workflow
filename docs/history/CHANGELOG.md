@@ -1,3 +1,14 @@
+## 2026-11-30 — ADR-080 CU-B Request-bound Provider Tool admission
+
+- Added a RequestStateManager admission callback that holds the Request cancellation lock across durable Session Tool-call admission.
+- Added `provider_tool_request_admission.py` to bind Request, Conversation, Provider, Model, Provider fingerprint and deadline to the durable Session before delegating to Session CAS admission.
+- Added regression source for successful admission and rejection of terminal/cancelled Requests and Request/Session identity drift.
+- This does not dispatch Tools or create Operations/Actions. Concrete Provider adapters and TaskRunner response integration and dispatch remain open.
+- Tests, static checks, formatting and compilation were not run by request; no validation PASS is claimed.
+- Commits: `d3ae2ada23baae2b2d8fad055bfeade715c2d778`, `442a540869d7f02f3701d9ea6700d10421768c56`, `1da0245e3943364837854377e2c493d7f090fee6`.
+
+---
+
 ## 2026-11-30 — Chat image-generation loader glass/neon refinement (IMPLEMENTED DIRECTLY ON MAIN; LOCAL VALIDATION PENDING)
 
 - Updated `desktop/lib/widgets/conversation_timeline.dart`: removed the black opaque frame and **Sketching it out** heading so the existing Chat glass surface remains visible.
