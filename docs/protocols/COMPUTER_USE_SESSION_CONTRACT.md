@@ -1,3 +1,9 @@
+### CU-E clarification — startup recovery cannot bypass feedback-claim validation (2026-11-30)
+
+Startup recovery MUST pass every candidate durable feedback event to `TaskRunner.resume_computer_use_feedback`, even when the persisted Request already contains the same `computer_use_feedback_operation_id`. The startup scanner MUST NOT increment `already_dispatched` or skip the resume path based only on Operation ID. The central resume path is the sole authority for checking the exact validated feedback digest, `computer_use_feedback_state=queued`, and Request status `queued` or `running`. A mismatch MUST be counted as rejected/fail-closed and MUST NOT trigger another Provider submission. This preserves the at-most-once policy and does not claim exactly-once delivery.
+
+Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Validation NOT RUN by explicit request.
+
 ### CU-E clarification — exact duplicate feedback-dispatch claim (2026-11-30)
 
 When `prepare_computer_use_feedback` refuses a claim because another dispatch may have won the race, TaskRunner MUST re-read the Request and classify the result as `already_dispatched` only if all of the following match: the exact Operation ID, the validated durable feedback digest, `computer_use_feedback_state=queued`, and Request status in `queued` or `running`. A matching Operation ID with a different/missing digest, another feedback state, or an incompatible Request status MUST fail closed with `feedback_dispatch_claim_mismatch`. It MUST NOT submit a second Provider turn. This tightens duplicate-claim identity only; ambiguous queue submission remains at-most-once/fail-closed and is not an exactly-once guarantee.
