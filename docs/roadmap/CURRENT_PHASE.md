@@ -180,6 +180,6 @@ Validation: NOT RUN by explicit request. No pytest, Ruff, formatter, compileall,
 
 Added ProviderToolDiscoveryAdapterRegistry and ProviderToolCapabilityNegotiationService. The service composes the trusted profile resolver, the reviewed request/response transport catalogue, an injected discovery adapter, the Backend Tool Schema Registry and the durable Session Store. It re-reads the Session after asynchronous discovery and rejects stale revision/destination results. This is an in-memory descriptive lease only; no concrete remote discovery adapter or production RequestWorker/ProviderBridge wiring is added. No Tool dispatch, Operation/Action authorization or Workspace access occurs.
 
-Source commits: 121b1bf0dba30fba9981e85c85b34935a91f61fc, 333a4b87981250cb9b5150c77f55607332d0c2ae, d8d4243fcad1c4b4d19cff232c608b4e4beb21bc. Regression source commit: 46af5150540fc9431a63cd043de1074d11ae8f6d. Validation: NOT RUN by explicit request; no PASS is claimed. CU-B remains partial.
+Source commits: 121b1bf0dba30fba9981e85c85b34935a91f61fc, 333a4b87981250cb9b5150c77f55607332d0c2ae, d8d4243fcad1c4b4d19cff232c608b4e4beb21bc, caf1c19a5c766eba9dd08bd1b3b3b1ab28f4bf0d. Regression source commit: 46af5150540fc9431a63cd043de1074d11ae8f6d. Validation: NOT RUN by explicit request; no PASS is claimed. CU-B remains partial.
 
 ---
