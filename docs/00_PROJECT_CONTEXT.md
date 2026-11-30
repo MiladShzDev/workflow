@@ -1,6 +1,6 @@
 ## 2026-11-30 — ADR-080 CU-E feedback continuation iteration-budget fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
-Before releasing the exact terminal Operation scope or claiming a Provider feedback continuation, TaskRunner now verifies the Session resource budget matches the canonical policy and checks that another Iteration is available. At 20/20, the Request is terminalized as failed with `computer_use_iteration_budget_exhausted`; malformed budget state fails closed without scope release or dispatch. The final permitted iteration (19/20 before increment) remains eligible. No Provider continuation is queued beyond the Session budget.
+On the non-expired feedback-continuation path, before releasing the exact terminal Operation scope or claiming/queuing Provider work, TaskRunner verifies that the Session resource budget matches the canonical policy and that another Iteration is available. At 20/20, the Request is terminalized as failed with `computer_use_iteration_budget_exhausted`; malformed budget state fails closed without scope release or dispatch. The final permitted iteration (19/20 before increment) remains eligible. Deadline terminalization follows its separate verified-feedback path. No Provider continuation is queued beyond the Session budget.
 
 Regression source covers exhausted budget, malformed budget and the last permitted iteration. Tests and static validation NOT RUN by explicit instruction; CU-E remains PARTIAL. No PASS is claimed.
 
