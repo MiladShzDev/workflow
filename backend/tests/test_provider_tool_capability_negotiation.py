@@ -24,6 +24,32 @@ class _SessionStore:
         return dict(self.session)
 
 
+class _RequestStateManager:
+    def __init__(self, request_state):
+        self.request_state = dict(request_state)
+
+    def run_computer_use_session_transition(
+        self, request_id, *, session_binding, transition,
+    ):
+        state = self.request_state
+        if (
+            state.get("request_id") != request_id
+            or state.get("status") not in {"running", "awaiting_computer_use"}
+            or state.get("computer_use_enabled") is not True
+        ):
+            raise RuntimeError("request is not eligible")
+        expected = {
+            "request_id": state.get("request_id"),
+            "conversation_id": state.get("conversation_id"),
+            "provider_id": state.get("computer_use_provider_id"),
+            "model_id": state.get("computer_use_model_id"),
+            "provider_fingerprint": state.get("computer_use_provider_fingerprint"),
+        }
+        if expected != session_binding:
+            raise RuntimeError("request binding mismatch")
+        return transition(dict(state))
+
+
 class _ProfileResolver:
     def __init__(self, profile):
         self.profile = profile
@@ -40,9 +66,14 @@ class _ProfileResolver:
 class _DiscoveryAdapter:
     adapter_id = "openai_chat_completions_v1"
 
-    def __init__(self, store=None, *, mutate_revision=False, declaration=None):
+    def __init__(
+        self, store=None, *, mutate_revision=False, request_state_manager=None,
+        cancel_request=False, declaration=None,
+    ):
         self.store = store
         self.mutate_revision = mutate_revision
+        self.request_state_manager = request_state_manager
+        self.cancel_request = cancel_request
         self.declaration = declaration or {"schema_version": "1.0", "tools": []}
 
     async def discover_tool_capabilities(self, *, model_id):
@@ -50,12 +81,16 @@ class _DiscoveryAdapter:
             raise AssertionError("unexpected model")
         if self.mutate_revision:
             self.store.session["revision"] += 1
+        if self.cancel_request:
+            self.request_state_manager.request_state["status"] = "cancelled"
         return self.declaration
 
 
 def _session():
     return {
         "session_id": "a" * 32,
+        "request_id": "request-1",
+        "conversation_id": "conversation-1",
         "revision": 4,
         "provider_id": "provider_api",
         "model_id": "model-v1",
@@ -77,12 +112,24 @@ def _profile():
 
 
 class ProviderToolCapabilityNegotiationServiceTests(unittest.IsolatedAsyncioTestCase):
-    def _service(self, store, adapter):
+    def _request_state(self):
+        return _RequestStateManager({
+            "request_id": "request-1",
+            "conversation_id": "conversation-1",
+            "computer_use_provider_id": "provider_api",
+            "computer_use_model_id": "model-v1",
+            "computer_use_provider_fingerprint": "b" * 64,
+            "computer_use_enabled": True,
+            "status": "running",
+        })
+
+    def _service(self, store, adapter, request_state_manager=None):
         return ProviderToolCapabilityNegotiationService(
             session_store=store,
             profile_resolver=_ProfileResolver(_profile()),
             adapter_registry=ProviderToolDiscoveryAdapterRegistry((adapter,)),
             tool_registry=ProviderToolSchemaRegistry(),
+            request_state_manager=request_state_manager or self._request_state(),
         )
 
     async def test_returns_lease_bound_to_current_session_revision(self):
@@ -110,10 +157,24 @@ class ProviderToolCapabilityNegotiationServiceTests(unittest.IsolatedAsyncioTest
             profile_resolver=_ProfileResolver(_profile()),
             adapter_registry=ProviderToolDiscoveryAdapterRegistry(),
             tool_registry=ProviderToolSchemaRegistry(),
+            request_state_manager=self._request_state(),
         )
 
         with self.assertRaises(ProviderToolCapabilityNegotiationError):
             await service.negotiate("a" * 32)
+
+
+    async def test_rejects_request_cancelled_during_async_discovery(self):
+        store = _SessionStore(_session())
+        request_state = self._request_state()
+        adapter = _DiscoveryAdapter(
+            store,
+            request_state_manager=request_state,
+            cancel_request=True,
+        )
+
+        with self.assertRaises(ProviderToolCapabilityNegotiationError):
+            await self._service(store, adapter, request_state).negotiate("a" * 32)
 
     async def test_invalid_provider_declaration_fails_closed(self):
         store = _SessionStore(_session())
