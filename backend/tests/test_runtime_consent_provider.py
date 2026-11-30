@@ -199,11 +199,6 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                 ) as diffusers_resolver,
                 patch.object(
                     provider,
-                    "_resolve_diffusers_direct_review",
-                    new=AsyncMock(return_value=None),
-                ) as diffusers_resolver,
-                patch.object(
-                    provider,
                     "_resolve_openvino_direct_review",
                     new=AsyncMock(return_value=None),
                 ) as openvino_resolver,
@@ -222,7 +217,6 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
 
             signed_resolver.assert_called_once_with()
             diffusers_resolver.assert_awaited_once_with()
-            diffusers_resolver.assert_awaited_once_with()
             openvino_resolver.assert_not_awaited()
             mlx_resolver.assert_not_awaited()
             llama_resolver.assert_not_awaited()
@@ -238,6 +232,11 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
 
         async def exercise():
             with (
+                patch.object(
+                    provider,
+                    "_resolve_diffusers_direct_review",
+                    new=AsyncMock(return_value=None),
+                ) as diffusers_resolver,
                 patch.object(
                     provider,
                     "_resolve_reviews",
@@ -263,6 +262,7 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
             ):
                 reviews = await provider.list_reviews_for_runtime("diffusers")
 
+            diffusers_resolver.assert_awaited_once_with()
             openvino_resolver.assert_not_awaited()
             mlx_resolver.assert_not_awaited()
             llama_resolver.assert_not_awaited()
