@@ -1,6 +1,6 @@
 ## 2026-11-30 — Diffusers macOS Desktop review target (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
-- Fixed the Desktop standalone Diffusers review gate, which previously admitted only Linux x86_64 CUDA despite Backend support for Apple Silicon Metal.
+- Fixed both Desktop host-target gates: the standalone Diffusers review affordance and the post-review signed-candidate filter, which previously admitted only Linux x86_64 CUDA despite Backend support for Apple Silicon Metal.
 - Centralized exact target eligibility and now admit Linux x86_64 CUDA plus macOS arm64 Metal; Intel macOS, CPU fallback, Linux CPU, Windows and malformed targets remain rejected.
 - Added policy regression tests for positive and negative host tuples.
 - Commits: `dc75f64d145f55443f806621885af6d2e456b0a7`, `08f87fd0451735c1a21d710e42ded1df7c50fec3`, `e8a848b4f402e9240e12afd843affcb0355cb29e`.
