@@ -138,15 +138,14 @@ class TaskRunner:
         except (TypeError, ValueError):
             return {"success": False, "status": "request_session_binding_or_deadline_invalid"}
         now = utc_now()
-        if now >= request_deadline or now >= session_deadline:
-            return {"success": False, "status": "feedback_deadline_elapsed"}
         if (
-            session.get("status") not in {"feedback", "active"}
+            session.get("status") not in {"feedback", "active", "expired"}
             or session.get("active_operation_id") is not None
             or session.get("active_iteration_id") is not None
             or session.get("active_provider_interaction_id") is not None
             or session.get("active_tool_call_id") is not None
             or session.get("cancellation_state") != "not_cancelled"
+            or state.get("computer_use_execution_admitted") is True
             or state.get("provider") != session.get("provider_id")
             or state.get("computer_use_provider_id") != session.get("provider_id")
             or state.get("computer_use_model_id") != session.get("model_id")
@@ -155,6 +154,27 @@ class TaskRunner:
             or state.get("computer_use_operation_id") not in (None, operation_id)
         ):
             return {"success": False, "status": "feedback_binding_or_lifecycle_mismatch"}
+        if now >= request_deadline or now >= session_deadline:
+            # A deadline may close only an idle, unclaimed Request/Session pair.
+            # Release the exact terminal Operation binding first; terminal
+            # Request cleanup then reconciles the Session without replaying it.
+            if not self.request_manager.release_operation_scope(request_id, operation_id):
+                return {"success": False, "status": "feedback_operation_scope_release_rejected"}
+            if not self.request_manager.set_response(
+                request_id,
+                {
+                    "success": False,
+                    "status": "failed",
+                    "reason": "computer_use_feedback_deadline_elapsed",
+                },
+            ):
+                return {"success": False, "status": "feedback_deadline_terminalization_rejected"}
+            self._logger.info(
+                "Computer Use feedback deadline elapsed; Request terminalized request_id=%s operation_id=%s",
+                request_id,
+                operation_id,
+            )
+            return {"success": False, "status": "feedback_deadline_elapsed", "request_terminalized": True}
 
         feedback_event = None
         for event in reversed(store.list_events(session["session_id"])):
