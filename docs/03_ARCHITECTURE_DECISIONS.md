@@ -1,3 +1,15 @@
+## ADR-080 amendment — exact feedback-dispatch claim identity (2026-11-30)
+
+**Decision:** A concurrent duplicate feedback-dispatch attempt may be classified as already dispatched only when the durable Request claim matches the exact Operation ID and validated feedback digest, carries `computer_use_feedback_state=queued`, and the Request lifecycle is `queued` or `running`. An Operation-ID-only match is not sufficient.
+
+**Context:** TaskRunner previously treated any persisted claim with the same Operation ID as proof of successful dispatch, even if its digest or lifecycle metadata disagreed with the durable Session feedback event.
+
+**Rationale:** Bind the at-most-once acknowledgement to the complete durable feedback identity and an admissible dispatch lifecycle. Fail closed on inconsistent claims without attempting a second Provider submission.
+
+**Consequences:** Exact concurrent duplicates remain idempotent. Same-Operation claims with a different digest or invalid state return `feedback_dispatch_claim_mismatch`. This does not resolve ambiguous queue acceptance or claim exactly-once Provider execution.
+
+**Status:** Source and regression code committed; validation NOT RUN by explicit request. CU-E remains PARTIAL.
+
 ## ADR-080 amendment — terminal expired Session feedback closure (2026-11-30)
 
 **Decision:** A Session already marked `expired` may participate in Request expiry closure only when the exact durable Operation feedback event is present and its typed projection/digest validates. Deadline time is sampled after validation.
