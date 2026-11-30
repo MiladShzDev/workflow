@@ -672,6 +672,11 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
         and request_state.get("computer_use_operation_id") == operation_id
     )
     if (
+        request_state.get("computer_use_enabled") is True
+        and request_state.get("computer_use_operation_id") not in (None, operation_id)
+    ):
+        return {"success": False, "status": "computer_use_operation_scope_mismatch"}
+    if (
         not task_session_operation
         and request_state.get("computer_use_enabled") is True
         and request_state.get("computer_use_operation_id") is None
