@@ -1,3 +1,17 @@
+## 2026-11-30 — Audit report target-field collision corrected; focused validation PASS
+
+The audit implementation no longer reuses the target-host metadata variable as a wheel extraction output stream. The regression suite now checks that the target tuple serialized into `supply-chain-audit.json` exactly matches the audit function's returned target metadata.
+
+Developer-reported local macOS validation:
+- Focused audit + preparation unittest modules: **29 passed**.
+- Targeted Ruff: **PASS** (`All checks passed!`).
+- Targeted `compileall`: completed without diagnostics.
+- `git diff --check`: completed without diagnostics.
+
+Source commit: `99556bcd13ddad383e6788b3080a787f199432ec`. Regression test commit: `163068726609f8ea8372deac0b4b456e9ab11eff`.
+
+This does not change the release gate: native dependency closure, human license/notice review, publisher provenance, signed manifest/trust configuration, offline installation and actual CogVideoX MPS inference remain unverified. The wheelhouse is not thereby installable or release-approved.
+
 ## 2026-11-30 — Diffusers wheelhouse audit host/marker binding (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 The macOS arm64 / CPython 3.14 wheelhouse audit now verifies that the audit process itself is running on the exact target host recorded by the builder report: Darwin, arm64, CPython 3.14.6+, and macOS 15+. It rejects a report whose target OS, architecture, Python implementation/minor/full version or macOS version differs from the actual audit process. This is required because wheel-tag selection and PEP 508 environment-marker evaluation use the running interpreter; a caller-supplied target JSON alone must not be treated as proof of the marker environment.
