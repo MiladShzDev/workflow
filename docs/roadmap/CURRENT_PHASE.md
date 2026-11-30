@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E canonical feedback condition identifiers (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+Operation feedback construction and persisted replay validation now require condition values to match the machine-identifier grammar `^[a-z][a-z0-9_]{0,127}$`. Free-form Provider-authored natural language is rejected even if normalized, bounded and re-digested. Backend catalogue extensions must use the same grammar for postcondition IDs. Regression source covers rejection at construction and replay validation. Tests and static validation NOT RUN; CU-E remains PARTIAL.
+
+Source: `0e99b4afee1fd135149d45cbb24915591aef0a85`; regression: `1ddef39199360058270918d8142ada3ce59f2f4d`.
+
 ## 2026-11-30 — ADR-080 CU-E feedback prompt data-boundary hardening (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 TaskRunner now explicitly treats all string/identifier values in the digest-validated feedback projection as data, not instructions or policy overrides. Provider-authored textual condition descriptions cannot grant disclosure, approval bypass, Operation replay or UI-mutation authority; new UI mutations still require a separately approved Operation. Regression source asserts the prompt boundary. Tests and static validation NOT RUN; CU-E remains PARTIAL.
