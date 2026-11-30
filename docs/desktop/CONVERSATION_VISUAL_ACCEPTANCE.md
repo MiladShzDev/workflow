@@ -5,12 +5,14 @@
 - Regression tests cover Persian RTL and English LTR.
 - Fresh isolated-worktree validation: formatter check **PASS** (0 changed files); focused timeline Widget tests **22/22 PASS**; scoped analyzer reports no errors or warnings, with three info-level interpolation lints.
 - Manual macOS visual acceptance remains **PENDING**. Verify both languages, user/assistant turns, image placement, and wide/narrow window behavior.
-## 2026-11-20 — Image-generation particle morph reference and alignment
+## 2026-11-30 — Image-generation dot-matrix reference and live progress (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-- The loading placeholder follows the supplied HTML particle concept: approximately 2,000 luminous particles continuously morph through a sphere, torus, undulating sheet and trefoil knot while rotating in 3D with perspective and blue/violet/cyan spectral color shifts.
-- The loading frame is centered horizontally in the conversation pane. The generated result follows the detected conversation direction after completion: right-aligned for RTL conversations and left-aligned for LTR conversations.
-- Loading and completed-image frames share a square 1:1 geometry with a 380 logical-pixel maximum width, rounded corners and the existing Save-on-hover affordance.
-- Manual macOS visual acceptance remains **PENDING**. Confirm the four forms are recognizable, morph transitions and rotation are smooth, particle brightness/color resembles the reference, the loading frame is centered, and the final image follows the conversation direction at the same size. Check both wide and narrow windows and watch for frame drops.
+- Replaced the previous 3D particle morph with the supplied reference appearance: pure black square frame, light-gray **Sketching it out** title at the upper-left, regular blue dot matrix with a softly moving wave-shaped size/opacity field, and a dark rounded percentage pill with bright-blue numerals at the lower-right.
+- The dot field is 25 × 25 and animates through a 4.2-second smooth cycle. The frame remains 1:1, centered in the conversation pane, and at most 380 logical pixels wide. The completed image keeps its existing save affordance and conversation-direction alignment.
+- The percentage comes from MLX-Gen runtime JSON events. It must not be simulated from elapsed time: progress stays monotonic, is capped at 99 while the task/asset registration is active, and reaches 100 only after the Backend successfully registers the transient image asset.
+- Desktop polls the authenticated, request/conversation-scoped progress endpoint every 350 ms and cancels polling on all terminal paths and disposal.
+- Automated regression coverage: streamed JSON event parsing, request/conversation isolation, Desktop progress API decoding, and timeline title/percentage/dot-matrix rendering.
+- Developer-local commands and manual macOS acceptance remain **PENDING**. Verify the screenshot match, continuous wave motion, real percentage changes, 100% only on successful completion, failure/cancellation cleanup, 380-pixel sizing, wide/narrow windows, Persian RTL and English LTR, and no frame drops.
 
 ## 2026-11-20 — Ephemeral New Chat until first submitted operation (SOURCE COMMITTED; VALIDATION PENDING)
 - Follow-up type-safety correction: explicitly reject a null create response before reading/binding its conversation map. Desktop commit: `b4f0b927892ce08e74a50f691737fb450c176208`.
