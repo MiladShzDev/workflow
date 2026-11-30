@@ -3541,7 +3541,7 @@ Developer-reported local validation on exact `main` HEAD `b251f83ca6bf587a9fe2ec
 
 ## 2026-11-30 — Diffusers macOS arm64 CPython 3.14 wheelhouse builder (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-- Added a target-host release builder that resolves pinned PyTorch/Diffusers/Transformers/Accelerate roots using pip's resolver, downloads binary wheels only, verifies wheel identity/tags/size/SHA-256, and performs a disposable offline install plus package and CogVideoX/MPS import checks.
+- Added a target-host release builder that resolves pinned PyTorch/Diffusers/Transformers/Accelerate roots using pip's resolver, downloads binary wheels only, verifies wheel identity/tags/size/SHA-256, and verifies downloaded wheel bytes against the resolver report. Execution of downloaded wheels is disabled by default; an explicit post-review flag is required for disposable offline installation and package/CogVideoX/MPS import checks.
 - Added an opt-in torchvision root because the current dependency audit treats it as conditional.
 - The builder emits a deterministic wheelhouse ZIP, hash-locked requirements, resolver report and explicit metadata-only audit record; it does not sign, publish or enable an application candidate.
 - Added focused tests for resolver-report validation and downloaded wheel integrity.
