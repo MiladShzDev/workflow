@@ -21,25 +21,7 @@ from agent.semantic.nlu import NaturalLanguageIntent, NaturalLanguageIntentResol
 
 class _FakeInterpreter:
     async def interpret(self, *, text: str, request_id: str):
-        return {
-            "language": "en",
-            "confidence": 0.99,
-            "goal": "CREATE_FILE",
-            "entities": {},
-            "requirements": [],
-            "constraints": {},
-            "operations": [
-                {
-                    "kind": "create_file",
-                    "parameters": {
-                        "path": "acceptance_probe.txt",
-                        "content": "MYAGENT_ACCEPTANCE_OK",
-                    },
-                    "constraints": {},
-                    "depends_on": [],
-                }
-            ],
-        }
+        raise AssertionError("Provider must not interpret or classify the original user request")
 
 
 class _Context:
@@ -195,7 +177,7 @@ class ExecutionEngineNaturalLanguageRoutingTests(unittest.IsolatedAsyncioTestCas
         )
         engine.bridge.execute.assert_not_awaited()
 
-    async def test_provider_nlu_create_file_reaches_real_workspace_executor(self) -> None:
+    async def test_local_request_resolution_reaches_real_workspace_executor(self) -> None:
         context = _Context()
         workspace_root = Path(tempfile.mkdtemp())
         workspace_manager = WorkspaceManager()
