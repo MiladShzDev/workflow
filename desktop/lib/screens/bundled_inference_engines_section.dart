@@ -428,7 +428,11 @@ class _BundledInferenceEnginesSectionState
                       visualDensity: VisualDensity.compact,
                       textStyle: const TextStyle(fontSize: 10),
                     ),
-                    child: Text(isDiffusersPyPi ? 'Install Diffusers offline' : 'Install verified candidate'),
+                    child: Text(
+                      isDiffusersPyPi
+                          ? 'Install Diffusers offline'
+                          : 'Install verified candidate',
+                    ),
                   ),
                 ],
               ),
