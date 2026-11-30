@@ -1,3 +1,13 @@
+## 2026-11-30 — Diffusers signed-candidate review isolation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The Diffusers engine-card review now resolves only signed Runtime Manifest v2 candidates and filters the exact Diffusers identity. It avoids unrelated OpenVINO/MLX-LM PyPI and llama.cpp GitHub release discovery. The existing managed signed CPython wheelhouse lifecycle remains in force: one-time consent, fresh manifest/replay/candidate revalidation, artifact download and digest verification, private extraction, isolated offline installation, Diffusers package/accelerator/video-export smoke, and inactive Registry publication. No unsigned/direct-PyPI fallback or parallel installer was introduced.
+
+Source: `backend/agent/inference/runtime_consent_provider.py` — `74c50f9360d6d480de058007052e443cc6571cc8`. Regression: `backend/tests/test_runtime_consent_provider.py` — `cdb97355fb6bf701e7be9731a22dee9a1e3c8dc3`. Contract: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`.
+
+Validation is pending developer-local execution. No signed Diffusers release artifact or packaged trust/replay configuration is currently admitted by this change; the end-to-end download/install acceptance remains blocked until those release inputs are provisioned and tested.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B selected Chat specialty eligibility
 
 The trusted capability-profile resolver now requires the exact enabled API/Local Provider definition bound to the Session to declare either `chat` or `text-generation` before it can receive a Computer Use Tool profile. This aligns CU-B eligibility with the existing Add Model **Text & conversation** specialty. Coding-only, Research-only, Vision-only and other non-chat Provider definitions cannot enter the text Tool transport path merely because an adapter is configured.
