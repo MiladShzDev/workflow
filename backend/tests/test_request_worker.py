@@ -2,7 +2,7 @@ import asyncio
 import unittest
 
 from tests.request_store_isolation import RequestStoreIsolationMixin
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 from agent.core.request_state import RequestStateManager
 from agent.execution.request_worker import RequestWorker
@@ -373,6 +373,81 @@ class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedA
         self.assertEqual(manager.get(request_ids[2])["status"], "created")
         self.assertFalse(worker.is_running(request_ids[0]))
         self.assertFalse(worker.is_running(request_ids[1]))
+
+    def _prepare_computer_use_feedback_claim(self, manager, request_id):
+        manager.create(
+            request_id,
+            "provider-a",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="conversation-a",
+            computer_use_provider_id="provider-a",
+            computer_use_model_id="model-a",
+            computer_use_provider_fingerprint="f" * 64,
+        )
+        self.assertTrue(manager.update_status(request_id, "queued"))
+        self.assertTrue(manager.update_status(request_id, "running"))
+        self.assertTrue(manager.update_status(request_id, "awaiting_computer_use"))
+        operation_id = "a" * 32
+        feedback_digest = "d" * 64
+        self.assertTrue(manager.prepare_computer_use_feedback(
+            request_id,
+            operation_id=operation_id,
+            feedback_digest=feedback_digest,
+        ))
+        return operation_id, feedback_digest
+
+    async def test_prequeued_submission_requires_exact_durable_feedback_claim(self):
+        manager = RequestStateManager()
+        request_id = "worker-feedback-claim-fence"
+        operation_id, feedback_digest = self._prepare_computer_use_feedback_claim(
+            manager, request_id,
+        )
+        worker = RequestWorker(ControlledEngine())
+        worker.process = AsyncMock(return_value={"success": True, "status": "completed"})
+
+        missing_claim = await worker.submit(
+            request_id, "default", "text-generation", "continuation", manager,
+            already_queued=True,
+        )
+        mismatched_claim = await worker.submit(
+            request_id, "default", "text-generation", "continuation", manager,
+            already_queued=True,
+            computer_use_feedback_operation_id=operation_id,
+            computer_use_feedback_digest="e" * 64,
+        )
+
+        self.assertFalse(missing_claim)
+        self.assertFalse(mismatched_claim)
+        self.assertFalse(worker.is_running(request_id))
+        worker.process.assert_not_awaited()
+
+        submitted = await worker.submit(
+            request_id, "default", "text-generation", "continuation", manager,
+            already_queued=True,
+            computer_use_feedback_operation_id=operation_id,
+            computer_use_feedback_digest=feedback_digest,
+        )
+        self.assertTrue(submitted)
+        await worker._tasks[request_id]
+        worker.process.assert_awaited_once()
+
+    async def test_prequeued_submission_rejects_non_computer_use_request(self):
+        manager = RequestStateManager()
+        request_id = "worker-feedback-claim-non-cu"
+        manager.create(request_id, "provider-a", "ordinary request")
+        self.assertTrue(manager.update_status(request_id, "queued"))
+        worker = RequestWorker(ControlledEngine())
+
+        submitted = await worker.submit(
+            request_id, "default", "text-generation", "continuation", manager,
+            already_queued=True,
+            computer_use_feedback_operation_id="a" * 32,
+            computer_use_feedback_digest="d" * 64,
+        )
+
+        self.assertFalse(submitted)
+        self.assertFalse(worker.is_running(request_id))
 
     async def test_submit_task_creation_failure_is_terminal_and_truthful(self):
         manager = RequestStateManager()
