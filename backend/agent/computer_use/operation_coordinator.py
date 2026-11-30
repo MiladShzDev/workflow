@@ -126,12 +126,6 @@ class OperationCoordinator:
             except (OperationValidationError, TypeError, ValueError) as exc:
                 raise OperationCoordinatorError("Operation proposal failed canonical validation") from exc
             requested_action_types = set(operation.to_dict()["scope"]["allowed_action_types"])
-            try:
-                record = self._approvals.create_operation(
-                    operation, idempotency_key=idempotency_key,
-                )
-            except (ApprovalConflict, OSError, TypeError, ValueError) as exc:
-                raise OperationCoordinatorError("Operation could not be durably proposed") from exc
         allowed_action_types = self._allowed_action_types(session)
         if (
             not isinstance(allowed_action_types, (set, frozenset))
@@ -139,6 +133,13 @@ class OperationCoordinator:
             or not requested_action_types.issubset(allowed_action_types)
         ):
             raise OperationCoordinatorError("Operation Action scope exceeds the trusted effective policy")
+        if record is None:
+            try:
+                record = self._approvals.create_operation(
+                    operation, idempotency_key=idempotency_key,
+                )
+            except (ApprovalConflict, OSError, TypeError, ValueError) as exc:
+                raise OperationCoordinatorError("Operation could not be durably proposed") from exc
 
         persisted_operation_id = record.get("operation_id")
         if not isinstance(persisted_operation_id, str) or len(persisted_operation_id) != 32:
