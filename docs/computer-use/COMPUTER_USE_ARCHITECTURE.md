@@ -426,3 +426,10 @@ Capability discovery now checks the exact owning Request through RequestStateMan
 This is a source-level hardening of lease publication only. It does not add concrete remote discovery adapters or production RequestWorker/ProviderBridge context wiring, and does not dispatch Tools, create Operations, authorize Actions or access Workspace. Regression source covers cancellation during discovery. Validation: NOT RUN by explicit request; no PASS is claimed.
 
 Source: `backend/agent/computer_use/provider_tool_capability_negotiation.py`; regression source: `backend/tests/test_provider_tool_capability_negotiation.py`.
+
+
+## 2026-11-30 — ADR-080 CU-B production composition and fail-closed admission status
+
+The current `main` source now composes exact-model configured OpenAI/Ollama discovery, trusted Chat-specialty and destination profile resolution, Request-fenced capability negotiation, the paired typed Provider request/response adapters, RequestWorker turn preparation, ExecutionEngine/ProviderBridge transport integration, strict response ingress, durable Request-bound admission, and fail-closed `ToolCallRejected` handling when no trusted dispatcher exists. Raw Tool arguments are not persisted. The default production Tool Schema Registry intentionally remains empty; no Tool is advertised or sent. Dispatch, Operation coordination, Action authorization, Workspace access and feedback/replanning are not claimed as CU-B implementation.
+
+Regression source is committed. Tests and static validation were not run by explicit request; no PASS is claimed. See `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
