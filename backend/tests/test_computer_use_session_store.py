@@ -2,6 +2,7 @@ import tempfile
 import unittest
 from datetime import timedelta
 from pathlib import Path
+from typing import ClassVar
 
 from agent.computer_use.session_domain import (
     SessionConflict,
@@ -663,7 +664,7 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
             provider_type = type("ProviderTypeValue", (), {"value": "local"})()
             endpoint = "http://192.0.2.10:11434"
             capabilities = ("text",)
-            configuration = {}
+            configuration: ClassVar[dict[str, str]] = {}
             enabled = True
 
         with self.assertRaises(ValueError):
@@ -675,7 +676,7 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
             provider_type = type("ProviderTypeValue", (), {"value": "api"})()
             endpoint = "http://api.example.test/v1"
             capabilities = ("text",)
-            configuration = {"protocol": "openai-chat-completions"}
+            configuration: ClassVar[dict[str, str]] = {"protocol": "openai-chat-completions"}
             enabled = True
 
         with self.assertRaises(ValueError):
