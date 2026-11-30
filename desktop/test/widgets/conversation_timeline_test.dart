@@ -369,7 +369,7 @@ void main() {
     expect(frame, findsOneWidget);
     expect(
       tester.getRect(frame).right,
-      closeTo(tester.getRect(timeline).right - 26, 0.5),
+      closeTo(tester.getRect(timeline).right - 27, 0.5),
     );
   });
 
@@ -409,7 +409,7 @@ void main() {
       );
       expect(
         tester.getRect(frame).left,
-        closeTo(tester.getRect(timeline).left + 12, 0.5),
+        closeTo(tester.getRect(timeline).left + 13, 0.5),
       );
       final initialPainter = tester.widget<CustomPaint>(
         find.byKey(
