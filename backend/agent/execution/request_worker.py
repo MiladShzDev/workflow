@@ -12,7 +12,8 @@ from agent.computer_use.provider_tool_interaction_lifecycle import (
     ProviderToolInteractionLifecycle,
 )
 from agent.computer_use.provider_tool_admission import ProviderToolAdmission
-from agent.computer_use.provider_tool_contract import ProviderToolCall
+from agent.computer_use.provider_tool_contract import ProviderToolCall, ProviderToolResult
+from agent.computer_use.trusted_tool_consumer import TrustedProviderToolConsumer
 from agent.computer_use.provider_tool_response_ingress import (
     ProviderToolResponseAdmission,
 )
@@ -34,6 +35,7 @@ class RequestWorker:
         prepare_computer_use_completion=None,
         computer_use_interaction_lifecycle: ProviderToolInteractionLifecycle | None = None,
         prepare_computer_use_tool_turn=None,
+        computer_use_tool_consumer: TrustedProviderToolConsumer | None = None,
     ):
         self.engine = engine
         if prepare_computer_use_completion is not None and not callable(prepare_computer_use_completion):
@@ -49,6 +51,11 @@ class RequestWorker:
         if prepare_computer_use_tool_turn is not None and not callable(prepare_computer_use_tool_turn):
             raise TypeError("prepare_computer_use_tool_turn must be callable")
         self._prepare_computer_use_tool_turn = prepare_computer_use_tool_turn
+        if computer_use_tool_consumer is not None and not isinstance(
+            computer_use_tool_consumer, TrustedProviderToolConsumer
+        ):
+            raise TypeError("computer_use_tool_consumer must be a TrustedProviderToolConsumer")
+        self._computer_use_tool_consumer = computer_use_tool_consumer
         self._tasks: dict[str, asyncio.Task] = {}
         self._engine_cancellations: set[str] = set()
         self._latched_cancellations: set[str] = set()
@@ -93,6 +100,17 @@ class RequestWorker:
         ):
             raise ValueError("timeout_seconds must be a finite positive number")
         self.timeout_seconds = configured_timeout
+
+    def configure_computer_use_tool_consumer(
+        self, consumer: TrustedProviderToolConsumer,
+    ) -> None:
+        """Install the reviewed immutable consumer before Requests are submitted."""
+        if not isinstance(consumer, TrustedProviderToolConsumer):
+            raise TypeError("consumer must be a TrustedProviderToolConsumer")
+        current = self._computer_use_tool_consumer
+        if current is not None and current is not consumer:
+            raise RuntimeError("A different Computer Use Tool consumer is already configured")
+        self._computer_use_tool_consumer = consumer
 
     @staticmethod
     def _remaining_computer_use_seconds(state: dict) -> float:
@@ -226,18 +244,68 @@ class RequestWorker:
                         raise RuntimeError(
                             "Provider Tool admission receipt does not match the active Request turn"
                         )
-                    # CU-B has no trusted dispatcher yet. Record an explicit,
-                    # Request-fenced rejection instead of leaving an admitted
-                    # Tool Call active or reporting it as successful execution.
-                    self._computer_use_interaction_lifecycle.reject_request_tool_call(
-                        provider_interaction,
-                        tool_call_id=admission.call.tool_call_id,
-                    )
-                    result = {
-                        "success": False,
-                        "status": "failed",
-                        "reason": "computer_use_tool_dispatch_unavailable",
-                    }
+                    consumer = self._computer_use_tool_consumer
+                    if consumer is None:
+                        # No reviewed consumer is installed: preserve CU-B's
+                        # fail-closed behavior and clear the exact admitted slot.
+                        self._computer_use_interaction_lifecycle.reject_request_tool_call(
+                            provider_interaction,
+                            tool_call_id=admission.call.tool_call_id,
+                        )
+                        result = {
+                            "success": False,
+                            "status": "failed",
+                            "reason": "computer_use_tool_dispatch_unavailable",
+                        }
+                    else:
+                        tool_result = await asyncio.wait_for(
+                            asyncio.to_thread(
+                                consumer.consume,
+                                call=admission.call,
+                                admission=admission.admission,
+                            ),
+                            timeout=self._remaining_computer_use_seconds(state),
+                        )
+                        if not isinstance(tool_result, ProviderToolResult):
+                            raise RuntimeError("Trusted Tool Consumer returned an invalid Tool Result")
+                        tool_result.assert_correlates_with(admission.call)
+                        if tool_result.status == "succeeded":
+                            if tool_result.operation_id is None:
+                                raise RuntimeError(
+                                    "Only an Operation-bound Tool Result may suspend the Request for approval"
+                                )
+                            self._computer_use_interaction_lifecycle.complete_request_interaction(
+                                provider_interaction
+                            )
+                            provider_interaction = None
+                            latest = request_manager.get(request_id)
+                            if (
+                                not isinstance(latest, dict)
+                                or latest.get("status") != "awaiting_computer_use"
+                                or latest.get("computer_use_operation_id") != tool_result.operation_id
+                            ):
+                                raise RuntimeError(
+                                    "Successful Tool proposal is not bound to the awaiting Request Operation"
+                                )
+                            # The Request remains non-terminal while Desktop
+                            # reviews the pending Operation. Do not call set_response:
+                            # that would incorrectly complete/fail and clean up the approval.
+                            return {
+                                "success": True,
+                                "status": "awaiting_computer_use",
+                                "operation_id": tool_result.operation_id,
+                                "tool_result": tool_result.to_dict(),
+                            }
+                        self._computer_use_interaction_lifecycle.complete_request_interaction(
+                            provider_interaction
+                        )
+                        provider_interaction = None
+                        result = {
+                            "success": False,
+                            "status": "failed",
+                            "reason": "computer_use_tool_call_rejected",
+                            "tool_result": tool_result.to_dict(),
+                        }
                 if provider_interaction is not None:
                     self._computer_use_interaction_lifecycle.complete_request_interaction(
                         provider_interaction
