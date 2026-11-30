@@ -3,7 +3,10 @@ from __future__ import annotations
 import unittest
 
 from agent.computer_use.provider_tool_contract import ProviderToolCall, ProviderToolContractError
-from agent.computer_use.provider_tool_definitions import build_computer_use_tool_registry
+from agent.computer_use.provider_tool_definitions import (
+    build_computer_use_tool_registry,
+    validate_reviewed_operation_proposal,
+)
 
 
 def _proposal():
@@ -80,6 +83,16 @@ class ReviewedComputerUseToolDefinitionTests(unittest.TestCase):
             proposal["scope"]["allowed_action_types"] = [action]
             with self.subTest(action=action), self.assertRaises(ProviderToolContractError):
                 self.registry.validate_call(_call(proposal))
+
+    def test_action_effect_pairing_is_enforced_by_trusted_consumer_policy(self):
+        proposal = _proposal()
+        proposal["scope"]["allowed_effects"] = ["application.focus"]
+        with self.assertRaises(ValueError):
+            validate_reviewed_operation_proposal(proposal)
+        proposal = _proposal()
+        proposal["scope"]["allowed_action_types"] = ["FOCUS_APPLICATION"]
+        proposal["scope"]["allowed_effects"] = ["application.focus"]
+        validate_reviewed_operation_proposal(proposal)
 
     def test_multi_application_and_unknown_proposal_fields_are_rejected(self):
         proposal = _proposal()
