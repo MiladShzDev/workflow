@@ -6,10 +6,9 @@ from agent.computer_use.provider_tool_contract import ProviderToolCall
 from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
 from agent.computer_use.trusted_tool_consumer import (
     TrustedProviderToolConsumer,
-    TrustedToolConsumerError,
 )
-from agent.computer_use.operation_coordinator import OperationCoordinator
 from agent.computer_use.approval_store import ComputerUseApprovalStore
+from agent.computer_use.operation_coordinator import OperationCoordinator
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.core.request_state import RequestStateManager
 
