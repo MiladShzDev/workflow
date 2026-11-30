@@ -1,3 +1,11 @@
+## 2026-11-30 — VG-01.2 Diffusers macOS arm64 target locally validated
+
+Developer-reported local macOS 27.2.1 / arm64 / CPython 3.14.6 validation passed: 70 focused Backend unittests, targeted Ruff, targeted compileall and repository-root `git diff --check`. The corrected Ruff/compileall commands use `runtime_manifest_v2_installer.py`, which is the actual wheelhouse installer implementation. The exact tested Git SHA was not supplied.
+
+This closes focused source validation for the Diffusers `darwin/arm64/metal/macos-arm64` package-review target while retaining Linux x86_64 CUDA. It does not establish a real signed wheelhouse, offline installation, activation/readiness, MPS inference, CogVideoX execution or Chat delivery. Next: exact dependency closure and immutable macOS wheelhouse audit. Evidence: `docs/history/VALIDATION_LOG.md`; roadmap: `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-A LF-only Session event-ledger separator locally validated
 
 Developer-reported local Backend validation for the Session Store, Task Session lifecycle and Provider interaction correlation suites: **50 passed, 1 AnyIO PytestRemovedIn10Warning, 0 failures (0.37s)**. Exact terminal output was supplied by the developer. Validation evidence is recorded in `docs/history/VALIDATION_LOG.md`.
