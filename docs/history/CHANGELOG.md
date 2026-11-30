@@ -4007,3 +4007,8 @@ Hardened Provider capability negotiation so the exact owning Request is checked 
 This does not add concrete OpenAI/Ollama discovery implementations or production AgentContainer/RequestWorker/ProviderBridge wiring. It does not dispatch Tools, create Operations, authorize Actions or access Workspace. Regression source includes Request cancellation during async discovery; validation was NOT RUN by explicit request and no PASS is claimed.
 
 Source commits: 83af6cce4b60a326f0ab8a74a0f766e315021260, c35cdf0698ada6490f977ada5757daf6618f61d0. Regression source commit: 202d09948d2d64555d9a83d450ea5f393a4f3d4f.
+
+
+## 2026-11-30 — Semantic classifier Ruff import-spacing correction
+
+Applied the exact one-line whitespace correction reported by developer-local `ruff check --diff agent/semantic/nlu.py`: removed the surplus blank line after the `get_all_providers` import. Source commit: `0ee9ef13d1cb3b300a3c96d0d4ff156da0434e14`. Developer-local Ruff rerun and focused regression validation are pending; no new PASS is claimed.
