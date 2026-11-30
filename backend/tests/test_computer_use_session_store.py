@@ -95,6 +95,23 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid JSON"):
             self.store.get(session["session_id"])
 
+    def test_snapshot_with_deeply_nested_json_is_repaired_from_event_ledger(self):
+        session = self.create()
+        snapshot = self.store._snapshot_path(session["session_id"])
+        raw = snapshot.read_text(encoding="utf-8")
+        nested = "[" * 1100 + "0" + "]" * 1100
+        snapshot.write_text(
+            raw.replace(
+                '"status":"created"',
+                '"status":"created","unexpected":' + nested,
+                1,
+            ),
+            encoding="utf-8",
+        )
+
+        self.assertEqual(self.store.get(session["session_id"]), session)
+        self.assertNotIn('"unexpected"', snapshot.read_text(encoding="utf-8"))
+
     def test_event_ledger_nesting_scan_ignores_brackets_inside_json_strings(self):
         session = self.create()
         ledger = self.store._events_path(session["session_id"])
