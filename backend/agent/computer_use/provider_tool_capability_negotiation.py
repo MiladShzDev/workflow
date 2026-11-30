@@ -89,8 +89,8 @@ class ProviderToolCapabilityNegotiationService:
     def __init__(
         self,
         *,
-        session_store: ComputerUseSessionStore,
-        profile_resolver: ProviderToolCapabilityProfileResolver,
+        session_store: Any,
+        profile_resolver: Any,
         adapter_registry: ProviderToolDiscoveryAdapterRegistry,
         tool_registry: ProviderToolSchemaRegistry,
     ) -> None:
