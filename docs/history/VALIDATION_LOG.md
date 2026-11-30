@@ -6573,3 +6573,24 @@ Implementation commits: source hardening `b0aaacd380a971d64cf2c97c8c8360d58207e6
 - Commands: NOT RUN by explicit user request. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
 - Result: NOT RUN / NOT VERIFIED. No PASS is claimed.
 - Boundary: no concrete discovery adapter or production RequestWorker/ProviderBridge wiring; no Tool dispatch, Operation/Action authority or Workspace access.
+
+
+## 2026-11-30 — Diffusers consent API targeted Ruff revalidation (PASS; DEVELOPER-REPORTED)
+
+Developer supplied macOS terminal evidence after synchronizing the import-order correction on `main`:
+
+```bash
+.venv/bin/ruff check \
+  api/runtime_consent.py \
+  agent/inference/runtime_consent_provider.py \
+  tests/test_runtime_consent_api.py \
+  tests/test_runtime_consent_provider.py
+```
+
+**Result:** `All checks passed!` Targeted Ruff is PASS for all four files on the developer's current checkout. This closes the outstanding Ruff finding for the Diffusers runtime-scoped consent review changes. It is not a repository-wide lint result.
+
+The previously supplied focused unittest result (58 tests passed), targeted compileall and `git diff --check` results remain recorded above. The test run also emitted a separate Computer Use terminal resource-cleanup warning involving `SessionConflict`; that warning is not resolved or reclassified by this Ruff result.
+
+**Boundary:** this validation does not establish an admitted signed Diffusers release, actual package download, offline installation, Registry publication, or end-to-end inference. Those remain separate acceptance requirements.
+
+Evidence provenance: exact Ruff command and output supplied by the developer; the assistant did not execute the local command.
