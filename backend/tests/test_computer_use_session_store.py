@@ -47,6 +47,33 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
     def create(self):
         return self.store.create(self.make_snapshot(), idempotency_key="create-session-1")
 
+    def test_event_ledger_rejects_duplicate_json_object_keys(self):
+        session = self.create()
+        ledger = self.store._events_path(session["session_id"])
+        raw = ledger.read_text(encoding="utf-8")
+        self.assertIn('"revision":1', raw)
+        ledger.write_text(
+            raw.replace('"revision":1', '"revision":1,"revision":1', 1),
+            encoding="utf-8",
+        )
+
+        with self.assertRaisesRegex(ValueError, "invalid JSON"):
+            self.store.get(session["session_id"])
+
+    def test_event_ledger_rejects_deeply_nested_json_without_recursion_error(self):
+        session = self.create()
+        ledger = self.store._events_path(session["session_id"])
+        raw = ledger.read_text(encoding="utf-8")
+        nested = "[" * 1100 + "0" + "]" * 1100
+        self.assertIn('"payload":{}', raw)
+        ledger.write_text(
+            raw.replace('"payload":{}', f'"payload":{{"nested":{nested}}}', 1),
+            encoding="utf-8",
+        )
+
+        with self.assertRaisesRegex(ValueError, "invalid JSON"):
+            self.store.get(session["session_id"])
+
     def test_bounded_reader_rejects_fifo_without_blocking(self):
         import os
         target = self.root / "fifo-session-file"
