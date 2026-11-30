@@ -11,8 +11,8 @@ from agent.inference.diffusers_pypi_acquisition import (
     DIFFUSERS_PYPI_VERSIONS,
     DiffusersPyPiReleaseResolver,
     DiffusersPyPiReleaseSet,
-    DiffusersPyPiWheel,
     DiffusersPyPiResolutionError,
+    DiffusersPyPiWheel,
 )
 from agent.inference.diffusers_runtime_candidate import DiffusersDirectUpstreamCandidate
 from agent.inference.diffusers_wheelhouse_acquisition import (
