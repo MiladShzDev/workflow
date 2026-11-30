@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-E expired feedback lifecycle closure (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+TaskRunner now terminalizes an expired feedback continuation only after validating the exact Request/Session identity, idle Session slots, non-cancelled state and absence of an admitted Action. It releases only the exact terminal Operation scope, then fails the parent Request with the bounded reason `computer_use_feedback_deadline_elapsed`; the existing terminal callback reconciles the Session. Active/unknown Operation state remains fail-closed and is not terminalized by this path. No Provider continuation, Action or Operation replay occurs.
+
+Regression source covers idle expired feedback terminalization and the active-Operation exclusion. Tests, lint, formatting, compile/static checks and live Provider calls were NOT RUN by explicit instruction. CU-E remains PARTIAL; no PASS is claimed.
+
+Source commit: `fb4485a05122470c52c7b53926e7480cf980f2ce`. Regression commits: `b8000ea9f146a75158c215f6267a5e86c6e480f6`, `645e729944288bf46c8d49666999f532f66b5dfe`.
+
 ## 2026-11-30 — Diffusers direct PyPI root wheel selection (FOCUSED LOCAL VALIDATION PASS)
 
 The resolver regression is locally validated on macOS: 12 focused pytest tests passed; targeted Ruff reported `All checks passed!`; targeted compileall completed without diagnostics. Pytest emitted one non-failing AnyIO deprecation warning. The four pinned roots are selected using canonical project identity, exact parsed version and CPython/macOS arm64 compatibility tags. Live PyPI acquisition, managed offline installation and model inference remain unverified. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
