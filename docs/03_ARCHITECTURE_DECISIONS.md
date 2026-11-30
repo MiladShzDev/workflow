@@ -4527,7 +4527,7 @@ The Task API's `computer_use_enabled` flag and single-Provider validation do not
 - Duplicate JSON keys, malformed/non-object arguments, unsupported envelopes and multiple parallel Tool calls are rejected. The current Session contract permits one active Tool Call per interaction.
 - Added an admission-only ingress that requires the response decoder ID to match the Session-bound capability lease and delegates to Request-bound admission. No Tool invocation, Operation creation, Action authorization or Workspace access is introduced.
 - TaskRunner transport/response wiring and trusted dispatch remain open. Regression source is committed, but tests/lint/format/compile were not run by request; no PASS is claimed.
-- Commits: `04d189c6ab7628b771ab58868d56bfbb2994ed5b`, `535f0d266cbe83bc0ec089a2ab45709277619571`, `5d43da9ea584af0be1c01e9cd45ef891df198618`, `aaa2a83e954c74882012613e02725e0cb940007f`, `609e99fd9711c940f22034dfb657a6fe62979641`, `a0f6e38469d0c7c279dc906b6f1409d88c464eba`.
+- Commits: `04d189c6ab7628b771ab58868d56bfbb2994ed5b`, `535f0d266cbe83bc0ec089a2ab45709277619571`, `5d43da9ea584af0be1c01e9cd45ef891df198618`, `aaa2a83e954c74882012613e02725e0cb940007f`, `609e99fd9711c940f22034dfb657a6fe62979641`, `a0f6e38469d0c7c279dc906b6f1409d88c464eba`, `585f1dcde8f95f32f669a6924dfbce5c046f3452`, `86c4f8173ebbc45a6bd54d018f2f7710111f6201`.
 
 ### Implementation plan
 
