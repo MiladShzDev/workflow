@@ -1,6 +1,6 @@
 ## 2026-11-30 — ADR-080 CU-D source progress (PARTIAL; VALIDATION NOT RUN)
 
-Added trusted admitted-Tool consumer, Request-fenced Operation proposal coordinator and AgentContainer composition factory. The consumer is not connected to a production Tool handler set; the default schema Registry remains empty and RequestWorker continues to reject admitted calls when no dispatcher is installed. Operation proposals are canonicalized and persisted only as pending user-approval records. Action admission/dispatch/verification and CU-E Provider feedback/replanning remain distinct pending work. Regression source added; no tests or static validation run.
+Added trusted admitted-Tool consumer, Request-fenced Operation proposal coordinator and AgentContainer composition factory. The consumer is not connected to a production Tool handler set; the default schema Registry remains empty and RequestWorker continues to reject admitted calls when no dispatcher is installed. Operation proposals are canonicalized, checked against the effective Action policy, bound to the parent Request's `awaiting_computer_use` state, and persisted only as pending user-approval records. Action admission/dispatch/verification and CU-E Provider feedback/replanning remain distinct pending work. Regression source added; no tests or static validation run.
 
 ---
 
