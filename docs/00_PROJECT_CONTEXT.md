@@ -17,3 +17,8 @@ Validation: NOT RUN by explicit request. No pytest, Ruff, formatter, compileall,
 ## 2026-11-30 — ADR-080 CU-B Session-bound capability negotiation composition
 
 Added a discovery-adapter allowlist and Session-bound negotiation service. The service composes trusted profile resolution with the reviewed transport catalogue, performs the injected asynchronous discovery handshake, then re-reads the durable Session and rejects stale revision or destination changes. This is descriptive in-memory capability state only; no concrete remote discovery adapter or production RequestWorker/ProviderBridge wiring is present. Regression source is committed; validation was NOT RUN by request and no PASS is claimed. CU-B remains partial.
+
+
+## 2026-11-30 — ADR-080 CU-B Request-fenced capability lease completion
+
+Capability negotiation now brackets asynchronous discovery with the RequestStateManager cancellation/deadline/identity fence. It checks the exact Request/Conversation/Provider/Model/fingerprint binding before and after discovery, then re-reads and validates the durable Session while the Request fence is held. Network I/O remains outside the lock. Regression source added for cancellation during discovery; validation NOT RUN by explicit request, no PASS claimed. Concrete discovery adapters and production RequestWorker/ProviderBridge wiring remain open.
