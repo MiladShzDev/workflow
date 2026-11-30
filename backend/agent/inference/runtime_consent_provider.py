@@ -520,7 +520,7 @@ class RuntimeConsentCandidateProvider:
 
 
     async def _resolve_diffusers_direct_review(self) -> RuntimeConsentReview | None:
-        """Re-resolve PyPI metadata and bind an existing verified wheelhouse to consent."""
+        """Resolve the pinned PyPI closure into a metadata-only consent candidate."""
         from agent.inference.diffusers_pypi_acquisition import (
             DiffusersPyPiReleaseResolver,
             DiffusersPyPiResolutionError,
