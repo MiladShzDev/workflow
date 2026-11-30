@@ -334,19 +334,19 @@ Result تولیدشده توسط Tool یا Provider، به‌خودی‌خود �
 
 **Trusted Tool Schema Registry:** نام Tool و schema آرگومان باید از Registry immutableای resolve شوند که فقط Backend composition مورد اعتماد آن را می‌سازد. Registry با مجموعه ثبت‌شده بسته است؛ Tool ثبت‌نشده یا آرگومان خارج از schema دقیق رد می‌شود. Schema projection برای Provider صرفاً توصیفی است و مجوز اجرا نیست. Registry پیش‌فرض خالی است؛ نام‌های منطقی فهرست‌شده در این قرارداد تا زمان تعریف و ثبت schema، capability و handler مورد اعتماد به Provider عرضه یا فعال نمی‌شوند. Capability profile عمومی Provider جایگزین مجوز اجرای Tool نیست.
 
-### 7.1 Session-bound generic Tool admission (CU-B)
+### 7.1 پذیرش عمومی Tool متصل به Session (CU-B)
 
-The Backend admission service MUST apply the following order before any future dispatch integration:
+سرویس Backend باید پیش از هر اتصال آتی به dispatch، ترتیب زیر را رعایت کند:
 
-1. Parse the Provider envelope through `ProviderToolCall.from_untrusted` and validate the exact arguments with the immutable trusted `ProviderToolSchemaRegistry`.
-2. Load the durable Session and require the negotiated capability lease to match the exact Session ID, revision, Provider ID, Model ID and Provider fingerprint. The requested Tool name must be in that lease's negotiated advertised set.
-3. Require exact equality with the active `iteration_id` and `provider_interaction_id`, an empty active Tool Call slot, an eligible non-terminal Session, no cancellation and an unexpired deadline.
-4. Derive the canonical idempotency key as `tc:` plus SHA-256 of canonical JSON for the tuple `(session_id, iteration_id, provider_interaction_id, tool_call_id)`; reject any envelope whose key differs.
-5. Persist `ToolCallAdmitted` using the exact capability revision as SessionStore CAS input. SessionStore serializes the event under its durable lock and applies the Session-owned `max_tool_calls` budget in the same transition. A revision race, cancellation, expiry, terminal state or exhausted budget fails closed.
+1. Envelope ورودی Provider از طریق `ProviderToolCall.from_untrusted` parse و آرگومان دقیق آن با `ProviderToolSchemaRegistry` immutable و مورد اعتماد اعتبارسنجی شود.
+2. Session پایدار خوانده شود و capability lease مذاکره‌شده دقیقاً با Session ID، revision، Provider ID، Model ID و Provider fingerprint جاری منطبق باشد. نام Tool نیز باید در مجموعه capabilityهای مذاکره‌شده همان lease وجود داشته باشد.
+3. `iteration_id` و `provider_interaction_id` باید دقیقاً با slotهای فعال Session برابر باشند؛ slot مربوط به Tool Call باید خالی باشد؛ Session باید غیرterminal، لغونشده و دارای deadline معتبر باشد.
+4. کلید idempotency به‌صورت `tc:` به‌علاوه SHA-256 از canonical JSON tuple شامل `(session_id, iteration_id, provider_interaction_id, tool_call_id)` توسط Backend محاسبه شود؛ هر کلید متفاوت رد شود.
+5. رویداد `ToolCallAdmitted` با revision دقیق capability lease و از مسیر CAS در SessionStore ثبت شود. SessionStore رویداد را زیر lock پایدار serialize می‌کند و بودجه `max_tool_calls` را در همان transition اعمال می‌کند. race نسخه، cancellation، expiry، وضعیت terminal یا اتمام بودجه باید fail-closed باشد.
 
-The event ledger retains the exact correlation IDs, Tool name, schema version and SHA-256 of the complete validated envelope; raw Provider arguments are not copied into the durable event payload. An exact duplicate returns its original admission receipt. Reuse of a Tool Call ID with a different envelope is rejected. Any Session revision mutation invalidates the negotiated capability lease; a fresh handshake is required before another Tool Call can be admitted.
+Event ledger فقط شناسه‌های correlation، نام Tool، schema version و SHA-256 کل Envelope اعتبارسنجی‌شده را نگه می‌دارد؛ آرگومان خام Provider در payload پایدار کپی نمی‌شود. درخواست تکراری با Envelope دقیقاً یکسان، receipt اصلی را برمی‌گرداند. استفاده مجدد از Tool Call ID با محتوای متفاوت رد می‌شود. هر mutation در revision مربوط به Session، capability lease قبلی را نامعتبر می‌کند و برای admission بعدی handshake تازه لازم است.
 
-This admission receipt is descriptive durable state only. It has no invocation or dispatch method and does not create an Operation, approve an Operation, authorize an Action, access the Workspace or complete Request-level admission. Request status, dispatch marker, cancellation propagation and the final execution boundary must still be validated by the future trusted TaskRunner/dispatcher integration. No Tool is executable merely because it has been admitted.
+این receipt فقط وضعیت durable توصیفی است؛ متد invoke یا dispatch ندارد و Operation ایجاد نمی‌کند، Operation را approve نمی‌کند، Action را مجاز نمی‌کند، به Workspace دسترسی ندارد و Request-level admission را کامل نمی‌کند. وضعیت Request، dispatch marker، انتقال cancellation و مرز نهایی اجرا باید در integration آتی TaskRunner/dispatcher مورد اعتماد بررسی شوند. صرف admission هیچ Toolی را قابل اجرا نمی‌کند.
 
 ## 8. Operation و Approval Boundary
 
