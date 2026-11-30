@@ -1,5 +1,10 @@
 import asyncio
+import hashlib
+import tempfile
 import unittest
+from pathlib import Path
+
+import httpx
 from datetime import UTC, datetime
 
 from agent.inference.diffusers_pypi_acquisition import (
@@ -10,6 +15,10 @@ from agent.inference.diffusers_pypi_acquisition import (
     DiffusersPyPiResolutionError,
 )
 from agent.inference.diffusers_runtime_candidate import DiffusersDirectUpstreamCandidate
+from agent.inference.diffusers_wheelhouse_acquisition import (
+    DiffusersWheelhouseAcquirer,
+    DiffusersWheelhouseAcquisitionError,
+)
 from agent.inference.diffusers_wheelhouse_contract import (
     DIFFUSERS_WHEELHOUSE_ROOTS,
     DiffusersWheelhouseContract,
@@ -127,6 +136,123 @@ class DiffusersRuntimeInstallationContractTests(unittest.TestCase):
         self.assertEqual(len(review.package_artifacts), 4)
         self.assertFalse(candidate.installable)
         self.assertEqual(review.source_url, "https://pypi.org")
+
+    def test_acquirer_verifies_exact_official_wheel_bytes_and_reports_progress(self):
+        payloads = {
+            filename: f"verified-wheel:{project}:{version}".encode()
+            for project, version, filename, _requires_python in self.definitions
+        }
+        packages = tuple(
+            DiffusersWheelhousePackage(
+                project=project,
+                version=version,
+                filename=filename,
+                url=f"https://files.pythonhosted.org/packages/aa/bb/{filename}",
+                size_bytes=len(payloads[filename]),
+                sha256=hashlib.sha256(payloads[filename]).hexdigest(),
+                requires_python=requires_python,
+                requires_dist=(),
+            )
+            for project, version, filename, requires_python in self.definitions
+        )
+        contract = DiffusersWheelhouseContract.validate(
+            python_version="3.14",
+            packages=packages,
+        )
+        release_set = DiffusersPyPiReleaseSet(
+            python_version="3.14",
+            wheels=tuple(
+                DiffusersPyPiWheel(
+                    project=item.project,
+                    version=item.version,
+                    filename=item.filename,
+                    url=item.url,
+                    size_bytes=item.size_bytes,
+                    sha256=item.sha256,
+                    requires_python=item.requires_python,
+                    requires_dist=item.requires_dist,
+                )
+                for item in packages
+            ),
+            wheelhouse_fingerprint=contract.wheelhouse_fingerprint,
+        )
+
+        def handler(request):
+            filename = request.url.path.rsplit("/", 1)[-1]
+            payload = payloads[filename]
+            return httpx.Response(
+                200,
+                headers={"Content-Length": str(len(payload))},
+                content=payload,
+                request=request,
+            )
+
+        async def acquire(root, events):
+            client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+            try:
+                return await DiffusersWheelhouseAcquirer(client=client).acquire(
+                    release_set,
+                    destination_root=root,
+                    consent=True,
+                    progress_callback=events.append,
+                )
+            finally:
+                await client.aclose()
+
+        with tempfile.TemporaryDirectory() as temporary:
+            events = []
+            result = asyncio.run(
+                acquire(Path(temporary) / "wheelhouses", events)
+            )
+            self.assertEqual(result["wheelhouse_id"], contract.wheelhouse_fingerprint)
+            self.assertEqual(result["package_count"], 4)
+            self.assertEqual(
+                result["byte_verification_status"],
+                "verified_against_pypi_release_metadata",
+            )
+            self.assertTrue(events)
+            self.assertTrue(all(event["stage"] == "downloading" for event in events))
+            acquired = DiffusersDirectUpstreamCandidate.from_acquired_wheelhouse(
+                release_set,
+                wheelhouse_root=Path(temporary) / "wheelhouses",
+                acquisition_result={
+                    "wheelhouse_id": contract.wheelhouse_fingerprint,
+                    "byte_verification_status": "verified_against_pypi_release_metadata",
+                    "trust_status": "pypi_release_metadata_only",
+                    "publisher_identity_verified": False,
+                    "signed_candidate_bound": False,
+                    "installable": False,
+                    "installation_status": "not_installed",
+                },
+            )
+            self.assertEqual(
+                acquired,
+                DiffusersDirectUpstreamCandidate.from_release_set(release_set),
+            )
+
+    def test_acquirer_honors_cancellation_before_downloading_bytes(self):
+        async def acquire(root):
+            client = httpx.AsyncClient(
+                transport=httpx.MockTransport(
+                    lambda request: httpx.Response(200, content=b"", request=request)
+                )
+            )
+            try:
+                return await DiffusersWheelhouseAcquirer(client=client).acquire(
+                    self.release_set,
+                    destination_root=root,
+                    consent=True,
+                    cancelled=lambda: True,
+                )
+            finally:
+                await client.aclose()
+
+        with tempfile.TemporaryDirectory() as temporary:
+            with self.assertRaisesRegex(
+                DiffusersWheelhouseAcquisitionError,
+                "runtime_install_cancelled",
+            ):
+                asyncio.run(acquire(Path(temporary) / "wheelhouses"))
 
     def test_registry_accepts_inactive_diffusers_pypi_runtime_record(self):
         record = RuntimeRecord(
