@@ -14,7 +14,7 @@
 
 **Result:** SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. No PASS is claimed. If ChatGPT uses a different transport/body encoding, the current Fetch-only verifier intentionally fails closed and requires an evidence-led adapter update.
 
-Commits: source `cdf680d50d408a4694b6b24b9a1b47284b3eb930`; test `ca62922fa14d7a87d0363b4be24a445a2cc8d541`.
+Commits: source `cdf680d50d408a4694b6b24b9a1b47284b3eb930` and bounded-read/prompt-memory cleanup `d3f83b6b7e2ecab0645864b93f45435b5e97c3f0`; test `ca62922fa14d7a87d0363b4be24a445a2cc8d541`.
 
 ---
 
