@@ -19,7 +19,7 @@ MLX-Gen 0.38.0 exposes a documented `--json-events` command mode. It writes newl
 4. **Expose an authenticated read endpoint.** `GET /api/v1/image-generation/progress/{request_id}?conversation_id=...` returns progress only when both opaque identifiers match. The endpoint does not expose progress from another conversation.
 5. **Use bounded Desktop polling.** Flutter polls the exact active local-image request every 350 ms, ignores transient not-yet-registered/network errors, prevents overlapping polls for one request, and cancels polling on completion, failure, cancellation or disposal. The existing generation/edit POST response and transient asset lifecycle remain unchanged.
 6. **Preserve honest completion semantics.** Normalize runtime `progress` to an integer percentage and keep it monotonic, capped at 99 while the task and asset registration are active. Report 100 only after the Backend has successfully registered and returned the transient image asset. A failure or cancellation never becomes 100%.
-7. **Render the supplied visual reference.** Desktop uses a square black frame, the **Sketching it out** title, a 28 × 26 blue dot matrix with a softly moving wave field, and a dark lower-right percentage pill. The dot animation is decorative; it does not drive the numeric progress.
+7. **Render the supplied visual reference.** Desktop uses a square black frame, the **Sketching it out** title, a 28 × 26 blue dot matrix with a softly moving wave field, and a dark lower-right percentage pill. The dot animation is decorative; it does not drive the numeric progress. The painter reuses its drawing Paint instance across dots to keep per-frame allocations bounded.
 
 ## Rationale
 
