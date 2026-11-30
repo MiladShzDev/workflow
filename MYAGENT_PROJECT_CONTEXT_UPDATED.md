@@ -3319,3 +3319,7 @@ The output consists of a deterministic wheelhouse ZIP, exact hash lock, pip reso
 ## 2026-11-30 — Diffusers otool test-fixture correction
 
 The developer-reported v2 supply-chain audit CLI generated reports for 49 packages and 66 Mach-O binaries. Its native and license review statuses remain `manual_review_required`; publisher identity is unverified, the report is unsigned and non-installable. The subsequent focused suite reported 17 passed / 2 failed because the two mocked `otool` fixtures contained literal backslash-`n` sequences rather than line breaks. Corrected the test fixtures only (commit `0b84ff8bbc710ccb60fe1158018f313cbc4ba591`); production parser unchanged. Local test/Ruff/compileall/diff-check rerun is pending. No offline installation, signing, acquisition enablement or CogVideoX MPS support is claimed.
+
+## 2026-11-30 — Diffusers offline video-export smoke implementation (LOCAL VALIDATION PENDING)
+
+The target-host wheelhouse builder's explicit disposable-venv smoke now covers the actual `diffusers.utils.export_to_video` helper using synthetic frames and validates a bounded MP4 output. This closes the prior gap where the smoke checked package installation, CogVideoX import and MPS availability but did not exercise the Python video-export path. The smoke remains opt-in and was not run; no inference, installable runtime, signed manifest, or MPS CogVideoX support is claimed. Source: `3e66e4d5d0687573cfdced7b6b496fa14504af2e`; tests: `829997ce5337410e0e7b6125373f9310fac19200`, `84bd621f8901191436dca04fe2724e94f3deda11`.
