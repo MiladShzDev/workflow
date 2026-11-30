@@ -545,8 +545,8 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
                     raise DiffusersWheelhouseAuditError("wheel_digest_or_size_mismatch")
                 verified_wheelhouse_bytes += size
                 wheel_path = staging / item["filename"]
-                with outer.open(member) as source, wheel_path.open("xb") as target:
-                    shutil.copyfileobj(source, target, 1024 * 1024)
+                with outer.open(member) as source, wheel_path.open("xb") as wheel_output:
+                    shutil.copyfileobj(source, wheel_output, 1024 * 1024)
                 try:
                     with ZipFile(wheel_path) as wheel:
                         infos = wheel.infolist()
@@ -631,8 +631,8 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
             safe_parts = PurePosixPath(member_name)
             extracted = staging.joinpath("native", wheel_name, *safe_parts.parts)
             extracted.parent.mkdir(parents=True, exist_ok=True)
-            with ZipFile(wheel_path) as wheel, wheel.open(info) as source, extracted.open("xb") as target:
-                shutil.copyfileobj(source, target, 1024 * 1024)
+            with ZipFile(wheel_path) as wheel, wheel.open(info) as source, extracted.open("xb") as native_output:
+                shutil.copyfileobj(source, native_output, 1024 * 1024)
             wheel_root = staging.joinpath("native", wheel_name)
             result = _inspect_native_binary(extracted)
             result["wheel"] = wheel_name
