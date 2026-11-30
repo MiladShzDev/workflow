@@ -1,3 +1,19 @@
+## 2026-11-30 — ADR-080 CU-B Provider Tool admission focused regression validation (PASS; DEVELOPER-REPORTED)
+
+Developer-reported local macOS validation from `backend/` on the developer's current checkout (exact local HEAD SHA not supplied):
+
+```bash
+pytest -q tests/test_provider_tool_admission.py tests/test_provider_tool_adapter.py tests/test_provider_tool_capabilities.py tests/test_provider_tool_registry.py tests/test_provider_tool_contract.py tests/test_session_provider_interaction_correlation.py tests/test_computer_use_session_store.py
+```
+
+**Result:** `99 passed, 1 warning, 70 subtests passed in 0.46s`. The sole warning is emitted by `anyio/pytest_plugin.py:14`: `PytestRemovedIn10Warning` because `_pytest.python.CallSpec2` has been renamed to `CallSpec`; it is non-failing. No test failures were reported.
+
+This is a focused regression PASS across Provider Tool admission, adapter, capability negotiation, registry, contract, Provider-interaction correlation and durable Session Store tests. It does not validate Ruff, formatting, compileall, live Provider adapter/request wiring, Tool dispatch, TaskRunner integration, live Computer Use operation, macOS/TCC behavior or ADR-080 E2E. CU-B remains **PARTIALLY IMPLEMENTED**, not complete; concrete Provider adapter integration, Request-level admission wiring and dispatch/TaskRunner integration remain open.
+
+Evidence provenance: exact terminal command and output supplied by the developer in the project conversation. The assistant did not execute the local command; the developer's exact local checkout SHA was not included in the output.
+
+---
+
 ## 2026-11-30 — Chat image-generation loader glass/neon refinement (MAIN SOURCE + TEST UPDATED; VALIDATION PENDING)
 
 Scope: `desktop/lib/widgets/conversation_timeline.dart`, `desktop/test/widgets/conversation_timeline_test.dart`, ADR-125, Desktop visual acceptance and Multimodal Chat contract.
