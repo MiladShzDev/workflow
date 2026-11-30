@@ -103,6 +103,10 @@ class OperationCoordinator:
         except (ApprovalConflict, OSError, TypeError, ValueError) as exc:
             raise OperationCoordinatorError("Operation could not be durably proposed") from exc
 
+        persisted_operation_id = record.get("operation_id")
+        if not isinstance(persisted_operation_id, str) or len(persisted_operation_id) != 32:
+            raise OperationCoordinatorError("Durable Operation identity is malformed")
+
         def transition(_request: dict[str, Any]) -> dict[str, Any]:
             current = self._sessions.get(call.session_id)
             self._binding(current, call, require_tool_slot=True)
@@ -118,15 +122,15 @@ class OperationCoordinator:
                 idempotency_key=f"tool-call-completed:{call.tool_call_id}",
             )
             current = self._sessions.get(call.session_id)
-            if current.get("active_operation_id") not in {None, operation.operation_id}:
+            if current.get("active_operation_id") not in {None, persisted_operation_id}:
                 raise OperationCoordinatorError("Session already owns another Operation")
             if current.get("active_operation_id") is None:
                 self._sessions.record_event(
                     call.session_id,
                     expected_revision=current["revision"],
                     event_type="OperationProposed",
-                    payload={"operation_id": operation.operation_id},
-                    idempotency_key=f"operation-proposed:{operation.operation_id}",
+                    payload={"operation_id": persisted_operation_id},
+                    idempotency_key=f"operation-proposed:{persisted_operation_id}",
                 )
             return self._sessions.get(call.session_id)
 
