@@ -283,38 +283,40 @@ class DiffusersRuntimeInstallationContractTests(unittest.TestCase):
         provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
         profile = SimpleNamespace(os_name="darwin", architecture="arm64")
 
-        with tempfile.TemporaryDirectory() as app_state_root, 
-            patch(
-                "agent.inference.managed_storage.ManagedInferenceStorage.from_environment",
-                return_value=SimpleNamespace(app_state_root=Path(app_state_root)),
-            ),
-            patch(
-                "agent.inference.runtime_consent_provider.SystemProfiler.profile_system",
-                return_value=profile,
-            ),
-            patch(
-                "agent.inference.runtime_consent_provider.SystemProfiler._metal_support",
-                return_value=True,
-            ),
-            patch(
-                "agent.inference.runtime_consent_provider.PlatformCapabilityDetector.detect_profile",
-                return_value=PlatformTarget(
-                    "darwin", "arm64", "metal", "macos-arm64"
+        with tempfile.TemporaryDirectory() as app_state_root:
+            with (
+                patch(
+                    "agent.inference.managed_storage.ManagedInferenceStorage.from_environment",
+                    return_value=SimpleNamespace(app_state_root=Path(app_state_root)),
                 ),
-            ),
-            patch(
-                "platform.mac_ver",
-                return_value=("15.0", ("", "", ""), "arm64"),
-            ),
-            patch(
-                "agent.inference.diffusers_pypi_acquisition.DiffusersPyPiReleaseResolver.resolve",
-                new=AsyncMock(return_value=self.release_set),
-            ),
-            patch(
-                "agent.inference.runtime_registry.ManagedRuntimeRegistry.list",
-                return_value=[],
+                patch(
+                    "agent.inference.runtime_consent_provider.SystemProfiler.profile_system",
+                    return_value=profile,
+                ),
+                patch(
+                    "agent.inference.runtime_consent_provider.SystemProfiler._metal_support",
+                    return_value=True,
+                ),
+                patch(
+                    "agent.inference.runtime_consent_provider.PlatformCapabilityDetector.detect_profile",
+                    return_value=PlatformTarget(
+                        "darwin", "arm64", "metal", "macos-arm64"
+                    ),
+                ),
+                patch(
+                    "platform.mac_ver",
+                    return_value=("15.0", ("", "", ""), "arm64"),
+                ),
+                patch(
+                    "agent.inference.diffusers_pypi_acquisition.DiffusersPyPiReleaseResolver.resolve",
+                    new=AsyncMock(return_value=self.release_set),
+                ),
+                patch(
+                    "agent.inference.runtime_registry.ManagedRuntimeRegistry.list",
+                    return_value=[],
+                ),
             ):
-            review = asyncio.run(provider._resolve_diffusers_direct_review())
+                review = asyncio.run(provider._resolve_diffusers_direct_review())
 
         self.assertIsNotNone(review)
         self.assertTrue(review.approval_ready)
