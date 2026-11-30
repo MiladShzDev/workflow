@@ -47,6 +47,22 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
     def create(self):
         return self.store.create(self.make_snapshot(), idempotency_key="create-session-1")
 
+    def test_snapshot_with_duplicate_json_keys_is_repaired_from_event_ledger(self):
+        session = self.create()
+        snapshot = self.store._snapshot_path(session["session_id"])
+        raw = snapshot.read_text(encoding="utf-8")
+        self.assertIn('"revision":1', raw)
+        snapshot.write_text(
+            raw.replace('"revision":1', '"revision":1,"revision":1', 1),
+            encoding="utf-8",
+        )
+
+        restored = self.store.get(session["session_id"])
+
+        self.assertEqual(restored, session)
+        repaired = snapshot.read_text(encoding="utf-8")
+        self.assertNotIn('"revision":1,"revision":1', repaired)
+
     def test_event_ledger_rejects_duplicate_json_object_keys(self):
         session = self.create()
         ledger = self.store._events_path(session["session_id"])
