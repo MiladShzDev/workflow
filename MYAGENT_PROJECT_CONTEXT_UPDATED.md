@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E startup recovery claim-validation fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+Startup recovery no longer treats a matching `computer_use_feedback_operation_id` as sufficient proof that feedback was dispatched. Every durable feedback candidate is routed through `TaskRunner.resume_computer_use_feedback`, which centrally validates the exact feedback digest, queued claim state and Request lifecycle. Mismatches fail closed without another Provider submission. Regression source covers mismatched pre-existing claims and exact claims accepted only after central validation. Tests and static validation NOT RUN; CU-E remains PARTIAL.
+
+Source: `cb88946b08b48f1666b59e3a0e4c381f44c59198`; regression: `afa5c528853e077f5ffa9daf34e1dcb8bfe2e762`.
+
 ## 2026-11-30 — Diffusers dependency provenance review (PARTIAL; INSTALL NOT APPROVED)
 
 PyPI file-level publish attestations were checked for the exact resolved wheels of `huggingface-hub==2.5.0`, `httpx2==2.17.0` and `httpcore2==2.16.2`. This is a 3/49 artifact spot-check only; the remaining wheel provenance/license/native review and target-host Hub/HTTP compatibility smoke remain pending. No MYAGENT publisher-identity or signed-candidate claim is made; download execution, offline installation and inference remain unverified. See `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
