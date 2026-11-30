@@ -56,6 +56,8 @@ class TrustedProviderToolConsumer:
         if not isinstance(schema_registry, ProviderToolSchemaRegistry):
             raise TypeError("schema_registry must be a ProviderToolSchemaRegistry")
         supplied = dict(handlers or {})
+        if "propose_operation" in supplied:
+            raise ValueError("propose_operation is reserved for the trusted OperationCoordinator")
         if any(
             not isinstance(name, str)
             or not callable(handler)
