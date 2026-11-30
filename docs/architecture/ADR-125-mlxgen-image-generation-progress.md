@@ -19,7 +19,7 @@ MLX-Gen 0.38.0 exposes a documented `--json-events` command mode. It writes newl
 4. **Expose an authenticated read endpoint.** `GET /api/v1/image-generation/progress/{request_id}?conversation_id=...` returns progress only when both opaque identifiers match. The endpoint does not expose progress from another conversation.
 5. **Use bounded Desktop polling.** Flutter immediately reads the exact active local-image request, then polls every 350 ms, ignores transient not-yet-registered/network errors, prevents overlapping polls for one request, and cancels polling on completion, failure, cancellation or disposal. The existing generation/edit POST response and transient asset lifecycle remain unchanged.
 6. **Preserve honest completion semantics.** Normalize runtime `progress`, or the runtime step ratio when `progress` is omitted, to an integer percentage and keep it monotonic, capped at 99 while the task and asset registration are active. Report 100 only after the Backend has successfully registered and returned the transient image asset. A failure or cancellation never becomes 100%.
-7. **Render the supplied visual reference.** Desktop uses a square black frame, the **Sketching it out** title, a visibly animated 28 × 26 blue dot matrix with a travelling wave/ripple field, and a dark lower-right percentage pill. The dot animation is decorative; it does not drive the numeric progress. The painter reuses its drawing Paint instance across dots to keep per-frame allocations bounded.
+7. **Render the glass-native loading field.** Desktop keeps the 1:1, at-most-380-logical-pixel loading area transparent so the conversation's existing glass surface remains visible. It omits the decorative title and renders a 28 × 26 dot matrix in the design-system `primaryBright` cyan-blue with a restrained neon glow and a glass-styled progress pill. The visual wave uses a monotonically increasing elapsed-time ticker rather than a normalized/repeating animation controller; the phase is never reset at a finite cycle boundary. The wave remains decorative and never drives numeric progress. The painter reuses its drawing Paint instances across dots to keep per-frame allocations bounded.
 
 ## Rationale
 
@@ -38,7 +38,7 @@ MLX-Gen 0.38.0 exposes a documented `--json-events` command mode. It writes newl
 
 ## Validation
 
-Source regression coverage is added for JSONL runtime-event parsing, request/conversation-scoped progress reads, Desktop response decoding, and the timeline title/percentage/dot-matrix rendering.
+Source regression coverage is added for JSONL runtime-event parsing, request/conversation-scoped progress reads, Desktop response decoding, and the timeline's transparent glass-backed percentage/dot-matrix rendering. The widget test advances the animation beyond the previous 4.2-second cycle and verifies the old title and opaque black frame are absent.
 
 **Developer-local Backend/Flutter tests, formatter, analyzer and manual macOS visual acceptance remain PENDING.** No validation PASS is claimed until the local commands in `docs/history/VALIDATION_LOG.md` are executed and their real output is recorded.
 
