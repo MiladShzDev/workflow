@@ -3347,3 +3347,8 @@ The target-host wheelhouse builder's explicit disposable-venv smoke now covers t
 ## 2026-11-30 — Diffusers focused validation checkpoint
 
 Developer-reported focused builder tests passed (10 tests); targeted compileall and repository-root `git diff --check` completed without diagnostics. Targeted Ruff initially reported one `I001` import-order issue in the test module. Import order was corrected in commit `a39fc7ff0d41b49947c59cec363be9004a01066c`; Ruff rerun on the corrected HEAD remains pending. Validation details are recorded in `docs/history/VALIDATION_LOG.md`. This does not validate offline package installation, MP4 export on the target runtime, inference, native dependency closure, licensing, or publisher provenance.
+
+
+## 2026-11-30 — Diffusers wheelhouse builder targeted Ruff revalidation (PASS)
+
+Developer-local macOS Ruff rerun after the test import-order correction passed for `backend/scripts/prepare_diffusers_macos_wheelhouse.py` and `backend/tests/test_prepare_diffusers_macos_wheelhouse.py` (`All checks passed!`). This closes the targeted Ruff follow-up only; it is not a repository-wide lint result. The previously reported 10 focused unittest cases, compileall and diff-check remain recorded in the Validation Log. No offline installation smoke, actual MP4 export in the disposable environment, inference, supply-chain/license/native review approval, publisher identity verification, signing or installable Runtime is claimed. Canonical evidence: `docs/history/VALIDATION_LOG.md`; history: `docs/history/CHANGELOG.md`.
