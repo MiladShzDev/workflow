@@ -537,6 +537,7 @@ def main(argv: list[str] | None = None) -> int:
         "archive": report["archive"],
         "trust_status": report["trust_status"],
         "offline_install_smoke": report["offline_install_smoke"],
+        "video_export_smoke": report["video_export_smoke"],
         "signed": False,
         "installable": False,
         "next_step": (
