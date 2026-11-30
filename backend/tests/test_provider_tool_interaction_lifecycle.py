@@ -10,6 +10,9 @@ from agent.computer_use.provider_tool_interaction_lifecycle import (
     ProviderToolInteractionLifecycle,
     ProviderToolInteractionLifecycleError,
 )
+from agent.computer_use.provider_tool_contract import ProviderToolCall
+from agent.computer_use.provider_tool_admission import ProviderToolAdmission
+from agent.computer_use.provider_tool_response_ingress import ProviderToolResponseAdmission
 from agent.computer_use.session_domain import create_session_snapshot, build_policy_fingerprint
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.core.request_state import RequestStateManager
@@ -129,6 +132,111 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
         self.assertEqual(session["iteration_count"], 1)
         self.assertIsNone(session["active_iteration_id"])
         self.assertIsNone(session["active_provider_interaction_id"])
+
+    def test_request_tool_call_rejection_clears_only_the_exact_active_call(self):
+        handle = self.lifecycle.begin_request_interaction("request-1")
+        call_id = "f" * 32
+        current = self.sessions.get(handle.session_id)
+        self.sessions.record_event(
+            handle.session_id,
+            expected_revision=current["revision"],
+            event_type="ToolCallAdmitted",
+            payload={
+                "iteration_id": handle.iteration_id,
+                "provider_interaction_id": handle.provider_interaction_id,
+                "tool_call_id": call_id,
+            },
+            idempotency_key="test-tool-call-admitted-rejection",
+        )
+        rejected = self.lifecycle.reject_request_tool_call(
+            handle,
+            tool_call_id=call_id,
+        )
+        self.assertIsNone(rejected["active_tool_call_id"])
+        closed = self.lifecycle.complete_request_interaction(handle)
+        self.assertIsNone(closed["active_iteration_id"])
+        event_types = [
+            event["event_type"]
+            for event in self.sessions.list_events(handle.session_id)
+        ]
+        self.assertIn("ToolCallRejected", event_types)
+        self.assertIn("ProviderInteractionCompleted", event_types)
+        self.assertIn("IterationCompleted", event_types)
+
+    def test_request_worker_rejects_admitted_call_without_dispatcher(self):
+        self.requests.requests["request-1"]["status"] = "queued"
+        active_handle = {}
+
+        class _Engine:
+            async def execute(_self, *args, **kwargs):
+                handle = active_handle["handle"]
+                call = ProviderToolCall.from_untrusted({
+                    "schema_version": "1.0",
+                    "session_id": handle.session_id,
+                    "iteration_id": handle.iteration_id,
+                    "provider_interaction_id": handle.provider_interaction_id,
+                    "tool_call_id": "e" * 32,
+                    "tool_name": "computer_use.inspect_window",
+                    "arguments": {},
+                    "idempotency_key": "tc:test",
+                })
+                current = self.sessions.get(handle.session_id)
+                self.sessions.record_event(
+                    handle.session_id,
+                    expected_revision=current["revision"],
+                    event_type="ToolCallAdmitted",
+                    payload={
+                        "iteration_id": handle.iteration_id,
+                        "provider_interaction_id": handle.provider_interaction_id,
+                        "tool_call_id": call.tool_call_id,
+                    },
+                    idempotency_key="test-worker-tool-call-admitted",
+                )
+                receipt = ProviderToolAdmission(
+                    session_id=handle.session_id,
+                    session_revision=current["revision"] + 1,
+                    tool_call_id=call.tool_call_id,
+                    event_id="event-1",
+                    event_sequence=current["revision"] + 1,
+                    call_sha256="a" * 64,
+                )
+                return {
+                    "success": False,
+                    "status": "failed",
+                    "reason": "computer_use_tool_dispatch_unavailable",
+                    "tool_call_admission": ProviderToolResponseAdmission(
+                        call=call,
+                        admission=receipt,
+                    ),
+                }
+
+        async def prepare_tool_turn(request_id, interaction):
+            active_handle["handle"] = interaction
+            return object()
+
+        worker = RequestWorker(
+            _Engine(),
+            computer_use_interaction_lifecycle=self.lifecycle,
+            prepare_computer_use_tool_turn=prepare_tool_turn,
+        )
+        result = asyncio.run(worker.process(
+            request_id="request-1",
+            project_id="default",
+            capability="text-generation",
+            task="perform a task",
+            request_manager=self.requests,
+            provider_name="provider-local",
+        ))
+        self.assertFalse(result["success"])
+        self.assertEqual(
+            result["reason"],
+            "computer_use_tool_dispatch_unavailable",
+        )
+        self.assertEqual(self.requests.get("request-1")["status"], "failed")
+        session = self.sessions.get("a" * 32)
+        self.assertIsNone(session["active_tool_call_id"])
+        self.assertIsNone(session["active_provider_interaction_id"])
+        self.assertIsNone(session["active_iteration_id"])
 
     def test_stale_interaction_completion_is_rejected(self):
         self.lifecycle.activate("a" * 32)
