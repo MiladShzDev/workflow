@@ -1,3 +1,5 @@
+**Commit evidence — implementation:** RequestStateManager `64b828ba88be31accaa123f7a26e60e0ae977c37`; RequestWorker `51da3414b83be720fbebbcef3cdc4141023d0f7a`. **Regression source:** Request-state concurrency/digest cases `e0e38b32259a1b5c7006c09dede9fbdc7a20ec45`; RequestWorker cancellation case `d406beb6aeee94030f9382b2f473133a62e4e441`. Validation NOT RUN; CU-E remains PARTIAL.
+
 ## 2026-11-30 — ADR-080 CU-E atomic feedback Worker admission (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 The pre-queued feedback continuation now validates its exact durable claim and registers its local RequestWorker task under the same Request admission/cancellation lock. Cancellation either wins before task creation or observes the registered task. Regression source covers lock exclusion, digest mismatch and immediate cancellation. Tests/static validation NOT RUN; CU-E remains PARTIAL. See docs/00_PROJECT_CONTEXT.md, docs/03_ARCHITECTURE_DECISIONS.md, docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/history/VALIDATION_LOG.md.
