@@ -6159,6 +6159,6 @@ Regression coverage was added for extras propagation, missing active dependencie
 
 **Commands:** not run by the maintainer in this GitHub source-edit session.  
 **Result:** NOT VERIFIED. Developer-local focused unittest, targeted Ruff, compileall and repository-root `git diff --check` are required.  
-**Source commits:** `bbd122cfc85866a283ab63e319ce3768c1ffdd3a`, `87225e7e0029fae23bfa7f0abc1486cd365cc008`.  
+**Source commits:** `bbd122cfc85866a283ab63e319ce3768c1ffdd3a`, `87225e7e0029fae23bfa7f0abc1486cd365cc008`, `973785daa6a949f85f4b4f31d3bc8f75cbbaa089`, `149e1cb51355eda2c28e873621e79f4b456c3735`.  
 **Test commits:** `4d51b3566f806e756a1ee31b7e43bd979ff06433`, `844fc950b903cdaabbf0f1ec30e4299bc2293c07`.  
 **Status:** SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. This is not a license/native/provenance approval and does not make the wheelhouse installable.
