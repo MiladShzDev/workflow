@@ -120,6 +120,26 @@ from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
 from agent.computer_use.session_lifecycle import reconcile_terminal_request_session
 from agent.computer_use.provider_tool_interaction_lifecycle import ProviderToolInteractionLifecycle
+from agent.computer_use.provider_tool_adapter_bindings import ProviderToolAdapterRegistry
+from agent.computer_use.provider_tool_capability_negotiation import (
+    ProviderToolCapabilityNegotiationService,
+    ProviderToolDiscoveryAdapterRegistry,
+)
+from agent.computer_use.provider_tool_capability_profile_resolver import (
+    ProviderToolCapabilityProfileResolver,
+)
+from agent.computer_use.provider_tool_discovery_adapters import (
+    OllamaChatToolDiscoveryAdapter,
+    OpenAIChatCompletionsToolDiscoveryAdapter,
+)
+from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
+from agent.computer_use.provider_tool_admission import ProviderToolAdmissionService
+from agent.computer_use.provider_tool_request_admission import (
+    ProviderToolRequestAdmissionService,
+)
+from agent.computer_use.provider_tool_response_ingress import ProviderToolResponseIngress
+from agent.computer_use.provider_tool_response_adapter import ProviderToolResponseContext
+from agent.computer_use.provider_tool_turn import ProviderToolTurnContext
 from agent.events.event_manager import event_manager
 from agent.execution.execution_engine import ExecutionEngine
 from agent.execution.workspace_visibility_verifier import WorkspaceVisibilityVerifier
@@ -405,6 +425,43 @@ class AgentContainer:
             request_state_manager=self.request_manager,
             session_store=self.computer_use_session_store,
         )
+        # The default Tool Registry is intentionally empty: wiring discovery and
+        # transport does not enable any Tool until a reviewed schema is registered.
+        self.provider_tool_schema_registry = ProviderToolSchemaRegistry()
+        self.provider_tool_adapter_registry = ProviderToolAdapterRegistry()
+        self.provider_tool_discovery_adapter_registry = ProviderToolDiscoveryAdapterRegistry(
+            (
+                OpenAIChatCompletionsToolDiscoveryAdapter(
+                    provider_registry=self.provider_registry,
+                ),
+                OllamaChatToolDiscoveryAdapter(
+                    provider_registry=self.provider_registry,
+                ),
+            ),
+            transport_registry=self.provider_tool_adapter_registry,
+        )
+        self.provider_tool_capability_profile_resolver = ProviderToolCapabilityProfileResolver(
+            provider_registry=self.provider_registry,
+            provider_manager=self.provider_manager,
+            tool_registry=self.provider_tool_schema_registry,
+            adapter_registry=self.provider_tool_adapter_registry,
+        )
+        self.provider_tool_capability_negotiation_service = ProviderToolCapabilityNegotiationService(
+            session_store=self.computer_use_session_store,
+            profile_resolver=self.provider_tool_capability_profile_resolver,
+            adapter_registry=self.provider_tool_discovery_adapter_registry,
+            tool_registry=self.provider_tool_schema_registry,
+            request_state_manager=self.request_manager,
+        )
+        self.provider_tool_admission_service = ProviderToolAdmissionService(
+            session_store=self.computer_use_session_store,
+            registry=self.provider_tool_schema_registry,
+        )
+        self.provider_tool_request_admission_service = ProviderToolRequestAdmissionService(
+            request_state_manager=self.request_manager,
+            session_store=self.computer_use_session_store,
+            admission_service=self.provider_tool_admission_service,
+        )
         self.application_intent_integration = ApplicationIntentIntegrationBoundary(
             intelligence=self.local_intelligence,
             materialization=self.mission_project_plan_materialization,
@@ -413,6 +470,7 @@ class AgentContainer:
             self.execution_engine,
             prepare_computer_use_completion=self._prepare_request_completion,
             computer_use_interaction_lifecycle=self.computer_use_provider_interaction_lifecycle,
+            prepare_computer_use_tool_turn=self._prepare_computer_use_provider_tool_turn,
         )
 
         checkpoint_store = ProjectLifecycleCheckpointStore(
@@ -714,6 +772,42 @@ class AgentContainer:
             approved_text_resolver=OperationApprovedTextResolver(self.computer_use_payload_store),
         )
         self._payload_resources_closed = False
+
+    async def _prepare_computer_use_provider_tool_turn(self, request_id, interaction):
+        """Negotiate and bind the reviewed Provider Tool path to one live turn."""
+        if not isinstance(request_id, str) or not request_id.strip():
+            raise ValueError("Request identity is invalid")
+        if interaction.request_id != request_id:
+            raise ValueError("Provider interaction belongs to another Request")
+        session = self.computer_use_session_store.get(interaction.session_id)
+        if (
+            not isinstance(session, dict)
+            or session.get("request_id") != request_id
+            or session.get("active_iteration_id") != interaction.iteration_id
+            or session.get("active_provider_interaction_id") != interaction.provider_interaction_id
+        ):
+            raise RuntimeError("Provider interaction is not bound to the current Session turn")
+        capabilities = await self.provider_tool_capability_negotiation_service.negotiate(
+            interaction.session_id
+        )
+        binding = self.provider_tool_adapter_registry.resolve_for_capabilities(capabilities)
+        response_ingress = ProviderToolResponseIngress(
+            adapter=binding.response_adapter,
+            request_admission=self.provider_tool_request_admission_service,
+        )
+        response_context = ProviderToolResponseContext(
+            session_id=interaction.session_id,
+            iteration_id=interaction.iteration_id,
+            provider_interaction_id=interaction.provider_interaction_id,
+        )
+        return ProviderToolTurnContext(
+            capabilities=capabilities,
+            response_context=response_context,
+            session_store=self.computer_use_session_store,
+            adapter_registry=self.provider_tool_adapter_registry,
+            schema_registry=self.provider_tool_schema_registry,
+            response_ingress=response_ingress,
+        )
 
     def _prepare_request_completion(self, request_id: str) -> bool:
         """Capture and persist Task completion evidence outside the Request lock."""
