@@ -184,7 +184,17 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(result["status"], "queued")
-        self.request_worker.submit.assert_awaited_once()
+        self.request_worker.submit.assert_awaited_once_with(
+            request_id=self.request_id,
+            project_id="default",
+            capability="text-generation",
+            task=unittest.mock.ANY,
+            request_manager=self.request_manager,
+            provider_name="provider-a",
+            already_queued=True,
+            computer_use_feedback_operation_id=self.operation_id,
+            computer_use_feedback_digest="d" * 64,
+        )
         self.request_manager.set_response.assert_not_called()
 
     async def test_duplicate_feedback_claim_requires_matching_digest_and_queued_state(self):
