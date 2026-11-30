@@ -113,6 +113,7 @@ from agent.computer_use.observation_snapshot_registry import ObservationSnapshot
 from agent.computer_use.observation_tool_result import ObservationToolResultAssembler
 from agent.computer_use.operation_target_resolution import OperationTargetResolver
 from agent.computer_use.operation_approved_text import OperationApprovedTextResolver
+from agent.computer_use.operation_text_staging import OperationTextStager
 from agent.computer_use.macos_native_input import MacOSNativeInputAdapter
 from agent.computer_use.visual_evidence_store import VisualEvidenceStore
 from agent.computer_use.payload_store import ComputerUsePayloadStore
@@ -720,6 +721,7 @@ class AgentContainer:
             workspace_root_id_resolver=lambda _session: (
                 self.workspace_manager.get_workspace_identity()
             ),
+            proposal_stager=OperationTextStager(self.computer_use_payload_store),
         )
         return TrustedProviderToolConsumer(
             request_state_manager=self.request_manager,
