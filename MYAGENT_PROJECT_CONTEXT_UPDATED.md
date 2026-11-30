@@ -1,3 +1,18 @@
+## Current project note — Chat image-generation loading experience (2026-11-30)
+
+The Chat image-generation loader now follows the supplied black-screen blue dot-matrix reference and displays actual MLX-Gen runtime progress. Backend progress is request/conversation scoped; Desktop polling is cancelled on terminal paths. 100% is shown only after successful transient asset registration. The implementation and regression tests are committed on `main`; developer-local validation and macOS visual acceptance remain pending.
+
+Canonical details:
+- [Project Context](docs/00_PROJECT_CONTEXT.md)
+- [Multimodal Chat Contract](docs/protocols/MULTIMODAL_CHAT_CONTRACT.md)
+- [Conversation Visual Acceptance](docs/desktop/CONVERSATION_VISUAL_ACCEPTANCE.md)
+- [Validation Log](docs/history/VALIDATION_LOG.md)
+- [Changelog](docs/history/CHANGELOG.md)
+
+Latest implementation/test commit: `4de71f97956422483786629f054f1566ef42248d`.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-A Session enumeration hardening locally validated
 
 The Session Store no longer uses path-based globbing or existence checks for Session discovery and maintenance. Capacity counting, request lookup, generated-ID collision checks, expiry and interrupted-session recovery now enumerate via verified directory descriptors; entry metadata checks do not follow symlinks and reject non-regular files. Added regression tests for snapshot/event directory symlink replacement and symlinked Session-file entries.
