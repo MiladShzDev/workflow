@@ -8,8 +8,11 @@ model inference is performed.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from copy import deepcopy
 from typing import Any
+
+from agent.computer_use.provider_tool_capabilities import (
+    ProviderToolCapabilityDeclaration,
+)
 
 
 class ConfiguredProviderToolDiscoveryAdapter:
@@ -70,12 +73,21 @@ class ConfiguredProviderToolDiscoveryAdapter:
         if not isinstance(declarations, Mapping):
             raise ValueError("Provider Tool capability declarations must be model-keyed")
         # Exact model lookup only. No wildcard or fallback to another model.
-        declaration = declarations.get(model_id)
-        if declaration is None:
+        if model_id not in declarations:
             return {"schema_version": "1.0", "tools": []}
+        declaration = declarations[model_id]
         if not isinstance(declaration, Mapping):
             raise ValueError("Exact-model Provider Tool declaration must be an object")
-        return deepcopy(dict(declaration))
+        # Validate bounds and exact envelope keys before copying user-managed
+        # configuration into the handshake result.
+        parsed = ProviderToolCapabilityDeclaration.from_untrusted(declaration)
+        return {
+            "schema_version": "1.0",
+            "tools": [
+                {"name": name, "schema_version": version}
+                for name, version in parsed.tool_schema_versions
+            ],
+        }
 
 
 class OpenAIChatCompletionsToolDiscoveryAdapter(ConfiguredProviderToolDiscoveryAdapter):
