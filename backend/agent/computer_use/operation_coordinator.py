@@ -106,6 +106,15 @@ class OperationCoordinator:
         persisted_operation_id = record.get("operation_id")
         if not isinstance(persisted_operation_id, str) or len(persisted_operation_id) != 32:
             raise OperationCoordinatorError("Durable Operation identity is malformed")
+        if not self._requests.bind_proposed_computer_use_operation(
+            binding["request_id"],
+            persisted_operation_id,
+            conversation_id=binding["conversation_id"],
+            provider_id=binding["provider_id"],
+            model_id=binding["model_id"],
+        ):
+            self._approvals.cancel_unconsumed_operations_for_request(binding["request_id"])
+            raise OperationCoordinatorError("Owning Request rejected the Operation proposal binding")
 
         def transition(_request: dict[str, Any]) -> dict[str, Any]:
             current = self._sessions.get(call.session_id)
@@ -139,14 +148,33 @@ class OperationCoordinator:
                 binding["request_id"], session_binding=binding, transition=transition,
             )
         except (RuntimeError, ValueError, OSError) as exc:
-            # A cancellation can race the durable write. Explicitly invalidate
-            # every still-unconsumed Operation for this Request before returning.
+            # A store read may fail after both Session events were committed.
+            # Preserve the Request binding only when the durable Session proves
+            # this Operation owns the pending-approval slot.
+            try:
+                latest = self._sessions.get(call.session_id)
+            except Exception:
+                latest = None
+            if (
+                isinstance(latest, dict)
+                and latest.get("active_operation_id") == persisted_operation_id
+                and latest.get("status") == "waiting_approval"
+            ):
+                return {
+                    "operation_id": record["operation_id"],
+                    "approval_id": record["approval_id"],
+                    "operation_digest": record["operation_digest"],
+                    "status": record["status"],
+                }
             try:
                 self._approvals.cancel_unconsumed_operations_for_request(binding["request_id"])
             except Exception as cleanup_error:
                 raise OperationCoordinatorError(
                     "Operation proposal fence failed and pending proposal cleanup is incomplete"
                 ) from cleanup_error
+            self._requests.rollback_proposed_computer_use_operation(
+                binding["request_id"], persisted_operation_id,
+            )
             raise OperationCoordinatorError("Operation proposal lost the Request/Session fence") from exc
         return {
             "operation_id": record["operation_id"],
