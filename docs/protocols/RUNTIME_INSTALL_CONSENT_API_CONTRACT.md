@@ -20,14 +20,15 @@ The Desktop Bundled inference engines card may request a Runtime-scoped review w
 
 This path removes the unnecessary requirement for a model task merely to install the engine. It does not infer a model task, claim model compatibility or imply activation/readiness. The checked-in release acquisition configuration remains fail-closed; absent release-owned trust/replay inputs or a signed llama.cpp artifact, the review returns unavailable/no candidate and no download starts.
 
-## 2026-11-28 — MLX-LM Direct Upstream consent identity (FOCUSED LOCAL VALIDATION PASS; LIVE INSTALL PENDING)
+## 2026-11-30 — Diffusers Direct Upstream PyPI consent identity (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
-The existing `direct_upstream_pypi` consent path now admits the exact MLX-LM identity in addition to the previously documented OpenVINO strategy. MLX-LM review is restricted to Runtime ID `mlx-lm`, target `darwin/arm64/metal`, CPython and the exact reviewed wheelhouse fingerprint/Python version. The provider re-resolves current PyPI metadata and revalidates the wheelhouse before review/approval; stale candidate identity requires a new review. The user-facing Install action remains the explicit one-time consent and starts the existing durable Runtime install operation.
+The existing `direct_upstream_pypi` identity now admits Diffusers in addition to OpenVINO and MLX-LM. Diffusers is restricted to `darwin/arm64/metal/macos-arm64`, macOS 15+, CPython 3.11–3.14, and the pinned roots `torch==2.15.0`, `diffusers==0.43.0`, `transformers==5.24.1`, and `accelerate==1.16.0`. The identity binds the complete resolved wheelhouse fingerprint, exact package versions/digests and installed-version baseline.
 
-The candidate and installed record retain Direct Upstream provenance. PyPI release metadata digests are not represented as a publisher signature: no Manifest sequence/digest or synthetic archive digest is fabricated, and `publisher_identity_verified=false` / `signed_candidate_bound=false` remain explicit. Installation uses the existing managed installer strategy and publishes an inactive Runtime record. Decline/defer remain non-installing decisions.
+The standalone Diffusers card resolves the official PyPI dependency closure without downloading. The Install decision is the explicit one-time consent. Backend re-resolves the exact metadata, consumes approval, downloads the exact wheels from `files.pythonhosted.org`, verifies byte size and SHA-256 against PyPI release metadata, and then invokes the existing durable Runtime install operation. Download progress and cancellation are propagated through the operation. No client-provided URL, digest, size, path or command is trusted.
 
-Focused local validation on `3204ff1d8ab43659ed7b82484f85dc309a815aa0`: 116 Backend tests passed, targeted Ruff passed, compileall and root diff-check completed without diagnostics. Live acquisition/installation, activation, readiness and inference are not established. See `docs/history/VALIDATION_LOG.md`.
+PyPI metadata digests are not publisher signatures. The candidate and installed Registry record retain `publisher_identity_verified=false` and `signed_candidate_bound=false`; no Manifest sequence/digest or synthetic archive digest is fabricated. Installation is offline after download, checks the full package inventory and `pip check`, performs the bounded Diffusers/MPS smoke, and publishes an inactive Runtime record. Decline/defer do not download or install. Failure after approval consumption requires a fresh review/approval.
 
+This path installs the Diffusers Python engine only. It does not activate the Runtime, download model weights, claim adapter readiness or enable macOS/MPS video inference. Local validation and live acquisition/installation evidence remain pending.
 ---
 
 ## 2026-11-28 — Direct Upstream PyPI OpenVINO consent and install contract (FOCUSED SOURCE VALIDATION PASS)
