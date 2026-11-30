@@ -3687,3 +3687,10 @@ Developer-reported local validation on exact `main` HEAD `b251f83ca6bf587a9fe2ec
 - Corrected the mocked `otool -L`, `otool -D` and `otool -l` output in the native-audit tests: fixtures now contain actual line breaks instead of literal backslash-`n` sequences.
 - No production parser behavior or audit policy changed. Test commit: `0b84ff8bbc710ccb60fe1158018f313cbc4ba591`.
 - Developer-local rerun is pending. The v2 audit CLI generated 49-package / 66-binary reports, but native and license review remain manual; publisher identity is unverified and the candidate remains unsigned/non-installable.
+
+## 2026-11-30 — Diffusers offline video-export smoke gate
+
+- Extended the explicit disposable-venv smoke to invoke `diffusers.utils.export_to_video` using synthetic RGB frames and validate a bounded MP4 output.
+- Added regression coverage for valid MP4 output and malformed output rejection.
+- The new check remains opt-in behind `--run-offline-install-smoke`; it was not executed as part of this source change. Supply-chain, native dependency and license review remain mandatory.
+- Source commit: `3e66e4d5d0687573cfdced7b6b496fa14504af2e`; test commits: `829997ce5337410e0e7b6125373f9310fac19200`, `84bd621f8901191436dca04fe2724e94f3deda11`. Local validation pending.
