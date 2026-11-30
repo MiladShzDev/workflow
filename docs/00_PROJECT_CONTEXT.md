@@ -1,3 +1,9 @@
+## 2026-11-30 — Diffusers PyPI empty Requires-Python metadata compatibility (SOURCE + REGRESSION COMMITTED; VALIDATION PENDING)
+
+The direct PyPI resolver now treats an empty upstream `Requires-Python` string as no declared constraint for both pinned root releases and transitive dependency releases, including wheel-file metadata. Non-empty PEP 440 constraints remain validated; malformed types and oversized values remain fail-closed. Regression coverage exercises root and dependency selection with the observed `mpmath==1.3.0` metadata shape. Developer-local tests, Ruff, compileall, diff-check and a live resolver retry are pending; no end-to-end resolution or installation is claimed.
+
+Source: `53fbe41ed58d17258da89b4c46893dcde0730574`; regression: `5a32f9cdca0dfb030b43037dc512870f2557af8c`.
+
 ## 2026-11-30 — ADR-080 CU-E feedback continuation iteration-budget fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 On the non-expired feedback-continuation path, before releasing the exact terminal Operation scope or claiming/queuing Provider work, TaskRunner verifies that the Session resource budget matches the canonical policy and that another Iteration is available. At 20/20, the Request is terminalized as failed with `computer_use_iteration_budget_exhausted`; malformed budget state fails closed without scope release or dispatch. The final permitted iteration (19/20 before increment) remains eligible. Deadline terminalization follows its separate verified-feedback path. No Provider continuation is queued beyond the Session budget.
