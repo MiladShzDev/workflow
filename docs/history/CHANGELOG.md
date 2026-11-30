@@ -1,3 +1,11 @@
+## 2026-11-30 — Diffusers macOS arm64 wheelhouse builder lint remediation
+
+- Corrected the builder's standard-library import ordering and made the optional CogVideoX/MPS smoke command string explicitly parenthesized to satisfy Ruff.
+- Developer-reported initial local validation: 6 focused unit tests passed; compileall and `git diff --check` completed without diagnostics. Targeted Ruff found two style diagnostics, now corrected in source commit `d0efd9a2f5c92ab2f712a0940911f46348797292`; post-fix Ruff/test rerun is pending.
+- The target-host wheelhouse build was interrupted during `pip download`; no wheelhouse artifact, offline smoke, signed release or application installation is claimed.
+
+---
+
 ## 2026-11-30 — Chat image-generation dot-matrix loader and live progress (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Replaced the old 3D particle morph with the supplied black-screen dot-matrix design: **Sketching it out**, 28 × 26 animated blue dots and a lower-right dark percentage pill.
