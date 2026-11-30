@@ -228,12 +228,22 @@ def _verify_wheel(path: Path, expected: dict[str, object]) -> int:
                 info for info in entries
                 if info.filename.endswith(".dist-info/METADATA")
             ]
+            metadata_sizes = [
+                info.file_size for info in metadata_files[:5]
+            ]
             if (
                 len(entries) > MAX_WHEEL_ENTRIES
                 or len(metadata_files) != 1
                 or metadata_files[0].file_size > MAX_WHEEL_METADATA_BYTES
             ):
-                raise WheelhouseBuildError("diffusers_wheel_metadata_invalid")
+                raise WheelhouseBuildError(
+                    "diffusers_wheel_metadata_invalid"
+                    f"[wheel={path.name};entries={len(entries)};"
+                    f"metadata_files={len(metadata_files)};"
+                    f"metadata_sizes={metadata_sizes};"
+                    f"entry_limit={MAX_WHEEL_ENTRIES};"
+                    f"metadata_limit_bytes={MAX_WHEEL_METADATA_BYTES}]"
+                )
             metadata = Parser().parsestr(
                 archive.read(metadata_files[0]).decode("utf-8", errors="strict")
             )
