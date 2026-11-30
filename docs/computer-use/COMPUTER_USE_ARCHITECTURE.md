@@ -97,6 +97,12 @@ For implementation tracking, CU-A's defined code scope is Session domain/model, 
 
 ---
 
+## 2026-11-30 — ADR-080 CU-B configured Provider discovery adapters (SOURCE + REGRESSION CODE COMMITTED; VALIDATION NOT RUN)
+
+Added exact-model configured discovery adapters for OpenAI Chat Completions v1 and Ollama Chat v1. They verify Provider ID, Model ID, enabled definition and selected adapter, then read only the exact model-keyed advisory declaration from Provider configuration. Missing declarations produce an empty v1 envelope. No network probe or inference is performed; declarations remain untrusted and cannot expand the Backend profile or Registry. AgentContainer/RequestWorker/ProviderBridge wiring remains open. Regression source is committed; tests and static validation were NOT RUN.
+
+---
+
 ## 2026-11-30 — ADR-080 amendment: Provider capability discovery boundary
 
 Product Owner amendment approved. The first OpenAI Chat Completions v1 and Ollama Chat v1 discovery adapters will read only the optional exact-model `computer_use_tool_capabilities` declaration from the bound Provider configuration. It is advisory/untrusted and intersects the trusted Backend profile and closed Tool Schema Registry. No extra Provider request, model-name inference, metadata-based claim, fallback, or execution authority is introduced. A real Tool Call is only observed on the normal Tool-enabled response path and still requires strict decoding and Request-fenced admission. Concrete adapters and production wiring remain implementation work; no tests or live Provider calls were run for this decision.
