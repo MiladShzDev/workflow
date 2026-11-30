@@ -97,6 +97,12 @@ For implementation tracking, CU-A's defined code scope is Session domain/model, 
 
 ---
 
+## 2026-11-30 — ADR-080 CU-B production Provider-turn composition (SOURCE + REGRESSION CODE COMMITTED; VALIDATION NOT RUN)
+
+AgentContainer composes exact-model OpenAI/Ollama discovery adapters, the trusted capability profile and Session negotiation service, the closed request/response adapter registry and Request-fenced Tool admission. RequestWorker prepares a Session/iteration/interaction-bound turn context before dispatch; ExecutionEngine passes it to ProviderBridge for typed request projection, strict response decoding and admission. The production Tool Schema Registry remains intentionally empty, so no Tool is advertised or sent. No dispatch, Operation/Action authority, Workspace access or feedback loop is added. Regression source was updated; tests and static validation were NOT RUN.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B configured Provider discovery adapters (SOURCE + REGRESSION CODE COMMITTED; VALIDATION NOT RUN)
 
 Added exact-model configured discovery adapters for OpenAI Chat Completions v1 and Ollama Chat v1. They verify Provider ID, Model ID, enabled definition and selected adapter, then read only the exact model-keyed advisory declaration from Provider configuration. Missing declarations produce an empty v1 envelope. No network probe or inference is performed; declarations remain untrusted and cannot expand the Backend profile or Registry. AgentContainer/RequestWorker/ProviderBridge wiring remains open. Regression source is committed; tests and static validation were NOT RUN.
