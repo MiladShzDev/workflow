@@ -157,18 +157,18 @@ class DiffusersWheelhouseAuditTests(unittest.TestCase):
                 return SimpleNamespace(
                     returncode=0,
                     stdout=(
-                        "/tmp/libomp.dylib:\\n"
-                        "    /opt/llvm-openmp/lib/libomp.dylib (compatibility version 1.0.0, current version 1.0.0)\\n"
-                        "    /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1.0.0)\\n"
+                        "/tmp/libomp.dylib:\n"
+                        "    /opt/llvm-openmp/lib/libomp.dylib (compatibility version 1.0.0, current version 1.0.0)\n"
+                        "    /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1.0.0)\n"
                     ),
                 )
             if command[1:3] == ["-D", "/tmp/libomp.dylib"]:
                 return SimpleNamespace(
                     returncode=0,
-                    stdout="/tmp/libomp.dylib:\\n    /opt/llvm-openmp/lib/libomp.dylib\\n",
+                    stdout="/tmp/libomp.dylib:\n    /opt/llvm-openmp/lib/libomp.dylib\n",
                 )
             if command[1:3] == ["-l", "/tmp/libomp.dylib"]:
-                return SimpleNamespace(returncode=0, stdout="/tmp/libomp.dylib:\\n")
+                return SimpleNamespace(returncode=0, stdout="/tmp/libomp.dylib:\n")
             if command[1:3] == ["-archs", "/tmp/libomp.dylib"]:
                 return SimpleNamespace(returncode=0, stdout="arm64")
             raise AssertionError(command)
@@ -183,15 +183,15 @@ class DiffusersWheelhouseAuditTests(unittest.TestCase):
 
     def test_otool_rpaths_extract_lc_rpath_values(self) -> None:
         output = (
-            "binary:\\n"
-            "Load command 1\\n"
-            "          cmd LC_RPATH\\n"
-            "      cmdsize 32\\n"
-            "         path @loader_path (offset 12)\\n"
-            "Load command 2\\n"
-            "          cmd LC_RPATH\\n"
-            "      cmdsize 48\\n"
-            "         path @loader_path/../Frameworks (offset 12)\\n"
+            "binary:\n"
+            "Load command 1\n"
+            "          cmd LC_RPATH\n"
+            "      cmdsize 32\n"
+            "         path @loader_path (offset 12)\n"
+            "Load command 2\n"
+            "          cmd LC_RPATH\n"
+            "      cmdsize 48\n"
+            "         path @loader_path/../Frameworks (offset 12)\n"
         )
         self.assertEqual(
             _otool_rpaths(output),
