@@ -63,6 +63,16 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
         repaired = snapshot.read_text(encoding="utf-8")
         self.assertNotIn('"revision":1,"revision":1', repaired)
 
+    def test_event_ledger_rejects_crlf_record_separators(self):
+        session = self.create()
+        ledger = self.store._events_path(session["session_id"])
+        raw = ledger.read_bytes()
+        self.assertTrue(raw.endswith(b"\n"))
+        ledger.write_bytes(raw[:-1] + b"\r\n")
+
+        with self.assertRaisesRegex(ValueError, "invalid record size or separator"):
+            self.store.get(session["session_id"])
+
     def test_event_ledger_rejects_duplicate_json_object_keys(self):
         session = self.create()
         ledger = self.store._events_path(session["session_id"])
