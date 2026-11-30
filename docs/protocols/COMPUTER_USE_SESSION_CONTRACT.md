@@ -1,3 +1,7 @@
+### CU-E clarification — validate trusted catalogue postcondition IDs at registration (2026-11-30)
+
+Every trusted ActionDescriptorCatalogue registration MUST reject a postcondition_id unless it matches ^[a-z][a-z0-9_]{0,127}$. Normalized free-form text is not a valid postcondition identifier. This registration-time check complements feedback construction/replay validation and does not replace action-specific admission or independent terminal verification. Catalogue extensions remain trusted Backend code and must still satisfy the supported verifier contract.
+
 ### CU-E clarification — canonical condition identifiers in feedback (2026-11-30)
 
 Operation feedback construction and persisted-feedback replay validation MUST require each `success_conditions`, `verified_conditions`, and `failed_conditions` item to be a machine identifier matching `^[a-z][a-z0-9_]{0,127}$`. Free-form natural-language condition text MUST be rejected even when normalized, bounded, and included in a recomputed feedback digest. Trusted Backend Action Descriptor Catalogue extensions MUST use this identifier grammar for `postcondition_id`. This check supplements, and does not replace, action-specific admission and independent terminal verification.
