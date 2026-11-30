@@ -1,3 +1,11 @@
+## 2026-11-30 — Safe classifier rejection reason codes
+
+Stage-A admission errors now include a bounded allow-listed failure reason code, without propagating provider-controlled free text. This makes malformed classifier responses diagnosable while preserving fail-closed validation.
+
+Source: `dae8cba5a50fb6b754591e6e806a13627ff766d0`. Regression: `61366906bdfc228bed2d1b340a587c2cc96f05bb`. Validation pending.
+
+---
+
 ## 2026-11-30 — Stage-A classification marker formatting compatibility
 
 The semantic classifier now tolerates Markdown code fences around a request-correlated BEGIN/END frame while continuing to reject arbitrary surrounding prose, duplicate/mismatched markers and invalid classification data. Added focused regression tests. Backend local validation remains pending; no PASS is claimed.
