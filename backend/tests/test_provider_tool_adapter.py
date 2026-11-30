@@ -20,10 +20,13 @@ class FakeProviderToolAdapter:
     adapter_id = "api_tool_adapter"
 
     def __init__(self, declaration=None, error=None):
-        self.declaration = declaration or {
-            "schema_version": "1.0",
-            "tools": [{"name": "observe_application", "schema_version": "1.0"}],
-        }
+        self.declaration = (
+            {
+                "schema_version": "1.0",
+                "tools": [{"name": "observe_application", "schema_version": "1.0"}],
+            }
+            if declaration is None else declaration
+        )
         self.error = error
         self.requested_models = []
 
@@ -130,13 +133,14 @@ class ProviderToolAdapterHandshakeTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(adapter.requested_models, [])
 
     async def test_malformed_provider_claim_fails_closed(self):
-        adapter = FakeProviderToolAdapter(declaration={
-            "schema_version": "1.0",
-            "provider_id": "attacker",
-            "tools": [],
-        })
-        with self.assertRaises(ProviderToolAdapterError):
-            await self.negotiate(adapter)
+        for declaration in (
+            {},
+            {"schema_version": "1.0", "provider_id": "attacker", "tools": []},
+            {"schema_version": "1.0", "tools": "observe_application"},
+        ):
+            adapter = FakeProviderToolAdapter(declaration=declaration)
+            with self.subTest(declaration=declaration), self.assertRaises(ProviderToolAdapterError):
+                await self.negotiate(adapter)
 
     async def test_adapter_failure_is_typed_and_does_not_fallback(self):
         adapter = FakeProviderToolAdapter(error=RuntimeError("provider unavailable"))
