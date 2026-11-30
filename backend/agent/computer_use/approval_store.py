@@ -1010,6 +1010,28 @@ class ComputerUseApprovalStore:
                 self._write_operation(record)
             return self._public_operation(record)
 
+    def get_operation_by_idempotency_key(
+        self, request_id: str, idempotency_key: str,
+    ) -> dict[str, Any] | None:
+        """Resolve one durable Request-scoped Operation retry without restaging content."""
+        if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 256:
+            raise ValueError("request_id must be a non-empty bounded string")
+        if not isinstance(idempotency_key, str) or not idempotency_key.strip() or len(idempotency_key) > 256:
+            raise ValueError("idempotency_key must be a non-empty bounded string")
+        with self._lock:
+            for path in self.operations_path.glob("*.json"):
+                record = self._read_operation(path.stem)
+                if (
+                    record is None
+                    or record.get("request_id") != request_id
+                    or record.get("idempotency_key") != idempotency_key
+                ):
+                    continue
+                if self._expire_operation(record):
+                    self._write_operation(record)
+                return self._public_operation(record)
+        return None
+
     def list_operations_for_conversation(self, conversation_id: str) -> list[dict[str, Any]]:
         if not isinstance(conversation_id, str) or not conversation_id.strip() or len(conversation_id) > 256:
             raise ValueError("conversation_id must be a non-empty bounded string")
