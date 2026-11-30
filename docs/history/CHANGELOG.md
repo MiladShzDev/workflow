@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-C bounded unified Observation Tool Result seam
+
+Added a trusted result assembler for correlated AX and optional Operation-owned Visual Evidence. AX snapshots are Request/Application-bound, bounded and redacted for secure/editable and obvious credential/OTP values. Visual metadata requires the exact approved Operation, one-shot Desktop consent and live evidence ownership/expiry. The single Tool Result contains opaque references and metadata only; image bytes are not serialized. Local/API image-processing consents remain independent and are reported as not dispatched; dual-destination fan-out is rejected. AgentContainer composes the assembler, but no Provider Tool is enabled because the closed Registry remains empty pending CU-D's trusted dispatcher.
+
+Source: `observation_tool_result.py` and `agent_container.py`. Regression source added. No tests, lint, formatter, compile/static checks, live Provider calls, TCC or E2E were run; no PASS is claimed.
+
+---
+
 ## 2026-11-30 — Stage-A classifier Ruff cleanup
 
 Applied targeted cleanup for the developer-reported Ruff findings in the semantic classifier path: stable provider selection now uses `min`; the allowed-operation catalogue is an immutable `ClassVar[frozenset[str]]`; dictionary-key iteration and tuple-based `startswith` were simplified; the non-string intent-input guard now raises `TypeError`; and regression fixture strings use f-strings. The invalid semantic-classification payload continues to raise `ValueError` intentionally because it represents an invalid value, not a caller type mismatch.
