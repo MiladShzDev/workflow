@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-E RequestWorker feedback-claim admission fence
+
+- Bound `already_queued=True` Worker submission to the exact durable feedback Operation ID and digest.
+- RequestWorker now verifies Request identity, Computer Use enablement, queued Request status and queued feedback-claim state before task creation.
+- Added regression coverage for missing, mismatched and non-Computer-Use claims, plus exact claim forwarding from TaskRunner.
+- Tests and static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+- Source: `98d3360a`, `9be8935d`; regression: `3aba0254`, `03f13677`.
+
 ## 2026-11-30 — ADR-080 CU-E startup recovery claim-validation fence
 
 - Removed the startup shortcut that acknowledged a feedback claim using only its Operation ID.
