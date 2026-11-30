@@ -1,3 +1,10 @@
+## 2026-11-30 — Provider output-only final import-spacing cleanup (LOCAL RECHECK PENDING)
+
+**Scope:** `backend/agent/execution/provider_bridge.py` and `backend/agent/runtime/application_intent_integration.py`.
+
+**Evidence:** Developer-provided `ruff check --select I --diff` output identified exactly one extra blank line after each module's import block. Both whitespace-only findings were corrected directly on `main` (`6c53c2b4ca8ab6ea3a585648f4f6717f1519f063`, `18668ad3b8148a9fa8816c789bf5cfc5ea089e50`). The developer's 45 focused pytest tests passed before these final whitespace-only changes. No Ruff, pytest, compileall, or diff-check rerun after these two commits has been reported; final lint status remains PENDING and no post-cleanup PASS is claimed.
+
+
 ## 2026-11-30 — ADR-080 CU-E pre-approval terminal-condition admission fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 Task-level Operation proposal admission now requires the unique success-condition set to exactly match the trusted Action Descriptor Catalogue postconditions for the declared Action types and the independent terminal verifier's supported set. This validation runs for new proposals and idempotent retries before durable Operation creation or Request/Session binding. The terminal finalizer and macOS Operation-state adapter share one immutable condition-to-state mapping for the currently supported application_running and application_focused conditions. Regression source rejects unsupported and Action-unbound conditions; the valid lifecycle fixture now uses the canonical application_running condition. Tests and static validation NOT RUN; CU-E remains PARTIAL.
