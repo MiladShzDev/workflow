@@ -25,7 +25,6 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from zipfile import ZIP_STORED, ZipFile, ZipInfo
 
-from packaging.requirements import Requirement
 from packaging.tags import sys_tags
 from packaging.utils import canonicalize_name, parse_wheel_filename
 
@@ -303,7 +302,7 @@ def build(output_dir: Path, *, include_torchvision: bool = False) -> dict[str, o
 
         _run([
             sys.executable, "-m", "pip", "download",
-            "--no-deps", "--only-binary=:all:",
+            "--no-deps", "--only-binary=:all:", "--require-hashes",
             "--dest", str(wheelhouse),
             "--index-url", "https://pypi.org/simple", "-r", str(lock_path),
         ])
