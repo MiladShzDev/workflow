@@ -220,6 +220,11 @@ class TaskRunner:
             + "\n\nTrusted Backend Computer Use feedback (versioned JSON):\n"
             + feedback_json
         )
+        # The Session terminal event is the durable proof that the Operation
+        # ended. Releasing this exact Request scope is idempotent and repairs a
+        # crash between Session commit and the original API release step.
+        if not self.request_manager.release_operation_scope(request_id, operation_id):
+            return {"success": False, "status": "feedback_operation_scope_release_rejected"}
         if not self.request_manager.prepare_computer_use_feedback(
             request_id,
             operation_id=operation_id,
@@ -261,6 +266,65 @@ class TaskRunner:
             "operation_id": operation_id,
             "feedback_digest": feedback["feedback_digest"],
         }
+
+    async def recover_pending_computer_use_feedback(self) -> dict[str, int]:
+        """Resume only durable, unclaimed feedback after Request/Session recovery."""
+        recovered = {"scanned": 0, "queued": 0, "already_dispatched": 0, "rejected": 0}
+        store = self.computer_use_session_store
+        if store is None:
+            return recovered
+
+        for request_id, state in list(self.request_manager.requests.items()):
+            if (
+                not isinstance(state, dict)
+                or state.get("request_id") != request_id
+                or state.get("status") != "awaiting_computer_use"
+                or state.get("computer_use_enabled") is not True
+            ):
+                continue
+            recovered["scanned"] += 1
+            try:
+                session = store.find_by_request(request_id)
+                if not isinstance(session, dict):
+                    recovered["rejected"] += 1
+                    continue
+                events = store.list_events(session["session_id"])
+                feedback_event = None
+                for event in reversed(events):
+                    payload = event.get("payload")
+                    if (
+                        event.get("event_type") in {"OperationVerified", "Reconciled"}
+                        and isinstance(payload, dict)
+                        and isinstance(payload.get("operation_id"), str)
+                        and isinstance(payload.get("feedback"), dict)
+                    ) or (
+                        event.get("event_type") == "ApprovalDecided"
+                        and isinstance(payload, dict)
+                        and payload.get("decision") == "rejected"
+                        and isinstance(payload.get("operation_id"), str)
+                        and isinstance(payload.get("feedback"), dict)
+                    ):
+                        feedback_event = event
+                        break
+                if feedback_event is None:
+                    continue
+
+                operation_id = feedback_event["payload"]["operation_id"]
+                if state.get("computer_use_feedback_operation_id") == operation_id:
+                    recovered["already_dispatched"] += 1
+                    continue
+                result = await self.resume_computer_use_feedback(request_id, operation_id)
+                status = result.get("status") if isinstance(result, dict) else None
+                if status in {"queued", "already_dispatched"}:
+                    recovered[status] += 1
+                else:
+                    recovered["rejected"] += 1
+            except Exception:
+                self._logger.exception(
+                    "Computer Use feedback recovery failed request_id=%s", request_id,
+                )
+                recovered["rejected"] += 1
+        return recovered
 
     def _set_progress(self, request_id: str, progress_id: str, label: str, *, active: bool = True) -> None:
         self.request_manager.set_progress(request_id, progress_id, label, active=active)
