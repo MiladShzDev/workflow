@@ -25,6 +25,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from zipfile import ZIP_STORED, ZipFile, ZipInfo
 
+from packaging.requirements import Requirement
 from packaging.tags import sys_tags
 from packaging.utils import canonicalize_name, parse_wheel_filename
 
@@ -57,7 +58,11 @@ def _run(arguments: list[str], *, cwd: Path | None = None) -> str:
             text=True,
             timeout=1800,
             env={
-                **os.environ,
+                **{
+                    key: value for key, value in os.environ.items()
+                    if not key.startswith("PIP_")
+                },
+                "PIP_CONFIG_FILE": os.devnull,
                 "PIP_DISABLE_PIP_VERSION_CHECK": "1",
                 "PIP_NO_INPUT": "1",
                 "PYTHONNOUSERSITE": "1",
@@ -210,9 +215,13 @@ def _verify_wheel(path: Path, expected: dict[str, object]) -> int:
         metadata = Parser().parsestr(
             archive.read(metadata_files[0]).decode("utf-8", errors="strict")
         )
+    actual_requirements = metadata.get_all("Requires-Dist", [])
+    expected_requirements = expected.get("requires_dist") or []
     if (
         canonicalize_name(metadata.get("Name", "")) != expected["project"]
         or metadata.get("Version") != expected["version"]
+        or metadata.get("Requires-Python") != expected.get("requires_python")
+        or sorted(actual_requirements) != sorted(expected_requirements)
     ):
         raise WheelhouseBuildError("diffusers_wheel_metadata_identity_mismatch")
     return size
@@ -276,9 +285,15 @@ def build(output_dir: Path, *, include_torchvision: bool = False) -> dict[str, o
         _run([
             sys.executable, "-m", "pip", "install",
             "--dry-run", "--ignore-installed", "--only-binary=:all:",
-            "--report", str(report_path), *requirements,
+            "--report", str(report_path),
+            "--index-url", "https://pypi.org/simple", *requirements,
         ])
         packages = _read_report(report_path)
+        by_project = {str(item["project"]): str(item["version"]) for item in packages}
+        for requirement in requirements:
+            root_name, root_version = requirement.split("==", 1)
+            if by_project.get(canonicalize_name(root_name)) != root_version:
+                raise WheelhouseBuildError("diffusers_root_pin_missing_or_mismatched")
         lock_lines = [
             f"{item['project']}=={item['version']} --hash=sha256:{item['sha256']}"
             for item in packages
@@ -289,7 +304,8 @@ def build(output_dir: Path, *, include_torchvision: bool = False) -> dict[str, o
         _run([
             sys.executable, "-m", "pip", "download",
             "--no-deps", "--only-binary=:all:",
-            "--dest", str(wheelhouse), "-r", str(lock_path),
+            "--dest", str(wheelhouse),
+            "--index-url", "https://pypi.org/simple", "-r", str(lock_path),
         ])
         actual_names = {item.name for item in wheelhouse.iterdir()}
         expected_names = {str(item["filename"]) for item in packages}
