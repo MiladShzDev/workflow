@@ -1,3 +1,10 @@
+## 2026-11-30 — Diffusers PEP 740 wheel provenance verification
+
+- Added a review-only verifier for existing wheelhouse artifacts, exact PyPI release digest/URL matching, Integrity API provenance retrieval, and PEP 740 verification against a human-reviewed expected GitHub repository.
+- The verifier refuses to infer expected publishers from the provenance record itself and never installs/imports wheels or changes Runtime trust flags.
+- Added focused regression coverage. Local isolated harness: 7 tests passed; compileall passed. Ruff and live target-host cryptographic verification remain pending.
+- Source: `f22e8197`; tests: `1c416852`.
+
 ## 2026-11-30 — ADR-080 CU-E RequestWorker feedback-claim admission fence
 
 - Bound `already_queued=True` Worker submission to the exact durable feedback Operation ID and digest.
