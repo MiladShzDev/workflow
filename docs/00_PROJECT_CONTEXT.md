@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-D implementation progress (PARTIAL; VALIDATION NOT RUN)
+
+Source added for `TrustedProviderToolConsumer`, `OperationCoordinator` and AgentContainer composition. The consumer requires exact durable admission correlation and trusted Registry/handler binding. The coordinator creates only canonical pending-approval Operations and records Session proposal lifecycle under the Request fence. Default Registry remains empty; RequestWorker's fail-closed no-dispatch behavior is unchanged. This does not enable Provider Tool dispatch or Action execution. See `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`. Regression source added; validation NOT RUN.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-C Observation Integration source seam (PARTIAL; VALIDATION NOT RUN)
 
 Added and composed `ObservationToolResultAssembler` as a trusted, bounded projection seam. It correlates one admitted `observe_application` call with the exact live Session iteration/interaction/Tool Call and Request binding; limits the application target to Backend-authorized scope; resolves request-owned AX snapshots; redacts secure/editable and obvious credential/OTP values; and optionally joins one-shot visual evidence only under the exact approved Operation and Desktop capture consent. It emits one typed `ProviderToolResult` containing metadata and opaque references only—never image bytes—and independently reports local/API processing consent without dispatching image inference. Dual local+API consent is rejected to prevent fan-out. Publication is fenced against Request cancellation and Session revision drift.
