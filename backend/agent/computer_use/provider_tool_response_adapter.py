@@ -171,6 +171,13 @@ def _build_call(
         "response_index": index,
         "provider_call_id": provider_call_id,
     }
+    if provider_call_id is None:
+        # Some wire formats (including Ollama chat) omit a call ID. In that
+        # case the canonical argument digest distinguishes separate calls;
+        # exact replay still maps to the same idempotency identity.
+        identity["arguments_sha256"] = hashlib.sha256(
+            _canonical_json(normalized_arguments)
+        ).hexdigest()
     tool_call_id = hashlib.sha256(_canonical_json(identity)).hexdigest()[:32]
     idempotency_identity = (
         context.session_id,
