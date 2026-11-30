@@ -41,7 +41,7 @@ Source commit: `74c50f9360d6d480de058007052e443cc6571cc8`. Regression commit: `c
 - `cd desktop && flutter analyze lib/services/webview_bridge_service.dart`
 - `git diff --check`
 
-**Live E2E:** NOT RUN. On macOS, verify a real ChatGPT WebView `POST /backend-api/f/conversation` yields `outbound_prompt_status=verified` for the matching request ID and generation. Do not expose raw request bodies, prompts, cookies or tokens in diagnostics.
+**Live E2E:** NOT RUN. On macOS, verify a real ChatGPT WebView `POST /backend-api/f/conversation` emits `CHATGPT OUTBOUND PROMPT VERIFIED` with the matching request ID, capture generation and body length (without logging prompt/body contents). A mismatch/unreadable payload emits `CHATGPT OUTBOUND PROMPT REJECTED` with status and body length only. Do not expose raw request bodies, prompts, cookies or tokens in diagnostics.
 
 **Result:** SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. No PASS is claimed. If ChatGPT uses a different transport/body encoding, the current Fetch-only verifier intentionally fails closed and requires an evidence-led adapter update.
 
