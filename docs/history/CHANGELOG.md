@@ -1,3 +1,10 @@
+## 2026-11-30 — Diffusers macOS arm64 CPython 3.14 dependency root audit
+
+- Added `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md` with official upstream candidate roots: torch 2.15.0, diffusers 0.43.0, transformers 5.24.1, accelerate 1.16.0 and conditional torchvision 0.29.2.
+- Recorded PyPI provenance gaps for torch, torchvision and accelerate, PyTorch 2.15 macOS 15+ MPS requirement, torchvision's Python 3.14.1 exclusion and 2.15 ABI compatibility.
+- Updated ADR-124, the Video Generation contract, Runtime Package Installation contract and VG-01 roadmap.
+- This is a source-backed release-audit checkpoint only. The transitive dependency lock, target-host wheelhouse, native-library audit, SBOM, offline installation, signed manifest, production trust/replay configuration and MPS pipeline smoke remain OPEN. No runtime execution capability was enabled.
+
 ## 2026-11-30 — Diffusers macOS Desktop target review gate validation PASS
 
 - Developer-reported Desktop validation passed after fast-forward pull: target-policy Flutter tests **4/4 PASS**, targeted Flutter analyze **No issues found**, and `git diff --check` clean.
