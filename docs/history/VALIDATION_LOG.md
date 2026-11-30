@@ -1,3 +1,15 @@
+## 2026-11-30 — Glass-native neon image-generation wave (VALIDATION PENDING)
+
+Scope: `desktop/lib/widgets/conversation_timeline.dart`, `desktop/test/widgets/conversation_timeline_test.dart`, and the ADR-125 / Desktop visual acceptance / Multimodal Chat contract documentation.
+
+- **Implementation:** transparent glass-backed loading area, removed decorative heading, design-system cyan-blue neon dots/glow, glass progress pill, monotonic non-repeating elapsed-time wave phase.
+- **Regression source:** updated `test/widgets/conversation_timeline_test.dart` to check title absence, no opaque black ColoredBox inside the loader, retained real percentage and animation advancement after 9 seconds.
+- **Command:** NOT RUN — developer-local Flutter environment is not available through this GitHub source-edit session.
+- **Result:** NOT VERIFIED. No formatter, Flutter test, analyzer, macOS build or manual visual run was executed.
+- **Status:** SOURCE + TEST UPDATED; LOCAL VALIDATION PENDING. Do not treat this batch as accepted until the developer runs the focused validation commands from `docs/desktop/CONVERSATION_VISUAL_ACCEPTANCE.md` and confirms long-duration animation, RTL/LTR and glass visibility on macOS.
+
+---
+
 ## 2026-11-30 — Local GGUF Computer Use tuning forwarding Flutter validation (PARTIAL PASS; ANALYZER INFORMATION DIAGNOSTICS)
 
 Developer-reported local execution from `desktop/` after `git pull --ff-only origin main` fast-forwarded the checkout from `dad652ae7` to `5b7079b9e`:

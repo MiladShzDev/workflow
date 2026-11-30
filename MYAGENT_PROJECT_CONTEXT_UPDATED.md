@@ -1,3 +1,11 @@
+## 2026-11-30 — Chat image-generation loader glass/neon refinement (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+The Chat image-generation loading area now uses a transparent background so the existing conversation glass surface remains visible; the **Sketching it out** heading is removed. The dot matrix uses the existing `MyAgentTokens.primaryBright` accent with a restrained neon glow, and the percentage pill uses the glass token. The finite repeating animation controller is replaced by a monotonic elapsed-time ticker so the wave phase does not reset at a short cycle boundary. Runtime-derived MLX-Gen progress, request/conversation scoping, RTL/LTR alignment, 1:1 sizing and success-only 100% semantics are unchanged. The focused widget regression was updated. Local Flutter formatting/tests/analyzer and macOS visual acceptance remain pending; no PASS is claimed.
+
+Canonical details: `docs/architecture/ADR-125-mlxgen-image-generation-progress.md`, `docs/desktop/CONVERSATION_VISUAL_ACCEPTANCE.md`, `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`, `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-30 — CU-A implementation-status clarification (SOURCE IMPLEMENTATION COMPLETE; ACCEPTANCE PENDING)
 
 For implementation tracking, CU-A's defined code scope is Session domain/model, state machine, durable store, immutable identity and event ledger. These source components and their focused regression-test code are present on `main`; the final identity hardening also rejects control characters in non-null `workspace_id` (source: `e3178abe0cda7f2942084e9f1b02dcad6effe720`; regression: `9d34aeb00f11b42bbb4ab2966d6bd520ba70ac5f`). Accordingly, **CU-A source implementation is complete**. This does not mean validation or operational acceptance is complete: the latest change has not been locally validated, and live macOS/TCC responsible-process attribution remains unproven. Keep those as separate pending gates. CU-B through CU-H remain separate implementation batches; no ADR-080 E2E or real Computer Use operation is authorized by this status clarification.

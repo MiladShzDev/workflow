@@ -674,20 +674,24 @@ class _ImageGenerationPlaceholder extends StatefulWidget {
 
 class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
+  late final Ticker _ticker;
+  late final ValueNotifier<double> _phase;
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 4200),
-    )..repeat();
+    _phase = ValueNotifier<double>(0);
+    // Keep elapsed time monotonic instead of repeating a finite animation
+    // timeline. This prevents a visible reset at the end of each cycle.
+    _ticker = createTicker((elapsed) {
+      _phase.value = elapsed.inMicroseconds / Duration.microsecondsPerSecond;
+    })..start();
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _ticker.dispose();
+    _phase.dispose();
     super.dispose();
   }
 
@@ -698,74 +702,84 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
         final width = math.min(380.0, constraints.maxWidth).toDouble();
         final progress = widget.progressPercent.clamp(0, 100);
         return Semantics(
-          label: 'Sketching it out. Image generation progress $progress percent.',
+          label: 'Image generation progress $progress percent.',
           child: SizedBox(
             key: const ValueKey<String>('image-generation-loading-frame'),
             width: width,
             child: AspectRatio(
               aspectRatio: 1,
-              child: ColoredBox(
-                color: Colors.black,
-                child: Stack(
-                  children: [
-                    Positioned.fill(
-                      child: AnimatedBuilder(
-                        animation: _controller,
-                        builder: (context, _) => CustomPaint(
-                          key: const ValueKey<String>('image-generation-dot-matrix'),
-                          painter: _ImageGenerationDotMatrixPainter(
-                            phase: _controller.value * math.pi * 2,
-                          ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Positioned.fill(
+                    child: AnimatedBuilder(
+                      animation: _phase,
+                      builder: (context, _) => CustomPaint(
+                        key: const ValueKey<String>(
+                          'image-generation-dot-matrix',
+                        ),
+                        painter: _ImageGenerationDotMatrixPainter(
+                          phase: _phase.value,
                         ),
                       ),
                     ),
-                    const Positioned(
-                      left: 14,
-                      top: 6,
-                      child: Text(
-                        'Sketching it out',
-                        style: TextStyle(
-                          color: Color(0xFFD0D0D0),
-                          fontSize: 15,
-                          fontWeight: FontWeight.w400,
-                          letterSpacing: 0.1,
-                        ),
+                  ),
+                  Positioned(
+                    right: 14,
+                    bottom: 30,
+                    child: Container(
+                      key: const ValueKey<String>(
+                        'image-generation-progress-pill',
                       ),
-                    ),
-                    Positioned(
-                      right: 14,
-                      bottom: 30,
-                      child: Container(
-                        key: const ValueKey<String>('image-generation-progress-pill'),
-                        width: 56,
-                        height: 29,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF191919),
-                          border: Border.all(color: const Color(0xFF292929)),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: TweenAnimationBuilder<double>(
-                          tween: Tween<double>(
-                            begin: progress.toDouble(),
-                            end: progress.toDouble(),
+                      width: 56,
+                      height: 29,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: MyAgentTokens.glassStrong,
+                        border: Border.all(
+                          color: MyAgentTokens.primaryBright.withValues(
+                            alpha: 0.42,
                           ),
-                          duration: const Duration(milliseconds: 320),
-                          curve: Curves.easeOutCubic,
-                          builder: (context, value, _) => Text(
-                            '${value.round()}%',
-                            key: const ValueKey<String>('image-generation-progress-value'),
-                            style: const TextStyle(
-                              color: Color(0xFF2D9EFF),
-                              fontSize: 15,
-                              fontWeight: FontWeight.w500,
+                        ),
+                        borderRadius: BorderRadius.circular(20),
+                        boxShadow: [
+                          BoxShadow(
+                            color: MyAgentTokens.primaryBright.withValues(
+                              alpha: 0.24,
                             ),
+                            blurRadius: 12,
+                            spreadRadius: 1,
+                          ),
+                        ],
+                      ),
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween<double>(
+                          begin: progress.toDouble(),
+                          end: progress.toDouble(),
+                        ),
+                        duration: const Duration(milliseconds: 320),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, value, _) => Text(
+                          '${value.round()}%',
+                          key: const ValueKey<String>(
+                            'image-generation-progress-value',
+                          ),
+                          style: const TextStyle(
+                            color: MyAgentTokens.primaryBright,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            shadows: [
+                              Shadow(
+                                color: MyAgentTokens.primaryBright,
+                                blurRadius: 9,
+                              ),
+                            ],
                           ),
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -778,24 +792,27 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
 class _ImageGenerationDotMatrixPainter extends CustomPainter {
   const _ImageGenerationDotMatrixPainter({required this.phase});
 
+  /// Monotonically increasing elapsed seconds; deliberately not normalized.
   final double phase;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const dotColor = Color(0xFF2D73D0);
+    const dotColor = MyAgentTokens.primaryBright;
     const columns = 28;
     const rows = 26;
     final left = size.width * 0.025;
     final right = size.width * 0.975;
-    final top = size.height * 0.115;
+    final top = size.height * 0.045;
     final bottom = size.height * 0.955;
     final spacingX = (right - left) / (columns - 1);
     final spacingY = (bottom - top) / (rows - 1);
-    final upperCenterX = 0.27 + 0.15 * math.sin(phase * 0.85);
-    final upperCenterY = 0.29 + 0.10 * math.cos(phase * 0.72);
-    final lowerCenterX = 0.68 + 0.13 * math.cos(phase * 0.78);
-    final lowerCenterY = 0.65 + 0.11 * math.sin(phase * 0.68);
-    final paint = Paint();
+    final upperCenterX = 0.27 + 0.15 * math.sin(phase * 0.31);
+    final upperCenterY = 0.31 + 0.11 * math.cos(phase * 0.23);
+    final lowerCenterX = 0.69 + 0.13 * math.cos(phase * 0.27);
+    final lowerCenterY = 0.66 + 0.10 * math.sin(phase * 0.19);
+    final glowPaint = Paint()
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+    final dotPaint = Paint();
 
     for (var row = 0; row < rows; row++) {
       final ny = row / (rows - 1);
@@ -808,24 +825,29 @@ class _ImageGenerationDotMatrixPainter extends CustomPainter {
         final diagonal = ny -
             (0.20 +
                 nx * 0.54 +
-                0.11 * math.sin(nx * 7.5 - phase * 1.45 + ny * 1.8));
+                0.11 * math.sin(nx * 7.5 - phase * 0.47 + ny * 1.8));
         final ridge = math.exp(-math.pow(diagonal / 0.17, 2)) * 0.58;
         final upper = math.exp(-upperDistance * 1.8);
         final lower = math.exp(-lowerDistance * 1.9);
         final intensity = math.max(upper, math.max(lower, ridge));
         final ripple = 0.20 *
-            (0.5 +
-                0.5 * math.sin(nx * 13 + ny * 9 - phase * 2.1));
+            (0.5 + 0.5 * math.sin(nx * 13 + ny * 9 - phase * 1.1));
         final strength = (intensity + ripple).clamp(0.0, 1.0).toDouble();
         final radius = (0.55 + strength * 1.95).toDouble();
-        paint.color = dotColor.withValues(
-          alpha: (0.08 + strength * 0.90).clamp(0.0, 1.0).toDouble(),
+        final center = Offset(
+          left + column * spacingX,
+          top + row * spacingY,
         );
-        canvas.drawCircle(
-          Offset(left + column * spacingX, top + row * spacingY),
-          radius,
-          paint,
+
+        glowPaint.color = dotColor.withValues(
+          alpha: (strength * 0.34).clamp(0.0, 0.34).toDouble(),
         );
+        canvas.drawCircle(center, radius + 1.25, glowPaint);
+
+        dotPaint.color = dotColor.withValues(
+          alpha: (0.10 + strength * 0.90).clamp(0.0, 1.0).toDouble(),
+        );
+        canvas.drawCircle(center, radius, dotPaint);
       }
     }
   }
