@@ -1,0 +1,397 @@
+#!/usr/bin/env python3
+"""Audit a target-host Diffusers wheelhouse without installing or importing packages.
+
+Produces an SPDX 2.3 package SBOM, license metadata inventory, and a bounded
+Mach-O dependency report. This is a review aid, not publisher authentication,
+legal advice, a signed release, or an installability decision.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import stat
+import subprocess
+import sys
+import tempfile
+from email.parser import Parser
+from pathlib import Path, PurePosixPath
+from urllib.parse import urlsplit
+from zipfile import BadZipFile, ZipFile
+
+from packaging.utils import canonicalize_name, parse_wheel_filename
+
+MAX_REPORT_BYTES = 32 * 1024 * 1024
+MAX_ARCHIVE_BYTES = 6 * 1024**3
+MAX_WHEEL_BYTES = 2 * 1024**3
+MAX_WHEELS = 128
+MAX_ENTRIES = 100_000
+MAX_METADATA_BYTES = 1024 * 1024
+MAX_LICENSE_FILES = 32
+MAX_LICENSE_BYTES = 2 * 1024 * 1024
+MAX_NATIVE_FILES = 4096
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+_MACHO_MAGICS = {
+    b"\xfe\xed\xfa\xce", b"\xce\xfa\xed\xfe",
+    b"\xfe\xed\xfa\xcf", b"\xcf\xfa\xed\xfe",
+    b"\xca\xfe\xba\xbe", b"\xbe\xba\xfe\xca",
+    b"\xca\xfe\xba\xbf", b"\xbf\xba\xfe\xca",
+}
+
+
+class DiffusersWheelhouseAuditError(ValueError):
+    """The supplied wheelhouse evidence is malformed or inconsistent."""
+
+
+def _json_file(path: Path, limit: int) -> dict:
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > limit:
+        raise DiffusersWheelhouseAuditError("audit_input_file_invalid")
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError, RecursionError) as exc:
+        raise DiffusersWheelhouseAuditError("audit_input_json_invalid") from exc
+    if not isinstance(value, dict):
+        raise DiffusersWheelhouseAuditError("audit_input_json_invalid")
+    return value
+
+
+def _sha256_stream(stream) -> tuple[str, int]:
+    digest = hashlib.sha256()
+    size = 0
+    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        size += len(chunk)
+        digest.update(chunk)
+    return digest.hexdigest(), size
+
+
+def _safe_member(info) -> str:
+    name = info.filename
+    path = PurePosixPath(name)
+    mode = info.external_attr >> 16
+    if (
+        not name or "\\" in name or path.is_absolute()
+        or any(part in {"", ".", ".."} for part in path.parts)
+        or stat.S_ISLNK(mode) or info.flag_bits & 1
+    ):
+        raise DiffusersWheelhouseAuditError("wheelhouse_archive_member_unsafe")
+    return name
+
+
+def _resolver_inventory(payload: dict) -> dict[str, dict]:
+    installs = payload.get("install")
+    if payload.get("version") != "1" or not isinstance(installs, list) or not 1 <= len(installs) <= MAX_WHEELS:
+        raise DiffusersWheelhouseAuditError("pip_resolution_report_invalid")
+    result: dict[str, dict] = {}
+    for item in installs:
+        if not isinstance(item, dict) or item.get("is_direct") is not False or item.get("is_yanked") is not False:
+            raise DiffusersWheelhouseAuditError("pip_resolution_entry_invalid")
+        metadata = item.get("metadata")
+        download = item.get("download_info")
+        if not isinstance(metadata, dict) or not isinstance(download, dict):
+            raise DiffusersWheelhouseAuditError("pip_resolution_entry_invalid")
+        name, version, url = metadata.get("name"), metadata.get("version"), download.get("url")
+        hashes = (download.get("archive_info") or {}).get("hashes", {})
+        digest = hashes.get("sha256") if isinstance(hashes, dict) else None
+        parsed = urlsplit(url) if isinstance(url, str) else None
+        if (
+            not isinstance(name, str) or not isinstance(version, str)
+            or parsed is None or parsed.scheme != "https"
+            or parsed.hostname != "files.pythonhosted.org"
+            or parsed.username or parsed.password or parsed.port not in (None, 443)
+            or parsed.query or parsed.fragment or not parsed.path.lower().endswith(".whl")
+            or not isinstance(digest, str) or not _SHA256.fullmatch(digest)
+        ):
+            raise DiffusersWheelhouseAuditError("pip_resolution_artifact_invalid")
+        filename = parsed.path.rsplit("/", 1)[-1]
+        try:
+            wheel_name, wheel_version, _build, _tags = parse_wheel_filename(filename)
+        except (TypeError, ValueError) as exc:
+            raise DiffusersWheelhouseAuditError("pip_resolution_wheel_invalid") from exc
+        project = canonicalize_name(name)
+        if canonicalize_name(str(wheel_name)) != project or str(wheel_version) != version or project in result:
+            raise DiffusersWheelhouseAuditError("pip_resolution_identity_invalid")
+        result[project] = {
+            "project": project, "version": version, "filename": filename,
+            "url": url, "sha256": digest,
+            "requires_dist": metadata.get("requires_dist") or [],
+            "requires_python": metadata.get("requires_python"),
+        }
+    return result
+
+
+def _license_inventory(archive: ZipFile, dist_info: str) -> tuple[list[dict], str]:
+    candidates = []
+    for info in archive.infolist():
+        name = info.filename
+        if name.startswith(dist_info + "/"):
+            relative = name[len(dist_info) + 1:]
+            if relative.startswith("licenses/") or (
+                "/" not in relative and relative.upper().startswith(("LICENSE", "COPYING", "NOTICE"))
+            ):
+                if not info.is_dir():
+                    candidates.append(info)
+    if len(candidates) > MAX_LICENSE_FILES:
+        raise DiffusersWheelhouseAuditError("wheel_license_file_count_limit")
+    records = []
+    total = 0
+    for info in candidates:
+        if info.file_size > MAX_LICENSE_BYTES:
+            raise DiffusersWheelhouseAuditError("wheel_license_file_size_limit")
+        total += info.file_size
+        if total > MAX_LICENSE_BYTES:
+            raise DiffusersWheelhouseAuditError("wheel_license_total_size_limit")
+        digest, size = _sha256_stream(archive.open(info))
+        records.append({"path": info.filename, "size_bytes": size, "sha256": digest})
+    return records, ""
+
+
+def _macho_magic(archive: ZipFile, info) -> bool:
+    if info.is_dir() or info.file_size < 4:
+        return False
+    with archive.open(info) as stream:
+        return stream.read(4) in _MACHO_MAGICS
+
+
+def _inspect_native_binary(path: Path) -> dict:
+    tools = {name: shutil.which(name) for name in ("otool", "lipo")}
+    if not all(tools.values()):
+        return {"path": path.name, "status": "tooling_unavailable", "dependencies": [], "architectures": []}
+    try:
+        linked = subprocess.run(
+            [tools["otool"], "-L", str(path)], check=False, capture_output=True,
+            text=True, timeout=20,
+        )
+        arches = subprocess.run(
+            [tools["lipo"], "-archs", str(path)], check=False, capture_output=True,
+            text=True, timeout=20,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return {"path": path.name, "status": "inspection_failed", "dependencies": [], "architectures": []}
+    if linked.returncode or arches.returncode or len(linked.stdout) > 256 * 1024 or len(arches.stdout) > 4096:
+        return {"path": path.name, "status": "inspection_failed", "dependencies": [], "architectures": []}
+    dependencies = []
+    for line in linked.stdout.splitlines()[1:]:
+        value = line.strip().split(" (compatibility version", 1)[0]
+        if value:
+            dependencies.append(value)
+    architectures = arches.stdout.strip().split()
+    return {"path": path.name, "status": "inspected", "dependencies": dependencies, "architectures": architectures}
+
+
+def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir: Path) -> dict:
+    if (
+        archive_path.is_symlink() or not archive_path.is_file()
+        or archive_path.stat().st_size > MAX_ARCHIVE_BYTES + 64 * 1024 * 1024
+        or output_dir.exists() or output_dir.is_symlink()
+    ):
+        raise DiffusersWheelhouseAuditError("audit_path_or_archive_invalid")
+    audit_doc = _json_file(audit_path, MAX_REPORT_BYTES)
+    resolver_doc = _json_file(resolver_path, MAX_REPORT_BYTES)
+    expected_archive = audit_doc.get("archive")
+    if not isinstance(expected_archive, dict):
+        raise DiffusersWheelhouseAuditError("wheelhouse_audit_archive_missing")
+    with archive_path.open("rb") as stream:
+        archive_digest, archive_size = _sha256_stream(stream)
+    if (
+        archive_digest != expected_archive.get("sha256")
+        or archive_size != expected_archive.get("size_bytes")
+        or archive_path.name != expected_archive.get("filename")
+    ):
+        raise DiffusersWheelhouseAuditError("wheelhouse_archive_digest_mismatch")
+
+    resolver = _resolver_inventory(resolver_doc)
+    packages = audit_doc.get("packages")
+    if not isinstance(packages, list) or len(packages) != len(resolver) or len(packages) > MAX_WHEELS:
+        raise DiffusersWheelhouseAuditError("wheelhouse_inventory_invalid")
+    expected = {}
+    for item in packages:
+        if not isinstance(item, dict):
+            raise DiffusersWheelhouseAuditError("wheelhouse_inventory_invalid")
+        project = item.get("project")
+        if not isinstance(project, str) or project in expected or project not in resolver:
+            raise DiffusersWheelhouseAuditError("wheelhouse_inventory_invalid")
+        if any(item.get(key) != resolver[project].get(key) for key in ("version", "filename", "sha256", "url")):
+            raise DiffusersWheelhouseAuditError("wheelhouse_resolver_mismatch")
+        expected[project] = item
+    if set(expected) != set(resolver):
+        raise DiffusersWheelhouseAuditError("wheelhouse_resolver_mismatch")
+
+    output_dir.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix=".diffusers-audit-", dir=output_dir.parent))
+    sbom_packages = []
+    native_files = []
+    try:
+        with ZipFile(archive_path) as outer:
+            members = outer.infolist()
+            if len(members) > MAX_WHEELS + 1:
+                raise DiffusersWheelhouseAuditError("wheelhouse_archive_entry_limit")
+            seen = set()
+            wheel_members = {}
+            for info in members:
+                name = _safe_member(info)
+                if name in seen:
+                    raise DiffusersWheelhouseAuditError("wheelhouse_archive_duplicate_member")
+                seen.add(name)
+                if name.startswith("wheelhouse/") and name.count("/") == 1 and name.endswith(".whl"):
+                    wheel_members[name.split("/", 1)[1]] = info
+                elif name != "wheelhouse":
+                    raise DiffusersWheelhouseAuditError("wheelhouse_archive_unexpected_member")
+            if set(wheel_members) != {item["filename"] for item in expected.values()}:
+                raise DiffusersWheelhouseAuditError("wheelhouse_archive_inventory_mismatch")
+
+            for project in sorted(expected):
+                item = expected[project]
+                member = wheel_members[item["filename"]]
+                if not 1 <= member.file_size <= MAX_WHEEL_BYTES:
+                    raise DiffusersWheelhouseAuditError("wheel_size_limit")
+                digest, size = _sha256_stream(outer.open(member))
+                if digest != item["sha256"] or size != item.get("size_bytes"):
+                    raise DiffusersWheelhouseAuditError("wheel_digest_or_size_mismatch")
+                wheel_path = staging / item["filename"]
+                with outer.open(member) as source, wheel_path.open("xb") as target:
+                    shutil.copyfileobj(source, target, 1024 * 1024)
+                try:
+                    with ZipFile(wheel_path) as wheel:
+                        infos = wheel.infolist()
+                        if len(infos) > MAX_ENTRIES:
+                            raise DiffusersWheelhouseAuditError("wheel_entry_limit")
+                        root_metadata = [
+                            info for info in infos
+                            if len(info.filename.split("/")) == 2
+                            and info.filename.split("/")[0].endswith(".dist-info")
+                            and info.filename.split("/")[1] == "METADATA"
+                        ]
+                        if len(root_metadata) != 1 or root_metadata[0].file_size > MAX_METADATA_BYTES:
+                            raise DiffusersWheelhouseAuditError("wheel_metadata_invalid")
+                        metadata_bytes = wheel.read(root_metadata[0])
+                        metadata = Parser().parsestr(metadata_bytes.decode("utf-8", errors="strict"))
+                        dist_info = root_metadata[0].filename.rsplit("/", 1)[0]
+                        if (
+                            canonicalize_name(metadata.get("Name", "")) != project
+                            or metadata.get("Version") != item["version"]
+                            or sorted(metadata.get_all("Requires-Dist", [])) != sorted(item.get("requires_dist") or [])
+                        ):
+                            raise DiffusersWheelhouseAuditError("wheel_metadata_identity_mismatch")
+                        license_files, _ = _license_inventory(wheel, dist_info)
+                        license_fields = {
+                            "license": metadata.get("License"),
+                            "license_expression": metadata.get("License-Expression"),
+                            "license_classifiers": metadata.get_all("Classifier", []),
+                        }
+                        for info in infos:
+                            if _macho_magic(wheel, info):
+                                if len(native_files) >= MAX_NATIVE_FILES:
+                                    raise DiffusersWheelhouseAuditError("native_file_count_limit")
+                                native_files.append((item["filename"], info.filename, wheel_path, info))
+                except (BadZipFile, OSError, UnicodeError, RuntimeError) as exc:
+                    if isinstance(exc, DiffusersWheelhouseAuditError):
+                        raise
+                    raise DiffusersWheelhouseAuditError("wheel_archive_unreadable") from exc
+
+                purl = f"pkg:pypi/{project}@{item['version']}"
+                comment = json.dumps({
+                    "pypi_url": item["url"],
+                    "requires_python": item.get("requires_python"),
+                    "requires_dist": item.get("requires_dist", []),
+                    "license_metadata": license_fields,
+                    "license_files": license_files,
+                    "publisher_identity_verified": False,
+                }, sort_keys=True, separators=(",", ":"))
+                sbom_packages.append({
+                    "name": project, "SPDXID": f"SPDXRef-Package-{len(sbom_packages) + 1}",
+                    "versionInfo": item["version"], "downloadLocation": "NOASSERTION",
+                    "filesAnalyzed": False, "licenseConcluded": "NOASSERTION",
+                    "licenseDeclared": "NOASSERTION", "copyrightText": "NOASSERTION",
+                    "checksums": [{"algorithm": "SHA256", "checksumValue": item["sha256"]}],
+                    "externalRefs": [{
+                        "referenceCategory": "PACKAGE-MANAGER",
+                        "referenceType": "purl", "referenceLocator": purl,
+                    }],
+                    "comment": comment,
+                })
+
+        native_results = []
+        unresolved = []
+        for wheel_name, member_name, wheel_path, info in native_files:
+            safe_parts = PurePosixPath(member_name)
+            extracted = staging.joinpath("native", wheel_name, *safe_parts.parts)
+            extracted.parent.mkdir(parents=True, exist_ok=True)
+            with ZipFile(wheel_path) as wheel, wheel.open(info) as source, extracted.open("xb") as target:
+                shutil.copyfileobj(source, target, 1024 * 1024)
+            result = _inspect_native_binary(extracted)
+            result["wheel"] = wheel_name
+            result["member"] = member_name
+            for dependency in result["dependencies"]:
+                if not dependency.startswith(("/System/Library/", "/usr/lib/")):
+                    unresolved.append({"wheel": wheel_name, "binary": member_name, "dependency": dependency})
+            native_results.append(result)
+
+        native_status = "no_macho_payload_detected" if not native_results else (
+            "system_dependencies_only" if all(
+                row["status"] == "inspected" for row in native_results
+            ) and not unresolved else "manual_review_required"
+        )
+        document = {
+            "spdxVersion": "SPDX-2.3", "dataLicense": "CC0-1.0",
+            "SPDXID": "SPDXRef-DOCUMENT", "name": "MYAGENT Diffusers macOS arm64 CPython 3.14 wheelhouse",
+            "documentNamespace": f"https://myagent.invalid/spdx/diffusers/{archive_digest}",
+            "creationInfo": {"creators": ["Tool: MYAGENT-Diffusers-Wheelhouse-Audit"], "created": "2026-11-30T00:00:00Z"},
+            "packages": sbom_packages,
+            "relationships": [{"spdxElementId": "SPDXRef-DOCUMENT", "relationshipType": "DESCRIBES", "relatedSpdxElement": row["SPDXID"]} for row in sbom_packages],
+        }
+        report = {
+            "schema": "myagent.diffusers-wheelhouse-supply-chain-audit.v1",
+            "archive": {"filename": archive_path.name, "size_bytes": archive_size, "sha256": archive_digest},
+            "package_count": len(sbom_packages),
+            "sbom": "diffusers-wheelhouse.spdx.json",
+            "native_binary_count": len(native_results),
+            "native_binaries": native_results,
+            "native_unresolved_dependencies": unresolved,
+            "native_review_status": native_status,
+            "license_review_status": "manual_review_required",
+            "publisher_identity_verified": False,
+            "signed": False,
+            "installable": False,
+            "offline_install_smoke": "not_run",
+            "model_weights_included": False,
+        }
+        (staging / "diffusers-wheelhouse.spdx.json").write_text(json.dumps(document, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+        (staging / "supply-chain-audit.json").write_text(json.dumps(report, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+        staging.rename(output_dir)
+        return report
+    except Exception:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive", required=True, type=Path)
+    parser.add_argument("--wheelhouse-audit", required=True, type=Path)
+    parser.add_argument("--pip-report", required=True, type=Path)
+    parser.add_argument("--output-dir", required=True, type=Path)
+    args = parser.parse_args(argv)
+    try:
+        report = audit(args.archive, args.wheelhouse_audit, args.pip_report, args.output_dir)
+    except (DiffusersWheelhouseAuditError, OSError, ValueError, TypeError, KeyError) as exc:
+        print(f"Diffusers supply-chain audit rejected: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps({
+        "status": "supply_chain_audit_generated",
+        "output_dir": str(args.output_dir),
+        "package_count": report["package_count"],
+        "native_binary_count": report["native_binary_count"],
+        "native_review_status": report["native_review_status"],
+        "license_review_status": report["license_review_status"],
+        "publisher_identity_verified": False,
+        "signed": False,
+        "installable": False,
+    }, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
