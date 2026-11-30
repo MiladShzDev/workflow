@@ -1,3 +1,15 @@
+## 2026-11-30 — Chat single-provider dispatch bypassed Multi-Provider execution (SOURCE + REGRESSION CODE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Chat Composer previously submitted its single selected Provider as `provider_names: [id]`. `ExecutionEngine.execute` treats any non-null `provider_names` as explicit Multi-Provider execution and returns through that path before CHAT/QUESTION semantic routing. This caused ordinary Web Provider chat requests to bypass the response-only ProviderBridge path and could end in an invalid Request execution envelope.
+
+- Added the mutually exclusive `providerName` option to Desktop `TaskService.createTask/queueTask`, serialized as Backend's existing `provider_name` field. Existing `providerNames` multi-provider callers remain unchanged.
+- Updated Chat Composer dispatch to submit its exact selected Provider as a single Provider.
+- Added regressions for single-provider payload shape, blank IDs, conflicting single/multi selection and preservation of the multi-provider payload.
+- Updated `docs/protocols/CHAT_MODEL_SELECTION_CONTRACT.md`.
+- Local Flutter formatting, focused tests and analyzer have not been run. No runtime ChatGPT E2E or validation PASS is claimed.
+- Commits: `be10770b5d8042e987f1a8602e8cfe5819b6da99`, `be90da56e43c93373018a9c0ec8477e394590aea`, `73870c050b638e78ad413666b6603a91db9be40c`, `64177111fc53d2e263c9e74b9bc400cb092e568b`.
+
+
 ## 2026-11-30 — ADR-080 CU-B Provider Tool request schema projection (SOURCE + REGRESSION CODE COMMITTED; VALIDATION NOT RUN BY REQUEST)
 
 Added `provider_tool_request_adapter.py` with OpenAI Chat Completions and Ollama Chat function-tool declaration projectors. Each projector requires the Session-bound capability lease to carry the exact adapter ID, selects only the canonically ordered negotiated Tool names, resolves every name from the closed trusted Registry, checks the supported schema version, and returns defensive copies of provider-facing declarations. Unknown Registry entries and adapter mismatches fail closed. Added focused regression source for both formats, negotiated allowlisting, adapter mismatch, missing trusted definitions, empty negotiation and defensive-copy isolation.
