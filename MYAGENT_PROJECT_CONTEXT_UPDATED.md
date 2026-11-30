@@ -1,3 +1,13 @@
+## 2026-11-30 — ADR-080 CU-A Session enumeration hardening locally validated
+
+The Session Store no longer uses path-based globbing or existence checks for Session discovery and maintenance. Capacity counting, request lookup, generated-ID collision checks, expiry and interrupted-session recovery now enumerate via verified directory descriptors; entry metadata checks do not follow symlinks and reject non-regular files. Added regression tests for snapshot/event directory symlink replacement and symlinked Session-file entries.
+
+Developer-reported local macOS validation: **56 passed in 0.40s**, targeted Ruff **All checks passed!**, targeted compileall and `git diff --check` completed without diagnostics. One non-blocking AnyIO `PytestRemovedIn10Warning` remains. The exact tested checkout SHA was not supplied. Source commits: `c56d91c5d829a9ffc5af334e79b460699a3da959`, `a6e80c1ccdaf79a76a9fc5a1e379d654558d5d48`; test commit: `35e830b75af8715e0d4a14fa3df9d0c4cb1cf619`.
+
+This is focused validation only. Live macOS/TCC responsible-process attribution remains unproven; CU-A remains PARTIAL, CU-B remains BLOCKED, and ADR-080 E2E remains deferred until CU-A through CU-H and required dependencies are complete. Full commands and evidence boundaries: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-30 — Diffusers macOS arm64 / CPython 3.14 dependency audit (ROOT CANDIDATES ONLY)
 
 Official PyPI/upstream release evidence now identifies the proposed root candidates `torch==2.15.0`, `diffusers==0.43.0`, `transformers==5.24.1`, `accelerate==1.16.0`, and conditional `torchvision==0.29.2`. The dedicated audit is `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`. This is not a complete dependency lock: no transitive closure, native-library audit, wheelhouse, SBOM, offline install or signed release has been produced. PyPI reports no provenance for the selected torch, torchvision and accelerate files; PyTorch 2.15 requires macOS 15+ for MPS.
