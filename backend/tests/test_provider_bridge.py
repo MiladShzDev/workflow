@@ -253,6 +253,7 @@ class ProviderBridgeTests(unittest.TestCase):
         self.assertIn("Return only the content requested by the user", provider.last_prompt)
         self.assertNotIn("interaction_kind", provider.last_prompt)
         self.assertNotIn("semantic_admission", provider.last_prompt)
+        self.assertNotIn("classif", provider.last_prompt.lower())
         self.assertNotIn("PROJECT", provider.last_prompt)
 
     def test_execution_request_uses_output_only_prompt_without_internal_routing_labels(self):
