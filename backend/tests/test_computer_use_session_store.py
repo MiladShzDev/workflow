@@ -214,6 +214,38 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
                 target, max_bytes=3, label="test Session file",
             )
 
+    def test_event_directory_replacement_with_symlink_fails_closed(self):
+        session = self.create()
+        original = self.root / "events-original"
+        external = self.root / "external-events"
+        self.store.events_path.rename(original)
+        external.mkdir()
+        ledger_name = f"{session['session_id']}.jsonl"
+        external_ledger = external / ledger_name
+        external_ledger.write_bytes((original / ledger_name).read_bytes())
+        self.store.events_path.symlink_to(external, target_is_directory=True)
+
+        before = external_ledger.read_bytes()
+        with self.assertRaisesRegex(ValueError, "symlink"):
+            self.store.get(session["session_id"])
+        self.assertEqual(external_ledger.read_bytes(), before)
+
+    def test_snapshot_directory_replacement_with_symlink_fails_closed(self):
+        session = self.create()
+        original = self.root / "sessions-original"
+        external = self.root / "external-sessions"
+        self.store.sessions_path.rename(original)
+        external.mkdir()
+        snapshot_name = f"{session['session_id']}.json"
+        external_snapshot = external / snapshot_name
+        external_snapshot.write_bytes((original / snapshot_name).read_bytes())
+        self.store.sessions_path.symlink_to(external, target_is_directory=True)
+
+        before = external_snapshot.read_bytes()
+        with self.assertRaisesRegex(ValueError, "symlink"):
+            self.store.get(session["session_id"])
+        self.assertEqual(external_snapshot.read_bytes(), before)
+
     def test_create_persists_independent_identity_and_initial_event(self):
         session = self.create()
         self.assertEqual(session["revision"], 1)
