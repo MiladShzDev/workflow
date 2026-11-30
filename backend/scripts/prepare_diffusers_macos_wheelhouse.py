@@ -3,7 +3,7 @@
 This release-builder runs only on Apple Silicon macOS with CPython 3.14.6+.
 It uses pip's resolver for the host's actual PEP 508 environment, downloads
 binary wheels only, verifies every downloaded byte against pip's PyPI report,
-then installs the complete set into a disposable venv with networking disabled.
+optionally installs the complete set into a disposable venv with networking disabled when the explicit smoke flag is supplied.
 It emits an unsigned wheelhouse archive and an audit report; it never signs a
 manifest, changes the application environment, or enables MPS inference.
 """
