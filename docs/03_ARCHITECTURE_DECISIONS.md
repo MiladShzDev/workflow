@@ -1,3 +1,15 @@
+## ADR-080 amendment — bind pre-queued Worker admission to the exact CU-E feedback claim (2026-11-30)
+
+**Decision:** When RequestWorker is asked to submit work with `already_queued=True`, it MUST require the exact Computer Use feedback Operation ID and feedback digest, then re-read the Request and verify the Request ID, `computer_use_enabled=true`, Request status `queued`, matching feedback Operation ID/digest, and `computer_use_feedback_state=queued` before creating the execution task.
+
+**Context:** TaskRunner persisted a digest-bound feedback claim before calling RequestWorker, but the Worker boundary previously checked only that the Request status was `queued`. The durable claim identity was not independently enforced at the queue admission boundary.
+
+**Rationale:** Keep the at-most-once feedback identity intact across the TaskRunner-to-Worker boundary. A generic queued Request, missing claim, or mismatched claim must not be accepted as a pre-queued CU-E continuation.
+
+**Consequences:** TaskRunner passes the exact Operation ID and validated feedback digest. RequestWorker rejects missing, malformed, mismatched, or non-Computer-Use claims before task creation. Normal submissions (`already_queued=False`) retain their existing behavior. This does not resolve ambiguous queue acceptance or promise exactly-once Provider execution.
+
+**Status:** Source and regression code committed; tests and static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+
 ## ADR-080 amendment — startup recovery must validate existing feedback claims (2026-11-30)
 
 **Decision:** Startup recovery MUST route every durable feedback candidate, including Requests that already contain a feedback Operation ID claim, through `TaskRunner.resume_computer_use_feedback`. Recovery MUST NOT classify a claim as `already_dispatched` from Operation ID alone.
