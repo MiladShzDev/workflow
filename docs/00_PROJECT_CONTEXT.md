@@ -1,3 +1,7 @@
+## 2026-11-30 — PEP 740 verifier finalization update (PARTIAL VALIDATION)
+
+The provenance tool now requests the documented PyPI Integrity API media type and has a regression assertion. Its isolated mocked test harness reports 7 passing tests and compileall succeeds. Ruff and real target-host provenance verification remain pending; no trust or installability state is promoted. See the Diffusers dependency audit roadmap for usage and remaining gates.
+
 ## 2026-11-30 — Diffusers PEP 740 provenance verification tooling (SOURCE COMMITTED; LIVE REVIEW PENDING)
 
 Added a review-only verifier for the existing macOS arm64 / CPython 3.14 wheelhouse. It checks local wheel bytes against the builder inventory and exact PyPI release metadata, retrieves per-file PEP 740 provenance, and invokes the PyPI attestation verifier only against a human-reviewed expected publisher repository. No Runtime trust, signed status, or installability is promoted. Local isolated harness: 7 tests passed and compileall passed; Ruff and actual target-host verification remain pending. Details and command: `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`.
