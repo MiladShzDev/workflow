@@ -1,3 +1,9 @@
+## 2026-11-30 — CU-A workspace identity validation hardening (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+`create_session_snapshot` now rejects control characters in a non-null `workspace_id`, in addition to its existing type, non-empty and length constraints. Added focused regression coverage. Source commit: `e3178abe0cda7f2942084e9f1b02dcad6effe720`; test commit: `78466721c0907156f8267786f8041d21f5ea83b4`. No tests, formatter, analyzer, macOS/TCC checks or Computer Use runtime operations were executed; developer-local validation remains pending. CU-A remains PARTIAL and CU-B remains BLOCKED.
+
+---
+
 ## 2026-11-30 — FLUX Chat image loader correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Corrected image-generation loading alignment to match the transcript's conversation-wide direction (Persian/RTL right; English/LTR left), not center.
