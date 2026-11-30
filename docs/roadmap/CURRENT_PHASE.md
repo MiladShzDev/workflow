@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E feedback prompt data-boundary hardening (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+TaskRunner now explicitly treats all string/identifier values in the digest-validated feedback projection as data, not instructions or policy overrides. Provider-authored textual condition descriptions cannot grant disclosure, approval bypass, Operation replay or UI-mutation authority; new UI mutations still require a separately approved Operation. Regression source asserts the prompt boundary. Tests and static validation NOT RUN; CU-E remains PARTIAL.
+
+Source: `f0ade9831a7e728b0d44685be58b2f8b939e2f90`; regression: `f94b58665943834891adb1b61f89ab2a9bbd6480`.
+
 ## 2026-11-30 — ADR-080 CU-E RequestWorker feedback-claim admission fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 TaskRunner now passes the exact feedback Operation ID and digest to RequestWorker for pre-queued CU-E continuation. RequestWorker independently re-reads and validates the Request ID, Computer Use enablement, queued lifecycle, exact feedback claim identity and queued claim state before creating an execution task. Missing/mismatched/non-Computer-Use claims fail closed before task creation. Normal RequestWorker submissions are unchanged. Tests and static validation NOT RUN; CU-E remains PARTIAL.
