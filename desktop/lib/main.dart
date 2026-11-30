@@ -3438,6 +3438,7 @@ class _AgentShellState extends State<AgentShell> {
                                       onClearSavedImage: _clearSelectedChatImage,
                       selectedImageSourceLabel: _selectedImageSourceLabel,
                       imageProgressLabel: _imageProgressLabel,
+                      imageProgressPercent: _imageProgressPercent,
                       activeImageGenerationRequestId: activeRequestId,
                     ),
                   ),
@@ -3501,6 +3502,7 @@ class AgentHome extends StatelessWidget {
   final VoidCallback? onClearSavedImage;
   final String? selectedImageSourceLabel;
   final String? imageProgressLabel;
+  final int? imageProgressPercent;
   final String? activeImageGenerationRequestId;
   final Future<bool> Function(Map<String, dynamic>, String)? onEditUserMessage;
 
@@ -3551,6 +3553,7 @@ class AgentHome extends StatelessWidget {
     this.onClearSavedImage,
     this.selectedImageSourceLabel,
     this.imageProgressLabel,
+    this.imageProgressPercent,
     this.activeImageGenerationRequestId,
     this.onEditUserMessage,
     this.conversationStarted = false,
@@ -4104,7 +4107,7 @@ class AgentHome extends StatelessWidget {
                         (activeImageGenerationRequestId?.startsWith('local-image-') ?? false),
                     imageGenerationRequestId: activeImageGenerationRequestId,
                     imageGenerationProgress: imageProgressLabel,
-                    imageGenerationProgressPercent: _imageProgressPercent,
+                    imageGenerationProgressPercent: imageProgressPercent,
                     conversationId: conversationId,
                     onEditUserMessage: taskRunning || pendingAttachmentName != null
                         ? null
@@ -4166,7 +4169,7 @@ class AgentHome extends StatelessWidget {
                         (activeImageGenerationRequestId?.startsWith('local-image-') ?? false),
                     imageGenerationRequestId: activeImageGenerationRequestId,
                     imageGenerationProgress: imageProgressLabel,
-                    imageGenerationProgressPercent: _imageProgressPercent,
+                    imageGenerationProgressPercent: imageProgressPercent,
                     conversationId: conversationId,
                     onEditUserMessage: taskRunning || pendingAttachmentName != null
                         ? null
