@@ -6138,3 +6138,16 @@ Developer-reported local validation on macOS, executed from `backend/` after pul
 ```
 
 **Result:** `All checks passed!` Targeted Ruff is PASS for these two files on the developer's current checkout. This is not a repository-wide lint result. The focused unittest suite's previously reported 10-test PASS, compileall and `git diff --check` evidence remain as recorded above; this Ruff rerun closes the outstanding lint gate for the import-order-only correction. No offline installation smoke, MP4 export against the built environment, model inference, native dependency approval, license approval, publisher identity verification, signing or Runtime acquisition was performed. The wheelhouse remains unsigned and non-installable pending release review.
+
+
+## 2026-11-30 — Diffusers SPDX dependency graph implementation (LOCAL VALIDATION PENDING)
+
+Implementation adds a target-host PEP 508 dependency graph to `backend/scripts/audit_diffusers_macos_wheelhouse.py`. It validates root requirements, active environment markers, transitive extras, exact resolved dependency versions and reachability of every wheel; SPDX output gains package-to-package `DEPENDS_ON` relationships. Per-package dependency metadata in the builder audit is compared against the pip resolver report before it is trusted for SBOM generation.
+
+Regression coverage was added for extras propagation, missing active dependencies, orphan packages, incompatible dependency versions and tampered builder requirement metadata. The existing single-package audit fixture now declares an explicit root requirement and checks graph status.
+
+**Commands:** not run by the maintainer in this GitHub source-edit session.  
+**Result:** NOT VERIFIED. Developer-local focused unittest, targeted Ruff, compileall and repository-root `git diff --check` are required.  
+**Source commits:** `bbd122cfc85866a283ab63e319ce3768c1ffdd3a`, `87225e7e0029fae23bfa7f0abc1486cd365cc008`.  
+**Test commits:** `4d51b3566f806e756a1ee31b7e43bd979ff06433`, `844fc950b903cdaabbf0f1ec30e4299bc2293c07`.  
+**Status:** SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING. This is not a license/native/provenance approval and does not make the wheelhouse installable.
