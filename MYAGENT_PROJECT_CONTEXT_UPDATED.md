@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E expired feedback lifecycle closure (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+Expired idle feedback continuations now close the exact Request through its terminal lifecycle callback; active/unknown Operation state is excluded. See `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`, `docs/03_ARCHITECTURE_DECISIONS.md`, and `docs/history/VALIDATION_LOG.md`. CU-E remains PARTIAL; no tests were run.
+
+Source: `fb4485a05122470c52c7b53926e7480cf980f2ce`. Regression: `b8000ea9f146a75158c215f6267a5e86c6e480f6`, `645e729944288bf46c8d49666999f532f66b5dfe`.
+
 ## 2026-11-30 — Diffusers direct PyPI root wheel resolver correction (SOURCE + REGRESSION COMMITTED; VALIDATION PENDING)
 
 Fixed the review-time `KeyError: 'torch'`: root wheel selection no longer indexes an incomplete project regex dictionary. All four pinned roots are matched by canonical project name, exact parsed version and the shared CPython/macOS arm64 compatibility tags; the stale Diffusers 0.32.2 pattern is removed. Regression source covers the complete root resolution path and incompatible platform/version rejection. Local validation is pending; no PASS, live PyPI resolution, offline installation or inference is claimed. See `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
