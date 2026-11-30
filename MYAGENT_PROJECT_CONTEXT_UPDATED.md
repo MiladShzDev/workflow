@@ -1,3 +1,11 @@
+## 2026-11-30 — Chat image-generation loader neon frame and motion refinement (SOURCE + REGRESSION UPDATED; LOCAL VALIDATION PENDING)
+
+The transparent image-generation loader now has a softly rounded 14 px frame using `MyAgentTokens.primaryBright`, with a matching neon halo. Dot-matrix wave motion is approximately 30% faster while retaining the monotonic elapsed-time ticker and never resetting at a finite cycle boundary. Glow blur and opacity are increased for a more vivid neon treatment. Runtime progress, request/conversation scoping, RTL/LTR alignment, glass transparency, 1:1 sizing and success-only 100% semantics are unchanged. The focused widget regression asserts the frame radius and design-token border color. Local Dart format, Flutter test, scoped analyzer and macOS visual acceptance remain pending; no PASS is claimed.
+
+Implementation detail: a 14 px rounded `primaryBright` neon border/halo now frames the loader; wave phase rates are approximately 30% faster and glow is stronger. The continuous monotonic ticker and runtime-derived progress semantics remain unchanged. Local Flutter validation and macOS visual acceptance remain pending.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B Request-bound Provider Tool admission (SOURCE + REGRESSION CODE COMMITTED; VALIDATION NOT RUN BY REQUEST)
 
 Added a Request lifecycle fence for generic Provider Tool admission. `RequestStateManager.run_computer_use_tool_admission` holds the existing cancellation/admission lock while it verifies the exact active Computer Use Request, Request/Session identity binding and Request deadline, then executes only the durable Session admission callback. Added `provider_tool_request_admission.py` to compose that fence with the existing Session-bound capability lease, closed schema Registry and SessionStore CAS admission, plus focused regression source for successful binding, terminal/cancelled Request rejection and identity drift.
