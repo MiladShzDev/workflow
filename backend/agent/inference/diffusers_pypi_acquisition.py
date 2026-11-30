@@ -49,6 +49,15 @@ _MAX_SIMPLE_INDEX_FILES = 16384
 _MAX_DEPENDENCY_RESOLUTION_SECONDS = 120
 
 
+def _normalize_requires_python(value: object, *, error_code: str) -> str | None:
+    """Treat PyPI's empty Requires-Python field as no declared constraint."""
+    if value is None or value == "":
+        return None
+    if not isinstance(value, str) or len(value) > 256:
+        raise DiffusersPyPiResolutionError(error_code)
+    return value
+
+
 def _compatible_wheel_tag_ranks(python_version: str) -> dict[object, int]:
     """Return deterministic macOS arm64 wheel-tag preference for one CPython."""
     platforms = list(mac_platforms(version=(14, 0), arch="arm64"))
@@ -521,14 +530,6 @@ class DiffusersPyPiReleaseResolver:
             or not isinstance(info.get("name"), str)
             or canonicalize_name(info["name"]) != project
             or info.get("version") != version
-            or (
-                info.get("requires_python") is not None
-                and (
-                    not isinstance(info["requires_python"], str)
-                    or not info["requires_python"]
-                    or len(info["requires_python"]) > 256
-                )
-            )
             or ("requires_dist" not in info or (info["requires_dist"] is not None and not isinstance(info["requires_dist"], list)))
             or (info["requires_dist"] is not None and len(info["requires_dist"]) > 256)
             or any(
@@ -539,9 +540,13 @@ class DiffusersPyPiReleaseResolver:
             or len(files) > 512
         ):
             raise DiffusersPyPiResolutionError("diffusers_pypi_release_identity_invalid")
-        if info.get("requires_python") is not None:
+        info_requires_python = _normalize_requires_python(
+            info.get("requires_python"),
+            error_code="diffusers_pypi_release_identity_invalid",
+        )
+        if info_requires_python is not None:
             try:
-                if not SpecifierSet(info["requires_python"]).contains(
+                if not SpecifierSet(info_requires_python).contains(
                     Version(f"{python_version}.0"), prereleases=True
                 ):
                     raise DiffusersPyPiResolutionError(
@@ -575,16 +580,12 @@ class DiffusersPyPiReleaseResolver:
                 continue
             file_requires_python = item.get("requires_python")
             if file_requires_python is None:
-                file_requires_python = info.get("requires_python")
+                file_requires_python = info_requires_python
+            file_requires_python = _normalize_requires_python(
+                file_requires_python,
+                error_code="diffusers_pypi_wheel_python_metadata_invalid",
+            )
             if file_requires_python is not None:
-                if (
-                    not isinstance(file_requires_python, str)
-                    or not file_requires_python
-                    or len(file_requires_python) > 256
-                ):
-                    raise DiffusersPyPiResolutionError(
-                        "diffusers_pypi_wheel_python_metadata_invalid"
-                    )
                 try:
                     if not SpecifierSet(file_requires_python).contains(
                         Version(f"{python_version}.0"), prereleases=True
@@ -683,14 +684,6 @@ class DiffusersPyPiReleaseResolver:
             or canonicalize_name(info["name"]) != canonicalize_name(project)
             or info.get("version") != version
             or (
-                info.get("requires_python") is not None
-                and (
-                    not isinstance(info["requires_python"], str)
-                    or not info["requires_python"]
-                    or len(info["requires_python"]) > 256
-                )
-            )
-            or (
                 "requires_dist" not in info
                 or (info["requires_dist"] is not None and not isinstance(info["requires_dist"], list))
             )
@@ -704,9 +697,13 @@ class DiffusersPyPiReleaseResolver:
         ):
             raise DiffusersPyPiResolutionError("diffusers_pypi_release_identity_invalid")
 
-        if info.get("requires_python") is not None:
+        info_requires_python = _normalize_requires_python(
+            info.get("requires_python"),
+            error_code="diffusers_pypi_release_identity_invalid",
+        )
+        if info_requires_python is not None:
             try:
-                if not SpecifierSet(info["requires_python"]).contains(
+                if not SpecifierSet(info_requires_python).contains(
                     Version(f"{python_version}.0"), prereleases=True
                 ):
                     raise DiffusersPyPiResolutionError(
@@ -740,16 +737,12 @@ class DiffusersPyPiReleaseResolver:
                 continue
             file_requires_python = item.get("requires_python")
             if file_requires_python is None:
-                file_requires_python = info.get("requires_python")
+                file_requires_python = info_requires_python
+            file_requires_python = _normalize_requires_python(
+                file_requires_python,
+                error_code="diffusers_pypi_wheel_python_metadata_invalid",
+            )
             if file_requires_python is not None:
-                if (
-                    not isinstance(file_requires_python, str)
-                    or not file_requires_python
-                    or len(file_requires_python) > 256
-                ):
-                    raise DiffusersPyPiResolutionError(
-                        "diffusers_pypi_wheel_python_metadata_invalid"
-                    )
                 try:
                     if not SpecifierSet(file_requires_python).contains(
                         Version(f"{python_version}.0"), prereleases=True
