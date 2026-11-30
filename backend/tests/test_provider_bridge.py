@@ -1,11 +1,10 @@
-import unittest
 import asyncio
+import unittest
 from unittest.mock import patch
 
 from agent.actions.protocol import ActionProtocol
 from agent.execution.provider_bridge import ProviderBridge
 from agent.router.provider_registry import init_registry
-from agent.provider_manager import ProviderManager
 
 
 class MockProvider:
