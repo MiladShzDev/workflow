@@ -103,7 +103,7 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
         ledger.write_text(
             raw.replace(
                 '"payload":{"request_id":',
-                '"payload":{"note":"[\\\\{\\\\]\\\\}","request_id":',
+                '"payload":{"note":"[]{}","request_id":',
                 1,
             ),
             encoding="utf-8",
