@@ -1046,6 +1046,19 @@ class WebViewBridgeService {
         );
         debugPrint('BRIDGE_LIFECYCLE request=$requestId provider=$provider state=${lifecycle.state.name} sequence=${terminalEvent?.sequence} reason=${terminalEvent?.terminalReason}');
       }
+      if (usesChatGPTResponseExtractor(provider)) {
+        try {
+          await controller.runJavaScriptReturningResult('''
+(() => {
+  const probe = window.__myagentNetworkRequestProbe;
+  if (probe && probe.capture_request_id === ${jsonEncode(requestId)}) {
+    probe.expected_prompt = '';
+  }
+  return true;
+})();
+''');
+        } catch (_) {}
+      }
       _finishRequest(requestId);
       if (_activeProviderRequests[provider] == requestId) {
         _activeProviderRequests.remove(provider);
@@ -3000,8 +3013,6 @@ class WebViewBridgeService {
                         chunks.push(decoder.decode(bytes, {stream: true}));
                       }
                       if (byteCount <= 2097152) bodyText = chunks.join('') + decoder.decode();
-                    } else if (typeof requestClone.text === 'function') {
-                      bodyText = await requestClone.text();
                     }
                   }
                 } catch (_) { bodyText = null; }
