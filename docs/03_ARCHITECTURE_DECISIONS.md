@@ -1,3 +1,17 @@
+## ADR-125 — Authoritative MLX-Gen Image-Generation Progress in Chat (2026-11-30)
+
+**Decision:** Use MLX-Gen 0.38.0 `--json-events` runtime events as the sole source of image-generation/edit percentage. Backend consumes JSONL incrementally, stores bounded in-memory progress scoped to exact request and conversation IDs, and exposes an authenticated read endpoint. Desktop polls the active request at 350 ms and renders the black/blue dot-matrix reference. Progress is monotonic, capped at 99 until transient asset registration succeeds, and reaches 100 only after success; elapsed-time simulation is prohibited.
+
+**Context:** Ordinary Chat previously exposed only a coarse stage label during a long local image generation/edit request. The pinned runtime already provides machine-readable step-based progress, but the adapter consumed stdout only after process completion.
+
+**Rationale:** Reuse the public runtime contract without changing the existing generation/edit POST or transient asset lifecycle. Request/conversation scoping avoids cross-conversation disclosure; bounded in-memory state and polling avoid a new task queue or streaming-response protocol.
+
+**Consequences:** Numeric progress may pause during decode/save/asset registration when the runtime emits no denoise-step events. Desktop performs one authenticated local GET every 350 ms while active. Progress is transient and never enters conversation history. Polling is cancelled on terminal paths and disposal.
+
+**Status:** Accepted; source and regression tests committed. Developer-local Backend/Flutter validation and macOS visual acceptance remain pending. Full decision: `docs/architecture/ADR-125-mlxgen-image-generation-progress.md`; normative UI/API contract: `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`.
+
+---
+
 ## ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration (2026-11-29)
 
 **Decision:** Define video generation as a model-agnostic local capability. Resolve exact model/revision, architecture, operation mode, artifact manifest, source-specific Runtime adapter and host target; never infer execution from catalog metadata or filenames. Reuse the existing managed Runtime registry, consent, provisioning, activation and rollback lifecycles. Keep adapter implementation and provisioning separated under ADR-123. Use typed video dispatch, explicit per-conversation model selection, and a video-specific Chat asset lifecycle. Initial Runtime audit candidates are Diffusers, ComfyUI and stable-diffusion.cpp; no common installability or macOS support is assumed. Video Generation remains unavailable in Chat until exact model/runtime/mode readiness and end-to-end dispatch are verified.
