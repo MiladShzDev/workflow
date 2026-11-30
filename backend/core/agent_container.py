@@ -714,6 +714,9 @@ class AgentContainer:
             session_store=self.computer_use_session_store,
             approval_store=approval_store,
             policy_version_resolver=policy_version_resolver,
+            allowed_action_types_resolver=lambda _session: (
+                self.computer_use_engine.allowed_operation_action_types
+            ),
         )
         return TrustedProviderToolConsumer(
             request_state_manager=self.request_manager,
