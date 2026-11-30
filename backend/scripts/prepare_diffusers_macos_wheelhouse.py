@@ -20,10 +20,11 @@ import subprocess
 import sys
 import tempfile
 import venv
+import zlib
 from email.parser import Parser
 from pathlib import Path
 from urllib.parse import urlsplit
-from zipfile import ZIP_STORED, ZipFile, ZipInfo
+from zipfile import BadZipFile, ZIP_STORED, ZipFile, ZipInfo
 
 from packaging.tags import sys_tags
 from packaging.utils import canonicalize_name, parse_wheel_filename
@@ -206,21 +207,24 @@ def _verify_wheel(path: Path, expected: dict[str, object]) -> int:
         or not tags.intersection(set(sys_tags()))
     ):
         raise WheelhouseBuildError("diffusers_downloaded_wheel_identity_mismatch")
-    with ZipFile(path) as archive:
-        entries = archive.infolist()
-        metadata_files = [
-            info for info in entries
-            if info.filename.endswith(".dist-info/METADATA")
-        ]
-        if (
-            len(entries) > MAX_WHEEL_ENTRIES
-            or len(metadata_files) != 1
-            or metadata_files[0].file_size > MAX_WHEEL_METADATA_BYTES
-        ):
-            raise WheelhouseBuildError("diffusers_wheel_metadata_invalid")
-        metadata = Parser().parsestr(
-            archive.read(metadata_files[0]).decode("utf-8", errors="strict")
-        )
+    try:
+        with ZipFile(path) as archive:
+            entries = archive.infolist()
+            metadata_files = [
+                info for info in entries
+                if info.filename.endswith(".dist-info/METADATA")
+            ]
+            if (
+                len(entries) > MAX_WHEEL_ENTRIES
+                or len(metadata_files) != 1
+                or metadata_files[0].file_size > MAX_WHEEL_METADATA_BYTES
+            ):
+                raise WheelhouseBuildError("diffusers_wheel_metadata_invalid")
+            metadata = Parser().parsestr(
+                archive.read(metadata_files[0]).decode("utf-8", errors="strict")
+            )
+    except (BadZipFile, OSError, UnicodeError, RuntimeError, zlib.error) as exc:
+        raise WheelhouseBuildError("diffusers_wheel_metadata_unreadable") from exc
     actual_requirements = metadata.get_all("Requires-Dist", [])
     expected_requirements = expected.get("requires_dist") or []
     if (
