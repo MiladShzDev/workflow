@@ -1,3 +1,12 @@
+## 2026-11-30 — ADR-080 CU-E expired feedback lifecycle closure
+
+- Expired idle feedback continuations now release only the exact terminal Operation scope and terminalize the parent Request with a bounded failure reason.
+- Existing terminal cleanup reconciles the Session across stores.
+- Active Operation slots, cancellation and admitted Action fences prevent expiry terminalization; no prior Operation or Action is replayed.
+- Added regression source for idle expiry and active-Operation exclusion.
+- Tests and static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+- Source: `fb4485a0`; regression: `b8000ea9`, `645e7299`.
+
 ## 2026-11-30 — Diffusers direct PyPI root wheel selection regression (FOCUSED LOCAL VALIDATION PASS)
 
 Developer-reported macOS validation for the exact regression scope: `python -m pytest tests/test_diffusers_runtime_installation.py -q` — 12 passed (one non-failing AnyIO/Pytest deprecation warning); targeted Ruff on the resolver and test file — all checks passed; targeted compileall — no diagnostics. The resolver selects all four pinned roots using canonical project identity, exact parsed version and CPython/macOS arm64 compatibility tags. Live PyPI acquisition, managed offline installation and model inference remain unverified. Full commands and evidence are recorded in `docs/history/VALIDATION_LOG.md`.
