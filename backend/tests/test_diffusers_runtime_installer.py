@@ -203,6 +203,15 @@ class DiffusersRuntimeInstallerTests(unittest.TestCase):
             self.assertIn("--no-index", install_command)
             self.assertIn("--no-deps", install_command)
             self.assertIn("--only-binary=:all:", install_command)
+            self.assertTrue(any("check" in command for command in commands))
+            smoke_command = next(
+                command for command in commands if any(
+                    "CogVideoXPipeline" in argument for argument in command
+                )
+            )
+            self.assertTrue(
+                any("torch.backends.mps.is_available()" in argument for argument in smoke_command)
+            )
             self.assertTrue(
                 (runtime_root / record.package_directory / record.entrypoint).is_file()
             )
