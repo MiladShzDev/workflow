@@ -1,3 +1,13 @@
+## 2026-11-30 — Provider semantic admission observability (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+Added safe Provider-return metadata logging at the Stage A classification boundary and explicit admission-start / CHAT-QUESTION response-only route events. The diagnostics correlate by outer `request_id` and expose only envelope keys, success state, response type/length, classification result and route state; they do not record prompts, provider response content or credentials. Updated the provider-first routing regression fixture to exercise the real `classify()` contract with request-correlated BEGIN/END markers and to fail if CHAT/QUESTION unexpectedly requests a second semantic operation graph.
+
+This is observability and regression coverage, not a change to classification rules or Stage B response generation. A successful CHAT/QUESTION route means Stage B is required; it does not itself prove the final answer was generated. Developer-local Backend tests, lint and live Desktop/WebView E2E have not been run in this session. No PASS is claimed.
+
+Source commits: `a804949986909b56ca6dda6b0f6eaefa943ac6eb`, `5683fefdb1fe2cee536072ba4b9b5179a037dfd6`. Test commits: `8212013a24ae0e0e81d73b69b86541f3aa086f9f`, `4cccfc6e2880b64e9d1a4c29e32293ac81bd7f65`.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B typed Provider Tool transport seam
 
 Added `ProviderToolTurnContext` to bind request projection and response admission to the exact live Session revision and backend-owned iteration/interaction IDs. `ProviderBridge.execute` accepts this typed context; for the supported dynamic HTTP runtime it sends only the negotiated OpenAI Chat Completions or Ollama Chat declaration shape, and sends nothing when the runtime adapter is missing or mismatched. The response is passed through the matching strict decoder and Request-bound admission ingress. Raw Tool arguments remain transient and are not copied into the durable Session event ledger.
