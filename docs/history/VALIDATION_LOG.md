@@ -1,3 +1,21 @@
+## 2026-11-30 — Stage-A classification marker compatibility (LOCAL VALIDATION PENDING)
+
+Scope: `backend/agent/semantic/nlu.py`, `backend/tests/test_provider_first_semantic_routing.py`, and `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md`.
+
+Source accepts only the exact per-request BEGIN/END marker pair, in order, with optional recognized Markdown code fences around the frame or JSON payload. Arbitrary text outside the markers and mismatched request IDs remain rejected. Regression tests added for accepted fenced output and rejected prose/wrong-request markers.
+
+Commands NOT RUN here:
+- `cd backend && pytest -q tests/test_provider_first_semantic_routing.py`
+- `cd backend && ruff check agent/semantic/nlu.py tests/test_provider_first_semantic_routing.py`
+- `cd backend && python -m compileall -q agent/semantic/nlu.py tests/test_provider_first_semantic_routing.py`
+- `git diff --check`
+
+Result: SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING. No PASS is claimed.
+
+Source commit: `2a51de742ce4ba1ea39eee555bb27673f75275d2`. Test commits: `eae606856111bb7d71d551beb0f6dccafc3c6cf3`, `37b27f5f624768d9c56a7a202ef6dddd30abc0a2`, `fff725c19948dfb24c28cf336168fda325725bb9`.
+
+---
+
 ## 2026-11-30 — Developer Mac validation evidence and Ruff import fix
 
 **Evidence supplied by developer from macOS:**
