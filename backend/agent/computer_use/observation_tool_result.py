@@ -449,7 +449,10 @@ class ObservationToolResultAssembler:
                     operation=operation_record,
                 )
                 consent = visual.get("desktop_consent")
-                if isinstance(consent, Mapping) and consent.get("granted") is True:
+                if (
+                    isinstance(consent, Mapping)
+                    and consent.get("granted") is True
+                ) or processing_consent["status"] == "consented_not_dispatched":
                     self._capture_consent(
                         visual,
                         operation_id=operation_id,
