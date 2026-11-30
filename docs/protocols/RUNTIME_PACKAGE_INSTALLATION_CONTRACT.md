@@ -210,3 +210,12 @@ The managed Diffusers package is admitted only as a signed Runtime Manifest v2 r
 - No exact target-specific Diffusers/PyTorch/Transformers/Accelerate lock, complete macOS or Linux wheelhouse, full dependency license/SBOM review, signed package archive, release signature, trusted manifest endpoint or release-owned probe policy is admitted yet. The packaged `desktop/macos/Runner/runtime-acquisition-config.json` remains empty. Therefore review eligibility is source-implemented, but no production installable Diffusers candidate is claimed.
 - The current CogVideoX driver remains Linux x86_64 CUDA only. This does not enable macOS/MPS/CPU Diffusers, activate a Runtime, or complete video Chat delivery.
 
+
+
+## VG-01 — Diffusers macOS arm64 / CPython 3.14 release audit checkpoint (2026-11-30)
+
+The current upstream root candidate set is documented in `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`: torch 2.15.0, diffusers 0.43.0, transformers 5.24.1, accelerate 1.16.0, and conditional torchvision 0.29.2. These are root candidates only. This contract does not admit a release until the complete target-specific transitive closure has been resolved and represented by exact wheel filenames, tags, sizes, SHA-256 values and dependency metadata.
+
+The release builder must run on the target macOS arm64 CPython 3.14 host because the existing manifest-draft tool validates wheel tags against the builder interpreter's `sys_tags()`. Build only binary wheels; reject sdists, unresolved dependencies and incompatible tags. Independently audit native libraries, licenses, SBOM, source/provenance and resource ceilings. The existing installer remains offline-only and consumes the signed wheelhouse; no online pip resolution is added to the application.
+
+The PyPI release files for torch 2.15.0, torchvision 0.29.2 and accelerate 1.16.0 currently lack PyPI provenance. A matching PyPI SHA-256 is byte-integrity evidence against metadata, not publisher authentication. This must remain explicit in the signed release review. The checked-in runtime acquisition config remains empty until the release owner supplies reviewed public trust configuration, approved endpoint/host allowlists and the existing replay checkpoint. The private Ed25519 key must remain outside the repository.
