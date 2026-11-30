@@ -174,3 +174,12 @@ This is trusted profile resolution only. It does not perform a remote Provider c
 
 Source commit: `e5367caa881eb1711dd7a49d157095a451344201`; regression source commit: `62418cc1bb9919bbc847ebddec576b8a9d9550c6`.
 Validation: NOT RUN by explicit request. No pytest, Ruff, formatter, compileall, static/type checks, Provider calls, Tool dispatch, Computer Use operations or E2E were executed. No PASS is claimed.
+
+
+## 2026-11-30 — ADR-080 CU-B Session-bound capability negotiation composition (SOURCE + REGRESSION CODE COMMITTED; VALIDATION NOT RUN BY REQUEST)
+
+Added ProviderToolDiscoveryAdapterRegistry and ProviderToolCapabilityNegotiationService. The service composes the trusted profile resolver, the reviewed request/response transport catalogue, an injected discovery adapter, the Backend Tool Schema Registry and the durable Session Store. It re-reads the Session after asynchronous discovery and rejects stale revision/destination results. This is an in-memory descriptive lease only; no concrete remote discovery adapter or production RequestWorker/ProviderBridge wiring is added. No Tool dispatch, Operation/Action authorization or Workspace access occurs.
+
+Source commits: 121b1bf0dba30fba9981e85c85b34935a91f61fc, 333a4b87981250cb9b5150c77f55607332d0c2ae, d8d4243fcad1c4b4d19cff232c608b4e4beb21bc. Regression source commit: e62af6ffbc5195552046e28912d59401983bb26b. Validation: NOT RUN by explicit request; no PASS is claimed. CU-B remains partial.
+
+---
