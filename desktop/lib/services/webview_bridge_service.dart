@@ -372,6 +372,11 @@ class WebViewBridgeService {
     window.__myagentNetworkRequestProbe.expected_prompt = text;
     window.__myagentNetworkRequestProbe.outbound_prompt_status = 'pending';
     window.__myagentNetworkRequestProbe.outbound_prompt_body_length = 0;
+    window.__myagentNetworkRequestProbe.outbound_prompt_source = 'unavailable';
+    window.__myagentNetworkRequestProbe.outbound_prompt_parse_status = 'pending';
+    window.__myagentNetworkRequestProbe.outbound_prompt_expected_chars = text.length;
+    window.__myagentNetworkRequestProbe.outbound_prompt_string_count = 0;
+    window.__myagentNetworkRequestProbe.outbound_prompt_longest_string_chars = 0;
   }
   const isGemini = location.hostname.includes("gemini.google.com");
   const isGrok = location.hostname.includes("grok.com");
@@ -2489,6 +2494,13 @@ class WebViewBridgeService {
         typeof probe.outbound_prompt_status === 'string'
         ? probe.outbound_prompt_status : 'mismatch',
     outbound_prompt_body_length: probe ? Number(probe.outbound_prompt_body_length || 0) : 0,
+    outbound_prompt_source: probe && typeof probe.outbound_prompt_source === 'string'
+        ? probe.outbound_prompt_source : 'unavailable',
+    outbound_prompt_parse_status: probe && typeof probe.outbound_prompt_parse_status === 'string'
+        ? probe.outbound_prompt_parse_status : 'unavailable',
+    outbound_prompt_expected_chars: probe ? Number(probe.outbound_prompt_expected_chars || 0) : 0,
+    outbound_prompt_string_count: probe ? Number(probe.outbound_prompt_string_count || 0) : 0,
+    outbound_prompt_longest_string_chars: probe ? Number(probe.outbound_prompt_longest_string_chars || 0) : 0,
     semantic_sse: semanticComplete ? semanticText.slice(0, $chatGPTNetworkPayloadChunkSize) : "",
     semantic_sse_length: semanticText.length,
     semantic_buffer_length: semanticBuffer.length,
@@ -2534,13 +2546,28 @@ class WebViewBridgeService {
         final outboundPromptStatus = decoded['outbound_prompt_status'];
         final outboundBodyLength =
             (decoded['outbound_prompt_body_length'] as num?)?.toInt() ?? 0;
+        final outboundSource = decoded['outbound_prompt_source'] is String
+            ? decoded['outbound_prompt_source'] as String
+            : 'unavailable';
+        final outboundParseStatus = decoded['outbound_prompt_parse_status'] is String
+            ? decoded['outbound_prompt_parse_status'] as String
+            : 'unavailable';
+        final outboundExpectedChars =
+            (decoded['outbound_prompt_expected_chars'] as num?)?.toInt() ?? 0;
+        final outboundStringCount =
+            (decoded['outbound_prompt_string_count'] as num?)?.toInt() ?? 0;
+        final outboundLongestStringChars =
+            (decoded['outbound_prompt_longest_string_chars'] as num?)?.toInt() ?? 0;
         if (outboundPromptStatus == 'pending') {
           return const _ChatGPTSemanticObservation(captured: false);
         }
         if (outboundPromptStatus != 'verified') {
           debugPrint(
             'CHATGPT OUTBOUND PROMPT REJECTED request=$requestId '
-            'status=$outboundPromptStatus body_length=$outboundBodyLength',
+            'status=$outboundPromptStatus body_length=$outboundBodyLength '
+            'source=$outboundSource parse=$outboundParseStatus '
+            'expected_chars=$outboundExpectedChars strings=$outboundStringCount '
+            'longest_string_chars=$outboundLongestStringChars',
           );
           return _ChatGPTSemanticObservation(
             captured: false,
@@ -2915,6 +2942,11 @@ class WebViewBridgeService {
         expected_prompt: '',
         outbound_prompt_status: 'pending',
         outbound_prompt_body_length: 0,
+        outbound_prompt_source: 'unavailable',
+        outbound_prompt_parse_status: 'pending',
+        outbound_prompt_expected_chars: 0,
+        outbound_prompt_string_count: 0,
+        outbound_prompt_longest_string_chars: 0,
         latest_sse: '',
         latest_sse_at: 0,
         latest_sse_complete: false,
@@ -2999,10 +3031,13 @@ class WebViewBridgeService {
               var expectedPrompt = String(state.expected_prompt || '');
               var inspectOutboundBody = async function() {
                 var bodyText = null;
+                var bodySource = 'unavailable';
                 try {
                   if (init && typeof init.body === 'string') {
                     bodyText = init.body;
+                    bodySource = 'init_string';
                   } else if (input && typeof input.clone === 'function') {
+                    bodySource = 'request_clone';
                     var requestClone = input.clone();
                     var requestReader = requestClone.body && requestClone.body.getReader
                         ? requestClone.body.getReader() : null;
@@ -3027,17 +3062,26 @@ class WebViewBridgeService {
                   }
                 } catch (_) { bodyText = null; }
                 var status = 'unreadable';
+                var parseStatus = 'body_unavailable';
+                var stringCount = 0;
+                var longestStringChars = 0;
                 var bodyLength = typeof bodyText === 'string' ? bodyText.length : 0;
                 var bodyByteLength = typeof bodyText === 'string'
                     ? new TextEncoder().encode(bodyText).byteLength : 0;
-                if (typeof bodyText === 'string' && bodyByteLength <= 2097152 &&
-                    expectedPrompt.length > 0) {
+                if (typeof bodyText === 'string' && bodyByteLength > 2097152) {
+                  parseStatus = 'body_too_large';
+                } else if (typeof bodyText === 'string' && expectedPrompt.length > 0) {
                   try {
                     var payload = JSON.parse(bodyText);
+                    parseStatus = 'parsed';
                     var visited = 0;
                     var containsPrompt = function(value, depth) {
                       if (depth > 20 || visited++ >= 5000 || value == null) return false;
-                      if (typeof value === 'string') return value === expectedPrompt;
+                      if (typeof value === 'string') {
+                        stringCount += 1;
+                        if (value.length > longestStringChars) longestStringChars = value.length;
+                        return value === expectedPrompt;
+                      }
                       if (Array.isArray(value)) {
                         for (var i = 0; i < value.length; i++) {
                           if (containsPrompt(value[i], depth + 1)) return true;
@@ -3051,12 +3095,20 @@ class WebViewBridgeService {
                       return false;
                     };
                     status = containsPrompt(payload, 0) ? 'verified' : 'mismatch';
-                  } catch (_) { status = 'mismatch'; }
+                  } catch (_) {
+                    parseStatus = 'invalid_json';
+                    status = 'mismatch';
+                  }
                 }
                 if (captureRequestId === String(state.capture_request_id || '') &&
                     captureGeneration === Number(state.capture_generation || 0)) {
                   state.outbound_prompt_status = status;
                   state.outbound_prompt_body_length = bodyLength;
+                  state.outbound_prompt_source = bodySource;
+                  state.outbound_prompt_parse_status = parseStatus;
+                  state.outbound_prompt_expected_chars = expectedPrompt.length;
+                  state.outbound_prompt_string_count = stringCount;
+                  state.outbound_prompt_longest_string_chars = longestStringChars;
                 }
               };
               Promise.resolve().then(inspectOutboundBody).catch(function() {
