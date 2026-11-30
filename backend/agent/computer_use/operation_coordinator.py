@@ -139,8 +139,10 @@ class OperationCoordinator:
             # every still-unconsumed Operation for this Request before returning.
             try:
                 self._approvals.cancel_unconsumed_operations_for_request(binding["request_id"])
-            except Exception:
-                pass
+            except Exception as cleanup_error:
+                raise OperationCoordinatorError(
+                    "Operation proposal fence failed and pending proposal cleanup is incomplete"
+                ) from cleanup_error
             raise OperationCoordinatorError("Operation proposal lost the Request/Session fence") from exc
         return {
             "operation_id": record["operation_id"],
