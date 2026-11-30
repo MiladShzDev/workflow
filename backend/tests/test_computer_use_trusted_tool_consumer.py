@@ -59,6 +59,7 @@ class TrustedProviderToolConsumerTests(unittest.TestCase):
                 session_store=self.sessions,
                 approval_store=ComputerUseApprovalStore(str(Path(self.temp.name) / "approvals")),
                 policy_version_resolver="untrusted",
+                allowed_action_types_resolver=lambda _session: frozenset(),
             )
 
 
