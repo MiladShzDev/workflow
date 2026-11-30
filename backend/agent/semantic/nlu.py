@@ -360,7 +360,10 @@ class NaturalLanguageIntentResolver:
             payload = await interpreter.interpret(text=normalized, request_id=request_id)
             resolved = self._canonicalize(payload)
             if resolved is None:
-                raise ValueError("provider returned an invalid request classification")
+                raise ValueError(
+                    "provider returned an invalid request classification: "
+                    "legacy_payload_invalid"
+                )
             return resolved
         payload = await classifier(text=normalized, request_id=request_id)
         # Correlate the Provider transport envelope without recording prompts,
@@ -398,7 +401,17 @@ class NaturalLanguageIntentResolver:
                 envelope.get("success") if "success" in envelope else "missing",
                 reason.strip()[:80] if isinstance(reason, str) and reason.strip() else "unavailable",
             )
-            raise ValueError("provider returned an invalid request classification")
+            reason = envelope.get("reason")
+            safe_reason = (
+                reason
+                if isinstance(reason, str)
+                and re.fullmatch(r"[a-z0-9_]{1,64}", reason)
+                else "payload_unwrap_failed"
+            )
+            raise ValueError(
+                "provider returned an invalid request classification: "
+                f"{safe_reason}"
+            )
         intent_class = data.get("intent_class")
         if not isinstance(intent_class, str) or intent_class.strip().upper() not in Phase25IntentKind.ALL:
             # Log only a bounded enum-like label, never arbitrary provider output.
@@ -415,7 +428,10 @@ class NaturalLanguageIntentResolver:
                 type(intent_class).__name__,
                 safe_label,
             )
-            raise ValueError("provider returned an invalid request classification")
+            raise ValueError(
+                "provider returned an invalid request classification: "
+                "intent_class_invalid"
+            )
         try:
             confidence = float(data.get("confidence", 0.0))
         except (TypeError, ValueError) as exc:
@@ -424,13 +440,19 @@ class NaturalLanguageIntentResolver:
                 request_id,
                 type(data.get("confidence")).__name__,
             )
-            raise ValueError("provider returned an invalid request classification") from exc
+            raise ValueError(
+                "provider returned an invalid request classification: "
+                "confidence_not_numeric"
+            ) from exc
         if not 0.0 <= confidence <= 1.0:
             _logger.warning(
                 "SEMANTIC_CLASSIFICATION_REJECT request_id=%s failure=confidence_out_of_range",
                 request_id,
             )
-            raise ValueError("provider returned an invalid request classification")
+            raise ValueError(
+                "provider returned an invalid request classification: "
+                "confidence_out_of_range"
+            )
         language = data.get("language", "unknown")
         evidence = data.get("evidence", [])
         if not isinstance(language, str) or not language.strip() or not isinstance(evidence, list) or any(not isinstance(item, str) or not item.strip() for item in evidence):
@@ -441,7 +463,10 @@ class NaturalLanguageIntentResolver:
                 type(evidence).__name__,
                 len(evidence) if isinstance(evidence, list) else "not_a_list",
             )
-            raise ValueError("provider returned an invalid request classification")
+            raise ValueError(
+                "provider returned an invalid request classification: "
+                "language_or_evidence_invalid"
+            )
         kind = intent_class.strip().upper()
         _logger.info(
             "SEMANTIC_CLASSIFICATION_RESULT request_id=%s kind=%s confidence=%.3f evidence_count=%s",
