@@ -2,10 +2,10 @@ import asyncio
 import hashlib
 import tempfile
 import unittest
+from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx
-from datetime import UTC, datetime
 
 from agent.inference.diffusers_pypi_acquisition import (
     DIFFUSERS_PYPI_VERSIONS,
