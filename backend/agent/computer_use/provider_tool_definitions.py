@@ -1,0 +1,122 @@
+"""Reviewed, closed ADR-080 Provider Tool schemas for the first dispatch slice.
+
+Only propose_operation is advertised. Its schema deliberately limits proposals
+to one application and launch/focus Actions; it excludes Workspace paths,
+content bindings, visual capture, interactive controls and arbitrary Actions.
+The explicit approval flow remains mandatory before any Action execution.
+"""
+from __future__ import annotations
+
+from agent.computer_use.provider_tool_registry import (
+    ProviderToolDefinition,
+    ProviderToolSchemaRegistry,
+)
+
+
+def build_computer_use_tool_registry() -> ProviderToolSchemaRegistry:
+    """Build the immutable minimal Tool allowlist from trusted Backend code."""
+    text = {"type": "string", "minLength": 1, "maxLength": 512}
+    bounded_strings = {
+        "type": "array",
+        "items": text,
+        "minItems": 1,
+        "maxItems": 16,
+    }
+    proposal_schema = {
+        "type": "object",
+        "additionalProperties": False,
+        "required": ["intent", "scope", "content_bindings", "visual_observation"],
+        "properties": {
+            "intent": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["goal", "success_conditions"],
+                "properties": {
+                    "goal": {"type": "string", "minLength": 1, "maxLength": 1024},
+                    "success_conditions": bounded_strings,
+                },
+            },
+            "scope": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": [
+                    "application_targets", "allowed_paths", "allowed_effects",
+                    "allowed_action_types", "max_action_count", "deadline_seconds",
+                ],
+                "properties": {
+                    "application_targets": {
+                        "type": "array",
+                        "items": {"type": "string", "minLength": 1, "maxLength": 256},
+                        "minItems": 1,
+                        "maxItems": 1,
+                    },
+                    "allowed_paths": {
+                        "type": "array",
+                        "items": {"type": "string", "maxLength": 512},
+                        "maxItems": 0,
+                    },
+                    "allowed_effects": bounded_strings,
+                    "allowed_action_types": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": ["LAUNCH_APPLICATION", "FOCUS_APPLICATION"],
+                        },
+                        "minItems": 1,
+                        "maxItems": 2,
+                    },
+                    "max_action_count": {
+                        "type": "integer", "minimum": 1, "maximum": 2,
+                    },
+                    "deadline_seconds": {
+                        "type": "integer", "minimum": 1, "maximum": 300,
+                    },
+                },
+            },
+            "content_bindings": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": [
+                        "content_id", "media_type", "encoding", "byte_length",
+                        "sha256", "binding_mode",
+                    ],
+                    "properties": {
+                        "content_id": text,
+                        "media_type": text,
+                        "encoding": text,
+                        "byte_length": {"type": "integer", "minimum": 0, "maximum": 0},
+                        "sha256": {"type": "string", "minLength": 64, "maxLength": 64},
+                        "binding_mode": {
+                            "type": "string", "enum": ["exact"],
+                        },
+                    },
+                },
+                "maxItems": 0,
+            },
+            "visual_observation": {
+                "type": "object",
+                "additionalProperties": False,
+                "required": ["local_capture_allowed", "remote_provider_disclosure_allowed"],
+                "properties": {
+                    "local_capture_allowed": {"type": "boolean", "enum": [False]},
+                    "remote_provider_disclosure_allowed": {"type": "boolean", "enum": [False]},
+                },
+            },
+        },
+    }
+    definition = ProviderToolDefinition.from_trusted(
+        name="propose_operation",
+        description=(
+            "Submit one bounded application launch/focus proposal for explicit "
+            "user approval. This does not execute the Action."
+        ),
+        input_schema={
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["proposal"],
+            "properties": {"proposal": proposal_schema},
+        },
+    )
+    return ProviderToolSchemaRegistry((definition,))
