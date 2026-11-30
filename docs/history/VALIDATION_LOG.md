@@ -1,3 +1,21 @@
+## 2026-11-30 — Diffusers wheelhouse audit host/marker binding (VALIDATION PENDING)
+
+Source and regression tests were committed to bind the audit process to the exact target macOS arm64 / CPython 3.14 host. The change prevents PEP 508 markers and wheel tags from being evaluated on a host that differs from the builder's target declaration.
+
+**Commands:** NOT RUN in this source-edit session. No focused unittest/pytest, Ruff, compileall or `git diff --check` command was executed.
+**Result:** NOT VERIFIED. No PASS is claimed.
+**Required developer-local validation (from `backend/`):**
+
+```bash
+.venv/bin/python -m unittest tests.test_audit_diffusers_macos_wheelhouse tests.test_prepare_diffusers_macos_wheelhouse -v
+.venv/bin/ruff check scripts/audit_diffusers_macos_wheelhouse.py tests/test_audit_diffusers_macos_wheelhouse.py
+.venv/bin/python -m compileall -q scripts/audit_diffusers_macos_wheelhouse.py tests/test_audit_diffusers_macos_wheelhouse.py
+```
+
+Run `git diff --check` from repository root after syncing `main`. The exact target-host audit and full wheelhouse regeneration remain release-owner steps; no native/license/provenance approval, signed candidate, offline installation or inference is claimed.
+
+---
+
 ## 2026-11-30 — Diffusers managed offline install smoke focused validation (PASS; DEVELOPER-REPORTED)
 
 Developer-reported local macOS validation from `backend/` on the developer's current checkout:

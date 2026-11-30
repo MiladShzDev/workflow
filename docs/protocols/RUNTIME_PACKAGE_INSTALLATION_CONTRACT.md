@@ -237,6 +237,12 @@ The target-host audit now emits SPDX `DEPENDS_ON` relationships derived from the
 This is SBOM traceability and closure-validation hardening only. It does not clear the outstanding native, license, provenance or release-owner review gates, and does not create a signed or installable candidate. See `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`.
 
 
+## Diffusers wheelhouse audit host binding
+
+The target-host audit tool must execute on the same macOS arm64 / CPython 3.14 host used for wheel resolution. It compares the builder's recorded target against the actual audit process OS, architecture, CPython implementation, full Python version and macOS version before evaluating the wheel inventory. This ensures that `sys_tags()` and PEP 508 environment markers are evaluated against the target interpreter rather than a caller-supplied target declaration. A mismatch is a hard audit failure. The generated supply-chain report records the verified target tuple.
+
+This is a host/marker correctness check only. It does not verify upstream publisher identity, resolve native dependency portability by itself, approve licenses, or admit/sign the candidate.
+
 ## Diffusers CPython wheelhouse installation smoke gate
 
 For a signed Runtime Manifest v2 candidate whose root package has runtime_id=diffusers and a signed python_environment contract, the managed installer must complete the existing offline wheel verification, isolated venv creation, explicit-wheel installation, pip check and exact installed-version inventory, then run a bounded package smoke before the Runtime can be published to the inactive Registry:

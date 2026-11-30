@@ -1,9 +1,19 @@
+## 2026-11-30 — Diffusers wheelhouse audit host/marker binding (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+The macOS arm64 / CPython 3.14 wheelhouse audit now verifies that the audit process itself is running on the exact target host recorded by the builder report: Darwin, arm64, CPython 3.14.6+, and macOS 15+. It rejects a report whose target OS, architecture, Python implementation/minor/full version or macOS version differs from the actual audit process. This is required because wheel-tag selection and PEP 508 environment-marker evaluation use the running interpreter; a caller-supplied target JSON alone must not be treated as proof of the marker environment.
+
+The generated supply-chain report now records the target and `target_host_verified=true`. This does not authenticate the publisher, approve licenses/native dependencies, sign the archive or make the candidate installable.
+
+Scope: `backend/scripts/audit_diffusers_macos_wheelhouse.py`, `backend/tests/test_audit_diffusers_macos_wheelhouse.py`.
+Regression source covers exact target acceptance, cross-platform marker-environment rejection and the minimum Python patch version.
+Validation: NOT RUN in this source-edit session. Developer-local focused audit/builder tests, targeted Ruff, compileall and repository-root `git diff --check` are required. No PASS is claimed.
+
 # Diffusers / CogVideoX — macOS arm64 CPython 3.14 Dependency Audit
 
 **Checkpoint:** 2026-11-30  
 **Target:** `darwin/arm64/metal/macos-arm64`, CPython 3.14 (developer host reported 3.14.6)  
 **Scope:** Minimal Diffusers CogVideoX text-to-video runtime package; model weights are excluded.  
-**Status:** 49-WHEEL ARCHIVE AND PACKAGE-LEVEL SPDX/NATIVE AUDIT GENERATED; CORRECTED NATIVE RE-AUDIT AND HUMAN LICENSE/PROVENANCE REVIEW PENDING; UNSIGNED, NON-INSTALLABLE, NO MPS EXECUTION.
+**Status:** 49-WHEEL ARCHIVE AND PACKAGE-LEVEL SPDX/NATIVE AUDIT GENERATED; TARGET-HOST BINDING HARDENED IN SOURCE; CORRECTED NATIVE RE-AUDIT AND HUMAN LICENSE/PROVENANCE REVIEW PENDING; UNSIGNED, NON-INSTALLABLE, NO MPS EXECUTION.
 
 ## 1. Repository constraints
 

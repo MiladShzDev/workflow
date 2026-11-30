@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import platform
 import re
 import shutil
 import stat
@@ -83,6 +84,61 @@ def _safe_member(info) -> str:
     ):
         raise DiffusersWheelhouseAuditError("wheelhouse_archive_member_unsafe")
     return name
+
+
+def _validate_audit_host(
+    target: dict, *, actual_host: dict[str, str] | None = None,
+) -> None:
+    """Require the audit process to run on the exact wheel-resolution host.
+
+    PEP 508 markers and wheel tags are evaluated against the running Python
+    process. Comparing only the caller-supplied target document would allow a
+    report for macOS arm64 to be audited on a different host with a different
+    marker environment.
+    """
+    if actual_host is None:
+        machine = platform.machine().lower()
+        actual_host = {
+            "os": sys.platform,
+            "architecture": "arm64" if machine in {"arm64", "aarch64"} else machine,
+            "python_implementation": platform.python_implementation().lower(),
+            "python_version": f"{sys.version_info.major}.{sys.version_info.minor}",
+            "python_full_version": platform.python_version(),
+            "macos_version": platform.mac_ver()[0],
+        }
+
+    required = (
+        "os", "architecture", "python_implementation",
+        "python_version", "python_full_version", "macos_version",
+    )
+    if (
+        not isinstance(actual_host, dict)
+        or any(not isinstance(actual_host.get(key), str) for key in required)
+        or actual_host.get("os") != "darwin"
+        or actual_host.get("architecture") != "arm64"
+        or actual_host.get("python_implementation") != "cpython"
+        or actual_host.get("python_version") != "3.14"
+        or target.get("backend") != "metal"
+        or any(target.get(key) != actual_host.get(key) for key in required)
+    ):
+        raise DiffusersWheelhouseAuditError("wheelhouse_audit_host_mismatch")
+
+    try:
+        python_version = tuple(
+            int(part) for part in actual_host["python_full_version"].split(".")[:3]
+        )
+        macos_version = tuple(
+            int(part) for part in actual_host["macos_version"].split(".")[:2]
+        )
+    except (TypeError, ValueError) as exc:
+        raise DiffusersWheelhouseAuditError(
+            "wheelhouse_audit_host_mismatch"
+        ) from exc
+    if (
+        len(python_version) != 3 or python_version < (3, 14, 6)
+        or len(macos_version) != 2 or macos_version < (15, 0)
+    ):
+        raise DiffusersWheelhouseAuditError("wheelhouse_audit_host_mismatch")
 
 
 def _resolver_inventory(payload: dict) -> dict[str, dict]:
@@ -412,6 +468,7 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
         or tuple(int(part) for part in target["macos_version"].split(".")[:2]) < (15, 0)
     ):
         raise DiffusersWheelhouseAuditError("wheelhouse_target_or_schema_invalid")
+    _validate_audit_host(target)
     expected_archive = audit_doc.get("archive")
     if not isinstance(expected_archive, dict):
         raise DiffusersWheelhouseAuditError("wheelhouse_audit_archive_missing")
@@ -633,6 +690,8 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
         }
         report = {
             "schema": "myagent.diffusers-wheelhouse-supply-chain-audit.v1",
+            "target": target,
+            "target_host_verified": True,
             "archive": {"filename": archive_path.name, "size_bytes": archive_size, "sha256": archive_digest},
             "package_count": len(sbom_packages),
             "dependency_relationship_count": len(dependency_edges),

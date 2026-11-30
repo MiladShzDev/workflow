@@ -17,6 +17,7 @@ from scripts.audit_diffusers_macos_wheelhouse import (
     _otool_rpaths,
     _resolve_native_dependency,
     _safe_member,
+    _validate_audit_host,
     audit,
 )
 
@@ -122,6 +123,60 @@ class DiffusersWheelhouseAuditTests(unittest.TestCase):
             self.assertEqual(len(comment["license_files"]), 1)
             self.assertEqual(comment["license_metadata"]["license"], "MIT")
 
+
+    def test_accepts_exact_macos_arm64_cpython_target_host(self) -> None:
+        host = {
+            "os": "darwin",
+            "architecture": "arm64",
+            "backend": "metal",
+            "python_implementation": "cpython",
+            "python_version": "3.14",
+            "python_full_version": "3.14.6",
+            "macos_version": "27.2.1",
+        }
+        _validate_audit_host(
+            host,
+            actual_host={key: value for key, value in host.items() if key != "backend"},
+        )
+
+    def test_rejects_audit_host_marker_environment_mismatch(self) -> None:
+        target = {
+            "os": "darwin",
+            "architecture": "arm64",
+            "backend": "metal",
+            "python_implementation": "cpython",
+            "python_version": "3.14",
+            "python_full_version": "3.14.6",
+            "macos_version": "27.2.1",
+        }
+        actual_host = {
+            key: value for key, value in target.items() if key != "backend"
+        }
+        actual_host["os"] = "linux"
+        with self.assertRaisesRegex(
+            DiffusersWheelhouseAuditError,
+            "wheelhouse_audit_host_mismatch",
+        ):
+            _validate_audit_host(target, actual_host=actual_host)
+
+    def test_rejects_python_patch_below_builder_minimum(self) -> None:
+        target = {
+            "os": "darwin",
+            "architecture": "arm64",
+            "backend": "metal",
+            "python_implementation": "cpython",
+            "python_version": "3.14",
+            "python_full_version": "3.14.5",
+            "macos_version": "27.2.1",
+        }
+        actual_host = {
+            key: value for key, value in target.items() if key != "backend"
+        }
+        with self.assertRaisesRegex(
+            DiffusersWheelhouseAuditError,
+            "wheelhouse_audit_host_mismatch",
+        ):
+            _validate_audit_host(target, actual_host=actual_host)
 
     def test_builds_active_dependency_edges_and_propagates_requested_extras(self) -> None:
         packages = {

@@ -1,3 +1,10 @@
+## 2026-11-30 — Diffusers target-host audit binding (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+The Diffusers macOS arm64 wheelhouse audit now refuses to evaluate wheel tags and PEP 508 markers unless the running audit process matches the builder's recorded Darwin/arm64/CPython 3.14.6+/macOS 15+ target. The supply-chain report records the verified target tuple. This closes a source-level host/marker mismatch gap only; native dependency, license/notice, publisher provenance, signing, trusted endpoint/replay, and release admission remain open. Focused local validation is pending.
+
+Scope: `backend/scripts/audit_diffusers_macos_wheelhouse.py`, `backend/tests/test_audit_diffusers_macos_wheelhouse.py`.
+Canonical details: `docs/roadmap/DIFFUSERS_MACOS_ARM64_CP314_DEPENDENCY_AUDIT.md`, `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`, `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-30 — ADR-080 CU-B RequestWorker Provider-turn lifecycle integration
 
 The production RequestWorker now opens a durable Provider turn for each Computer Use-enabled Request: under the owning Request cancellation/deadline/identity fence it activates the Session, starts one iteration and starts one Provider interaction before dispatching the existing ProviderBridge request. On a returned Provider response, it closes the exact interaction and iteration under the same Request fence. AgentContainer composes the lifecycle service into the production RequestWorker. Missing lifecycle composition fails closed before Provider dispatch.
