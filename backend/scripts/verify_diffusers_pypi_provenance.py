@@ -34,7 +34,11 @@ class ProvenanceAuditError(ValueError):
 
 
 def _read_json(path: Path) -> dict:
-    if path.is_symlink() or not path.is_file() or path.stat().st_size > _MAX_JSON_BYTES:
+    if (
+        path.is_symlink()
+        or not path.is_file()
+        or path.stat().st_size > _MAX_JSON_BYTES
+    ):
         raise ProvenanceAuditError("provenance_audit_input_file_invalid")
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
@@ -80,7 +84,9 @@ def _inventory(audit_doc: dict) -> list[dict[str, object]]:
             wheel_project, wheel_version, _build, _tags = parse_wheel_filename(filename)
             parsed_version = Version(version)
         except (ValueError, InvalidVersion) as exc:
-            raise ProvenanceAuditError("provenance_audit_package_identity_invalid") from exc
+            raise ProvenanceAuditError(
+                "provenance_audit_package_identity_invalid"
+            ) from exc
         if (
             parsed.scheme != "https" or parsed.hostname != "files.pythonhosted.org"
             or parsed.username is not None or parsed.password is not None
@@ -103,7 +109,10 @@ def _inventory(audit_doc: dict) -> list[dict[str, object]]:
 
 def _allowlist(value: dict) -> dict[str, str]:
     publishers = value.get("publishers")
-    if value.get("schema") != "myagent.pypi-publisher-allowlist.v1" or not isinstance(publishers, dict):
+    if (
+        value.get("schema") != "myagent.pypi-publisher-allowlist.v1"
+        or not isinstance(publishers, dict)
+    ):
         raise ProvenanceAuditError("provenance_audit_publisher_allowlist_invalid")
     result: dict[str, str] = {}
     for project, repository in publishers.items():
@@ -188,7 +197,9 @@ def _get_json(
 def _pypi_digest_matches(client: httpx.Client, package: dict[str, object]) -> bool:
     project = quote(str(package["project"]), safe="")
     version = quote(str(package["version"]), safe="")
-    _, release = _get_json(client, f"https://pypi.org/pypi/{project}/{version}/json")
+    _, release = _get_json(
+        client, f"https://pypi.org/pypi/{project}/{version}/json"
+    )
     urls = release.get("urls") if release else None
     if not isinstance(urls, list):
         raise ProvenanceAuditError("provenance_audit_pypi_release_files_missing")
@@ -216,33 +227,67 @@ def _verify_one(
     project = str(package["project"])
     version = quote(str(package["version"]), safe="")
     filename = quote(str(package["filename"]), safe="")
-    if _wheel_digest(archive, str(package["filename"]), int(package["size_bytes"])) != package["sha256"]:
-        return {"project": project, "version": package["version"], "status": "wheelhouse_digest_mismatch"}
+    if (
+        _wheel_digest(
+            archive, str(package["filename"]), int(package["size_bytes"])
+        )
+        != package["sha256"]
+    ):
+        return {
+            "project": project,
+            "version": package["version"],
+            "status": "wheelhouse_digest_mismatch",
+        }
     try:
         if not _pypi_digest_matches(client, package):
-            return {"project": project, "version": package["version"], "status": "pypi_release_file_mismatch"}
+            return {
+                "project": project,
+                "version": package["version"],
+                "status": "pypi_release_file_mismatch",
+            }
         provenance_url = (
             f"https://pypi.org/integrity/{quote(project, safe='')}/"
             f"{version}/{filename}/provenance"
         )
         status, provenance = _get_json(client, provenance_url, missing_ok=True)
     except ProvenanceAuditError as exc:
-        return {"project": project, "version": package["version"], "status": str(exc)}
+        return {
+            "project": project,
+            "version": package["version"],
+            "status": str(exc),
+        }
     if status == 404:
-        return {"project": project, "version": package["version"], "status": "provenance_absent"}
+        return {
+            "project": project,
+            "version": package["version"],
+            "status": "provenance_absent",
+        }
     bundles = provenance.get("attestation_bundles") if provenance else None
     if not isinstance(bundles, list) or not bundles:
-        return {"project": project, "version": package["version"], "status": "provenance_payload_empty"}
+        return {
+            "project": project,
+            "version": package["version"],
+            "status": "provenance_payload_empty",
+        }
     if expected_repository is None:
-        return {"project": project, "version": package["version"], "status": "publisher_repository_not_allowlisted"}
+        return {
+            "project": project,
+            "version": package["version"],
+            "status": "publisher_repository_not_allowlisted",
+        }
 
     with tempfile.TemporaryDirectory(prefix="myagent-pypi-provenance-") as temporary:
         root = Path(temporary)
         wheel_path = root / str(package["filename"])
         provenance_path = root / f"{package['filename']}.provenance"
-        with archive.open(f"wheelhouse/{package['filename']}", "r") as source, wheel_path.open("xb") as target:
+        with (
+            archive.open(f"wheelhouse/{package['filename']}", "r") as source,
+            wheel_path.open("xb") as target,
+        ):
             shutil.copyfileobj(source, target, length=1024 * 1024)
-        provenance_path.write_text(json.dumps(provenance, sort_keys=True), encoding="utf-8")
+        provenance_path.write_text(
+            json.dumps(provenance, sort_keys=True), encoding="utf-8"
+        )
         try:
             completed = subprocess.run(
                 [
@@ -255,14 +300,19 @@ def _verify_one(
             )
         except (OSError, subprocess.SubprocessError) as exc:
             return {
-                "project": project, "version": package["version"],
+                "project": project,
+                "version": package["version"],
                 "status": "attestation_verifier_unavailable_or_failed",
                 "diagnostic": str(exc)[:2048],
             }
         return {
             "project": project, "version": package["version"],
             "expected_repository": expected_repository,
-            "status": "cryptographically_verified" if completed.returncode == 0 else "attestation_verification_failed",
+            "status": (
+                "cryptographically_verified"
+                if completed.returncode == 0
+                else "attestation_verification_failed"
+            ),
             "verifier_exit_code": completed.returncode,
             "diagnostic": (completed.stdout + completed.stderr)[-2048:],
         }
@@ -278,7 +328,11 @@ def audit(
     timeout_seconds: int = 120,
     client: httpx.Client | None = None,
 ) -> dict[str, object]:
-    if isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, int) or not 1 <= timeout_seconds <= 600:
+    if (
+        isinstance(timeout_seconds, bool)
+        or not isinstance(timeout_seconds, int)
+        or not 1 <= timeout_seconds <= 600
+    ):
         raise ProvenanceAuditError("provenance_audit_timeout_invalid")
     for path in (archive_path, audit_path, allowlist_path):
         if path.is_symlink() or not path.is_file():
@@ -297,7 +351,10 @@ def audit(
     http = client or httpx.Client(
         timeout=httpx.Timeout(30.0, connect=10.0),
         follow_redirects=False,
-        headers={"Accept": "application/json", "User-Agent": "MYAGENT-Diffusers-Provenance-Audit/1"},
+        headers={
+            "Accept": "application/json",
+            "User-Agent": "MYAGENT-Diffusers-Provenance-Audit/1",
+        },
     )
     try:
         try:
@@ -335,7 +392,9 @@ def audit(
         "packages": results,
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(report, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    output_path.write_text(
+        json.dumps(report, sort_keys=True, indent=2) + "\n", encoding="utf-8"
+    )
     return report
 
 
