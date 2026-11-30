@@ -4537,6 +4537,15 @@ The Task API's `computer_use_enabled` flag and single-Provider validation do not
 - TaskRunner transport/response wiring and trusted dispatch remain open. Regression source is committed, but tests/lint/format/compile were not run by request; no PASS is claimed.
 - Commits: `04d189c6ab7628b771ab58868d56bfbb2994ed5b`, `535f0d266cbe83bc0ec089a2ab45709277619571`, `5d43da9ea584af0be1c01e9cd45ef891df198618`, `aaa2a83e954c74882012613e02725e0cb940007f`, `609e99fd9711c940f22034dfb657a6fe62979641`, `a0f6e38469d0c7c279dc906b6f1409d88c464eba`, `585f1dcde8f95f32f669a6924dfbce5c046f3452`, `86c4f8173ebbc45a6bd54d018f2f7710111f6201`.
 
+### CU-B-08 implementation note — RequestWorker Provider-turn lifecycle integration (2026-11-30)
+
+- Added `ProviderToolInteractionHandle` and atomic `begin_request_interaction` / `complete_request_interaction` operations. Each operation runs under the parent Request cancellation/deadline/identity fence and persists the Session transition events through SessionStore CAS.
+- Production `RequestWorker` now requires the lifecycle service for Computer Use-enabled Requests, begins the Provider interaction before invoking the existing ExecutionEngine/ProviderBridge path, and completes the exact interaction/iteration after a response returns. Missing lifecycle composition fails closed before Provider dispatch.
+- AgentContainer composes the lifecycle service using its canonical RequestStateManager and ComputerUseSessionStore. Regression source covers the lifecycle sequence and RequestWorker integration.
+- This does not yet send negotiated Tool declarations to Provider transport or connect raw Provider responses to `ProviderToolResponseIngress`. ProviderBridge remains text-oriented; Tool dispatch, Operation creation, Action authorization and Workspace access remain out of scope.
+- Validation: NOT RUN by explicit request; no PASS is claimed.
+- Source + regression commit: `8023587f3f6dbb9d58d7a73c2d01f16d5a0383a0`.
+
 ### Implementation plan
 
 - CU-A — Session Domain, identity, state machine, durable store and event ledger.

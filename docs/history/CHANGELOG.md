@@ -1,3 +1,14 @@
+## 2026-11-30 — ADR-080 CU-B RequestWorker Provider-turn lifecycle integration
+
+- Added atomic Request-fenced lifecycle methods that activate the Session, start one iteration and start one Provider interaction for the owning Request; completion closes the exact interaction and iteration in one Request-fenced transition.
+- Wired the lifecycle into the production RequestWorker through AgentContainer. Computer Use Requests now fail closed before Provider dispatch if lifecycle composition is unavailable.
+- Added regression source for the atomic lifecycle and RequestWorker integration.
+- ProviderBridge remains text-only. Tool declaration transport, response-ingress wiring and trusted dispatch remain open.
+- Validation was NOT RUN by explicit user request; no PASS is claimed.
+- Source + regression commit: `8023587f3f6dbb9d58d7a73c2d01f16d5a0383a0`.
+
+---
+
 ## 2026-11-30 — Provider Panel transient status-poll timeout recovery (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 The Provider Panel previously failed immediately when one `GET /api/v1/providers/request/{request_id}` status poll exceeded its 10-second per-request timeout, despite the surrounding Provider polling lifecycle allowing 180 seconds. The resulting raw Dart `TimeoutException` could mark the UI request failed while the original Provider work continued in the Backend.

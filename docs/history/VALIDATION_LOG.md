@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-B RequestWorker Provider-turn lifecycle integration (VALIDATION DEFERRED BY REQUEST)
+
+**Scope:** `backend/agent/computer_use/provider_tool_interaction_lifecycle.py`, `backend/agent/execution/request_worker.py`, `backend/core/agent_container.py`, `backend/tests/test_provider_tool_interaction_lifecycle.py`.
+
+- **Regression source:** Added coverage for the atomic Request-fenced activation/iteration/Provider-interaction lifecycle and for RequestWorker wrapping a Computer Use Provider execution.
+- **Commands:** NOT RUN — explicit user instruction prohibits real tests and validation. No pytest/unittest, Ruff, formatter, compileall, static/type check, Provider network call, Tool dispatch, Computer Use runtime, macOS/TCC or E2E command was executed.
+- **Result:** NOT VERIFIED. No PASS is claimed.
+- **Behavioral boundary:** The lifecycle starts before the existing ProviderBridge request and closes after a returned response. Provider Tool declaration transport and response ingress remain unwired; Tool dispatch and Action execution are not implemented by this batch.
+- **Implementation commit:** `8023587f3f6dbb9d58d7a73c2d01f16d5a0383a0`.
+
+---
+
 ## 2026-11-30 — Provider Panel transient status-poll timeout recovery (VALIDATION PENDING)
 
 **Scope:** `desktop/lib/services/provider_service.dart`, `desktop/test/services/provider_service_test.dart`.
