@@ -6,7 +6,7 @@ import logging
 import re
 import unicodedata
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any, ClassVar, Protocol
 
 from agent.router.provider_registry import get_all_providers
 
@@ -54,7 +54,7 @@ class ExistingProviderLanguageInterpreter:
             )
             return preference, provider.name
 
-        return sorted(providers, key=rank)[0]
+        return min(providers, key=rank)
 
     async def interpret(self, *, text: str, request_id: str) -> Any:
         provider = self._select_provider()
@@ -336,14 +336,14 @@ class NaturalLanguageIntent:
 class NaturalLanguageIntentResolver:
     """Canonical, non-executing language-to-intent boundary."""
 
-    _ALLOWED_OPERATIONS = {
+    _ALLOWED_OPERATIONS: ClassVar[frozenset[str]] = frozenset({
         "create_file", "write_file", "read_file", "delete_file", "move_file",
         "create_directory", "list_files", "search_files", "command",
         "verify_file_content", "verify_workspace_ui_visibility",
         "report_operation_results", "computer_use", "create_project",
         "implement", "write_tests", "run_tests", "run_application",
         "analyze", "repair",
-    }
+    })
 
     def __init__(self, interpreter: ProviderSemanticInterpreter | None = None) -> None:
         self._interpreter = interpreter
@@ -373,7 +373,7 @@ class NaturalLanguageIntentResolver:
             response_type = type(raw_response).__name__
             response_length = len(raw_response) if isinstance(raw_response, str) else None
             response_keys = sorted(str(key) for key in raw_response) if isinstance(raw_response, dict) else []
-            envelope_keys = sorted(str(key) for key in payload.keys())
+            envelope_keys = sorted(str(key) for key in payload)
             _logger.info(
                 "SEMANTIC_CLASSIFICATION_PROVIDER_RETURN request_id=%s payload_type=dict envelope_keys=%s success=%s response_type=%s response_length=%s response_keys=%s",
                 request_id,
@@ -408,7 +408,8 @@ class NaturalLanguageIntentResolver:
                 and re.fullmatch(r"[a-z0-9_]{1,64}", reason)
                 else "payload_unwrap_failed"
             )
-            raise ValueError(
+            # The Provider returned an invalid semantic value, not a caller type error.
+            raise ValueError(  # noqa: TRY004
                 "provider returned an invalid request classification: "
                 f"{safe_reason}"
             )
@@ -535,7 +536,7 @@ class NaturalLanguageIntentResolver:
             diagnostic["failure"] = "provider_payload_not_mapping"
             return diagnostic
 
-        diagnostic["keys"] = sorted(str(key) for key in payload.keys())
+        diagnostic["keys"] = sorted(str(key) for key in payload)
         if "response" not in payload:
             diagnostic["failure"] = "provider_response_envelope_missing"
             return diagnostic
@@ -565,7 +566,7 @@ class NaturalLanguageIntentResolver:
             diagnostic["response_type"] = type(response).__name__
             return diagnostic
 
-        diagnostic["response_keys"] = sorted(str(key) for key in response.keys())
+        diagnostic["response_keys"] = sorted(str(key) for key in response)
         phase25_kind = response.get("intent_class", response.get("intent_kind"))
         diagnostic["intent_class"] = phase25_kind if isinstance(phase25_kind, str) else type(phase25_kind).__name__
         operations = response.get("operations")
@@ -689,7 +690,7 @@ class NaturalLanguageIntentResolver:
         # intent. Leave it to the SemanticAnalyzer's dedicated structured/
         # computer-use parsing so arbitrary JSON cannot be promoted to execution
         # by the legacy filename/content heuristic.
-        if normalized.startswith("{") or normalized.startswith("```"):
+        if normalized.startswith(("{", "```")):
             return None
 
         return self._resolve_legacy_literal_file(normalized)
@@ -1021,6 +1022,6 @@ class NaturalLanguageIntentResolver:
     @staticmethod
     def _normalize(text: str) -> str:
         if not isinstance(text, str):
-            raise ValueError("intent text must be a string")
+            raise TypeError("intent text must be a string")
         text = unicodedata.normalize("NFKC", text)
         return " ".join(text.strip().split())
