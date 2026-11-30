@@ -6345,3 +6345,26 @@ flutter test test/native_inference_service_test.dart
 **PASS: All tests passed (129 tests)**. Flutter dependency resolution reported newer package versions available but incompatible with current dependency constraints; this did not fail the test run.
 
 **Scope:** Confirms the focused NativeInferenceService test file, including the regression test that maps Backend `task_completion_unverified` to a non-terminal/false completion result. This does not validate Dart formatting (no formatter result was provided), live macOS/TCC responsible-process attribution, end-to-end Task completion acceptance, or full ADR-080 acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+## 2026-11-30 — ADR-080 CU-A Session Store directory-descriptor hardening validation PASS
+
+Developer-reported local macOS validation from `backend/`:
+
+```bash
+pytest -q \
+  tests/test_computer_use_session_store.py \
+  tests/test_computer_use_task_session_lifecycle.py \
+  tests/test_session_provider_interaction_correlation.py
+
+ruff check \
+  agent/computer_use/session_store.py \
+  tests/test_computer_use_session_store.py
+
+python -m compileall -q agent/computer_use/session_store.py
+```
+
+**PASS:** 53 tests passed in 0.45s; Ruff reported `All checks passed!`; compileall completed without diagnostics. The only pytest warning was AnyIO's `PytestRemovedIn10Warning` for the deprecated `CallSpec2` alias. Repository-root `git diff --check` also completed without diagnostics.
+
+The validation covers the Session Store directory-descriptor anchoring and directory-identity checks, symlink/replacement fail-closed regressions, Session lifecycle and Provider interaction correlation. The lint rerun validates the import-order, `collections.abc.Iterator` and `ClassVar` cleanup. The developer output did not include `git rev-parse HEAD`; the exact tested checkout SHA is therefore not asserted. Relevant source/test commits: `dc76def38cd680134469b003a758af8b4c1cd000`, `95204e5eadf113177873140b502a8047b2d05f18`, `3d5912e64a43a9a10b206292b8145e9933690ca9`, `dcaf84586906d7a5b4bbf1225a99c8e4783752ef`, `4c74d77db45c98e7643ee7ffab68fa631bac6124`, `c501c8ba17462a6a8afc3abe3d3018b6c77fbd08`, `0b43e5371897d95d4f27a8de1440d7a5c7e666de`, `40c9b7d9bc57ab205a8125d9dd51121d378ef71c`.
+
+**Scope limitation:** this is focused local regression/lint/compile validation only. It does not prove live macOS TCC responsible-process attribution, full CU-A acceptance, CU-B readiness or ADR-080 E2E acceptance. CU-A remains PARTIAL; CU-B remains BLOCKED; E2E remains deferred until CU-A through CU-H and required dependencies are complete.
