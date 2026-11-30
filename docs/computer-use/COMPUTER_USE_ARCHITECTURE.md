@@ -1,3 +1,7 @@
+## 2026-11-30 — ADR-080 CU-E feedback prompt data-boundary hardening
+
+The continuation prompt distinguishes Backend-validated outcome structure from trust in its text values. All strings and identifiers inside the feedback JSON are explicitly data-only; Provider-authored condition descriptions cannot override policy, bypass approval, replay an Operation or authorize UI mutation. New UI mutation requires a new bounded Operation and separate explicit approval. Regression source committed; tests and static validation NOT RUN. CU-E remains PARTIAL.
+
 ## 2026-11-30 — ADR-080 CU-E RequestWorker feedback-claim admission fence
 
 TaskRunner binds pre-queued feedback continuation submission to the exact durable Operation ID and feedback digest. RequestWorker independently checks the exact Request identity, Computer Use enablement, queued Request status, Operation ID, digest and queued claim state before creating an execution task. Invalid claims fail closed before task creation. This strengthens the at-most-once admission boundary without promising exactly-once Provider execution. Regression source committed; tests and static validation NOT RUN. CU-E remains PARTIAL.
