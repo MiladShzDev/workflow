@@ -70,6 +70,35 @@ class ImageEditingApiTests(unittest.TestCase):
         self.adapter_patch.stop()
         self.auth_patch.stop()
 
+    def test_progress_is_request_and_conversation_scoped(self):
+        self.app.state.image_generation_progress = {
+            "request-1": {
+                "request_id": "request-1",
+                "conversation_id": "conversation-1",
+                "progress_percent": 41,
+                "phase": "denoise",
+                "status": "running",
+                "step": 9,
+                "total_steps": 22,
+            },
+        }
+        response = self.client.get(
+            "/api/v1/image-generation/progress/request-1",
+            headers=self.headers,
+            params={"conversation_id": "conversation-1"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["progress_percent"], 41)
+        self.assertEqual(response.json()["phase"], "denoise")
+        self.assertEqual(response.json()["step"], 9)
+
+        wrong_conversation = self.client.get(
+            "/api/v1/image-generation/progress/request-1",
+            headers=self.headers,
+            params={"conversation_id": "another-conversation"},
+        )
+        self.assertEqual(wrong_conversation.status_code, 404)
+
     def test_edit_requires_the_exact_request_shape(self):
         response = self.client.post(
             "/api/v1/image-generation/edit",
