@@ -795,6 +795,7 @@ class _ImageGenerationDotMatrixPainter extends CustomPainter {
     final upperCenterY = 0.28 + 0.035 * math.cos(phase * 0.55);
     final lowerCenterX = 0.67 + 0.055 * math.cos(phase * 0.62);
     final lowerCenterY = 0.64 + 0.045 * math.sin(phase * 0.48);
+    final paint = Paint();
 
     for (var row = 0; row < rows; row++) {
       final ny = row / (rows - 1);
@@ -814,10 +815,9 @@ class _ImageGenerationDotMatrixPainter extends CustomPainter {
             (0.5 + 0.5 * math.sin(nx * 10 + ny * 7 - phase * 1.2));
         final strength = (intensity + ripple).clamp(0.0, 1.0).toDouble();
         final radius = (0.65 + strength * 1.55).toDouble();
-        final paint = Paint()
-          ..color = dotColor.withValues(
-            alpha: (0.10 + strength * 0.82).clamp(0.0, 1.0).toDouble(),
-          );
+        paint.color = dotColor.withValues(
+          alpha: (0.10 + strength * 0.82).clamp(0.0, 1.0).toDouble(),
+        );
         canvas.drawCircle(
           Offset(left + column * spacingX, top + row * spacingY),
           radius,
