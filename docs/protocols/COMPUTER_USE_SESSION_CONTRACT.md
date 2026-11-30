@@ -1,3 +1,13 @@
+### CU-E clarification — atomic feedback claim admission and Worker registration (2026-11-30)
+
+For a pre-queued feedback continuation, RequestWorker MUST NOT validate the durable feedback claim with a standalone Request read and register its execution task afterward. RequestStateManager.run_computer_use_feedback_dispatch_admission() MUST validate the exact Request identity, status=queued, computer_use_enabled=true, feedback Operation ID, feedback digest and computer_use_feedback_state=queued, then invoke a synchronous bounded admission callback while holding the same lock used by Request cancellation. The callback may only create and register the local Worker task; it MUST NOT await, perform I/O, invoke a Provider, dispatch a Tool or execute an Action.
+
+If Cancellation wins the lock first, admission MUST fail without creating a task. If dispatch admission wins first, the task MUST be registered before the lock is released, allowing subsequent Cancellation to locate and cancel it. This closes the claim-check/task-registration race without changing the durable at-most-once claim or ambiguous-submission policy. It does not provide exactly-once Provider execution.
+
+Regression source: backend/tests/test_request_state_response_contract.py and backend/tests/test_request_worker.py. Validation NOT RUN by explicit request.
+
+---
+
 ### CU-E clarification — startup recovery enumerates a lock-consistent Request snapshot (2026-11-30)
 
 The startup feedback-recovery scanner MUST enumerate candidate Requests through `RequestStateManager.snapshot_requests(status="awaiting_computer_use")`. The snapshot MUST be captured under the Request admission/cancellation lock and returned as deep-copied state so concurrent status transitions or caller mutation cannot alter the enumeration view. Each candidate MUST still be re-read and fully validated by `resume_computer_use_feedback` before any durable claim or Provider submission; the snapshot is enumeration only and is not authorization evidence.
