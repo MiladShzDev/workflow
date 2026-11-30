@@ -1,3 +1,7 @@
+## 2026-11-30 — ADR-080 CU-B status
+
+The closed Provider Tool request/response adapter-pair registry is source-implemented on `main` for OpenAI Chat Completions and Ollama Chat. It is an allowlist/composition primitive only; Provider transport, TaskRunner integration, Tool dispatch and feedback/replanning remain open. Regression source is committed; validation was not run by request. See `docs/03_ARCHITECTURE_DECISIONS.md`, `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`, `docs/computer-use/COMPUTER_USE_ARCHITECTURE.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-11-30 — ADR-080 CU-B Provider Tool request schema projection (SOURCE + REGRESSION CODE COMMITTED; VALIDATION NOT RUN BY REQUEST)
 
 Added `provider_tool_request_adapter.py` with OpenAI Chat Completions and Ollama Chat function-tool declaration projectors. Each projector requires the Session-bound capability lease to carry the exact adapter ID, selects only the canonically ordered negotiated Tool names, resolves every name from the closed trusted Registry, checks the supported schema version, and returns defensive copies of provider-facing declarations. Unknown Registry entries and adapter mismatches fail closed. Added focused regression source for both formats, negotiated allowlisting, adapter mismatch, missing trusted definitions, empty negotiation and defensive-copy isolation.
@@ -3417,3 +3421,12 @@ Source and regression tests are committed; developer-local validation is pending
 Runtime Manifest v2 installation now independently checks the actual host immediately before Diffusers artifact download. macOS eligibility requires Apple Silicon, macOS 15+ and a positive Metal capability probe; Linux eligibility requires x86_64 and verified NVIDIA device/memory evidence. Unsupported target tuples or inconclusive probes fail closed. This is package-install eligibility, not a claim of CogVideoX/MPS inference support.
 
 Developer-reported local validation: 71 focused unittests passed; targeted Ruff reported `All checks passed!`; targeted compileall and `git diff --check` completed without diagnostics. See `docs/history/VALIDATION_LOG.md` for commands and evidence provenance. Diffusers remains unsigned/non-installable until native dependency and license review, publisher/provenance assessment, signed probes, external signing and trust/replay provisioning are complete. No offline install or model inference is claimed.
+
+## 2026-11-30 — ADR-080 CU-B concrete Provider adapter pair registry (SOURCE + REGRESSION CODE COMMITTED; VALIDATION NOT RUN BY REQUEST)
+
+Added a closed `ProviderToolAdapterRegistry` that binds the OpenAI Chat Completions request projector to its matching response decoder and the Ollama Chat request projector to its matching response decoder. Binding construction accepts only the exact reviewed concrete pairs; unknown IDs, mismatched pairs, duplicate IDs, mutable binding collections and Session capability adapter-identity drift fail closed. Capability-based resolution requires the negotiated adapter ID to equal the Session-bound lease adapter ID.
+
+This is a composition/allowlist primitive only. It does not select Provider configuration, perform capability discovery or network transport, wire TaskRunner/ProviderBridge, admit Tool Calls, dispatch Tools, create Operations, authorize Actions or access Workspace. No provider-specific live call is made. Regression source covers the closed pair catalogue and fail-closed conditions.
+
+Scope: `backend/agent/computer_use/provider_tool_adapter_bindings.py`, `backend/tests/test_provider_tool_adapter_bindings.py`.
+Validation: NOT RUN by explicit request. No pytest, Ruff, formatter, compileall, static/type checks, Provider calls, Tool dispatch, Computer Use runtime, macOS/TCC or E2E were executed. No PASS is claimed. CU-B remains partial; TaskRunner/Provider transport integration and trusted dispatch remain open.

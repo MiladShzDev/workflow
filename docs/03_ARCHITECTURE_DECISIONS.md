@@ -4966,3 +4966,13 @@ See [ADR-115](../architecture/ADR-115-unified-runtime-discovery.md), `docs/proto
 ## ADR-118 — Native-only federated Runtime discovery catalog
 
 Accepted direction and source implementation: use a versioned app-owned JSON catalog for exact official Runtime project identities, plus bounded unverified public GitHub search. Discovery and release metadata remain read-only; Homebrew formula discovery/install is removed from the active Runtime Discovery API. Native host packages only; Docker/containers and external package managers are outside the MYAGENT installation model. Existing signed UMRP v2 trust, review, consent and installer gates remain authoritative. See `docs/architecture/ADR-118-native-runtime-catalog.md` and `docs/protocols/RUNTIME_DISCOVERY_CONTRACT.md`. Developer-local validation is pending.
+
+
+## 2026-11-30 — ADR-080 CU-B concrete Provider adapter pair registry (SOURCE + REGRESSION CODE COMMITTED; VALIDATION NOT RUN BY REQUEST)
+
+Added a closed `ProviderToolAdapterRegistry` that binds the OpenAI Chat Completions request projector to its matching response decoder and the Ollama Chat request projector to its matching response decoder. Binding construction accepts only the exact reviewed concrete pairs; unknown IDs, mismatched pairs, duplicate IDs, mutable binding collections and Session capability adapter-identity drift fail closed. Capability-based resolution requires the negotiated adapter ID to equal the Session-bound lease adapter ID.
+
+This is a composition/allowlist primitive only. It does not select Provider configuration, perform capability discovery or network transport, wire TaskRunner/ProviderBridge, admit Tool Calls, dispatch Tools, create Operations, authorize Actions or access Workspace. No provider-specific live call is made. Regression source covers the closed pair catalogue and fail-closed conditions.
+
+Scope: `backend/agent/computer_use/provider_tool_adapter_bindings.py`, `backend/tests/test_provider_tool_adapter_bindings.py`.
+Validation: NOT RUN by explicit request. No pytest, Ruff, formatter, compileall, static/type checks, Provider calls, Tool dispatch, Computer Use runtime, macOS/TCC or E2E were executed. No PASS is claimed. CU-B remains partial; TaskRunner/Provider transport integration and trusted dispatch remain open.

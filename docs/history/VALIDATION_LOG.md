@@ -6250,3 +6250,12 @@ Targeted `compileall` for the same three Python files completed without diagnost
 Implementation commits: host policy `0447b27ba50217fe88daf9b18a4bf14fc5733081`; installer integration `b1a80e60c59bcfb47708d120922e523c7fc2f382`; policy tests `1d9eb4c12cf71c0dc3cb1c14ca75f10cc24d2593`; Ruff test cleanup `6e4fd9a23e000385e2837fc6a761b2d8b2f123fd`.
 
 Evidence provenance: exact commands and output supplied by the developer. The assistant did not execute the local validation commands.
+
+## 2026-11-30 — ADR-080 CU-B concrete Provider adapter pair registry (SOURCE + REGRESSION CODE COMMITTED; VALIDATION NOT RUN BY REQUEST)
+
+Added a closed `ProviderToolAdapterRegistry` that binds the OpenAI Chat Completions request projector to its matching response decoder and the Ollama Chat request projector to its matching response decoder. Binding construction accepts only the exact reviewed concrete pairs; unknown IDs, mismatched pairs, duplicate IDs, mutable binding collections and Session capability adapter-identity drift fail closed. Capability-based resolution requires the negotiated adapter ID to equal the Session-bound lease adapter ID.
+
+This is a composition/allowlist primitive only. It does not select Provider configuration, perform capability discovery or network transport, wire TaskRunner/ProviderBridge, admit Tool Calls, dispatch Tools, create Operations, authorize Actions or access Workspace. No provider-specific live call is made. Regression source covers the closed pair catalogue and fail-closed conditions.
+
+Scope: `backend/agent/computer_use/provider_tool_adapter_bindings.py`, `backend/tests/test_provider_tool_adapter_bindings.py`.
+Validation: NOT RUN by explicit request. No pytest, Ruff, formatter, compileall, static/type checks, Provider calls, Tool dispatch, Computer Use runtime, macOS/TCC or E2E were executed. No PASS is claimed. CU-B remains partial; TaskRunner/Provider transport integration and trusted dispatch remain open.
