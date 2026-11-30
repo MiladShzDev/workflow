@@ -9,7 +9,7 @@ Canonical details:
 - [Validation Log](docs/history/VALIDATION_LOG.md)
 - [Changelog](docs/history/CHANGELOG.md)
 
-Latest implementation/test commit: `4de71f97956422483786629f054f1566ef42248d`.
+Latest implementation/test commit: `b929477bae3681194c6e95e11ae5ce2f50813ac7`.
 
 ---
 
