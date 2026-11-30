@@ -1,3 +1,11 @@
+## 2026-11-30 — Saved GGUF tuning applied to Local Computer Use (SOURCE + REGRESSION TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+- Both Desktop Local Chat and Computer Use now load the persisted Local AI Setup tuning before dispatching an explicitly selected GGUF Provider.
+- `generateForLocalChat` forwards the effective `max_tokens`, `threads`, `gpu_layers` and `context_size` values to the existing GGUF endpoint. The settings retain their existing validation in `generateWithLocalGGUF` and Backend; Computer Use continues to use the text-only GGUF route.
+- The separate Computer Use operation target-resolution inference path uses the same saved tuning. Ollama requests do not receive these GGUF-specific options, and direct service callers that omit tuning retain the established defaults (512 tokens, 4 threads, 0 GPU layers, 4096 context).
+- The tuning store is the existing Local AI Setup per-user settings store; it is not model-specific. Its effective values, including the selected response profile's context/token policy, are forwarded unchanged.
+- Regression coverage verifies exact GGUF option forwarding and that the Local Ollama chat route does not acquire GGUF tuning fields. Developer-local Flutter tests, formatting and analyzer validation remain pending; no runtime success is implied.
+
 ## 2026-11-18 — Focused GGUF Vision Backend contract regression validation
 
 - Developer-reported Backend tests passed: `python -m pytest tests/test_gguf_vision_inference.py tests/test_native_inference_api.py::NativeInferenceGGUFVisionApiTests -q` — **15 passed, 1 AnyIO pytest deprecation warning**.
