@@ -1,0 +1,66 @@
+# Diffusers / CogVideoX — macOS arm64 CPython 3.14 Dependency Audit
+
+**Checkpoint:** 2026-11-30  
+**Target:** `darwin/arm64/metal/macos-arm64`, CPython 3.14 (developer host reported 3.14.6)  
+**Scope:** Minimal Diffusers CogVideoX text-to-video runtime package; model weights are excluded.  
+**Status:** ROOT RELEASE CANDIDATES IDENTIFIED; TRANSITIVE LOCK, WHEELHOUSE, SBOM, SIGNED RELEASE AND MPS EXECUTION NOT COMPLETE.
+
+## 1. Repository constraints
+
+- The accepted installer path is the existing signed Runtime Manifest v2 CPython wheelhouse path. It installs explicit wheel paths offline; it does not resolve dependencies.
+- `backend/scripts/prepare_runtime_manifest_v2.py` derives wheel project/version/filename/tags/size/SHA-256 from an actual archive, using the builder host's `sys_tags()`. Its Python-environment mode requires the exact target OS, architecture, CPython implementation and minor version.
+- Existing limits: 128 wheels, 2 GiB per wheel, 6 GiB aggregate wheelhouse, 8 GiB installed environment. These are ceilings, not evidence that the candidate closure fits.
+- The checked-in `desktop/macos/Runner/runtime-acquisition-config.json` is intentionally `{}`. Release signing keys must remain outside the repository; the application bundle carries only reviewed public trust configuration. The existing replay checkpoint is provisioned separately.
+- Therefore this document does not enable acquisition, create a trusted candidate, or claim an installable release.
+
+## 2. Proposed exact root pins (candidate baseline, not an admitted lock)
+
+| Distribution | Candidate pin | Evidence / qualification |
+|---|---:|---|
+| `torch` | `2.15.0` | PyPI publishes `torch-2.15.0-cp314-cp314-macosx_14_0_arm64.whl` (138.6 MB). The PyPI file is marked **without provenance**. PyTorch 2.15 supports CPython 3.11–3.15 and requires macOS 15+ for MPS. |
+| `torchvision` | `0.29.2` | PyPI publishes `torchvision-0.29.2-py3-none-macosx_14_0_arm64.whl` (1.8 MB). It is marked **without provenance**. Its metadata excludes Python 3.14.1; the reported 3.14.6 host is not excluded. Upstream states torchvision 0.29 is ABI-compatible with torch 2.14 and later, including 2.15. Keep only if the selected CogVideoX/import path requires it. |
+| `diffusers` | `0.43.0` | Latest PyPI release observed on 2026-11-30 (2026-11-12), Python >=3.11, Apache-2.0, PyPI reports full provenance for its release files. |
+| `transformers` | `5.24.1` | Latest PyPI release observed on 2026-11-30 (2026-11-24), CPython 3.14 classifier present, PyPI reports full provenance for release files. |
+| `accelerate` | `1.16.0` | Latest PyPI release observed on 2026-11-30 (2026-11-16), Python >=3.11, Apache-2.0; PyPI reports **no provenance** for its release files. |
+
+These pins are an explicit root candidate set only. They are **not** a dependency lock and must not be copied into a production manifest until the resolver has validated all active PEP 508 requirements, extras and markers, wheel tags, constraints, imports and pipeline smoke on the exact target.
+
+## 3. Deliberate scope decisions
+
+- Initial package scope is CogVideoX T2V only. Do not include training, quantization, CUDA, ROCm, XPU, distributed training, audio-generation or unrelated Transformers extras.
+- Do not add `torchaudio` or `torchcodec` without a demonstrated import/runtime requirement for the selected T2V path.
+- Treat `torchvision` as conditional until the exact pipeline import graph and tests prove it is required. If included, retain its independent pin and ABI evidence.
+- Video encoding is a separate dependency decision: determine whether the adapter's selected export path requires `imageio`, `imageio-ffmpeg`, an `ffmpeg` executable, or another approved wheel. Do not assume a system binary exists in an offline installation.
+- Tokenizer dependencies (including SentencePiece where required by the exact T5 tokenizer path), Hub/cache dependencies, safetensors, NumPy, Pillow and all transitive packages must be resolved from actual package metadata and verified against the pipeline imports. No transitive versions are guessed in this audit.
+
+## 4. Provenance and supply-chain findings
+
+PyPI metadata SHA-256 values are useful for byte-consistency checks, but they do not independently authenticate the publisher. For this candidate set, PyPI currently reports no provenance for the `torch`, `torchvision` and `accelerate` releases noted above. Diffusers 0.43.0 and Transformers 5.24.1 report provenance. The release owner must separately review upstream source revisions, attestations where available, licenses for every transitive distribution, native library closure, and the final SBOM. Missing provenance must remain explicit in the review record; do not infer it from a successful hash comparison.
+
+## 5. Required closure/build gates
+
+1. Resolve the five candidate roots against official PyPI release metadata for standard CPython 3.14 on macOS arm64, evaluating markers for `darwin/arm64`. No sdist or source build is allowed in the runtime wheelhouse.
+2. Reject yanked releases, incompatible wheel tags, duplicate projects, conflicting constraints, missing dependency metadata, unbounded resolution, and any unresolved active requirement. A failed or ambiguous solve produces no lock.
+3. Produce a machine-readable lock containing every distribution, exact version, wheel filename, source URL, byte size, SHA-256, `Requires-Python`, `Requires-Dist`, and provenance/attestation state. Re-run the resolver from a clean disposable CPython 3.14.6 environment and require an identical canonical lock fingerprint.
+4. Download the exact wheel files into a private staging directory; independently recompute every size and SHA-256; inspect wheel metadata and Mach-O/native payloads; inventory linked native libraries and minimum macOS requirements. Reject external dynamic-library dependencies that are not supplied by the OS or an explicitly admitted package.
+5. Generate a complete SPDX or CycloneDX SBOM and a per-distribution license inventory from wheel METADATA/license files; manually review license expressions and bundled third-party notices. Missing/ambiguous license data blocks admission.
+6. Build the archive from only the audited wheels, then run the existing Manifest v2 draft builder on the real macOS arm64 CPython 3.14 host. Verify the archive and installed venv fit the existing 6 GiB/8 GiB limits.
+7. Run offline installation in a fresh disposable managed environment, `pip check`, exact installed-version inventory, imports for the exact CogVideoX T2V components, video export, MPS capability and a bounded real pipeline smoke. This does not broaden the production MYAGENT adapter host matrix until a separate adapter change and tests pass.
+8. The release owner reviews the audit, signs the exact manifest payload with the existing external Ed25519 key, verifies it against the release trust root, provisions the existing replay checkpoint and approved endpoint/host allowlist, and only then considers a release candidate. Never commit a private key or enable the checked-in empty acquisition configuration with placeholder values.
+
+## 6. Current decision
+
+The root candidate versions are sufficiently evidenced to start a disposable target-host solve, but the complete dependency closure and native-library closure are not yet established. No wheelhouse archive was built or downloaded in this checkpoint; no SBOM was generated; no package was installed; no manifest was signed; no trusted acquisition config was changed. The CogVideoX adapter remains Linux x86_64 CUDA-only, and macOS MPS video generation remains unsupported/unproven by MYAGENT.
+
+## 7. Official references
+
+- PyTorch 2.15 release: https://pytorch.org/blog/pytorch-2-15-release-blog/
+- PyTorch 2.15 wheel inventory: https://pypi.org/project/torch/2.15.0/
+- TorchVision 0.29.2 wheel inventory: https://pypi.org/project/torchvision/0.29.2/
+- TorchVision ABI compatibility: https://github.com/pytorch/vision/releases
+- Diffusers 0.43.0 release: https://pypi.org/project/diffusers/0.43.0/
+- Transformers 5.24.1 release: https://pypi.org/project/transformers/5.24.1/
+- Accelerate 1.16.0 release: https://pypi.org/project/accelerate/1.16.0/
+- Diffusers installation requirements: https://huggingface.co/docs/diffusers/installation
+- CogVideoX pipeline and memory guidance: https://huggingface.co/docs/diffusers/api/pipelines/cogvideox
+- PyTorch MPS requirements: https://docs.pytorch.org/docs/2.15/notes/mps.html
