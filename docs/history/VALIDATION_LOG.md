@@ -1,3 +1,15 @@
+## 2026-11-30 — ADR-080 CU-E trusted catalogue postcondition grammar (NOT RUN)
+
+**Scope:** backend/agent/computer_use/action_descriptor_catalogue.py and backend/tests/test_computer_use_action_descriptor_catalogue.py.
+
+**Change:** Trusted Action Descriptor Catalogue registration now rejects postcondition_id values outside ^[a-z][a-z0-9_]{0,127}$. Regression source covers hyphenated, whitespace-containing and uppercase invalid values.
+
+**Commands:** No pytest/unittest, Ruff, formatter, compileall, type checker, static analysis, provider call, macOS/TCC operation, or E2E command was run, per explicit user instruction.
+
+**Result:** SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E canonical feedback condition identifiers (NOT RUN)
 
 **Source:** `backend/agent/computer_use/operation_feedback.py`. **Regression source:** `backend/tests/test_operation_feedback.py`.
