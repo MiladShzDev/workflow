@@ -17,6 +17,7 @@ from agent.computer_use.provider_tool_contract import (
     ProviderToolResult,
 )
 from agent.computer_use.operation_coordinator import OperationCoordinator
+from agent.computer_use.provider_tool_definitions import validate_reviewed_operation_proposal
 from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
 from agent.computer_use.session_domain import canonical_json
 from agent.computer_use.session_store import ComputerUseSessionStore
@@ -104,6 +105,10 @@ class TrustedProviderToolConsumer:
                 arguments = call.to_dict()["arguments"]
                 if set(arguments) != {"proposal"} or not isinstance(arguments["proposal"], Mapping):
                     raise TrustedToolConsumerError("Operation proposal arguments are invalid")
+                try:
+                    validate_reviewed_operation_proposal(arguments["proposal"])
+                except ValueError as exc:
+                    raise TrustedToolConsumerError("Operation proposal exceeds the reviewed Action/effect pairing") from exc
                 operation = self._operations.propose(call=call, proposal=arguments["proposal"])
                 outcome = TrustedToolHandlerResult(result={"operation": operation}, operation_id=operation["operation_id"])
                 operation_already_completed = True
