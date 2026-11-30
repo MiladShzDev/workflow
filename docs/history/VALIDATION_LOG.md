@@ -1,3 +1,19 @@
+## 2026-11-30 — Provider semantic admission observability (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Scope: `backend/agent/semantic/nlu.py`, `backend/agent/runtime/application_intent_integration.py`, `backend/tests/test_provider_first_semantic_routing.py`, and `docs/protocols/SEMANTIC_REQUEST_CONTRACT.md`.
+
+Regression coverage now sends a request-correlated marked Stage A response through the production `classify()` interpreter seam for CHAT/QUESTION routing. It asserts that the classifier returns classification-only metadata and does not invoke the legacy operation-graph interpreter. Safe Backend events expose Provider envelope shape and response length without logging provider content; admission events identify when Stage B is required.
+
+Commands: NOT RUN in this source-edit session. Required developer-local validation:
+- `cd backend && pytest -q tests/test_provider_first_semantic_routing.py`
+- `cd backend && ruff check agent/semantic/nlu.py agent/runtime/application_intent_integration.py tests/test_provider_first_semantic_routing.py`
+- `cd backend && python -m compileall -q agent/semantic/nlu.py agent/runtime/application_intent_integration.py`
+- repository root: `git diff --check`
+
+Result: NOT RUN. No PASS is claimed. Live macOS WebView E2E remains required to prove Stage A extraction and Stage B answer generation.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B typed Provider Tool transport seam (VALIDATION NOT RUN BY REQUEST)
 
 **Scope:** `provider_tool_turn.py`, `provider_tool_response_ingress.py`, `provider_bridge.py`, `providers/http.py`, `test_provider_runtime_factory.py`.
