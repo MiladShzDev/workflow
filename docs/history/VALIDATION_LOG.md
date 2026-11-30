@@ -1,3 +1,9 @@
+## 2026-11-30 — Tokenizers upstream license evidence follow-up
+
+Follow-up upstream license evidence: PyPI's tokenizers 0.23.3 release page declares Apache Software License and reports full provenance for all 24 release files; the upstream huggingface/tokenizers repository identifies Apache-2.0. The supplied wheel SPDX dump shows no bundled license file and no License / License-Expression value, but it did not print the recorded license_classifiers field. Therefore this is a missing wheel-local license-text / SBOM-metadata reconciliation item, not evidence that the project has no license. Verify the wheel's license_classifiers and retain the exact upstream v0.23.3 LICENSE text in the release notice inventory. References: https://pypi.org/project/tokenizers/0.23.3/ and https://github.com/huggingface/tokenizers/blob/main/LICENSE. PyPI's metadata does not by itself prove the wheel archive contains the license text.
+
+---
+
 ## 2026-11-30 — Diffusers wheelhouse native audit output and parser correction (DEVELOPER OUTPUT RECORDED; CORRECTIVE LOCAL VALIDATION PENDING)
 
 Developer-reported output from the pre-correction audit:
