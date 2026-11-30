@@ -24,13 +24,19 @@ from fastapi.testclient import TestClient
 from tests.test_runtime_consent_workflow import direct_upstream_review
 
 
-def make_review(*, fingerprint="a" * 64, version="1.2.3", installed_version=None):
+def make_review(
+    *,
+    fingerprint="a" * 64,
+    version="1.2.3",
+    installed_version=None,
+    runtime_id="runtime.test",
+):
     return RuntimeConsentReview(
         identity=RuntimeConsentIdentity(
             manifest_sequence=3,
             manifest_sha256="b" * 64,
             candidate_fingerprint=fingerprint,
-            runtime_id="runtime.test",
+            runtime_id=runtime_id,
             version=version,
             target=("darwin", "arm64", "metal", "macos-arm64"),
         ),
@@ -174,6 +180,27 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertIn("/api/v1/native-inference/runtime-consent/operations", paths)
         self.assertIn("/api/v1/native-inference/runtime-consent/operations/{operation_id}", paths)
         self.assertIn("/api/v1/native-inference/runtime-consent/operations/{operation_id}/cancel", paths)
+
+    def test_diffusers_runtime_review_uses_signed_runtime_scoped_provider_path(self):
+        self.provider.current = make_review(runtime_id="diffusers")
+        self.provider.list_reviews = AsyncMock(return_value=())
+        self.provider.list_reviews_for_runtime = AsyncMock(
+            return_value=(self.provider.current,)
+        )
+
+        response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/review",
+            params={"runtime_id": "diffusers"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()["candidates"]), 1)
+        self.assertEqual(
+            response.json()["candidates"][0]["runtime_id"],
+            "diffusers",
+        )
+        self.provider.list_reviews_for_runtime.assert_awaited_once_with("diffusers")
+        self.provider.list_reviews.assert_not_awaited()
 
     def test_model_specific_review_filters_candidates_by_signed_compatibility_identity(self):
         self.provider.inspect_model_compatibility = AsyncMock(return_value={
