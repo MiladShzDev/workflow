@@ -50,7 +50,7 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
 
     def test_snapshot_rejects_control_characters_in_workspace_identity(self):
         with self.assertRaisesRegex(ValueError, "workspace_id is invalid"):
-            self.make_snapshot(workspace_id="workspace\\nforged")
+            self.make_snapshot(workspace_id="workspace\nforged")
 
     def test_snapshot_with_duplicate_json_keys_is_repaired_from_event_ledger(self):
         session = self.create()
