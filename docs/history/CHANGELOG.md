@@ -4133,3 +4133,7 @@ Source commits: `2c2c37ceed4c4c99efb348ce61d50d76d57b6b52`, `c7fe958d17af0695e5c
 ### 2026-11-30 — Provider-free local request resolution follow-up
 
 Removed the remaining asynchronous Provider-backed semantic interpretation of the original request from ExecutionEngine's normal execution path. Request operation admission now uses the deterministic local resolver; if it cannot resolve an action and an explicit Provider is available, the original request proceeds to Provider generation with the output-only contract. The same contract now also covers typed Provider Tool transport. Updated process lifecycle regression fixtures to inject the local resolver instead of the removed Provider-backed request interpreter.
+
+### 2026-11-30 — Provider output-only final coverage
+
+Applied the output-only wrapper to typed Tool transport as well as ordinary text Provider calls; removed the unused asynchronous Provider-backed request-interpretation helper from ExecutionEngine; aligned the direct Provider API intake comment/error event with local-only admission; and clarified that media-only requests must return the media artifact without a textual description. Added regressions for execution prompt construction and local request resolution. Local validation remains pending.
