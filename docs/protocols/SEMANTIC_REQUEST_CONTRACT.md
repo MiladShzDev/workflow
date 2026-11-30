@@ -207,3 +207,14 @@ Stage A must classify only the current request, not inherited provider conversat
 ## 2026-11-30 — Desktop outbound prompt verification diagnostics
 
 The ChatGPT WebView outbound-body gate remains fail-closed and still requires an exact string match for the original Stage-A prompt in the parsed `/backend-api/f/conversation` POST JSON. To diagnose `outbound_prompt_mismatch` without exposing prompt or request content, the bridge now reports only bounded metadata: body source (`init_string` / `request_clone` / `unavailable`), JSON parse state (`parsed` / `invalid_json` / bounded-read state), expected prompt character count, visited string-value count, and longest observed string length. No keys, values, prompt fragments, hashes, cookies, or tokens are logged. A syntactically invalid JSON body is distinguishable from a parsed body that lacks the exact prompt. This is diagnostic instrumentation only; it does not relax verification or change provider routing. Local Flutter validation and live macOS E2E are pending.
+
+
+## 2026-11-30 — Provider request classification removed
+
+This decision supersedes the earlier Provider-first Semantic Request Admission flow. A Provider must not classify the original user request or return an intent class to authorize routing. The application no longer invokes Provider-backed classify_async / resolve_async from ApplicationIntentIntegrationBoundary.evaluate_async for generic requests; those requests continue to the normal request path unchanged. Explicit local project prefixes retain the existing local admission behavior.
+
+No generic request classification retry is permitted. Request context, when available, is attached locally by TaskRunner and is not used as a Provider classification signal. The Provider-facing prompt contract is output-only and is defined in PROVIDER_CONTRACT.md.
+
+This removal does not grant Provider output execution authority. Provider-generated Actions remain untrusted and must pass the canonical ActionProtocol, ActionValidator and ActionExecutor boundaries. Semantic parsing of a Provider response for the existing Action boundary is distinct from asking the Provider to classify the user's original request.
+
+Validation: local test execution and live WebView E2E are pending; no PASS is claimed.
