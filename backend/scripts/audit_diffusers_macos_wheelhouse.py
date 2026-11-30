@@ -436,7 +436,12 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
         project = item.get("project")
         if not isinstance(project, str) or project in expected or project not in resolver:
             raise DiffusersWheelhouseAuditError("wheelhouse_inventory_invalid")
-        if any(item.get(key) != resolver[project].get(key) for key in ("version", "filename", "sha256", "url")):
+        if any(
+            item.get(key) != resolver[project].get(key)
+            for key in ("version", "filename", "sha256", "url", "requires_python")
+        ) or sorted(item.get("requires_dist") or []) != sorted(
+            resolver[project].get("requires_dist") or []
+        ):
             raise DiffusersWheelhouseAuditError("wheelhouse_resolver_mismatch")
         expected[project] = item
     if set(expected) != set(resolver):
