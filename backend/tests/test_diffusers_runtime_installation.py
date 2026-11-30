@@ -283,8 +283,8 @@ class DiffusersRuntimeInstallationContractTests(unittest.TestCase):
         provider = RuntimeConsentCandidateProvider(app_version="0.1.0")
         profile = SimpleNamespace(os_name="darwin", architecture="arm64")
 
-        with tempfile.TemporaryDirectory() as app_state_root:
-            with (
+        with (
+                tempfile.TemporaryDirectory() as app_state_root,
                 patch(
                     "agent.inference.managed_storage.ManagedInferenceStorage.from_environment",
                     return_value=SimpleNamespace(app_state_root=Path(app_state_root)),
@@ -316,7 +316,7 @@ class DiffusersRuntimeInstallationContractTests(unittest.TestCase):
                     return_value=[],
                 ),
             ):
-                review = asyncio.run(provider._resolve_diffusers_direct_review())
+            review = asyncio.run(provider._resolve_diffusers_direct_review())
 
         self.assertIsNotNone(review)
         self.assertTrue(review.approval_ready)
