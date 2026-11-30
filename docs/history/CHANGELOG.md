@@ -4137,3 +4137,7 @@ Removed the remaining asynchronous Provider-backed semantic interpretation of th
 ### 2026-11-30 — Provider output-only final coverage
 
 Applied the output-only wrapper to typed Tool transport as well as ordinary text Provider calls; removed the unused asynchronous Provider-backed request-interpretation helper from ExecutionEngine; aligned the direct Provider API intake comment/error event with local-only admission; and clarified that media-only requests must return the media artifact without a textual description. Added regressions for execution prompt construction and local request resolution. Local validation remains pending.
+
+### 2026-11-30 — Remove Provider classification API surface
+
+Deleted the dedicated Provider classify method, classification-only prompt template and NaturalLanguageIntentResolver.classify_async entrypoint. The normal request path already uses local-only request resolution; the remaining Provider-facing output contracts no longer mention classification or internal intent labels at all. Regression coverage now asserts the classifier APIs are absent and generic request admission never invokes an injected Provider interpreter.
