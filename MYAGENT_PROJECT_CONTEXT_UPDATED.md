@@ -1,3 +1,9 @@
+## 2026-11-30 — Diffusers Desktop macOS review gate (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Desktop standalone Diffusers review gate was still Linux/CUDA-only after Backend admitted Apple Silicon Metal. Fixed it to accept both `linux/x86_64/cuda/generic` and `darwin/arm64/metal/macos-arm64`, while rejecting Intel macOS, CPU fallback, Linux CPU and Windows. Added pure policy tests. Commits: `dc75f64d`, `08f87fd0`, `e8a848b4`. Local Flutter test/format/analyzer validation remains pending; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-30 — VG-01.2 Diffusers macOS arm64 target locally validated
 
 Developer-reported local macOS 27.2.1 / arm64 / CPython 3.14.6 validation passed: 70 focused Backend unittests, targeted Ruff, targeted compileall and repository-root `git diff --check`. The corrected Ruff/compileall commands use `runtime_manifest_v2_installer.py`, which is the actual wheelhouse installer implementation. The exact tested Git SHA was not supplied.
