@@ -1,5 +1,6 @@
 import asyncio
 import unittest
+from datetime import UTC, datetime
 
 from agent.inference.diffusers_pypi_acquisition import (
     DIFFUSERS_PYPI_VERSIONS,
@@ -15,6 +16,8 @@ from agent.inference.diffusers_wheelhouse_contract import (
     DiffusersWheelhousePackage,
 )
 from agent.inference.runtime_consent_workflow import RuntimeConsentReview
+from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.runtime_registry import RuntimeRecord
 
 
 class DiffusersRuntimeInstallationContractTests(unittest.TestCase):
@@ -124,6 +127,29 @@ class DiffusersRuntimeInstallationContractTests(unittest.TestCase):
         self.assertEqual(len(review.package_artifacts), 4)
         self.assertFalse(candidate.installable)
         self.assertEqual(review.source_url, "https://pypi.org")
+
+    def test_registry_accepts_inactive_diffusers_pypi_runtime_record(self):
+        record = RuntimeRecord(
+            runtime_id="diffusers",
+            version="0.43.0",
+            target=PlatformTarget("darwin", "arm64", "metal", "macos-arm64"),
+            package_sha256=None,
+            manifest_sequence=None,
+            manifest_sha256=None,
+            candidate_fingerprint="c" * 64,
+            package_directory="diffusers-0.43.0-candidate",
+            entrypoint="venv/bin/python",
+            installed_at=datetime.now(UTC).isoformat(),
+            active=False,
+            installed_packages=tuple(sorted(DIFFUSERS_WHEELHOUSE_ROOTS.items())),
+            source_kind="direct_upstream_pypi",
+            upstream_source="https://pypi.org",
+            wheelhouse_fingerprint="b" * 64,
+            python_version="3.14",
+        )
+        self.assertEqual(record.runtime_id, "diffusers")
+        self.assertFalse(record.active)
+        self.assertEqual(record.source_kind, "direct_upstream_pypi")
 
     def test_resolver_rejects_non_macos_target_before_network(self):
         with self.assertRaisesRegex(
