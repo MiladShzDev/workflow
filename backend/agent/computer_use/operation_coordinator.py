@@ -1,0 +1,159 @@
+"""Request-fenced Operation proposal coordinator for ADR-080 CU-D.
+
+This boundary canonicalizes untrusted proposals and creates only pending
+user-approval records. It never approves, claims, dispatches or executes Actions.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from typing import Any, Callable, Mapping
+
+from agent.computer_use.approval_store import (
+    ApprovalConflict,
+    ComputerUseApprovalStore,
+)
+from agent.computer_use.operation_models import (
+    ComputerUseOperation,
+    OperationValidationError,
+)
+from agent.computer_use.provider_tool_contract import ProviderToolCall
+from agent.computer_use.session_store import ComputerUseSessionStore
+from agent.core.request_state import RequestStateManager
+
+
+class OperationCoordinatorError(ValueError):
+    """An Operation proposal cannot be committed to the owning Session."""
+
+
+class OperationCoordinator:
+    """Canonicalize, persist and bind one Operation to the exact Session."""
+
+    def __init__(
+        self,
+        *,
+        request_state_manager: RequestStateManager,
+        session_store: ComputerUseSessionStore,
+        approval_store: ComputerUseApprovalStore,
+        policy_version_resolver: Callable[[Mapping[str, Any]], str],
+    ) -> None:
+        if not isinstance(request_state_manager, RequestStateManager):
+            raise TypeError("request_state_manager must be a RequestStateManager")
+        if not isinstance(session_store, ComputerUseSessionStore):
+            raise TypeError("session_store must be a ComputerUseSessionStore")
+        if not isinstance(approval_store, ComputerUseApprovalStore):
+            raise TypeError("approval_store must be a ComputerUseApprovalStore")
+        if not callable(policy_version_resolver):
+            raise TypeError("policy_version_resolver must be trusted and callable")
+        self._requests = request_state_manager
+        self._sessions = session_store
+        self._approvals = approval_store
+        self._policy_version = policy_version_resolver
+
+    def propose(
+        self,
+        *,
+        call: ProviderToolCall,
+        proposal: Mapping[str, Any],
+    ) -> dict[str, Any]:
+        if not isinstance(call, ProviderToolCall) or call.tool_name != "propose_operation":
+            raise TypeError("propose requires a validated propose_operation Tool Call")
+        session = self._sessions.get(call.session_id)
+        binding = self._binding(session, call, require_tool_slot=True)
+        workspace_id = session.get("workspace_id")
+        if not isinstance(workspace_id, str) or not workspace_id.strip():
+            raise OperationCoordinatorError("Session has no trusted Workspace identity")
+        try:
+            policy_version = self._policy_version(session)
+            operation = ComputerUseOperation.from_proposal(
+                proposal,
+                request_id=binding["request_id"],
+                conversation_id=binding["conversation_id"],
+                provider_id=binding["provider_id"],
+                model_id=binding["model_id"],
+                workspace_root_id=workspace_id,
+                policy_version=policy_version,
+            )
+        except (OperationValidationError, TypeError, ValueError) as exc:
+            raise OperationCoordinatorError("Operation proposal failed canonical validation") from exc
+
+        idempotency_key = "operation-tool:" + hashlib.sha256(
+            json.dumps(
+                [call.session_id, call.iteration_id, call.provider_interaction_id,
+                 call.tool_call_id, operation.operation_digest],
+                separators=(",", ":"), ensure_ascii=False,
+            ).encode("utf-8")
+        ).hexdigest()
+        try:
+            record = self._approvals.create_operation(
+                operation, idempotency_key=idempotency_key,
+            )
+        except (ApprovalConflict, OSError, TypeError, ValueError) as exc:
+            raise OperationCoordinatorError("Operation could not be durably proposed") from exc
+
+        def transition(_request: dict[str, Any]) -> dict[str, Any]:
+            current = self._sessions.get(call.session_id)
+            self._binding(current, call, require_tool_slot=True)
+            self._sessions.record_event(
+                call.session_id,
+                expected_revision=current["revision"],
+                event_type="ToolCallCompleted",
+                payload={
+                    "iteration_id": call.iteration_id,
+                    "provider_interaction_id": call.provider_interaction_id,
+                    "tool_call_id": call.tool_call_id,
+                },
+                idempotency_key=f"tool-call-completed:{call.tool_call_id}",
+            )
+            current = self._sessions.get(call.session_id)
+            if current.get("active_operation_id") not in {None, operation.operation_id}:
+                raise OperationCoordinatorError("Session already owns another Operation")
+            if current.get("active_operation_id") is None:
+                self._sessions.record_event(
+                    call.session_id,
+                    expected_revision=current["revision"],
+                    event_type="OperationProposed",
+                    payload={"operation_id": operation.operation_id},
+                    idempotency_key=f"operation-proposed:{operation.operation_id}",
+                )
+            return self._sessions.get(call.session_id)
+
+        try:
+            self._requests.run_computer_use_session_transition(
+                binding["request_id"], session_binding=binding, transition=transition,
+            )
+        except (RuntimeError, ValueError, OSError) as exc:
+            # The durable Operation is idempotently recoverable by the same key;
+            # Request terminal cleanup invalidates any still-unconsumed proposal.
+            raise OperationCoordinatorError("Operation proposal lost the Request/Session fence") from exc
+        return {
+            "operation_id": record["operation_id"],
+            "approval_id": record["approval_id"],
+            "operation_digest": record["operation_digest"],
+            "status": record["status"],
+        }
+
+    @staticmethod
+    def _binding(
+        session: Any, call: ProviderToolCall, *, require_tool_slot: bool,
+    ) -> dict[str, str]:
+        if (
+            not isinstance(session, dict)
+            or session.get("session_id") != call.session_id
+            or session.get("status") != "active"
+            or session.get("cancellation_state") != "not_cancelled"
+            or session.get("active_iteration_id") != call.iteration_id
+            or session.get("active_provider_interaction_id") != call.provider_interaction_id
+            or (require_tool_slot and session.get("active_tool_call_id") != call.tool_call_id)
+        ):
+            raise OperationCoordinatorError("Operation proposal is not bound to the active Tool Call")
+        binding = {
+            "request_id": session.get("request_id"),
+            "conversation_id": session.get("conversation_id"),
+            "provider_id": session.get("provider_id"),
+            "model_id": session.get("model_id"),
+            "provider_fingerprint": session.get("provider_fingerprint"),
+        }
+        if any(not isinstance(value, str) or not value.strip() for value in binding.values()):
+            raise OperationCoordinatorError("Session identity binding is incomplete")
+        return binding
