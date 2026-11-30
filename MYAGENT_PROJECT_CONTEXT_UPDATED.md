@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E expiry closure requires durable feedback proof (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+Expired idle continuations are terminalized only after the exact durable feedback event and digest are validated; active/unknown Operation state or missing feedback remains fail-closed. See `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`, `docs/03_ARCHITECTURE_DECISIONS.md`, and `docs/history/VALIDATION_LOG.md`. CU-E remains PARTIAL; tests were not run.
+
+Source: `8dc036b2b52ff1fbdaaaca3abebfbc151afbe164`; regression: `3ee26177a34d4edddd5e09c72215fd8c7c8cf89b`.
+
 ## 2026-11-30 — Diffusers direct PyPI root wheel resolver correction (FOCUSED LOCAL VALIDATION PASS)
 
 The root wheel selection regression is validated on the developer's macOS environment: 12 focused pytest tests passed, targeted Ruff passed, and targeted compileall completed without diagnostics. One non-failing AnyIO/Pytest deprecation warning was emitted. Exact evidence is in `docs/history/VALIDATION_LOG.md`. This does not claim live PyPI acquisition, offline installation or model inference.
