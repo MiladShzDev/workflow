@@ -40,6 +40,30 @@ def _reject_duplicate_json_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return result
 
 
+def _validate_json_nesting_depth(raw: bytes, *, max_depth: int) -> None:
+    """Reject excessive JSON container nesting before invoking the JSON decoder."""
+    depth = 0
+    in_string = False
+    escaped = False
+    for byte in raw:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif byte == 0x5C:
+                escaped = True
+            elif byte == 0x22:
+                in_string = False
+            continue
+        if byte == 0x22:
+            in_string = True
+        elif byte in (0x7B, 0x5B):
+            depth += 1
+            if depth > max_depth:
+                raise ValueError("JSON nesting exceeds its limit")
+        elif byte in (0x7D, 0x5D):
+            depth = max(0, depth - 1)
+
+
 class ComputerUseSessionStore:
     """Single-backend durable Session store with CAS and append-only events.
 
@@ -51,6 +75,7 @@ class ComputerUseSessionStore:
     MAX_SESSIONS = 5000
     MAX_EVENTS_PER_SESSION = 10000
     MAX_EVENT_BYTES = 64 * 1024
+    MAX_JSON_NESTING_DEPTH = 64
     SCHEMA_VERSION = 1
 
     def __init__(self, storage_path: str | Path = "data/computer_use_sessions") -> None:
@@ -281,6 +306,9 @@ class ComputerUseSessionStore:
             if not line or len(line) > self.MAX_EVENT_BYTES:
                 raise ValueError("Session event ledger contains an invalid record size")
             try:
+                _validate_json_nesting_depth(
+                    line, max_depth=self.MAX_JSON_NESTING_DEPTH,
+                )
                 event = json.loads(line, object_pairs_hook=_reject_duplicate_json_keys)
             except (UnicodeDecodeError, ValueError, RecursionError) as exc:
                 raise ValueError("Session event ledger contains invalid JSON") from exc
