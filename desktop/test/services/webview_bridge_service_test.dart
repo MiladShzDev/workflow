@@ -205,37 +205,40 @@ void main() {
     },
   );
 
-  test('ChatGPT outbound request body must contain the exact original prompt', () {
-    const prompt = 'سلام، "دنیا"\\nline two 🚀';
-    final body = jsonEncode({
-      'messages': [
-        {'content': {'parts': [prompt]}},
-      ],
-    });
-    expect(
-      WebViewBridgeService.isChatGPTRequestBodyForPrompt(body, prompt),
-      isTrue,
-    );
-    expect(
-      WebViewBridgeService.isChatGPTRequestBodyForPrompt(body, 'different'),
-      isFalse,
-    );
-    expect(
-      WebViewBridgeService.isChatGPTRequestBodyForPrompt('{broken', prompt),
-      isFalse,
-    );
-    expect(
-      WebViewBridgeService.isChatGPTRequestBodyForPrompt(body, ''),
-      isFalse,
-    );
-    expect(
-      WebViewBridgeService.isChatGPTRequestBodyForPrompt(
-        jsonEncode({'content': 'prefix $prompt suffix'}),
-        prompt,
-      ),
-      isFalse,
-    );
-  });
+  test(
+    'ChatGPT outbound request body must contain the exact original prompt',
+    () {
+      const prompt = 'سلام، "دنیا"\\nline two 🚀';
+      final body = jsonEncode({
+        'messages': [
+          {'content': {'parts': [prompt]}},
+        ],
+      });
+      expect(
+        WebViewBridgeService.isChatGPTRequestBodyForPrompt(body, prompt),
+        isTrue,
+      );
+      expect(
+        WebViewBridgeService.isChatGPTRequestBodyForPrompt(body, 'different'),
+        isFalse,
+      );
+      expect(
+        WebViewBridgeService.isChatGPTRequestBodyForPrompt('{broken', prompt),
+        isFalse,
+      );
+      expect(
+        WebViewBridgeService.isChatGPTRequestBodyForPrompt(body, ''),
+        isFalse,
+      );
+      expect(
+        WebViewBridgeService.isChatGPTRequestBodyForPrompt(
+          jsonEncode({'content': 'prefix $prompt suffix'}),
+          prompt,
+        ),
+        isFalse,
+      );
+    },
+  );
 
   test(
     'network capture ignores results from an earlier interaction generation',
