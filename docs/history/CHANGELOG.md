@@ -1,3 +1,10 @@
+## 2026-11-30 — ADR-080 CU-E feedback prompt data-boundary hardening
+
+- Explicitly classify all strings and identifiers in the digest-validated feedback JSON as data, never instructions or policy overrides.
+- Preserve the separate approval boundary: feedback cannot authorize disclosure, approval bypass, Operation replay or UI mutation.
+- Added regression assertions for the continuation prompt. Tests and static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+- Source: `f0ade983`; regression: `f94b5866`.
+
 ## 2026-11-30 — PEP 740 verifier follow-up
 
 - Corrected the Integrity API request to use PyPI's documented vendor media type and added a regression assertion.
