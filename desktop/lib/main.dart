@@ -2255,7 +2255,7 @@ class _AgentShellState extends State<AgentShell> {
               ? 'image understanding'
               : 'text conversation';
       final guidance = candidates.isEmpty
-          ? 'Select a model for $taskLabel in the matching specialty section of Add Model.'
+          ? 'Add Model: select and assign exactly one supported Computer Use model (Local Ollama, Local GGUF, or a supported API model).'
           : 'More than one eligible model matches $taskLabel. Remove the extra assignment or resolve duplicate Provider definitions.';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(guidance)),
@@ -2343,7 +2343,7 @@ class _AgentShellState extends State<AgentShell> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'Computer Use requires a conversation and a supported vision-capable API model.',
+              'Computer Use requires a configured API model supported by its typed inference adapter.',
             ),
           ),
         );
@@ -2493,7 +2493,7 @@ class _AgentShellState extends State<AgentShell> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'Computer Use requires a configured, supported vision-capable API model.',
+              'Computer Use requires a configured API model supported by its typed inference adapter.',
             ),
           ),
         );
