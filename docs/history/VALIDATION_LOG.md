@@ -6712,3 +6712,20 @@ Targeted `compileall` for the listed inference modules and Consent API completed
 
 Evidence provenance: exact commands and terminal output supplied by the developer; the assistant did not execute the local validation commands.
 
+## 2026-11-30 — Desktop native inference service focused Flutter validation (PASS; DEVELOPER-REPORTED)
+
+**Scope:** `desktop/test/native_inference_service_test.dart`.
+
+Developer supplied macOS terminal evidence from the `desktop/` directory:
+
+```bash
+flutter test test/native_inference_service_test.dart
+```
+
+**Result:** Flutter reported `00:17 +131: All tests passed!` — all 131 tests in the targeted file passed.
+
+Flutter also reported that 22 packages have newer versions that are incompatible with the current dependency constraints. This is dependency-update information, not a test failure; no dependency upgrades were performed or validated as part of this run.
+
+**Status:** Focused Flutter test **PASS**, based on developer-supplied local terminal output. This is not a full Desktop test suite, `flutter analyze`, formatting check, platform build, native-device integration test, or end-to-end inference validation.
+
+Evidence provenance: exact command and terminal output supplied by the developer; the assistant did not execute the local test command.
