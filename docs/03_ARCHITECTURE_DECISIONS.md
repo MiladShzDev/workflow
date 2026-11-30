@@ -1,3 +1,15 @@
+## ADR-080 amendment — expired feedback continuation lifecycle (2026-11-30)
+
+**Decision:** When a feedback continuation is past its Request or Session deadline, terminalize the parent Request only after verifying immutable Request/Session identity, idle Session slots, no cancellation, and no admitted Action. Release only the exact terminal Operation scope before failing the Request.
+
+**Context:** Previously, the resume path returned `feedback_deadline_elapsed` while leaving the parent Request in `awaiting_computer_use`, so an expired idle continuation could remain non-terminal indefinitely.
+
+**Rationale:** The Request terminal callback already owns cross-store Session reconciliation. Reusing it keeps terminal state and Session cleanup consistent, while the active-operation and execution-admission fences prevent expiry handling from erasing an unknown native side effect.
+
+**Consequences:** An expired idle continuation becomes a failed Request with reason `computer_use_feedback_deadline_elapsed`; the terminal callback reconciles the Session. Active/unknown Operation state is not terminalized by this path. No Provider turn, Action or Operation is replayed.
+
+**Status:** Source and regression code committed; validation NOT RUN by explicit request. CU-E remains PARTIAL.
+
 ## ADR-080 amendment — ambiguous feedback queue submission (2026-11-30)
 
 **Decision:** Treat an exception from RequestWorker feedback submission as an ambiguous queue-acceptance outcome. Preserve the durable Request feedback claim and do not clear it or retry the same feedback automatically. Only an explicit negative submission result may release the preparation claim.
