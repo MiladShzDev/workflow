@@ -138,3 +138,7 @@ The developer-reported focused suite passed 12 tests. Targeted Ruff then identif
 ## 11. License-file bound diagnostic (SOURCE + REGRESSION TEST COMMITTED; LOCAL REVALIDATION PENDING)
 
 The developer-run audit CLI rejected the generated wheelhouse with `wheel_license_file_count_limit`. The current per-wheel cap is 32 files and remains unchanged. The diagnostic now reports the bounded wheel dist-info label and actual/allowed count; a regression test covers 33 candidate license/notice files. After pulling the correction, rerun focused tests, Ruff, compileall, diff-check and the audit CLI. Review the exact offending wheel and license inventory before considering any bound change. This failure does not establish that the wheelhouse is corrupt, and no successful SBOM/native audit is claimed.
+
+## 12. PyTorch license inventory bound (SOURCE + TEST COMMITTED; LOCAL REVALIDATION PENDING)
+
+The developer-run audit identified `torch-2.15.0.dist-info` with 61 license/notice files. The former per-wheel count cap of 32 was too low for this observed distribution. The cap is now 128; the 2 MiB per-file and aggregate license-byte bound and all other wheelhouse/archive/member limits remain unchanged. Regression tests cover 61 accepted files and rejection at 129. Re-run focused tests, Ruff, compileall, diff-check and the audit CLI. Review all emitted license paths/hashes; count-limit acceptance does not imply legal approval or publisher provenance.
