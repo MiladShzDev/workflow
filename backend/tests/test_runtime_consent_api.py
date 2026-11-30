@@ -9,6 +9,15 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from agent.inference.managed_storage import ManagedInferenceStorage
+from agent.inference.diffusers_pypi_acquisition import (
+    DiffusersPyPiReleaseSet,
+    DiffusersPyPiWheel,
+)
+from agent.inference.diffusers_runtime_candidate import DiffusersDirectUpstreamCandidate
+from agent.inference.diffusers_wheelhouse_contract import (
+    DiffusersWheelhouseContract,
+    DiffusersWheelhousePackage,
+)
 from agent.inference.mlx_lm_pypi_acquisition import (
     MlxLmPyPiReleaseSet,
     MlxLmPyPiWheel,
@@ -115,6 +124,54 @@ def mlx_lm_direct_upstream_review():
         candidate_fingerprint="c" * 64,
     )
     return RuntimeConsentReview.from_mlx_lm_direct_candidate(
+        candidate,
+        release_set,
+    )
+
+
+def diffusers_direct_upstream_review():
+    definitions = (
+        ("torch", "2.15.0", "torch-2.15.0-cp314-cp314-macosx_14_0_arm64.whl"),
+        ("diffusers", "0.43.0", "diffusers-0.43.0-py3-none-any.whl"),
+        ("transformers", "5.24.1", "transformers-5.24.1-py3-none-any.whl"),
+        ("accelerate", "1.16.0", "accelerate-1.16.0-py3-none-any.whl"),
+    )
+    packages = tuple(
+        DiffusersWheelhousePackage(
+            project=project,
+            version=version,
+            filename=filename,
+            url=f"https://files.pythonhosted.org/packages/test/{filename}",
+            size_bytes=100,
+            sha256=("a" if project == "torch" else "b" if project == "diffusers" else "c" if project == "transformers" else "d") * 64,
+            requires_python=">=3.10",
+            requires_dist=(),
+        )
+        for project, version, filename in definitions
+    )
+    contract = DiffusersWheelhouseContract.validate(
+        python_version="3.14",
+        packages=packages,
+    )
+    release_set = DiffusersPyPiReleaseSet(
+        python_version="3.14",
+        wheels=tuple(
+            DiffusersPyPiWheel(
+                project=item.project,
+                version=item.version,
+                filename=item.filename,
+                url=item.url,
+                size_bytes=item.size_bytes,
+                sha256=item.sha256,
+                requires_python=item.requires_python,
+                requires_dist=item.requires_dist,
+            )
+            for item in packages
+        ),
+        wheelhouse_fingerprint=contract.wheelhouse_fingerprint,
+    )
+    candidate = DiffusersDirectUpstreamCandidate.from_release_set(release_set)
+    return RuntimeConsentReview.from_diffusers_direct_candidate(
         candidate,
         release_set,
     )
@@ -573,6 +630,55 @@ class RuntimeConsentApiTests(unittest.TestCase):
             time.sleep(0.01)
         self.assertEqual(operation["status"], "completed")
         self.assertEqual(operation["result"]["runtime_id"], "mlx-lm")
+        self.assertEqual(len(self.provider.install_calls), 1)
+
+    def test_diffusers_direct_upstream_install_accepts_four_package_inventory(self):
+        self.provider.current = diffusers_direct_upstream_review()
+        review_response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/review?runtime_id=diffusers"
+        )
+        self.assertEqual(review_response.status_code, 200)
+        candidate = review_response.json()["candidates"][0]
+        self.assertEqual(candidate["runtime_id"], "diffusers")
+        self.assertEqual(candidate["version"], "0.43.0")
+        self.assertTrue(candidate["installable"])
+        self.assertEqual(len(candidate["package_artifacts"]), 4)
+        self.assertFalse(candidate["publisher_identity_verified"])
+
+        app_state_root = Path(self.temp.name) / "diffusers-app-state"
+        app_state_root.mkdir(mode=0o700)
+        with patch(
+            "agent.inference.managed_storage.ManagedInferenceStorage.from_environment",
+            return_value=ManagedInferenceStorage(
+                app_state_root=app_state_root,
+                runtime_root=Path(self.temp.name) / "diffusers-runtimes",
+                model_root=Path(self.temp.name) / "diffusers-models",
+            ),
+        ):
+            decision_response = self.client.post(
+                "/api/v1/native-inference/runtime-consent/decisions",
+                json={
+                    "review_id": candidate["review_id"],
+                    "action": "approve",
+                    "explicit_update_approval": False,
+                },
+            )
+        self.assertEqual(decision_response.status_code, 202)
+        self.assertTrue(decision_response.json()["download_started"])
+        operation_id = decision_response.json()["operation_id"]
+        for _ in range(100):
+            operation = self.client.get(
+                f"/api/v1/native-inference/runtime-consent/operations/{operation_id}"
+            ).json()["operation"]
+            if operation["status"] in {"completed", "failed", "cancelled"}:
+                break
+            time.sleep(0.01)
+        self.assertEqual(operation["status"], "completed")
+        self.assertEqual(operation["result"]["runtime_id"], "diffusers")
+        self.assertEqual(
+            set(operation["result"]["installed_packages"][0]["packages"]),
+            {"torch", "diffusers", "transformers", "accelerate"},
+        )
         self.assertEqual(len(self.provider.install_calls), 1)
 
     def test_direct_upstream_install_click_is_explicit_update_consent(self):
