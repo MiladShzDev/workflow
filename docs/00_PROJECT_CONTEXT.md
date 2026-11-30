@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E startup recovery snapshot isolation (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+TaskRunner now enumerates startup feedback-recovery candidates using a lock-consistent, deep-copied RequestStateManager snapshot instead of directly iterating the mutable Request dictionary. Request `get` and `list_requests` reads use the same lock. Candidate snapshots are not trusted as dispatch authorization; the exact Session event, digest, identity, deadline, lifecycle and feedback claim are revalidated in the central resume path. Regression source committed; tests/static validation not run. CU-E remains PARTIAL. See `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-11-30 — Provider output-only final import-spacing cleanup (LOCAL RECHECK PENDING)
 
 **Scope:** `backend/agent/execution/provider_bridge.py` and `backend/agent/runtime/application_intent_integration.py`.
