@@ -344,3 +344,10 @@ This implementation is source/test committed but local validation is pending. Th
 ## Diffusers offline installer isolation gate — 2026-12-01
 
 The offline-bundle managed-installer path requires successful preflight of the exact deny-by-default, network-denying Seatbelt policy before extraction or package-controlled execution. On the target macOS host, preflight currently fails with `SIGABRT` (return code `-6`); the installer must therefore remain fail-closed. Developer-reported focused regression validation is 77 passed (2 warnings; 15 subtests), with targeted Ruff, compileall and diff-check passing. This is source/test validation only, not evidence of a real install or Runtime activation. No unsandboxed fallback is allowed.
+
+
+## Diffusers offline install cancellation regression — 2026-12-01
+
+Added a managed-installer regression that starts from an existing active offline-bundle Runtime, cancels at the first staging checkpoint, and verifies: no sandbox preflight or payload subprocess is launched; the active Registry record is unchanged; and the owned staging directory is empty after failure. Test commit: `224e6440e2b0b933e6d907d4e4d693ba125d16ee`.
+
+Local execution of this new regression is pending. The earlier 77-test developer report does not cover it. The target-host Seatbelt preflight remains a hard blocker (`SIGABRT`, `-6`); no unsandboxed execution is permitted.
