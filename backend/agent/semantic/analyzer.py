@@ -3,10 +3,10 @@ import re
 from typing import Any
 
 from agent.semantic.models import (
-    ProviderIntent,
     Operation,
+    ProviderIntent,
 )
-from agent.semantic.nlu import IntentKind, NaturalLanguageIntentResolver
+from agent.semantic.nlu import NaturalLanguageIntentResolver
 
 
 class SemanticAnalyzer:
@@ -316,8 +316,7 @@ class SemanticAnalyzer:
     def _looks_like_file_request(application: str) -> bool:
         lower = application.lower()
         return (
-            lower.startswith("file ")
-            or lower.startswith("فایل ")
+            lower.startswith(("file ", "فایل "))
             or "/" in application
             or "\\" in application
         )
@@ -357,13 +356,10 @@ class SemanticAnalyzer:
                 continue
 
             if any(
-                    lower.startswith(marker.lower())
-                    for marker in markers
-            ):
-                if self._is_file_operation_marker(
-                        stripped
-                ):
-                    starts.append(index)
+                lower.startswith(marker.lower())
+                for marker in markers
+            ) and self._is_file_operation_marker(stripped):
+                starts.append(index)
 
         if not starts:
             operation = self._extract_file_operation(
