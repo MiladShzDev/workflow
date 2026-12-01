@@ -5085,3 +5085,8 @@ Added a dedicated fail-closed Seatbelt runner and regression tests for the futur
 ## 2026-12-01 — CPC-001 Batch 4 focused Flutter regression result
 
 Recorded the developer-reported command `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart`: both focused files passed, with final output `00:01 +54: All tests passed!`. This validates the focused bridge and authenticated image-asset service tests after the nullable capture-metadata fix; it is not live WebView or full integration acceptance. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-01 — CPC-001 Batch 4 all-provider request correlation regression
+
+Added a table-driven Flutter regression covering ordinary execution/planning admission and exact request-capture correlation across all five cloud WebView Providers and their short/canonical IDs. The new test source is committed; its updated focused test run is pending. It does not claim live Provider UI compatibility.
