@@ -1239,6 +1239,15 @@ class RuntimeConsentCandidateProvider:
                 or not decision.usable_approval
             ):
                 raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
+            if decision.identity.source_kind == "offline_bundle":
+                return self._install_diffusers_offline_approved(
+                    decision_id,
+                    decision_store=decision_store,
+                    decision=decision,
+                    storage=storage,
+                    checkpoint=checkpoint,
+                    cancelled=cancelled,
+                )
             if decision.identity.source_kind == "direct_upstream_release":
                 if decision.identity.runtime_id != "llama.cpp-cli":
                     raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
