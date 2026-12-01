@@ -546,3 +546,11 @@ The startup feedback scanner now includes Request ID and Computer Use eligibilit
 Source commit: `11ca47a5df6bd88a5e25372cad92592f787e23b0`.
 Regression commits: `2a0221e2520711b9214e6724962f93a9c7e843e0`, `0a8454c832d9394defb8df252fa1dfbe8edcbfd8`.
 Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS is claimed.
+
+## 2026-12-01 — ADR-080 CU-E fail closed on unreadable Request feedback-proof fields (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+`TaskRunner.resume_computer_use_feedback` now isolates ordinary exceptions raised while reading the copied Request's ID, status or Computer Use enablement. An unreadable Request proof returns `request_state_unavailable` with metadata-only diagnostics and exits before Session lookup or any claim, terminalization, Worker or Provider side effect. Non-dictionary and readable non-resumable states retain their existing classification.
+
+Source commit: `92c554fe441f3fb39852f76286739256f5f22f3e`.
+Regression commit: `dc6a0b547f8c015d0127eaa35fc32df73c37d197`.
+Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS is claimed.
