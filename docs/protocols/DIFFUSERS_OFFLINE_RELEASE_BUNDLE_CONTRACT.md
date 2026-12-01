@@ -231,3 +231,10 @@ The offline bundle verifier/candidate and managed-installer regression suite has
 Added a regression proving that cancellation at the first managed staging checkpoint prevents sandbox/package process launch, removes the installer's owned staging directory, and preserves an already-registered active Diffusers `offline_bundle` Runtime record. Test commit: `224e6440e2b0b933e6d907d4e4d693ba125d16ee`.
 
 The new regression has not yet been run locally. Existing 77-test evidence predates this addition; no updated PASS is claimed. The actual macOS Seatbelt preflight remains blocked (`SIGABRT`, return code `-6`), so package execution and real offline installation remain unavailable.
+
+
+## Batch 3 cancellation regression — 2026-12-01
+
+Added a regression proving that cancellation at the first managed staging checkpoint prevents sandbox/package process launch, removes the installer's owned staging directory, and preserves an already-registered active Diffusers `offline_bundle` Runtime record. Test commit: `224e6440e2b0b933e6d907d4e4d693ba125d16ee`.
+
+The new regression has not yet been run locally. Existing 77-test evidence predates this addition; no updated PASS is claimed. The actual macOS Seatbelt preflight remains blocked (`SIGABRT`, return code `-6`), so package execution and real offline installation remain unavailable.
