@@ -772,8 +772,15 @@ class WebViewBridgeService {
         if (stop || !send) observeAssistant();
       }
     }, 2000);
+    domProbe.stable_timer = stableTimer;
   };
+  try {
+    if (window.__myagentDomCompletionObserver) {
+      window.__myagentDomCompletionObserver.disconnect();
+    }
+  } catch (_) {}
   const domObserver = new MutationObserver(observeAssistant);
+  window.__myagentDomCompletionObserver = domObserver;
   try { domObserver.observe(document.documentElement || document.body, {
     childList:true, subtree:true, characterData:true, attributes:true,
     attributeFilter:["disabled","aria-disabled","aria-label","title","class"]
@@ -1431,10 +1438,15 @@ class WebViewBridgeService {
   }
   const probe = window.__myagentDomCompletionProbe;
   if (probe && probe.capture_request_id === requestId) {
+    if (probe.stable_timer) clearTimeout(probe.stable_timer);
     probe.node = null;
     probe.html = '';
     probe.text = '';
+    probe.stable_timer = null;
   }
+  const observer = window.__myagentDomCompletionObserver;
+  if (observer) observer.disconnect();
+  window.__myagentDomCompletionObserver = null;
   return true;
 })();
 ''');
