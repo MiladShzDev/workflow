@@ -925,6 +925,7 @@ class TaskRunner:
                     request_id,
                     type(exc).__name__,
                 )
+                request_terminalized = False
                 try:
                     request_terminalized = (
                         self.request_manager.update_status(request_id, "failed") is True
@@ -945,6 +946,16 @@ class TaskRunner:
                         if request_terminalized
                         else "computer_use_session_admission_terminalization_rejected"
                     )
+                try:
+                    current_state = self.request_manager.get(request_id) or {}
+                except Exception as state_exc:  # noqa: BLE001 - keep failed admission response bounded.
+                    self._logger.error(
+                        "COMPUTER_USE_SESSION_ADMISSION_REQUEST_LOOKUP_FAILED "
+                        "request_id=%s error_type=%s",
+                        request_id,
+                        type(state_exc).__name__,
+                    )
+                    current_state = {}
                 return {
                     "success": False,
                     "id": request_id,
@@ -953,7 +964,7 @@ class TaskRunner:
                     "request_terminalized": request_terminalized,
                     "message": "Computer Use Session could not be durably admitted",
                     "error": type(exc).__name__,
-                    "created_at": (self.request_manager.get(request_id) or {}).get(
+                    "created_at": current_state.get(
                         "created_at", datetime.now().isoformat(),
                     ),
                     "data": {},
