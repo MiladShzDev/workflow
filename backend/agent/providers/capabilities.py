@@ -1,5 +1,5 @@
-from collections.abc import Mapping
 from types import MappingProxyType
+from collections.abc import Mapping
 
 from agent.providers.models import ProviderDefinition, ProviderType
 
