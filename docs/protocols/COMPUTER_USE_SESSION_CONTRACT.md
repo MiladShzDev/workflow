@@ -1,3 +1,11 @@
+### CU-E clarification — validate the Operation ID before feedback proof reads (2026-12-01)
+
+Before reading Request state, looking up the owning Session or reading its event ledger, TaskRunner.resume_computer_use_feedback MUST require the supplied Operation ID to be exactly 32 lowercase hexadecimal characters, matching the Backend-generated immutable Operation identifier. Missing, malformed, uppercase or non-hex identifiers MUST return invalid_operation_id and MUST NOT trigger Request/Session reads, claim mutation, Worker registration or Provider continuation.
+
+Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Tests and static validation NOT RUN by explicit user instruction.
+
+---
+
 ### CU-E clarification — bind refused-dispatch cleanup to the exact feedback digest (2026-12-01)
 
 When RequestWorker reports a known pre-registration refusal, TaskRunner MAY clear the queued feedback claim only when both the exact Operation ID and the exact feedback_digest submitted to that Worker still match the durable Request claim. RequestStateManager MUST validate the lowercase 64-character SHA-256 digest and compare it under the admission/cancellation lock. A stale refusal with the same Operation ID but a different digest MUST leave the current claim untouched. This does not authorize replay after an ambiguous Worker-registration outcome; the existing at-most-once rule remains authoritative.
