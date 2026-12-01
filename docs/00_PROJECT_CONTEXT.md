@@ -541,3 +541,8 @@ Generic user requests no longer enter Provider-backed semantic classification. P
 ## 2026-12-01 — Per-wheel Diffusers structural security review (IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 Added a non-executing wheel structural review stage after the digest-bound Trust Decision. It verifies exact archive/audit/report bindings, nested wheel ZIP structure, METADATA/WHEEL identity and RECORD hashes/sizes; it surfaces native binaries, startup hooks, scripts and entry points and creates a P0/P1/P2 manual-review queue. This stage does not inspect source-code semantics or perform malware analysis. Every wheel remains pending human review; security approval, installability and Runtime activation remain false. Local validation and execution against the actual 49-wheel archive are pending. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md`.
+
+
+## 2026-12-01 — Offline validator CLI diagnostic visibility
+
+The developer reran the disposable offline install validator after the subprocess-output capture remediation. The CLI still printed only `offline_install_command_failed`, despite the validator constructing a bounded, path- and URL-redacted diagnostic. Root cause: the CLI's final exception filter accepted only a bare error token and discarded the optional diagnostic suffix. The CLI now preserves a bounded suffix only for `DiffusersOfflineInstallValidationError`; unexpected exception types remain generic. A regression test asserts the sanitized diagnostic reaches stderr. Focused test/Ruff/compileall/diff-check and the real wheelhouse validation must be rerun. No install PASS is claimed.
