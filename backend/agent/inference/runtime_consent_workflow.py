@@ -416,6 +416,8 @@ class RuntimeConsentIdentity:
         from agent.inference.diffusers_offline_bundle_contract import (
             DIFFUSERS_OFFLINE_ROOTS,
             DIFFUSERS_OFFLINE_TARGET,
+            MAX_OFFLINE_BUNDLE_TOTAL_BYTES,
+            MAX_OFFLINE_BUNDLE_WHEEL_BYTES,
         )
 
         if (
@@ -431,7 +433,9 @@ class RuntimeConsentIdentity:
             or not _DIGEST.fullmatch(candidate.archive_sha256)
             or isinstance(candidate.archive_size_bytes, bool)
             or not isinstance(candidate.archive_size_bytes, int)
-            or not 1 <= candidate.archive_size_bytes <= 2 * 1024**3
+            or not 1 <= candidate.archive_size_bytes <= (
+                MAX_OFFLINE_BUNDLE_TOTAL_BYTES + 16 * 1024 * 1024
+            )
         ):
             raise RuntimeConsentWorkflowError("diffusers_offline_candidate_invalid")
 
@@ -446,9 +450,10 @@ class RuntimeConsentIdentity:
                 or item[0] in packages
                 or not isinstance(item[1], str)
                 or not item[1]
+                or len(item[1]) > 128
                 or isinstance(item[2], bool)
                 or not isinstance(item[2], int)
-                or item[2] < 1
+                or not 1 <= item[2] <= MAX_OFFLINE_BUNDLE_WHEEL_BYTES
                 or not isinstance(item[3], str)
                 or not _DIGEST.fullmatch(item[3])
             ):
