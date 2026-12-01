@@ -6113,3 +6113,19 @@ Regression commit: `2cce58020086d7ad67fdb40ac7f46ff50f607b60`.
 
 Source commits: `581907f7b26f6380aeb5eead0e77a95ba5e1deef` (initial fence), `5ee2221c4b7e4354fe03a2cc593b9e4593e100ca` (final Worker guard classification correction).
 Regression commit: `466296c85d382005837bc7ae7619732647bdf456`.
+
+
+## ADR-080 amendment — exact built-in canonical JSON tree for digest-bound feedback (2026-12-01)
+
+**Decision:** Both persisted Operation-feedback validators MUST reject any feedback value that is not an exact built-in JSON tree before inspecting fields or comparing its digest. The tree is limited to exact built-in dictionaries, lists, strings, integers, floats, booleans and None; dictionary keys must be exact built-in strings. Cycles, non-JSON values, custom subclasses, depth greater than 32 and more than 4096 visited values fail closed. The top-level feedback projection must be an exact built-in dictionary. Canonical serialization continues to reject non-finite numbers.
+
+**Context:** CU-E already fences the outer Event Ledger, event, payload and feedback projection containers. However, the digest validator accepted generic Mapping/list subclasses within the feedback projection, including nested Action outcome objects. A digest over permissively serialized custom structures is not a deterministic built-in canonical JSON proof.
+
+**Rationale:** Feedback digest validation is part of durable authorization evidence. Every nested value must have deterministic built-in JSON semantics; custom accessors, iteration and scalar conversion must not execute while validating the proof.
+
+**Consequences:** Both Operation feedback and approval-rejection feedback are checked as bounded built-in JSON trees before schema access and SHA-256 recomputation. Malformed trees fail before Request claim/terminalization, Worker admission or Provider continuation. The feedback schema and at-most-once/uncertain-submission policy remain unchanged.
+
+**Status:** Source and regression committed directly on main; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: 1feeae643c3ef8b8dd78a396a26b36c1d7fb4b9b.
+Regression commits: 2c69c084fd3638c22b43c0bb84ad26ada310c213, 05ed42b2f0014b77626c048f2717a658697a8570, 4f244932888b89fc660e3f251900099682efbb00.
