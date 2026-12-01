@@ -17,7 +17,7 @@ Read next:
 - docs/protocols/REQUEST_LIFECYCLE.md — current local admission/response lifecycle
 - docs/history/VALIDATION_LOG.md — source scope and validation evidence
 
-Important: the generic WebView bridge remains text-oriented; image-only prompt instructions do not yet implement binary image/media capture or display. Backend tests, Ruff, formatting, compileall and live WebView/media E2E are NOT RUN. No PASS is claimed. Main source commit: b52227ae3ad68706dc20ae9447496157e8133ee7.
+Important: the generic WebView bridge remains text-oriented; image-only prompt instructions do not yet implement binary image/media capture or display. Backend tests, Ruff, formatting, compileall and live WebView/media E2E are NOT RUN. No PASS is claimed. Main source commit: 6ea29b881b61604fd934675207a38b1807117e7e.
 
 ---
 
