@@ -1,3 +1,13 @@
+### CU-E clarification — classify a claimed feedback continuation interrupted by restart (2026-11-30)
+
+When Request restart recovery encounters a queued Request with computer_use_enabled=true, computer_use_feedback_state=queued, a lowercase 32-character computer_use_feedback_operation_id, and a lowercase 64-character computer_use_feedback_digest, it MUST terminalize the Request as failed with reason computer_use_feedback_dispatch_interrupted. It MUST preserve the durable claim as evidence and MUST NOT replay the feedback continuation. This state represents an ambiguous process boundary: the claim was durable, but a persisted claim alone does not prove that RequestWorker accepted or completed a Provider turn.
+
+Malformed or incomplete claim metadata MUST NOT receive this specialized classification; it remains under the generic interrupted-Request recovery behavior. This is diagnostic specialization only and preserves bounded at-most-once/fail-closed semantics. It does not promise exactly-once execution or guaranteed delivery.
+
+Regression source: backend/tests/test_request_state_response_contract.py. Validation NOT RUN by explicit request.
+
+---
+
 ### CU-E clarification — atomic feedback claim admission and Worker registration (2026-11-30)
 
 For a pre-queued feedback continuation, RequestWorker MUST NOT validate the durable feedback claim with a standalone Request read and register its execution task afterward. RequestStateManager.run_computer_use_feedback_dispatch_admission() MUST validate the exact Request identity, status=queued, computer_use_enabled=true, feedback Operation ID, feedback digest and computer_use_feedback_state=queued, then invoke a synchronous bounded admission callback while holding the same lock used by Request cancellation. The callback may only create and register the local Worker task; it MUST NOT await, perform I/O, invoke a Provider, dispatch a Tool or execute an Action.
