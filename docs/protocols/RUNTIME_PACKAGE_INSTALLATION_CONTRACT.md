@@ -331,3 +331,11 @@ The developer reran the disposable offline install validator after the subproces
 ## 2026-12-01 — Offline validator Ruff import-order correction
 
 The developer reran the focused offline validator checks after the diagnostic-visibility fix. Pytest passed (8 tests). Ruff reported one I001 import-order issue in the new CLI diagnostic regression test; this commit separates the aliased `main` import into the Ruff-required import group. The user-reported compileall and `git diff --check` commands emitted no diagnostics. Ruff and the complete focused checks must be rerun after this formatting-only correction. The actual wheelhouse install has not yet been rerun and remains unverified.
+
+## Diffusers offline release bundle installation — Batch 3
+
+The managed installer now exposes `RuntimeManifestV2Installer.install_diffusers_offline_bundle()`. It accepts only the dedicated offline candidate plus the transferred archive path; it re-verifies the archive/candidate, checks the exact macOS arm64 / Metal / CPython 3.14 target, and uses the existing install lock, owned private staging, publication marker, atomic directory rename, Registry transaction and crash-recovery semantics.
+
+Before extracting wheel payloads, it requires a successful macOS Seatbelt preflight. All venv creation, pip installation, `pip check` and import/MPS probes run through the dedicated offline sandbox runner. The profile denies network operations, restricts reads to system/Python/staging roots, and limits writes to the private staging tree. Pip is given only the exact verified wheel paths with `--no-index --no-deps`; no resolver, PyPI acquisition or network fallback is used. Cancellation and timeout terminate the sandbox process group. The final Runtime record is inactive and uses the distinct `source_kind=offline_bundle`, persisting bundle fingerprint, archive SHA-256/size and Python version; it is not mislabeled as PyPI provenance.
+
+This implementation is source/test committed but local validation is pending. The known target-host `sandbox-exec` SIGABRT means real installation is still blocked until the sandbox preflight succeeds on the target Mac. Publisher identity, signature and human security review remain separate evidence; successful package installation would not establish those properties or prove model inference.
