@@ -4840,3 +4840,14 @@ Source: ae512d41170e4fda5f6d305692577a625814873f, 5fc9a661ac6bf41d97987b191011f9
 - Added two regression cases; tests and static validation were NOT RUN by explicit user instruction.
 
 Source commits: 5073eafbfedb34a787871ed287e2246606fc04ee, fb0e09f2488ff772cc3ae106817d3ff4ebf6d152. Regression commit: 8d2a10569fef8af9c2fd3bcd0fe2328755ee2a91. CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E isolate startup recovery candidates
+
+- Replaced whole-map deep-copy enumeration in `recover_interrupted_requests` with per-Request snapshots under the admission lock.
+- Invalid Request keys, non-dictionary states, key/state identity mismatches and ordinary copy failures are skipped independently with metadata-only diagnostics.
+- Revalidated exact live Request ID and observed status before persisting recovery terminalization.
+- Added a regression case proving an uncopyable/non-dictionary candidate does not block an independent interrupted Task-level Request.
+- Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commits: dfa0110e81d40de14c4700c922d0703c846530bb, f8815c2102aa057a546f1c12cfc9cdceedd5e342. Regression commit: 62e5fc23c3da3436c2c3551404217c4eb675c777.
