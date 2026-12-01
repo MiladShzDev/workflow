@@ -581,9 +581,21 @@ class RequestWorker:
                     )
                     return True
                 process_coro.close()
+                if already_queued:
+                    # Feedback continuations carry durable user/task context.
+                    # Never persist adapter exception text into the Request
+                    # response; it may contain sensitive implementation details.
+                    self._logger.error(
+                        "REQUEST_WORKER_FEEDBACK_TASK_REGISTRATION_FAILED request_id=%s error_type=%s",
+                        request_id,
+                        type(exc).__name__,
+                    )
+                    failure_reason = "Computer Use feedback continuation could not be queued"
+                else:
+                    failure_reason = f"Request execution task could not be created: {exc}"
                 self._record_submission_failure(
                     request_id,
-                    f"Request execution task could not be created: {exc}",
+                    failure_reason,
                     request_manager,
                 )
                 return False
