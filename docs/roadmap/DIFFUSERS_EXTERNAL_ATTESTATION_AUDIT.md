@@ -1,3 +1,13 @@
+## 2026-12-01 — Disposable Diffusers offline-install validation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Added backend/agent/inference/diffusers_offline_install_validation.py and CLI backend/scripts/validate_diffusers_offline_install.py. This is a validation-only path, not the managed Runtime installer. It binds the actual builder audit to the exact archive SHA-256/size and all wheel filenames, sizes, project/version identities and digests; checks the pinned four root versions; and extracts only the exact expected stored ZIP members.
+
+The tool creates a temporary CPython 3.14 venv with copied interpreter files and installs direct wheel paths using --no-index --no-deps --only-binary=:all:. It then runs pip check, exact distribution-version checks, Torch/Diffusers/Transformers/Accelerate imports, CogVideoXPipeline import, MPS built/available assertions, and a synthetic two-frame MP4 export smoke. Each subprocess runs through macOS sandbox-exec with deny-default and deny-network rules; writes are confined to the temporary validation root. If sandbox-exec is unavailable, the run fails closed. The temporary venv is removed on success or failure.
+
+Because installation/import executes wheel-controlled code, the CLI requires --acknowledge-unreviewed-wheel-execution. This is explicit operator acknowledgement only; it does not promote any Trust Decision, PEP 740 result, external attestation, human review status or security approval. The report always retains publisher_identity_verified=false, signed=false, security_approved=false, installable=false, and runtime_activation_eligible=false; it also records that no managed Registry write or Runtime activation occurred.
+
+Local pytest, Ruff, compileall, diff-check and execution against the actual 49-wheel archive are pending. Do not claim offline installation success until the developer reports the target-host command output. Even a successful disposable smoke does not complete human security review or authorize production Runtime activation.
+
 ## 2026-12-01 — Diffusers 49-wheel structural security review (LOCAL PASS; HUMAN REVIEW OPEN)
 
 The structural inspector now completes against the developer's real macOS ARM64 CPython 3.14 wheelhouse. It examined all 49 wheel archives without installing, importing or executing them. All nested archive structure, root distribution METADATA/WHEEL identity, platform tags and per-member RECORD checks passed.
