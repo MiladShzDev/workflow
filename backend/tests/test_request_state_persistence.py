@@ -191,6 +191,77 @@ class RequestStatePersistenceTests(unittest.TestCase):
         self.assertIn("OSError", output)
         self.assertNotIn("private completion persistence detail", output)
 
+    def test_live_recovery_snapshot_failure_does_not_abort_independent_requests(self):
+        manager = RequestStateManager()
+        broken_id = "live-recovery-snapshot-failure"
+        valid_id = "independent-recovery-request"
+        for request_id in (broken_id, valid_id):
+            manager.create(request_id, "provider-api", "Continue work")
+            self.assertTrue(manager.update_status(request_id, "queued"))
+            self.assertTrue(manager.update_status(request_id, "running"))
+
+        class UncopyableAfterEnumeration:
+            def __init__(self):
+                self.copy_count = 0
+
+            def __deepcopy__(self, memo):
+                self.copy_count += 1
+                if self.copy_count > 1:
+                    raise RuntimeError("private live Request payload")
+                return self
+
+        manager.requests[broken_id]["unavailable_payload"] = UncopyableAfterEnumeration()
+        with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
+            self.assertEqual(manager.recover_interrupted_requests(), 1)
+
+        self.assertEqual(manager.get(broken_id)["status"], "running")
+        self.assertEqual(manager.get(valid_id)["status"], "failed")
+        output = "\\n".join(captured.output)
+        self.assertIn("REQUEST_RECOVERY_LIVE_SNAPSHOT_COPY_FAILED", output)
+        self.assertIn(broken_id, output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private live Request payload", output)
+
+    def test_live_completion_recovery_snapshot_failure_preserves_request_and_continues(self):
+        manager = RequestStateManager()
+        broken_id = "live-completion-snapshot-failure"
+        valid_id = "independent-after-completion-snapshot-failure"
+        manager.create(
+            broken_id,
+            "provider-api",
+            "Complete approved work",
+            computer_use_enabled=True,
+        )
+        self.assertTrue(manager.update_status(broken_id, "queued"))
+        self.assertTrue(manager.update_status(broken_id, "running"))
+        manager.create(valid_id, "provider-api", "Continue ordinary work")
+        self.assertTrue(manager.update_status(valid_id, "queued"))
+        self.assertTrue(manager.update_status(valid_id, "running"))
+
+        class UncopyableAfterEnumeration:
+            def __init__(self):
+                self.copy_count = 0
+
+            def __deepcopy__(self, memo):
+                self.copy_count += 1
+                if self.copy_count > 1:
+                    raise RuntimeError("private completion Request payload")
+                return self
+
+        manager.requests[broken_id]["unavailable_payload"] = UncopyableAfterEnumeration()
+        manager._before_complete = Mock(return_value=True)
+        with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
+            self.assertEqual(manager.recover_interrupted_requests(), 1)
+
+        self.assertEqual(manager.get(broken_id)["status"], "running")
+        self.assertEqual(manager.get(valid_id)["status"], "failed")
+        manager._before_complete.assert_called_once_with(broken_id)
+        output = "\\n".join(captured.output)
+        self.assertIn("COMPUTER_USE_TASK_COMPLETION_RECOVERY_SNAPSHOT_FAILED", output)
+        self.assertIn(broken_id, output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private completion Request payload", output)
+
     def test_operation_action_admission_allows_cancellation_without_dropping_its_fence(self):
         with tempfile.TemporaryDirectory() as directory:
             manager = RequestStateManager(RequestStore(directory))
