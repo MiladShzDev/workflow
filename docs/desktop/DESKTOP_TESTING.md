@@ -5,8 +5,8 @@ Added request-correlated fresh assistant-node image capture in `webview_bridge_s
 After pulling `main`, run from `backend/`:
 
 ```bash
-python -m unittest tests.test_provider_output_ingress tests.test_chat_asset_api tests.test_chat_asset_manager tests.test_conversation_terminal_persistence tests.test_provider_bridge -v
-ruff check agent/inference/chat_asset_manager.py agent/inference/provider_output_ingress.py agent/execution/provider_bridge.py api/chat_assets.py api/task.py tests/test_provider_output_ingress.py tests/test_chat_asset_api.py tests/test_chat_asset_manager.py tests/test_conversation_terminal_persistence.py
+python -m unittest tests.test_provider_output_ingress tests.test_chat_asset_api tests.test_chat_asset_manager tests.test_conversation_terminal_persistence tests.test_provider_bridge tests.test_provider_bridge_dynamic_runtime tests.test_provider_bridge_cancellation -v
+ruff check agent/inference/chat_asset_manager.py agent/inference/provider_output_ingress.py agent/execution/provider_bridge.py api/chat_assets.py api/providers.py api/task.py tests/test_provider_output_ingress.py tests/test_chat_asset_api.py tests/test_chat_asset_manager.py tests/test_conversation_terminal_persistence.py
 python -m compileall -q agent/inference/chat_asset_manager.py agent/inference/provider_output_ingress.py agent/execution/provider_bridge.py api/chat_assets.py api/task.py tests/test_provider_output_ingress.py tests/test_chat_asset_api.py tests/test_chat_asset_manager.py tests/test_conversation_terminal_persistence.py
 git diff --check
 ```
