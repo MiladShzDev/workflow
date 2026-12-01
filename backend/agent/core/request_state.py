@@ -1663,13 +1663,19 @@ class RequestStateManager:
             pending = tuple(self._terminal_cleanup_pending)
         retried = 0
         for request_id in pending:
-            safe_request_id = (
-                request_id
-                if isinstance(request_id, str)
+            valid_request_id = (
+                type(request_id) is str
                 and request_id.strip()
                 and len(request_id) <= 256
-                else "invalid"
+                and all(ord(character) >= 32 for character in request_id)
             )
+            safe_request_id = request_id if valid_request_id else "invalid"
+            if not valid_request_id:
+                self._logger.error(
+                    "REQUEST_TERMINAL_CLEANUP_INVALID_KEY request_id=%s",
+                    safe_request_id,
+                )
+                continue
             with self._computer_use_admission_lock:
                 try:
                     state = self.requests.get(request_id)
@@ -1686,7 +1692,12 @@ class RequestStateManager:
                     embedded_request_id = state.get("request_id")
                     computer_use_enabled = state.get("computer_use_enabled")
                     terminal_status = state.get("status")
-                    if embedded_request_id != request_id:
+                    # Match the startup snapshot identity fence: never invoke
+                    # custom equality on an arbitrary object or str subclass.
+                    if (
+                        type(embedded_request_id) is not str
+                        or embedded_request_id != request_id
+                    ):
                         self._logger.error(
                             "REQUEST_TERMINAL_CLEANUP_IDENTITY_MISMATCH request_id=%s",
                             safe_request_id,
@@ -1760,7 +1771,8 @@ class RequestStateManager:
                         live_status = state.get("status")
                         computer_use_enabled = state.get("computer_use_enabled")
                         identity_or_state_mismatch = (
-                            live_request_id != request_id
+                            type(live_request_id) is not str
+                            or live_request_id != request_id
                             or live_status != snapshot_status
                             or computer_use_enabled is not True
                             or live_status not in self.TERMINAL_STATUSES
