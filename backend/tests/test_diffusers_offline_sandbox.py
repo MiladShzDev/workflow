@@ -78,6 +78,53 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
         self.assertIn("(subpath", command[2])
         self.assertIn(str(Path(sys.prefix).resolve()), command[2])
 
+    def test_run_rejects_non_python_executable_before_preflight(self):
+        with (
+            patch.object(DiffusersOfflineSandboxRunner, "preflight") as preflight,
+            patch(
+                "agent.inference.diffusers_offline_sandbox.subprocess.Popen"
+            ) as popen,
+            self.assertRaisesRegex(
+                DiffusersOfflineIsolationError,
+                "diffusers_offline_isolation_command_invalid",
+            ),
+        ):
+            DiffusersOfflineSandboxRunner.run(
+                ["/bin/sh", "-c", "true"],
+                stage_root=self.stage,
+                env={"PATH": "/usr/bin"},
+                timeout_seconds=5,
+            )
+        preflight.assert_not_called()
+        popen.assert_not_called()
+
+    def test_run_rejects_staging_interpreter_symlink_escape(self):
+        external = Path(self.temporary.name) / "external-python"
+        external.write_bytes(b"not-an-interpreter")
+        external.chmod(0o700)
+        venv_bin = self.stage / "venv" / "bin"
+        venv_bin.mkdir(parents=True)
+        interpreter = venv_bin / "python"
+        interpreter.symlink_to(external)
+        with (
+            patch.object(DiffusersOfflineSandboxRunner, "preflight") as preflight,
+            patch(
+                "agent.inference.diffusers_offline_sandbox.subprocess.Popen"
+            ) as popen,
+            self.assertRaisesRegex(
+                DiffusersOfflineIsolationError,
+                "diffusers_offline_isolation_command_invalid",
+            ),
+        ):
+            DiffusersOfflineSandboxRunner.run(
+                [str(interpreter), "-m", "pip", "check"],
+                stage_root=self.stage,
+                env={"PATH": "/usr/bin"},
+                timeout_seconds=5,
+            )
+        preflight.assert_not_called()
+        popen.assert_not_called()
+
     def test_run_does_not_start_payload_when_preflight_fails(self):
         with (
             patch.object(
@@ -96,7 +143,7 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
             ),
         ):
             DiffusersOfflineSandboxRunner.run(
-                ["/usr/bin/true"],
+                [sys.executable, "-c", "pass"],
                 stage_root=self.stage,
                 env={"PATH": "/usr/bin"},
                 timeout_seconds=5,
