@@ -2,6 +2,7 @@ import tempfile
 import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from unittest.mock import PropertyMock, patch
 
 from agent.inference.diffusers_offline_bundle_candidate import (
     DiffusersOfflineRuntimeCandidate,
@@ -508,7 +509,7 @@ class DiffusersOfflineConsentWorkflowTests(unittest.TestCase):
         reviewed = RuntimeConsentReview.from_diffusers_offline_candidate(candidate)
         identity = reviewed.identity
 
-        self.assertTrue(reviewed.approval_ready)
+        self.assertFalse(reviewed.approval_ready)
         self.assertEqual(identity.source_kind, "offline_bundle")
         self.assertEqual(identity.archive_sha256, candidate.archive_sha256)
         self.assertEqual(identity.archive_size_bytes, candidate.archive_size_bytes)
@@ -519,17 +520,43 @@ class DiffusersOfflineConsentWorkflowTests(unittest.TestCase):
         self.assertIsNone(reviewed.artifact_url)
         self.assertFalse(reviewed.review_metadata_complete)
 
+    def test_offline_approval_is_blocked_without_security_review(self):
+        reviewed = RuntimeConsentReview.from_diffusers_offline_candidate(
+            self.candidate()
+        )
+        with self.assertRaisesRegex(
+            RuntimeConsentWorkflowError,
+            "diffusers_offline_security_review_required",
+        ):
+            self.store.decide(
+                reviewed=reviewed,
+                current=reviewed,
+                submitted_identity=reviewed.identity,
+                action="approve",
+                now=self.now,
+            )
+        self.assertFalse(
+            (self.root / "runtime-security" / "runtime-consent-decisions.json").exists()
+        )
+
     def test_offline_approval_round_trips_and_is_single_use(self):
         reviewed = RuntimeConsentReview.from_diffusers_offline_candidate(
             self.candidate()
         )
-        decision = self.store.decide(
-            reviewed=reviewed,
-            current=reviewed,
-            submitted_identity=reviewed.identity,
-            action="approve",
-            now=self.now,
-        )
+        # Isolate durable journal semantics from the separate security gate.
+        with patch.object(
+            RuntimeConsentReview,
+            "approval_ready",
+            new_callable=PropertyMock,
+            return_value=True,
+        ):
+            decision = self.store.decide(
+                reviewed=reviewed,
+                current=reviewed,
+                submitted_identity=reviewed.identity,
+                action="approve",
+                now=self.now,
+            )
         loaded = self.store.get(decision.decision_id, now=self.now)
         self.assertEqual(loaded.identity, reviewed.identity)
         self.assertEqual(loaded.identity.to_document(), reviewed.identity.to_document())
