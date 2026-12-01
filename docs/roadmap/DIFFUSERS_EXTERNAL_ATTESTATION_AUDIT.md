@@ -1,3 +1,9 @@
+## 2026-12-01 — Offline validator import-order follow-up
+
+The developer's first local validation of the per-wheel SIGABRT isolation change reported 11 passing tests and one Ruff I001 finding in the test import block. That ordering was corrected in a test-only commit. Ruff and complete focused checks must be rerun before retrying the real wheelhouse. No install or security approval is implied.
+
+---
+
 ## 2026-12-01 — Offline-install SIGABRT investigation
 
 The developer's latest macOS validation attempt failed with subprocess status `-6` and no captured output. Since the previous validator executed all 49 wheels in one pip process, the failing stage could not be isolated. The validator now runs a sandboxed Python/pip startup preflight and installs one wheel per pip subprocess; each invocation is labeled with its wheel filename, and negative return codes are mapped to signal names. Python faulthandler and unbuffered output are enabled. The change is diagnostic only. Local tests/static checks and the real archive retry are pending; all wheel security reviews remain pending and no install/runtime approval is granted.
