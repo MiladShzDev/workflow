@@ -1,3 +1,9 @@
+## 2026-12-01 — ADR-080 CU-E atomic final Worker guard rejection terminalization (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Final feedback Worker Session-guard rejection now terminalizes the parent Request under the same Request admission/cancellation lock that validates the exact queued feedback claim. The durable feedback claim is preserved, stale claims are not terminalized by this path, and TaskRunner no longer performs a racy post-admission `set_response()`. Regression source covers atomic terminalization, claim preservation and stale-claim rejection. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — Diffusers P0 test fixture and lint correction
 
 Updated synthetic external-attestation policy fixtures to include the required per-package `policy_evidence` URLs. Corrected test import ordering and nested context-manager lint. This addresses the common policy-validation failure reported in the developer's focused test run; rerun of pytest/Ruff/compileall is pending. Commit: `f0018a6f6cffd5a2381f2dbf45dd48b12a24b260`.
