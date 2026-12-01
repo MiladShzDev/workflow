@@ -1,3 +1,24 @@
+## 2026-12-01 — Provider strict output-format contract (SOURCE + REGRESSION; NOT RUN)
+
+Scope:
+- Added a local, conservative output-contract resolver for explicit JSON-only and Python-source requests.
+- Added matching format instructions to the shared ProviderBridge prompt used by ordinary execution and response-only generation.
+- Added strict final-response validation: JSON parsing and Python AST parsing, with optional removal of one complete matching outer Markdown fence.
+- Invalid strict-format responses fail closed with `provider_output_contract_violation`.
+- Added regression source in `backend/tests/test_provider_output_contract.py`.
+- Text/document/translation formats other than JSON and Python remain prompt-enforced only; image output remains governed by ADR-127.
+
+Validation:
+- Tests: NOT RUN (explicit user instruction).
+- Ruff / compileall / formatting / static validation: NOT RUN.
+- Desktop Flutter / WebView / provider-host validation: NOT RUN.
+- Live provider E2E: NOT RUN.
+- Source inspection only; no PASS is claimed.
+
+Status: SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E startup recovery owner-binding fence (SOURCE + REGRESSION; NOT RUN)
 
 Scope:
