@@ -1437,3 +1437,16 @@ The developer supplied `ruff check --diff api/providers.py api/task.py` output. 
 **Evidence boundary:** These are developer-supplied local results and were not re-executed here. The test result is recorded as reported; the analyzer completed with info-level lint findings, not a clean analysis. No live macOS WebView/provider smoke, image capture/rendering, or integrated cancellation/correlation acceptance is claimed.
 
 **Status:** Desktop test gate reported PASS (772 tests as shown); Desktop analysis completed with 140 info findings. CPC-001 Batch 5 remains ACTIVE and MUST NOT be marked CLOSED until remaining Backend/local-model and live macOS acceptance gates have evidence.
+
+
+## 2026-12-01 — CPC-001 Batch 5 local-model non-regression gate defined (NOT RUN)
+
+**Main update:** Commit `992f8458900f892801fa3d6f03370278b128de09` adds an explicit developer-local acceptance selection to `docs/protocols/CLOUD_PROVIDER_COMPLETION_CONTRACT.md`, sourced from the existing Native Inference, GGUF, Desktop testing and UMRMP Batches 09–13 contracts.
+
+**Defined Backend selections:** direct llama.cpp/GGUF adapter, planning, metadata parser, foundation and generation tests; followed by Native Inference API, runtime compatibility, consent, adapter dispatch, Batch 09–13 acceptance, install-operation and activation lifecycle tests.
+
+**Defined Desktop selection:** Discovery Runtime, Native Inference tuning settings, Native Inference service and local Provider definition tests.
+
+**Safety/evidence boundary:** This is a test-plan/documentation update only. No local test command was executed by the assistant, and no PASS is claimed. The opt-in real-model E2E remains disabled unless its immutable model coordinates and executable are explicitly configured; it must not trigger an unintended large model download. A skipped opt-in E2E is not real-inference evidence.
+
+**Next action:** developer runs the exact commands now recorded in the CPC contract on the current `main` checkout and supplies the complete terminal output. Record that output separately before advancing to live macOS Provider acceptance. CPC-001 Batch 5 remains ACTIVE.
