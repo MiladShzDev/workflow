@@ -1413,5 +1413,38 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
 
 
 
+    async def test_worker_capability_failure_occurs_before_durable_feedback_claim(self):
+        self._prepare_dispatchable_feedback_context()
+        self.runner._coding_task_decomposer.decompose.side_effect = RuntimeError(
+            "private capability preparation detail",
+        )
+
+        with (
+            patch("agent.task_runner.assert_request_session_binding"),
+            patch("agent.task_runner.validate_operation_feedback"),
+            self.assertLogs("agent.task_runner", level="ERROR") as captured,
+        ):
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(
+            result,
+            {
+                "success": False,
+                "status": "feedback_worker_capability_unavailable",
+            },
+        )
+        output = "\\n".join(captured.output)
+        self.assertIn("COMPUTER_USE_FEEDBACK_WORKER_CAPABILITY_BUILD_FAILED", output)
+        self.assertIn(self.request_id, output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private capability preparation detail", output)
+        self.request_manager.run_computer_use_session_transition.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
+
+
 if __name__ == "__main__":
     unittest.main()
