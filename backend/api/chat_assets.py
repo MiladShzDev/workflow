@@ -14,7 +14,12 @@ from agent.inference.chat_asset_manager import (
 )
 from agent.inference.image_input import MAX_IMAGE_BYTES
 from agent.inference.managed_storage import ManagedInferenceStorageError
-from agent.inference.provider_output_ingress import ingest_provider_generated_media
+from agent.inference.provider_output_ingress import (
+    PROVIDER_PROFILE_IDS,
+    ingest_provider_generated_media,
+    is_explicit_image_generation_request,
+)
+from agent.providers.capabilities import has_capability
 from api.local_client_auth import require_local_desktop_client
 
 router = APIRouter(
@@ -181,6 +186,64 @@ def create_provider_generated_output(payload: dict, request: Request):
         "capture_generation": generation,
         "asset_ids": asset_ids,
     }
+
+
+@router.post("/provider-output/cleanup")
+def cleanup_provider_generated_output(payload: dict, request: Request):
+    """Discard one failed Desktop capture generation without touching saved assets."""
+    if not isinstance(payload, dict) or set(payload) != {
+        "provider_id", "request_id", "capture_generation"
+    }:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_PROVIDER_OUTPUT_CLEANUP"})
+    provider_id = payload.get("provider_id")
+    request_id = payload.get("request_id")
+    generation = payload.get("capture_generation")
+    profile_id = PROVIDER_PROFILE_IDS.get(provider_id) if isinstance(provider_id, str) else None
+    if (
+        profile_id is None
+        or not has_capability(profile_id, "image_generation")
+        or not isinstance(request_id, str)
+        or not request_id.strip()
+        or len(request_id) > 128
+        or isinstance(generation, bool)
+        or not isinstance(generation, int)
+        or generation < 1
+    ):
+        raise HTTPException(status_code=422, detail={"code": "INVALID_PROVIDER_OUTPUT_CLEANUP_METADATA"})
+
+    from core.agent_container import container
+    from api.conversations import store as conversation_store
+
+    state = container.request_manager.get(request_id)
+    if (
+        not isinstance(state, dict)
+        or state.get("request_id") != request_id
+        or state.get("provider") != provider_id
+        or not isinstance(state.get("conversation_id"), str)
+        or not is_explicit_image_generation_request(state.get("prompt"))
+    ):
+        raise HTTPException(status_code=404, detail={"code": "PROVIDER_OUTPUT_REQUEST_NOT_FOUND"})
+
+    conversation_id = state["conversation_id"]
+    transcript = conversation_store.get_transcript(conversation_id)
+    if isinstance(transcript, dict) and any(
+        message.get("request_id") == request_id
+        and message.get("role") == "assistant"
+        and isinstance(message.get("content"), str)
+        and "[MYAGENT_IMAGE_ASSET:" in message["content"]
+        for message in transcript.get("messages", [])
+        if isinstance(message, dict)
+    ):
+        return {"success": True, "cleared_count": 0, "published": True}
+
+    manager = _manager(request)
+    cleared = manager.clear_request(
+        request_id,
+        conversation_id,
+        purpose="generated",
+        capture_generation=generation,
+    )
+    return {"success": True, "cleared_count": cleared, "published": False}
 
 
 @router.get("/{asset_id}")
