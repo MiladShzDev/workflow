@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E startup recovery owner-binding fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Startup feedback recovery now checks the immutable Request/Session binding before reading the recovered Session event ledger. A mismatched or unreadable binding rejects only that Request with metadata-only diagnostics and skips both ledger inspection and central resume; subsequent Requests remain eligible for scanning. The central resume method still independently validates ownership, feedback digest and lifecycle.
+
+Commits: source `910706617bc034dfda80f7dd18721656af7e24f9`; regression `8afb4709b322a8f3d750b06e1ad91d7307ae4e43`. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E terminal Session guard adapter-failure hardening (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner's Request-locked feedback terminalization guard now catches every ordinary exception raised while re-reading and validating the exact Session snapshot. It emits only Request ID and exception type and returns a false guard result; Request terminalization and Operation-scope release do not occur when the durable Session cannot be revalidated. Regression source covers an unexpected adapter RuntimeError and confirms exception-detail suppression and no Worker submission.
