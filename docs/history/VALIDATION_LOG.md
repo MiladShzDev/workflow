@@ -1,3 +1,14 @@
+## 2026-12-01 — ADR-080 CU-E approval-rejection consent boundary in Provider continuation (NOT RUN)
+
+- Source: backend/agent/task_runner.py.
+- Regression source: backend/tests/test_task_runner_computer_use_feedback_recovery.py.
+- Change: the continuation prompt explicitly classifies approval rejection as a user consent decision, not execution failure, and prohibits re-proposing the rejected Operation or an equivalent effect without a distinct user approval.
+- Regression case: approval-rejection feedback is resumed only with the explicit non-reproposal instruction while preserving the existing Request/Session claim path.
+- Commands: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
+- Result: SOURCE + REGRESSION COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-126 fixed cloud profiles and output-only Provider requests (NOT RUN)
 
 - Scope: five built-in cloud WebView Providers only — chatgpt_web, claude_web, gemini_web, copilot_web, perplexity_web.
