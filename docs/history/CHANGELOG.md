@@ -1,3 +1,13 @@
+## 2026-11-30 — ADR-080 CU-E restart recovery live-state compare-and-persist fence
+
+- Changed interrupted Request recovery to enumerate a deep-copied, lock-consistent snapshot and revalidate the live lifecycle status under the same lock before persisting terminal failure.
+- Prevented stale restart recovery from overwriting a Request that transitioned after snapshot enumeration.
+- Kept terminal cleanup callbacks outside the critical section.
+- Added regression source for a transition between snapshot capture and recovery persistence.
+- Validation: NOT RUN by explicit instruction; no PASS claimed. CU-E remains PARTIAL.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E interrupted feedback-claim restart classification
 
 - Specialized Request restart recovery for a well-formed queued CU-E feedback claim, using computer_use_feedback_dispatch_interrupted as the failure reason.
