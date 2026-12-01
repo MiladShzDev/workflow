@@ -2,7 +2,7 @@
 
 Changed RequestStateManager.snapshot_requests to filter and deep-copy candidates independently under the Request admission lock. A single malformed/non-dictionary or uncopyable Request no longer prevents other independent Request snapshots from being enumerated. The affected record is skipped without mutation and only metadata is logged. Added a regression case for a failing per-record deepcopy.
 
-Source commit: `d7af1f734465c1515b1d250ad6492b2d09dbacf9`.
+Source commits: `d7af1f734465c1515b1d250ad6492b2d09dbacf9`, `70f7f2f90e5706ce980dd046baea2582b897f016` (bounded diagnostic identity).
 Regression commit: `7d2ffdd317e4029687a7b236b8b27323d4e35ef4`.
 Validation: NOT RUN by explicit user instruction; no PASS claimed.
 
