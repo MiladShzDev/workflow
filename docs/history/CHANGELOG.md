@@ -5306,3 +5306,11 @@ Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
 - Added regression source for nested custom Mapping/list/string values, cycles, excessive nesting and custom approval-feedback mappings.
 - Source: 1feeae643c3ef8b8dd78a396a26b36c1d7fb4b9b; regressions: 2c69c084fd3638c22b43c0bb84ad26ada310c213, 05ed42b2f0014b77626c048f2717a658697a8570, 4f244932888b89fc660e3f251900099682efbb00.
 - Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+## 2026-12-01 — Diffusers Batch 3 sandbox executable allowlist
+
+- Restricted offline sandbox payload execution to the exact host Python interpreter or a regular interpreter resolved inside private staging.
+- Rejected external/relative executables, staging interpreter symlink escapes and NUL-containing command arguments before preflight or process creation.
+- Added regression coverage for external shell and symlink-escape rejection.
+- Local pytest, Ruff, compileall and diff-check are pending; the target-host Seatbelt SIGABRT remains unresolved.
+- Source commit: `a6a3344fa05c65b73d1f4d643220b0f511482e1e`; test commit: `bb67c5b88a6bef6a672e354abcb137d1b6714530`.
