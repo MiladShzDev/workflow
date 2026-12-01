@@ -16,7 +16,6 @@ from typing import Literal
 _JSON_ONLY_PATTERNS = (
     re.compile(r"\b(?:json\s+only|only\s+json|only\s+valid\s+json|valid\s+json\s+only)\b", re.IGNORECASE),
     re.compile(r"\b(?:return|output|respond|provide|produce)\b.{0,48}\b(?:valid\s+)?json\b", re.IGNORECASE | re.DOTALL),
-    re.compile(r"\bjson\b.{0,24}\b(?:only|format)\b", re.IGNORECASE),
 )
 _PYTHON_SOURCE_PATTERNS = (
     re.compile(
@@ -31,6 +30,8 @@ _PYTHON_SOURCE_PATTERNS = (
     ),
     re.compile(r"\b(?:python\s+code|python\s+function|python\s+script|python\s+class)\s+only\b", re.IGNORECASE),
 )
+
+
 def _unique_json_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
     result: dict[str, object] = {}
     for key, value in pairs:
