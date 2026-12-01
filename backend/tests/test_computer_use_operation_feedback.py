@@ -65,6 +65,32 @@ class ApprovalRejectionFeedbackTests(unittest.TestCase):
                 operation_digest=self.operation["operation_digest"],
             )
 
+    def test_rejects_custom_mapping_feedback_before_field_access(self):
+        class UntrustedFeedback(dict):
+            def get(self, key, default=None):
+                raise AssertionError("custom feedback accessor executed")
+
+        feedback = build_approval_rejection_feedback(self.session, self.operation)
+        untrusted = UntrustedFeedback(feedback)
+        with self.assertRaises(OperationFeedbackError):
+            validate_approval_rejection_feedback(
+                untrusted,
+                session=self.session,
+                operation_id=self.operation["operation_id"],
+                operation_digest=self.operation["operation_digest"],
+            )
+
+    def test_rejects_nested_non_json_feedback_value(self):
+        feedback = build_approval_rejection_feedback(self.session, self.operation)
+        feedback["decision_at"] = object()
+        with self.assertRaises(OperationFeedbackError):
+            validate_approval_rejection_feedback(
+                feedback,
+                session=self.session,
+                operation_id=self.operation["operation_id"],
+                operation_digest=self.operation["operation_digest"],
+            )
+
     def test_does_not_confuse_rejection_with_execution_failure(self):
         operation = dict(self.operation)
         operation["status"] = "failed"
