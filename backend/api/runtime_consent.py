@@ -907,6 +907,17 @@ async def decide_runtime_candidate(
         "manifest_sequence": decision.identity.manifest_sequence,
         "manifest_sha256": decision.identity.manifest_sha256,
         "candidate_fingerprint": decision.identity.candidate_fingerprint,
+        "source_kind": decision.identity.source_kind,
+        **(
+            {
+                "bundle_fingerprint": decision.identity.bundle_fingerprint,
+                "archive_sha256": decision.identity.archive_sha256,
+                "archive_size_bytes": decision.identity.archive_size_bytes,
+                "python_version": decision.identity.python_version,
+            }
+            if decision.identity.source_kind == "offline_bundle"
+            else {}
+        ),
         "runtime_id": decision.identity.runtime_id,
         "version": decision.identity.version,
         "expires_at": decision.expires_at.isoformat(),
