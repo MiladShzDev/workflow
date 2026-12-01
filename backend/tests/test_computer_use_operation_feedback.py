@@ -80,6 +80,56 @@ class ApprovalRejectionFeedbackTests(unittest.TestCase):
                 operation_digest=self.operation["operation_digest"],
             )
 
+    def test_builder_rejects_custom_source_snapshot_containers(self):
+        class UntrustedDict(dict):
+            def get(self, key, default=None):
+                raise AssertionError("custom source accessor executed")
+
+        with self.assertRaises(OperationFeedbackError):
+            build_approval_rejection_feedback(
+                UntrustedDict(self.session),
+                self.operation,
+            )
+
+        with self.assertRaises(OperationFeedbackError):
+            build_approval_rejection_feedback(
+                self.session,
+                UntrustedDict(self.operation),
+            )
+
+    def test_validator_rejects_custom_session_and_identity_arguments(self):
+        class UntrustedDict(dict):
+            def get(self, key, default=None):
+                raise AssertionError("custom Session accessor executed")
+
+        class UntrustedString(str):
+            pass
+
+        feedback = build_approval_rejection_feedback(self.session, self.operation)
+        with self.assertRaises(OperationFeedbackError):
+            validate_approval_rejection_feedback(
+                feedback,
+                session=UntrustedDict(self.session),
+                operation_id=self.operation["operation_id"],
+                operation_digest=self.operation["operation_digest"],
+            )
+
+        with self.assertRaises(OperationFeedbackError):
+            validate_approval_rejection_feedback(
+                feedback,
+                session=self.session,
+                operation_id=UntrustedString(self.operation["operation_id"]),
+                operation_digest=self.operation["operation_digest"],
+            )
+
+        with self.assertRaises(OperationFeedbackError):
+            validate_approval_rejection_feedback(
+                feedback,
+                session=self.session,
+                operation_id=self.operation["operation_id"],
+                operation_digest=UntrustedString(self.operation["operation_digest"]),
+            )
+
     def test_rejects_nested_non_json_feedback_value(self):
         feedback = build_approval_rejection_feedback(self.session, self.operation)
         feedback["decision_at"] = object()
