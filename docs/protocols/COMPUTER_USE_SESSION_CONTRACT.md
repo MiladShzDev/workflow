@@ -1,3 +1,8 @@
+### CU-E clarification — feedback API wrappers must preserve metadata-only diagnostics
+
+When TaskRunner raises from an ambiguous CU-E feedback submission, API wrappers MUST log only Request ID, Operation ID and exception type. They MUST NOT use traceback/exception logging or serialize exception text. The wrapper may return the exception type as bounded error metadata while preserving the durable at-most-once feedback claim.
+---
+
 ### CU-E clarification — Request Operation scope remains bound until feedback claim commit
 
 For a live awaiting_computer_use parent Request with a durable, validated feedback-bearing OperationVerified, Reconciled, or ApprovalDecided(decision=rejected) event, no upstream API route or Operation terminal-verification helper may release computer_use_operation_id before TaskRunner admission. TaskRunner MUST own the single RequestStateManager transition that clears the exact Operation scope and persists the matching feedback Operation ID, digest, queued claim state and Request queued status in one Request-store save. This applies to both Operation terminal feedback and explicit approval rejection. Terminal/cancelled/expired Requests or terminal outcomes with no resumable feedback retain their existing cleanup path. If the durable feedback event cannot be inspected safely, keep the Request scope bound and fail closed.
