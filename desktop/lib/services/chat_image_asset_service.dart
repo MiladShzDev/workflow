@@ -253,6 +253,7 @@ class ChatImageAssetService {
       }
       final assetIds = (decoded['asset_ids'] as List).cast<String>();
       if (assetIds.length != generatedMedia.length ||
+          assetIds.toSet().length != assetIds.length ||
           assetIds.any((assetId) => !_assetIdPattern.hasMatch(assetId))) {
         throw StateError('Backend returned invalid Provider image asset references.');
       }
