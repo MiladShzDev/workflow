@@ -715,6 +715,47 @@ class RequestStatePersistenceTests(unittest.TestCase):
             self.assertIn("OSError", output)
             self.assertNotIn("private storage detail", output)
 
+    def test_uncertain_completion_persistence_is_not_downgraded_to_failure(self):
+        with tempfile.TemporaryDirectory() as directory:
+            class CompletionSaveFailureStore(RequestStore):
+                def __init__(self, storage_path):
+                    super().__init__(storage_path)
+                    self.fail_request_ids = set()
+
+                def save(self, request_id, state):
+                    if request_id in self.fail_request_ids:
+                        raise OSError("private completion storage detail")
+                    return super().save(request_id, state)
+
+            store = CompletionSaveFailureStore(directory)
+            manager = RequestStateManager(
+                store,
+                before_complete=lambda request_id: True,
+            )
+            manager.create(
+                "completion-persistence-uncertain",
+                "provider-api",
+                "Open Calculator",
+                computer_use_enabled=True,
+                conversation_id="c" * 32,
+                computer_use_provider_id="provider-api",
+                computer_use_model_id="model-api",
+                computer_use_provider_fingerprint="f" * 64,
+            )
+            self.assertTrue(manager.update_status("completion-persistence-uncertain", "queued"))
+            self.assertTrue(manager.update_status("completion-persistence-uncertain", "running"))
+            store.fail_request_ids.add("completion-persistence-uncertain")
+
+            with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
+                recovered = manager.recover_interrupted_requests()
+
+            self.assertEqual(recovered, 0)
+            state = manager.get("completion-persistence-uncertain")
+            self.assertEqual(state["status"], "running")
+            self.assertIsNone(state["response"])
+            self.assertIn("REQUEST_RECOVERY_PERSIST_FAILED", "\\n".join(captured.output))
+            self.assertNotIn("private completion storage detail", "\\n".join(captured.output))
+
     def test_startup_recovery_confirms_transition_when_save_raises_after_replace(self):
         with tempfile.TemporaryDirectory() as directory:
             class PostReplaceFailureStore(RequestStore):
