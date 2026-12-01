@@ -63,7 +63,7 @@ Implemented source intent:
 - preserve explicit Project planning and historical task-result rendering compatibility;
 - add regression coverage for cloud rejection, planning acceptance, and non-target compatibility.
 
-Acceptance remains pending until developer-local Flutter tests, Dart formatting/analyzer, and relevant macOS WebView smoke checks are reported. Source/test authoring is not a validation PASS.
+Developer-local focused Flutter tests are reported PASS (143 tests). A subsequent `flutter analyze` run completed with 140 `info` diagnostics and no reported `error` or `warning`; the earlier analyzer compile errors in `conversation_timeline.dart` were absent from the subsequent run. Dart formatting and relevant macOS WebView smoke checks remain unreported, so Batch 1 acceptance remains pending. Source/test authoring and partial validation are not full batch acceptance.
 
 ### Batch 2 — Strict Artifact Output Contract
 
