@@ -5749,3 +5749,16 @@ Regression source adds negative cases for empty, Coding-only and Research-only c
 **Consequences:** Generic requests no longer depend on Provider classifier confidence or classification retries. Response/action parsing and the ActionProtocol → ActionValidator → ActionExecutor security boundary remain in place. Local validation and live WebView E2E are required before acceptance.
 
 **Status:** IMPLEMENTED IN SOURCE / NOT LOCALLY VALIDATED.
+
+
+## ADR-080 amendment — fail closed when Session-admission failure cannot terminalize its Request (2026-12-01)
+
+**Decision:** If durable Task-level Session creation fails, TaskRunner MUST check the result of transitioning the owning Request to failed. A false result MUST be reported as computer_use_session_admission_terminalization_rejected; an ordinary exception MUST be reported as computer_use_session_admission_state_unavailable. The result MUST expose request_terminalized=false unless the Request transition returned true. Session-admission diagnostics MUST contain only Request ID and exception type; exception messages and tracebacks MUST NOT be logged.
+
+**Context:** The Session-creation exception path previously used logger.exception and ignored the boolean/exception outcome of RequestStateManager.update_status. This could disclose storage details and report a failed admission while the durable Request remained non-terminal.
+
+**Rationale:** A failure response is not evidence that the parent Request was durably terminalized. CU-E must preserve this distinction and must not continue to Worker admission when either Session creation or its compensating Request transition is uncertain.
+
+**Consequences:** The path now reports a stable unavailable/rejected state when Request terminalization cannot be confirmed and does not reach Worker submission. This does not create a cross-store transaction or repair a Session event that may have been fsynced before a later snapshot-write failure.
+
+**Status:** Source and regression code committed on main; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
