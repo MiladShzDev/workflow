@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-E startup recovery ledger validation and safe diagnostics
+
+- Startup recovery rejects malformed event-ledger containers/entries before selecting a continuation candidate.
+- Recovery error logging is metadata-only: Request ID and exception type, without exception messages or tracebacks.
+- Added regression source for malformed ledger rejection and sensitive exception-message suppression.
+- Validation: NOT RUN by explicit request; no PASS claimed. CU-E remains PARTIAL.
+---
+
 ## 2026-11-30 — ADR-080 CU-E unreadable feedback-ledger fail-closed handling
 
 - Added a stable fail-closed result for Session event-ledger read errors or invalid top-level ledger shapes.
