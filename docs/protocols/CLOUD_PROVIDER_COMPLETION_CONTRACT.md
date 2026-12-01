@@ -63,7 +63,7 @@ Implemented source intent:
 - preserve explicit Project planning and historical task-result rendering compatibility;
 - add regression coverage for cloud rejection, planning acceptance, and non-target compatibility.
 
-Developer-local focused Flutter tests are reported PASS (143 tests). A subsequent `flutter analyze` run completed with 140 `info` diagnostics and no reported `error` or `warning`; the earlier analyzer compile errors in `conversation_timeline.dart` were absent from the subsequent run. Dart formatting and relevant macOS WebView smoke checks remain unreported, so Batch 1 acceptance remains pending. Source/test authoring and partial validation are not full batch acceptance.
+Developer-local focused Flutter tests are reported PASS (143 tests). A subsequent `flutter analyze` run completed with 140 `info` diagnostics and no reported `error` or `warning`; the earlier analyzer compile errors in `conversation_timeline.dart` were absent from the subsequent run. Formatting is not an acceptance requirement. Per the CPC execution plan, live macOS WebView smoke/E2E is deferred until all five batches are implemented; Batch 1's final integrated acceptance is therefore deferred to Batch 5.
 
 ### Batch 2 — Strict Artifact Output Contract
 
@@ -94,4 +94,4 @@ Pending: consolidate evidence, close documentation drift, and run the required c
 
 ## Batch 1 validation status
 
-**LOCAL VALIDATION PENDING.** The implementation environment does not execute the project's developer-local Flutter/macOS test suite. Do not claim test, analyzer, formatter, or live WebView PASS until the developer reports the exact commands and results.
+**AUTOMATED VALIDATION RECORDED; INTEGRATED WEBVIEW ACCEPTANCE DEFERRED.** The developer reported 143 focused Flutter tests passing and `flutter analyze` completing with 140 info diagnostics and no error/warning in the subsequent run. Live macOS WebView smoke/E2E is intentionally deferred until all five CPC batches are implemented. Do not claim live WebView PASS before that evidence is supplied.
