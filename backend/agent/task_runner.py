@@ -194,23 +194,33 @@ class TaskRunner:
             assert_request_session_binding(state, session)
             request_deadline = parse_utc(state.get("deadline_at"), "request_deadline_at")
             session_deadline = parse_utc(session.get("deadline_at"), "deadline_at")
+            binding_and_lifecycle_valid = not (
+                session.get("status") not in {"feedback", "active", "expired"}
+                or session.get("active_operation_id") is not None
+                or session.get("active_iteration_id") is not None
+                or session.get("active_provider_interaction_id") is not None
+                or session.get("active_tool_call_id") is not None
+                or session.get("cancellation_state") != "not_cancelled"
+                or state.get("computer_use_execution_admitted") is True
+                or state.get("provider") != session.get("provider_id")
+                or state.get("computer_use_provider_id") != session.get("provider_id")
+                or state.get("computer_use_model_id") != session.get("model_id")
+                or state.get("computer_use_provider_fingerprint") != session.get("provider_fingerprint")
+                or state.get("conversation_id") != session.get("conversation_id")
+                or state.get("computer_use_operation_id") not in (None, operation_id)
+            )
         except (TypeError, ValueError):
             return {"success": False, "status": "request_session_binding_or_deadline_invalid"}
-        if (
-            session.get("status") not in {"feedback", "active", "expired"}
-            or session.get("active_operation_id") is not None
-            or session.get("active_iteration_id") is not None
-            or session.get("active_provider_interaction_id") is not None
-            or session.get("active_tool_call_id") is not None
-            or session.get("cancellation_state") != "not_cancelled"
-            or state.get("computer_use_execution_admitted") is True
-            or state.get("provider") != session.get("provider_id")
-            or state.get("computer_use_provider_id") != session.get("provider_id")
-            or state.get("computer_use_model_id") != session.get("model_id")
-            or state.get("computer_use_provider_fingerprint") != session.get("provider_fingerprint")
-            or state.get("conversation_id") != session.get("conversation_id")
-            or state.get("computer_use_operation_id") not in (None, operation_id)
-        ):
+        except Exception as exc:  # noqa: BLE001 - fail closed on unreadable Request/Session proof fields.
+            # A structurally dictionary-like snapshot may still fail while its
+            # lifecycle/binding fields are read. Do not proceed to the event ledger.
+            self._logger.error(
+                "COMPUTER_USE_FEEDBACK_BINDING_SNAPSHOT_READ_FAILED request_id=%s error_type=%s",
+                request_id,
+                type(exc).__name__,
+            )
+            return {"success": False, "status": "feedback_binding_or_lifecycle_unavailable"}
+        if not binding_and_lifecycle_valid:
             return {"success": False, "status": "feedback_binding_or_lifecycle_mismatch"}
 
         try:
