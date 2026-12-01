@@ -1,0 +1,44 @@
+{
+  "schema": "myagent.diffusers-security-review-policy.v1",
+  "description": "Triage policy only. It classifies review effort and static inspection surfaces; it does not assert that a package is safe or approved.",
+  "human_review_required": true,
+  "automatic_approval": false,
+  "classification": {
+    "core_runtime": [
+      "torch",
+      "accelerate",
+      "diffusers",
+      "transformers",
+      "safetensors"
+    ],
+    "installer_tooling": [
+      "setuptools"
+    ]
+  },
+  "inspection_limits": {
+    "max_members": 100000,
+    "max_member_bytes": 2147483648,
+    "max_uncompressed_bytes": 8589934592,
+    "max_compression_ratio": 1000
+  },
+  "required_checks": {
+    "P0": [
+      "Verify exact upstream release tag/commit and official release channel for this wheel version.",
+      "Review the exact wheel build workflow, signer identity, hosted-runner policy and artifact-digest binding; record gaps explicitly.",
+      "Review source changes and release-specific build inputs; inspect native libraries, dynamic dependencies and platform constraints.",
+      "Review install-time/startup hooks, entry points, bundled scripts, licenses and transitive runtime behavior.",
+      "Obtain an independent human security review; provenance alone is not code-safety approval."
+    ],
+    "P1": [
+      "Review exact upstream release and source-to-wheel build provenance; distinguish absent evidence from failed verification.",
+      "Statically review native binaries, linked libraries, architecture and build toolchain where present.",
+      "Review .pth/startup hooks, sitecustomize modules, bundled scripts and entry points where present.",
+      "Review package source, dependency behavior, licenses and known security advisories before any installation."
+    ],
+    "P2": [
+      "Review exact upstream release/source identity and available publisher/build provenance.",
+      "Review Python modules, package metadata, dependencies, licenses and any executable entry points.",
+      "Record provenance absence as an evidence gap, not as evidence of maliciousness."
+    ]
+  }
+}
