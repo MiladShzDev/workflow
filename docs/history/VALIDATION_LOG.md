@@ -652,6 +652,7 @@ The developer reran the focused offline validator checks after the diagnostic-vi
 
 **Implementation:** Startup recovery now recognizes fully bound Task-level Computer Use Requests left in `created` state, revalidates the live Request under the admission lock, persists `failed` with reason `computer_use_session_admission_interrupted`, and invokes the existing terminal callback. Ordinary Requests and local-chat created Requests without the Task-level binding remain unchanged. The terminal callback uses the existing Request/Session reconciliation protocol, including the active-Operation uncertainty fence.
 
+**Evidence:** Source commits `5073eafbfedb34a787871ed287e2246606fc04ee`, `fb0e09f2488ff772cc3ae106817d3ff4ebf6d152`; regression commit `8d2a10569fef8af9c2fd3bcd0fe2328755ee2a91`.
 **Regression source:** Two cases added for interrupted Task-level admission and non-Task created Request preservation.
 **Command:** NOT RUN (explicit user instruction).
 **Result:** NOT RUN.
