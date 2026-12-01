@@ -1,3 +1,11 @@
+### CU-E clarification — Request proof lookup failures fail closed (2026-12-01)
+
+In TaskRunner.resume_computer_use_feedback, an ordinary Exception raised while reading/deep-copying the parent Request state MUST return the stable status request_state_unavailable. Diagnostics MUST contain only Request ID and exception type. The path MUST NOT read the owning Session snapshot or event ledger, mutate/release the Request Operation scope, terminalize the Request, persist a feedback claim, register a Worker task, or submit Provider work. Process-control BaseExceptions are not normalized.
+
+Regression source: backend/tests/test_task_runner_computer_use_feedback_recovery.py. Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E validate identity before clearing a refused feedback claim (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 RequestStateManager.clear_computer_use_feedback_preparation now validates Request ID as a non-empty string and Operation ID as exactly 32 lowercase hexadecimal characters before entering the admission lock or performing dictionary lookup. It also confirms the stored Request ID matches the lookup key. Invalid identities return False without mutating or persisting Request state. This closes the lower-level cleanup API boundary independently of TaskRunner's earlier input validation and keeps stale/refused-dispatch cleanup bound to the exact Operation ID + feedback digest tuple.
