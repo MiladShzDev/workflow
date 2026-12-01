@@ -79,6 +79,59 @@ class ChatAssetApiTests(unittest.TestCase):
         self.assertEqual(metadata["purpose"], "generated")
         self.assertEqual(metadata["capture_generation"], 9)
 
+    def test_provider_output_ingress_accepts_each_image_capable_cloud_provider_id(self):
+        providers = (
+            "chatgpt", "gemini", "copilot", "perplexity",
+            "chatgpt_web", "gemini_web", "copilot_web", "perplexity_web",
+        )
+        states = {}
+        for index, provider_id in enumerate(providers, start=1):
+            request_id = f"provider-output-{provider_id}"
+            states[request_id] = {
+                "request_id": request_id,
+                "provider": provider_id,
+                "prompt": "Create an image of a red fox",
+                "status": "running",
+                "conversation_id": f"{index:032x}",
+                "computer_use_enabled": False,
+            }
+        request_manager = SimpleNamespace(
+            get=lambda request_id: dict(states[request_id])
+            if request_id in states else None
+        )
+        with patch(
+            "core.agent_container.container",
+            SimpleNamespace(request_manager=request_manager),
+        ):
+            for index, provider_id in enumerate(providers, start=1):
+                request_id = f"provider-output-{provider_id}"
+                response = self.client.post(
+                    "/api/v1/chat-assets/provider-output",
+                    headers=self.headers,
+                    json={
+                        "provider_id": provider_id,
+                        "request_id": request_id,
+                        "capture_generation": index,
+                        "generated_media": [{
+                            "media_type": "image/png",
+                            "image_base64": base64.b64encode(_PNG).decode("ascii"),
+                        }],
+                    },
+                )
+                self.assertEqual(response.status_code, 201, response.text)
+                result = response.json()
+                self.assertEqual(result["provider_id"], provider_id)
+                self.assertEqual(result["request_id"], request_id)
+                self.assertEqual(result["capture_generation"], index)
+                self.assertEqual(len(result["asset_ids"]), 1)
+                metadata = self.manager.get_metadata(
+                    result["asset_ids"][0],
+                    request_id=request_id,
+                    conversation_id=states[request_id]["conversation_id"],
+                )
+                self.assertEqual(metadata["purpose"], "generated")
+                self.assertEqual(metadata["capture_generation"], index)
+
     def test_provider_output_cleanup_removes_only_the_failed_capture_generation(self):
         request_id = "provider-output-cleanup"
         conversation_id = "d" * 32
