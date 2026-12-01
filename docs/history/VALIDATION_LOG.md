@@ -1020,3 +1020,13 @@ flutter test test/services/webview_bridge_service_test.dart test/chat_image_asse
 **Observed result:** `00:01 +55: All tests passed!` This run includes the all-five-provider short/canonical ID matrix added in `2fa262442e78e4eeb7e9a604b8fa19b856bde137`. The test matrix confirms execution/planning admission, rejection of retired/unknown interaction kinds, and exact request-ID correlation for all five cloud WebView Providers.
 
 **Scope:** PASS for the two named focused Flutter test files (55 tests total). This is not a claim of provider-specific live DOM compatibility, real provider-page image-byte capture, integrated Desktop/Backend E2E, or live macOS WebView acceptance. Those remain deferred to final integrated acceptance.
+
+## 2026-12-01 — Diffusers Batch 3 Managed Offline Runtime Installer integration (VALIDATION PENDING)
+
+**Scope:** `backend/agent/inference/runtime_manifest_v2_installer.py`, `backend/agent/inference/runtime_registry.py`, `backend/agent/inference/diffusers_offline_sandbox.py`, and focused installer/sandbox/Registry tests.
+
+**Implementation:** Added the transferred-archive installation entry point to the existing managed installer. It revalidates the candidate and archive, opens the archive with no-follow semantics and verifies its digest again, streams only manifest-declared wheel members into private owned staging and rechecks each wheel digest. Venv creation, explicit `pip install --no-index --no-deps`, `pip check` and exact-version/import/MPS probes run only through the network-denying sandbox runner. Publication remains inactive and uses the existing ownership marker, fsync, atomic rename and Registry transaction. Registry `offline_bundle` provenance binds bundle fingerprint, archive digest/size and CPython 3.14 separately from PyPI records.
+
+**Regression coverage authored:** candidate drift fails before Runtime storage creation; sandbox preflight failure occurs before archive extraction or payload process creation and leaves the Registry empty; offline Registry provenance round-trips and rejects invalid/cross-source identity.
+
+**Validation:** NOT RUN locally. Required commands are the focused pytest modules, targeted Ruff, targeted compileall and repository-root `git diff --check`. The previously observed target-host `sandbox-exec` SIGABRT remains a known live-install blocker. No installation PASS is claimed.
