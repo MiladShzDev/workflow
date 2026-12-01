@@ -4507,3 +4507,10 @@ Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
 Added `test_cancellation_before_preflight_cleans_staging_and_preserves_active_runtime` in `backend/tests/test_diffusers_offline_runtime_installer.py`. It seeds an existing active offline-bundle Runtime, cancels at the first staging checkpoint, and asserts that sandbox preflight/payload process launch do not occur, the Registry remains unchanged, and owned staging is cleaned. Commit: `224e6440e2b0b933e6d907d4e4d693ba125d16ee`.
 
 Validation has not been run after this addition. The prior 77-test PASS predates this regression. macOS Seatbelt preflight remains blocked with SIGABRT (-6); real install and package execution remain blocked. Do not bypass network denial or use an unsandboxed fallback.
+
+
+## 2026-12-01 — Diffusers Batch 3 cancellation cleanup regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `test_cancellation_before_preflight_cleans_staging_and_preserves_active_runtime` in `backend/tests/test_diffusers_offline_runtime_installer.py`. It seeds an existing active offline-bundle Runtime, cancels at the first staging checkpoint, and asserts that sandbox preflight/payload process launch do not occur, the Registry remains unchanged, and owned staging is cleaned. Commit: `224e6440e2b0b933e6d907d4e4d693ba125d16ee`.
+
+Validation has not been run after this addition. The prior 77-test PASS predates this regression. macOS Seatbelt preflight remains blocked with SIGABRT (-6); real install and package execution remain blocked. Do not bypass network denial or use an unsandboxed fallback.
