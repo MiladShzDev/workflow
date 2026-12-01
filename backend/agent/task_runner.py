@@ -350,7 +350,6 @@ class TaskRunner:
         # the earlier durable feedback validation and dispatch admission.
         def admit_feedback_claim(current_request_state):
             current_session = store.get(session["session_id"])
-            now = utc_now()
             if (
                 not isinstance(current_session, dict)
                 or current_session.get("session_id") != session.get("session_id")
@@ -466,6 +465,7 @@ class TaskRunner:
                 )
                 return False
 
+            now = utc_now()
             if (
                 not isinstance(current_session, dict)
                 or current_session.get("session_id") != session.get("session_id")
