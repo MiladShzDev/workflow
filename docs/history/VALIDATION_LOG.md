@@ -1,3 +1,19 @@
+## 2026-12-01 — Provider strict-format execution regression follow-up
+
+Developer-local evidence received before the fixture correction:
+
+- `pytest -q tests/test_provider_output_contract.py`: 14 passed.
+- `pytest -q tests/test_provider_bridge.py`: 28 passed, 1 failed. The failing test requested Python source, but the shared MockProvider fixture returned its unrelated `create file test.txt` response; ProviderBridge correctly rejected that non-Python output with `provider_output_contract_violation`.
+- `pytest -q tests/test_provider_output_ingress.py`: 13 passed.
+- `pytest -q tests/test_provider_capabilities.py tests/test_capability_profile_registry.py tests/test_provider_tool_capability_profile_resolver.py tests/test_provider_tool_capabilities.py`: 34 passed, 22 subtests passed.
+- Targeted Ruff initially reported two import-format findings; developer ran `ruff check --fix`, then the same targeted Ruff check reported `All checks passed!`.
+
+Follow-up committed to `main`: the execution mock now returns valid Python for the explicit Python-source prompt, and a negative execution regression asserts malformed Python fails closed. Ruff import formatting was synchronized in the repository.
+
+Validation status: **FOLLOW-UP RETEST PENDING**. The pre-fix failure remains recorded as FAIL; none of the above results is represented as post-fix evidence. The authoring environment did not execute local tests. Re-run the focused ProviderBridge test, the output-contract tests and targeted Ruff on the updated local checkout before acceptance.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E exact-digest feedback-claim refusal cleanup
 
 A refused pre-queued Worker submission may release only the exact durable feedback claim whose Operation ID and feedback digest were submitted. A stale refusal carrying the same Operation ID but a different digest can no longer clear a newer claim. RequestStateManager validates the supplied SHA-256 digest and compares it under the admission lock; TaskRunner passes the digest from the validated feedback projection. Regression source verifies that a mismatched digest preserves the queued claim and the exact digest clears it after a known refusal.
