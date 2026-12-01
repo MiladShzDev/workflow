@@ -56,6 +56,10 @@ These are curated service-level declarations, not a promise that every account, 
 
 The profile deliberately excludes voice, video generation, code execution, and any feature not confirmed as a stable Web-app capability in the cited product references. These profiles must be updated in code when official product capabilities materially change; no live capability probe is performed at request time.
 
+### Capability ID normalization
+
+The routing API accepts the hyphenated taxonomy forms and normalizes them to the code-owned specialization IDs. Current aliases include: code-generation → coding; image-generation → image_generation; image-editing → image_editing; vision/image-input → image_understanding; file-analysis → file_analysis; web-browsing → search; deep-research → research; data-analysis → data_analysis; and the matching code-review, repository-analysis, fact-checking, web-analysis, document-creation and ui-design forms.
+
 ## Evidence semantics
 
 - **Declared** — represented by bundled/provider-definition metadata. This is a service capability declaration and may depend on plan, model, region, account, or feature flags.
