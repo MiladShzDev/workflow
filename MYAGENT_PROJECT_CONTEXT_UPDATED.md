@@ -1,3 +1,13 @@
+## 2026-12-01 — ADR-080 CU-E preserve Request after uncertain Session completion recovery (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+When the durable Session completion callback raises an ordinary exception, its commit outcome is treated as indeterminate rather than as a confirmed refusal. RequestStateManager now leaves that Request unchanged and continues recovering independent candidates. This prevents a possibly completed Session from being paired with an interrupted Request failure. Diagnostics remain limited to Request ID and exception type.
+
+Source: `backend/agent/core/request_state.py`.
+Regression: `backend/tests/test_request_state_persistence.py`.
+Validation: NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS is claimed.
+
+---
+
 ## 2026-12-01 — CPC-001 Batch 2 Strict Artifact Output Contract (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
 Implemented deterministic CSV/XML artifact resolution and validation for the five bundled cloud WebView Providers only. CSV parsing is strict and requires rectangular rows; XML must be well formed and cannot contain DOCTYPE/ENTITY declarations. Matching outer format fences are normalized; malformed content, mismatched fences and surrounding prose fail closed. Provider identity is threaded through execution and response-only prompt/validation paths. Cloud strict artifacts suppress parser-derived Action proposals. The existing JSON/Python contract remains, and non-cloud providers retain their previous text/JSON/Python behavior. No local-model inference, routing, runtime, adapter or output path was changed.
