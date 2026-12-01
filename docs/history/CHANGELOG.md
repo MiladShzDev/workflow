@@ -4950,3 +4950,14 @@ The developer-reported focused Flutter test run completed successfully (`All tes
 - Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
 
 Source commit: ba172a672e94eaa42a502cd7c862413a1d31275d. Regression commits: f7ff7548648aff0b1137ad2260216ef21c637260, 44d3df65c69baf15dd77eda369a6d326e3238c18.
+
+## 2026-12-01 — Diffusers Batch 3 read-only offline bundle verification
+
+- Added a bounded ZIP verification boundary for transferred Diffusers offline release bundles.
+- Requires a caller-supplied detached archive SHA-256; validates archive file identity/size, exact unique member inventory, member path/type constraints, manifest contract/fingerprint, lock bytes, wheel sizes/digests and ZIP CRC.
+- Performs no extraction, pip invocation, package import, virtualenv creation, Registry publication or Runtime activation.
+- Returns verified archive/manifest identity only; installability remains false. Integrity hashes do not establish publisher identity or security approval.
+- Added focused tests for success, wrong archive digest, duplicate/unexpected members and corrupt wheel bytes.
+- Local pytest/Ruff/compileall/diff-check are pending; no validation PASS is claimed. Existing package execution remains blocked until a supported macOS isolation boundary is available.
+
+Source commit: `303ffa08414c85e905811fae84961d58edc7c39b`. Test commit: `193109c31dfa36e19f8b4c1d3731c03c0d95f9e6`.
