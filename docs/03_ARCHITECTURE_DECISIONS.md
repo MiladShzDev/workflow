@@ -1,3 +1,20 @@
+## ADR-080 amendment — isolate terminal cleanup retry candidates (2026-12-01)
+
+**Decision:** `RequestStateManager.retry_terminal_cleanup` MUST re-read each pending Request under the Request admission/cancellation lock and require a dictionary state whose embedded Request ID matches the pending key and whose Computer Use enablement and terminal lifecycle status remain eligible. The cleanup callback MUST receive an isolated deep copy, and all Session-store/cross-store I/O MUST remain outside the Request lock. An ordinary exception while copying one candidate MUST be logged with metadata-only diagnostics, leave that candidate pending, and MUST NOT prevent cleanup retries for independent Requests. Missing or no-longer-eligible Requests may be removed from the pending set; malformed or identity-mismatched live state remains pending for later repair/retry.
+
+**Context:** The existing retry sweep copied a pending terminal Request without per-candidate exception isolation. One uncopyable in-memory value could abort the sweep before independent terminal Requests were reconciled.
+
+**Rationale:** Terminal cleanup is best-effort cross-store reconciliation after the Request lifecycle is already durable. A damaged candidate must not block unrelated cleanup, and an unreadable candidate must not be mistaken for a completed cleanup.
+
+**Consequences:** Retry remains idempotent and does not replay Provider continuations, Tool Calls or Actions. The pending set remains in-process state; this amendment does not create cross-store atomicity or guarantee cleanup across process loss.
+
+**Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `e6d21d0dcac4561dd998aab1efcc4f325103dbe3`.
+Regression commit: `eb035fda66871af04815205bc29b7cd4820e9a62`.
+
+---
+
 ## ADR-080 amendment — isolate malformed Request snapshots during feedback recovery (2026-12-01)
 
 **Decision:** `RequestStateManager.snapshot_requests` MUST filter and deep-copy candidate Request records independently while holding the existing admission/cancellation lock. A non-dictionary state or an ordinary exception while copying one candidate MUST be logged with metadata-only diagnostics and skipped; it MUST NOT abort enumeration of other independent Requests. A skipped record remains unchanged and is not eligible for recovery in that pass. Process-control BaseExceptions are not caught.
