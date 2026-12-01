@@ -1,3 +1,10 @@
+## 2026-12-01 — ADR-080 CU-E defer upstream Operation-scope release until feedback claim (SOURCE; VALIDATION NOT RUN)
+
+Removed the ApprovalDecided(rejected) route's separate Request-scope release and taught OperationTerminalVerificationUseCase to retain the Request scope when the exact durable OperationVerified/Reconciled feedback event is present for a live, idle feedback Session. TaskRunner now owns the atomic scope-release + digest-bound feedback-claim save for both terminal Operation feedback and approval rejection. Terminal/non-resumable cleanup remains unchanged.
+
+Source commits: 1cda45413de5bc94aaa3425db45d3eca1d8f13f3, d22bdbea5c802553b14145124d30bc4b4025395b. Tests and static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E atomic Operation-scope release + feedback claim (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 The validated CU-E feedback admission transition now clears the matching Request Operation scope and persists the exact digest-bound queued feedback claim in one Request-store save. This replaces two independently persisted mutations that could leave scope released without a durable claim if the second save failed. Regression source covers the single-save success case and confirms a reported save failure leaves the in-memory Request unchanged; the durable file is an atomic old-or-new snapshot, never a partial scope/claim combination. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
