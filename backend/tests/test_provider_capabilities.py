@@ -51,6 +51,7 @@ class ProviderCapabilitySourceOfTruthTests(unittest.TestCase):
             [
                 "chatgpt_web",
                 "claude_web",
+                "gemini_web",
                 "copilot_web",
             ],
         )
