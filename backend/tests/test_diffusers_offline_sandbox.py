@@ -29,6 +29,30 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
         self.assertNotIn("(allow file-read*)", profile)
         self.assertNotIn("(allow network", profile)
 
+    def test_profile_allows_minimal_macos_loader_reads_and_executable_mapping(self):
+        profile = _profile(self.stage, include_host_python=True)
+
+        self.assertIn('(literal "/")', profile)
+        self.assertIn('(subpath "/etc")', profile)
+        self.assertIn('(subpath "/private/etc")', profile)
+        self.assertIn('(subpath "/private/var/db")', profile)
+        self.assertIn("(allow file-map-executable", profile)
+        for root in (
+            "/Library/Apple/System/Library/Frameworks",
+            "/Library/Apple/System/Library/PrivateFrameworks",
+            "/System/Library/Frameworks",
+            "/System/Library/PrivateFrameworks",
+            "/System/Library/SubFrameworks",
+            "/usr/lib",
+        ):
+            self.assertIn(f'(subpath "{root}")', profile)
+
+        # The diagnostic profile's broad root-read exception is not allowed
+        # in production; only the root vnode itself may be inspected.
+        self.assertNotIn('(subpath "/")', profile)
+        self.assertIn("(deny network*)", profile)
+        self.assertIn(f'(allow file-write* (subpath "{self.stage}")', profile)
+
     def test_preflight_rejects_non_private_stage(self):
         self.stage.chmod(0o755)
         with self.assertRaisesRegex(
