@@ -1,3 +1,20 @@
+
+## ADR-080 amendment — exact built-in event-ledger proof before CU-E feedback selection (2026-12-01)
+
+**Decision:** The central feedback-resume path and startup feedback recovery MUST accept only exact built-in ledger containers: an exact `list` of exact `dict` events, each with an exact built-in string event type and exact built-in dictionary payload. Candidate Operation IDs and event-specific status/decision/digest fields MUST be exact built-in strings before comparison. Matching feedback projections MUST be exact built-in dictionaries, and feedback outcome MUST be `None` or an exact built-in string before comparison.
+
+**Context:** The existing complete-ledger pass rejected non-dictionary entries, but used `isinstance` and accepted custom list/dict subclasses. Event selection also compared payload values before proving their exact built-in types. Startup recovery repeated the same permissive container checks.
+
+**Rationale:** Durable feedback is authorization evidence. A custom container/accessor or equality implementation must not participate in proof selection, and a valid suffix must not mask malformed history.
+
+**Consequences:** Malformed containers reject the whole central ledger before selection. Malformed matching event fields fail closed before claim, terminalization, Worker registration or Provider continuation. Startup recovery counts malformed candidates as rejected and continues independent candidates. Digest validation, atomic scope-release/claim, Session revision compare-and-claim, final Worker admission and uncertain-submission claim preservation remain unchanged.
+
+**Status:** Source and regression committed directly on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commits: `1e1e00564a9bdc44737c1c0f8bfce8cbe6b29efb`, `f56185ec2ad0a1dc78895ac8ca029fa5ca25da47`, `95bc6df3282cb3613f709120abd9a1f9144ce627`, `8fe22f8751c14766c3631044da53cf0eecf97d6d`.
+Regression commits: `72d1478ae02892c52774b7e56483dfd083ff6d0a`, `01b1ecc3c7d76f4f7e24e62c40aeb9910ecac3a3`.
+
+---
 ## ADR-080 amendment — exact identity at the feedback-resume entry boundary (2026-12-01)
 
 **Decision:** `TaskRunner.resume_computer_use_feedback` MUST accept only exact built-in `str` Request and Operation identifiers. The initial stored Request snapshot MUST expose exact built-in string Request ID and lifecycle status, and its optional Operation-scope identifier MUST be either `None` or an exact built-in string before any equality comparison.
