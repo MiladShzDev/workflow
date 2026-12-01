@@ -22,7 +22,7 @@ Normalized all ordinary SessionStore.list_events exceptions in the central feedb
 
 ## 2026-12-01 — Diffusers per-wheel Trust Decision evaluator
 
-Added a review-only per-wheel trust decision evaluator that binds PEP 740 and P0 GitHub/SLSA evidence to the exact wheelhouse archive, builder audit, wheel filename/size/SHA-256, reviewed PyPI publisher allowlist and reviewed external policy. Positive PEP results must match the allowlisted expected repository. Extended both evidence producers to emit input hashes and per-wheel identity fields. Legacy unbound reports are rejected. No global publisher identity, signing, installability or Runtime activation is granted. Focused developer-local validation and regenerated evidence reports are pending.
+Added a review-only per-wheel trust decision evaluator that binds PEP 740 and P0 GitHub/SLSA evidence to the exact wheelhouse archive, builder audit, wheel filename/size/SHA-256, reviewed PyPI publisher allowlist and reviewed external policy. Positive PEP results must match the allowlisted expected repository. External P0 results also require exact policy-evidence matching, approved signer/workflow constraints, verifier exit code zero and a valid verification-output digest. Extended both evidence producers to emit input hashes and per-wheel identity fields. Legacy unbound reports are rejected. No global publisher identity, signing, installability or Runtime activation is granted. Focused developer-local validation and regenerated evidence reports are pending.
 ---
 
 ## 2026-12-01 — ADR-080 CU-E atomic final Worker guard rejection terminalization (SOURCE + REGRESSION; VALIDATION NOT RUN)
