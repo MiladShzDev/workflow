@@ -21,7 +21,7 @@ class CapabilityProfileRegistryTests(unittest.TestCase):
             )
             expected = {
                 "chatgpt_web": {"coding", "reasoning", "image_generation", "text-generation"},
-                "claude_web": {"coding", "reasoning", "image_understanding", "text-generation"},
+                "claude_web": {"coding", "reasoning", "search", "image_understanding", "text-generation"},
                 "gemini_web": {"coding", "reasoning", "image_generation", "text-generation"},
                 "copilot_web": {"coding", "image_understanding", "image_generation", "text-generation"},
                 "perplexity_web": {"search", "research", "fact_checking", "text-generation"},
