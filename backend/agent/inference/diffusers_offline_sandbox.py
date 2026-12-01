@@ -20,6 +20,16 @@ from pathlib import Path
 class DiffusersOfflineIsolationError(RuntimeError):
     """The required no-network package-execution boundary is unavailable."""
 
+    def __init__(self, reason: str, *, returncode: int | None = None) -> None:
+        super().__init__(reason)
+        self.reason = reason
+        self.returncode = returncode
+        self.signal_name = (
+            signal.Signals(-returncode).name
+            if isinstance(returncode, int) and returncode < 0
+            else None
+        )
+
 
 _SANDBOX_EXEC = Path("/usr/bin/sandbox-exec")
 _TRUE = Path("/usr/bin/true")
@@ -95,7 +105,14 @@ class DiffusersOfflineSandboxRunner:
             )
         try:
             completed = subprocess.run(
-                [str(_SANDBOX_EXEC), "-p", _profile(stage), str(_TRUE)],
+                [
+                    str(_SANDBOX_EXEC),
+                    "-p",
+                    # Preflight the exact read policy used for package commands;
+                    # a weaker profile would not validate the real execution boundary.
+                    _profile(stage, include_host_python=True),
+                    str(_TRUE),
+                ],
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
@@ -110,8 +127,11 @@ class DiffusersOfflineSandboxRunner:
                 "diffusers_offline_isolation_preflight_failed"
             ) from exc
         if completed.returncode != 0:
+            # Preserve a stable public reason while exposing bounded process
+            # metadata to callers/tests (e.g. SIGABRT on unsupported hosts).
             raise DiffusersOfflineIsolationError(
-                "diffusers_offline_isolation_preflight_failed"
+                "diffusers_offline_isolation_preflight_failed",
+                returncode=completed.returncode,
             )
 
     @classmethod

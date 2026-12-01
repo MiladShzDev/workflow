@@ -36,7 +36,7 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
         ):
             DiffusersOfflineSandboxRunner.preflight(self.stage)
 
-    def test_preflight_fails_closed_when_seatbelt_returns_nonzero(self):
+    def test_preflight_fails_closed_and_exposes_signal_diagnostic(self):
         with (
             patch("sys.platform", "darwin"),
             patch("agent.inference.diffusers_offline_sandbox._SANDBOX_EXEC") as sandbox,
@@ -52,8 +52,30 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
             with self.assertRaisesRegex(
                 DiffusersOfflineIsolationError,
                 "diffusers_offline_isolation_preflight_failed",
-            ):
+            ) as raised:
                 DiffusersOfflineSandboxRunner.preflight(self.stage)
+
+        self.assertEqual(raised.exception.returncode, -6)
+        self.assertEqual(raised.exception.signal_name, "SIGABRT")
+
+    def test_preflight_uses_the_same_python_read_policy_as_payload_commands(self):
+        with (
+            patch("sys.platform", "darwin"),
+            patch("agent.inference.diffusers_offline_sandbox._SANDBOX_EXEC") as sandbox,
+            patch("agent.inference.diffusers_offline_sandbox._TRUE") as true,
+            patch("agent.inference.diffusers_offline_sandbox.os.access", return_value=True),
+            patch(
+                "agent.inference.diffusers_offline_sandbox.subprocess.run",
+                return_value=CompletedProcess([], 0),
+            ) as run,
+        ):
+            sandbox.is_file.return_value = True
+            true.is_file.return_value = True
+            DiffusersOfflineSandboxRunner.preflight(self.stage)
+
+        command = run.call_args.args[0]
+        self.assertIn("(subpath", command[2])
+        self.assertIn(str(Path(__import__("sys").prefix).resolve()), command[2])
 
     def test_run_does_not_start_payload_when_preflight_fails(self):
         with (
