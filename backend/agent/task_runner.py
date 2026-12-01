@@ -920,15 +920,37 @@ class TaskRunner:
             try:
                 self._create_task_computer_use_session(request_id)
             except Exception as exc:
-                self._logger.exception(
-                    "Computer Use Session admission failed request_id=%s", request_id,
+                self._logger.error(
+                    "COMPUTER_USE_SESSION_ADMISSION_FAILED request_id=%s error_type=%s",
+                    request_id,
+                    type(exc).__name__,
                 )
-                self.request_manager.update_status(request_id, "failed")
+                try:
+                    request_terminalized = (
+                        self.request_manager.update_status(request_id, "failed") is True
+                    )
+                except Exception as terminalization_exc:  # noqa: BLE001 - normalize durable Request transition failures.
+                    self._logger.error(
+                        "COMPUTER_USE_SESSION_ADMISSION_REQUEST_TERMINALIZATION_FAILED "
+                        "request_id=%s error_type=%s",
+                        request_id,
+                        type(terminalization_exc).__name__,
+                    )
+                    terminalization_status = (
+                        "computer_use_session_admission_state_unavailable"
+                    )
+                else:
+                    terminalization_status = (
+                        "failed"
+                        if request_terminalized
+                        else "computer_use_session_admission_terminalization_rejected"
+                    )
                 return {
                     "success": False,
                     "id": request_id,
                     "task": task,
-                    "status": "failed",
+                    "status": terminalization_status,
+                    "request_terminalized": request_terminalized,
                     "message": "Computer Use Session could not be durably admitted",
                     "error": type(exc).__name__,
                     "created_at": (self.request_manager.get(request_id) or {}).get(
