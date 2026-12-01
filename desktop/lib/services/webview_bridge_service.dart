@@ -809,6 +809,7 @@ class WebViewBridgeService {
   } catch (_) {}
   const domObserver = new MutationObserver(observeAssistant);
   window.__myagentDomCompletionObserver = domObserver;
+  window.__myagentDomCompletionObserverRequestId = ${jsonEncode(requestId)};
   try { domObserver.observe(document.documentElement || document.body, {
     childList:true, subtree:true, characterData:true, attributes:true,
     attributeFilter:["disabled","aria-disabled","aria-label","title","class"]
@@ -1490,9 +1491,12 @@ class WebViewBridgeService {
     probe.text = '';
     probe.stable_timer = null;
   }
-  const observer = window.__myagentDomCompletionObserver;
-  if (observer) observer.disconnect();
-  window.__myagentDomCompletionObserver = null;
+  if (window.__myagentDomCompletionObserverRequestId === requestId) {
+    const observer = window.__myagentDomCompletionObserver;
+    if (observer) observer.disconnect();
+    window.__myagentDomCompletionObserver = null;
+    window.__myagentDomCompletionObserverRequestId = null;
+  }
   return true;
 })();
 ''');
