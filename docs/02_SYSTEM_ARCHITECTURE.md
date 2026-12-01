@@ -656,7 +656,7 @@ The user-provided local output for `python -m unittest discover -s tests -v` fro
 Ordinary CHAT/QUESTION responses are provider-owned content and must be carried to the user-facing renderer without whitespace normalization or MYAGENT/DIL-specific rewriting. The renderer may convert Markdown for presentation and must sanitize active HTML, but the response string itself remains unchanged; unsafe active content is not executed. PROJECT responses remain on the dedicated project parsing/materialization contract. Desktop changes and regression tests have been authored for this boundary; local Flutter validation and live macOS E2E are pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 
-### Semantic-admission conversation isolation (2026-10-20)
+### Historical: Semantic-admission conversation isolation (superseded by CPC-001)
 
 For ChatGPT-backed flows, a `semantic_admission` interaction marks the provider session as requiring a clean conversation before the next user-facing `chat` or `question`. The bridge clicks a visible New Chat control and verifies a composer is available before sending the user prompt. If it cannot establish the new conversation, it fails closed with `fresh_conversation_unavailable` rather than risking an answer contaminated by the internal classification turn. This is a UI-dependent safeguard; live macOS E2E validation is required. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
