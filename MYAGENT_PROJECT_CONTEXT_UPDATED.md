@@ -1,3 +1,9 @@
+## 2026-12-01 — Diffusers offline validator diagnostic follow-up (SOURCE + REGRESSION COMMITTED; RETEST PENDING)
+
+The developer's second real wheelhouse attempt still emitted only the generic offline_install_command_failed token. The validator now reports a nonzero sandbox subprocess exit status even when its output log is empty, and the CLI preserves bounded diagnostics for both validator errors and unexpected ordinary exceptions while redacting local paths and URLs. Added regression coverage for unexpected-exception sanitization. Focused tests, Ruff, compileall, diff-check and the actual wheelhouse retry remain pending; no installation PASS is claimed.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E validate Request ID before feedback proof reads (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner.resume_computer_use_feedback now rejects a missing, non-string, whitespace-only or over-256-character Request ID before RequestStateManager or SessionStore access. This prevents malformed/unhashable identifiers from reaching dictionary-backed Request lookup or adapter calls. The accepted bound matches the existing Task-level Computer Use Request registration contract. Regression source verifies invalid inputs produce invalid_request_id with no Request/Session reads, claim mutation or Worker submission.
