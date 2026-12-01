@@ -53,6 +53,39 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         self.assertEqual(recovered["computer_use_feedback_operation_id"], "a" * 32)
         self.assertEqual(recovered["computer_use_feedback_digest"], "d" * 64)
 
+    def test_restart_recovery_does_not_overwrite_request_transition_after_snapshot(self):
+        manager = RequestStateManager()
+        request_id = "request-restart-snapshot-transition"
+        manager.create(
+            request_id,
+            "provider-a",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="conversation-a",
+            computer_use_provider_id="provider-a",
+            computer_use_model_id="model-a",
+            computer_use_provider_fingerprint="f" * 64,
+        )
+        self.assertTrue(manager.update_status(request_id, "queued"))
+        self.assertTrue(manager.update_status(request_id, "running"))
+
+        def transition_after_snapshot(candidate_id, expected_status):
+            self.assertEqual(candidate_id, request_id)
+            self.assertEqual(expected_status, "running")
+            self.assertTrue(manager.update_status(request_id, "awaiting_computer_use"))
+            return False
+
+        with patch.object(
+            manager,
+            "_recover_durable_computer_use_completion",
+            side_effect=transition_after_snapshot,
+        ):
+            self.assertEqual(manager.recover_interrupted_requests(), 0)
+
+        current = manager.get(request_id)
+        self.assertEqual(current["status"], "awaiting_computer_use")
+        self.assertIsNone(current["response"])
+
     def test_response_completed_rejection_code_identifies_missing_result(self):
         response = {
             "success": True,
