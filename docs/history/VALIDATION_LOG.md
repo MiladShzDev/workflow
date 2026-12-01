@@ -1310,3 +1310,24 @@ Both commands were run by the developer on the local macOS Desktop checkout and 
 **Commands:** No pytest/unittest, Ruff, formatter, compileall, type/static checks or runtime/Provider/Tool/Action operations were executed, by explicit user instruction.
 
 **Result:** NOT RUN. No PASS is claimed. Source commit `070a1e1c564a7b9aef3e1bb7285c8e56c0c71ca3`; regression commit `2cce58020086d7ad67fdb40ac7f46ff50f607b60`. CU-E remains PARTIAL.
+
+## 2026-12-01 — CPC-001 Batch 5 Backend regression rerun (FAIL; FIX COMMITTED; RETEST PENDING)
+
+**Developer-reported command:** the nine-module `python -m unittest` selection covering Provider output ingress, Chat asset API/manager, terminal conversation persistence, ProviderBridge execution/dynamic runtime/cancellation, strict Provider output contract and Provider capability profiles.
+
+**Observed result:** **121 tests run; 2 failures.** Both failures are in `tests.test_provider_output_ingress`:
+- `test_response_bridge_fails_closed_when_image_only_media_is_missing`
+- `test_response_bridge_returns_typed_image_only_artifact_without_provider_prose`
+
+Both failures were caused by process-global dynamic Provider runtime configuration taking precedence over the patched legacy/static Provider lookup. The first consequently returned `Provider not connected`; the second returned unsuccessful. Inspection of `ProviderBridge._resolve_provider` confirms that a configured runtime definition registry takes precedence over the legacy `get_provider` lookup. The tests now explicitly isolate `_runtime_provider_manager` and `_runtime_definition_registry` to `None` while exercising the legacy adapter path.
+
+**Developer-reported static validation:** Ruff reported two remaining `I001` findings in `backend/api/providers.py` and `backend/api/task.py`. Import ordering was corrected in both files. `compileall` and `git diff --check` completed without diagnostics in the supplied terminal transcript.
+
+**Follow-up commits on `main`:**
+- Regression isolation: `36e7b99488856fdcbe4defe746895ac4321e4137`
+- Provider API import ordering: `6b03a9ff89a794565d5f61b0f1fb595d3161639a`
+- Task API import ordering: `e6dba9972b39034987e6ceaf01469b4f79d5fd6b`
+
+**Retest required:** rerun the exact nine-module unittest command and the exact Ruff command against the updated `main` checkout. The current 121-test run remains FAIL; no PASS is claimed for the corrected revision yet. The transcript also contains three `REQUEST_TERMINAL_RESOURCE_CLEANUP_FAILED` RuntimeError diagnostics and many reconciliation identity/state mismatch diagnostics; these are retained as follow-up observability signals, not reclassified as additional unittest failures.
+
+**Status:** CPC-001 Batch 5 ACTIVE; Backend regression acceptance pending corrected-revision local evidence.
