@@ -1,3 +1,9 @@
+## 2026-12-01 — Offline-install SIGABRT investigation
+
+The developer's latest macOS validation attempt failed with subprocess status `-6` and no captured output. Since the previous validator executed all 49 wheels in one pip process, the failing stage could not be isolated. The validator now runs a sandboxed Python/pip startup preflight and installs one wheel per pip subprocess; each invocation is labeled with its wheel filename, and negative return codes are mapped to signal names. Python faulthandler and unbuffered output are enabled. The change is diagnostic only. Local tests/static checks and the real archive retry are pending; all wheel security reviews remain pending and no install/runtime approval is granted.
+
+---
+
 ## 2026-12-01 — CLI exception-boundary lint correction (RETEST PENDING)
 
 The developer reported 9 focused tests passing (one unrelated AnyIO/Pytest deprecation warning) and Ruff identifying BLE001 at the outer CLI exception boundary. That boundary intentionally sanitizes unexpected failures for command-line output; the single catch now carries a narrow BLE001 suppression and rationale. Targeted lint/compile/diff checks and actual offline wheelhouse validation remain pending.
