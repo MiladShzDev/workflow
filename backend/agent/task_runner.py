@@ -247,10 +247,16 @@ class TaskRunner:
             )
             return {"success": False, "status": "feedback_event_ledger_unavailable"}
         if (
-            not isinstance(session_events, list)
-            or any(not isinstance(event, dict) for event in session_events)
+            type(session_events) is not list
+            or any(
+                type(event) is not dict
+                or type(event.get("event_type")) is not str
+                or type(event.get("payload")) is not dict
+                for event in session_events
+            )
         ):
-            # Validate the complete ledger before selecting a matching event.
+            # Validate every event and payload before selecting any feedback.
+            # Exact built-in containers keep custom accessors/equality out of proof.
             # A valid tail event must not hide malformed earlier durable history.
             self._logger.error(
                 "COMPUTER_USE_FEEDBACK_EVENT_LEDGER_INVALID request_id=%s",
@@ -261,22 +267,32 @@ class TaskRunner:
         feedback_event = None
         try:
             for event in reversed(session_events):
-                payload = event.get("payload")
-                if not isinstance(payload, dict) or payload.get("operation_id") != operation_id:
+                event_type = event["event_type"]
+                payload = event["payload"]
+                candidate_operation_id = payload.get("operation_id")
+                if (
+                    candidate_operation_id is not None
+                    and type(candidate_operation_id) is not str
+                ):
+                    raise TypeError("Feedback event Operation identity must be a built-in string")
+                if candidate_operation_id != operation_id:
                     continue
-                if (
-                    event.get("event_type") in {"OperationVerified", "Reconciled"}
-                    and isinstance(payload.get("feedback"), dict)
-                ):
+
+                feedback = payload.get("feedback")
+                if event_type in {"OperationVerified", "Reconciled"}:
+                    if type(feedback) is not dict:
+                        raise TypeError("Verified feedback event projection must be a built-in dictionary")
                     feedback_event = event
                     break
-                if (
-                    event.get("event_type") == "ApprovalDecided"
-                    and payload.get("decision") == "rejected"
-                    and isinstance(payload.get("feedback"), dict)
-                ):
-                    feedback_event = event
-                    break
+                if event_type == "ApprovalDecided":
+                    decision = payload.get("decision")
+                    if decision is not None and type(decision) is not str:
+                        raise TypeError("Approval decision must be a built-in string")
+                    if decision == "rejected":
+                        if type(feedback) is not dict:
+                            raise TypeError("Rejected approval feedback must be a built-in dictionary")
+                        feedback_event = event
+                        break
         except Exception as exc:  # noqa: BLE001 - isolate unreadable durable event entries.
             # A dict-shaped event or payload can still fail during field access.
             # Treat it as an unavailable proof ledger and never claim feedback.
@@ -857,8 +873,13 @@ class TaskRunner:
                     continue
                 events = store.list_events(session["session_id"])
                 if (
-                    not isinstance(events, list)
-                    or any(not isinstance(event, dict) for event in events)
+                    type(events) is not list
+                    or any(
+                        type(event) is not dict
+                        or type(event.get("event_type")) is not str
+                        or type(event.get("payload")) is not dict
+                        for event in events
+                    )
                 ):
                     self._logger.error(
                         "COMPUTER_USE_FEEDBACK_RECOVERY_EVENT_LEDGER_INVALID request_id=%s",
@@ -869,21 +890,35 @@ class TaskRunner:
 
                 feedback_event = None
                 for event in reversed(events):
-                    payload = event.get("payload")
+                    event_type = event["event_type"]
+                    payload = event["payload"]
+                    candidate_operation_id = payload.get("operation_id")
                     if (
-                        event.get("event_type") in {"OperationVerified", "Reconciled"}
-                        and isinstance(payload, dict)
-                        and isinstance(payload.get("operation_id"), str)
-                        and isinstance(payload.get("feedback"), dict)
-                    ) or (
-                        event.get("event_type") == "ApprovalDecided"
-                        and isinstance(payload, dict)
-                        and payload.get("decision") == "rejected"
-                        and isinstance(payload.get("operation_id"), str)
-                        and isinstance(payload.get("feedback"), dict)
+                        candidate_operation_id is not None
+                        and type(candidate_operation_id) is not str
                     ):
+                        feedback_event = None
+                        break
+                    if type(candidate_operation_id) is not str:
+                        continue
+                    feedback = payload.get("feedback")
+                    if event_type in {"OperationVerified", "Reconciled"}:
+                        if type(feedback) is not dict:
+                            feedback_event = None
+                            break
                         feedback_event = event
                         break
+                    if event_type == "ApprovalDecided":
+                        decision = payload.get("decision")
+                        if decision is not None and type(decision) is not str:
+                            feedback_event = None
+                            break
+                        if decision == "rejected":
+                            if type(feedback) is not dict:
+                                feedback_event = None
+                                break
+                            feedback_event = event
+                            break
                 if feedback_event is None:
                     continue
 
