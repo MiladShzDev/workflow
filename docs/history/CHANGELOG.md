@@ -91,6 +91,19 @@ Regression commit: `1a67c046afcbf690b753c8d6136eecfdf9094ee4`.
 
 ---
 
+## 2026-12-01 — CPC-001 Batch 4 source-level WebView capture preflight
+
+- Centralized image-capable cloud Provider host mapping and exact/subdomain host validation; lookalike hosts and Claude are rejected.
+- Added `request_id` to the WebView capture metadata and fail-closed validation against the active bridge Request ID, positive capture generation and 1–4 image bound.
+- Added Desktop transfer regressions for all four image-capable Providers across short and canonical IDs, plus mismatched Provider/Request/generation responses.
+- This is source-level preflight only. Provider-specific live DOM selector compatibility, real WebView extraction, all-five-provider smoke paths and image rendering in the same Chat remain deferred; no live E2E PASS is claimed.
+
+Source commit: `45f1affa45900d1e3d719e392138d6f1f132a35d`.
+Regression commits: `86d8aad29d879f1bae5202e2933173ca45a0ed8a`, `01487cb8104a9a740eb7403972ab017c46394aa2`.
+Local Flutter/Backend tests and static checks are pending developer execution.
+
+---
+
 ## 2026-12-01 — CPC-001 Batch 3 Image-only Artifact Enforcement
 
 - Added code-owned capability gating for image-only artifacts: ChatGPT, Gemini, Copilot and Perplexity; Claude remains excluded because its profile does not declare image generation.
