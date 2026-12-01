@@ -12,8 +12,9 @@ from agent.router.provider_registry import init_registry
 class _Provider:
     name = "contract-test"
 
-    def __init__(self, response: str):
+    def __init__(self, response: str, name: str = "contract-test"):
         self.response = response
+        self.name = name
         self.last_prompt = ""
 
     def status(self):
@@ -86,14 +87,24 @@ class ProviderOutputContractTests(unittest.TestCase):
         )
         self.assertEqual(contract.format, "text")
 
-    def test_resolves_explicit_csv_and_xml_artifact_requests(self):
+    def test_resolves_explicit_csv_and_xml_only_for_cloud_webview_providers(self):
         self.assertEqual(
-            resolve_provider_output_contract("Return only CSV with two columns.").format,
+            resolve_provider_output_contract(
+                "Return only CSV with two columns.", "chatgpt_web"
+            ).format,
             "csv",
         )
         self.assertEqual(
-            resolve_provider_output_contract("Return only valid XML.").format,
+            resolve_provider_output_contract(
+                "Return only valid XML.", "claude"
+            ).format,
             "xml",
+        )
+        self.assertEqual(
+            resolve_provider_output_contract(
+                "Return only CSV with two columns.", "local-model"
+            ).format,
+            "text",
         )
 
     def test_csv_contract_accepts_rectangular_csv_and_strips_bom_and_fence(self):
@@ -178,7 +189,7 @@ class ProviderOutputContractTests(unittest.TestCase):
         self.assertIn("OUTPUT_FORMAT: JSON", provider.last_prompt)
 
     def test_response_bridge_returns_valid_csv_artifact(self):
-        provider = _Provider("name,score\nAda,10")
+        provider = _Provider("name,score\nAda,10", name="chatgpt_web")
         init_registry(_Manager(provider))
         result = asyncio.run(
             ProviderBridge().respond(
@@ -192,7 +203,7 @@ class ProviderOutputContractTests(unittest.TestCase):
         self.assertIn("OUTPUT_FORMAT: CSV", provider.last_prompt)
 
     def test_response_bridge_rejects_invalid_xml_artifact(self):
-        provider = _Provider("Here is XML: <root>")
+        provider = _Provider("Here is XML: <root>", name="gemini_web")
         init_registry(_Manager(provider))
         result = asyncio.run(
             ProviderBridge().respond(
