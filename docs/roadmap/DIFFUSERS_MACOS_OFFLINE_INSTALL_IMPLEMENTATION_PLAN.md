@@ -158,3 +158,11 @@ Source commit: `9b51171c4a78f36145a608f362eba4a842f95489`; archive-validation fo
 - No actual MPS inference or CogVideoX macOS inference is established.
 
 **Overall:** BATCH 1 CONTRACT + FOCUSED LOCAL VALIDATION PASS / BATCH 2 FOCUSED SOURCE VALIDATION PASS. The actual target-host release bundle build has not yet been run. Package installation, sandbox, managed Runtime activation, MPS inference, publisher identity and security approval remain unverified or false.
+
+### Batch 3 implementation checkpoint — archive verification slice
+
+Added `backend/agent/inference/diffusers_offline_bundle_verifier.py` and focused tests in `backend/tests/test_diffusers_offline_bundle_verifier.py`. This first Batch 3 slice verifies the detached archive digest, strict ZIP inventory, member paths/types, manifest contract/fingerprint, lock bytes and all wheel digests without extraction or package execution. It does not yet adapt the offline manifest into the existing Managed Runtime candidate or invoke the managed installer. It intentionally does not reuse the existing direct-PyPI candidate because that identity is explicitly bound to PyPI metadata and cannot honestly represent a transferred offline bundle.
+
+**Security gate:** no pip/venv/import subprocess is enabled by this slice. The existing Diffusers managed installer still executes package-controlled code without the required isolation boundary; do not call it for this bundle until the macOS isolation design is implemented and validated. `sandbox-exec` failure remains a blocker.
+
+**Validation status:** source and regression tests committed; developer-local pytest, Ruff, compileall and diff-check are pending. No PASS or installability claim is made.
