@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import 'chat_image_asset_service.dart';
 import 'event_client.dart';
 import 'provider_response_lifecycle.dart';
 
@@ -1342,7 +1343,30 @@ class WebViewBridgeService {
         'request_id': requestId,
         'response': response,
       };
-      if (generatedMedia != null) result.addAll(generatedMedia);
+      if (generatedMedia != null) {
+        try {
+          final captureGeneration = generatedMedia['capture_generation'];
+          final media = generatedMedia['generated_media'];
+          if (captureGeneration is int && media is List) {
+            final generatedAssetIds =
+                await ChatImageAssetService.createProviderOutput(
+              providerId: provider,
+              requestId: requestId,
+              captureGeneration: captureGeneration,
+              generatedMedia: media
+                  .map((item) => Map<String, dynamic>.from(item as Map))
+                  .toList(growable: false),
+            );
+            result['capture_generation'] = captureGeneration;
+            result['generated_asset_ids'] = generatedAssetIds;
+          }
+        } catch (error) {
+          debugPrint(
+            'PROVIDER MEDIA UPLOAD FAILED provider=$provider '
+            'request=$requestId type=' + error.runtimeType.toString(),
+          );
+        }
+      }
       return result;
     } finally {
       if (!lifecycle.isTerminal) {
