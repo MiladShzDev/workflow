@@ -5120,3 +5120,11 @@ Implementation commit anchors: installer `fd7d9f6b9ca249a4c761de122cf6fe73491644
 
 Source: `4085cecae5e85e3d3b9f45655c4ffc9330b820d4`; tests: `33bef7113b8de6234632f3c2ef3adc76d343a209`; protocol: `7ff172e252787088d6c115854db98554e1b61c81`; ADR note: `9a9f5492c51031f76891d6ce9ec336c2938cecca`.
 
+
+
+## 2026-12-01 — Diffusers Batch 3 focused validation recorded; Seatbelt remains blocked
+
+- Recorded developer-reported focused regression result: 76 tests passed, 15 subtests passed, with two non-failing warnings.
+- Targeted Ruff, compileall and repository-root diff-check completed cleanly.
+- The real macOS Seatbelt preflight failed with `diffusers_offline_isolation_preflight_failed`; no installation or package execution is authorized. No unsandboxed fallback or removal of network denial is permitted.
+- Batch 3 source/test validation is PASS; actual installation, Runtime publication/activation, publisher identity, signature, human security approval and MPS inference remain blocked or unverified. See `docs/history/VALIDATION_LOG.md`.

@@ -214,3 +214,8 @@ This is an isolation primitive only. It is not yet connected to the managed Diff
 Package-controlled commands run only through `DiffusersOfflineSandboxRunner`; sandbox preflight failure is propagated as a hard error before archive extraction or package execution. The Registry's new `offline_bundle` source kind binds the bundle fingerprint, archive SHA-256/size and Python version separately from direct PyPI provenance. It requires the complete Diffusers root package set and rejects cross-source provenance fields.
 
 Source and regression tests are committed; developer-local pytest, Ruff, compileall and diff-check are pending. The previously observed target-host `sandbox-exec` SIGABRT remains unresolved, so real installation is not accepted. No publisher identity, signature, security-review approval, Runtime activation or MPS inference is claimed.
+
+
+## Batch 3 managed installer validation status
+
+The managed installer integration and its regression suite have developer-reported focused local validation (76 tests and 15 subtests passed; two warnings; targeted Ruff, compileall and diff-check clean). However, the target-host Seatbelt preflight fails with `diffusers_offline_isolation_preflight_failed`. Therefore the implementation's fail-closed behavior is validated, but the offline installation lifecycle is not accepted as operational. No unsandboxed fallback is permitted. Publisher identity, signature, human review, Runtime activation and inference remain separate gates.

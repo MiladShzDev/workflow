@@ -861,3 +861,8 @@ The developer reran `flutter test test/services/webview_bridge_service_test.dart
 ## 2026-12-01 — Diffusers Batch 3 Managed Offline Runtime Installer (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 Connected the verified offline bundle candidate to `RuntimeManifestV2Installer.install_diffusers_offline_bundle()`. The path revalidates archive identity, extracts only declared wheels into owned staging with per-wheel digest checks, runs venv/pip/check/import/MPS commands only through the dedicated network-denying Seatbelt runner, and publishes an inactive Registry record with distinct `offline_bundle` provenance via the existing atomic managed Runtime lifecycle. Regression tests cover sandbox-preflight fail-closed behavior, candidate drift and Registry provenance. Local validation is pending. The known target-host `sandbox-exec` SIGABRT remains an unresolved blocker; real install, security approval, publisher identity, Runtime activation and MPS inference are not claimed.
+
+
+## 2026-12-01 — Diffusers Batch 3 managed installer validation update
+
+Developer-reported local validation on macOS / CPython 3.14.6: the focused candidate, verifier, sandbox, managed-installer and Registry suite passed **76 tests and 15 subtests** (two warnings); targeted Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. The actual `DiffusersOfflineSandboxRunner.preflight(stage)` probe failed with `diffusers_offline_isolation_preflight_failed`. Therefore focused source/test validation is PASS, but real offline installation remains BLOCKED. No unsandboxed execution, pip installation, package import, Registry publication, Runtime activation or MPS inference is claimed. See the Validation Log and offline-install roadmap.

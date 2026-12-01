@@ -4456,3 +4456,8 @@ Added `RuntimeManifestV2Installer.install_diffusers_offline_bundle()`, which acc
 ---
 
 **Implementation commit anchors:** Managed installer `fd7d9f6b9ca249a4c761de122cf6fe73491644b2`; isolation runner `35508307cd50e4b6974a4c8476bf2b2481efb719`; Registry provenance `e3cf0a08afd33aa75ea899b9589c0934f65ab850`. Follow-up hardening/test commits and validation commands are recorded in `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-01 — Diffusers Batch 3 managed offline installer validation
+
+Developer-reported local focused suite: **76 passed, 2 warnings, 15 subtests passed** across offline candidate/verifier/sandbox/installer, Runtime Registry and managed installer tests. Targeted Ruff passed; targeted compileall and `git diff --check` completed without diagnostics. The target-host Seatbelt preflight was then executed and failed with `diffusers_offline_isolation_preflight_failed`. Consequently the Batch 3 source/test slice is validated, but real package installation remains blocked. No network-isolation bypass or unsandboxed fallback is allowed; Runtime activation, publisher identity, signature, security approval and MPS inference remain unverified.

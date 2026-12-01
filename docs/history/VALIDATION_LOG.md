@@ -1054,3 +1054,22 @@ ADR-127 note: `9a9f5492c51031f76891d6ce9ec336c2938cecca`.
 
 Validation: User-reported developer-local command: `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart` — **56 tests passed** (`00:01 +56: All tests passed!`). This run includes the all-provider origin matrix and the focused Desktop capture/asset regressions. Dependency resolution reported 22 packages with newer versions incompatible with current constraints; no dependency changes were made. Backend API tests and live Provider UI/WebView E2E remain pending/deferred. This is focused Desktop validation only; Batch 4 remains PARTIAL.
 
+
+
+## 2026-12-01 — Diffusers Batch 3 managed offline installer focused local validation (SOURCE/TEST PASS; ISOLATION BLOCKED)
+
+**Developer-reported environment:** macOS Apple Silicon, CPython 3.14.6, project virtual environment.
+
+**Focused pytest command:**
+```bash
+python -m pytest tests/test_diffusers_offline_bundle_candidate.py tests/test_diffusers_offline_bundle_verifier.py tests/test_diffusers_offline_sandbox.py tests/test_diffusers_offline_runtime_installer.py tests/test_runtime_registry.py tests/test_runtime_manifest_v2_installer.py -q
+```
+**Result:** `76 passed, 2 warnings, 15 subtests passed in 0.61s`. Warnings: installed AnyIO pytest plugin uses deprecated `_pytest.python.CallSpec2`; duplicate ZIP member warning is intentionally triggered by the duplicate-member rejection fixture.
+
+**Static checks:** targeted `ruff check` for the sandbox runner, managed installer, Registry and related tests — `All checks passed!`; targeted `python -m compileall -q` completed without diagnostics; repository-root `git diff --check` completed without diagnostics.
+
+**Isolation preflight command:** invoked `DiffusersOfflineSandboxRunner.preflight(stage)` in a private temporary directory. **Result: FAIL**, raising `DiffusersOfflineIsolationError: diffusers_offline_isolation_preflight_failed`. No real venv creation, pip installation, package import, Runtime publication or inference was performed by this probe.
+
+**Status:** Focused Batch 3 source/test validation **PASS**. Real installation and managed Runtime publication remain **BLOCKED** by target-host Seatbelt preflight failure. Do not bypass network denial or use an unsandboxed fallback. Publisher identity, signature, human security review, Runtime activation and MPS/CogVideoX inference remain unverified/not approved.
+
+Implementation/test commit anchors are recorded in the preceding Batch 3 entry. This validation evidence was reported by the developer; no local execution was performed by the repository integration agent.
