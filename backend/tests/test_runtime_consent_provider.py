@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from agent.inference.openvino_pypi_acquisition import (
     OpenVinoPyPiReleaseSet,
@@ -1333,7 +1333,7 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
             runtime_root=Path("/private/runtimes"),
         )
         decision_store = SimpleNamespace(
-            consume_approval=lambda *args, **kwargs: SimpleNamespace(consumed=True)
+            consume_approval=Mock(return_value=SimpleNamespace(consumed=True))
         )
         installed = (SimpleNamespace(runtime_id="diffusers", version="0.43.0"),)
         provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
