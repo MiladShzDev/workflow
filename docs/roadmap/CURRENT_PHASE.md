@@ -1,3 +1,12 @@
+## 2026-12-01 — ADR-080 CU-E unreadable durable feedback event isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The central feedback-resume path now isolates ordinary exceptions from event/payload field access during durable feedback-event selection. Unreadable event proof returns `feedback_event_ledger_unavailable` with metadata-only diagnostics before feedback validation or downstream side effects. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: `5d68f0986cff58dac32054bb053419c150b7fe82`.
+Regression commit: `1211e0c3b4e3b58a4adba9ae4521a9fda9d7db1a`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E Request/Session binding and lifecycle snapshot isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 The central feedback-resume path now isolates ordinary exceptions from Request/Session binding, deadline and Session idle-lifecycle field reads. Unreadable proof returns `feedback_binding_or_lifecycle_unavailable` and stops before event-ledger access; existing invalid-value and readable-mismatch classifications remain. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
