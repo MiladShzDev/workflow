@@ -658,3 +658,19 @@ The developer reran the focused offline validator checks after the diagnostic-vi
 **Operational validation:** Provider, Tool Dispatch, Computer Use, macOS/TCC and E2E NOT RUN.
 **Evidence:** Source commits ae512d41170e4fda5f6d305692577a625814873f and 5fc9a661ac6bf41d97987b191011f9e2465e0718; regression commits 9b622d6aeba758b7a0aead41f4150805e64bdda4 and 47e4df9ff4a53d09cb44940474cbf97c03099e55.
 **Status:** NOT RUN — no PASS is claimed. ADR-080 CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E interrupted Task Session-admission recovery (VALIDATION NOT RUN)
+
+**Scope:** backend/agent/core/request_state.py and backend/tests/test_request_state_persistence.py.
+
+**Implementation:** Startup recovery recognizes fully bound Task-level Computer Use Requests left in created state, revalidates the exact Request identity and admission binding under the admission lock, persists failed with reason computer_use_session_admission_interrupted, and invokes the existing terminal callback. Ordinary Requests and local-chat created Requests without the Task-level binding remain unchanged. The terminal callback uses the existing Request/Session reconciliation protocol, including the active-Operation uncertainty fence.
+
+**Regression source:** Two cases added for interrupted Task-level admission and non-Task created Request preservation.
+**Evidence:** Source commits 5073eafbfedb34a787871ed287e2246606fc04ee and fb0e09f2488ff772cc3ae106817d3ff4ebf6d152; regression commit 8d2a10569fef8af9c2fd3bcd0fe2328755ee2a91.
+**Command:** NOT RUN (explicit user instruction).
+**Result:** NOT RUN.
+**Tests:** Regression source added; not executed.
+**Static validation:** Ruff, formatter, compileall, type checks and other static checks NOT RUN.
+**Operational validation:** Provider, Tool Dispatch, Computer Use, macOS/TCC and E2E NOT RUN.
+**Status:** NOT RUN — no PASS is claimed. ADR-080 CU-E remains PARTIAL.
