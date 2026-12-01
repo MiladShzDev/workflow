@@ -1,3 +1,17 @@
+## 2026-12-01 — Desktop Provider/WebView analyzer cleanup (SOURCE COMMITTED; VALIDATION PENDING)
+
+Developer-reported pre-change command: `cd desktop && flutter analyze`.
+
+Observed result: 144 info-level findings, 0 errors, 0 warnings; 22 packages reported newer versions outside current dependency constraints. This is a pre-change baseline, not a clean analyzer result.
+
+Source-only cleanup addressed seven findings in `desktop/lib/screens/provider_panel.dart` and `desktop/lib/services/webview_bridge_service.dart`. The WebView bridge changes preserve embedded JavaScript behavior while making Dart string escaping explicit. The remaining 137 info-level findings across other files/tests were not included in this bounded batch.
+
+Commits: `996e5ea245918f72c8195415f4d36c45af877faa`, `448e70a69e114e091c23acf00494a3e835f7be01`, `d4b5046a9fb424bf853e6d7e10177f04205d109a`.
+
+Required local validation from `desktop/`: `dart format --output=none --set-exit-if-changed lib/screens/provider_panel.dart lib/services/webview_bridge_service.dart`; `flutter analyze lib/screens/provider_panel.dart lib/services/webview_bridge_service.dart`; and the three focused Flutter test files listed in `docs/desktop/DESKTOP_TESTING.md`. NOT RUN by the assistant; no PASS is claimed.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E ambiguous Worker submission diagnostics (NOT RUN)
 
 - Source: `backend/agent/task_runner.py`.
