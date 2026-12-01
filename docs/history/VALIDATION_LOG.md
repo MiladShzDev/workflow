@@ -38,6 +38,8 @@ Scope: digest-bound aggregation of the 49-wheel builder inventory, PEP 740 repor
 Both evidence producers now emit the required source bindings. Old PEP and external reports lack one or more required bindings and must be regenerated; they are not accepted as current evidence. The evaluator's JSON output is a local review artifact; its hashes bind inputs but do not provide tamper-proof report signing.
 
 Validation commands: NOT RUN by developer on this revision. Pytest, Ruff, compileall and `git diff --check` remain pending. No PASS is claimed.
+
+Follow-up source/test commits: PEP report allowlist binding `1f227cd443a9e51616c511ad1d3e13a703122a6a`; evaluator allowlist enforcement `93062358b5ece610e3f56f37b8c20bf384f1244e`; focused PEP/evaluator regressions `6c6a8bc56ecd6a2b4095e4dfc2d920f4ad03923c`, `a1c6fee310f4aaf38161c6a28556f49c8bd3735c`, `0fe0595937e51f23fb5117f22ae173a29446603d`, `92455895a67e51e87996415275aaad914c223428`. Documentation sync commits: `bf89d5fe482b2dcff2c267ade0ee64ca3359df0f`, `38d974d528d21407a80b39d5f4815d06bcae1865`, `5ea8abc0e48a3657eab2047812e4fe1e1659d74d`, `127d0094f9e628babbb94ef04f9dfa9731dd41a7`, `44c9ae464074f3cb661c348384d9905da8c22e4c`.
 ---
 
 ## 2026-12-01 — ADR-080 CU-E atomic final Worker guard rejection terminalization (SOURCE + REGRESSION; VALIDATION NOT RUN)
