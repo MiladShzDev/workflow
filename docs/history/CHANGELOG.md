@@ -5263,5 +5263,5 @@ Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
 - Hardened the atomic Operation-scope-release/feedback-claim and Worker admission boundaries to reject custom Request mappings and type-check lifecycle/claim strings before equality.
 - Require the execution-admission fence to be absent/`None` or exactly `False` at both the claim and final task-registration boundaries.
 - Added regression coverage for custom mappings, string-subclass lifecycle fields and already-admitted Request state.
-- Source: `154c26b3ddd56420c9525673c7e7d835bfae9447`; regression: `5d214adf05e8e6f05ae7a2bb5d69494bea94e703`.
+- Source: `154c26b3ddd56420c9525673c7e7d835bfae9447`, compatibility follow-up: `791fdbd2da8da992079fec2f839bfbda43855498`; regression: `5d214adf05e8e6f05ae7a2bb5d69494bea94e703`.
 - Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
