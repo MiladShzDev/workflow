@@ -32,6 +32,17 @@ class CapabilityProfileRegistryTests(unittest.TestCase):
                 self.assertEqual(profile.evidence_count, 0)
                 self.assertEqual(profile.specialization_confidence["text-generation"], 0.95)
 
+    def test_builtin_cloud_profiles_reject_manual_overrides(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            service = CapabilityProfileService(
+                CapabilityProfileStore(Path(tmp) / "capabilities.json")
+            )
+            with self.assertRaisesRegex(ValueError, "code-owned"):
+                service.set_manual_capabilities("chatgpt_web", ("coding",))
+            with self.assertRaisesRegex(ValueError, "code-owned"):
+                service.set_automatic_updates("chatgpt_web", True)
+            self.assertFalse(service.automatic_updates_for("chatgpt_web"))
+
     def test_service_initializes_profile_only_after_activation(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             service = CapabilityProfileService(
