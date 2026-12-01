@@ -1,3 +1,18 @@
+## 2026-12-01 — ADR-080 CU-E startup feedback snapshot enumeration failure isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+**Scope:** `backend/agent/task_runner.py::TaskRunner.recover_pending_computer_use_feedback` and `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+
+**Implementation evidence:** The initial Request snapshot enumeration is now guarded independently of the per-candidate loop. An ordinary enumeration exception produces the established aggregate result shape with `scanned=0` and `rejected=1`, logs only the stable event identifier, `request_id=unavailable`, and exception type, and returns before Session/Worker/Provider work.
+
+**Regression authored:** `test_startup_snapshot_enumeration_failure_fails_closed` verifies aggregate counters, metadata-only diagnostic redaction, and absence of Session reads, central resume calls and Worker submission.
+
+**Validation:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation or E2E were executed. No PASS is claimed. CU-E remains PARTIAL.
+
+Source commit: `11a60204ee48542f00a6707710e41e9578b0d920`.
+Regression commit: `44d38b6a93a2f59a4aa84c398537eb073249e4b3`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E live startup recovery snapshot isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 **Scope:** `RequestStateManager.recover_interrupted_requests`, its durable Computer Use completion-recovery helper, and `backend/tests/test_request_state_persistence.py`.
