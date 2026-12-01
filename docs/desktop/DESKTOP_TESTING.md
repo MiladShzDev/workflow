@@ -27,7 +27,7 @@ Live macOS acceptance:
 3. Verify that the actual decoded image appears in the same conversation, not just a caption or asset ID.
 4. Reopen that conversation within the transient asset TTL and verify the image bytes load again from Backend.
 5. If the Provider returns multiple images, verify every image marker renders as a separate card in the same assistant turn.
-6. Verify Claude (whose fixed profile does not declare image generation) returns an unavailable/unsupported result rather than a false image-success claim.
+6. Verify Claude (whose fixed profile does not declare image generation) never produces an image-success claim; expect an unavailable/unsupported response or a failed Provider request if it returns no text.
 7. Cancel a request during image capture/upload and verify no orphan asset is recreated after generation-scoped cleanup.
 
 The transcript must contain only opaque asset markers, never Base64 or remote Provider URLs. No PASS or completed E2E is claimed until these checks succeed.
