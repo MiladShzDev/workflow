@@ -1,11 +1,10 @@
 import asyncio
 import unittest
-
-from tests.request_store_isolation import RequestStoreIsolationMixin
 from unittest.mock import AsyncMock, patch
 
 from agent.core.request_state import RequestStateManager
 from agent.execution.request_worker import RequestWorker
+from tests.request_store_isolation import RequestStoreIsolationMixin
 
 
 class ControlledEngine:
@@ -166,9 +165,8 @@ class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedA
 
     async def test_non_finite_request_timeout_is_rejected(self):
         for timeout in (float("nan"), float("inf"), float("-inf")):
-            with self.subTest(timeout=timeout):
-                with self.assertRaises(ValueError):
-                    RequestWorker(ControlledEngine(), timeout_seconds=timeout)
+            with self.subTest(timeout=timeout), self.assertRaises(ValueError):
+                RequestWorker(ControlledEngine(), timeout_seconds=timeout)
 
     async def test_expired_computer_use_request_never_dispatches_engine(self):
         manager = RequestStateManager()
