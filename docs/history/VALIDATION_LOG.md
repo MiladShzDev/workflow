@@ -1593,3 +1593,18 @@ Without those bounded metadata values, it is not yet possible to distinguish a p
 **Next evidence required:** provide the exact `CHATGPT OUTBOUND PROMPT REJECTED` debug line for Request ID `88dc93fb-6622-4ba7-9c0c-893310d65f9c`, plus any immediately preceding `BRIDGE REQUEST SUBMIT` line for the same Request. Do not provide cookies, tokens, full network bodies or other private request contents.
 
 **Status:** Live ChatGPT smoke FAIL at outbound-prompt verification; response generation visibly occurred, but MYAGENT correctly did not mark the Request completed. CPC-001 Batch 5 remains ACTIVE. No acceptance PASS or closure is claimed.
+
+
+## 2026-12-01 — ADR-080 CU-E bounded feedback source snapshots and reconciliation ledger (NOT RUN)
+
+**Scope:** backend/agent/computer_use/operation_feedback.py, backend/agent/computer_use/session_lifecycle.py, and the focused feedback/reconciliation regression modules.
+
+**Implementation:** Both feedback builders now require exact built-in Session/Operation dictionaries and validate their complete bounded canonical JSON source trees before field access. Both feedback replay validators independently validate the Session snapshot and exact Operation identity/status/digest arguments. Cross-store terminal Operation reconciliation validates Request/Operation/fresh Session snapshots and the complete prior Session event ledger before accepting OperationVerified/Reconciled evidence.
+
+**Evidence:**
+- Source commits: 29a73a57f38113e50c79930e212ccd554903ffcb, a2b7373efd2e21e55362d1dc640d5e65d47562df.
+- Regression commits: 777031c18511cb22d1ed5aee1f165ca89b4950cd, 1c6b610385d6b8fbad48e3ae8fc7bc339be101fd, 3477a8b7b028d15d6605b8dc175ef1f03e776945.
+- pytest / unittest: NOT RUN.
+- Ruff / formatting / compileall / type/static checks: NOT RUN.
+- Provider calls, Tool dispatch, real Computer Use, macOS/TCC and E2E: NOT RUN.
+- No PASS is claimed. CU-E remains PARTIAL.
