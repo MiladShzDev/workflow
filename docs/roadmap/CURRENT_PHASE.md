@@ -724,3 +724,8 @@ Hardened `RequestStateManager.snapshot_requests` to reject invalid Request-store
 ## 2026-12-01 — ADR-080 CU-E refused feedback-claim cleanup identity fence
 
 The final known pre-registration Worker-refusal cleanup boundary now rejects string subclasses and type-checks every stored identity/claim field before comparison. Regression source covers untrusted input subclasses and comparison-raising stored values. Source and regression are committed on `main`; validation was not run by explicit instruction. CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E standalone feedback-claim preparation identity fence
+
+The retained compatibility feedback-claim preparation helper now rejects string subclasses and type-checks stored Request/Operation/claim identity fields before equality. It remains non-canonical; production admission continues through the single-write atomic scope-release/claim transition. Regression source is committed; validation was not run by explicit instruction. CU-E remains PARTIAL.
