@@ -681,3 +681,8 @@ This is source and test authoring only. No local pytest, Ruff, compileall, diff-
 ## 2026-12-01 — ADR-080 CU-E Session-admission terminalization failure handling
 
 TaskRunner now checks the durable Request terminalization result when Task-level Session creation fails. Rejected and unavailable Request transitions are reported separately, request_terminalized=false is explicit unless the transition is confirmed, and exception diagnostics are metadata-only. Regression source added; tests/static validation NOT RUN by explicit user instruction. RequestStore and SessionStore remain separate durable stores; this amendment does not claim a cross-store transaction or automatic orphan-Session repair. CU-E remains PARTIAL. See docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/history/VALIDATION_LOG.md.
+
+
+## 2026-12-01 — ADR-080 CU-E interrupted Task Session-admission recovery
+
+Startup recovery now fails a created Request only when its persisted identity proves Task-level Computer Use admission (conversation, Provider, Model and Provider fingerprint) and its exact Request ID matches the Request-store key. The live Request is revalidated under the admission lock; the stable failure reason is computer_use_session_admission_interrupted. Existing terminal callbacks reconcile the matching durable Session without replaying effects and preserve active Operation uncertainty. Ordinary and local-chat created Requests remain untouched. Source commits: 5073eafbfedb34a787871ed287e2246606fc04ee and fb0e09f2488ff772cc3ae106817d3ff4ebf6d152. Regression commit: 8d2a10569fef8af9c2fd3bcd0fe2328755ee2a91. Validation NOT RUN by explicit instruction; CU-E remains PARTIAL.
