@@ -368,6 +368,22 @@ void main() {
       ),
       isFalse,
     );
+    for (final missingProof in const [
+      'capture_probe_identity_matches',
+      'capture_source_node_matches_probe',
+      'capture_source_node_connected',
+    ]) {
+      final incomplete = Map<String, dynamic>.from(valid)
+        ..remove(missingProof);
+      expect(
+        WebViewBridgeService.isGeneratedMediaCaptureMetadataValid(
+          'request-42',
+          incomplete,
+        ),
+        isFalse,
+        reason: 'capture must require $missingProof',
+      );
+    }
     for (final invalidProbe in const [
       {'probe_request_id': 'stale-request'},
       {'probe_capture_generation': 2},
