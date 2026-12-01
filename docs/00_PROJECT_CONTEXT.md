@@ -12,7 +12,7 @@ The central feedback-resume path now treats every ordinary exception from Sessio
 
 ## 2026-12-01 — Diffusers per-wheel Trust Decision gate (IMPLEMENTED; LOCAL VALIDATION PENDING)
 
-A review-only evaluator now produces an independently bound trust decision for every wheel in the macOS arm64 / CPython 3.14 Diffusers wheelhouse. It rehashes the archive and each wheel, binds PEP 740 results to the exact archive/builder inventory and binds P0 GitHub/SLSA evidence to the exact PEP report and reviewed external policy. The evaluator never installs, imports, executes, signs or activates package contents. Legacy provenance reports lacking the new digest bindings are rejected and must be regenerated. All global publisher identity, signed, installable and Runtime activation flags remain false. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md`.
+The review-only evaluator rehashes the wheelhouse archive and every wheel, binds the PEP 740 report to the exact builder audit, per-wheel identities and manually reviewed publisher-allowlist hash, and binds P0 GitHub/SLSA evidence to the exact PEP report and external policy hash. Positive PEP results must match the expected repository in the reviewed allowlist. Discovery-only Torch/Accelerate policy cannot be promoted by a repository-only attestation. Legacy reports without these bindings are rejected. No install/import/execute/sign/activation occurs; global publisher identity, signed, installable and Runtime activation flags remain false. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md`.
 ---
 
 ## 2026-12-01 — ADR-080 CU-E atomic final Worker guard rejection terminalization (SOURCE + REGRESSION; VALIDATION NOT RUN)
