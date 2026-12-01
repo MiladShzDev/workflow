@@ -404,6 +404,84 @@ class RuntimeConsentIdentity:
             python_version=candidate.python_version,
         )
 
+    @classmethod
+    def from_diffusers_offline_candidate(cls, candidate) -> RuntimeConsentIdentity:
+        """Bind consent to the exact verified offline archive, not PyPI metadata."""
+        from agent.inference.diffusers_offline_bundle_candidate import (
+            DiffusersOfflineRuntimeCandidate,
+        )
+        from agent.inference.diffusers_offline_bundle_contract import (
+            DIFFUSERS_OFFLINE_ROOTS,
+            DIFFUSERS_OFFLINE_TARGET,
+        )
+
+        if (
+            not isinstance(candidate, DiffusersOfflineRuntimeCandidate)
+            or candidate.installable is not False
+            or candidate.python_version != "3.14"
+            or not isinstance(candidate.packages, tuple)
+            or not isinstance(candidate.candidate_fingerprint, str)
+            or not _DIGEST.fullmatch(candidate.candidate_fingerprint)
+            or not isinstance(candidate.bundle_fingerprint, str)
+            or not _DIGEST.fullmatch(candidate.bundle_fingerprint)
+            or not isinstance(candidate.archive_sha256, str)
+            or not _DIGEST.fullmatch(candidate.archive_sha256)
+            or isinstance(candidate.archive_size_bytes, bool)
+            or not isinstance(candidate.archive_size_bytes, int)
+            or not 1 <= candidate.archive_size_bytes <= 2 * 1024**3
+        ):
+            raise RuntimeConsentWorkflowError("diffusers_offline_candidate_invalid")
+
+        packages: dict[str, tuple[str, int, str]] = {}
+        total_size = 0
+        for item in candidate.packages:
+            if (
+                not isinstance(item, tuple)
+                or len(item) != 4
+                or not isinstance(item[0], str)
+                or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", item[0])
+                or item[0] in packages
+                or not isinstance(item[1], str)
+                or not item[1]
+                or isinstance(item[2], bool)
+                or not isinstance(item[2], int)
+                or item[2] < 1
+                or not isinstance(item[3], str)
+                or not _DIGEST.fullmatch(item[3])
+            ):
+                raise RuntimeConsentWorkflowError("diffusers_offline_candidate_invalid")
+            packages[item[0]] = (item[1], item[2], item[3])
+            total_size += item[2]
+        if (
+            any(
+                name not in packages or packages[name][0] != version
+                for name, version in DIFFUSERS_OFFLINE_ROOTS.items()
+            )
+            or len(packages) > 128
+            or total_size > 1024 * 1024 * 1024
+            or candidate.archive_size_bytes < total_size
+        ):
+            raise RuntimeConsentWorkflowError("diffusers_offline_candidate_invalid")
+
+        return cls(
+            manifest_sequence=None,
+            manifest_sha256=None,
+            candidate_fingerprint=candidate.candidate_fingerprint,
+            runtime_id="diffusers",
+            version=packages["diffusers"][0],
+            target=(
+                DIFFUSERS_OFFLINE_TARGET["os"],
+                DIFFUSERS_OFFLINE_TARGET["architecture"],
+                DIFFUSERS_OFFLINE_TARGET["backend"],
+                "macos-arm64",
+            ),
+            source_kind="offline_bundle",
+            python_version=candidate.python_version,
+            bundle_fingerprint=candidate.bundle_fingerprint,
+            archive_sha256=candidate.archive_sha256,
+            archive_size_bytes=candidate.archive_size_bytes,
+        )
+
     def to_document(self) -> dict[str, Any]:
         if self.source_kind == "signed_manifest_v2":
             # Preserve the persisted v1 identity shape for existing decisions.
