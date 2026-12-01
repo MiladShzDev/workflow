@@ -48,9 +48,6 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             request_manager=self.request_manager,
             computer_use_session_store=self.session_store,
         )
-        self.runner.resume_computer_use_feedback = AsyncMock(
-            return_value={"success": True, "status": "queued"},
-        )
 
     def _expired_feedback_context(
         self, *, active_operation_id=None, session_status="feedback", iteration_number=20,
