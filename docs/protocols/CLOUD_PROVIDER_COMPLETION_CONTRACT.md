@@ -125,7 +125,7 @@ Selector research references (third-party, subject to drift):
 
 
 
-**Focused validation update (2026-12-01):** Developer-reported local macOS validation after the latest request-bound assistant-node and per-chunk provenance changes passed the two focused Flutter test files (**57 tests**) and the targeted Backend Provider-output-ingress/Chat-asset API suites (**28 tests, 1 non-failing PytestRemovedIn10Warning**). Targeted Ruff and compileall passed. This evidence validates the named automated suites only; it does not replace the live Provider UI and same-conversation image-delivery acceptance above. Batch 4 therefore remains PARTIAL until live acceptance is completed; Batch 5 remains pending.
+**Focused validation update (2026-12-01):** Developer-reported local macOS validation after the latest request-bound assistant-node and per-chunk provenance changes passed the two focused Flutter test files (**57 tests**) and the targeted Backend Provider-output-ingress/Chat-asset API suites (**28 tests, 1 non-failing PytestRemovedIn10Warning**). Targeted Ruff and compileall passed. This evidence validates the named automated suites only; it does not replace the live Provider UI and same-conversation image-delivery acceptance above. Batch 4 implementation is complete. Per the agreed execution sequence, integrated live WebView acceptance is deferred until Batch 5. Batch 5 is now the active final regression/contract-closure batch.
 
 ### Batch 5 — Contract Closure and Regression Acceptance
 
