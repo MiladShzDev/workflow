@@ -78,14 +78,32 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
         Path("/private/etc"),
         stage_root,
     ]
+    host_executable_paths: list[Path] = []
     if include_host_python:
-        for candidate in (Path(sys.prefix), Path(sys.base_prefix), Path(sys.executable).resolve()):
+        # Keep both the lexical launcher path (which execvp traverses, and
+        # which may be a venv symlink) and its resolved target readable.
+        lexical_executable = Path(os.path.abspath(sys.executable))
+        host_executable_paths.append(lexical_executable)
+        host_executable_paths.append(lexical_executable.parent)
+        try:
+            resolved_executable = lexical_executable.resolve(strict=True)
+            host_executable_paths.extend(
+                (resolved_executable, resolved_executable.parent)
+            )
+        except (OSError, RuntimeError) as exc:
+            raise DiffusersOfflineIsolationError(
+                "diffusers_offline_isolation_python_path_unavailable"
+            ) from exc
+
+        for candidate in (Path(sys.prefix), Path(sys.base_prefix), *host_executable_paths):
             try:
                 resolved = candidate.resolve(strict=True)
             except (OSError, RuntimeError) as exc:
                 raise DiffusersOfflineIsolationError(
                     "diffusers_offline_isolation_python_path_unavailable"
                 ) from exc
+            if candidate not in read_roots:
+                read_roots.append(candidate)
             if resolved not in read_roots:
                 read_roots.append(resolved)
     read_rules = ['(literal "/dev/null")']
@@ -100,7 +118,18 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
         f"(allow file-read* {' '.join(read_rules)})\n"
         '(allow file-read* file-test-existence (literal "/"))\n'
         "(allow file-map-executable "
-        '(subpath "/Library/Apple/System/Library/Frameworks") '
+        f'(subpath "{escaped_stage}") '
+        + (
+            " ".join(
+                f'(literal "{str(path).replace(chr(92), chr(92) * 2).replace(chr(34), chr(92) + chr(34))}")'
+                for path in host_executable_paths
+                if path.is_absolute()
+            )
+            + " "
+            if include_host_python
+            else ""
+        )
+        + '(subpath "/Library/Apple/System/Library/Frameworks") '
         '(subpath "/Library/Apple/System/Library/PrivateFrameworks") '
         '(subpath "/Library/Apple/usr/lib") '
         '(subpath "/System/Library/Extensions") '
