@@ -125,14 +125,32 @@ Selector research references (third-party, subject to drift):
 
 ### Batch 5 — Contract Closure and Regression Acceptance
 
-Pending: consolidate evidence, close documentation drift, and run the required cloud plus local non-regression suites.
+**Status: ACTIVE — evidence consolidation and regression acceptance in progress; not closed.**
+
+Focused developer-reported evidence now available:
+- Batch 1: 143 focused Flutter tests passed; subsequent `flutter analyze` reported 140 info diagnostics and no errors or warnings.
+- Batch 2: 23 focused pytest tests passed; targeted Ruff and compileall passed.
+- Batch 3: the focused Backend command `pytest tests/test_provider_output_ingress.py tests/test_chat_asset_api.py` passed **28 tests** with one non-blocking AnyIO deprecation warning; targeted Ruff and compileall passed.
+- Batch 4: `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart` passed **57 tests**.
+
+The Batch 3 and Batch 4 results above are developer-reported local evidence, not runs performed in this authoring environment. They are focused suites and do not establish full-project regression or live Provider UI acceptance.
+
+**Remaining Batch 5 acceptance gates:**
+1. Full relevant Backend cloud-provider regression selection, including ProviderBridge, strict output contract, capability profiles and asset ingress.
+2. Full Desktop Flutter suite and `flutter analyze`.
+3. Selected local-model inference/routing/runtime non-regression suites, with no CPC-induced local-path changes.
+4. Live macOS ordinary-response smoke coverage for all five cloud Providers.
+5. Live image capture and actual rendering in the same Chat conversation for ChatGPT, Gemini, Copilot and Perplexity; Claude remains excluded by its fixed capability profile.
+6. Integrated cancellation, stale-capture cleanup and exact Request/Provider/capture-generation correlation checks.
+
+Do not mark Batch 5 or CPC-001 CLOSED until these gates have actual local/live evidence.
 
 ## Batch 1 validation status
 
 **AUTOMATED VALIDATION RECORDED; INTEGRATED WEBVIEW ACCEPTANCE DEFERRED.** The developer reported 143 focused Flutter tests passing and `flutter analyze` completing with 140 info diagnostics and no error/warning in the subsequent run. Live macOS WebView smoke/E2E is intentionally deferred until all five CPC batches are implemented. Do not claim live WebView PASS before that evidence is supplied.
 
 
-Batch 4 source-level follow-up: `desktop/test/services/webview_bridge_service_test.dart` now includes a matrix over all five cloud WebView Providers and their short/canonical IDs. It asserts that ordinary `execution` and explicit `planning` are admitted, retired/unknown interaction kinds are rejected, and request-capture correlation accepts only the exact request ID. This is a pure contract regression test; it does not simulate a live Provider page or replace live WebView E2E. The newly added test has not yet been run locally.
+Batch 4 source-level follow-up: `desktop/test/services/webview_bridge_service_test.dart` now includes a matrix over all five cloud WebView Providers and their short/canonical IDs. It asserts that ordinary `execution` and explicit `planning` are admitted, retired/unknown interaction kinds are rejected, and request-capture correlation accepts only the exact request ID. This is a pure contract regression test; it does not simulate a live Provider page or replace live WebView E2E. The developer-reported focused Flutter run subsequently passed 57 tests across the two focused WebView bridge and Chat image-asset test files. This remains unit/regression evidence, not a live Provider-page test or E2E acceptance.
 
 
 The byte-transfer stage now repeats the same provenance gate for every Base64 chunk: exact Request ID and capture generation, complete capture status, same probe object, same assistant node, connected node, stable completion state, hidden Stop and enabled Send. A final provenance check runs after all chunks and before capture buffers are consumed. This closes the gap between one-time metadata validation and multi-call WebView chunk reads.
