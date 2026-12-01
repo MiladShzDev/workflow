@@ -1,3 +1,11 @@
+## 2026-12-01 — Desktop Provider/WebView analyzer cleanup (SOURCE COMMITTED; VALIDATION PENDING)
+
+A bounded cleanup addresses seven Flutter analyzer info findings in `desktop/lib/screens/provider_panel.dart` and `desktop/lib/services/webview_bridge_service.dart`: three interpolation findings in Provider UI and four unnecessary-escape findings in embedded WebView JavaScript. JavaScript string/regex behavior is preserved by correcting Dart-source escaping. The developer's pre-change full analyzer output had 144 info findings, zero errors and zero warnings; the remaining 137 info findings are outside this batch. Local formatting, targeted analysis and focused tests have NOT RUN after these commits. See `docs/desktop/DESKTOP_TESTING.md`, `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+
+Source commits: `996e5ea245918f72c8195415f4d36c45af877faa`, `448e70a69e114e091c23acf00494a3e835f7be01`, `d4b5046a9fb424bf853e6d7e10177f04205d109a`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E ambiguous Worker submission diagnostics (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner preserves the durable at-most-once feedback claim and re-raises an ambiguous RequestWorker submission exception, but now logs only Request ID, Operation ID and exception type. Raw exception messages and tracebacks are excluded because submission exceptions may contain sensitive feedback/provider payloads. Regression source asserts metadata-only logging while preserving exception propagation. Tests/static validation NOT RUN; CU-E remains PARTIAL. See docs/00_PROJECT_CONTEXT.md, ADR-080, docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/history/VALIDATION_LOG.md.
