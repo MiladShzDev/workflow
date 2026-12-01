@@ -1,3 +1,20 @@
+## 2026-12-01 — Computer Use focused regression suite green; final Ruff cleanup committed (SOURCE + USER-REPORTED TEST PASS; RUFF RETEST PENDING)
+
+Developer-reported validation against the current `main` before the latest lint-only cleanup:
+- Focused pytest command covering 19 Backend test modules: **185 passed, 25 subtests passed, 1 warning** (2.88s). The previous ambiguous queue-submission recovery failure is resolved.
+- The sole warning is AnyIO's pytest deprecation warning for the `CallSpec2` alias.
+- Ruff on the same seven source/test files reported five findings: two now-redundant BLE001 suppressions in TaskRunner and three unused local `timezone` imports in the Computer Use operation API tests.
+
+Final lint cleanup on `main`:
+- Removed the two unused `noqa: BLE001` annotations while retaining the broad exception boundaries.
+- Removed the three unused local `timezone` imports; the tests already use the module's `UTC` alias.
+- TaskRunner cleanup commit: `d4fb3823e0b6e8cacda6baea630bcbb04f7e5e46`.
+- Computer Use API test cleanup commit: `d18dc39675b01621d09808b5138ec1b1e903bcb2`.
+
+Validation status: **FOCUSED PYTEST PASS (user-reported); RUFF RETEST PENDING**. The latest lint-only edits have not yet been rechecked locally. The broader Backend suite remains unvalidated after this correction batch; no broader-suite PASS is claimed.
+
+---
+
 ## 2026-12-01 — Computer Use feedback ambiguous queue-submission regression follow-up (SOURCE + TEST CORRECTIONS; RETEST PENDING)
 
 Developer-local focused validation after the preceding correction batch:
