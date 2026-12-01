@@ -39,14 +39,14 @@ def _validate_builtin_json_tree(value: Any) -> None:
 
         current_type = type(current)
         if current_type is dict:
-            if len(current) > 4096 - visited:
+            if len(pending) + len(current) > 4096 - visited:
                 raise OperationFeedbackError("Operation feedback JSON exceeds its structural bound")
             for key, item in dict.items(current):
                 if type(key) is not str:
                     raise OperationFeedbackError("Operation feedback JSON object keys must be strings")
                 pending.append((item, depth + 1))
         elif current_type is list:
-            if len(current) > 4096 - visited:
+            if len(pending) + len(current) > 4096 - visited:
                 raise OperationFeedbackError("Operation feedback JSON exceeds its structural bound")
             pending.extend((item, depth + 1) for item in list.__iter__(current))
         elif current is None or current_type in (str, int, float, bool):
