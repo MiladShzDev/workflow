@@ -233,12 +233,33 @@ def _bound_policy(policy: dict) -> dict[str, dict]:
         if (
             not isinstance(row, dict) or row.get("version") != version
             or row.get("policy_status") not in {"approved", "discovery_only"}
-            or not isinstance(row.get("repository"), str)
-            or not isinstance(row.get("source_ref"), str)
             or row.get("predicate_type") != "https://slsa.dev/provenance/v1"
         ):
             raise TrustDecisionError("trust_external_policy_invalid")
-        if row.get("policy_status") == "approved" and not isinstance(row.get("signer_workflow"), str):
+        repository = row.get("repository")
+        signer_repository = row.get("signer_repository")
+        source_ref = row.get("source_ref")
+        evidence = row.get("policy_evidence")
+        if (
+            not isinstance(repository, str) or not isinstance(signer_repository, str)
+            or repository != signer_repository
+            or not isinstance(source_ref, str) or not source_ref.startswith("refs/tags/")
+            or not isinstance(evidence, str) or len(evidence) > 2048
+        ):
+            raise TrustDecisionError("trust_external_policy_invalid")
+        evidence_url = urlsplit(evidence)
+        if (
+            evidence_url.scheme != "https" or evidence_url.hostname != "github.com"
+            or evidence_url.username is not None or evidence_url.password is not None
+            or evidence_url.port not in (None, 443)
+            or evidence_url.query or evidence_url.fragment
+        ):
+            raise TrustDecisionError("trust_external_policy_invalid")
+        workflow = row.get("signer_workflow")
+        if row.get("policy_status") == "approved" and (
+            not isinstance(workflow, str)
+            or not workflow.startswith(signer_repository + "/.github/workflows/")
+        ):
             raise TrustDecisionError("trust_external_policy_invalid")
     return rows
 
@@ -330,9 +351,16 @@ def evaluate(
                     for field in (
                         "repository", "signer_repository", "signer_workflow",
                         "source_ref", "predicate_type", "policy_status",
+                        "policy_evidence",
                     )
                 )
-                if external_status == "external_attestation_verified" and exact_policy_match:
+                if (
+                    external_status == "external_attestation_verified"
+                    and exact_policy_match
+                    and ext.get("verifier_exit_code") == 0
+                    and isinstance(ext.get("verification_output_sha256"), str)
+                    and _SHA256.fullmatch(ext["verification_output_sha256"])
+                ):
                     if policy.get("policy_status") == "approved":
                         decision, evidence_channel = (
                             "external_attestation_verified",
