@@ -279,6 +279,10 @@ class RuntimeConsentApiTests(unittest.TestCase):
 
         paths = set(app.openapi()["paths"])
         self.assertIn("/api/v1/native-inference/runtime-consent/review", paths)
+        self.assertIn(
+            "/api/v1/native-inference/runtime-consent/diffusers-offline-bundle-review",
+            paths,
+        )
         self.assertIn("/api/v1/native-inference/runtime-consent/decisions", paths)
         self.assertNotIn("/api/v1/native-inference/runtime-catalog/check", paths)
         self.assertNotIn("/api/v1/native-inference/runtime/install", paths)
