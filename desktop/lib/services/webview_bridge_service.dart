@@ -128,11 +128,45 @@ class WebViewBridgeService {
 
   @visibleForTesting
   static bool isSupportedGeneratedMediaProvider(String provider) =>
-      const {
-        'chatgpt', 'gemini', 'copilot', 'perplexity',
-        'chatgpt_web', 'gemini_web', 'copilot_web', 'perplexity_web',
-      }
-          .contains(provider);
+      generatedMediaHostForProvider(provider) != null;
+
+  @visibleForTesting
+  static String? generatedMediaHostForProvider(String provider) => const {
+    'chatgpt': 'chatgpt.com',
+    'gemini': 'gemini.google.com',
+    'copilot': 'copilot.microsoft.com',
+    'perplexity': 'perplexity.ai',
+    'chatgpt_web': 'chatgpt.com',
+    'gemini_web': 'gemini.google.com',
+    'copilot_web': 'copilot.microsoft.com',
+    'perplexity_web': 'perplexity.ai',
+  }[provider];
+
+  @visibleForTesting
+  static bool isGeneratedMediaHostAllowed(String provider, String hostname) {
+    final expectedHost = generatedMediaHostForProvider(provider);
+    final normalizedHost = hostname.trim().toLowerCase();
+    return expectedHost != null &&
+        (normalizedHost == expectedHost ||
+            normalizedHost.endsWith('.$expectedHost'));
+  }
+
+  @visibleForTesting
+  static bool isGeneratedMediaCaptureMetadataValid(
+    String requestId,
+    Map<String, dynamic>? metadata,
+  ) {
+    if (metadata == null ||
+        metadata['status'] != 'complete' ||
+        metadata['request_id'] != requestId ||
+        metadata['capture_generation'] is! num ||
+        (metadata['capture_generation'] as num) < 1 ||
+        metadata['images'] is! List) {
+      return false;
+    }
+    final images = metadata['images'] as List;
+    return images.isNotEmpty && images.length <= 4;
+  }
 
   @visibleForTesting
   static bool isExplicitImageGenerationRequest(String prompt) {
@@ -161,18 +195,8 @@ class WebViewBridgeService {
         !isExplicitImageGenerationRequest(prompt)) {
       return null;
     }
-    const hosts = <String, String>{
-      'chatgpt': 'chatgpt.com',
-      'claude': 'claude.ai',
-      'gemini': 'gemini.google.com',
-      'copilot': 'copilot.microsoft.com',
-      'perplexity': 'perplexity.ai',
-      'chatgpt_web': 'chatgpt.com',
-      'gemini_web': 'gemini.google.com',
-      'copilot_web': 'copilot.microsoft.com',
-      'perplexity_web': 'perplexity.ai',
-    };
-    final expectedHost = hosts[provider]!;
+    final expectedHost = generatedMediaHostForProvider(provider);
+    if (expectedHost == null) return null;
     final startScript = r'''
 (() => {
   const requestId = __REQUEST_ID__;
@@ -336,6 +360,7 @@ class WebViewBridgeService {
   if (!capture || capture.request_id !== __REQUEST_ID__) return null;
   return JSON.stringify({
     status:capture.status,
+    request_id:capture.request_id,
     capture_generation:capture.capture_generation,
     images:Array.isArray(capture.images)
       ? capture.images.map((item) => ({
@@ -365,13 +390,7 @@ class WebViewBridgeService {
       }
       await Future<void>.delayed(const Duration(milliseconds: 200));
     }
-    if (metadata == null ||
-        metadata['status'] != 'complete' ||
-        metadata['capture_generation'] is! num ||
-        (metadata['capture_generation'] as num) < 1 ||
-        metadata['images'] is! List ||
-        (metadata['images'] as List).isEmpty ||
-        (metadata['images'] as List).length > 4) {
+    if (!isGeneratedMediaCaptureMetadataValid(requestId, metadata)) {
       return null;
     }
 
