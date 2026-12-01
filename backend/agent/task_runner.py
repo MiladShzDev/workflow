@@ -165,10 +165,11 @@ class TaskRunner:
 
         try:
             session_events = store.list_events(session["session_id"])
-        except (KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
-            # A durable feedback proof is mandatory. An unavailable or corrupt
-            # event ledger must never release the Operation scope or create a
-            # Request feedback claim that could lead to another Provider turn.
+        except Exception as exc:
+            # Storage adapters may surface backend-specific ordinary exceptions
+            # outside the built-in I/O/decoding families. A durable feedback
+            # proof is mandatory, so normalize every ordinary read failure
+            # without exposing exception text or allowing claim/Provider work.
             self._logger.error(
                 "COMPUTER_USE_FEEDBACK_EVENT_LEDGER_READ_FAILED request_id=%s error_type=%s",
                 request_id,
