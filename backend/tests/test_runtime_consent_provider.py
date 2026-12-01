@@ -1348,6 +1348,7 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
                 "agent.inference.diffusers_offline_bundle_candidate.DiffusersOfflineRuntimeCandidate.from_verified_bundle",
                 return_value=candidate,
             ),
+            # Simulate a future trusted security-review service clearing the gate.
             patch(
                 "agent.inference.runtime_consent_workflow.RuntimeConsentReview.from_diffusers_offline_candidate",
                 return_value=SimpleNamespace(
