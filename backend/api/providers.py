@@ -3,8 +3,9 @@ import json
 import logging
 import uuid
 
-from fastapi import APIRouter
 import httpx
+
+from fastapi import APIRouter
 from pydantic import BaseModel, field_validator
 
 from agent.providers.core.webview_controller import WebViewController
