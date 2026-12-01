@@ -46,11 +46,13 @@ _SANDBOX_PROFILE_TEMPLATE = (
     "(allow process*)"
     "(allow sysctl-read)"
     "(allow mach-lookup)"
+    "(allow iokit-open)"
     "(allow file-read-metadata)"
     "(allow file-read* (subpath \"/System\") (subpath \"/usr\") "
     "(subpath \"/Library/Frameworks\") (subpath \"{python_prefix}\") "
     "(subpath \"{temporary_root}\"))"
     "(allow file-write* (subpath \"{temporary_root}\"))"
+    "(allow file-write* (literal \"/dev/null\"))"
     "(deny network*)"
 )
 
