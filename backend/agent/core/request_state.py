@@ -199,14 +199,19 @@ class RequestStateManager:
         with self._computer_use_admission_lock:
             candidates = []
             for request_id, state in self.requests.items():
-                safe_request_id = (
-                    request_id
-                    if isinstance(request_id, str)
-                    and request_id.strip()
+                valid_request_id = (
+                    isinstance(request_id, str)
+                    and bool(request_id.strip())
                     and len(request_id) <= 256
                     and all(ord(character) >= 32 for character in request_id)
-                    else "invalid"
                 )
+                safe_request_id = request_id if valid_request_id else "invalid"
+                if not valid_request_id:
+                    self._logger.error(
+                        "REQUEST_RECOVERY_INVALID_IDENTITY request_id=%s",
+                        safe_request_id,
+                    )
+                    continue
                 if not isinstance(state, dict):
                     self._logger.error(
                         "REQUEST_RECOVERY_INVALID_STATE request_id=%s state_type=%s",
