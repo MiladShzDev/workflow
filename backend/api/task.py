@@ -140,12 +140,12 @@ async def create_task(
     if provider_name is not None and (
         not isinstance(provider_name, str) or not provider_name.strip()
     ):
-            return {
-                "success": False,
-                "status": "invalid_request",
-                "error_code": "invalid_provider_name",
-                "message": "provider_name must be a non-empty string",
-            }
+        return {
+            "success": False,
+            "status": "invalid_request",
+            "error_code": "invalid_provider_name",
+            "message": "provider_name must be a non-empty string",
+        }
 
     if provider_names is not None:
         if not isinstance(provider_names, list):
