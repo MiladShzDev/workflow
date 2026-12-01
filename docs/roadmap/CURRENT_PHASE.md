@@ -1,3 +1,7 @@
+## 2026-12-01 — ADR-080 CU-E terminal Session guard adapter-failure hardening
+
+TaskRunner's Request-locked terminalization guard now normalizes every ordinary SessionStore.get exception to a false guard result and metadata-only diagnostics. Deadline, Session-expiry and iteration-budget cleanup therefore remain fail-closed when an adapter-specific exception occurs; Request scope release and terminal response persistence are rejected unless the exact live Session is revalidated. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL.
+
 ## 2026-12-01 — ADR-080 CU-E initial Session snapshot lookup fail-closed (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner.resume_computer_use_feedback now catches every ordinary exception from the initial SessionStore.find_by_request read, emits only Request ID and exception type, and returns feedback_session_unavailable. The event ledger is not read and no scope release, Request terminalization, feedback claim, Worker task or Provider continuation can occur. A missing/non-dictionary snapshot retains session_unavailable. Source commit: fe07f309dd440fcd217d890d66891439f436e08a; regression commit: 6dc07681876aeab771a83f9620a43f51e38eb9c1. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
