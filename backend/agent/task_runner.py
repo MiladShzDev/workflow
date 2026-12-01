@@ -427,16 +427,15 @@ class TaskRunner:
             except (TypeError, ValueError):
                 return {"accepted": False, "status": "feedback_binding_or_lifecycle_mismatch"}
 
-            # Both operations re-enter the same RLock; no Session transition,
-            # Request cancellation, or competing feedback claim can interleave.
-            if not self.request_manager.release_operation_scope(request_id, operation_id):
-                return {"accepted": False, "status": "feedback_operation_scope_release_rejected"}
-            if not self.request_manager.prepare_computer_use_feedback(
+            # Scope release and feedback claim are one Request-store commit.
+            # Holding the admission lock alone is insufficient if separate saves
+            # can leave a released Operation without its durable at-most-once claim.
+            if not self.request_manager.release_operation_scope_and_prepare_computer_use_feedback(
                 request_id,
                 operation_id=operation_id,
                 feedback_digest=feedback["feedback_digest"],
             ):
-                return {"accepted": False, "status": "feedback_dispatch_claim_rejected"}
+                return {"accepted": False, "status": "feedback_dispatch_claim_transition_rejected"}
             return {"accepted": True, "status": "queued"}
 
         session_binding = {
