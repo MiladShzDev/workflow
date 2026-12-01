@@ -1,3 +1,8 @@
+## 2026-11-30 — ADR-080 CU-E unreadable feedback-ledger fail-closed handling (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+TaskRunner now returns feedback_event_ledger_unavailable when the durable Session event ledger cannot be read or has an invalid top-level shape. It does not release the Operation scope, terminalize the Request, prepare a feedback claim or submit a Provider continuation without readable proof. Regression source added; tests/static validation NOT RUN. CU-E remains PARTIAL.
+---
+
 ## 2026-11-30 — ADR-080 CU-E terminal Session expiry dispatch fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 TaskRunner now treats durable Session `expired` status as terminal independently of the stored deadline timestamp. After validating the exact feedback event and Request/Session binding, it terminalizes the idle parent Request with `computer_use_session_expired` instead of preparing a feedback claim or submitting a Provider continuation. An actually elapsed deadline retains precedence and its existing reason. Regression source covers a terminal Session whose deadline remains in the future. Tests/static validation NOT RUN; CU-E remains PARTIAL.
