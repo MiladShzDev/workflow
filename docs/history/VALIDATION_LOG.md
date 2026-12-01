@@ -5,6 +5,7 @@
 - Change: pre-queued Computer Use Worker admission now requires a Session guard. RequestWorker runs it under the same Request lock as exact feedback-claim validation and Task registration. The guard re-reads the exact Session and validates revision/status, cancellation/active-operation state, Request binding and both deadlines. False/exception outcomes create no Task; TaskRunner preserves the claim and terminalizes the Request fail-closed.
 - Regression cases: missing guard rejection; false/raising Worker guard creates no Task; Session revision change between claim and Worker admission preserves the claim and terminalizes the Request; Session read failure before claim or Worker admission fails closed.
 - Commands: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
+- Commit evidence: TaskRunner `435599c38a337d868c1cf1fdb586a5dcc91f1ca1`; RequestWorker `69364af3ac9f181896c89799203e7dcbed0d44be`; RequestStateManager admission contract `f333e4cfe4486177a04094bf1351098e0b41dd63`; TaskRunner regression `f9ae7082c3c16e7abb5e54389f2c3ef48bcab5b1`; Worker regression `23413efef2ae0800129f50d42ac759743abc5b46`; ADR `41d6704f2daa0b4ec878722a7616ffd0935852b9`; protocol `4b9c4094e46535a4f7b7d2abe6d1440852649ab0`.
 - Result: SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
 ---
 
