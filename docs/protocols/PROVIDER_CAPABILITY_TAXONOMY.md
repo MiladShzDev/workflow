@@ -75,11 +75,11 @@ Bundled Web catalog schema version **2** uses the same capability IDs at the top
 
 Provider-specific capability declarations are intentionally conservative. They should be expanded only when supported by current provider documentation or repository-backed runtime evidence.
 
-## Current ChatGPT declaration
+## Current ChatGPT fixed WebView profile
 
-ChatGPT's bundled service declaration includes text generation, reasoning, vision/image input, file input/analysis, web browsing, deep research, image generation, code generation/execution, voice input/output, and multimodal input.
+The current code-owned chatgpt_web profile includes text generation, coding, architecture, reasoning, search, research, UI design, multimodal input, image understanding/generation, file analysis, data analysis and writing.
 
-These are **service-level declarations**, not claims that the current generic Desktop WebView request bridge can exercise every one of those modes. Current runtime evidence remains tied to the capabilities actually exercised by the provider bridge.
+The profile intentionally does not declare voice input/output, video generation or code execution. These are service-level declarations, not claims that the current generic Desktop WebView request bridge can exercise every listed mode. Current runtime evidence remains tied to the capabilities actually exercised by the Provider bridge.
 
 ## Chat specialty versus Computer Use Tool transport
 
