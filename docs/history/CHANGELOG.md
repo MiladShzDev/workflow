@@ -1,3 +1,14 @@
+## 2026-12-01 — Diffusers disposable offline-install validator (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added a validation-only CLI that verifies the exact wheelhouse archive and wheel inventory against the builder audit, then installs exact wheels into a disposable CPython 3.14 venv.
+- Performs offline pip installation, pip check, exact version/import checks, CogVideoXPipeline import, MPS availability and synthetic MP4 export smoke.
+- All install/import subprocesses require macOS sandbox-exec with network denied; missing sandbox support fails closed. The temporary venv is removed and no managed Registry or Runtime activation state is touched.
+- Requires explicit operator acknowledgement before executing unreviewed wheel code; this is not security approval.
+- Local tests/static validation and the real 49-wheel install smoke are pending. No PASS is claimed.
+- Source: bf53c62d054f47e597ed0cc9fdbbe5b6dd0a0103; CLI: 70fa3941f7c504c1dbd25a62c447809c747440fc; regression: 8c2ebfc0b6d6e9b8f65c84b6501baa8d250b3a2e; follow-up hardening commits are listed in the Validation Log.
+
+---
+
 ## 2026-12-01 — Provider strict-format execution regression fixture correction
 
 - Corrected the ProviderBridge execution mock so an explicit Python-source request receives valid Python source instead of the fixture's unrelated file-operation text.
