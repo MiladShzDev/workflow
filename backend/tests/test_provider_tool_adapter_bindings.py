@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import unittest
 
-from agent.computer_use.provider_tool_adapter import SessionBoundProviderToolCapabilities
+from agent.computer_use.provider_tool_adapter import (
+    ProviderToolAdapterError,
+    SessionBoundProviderToolCapabilities,
+)
 from agent.computer_use.provider_tool_capabilities import (
     NegotiatedProviderToolCapabilities,
 )
@@ -102,18 +105,16 @@ class ProviderToolAdapterBindingsTests(unittest.TestCase):
             unsupported_tool_names=(),
             incompatible_schema_versions=(),
         )
-        capabilities = SessionBoundProviderToolCapabilities(
-            session_id="b" * 32,
-            session_revision=1,
-            provider_id="provider_api",
-            model_id="model-v1",
-            provider_fingerprint="a" * 64,
-            adapter_id="openai_chat_completions_v1",
-            negotiated=negotiated,
-        )
-
-        with self.assertRaises(ProviderToolAdapterBindingError):
-            registry.resolve_for_capabilities(capabilities)
+        with self.assertRaises(ProviderToolAdapterError):
+            SessionBoundProviderToolCapabilities(
+                session_id="b" * 32,
+                session_revision=1,
+                provider_id="provider_api",
+                model_id="model-v1",
+                provider_fingerprint="a" * 64,
+                adapter_id="openai_chat_completions_v1",
+                negotiated=negotiated,
+            )
 
 
 if __name__ == "__main__":
