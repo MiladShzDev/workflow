@@ -1,3 +1,13 @@
+## 2026-12-01 — ADR-080 CU-E fail closed when Request proof lookup fails (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner.resume_computer_use_feedback now normalizes ordinary exceptions from RequestStateManager.get to request_state_unavailable. It logs only Request ID and exception type and performs no Session snapshot/event-ledger reads, Request claim/terminalization, Worker registration or Provider continuation after the Request proof lookup fails.
+
+Source commit: 1e02af3139406ce9d455044342c61cd7df810d07.
+Regression commit: 3caf5ce8762e25398b555bcc7f724235aa927ee2.
+Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — Computer Use feedback dispatch and execution regression follow-up (RETEST PENDING)
 
 The developer-reported cross-domain regression run found 15 failures, 169 passes, 25 passing subtests and one AnyIO/Pytest deprecation warning. The failures exposed one production status-classification mismatch in TaskRunner's durable feedback-claim retry path; the remaining failures were stale/incomplete test doubles or assertions that did not reflect the current contracts (AsyncMock spying, compact JSON, terminal-on-guard-rejection semantics, explicit provider-execution routing and immutable Request/Session identity fields). The production mismatch and affected regression fixtures were corrected on `main`. Ruff findings in the affected RequestWorker and TaskRunner tests were also corrected. The original run remains recorded as FAIL; the corrected batch has not yet been rerun and no PASS is claimed.
