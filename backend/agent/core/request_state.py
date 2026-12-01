@@ -1262,29 +1262,45 @@ class RequestStateManager:
         """Retry terminal cleanup callbacks that failed earlier in this process."""
         with self._computer_use_admission_lock:
             pending = tuple(self._terminal_cleanup_pending)
+        retried = 0
         for request_id in pending:
-            state = self.requests.get(request_id)
-            if (
-                state is None
-                or state.get("computer_use_enabled") is not True
-                or state.get("status") not in self.TERMINAL_STATUSES
-            ):
-                with self._computer_use_admission_lock:
+            with self._computer_use_admission_lock:
+                state = self.requests.get(request_id)
+                if (
+                    state is None
+                    or state.get("computer_use_enabled") is not True
+                    or state.get("status") not in self.TERMINAL_STATUSES
+                ):
                     self._terminal_cleanup_pending.discard(request_id)
-                continue
-            self._notify_terminal(request_id, state)
-        return len(pending)
+                    continue
+                terminal_state = deepcopy(state)
+            # Cleanup may access the Session store and must not run under the
+            # Request admission lock.
+            self._notify_terminal(request_id, terminal_state)
+            retried += 1
+        return retried
 
     def reconcile_terminal_requests(self) -> int:
         """Re-run terminal callbacks for durable Computer Use Requests at startup."""
         reconciled = 0
-        for request_id, state in list(self.requests.items()):
-            if (
-                state.get("computer_use_enabled") is True
-                and state.get("status") in self.TERMINAL_STATUSES
-            ):
-                self._notify_terminal(request_id, state)
-                reconciled += 1
+        for snapshot in self.snapshot_requests():
+            request_id = snapshot.get("request_id")
+            if not isinstance(request_id, str) or not request_id:
+                continue
+            with self._computer_use_admission_lock:
+                state = self.requests.get(request_id)
+                if (
+                    not isinstance(state, dict)
+                    or state.get("status") != snapshot.get("status")
+                    or state.get("computer_use_enabled") is not True
+                    or state.get("status") not in self.TERMINAL_STATUSES
+                ):
+                    continue
+                terminal_state = deepcopy(state)
+            # Reconcile the Request/Session pair only from a fresh terminal
+            # state, with cross-store I/O outside the Request lock.
+            self._notify_terminal(request_id, terminal_state)
+            reconciled += 1
         return reconciled
 
     def _notify_terminal(self, request_id: str, state: dict[str, Any]) -> None:
