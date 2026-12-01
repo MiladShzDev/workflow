@@ -1,3 +1,17 @@
+## ADR-080 amendment — normalize all ordinary feedback-ledger read failures
+
+**Decision:** The central CU-E resume path MUST normalize every ordinary Exception raised while reading the durable Session event ledger to the stable feedback_event_ledger_unavailable result. Diagnostics MUST include only the Request ID and exception type; exception messages and tracebacks MUST NOT be emitted.
+
+**Context:** The startup recovery scanner already isolates unexpected ordinary exceptions, but the direct resume path previously caught only a fixed tuple of built-in exception classes. Storage adapters may raise backend-specific exception types, allowing an unexpected read failure to escape the central fail-closed contract.
+
+**Rationale:** Durable feedback proof is a prerequisite for Operation-scope release, claim preparation and Provider continuation. An unclassified storage failure must be treated exactly like any other unavailable proof.
+
+**Consequences:** No Operation scope is released, no feedback claim is prepared, no Request is terminalized and no Worker submission occurs after an ordinary event-ledger read exception. BaseException process-control signals are not swallowed.
+
+**Status:** Source and regression code committed; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+---
+
+
 ## ADR-080 amendment — atomic terminalization after final CU-E Worker Session-guard rejection
 
 **Decision:** When the final pre-queued feedback Worker admission callback rejects a missing, stale, cancelled, expired or unreadable Session guard, RequestStateManager MUST persist the failed parent Request response while still holding the same Request admission/cancellation lock that evaluated the guard. The durable feedback Operation ID/digest/state claim MUST be preserved. TaskRunner MUST NOT release the lock and then call `set_response()` as a separate terminalization step.
