@@ -1387,7 +1387,7 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
             app_state_root=Path("/private/app-state"),
             runtime_root=Path("/private/runtimes"),
         )
-        decision_store = SimpleNamespace(consume_approval=AsyncMock())
+        decision_store = SimpleNamespace(consume_approval=Mock())
         provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
 
         with (
