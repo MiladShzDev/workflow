@@ -194,11 +194,13 @@ class WebViewBridgeService {
       existing.capture_generation === probe.capture_generation) {
     return JSON.stringify({status:existing.status});
   }
+  const abortController = new AbortController();
   const capture = {
     request_id: requestId,
     capture_generation: Number(probe.capture_generation || 0),
     status: 'pending',
-    images: []
+    images: [],
+    abortController
   };
   window.__myagentGeneratedMediaCapture = capture;
   void (async () => {
@@ -235,7 +237,11 @@ class WebViewBridgeService {
       for (const image of images) {
         const source = image.currentSrc || image.src;
         if (typeof source !== 'string' || !source) throw new Error('image_source_missing');
-        const response = await fetch(source, {credentials:'include', cache:'no-store'});
+        const response = await fetch(source, {
+          credentials:'include',
+          cache:'no-store',
+          signal:abortController.signal
+        });
         if (!response.ok || !response.body || !response.body.getReader) {
           throw new Error('image_fetch_failed');
         }
@@ -288,9 +294,11 @@ class WebViewBridgeService {
         });
       }
       capture.status = 'complete';
+      capture.abortController = null;
     } catch (_) {
       capture.images = [];
       capture.status = 'unavailable';
+      capture.abortController = null;
     }
   })();
   return JSON.stringify({status:'pending', capture_generation:capture.capture_generation});
@@ -1470,6 +1478,7 @@ class WebViewBridgeService {
   const requestId = ${jsonEncode(requestId)};
   const capture = window.__myagentGeneratedMediaCapture;
   if (capture && capture.request_id === requestId) {
+    if (capture.abortController) capture.abortController.abort();
     capture.images = [];
     window.__myagentGeneratedMediaCapture = null;
   }
