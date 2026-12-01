@@ -1,3 +1,16 @@
+## 2026-12-01 — ADR-080 CU-E unreadable Request feedback-proof field isolation
+
+- Guarded Request ID, lifecycle status and Computer Use enablement field access after the durable Request lookup.
+- An ordinary accessor exception now returns `request_state_unavailable` and stops before Session/event-ledger reads or downstream mutation/admission.
+- Preserved the existing `request_not_resumable` classification for non-dictionary and readable non-resumable Requests.
+- Added regression coverage for metadata-only diagnostics and no Session/claim/Worker/Provider side effects.
+- Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: `92c554fe441f3fb39852f76286739256f5f22f3e`.
+Regression commit: `dc6a0b547f8c015d0127eaa35fc32df73c37d197`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E startup feedback candidate extraction isolation
 
 - Moved Request ID and Computer Use eligibility extraction inside the per-candidate recovery exception boundary.
