@@ -297,3 +297,8 @@ The authenticated `POST /api/v1/native-inference/runtime-consent/review?runtime_
 The direct Diffusers PyPI resolver must select root and transitive wheels with the same deterministic CPython/macOS arm64 compatibility-tag ordering. For every root release, it validates canonical distribution identity and the exact pinned version parsed from the wheel filename, rejects yanked/non-wheel artifacts, applies the file-level (or release-level fallback) `Requires-Python`, and chooses exactly one best-ranked compatible wheel. A missing match or a tie at the best compatibility rank fails closed. Root selection must not depend on a per-project filename regex or a stale literal version embedded in a pattern.
 
 Regression coverage belongs with `backend/tests/test_diffusers_runtime_installation.py`; local validation evidence is tracked separately in `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-01 — Offline validator CLI diagnostic visibility
+
+The developer reran the disposable offline install validator after the subprocess-output capture remediation. The CLI still printed only `offline_install_command_failed`, despite the validator constructing a bounded, path- and URL-redacted diagnostic. Root cause: the CLI's final exception filter accepted only a bare error token and discarded the optional diagnostic suffix. The CLI now preserves a bounded suffix only for `DiffusersOfflineInstallValidationError`; unexpected exception types remain generic. A regression test asserts the sanitized diagnostic reaches stderr. Focused test/Ruff/compileall/diff-check and the real wheelhouse validation must be rerun. No install PASS is claimed.
