@@ -14,6 +14,24 @@ from agent.providers.profile_persistence import CapabilityProfileStore
 
 
 class CapabilityProfileRegistryTests(unittest.TestCase):
+    def test_builtin_cloud_webview_profiles_are_fixed_in_code(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            service = CapabilityProfileService(
+                CapabilityProfileStore(Path(tmp) / "capabilities.json")
+            )
+            expected = {
+                "chatgpt_web": {"coding", "reasoning", "image_generation", "text-generation"},
+                "claude_web": {"coding", "reasoning", "image_understanding", "text-generation"},
+                "gemini_web": {"coding", "reasoning", "image_generation", "text-generation"},
+                "copilot_web": {"coding", "code_review", "image_generation", "text-generation"},
+                "perplexity_web": {"search", "research", "fact_checking", "text-generation"},
+            }
+            for provider_id, required in expected.items():
+                profile = service.profile_for(provider_id)
+                self.assertTrue(required.issubset(set(profile.capabilities)))
+                self.assertEqual(profile.evidence_count, 0)
+                self.assertEqual(profile.specialization_confidence["text-generation"], 0.95)
+
     def test_service_initializes_profile_only_after_activation(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             service = CapabilityProfileService(
