@@ -1,3 +1,20 @@
+## ADR-080 amendment — isolate live startup Request recovery snapshots (2026-12-01)
+
+**Decision:** During `RequestStateManager.recover_interrupted_requests`, the live Request state MUST be deep-copied under the admission/cancellation lock inside a per-candidate ordinary-Exception boundary before constructing an interrupted-failure transition. A copy failure MUST leave that Request unchanged, emit metadata-only diagnostics containing the bounded Request ID and exception type, and continue with independent candidates. The durable Computer Use completion-recovery path MUST apply the same isolation: if its live Request snapshot cannot be copied, it MUST preserve the Request and return an indeterminate/non-recovered result rather than downgrade it to an interrupted failure. Process-control BaseExceptions are not normalized.
+
+**Context:** Initial startup enumeration already isolated snapshot-copy failures, but both later live-state transition paths deep-copied the Request without their own exception boundary. A Request could become uncopyable after enumeration and abort the entire recovery sweep.
+
+**Rationale:** Enumeration isolation alone is insufficient when recovery re-reads mutable live state before persistence. Per-candidate isolation must cover every subsequent snapshot boundary, and uncertain completion must never be replaced by a contradictory failure.
+
+**Consequences:** Unreadable candidates remain unchanged for later repair/restart; unrelated Requests continue. No Provider continuation, Tool/Action replay or new cross-store transaction is introduced.
+
+**Status:** Source and regression code committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `5a6e4569228c433d194b9699019bc4b4e2a5aa2b`.
+Regression commit: `01d827292599ef16cbc377544418055fe9b094eb`.
+
+---
+
 ## ADR-080 amendment — isolate startup terminal reconciliation candidates (2026-12-01)
 
 **Decision:** `RequestStateManager.reconcile_terminal_requests` MUST revalidate the exact live Request identity under the admission lock before invoking a terminal cleanup callback. A live Request whose embedded ID differs from the lookup key MUST be skipped with metadata-only diagnostics. An ordinary exception while copying one live terminal candidate MUST add that Request ID to the pending cleanup retry set, log only the bounded Request ID and exception type, and MUST NOT stop reconciliation of independent terminal Requests. Session/cross-store callbacks MUST remain outside the Request admission lock. Process-control BaseExceptions are not normalized.
