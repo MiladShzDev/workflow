@@ -20,6 +20,11 @@ from agent.inference.diffusers_offline_bundle_verifier import (
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _MAX_ARCHIVE_BYTES = MAX_OFFLINE_BUNDLE_TOTAL_BYTES + 16 * 1024 * 1024
+_MAX_STORED_BUNDLES = 4
+_MAX_STORED_BYTES = 2 * 1024**3
+_MAX_STORE_ENTRIES = 8
+_STORED_NAME = re.compile(r"^[0-9a-f]{64}\\.zip$")
+_TEMP_NAME = re.compile(r"^\\.import-[0-9a-f]{32}\\.tmp$")
 _STORE_LOCK = threading.RLock()
 
 
@@ -61,6 +66,52 @@ class DiffusersOfflineBundleStore:
                 "diffusers_offline_bundle_store_unavailable"
             ) from exc
 
+    def _ensure_capacity(
+        self,
+        *,
+        temporary: Path,
+        additional_bytes: int,
+    ) -> None:
+        stored_bundles = 0
+        stored_bytes = 0
+        entries = 0
+        try:
+            for item in self._root.iterdir():
+                if item == temporary:
+                    continue
+                entries += 1
+                info = item.lstat()
+                if (
+                    not stat.S_ISREG(info.st_mode)
+                    or stat.S_ISLNK(info.st_mode)
+                    or info.st_nlink != 1
+                    or stat.S_IMODE(info.st_mode) != 0o600
+                ):
+                    raise DiffusersOfflineBundleStoreError(
+                        "diffusers_offline_bundle_store_inventory_invalid"
+                    )
+                if _STORED_NAME.fullmatch(item.name):
+                    stored_bundles += 1
+                elif not _TEMP_NAME.fullmatch(item.name):
+                    raise DiffusersOfflineBundleStoreError(
+                        "diffusers_offline_bundle_store_inventory_invalid"
+                    )
+                stored_bytes += info.st_size
+        except DiffusersOfflineBundleStoreError:
+            raise
+        except OSError as exc:
+            raise DiffusersOfflineBundleStoreError(
+                "diffusers_offline_bundle_store_unavailable"
+            ) from exc
+        if (
+            entries >= _MAX_STORE_ENTRIES
+            or stored_bundles >= _MAX_STORED_BUNDLES
+            or stored_bytes + additional_bytes > _MAX_STORED_BYTES
+        ):
+            raise DiffusersOfflineBundleStoreError(
+                "diffusers_offline_bundle_store_capacity_exceeded"
+            )
+
     def path_for_digest(self, archive_sha256: str) -> Path:
         if not isinstance(archive_sha256, str) or not _SHA256.fullmatch(archive_sha256):
             raise DiffusersOfflineBundleStoreError(
@@ -99,6 +150,7 @@ class DiffusersOfflineBundleStore:
             not stat.S_ISREG(info.st_mode)
             or stat.S_ISLNK(info.st_mode)
             or info.st_nlink != 1
+            or stat.S_IMODE(info.st_mode) != 0o600
             or not 1 <= info.st_size <= _MAX_ARCHIVE_BYTES
         ):
             raise DiffusersOfflineBundleStoreError(
@@ -187,6 +239,14 @@ class DiffusersOfflineBundleStore:
                     raise DiffusersOfflineBundleStoreError(
                         "diffusers_offline_archive_digest_mismatch"
                     )
+                if destination.exists() or destination.is_symlink():
+                    os.unlink(temporary)
+                    temporary = None
+                    return self.verify(expected_archive_sha256)
+                self._ensure_capacity(
+                    temporary=temporary,
+                    additional_bytes=received,
+                )
                 try:
                     os.link(temporary, destination, follow_symlinks=False)
                 except FileExistsError:
