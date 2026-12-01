@@ -1,3 +1,19 @@
+
+
+## ADR-080 amendment — exact built-in identity at terminal cleanup boundaries (2026-12-01)
+
+**Decision:** `RequestStateManager.reconcile_terminal_requests` and `retry_terminal_cleanup` MUST type-check the live embedded Request ID as an exact built-in `str` before equality with the Request-store key. The in-process pending cleanup key MUST also be validated as an exact built-in string with the existing bounded Request-ID constraints before dictionary/set operations that depend on it. Invalid live identities are rejected without invoking custom equality; unreadable retry candidates remain pending and independent candidates continue.
+
+**Context:** The startup snapshot identity fence already required exact built-in strings, but the later live-state reconciliation and cleanup-retry reads still compared an arbitrary embedded value directly with the trusted key. A corrupted object or string subclass could execute custom comparison behavior inside a lifecycle recovery boundary.
+
+**Rationale:** Identity fencing must remain consistent across snapshot enumeration, live-state revalidation and cleanup retry. Dictionary shape and a prior valid snapshot do not make the subsequently re-read live identity trustworthy.
+
+**Consequences:** A non-string live identity cannot authorize a terminal cleanup callback. Cleanup retries remain isolated; invalid pending keys are skipped with bounded diagnostics. No Request state is rewritten and no Session callback is invoked for a mismatched candidate.
+
+**Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `de777f92cdfd8794a8c4aa507a2d2292ec84a6d4`.
+Regression commit: `427e2c41f253fd03e0f9642d8a177dd3c6cbb583`.
 ## ADR-080 amendment — fail closed on unreadable durable feedback event entries (2026-12-01)
 
 **Decision:** `TaskRunner.resume_computer_use_feedback` MUST isolate ordinary exceptions raised while reading event or payload fields during durable feedback-event selection. Such a failure MUST return `feedback_event_ledger_unavailable`, log only Request ID and exception type, and stop before feedback validation, Operation-scope release, Request mutation, Worker registration or Provider continuation. Process-control `BaseException` subclasses MUST propagate.
