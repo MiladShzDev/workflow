@@ -536,7 +536,7 @@ def main(argv: list[str] | None = None) -> int:
             output_path=args.output.expanduser().absolute(),
             acknowledge_unreviewed_wheel_execution=args.acknowledge_unreviewed_wheel_execution,
         )
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - CLI boundary must sanitize unexpected validator failures.
         code = "offline_install_validation_failed"
         detail = ""
         if isinstance(exc, DiffusersOfflineInstallValidationError):
