@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E approval-rejection consent boundary in Provider continuation (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+The CU-E continuation prompt now distinguishes a durable user approval rejection from an Operation execution failure. It explicitly prohibits repeating, paraphrasing, splitting, or automatically re-proposing the rejected Operation or equivalent effect; any later UI mutation still requires a new bounded Operation and separate explicit approval. Backend scope and approval checks remain authoritative. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL.
+
+Source: 8425da6e6146f4d5b0f3011b61f6accce6a6b147; regression: d1e4e178934627daef999bed77123d21565115f2.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E terminal cleanup snapshot isolation and live-state revalidation (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 RequestStateManager terminal cleanup retry now captures isolated Request state under the admission/cancellation lock. Startup terminal reconciliation enumerates a deep-copied snapshot, revalidates the live Request identity/status/Computer Use eligibility under the lock, then invokes cross-store cleanup outside the lock. Regression source covers stale startup candidates and callback mutation isolation. No cross-store atomic transaction or replay semantics are introduced. Tests/static validation NOT RUN; CU-E remains PARTIAL.
