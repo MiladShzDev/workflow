@@ -52,8 +52,8 @@ class ApplicationIntentIntegrationBoundary:
 
     Ordinary coding/file requests remain on the existing path. Explicit
     mission/project contracts remain compatible; generic natural-language
-    Generic natural-language requests are passed through unchanged; project
-    admission requires an explicit machine-readable prefix.
+    requests are passed through unchanged and project admission requires an
+    explicit machine-readable prefix.
     """
 
     _EXPLICIT_PREFIXES = ("mission:", "project:")
