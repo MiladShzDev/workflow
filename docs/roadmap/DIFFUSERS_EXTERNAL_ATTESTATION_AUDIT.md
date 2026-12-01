@@ -326,3 +326,25 @@ python scripts/evaluate_diffusers_trust_decision.py \
 ```
 
 The evaluator is fail-closed on legacy/unbound evidence. These JSON reports are local review artifacts; their hashes bind the report set to exact inputs but do not make the reports tamper-proof or independently signed. Preserve the generated reports and allowlist unchanged for review.
+
+
+## 2026-12-01 — Per-wheel Diffusers structural security review (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `backend/scripts/evaluate_diffusers_security_review.py`, focused regression tests and `backend/config/diffusers-security-review-policy.json`. This is a non-executing structural review of the exact 49-wheel inventory, not malware detection or a security approval.
+
+The tool independently binds the archive, builder audit and Trust Decision report by SHA-256; validates exact outer ZIP inventory and wheel bytes; then inspects each nested wheel ZIP without importing or executing it. It rejects unsafe paths, symlinks, duplicate members, excessive member counts/sizes/compression ratios, malformed distribution metadata, wheel filename/tag mismatches and invalid or digest-mismatched RECORD entries. It records native binary files, startup hooks (.pth/sitecustomize), bundled scripts and console entry points.
+
+Review priority is triage only: P0 for core inference/runtime packages; P1 for native binaries, installer tooling or startup execution surfaces; P2 for remaining pure-Python distributions. Every wheel remains `human_review_status=pending` and `security_approved=false`. The report explicitly records that source-code review and malware analysis were not performed. Global security approval, installability and Runtime activation remain false.
+
+Run from `backend/` after regenerating the bound Trust Decision report:
+
+```bash
+python scripts/evaluate_diffusers_security_review.py \
+  --archive artifacts/diffusers-macos-arm64-cp314-build1/diffusers-macos-arm64-cp314-wheelhouse.zip \
+  --wheelhouse-audit artifacts/diffusers-macos-arm64-cp314-build1/wheelhouse-audit.json \
+  --trust-decision-report trust-decision-report-retry.json \
+  --policy config/diffusers-security-review-policy.json \
+  --output diffusers-security-review-report.json
+```
+
+Local pytest, Ruff, compileall and diff-check have NOT been run on this implementation. Do not treat source commits or GitHub Actions as local validation evidence. The actual 49-wheel structural review has not yet been run. Commits: source `f0b80bddb0383b60751f7f45f348c7b113f02112`; regression `94ced6b332de42c8e758c7d61bf2ef57a294f34b`; policy `3f8799b276d06ca04d39f5f615a89026fb665693`; hardening/scope corrections `543d56eb78a5ed628859ce9886be0ee65fbec506`, `85940bca3e8128b4904462f514f6a0688ba0166d`.
