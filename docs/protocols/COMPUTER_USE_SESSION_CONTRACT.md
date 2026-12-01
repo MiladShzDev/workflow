@@ -1,3 +1,10 @@
+### CU-E clarification — Worker admission exceptions after task registration
+
+For a pre-queued feedback continuation, the RequestWorker admission callback is the local queue-acceptance boundary. If the callback has already created and registered the asyncio Task, a subsequent exception from the admission wrapper MUST NOT be converted into an explicit submission refusal. RequestWorker MUST preserve the registered Task, MUST NOT close its coroutine or terminalize the Request as a submission failure, and MUST report the submission as accepted. The durable feedback claim remains in force and MUST NOT be cleared or replayed. An exception before Task creation may still be treated as a known refusal. This preserves the at-most-once contract when the local queue-acceptance outcome is otherwise ambiguous.
+
+Regression source: `backend/tests/test_request_worker.py`. Validation NOT RUN by explicit request.
+
+---
 ### CU-E clarification — startup feedback recovery diagnostics are metadata-only
 
 The startup feedback-recovery scanner MUST reject an event-ledger result unless it is a list containing only event objects. A malformed result MUST NOT be used to select a feedback Operation or invoke the continuation path. For any recovery exception, logs MUST contain only the Request ID and exception type; exception messages, tracebacks and feedback/event payloads MUST NOT be serialized. Recovery remains fail-closed and continues scanning other independent Requests.
