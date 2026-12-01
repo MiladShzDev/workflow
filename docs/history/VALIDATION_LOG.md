@@ -1008,3 +1008,15 @@ flutter test test/services/webview_bridge_service_test.dart test/chat_image_asse
 Added a focused test matrix covering all five cloud WebView Providers (short and canonical IDs): ordinary `execution` and explicit `planning` admission, rejection of retired/unknown interaction kinds, and exact request-ID capture correlation. Source commit: `2fa262442e78e4eeb7e9a604b8fa19b856bde137`.
 
 **Validation:** The previously reported 54-test run predates this additional test. The updated `webview_bridge_service_test.dart` has not yet been rerun; no PASS is claimed for the new matrix until the developer reports its result. This remains source-level contract coverage, not live Provider WebView E2E.
+
+
+## 2026-12-01 — CPC-001 Batch 4 updated focused Flutter validation
+
+**Developer-reported command:**
+```bash
+flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart
+```
+
+**Observed result:** `00:01 +55: All tests passed!` This run includes the all-five-provider short/canonical ID matrix added in `2fa262442e78e4eeb7e9a604b8fa19b856bde137`. The test matrix confirms execution/planning admission, rejection of retired/unknown interaction kinds, and exact request-ID correlation for all five cloud WebView Providers.
+
+**Scope:** PASS for the two named focused Flutter test files (55 tests total). This is not a claim of provider-specific live DOM compatibility, real provider-page image-byte capture, integrated Desktop/Backend E2E, or live macOS WebView acceptance. Those remain deferred to final integrated acceptance.
