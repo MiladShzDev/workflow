@@ -208,9 +208,26 @@ class RequestStateManager:
                 current == "awaiting_computer_use"
                 and snapshot.get("computer_use_execution_admitted") is True
             )
+            interrupted_task_admission = (
+                current == "created"
+                and snapshot.get("computer_use_enabled") is True
+                and isinstance(snapshot.get("conversation_id"), str)
+                and bool(snapshot["conversation_id"].strip())
+                and isinstance(snapshot.get("computer_use_provider_id"), str)
+                and bool(snapshot["computer_use_provider_id"].strip())
+                and isinstance(snapshot.get("computer_use_model_id"), str)
+                and bool(snapshot["computer_use_model_id"].strip())
+                and isinstance(snapshot.get("computer_use_provider_fingerprint"), str)
+                and len(snapshot["computer_use_provider_fingerprint"]) == 64
+                and all(
+                    char in "0123456789abcdef"
+                    for char in snapshot["computer_use_provider_fingerprint"]
+                )
+            )
             if (
                 current not in self.RECOVERABLE_INTERRUPTED_STATUSES
                 and not admitted_computer_use
+                and not interrupted_task_admission
             ):
                 continue
 
@@ -230,12 +247,29 @@ class RequestStateManager:
                 state = self.requests.get(request_id)
                 if not isinstance(state, dict) or state.get("status") != current:
                     continue
+                live_task_admission = (
+                    current == "created"
+                    and state.get("computer_use_enabled") is True
+                    and isinstance(state.get("conversation_id"), str)
+                    and bool(state["conversation_id"].strip())
+                    and isinstance(state.get("computer_use_provider_id"), str)
+                    and bool(state["computer_use_provider_id"].strip())
+                    and isinstance(state.get("computer_use_model_id"), str)
+                    and bool(state["computer_use_model_id"].strip())
+                    and isinstance(state.get("computer_use_provider_fingerprint"), str)
+                    and len(state["computer_use_provider_fingerprint"]) == 64
+                    and all(
+                        char in "0123456789abcdef"
+                        for char in state["computer_use_provider_fingerprint"]
+                    )
+                )
                 if (
                     current not in self.RECOVERABLE_INTERRUPTED_STATUSES
                     and not (
                         current == "awaiting_computer_use"
                         and state.get("computer_use_execution_admitted") is True
                     )
+                    and not live_task_admission
                 ):
                     continue
                 if "failed" not in self.ALLOWED_TRANSITIONS.get(current, frozenset()):
@@ -259,7 +293,11 @@ class RequestStateManager:
                     "reason": (
                         "computer_use_feedback_dispatch_interrupted"
                         if feedback_claim_interrupted
-                        else "Execution interrupted by process restart"
+                        else (
+                            "computer_use_session_admission_interrupted"
+                            if live_task_admission
+                            else "Execution interrupted by process restart"
+                        )
                     ),
                 }
                 updated_state["progress"] = []
