@@ -3,13 +3,13 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from agent.inference.diffusers_offline_bundle_contract import (
-    DiffusersOfflineReleaseManifest,
-    DiffusersOfflineWheel,
-)
 from agent.inference.diffusers_offline_bundle_candidate import (
     DiffusersOfflineRuntimeCandidate,
     DiffusersOfflineRuntimeCandidateError,
+)
+from agent.inference.diffusers_offline_bundle_contract import (
+    DiffusersOfflineReleaseManifest,
+    DiffusersOfflineWheel,
 )
 from agent.inference.diffusers_offline_bundle_verifier import (
     VerifiedDiffusersOfflineBundle,
