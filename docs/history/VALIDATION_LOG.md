@@ -1376,6 +1376,6 @@ No Ruff PASS is claimed for these latest commits because the developer has not r
 
 **Commands:** None. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Worker task dispatch, Tool/Action execution, Computer Use operation, macOS/TCC or E2E validation was run, per explicit user instruction.
 
-**Evidence:** Source commit `581907f7b26f6380aeb5eead0e77a95ba5e1deef`; regression commit `466296c85d382005837bc7ae7619732647bdf456`.
+**Evidence:** Source commits `581907f7b26f6380aeb5eead0e77a95ba5e1deef` and `5ee2221c4b7e4354fe03a2cc593b9e4593e100ca`; regression commit `466296c85d382005837bc7ae7619732647bdf456`.
 
 **Status:** NOT RUN. No PASS is claimed. ADR-080 CU-E remains PARTIAL.
