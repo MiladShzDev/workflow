@@ -1475,3 +1475,16 @@ CU-E traversal-budget correction: the bounded walker now accounts for both alrea
 
 
 Regression fixture refinement: the nested-breadth case now exceeds the aggregate 4096-node bound after accounting for the enclosing feedback object and sibling values. Regression source commit: 20464e09fe160a76030249d2c506127d2a97e30d. Validation remains NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — CPC-001 Batch 5 local-model regression report (BACKEND PARTIAL PASS; DESKTOP SELECTION BLOCKED)
+
+**Developer-reported Backend output:** The second Backend unittest command in the Batch 5 selection completed with `Ran 226 tests in 4.725s — OK (skipped=1)`. The single skipped test is `test_pinned_download_to_local_gguf_generation`, explicitly disabled unless `MYAGENT_RUN_REAL_MODEL_E2E=1` is set. No real-model download or generation evidence is claimed. The supplied transcript does not include the output for the first Backend command (llama.cpp adapter/planning/parser/foundation/GGUF generation selection); that command remains unverified and must not be inferred PASS from the 226-test result.
+
+**Backend diagnostic signals retained:** The same output contains repeated `REQUEST_TERMINAL_RECONCILIATION_IDENTITY_OR_STATE_MISMATCH` records across both UUID-like and named test request IDs, plus three `REQUEST_TERMINAL_RESOURCE_CLEANUP_FAILED` records with `error_type=RuntimeError`. These messages appeared alongside a successful unittest exit, but their semantics/expectedness are not established by the transcript. They remain unresolved diagnostics and are not classified as harmless or as test failures without correlation to their emitting tests and lifecycle state.
+
+**Developer-reported Desktop output:** The prescribed command did not complete successfully. Flutter reported that `test/discovery_runtime_section_test.dart` does not exist and ended at `+156 -1`. Repository inspection on current `main` confirmed that path returns 404. The other three paths in the command exist, but this invocation is not accepted as a passing Desktop selection. The CPC contract was corrected in commit `df1fc8f6e2694280d9124dad9e5c1843e377c907` to use the existing `test/managed_runtime_inference_section_test.dart`; this replacement does not establish direct `DiscoveryRuntimeSection` widget coverage, which remains a documented gap.
+
+**Next actions:** (1) provide the complete output of the first Backend command; (2) rerun the corrected Desktop command from `desktop/` using the current `main` contract; (3) correlate the reconciliation and cleanup diagnostics with their originating tests and Request lifecycle records before treating them as resolved. No assistant-side local tests were run.
+
+**Status:** Backend Batch 5 local-model selection is PARTIAL (226-test second group PASS; first group output missing; opt-in real-model E2E skipped). Desktop selection is NOT PASS due to a stale test path. CPC-001 Batch 5 remains ACTIVE; no live macOS Provider/image/cancellation acceptance is claimed.
