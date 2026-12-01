@@ -200,7 +200,7 @@ class RequestStateManager:
             candidates = []
             for request_id, state in self.requests.items():
                 valid_request_id = (
-                    isinstance(request_id, str)
+                    type(request_id) is str
                     and bool(request_id.strip())
                     and len(request_id) <= 256
                     and all(ord(character) >= 32 for character in request_id)
@@ -212,7 +212,7 @@ class RequestStateManager:
                         safe_request_id,
                     )
                     continue
-                if not isinstance(state, dict):
+                if type(state) is not dict:
                     self._logger.error(
                         "REQUEST_RECOVERY_INVALID_STATE request_id=%s state_type=%s",
                         safe_request_id,
@@ -220,18 +220,36 @@ class RequestStateManager:
                     )
                     continue
                 try:
+                    live_request_id = state.get("request_id")
+                    live_status = state.get("status")
+                    if (
+                        type(live_request_id) is not str
+                        or live_request_id != request_id
+                        or type(live_status) is not str
+                    ):
+                        self._logger.error(
+                            "REQUEST_RECOVERY_IDENTITY_OR_STATUS_INVALID request_id=%s",
+                            safe_request_id,
+                        )
+                        continue
                     snapshot = deepcopy(state)
                 except Exception as exc:  # noqa: BLE001 - isolate malformed recovery candidates.
                     self._logger.error(
-                        "REQUEST_RECOVERY_SNAPSHOT_COPY_FAILED request_id=%s error_type=%s",
+                        "REQUEST_RECOVERY_SNAPSHOT_READ_OR_COPY_FAILED request_id=%s error_type=%s",
                         safe_request_id,
                         type(exc).__name__,
                     )
                     continue
                 try:
-                    if snapshot.get("request_id") != request_id:
+                    snapshot_request_id = snapshot.get("request_id")
+                    snapshot_status = snapshot.get("status")
+                    if (
+                        type(snapshot_request_id) is not str
+                        or snapshot_request_id != request_id
+                        or type(snapshot_status) is not str
+                    ):
                         self._logger.error(
-                            "REQUEST_RECOVERY_IDENTITY_MISMATCH request_id=%s",
+                            "REQUEST_RECOVERY_SNAPSHOT_IDENTITY_OR_STATUS_INVALID request_id=%s",
                             safe_request_id,
                         )
                         continue
@@ -247,6 +265,8 @@ class RequestStateManager:
         for request_id, snapshot in candidates:
             try:
                 current = snapshot.get("status")
+                if type(current) is not str:
+                    continue
                 admitted_computer_use = (
                     current == "awaiting_computer_use"
                     and snapshot.get("computer_use_execution_admitted") is True
@@ -255,13 +275,13 @@ class RequestStateManager:
                     current == "created"
                     and snapshot.get("request_id") == request_id
                     and snapshot.get("computer_use_enabled") is True
-                    and isinstance(snapshot.get("conversation_id"), str)
+                    and type(snapshot.get("conversation_id")) is str
                     and bool(snapshot["conversation_id"].strip())
-                    and isinstance(snapshot.get("computer_use_provider_id"), str)
+                    and type(snapshot.get("computer_use_provider_id")) is str
                     and bool(snapshot["computer_use_provider_id"].strip())
-                    and isinstance(snapshot.get("computer_use_model_id"), str)
+                    and type(snapshot.get("computer_use_model_id")) is str
                     and bool(snapshot["computer_use_model_id"].strip())
-                    and isinstance(snapshot.get("computer_use_provider_fingerprint"), str)
+                    and type(snapshot.get("computer_use_provider_fingerprint")) is str
                     and len(snapshot["computer_use_provider_fingerprint"]) == 64
                     and all(
                         char in "0123456789abcdef"
@@ -297,23 +317,28 @@ class RequestStateManager:
                     # The initial snapshot is enumeration evidence only. Re-read the
                     # live Request and refuse to overwrite any transition made since it.
                     state = self.requests.get(request_id)
+                    if type(state) is not dict:
+                        continue
+                    live_request_id = state.get("request_id")
+                    live_status = state.get("status")
                     if (
-                        not isinstance(state, dict)
-                        or state.get("request_id") != request_id
-                        or state.get("status") != current
+                        type(live_request_id) is not str
+                        or live_request_id != request_id
+                        or type(live_status) is not str
+                        or live_status != current
                     ):
                         continue
                     live_task_admission = (
                         current == "created"
                         and state.get("request_id") == request_id
                         and state.get("computer_use_enabled") is True
-                        and isinstance(state.get("conversation_id"), str)
+                        and type(state.get("conversation_id")) is str
                         and bool(state["conversation_id"].strip())
-                        and isinstance(state.get("computer_use_provider_id"), str)
+                        and type(state.get("computer_use_provider_id")) is str
                         and bool(state["computer_use_provider_id"].strip())
-                        and isinstance(state.get("computer_use_model_id"), str)
+                        and type(state.get("computer_use_model_id")) is str
                         and bool(state["computer_use_model_id"].strip())
-                        and isinstance(state.get("computer_use_provider_fingerprint"), str)
+                        and type(state.get("computer_use_provider_fingerprint")) is str
                         and len(state["computer_use_provider_fingerprint"]) == 64
                         and all(
                             char in "0123456789abcdef"
@@ -332,16 +357,20 @@ class RequestStateManager:
                     if "failed" not in self.ALLOWED_TRANSITIONS.get(current, frozenset()):
                         continue
 
+                    feedback_state = state.get("computer_use_feedback_state")
+                    feedback_operation_id = state.get("computer_use_feedback_operation_id")
+                    feedback_digest = state.get("computer_use_feedback_digest")
                     feedback_claim_interrupted = (
                         current in {"queued", "running"}
                         and state.get("computer_use_enabled") is True
-                        and state.get("computer_use_feedback_state") == "queued"
-                        and isinstance(state.get("computer_use_feedback_operation_id"), str)
-                        and len(state["computer_use_feedback_operation_id"]) == 32
-                        and all(char in "0123456789abcdef" for char in state["computer_use_feedback_operation_id"])
-                        and isinstance(state.get("computer_use_feedback_digest"), str)
-                        and len(state["computer_use_feedback_digest"]) == 64
-                        and all(char in "0123456789abcdef" for char in state["computer_use_feedback_digest"])
+                        and type(feedback_state) is str
+                        and feedback_state == "queued"
+                        and type(feedback_operation_id) is str
+                        and len(feedback_operation_id) == 32
+                        and all(char in "0123456789abcdef" for char in feedback_operation_id)
+                        and type(feedback_digest) is str
+                        and len(feedback_digest) == 64
+                        and all(char in "0123456789abcdef" for char in feedback_digest)
                     )
                     try:
                         updated_state = deepcopy(state)
