@@ -1,6 +1,6 @@
 # Diffusers macOS Offline Installation — Implementation Contract
 
-**Status:** PLAN RECORDED / IMPLEMENTATION NOT STARTED  
+**Status:** BATCH 1 SOURCE + TESTS COMMITTED / LOCAL VALIDATION PENDING  
 **Target:** macOS Apple Silicon (arm64), initial bundle target CPython 3.14  
 **Branch:** `main`
 
@@ -149,4 +149,4 @@ This is an inspection baseline, not a claim that every listed file must change. 
 - No managed offline installer from a transferred ZIP has been accepted.
 - No actual MPS inference or CogVideoX macOS inference is established.
 
-**Overall:** PLAN RECORDED / IMPLEMENTATION NOT STARTED / OFFLINE INSTALLATION NOT VERIFIED.
+**Overall:** BATCH 1 SOURCE + TESTS COMMITTED / LOCAL VALIDATION NOT RUN / OFFLINE INSTALLATION NOT VERIFIED.
