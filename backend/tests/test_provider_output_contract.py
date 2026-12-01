@@ -202,6 +202,20 @@ class ProviderOutputContractTests(unittest.TestCase):
         self.assertEqual(result["result"], "name,score\nAda,10")
         self.assertIn("OUTPUT_FORMAT: CSV", provider.last_prompt)
 
+    def test_response_bridge_keeps_non_cloud_csv_requests_on_text_fallback(self):
+        provider = _Provider("Here is the CSV: name,score\\nAda,10")
+        init_registry(_Manager(provider))
+        result = asyncio.run(
+            ProviderBridge().respond(
+                provider.name,
+                "Return only CSV with name and score columns.",
+                "request-non-cloud-csv-fallback",
+            )
+        )
+        self.assertTrue(result["success"])
+        self.assertIn("Here is the CSV:", result["result"])
+        self.assertNotIn("OUTPUT_FORMAT: CSV", provider.last_prompt)
+
     def test_response_bridge_rejects_invalid_xml_artifact(self):
         provider = _Provider("Here is XML: <root>", name="gemini_web")
         init_registry(_Manager(provider))
