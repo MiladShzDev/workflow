@@ -570,3 +570,12 @@ The central feedback-resume path now catches ordinary exceptions raised while re
 Source commit: `5d68f0986cff58dac32054bb053419c150b7fe82`.
 Regression commit: `1211e0c3b4e3b58a4adba9ae4521a9fda9d7db1a`.
 Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS is claimed.
+
+
+## 2026-12-01 — ADR-080 CU-E exact refused-claim cleanup identity fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The known pre-registration Worker-refusal cleanup now accepts only exact built-in string Request/Operation/digest inputs and type-checks the stored Request ID, lifecycle state and feedback claim tuple before equality. Non-built-in-string or malformed stored values fail closed without custom comparison, in-memory mutation or Request-store writes. This does not alter ambiguous submission behavior: the durable claim remains preserved and is never replayed automatically.
+
+Source: `backend/agent/core/request_state.py`; regression: `backend/tests/test_request_state_persistence.py`.
+Source commit: `5ec77784da0786d142c0315a00d29193f07c3845`; regression commit: `3cc72a7bde561e1535a906f1f9e823a070f63e12`.
+Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
