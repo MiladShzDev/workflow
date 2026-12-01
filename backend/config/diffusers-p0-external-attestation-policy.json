@@ -1,5 +1,9 @@
 {
   "schema": "myagent.diffusers-external-attestation-policy.v1",
+  "verifier": {
+    "name": "gh",
+    "version": "2.106.0"
+  },
   "packages": {
     "torch": {
       "version": "2.15.0",
