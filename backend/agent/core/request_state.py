@@ -1571,20 +1571,13 @@ class RequestStateManager:
         with self._computer_use_admission_lock:
             snapshots = []
             for request_id, request in self.requests.items():
-                safe_request_id = (
-                    request_id
-                    if isinstance(request_id, str)
-                    and request_id.strip()
-                    and len(request_id) <= 256
-                    and all(ord(character) >= 32 for character in request_id)
-                    else "invalid"
-                )
                 valid_request_key = (
-                    isinstance(request_id, str)
+                    type(request_id) is str
                     and request_id.strip()
                     and len(request_id) <= 256
                     and all(ord(character) >= 32 for character in request_id)
                 )
+                safe_request_id = request_id if valid_request_key else "invalid"
                 if not valid_request_key:
                     self._logger.error(
                         "REQUEST_SNAPSHOT_INVALID_KEY request_id=%s",
@@ -1607,7 +1600,9 @@ class RequestStateManager:
                         type(exc).__name__,
                     )
                     continue
-                if embedded_request_id != request_id:
+                # Type-check before equality so arbitrary objects and str
+                # subclasses cannot execute custom comparison behavior here.
+                if type(embedded_request_id) is not str or embedded_request_id != request_id:
                     self._logger.error(
                         "REQUEST_SNAPSHOT_IDENTITY_MISMATCH request_id=%s",
                         safe_request_id,
