@@ -1,3 +1,12 @@
+## 2026-12-01 — ADR-080 CU-E terminal cleanup snapshot isolation and live-state revalidation
+
+- Protected terminal cleanup retry reads with the Request admission/cancellation lock and deep-copied state.
+- Changed startup terminal reconciliation to enumerate a consistent snapshot and revalidate each live Request before cross-store cleanup.
+- Kept Session-store callbacks outside the Request lock and added regression source for stale candidates and snapshot mutation isolation.
+- Validation: NOT RUN by explicit instruction; no PASS claimed. CU-E remains PARTIAL.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E restart recovery live-state compare-and-persist fence
 
 - Changed interrupted Request recovery to enumerate a deep-copied, lock-consistent snapshot and revalidate the live lifecycle status under the same lock before persisting terminal failure.
