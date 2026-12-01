@@ -1,12 +1,12 @@
 ## 2026-12-01 — Per-wheel Diffusers Trust Decision (SOURCE + REGRESSION COMMITTED; DEVELOPER VALIDATION PENDING)
 
-Added `scripts/evaluate_diffusers_trust_decision.py` and focused tests. The evaluator joins the builder inventory, PEP 740 report, P0 GitHub/SLSA report and reviewed P0 policy into one deterministic per-wheel decision matrix. Before making decisions it rehashes the complete wheelhouse archive and every wheel, validates the exact archive inventory, and requires the PEP 740 report to bind the archive SHA-256, builder-audit SHA-256 and each package's version/filename/size/SHA-256/PyPI URL. It also requires the external report to bind the exact archive, builder audit, PEP report and external policy file.
+Added `scripts/evaluate_diffusers_trust_decision.py` and focused tests. The evaluator joins the builder inventory, PEP 740 report, P0 GitHub/SLSA report and reviewed P0 policy into one sorted per-wheel decision matrix. Before making decisions it rehashes the complete wheelhouse archive and every wheel, validates the exact archive inventory, and requires the PEP 740 report to bind the archive SHA-256, builder-audit SHA-256 and each package's version/filename/size/SHA-256/PyPI URL. It also requires the external report to bind the exact archive, builder audit, PEP report and external policy file.
 
 The PEP 740 producer now emits those input and per-wheel identity bindings; the external-attestation producer now records the reviewed policy file hash. Legacy PEP reports without these bindings are deliberately rejected and must be regenerated. The only approved P0 external result can be Safetensors under the exact reviewed workflow; Torch and Accelerate remain discovery-only even if a repository-scoped lookup changes. The output preserves separate evidence channels and hardcodes `publisher_identity_verified=false`, `signed=false`, `installable=false`, and `runtime_activation_eligible=false`. No package is installed, imported, executed or activated.
 
 Source commits: PEP report binding `ce89a7e5729928a99a19e20cb35e16a1075c05cf`; external policy binding `647abfe43c834eb114673637db13784d151abba1`; evaluator `30f6a5a801531f7aa956c1d19cebe572c77d2ed3`; evaluator tests `163f9248c6640bf00c3086616019073805875af0`. Regression updates: PEP report `31bcaa353e17686920b8f33af75369f89427dc3b`; external policy `c4597f45bcef7285b1d800250ebd4dbf73f5d11a`.
 
-Developer-local pytest, Ruff, compileall and diff-check have NOT yet been run on this main revision. Existing `provenance-audit-retry3.json` and `external-attestation-p0-retry2.json` predate the new bindings and cannot be consumed by the new evaluator. Regenerate both reports before producing the final Trust Decision.
+Developer-local pytest, Ruff, compileall and diff-check have NOT yet been run on this main revision. Existing `provenance-audit-retry3.json` and `external-attestation-p0-retry2.json` predate the new bindings and cannot be consumed by the new evaluator. Regenerate both reports before producing the final Trust Decision. The same exact manually reviewed `--publisher-allowlist` file used for the PEP 740 run must be supplied to the evaluator.
 ---
 
 ## 2026-12-01 — P0 local test-fixture correction (SOURCE COMMITTED; DEVELOPER RERUN PENDING)
@@ -295,3 +295,34 @@ The command returns 0 only when all three P0 wheels pass the exact workflow-boun
 **Execution boundary:** the developer's 186 MB wheelhouse ZIP and local PEP 740 report were not attached to this repository-edit session. The P0 CLI audit has therefore NOT been run against the actual local wheels. Tests, Ruff, compileall and `git diff --check` were also NOT RUN in this session. No external attestation PASS, publisher identity verification, signing or installability is claimed.
 
 References: GitHub CLI verifier manual https://cli.github.com/manual/gh_attestation_verify ; Safetensors release process https://github.com/safetensors/safetensors/blob/v0.8.0/RELEASE.md ; Safetensors attestation listing https://github.com/safetensors/safetensors/attestations ; Accelerate release instructions https://github.com/huggingface/accelerate/blob/v1.16.0/setup.py ; PyPI release pages https://pypi.org/project/torch/2.15.0/ https://pypi.org/project/accelerate/1.16.0/ https://pypi.org/project/safetensors/0.8.0/ .
+
+
+### Regenerating bound evidence reports
+
+Run from `backend/`, using the exact reviewed publisher allowlist file used for the previous PEP 740 audit. Use new output filenames because the audit tools refuse to overwrite existing reports:
+
+```bash
+python scripts/verify_diffusers_pypi_provenance.py \
+  --archive artifacts/diffusers-macos-arm64-cp314-build1/diffusers-macos-arm64-cp314-wheelhouse.zip \
+  --wheelhouse-audit artifacts/diffusers-macos-arm64-cp314-build1/wheelhouse-audit.json \
+  --publisher-allowlist /path/to/reviewed-publisher-allowlist.json \
+  --output provenance-audit-trust.json
+
+python scripts/audit_diffusers_external_attestations.py \
+  --archive artifacts/diffusers-macos-arm64-cp314-build1/diffusers-macos-arm64-cp314-wheelhouse.zip \
+  --wheelhouse-audit artifacts/diffusers-macos-arm64-cp314-build1/wheelhouse-audit.json \
+  --pypi-provenance-report provenance-audit-trust.json \
+  --policy config/diffusers-p0-external-attestation-policy.json \
+  --output external-attestation-p0-trust.json
+
+python scripts/evaluate_diffusers_trust_decision.py \
+  --archive artifacts/diffusers-macos-arm64-cp314-build1/diffusers-macos-arm64-cp314-wheelhouse.zip \
+  --wheelhouse-audit artifacts/diffusers-macos-arm64-cp314-build1/wheelhouse-audit.json \
+  --pypi-provenance-report provenance-audit-trust.json \
+  --external-attestation-report external-attestation-p0-trust.json \
+  --external-policy config/diffusers-p0-external-attestation-policy.json \
+  --publisher-allowlist /path/to/reviewed-publisher-allowlist.json \
+  --output diffusers-trust-decision.json
+```
+
+The evaluator is fail-closed on legacy/unbound evidence. These JSON reports are local review artifacts; their hashes bind the report set to exact inputs but do not make the reports tamper-proof or independently signed. Preserve the generated reports and allowlist unchanged for review.
