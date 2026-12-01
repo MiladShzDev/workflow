@@ -458,6 +458,49 @@ class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedA
         worker.process.assert_not_awaited()
         self.assertFalse(worker.is_running(request_id))
 
+    async def test_prequeued_admission_exception_after_task_registration_is_accepted(self):
+        manager = RequestStateManager()
+        request_id = "worker-feedback-admission-uncertain"
+        operation_id, feedback_digest = self._prepare_computer_use_feedback_claim(
+            manager, request_id,
+        )
+        worker = RequestWorker(ControlledEngine())
+        worker.process = AsyncMock(return_value={"success": True, "status": "completed"})
+        original_admission = manager.run_computer_use_feedback_dispatch_admission
+
+        def admit_then_raise(
+            admitted_request_id,
+            *,
+            operation_id,
+            feedback_digest,
+            admission,
+        ):
+            original_admission(
+                admitted_request_id,
+                operation_id=operation_id,
+                feedback_digest=feedback_digest,
+                admission=admission,
+            )
+            raise RuntimeError("post-registration outcome is uncertain")
+
+        manager.run_computer_use_feedback_dispatch_admission = admit_then_raise
+
+        submitted = await worker.submit(
+            request_id, "default", "text-generation", "continuation", manager,
+            already_queued=True,
+            computer_use_feedback_operation_id=operation_id,
+            computer_use_feedback_digest=feedback_digest,
+        )
+
+        self.assertTrue(submitted)
+        task = worker._tasks[request_id]
+        await task
+        state = manager.get(request_id)
+        self.assertEqual(state["status"], "queued")
+        self.assertEqual(state["computer_use_feedback_operation_id"], operation_id)
+        self.assertEqual(state["computer_use_feedback_digest"], feedback_digest)
+        worker.process.assert_awaited_once()
+
     async def test_prequeued_submission_rejects_non_computer_use_request(self):
         manager = RequestStateManager()
         request_id = "worker-feedback-claim-non-cu"
