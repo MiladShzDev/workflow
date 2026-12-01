@@ -173,6 +173,90 @@ void main() {
     expect(ids, [assetId]);
   });
 
+  test('uploads generated output for every fixed image-capable cloud WebView ID', () async {
+    const providers = [
+      'chatgpt',
+      'gemini',
+      'copilot',
+      'perplexity',
+      'chatgpt_web',
+      'gemini_web',
+      'copilot_web',
+      'perplexity_web',
+    ];
+    final media = [
+      {
+        'media_type': 'image/png',
+        'image_base64': base64Encode([137, 80, 78, 71, 1, 2, 3, 4]),
+      },
+    ];
+    for (final provider in providers) {
+      final client = MockClient((request) async {
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(request.url.path, '/api/v1/chat-assets/provider-output');
+        expect(body['provider_id'], provider);
+        expect(body['request_id'], requestId);
+        expect(body['capture_generation'], 13);
+        expect(body['generated_media'], media);
+        return http.Response(
+          jsonEncode({
+            'provider_id': provider,
+            'request_id': requestId,
+            'capture_generation': 13,
+            'asset_ids': [assetId],
+          }),
+          201,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      expect(
+        await ChatImageAssetService.createProviderOutput(
+          providerId: provider,
+          requestId: requestId,
+          captureGeneration: 13,
+          generatedMedia: media,
+          client: client,
+        ),
+        [assetId],
+      );
+    }
+  });
+
+  test('rejects mismatched Provider output correlation returned by Backend', () async {
+    final media = [
+      {
+        'media_type': 'image/png',
+        'image_base64': base64Encode([137, 80, 78, 71, 1, 2, 3, 4]),
+      },
+    ];
+    for (final responseOverride in const [
+      {'provider_id': 'gemini', 'request_id': requestId, 'capture_generation': 7},
+      {'provider_id': 'chatgpt', 'request_id': 'another-request', 'capture_generation': 7},
+      {'provider_id': 'chatgpt', 'request_id': requestId, 'capture_generation': 8},
+    ]) {
+      final client = MockClient((request) async {
+        return http.Response(
+          jsonEncode({
+            ...responseOverride,
+            'asset_ids': [assetId],
+          }),
+          201,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      await expectLater(
+        ChatImageAssetService.createProviderOutput(
+          providerId: 'chatgpt',
+          requestId: requestId,
+          captureGeneration: 7,
+          generatedMedia: media,
+          client: client,
+        ),
+        throwsStateError,
+      );
+    }
+  });
+
   test('cleans an unacknowledged capture generation through authenticated ingress', () async {
     final client = MockClient((request) async {
       expect(request.method, 'POST');
