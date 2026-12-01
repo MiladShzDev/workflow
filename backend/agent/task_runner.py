@@ -439,6 +439,69 @@ class TaskRunner:
             if self._coding_task_decomposer.decompose(original_task) is not None
             else "text-generation"
         )
+        session_guard_rejection_status = None
+
+        def guard_feedback_session_before_worker_admission(current_request_state):
+            nonlocal session_guard_rejection_status
+            try:
+                current_session = store.get(session["session_id"])
+                current_request_deadline = parse_utc(
+                    current_request_state.get("deadline_at"),
+                    "request_deadline_at",
+                )
+                current_session_deadline = parse_utc(
+                    current_session.get("deadline_at")
+                    if isinstance(current_session, dict) else None,
+                    "deadline_at",
+                )
+            except Exception as exc:
+                session_guard_rejection_status = (
+                    "feedback_session_unavailable_before_worker_admission"
+                )
+                self._logger.error(
+                    "COMPUTER_USE_FEEDBACK_WORKER_SESSION_GUARD_FAILED request_id=%s error_type=%s",
+                    request_id,
+                    type(exc).__name__,
+                )
+                return False
+
+            if (
+                not isinstance(current_session, dict)
+                or current_session.get("session_id") != session.get("session_id")
+                or current_session.get("revision") != session.get("revision")
+                or current_session.get("status") != session.get("status")
+                or current_session.get("status") not in {"feedback", "active"}
+                or current_session.get("cancellation_state") != "not_cancelled"
+                or any(
+                    current_session.get(field) is not None
+                    for field in (
+                        "active_operation_id",
+                        "active_iteration_id",
+                        "active_provider_interaction_id",
+                        "active_tool_call_id",
+                    )
+                )
+                or current_request_state.get("status") != "queued"
+                or current_request_state.get("computer_use_enabled") is not True
+                or current_request_state.get("computer_use_feedback_operation_id") != operation_id
+                or current_request_state.get("computer_use_feedback_digest") != feedback["feedback_digest"]
+                or current_request_state.get("computer_use_feedback_state") != "queued"
+                or utc_now() >= current_request_deadline
+                or utc_now() >= current_session_deadline
+            ):
+                session_guard_rejection_status = (
+                    "feedback_session_changed_before_worker_admission"
+                )
+                return False
+            try:
+                assert_request_session_binding(current_request_state, current_session)
+            except (TypeError, ValueError):
+                session_guard_rejection_status = (
+                    "feedback_session_changed_before_worker_admission"
+                )
+                return False
+            return True
+
         try:
             submitted = await self._request_worker.submit(
                 request_id=request_id,
@@ -450,6 +513,7 @@ class TaskRunner:
                 already_queued=True,
                 computer_use_feedback_operation_id=operation_id,
                 computer_use_feedback_digest=feedback["feedback_digest"],
+                computer_use_feedback_session_guard=guard_feedback_session_before_worker_admission,
             )
         except Exception:
             # Submission may have crossed the queue-acceptance boundary before
@@ -462,6 +526,20 @@ class TaskRunner:
             )
             raise
         if not submitted:
+            if session_guard_rejection_status is not None:
+                terminalized = self.request_manager.set_response(
+                    request_id,
+                    {
+                        "success": False,
+                        "status": "failed",
+                        "reason": "computer_use_feedback_session_admission_rejected",
+                    },
+                )
+                return {
+                    "success": False,
+                    "status": session_guard_rejection_status,
+                    "request_terminalized": terminalized is True,
+                }
             self.request_manager.clear_computer_use_feedback_preparation(
                 request_id, operation_id=operation_id,
             )
