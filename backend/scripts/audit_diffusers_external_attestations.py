@@ -423,6 +423,7 @@ def audit(
         "wheelhouse_archive_sha256": _sha256_file(archive_path),
         "wheelhouse_audit_sha256": _sha256_file(wheelhouse_audit_path),
         "pypi_provenance_report_sha256": _sha256_file(pypi_report_path),
+        "external_policy_sha256": _sha256_file(policy_path),
         "verifier": {"name": "GitHub CLI gh attestation verify", "expected_version": expected_gh_version, "version_output": gh_version, "error": gh_version_error},
         "package_count": len(results),
         "external_attestation_verified_count": verified,
