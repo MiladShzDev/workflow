@@ -19,7 +19,18 @@ flutter analyze lib/services/webview_bridge_service.dart lib/services/chat_image
 flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart test/widgets/conversation_timeline_test.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart
 ```
 
-These commands have NOT been run on this revision. Live macOS acceptance must also verify a real image appears in the same conversation, survives transcript reopen within the transient TTL, and that the transcript contains only opaque asset markers. No PASS or completed E2E is claimed.
+These commands have NOT been run on this revision.
+
+Live macOS acceptance:
+1. Sign in to ChatGPT, Gemini, Copilot or Perplexity in its Desktop WebView and select that Provider in Chat.
+2. Send an explicit request such as: `Create a square image of a red fox in a snowy forest. Return only the image.`
+3. Verify that the actual decoded image appears in the same conversation, not just a caption or asset ID.
+4. Reopen that conversation within the transient asset TTL and verify the image bytes load again from Backend.
+5. If the Provider returns multiple images, verify every image marker renders as a separate card in the same assistant turn.
+6. Verify Claude (whose fixed profile does not declare image generation) returns an unavailable/unsupported result rather than a false image-success claim.
+7. Cancel a request during image capture/upload and verify no orphan asset is recreated after generation-scoped cleanup.
+
+The transcript must contain only opaque asset markers, never Base64 or remote Provider URLs. No PASS or completed E2E is claimed until these checks succeed.
 
 ---
 
