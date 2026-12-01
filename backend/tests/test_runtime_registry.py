@@ -551,5 +551,78 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
             )
 
 
+    def test_offline_bundle_record_round_trips_distinct_archive_provenance(self):
+        record = RuntimeRecord(
+            runtime_id="diffusers",
+            version="0.43.0",
+            target=self.target,
+            package_sha256=None,
+            manifest_sequence=None,
+            manifest_sha256=None,
+            candidate_fingerprint="d" * 64,
+            package_directory="diffusers-0.43.0-0123456789abcdef",
+            entrypoint="venv/bin/python",
+            installed_at="2026-12-01T10:30:00+00:00",
+            active=False,
+            installed_packages=(
+                ("accelerate", "1.16.0"),
+                ("diffusers", "0.43.0"),
+                ("torch", "2.15.0"),
+                ("transformers", "5.24.1"),
+            ),
+            source_kind="offline_bundle",
+            bundle_fingerprint="e" * 64,
+            bundle_sha256="f" * 64,
+            bundle_size_bytes=194_674_869,
+            python_version="3.14",
+        )
+        payload = record.to_dict()
+        self.assertEqual(payload["source_kind"], "offline_bundle")
+        self.assertEqual(payload["bundle_fingerprint"], "e" * 64)
+        self.assertEqual(payload["bundle_sha256"], "f" * 64)
+        self.assertNotIn("upstream_source", payload)
+        self.assertNotIn("wheelhouse_fingerprint", payload)
+        self.assertEqual(RuntimeRecord.from_dict(payload), record)
+        self.assertEqual(self.registry.register(record), record)
+        self.assertEqual(self.registry.list(), [record])
+
+    def test_offline_bundle_record_rejects_invalid_archive_provenance(self):
+        values = {
+            "runtime_id": "diffusers",
+            "version": "0.43.0",
+            "target": self.target,
+            "package_sha256": None,
+            "manifest_sequence": None,
+            "manifest_sha256": None,
+            "candidate_fingerprint": "d" * 64,
+            "package_directory": "diffusers-0.43.0-0123456789abcdef",
+            "entrypoint": "venv/bin/python",
+            "installed_at": "2026-12-01T10:30:00+00:00",
+            "active": False,
+            "installed_packages": (
+                ("accelerate", "1.16.0"),
+                ("diffusers", "0.43.0"),
+                ("torch", "2.15.0"),
+                ("transformers", "5.24.1"),
+            ),
+            "source_kind": "offline_bundle",
+            "bundle_fingerprint": "e" * 64,
+            "bundle_sha256": "f" * 64,
+            "bundle_size_bytes": 194_674_869,
+            "python_version": "3.14",
+        }
+        for override in (
+            {"bundle_sha256": "not-a-digest"},
+            {"bundle_size_bytes": True},
+            {"python_version": "3.13"},
+            {"upstream_source": "https://pypi.org"},
+        ):
+            with self.subTest(override=override), self.assertRaises(
+                ManagedRuntimeRegistryError
+            ):
+                RuntimeRecord(**{**values, **override})
+
+
+
 if __name__ == "__main__":
     unittest.main()
