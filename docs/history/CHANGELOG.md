@@ -4791,4 +4791,4 @@ This is source and test authoring only. No local pytest, Ruff, compileall, diff-
 - Added two regression cases for Request terminalization rejection and persistence exception. Tests and static validation were not run by explicit user instruction.
 - This does not provide a cross-store transaction or guarantee cleanup of a SessionCreated event committed before a later Session snapshot-write failure.
 
-Source: ae512d41170e4fda5f6d305692577a625814873f, 5fc9a661ac6bf41d97987b191011f9e2465e0718. Regression: 9b622d6aeba758b7a0aead41f4150805e64bdda4. Validation NOT RUN; CU-E remains PARTIAL.
+Source: ae512d41170e4fda5f6d305692577a625814873f, 5fc9a661ac6bf41d97987b191011f9e2465e0718. Regression commits: 9b622d6aeba758b7a0aead41f4150805e64bdda4, 47e4df9ff4a53d09cb44940474cbf97c03099e55. Validation NOT RUN; CU-E remains PARTIAL.
