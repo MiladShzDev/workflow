@@ -2,6 +2,7 @@ import base64
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from fastapi import FastAPI
@@ -33,6 +34,82 @@ class ChatAssetApiTests(unittest.TestCase):
         self.auth_patch.stop()
         self.manager.close()
         self.temporary.cleanup()
+
+    def test_authenticated_provider_output_ingress_uses_backend_request_binding(self):
+        state = {
+            "request_id": "provider-output-request",
+            "provider": "chatgpt",
+            "prompt": "Create an image of a red fox",
+            "status": "running",
+            "conversation_id": "c" * 32,
+            "computer_use_enabled": False,
+        }
+        request_manager = SimpleNamespace(
+            get=lambda request_id: dict(state) if request_id == state["request_id"] else None
+        )
+        with patch(
+            "core.agent_container.container",
+            SimpleNamespace(request_manager=request_manager),
+        ):
+            response = self.client.post(
+                "/api/v1/chat-assets/provider-output",
+                headers=self.headers,
+                json={
+                    "provider_id": "chatgpt",
+                    "request_id": "provider-output-request",
+                    "capture_generation": 9,
+                    "generated_media": [{
+                        "media_type": "image/png",
+                        "image_base64": base64.b64encode(_PNG).decode("ascii"),
+                    }],
+                },
+            )
+        self.assertEqual(response.status_code, 201, response.text)
+        result = response.json()
+        self.assertEqual(result["provider_id"], "chatgpt")
+        self.assertEqual(result["request_id"], "provider-output-request")
+        self.assertEqual(result["capture_generation"], 9)
+        self.assertEqual(len(result["asset_ids"]), 1)
+        metadata = self.manager.get_metadata(
+            result["asset_ids"][0],
+            request_id="provider-output-request",
+            conversation_id="c" * 32,
+        )
+        self.assertEqual(metadata["purpose"], "generated")
+        self.assertEqual(metadata["capture_generation"], 9)
+
+    def test_provider_output_ingress_rejects_terminal_request(self):
+        state = {
+            "request_id": "provider-output-request",
+            "provider": "chatgpt",
+            "prompt": "Create an image of a red fox",
+            "status": "completed",
+            "conversation_id": "c" * 32,
+            "computer_use_enabled": False,
+        }
+        request_manager = SimpleNamespace(
+            get=lambda request_id: dict(state) if request_id == state["request_id"] else None
+        )
+        with patch(
+            "core.agent_container.container",
+            SimpleNamespace(request_manager=request_manager),
+        ):
+            response = self.client.post(
+                "/api/v1/chat-assets/provider-output",
+                headers=self.headers,
+                json={
+                    "provider_id": "chatgpt",
+                    "request_id": "provider-output-request",
+                    "capture_generation": 9,
+                    "generated_media": [{
+                        "media_type": "image/png",
+                        "image_base64": base64.b64encode(_PNG).decode("ascii"),
+                    }],
+                },
+            )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["detail"]["code"], "REQUEST_BINDING_REJECTED")
+        self.assertEqual(self.manager.list_saved(), [])
 
     def test_transient_upload_returns_opaque_metadata_and_content(self):
         response = self.client.post(
