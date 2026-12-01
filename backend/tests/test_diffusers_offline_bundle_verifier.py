@@ -60,7 +60,7 @@ class DiffusersOfflineBundleVerifierTests(unittest.TestCase):
         self.assertEqual(result.bundle_fingerprint, "a" * 64)
         self.assertEqual(result.verified_member_count, 3)
         self.assertFalse(result.installable)
-        self.assertEqual(set(item.name for item in self.root.iterdir()), {"bundle.zip"})
+        self.assertEqual({item.name for item in self.root.iterdir()}, {"bundle.zip"})
 
     def test_rejects_archive_digest_mismatch_before_opening_zip(self):
         with self.assertRaisesRegex(
@@ -85,15 +85,17 @@ class DiffusersOfflineBundleVerifierTests(unittest.TestCase):
         with ZipFile(self.archive_path, "a") as archive:
             archive.writestr("unexpected.txt", b"extra")
         self.archive_digest = hashlib.sha256(self.archive_path.read_bytes()).hexdigest()
-        with patch(
-            "agent.inference.diffusers_offline_bundle_verifier.DiffusersOfflineReleaseManifest.from_json",
-            return_value=self.manifest,
-        ):
-            with self.assertRaisesRegex(
+        with (
+            patch(
+                "agent.inference.diffusers_offline_bundle_verifier.DiffusersOfflineReleaseManifest.from_json",
+                return_value=self.manifest,
+            ),
+            self.assertRaisesRegex(
                 DiffusersOfflineBundleVerificationError,
                 "diffusers_offline_archive_member_unexpected",
-            ):
-                self.verify()
+            ),
+        ):
+            self.verify()
 
     def test_rejects_wheel_digest_mismatch(self):
         with ZipFile(self.archive_path, "w") as archive:
@@ -104,12 +106,14 @@ class DiffusersOfflineBundleVerifierTests(unittest.TestCase):
                 b"tampered",
             )
         self.archive_digest = hashlib.sha256(self.archive_path.read_bytes()).hexdigest()
-        with patch(
-            "agent.inference.diffusers_offline_bundle_verifier.DiffusersOfflineReleaseManifest.from_json",
-            return_value=self.manifest,
+        with (
+            patch(
+                "agent.inference.diffusers_offline_bundle_verifier.DiffusersOfflineReleaseManifest.from_json",
+                return_value=self.manifest,
+            ),
+            self.assertRaises(DiffusersOfflineBundleVerificationError),
         ):
-            with self.assertRaises(DiffusersOfflineBundleVerificationError):
-                self.verify()
+            self.verify()
 
     def test_rejects_invalid_expected_digest(self):
         with self.assertRaisesRegex(
