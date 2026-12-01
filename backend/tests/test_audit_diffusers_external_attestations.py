@@ -40,8 +40,9 @@ class _Client:
         self.closed = False
 
     def get(self, url: str, *, headers=None):
-        filename = url.rsplit("/", 1)[-1]
-        row = self.rows[filename]
+        project = url.rstrip("/").split("/")[-3]
+        row = next(item for item in self.rows.values() if item["project"] == project)
+        filename = row["filename"]
         digest = row["sha256"]
         if filename == self.mismatch:
             digest = "0" * 64
