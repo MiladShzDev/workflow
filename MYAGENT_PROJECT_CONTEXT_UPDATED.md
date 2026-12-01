@@ -1,3 +1,9 @@
+## 2026-12-01 — Diffusers validator Ruff boundary correction (RETEST PENDING)
+
+Developer-local focused tests passed (9 passed, one AnyIO/Pytest deprecation warning), but Ruff flagged BLE001 on the CLI's broad exception boundary. The broad catch is intentional at this command-line boundary so unexpected validator failures can be converted into bounded, redacted diagnostics rather than leaking a traceback or local paths. Added an explicit BLE001 suppression with rationale on that single boundary. Ruff, compileall, diff-check and the actual wheelhouse retry remain pending.
+
+---
+
 ## 2026-12-01 — Diffusers offline validator diagnostic follow-up (SOURCE + REGRESSION COMMITTED; RETEST PENDING)
 
 The developer's second real wheelhouse attempt still emitted only the generic offline_install_command_failed token. The validator now reports a nonzero sandbox subprocess exit status even when its output log is empty, and the CLI preserves bounded diagnostics for both validator errors and unexpected ordinary exceptions while redacting local paths and URLs. Added regression coverage for unexpected-exception sanitization. Focused tests, Ruff, compileall, diff-check and the actual wheelhouse retry remain pending; no installation PASS is claimed.
