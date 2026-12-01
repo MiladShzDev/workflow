@@ -1132,3 +1132,17 @@ python -m pytest \
 **Regression authored:** `test_snapshot_requests_rejects_invalid_keys_and_embedded_identity_drift` covers an invalid non-string key, a mismatched embedded Request ID, an unreadable identity accessor, independent valid-candidate retention and exception-detail redaction.
 
 **Validation:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks or runtime operations were executed. No PASS is claimed; ADR-080 CU-E remains PARTIAL.
+
+## 2026-12-01 — CPC-001 Batch 4 exact assistant-node capture provenance (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+Desktop image capture now retains the exact DOM completion-probe object and assistant response node selected at capture start. During asynchronous image retrieval and before capture completion, the WebView rechecks probe object identity, Request ID, integral capture generation, exact source-node identity and node connectivity. The final metadata carries boolean provenance assertions, all required by the Desktop validator before Base64 chunk reads. The DOM completion observer also restarts its stability window when the selected assistant node changes, including replacement nodes with identical text/HTML.
+
+Backend regression coverage adds a cancellation tombstone case proving that a late ingress for the cancelled Request/capture-generation pair is rejected and creates no transient asset.
+
+**Source commits:**
+- Desktop capture provenance: `5e7ca5853f902472281c82cc26423e1d2b5bb77d`
+- Stable assistant-node identity: `156745fcdb98df8cfc57d4a4647b3ea7c928243d`
+- Desktop provenance regression: `01d30e723d140eec1817a390d8d0bfe2a95b8d33`
+- Backend late-ingress cancellation regression: `e426d17b03db5afc7939325c435c71fae6f64ecd`
+
+**Validation:** NOT RUN after these latest changes. The previously reported 57-test Flutter result predates this source/test follow-up and is not evidence for the latest revision. The new focused Flutter suite, Backend ingress/API tests, targeted Ruff/compile checks and repository-root diff check remain pending. Live Provider UI/WebView E2E remains intentionally deferred until all CPC batches are implemented. Batch 4 remains PARTIAL; no new PASS is claimed.
