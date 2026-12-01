@@ -1,3 +1,17 @@
+## ADR-080 amendment — approval rejection is a consent boundary in Provider feedback (2026-12-01)
+
+**Decision:** When CU-E resumes a Request from a durable ApprovalDecided event with decision=rejected, the continuation prompt MUST explicitly distinguish user rejection from an execution failure. It MUST prohibit repeating, paraphrasing, splitting, or automatically re-proposing the rejected Operation or an equivalent effect. Any later UI mutation still requires a new bounded Operation and separate explicit user approval.
+
+**Context:** Approval rejection feedback already carries a digest-bound approval_rejected outcome, but a generic continuation instruction did not explicitly prohibit equivalent-effect re-proposals.
+
+**Rationale:** Preserve the user's explicit consent decision across the Provider replanning boundary and reduce the risk of approval circumvention through superficially different Operations.
+
+**Consequences:** This is a prompt-level defense-in-depth rule; Backend Operation scope validation and explicit approval remain authoritative. It does not convert rejection into execution failure or grant any Action authority.
+
+**Status:** Source and regression code committed; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+
+---
+
 ## ADR-126 — Fixed cloud WebView capability profiles and output-only Provider requests (2026-11-30)
 
 **Decision:** The five bundled cloud WebView Providers (chatgpt_web, claude_web, gemini_web, copilot_web, perplexity_web) MUST use code-owned, reviewed Capability Profiles. Request admission MUST NOT ask a cloud Provider to classify the user's request as CHAT, QUESTION, TASK, PROJECT, or another internal category, nor request confidence scores or semantic operation graphs. All ordinary Provider requests MUST use one output-only prompt contract that preserves the original user request and instructs the Provider to return only the requested content/artifact in the user's requested format.
