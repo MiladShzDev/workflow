@@ -1,3 +1,13 @@
+## 2026-12-01 — Improve Diffusers offline validator failure diagnostics
+
+- Added a fallback diagnostic with the sandboxed subprocess exit status when the captured output log is empty.
+- Preserved bounded sanitized details for unexpected ordinary exceptions as well as typed validation errors.
+- Redacted user-local paths and URLs before displaying diagnostics.
+- Added regression coverage for unexpected exception redaction.
+- Focused validation and the actual wheelhouse retry remain pending; no offline install PASS is claimed.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E validate Request ID before feedback proof reads (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner.resume_computer_use_feedback now rejects a missing, non-string, whitespace-only or over-256-character Request ID before RequestStateManager or SessionStore access. This prevents malformed/unhashable identifiers from reaching dictionary-backed Request lookup or adapter calls. The accepted bound matches the existing Task-level Computer Use Request registration contract. Regression source verifies invalid inputs produce invalid_request_id with no Request/Session reads, claim mutation or Worker submission.
