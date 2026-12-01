@@ -1370,3 +1370,9 @@ Regression source: `backend/tests/test_request_state_response_contract.py`. Vali
 The specialized `computer_use_feedback_dispatch_interrupted` classification MUST require exact built-in strings for feedback claim state, Operation ID and digest before comparing or validating their values. A well-formed queued/running Request with malformed or incomplete feedback claim metadata MUST continue through generic interrupted-Request recovery; it MUST NOT receive the specialized feedback-dispatch classification. A valid durable feedback claim MUST be preserved as evidence and MUST NOT be replayed after restart.
 
 Regression source: `backend/tests/test_request_state_recovery.py`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+
+### CU-E clarification — built-in Request/Session snapshots at feedback-resume boundaries (2026-12-01)
+
+The central `TaskRunner.resume_computer_use_feedback` path MUST accept only exact built-in dictionaries for the parent Request snapshot and initial owning Session snapshot. The final pre-queued Worker Session re-read MUST independently enforce the same exact built-in dictionary requirement before reading Session fields. A custom `dict` subclass or other mapping MUST fail closed before Event Ledger inspection (for Request/initial Session) or before Worker admission (for the final Session guard). The durable Session resource-budget object MUST also be an exact built-in dictionary before comparison. No Request Operation scope release, feedback claim, Request terminalization, Worker task registration or Provider continuation is permitted from a rejected snapshot. Diagnostics remain metadata-only; no custom mapping accessor may be invoked to establish proof. Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
