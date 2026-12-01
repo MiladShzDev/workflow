@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E running feedback-claim restart classification (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+A feedback claim remains durable while its accepted RequestWorker continuation moves the parent Request from queued to running. Restart recovery now gives both queued and running Requests the explicit computer_use_feedback_dispatch_interrupted failure reason when the exact feedback claim metadata is structurally valid. The Operation ID and digest remain preserved; no feedback replay is attempted. Malformed claims retain generic restart classification.
+
+Source: 23444bd01a21b7de76373562c7c50cefbc9a2eb8; regression: 6a872bdf89ec7ba4b97293014e2dc580698797b8. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ## ADR-126 amendment — deterministic strict output formats (2026-12-01)
 
 **Decision:** The shared output-only Provider request contract MUST be augmented with a Backend-resolved strict output format when the user's wording explicitly requests JSON-only or Python source. The resolver MUST remain local and conservative; it MUST NOT ask a cloud Provider to classify the request or select its own output contract. ProviderBridge MUST validate the complete untrusted response before returning it: JSON through the standard JSON parser and Python source through Python AST parsing. One complete outer matching Markdown fence may be removed; surrounding prose or invalid syntax MUST fail closed.
