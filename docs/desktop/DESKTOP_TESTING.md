@@ -1,3 +1,21 @@
+## 2026-12-01 — Output-only Provider WebView lint cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The user-reported full `flutter analyze` completed with 0 errors, 0 warnings and 144 info-level findings. This bounded cleanup addresses the seven info findings in the two Desktop files directly involved in Provider presentation/WebView bridge behavior: `provider_panel.dart` (three string-interpolation findings) and `webview_bridge_service.dart` (one escaped-quote finding plus two embedded-JavaScript whitespace-regex escape findings). The embedded JavaScript escapes were adjusted to preserve the intended JavaScript string/regex behavior while satisfying Dart string parsing. The other 137 project-wide info findings are outside this batch and remain untouched.
+
+Source commits: `996e5ea245918f72c8195415f4d36c45af877faa`, `448e70a69e114e091c23acf00494a3e835f7be01`, `d4b5046a9fb424bf853e6d7e10177f04205d109a`.
+
+After pulling `main`, run from `desktop/`:
+
+```bash
+dart format --output=none --set-exit-if-changed lib/screens/provider_panel.dart lib/services/webview_bridge_service.dart
+flutter analyze lib/screens/provider_panel.dart lib/services/webview_bridge_service.dart
+flutter test test/screens/provider_panel_dynamic_test.dart test/services/webview_bridge_service_test.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart
+```
+
+Post-change local validation has NOT RUN; do not claim these findings are cleared until the developer reports the command output.
+
+---
+
 ## 2026-11-24 — T2 focused Desktop validation PASS
 
 On developer-pulled `cb3f35e0384deabe881092f539fd168e27b3eb2d`, the four-file Dart format/write and dry-run checks passed; `flutter test test/native_inference_service_test.dart` passed **109/109**. Targeted analyzer reported 83 info-level lints and no errors or warnings. Backend and repository-level evidence is recorded in `../history/VALIDATION_LOG.md`. This is focused validation, not full Desktop or E2E acceptance.
