@@ -19,25 +19,15 @@ created → queued → running → completed
 
 `completed`, `failed`, `cancelled` terminal هستند.
 
-## Two-Stage Provider Lifecycle
+## Generic Provider Request Lifecycle (current)
 
-For provider-backed requests requiring semantic admission, the lifecycle is ordered: semantic_admission -> admitted -> execution -> completed. semantic_admission and execution are interaction phases under one outer request state, not terminal request states. For TaskRunner's deferred generic-request path, the outer request is persisted as `queued` before the background semantic-admission task is scheduled. It remains cancellable while Stage A is running; `created` is not a cancellable state.
+Generic user requests do not create a semantic_admission interaction. Request admission remains local and does not ask a cloud Provider to classify CHAT, QUESTION, TASK or PROJECT. The outer Request is persisted as queued and proceeds through the normal RequestWorker lifecycle.
 
-### Stage A — Semantic Admission
+ExecutionEngine uses local deterministic analysis only for bounded explicit local operations. If no executable local Action is resolved, it sends the original user request to ProviderBridge with the shared output-only prompt contract. ProviderBridge.respond uses the normal execution transport and has no chat/question/project classification parameter. The output-only prompt instructs the Provider to return only the requested content/artifact in the requested format.
 
-The provider returns only a canonical NaturalLanguageIntent graph. This output is internal control-plane data and is never the user-facing response. Malformed or non-canonical non-empty output fails closed with semantic_resolution_failed. Once the Desktop SSE capture is terminal, a missing or rejected network candidate gets at most three consecutive one-second samples to yield a fresh valid DOM/body fallback; otherwise the bridge returns a deterministic semantic payload failure rather than the generic 60-second timeout. Stage A cannot emit execution_completed.
+Explicit mission: / project: prefixes remain local compatibility commands. Project planning, when explicitly entered, retains its own planning contract; it is not a request-classification stage.
 
-### Stage B — Provider Execution
-
-Stage B starts only after successful Stage A. It receives the original canonical task/request plus resolved_intent as routing context. It produces the user-facing provider response. For say hello, Stage A may return CHAT / say hello, while Stage B returns hello. Only Stage B may emit execution_completed, once per outer request.
-
-### Correlation and Ordering
-
-request_id identifies the outer request. interaction_kind is mandatory for every provider interaction. If needed, interaction_id identifies an individual interaction. Stage A and Stage B for one request must not run concurrently, and a late response from either stage must not overwrite another stage's state or response. The TaskRunner deferred continuation must reuse this same persisted outer request and must not call request creation again. Before semantic admission it verifies the exact request ID, provider, original prompt and Computer Use opt-in value against persisted state; an identity mismatch fails closed. After asynchronous semantic admission it rechecks that the same request is still non-terminal before continuing to execution or project side effects. If cancellation wins during admission, no later execution submission or project initialization may start.
-
-### Per-Stage Timeout
-
-Semantic admission and execution have independent bounded budgets. Stage A timeout terminates the request as semantic_resolution_failed and prevents Stage B from starting. Stage B timeout terminates execution failure. A stage timeout must cancel its current interaction and release resources.
+The Request ID remains the correlation key for status, cancellation, response and execution events. RequestWorker continues to own bounded concurrency, timeout, cancellation and terminal-state integrity. Provider output remains untrusted and cannot bypass ActionProtocol, ActionValidator or ActionExecutor.
 
 ## Ownership
 RequestStateManager منبع state، RequestStore مسئول persistence، RequestWorker مسئول execution control است.
@@ -123,21 +113,13 @@ The verifier has a 25-second bound. Timeout, unavailable verifier, invalid expec
 
 
 
-## Provider-First Semantic Admission Routing
+## Local request gate and response-only completion
 
-All non-empty natural-language requests use Provider `semantic_admission` before intent-based routing. Explicit `mission:` / `project:` prefixes remain a separate backward-compatible explicit contract. Stage A and Stage B are ordered interactions under the same outer `request_id`; the original request remains authoritative user context.
+Generic requests are not classified by a cloud Provider. The application preserves the original user request and uses local deterministic resolution only for explicit supported local operations. When the resolved intent has requires_execution=false, ExecutionEngine uses ProviderBridge.respond to return the answer without Action parsing. The response-only bridge returns a successful response envelope with an empty actions list; it does not require CHAT/QUESTION labels.
 
-- CHAT/QUESTION routes to user-facing response generation. Plain text is a valid response and is not required to satisfy an Action JSON schema.
-- TASK routes only canonicalized, allowlisted operations through ActionProtocol, ActionValidator, and ActionExecutor.
-- PROJECT creates and persists the project plan, pauses for explicit approval, and executes only after Resume Build.
-- AMBIGUOUS or invalid semantic data must clarify or fail closed before side effects.
+An output-format instruction (code-only, JSON-only, translation-only, document-only or media-only) controls presentation only. It never grants Workspace mutation authority. Any Workspace mutation still requires a validated Action through ActionProtocol → ActionValidator → ActionExecutor.
 
-An HTML/DIL/Markdown response is content, not filesystem intent. It must not create Workspace files unless an explicit user request is converted to a validated Action. Missing execution output is a bounded execution/capture failure, not a semantic-classification failure.
-
-## Response-only CHAT/QUESTION completion
-
-The ExecutionEngine may return outer status `response_completed` for a successful CHAT or QUESTION response. This is a provider-response lifecycle status, not an Action execution status. RequestStateManager accepts it as terminal `completed` only when the outer response is successful and its nested response contains successful non-empty text, an empty `actions` list, and `interaction_kind` equal to `chat` or `question`. The provider response payload is preserved for status retrieval. Any malformed payload or any proposed Action in this response-only envelope fails closed as `Invalid execution response`; it must not be routed to Action execution.
-
+The generic WebView response bridge currently transports text. A prompt requesting an image-only result does not establish binary image capture or display; typed media transport and live WebView E2E remain separate acceptance work.
 
 ## Terminal cancellation and transcript reconciliation
 
