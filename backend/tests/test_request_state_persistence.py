@@ -562,5 +562,55 @@ class RequestStatePersistenceTests(unittest.TestCase):
             self.assertTrue(manager.cancel("request-race"))
 
 
+    def test_restart_fails_created_task_computer_use_request_after_admission_interruption(self):
+        with tempfile.TemporaryDirectory() as directory:
+            first = RequestStateManager(RequestStore(directory))
+            first.create(
+                "task-cu-admission-interrupted",
+                "provider-api",
+                "Open Calculator",
+                computer_use_enabled=True,
+                conversation_id="c" * 32,
+                computer_use_provider_id="provider-api",
+                computer_use_model_id="model-api",
+                computer_use_provider_fingerprint="f" * 64,
+            )
+            terminal_callback = Mock()
+            restored = RequestStateManager(
+                RequestStore(directory),
+                on_terminal=terminal_callback,
+            )
+
+            self.assertEqual(restored.recover_interrupted_requests(), 1)
+
+            state = restored.get("task-cu-admission-interrupted")
+            self.assertEqual(state["status"], "failed")
+            self.assertEqual(
+                state["response"],
+                {
+                    "success": False,
+                    "status": "failed",
+                    "reason": "computer_use_session_admission_interrupted",
+                },
+            )
+            terminal_callback.assert_called_once_with("task-cu-admission-interrupted")
+
+    def test_restart_does_not_fail_non_task_created_requests(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            manager.create("ordinary-created", "provider-api", "ordinary task")
+            manager.create(
+                "local-chat-created",
+                "provider-local",
+                "inspect screen",
+                computer_use_enabled=True,
+            )
+
+            restored = RequestStateManager(RequestStore(directory))
+
+            self.assertEqual(restored.recover_interrupted_requests(), 0)
+            self.assertEqual(restored.get("ordinary-created")["status"], "created")
+            self.assertEqual(restored.get("local-chat-created")["status"], "created")
+
 if __name__ == "__main__":
     unittest.main()
