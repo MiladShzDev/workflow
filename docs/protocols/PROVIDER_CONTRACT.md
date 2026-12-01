@@ -6,7 +6,7 @@ A verified image-only completion returns no Provider prose: the bridge result co
 
 Missing or unverifiable media fails closed with `provider_image_artifact_unavailable` and an empty result; a textual description is not accepted as a substitute for the requested image. Explicit text-companion requests retain text-plus-image behavior. Claude is excluded because its code-owned profile has no image-generation capability. The resolver uses static capability profiles; Provider self-description is not consulted. Local-model inference, routing, runtime, adapters and output paths are unchanged.
 
-Source and regression coverage are committed. Developer-local pytest/Ruff/compileall validation is pending; no PASS is claimed. Live WebView validation remains deferred to CPC Batch 4/5.
+Source and regression coverage are committed. Developer-reported local validation for `pytest tests/test_provider_output_ingress.py tests/test_chat_asset_api.py` completed with **28 passed, 1 non-blocking AnyIO PytestRemovedIn10Warning**; targeted Ruff reported `All checks passed!`, and targeted compileall completed without diagnostics. This is focused Backend evidence only, not full Backend regression or live WebView acceptance. Live Provider validation remains deferred to CPC Batch 5.
 
 ---
 
