@@ -1,3 +1,19 @@
+## 2026-12-01 — Diffusers macOS Offline Bundle Builder / Batch 2 focused local validation PASS
+
+**Scope:** `backend/agent/inference/diffusers_offline_bundle_builder.py`, `backend/scripts/prepare_diffusers_macos_wheelhouse.py`, and the focused builder/wheelhouse tests together with the Batch 1 manifest contract tests.
+
+**Developer-reported local results (macOS Apple Silicon, CPython 3.14.6):**
+- Focused pytest: **31 passed, 1 AnyIO/PytestRemovedIn10Warning, 4 subtests passed**.
+- Ruff initially found four import/unused-import issues; `ruff check --fix` fixed all four. Follow-up `ruff check`: **All checks passed!**
+- Targeted `compileall` completed without diagnostics.
+- Repository-root `git diff --check` completed without diagnostics in the preceding correctly located run.
+
+The four Ruff cleanups (two import orderings and two unused-import/pragma removals) are synchronized in source. The AnyIO warning is a dependency deprecation warning and did not fail the tests.
+
+**Status:** Batch 2 focused source validation PASS. Actual target-host bundle build remains NOT RUN. This evidence does not establish a real 49-wheel archive, installation, sandbox isolation, provenance approval, publisher identity, signature, security approval, Runtime activation or MPS/inference success.
+
+---
+
 ## 2026-12-01 — CPC-001 Batch 1: user-reported Flutter compile failure and source fix
 
 **Observed result:** The four focused Flutter test files did not load because `webview_bridge_service.dart` declared `Object? result` for the JavaScript submission return and later declared `final result = <String, dynamic>` in the same function scope. This also caused inferred `Object` map-indexing and return-type errors at the later declaration.
