@@ -93,7 +93,9 @@ Provider Web → Flutter Bridge → FastAPI → Agent Core → Local Agent → W
 ## Validation Evidence
 Slice 9.2 و Slice 9.3 با تست‌های Desktop و `flutter analyze` اعتبارسنجی شده‌اند. آخرین validation محلی Slice 9.3 شامل `flutter analyze` موفق و **16/16** تست Flutter موفق است.
 
-## Semantic Admission Transport
+## Historical Semantic Admission Transport (retired for CPC-001 cloud Providers)
+
+The transport details in this section describe the former classifier-first protocol. The five bundled cloud WebView Providers reject `semantic_admission` at the current Desktop boundary; this section is retained only as historical implementation context and must not be treated as an active route.
 
 For provider-backed `semantic_admission`, the WebView bridge treats the Provider network response as an untrusted transport stream rather than as a DOM response.
 
