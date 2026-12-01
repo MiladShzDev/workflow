@@ -1,7 +1,7 @@
+import asyncio
 import base64
 import tempfile
 import unittest
-import asyncio
 from pathlib import Path
 from unittest.mock import patch
 
