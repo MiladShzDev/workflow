@@ -1,3 +1,20 @@
+## 2026-12-01 — CPC-001 Batch 5 focused WebView bridge Flutter regression (PASS)
+
+**Developer-reported command (run from `desktop/`):**
+```bash
+flutter test test/services/webview_bridge_service_test.dart
+```
+
+**Observed result:** Dependency resolution succeeded; Flutter reported 22 packages with newer versions incompatible with the current dependency constraints, with no upgrades performed. The focused test completed with `00:01 +46: All tests passed!` (46 tests passed, zero failures).
+
+**Output diagnostics:** The run printed expected negative-path messages for retired interaction modes, missing test controllers, and a semantic marker mismatch case. The test process nevertheless completed successfully. These lines are recorded as test output, not independently classified as runtime defects.
+
+**Evidence boundary:** This is developer-supplied local test output and was not re-executed by the assistant. It validates the focused `webview_bridge_service_test.dart` suite, including the newly added same-length prompt mutation rejection regression. It does NOT establish that the live ChatGPT outbound prompt mismatch is fixed. A repeated live macOS ChatGPT smoke with the new bounded comparison metadata is still required, along with the remaining Batch5 acceptance gates.
+
+**Status:** Focused WebView bridge regression PASS (46 tests). CPC-001 Batch 5 remains ACTIVE; no closure is claimed.
+
+---
+
 ## 2026-12-01 — CPC-001 Batch 5 ChatGPT outbound prompt mismatch reproduction (LIVE SMOKE FAIL; DIAGNOSTIC REFINEMENT NOT RUN)
 
 **Scope:** Developer-reported macOS `flutter run -d macos` with the local Backend and ChatGPT WebView, Request `9bdcfadd-c6f6-4749-b8d7-edd428b5aa96`.
