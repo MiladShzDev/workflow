@@ -5059,3 +5059,7 @@ Source commit: `303ffa08414c85e905811fae84961d58edc7c39b`. Test commit: `193109c
 - Focused developer-local validation is pending; no PASS is claimed.
 
 ---
+
+## 2026-12-01 — Diffusers Batch 3 offline candidate identity and focused validation
+
+Added a dedicated offline Runtime candidate identity derived from a re-verified transferred bundle, distinct from the PyPI-bound candidate. The candidate binds target/Python identity, bundle fingerprint, detached archive digest/size and sorted wheel inventory; it remains non-installable and does not publish to Registry or activate Runtime. Developer-local focused validation is now recorded: 9 tests passed with 2 warnings; targeted Ruff passed after import-order correction; compileall and diff-check completed without reported diagnostics. Managed installation and execution remain blocked pending supported macOS isolation.
