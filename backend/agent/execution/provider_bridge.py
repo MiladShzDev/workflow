@@ -285,8 +285,8 @@ class ProviderBridge:
             framing = (
                 "Return exactly three parts on separate lines: the exact BEGIN "
                 "marker below, the requested answer, and the exact END marker below. "
-                "Do not add commentary before or after the markers.\\n"
-                f"BEGIN MARKER: {begin_marker}\\nEND MARKER: {end_marker}\\n"
+                "Do not add commentary before or after the markers.\n"
+                f"BEGIN MARKER: {begin_marker}\nEND MARKER: {end_marker}\n"
             )
         return f"""You are MYAGENT's response generator.
 Answer the user's request directly and return only the content or artifact the user requested.
