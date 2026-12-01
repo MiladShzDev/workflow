@@ -229,6 +229,9 @@ class WebViewBridgeService {
         metadata['probe_stop_visible'] != false ||
         metadata['probe_send_enabled'] != true ||
         metadata['probe_node_connected'] != true ||
+        metadata['capture_probe_identity_matches'] != true ||
+        metadata['capture_source_node_matches_probe'] != true ||
+        metadata['capture_source_node_connected'] != true ||
         metadata['probe_completed_at'] is! num ||
         (metadata['probe_completed_at'] as num) < 1 ||
         metadata['images'] is! List) {
@@ -290,20 +293,33 @@ class WebViewBridgeService {
       existing.capture_generation === probe.capture_generation) {
     return JSON.stringify({status:existing.status});
   }
+  const sourceNode = probe.node;
   const abortController = new AbortController();
   const capture = {
     request_id: requestId,
     capture_generation: Number(probe.capture_generation || 0),
+    source_probe: probe,
+    source_node: sourceNode,
     status: 'pending',
     images: [],
     abortController
   };
+  const ownsSourceNode = () => {
+    const currentProbe = window.__myagentDomCompletionProbe;
+    return currentProbe === capture.source_probe &&
+      currentProbe.capture_request_id === requestId &&
+      currentProbe.capture_generation === capture.capture_generation &&
+      currentProbe.node === capture.source_node &&
+      capture.source_node.isConnected;
+  };
   window.__myagentGeneratedMediaCapture = capture;
   void (async () => {
     try {
+      if (!ownsSourceNode()) throw new Error('capture_source_provenance_changed');
       let images = [];
       for (let attempt = 0; attempt < 20; attempt++) {
-        const candidates = Array.from(probe.node.querySelectorAll('img'));
+        if (!ownsSourceNode()) throw new Error('capture_source_provenance_changed');
+        const candidates = Array.from(sourceNode.querySelectorAll('img'));
         await Promise.all(candidates.map((image) =>
           typeof image.decode === 'function' ? image.decode().catch(() => null) : null
         ));
@@ -331,6 +347,7 @@ class WebViewBridgeService {
       }
       let aggregateBytes = 0;
       for (const image of images) {
+        if (!ownsSourceNode()) throw new Error('capture_source_provenance_changed');
         const source = image.currentSrc || image.src;
         if (typeof source !== 'string' || !source) throw new Error('image_source_missing');
         const response = await fetch(source, {
@@ -380,6 +397,7 @@ class WebViewBridgeService {
           mediaType = 'image/webp';
         }
         if (!mediaType) throw new Error('unsupported_image_signature');
+        if (!ownsSourceNode()) throw new Error('capture_source_provenance_changed');
         let binary = '';
         for (let offset = 0; offset < bytes.length; offset += 0x8000) {
           binary += String.fromCharCode.apply(null, bytes.subarray(offset, offset + 0x8000));
@@ -389,6 +407,7 @@ class WebViewBridgeService {
           image_base64: btoa(binary)
         });
       }
+      if (!ownsSourceNode()) throw new Error('capture_source_provenance_changed');
       capture.status = 'complete';
       capture.abortController = null;
     } catch (_) {
@@ -445,6 +464,9 @@ class WebViewBridgeService {
     probe_stop_visible:probe.stop_visible,
     probe_send_enabled:probe.send_enabled === true,
     probe_node_connected:Boolean(probe.node && probe.node.isConnected),
+    capture_probe_identity_matches:capture.source_probe === probe,
+    capture_source_node_matches_probe:capture.source_node === probe.node,
+    capture_source_node_connected:Boolean(capture.source_node && capture.source_node.isConnected),
     probe_completed_at:Number(probe.completed_at || 0),
     images:Array.isArray(capture.images)
       ? capture.images.map((item) => ({
