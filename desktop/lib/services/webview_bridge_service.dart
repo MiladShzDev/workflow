@@ -666,7 +666,17 @@ class WebViewBridgeService {
     location.hostname.endsWith(".chatgpt.com");
   // MutationObserver fallback: require a fresh assistant node, 2s stable
   // text+HTML, hidden Stop control, and enabled Send control.
-  const responseSelectors = ${jsonEncode(cloudProviderAssistantSelectorsForProvider(provider))};
+  const responseSelectors = ${jsonEncode(
+    isCloudWebViewProvider(provider)
+        ? cloudProviderAssistantSelectorsForProvider(provider)
+        : const [
+            '[data-message-author-role="assistant"]',
+            '[data-testid="assistant-message"]',
+            '[data-role="assistant"]',
+            '[data-message-author="assistant"]',
+            '.assistant-message'
+          ],
+  )};
   const assistantNodes = () => {
     const found = [];
     for (const selector of responseSelectors) {
