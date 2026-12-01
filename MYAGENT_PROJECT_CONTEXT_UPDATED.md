@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E Request snapshot and claim reread proof fences
+
+Startup Request snapshot filtering now rejects mapping subclasses and validates lifecycle status type before comparison. Feedback claim rereads after a rejected atomic transition now validate exact Request and claim identity fields before duplicate-dispatch classification. Malformed proof cannot trigger custom equality, Worker submission or claim cleanup. Regression source is committed. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commits: db1de0331808454ddb5c61b3355bee68aa029554, 2190f1c5239de301f781cd1503651a6fe4b78fc4.
+Regression commits: 3feec899bc3f4442278ab057a4d49e3141d3b709, 6909dd0ecdf1e7b3ca58d0412aefb7cb34aecf4a.
+
+---
 ## 2026-12-01 — Diffusers Batch 3 focused validation recorded; installation remains BLOCKED
 
 Focused developer-local regression suite: **181 passed, 2 warnings, 19 subtests passed**. Targeted Ruff passed; compileall and `git diff --check` completed without diagnostics. Validation evidence is recorded in `docs/history/VALIDATION_LOG.md`. This is a focused source/test PASS only. Batch 3 remains PARTIAL/BLOCKED by target-host Seatbelt SIGABRT (-6) and outstanding human wheel security/publisher review; no real install, Registry activation or MPS inference is claimed.
