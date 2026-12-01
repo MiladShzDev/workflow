@@ -1,3 +1,15 @@
+## 2026-12-01 — ADR-126 fixed cloud profiles and output-only Provider requests
+
+- Added curated, immutable Capability Profiles for ChatGPT, Claude, Gemini, Copilot and Perplexity WebView providers, backed by official product references and explicit account/plan caveats.
+- Removed cloud Provider semantic request classification and changed generic request admission to remain local.
+- Routed non-executable requests directly through ProviderBridge.respond without chat/question/project labels.
+- Unified normal Provider execution and response-only generation under one output-only prompt contract.
+- Updated Backend regression source and superseded the old Provider-first classification documentation.
+- Media limitation: image/media-only prompt instruction is present, but typed binary/media capture and rendering are not implemented or validated.
+- Validation: NOT RUN; no PASS claimed. See docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E terminal cleanup snapshot isolation and live-state revalidation
 
 - Protected terminal cleanup retry reads with the Request admission/cancellation lock and deep-copied state.
