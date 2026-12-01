@@ -1224,3 +1224,12 @@ If Task-level durable Session creation raises an ordinary Exception, TaskRunner 
 Diagnostics MUST contain only Request ID and exception type; exception messages and tracebacks MUST NOT be logged. This is fail-closed reporting, not a cross-store transaction: a SessionCreated event may already be durable even when the SessionStore.create call later raises. No exactly-once or automatic orphan-Session cleanup guarantee is implied.
 
 Regression source: backend/tests/test_task_runner_computer_use_session_admission.py. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+### CU-E clarification — recover interrupted Task-level Session admission (2026-12-01)
+
+The startup Request recovery pass MUST also classify `created` Requests whose persisted identity proves Task-level Computer Use admission: `computer_use_enabled=true`, non-empty `conversation_id`, `computer_use_provider_id`, and `computer_use_model_id`, plus a lowercase 64-character `computer_use_provider_fingerprint`. The candidate MUST be re-read under the Request admission/cancellation lock and the same predicate revalidated before persistence. Such a Request MUST transition to `failed` with reason `computer_use_session_admission_interrupted`; the existing terminal callback MUST reconcile its matching durable Session. This closes the process-interruption window between Request creation and Worker admission, including a SessionCreated event whose subsequent snapshot/Request transition did not complete.
+
+Ordinary `created` Requests and local-chat Computer Use registrations without the complete Task-level binding MUST NOT be failed by this rule. Session reconciliation MUST continue to preserve the unknown-side-effect fence for Sessions with an active Operation. This is not a cross-store transaction and does not imply automatic deletion of durable Session events.
+
+Regression source: `backend/tests/test_request_state_persistence.py`. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
