@@ -9,13 +9,15 @@
 
 ## 2026-12-01 — ADR-126 fixed cloud profiles and output-only Provider requests
 
-- Added curated, immutable Capability Profiles for ChatGPT, Claude, Gemini, Copilot and Perplexity WebView providers, backed by official product references and explicit account/plan caveats.
-- Removed cloud Provider semantic request classification and changed generic request admission to remain local.
-- Routed non-executable requests directly through ProviderBridge.respond without chat/question/project labels.
+- Added immutable, code-owned Capability Profiles for ChatGPT, Claude, Gemini, Copilot and Perplexity WebView providers; profile API identifies code-owned profiles, rejects manual overrides and Desktop renders them read-only.
+- Added official product references, conservative service specialities, capability alias normalization and account/plan caveats.
+- Removed cloud Provider semantic request classification and the obsolete provider semantic payload interpreter/canonicalizer. Generic requests now bypass cloud classification.
+- Routed locally non-executable requests directly through ProviderBridge.respond without chat/question/project labels.
 - Unified normal Provider execution and response-only generation under one output-only prompt contract.
 - Updated Backend regression source and superseded the old Provider-first classification documentation.
 - Media limitation: image/media-only prompt instruction is present, but typed binary/media capture and rendering are not implemented or validated.
-- Validation: NOT RUN; no PASS claimed. See docs/history/VALIDATION_LOG.md.
+- Validation: NOT RUN; no PASS claimed. See docs/history/VALIDATION_LOG.md. Main source commit: 4220be17a2b2a2e5c2edd2047c92d153ab965663.
+
 
 ---
 
