@@ -18,7 +18,7 @@ The accepted MYAGENT policy is fixed for this delivery:
 
 | Dimension | Decision | Enforcement |
 |---|---|---|
-| Execution | Local only | A selected model/runtime must be local. No cloud/API execution, remote fallback or remote asset transfer. |
+| Execution | Local inference only | A selected inference model/runtime must be local. No cloud/API inference, local-to-cloud asset upload or remote fallback. User-requested image outputs from selected built-in cloud WebView Providers may be ingested inward by the separate ADR-127 Desktop bridge exception; this does not change local inference routing. |
 | Routing | Manual with bounded intent handoff | The user selects the exact local model for each capability. No automatic ranking, model substitution, fan-out, cloud fallback or retry. A validated image-task handoff may transfer one unchanged user request from the selected local text model to the exact image model already selected by the user. |
 | Quality | Highest quality | Use the highest-quality supported execution profile for the exact selected model/runtime. Do not silently trade quality for speed. |
 
@@ -205,3 +205,17 @@ Local Backend and Flutter validation for this lifecycle is pending. This section
 - The selected FLUX model continues through the exact manually selected local MLX-Gen runtime; no model substitution or cloud fallback is introduced. Backend reads MLX-Gen 0.38.0 --json-events JSONL incrementally. It uses normalized runtime progress when present; when an event omits that field, it derives the same step-based fraction from the runtime's step / total_steps. Both values are runtime facts, not elapsed-time simulation. The integer percentage is monotonic and capped at 99 while generation/asset registration is active; 100 is emitted only after the transient result asset has been registered successfully.
 - Desktop starts a request-scoped progress read immediately and continues polling the authenticated GET /api/v1/image-generation/progress/{request_id}?conversation_id=... endpoint at a bounded 350 ms interval. Backend returns progress only when both opaque request and conversation identities match. Polling is non-overlapping and cancelled on completion, failure, cancellation or widget disposal.
 - The wave runs from a monotonic elapsed-time ticker; its phase is never normalized or reset by a repeating animation cycle, so it does not replay after a short finite sequence. The animation remains decorative and independent of runtime progress. Progress reporting does not change model selection, local-only execution, ChatAssetManager ownership, transient retention or explicit-save semantics. Regression coverage includes FLUX-shaped step-only events, monotonic progress, LTR/RTL alignment, transparent glass rendering and long-running wave animation. Developer-local validation and macOS visual acceptance remain pending.
+
+## 11. Built-in cloud WebView image-output ingestion (ADR-127)
+
+This section is a narrow exception for user-requested image output only. It does not change the local-only execution policy for multimodal inference.
+
+- The eligible source must be the fresh assistant response from the exact selected built-in WebView Provider and active Request. Provider capability metadata alone is not proof of generated media.
+- The Desktop WebView bridge must return typed media bytes correlated to the exact Request ID and capture generation. It must not pass a remote URL for Backend retrieval or scrape unrelated page images.
+- The initial format and resource boundary is JPEG, PNG or WebP; maximum 4 MiB per image, 8192 pixels per axis, 4,194,304 decoded pixels, one frame, up to four images and 16 MiB aggregate bytes per response.
+- The local Backend validates Request status, conversation ownership, Provider allowlist, signature, declared media type, dimensions and full raster decoding before creating a transient generated Chat asset.
+- Only an opaque asset ID enters the Chat message/transcript. Bytes remain transient under ADR-084 retention/quota controls; durable persistence requires an explicit user save action.
+- No local user image is uploaded to a cloud Provider by this path. No asset is sent to Computer Use, Provider Tool, Workspace or a remote store.
+- Unsupported extraction, stale capture, incomplete transfer, cancellation, timeout, invalid media, quota exhaustion or ownership mismatch fails closed and produces no successful image message.
+
+See `docs/architecture/ADR-127-cloud-webview-image-output-ingestion.md`. This is a contract target, not evidence that the implementation or live WebView E2E is complete.
