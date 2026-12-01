@@ -15,6 +15,14 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from typing import Literal
 
+CLOUD_WEBVIEW_PROVIDER_IDS = frozenset({
+    "chatgpt", "chatgpt_web",
+    "claude", "claude_web",
+    "gemini", "gemini_web",
+    "copilot", "copilot_web",
+    "perplexity", "perplexity_web",
+})
+
 _JSON_ONLY_PATTERNS = (
     re.compile(r"\b(?:json\s+only|only\s+json|only\s+valid\s+json|valid\s+json\s+only)\b", re.IGNORECASE),
     re.compile(r"\b(?:return|output|respond|provide|produce)\b.{0,48}\b(?:valid\s+)?json\b", re.IGNORECASE | re.DOTALL),
@@ -140,7 +148,10 @@ class ProviderOutputContract:
         return candidate
 
 
-def resolve_provider_output_contract(prompt: str) -> ProviderOutputContract:
+def resolve_provider_output_contract(
+    prompt: str,
+    provider_name: str | None = None,
+) -> ProviderOutputContract:
     """Resolve strict output formats from explicit user wording only.
 
     Ambiguous requests intentionally fall back to plain text instead of
@@ -155,6 +166,13 @@ def resolve_provider_output_contract(prompt: str) -> ProviderOutputContract:
         return ProviderOutputContract(format="python")
     if any(pattern.search(prompt) for pattern in _JSON_ONLY_PATTERNS):
         return ProviderOutputContract(format="json")
+
+    # CPC-001's additional artifact formats are deliberately scoped to the
+    # five bundled cloud WebView integrations. Other Provider paths retain
+    # their pre-existing text/JSON/Python behavior.
+    normalized_provider = provider_name.strip().lower() if isinstance(provider_name, str) else ""
+    if normalized_provider not in CLOUD_WEBVIEW_PROVIDER_IDS:
+        return ProviderOutputContract()
 
     explicit_format_patterns = (
         ("csv", r"\b(?:return|output|provide|generate|produce)\b.{0,48}\b(?:only\s+)?(?:valid\s+)?(?:csv|comma[- ]separated values)\b|\bcsv\s+only\b"),
