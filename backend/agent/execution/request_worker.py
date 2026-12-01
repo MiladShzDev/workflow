@@ -545,6 +545,8 @@ class RequestWorker:
 
         if already_queued:
             def admit_feedback_task(state):
+                if computer_use_feedback_session_guard is None:
+                    return None
                 if computer_use_feedback_session_guard is not None:
                     try:
                         guard_accepted = computer_use_feedback_session_guard(state)
