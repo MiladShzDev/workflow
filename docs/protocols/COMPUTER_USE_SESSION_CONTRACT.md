@@ -1,3 +1,13 @@
+### CU-E clarification — isolate live startup Request recovery snapshot failures (2026-12-01)
+
+After startup enumeration, `RequestStateManager.recover_interrupted_requests` MUST re-read and deep-copy each candidate's live Request under the admission/cancellation lock with an independent ordinary-Exception boundary before persisting a restart-interrupted failure. If that copy fails, the Request MUST remain unchanged, diagnostics MUST contain only the bounded Request ID and exception type, and independent recovery candidates MUST continue. The durable Computer Use completion-recovery path MUST likewise isolate its live Request copy; on failure it MUST preserve the current Request and MUST NOT classify it as interrupted or failed. Process-control BaseExceptions are not normalized.
+
+This requirement supplements initial enumeration isolation: a candidate may become uncopyable after its first snapshot. It does not authorize feedback replay, Provider continuation or Tool/Action replay, and it does not weaken the existing uncertain durable-completion rule.
+
+Regression source: `backend/tests/test_request_state_persistence.py`. Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ### CU-E clarification — isolate live startup terminal reconciliation candidates (2026-12-01)
 
 During `RequestStateManager.reconcile_terminal_requests`, the manager MUST re-read each candidate under the Request admission/cancellation lock and verify that the live value is a dictionary, its embedded `request_id` exactly matches the lookup key, its status still matches the enumerated snapshot and is terminal, and `computer_use_enabled` is exactly `True`. The live-state deep copy MUST be isolated per candidate. An ordinary copy exception MUST leave the Request unchanged, add its ID to the in-process terminal cleanup retry set, and emit metadata-only diagnostics containing only the bounded Request ID and exception type; it MUST NOT abort reconciliation of other candidates. Identity/state mismatches MUST be skipped and logged without invoking the callback. Session/cross-store cleanup callbacks MUST execute outside the Request admission lock. Process-control BaseExceptions are not normalized.
