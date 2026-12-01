@@ -1,3 +1,12 @@
+## 2026-11-30 — ADR-080 CU-E interrupted feedback-claim restart classification
+
+- Specialized Request restart recovery for a well-formed queued CU-E feedback claim, using computer_use_feedback_dispatch_interrupted as the failure reason.
+- Preserved the durable claim metadata and retained fail-closed behavior; no Provider continuation is replayed.
+- Added regression source that reopens the same durable Request store and checks the restart outcome.
+- Validation: NOT RUN by explicit instruction. No PASS claimed; CU-E remains PARTIAL.
+
+---
+
 **Commits:** source `64b828ba88be31accaa123f7a26e60e0ae977c37`, `51da3414b83be720fbebbcef3cdc4141023d0f7a`; regression `e0e38b32259a1b5c7006c09dede9fbdc7a20ec45`, `d406beb6aeee94030f9382b2f473133a62e4e441`.
 
 ## 2026-11-30 — ADR-080 CU-E atomic feedback Worker admission
