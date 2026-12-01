@@ -270,10 +270,18 @@ class RequestStateManager:
                 snapshot.get("computer_use_enabled") is True
                 and current in {"running", "awaiting_computer_use"}
                 and not admitted_computer_use
-                and self._recover_durable_computer_use_completion(request_id, current)
             ):
-                recovered += 1
-                continue
+                completion_recovery = self._recover_durable_computer_use_completion(
+                    request_id,
+                    current,
+                )
+                if completion_recovery is True:
+                    recovered += 1
+                    continue
+                if completion_recovery is None:
+                    # Persistence outcome could not be proven. Do not replace
+                    # a potentially durable completion with an interrupted failure.
+                    continue
 
             terminal_state = None
             with self._computer_use_admission_lock:
@@ -343,7 +351,14 @@ class RequestStateManager:
                 updated_state["progress"] = []
                 updated_state["status"] = "failed"
                 updated_state["updated_at"] = self._now()
-                self.store.save(request_id, updated_state)
+                if not self._persist_recovery_transition(
+                    request_id,
+                    updated_state,
+                    expected_status="failed",
+                ):
+                    # A failed or ambiguous write must not stop independent
+                    # recovery candidates or be reflected only in memory.
+                    continue
                 self.requests[request_id] = updated_state
                 request_metrics.status_changed(request_id, current, "failed")
                 terminal_state = updated_state
@@ -354,11 +369,57 @@ class RequestStateManager:
 
         return recovered
 
+    def _persist_recovery_transition(
+        self,
+        request_id: str,
+        state: dict[str, Any],
+        *,
+        expected_status: str,
+    ) -> bool:
+        """Persist one startup transition, resolving post-replace errors by read-back."""
+        response = state.get("response")
+        expected_reason = (
+            response.get("reason") if isinstance(response, dict) else None
+        )
+        try:
+            self.store.save(request_id, state)
+            return True
+        except Exception as exc:
+            self._logger.error(
+                "REQUEST_RECOVERY_PERSIST_FAILED request_id=%s error_type=%s",
+                request_id,
+                type(exc).__name__,
+            )
+
+        # RequestStore may raise after os.replace (for example, directory fsync).
+        # Confirm the exact lifecycle marker before deciding whether the write
+        # committed; never infer failure solely from the save exception.
+        try:
+            persisted = self.store.load(request_id)
+        except Exception as exc:
+            self._logger.error(
+                "REQUEST_RECOVERY_READBACK_FAILED request_id=%s error_type=%s",
+                request_id,
+                type(exc).__name__,
+            )
+            return False
+        persisted_response = (
+            persisted.get("response") if isinstance(persisted, dict) else None
+        )
+        return bool(
+            isinstance(persisted, dict)
+            and persisted.get("request_id") == request_id
+            and persisted.get("status") == expected_status
+            and persisted.get("updated_at") == state.get("updated_at")
+            and isinstance(persisted_response, dict)
+            and persisted_response.get("reason") == expected_reason
+        )
+
     def _recover_durable_computer_use_completion(
         self,
         request_id: str,
         expected_status: str,
-    ) -> bool:
+    ) -> bool | None:
         """Replay only a previously persisted Task attestation; never capture on startup."""
         if self._before_complete is None:
             return False
@@ -390,7 +451,12 @@ class RequestStateManager:
             updated_state["progress"] = []
             updated_state["status"] = "completed"
             updated_state["updated_at"] = self._now()
-            self.store.save(request_id, updated_state)
+            if not self._persist_recovery_transition(
+                request_id,
+                updated_state,
+                expected_status="completed",
+            ):
+                return None
             self.requests[request_id] = updated_state
             request_metrics.status_changed(request_id, expected_status, "completed")
         self._notify_terminal(request_id, updated_state)
