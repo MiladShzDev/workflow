@@ -303,7 +303,15 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
                 computer_use_feedback_digest="d" * 64,
                 computer_use_feedback_state="queued",
             )
-            return guard(queued_state)
+            accepted = guard(queued_state)
+            if accepted is not True:
+                state["status"] = "failed"
+                state["response"] = {
+                    "success": False,
+                    "status": "failed",
+                    "reason": "computer_use_feedback_session_admission_rejected",
+                }
+            return accepted
 
         self.request_manager.prepare_computer_use_feedback.return_value = True
         self.request_worker.submit = AsyncMock(
@@ -327,14 +335,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             },
         )
         self.request_manager.prepare_computer_use_feedback.assert_called_once()
-        self.request_manager.set_response.assert_called_once_with(
-            self.request_id,
-            {
-                "success": False,
-                "status": "failed",
-                "reason": "computer_use_feedback_session_admission_rejected",
-            },
-        )
+        self.request_manager.set_response.assert_not_called()
         self.request_manager.clear_computer_use_feedback_preparation.assert_not_called()
 
     async def test_worker_admission_session_read_failure_preserves_claim_and_fails_request(self):
@@ -351,7 +352,15 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
                 computer_use_feedback_digest="d" * 64,
                 computer_use_feedback_state="queued",
             )
-            return guard(queued_state)
+            accepted = guard(queued_state)
+            if accepted is not True:
+                state["status"] = "failed"
+                state["response"] = {
+                    "success": False,
+                    "status": "failed",
+                    "reason": "computer_use_feedback_session_admission_rejected",
+                }
+            return accepted
 
         self.request_worker.submit = AsyncMock(
             side_effect=reject_after_running_session_guard,
@@ -374,14 +383,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             },
         )
         self.request_manager.prepare_computer_use_feedback.assert_called_once()
-        self.request_manager.set_response.assert_called_once_with(
-            self.request_id,
-            {
-                "success": False,
-                "status": "failed",
-                "reason": "computer_use_feedback_session_admission_rejected",
-            },
-        )
+        self.request_manager.set_response.assert_not_called()
         self.request_manager.clear_computer_use_feedback_preparation.assert_not_called()
 
     async def test_allows_feedback_continuation_at_last_available_iteration(self):
