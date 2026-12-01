@@ -5128,3 +5128,15 @@ Source: `4085cecae5e85e3d3b9f45655c4ffc9330b820d4`; tests: `33bef7113b8de6234632
 - Targeted Ruff, compileall and repository-root diff-check completed cleanly.
 - The real macOS Seatbelt preflight failed with `diffusers_offline_isolation_preflight_failed`; no installation or package execution is authorized. No unsandboxed fallback or removal of network denial is permitted.
 - Batch 3 source/test validation is PASS; actual installation, Runtime publication/activation, publisher identity, signature, human security approval and MPS inference remain blocked or unverified. See `docs/history/VALIDATION_LOG.md`.
+ 
+## 2026-12-01 — CPC-001 Batch 4 Provider-scoped assistant response extraction
+
+- Added fixed assistant selector and content-boundary profiles for Claude, Gemini, Copilot and Perplexity; ChatGPT retains its request-correlated network/SSE response path.
+- Added visible assistant-root extraction with nested-match deduplication, DOM-order selection, and removal of hidden accessibility labels and UI controls from cloned response content.
+- Removed whole-page body text as the ordinary response fallback for the four non-ChatGPT target Providers.
+- Updated the completion observer to use the same Provider-specific selector profile and detect both newly appended turns and in-place latest-node updates.
+- Added selector-profile regression coverage for all five Providers and short/canonical IDs.
+- Local validation is pending; public selector references do not replace live authenticated WebView checks.
+
+Source: `d4289a605eee98461366c603e85a64b4134acc59`; deduplication: `af6c69b7696c485509a96fa830f8752bfadd237b`; tests: `17ab225f6460c314ca7fd2547917d79070e0974f`; protocol: `b70b5daf580c98ecf50df4842c074a4c0fc6915c`.
+
