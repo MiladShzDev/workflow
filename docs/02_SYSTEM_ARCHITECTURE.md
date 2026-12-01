@@ -1,8 +1,16 @@
+## 2026-12-01 — ADR-127 cloud WebView image-output transfer (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+The five eligible WebView Providers can now return typed generated image bytes through the Desktop capture path. Desktop uses the active bridge Request ID and DOM capture generation, enforces per-image/aggregate byte and raster-dimension limits, and posts media to the authenticated `/api/v1/chat-assets/provider-output` route. Backend derives conversation identity from active Request state, validates/decodes images into transient `purpose=generated` assets, and binds capture generation into asset metadata. ProviderBridge verifies the opaque asset references before appending `[MYAGENT_IMAGE_ASSET:...]` markers to the response; the conversation transcript stores no Base64 or remote URL.
+
+The current implementation is source-only. Provider-specific DOM selector compatibility, local Backend/Flutter tests and static checks, and live macOS WebView-to-Chat image rendering remain acceptance gates. See ADR-127 and the updated Chat Asset and Desktop WebView contracts.
+
+---
+
 ## 2026-11-30 — Current cloud Provider request architecture (ADR-126)
 
 The active generic request path supersedes the older Provider-first semantic classification diagrams and notes below. The five built-in cloud WebView Providers use fixed, code-owned Capability Profiles. Generic requests are not sent to a cloud Provider for CHAT/QUESTION/TASK/PROJECT classification or semantic operation-graph generation. The original user request is sent directly through the shared output-only prompt contract; local code retains request identity, bounded local Action resolution, policy, validation and execution authority.
 
-Explicit mission:/project: prefixes remain local compatibility contracts. Provider output remains untrusted. Workspace mutation still requires ActionProtocol → ActionValidator → ActionExecutor. The generic WebView response bridge remains text-oriented; image-only prompt instructions do not prove binary media capture/rendering.
+Explicit mission:/project: prefixes remain local compatibility contracts. Provider output remains untrusted. Workspace mutation still requires ActionProtocol → ActionValidator → ActionExecutor. Explicit image-generation requests on the five eligible cloud WebView Providers now have a separate source-level typed media path: request-correlated fresh assistant-node extraction in Desktop, authenticated Backend Chat Asset ingress, capture-generation-bound transient assets, ProviderBridge reference verification, and opaque assistant transcript markers. Local validation and live WebView rendering remain pending; a prompt or Provider text claim alone is not delivery evidence.
 
 See ADR-126, docs/protocols/PROVIDER_CONTRACT.md, docs/protocols/PROVIDER_CAPABILITY_TAXONOMY.md and docs/protocols/REQUEST_LIFECYCLE.md. Earlier semantic-admission descriptions below are historical and superseded for generic requests.
 
