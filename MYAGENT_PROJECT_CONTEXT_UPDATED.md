@@ -4587,3 +4587,11 @@ Validation has not been run after this addition. The prior 77-test PASS predates
 Added `test_cancellation_before_preflight_cleans_staging_and_preserves_active_runtime` in `backend/tests/test_diffusers_offline_runtime_installer.py`. It seeds an existing active offline-bundle Runtime, cancels at the first staging checkpoint, and asserts that sandbox preflight/payload process launch do not occur, the Registry remains unchanged, and owned staging is cleaned. Commit: `224e6440e2b0b933e6d907d4e4d693ba125d16ee`.
 
 Validation has not been run after this addition. The prior 77-test PASS predates this regression. macOS Seatbelt preflight remains blocked with SIGABRT (-6); real install and package execution remain blocked. Do not bypass network denial or use an unsandboxed fallback.
+
+
+
+## 2026-12-01 — ADR-080 CU-E feedback-resume built-in snapshot fence
+
+The central feedback-resume entry now rejects custom Request and Session mapping subclasses before field access or event-ledger inspection. The final Worker Session guard independently requires an exact built-in dictionary, preserving the queued claim and fail-closed Request behavior when proof is malformed. Session resource-budget metadata is type-fenced before comparison. Regression source committed; no tests or static validation run by explicit user instruction. CU-E remains PARTIAL.
+
+Source: `581907f7b26f6380aeb5eead0e77a95ba5e1deef`; regression: `466296c85d382005837bc7ae7619732647bdf456`.
