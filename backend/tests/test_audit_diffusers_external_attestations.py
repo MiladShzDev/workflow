@@ -225,6 +225,50 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
             verify_commands = [args for args in calls if "attestation" in args]
             self.assertEqual(len(verify_commands), 2)
 
+    def test_local_wheel_digest_mismatch_blocks_that_wheel_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive, audit_doc, pypi, policy, rows = self._fixture(root)
+            with ZipFile(archive, "r") as source:
+                members = {
+                    item.filename: source.read(item.filename)
+                    for item in source.infolist()
+                }
+            torch_member = f"wheelhouse/{_FILENAMES['torch']}"
+            members[torch_member] = b"tampered wheel bytes"
+            with ZipFile(archive, "w") as target:
+                for name, data in members.items():
+                    target.writestr(name, data)
+
+            def run(args, **kwargs):
+                if args[-1] == "--version":
+                    return SimpleNamespace(
+                        returncode=0, stdout="gh version 2.106.0", stderr=""
+                    )
+                return SimpleNamespace(
+                    returncode=1, stdout="", stderr="no attestations found"
+                )
+
+            with (
+                patch("scripts.audit_diffusers_external_attestations.shutil.which", return_value="/usr/bin/gh"),
+                patch(
+                    "scripts.audit_diffusers_external_attestations.subprocess.run",
+                    side_effect=run,
+                ) as invoke,
+            ):
+                report = audit(
+                    archive, audit_doc, pypi, policy, root / "external.json",
+                    client=_Client(rows),
+                )
+            torch = next(row for row in report["packages"] if row["project"] == "torch")
+            self.assertEqual(torch["status"], "input_digest_mismatch")
+            verify_commands = [
+                call.args[0]
+                for call in invoke.call_args_list
+                if "attestation" in call.args[0]
+            ]
+            self.assertEqual(len(verify_commands), 2)
+
     def test_pypi_report_must_still_say_provenance_absent(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
