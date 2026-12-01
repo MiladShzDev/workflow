@@ -1382,8 +1382,6 @@ class WebViewBridgeService {
 
       if (_isCancelled(requestId)) return fail('cancelled');
 
-      final completedEvent = lifecycle.complete(source: 'validated_response');
-      debugPrint('BRIDGE_LIFECYCLE request=$requestId provider=$provider state=done sequence=${completedEvent?.sequence} response_chars=${response.length}');
       final result = <String, dynamic>{
         'success': true,
         'provider': provider,
@@ -1421,6 +1419,12 @@ class WebViewBridgeService {
                 'image media is unavailable for this response.';
       }
       result['response'] = responseText;
+      if (_isCancelled(requestId)) return fail('cancelled');
+      final completedEvent = lifecycle.complete(source: 'validated_response');
+      debugPrint(
+        'BRIDGE_LIFECYCLE request=$requestId provider=$provider state=done '
+        'sequence=${completedEvent?.sequence} response_chars=${responseText.length}',
+      );
       return result;
     } finally {
       if (!lifecycle.isTerminal) {
