@@ -4271,6 +4271,6 @@ Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, form
 
 RequestStateManager startup recovery now fails a `created` Request only when its complete persisted identity proves Task-level Computer Use admission: conversation ID, Provider ID, Model ID and lowercase SHA-256 Provider fingerprint. The live Request is re-read under the admission/cancellation lock before the transition. It is failed with reason `computer_use_session_admission_interrupted`; the existing terminal callback reconciles the matching Session event ledger and preserves any active Operation reconciliation fence. Ordinary Requests and local-chat created Requests without Task-level binding remain unchanged.
 
-Source commit: `5073eafbfedb34a787871ed287e2246606fc04ee`.
+Source commits: `5073eafbfedb34a787871ed287e2246606fc04ee`, `fb0e09f2488ff772cc3ae106817d3ff4ebf6d152`.
 Regression commit: `8d2a10569fef8af9c2fd3bcd0fe2328755ee2a91`.
 Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
