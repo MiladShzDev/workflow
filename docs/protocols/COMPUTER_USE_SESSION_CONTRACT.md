@@ -1,3 +1,13 @@
+### CU-E clarification — startup feedback snapshot enumeration failure is fail-closed (2026-12-01)
+
+Before iterating startup feedback-recovery candidates, `TaskRunner.recover_pending_computer_use_feedback` MUST obtain the Request snapshot inside an ordinary-Exception boundary. If the enumeration call itself fails, the method MUST return its normal aggregate result shape with `scanned=0` and one aggregate `rejected` count, and log only the stable snapshot-failure event, `request_id=unavailable`, and exception type. It MUST NOT read Session snapshots/event ledgers, release Request Operation scope, terminalize Requests, persist feedback claims, register Worker tasks or submit Provider continuations. Process-control BaseExceptions are not normalized.
+
+This aggregate failure is distinct from a malformed individual Request candidate: no candidate identity is available, so the current pass stops rather than claiming per-Request rejection or continuing from an incomplete enumeration. A later startup/recovery invocation may retry enumeration.
+
+Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ### CU-E clarification — isolate live startup Request recovery snapshot failures (2026-12-01)
 
 After startup enumeration, `RequestStateManager.recover_interrupted_requests` MUST re-read and deep-copy each candidate's live Request under the admission/cancellation lock with an independent ordinary-Exception boundary before persisting a restart-interrupted failure. If that copy fails, the Request MUST remain unchanged, diagnostics MUST contain only the bounded Request ID and exception type, and independent recovery candidates MUST continue. The durable Computer Use completion-recovery path MUST likewise isolate its live Request copy; on failure it MUST preserve the current Request and MUST NOT classify it as interrupted or failed. Process-control BaseExceptions are not normalized.
