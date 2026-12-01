@@ -991,17 +991,19 @@ class RequestStateManager:
             return False
         with self._computer_use_admission_lock:
             state = self.requests.get(request_id)
-            if not isinstance(state, dict):
+            if type(state) is not dict:
                 return False
             stored_request_id = state.get("request_id")
+            stored_status = state.get("status")
             stored_operation_id = state.get("computer_use_operation_id")
             stored_feedback_operation_id = state.get("computer_use_feedback_operation_id")
             if (
                 type(stored_request_id) is not str
                 or stored_request_id != request_id
-                or state.get("status") != "awaiting_computer_use"
+                or type(stored_status) is not str
+                or stored_status != "awaiting_computer_use"
                 or state.get("computer_use_enabled") is not True
-                or state.get("computer_use_execution_admitted") is True
+                or state.get("computer_use_execution_admitted") is not False
                 or (
                     stored_operation_id is not None
                     and (
@@ -1068,21 +1070,26 @@ class RequestStateManager:
         terminal_state = None
         with self._computer_use_admission_lock:
             state = self.requests.get(request_id)
-            if not isinstance(state, dict):
+            if type(state) is not dict:
                 return None
             stored_request_id = state.get("request_id")
+            stored_status = state.get("status")
             stored_operation_id = state.get("computer_use_feedback_operation_id")
             stored_feedback_digest = state.get("computer_use_feedback_digest")
+            stored_feedback_state = state.get("computer_use_feedback_state")
             if (
                 type(stored_request_id) is not str
                 or stored_request_id != request_id
-                or state.get("status") != "queued"
+                or type(stored_status) is not str
+                or stored_status != "queued"
                 or state.get("computer_use_enabled") is not True
+                or state.get("computer_use_execution_admitted") is not False
                 or type(stored_operation_id) is not str
                 or stored_operation_id != operation_id
                 or type(stored_feedback_digest) is not str
                 or stored_feedback_digest != feedback_digest
-                or state.get("computer_use_feedback_state") != "queued"
+                or type(stored_feedback_state) is not str
+                or stored_feedback_state != "queued"
             ):
                 return None
             result = admission(deepcopy(state))
