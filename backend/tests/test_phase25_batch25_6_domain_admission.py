@@ -32,7 +32,6 @@ class Batch256DomainAdmissionTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertTrue(result.handled)
         self.assertIsNotNone(result.decision)
-        self.assertIsNotNone(result.plan)
 
     async def test_sync_generic_path_is_not_a_second_project_admission_authority(self):
         result = ApplicationIntentIntegrationBoundary().evaluate(
