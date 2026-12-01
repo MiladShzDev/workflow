@@ -6,7 +6,7 @@ Source commit: `9b51171c4a78f36145a608f362eba4a842f95489`; archive-validation fo
 
 ## 2026-12-01 — CPC-001 Batch 1: Desktop Cloud Provider Legacy Isolation (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
-The Desktop WebView bridge now enforces a Provider-scoped allowlist for the five bundled cloud integrations: `execution` and explicit `planning` remain supported; `semantic_admission`, `chat`, and `question` are rejected before controller lookup. The obsolete ChatGPT fresh-conversation reset state/sequence has been removed. Non-target WebView interaction modes and historical task-result rendering compatibility remain intact. No local-model source, routing, runtime, or adapter files were changed. Flutter tests, Dart formatting/analyzer and live macOS WebView validation remain pending. Contract: [CPC-001](docs/protocols/CLOUD_PROVIDER_COMPLETION_CONTRACT.md).
+The Desktop WebView bridge now enforces a Provider-scoped allowlist for the five bundled cloud integrations: `execution` and explicit `planning` remain supported; `semantic_admission`, `chat`, and `question` are rejected before controller lookup. The obsolete ChatGPT fresh-conversation reset state/sequence has been removed. Non-target WebView interaction modes and historical task-result rendering compatibility remain intact. No local-model source, routing, runtime, or adapter files were changed. Developer-reported focused Flutter tests passed (143); a subsequent `flutter analyze` completed with 140 info diagnostics and no reported errors or warnings. Dart formatting and live macOS WebView validation remain pending. Contract: [CPC-001](docs/protocols/CLOUD_PROVIDER_COMPLETION_CONTRACT.md).
 
 ---
 
