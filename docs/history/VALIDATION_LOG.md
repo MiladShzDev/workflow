@@ -1001,3 +1001,10 @@ flutter test test/services/webview_bridge_service_test.dart test/chat_image_asse
 **Observed result:** `00:01 +54: All tests passed!` Both named test files completed successfully after the nullable capture-metadata promotion fix in `9e283f2da7dd3a87be2eff5f07308acc4438de66`. The output includes expected negative-case diagnostics for rejected retired interaction kinds, missing non-target test controllers, and a semantic-marker mismatch fixture; the test runner's final result is PASS.
 
 **Scope:** Focused automated Flutter regression evidence for these two files only. This does not establish all-provider ordinary-response coverage, provider-specific live DOM selector compatibility, real image-byte capture from provider pages, integrated Desktop/Backend E2E, or live macOS WebView acceptance. Those checks remain deferred to the planned final integrated acceptance. No local-model path was changed.
+
+
+## 2026-12-01 — CPC-001 Batch 4 all-provider correlation regression source
+
+Added a focused test matrix covering all five cloud WebView Providers (short and canonical IDs): ordinary `execution` and explicit `planning` admission, rejection of retired/unknown interaction kinds, and exact request-ID capture correlation. Source commit: `2fa262442e78e4eeb7e9a604b8fa19b856bde137`.
+
+**Validation:** The previously reported 54-test run predates this additional test. The updated `webview_bridge_service_test.dart` has not yet been rerun; no PASS is claimed for the new matrix until the developer reports its result. This remains source-level contract coverage, not live Provider WebView E2E.
