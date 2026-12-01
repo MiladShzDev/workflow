@@ -13,6 +13,11 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             "request_id": self.request_id,
             "status": "awaiting_computer_use",
             "computer_use_enabled": True,
+            "conversation_id": "conversation-a",
+            "provider": "provider-a",
+            "computer_use_provider_id": "provider-a",
+            "computer_use_model_id": "model-a",
+            "computer_use_provider_fingerprint": "f" * 64,
         }
         self.request_manager = Mock()
         self.request_manager.snapshot_requests.return_value = [self.request_state]
@@ -20,6 +25,10 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.session_store.find_by_request.return_value = {
             "session_id": "b" * 32,
             "request_id": self.request_id,
+            "conversation_id": "conversation-a",
+            "provider_id": "provider-a",
+            "model_id": "model-a",
+            "provider_fingerprint": "f" * 64,
         }
         self.session_store.list_events.return_value = [{
             "event_type": "ApprovalDecided",
@@ -748,6 +757,20 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.runner.resume_computer_use_feedback.assert_awaited_once_with(
             self.request_id, self.operation_id,
         )
+
+    async def test_startup_rejects_session_binding_mismatch_before_ledger_read(self):
+        self.session_store.find_by_request.return_value["request_id"] = "another-request"
+
+        with self.assertLogs("agent.task_runner", level="ERROR") as captured:
+            result = await self.runner.recover_pending_computer_use_feedback()
+
+        self.assertEqual(result["scanned"], 1)
+        self.assertEqual(result["rejected"], 1)
+        self.session_store.list_events.assert_not_called()
+        self.runner.resume_computer_use_feedback.assert_not_awaited()
+        output = "\\n".join(captured.output)
+        self.assertIn("SESSION_BINDING_INVALID", output)
+        self.assertIn("SessionConflict", output)
 
     async def test_startup_event_ledger_failure_logs_only_exception_type(self):
         self.session_store.list_events.side_effect = RuntimeError(
