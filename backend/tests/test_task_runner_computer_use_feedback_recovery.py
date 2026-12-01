@@ -111,6 +111,62 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             },
         }]
 
+    async def test_feedback_resume_rejects_string_subclass_inputs_before_request_lookup(self):
+        class UntrustedString(str):
+            pass
+
+        request_result = await self.runner.resume_computer_use_feedback(
+            UntrustedString(self.request_id),
+            self.operation_id,
+        )
+        operation_result = await self.runner.resume_computer_use_feedback(
+            self.request_id,
+            UntrustedString(self.operation_id),
+        )
+
+        self.assertEqual(
+            request_result,
+            {"success": False, "status": "invalid_request_id"},
+        )
+        self.assertEqual(
+            operation_result,
+            {"success": False, "status": "invalid_operation_id"},
+        )
+        self.request_manager.get.assert_not_called()
+        self.session_store.find_by_request.assert_not_called()
+        self.session_store.list_events.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
+    async def test_feedback_resume_rejects_untrusted_stored_identity_before_comparison(self):
+        comparisons = []
+
+        class EqualityBomb:
+            def __eq__(self, _other):
+                comparisons.append("eq")
+                raise AssertionError("untrusted identity comparison executed")
+
+        self.request_manager.get.return_value = {
+            "request_id": EqualityBomb(),
+            "status": "awaiting_computer_use",
+            "computer_use_enabled": True,
+            "computer_use_operation_id": None,
+        }
+
+        result = await self.runner.resume_computer_use_feedback(
+            self.request_id,
+            self.operation_id,
+        )
+
+        self.assertEqual(
+            result,
+            {"success": False, "status": "request_not_resumable"},
+        )
+        self.assertEqual(comparisons, [])
+        self.session_store.find_by_request.assert_not_called()
+        self.session_store.list_events.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
     async def test_request_state_lookup_failure_fails_closed_before_session_reads(self):
         self.request_manager.get.side_effect = RuntimeError(
             "private Request snapshot detail must not reach logs",
