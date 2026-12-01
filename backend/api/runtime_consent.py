@@ -65,6 +65,12 @@ class RuntimeConsentDecisionPayload(BaseModel):
     action: Literal["approve", "decline", "defer"]
     explicit_update_approval: StrictBool = False
 
+class RuntimeOfflineDiffusersBundleReviewPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    archive_path: StrictStr = Field(min_length=1, max_length=4096)
+    archive_sha256: StrictStr = Field(pattern=r"^[0-9a-f]{64}$")
+
 
 class _ReviewSession:
     def __init__(
@@ -135,6 +141,14 @@ class RuntimeConsentSessionManager:
                         if identity.source_kind == "direct_upstream_pypi"
                         else (
                             {
+                                "trust_status": "bundle_integrity_verified_only",
+                                "publisher_identity_verified": False,
+                                "signed_candidate_bound": False,
+                                "installation_status": "not_installed",
+                            }
+                            if identity.source_kind == "offline_bundle"
+                            else (
+                            {
                                 "trust_status": "upstream_release_metadata_only",
                                 "publisher_digest_status": (
                                     "publisher_declared_unverified"
@@ -147,6 +161,7 @@ class RuntimeConsentSessionManager:
                             }
                             if identity.source_kind == "direct_upstream_release"
                             else {}
+                            )
                         )
                     ),
                     "license_id": review.license_id,
@@ -159,7 +174,11 @@ class RuntimeConsentSessionManager:
                     "is_update": review.is_update,
                     "installed_version": review.installed_version,
                     "expires_at": expires.isoformat(),
-                    "installable": review.approval_ready,
+                    "approval_ready": review.approval_ready,
+                    "installable": (
+                        review.approval_ready
+                        and identity.source_kind != "offline_bundle"
+                    ),
                     "download_started": False,
                     "activation_started": False,
                 })
@@ -414,6 +433,46 @@ async def review_runtime_candidates(
         "consent_required": True,
         "download_started": False,
         "install_started": False,
+    }
+
+
+@router.post("/diffusers-offline-bundle-review")
+async def review_diffusers_offline_bundle(
+    payload: RuntimeOfflineDiffusersBundleReviewPayload,
+    request: Request,
+):
+    """Persist, verify and create a consent review for one transferred ZIP."""
+    provider = _candidate_provider(request)
+    review_method = getattr(provider, "review_diffusers_offline_bundle", None)
+    if not callable(review_method):
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "DIFFUSERS_OFFLINE_BUNDLE_REVIEW_UNAVAILABLE"},
+        )
+    try:
+        review = await review_method(
+            payload.archive_path,
+            payload.archive_sha256,
+        )
+        if not isinstance(review, RuntimeConsentReview):
+            raise RuntimeConsentWorkflowError("trusted_runtime_review_required")
+        candidates = _session_manager(request).create((review,))
+    except Exception as exc:
+        if isinstance(exc, HTTPException):
+            raise
+        code = str(exc).strip().lower()
+        if not re.fullmatch(r"[a-z0-9_]{1,96}", code):
+            code = "diffusers_offline_bundle_review_unavailable"
+        raise HTTPException(
+            status_code=503,
+            detail={"code": code.upper()},
+        ) from exc
+    return {
+        "candidates": candidates,
+        "consent_required": True,
+        "download_started": False,
+        "install_started": False,
+        "activation_started": False,
     }
 
 
