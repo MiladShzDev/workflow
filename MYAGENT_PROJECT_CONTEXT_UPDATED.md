@@ -4636,3 +4636,10 @@ Regression fixture refinement: the nested-breadth case now exceeds the aggregate
 Latest implementation update: `backend/api/computer_use_approvals.py::_has_durable_approval_rejection_event` now requires exact built-in Request/Session/event/payload dictionaries and a built-in list ledger, validates the complete ledger before accepting a match, and type-fences immutable binding and ApprovalDecided candidate values before equality. Regression source added in `backend/tests/test_computer_use_operation_api.py`.
 
 Source commit: `b07730887ccb1fba507fd673cf0f64b6b2dd380f`; regression commit: `e6b8fd8447b8d3370a5ee868bb83a0a13a19829c`. Tests and static validation were NOT RUN by explicit instruction. CU-E remains PARTIAL; no PASS is claimed.
+
+
+## 2026-12-01 — ADR-080 CU-E complete feedback-candidate validation
+
+Latest implementation update: `backend/agent/task_runner.py` now uses one shared complete-ledger selector for live feedback resume and startup recovery. Every candidate's Operation identity, event-specific status/decision/digest, feedback dictionary and outcome type is checked before selecting the latest event; malformed older candidates cannot be hidden by a newer valid event. Startup rejects the malformed Request candidate without stopping independent recovery.
+
+Source commits: `e1c2ef62c824b9e78f682185c8e77ed9b3185261`, `bc69edc1dcf0f5834185fc3fc273279728921157`; regression: `a7b14ac4e5d298f1b32360406a9884b025ce1140`. Tests/static validation NOT RUN by explicit instruction. CU-E remains PARTIAL.
