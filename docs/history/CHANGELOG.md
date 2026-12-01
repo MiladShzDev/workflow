@@ -1,3 +1,11 @@
+## 2026-12-01 — Diffusers macOS Offline Bundle Builder / Batch 2 focused validation
+
+- Recorded developer-local focused validation: 31 tests passed (4 subtests); targeted Ruff passed after four import/unused-import auto-fixes; compileall completed without diagnostics; repository-root `git diff --check` had no diagnostics.
+- Synchronized Ruff's import ordering and unused-import cleanup in the four affected source/test files.
+- Batch 2 focused source validation is PASS; actual target-host bundle build remains pending. No installation, security, publisher identity, Runtime activation or MPS/inference status is inferred.
+
+---
+
 ## 2026-12-01 — CPC-001 Batch 1 compile fix
 
 - Fixed a Dart local-variable name collision in `WebViewBridgeService.send` by renaming the JavaScript submission result to `submissionResult`; the final response map remains unchanged.
