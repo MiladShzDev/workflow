@@ -611,7 +611,9 @@ class TaskRunner:
                     "request_terminalized": terminalized,
                 }
             self.request_manager.clear_computer_use_feedback_preparation(
-                request_id, operation_id=operation_id,
+                request_id,
+                operation_id=operation_id,
+                feedback_digest=feedback["feedback_digest"],
             )
             return {"success": False, "status": "feedback_dispatch_not_queued"}
         return {
