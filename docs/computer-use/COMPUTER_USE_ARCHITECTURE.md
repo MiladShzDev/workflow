@@ -518,3 +518,8 @@ Source: `backend/agent/computer_use/provider_tool_capability_negotiation.py`; re
 The current `main` source now composes exact-model configured OpenAI/Ollama discovery, trusted Chat-specialty and destination profile resolution, Request-fenced capability negotiation, the paired typed Provider request/response adapters, RequestWorker turn preparation, ExecutionEngine/ProviderBridge transport integration, strict response ingress, durable Request-bound admission, and fail-closed `ToolCallRejected` handling when no trusted dispatcher exists. Raw Tool arguments are not persisted. The default production Tool Schema Registry intentionally remains empty; no Tool is advertised or sent. Dispatch, Operation coordination, Action authorization, Workspace access and feedback/replanning are not claimed as CU-B implementation.
 
 Regression source is committed. Tests and static validation were not run by explicit request; no PASS is claimed. See `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-01 — ADR-080 CU-E Session-admission terminalization evidence
+
+TaskRunner's Task-level Session admission failure path now uses metadata-only diagnostics and distinguishes a confirmed failed Request transition from a rejected or unavailable transition. The response includes request_terminalized; Worker admission is not reached when Session creation fails. Regression source covers false and exceptional Request terminalization outcomes. This does not make RequestStore and SessionStore transactional and does not claim automatic cleanup of a SessionCreated event that may have been committed before a later snapshot-write error. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
