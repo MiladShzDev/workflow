@@ -176,20 +176,29 @@ def verify_provider_generated_assets(
         or not isinstance(state.get("conversation_id"), str)
         or not state["conversation_id"].strip()
         or not is_explicit_image_generation_request(state.get("prompt"))
-        or isinstance(generation, bool)
-        or not isinstance(generation, int)
-        or generation < 1
-        or not isinstance(asset_ids, list)
-        or not 1 <= len(asset_ids) <= MAX_PROVIDER_IMAGES
-        or any(not isinstance(asset_id, str) or not ChatAssetManager._ASSET_ID.fullmatch(asset_id) for asset_id in asset_ids)
-        or len(set(asset_ids)) != len(asset_ids)
     ):
         return {"attempted": True, "asset_ids": [], "reason": "asset_reference_binding_rejected"}
 
-    manager = asset_manager
     conversation_id = state["conversation_id"]
+    manager = asset_manager
     try:
         manager = manager or _asset_manager()
+        if (
+            isinstance(generation, bool)
+            or not isinstance(generation, int)
+            or generation < 1
+            or not isinstance(asset_ids, list)
+            or not 1 <= len(asset_ids) <= MAX_PROVIDER_IMAGES
+            or any(
+                not isinstance(asset_id, str)
+                or re.fullmatch(r"ast_[A-Za-z0-9_-]{32}", asset_id) is None
+                for asset_id in asset_ids
+            )
+            or len(set(asset_ids)) != len(asset_ids)
+        ):
+            manager.clear_request(request_id, conversation_id, purpose="generated")
+            return {"attempted": True, "asset_ids": [], "reason": "asset_reference_shape_rejected"}
+
         for asset_id in asset_ids:
             metadata = manager.get_metadata(
                 asset_id,
