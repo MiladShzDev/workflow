@@ -4121,3 +4121,8 @@ Generic requests bypass Provider-backed semantic classification. ProviderBridge 
 ## 2026-12-01 — Per-wheel Diffusers structural security review (SOURCE + REGRESSION; VALIDATION PENDING)
 
 Added a review-only structural inspector for each exact wheel in the Diffusers macOS ARM64 CPython 3.14 wheelhouse. It binds the existing archive, builder audit and Trust Decision report; verifies nested wheel metadata, tags and RECORD digests; and surfaces native binaries, startup hooks, scripts and entry points for a prioritized human-review queue. This is not source-code analysis or malware detection. All 49 wheels remain pending manual review; no security approval, installation or Runtime activation is granted. Local validation and the real wheelhouse scan remain pending. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-01 — Offline validator CLI diagnostic visibility
+
+The developer reran the disposable offline install validator after the subprocess-output capture remediation. The CLI still printed only `offline_install_command_failed`, despite the validator constructing a bounded, path- and URL-redacted diagnostic. Root cause: the CLI's final exception filter accepted only a bare error token and discarded the optional diagnostic suffix. The CLI now preserves a bounded suffix only for `DiffusersOfflineInstallValidationError`; unexpected exception types remain generic. A regression test asserts the sanitized diagnostic reaches stderr. Focused test/Ruff/compileall/diff-check and the real wheelhouse validation must be rerun. No install PASS is claimed.
