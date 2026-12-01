@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E fail closed on unreadable Request feedback-proof fields (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner now fails closed if the returned Request snapshot raises during identity, lifecycle or Computer Use eligibility field access. It returns `request_state_unavailable` and stops before Session reads, claim mutation, Worker registration or Provider continuation. Added focused regression coverage.
+
+Source: `92c554fe441f3fb39852f76286739256f5f22f3e`; regression: `dc6a0b547f8c015d0127eaa35fc32df73c37d197`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E isolate startup feedback candidate extraction failures (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner now isolates failures while reading Request ID or Computer Use eligibility from one startup snapshot. A malformed candidate is rejected with metadata-only diagnostics while independent Requests continue through the central feedback proof path. Added regression coverage for candidate field-access failure and independent continuation.
