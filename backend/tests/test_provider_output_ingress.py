@@ -3,13 +3,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from agent.execution.provider_bridge import ProviderBridge
 from agent.inference.chat_asset_manager import ChatAssetManager
 from agent.inference.provider_output_ingress import (
     ingest_provider_generated_media,
     is_explicit_image_generation_request,
     verify_provider_generated_assets,
 )
-from agent.execution.provider_bridge import ProviderBridge
 
 
 _PNG = base64.b64decode(
