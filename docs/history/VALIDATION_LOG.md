@@ -1309,4 +1309,4 @@ Both commands were run by the developer on the local macOS Desktop checkout and 
 
 **Commands:** No pytest/unittest, Ruff, formatter, compileall, type/static checks or runtime/Provider/Tool/Action operations were executed, by explicit user instruction.
 
-**Result:** NOT RUN. No PASS is claimed. Source commit `070a1e1c564a7b9aef3e1bb7285c8e56c0c71ca3`; regression commit `6d959ea24ef38298f298f5948b2510920959f2a2`. CU-E remains PARTIAL.
+**Result:** NOT RUN. No PASS is claimed. Source commit `070a1e1c564a7b9aef3e1bb7285c8e56c0c71ca3`; regression commit `2cce58020086d7ad67fdb40ac7f46ff50f607b60`. CU-E remains PARTIAL.
