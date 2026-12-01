@@ -4,6 +4,12 @@ Developer-local run on the SIGABRT-isolation revision: 11 focused tests passed; 
 
 ---
 
+## 2026-12-01 — Diffusers validator test import-order follow-up (SOURCE + TEST COMMITTED; RETEST PENDING)
+
+Developer-local run on the SIGABRT-isolation revision: 11 focused tests passed; Ruff reported one I001 ordering issue in the test module; compileall and diff-check emitted no diagnostics. Reordered the imported private helper within the existing import block only. Test commit: `389df75c8186246b9bce3546d62a6fce10df8842`. Ruff and complete focused checks, followed by the real wheelhouse retry, remain pending. No offline-install PASS is claimed.
+
+---
+
 ## 2026-12-01 — Diffusers sandbox SIGABRT isolation (SOURCE + REGRESSION COMMITTED; LOCAL RETEST PENDING)
 
 The macOS disposable offline-install attempt returned subprocess status -6 with no output. The validator now performs a sandboxed interpreter/pip startup preflight and installs each wheel in its own pip subprocess, labeling every stage with the exact wheel filename. Subprocess diagnostics identify the stage, executable, exit status and signal (for example SIGABRT), with bounded output. Python faulthandler/unbuffered diagnostics are enabled. This isolates sandbox startup failure from a wheel-specific install failure. New unit tests cover SIGABRT identification and bounded diagnostics. Local pytest, Ruff, compileall, diff-check and real wheelhouse retry remain pending; no installation/MPS/CogVideoX/video-export PASS or Runtime activation is claimed. Source: `f6eb9407808e1dd3b4137baa8da02e1a861e2f82`; tests: `c4d2116dbd139f2d52d0f5cecb196f5ed7ffc6a2`.
