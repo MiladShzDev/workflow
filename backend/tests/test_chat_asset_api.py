@@ -109,7 +109,7 @@ class ChatAssetApiTests(unittest.TestCase):
             )
         self.assertEqual(response.status_code, 422)
         self.assertEqual(response.json()["detail"]["code"], "REQUEST_BINDING_REJECTED")
-        self.assertEqual(self.manager.list_saved(), [])
+        self.assertEqual(self.manager._entries, {})
 
     def test_transient_upload_returns_opaque_metadata_and_content(self):
         response = self.client.post(
