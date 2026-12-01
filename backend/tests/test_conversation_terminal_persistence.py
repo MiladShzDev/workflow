@@ -36,7 +36,7 @@ class ConversationTerminalPersistenceTests(unittest.TestCase):
                 "status": "completed",
                 "response": {
                     "success": True,
-                    "result": "Image generated.\\n\\n[MYAGENT_IMAGE_ASSET:"
+                    "result": "Image generated.\n\n[MYAGENT_IMAGE_ASSET:"
                     + asset_id
                     + "]",
                 },
@@ -44,7 +44,7 @@ class ConversationTerminalPersistenceTests(unittest.TestCase):
         }
         self.assertEqual(
             _terminal_response_text(status),
-            "Image generated.\\n\\n[MYAGENT_IMAGE_ASSET:" + asset_id + "]",
+            "Image generated.\n\n[MYAGENT_IMAGE_ASSET:" + asset_id + "]",
         )
 
     def test_returns_none_when_no_response_is_available(self):
