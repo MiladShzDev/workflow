@@ -1,3 +1,8 @@
+## 2026-12-01 — ADR-080 CU-E Session revision compare-and-claim fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+Feedback claim admission now re-reads the Session under the Request admission lock and compares the exact Session revision/lifecycle against the snapshot whose durable feedback was validated. Operation-scope release and claim persistence share that fence, so a concurrent Session transition or Request cancellation cannot interleave. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL.
+
+---
 ## 2026-12-01 — ADR-080 CU-E complete feedback event-ledger validation (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 Central feedback resume now validates every event entry before selecting a feedback event. A valid matching tail event cannot conceal malformed earlier ledger entries; rejection occurs before Request/Operation mutation or Provider submission. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL.
