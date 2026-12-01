@@ -95,7 +95,9 @@ Regression source added/extended:
 
 Implementation commits include Backend ingress/asset/ProviderBridge changes and Desktop capture/upload changes on `main`; docs/contracts updated under ADR-127, Chat Asset Management and Desktop WebView Bridge.
 
-Validation commands are documented in `docs/desktop/DESKTOP_TESTING.md`. They have NOT been run by the assistant or reported by the developer on this revision. Pytest/unittest, Ruff, compileall, `git diff --check`, Dart formatter, Flutter analyzer, focused Flutter tests, full Desktop suite and live macOS Provider WebView-to-Chat image acceptance remain pending. No PASS is claimed. Provider-specific DOM selector compatibility also remains a review gate. Feature status: PARTIAL / NOT ACCEPTED.
+Developer-reported Backend validation on 2026-12-01: the seven-module `python -m unittest` command completed with **87 tests passing**. The output also contained three `REQUEST_TERMINAL_RESOURCE_CLEANUP_FAILED` RuntimeError diagnostics; they did not fail the test run and remain a follow-up diagnostic. Ruff then reported 10 findings (import ordering plus unused exception binding and nested conditional); the corresponding source corrections were committed to `main` in follow-up commits `45b9c192`, `6e8a69a5`, `3193b6ae`, `fa565579`, `7e6c9608`, `52f8b22a`, `78d3fff0`, and `341a6f25`. The developer's command sequence showed no output from `compileall` or `git diff --check`, consistent with successful completion, but those are recorded as developer-reported rather than independently executed.
+
+**Pending re-run:** Ruff on the corrected HEAD, then the focused tests again to ensure the lint-only edits did not regress behavior. Dart formatter, Flutter analyzer, focused Flutter tests and live macOS Provider WebView-to-Chat image acceptance remain pending. No PASS is claimed for Ruff or live E2E. Provider-specific DOM selector compatibility also remains a review gate. Feature status: SOURCE IMPLEMENTED / BACKEND TESTS REPORTED PASS / RUFF RE-RUN PENDING / E2E NOT ACCEPTED.
 
 ---
 ## 2026-12-01 — ADR-080 CU-E unexpected feedback-ledger read exception (SOURCE + REGRESSION; NOT RUN)
