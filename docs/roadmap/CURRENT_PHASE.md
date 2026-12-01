@@ -793,3 +793,12 @@ Hardened both Operation-feedback builders to require exact built-in Session/Oper
 Source commits: 29a73a57f38113e50c79930e212ccd554903ffcb, a2b7373efd2e21e55362d1dc640d5e65d47562df.
 Regression commits: 777031c18511cb22d1ed5aee1f165ca89b4950cd, 1c6b610385d6b8fbad48e3ae8fc7bc339be101fd, 3477a8b7b028d15d6605b8dc175ef1f03e776945.
 Tests, Ruff, formatting, compileall and static checks NOT RUN by explicit user instruction. No PASS is claimed; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E terminal Request reconciliation identity fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Hardened shared Request/Session binding to reject mapping subclasses and type-check every immutable binding value before equality. Terminal Request-to-Session reconciliation now validates complete bounded Request and Session snapshots before lifecycle reads or Session event writes; active Operation identity is exact built-in string before reconciliation fencing. Regression source covers custom Request/Session mappings.
+
+Source commit: cca24399e93ded3a0425716a2a0d51cefce36b62.
+Regression commit: 20793cae1a0f61c94a6cab95d616b16f3d5933e2.
+Tests, Ruff, formatting, compileall and static checks NOT RUN by explicit user instruction. No PASS is claimed; CU-E remains PARTIAL.
