@@ -1086,3 +1086,15 @@ Protocol commits: `b70b5daf580c98ecf50df4842c074a4c0fc6915c`, `1cc1c418148acd71b
 
 Validation: NOT RUN locally after these source/test changes. The 56-test Flutter PASS reported by the developer applies to the immediately preceding origin-isolation revision, not this new extraction implementation. Re-run focused Flutter tests after syncing `main`. Selector references are third-party public inventories and are not live MYAGENT WebView verification. Provider-specific live UI checks and full Backend integration remain deferred/pending. Batch 4 remains PARTIAL.
 
+## 2026-12-01 — CPC-001 Batch 4 provider-scoped response extraction focused Flutter validation (PASS)
+
+**Developer-reported command (macOS, Desktop):**
+```bash
+flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart
+```
+
+**Observed result:** `00:01 +57: All tests passed!` The run occurred after the provider-scoped assistant response extraction implementation and its selector regression coverage were added. It therefore supersedes the earlier 56-test result, which predated these changes. The command covers the two named focused test files only. Expected negative-path diagnostics appeared for retired cloud interaction kinds, missing non-target test controllers, and a semantic-marker mismatch fixture; the test runner completed successfully.
+
+Dependency resolution reported 22 packages with newer versions incompatible with the current constraints. No dependency upgrade was requested or performed.
+
+**Scope and limits:** Focused Desktop bridge and authenticated image-asset service regression validation is PASS (57 tests). This does not establish that the provisional Provider DOM selectors match current live Provider pages, that real generated image bytes can be captured from those pages, that Backend API tests pass, or that integrated Desktop/Backend and live macOS WebView E2E pass. Those remain pending/deferred until CPC-001 final integrated acceptance, as requested. Batch 4 remains PARTIAL; CPC-001 is not complete.
