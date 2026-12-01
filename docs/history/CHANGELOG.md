@@ -1,3 +1,13 @@
+## 2026-12-01 — Diffusers Batch 3 focused regression validation
+
+- Developer-reported local regression suite passed: **181 passed, 2 warnings, 19 subtests passed** across the ten offline bundle, sandbox, installer, Registry and Runtime Consent test modules.
+- Targeted Ruff passed; targeted compileall and `git diff --check` completed without diagnostics.
+- The warnings are the AnyIO/pytest CallSpec2 deprecation and the intentional duplicate ZIP member warning in the malformed-archive regression.
+- This validates the focused source/test slice only. Batch 3 remains PARTIAL/BLOCKED by the target-host Seatbelt SIGABRT and outstanding human wheel security/publisher review. No real install, Registry activation or inference is claimed.
+- Sandbox source commit: `a6a3344fa05c65b73d1f4d643220b0f511482e1e`; regression commit: `bb67c5b88a6bef6a672e354abcb137d1b6714530`.
+
+---
+Validation Log commit: `cd116c879ba2352a661d8d5c47e38fae7db75257`.
 
 ## 2026-12-01 — ADR-080 CU-E exact feedback-ledger proof boundary
 
