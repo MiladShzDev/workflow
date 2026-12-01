@@ -1,3 +1,8 @@
+## 2026-12-01 — ADR-080 CU-E unexpected feedback-ledger read failure hardening (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The central feedback-resume path normalizes all ordinary Session event-ledger read exceptions to feedback_event_ledger_unavailable. It logs only Request ID and exception type and performs no Operation-scope release, Request terminalization, feedback claim preparation or Worker submission. Regression source added; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL. See docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/history/VALIDATION_LOG.md.
+---
+
 ## 2026-12-01 — Diffusers per-wheel Trust Decision gate (IMPLEMENTED; VALIDATION PENDING)
 
 Added a review-only per-wheel evidence evaluator. PEP 740 reports now bind exact wheelhouse archive, builder audit and each package identity; the P0 external-attestation report binds the reviewed policy file. The evaluator rehashes the archive and wheel bytes, joins the evidence channels without promoting global publisher identity/signing/installability, and rejects legacy unbound reports. Regenerate PEP 740 and P0 external reports before running the new decision command. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
