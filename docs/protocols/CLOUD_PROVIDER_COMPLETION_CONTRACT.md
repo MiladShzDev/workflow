@@ -82,7 +82,17 @@ Source/test authoring is committed on `main`. Developer-reported macOS focused v
 
 ### Batch 3 — Image-only Artifact Enforcement
 
-Pending: complete typed image-only output enforcement for cloud image-capable Providers only.
+Source and regression coverage are implemented for the image-generation-capable subset of the cloud WebView integrations: ChatGPT, Gemini, Copilot and Perplexity. Claude remains excluded because its code-owned profile does not declare `image_generation`.
+
+- An explicit image-generation request with no explicit text companion request receives an `IMAGE_ONLY_ARTIFACT` Provider instruction.
+- Image-only eligibility is derived from the fixed code-owned capability profile, not Provider self-description. Non-cloud/local Providers and cloud Providers without image-generation capability do not enter this contract.
+- Verified, request-bound generated asset IDs are returned as opaque image markers only; Provider captions, acknowledgements and other prose are not included in the image-only response.
+- The successful bridge envelope carries typed metadata: `artifact: {type: "image", asset_ids: [...]}`. Raw media bytes, Provider URLs and unverified IDs remain outside the transcript.
+- If the image artifact is missing or cannot be verified, the bridge fails closed with `provider_image_artifact_unavailable` and an empty result; it does not substitute a textual description for the image.
+- If the user explicitly requests accompanying text, the existing text-plus-image behavior is retained.
+- Both execution and response-only bridge paths use the same media transformation/enforcement helper. Desktop's existing opaque-marker renderer remains the presentation boundary; no local-model or Desktop source path was changed.
+
+Source and regression tests are committed on `main`. Developer-local pytest, Ruff and compileall validation are pending; no PASS is claimed. Live WebView smoke/E2E remains deferred until all CPC batches are implemented.
 
 ### Batch 4 — Cloud Provider WebView E2E
 
