@@ -1412,10 +1412,10 @@ class WebViewBridgeService {
       };
       var generatedAssetIds = <String>[];
       if (generatedMedia != null) {
-        try {
-          final captureGeneration = generatedMedia['capture_generation'];
-          final media = generatedMedia['generated_media'];
-          if (captureGeneration is int && media is List) {
+        final captureGeneration = generatedMedia['capture_generation'];
+        final media = generatedMedia['generated_media'];
+        if (captureGeneration is int && media is List) {
+          try {
             generatedAssetIds =
                 await ChatImageAssetService.createProviderOutput(
               providerId: provider,
@@ -1427,12 +1427,25 @@ class WebViewBridgeService {
             );
             result['capture_generation'] = captureGeneration;
             result['generated_asset_ids'] = generatedAssetIds;
+          } catch (error) {
+            try {
+              await ChatImageAssetService.clearProviderOutput(
+                providerId: provider,
+                requestId: requestId,
+                captureGeneration: captureGeneration,
+              );
+            } catch (cleanupError) {
+              debugPrint(
+                'PROVIDER MEDIA CLEANUP FAILED provider=$provider '
+                'request=$requestId type=' +
+                    cleanupError.runtimeType.toString(),
+              );
+            }
+            debugPrint(
+              'PROVIDER MEDIA UPLOAD FAILED provider=$provider '
+              'request=$requestId type=' + error.runtimeType.toString(),
+            );
           }
-        } catch (error) {
-          debugPrint(
-            'PROVIDER MEDIA UPLOAD FAILED provider=$provider '
-            'request=$requestId type=' + error.runtimeType.toString(),
-          );
         }
       }
       if (responseText.isEmpty) {
