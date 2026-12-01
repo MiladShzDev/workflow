@@ -1,14 +1,15 @@
 import hashlib
 import inspect
 import time
+from typing import Any
+
+import httpx
+
 from agent.inference.provider_output_ingress import (
     PROVIDER_PROFILE_IDS,
     is_explicit_image_generation_request,
     verify_provider_generated_assets,
 )
-from typing import Any
-
-import httpx
 
 from agent.computer_use.provider_tool_turn import (
     ProviderToolTurnContext,
@@ -65,7 +66,7 @@ class ProviderBridge:
             )
         except Exception as exc:  # noqa: BLE001 - media import must fail closed without failing text execution.
             return {
-                "attempted": isinstance(raw_result, dict) and "generated_media" in raw_result,
+                "attempted": isinstance(raw_result, dict) and "generated_asset_ids" in raw_result,
                 "asset_ids": [],
                 "reason": f"ingress_unavailable:{type(exc).__name__}",
             }
