@@ -494,7 +494,7 @@ class TaskRunner:
                 if isinstance(claim_result, dict)
                 else "feedback_claim_admission_rejected"
             )
-            if status == "feedback_dispatch_claim_rejected":
+            if status == "feedback_dispatch_claim_transition_rejected":
                 latest = self.request_manager.get(request_id) or {}
                 if latest.get("computer_use_feedback_operation_id") == operation_id:
                     if (
