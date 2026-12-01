@@ -1,3 +1,13 @@
+## 2026-12-01 — ADR-080 CU-E feedback admission outcome after Task registration (NOT RUN)
+
+- Source: `backend/agent/execution/request_worker.py`.
+- Regression source: `backend/tests/test_request_worker.py`.
+- Change: RequestWorker records the Task created by the current feedback admission callback. If the admission wrapper raises after registration, the Worker reports accepted and does not close the Task-owned coroutine or convert the Request to a submission failure. An exception before Task registration retains the known-refusal path.
+- Regression case: the admission wrapper invokes the real RequestStateManager registration callback and then raises; the Worker must retain and await the registered Task while preserving the exact feedback claim.
+- Commands: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
+- Result: SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+---
+
 ## 2026-11-30 — ADR-080 CU-E startup recovery ledger validation and safe diagnostics (NOT RUN)
 
 - Source: backend/agent/task_runner.py.
