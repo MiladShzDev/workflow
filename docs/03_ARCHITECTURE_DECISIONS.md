@@ -6138,3 +6138,19 @@ CU-E traversal-budget correction: the bounded walker now accounts for both alrea
 
 
 Regression fixture refinement: the nested-breadth case now exceeds the aggregate 4096-node bound after accounting for the enclosing feedback object and sibling values. Regression source commit: 20464e09fe160a76030249d2c506127d2a97e30d. Validation remains NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+## ADR-080 amendment — bounded source-snapshot proof for feedback construction and Operation reconciliation (2026-12-01)
+
+**Decision:** The Operation-feedback and approval-rejection feedback builders MUST accept only exact built-in Session/Operation dictionaries and validate their complete source snapshots as bounded canonical JSON trees before field access. Their replay validators MUST independently validate the exact built-in Session snapshot and exact built-in Operation identity/status/digest arguments. Cross-store terminal Operation reconciliation MUST validate Request, Operation and fresh Session snapshots before reading proof fields, and MUST validate the complete prior Session event ledger before accepting OperationVerified/Reconciled evidence.
+
+**Context:** The persisted feedback projection already had a bounded canonical JSON validator, but its source builders accepted generic Mapping objects and used permissive isinstance checks for nested Operation data. The cross-store reconciliation path also read Request/Operation/Session fields and searched prior events without applying the same exact built-in snapshot/ledger rules used by TaskRunner feedback resume.
+
+**Rationale:** Durable feedback construction and reconciliation are authorization-sensitive boundaries. A custom mapping accessor, scalar subclass or malformed historical event must not participate in proof construction or authorize release of an active Operation fence.
+
+**Consequences:** Malformed source snapshots and reconciliation ledgers fail closed before Session event append, Operation-scope release or Provider feedback. The existing verifier catalogue, terminal evidence requirements, digest schema, Session revision/CAS behavior and at-most-once continuation claim are unchanged. No additional Action, Operation or replay authority is introduced.
+
+**Status:** Source and regression code committed directly on main; tests and static validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commits: 29a73a57f38113e50c79930e212ccd554903ffcb, a2b7373efd2e21e55362d1dc640d5e65d47562df.
+Regression commits: 777031c18511cb22d1ed5aee1f165ca89b4950cd, 1c6b610385d6b8fbad48e3ae8fc7bc339be101fd, 3477a8b7b028d15d6605b8dc175ef1f03e776945.
