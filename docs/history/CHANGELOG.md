@@ -4757,3 +4757,8 @@ The developer reran the focused offline validator checks after the diagnostic-vi
 - Local retest is pending; the developer-reported pre-fix suite result was 15 failed / 169 passed. No validation PASS is claimed.
 
 Commits: `a82fb05b20c7535fda999b864503f3e1a84810df`, `28543577d8709765091da937143b5b6aa7e8ded8`, `62f7d55e961bea8652fd067c309c0fe7695e89ef`, `4bf17a711831f0a6da990f2cc70c843c828bc7f4`, `502bab5e9faed8459be2e65aced06198703ef432`, `0269957a74c7a202652eb61eb9b097324288e0cb`, `d5a3d1c117ce3f51e325d730ec52c8999a254288`, `136f185b2431062c82bdaf221581a4c67c06d91c`.
+
+
+## 2026-12-01 — Record Diffusers macOS offline installation implementation contract
+
+Added `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md` as the canonical six-batch contract: Offline Release Bundle Contract; macOS Offline Bundle Builder; Managed Offline Runtime Installer; Consent/API/Desktop Integration; Real macOS Offline Acceptance; and separate macOS/MPS Model Inference follow-on. It reuses the existing Runtime lifecycle, excludes model weights from the wheel bundle, and explicitly disallows unsandboxed execution as a workaround. Documentation-only change; no source implementation or validation was performed.
