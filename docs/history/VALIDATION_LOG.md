@@ -1,3 +1,17 @@
+## 2026-12-01 — CPC-001 Batch 2 Strict Artifact Output Contract (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** Five bundled cloud WebView Providers only: ChatGPT, Claude, Gemini, Copilot and Perplexity. Local-model inference, routing, runtime, adapters and output paths are explicitly out of scope.
+
+**Implementation:** Extended the local artifact contract with cloud-scoped CSV and XML recognition/validation while preserving the pre-existing JSON/Python behavior. CSV requires strict parsing and a rectangular row shape; XML requires one well-formed document and rejects DOCTYPE/ENTITY declarations. A matching outer format fence is normalized; mismatched fences, malformed content and surrounding prose fail closed. ProviderBridge passes the selected Provider ID to the resolver for both execution and response-only prompts/validation. Cloud strict artifact responses suppress parser-derived Action proposals; no Action is authorized or executed by this change.
+
+**Regression source:** `backend/tests/test_provider_output_contract.py` now covers cloud-only format resolution, local-provider text fallback, CSV/XML validity and rejection, BOM/fence normalization, and ProviderBridge success/failure behavior. The existing JSON/Python cases remain.
+
+**Local validation:** NOT RUN in this implementation environment. Developer-local focused pytest, Ruff, compileall and `git diff --check` are pending. No PASS is claimed. Live WebView smoke/E2E remains deferred until all CPC batches are implemented, as requested.
+
+**Implementation commits:** `047cf7675753ebcd93bb14a12691ff4e26a9f795`, `addb02673566b808164661b83df9c991d464538a`, `23cda601b746efbfd2f34c94085d4a919fe329a0`, `66851e38a3bcdcca6e47153366e0ebbe17190c64`. **Regression commits:** `fceeac26f64c47db55e973c9c8b05a8a078105f6`, `e9fab57b570bb2be996314daaff6122ff2ae5ea1`, `fb8a65d22b01d2ef617fa539f0e25dff8727a40f`, `1deea628baf0a6777befc739123ec80bfdb46b78`.
+
+---
+
 ## 2026-12-01 — Diffusers macOS Offline Bundle Builder / Batch 2 focused local validation PASS
 
 **Scope:** `backend/agent/inference/diffusers_offline_bundle_builder.py`, `backend/scripts/prepare_diffusers_macos_wheelhouse.py`, and the focused builder/wheelhouse tests together with the Batch 1 manifest contract tests.
