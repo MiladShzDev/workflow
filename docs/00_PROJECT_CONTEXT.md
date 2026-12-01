@@ -1,3 +1,12 @@
+## 2026-12-01 — ADR-080 CU-E fail closed on unreadable Request feedback-proof fields (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The central feedback-resume path now catches ordinary exceptions raised while reading Request ID, status or Computer Use enablement from the returned Request snapshot. It returns `request_state_unavailable` with metadata-only diagnostics and performs no Session proof reads or downstream side effects. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: `92c554fe441f3fb39852f76286739256f5f22f3e`.
+Regression commit: `dc6a0b547f8c015d0127eaa35fc32df73c37d197`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E isolate startup feedback candidate extraction failures (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 The startup feedback scanner now performs Request ID and Computer Use eligibility extraction inside its per-candidate exception boundary. A malformed candidate mapping rejects only itself with metadata-only diagnostics; independent candidates continue through the existing central Request/Session/event-ledger/digest/lifecycle proof path. Regression source added. Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
