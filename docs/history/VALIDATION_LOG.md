@@ -1,3 +1,17 @@
+## 2026-12-01 — Diffusers P0 external-attestation diagnostic corrections (SOURCE + REGRESSION; LOCAL VALIDATION / P0 RE-RUN PENDING)
+
+Developer-reported command on the real macOS wheelhouse, using GitHub CLI 2.106.0, completed report generation but returned `external_attestation_verifier_unavailable` for all three P0 wheels. The report showed:
+- Torch 2.15.0: GitHub API HTTP 404 for the exact `pytorch/pytorch/attestations/sha256:<wheel digest>` endpoint.
+- Accelerate 1.16.0: GitHub API HTTP 404 for the exact `huggingface/accelerate/attestations/sha256:<wheel digest>` endpoint.
+- Safetensors 0.8.0: GitHub CLI rejected simultaneous `--signer-repo` and `--signer-workflow` selectors.
+
+Corrections committed to `main`: classify only HTTP 404 responses from the GitHub attestation-by-digest endpoint as `external_attestation_not_found`; invoke the exact workflow selector without the mutually exclusive signer-repository selector. Added regression source for both behaviors and adjusted the Safetensors command assertion.
+
+Commits: source `4885ff2b350590224a012d118a3356e4c99f1495`; tests `f3e056965191f850220c897953057cdf1f7c55f8`, `cb3786f0c5c0451582fc51bd3a0b2bbbee92c458`.
+
+Validation: NOT RUN in this environment. No pytest/unittest, Ruff, compileall, diff-check or rerun against the developer's real wheelhouse has been performed after these commits. The user's previous output is diagnostic evidence only; it is not a PASS. Torch/Accelerate have no matching attestation in the queried repository/digest endpoint based on the reported 404; this does not establish wheel invalidity. Safetensors signature verification remains pending. Publisher identity, signed and installable flags remain false.
+---
+
 ## 2026-12-01 — ADR-080 CU-E atomic feedback terminalization (SOURCE + REGRESSION; VALIDATION NOT RUN) — Commit `5353683636a1d8246c7bd1d35edb49de36cf2115`
 
 Deadline/session-expiry and iteration-budget exhaustion now use one RequestStateManager admission-lock transition. The exact Session revision/lifecycle is re-read under that lock, then the failed Request response and Operation-scope release are persisted in one Request-store save. Regression source covers atomic scope release and stale Session-guard rejection. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
