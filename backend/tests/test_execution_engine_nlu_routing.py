@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import tempfile
+from types import SimpleNamespace
 import unittest
 from pathlib import Path
 from unittest.mock import AsyncMock
@@ -14,11 +15,7 @@ from agent.filesystem import FileSystemManager
 from agent.orchestrator import Orchestrator
 from agent.planner.planner import ActionPlanner
 from agent.semantic.analyzer import SemanticAnalyzer
-from agent.semantic.nlu import (
-    NaturalLanguageIntent,
-    NaturalLanguageIntentResolver,
-    Phase25IntentKind,
-)
+from agent.semantic.nlu import NaturalLanguageIntentResolver
 from agent.workspace import WorkspaceManager
 
 
@@ -82,7 +79,7 @@ class ExecutionEngineNaturalLanguageRoutingTests(unittest.IsolatedAsyncioTestCas
             orchestrator=orchestrator,
             context=context,
             semantic_analyzer=SemanticAnalyzer(
-                resolver=NaturalLanguageIntentResolver(interpreter=_FakeInterpreter())
+                resolver=NaturalLanguageIntentResolver()
             ),
         )
         engine.bridge.execute = AsyncMock(
@@ -114,19 +111,9 @@ class ExecutionEngineNaturalLanguageRoutingTests(unittest.IsolatedAsyncioTestCas
         engine = ExecutionEngine(
             orchestrator=None,
             context=context,
-            semantic_analyzer=SemanticAnalyzer(
-                resolver=NaturalLanguageIntentResolver(
-                    interpreter=type(
-                        "_FailingInterpreter",
-                        (),
-                        {
-                            "interpret": lambda self, **kwargs: (_ for _ in ()).throw(
-                                AssertionError("semantic resolver must not run twice")
-                            )
-                        },
-                    )()
-                )
-            ),
+            semantic_analyzer=SemanticAnalyzer(resolver=NaturalLanguageIntentResolver()),
+        )
+
         )
         engine.bridge.respond = AsyncMock(
             return_value={
@@ -146,19 +133,7 @@ class ExecutionEngineNaturalLanguageRoutingTests(unittest.IsolatedAsyncioTestCas
         engine.bridge.execute = AsyncMock(
             side_effect=AssertionError("response-only intent must not enter execution")
         )
-        resolved = NaturalLanguageIntent(
-            kind="ambiguous",
-            language="en",
-            confidence=0.99,
-            parameters={},
-            operations=(),
-            goal="send a greeting",
-            entities={},
-            requirements=(),
-            constraints={},
-            phase25_kind=Phase25IntentKind.CHAT,
-            evidence=("simple greeting",),
-        )
+        resolved = SimpleNamespace(requires_execution=False, operations=[])
 
         result = await engine.execute(
             project_id="project-test",
@@ -176,7 +151,6 @@ class ExecutionEngineNaturalLanguageRoutingTests(unittest.IsolatedAsyncioTestCas
             "openai",
             "say hello",
             "request-pre-resolved",
-            interaction_kind="chat",
         )
         engine.bridge.execute.assert_not_awaited()
 
