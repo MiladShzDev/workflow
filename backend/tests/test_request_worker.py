@@ -445,6 +445,61 @@ class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedA
         await worker._tasks[accepted_request_id]
         worker.process.assert_awaited_once()
 
+    async def test_prequeued_submission_rejects_string_subclass_claim_identifiers(self):
+        class StringSubclass(str):
+            pass
+
+        manager = RequestStateManager()
+        request_id = "worker-feedback-exact-built-in-strings"
+        operation_id, feedback_digest = self._prepare_computer_use_feedback_claim(
+            manager, request_id,
+        )
+        worker = RequestWorker(ControlledEngine())
+        worker.process = AsyncMock(return_value={"success": True, "status": "completed"})
+
+        invalid_calls = (
+            {
+                "request_id": StringSubclass(request_id),
+                "computer_use_feedback_operation_id": operation_id,
+                "computer_use_feedback_digest": feedback_digest,
+            },
+            {
+                "request_id": request_id,
+                "computer_use_feedback_operation_id": StringSubclass(operation_id),
+                "computer_use_feedback_digest": feedback_digest,
+            },
+            {
+                "request_id": request_id,
+                "computer_use_feedback_operation_id": operation_id,
+                "computer_use_feedback_digest": StringSubclass(feedback_digest),
+            },
+        )
+        for arguments in invalid_calls:
+            submitted = await worker.submit(
+                arguments["request_id"],
+                "default",
+                "text-generation",
+                "continuation",
+                manager,
+                already_queued=True,
+                computer_use_feedback_operation_id=arguments[
+                    "computer_use_feedback_operation_id"
+                ],
+                computer_use_feedback_digest=arguments[
+                    "computer_use_feedback_digest"
+                ],
+                computer_use_feedback_session_guard=lambda _state: True,
+            )
+            self.assertFalse(submitted)
+
+        self.assertFalse(worker.is_running(request_id))
+        self.assertEqual(manager.get(request_id)["status"], "queued")
+        self.assertEqual(
+            manager.get(request_id)["computer_use_feedback_operation_id"],
+            operation_id,
+        )
+        worker.process.assert_not_awaited()
+
     async def test_prequeued_feedback_session_guard_rejection_creates_no_task(self):
         manager = RequestStateManager()
         request_id = "worker-feedback-session-guard"
