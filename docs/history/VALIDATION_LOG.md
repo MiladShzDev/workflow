@@ -1,3 +1,13 @@
+## 2026-12-01 — ADR-080 CU-E Session revision compare-and-claim fence (NOT RUN)
+
+- Source: `backend/agent/task_runner.py`.
+- Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+- Change: after durable feedback validation, TaskRunner enters `RequestStateManager.run_computer_use_session_transition`, re-reads the owning Session under the Request admission lock, compares Session ID/revision/status/cancellation/active-operation state to the validated snapshot, then releases the exact Operation scope and persists the feedback claim within the same lock-held callback.
+- Regression case: the Session revision/status changes after the initial event proof read but before claim admission; no Operation-scope release, feedback claim or Worker submission may occur.
+- Commands: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
+- Result: SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E complete feedback event-ledger validation (NOT RUN)
 
 - Source: `backend/agent/task_runner.py`.
