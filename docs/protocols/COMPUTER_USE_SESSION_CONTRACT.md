@@ -1233,3 +1233,10 @@ The startup Request recovery pass MUST also classify `created` Requests whose pe
 Ordinary `created` Requests and local-chat Computer Use registrations without the complete Task-level binding MUST NOT be failed by this rule. Session reconciliation MUST continue to preserve the unknown-side-effect fence for Sessions with an active Operation. This is not a cross-store transaction and does not imply automatic deletion of durable Session events.
 
 Regression source: `backend/tests/test_request_state_persistence.py`. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+### CU-E clarification — isolate unreadable startup Request recovery candidates (2026-12-01)
+
+The general startup interruption-recovery pass MUST enumerate and deep-copy Request records independently under the Request admission lock. A malformed/non-dictionary state, invalid store key, Request-ID/key mismatch, or ordinary candidate-copy exception MUST be logged with metadata-only diagnostics and skipped without mutation; it MUST NOT abort recovery of other candidates. Before a candidate is failed, the live Request MUST be re-read under the same lock and its exact Request ID and observed status MUST match the snapshot. Process-control BaseExceptions MUST propagate.
+
+This requirement applies to the general `recover_interrupted_requests` pass in addition to the isolated feedback-specific `snapshot_requests` path. Regression source: `backend/tests/test_request_state_persistence.py`. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
