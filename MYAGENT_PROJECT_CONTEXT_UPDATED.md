@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E isolate startup feedback candidate extraction failures (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner now isolates failures while reading Request ID or Computer Use eligibility from one startup snapshot. A malformed candidate is rejected with metadata-only diagnostics while independent Requests continue through the central feedback proof path. Added regression coverage for candidate field-access failure and independent continuation.
+
+Source: `11ca47a5df6bd88a5e25372cad92592f787e23b0`; regression: `2a0221e2520711b9214e6724962f93a9c7e843e0`, `0a8454c832d9394defb8df252fa1dfbe8edcbfd8`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E startup feedback snapshot enumeration failure isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner now handles an ordinary exception from the initial Request snapshot enumeration as one aggregate rejected recovery result and exits before Session/Worker/Provider side effects. Added regression coverage for result counters, redacted diagnostics and no downstream calls.
