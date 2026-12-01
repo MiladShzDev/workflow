@@ -7,8 +7,12 @@ contract and are governed by the shared output-only Provider prompt.
 from __future__ import annotations
 
 import ast
+import csv
+import io
 import json
 import re
+import tomllib
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from typing import Literal
 
@@ -45,7 +49,7 @@ def _reject_non_finite_json_constant(value: str) -> None:
 
 
 _CODE_FENCE = re.compile(
-    r"\A\s*```(?P<language>python|json)?[ \t]*\r?\n(?P<body>[\s\S]*?)\r?\n```\s*\Z",
+    r"\A\s*```(?P<language>python|json|csv|xml|toml)?[ \t]*\r?\n(?P<body>[\s\S]*?)\r?\n```\s*\Z",
     re.IGNORECASE,
 )
 
@@ -54,7 +58,7 @@ _CODE_FENCE = re.compile(
 class ProviderOutputContract:
     """A local, immutable contract for the expected user-facing artifact."""
 
-    format: Literal["text", "json", "python"] = "text"
+    format: Literal["text", "json", "python", "csv", "xml", "toml"] = "text"
 
     @property
     def prompt_instruction(self) -> str:
@@ -67,6 +71,22 @@ class ProviderOutputContract:
             return (
                 "OUTPUT_FORMAT: PYTHON_SOURCE. Return only valid Python source code. "
                 "Do not use Markdown fences, explanations, or surrounding prose."
+            )
+        if self.format == "csv":
+            return (
+                "OUTPUT_FORMAT: CSV. Return only a valid rectangular CSV document. "
+                "Use consistent column counts and quote fields according to CSV rules. "
+                "Do not use Markdown fences or surrounding prose."
+            )
+        if self.format == "xml":
+            return (
+                "OUTPUT_FORMAT: XML. Return only one well-formed XML document. "
+                "Do not include a DOCTYPE, entity declarations, Markdown fences, or prose."
+            )
+        if self.format == "toml":
+            return (
+                "OUTPUT_FORMAT: TOML. Return only one valid TOML document. "
+                "Do not use Markdown fences or surrounding prose."
             )
         return ""
 
@@ -101,6 +121,35 @@ class ProviderOutputContract:
                 return None
             return candidate
 
+        if self.format == "csv":
+            normalized = candidate.lstrip("\ufeff")
+            try:
+                rows = list(csv.reader(io.StringIO(normalized, newline=""), strict=True))
+            except (csv.Error, TypeError, ValueError):
+                return None
+            if not rows or not rows[0]:
+                return None
+            width = len(rows[0])
+            if any(len(row) != width for row in rows):
+                return None
+            return normalized
+
+        if self.format == "xml":
+            if re.search(r"<!\s*(?:DOCTYPE|ENTITY)\b", candidate, re.IGNORECASE):
+                return None
+            try:
+                ET.fromstring(candidate)
+            except (ET.ParseError, TypeError, ValueError):
+                return None
+            return candidate
+
+        if self.format == "toml":
+            try:
+                tomllib.loads(candidate)
+            except (tomllib.TOMLDecodeError, TypeError, ValueError):
+                return None
+            return candidate
+
         return candidate
 
 
@@ -119,4 +168,13 @@ def resolve_provider_output_contract(prompt: str) -> ProviderOutputContract:
         return ProviderOutputContract(format="python")
     if any(pattern.search(prompt) for pattern in _JSON_ONLY_PATTERNS):
         return ProviderOutputContract(format="json")
+
+    explicit_format_patterns = (
+        ("csv", r"\b(?:return|output|provide|generate|produce)\b.{0,48}\b(?:csv|comma[- ]separated values)\b.{0,32}\b(?:only|document|file)\b|\bcsv\s+only\b"),
+        ("xml", r"\b(?:return|output|provide|generate|produce)\b.{0,48}\bxml\b.{0,32}\b(?:only|document|file)\b|\bxml\s+only\b"),
+        ("toml", r"\b(?:return|output|provide|generate|produce)\b.{0,48}\btoml\b.{0,32}\b(?:only|document|file)\b|\btoml\s+only\b"),
+    )
+    for output_format, pattern in explicit_format_patterns:
+        if re.search(pattern, prompt, re.IGNORECASE | re.DOTALL):
+            return ProviderOutputContract(format=output_format)
     return ProviderOutputContract()
