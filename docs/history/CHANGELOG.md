@@ -5314,3 +5314,6 @@ Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
 - Added regression coverage for external shell and symlink-escape rejection.
 - Local pytest, Ruff, compileall and diff-check are pending; the target-host Seatbelt SIGABRT remains unresolved.
 - Source commit: `a6a3344fa05c65b73d1f4d643220b0f511482e1e`; test commit: `bb67c5b88a6bef6a672e354abcb137d1b6714530`.
+
+
+CU-E bounded traversal follow-up: the canonical JSON tree walker now checks remaining node budget before expanding each built-in container, preventing an oversized list/dictionary from causing an unbounded traversal-stack allocation. Added a wide-tree regression source. Source follow-up: a20a6e7221842b46f9654340b31859a4b6e7c89c. Regression follow-up: 128aa3d0eb83818f71cfa1f8572036da6ab629c6. Validation remains NOT RUN by explicit user instruction; CU-E remains PARTIAL.
