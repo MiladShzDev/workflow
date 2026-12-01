@@ -1567,7 +1567,7 @@ flutter test \
 
 **Evidence:**
 - Source commits: `e1c2ef62c824b9e78f682185c8e77ed9b3185261`, `bc69edc1dcf0f5834185fc3fc273279728921157`.
-- Regression commit: `a7b14ac4e5d298f1b32360406a9884b025ce1140`.
+- Regression commit: `a7b14ac4e5d298f1b32360406a9884b025ce1140`. Follow-up caller Request identity fence source: `22281bc5798c4f6ed96644c2996bda9890aa15fc`; regression: `ed8f4ebfb36bf7636f12fa2ba96b632809cb535c`.
 - Tests: NOT RUN.
 - Ruff / formatting / compileall / static checks: NOT RUN.
 - Provider, Tool, Computer Use, Desktop and E2E: NOT RUN.
