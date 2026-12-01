@@ -2,7 +2,7 @@
 
 - Added private, digest-addressed storage for selected Diffusers offline release archives, including no-follow regular-file checks, detached SHA-256 verification, atomic content-addressed publication, symlink/replacement defenses and a four-archive/2 GiB aggregate storage quota.
 - Added the separate offline_bundle Consent identity and durable serialization fields for bundle fingerprint, archive SHA-256/size and CPython version; PyPI and signed/release identities reject cross-source fields.
-- Added offline review creation, exact current-candidate revalidation, one-time approval consumption and dispatch to the existing managed offline Runtime installer.
+- Added offline review creation and exact current-candidate revalidation; approval consumption and managed-installer dispatch are wired behind a fail-closed gate that currently rejects approval until human wheel security review and execution isolation are approved.
 - Added the local authenticated offline-bundle review API and exact inactive Registry provenance validation.
 - Added focused regression source for storage, consent persistence/replay, candidate drift, provider pre-install security gate and API review/approval rejection.
 - Kept offline approval fail-closed: approval_ready=false until wheel security review and execution isolation gates are satisfied; provider rechecks this before consuming any approval.
