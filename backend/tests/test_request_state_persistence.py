@@ -153,6 +153,44 @@ class RequestStatePersistenceTests(unittest.TestCase):
                 True,
             )
 
+    def test_uncertain_task_completion_recovery_preserves_request_and_continues(self):
+        manager = RequestStateManager()
+        manager.create(
+            "completion-outcome-unknown",
+            "provider-api",
+            "Complete the approved task",
+            computer_use_enabled=True,
+        )
+        manager.update_status("completion-outcome-unknown", "queued")
+        manager.update_status("completion-outcome-unknown", "running")
+
+        manager.create(
+            "independent-interrupted-request",
+            "provider-api",
+            "Continue ordinary work",
+        )
+        manager.update_status("independent-interrupted-request", "queued")
+        manager.update_status("independent-interrupted-request", "running")
+
+        manager._before_complete = Mock(
+            side_effect=OSError("private completion persistence detail"),
+        )
+        with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
+            recovered = manager.recover_interrupted_requests()
+
+        self.assertEqual(recovered, 1)
+        self.assertEqual(
+            manager.get("completion-outcome-unknown")["status"],
+            "running",
+        )
+        self.assertEqual(
+            manager.get("independent-interrupted-request")["status"],
+            "failed",
+        )
+        output = "\n".join(captured.output)
+        self.assertIn("OSError", output)
+        self.assertNotIn("private completion persistence detail", output)
+
     def test_operation_action_admission_allows_cancellation_without_dropping_its_fence(self):
         with tempfile.TemporaryDirectory() as directory:
             manager = RequestStateManager(RequestStore(directory))
