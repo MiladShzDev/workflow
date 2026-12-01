@@ -1,3 +1,17 @@
+## 2026-12-01 — ADR-080 CU-E startup terminal reconciliation isolation
+
+- Revalidated exact live Request ID against its store key during startup terminal reconciliation.
+- Added per-candidate deep-copy exception isolation so one unreadable live terminal Request cannot abort the startup sweep.
+- Preserved unreadable terminal Requests in the in-process cleanup retry set; independent candidates continue.
+- Kept Session/cross-store callbacks outside the Request admission lock and diagnostics metadata-only.
+- Added regression coverage for live identity drift and a live snapshot copy failure between enumeration and locked re-read.
+- Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: `6135c41665c2e9fa3644a44be4139b5f29a3f8de`.
+Regression commit: `1a67c046afcbf690b753c8d6136eecfdf9094ee4`.
+
+---
+
 ## 2026-12-01 — CPC-001 Batch 3 Image-only Artifact Enforcement
 
 - Added code-owned capability gating for image-only artifacts: ChatGPT, Gemini, Copilot and Perplexity; Claude remains excluded because its profile does not declare image generation.
