@@ -30,6 +30,19 @@ _PYTHON_SOURCE_PATTERNS = (
     ),
     re.compile(r"\b(?:python\s+code|python\s+function|python\s+script|python\s+class)\s+only\b", re.IGNORECASE),
 )
+def _unique_json_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
+
+
+def _reject_non_finite_json_constant(value: str) -> None:
+    raise ValueError(f"non-standard JSON constant: {value}")
+
+
 _CODE_FENCE = re.compile(
     r"\A\s*```(?:python|json)?[ \t]*\r?\n(?P<body>[\s\S]*?)\r?\n```\s*\Z",
     re.IGNORECASE,
@@ -68,7 +81,11 @@ class ProviderOutputContract:
 
         if self.format == "json":
             try:
-                json.loads(candidate)
+                json.loads(
+                    candidate,
+                    object_pairs_hook=_unique_json_object,
+                    parse_constant=_reject_non_finite_json_constant,
+                )
             except (TypeError, ValueError):
                 return None
             return candidate
