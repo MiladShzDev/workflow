@@ -1,3 +1,8 @@
+## 2026-12-01 — Diffusers per-wheel Trust Decision gate (IMPLEMENTED; VALIDATION PENDING)
+
+Added a review-only per-wheel evidence evaluator. PEP 740 reports now bind exact wheelhouse archive, builder audit and each package identity; the P0 external-attestation report binds the reviewed policy file. The evaluator rehashes the archive and wheel bytes, joins the evidence channels without promoting global publisher identity/signing/installability, and rejects legacy unbound reports. Regenerate PEP 740 and P0 external reports before running the new decision command. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
+---
+
 ## 2026-12-01 — ADR-080 CU-E atomic final Worker guard rejection terminalization (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Final feedback Worker Session-guard rejection now terminalizes the parent Request under the same Request admission/cancellation lock that validates the exact queued feedback claim. The durable feedback claim is preserved, stale claims are not terminalized by this path, and TaskRunner no longer performs a racy post-admission `set_response()`. Regression source covers atomic terminalization, claim preservation and stale-claim rejection. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
