@@ -1056,7 +1056,8 @@ class _ProviderPanelState extends State<ProviderPanel> {
                           model['repo_id'].toString(),
                     ),
                     subtitle: Text(
-                      'MLX-Gen · pinned revision ${(model['revision'] as String).substring(0, 12)}',
+                      'MLX-Gen · pinned revision '
+                      '${(model['revision'] as String).substring(0, 12)}',
                     ),
                     onTap: () => Navigator.pop(dialogContext, model),
                   ),
@@ -1243,7 +1244,8 @@ class _ProviderPanelState extends State<ProviderPanel> {
                   leading: const Icon(Icons.fingerprint_outlined),
                   title: const Text('Activation fingerprints'),
                   subtitle: SelectableText(
-                    '${config['runtime_fingerprint']?.toString() ?? ''} · ${config['model_fingerprint']?.toString() ?? ''}',
+                    '${config['runtime_fingerprint']?.toString() ?? ''} · '
+                    '${config['model_fingerprint']?.toString() ?? ''}',
                   ),
                 ),
                 Text(
