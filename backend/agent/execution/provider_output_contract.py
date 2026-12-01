@@ -11,8 +11,6 @@ import json
 import re
 from dataclasses import dataclass
 from typing import Literal
-
-
 _JSON_ONLY_PATTERNS = (
     re.compile(r"\b(?:json\s+only|only\s+json|only\s+valid\s+json|valid\s+json\s+only)\b", re.IGNORECASE),
     re.compile(r"\b(?:return|output|respond|provide|produce)\b.{0,48}\b(?:valid\s+)?json\b", re.IGNORECASE | re.DOTALL),
