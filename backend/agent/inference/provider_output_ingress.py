@@ -24,12 +24,12 @@ MAX_PROVIDER_IMAGES = 4
 MAX_PROVIDER_IMAGE_BYTES = 16 * 1024 * 1024
 _MAX_BASE64_LENGTH = ((MAX_IMAGE_BYTES + 2) // 3) * 4
 _IMAGE_REQUEST = re.compile(
-    r"(?:\\b(?:generate|create|draw|make|design|paint|illustrate)\\b"
-    r"[\\s\\S]{0,120}\\b(?:image|picture|illustration|artwork|graphic|wallpaper)\\b)"
-    r"|(?:\\b(?:image|picture|illustration|artwork|graphic|wallpaper)\\b"
-    r"[\\s\\S]{0,80}\\b(?:generate|create|draw|make|design|paint|illustrate)\\b)"
-    r"|(?:(?:بساز|ایجاد\\s*کن|تولید\\s*کن|طراحی\\s*کن|بکش)"
-    r"[\\s\\S]{0,100}(?:تصویر|عکس|نقاشی|طرح))",
+    r"(?:\b(?:generate|create|draw|make|design|paint|illustrate)\b"
+    r"[\s\S]{0,120}\b(?:image|picture|illustration|artwork|graphic|wallpaper)\b)"
+    r"|(?:\b(?:image|picture|illustration|artwork|graphic|wallpaper)\b"
+    r"[\s\S]{0,80}\b(?:generate|create|draw|make|design|paint|illustrate)\b)"
+    r"|(?:(?:بساز|ایجاد\s*کن|تولید\s*کن|طراحی\s*کن|بکش)"
+    r"[\s\S]{0,100}(?:تصویر|عکس|نقاشی|طرح))",
     re.IGNORECASE,
 )
 
