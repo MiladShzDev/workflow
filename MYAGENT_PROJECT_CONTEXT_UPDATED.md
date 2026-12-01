@@ -4295,3 +4295,12 @@ RequestStateManager.recover_interrupted_requests no longer deep-copies the entir
 Source commits: dfa0110e81d40de14c4700c922d0703c846530bb, f8815c2102aa057a546f1c12cfc9cdceedd5e342.
 Regression commit: 62e5fc23c3da3436c2c3551404217c4eb675c777.
 Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E isolate startup Recovery persistence failures (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Request startup recovery now isolates RequestStore persistence failures per candidate. If save raises, Backend reads back the exact Request record and confirms Request ID, target status, update timestamp and recovery reason before treating a post-replace transition as committed. If read-back does not prove the transition, the candidate remains unchanged in memory and terminal cleanup is not invoked; independent Requests continue. An uncertain durable-completion write is not followed by a contradictory interrupted-failure transition. Metadata-only diagnostics are retained.
+
+Source commit: ba172a672e94eaa42a502cd7c862413a1d31275d.
+Regression commit: f7ff7548648aff0b1137ad2260216ef21c637260.
+Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
