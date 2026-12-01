@@ -1,3 +1,13 @@
+### CU-E clarification — approval rejection must remain a consent boundary (2026-12-01)
+
+When a durable ApprovalDecided event carries decision=rejected and a validated approval_rejected feedback projection, the Provider continuation MUST be told that this is a user consent decision, not an execution failure or evidence that the proposed effect occurred. The continuation MUST NOT repeat, paraphrase, split, or automatically re-propose the rejected Operation or an equivalent effect. A materially different plan may be considered, but any subsequent UI mutation MUST use a new bounded Operation and obtain separate explicit user approval.
+
+This prompt instruction is defense in depth only. It MUST NOT replace Backend authorization, Operation scope enforcement, or the explicit approval gate. Rejection feedback remains digest-bound and is resumed through the same Request/Session identity, deadline, cancellation, and at-most-once dispatch checks.
+
+Regression source: backend/tests/test_task_runner_computer_use_feedback_recovery.py. Validation NOT RUN by explicit request.
+
+---
+
 ### CU-E clarification — terminal Request cleanup requires isolated live snapshots (2026-12-01)
 
 The Request terminal cleanup retry and startup reconciliation paths MUST capture eligible terminal Computer Use Request state under the Request admission/cancellation lock. Startup reconciliation MUST treat the initial snapshot only as enumeration evidence and revalidate the live Request identity, lifecycle status and Computer Use enablement under the lock before invoking the terminal callback. The callback MUST receive an isolated deep copy, and all Session-store/cross-store I/O MUST remain outside the Request lock.
