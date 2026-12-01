@@ -68,7 +68,12 @@ class DiffusersOfflineBundleBuilderTests(unittest.TestCase):
                     "requirements.lock.txt",
                     *(f"wheels/{item['filename']}" for item in packages),
                 })
-                self.assertTrue(all(info.compress_type == ZIP_STORED for info in bundle.infolist()))
+                self.assertTrue(
+                    all(
+                        info.compress_type == ZIP_STORED
+                        for info in bundle.infolist()
+                    )
+                )
                 manifest = DiffusersOfflineReleaseManifest.from_json(
                     bundle.read("manifest.json")
                 )
@@ -127,7 +132,10 @@ class DiffusersOfflineBundleBuilderTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             wheelhouse, lock, packages = self._fixture(root)
-            lock.write_text(lock.read_text(encoding="utf-8") + "# drift\n", encoding="utf-8")
+            lock.write_text(
+                lock.read_text(encoding="utf-8") + "# drift\n",
+                encoding="utf-8",
+            )
             with self.assertRaisesRegex(
                 DiffusersOfflineBundleBuildError,
                 "lock_inventory_mismatch",
@@ -146,15 +154,65 @@ class DiffusersOfflineBundleBuilderTests(unittest.TestCase):
                     wheelhouse, lock, packages, root / "release.zip"
                 )
 
-    def test_archive_reopen_rejects_extra_or_corrupt_member(self):
+    def test_rejects_wheel_filename_for_incompatible_platform(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            wheelhouse, lock, packages = self._fixture(root)
+            torch = next(item for item in packages if item["project"] == "torch")
+            old_path = wheelhouse / torch["filename"]
+            new_name = "torch-2.15.0-cp314-cp314-manylinux_2_28_aarch64.whl"
+            new_path = wheelhouse / new_name
+            old_path.rename(new_path)
+            torch["filename"] = new_name
+            torch["sha256"] = hashlib.sha256(new_path.read_bytes()).hexdigest()
+            lock.write_text(
+                "".join(
+                    f"{item['project']}=={item['version']} --hash=sha256:{item['sha256']}\n"
+                    for item in packages
+                ),
+                encoding="utf-8",
+            )
+            with self.assertRaisesRegex(ValueError, "identity_or_tag_mismatch"):
+                build_offline_release_bundle(
+                    wheelhouse, lock, packages, root / "release.zip"
+                )
+
+    def test_archive_reopen_rejects_corrupt_wheel_member(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             wheelhouse, lock, packages = self._fixture(root)
             archive_path = root / "release.zip"
-            result = build_offline_release_bundle(
+            build_offline_release_bundle(wheelhouse, lock, packages, archive_path)
+            with ZipFile(archive_path) as source:
+                members = {
+                    info.filename: source.read(info.filename)
+                    for info in source.infolist()
+                }
+            target = next(name for name in members if name.startswith("wheels/"))
+            members[target] = b"corrupted wheel bytes"
+            with ZipFile(archive_path, "w", compression=ZIP_STORED) as target_archive:
+                for name, data in members.items():
+                    target_archive.writestr(name, data, compress_type=ZIP_STORED)
+            manifest = DiffusersOfflineReleaseManifest.from_json(members["manifest.json"])
+            with self.assertRaisesRegex(
+                DiffusersOfflineBundleBuildError,
+                "wheel_digest_mismatch",
+            ):
+                _verify_archive(
+                    archive_path,
+                    manifest,
+                    members["manifest.json"],
+                    members["requirements.lock.txt"],
+                )
+
+    def test_archive_reopen_rejects_extra_member(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            wheelhouse, lock, packages = self._fixture(root)
+            archive_path = root / "release.zip"
+            build_offline_release_bundle(
                 wheelhouse, lock, packages, archive_path
             )
-            manifest_bytes = None
             with ZipFile(archive_path) as archive:
                 manifest_bytes = archive.read("manifest.json")
             manifest = DiffusersOfflineReleaseManifest.from_json(manifest_bytes)
