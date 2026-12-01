@@ -1334,6 +1334,23 @@ class RuntimeConsentDecisionStore:
                 python_version=raw_identity["python_version"],
             )
         elif set(raw_identity) == {
+            "source_kind", "python_version", "bundle_fingerprint", "archive_sha256",
+            "archive_size_bytes", "candidate_fingerprint", "runtime_id", "version", "target",
+        }:
+            identity = RuntimeConsentIdentity(
+                manifest_sequence=None,
+                manifest_sha256=None,
+                candidate_fingerprint=raw_identity["candidate_fingerprint"],
+                runtime_id=raw_identity["runtime_id"],
+                version=raw_identity["version"],
+                target=tuple(raw_identity["target"]) if isinstance(raw_identity["target"], list) else raw_identity["target"],
+                source_kind=raw_identity["source_kind"],
+                python_version=raw_identity["python_version"],
+                bundle_fingerprint=raw_identity["bundle_fingerprint"],
+                archive_sha256=raw_identity["archive_sha256"],
+                archive_size_bytes=raw_identity["archive_size_bytes"],
+            )
+        elif set(raw_identity) == {
             "source_kind", "upstream_source", "release_repository", "release_tag",
             "asset_name", "asset_url", "asset_size_bytes", "publisher_sha256",
             "candidate_fingerprint", "runtime_id", "version", "target",
