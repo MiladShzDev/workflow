@@ -1,3 +1,14 @@
+## 2026-12-01 — ADR-080 CU-E complete-ledger approval-rejection retry
+
+- Added exact Request/Session binding and complete event-ledger validation to the released-scope approval-rejection retry path.
+- Reused the validated Session ledger result instead of performing a second read.
+- Restricted retry lookup diagnostics to Request ID, Operation ID and exception type.
+- Added regression source for malformed event-ledger entries and single-read behavior.
+- Source commit: a52163860dea016c42711c5ba4add2e0c1ebbf74.
+- Regression commit: 6f82cf931d7a3612929d8ec3493cd16ce644de1c.
+- Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E metadata-only feedback API diagnostics
 
 - Replaced exception/traceback logging in the approval-rejection and terminal Operation feedback API wrappers with metadata-only error logs (Request ID, Operation ID, exception type).
