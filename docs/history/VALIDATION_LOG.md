@@ -611,3 +611,18 @@ The developer reran the focused offline validator checks after the diagnostic-vi
 **Operational validation:** Bundle build, archive member/byte verification, offline installation, Runtime publication, macOS Sandbox, MPS and inference NOT RUN.
 **Evidence:** Source/test commits `a119b036bd67bafea3df7c567d27799dd12f2a26`, `3ccecb24a00ec1e5d8bdad1417a53190a937aed6`, `b11fab422dcb04c3983578efad48278785f24d70`, `70e1ee2ca1be20bdb645c1be5fed13e67d9bb50f`, `c0cdbc01ec787052ea21edfcaf43676493d8c690`; protocol commit `c4784c5a8d800c76066166c87b17ffe30439d399`.
 **Status:** SOURCE + TESTS COMMITTED / LOCAL VALIDATION PENDING / BATCH 1 NOT PASS. Existing installability, publisher identity and runtime activation claims remain unchanged and false.
+
+
+## 2026-12-01 — ADR-080 CU-E Session-admission terminalization failure handling (VALIDATION NOT RUN)
+
+**Scope:** backend/agent/task_runner.py and backend/tests/test_task_runner_computer_use_session_admission.py.
+
+**Implementation:** Session-admission failure diagnostics now expose only Request ID and exception type. TaskRunner checks the boolean result of Request terminalization and normalizes ordinary transition exceptions. It distinguishes computer_use_session_admission_terminalization_rejected from computer_use_session_admission_state_unavailable, sets request_terminalized=false for both, and returns before Worker admission. Two regression cases cover false and exceptional Request transition outcomes and sanitized diagnostics.
+
+**Command:** NOT RUN (explicit user instruction).
+**Result:** NOT RUN.
+**Tests:** Regression source added; not executed.
+**Static validation:** Ruff, formatter, compileall, type checks and other static checks NOT RUN.
+**Operational validation:** Provider, Tool Dispatch, Computer Use, macOS/TCC and E2E NOT RUN.
+**Evidence:** Source commits ae512d41170e4fda5f6d305692577a625814873f and 5fc9a661ac6bf41d97987b191011f9e2465e0718; regression commit 9b622d6aeba758b7a0aead41f4150805e64bdda4.
+**Status:** NOT RUN — no PASS is claimed. ADR-080 CU-E remains PARTIAL.
