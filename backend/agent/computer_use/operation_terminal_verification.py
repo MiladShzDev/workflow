@@ -510,13 +510,28 @@ class OperationTerminalVerificationUseCase:
                     return self._result(request, status, "operation_terminal_during_verification" if released else "operation_scope_release_failed")
             return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "operation_verification_claim_rejected")
 
-        conditions = tuple(operation["envelope"]["intent"]["success_conditions"])
+        if type(operation) is not dict:
+            return self._mark_unknown(request, "operation_verification_claim_result_invalid")
+        envelope = operation.get("envelope")
+        if type(envelope) is not dict:
+            return self._mark_unknown(request, "operation_verification_claim_result_invalid")
+        intent = envelope.get("intent")
+        if type(intent) is not dict:
+            return self._mark_unknown(request, "operation_verification_claim_result_invalid")
+        success_conditions = intent.get("success_conditions")
+        if (
+            type(success_conditions) is not list
+            or not success_conditions
+            or any(type(value) is not str or not value for value in success_conditions)
+        ):
+            return self._mark_unknown(request, "operation_verification_claim_result_invalid")
+        conditions = tuple(success_conditions)
         verification_request = OperationStateVerificationRequest(
             operation_id=request.operation_id,
             operation_digest=request.expected_operation_digest,
             request_id=request.request_id,
             conversation_id=request.conversation_id,
-            operation_envelope=operation["envelope"],
+            operation_envelope=envelope,
             success_conditions=conditions,
         )
         try:
@@ -693,7 +708,12 @@ class OperationTerminalVerificationUseCase:
         attestation: OperationStateVerificationAttestation,
     ) -> None:
         application_targets = operation["envelope"]["scope"]["application_targets"]
-        if not isinstance(application_targets, list) or len(application_targets) != 1:
+        if (
+            type(application_targets) is not list
+            or len(application_targets) != 1
+            or type(application_targets[0]) is not str
+            or not application_targets[0]
+        ):
             raise ValueError("Operation verifier supports exactly one approved application target")
         expected_target_id = "application-state:v1:" + hashlib.sha256(
             application_targets[0].encode("utf-8")
