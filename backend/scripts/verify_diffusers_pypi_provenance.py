@@ -153,6 +153,14 @@ def _validate_archive(archive: ZipFile, packages: list[dict[str, object]]) -> No
         raise ProvenanceAuditError("provenance_audit_archive_inventory_mismatch")
 
 
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def _wheel_digest(archive: ZipFile, filename: str, expected_size: int) -> str:
     member = f"wheelhouse/{filename}"
     matches = [item for item in archive.infolist() if item.filename == member]
@@ -387,12 +395,23 @@ def audit(
             http.close()
 
     counts: dict[str, int] = {}
-    for item in results:
-        status = str(item["status"])
+    package_by_project = {str(item["project"]): item for item in packages}
+    for result in results:
+        package = package_by_project[str(result["project"])]
+        # Bind every per-wheel result to the exact builder inventory tuple.
+        result.update({
+            "filename": package["filename"],
+            "size_bytes": package["size_bytes"],
+            "sha256": package["sha256"],
+            "url": package["url"],
+        })
+        status = str(result["status"])
         counts[status] = counts.get(status, 0) + 1
     verified = counts.get("cryptographically_verified", 0)
     report = {
         "schema": "myagent.diffusers-pypi-provenance-audit.v1",
+        "wheelhouse_archive_sha256": _sha256_file(archive_path),
+        "wheelhouse_audit_sha256": _sha256_file(audit_path),
         "package_count": len(results),
         "cryptographically_verified_count": verified,
         "all_packages_cryptographically_verified": verified == len(results),
