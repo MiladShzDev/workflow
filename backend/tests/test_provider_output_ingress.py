@@ -172,6 +172,8 @@ class ProviderOutputIngressTests(unittest.TestCase):
             "provider": "chatgpt",
             "request_id": "request-1",
             "response": "Image generated.",
+            "capture_generation": 1,
+            "generated_asset_ids": ["ast_" + "A" * 32],
             "generated_media": [{"image_base64": "sensitive-bytes"}],
         }
         result = ProviderBridge._apply_provider_media_to_raw_result(
@@ -181,6 +183,8 @@ class ProviderOutputIngressTests(unittest.TestCase):
             {"attempted": True, "asset_ids": [asset_id]},
         )
         self.assertNotIn("generated_media", result)
+        self.assertNotIn("generated_asset_ids", result)
+        self.assertNotIn("capture_generation", result)
         self.assertEqual(
             result["response"],
             "Image generated.\n\n[MYAGENT_IMAGE_ASSET:" + asset_id + "]",
