@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E sanitize pre-registration Worker failure details (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+When local RequestWorker task creation fails before feedback continuation registration, the CU-E path now persists a stable generic failure reason instead of interpolating exception text into the durable Request response. It logs only Request ID and exception type. Ordinary non-CU Request submission failure behavior is unchanged; uncertain outcomes after task registration continue to preserve the durable at-most-once claim.
+
+Source: 1c6a8e5655726a5b57441767bb5d4212c67b8f77; regression: 4b74ef459a9811b920e212da5570f4c131bd9581. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ## ADR-080 amendment — classify running feedback claims interrupted by restart (2026-12-01)
 
 **Decision:** A structurally valid durable CU-E feedback claim MUST receive the specialized `computer_use_feedback_dispatch_interrupted` restart failure reason when the parent Request is either `queued` or `running`. The Operation ID and digest MUST remain preserved and the continuation MUST NOT be replayed.
