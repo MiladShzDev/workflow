@@ -244,6 +244,73 @@ class DiffusersOfflineRuntimeInstallerTests(unittest.TestCase):
         self.assertEqual(len(commands), 4)
 
 
+    def test_cancellation_before_preflight_cleans_staging_and_preserves_active_runtime(self):
+        from agent.inference.runtime_packages import PlatformTarget
+        from agent.inference.runtime_registry import RuntimeRecord
+        from agent.inference.system_profiler import SystemProfiler
+
+        target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+        active_record = RuntimeRecord(
+            runtime_id="diffusers",
+            version="0.42.0",
+            target=target,
+            package_sha256=None,
+            manifest_sequence=None,
+            manifest_sha256=None,
+            candidate_fingerprint="9" * 64,
+            package_directory="diffusers-0.42.0-existing",
+            entrypoint="venv/bin/python",
+            installed_at="2026-12-01T00:00:00+00:00",
+            active=True,
+            installed_packages=(
+                ("accelerate", "1.15.0"),
+                ("diffusers", "0.42.0"),
+                ("torch", "2.14.0"),
+                ("transformers", "5.23.0"),
+            ),
+            source_kind="offline_bundle",
+            bundle_fingerprint="8" * 64,
+            bundle_sha256="7" * 64,
+            bundle_size_bytes=1024,
+            python_version="3.14",
+        )
+        registry = ManagedRuntimeRegistry(self.state_root)
+        registry.register(active_record)
+
+        with (
+            patch("sys.platform", "darwin"),
+            patch("platform.machine", return_value="arm64"),
+            patch("platform.mac_ver", return_value=("15.0", ("", "", ""), "arm64")),
+            patch.object(SystemProfiler, "_metal_support", return_value=True),
+            patch(
+                "agent.inference.diffusers_offline_bundle_verifier.verify_diffusers_offline_bundle",
+                return_value=self.verified,
+            ),
+            patch.object(
+                DiffusersOfflineRuntimeCandidate,
+                "from_verified_bundle",
+                return_value=self.candidate,
+            ),
+            patch.object(DiffusersOfflineSandboxRunner, "preflight") as preflight,
+            patch(
+                "agent.inference.diffusers_offline_sandbox.subprocess.Popen"
+            ) as payload_process,
+            self.assertRaisesRegex(RuntimeV2InstallError, "runtime_install_cancelled"),
+        ):
+            self.installer.install_diffusers_offline_bundle(
+                candidate=self.candidate,
+                archive_path=Path(self.temporary.name) / "bundle.zip",
+                cancelled=lambda: True,
+            )
+
+        preflight.assert_not_called()
+        payload_process.assert_not_called()
+        self.assertEqual(registry.list(), [active_record])
+        staging_root = self.runtime_root / ".staging"
+        self.assertTrue(staging_root.is_dir())
+        self.assertEqual(list(staging_root.iterdir()), [])
+
+
 
 if __name__ == "__main__":
     unittest.main()
