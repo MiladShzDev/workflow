@@ -1,3 +1,17 @@
+## 2026-12-01 — CPC-001 Batch 3 Image-only Artifact Enforcement (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** Image-generation-capable subset of the five cloud WebView Providers only: ChatGPT, Gemini, Copilot and Perplexity. Claude is excluded by its fixed code-owned profile. Local-model inference, routing, runtime, adapters and output paths are unchanged.
+
+**Implementation:** Added a local image-only intent/capability predicate. Explicit image generation requests without an explicit text companion receive the `IMAGE_ONLY_ARTIFACT` prompt instruction. ProviderBridge now returns only opaque image asset markers for verified image-only output, includes typed `artifact: {type: "image", asset_ids: [...]}` metadata, and fails closed with `provider_image_artifact_unavailable` and an empty result when media is missing/unverifiable. Explicit text-companion requests retain text-plus-image behavior. Both execution and response-only paths share the same media transformation helper; response-only completion may be media-only with no Provider text. Raw media bytes, Provider URLs and unverified IDs remain excluded from transcript content.
+
+**Regression source:** `backend/tests/test_provider_output_ingress.py` covers capability scoping across the four supported image providers, Claude/local exclusion, English/Persian text-companion intent, prompt instruction insertion, prose suppression, typed response metadata, media-only response envelopes, and fail-closed missing-media behavior. Existing request binding, capture-generation, size, MIME and cancellation checks remain in the ingress path.
+
+**Local validation:** NOT YET REPORTED. Run focused pytest, targeted Ruff, compileall and diff-check locally. No PASS is claimed. Live WebView smoke/E2E remains deferred until all CPC batches are implemented.
+
+**Implementation commits:** `540fdee77068597119225d4e36073b58fa7bf598`, `acb94c2356fe3ad618a37b484f9d8f2dae85802e`, `3ff371e164001b3731e6ba4c21df3f3017f82b8a`, `897b21e3df65c2299c228865cb527c6f7176c89c`, `b090fc45028941541c468bdab96ebd6aba47253f`, `fc00acb072e8b625f523c424a47f01a6e56b8408`. **Regression commits:** `4aad3f5c01c76b3e87ecb53520b13839ad3d2d82`, `23b0588976c8a76301d5e4e48f4179cdf949df28`, `523daeb511ec352b1b235ebec2beb8b29c46e1c2`, `58b68e52a230207723990f202a4aa2e479371bcb`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E isolate terminal cleanup retry candidates (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 RequestStateManager.retry_terminal_cleanup now validates the live Request identity and terminal Computer Use eligibility under the admission lock, isolates each candidate's deep-copy failure, and continues retrying independent terminal Requests. Unreadable or identity-mismatched candidates remain pending; missing or no-longer-eligible Requests are removed from the pending set. Cleanup callbacks still receive isolated snapshots and execute outside the Request lock. Diagnostics contain only bounded Request identity and exception type/state type.
