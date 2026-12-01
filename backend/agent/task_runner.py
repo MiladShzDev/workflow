@@ -153,7 +153,7 @@ class TaskRunner:
                 type(exc).__name__,
             )
             return {"success": False, "status": "request_state_unavailable"}
-        if not isinstance(state, dict):
+        if type(state) is not dict:
             return {"success": False, "status": "request_not_resumable"}
         try:
             state_request_id = state.get("request_id")
@@ -198,7 +198,7 @@ class TaskRunner:
                 type(exc).__name__,
             )
             return {"success": False, "status": "feedback_session_unavailable"}
-        if not isinstance(session, dict):
+        if type(session) is not dict:
             return {"success": False, "status": "session_unavailable"}
         try:
             assert_request_session_binding(state, session)
@@ -330,7 +330,7 @@ class TaskRunner:
                 try:
                     current_session = store.get(session["session_id"])
                     if (
-                        not isinstance(current_session, dict)
+                        type(current_session) is not dict
                         or current_session.get("session_id") != session.get("session_id")
                         or current_session.get("revision") != session.get("revision")
                         or current_session.get("status") != session.get("status")
@@ -375,7 +375,8 @@ class TaskRunner:
                 elif current_session_expired:
                     current_reason = "computer_use_session_expired"
                 elif (
-                    current_session.get("resource_budget") == SESSION_RESOURCE_BUDGET
+                    type(current_session.get("resource_budget")) is dict
+                    and current_session.get("resource_budget") == SESSION_RESOURCE_BUDGET
                     and type(current_session.get("iteration_number")) is int
                     and current_session["iteration_number"] >= SESSION_RESOURCE_BUDGET["max_iterations"]
                 ):
@@ -437,7 +438,8 @@ class TaskRunner:
         resource_budget = session.get("resource_budget")
         iteration_number = session.get("iteration_number")
         if (
-            resource_budget != SESSION_RESOURCE_BUDGET
+            type(resource_budget) is not dict
+            or resource_budget != SESSION_RESOURCE_BUDGET
             or type(iteration_number) is not int
             or iteration_number < 0
         ):
@@ -480,7 +482,7 @@ class TaskRunner:
             )
             return {"success": False, "status": "resolved_feedback_unavailable"}
 
-        if not isinstance(original_task, str) or not original_task.strip():
+        if type(original_task) is not str or not original_task.strip():
             return {"success": False, "status": "original_task_unavailable"}
         if feedback_size > 32768:
             return {"success": False, "status": "feedback_payload_too_large"}
@@ -540,7 +542,7 @@ class TaskRunner:
         def admit_feedback_claim(current_request_state):
             current_session = store.get(session["session_id"])
             if (
-                not isinstance(current_session, dict)
+                type(current_session) is not dict
                 or current_session.get("session_id") != session.get("session_id")
                 or current_session.get("revision") != session.get("revision")
                 or current_session.get("status") != session.get("status")
@@ -600,10 +602,10 @@ class TaskRunner:
             )
             return {"success": False, "status": "feedback_claim_admission_unavailable"}
 
-        if not isinstance(claim_result, dict) or claim_result.get("accepted") is not True:
+        if type(claim_result) is not dict or claim_result.get("accepted") is not True:
             status = (
                 claim_result.get("status")
-                if isinstance(claim_result, dict)
+                if type(claim_result) is dict
                 else "feedback_claim_admission_rejected"
             )
             if status == "feedback_dispatch_claim_transition_rejected":
@@ -645,7 +647,7 @@ class TaskRunner:
                 )
                 current_session_deadline = parse_utc(
                     current_session.get("deadline_at")
-                    if isinstance(current_session, dict) else None,
+                    if type(current_session) is dict else None,
                     "deadline_at",
                 )
             except Exception as exc:  # noqa: BLE001 - normalize adapter failures at durable feedback boundaries.
@@ -661,8 +663,10 @@ class TaskRunner:
 
             try:
                 now = utc_now()
+                if type(current_session) is not dict:
+                    raise TypeError("Session snapshot must be a built-in dictionary")
                 if (
-                    not isinstance(current_session, dict)
+                    type(current_session) is not dict
                     or current_session.get("session_id") != session.get("session_id")
                     or current_session.get("revision") != session.get("revision")
                     or current_session.get("status") != session.get("status")
@@ -750,13 +754,13 @@ class TaskRunner:
                         "request_terminalized": False,
                     }
                 latest_response = (
-                    latest.get("response") if isinstance(latest, dict) else None
+                    latest.get("response") if type(latest) is dict else None
                 )
                 terminalized = (
-                    isinstance(latest, dict)
+                    type(latest) is dict
                     and latest.get("request_id") == request_id
                     and latest.get("status") == "failed"
-                    and isinstance(latest_response, dict)
+                    and type(latest_response) is dict
                     and latest_response.get("reason")
                     == "computer_use_feedback_session_admission_rejected"
                 )
