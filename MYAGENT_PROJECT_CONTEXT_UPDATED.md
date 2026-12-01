@@ -38,7 +38,7 @@ When the atomic feedback-claim transition reports that it did not commit, TaskRu
 
 Source commit: 023b5f986df751b8219e87b498445d7b12d07769.
 Regression commit: b8ba5393ff79318ef4042ca2050fa5e1773578ee.
-Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
+Three regression cases cover pre-replace save failure, post-replace confirmation, and uncertain completion persistence without failure downgrade. Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
 
 ---
 
@@ -4302,5 +4302,5 @@ Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, form
 Request startup recovery now isolates RequestStore persistence failures per candidate. If save raises, Backend reads back the exact Request record and confirms Request ID, target status, update timestamp and recovery reason before treating a post-replace transition as committed. If read-back does not prove the transition, the candidate remains unchanged in memory and terminal cleanup is not invoked; independent Requests continue. An uncertain durable-completion write is not followed by a contradictory interrupted-failure transition. Metadata-only diagnostics are retained.
 
 Source commit: ba172a672e94eaa42a502cd7c862413a1d31275d.
-Regression commit: f7ff7548648aff0b1137ad2260216ef21c637260.
+Regression commits: f7ff7548648aff0b1137ad2260216ef21c637260, 44d3df65c69baf15dd77eda369a6d326e3238c18.
 Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
