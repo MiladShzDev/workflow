@@ -1,3 +1,21 @@
+## 2026-12-01 — ADR-080 CU-E startup recovery owner-binding fence (SOURCE + REGRESSION; NOT RUN)
+
+Scope:
+- Startup recovery now validates the immutable Request/Session binding before using the Session ID for event-ledger access.
+- A mismatch or ordinary validator exception logs only Request ID and exception type, increments the per-Request rejected count, and skips both list_events and resume_computer_use_feedback.
+- Recovery continues processing other Requests; the central resume path retains its independent proof checks.
+- Regression source covers a Session whose Request ID differs from the recovered Request and asserts zero ledger reads and zero resume attempts.
+
+Validation:
+- Tests: NOT RUN (explicit user instruction).
+- Ruff / compileall / formatting / static validation: NOT RUN.
+- Provider/network / Computer Use operation / Desktop / E2E: NOT RUN.
+- Source and regression-code inspection only; no PASS is claimed.
+
+Status: SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E terminal Session guard adapter exception (SOURCE + REGRESSION; NOT RUN)
 
 Scope:
