@@ -1,3 +1,20 @@
+## 2026-12-01 — ADR-080 CU-E upstream scope-release deferral (SOURCE COMMITTED; NOT RUN)
+
+Scope:
+- Removed the approval-rejection route's standalone Request Operation-scope release before TaskRunner feedback admission.
+- OperationTerminalVerificationUseCase now defers Request scope release when a live awaiting Request has the exact durable feedback-bearing OperationVerified/Reconciled event and the Session is in idle feedback state.
+- TaskRunner's existing atomic transition is now the sole owner of releasing the matching Request Operation scope and persisting the digest-bound queued feedback claim for these paths.
+- No regression/test files were modified, per explicit user scope.
+
+Validation:
+- Tests: NOT RUN (explicit user instruction).
+- Ruff / compileall / static validation: NOT RUN.
+- Runtime / Provider / Desktop E2E: NOT RUN.
+- Source inspection only; no PASS is claimed.
+
+Status: SOURCE IMPLEMENTED; VALIDATION NOT RUN; CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E atomic Operation-scope release + feedback-claim transition (SOURCE + REGRESSION COMMITTED; NOT RUN)
 
 Scope:
