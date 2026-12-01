@@ -1,3 +1,12 @@
+## 2026-12-01 — ADR-080 CU-E unreadable Request feedback-proof field isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Hardened the central `resume_computer_use_feedback` entry boundary: ordinary exceptions from Request ID/status/Computer Use-enable field access now return `request_state_unavailable` with metadata-only diagnostics. The path exits before Session proof reads or any mutation/admission side effect. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: `92c554fe441f3fb39852f76286739256f5f22f3e`.
+Regression commit: `dc6a0b547f8c015d0127eaa35fc32df73c37d197`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E isolate startup feedback candidate extraction failures (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Closed a candidate-isolation gap in `TaskRunner.recover_pending_computer_use_feedback`: reading Request ID and Computer Use eligibility now occurs inside the per-candidate ordinary-Exception boundary. A malformed mapping can reject only itself; independent candidates continue. Diagnostics remain metadata-only and no failed candidate reaches Session/claim/Worker/Provider work. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
