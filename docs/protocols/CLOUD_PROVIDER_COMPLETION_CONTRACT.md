@@ -96,7 +96,13 @@ Source and regression tests are committed on `main`. Developer-local pytest, Ruf
 
 ### Batch 4 — Cloud Provider WebView E2E
 
-Pending: validate the five target cloud WebViews and image-capable subset on the actual Desktop host.
+Source-level capture/transfer preflight is now implemented for the four fixed image-capable WebView Providers (ChatGPT, Gemini, Copilot and Perplexity; Claude remains excluded):
+
+- Desktop provider-to-host mapping is centralized and tested for short and canonical IDs. Host matching accepts only the exact Provider host or its true subdomains; lookalike suffixes and Claude are rejected.
+- The capture metadata returned from the WebView now includes the exact bridge `request_id`; Desktop rejects a completed capture whose request identity differs, whose generation is invalid, or whose image count is outside 1–4.
+- Authenticated Desktop transfer tests cover all four image-capable short IDs and canonical `*_web` IDs, and reject Backend responses with mismatched Provider, Request ID or capture generation.
+
+This is source-level regression coverage, not live WebView E2E acceptance. Provider-specific DOM selector compatibility, real UI extraction, actual image-byte delivery into the same Chat conversation, all five Provider ordinary-response smoke paths, and full Desktop/Backend integration runs remain pending. Per the user's execution sequence, live WebView testing is deferred until all CPC batches are implemented; no live PASS is claimed.
 
 ### Batch 5 — Contract Closure and Regression Acceptance
 
