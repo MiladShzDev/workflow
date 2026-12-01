@@ -585,3 +585,8 @@ Capability discovery now brackets the asynchronous handshake with the existing R
 This does not yet register concrete OpenAI/Ollama discovery adapters or wire negotiation into production RequestWorker/ProviderBridge. No Tool dispatch, Operation, Action authorization or Workspace access is introduced. Regression source covers cancellation during discovery. Validation NOT RUN by request; no PASS is claimed.
 
 Source commits: 83af6cce4b60a326f0ab8a74a0f766e315021260, c35cdf0698ada6490f977ada5757daf6618f61d0. Regression source: 202d09948d2d64555d9a83d450ea5f393a4f3d4f. CU-B remains partial.
+
+
+## 2026-12-01 — ADR-080 CU-E verify parent Request terminalization after Session admission failure (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner no longer logs Session-admission exception text/tracebacks and no longer ignores the RequestStateManager.update_status result. It returns distinct stable statuses for a rejected or unavailable Request terminalization and exposes request_terminalized=false unless the durable transition is confirmed. The failure path returns before Worker admission. Two regression cases were added. No tests or static validation were run by explicit user instruction; CU-E remains PARTIAL.
