@@ -165,7 +165,7 @@ class SemanticAnalyzer:
                 explanation=text,
                 metadata={
                     "language": resolved.language,
-                    "intent_resolution": "provider_nlu",
+                    "intent_resolution": "local_literal",
                     "intent_graph": resolved.operations,
                     "goal": resolved.goal,
                     "entities": resolved.entities or {},
@@ -181,7 +181,7 @@ class SemanticAnalyzer:
             explanation=text,
             metadata={
                 "language": resolved.language,
-                "intent_resolution": "provider_nlu",
+                "intent_resolution": "local_literal",
                 "intent_graph": resolved.operations,
                 "goal": resolved.goal,
                 "entities": resolved.entities or {},
