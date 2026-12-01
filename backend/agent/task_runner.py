@@ -175,7 +175,12 @@ class TaskRunner:
                 type(exc).__name__,
             )
             return {"success": False, "status": "feedback_event_ledger_unavailable"}
-        if not isinstance(session_events, list):
+        if (
+            not isinstance(session_events, list)
+            or any(not isinstance(event, dict) for event in session_events)
+        ):
+            # Validate the complete ledger before selecting a matching event.
+            # A valid tail event must not hide malformed earlier durable history.
             self._logger.error(
                 "COMPUTER_USE_FEEDBACK_EVENT_LEDGER_INVALID request_id=%s",
                 request_id,
@@ -184,12 +189,6 @@ class TaskRunner:
 
         feedback_event = None
         for event in reversed(session_events):
-            if not isinstance(event, dict):
-                self._logger.error(
-                    "COMPUTER_USE_FEEDBACK_EVENT_LEDGER_INVALID request_id=%s",
-                    request_id,
-                )
-                return {"success": False, "status": "feedback_event_ledger_unavailable"}
             payload = event.get("payload")
             if not isinstance(payload, dict) or payload.get("operation_id") != operation_id:
                 continue
