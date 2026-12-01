@@ -1183,3 +1183,24 @@ The Desktop byte reader now rechecks the exact Request ID/generation, complete c
 **Source/test commit:** `224e6440e2b0b933e6d907d4e4d693ba125d16ee`.
 
 **Validation:** NOT RUN locally after this addition. The previously reported 77 passed tests predate this test and do not cover it. No PASS is claimed. The actual target-host Seatbelt preflight remains blocked with `SIGABRT` (return code `-6`); no real package installation, Runtime publication or inference is claimed.
+
+
+## 2026-12-01 — CPC-001 Batch 4 focused local validation update (DESKTOP + BACKEND PASS; LIVE E2E PENDING)
+
+**Evidence source:** Developer-reported local macOS command output supplied on 2026-12-01. These commands were not re-executed by this documentation update.
+
+**Desktop command:**
+`flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart`
+
+**Desktop result:** `00:01 +57: All tests passed!` The output includes retired cloud interaction-kind rejection, non-target WebView compatibility, cancellation-before-activation handling, and correlated ChatGPT semantic-admission classification coverage. Dependency resolution reported 22 newer packages incompatible with current constraints; no dependency updates were made.
+
+**Backend commands:**
+- `pytest tests/test_provider_output_ingress.py tests/test_chat_asset_api.py`
+- `ruff check agent/inference/provider_output_ingress.py tests/test_provider_output_ingress.py`
+- `python -m compileall -q agent/inference/provider_output_ingress.py tests/test_provider_output_ingress.py`
+
+**Backend results:** `28 passed, 1 warning in 0.62s`; Ruff: `All checks passed!`; compileall completed without diagnostics. The warning is AnyIO's `PytestRemovedIn10Warning` for the deprecated `CallSpec2` alias and did not fail the suite.
+
+**Scope/limitations:** This updates focused automated validation after the request-bound assistant-node provenance and per-Base64-chunk provenance changes. It does not establish live Provider DOM selector compatibility, real WebView image-byte capture, delivery of generated images into the same Chat conversation, all-five-provider live smoke coverage, or integrated Desktop/Backend WebView E2E. `git diff --check`, Flutter analyze/format, and live Provider E2E were not included in the supplied command output.
+
+**Status:** Focused Desktop + Backend automated validation PASS based on developer-provided local evidence. CPC-001 Batch 4 remains PARTIAL pending the live acceptance required by the contract; Batch 5 contract closure/regression acceptance remains pending. No live E2E PASS is claimed.
