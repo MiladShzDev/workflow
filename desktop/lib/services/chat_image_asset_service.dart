@@ -266,6 +266,56 @@ class ChatImageAssetService {
     }
   }
 
+  static Future<void> clearProviderOutput({
+    required String providerId,
+    required String requestId,
+    required int captureGeneration,
+    http.Client? client,
+  }) async {
+    const eligibleProviders = {
+      'chatgpt',
+      'gemini',
+      'copilot',
+      'perplexity',
+      'chatgpt_web',
+      'gemini_web',
+      'copilot_web',
+      'perplexity_web',
+    };
+    if (!eligibleProviders.contains(providerId) ||
+        requestId.trim().isEmpty ||
+        requestId.length > 128 ||
+        captureGeneration < 1) {
+      throw ArgumentError('A request-bound Provider capture identity is required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse('$_baseUrl/provider-output/cleanup'),
+            headers: {
+              ...LocalBackendAuth.headers(),
+              'content-type': 'application/json',
+            },
+            body: jsonEncode({
+              'provider_id': providerId,
+              'request_id': requestId,
+              'capture_generation': captureGeneration,
+            }),
+          )
+          .timeout(const Duration(seconds: 10));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['success'] != true) {
+        throw StateError('Could not clean up incomplete Provider image output.');
+      }
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> saveGenerated({
     required String assetId,
     required String requestId,
