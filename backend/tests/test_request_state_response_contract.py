@@ -482,6 +482,54 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         self.assertEqual(callback.call_count, 3)
         self.assertEqual(manager.get(valid_id)["status"], "failed")
 
+    def test_terminal_cleanup_retry_isolates_unreadable_candidate_fields(self):
+        broken_id = "request-terminal-cleanup-unreadable-fields"
+        valid_id = "request-terminal-cleanup-after-unreadable-fields"
+        manager = RequestStateManager()
+        for request_id in (broken_id, valid_id):
+            manager.create(
+                request_id,
+                "provider-a",
+                "Open Calculator",
+                computer_use_enabled=True,
+                conversation_id="conversation-a",
+                computer_use_provider_id="provider-a",
+                computer_use_model_id="model-a",
+                computer_use_provider_fingerprint="f" * 64,
+            )
+            self.assertTrue(manager.update_status(request_id, "queued"))
+            self.assertTrue(manager.update_status(request_id, "running"))
+            self.assertTrue(manager.set_response(
+                request_id,
+                {"success": False, "reason": "interrupted"},
+            ))
+
+        class UnreadableTerminalState(dict):
+            def get(self, key, default=None):
+                if key == "computer_use_enabled":
+                    raise RuntimeError("private terminal state detail")
+                return super().get(key, default)
+
+        manager.requests[broken_id] = UnreadableTerminalState(
+            manager.requests[broken_id]
+        )
+        callback = Mock()
+        manager._on_terminal = callback
+        manager._terminal_cleanup_pending.update({broken_id, valid_id})
+
+        with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
+            self.assertEqual(manager.retry_terminal_cleanup(), 1)
+
+        callback.assert_called_once_with(valid_id)
+        self.assertIn(broken_id, manager._terminal_cleanup_pending)
+        self.assertNotIn(valid_id, manager._terminal_cleanup_pending)
+        output = "\\n".join(captured.output)
+        self.assertIn("REQUEST_TERMINAL_CLEANUP_CANDIDATE_READ_FAILED", output)
+        self.assertIn(broken_id, output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private terminal state detail", output)
+        self.assertEqual(dict.__getitem__(manager.requests[broken_id], "status"), "failed")
+
     def test_restart_marks_queued_feedback_claim_as_interrupted_without_replay(self):
         manager = RequestStateManager()
         request_id = "request-feedback-claim-restart"
