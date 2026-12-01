@@ -523,3 +523,8 @@ Regression source is committed. Tests and static validation were not run by expl
 ## 2026-12-01 — ADR-080 CU-E Session-admission terminalization evidence
 
 TaskRunner's Task-level Session admission failure path now uses metadata-only diagnostics and distinguishes a confirmed failed Request transition from a rejected or unavailable transition. The response includes request_terminalized; Worker admission is not reached when Session creation fails. Regression source covers false and exceptional Request terminalization outcomes. This does not make RequestStore and SessionStore transactional and does not claim automatic cleanup of a SessionCreated event that may have been committed before a later snapshot-write error. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E interrupted Task Session-admission recovery
+
+RequestStateManager startup recovery now fails only fully bound Task-level Computer Use Requests that remain in `created` state after process restart. It revalidates the live Request under the admission lock, uses reason `computer_use_session_admission_interrupted`, and invokes the existing terminal callback so a matching created Session is reconciled through the durable event ledger. Ordinary Requests and local-chat registrations without Task-level binding remain untouched. The existing terminal reconciliation preserves active Operation uncertainty. Regression source added; tests/static validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
