@@ -1,3 +1,16 @@
+## ADR-080 amendment — startup feedback recovery uses metadata-only diagnostics
+
+**Decision:** The CU-E startup scanner MUST validate the returned event-ledger container and every event entry before inspecting feedback candidates. A malformed ledger is rejected without calling the resume path. Recovery exceptions MUST be logged using only Request ID and exception type; raw exception messages, tracebacks and feedback/event payloads are excluded.
+
+**Context:** The central resume path already applies fail-closed durable-feedback validation, but startup enumeration performed its own event scan and emitted exception tracebacks. That created a second, weaker diagnostic boundary around potentially sensitive durable evidence.
+
+**Rationale:** Startup discovery is candidate enumeration only, not authorization. Malformed data cannot become a Provider continuation candidate, and diagnostics must not disclose durable feedback contents.
+
+**Consequences:** Invalid event-ledger structures increment the rejected recovery count and scanning proceeds to the next Request. The central resume path remains the sole authority for exact feedback digest, identity, lifecycle and dispatch-claim validation.
+
+**Status:** Source and regression code committed; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+---
+
 ## ADR-080 amendment — unreadable Session feedback ledger is a fail-closed boundary
 
 **Decision:** If the durable Session event ledger cannot be read, or does not return a valid list, TaskRunner MUST stop feedback recovery with feedback_event_ledger_unavailable. It MUST NOT release the Request Operation scope, terminalize the parent Request, prepare a feedback claim, or dispatch another Provider turn.
