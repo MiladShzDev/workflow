@@ -111,6 +111,37 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.request_manager.prepare_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
+    async def test_rejects_malformed_earlier_event_before_selecting_valid_feedback(self):
+        self._prepare_dispatchable_feedback_context()
+        valid_feedback_event = {
+            "event_type": "OperationVerified",
+            "payload": {
+                "operation_id": self.operation_id,
+                "operation_status": "succeeded",
+                "feedback": {
+                    "outcome": "operation_verified",
+                    "feedback_digest": "d" * 64,
+                },
+            },
+        }
+        # The matching event is last, so reverse scanning used to stop before
+        # noticing the malformed earlier entry.
+        self.session_store.list_events.return_value = [None, valid_feedback_event]
+
+        with patch("agent.task_runner.assert_request_session_binding"):
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(
+            result,
+            {"success": False, "status": "feedback_event_ledger_unavailable"},
+        )
+        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.set_response.assert_not_called()
+        self.request_manager.prepare_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
     async def test_terminalizes_idle_request_when_feedback_deadline_elapsed(self):
         self._expired_feedback_context()
 
