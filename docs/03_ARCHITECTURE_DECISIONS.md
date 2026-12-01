@@ -1,3 +1,16 @@
+## ADR-080 amendment — Session revision compare-and-claim fence for CU-E feedback
+
+**Decision:** Before releasing the Request's Operation scope or persisting a CU-E feedback claim, TaskRunner MUST re-read the owning Session under the Request admission/cancellation lock via `run_computer_use_session_transition`. The fresh Session ID, revision, status, cancellation state and active-operation fields must still match the exact snapshot whose event ledger and feedback were validated. Operation-scope release and feedback-claim preparation execute within that same lock-held callback.
+
+**Context:** Feedback proof and Session lifecycle were read before claim admission. A Session transition could otherwise commit after feedback validation but before the Request scope release/claim, allowing a stale feedback snapshot to initiate a Provider continuation.
+
+**Rationale:** Session transitions and Request cancellation already serialize through the Request admission lock. Revalidating the Session revision inside that fence makes the previously validated durable proof current at the moment the feedback claim is committed.
+
+**Consequences:** A changed/missing Session or revision/lifecycle mismatch fails closed before scope release, claim persistence or Provider submission. The later Worker task registration remains protected by the existing exact-claim Worker admission fence. This does not create a cross-process transaction or exactly-once Provider delivery guarantee.
+
+**Status:** Source and regression code committed; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+---
+
 ## ADR-080 amendment — complete feedback ledger validation precedes event selection
 
 **Decision:** TaskRunner.resume_computer_use_feedback MUST validate that the complete Session event-ledger result is a list containing only event objects before selecting any feedback event. A malformed entry anywhere in the ledger rejects the entire proof with feedback_event_ledger_unavailable; a later matching event cannot mask malformed earlier history.
