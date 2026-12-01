@@ -1,3 +1,9 @@
+## 2026-12-01 — Diffusers sandbox SIGABRT isolation (SOURCE + REGRESSION COMMITTED; LOCAL RETEST PENDING)
+
+The macOS disposable offline-install attempt returned subprocess status -6 with no output. The validator now performs a sandboxed interpreter/pip startup preflight and installs each wheel in its own pip subprocess, labeling every stage with the exact wheel filename. Subprocess diagnostics identify the stage, executable, exit status and signal (for example SIGABRT), with bounded output. Python faulthandler/unbuffered diagnostics are enabled. This isolates sandbox startup failure from a wheel-specific install failure. New unit tests cover SIGABRT identification and bounded diagnostics. Local pytest, Ruff, compileall, diff-check and real wheelhouse retry remain pending; no installation/MPS/CogVideoX/video-export PASS or Runtime activation is claimed. Source: `f6eb9407808e1dd3b4137baa8da02e1a861e2f82`; tests: `c4d2116dbd139f2d52d0f5cecb196f5ed7ffc6a2`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E validate identity before clearing a refused feedback claim (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 RequestStateManager.clear_computer_use_feedback_preparation now validates Request ID as a non-empty string and Operation ID as exactly 32 lowercase hexadecimal characters before entering the admission lock or performing dictionary lookup. It also confirms the stored Request ID matches the lookup key. Invalid identities return False without mutating or persisting Request state. This closes the lower-level cleanup API boundary independently of TaskRunner's earlier input validation and keeps stale/refused-dispatch cleanup bound to the exact Operation ID + feedback digest tuple.
