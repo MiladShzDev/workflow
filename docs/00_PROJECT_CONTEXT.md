@@ -1,3 +1,9 @@
+## 2026-12-01 — Diffusers offline validator: SIGABRT isolation (RETEST PENDING)
+
+The developer's macOS run returned `-6` with no subprocess output. The validator now performs a sandboxed Python/pip preflight and installs wheels one at a time, reporting the exact stage and wheel filename plus signal identity. Local focused validation and the real wheelhouse retry are pending. No offline-install, MPS, CogVideoX, video-export or Runtime activation PASS is claimed. See `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`, `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E validate identity before clearing a refused feedback claim (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 RequestStateManager.clear_computer_use_feedback_preparation now validates Request ID as a non-empty string and Operation ID as exactly 32 lowercase hexadecimal characters before entering the admission lock or performing dictionary lookup. It also confirms the stored Request ID matches the lookup key. Invalid identities return False without mutating or persisting Request state. This closes the lower-level cleanup API boundary independently of TaskRunner's earlier input validation and keeps stale/refused-dispatch cleanup bound to the exact Operation ID + feedback digest tuple.
