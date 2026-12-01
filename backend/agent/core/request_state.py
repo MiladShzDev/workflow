@@ -1586,8 +1586,18 @@ class RequestStateManager:
                         type(request).__name__,
                     )
                     continue
-                if status is not None and request.get("status") != status:
-                    continue
+                if status is not None:
+                    try:
+                        candidate_status = request.get("status")
+                    except Exception as exc:  # noqa: BLE001 - isolate unreadable filter fields.
+                        self._logger.error(
+                            "REQUEST_SNAPSHOT_FILTER_FAILED request_id=%s error_type=%s",
+                            safe_request_id,
+                            type(exc).__name__,
+                        )
+                        continue
+                    if candidate_status != status:
+                        continue
                 try:
                     snapshots.append(deepcopy(request))
                 except Exception as exc:  # noqa: BLE001 - isolate corrupt snapshots during startup recovery.
