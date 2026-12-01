@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E terminal cleanup retry isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Hardened `RequestStateManager.retry_terminal_cleanup` so one malformed, identity-mismatched or uncopyable terminal Request cannot abort cleanup retries for independent Requests. Candidate validation and isolated snapshots remain under the Request admission lock; callbacks remain outside it. Unreadable candidates stay pending. No Provider/Tool/Action replay is introduced.
+
+Source: `e6d21d0dcac4561dd998aab1efcc4f325103dbe3`; regression: `eb035fda66871af04815205bc29b7cd4820e9a62`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E preserve Request after uncertain Session completion recovery (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 When the durable Session completion callback raises an ordinary exception, its commit outcome is treated as indeterminate rather than as a confirmed refusal. RequestStateManager now leaves that Request unchanged and continues recovering independent candidates. This prevents a possibly completed Session from being paired with an interrupted Request failure. Diagnostics remain limited to Request ID and exception type.
