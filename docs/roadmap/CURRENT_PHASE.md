@@ -1,3 +1,8 @@
+## 2026-12-01 — ADR-080 CU-E mandatory Session guard at Worker admission (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+The final Session guard is mandatory for pre-queued Computer Use feedback Worker submissions. It runs under the Request admission/cancellation lock before Task registration. Missing, stale or unreadable Session state rejects admission without creating a Task; the durable claim is preserved and the parent Request fails closed. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL.
+
+---
 ## 2026-12-01 — ADR-080 CU-E final Session guard at Worker registration (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 The final Worker admission boundary now re-reads and validates the exact Session while holding the Request admission/cancellation lock, immediately before local Task registration. Stale/unreadable Session state prevents Task creation; the durable claim is preserved and the Request fails closed. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL.
