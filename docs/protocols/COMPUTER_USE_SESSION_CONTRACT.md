@@ -1,3 +1,11 @@
+### CU-E clarification — terminal Session guard read failures fail closed (2026-12-01)
+
+When TaskRunner re-reads the owning Session inside the Request-locked terminalization guard, every ordinary storage/adapter Exception MUST be normalized to a rejected terminalization. The guard MUST log only Request ID and exception type and MUST NOT release the Operation scope or persist Request terminalization when the exact live Session cannot be revalidated. Process-control BaseExceptions are not normalized.
+
+Regression source: backend/tests/test_task_runner_computer_use_feedback_recovery.py. Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ### CU-E clarification — initial durable Session snapshot read fails closed (2026-12-01)
 
 The central TaskRunner feedback-resume path MUST treat failure to read the initial owning Session snapshot through SessionStore.find_by_request as an unavailable proof boundary. It MUST catch every ordinary Exception, log only Request ID and exception type, and return feedback_session_unavailable. It MUST NOT read the event ledger, release Operation scope, terminalize the Request, persist a feedback claim, or submit Worker/Provider work after this failure. A missing/non-dictionary snapshot remains session_unavailable. Startup recovery continues to count and log per-Request failures without aborting the remaining scan.
