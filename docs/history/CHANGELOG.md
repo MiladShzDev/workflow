@@ -5090,3 +5090,8 @@ Recorded the developer-reported command `flutter test test/services/webview_brid
 ## 2026-12-01 — CPC-001 Batch 4 all-provider request correlation regression
 
 Added a table-driven Flutter regression covering ordinary execution/planning admission and exact request-capture correlation across all five cloud WebView Providers and their short/canonical IDs. The new test source is committed; its updated focused test run is pending. It does not claim live Provider UI compatibility.
+
+
+## 2026-12-01 — CPC-001 Batch 4 focused Flutter tests pass
+
+The developer reran `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart` after the all-provider request-correlation matrix was added. Result: `00:01 +55: All tests passed!`. This confirms the two focused Flutter test files, including the five-provider short/canonical ID matrix; it does not constitute live WebView or full integration acceptance.
