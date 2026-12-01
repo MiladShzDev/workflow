@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E isolate unreadable Request/Session proof fields (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner now catches ordinary exceptions raised while validating the immutable Request/Session binding, deadlines and idle Session lifecycle. It returns `feedback_binding_or_lifecycle_unavailable` before event-ledger access or downstream work; established invalid-value and mismatch classifications remain intact. Added regression coverage for an unreadable Session lifecycle field.
+
+Source: `049b558e021025cf6bc488f0efbfdcdaf96ec6db`; regression: `b98b5f9ef54705a2771b41a857f7b993520c323f`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E fail closed on unreadable Request feedback-proof fields (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner now fails closed if the returned Request snapshot raises during identity, lifecycle or Computer Use eligibility field access. It returns `request_state_unavailable` and stops before Session reads, claim mutation, Worker registration or Provider continuation. Added focused regression coverage.
