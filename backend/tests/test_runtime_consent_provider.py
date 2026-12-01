@@ -1302,5 +1302,123 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
             self.assertFalse(artifact.exists())
 
 
+class DiffusersOfflineConsentProviderTests(unittest.TestCase):
+    @staticmethod
+    def candidate(*, archive_sha256="e" * 64, candidate_fingerprint="f" * 64):
+        from agent.inference.diffusers_offline_bundle_candidate import (
+            DiffusersOfflineRuntimeCandidate,
+        )
+
+        return DiffusersOfflineRuntimeCandidate(
+            python_version="3.14",
+            bundle_fingerprint="1" * 64,
+            archive_sha256=archive_sha256,
+            archive_size_bytes=2048,
+            packages=(
+                ("torch", "2.15.0", 100, "a" * 64),
+                ("diffusers", "0.43.0", 100, "b" * 64),
+                ("transformers", "5.24.1", 100, "c" * 64),
+                ("accelerate", "1.16.0", 100, "d" * 64),
+            ),
+            candidate_fingerprint=candidate_fingerprint,
+        )
+
+    def test_offline_install_reverifies_and_consumes_exact_bundle_approval(self):
+        candidate = self.candidate()
+        identity = RuntimeConsentIdentity.from_diffusers_offline_candidate(candidate)
+        bundle = SimpleNamespace(archive_path=Path("/private/bundles/exact.zip"))
+        decision = SimpleNamespace(identity=identity, installed_version=None)
+        storage = SimpleNamespace(
+            app_state_root=Path("/private/app-state"),
+            runtime_root=Path("/private/runtimes"),
+        )
+        decision_store = SimpleNamespace(
+            consume_approval=lambda *args, **kwargs: SimpleNamespace(consumed=True)
+        )
+        installed = (SimpleNamespace(runtime_id="diffusers", version="0.43.0"),)
+        provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+
+        with (
+            patch.object(provider, "_assert_diffusers_offline_host"),
+            patch.object(provider, "_diffusers_offline_installed_version", return_value=None),
+            patch(
+                "agent.inference.diffusers_offline_bundle_store.DiffusersOfflineBundleStore"
+            ) as store_type,
+            patch(
+                "agent.inference.diffusers_offline_bundle_candidate.DiffusersOfflineRuntimeCandidate.from_verified_bundle",
+                return_value=candidate,
+            ),
+            patch(
+                "agent.inference.runtime_manifest_v2_installer.RuntimeManifestV2Installer"
+            ) as installer_type,
+        ):
+            store_type.return_value.verify.return_value = bundle
+            installer_type.return_value.install_diffusers_offline_bundle.return_value = installed
+            result = provider._install_diffusers_offline_approved(
+                "a" * 32,
+                decision_store=decision_store,
+                decision=decision,
+                storage=storage,
+            )
+
+        self.assertEqual(result, installed)
+        decision_store.consume_approval.assert_called_once_with(
+            "a" * 32,
+            identity=identity,
+            installed_version=None,
+        )
+        store_type.return_value.verify.assert_called_once_with("e" * 64)
+        installer_type.return_value.install_diffusers_offline_bundle.assert_called_once_with(
+            candidate=candidate,
+            archive_path=bundle.archive_path,
+            checkpoint=None,
+            cancelled=None,
+        )
+
+    def test_offline_install_rejects_replaced_archive_before_consuming_approval(self):
+        candidate = self.candidate()
+        replacement = self.candidate(
+            archive_sha256="9" * 64,
+            candidate_fingerprint="8" * 64,
+        )
+        identity = RuntimeConsentIdentity.from_diffusers_offline_candidate(candidate)
+        decision = SimpleNamespace(identity=identity, installed_version=None)
+        storage = SimpleNamespace(
+            app_state_root=Path("/private/app-state"),
+            runtime_root=Path("/private/runtimes"),
+        )
+        decision_store = SimpleNamespace(consume_approval=AsyncMock())
+        provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+
+        with (
+            patch.object(provider, "_assert_diffusers_offline_host"),
+            patch.object(provider, "_diffusers_offline_installed_version", return_value=None),
+            patch(
+                "agent.inference.diffusers_offline_bundle_store.DiffusersOfflineBundleStore"
+            ) as store_type,
+            patch(
+                "agent.inference.diffusers_offline_bundle_candidate.DiffusersOfflineRuntimeCandidate.from_verified_bundle",
+                return_value=replacement,
+            ),
+            patch(
+                "agent.inference.runtime_manifest_v2_installer.RuntimeManifestV2Installer"
+            ) as installer_type,
+            self.assertRaises(RuntimeConsentCandidateProviderError) as raised,
+        ):
+            store_type.return_value.verify.return_value = SimpleNamespace(
+                archive_path=Path("/private/bundles/replaced.zip")
+            )
+            provider._install_diffusers_offline_approved(
+                "a" * 32,
+                decision_store=decision_store,
+                decision=decision,
+                storage=storage,
+            )
+
+        self.assertEqual(str(raised.exception), "runtime_candidate_changed_after_approval")
+        decision_store.consume_approval.assert_not_called()
+        installer_type.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
