@@ -4,7 +4,6 @@ import logging
 import uuid
 
 import httpx
-
 from fastapi import APIRouter
 from pydantic import BaseModel, field_validator
 
