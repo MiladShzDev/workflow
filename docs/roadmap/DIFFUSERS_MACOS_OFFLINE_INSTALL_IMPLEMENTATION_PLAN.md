@@ -1,3 +1,10 @@
+
+
+### Batch 3 sandbox executable allowlist — focused regression validation result (2026-12-01)
+
+Developer-reported local validation now passes for the ten-module focused regression suite: **181 passed, 2 warnings, 19 subtests passed**. Targeted Ruff passed; targeted compileall and `git diff --check` completed without diagnostics. The warnings are the AnyIO/pytest CallSpec2 deprecation and the intentional duplicate ZIP-member warning from the archive verifier regression.
+
+This supersedes the earlier “local validation pending” note for the sandbox executable allowlist source/test slice only. It does not change the installation gate: target-host Seatbelt preflight remains blocked with SIGABRT (-6), no unsandboxed fallback is permitted, and human wheel security review/publisher identity approval remain outstanding. No real installation, Registry activation or MPS inference is claimed. Batch 3 remains PARTIAL/BLOCKED; Desktop bundle-selection remains Batch 4.
 # Diffusers macOS Offline Installation — Implementation Contract
 
 **Status:** BATCH 1 CONTRACT + FOCUSED LOCAL VALIDATION PASS / BATCH 2 FOCUSED SOURCE VALIDATION PASS / BATCH 3 MANAGED INSTALLER + OFFLINE CONSENT SOURCE/REGRESSION COMMITTED; LOCAL VALIDATION PENDING / MACOS ISOLATION BLOCKED  
