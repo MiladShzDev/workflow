@@ -1232,7 +1232,7 @@ The startup Request recovery pass MUST also classify `created` Requests whose pe
 
 Ordinary `created` Requests and local-chat Computer Use registrations without the complete Task-level binding MUST NOT be failed by this rule. Session reconciliation MUST continue to preserve the unknown-side-effect fence for Sessions with an active Operation. This is not a cross-store transaction and does not imply automatic deletion of durable Session events.
 
-Regression source: `backend/tests/test_request_state_persistence.py`. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+Regression source: `backend/tests/test_request_state_persistence.py` covers pre-replace save failure, post-replace confirmation and uncertain completion persistence. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
 
 
 ### CU-E clarification — isolate unreadable startup Request recovery candidates (2026-12-01)
