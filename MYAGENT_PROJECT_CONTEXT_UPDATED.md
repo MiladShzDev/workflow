@@ -4027,3 +4027,8 @@ The Desktop WebView Fetch probe now distinguishes invalid JSON from parsed JSON 
 ## 2026-11-30 — Provider output-only request contract update
 
 Generic requests bypass Provider-backed semantic classification. ProviderBridge sends the original request with an output-only contract, without embedding internal interaction labels in prompt text. Explicit local project admission remains unchanged. Provider output remains untrusted and all Workspace mutation continues through ActionProtocol → ActionValidator → ActionExecutor. See docs/protocols/PROVIDER_CONTRACT.md, docs/protocols/SEMANTIC_REQUEST_CONTRACT.md, docs/history/CHANGELOG.md and docs/history/VALIDATION_LOG.md. Local validation and live WebView E2E are pending; no PASS is claimed.
+
+
+## 2026-12-01 — Per-wheel Diffusers structural security review (SOURCE + REGRESSION; VALIDATION PENDING)
+
+Added a review-only structural inspector for each exact wheel in the Diffusers macOS ARM64 CPython 3.14 wheelhouse. It binds the existing archive, builder audit and Trust Decision report; verifies nested wheel metadata, tags and RECORD digests; and surfaces native binaries, startup hooks, scripts and entry points for a prioritized human-review queue. This is not source-code analysis or malware detection. All 49 wheels remain pending manual review; no security approval, installation or Runtime activation is granted. Local validation and the real wheelhouse scan remain pending. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
