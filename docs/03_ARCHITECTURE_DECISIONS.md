@@ -1,3 +1,14 @@
+## ADR-080 amendment — Session guard is mandatory at pre-queued Worker admission
+
+**Decision:** RequestWorker MUST reject every pre-queued Computer Use feedback submission that does not provide a Session guard. The guard MUST run inside the existing Request admission/cancellation lock, before local Task creation, and MUST validate the exact Session revision/lifecycle, Request binding and deadlines. Guard exceptions are fail-closed. TaskRunner preserves the feedback claim and terminalizes the parent Request rather than clearing/replaying the claim.
+
+**Context:** An optional guard would leave a direct caller able to use the Worker claim fence while bypassing the final Session lifecycle check.
+
+**Rationale:** The final Session check is part of the authorization boundary for a CU-E Provider continuation, not an optional diagnostic.
+
+**Consequences:** Direct pre-queued CU-E Worker submissions without the guard are rejected. The guard performs only one read-only exact SessionStore lookup while the Request lock is held; it cannot mutate Session/Request state or invoke external systems. Tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+---
+
 ## ADR-080 amendment — revalidate Session at the final feedback Worker admission boundary
 
 **Decision:** TaskRunner MUST pass RequestWorker a synchronous Session guard for every CU-E pre-queued feedback continuation. RequestWorker MUST execute that guard inside `run_computer_use_feedback_dispatch_admission`, under the same Request admission/cancellation lock that registers the local asyncio Task. The guard re-reads the exact Session and checks its ID/revision/status, cancellation state, active-operation fields, Request/Session identity and both deadlines against the validated feedback snapshot before Task creation.
