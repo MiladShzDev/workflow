@@ -779,3 +779,8 @@ Regression fixture refinement: the nested-breadth case now exceeds the aggregate
 ## 2026-12-01 — ADR-080 CU-E approval-rejection retry exact-ledger type fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Hardened the released-Operation-scope approval-rejection retry proof boundary. Exact built-in Request/Session/event/payload dictionaries and a built-in list are required; all entries are validated before matching; candidate Operation ID and decision values are type-checked before equality. Added regression source for custom containers and equality-raising values. Source: `b07730887ccb1fba507fd673cf0f64b6b2dd380f`; regression: `e6b8fd8447b8d3370a5ee868bb83a0a13a19829c`. Tests and static validation NOT RUN by explicit instruction; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E validate all feedback candidates before event selection (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Live feedback resume and startup recovery now share a selector that validates all candidate-specific proof fields across the complete ledger before selecting the latest event. A malformed older OperationVerified, Reconciled or ApprovalDecided candidate cannot be masked by a valid newer event. Startup isolates the malformed Request and continues independent candidates. Regression source added. Source commits: `e1c2ef62c824b9e78f682185c8e77ed9b3185261`, `bc69edc1dcf0f5834185fc3fc273279728921157`; regression: `a7b14ac4e5d298f1b32360406a9884b025ce1140`. Tests/static validation NOT RUN by explicit instruction; CU-E remains PARTIAL.
