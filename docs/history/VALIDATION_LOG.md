@@ -884,3 +884,14 @@ The developer-reported focused Flutter test run completed successfully (`All tes
 **Status:** focused verifier tests and targeted Ruff PASS. Compileall and diff-check were also reported successful on the pre-lint-fix state; they have not been rerun after the test-only cleanup. This is not a full Batch 3 or installer PASS. No archive extraction, pip, imports, venv creation, Runtime Registry publication, activation or inference was performed. The managed installation path remains security-blocked pending supported macOS process isolation.
 
 **Source commit:** `303ffa08414c85e905811fae84961d58edc7c39b`. **Test commit:** `193109c31dfa36e19f8b4c1d3731c03c0d95f9e6`.
+
+
+## 2026-12-01 — Diffusers offline Runtime candidate identity (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+**Scope:** `backend/agent/inference/diffusers_offline_bundle_candidate.py` and `backend/tests/test_diffusers_offline_bundle_candidate.py`.
+
+**Implementation:** Added a candidate schema distinct from the PyPI-bound candidate. Construction accepts only the verifier result, re-verifies the archive against the detached SHA-256, and rejects archive size, manifest or bundle identity drift. Candidate fingerprint binds target, CPython version, bundle fingerprint, archive digest/size and sorted wheel project/version/size/digest tuples. Candidate remains non-installable and reports publisher identity/signature as unverified.
+
+**Regression coverage authored:** offline source-kind and trust-state fields, exact archive re-verification, non-verifier input rejection and archive identity drift rejection.
+
+**Validation:** Developer-local pytest, Ruff, compileall and `git diff --check` NOT RUN/NOT REPORTED. No PASS is claimed. No installer integration, package execution, Registry publication or Runtime activation occurred.

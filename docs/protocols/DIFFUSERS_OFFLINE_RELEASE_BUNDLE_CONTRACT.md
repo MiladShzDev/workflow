@@ -188,3 +188,7 @@ Developer-reported focused local validation for the read-only verifier:
 - `git diff --check`: successful before the final test-only lint cleanup.
 
 This evidence closes focused validation of the verifier slice only. It does not validate installation, package execution, Managed Runtime integration/activation, publisher identity, security approval or MPS inference. The two latter checks (compileall and diff-check) should be rerun against the post-cleanup working tree when convenient.
+
+## Offline Runtime candidate identity
+
+The offline candidate schema is `myagent.diffusers-offline-runtime-candidate.v1`. It is derived only from `VerifiedDiffusersOfflineBundle`, and candidate creation re-runs archive verification against the detached archive SHA-256 and compares archive size, manifest identity and bundle fingerprint. Its deterministic fingerprint binds the target, CPython version, bundle fingerprint, archive digest/size and sorted wheel project/version/size/digest tuples. The source kind is `offline_bundle`; it is not interchangeable with the PyPI-bound direct-upstream candidate. Integrity verification does not establish publisher identity, signature, malware safety or installability. The candidate always reports `installable=false` and `installation_status=not_installed` until the managed installer has a validated macOS isolation boundary.

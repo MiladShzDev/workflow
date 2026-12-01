@@ -80,6 +80,8 @@ Source commit: `9b51171c4a78f36145a608f362eba4a842f95489`; archive-validation fo
 
 ### Batch 3 — Managed Offline Runtime Installer
 
+**Current bounded slice:** Added an offline-only candidate identity derived from a verified transferred archive. Candidate creation re-verifies the archive checksum, manifest identity and member bytes before deriving a deterministic fingerprint from the exact archive and wheel inventory. It is separate from the PyPI-bound `DiffusersDirectUpstreamCandidate`. This slice does not connect to installation, execute package code, publish Registry records or enable Runtime activation. Local validation is pending.
+
 **Purpose:** install a transferred bundle through the existing managed Runtime lifecycle without PyPI.
 
 **Tasks:**

@@ -4996,3 +4996,13 @@ Source commit: `303ffa08414c85e905811fae84961d58edc7c39b`. Test commit: `193109c
 - Targeted Ruff passed after correcting one C401 and two SIM117 findings in the verifier tests.
 - `compileall` for the verifier source and `git diff --check` were reported successful before the final test-only lint cleanup; neither was rerun after that cleanup.
 - This closes focused source/test validation for the read-only verifier slice only. Managed offline candidate integration, safe package execution, installation, Registry publication, Runtime activation and MPS inference remain unimplemented/unverified.
+
+
+## 2026-12-01 — Diffusers offline Runtime candidate identity
+
+- Added a dedicated offline candidate schema derived from the verified transferred bundle, separate from the PyPI-bound candidate.
+- Re-verifies archive checksum and exact bundle identity before candidate construction; fingerprint binds target, Python version, bundle/archive identity and sorted wheel inventory.
+- Candidate remains non-installable; publisher identity and signature remain unverified. No package execution, installer integration, Registry publication or Runtime activation.
+- Focused developer-local validation is pending; no PASS is claimed.
+
+---

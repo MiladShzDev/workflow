@@ -777,3 +777,8 @@ Added read-only verification for transferred Diffusers release ZIPs. The verifie
 ## 2026-12-01 — Diffusers Batch 3 verifier validation update
 
 The read-only transferred-archive verifier now has developer-reported focused validation: 6 pytest tests passed and targeted Ruff passed. The verifier remains integrity-only (`installable=false`); this does not establish a managed offline installer, package execution safety, Runtime activation, publisher identity, security approval or MPS inference. `compileall` and `git diff --check` passed on the pre-lint-fix state and were not rerun after the final test-only lint cleanup. See the protocol and Validation Log for exact commands and warning details.
+
+
+## Diffusers offline candidate slice — validation pending
+
+Added `backend/agent/inference/diffusers_offline_bundle_candidate.py` and focused tests. Candidate identity is derived from a `VerifiedDiffusersOfflineBundle` and the archive is re-verified before identity construction. It binds the exact archive digest/size, bundle fingerprint and sorted wheel identities; source kind is explicitly `offline_bundle`, separate from the PyPI candidate. This is candidate metadata only: no install, package execution, Registry publication or Runtime activation. Developer-local pytest, Ruff, compileall and diff-check have not yet been reported; no PASS is claimed.

@@ -4366,3 +4366,8 @@ Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, form
 ## 2026-12-01 — Diffusers Batch 3 archive verification slice (FOCUSED TESTS + RUFF PASS)
 
 Added a read-only verifier for transferred Diffusers release ZIPs. It validates the detached archive checksum, exact ZIP inventory, safe member paths/types, v1 manifest contract/fingerprint, lock bytes and wheel digests without extraction or package execution. It does not create a Managed Runtime, invoke pip, import packages, publish Registry state or activate a Runtime. Developer-reported local pytest: 6 passed; targeted Ruff: all checks passed. `compileall` for the verifier source and `git diff --check` passed before the final test-only lint cleanup and were not rerun afterward. This is a focused verifier validation result, not an installer or installability PASS. The existing macOS process-isolation blocker remains unresolved. See `docs/protocols/DIFFUSERS_OFFLINE_RELEASE_BUNDLE_CONTRACT.md` and `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
+
+
+## 2026-12-01 — Diffusers offline Runtime candidate identity (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Added an offline-only Runtime candidate derived from a verified transferred bundle. Candidate construction re-verifies the archive checksum and exact bundle identity, then fingerprints the target, CPython version, archive digest/size, bundle fingerprint and sorted wheel inventory. The candidate uses `source_kind=offline_bundle`, is not interchangeable with the PyPI-bound candidate, and remains `installable=false`. No installation, package execution, Registry publication or Runtime activation is introduced. Focused local pytest/Ruff/compileall/diff-check are pending; no PASS is claimed.
