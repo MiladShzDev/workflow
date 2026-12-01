@@ -104,21 +104,18 @@ The runtime capability contract currently provides:
 This bootstrap makes a newly configured text-capable Provider routable on its first task while preserving TaskRouter as the sole capability-aware selector. It does not introduce a provider-name preference or default fan-out.
 
 
-## Single-resolution semantic lifecycle
+## Local-only generic request admission and output-only Provider execution
 
-Generic non-project natural-language admission may resolve intent before the execution worker starts. For CHAT and QUESTION intents, that canonical resolved intent is carried forward through TaskRunner → RequestWorker → ExecutionEngine so the execution path does not invoke the provider-backed NLU boundary a second time.
+Generic natural-language requests do not invoke Provider-backed NLU and do not require a CHAT/QUESTION/TASK/PROJECT classification. ApplicationIntentIntegration handles only explicit mission:/project: compatibility prefixes; all other requests pass through unchanged.
 
-The execution provider call remains separate from semantic admission: a chat request therefore has one semantic-resolution call followed by the provider response-generation call. The NLU prompt/result is not persisted as the user-facing execution result. The provider boundary carries an explicit interaction kind: semantic admission uses `semantic_admission`, while user-facing generation uses `execution`. The Desktop WebView bridge must emit `execution_completed` only for the latter; semantic admission may return a provider response but cannot complete the task lifecycle.
+ExecutionEngine uses the deterministic local analyzer only for bounded, explicitly expressed local operations. When local analysis does not produce an executable Action, the request follows ProviderBridge.respond and the shared output-only prompt contract. Executable local Actions remain behind ActionProtocol → ActionValidator → ActionExecutor. Provider generation for coding/artifact plans continues to use the same output-only prompt contract and cannot bypass Action validation for Workspace mutations.
 
-When no coding-artifact plan exists, ExecutionEngine resolves semantic intent before provider execution even if a provider is explicitly supplied. This allows provider-backed NLU to produce a canonical local ActionProtocol action (for example create_file) without sending that already-resolved local action back through provider generation. A pre-resolved intent skips this second semantic-resolution step. Coding-artifact plans remain on their explicit provider-generation path.
-
+No semantic_admission interaction is created for generic requests. The ordinary Provider turn uses the normal execution transport lifecycle; internal transport metadata is not inserted into Provider-visible prompt text.
 
 ## Generic task submission acknowledgement
 
-Provider-backed generic natural-language admission is asynchronous with respect to the HTTP task submission contract.
+Generic task submission remains asynchronous with respect to execution.
 
-The `POST /api/v1/task` boundary must acknowledge a newly created request as `queued` without waiting for the provider-backed NLU call. The NLU admission then continues in the background and transitions the same request through the existing RequestWorker lifecycle.
+The `POST /api/v1/task` boundary acknowledges a newly created request as `queued`; the RequestWorker then runs the ordinary local gate and Provider response/execution lifecycle in the background. Submission does not wait for a Provider classification turn because no such turn exists.
 
-This separation prevents a WebView/provider response latency from consuming the Desktop's short task-submission timeout. The request ID returned by the submission response remains the correlation key for status polling and execution events.
-
-Explicit `mission:` / `project:` contracts retain their existing synchronous admission path because their local admission does not depend on the provider-backed NLU round trip.
+The request ID returned by the submission response remains the correlation key for status polling and execution events. Explicit `mission:` / `project:` contracts retain their local admission path.
