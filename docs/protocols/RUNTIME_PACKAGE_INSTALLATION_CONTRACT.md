@@ -1,3 +1,9 @@
+## 2026-12-01 — CLI exception-boundary lint correction
+
+The outer CLI boundary intentionally catches unexpected exceptions to ensure diagnostics are sanitized and bounded rather than emitting raw tracebacks or local paths. A narrow BLE001 suppression with rationale documents this deliberate boundary; it does not widen catches inside validation logic. Local Ruff, compileall, diff-check and real wheelhouse validation remain pending.
+
+---
+
 ## 2026-12-01 — Offline validator diagnostic visibility follow-up
 
 A second developer-reported real wheelhouse attempt still returned only the generic offline_install_command_failed token. The validator now includes the sandboxed subprocess exit status when the captured output log is empty. The CLI also preserves bounded diagnostic text for unexpected ordinary exceptions, while redacting home/input paths, common local filesystem paths and URLs. A focused regression covers unexpected exception redaction. These changes improve diagnosis only; they do not establish offline installation success. Focused local checks and the actual wheelhouse retry are pending.
