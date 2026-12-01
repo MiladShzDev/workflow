@@ -310,7 +310,10 @@ class TaskRunner:
         try:
             payload = feedback_event["payload"]
             feedback = payload["feedback"]
-            if feedback.get("outcome") == "approval_rejected":
+            feedback_outcome = feedback.get("outcome")
+            if feedback_outcome is not None and type(feedback_outcome) is not str:
+                raise TypeError("Feedback outcome must be a built-in string")
+            if feedback_outcome == "approval_rejected":
                 if session.get("status") not in {"active", "expired"} or feedback_event.get("event_type") != "ApprovalDecided":
                     return {"success": False, "status": "approval_rejection_session_state_mismatch"}
                 validate_approval_rejection_feedback(
