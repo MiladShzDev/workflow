@@ -784,3 +784,12 @@ Hardened the released-Operation-scope approval-rejection retry proof boundary. E
 ## 2026-12-01 — ADR-080 CU-E validate all feedback candidates before event selection (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Live feedback resume and startup recovery now share a selector that validates all candidate-specific proof fields across the complete ledger before selecting the latest event. A malformed older OperationVerified, Reconciled or ApprovalDecided candidate cannot be masked by a valid newer event. Startup isolates the malformed Request and continues independent candidates. The approval retry proof also binds both Request and Session snapshots to the exact caller Request ID. Regression source added. Source commits: `e1c2ef62c824b9e78f682185c8e77ed9b3185261`, `bc69edc1dcf0f5834185fc3fc273279728921157`; regression: `a7b14ac4e5d298f1b32360406a9884b025ce1140`. Tests/static validation NOT RUN by explicit instruction; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E bounded feedback source snapshots and reconciliation ledger (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Hardened both Operation-feedback builders to require exact built-in Session/Operation dictionaries and bounded canonical JSON source snapshots before field access. Replay validators independently fence Session snapshots and identity/status/digest arguments. Cross-store terminal Operation reconciliation now validates Request/Operation/fresh Session snapshots and the complete prior Session event ledger before using OperationVerified/Reconciled evidence. Added regression source for custom mappings, nested custom containers, string-subclass identity arguments and equality-raising/malformed reconciliation events.
+
+Source commits: 29a73a57f38113e50c79930e212ccd554903ffcb, a2b7373efd2e21e55362d1dc640d5e65d47562df.
+Regression commits: 777031c18511cb22d1ed5aee1f165ca89b4950cd, 1c6b610385d6b8fbad48e3ae8fc7bc339be101fd, 3477a8b7b028d15d6605b8dc175ef1f03e776945.
+Tests, Ruff, formatting, compileall and static checks NOT RUN by explicit user instruction. No PASS is claimed; CU-E remains PARTIAL.
