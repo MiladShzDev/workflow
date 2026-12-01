@@ -137,7 +137,18 @@ class TaskRunner:
         ):
             return {"success": False, "status": "request_not_resumable"}
 
-        session = store.find_by_request(request_id)
+        try:
+            session = store.find_by_request(request_id)
+        except Exception as exc:
+            # The initial durable Session snapshot is part of the feedback
+            # proof boundary just like the event ledger. Normalize adapter-
+            # specific read failures without releasing scope or claiming work.
+            self._logger.error(
+                "COMPUTER_USE_FEEDBACK_SESSION_LOOKUP_FAILED request_id=%s error_type=%s",
+                request_id,
+                type(exc).__name__,
+            )
+            return {"success": False, "status": "feedback_session_unavailable"}
         if not isinstance(session, dict):
             return {"success": False, "status": "session_unavailable"}
         try:
