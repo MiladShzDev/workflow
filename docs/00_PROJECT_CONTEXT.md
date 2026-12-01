@@ -1011,3 +1011,8 @@ CU-E traversal-budget correction: the bounded walker now accounts for both alrea
 
 
 Regression fixture refinement: the nested-breadth case now exceeds the aggregate 4096-node bound after accounting for the enclosing feedback object and sibling values. Regression source commit: 20464e09fe160a76030249d2c506127d2a97e30d. Validation remains NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E approval-rejection retry exact-ledger type fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The released-scope approval-rejection retry helper now requires exact built-in Request/Session/event/payload dictionaries and a built-in list for the complete durable ledger. Immutable binding and candidate identity/decision values are type-checked before comparison, and the full ledger is validated before accepting a matching rejection event. Regression source covers custom list/dict/string subclasses and equality-raising candidate identity. Source: `b07730887ccb1fba507fd673cf0f64b6b2dd380f`; regression: `e6b8fd8447b8d3370a5ee868bb83a0a13a19829c`. Tests and static validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
