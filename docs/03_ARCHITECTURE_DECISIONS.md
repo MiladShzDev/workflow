@@ -6094,5 +6094,5 @@ Regression commit: `2cce58020086d7ad67fdb40ac7f46ff50f607b60`.
 
 **Status:** Source and regression committed directly on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
 
-Source commit: `581907f7b26f6380aeb5eead0e77a95ba5e1deef`.
+Source commits: `581907f7b26f6380aeb5eead0e77a95ba5e1deef` (initial fence), `5ee2221c4b7e4354fe03a2cc593b9e4593e100ca` (final Worker guard classification correction).
 Regression commit: `466296c85d382005837bc7ae7619732647bdf456`.
