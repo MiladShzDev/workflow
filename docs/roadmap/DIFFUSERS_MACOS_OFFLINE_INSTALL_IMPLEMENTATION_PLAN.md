@@ -1,6 +1,6 @@
 # Diffusers macOS Offline Installation — Implementation Contract
 
-**Status:** BATCH 1 CONTRACT + FOCUSED LOCAL VALIDATION PASS / BATCH 2 FOCUSED SOURCE VALIDATION PASS / BATCH 3 MANAGED INSTALLER SOURCE + REGRESSION COMMITTED; LATEST LOCAL RETEST PENDING / MACOS ISOLATION BLOCKED  
+**Status:** BATCH 1 CONTRACT + FOCUSED LOCAL VALIDATION PASS / BATCH 2 FOCUSED SOURCE VALIDATION PASS / BATCH 3 MANAGED INSTALLER + OFFLINE CONSENT SOURCE/REGRESSION COMMITTED; LOCAL VALIDATION PENDING / MACOS ISOLATION BLOCKED  
 **Target:** macOS Apple Silicon (arm64), initial bundle target CPython 3.14  
 **Branch:** `main`
 
@@ -210,3 +210,20 @@ Added `test_cancellation_before_preflight_cleans_staging_and_preserves_active_ru
 Added `test_cancellation_before_preflight_cleans_staging_and_preserves_active_runtime` to `backend/tests/test_diffusers_offline_runtime_installer.py`. The test seeds an existing active `offline_bundle` Diffusers Runtime record, requests cancellation at the first staging checkpoint, and asserts that sandbox preflight and package-controlled subprocess creation are never reached, the existing Registry record remains unchanged, and installer-owned staging is empty afterward. Source/test commit: `224e6440e2b0b933e6d907d4e4d693ba125d16ee`.
 
 **Validation:** NOT RUN locally after this test addition. The previous developer-reported 77-test PASS predates this regression and must not be applied to it. Target-host Seatbelt preflight remains blocked with `SIGABRT (-6)`; no real installation or package execution is claimed.
+
+
+## Batch 3 — offline bundle Consent integration (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The offline bundle is now a first-class, source-specific Runtime Consent candidate without reusing the PyPI candidate identity.
+
+- POST /api/v1/native-inference/runtime-consent/diffusers-offline-bundle-review accepts the locally selected archive path and detached SHA-256. The authenticated local Backend copies the archive into private app-state storage at diffusers-offline-bundles/<archive_sha256>.zip.
+- The store validates the source as a regular no-follow file, enforces bounded size and link count, verifies the caller-supplied digest, and publishes the content-addressed file without overwriting an existing digest entry. Stored directory and file symlinks are rejected.
+- Consent identity binds source_kind=offline_bundle, bundle fingerprint, archive SHA-256/size, target, CPython 3.14 and candidate fingerprint. Serialization/deserialization is source-specific; other source kinds reject offline provenance fields.
+- Review creation verifies the stored archive and manifest. resolve_current re-verifies it at decision time. The approved-install provider re-verifies the same digest-addressed archive and installed-version baseline again immediately before atomically consuming the one-time approval.
+- Approval dispatch invokes the existing RuntimeManifestV2Installer.install_diffusers_offline_bundle path. The API validates the resulting inactive Registry record against the approved bundle fingerprint, archive digest/size and Python version.
+- Integrity-only trust remains explicit. Publisher identity, signature, malware review and security approval are not inferred. Consent approval readiness is distinct from installable status; this API reports installable=false for the offline bundle review.
+- New regression source covers store import/replacement/symlink handling, durable consent round-trip and single-use consumption, archive replacement invalidation, provider revalidation before installer invocation, and API review/approval operation provenance.
+
+**Validation:** NOT RUN locally after this integration. The previously reported 78-test focused suite predates these changes. The target-host Seatbelt preflight remains blocked with SIGABRT, so no package-controlled command, real installation or Runtime publication is accepted. No unsandboxed fallback is permitted.
+
+**Boundary:** Desktop bundle selection and presentation remain Batch 4. Batch 3 remains PARTIAL/BLOCKED until local validation is performed and a supported macOS isolation boundary passes.
