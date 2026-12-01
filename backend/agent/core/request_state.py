@@ -221,15 +221,23 @@ class RequestStateManager:
                     continue
                 try:
                     snapshot = deepcopy(state)
+                except Exception as exc:  # noqa: BLE001 - isolate malformed recovery candidates.
+                    self._logger.error(
+                        "REQUEST_RECOVERY_SNAPSHOT_COPY_FAILED request_id=%s error_type=%s",
+                        safe_request_id,
+                        type(exc).__name__,
+                    )
+                    continue
+                try:
                     if snapshot.get("request_id") != request_id:
                         self._logger.error(
                             "REQUEST_RECOVERY_IDENTITY_MISMATCH request_id=%s",
                             safe_request_id,
                         )
                         continue
-                except Exception as exc:  # noqa: BLE001 - isolate malformed recovery snapshots.
+                except Exception as exc:  # noqa: BLE001 - isolate unreadable recovery snapshot fields.
                     self._logger.error(
-                        "REQUEST_RECOVERY_SNAPSHOT_VALIDATION_FAILED request_id=%s error_type=%s",
+                        "REQUEST_RECOVERY_SNAPSHOT_READ_FAILED request_id=%s error_type=%s",
                         safe_request_id,
                         type(exc).__name__,
                     )
