@@ -691,6 +691,68 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.request_manager.set_response.assert_not_called()
         self.request_manager.clear_computer_use_feedback_preparation.assert_not_called()
 
+    async def test_worker_admission_unreadable_session_fields_preserve_claim(self):
+        state, session = self._prepare_dispatchable_feedback_context()
+
+        class BrokenAdmissionSession(dict):
+            def get(self, key, default=None):
+                if key == "active_operation_id":
+                    raise RuntimeError("private Worker admission Session detail")
+                return super().get(key, default)
+
+        self.session_store.get.side_effect = [
+            session,
+            BrokenAdmissionSession(session),
+        ]
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.return_value = True
+
+        async def reject_after_running_session_guard(**kwargs):
+            guard = kwargs["computer_use_feedback_session_guard"]
+            queued_state = dict(
+                state,
+                status="queued",
+                computer_use_feedback_operation_id=self.operation_id,
+                computer_use_feedback_digest="d" * 64,
+                computer_use_feedback_state="queued",
+            )
+            self.assertFalse(guard(queued_state))
+            state["status"] = "failed"
+            state["response"] = {
+                "success": False,
+                "status": "failed",
+                "reason": "computer_use_feedback_session_admission_rejected",
+            }
+            return False
+
+        self.request_worker.submit = AsyncMock(
+            side_effect=reject_after_running_session_guard,
+        )
+
+        with (
+            patch("agent.task_runner.assert_request_session_binding"),
+            patch("agent.task_runner.validate_operation_feedback"),
+            self.assertLogs("agent.task_runner", level="ERROR") as captured,
+        ):
+            result = await TaskRunner.resume_computer_use_feedback(
+                self.runner, self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(
+            result,
+            {
+                "success": False,
+                "status": "feedback_session_unavailable_before_worker_admission",
+                "request_terminalized": True,
+            },
+        )
+        output = "\\\\n".join(captured.output)
+        self.assertIn("COMPUTER_USE_FEEDBACK_WORKER_SESSION_PROOF_READ_FAILED", output)
+        self.assertIn(self.request_id, output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private Worker admission Session detail", output)
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_called_once()
+        self.request_manager.clear_computer_use_feedback_preparation.assert_not_called()
+
     async def test_worker_admission_session_read_failure_preserves_claim_and_fails_request(self):
         state, session = self._prepare_dispatchable_feedback_context()
         self.session_store.get.side_effect = [session, OSError("session snapshot unavailable")]
