@@ -1522,3 +1522,23 @@ Regression fixture refinement: the nested-breadth case now exceeds the aggregate
 **Next actions:** (1) provide the complete output of the first Backend command; (2) rerun the corrected Desktop command from `desktop/` using the current `main` contract; (3) correlate the reconciliation and cleanup diagnostics with their originating tests and Request lifecycle records before treating them as resolved. No assistant-side local tests were run.
 
 **Status:** Backend Batch 5 local-model selection is PARTIAL (226-test second group PASS; first group output missing; opt-in real-model E2E skipped). Desktop selection is NOT PASS due to a stale test path. CPC-001 Batch 5 remains ACTIVE; no live macOS Provider/image/cancellation acceptance is claimed.
+
+
+## 2026-12-01 — CPC-001 Batch 5 corrected Desktop local-model regression selection (PASS)
+
+**Developer-reported command (run from `desktop/`):**
+```bash
+flutter test \
+  test/managed_runtime_inference_section_test.dart \
+  test/native_inference_tuning_settings_test.dart \
+  test/native_inference_service_test.dart \
+  test/services/provider_definition_service_test.dart
+```
+
+**Observed result:** Flutter completed with `00:17 +159: All tests passed!`. This is a PASS for the four-file Desktop local-model regression selection only. It supersedes the earlier blocked invocation that referenced the nonexistent `test/discovery_runtime_section_test.dart`; it does not close the documented direct `DiscoveryRuntimeSection` widget-coverage gap.
+
+**Dependency note:** Dependency resolution succeeded. Flutter reported 22 packages with newer versions incompatible with the current dependency constraints; no dependency upgrades were performed.
+
+**Evidence boundary:** This is developer-supplied local output and was not re-executed by the assistant. It does not establish a full Desktop suite or `flutter analyze` result, and it does not satisfy live macOS Provider/image-rendering/cancellation acceptance. The missing first Backend local-model command output and unresolved Request terminal reconciliation/resource-cleanup diagnostics remain outstanding.
+
+**Status:** Corrected four-file Desktop local-model selection PASS (159 tests as reported). CPC-001 Batch 5 remains ACTIVE; no closure is claimed.
