@@ -719,3 +719,8 @@ Recovery now handles RequestStore save exceptions per candidate. A read-back con
 ## 2026-12-01 — ADR-080 CU-E startup Request snapshot identity fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Hardened `RequestStateManager.snapshot_requests` to reject invalid Request-store keys, unreadable embedded Request IDs and key/state identity mismatches before copying or returning a recovery candidate. Failures are isolated per candidate with metadata-only diagnostics; independent valid snapshots continue. Regression source covers all three rejection cases. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E refused feedback-claim cleanup identity fence
+
+The final known pre-registration Worker-refusal cleanup boundary now rejects string subclasses and type-checks every stored identity/claim field before comparison. Regression source covers untrusted input subclasses and comparison-raising stored values. Source and regression are committed on `main`; validation was not run by explicit instruction. CU-E remains PARTIAL.
