@@ -640,3 +640,10 @@ The developer reran the disposable offline install validator after the subproces
 ## 2026-12-01 — Offline validator Ruff import-order correction
 
 The developer reran the focused offline validator checks after the diagnostic-visibility fix. Pytest passed (8 tests). Ruff reported one I001 import-order issue in the new CLI diagnostic regression test; this commit separates the aliased `main` import into the Ruff-required import group. The user-reported compileall and `git diff --check` commands emitted no diagnostics. Ruff and the complete focused checks must be rerun after this formatting-only correction. The actual wheelhouse install has not yet been rerun and remains unverified.
+
+
+## 2026-12-01 — Diffusers macOS offline installation plan
+
+**Current phase:** implementation planning recorded; no batch implementation has started.
+
+The canonical six-batch contract is `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`. It defines a self-contained macOS Apple Silicon wheel bundle, managed offline installation reusing the existing Runtime lifecycle, Consent/API/Desktop integration, real macOS acceptance, and a separate MPS inference follow-on. Initial target is CPython 3.14. Existing wheelhouse structural review is not installation evidence; the current macOS sandbox failure remains unresolved and must not be bypassed with unsandboxed package execution.
