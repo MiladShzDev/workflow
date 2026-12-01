@@ -1,3 +1,13 @@
+### CU-E clarification — exact Operation terminal proof and fail-closed feedback handoff release (2026-12-01)
+
+The Operation terminal-verification entry MUST accept only an exact OperationTerminalVerificationRequest whose Operation ID, expected digest, Request ID and Conversation ID are exact non-empty built-in strings. The durable Operation snapshot MUST be an exact built-in dictionary; its identity, status, provider/model and optional recovery-code fields MUST be type-checked before comparison or lifecycle branching. The live Request and recovery Session snapshots MUST likewise have exact built-in containers and exact string identity/lifecycle fields before comparison. The complete Action Ledger MUST be an exact list of exact dictionaries with exact string statuses and exact boolean outcome-verification flags. Action parameters, postconditions and evidence metadata MUST be type-fenced before digesting or comparing them. The Operation envelope returned after the verification claim MUST be revalidated before constructing the read-only verifier request.
+
+For a live Task Request whose Operation scope is retained for feedback dispatch, terminal scope release MUST require positive evidence from an exact Session snapshot and exact event ledger proving the matching OperationVerified/Reconciled feedback handoff. A missing, malformed or unreadable Session/event ledger MUST return a non-release result; it MUST NOT fall through to the ordinary scope-release callback. This preserves the atomic Request scope-release/feedback-claim boundary and avoids a duplicate-dispatch/crash window.
+
+Regression sources: backend/tests/test_computer_use_operation_terminal_verification.py. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ### CU-E clarification — exact Request snapshot and post-claim reread identities (2026-12-01)
 
 Startup Request snapshot enumeration MUST accept only exact built-in Request dictionaries. When filtering by lifecycle status, the stored status MUST be an exact built-in string before comparison with the requested status; malformed/custom values MUST be skipped with metadata-only diagnostics, without invoking custom mapping accessors or equality behavior. Independent valid Request snapshots MUST continue to be returned.
