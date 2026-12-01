@@ -17,6 +17,42 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         self.assertTrue(manager.update_status(request_id, "queued"))
         self.assertTrue(manager.update_status(request_id, "running"))
 
+    def test_restart_marks_queued_feedback_claim_as_interrupted_without_replay(self):
+        manager = RequestStateManager()
+        request_id = "request-feedback-claim-restart"
+        manager.create(
+            request_id,
+            "provider-a",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="conversation-a",
+            computer_use_provider_id="provider-a",
+            computer_use_model_id="model-a",
+            computer_use_provider_fingerprint="f" * 64,
+        )
+        self.assertTrue(manager.update_status(request_id, "queued"))
+        self.assertTrue(manager.update_status(request_id, "running"))
+        self.assertTrue(manager.update_status(request_id, "awaiting_computer_use"))
+        self.assertTrue(manager.prepare_computer_use_feedback(
+            request_id,
+            operation_id="a" * 32,
+            feedback_digest="d" * 64,
+        ))
+
+        # Re-open the same durable store to model a process restart. The
+        # pre-queued claim must fail closed, not be replayed as a new Provider turn.
+        restarted_manager = RequestStateManager(store=manager.store)
+        self.assertEqual(restarted_manager.recover_interrupted_requests(), 1)
+
+        recovered = restarted_manager.get(request_id)
+        self.assertEqual(recovered["status"], "failed")
+        self.assertEqual(
+            recovered["response"]["reason"],
+            "computer_use_feedback_dispatch_interrupted",
+        )
+        self.assertEqual(recovered["computer_use_feedback_operation_id"], "a" * 32)
+        self.assertEqual(recovered["computer_use_feedback_digest"], "d" * 64)
+
     def test_response_completed_rejection_code_identifies_missing_result(self):
         response = {
             "success": True,
