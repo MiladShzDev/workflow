@@ -12,6 +12,10 @@ void main() {
       'gemini',
       'copilot',
       'perplexity',
+      'chatgpt_web',
+      'gemini_web',
+      'copilot_web',
+      'perplexity_web',
     ]) {
       expect(
         WebViewBridgeService.isSupportedGeneratedMediaProvider(provider),
