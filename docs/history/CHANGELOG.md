@@ -5105,7 +5105,7 @@ Added a transferred-bundle entry point to the existing managed Runtime installer
 - Hardened image capture admission to require a stable, request-correlated DOM completion probe, no visible Stop control, an enabled Send control, a connected fresh assistant node and a positive completion timestamp.
 - Bound the final media metadata to the exact probe Request ID and capture generation; Desktop rejects stale or incomplete DOM completion evidence before transferring image bytes.
 - Added focused negative regression cases for stale identity/generation, unstable response, active generation, disabled Send, detached response node and missing completion timestamp.
-- Source: `126bc9cd90dff72598240031e67e5ae01c8a595e`, `cda291fef6abb073bc651c6c1239d94556512cd8`; tests: `61bda8a6e7bb5011857ce422255d066d2562dc9a`, `7feb7dbe264fccdf351abe86b0311afd5c049394`.
+- Source: `126bc9cd90dff72598240031e67e5ae01c8a595e`, `cda291fef6abb073bc651c6c1239d94556512cd8`, `b36903e07e3dd13c2bf880b675fa26f5b67ac871`; tests: `61bda8a6e7bb5011857ce422255d066d2562dc9a`, `7feb7dbe264fccdf351abe86b0311afd5c049394`, `4341ca22455e89f40598949298d905aa231bb909`.
 - Local retest is pending; live Provider UI compatibility remains deferred.
 
 Implementation commit anchors: installer `fd7d9f6b9ca249a4c761de122cf6fe73491644b2`; sandbox runner `35508307cd50e4b6974a4c8476bf2b2481efb719`; Registry provenance `e3cf0a08afd33aa75ea899b9589c0934f65ab850`; focused installer tests `67f8966a2796e956d483a6cc40ea9788c873616b` and `01118c2b86ae6cd9125734a79c3ec49060ed4652`. Follow-up hardening and test corrections are listed in `docs/history/VALIDATION_LOG.md`.
