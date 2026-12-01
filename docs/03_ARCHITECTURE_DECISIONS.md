@@ -1,3 +1,16 @@
+## ADR-080 amendment — revalidate Session at the final feedback Worker admission boundary
+
+**Decision:** TaskRunner MUST pass RequestWorker a synchronous Session guard for every CU-E pre-queued feedback continuation. RequestWorker MUST execute that guard inside `run_computer_use_feedback_dispatch_admission`, under the same Request admission/cancellation lock that registers the local asyncio Task. The guard re-reads the exact Session and checks its ID/revision/status, cancellation state, active-operation fields, Request/Session identity and both deadlines against the validated feedback snapshot before Task creation.
+
+**Context:** The Session compare-and-claim fence closes the stale-read window before durable claim persistence, but there remains a gap between claim persistence and the later Worker task-registration lock acquisition. A Session could transition during that interval.
+
+**Rationale:** The final authorization check and local task registration must be one serialized admission decision. A stale or unreadable Session must never reach Provider execution merely because a valid feedback claim was persisted earlier.
+
+**Consequences:** Guard rejection creates no Worker task, preserves the durable feedback claim, and terminalizes the parent Request fail-closed. Guard exceptions are contained and logged using Request ID and exception type only. The guard performs one read-only local SessionStore lookup; no network, Provider, Tool, Workspace or Session/Request mutation is permitted inside the callback. This is process-local lock coordination, not a cross-process transaction or exactly-once Provider guarantee.
+
+**Status:** Source and regression code committed; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+---
+
 ## ADR-080 amendment — Session revision compare-and-claim fence for CU-E feedback
 
 **Decision:** Before releasing the Request's Operation scope or persisting a CU-E feedback claim, TaskRunner MUST re-read the owning Session under the Request admission/cancellation lock via `run_computer_use_session_transition`. The fresh Session ID, revision, status, cancellation state and active-operation fields must still match the exact snapshot whose event ledger and feedback were validated. Operation-scope release and feedback-claim preparation execute within that same lock-held callback.
