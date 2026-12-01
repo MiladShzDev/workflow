@@ -311,11 +311,16 @@ class ConversationTimeline extends StatelessWidget {
           final message = messages[index];
           final isUser = message['role'] == 'user';
           final rawText = message['content'] as String? ?? '';
-          final marker = RegExp(
+          final assetMarkerPattern = RegExp(
             r'\[MYAGENT_IMAGE_ASSET:(ast_[A-Za-z0-9_-]{32})\]',
-          ).firstMatch(rawText);
-          final imageAssetId =
-              message['image_asset_id']?.toString() ?? marker?.group(1);
+          );
+          final legacyAssetId = message['image_asset_id']?.toString();
+          final imageAssetIds = <String>{
+            if (legacyAssetId != null && legacyAssetId.isNotEmpty) legacyAssetId,
+            ...assetMarkerPattern
+                .allMatches(rawText)
+                .map((marker) => marker.group(1)!)
+          }.toList(growable: false);
           final text = rawText
               .replaceAll(
                 RegExp(r'\n?\n?\[MYAGENT_IMAGE_ASSET:ast_[A-Za-z0-9_-]{32}\]'),
@@ -339,22 +344,28 @@ class ConversationTimeline extends StatelessWidget {
                 : Alignment.centerLeft,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 620),
-              child: imageAssetId != null && !isUser
+              child: imageAssetIds.isNotEmpty && !isUser
                   ? Column(
                       crossAxisAlignment: isRightToLeftConversation
                           ? CrossAxisAlignment.end
                           : CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        _ConversationImageAssetCard(
-                          key: ValueKey<String>(
-                            'conversation-generated-image-card-$imageAssetId',
+                        for (var assetIndex = 0;
+                            assetIndex < imageAssetIds.length;
+                            assetIndex++) ...[
+                          _ConversationImageAssetCard(
+                            key: ValueKey<String>(
+                              'conversation-generated-image-card-${imageAssetIds[assetIndex]}',
+                            ),
+                            assetId: imageAssetIds[assetIndex],
+                            requestId: message['request_id']?.toString(),
+                            conversationId: conversationId,
+                            initialBytes: imageBytes,
                           ),
-                          assetId: imageAssetId,
-                          requestId: message['request_id']?.toString(),
-                          conversationId: conversationId,
-                          initialBytes: imageBytes,
-                        ),
+                          if (assetIndex < imageAssetIds.length - 1)
+                            const SizedBox(height: 8),
+                        ],
                         if (displayText.isNotEmpty) ...[
                           const SizedBox(height: 8),
                           Container(
