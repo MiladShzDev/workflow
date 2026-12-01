@@ -1,3 +1,9 @@
+## 2026-12-01 — Diffusers external attestation audit design
+
+Added a design for independently auditing the 20 wheelhouse packages without PyPI PEP 740 provenance. The plan prioritizes torch 2.15.0, accelerate 1.16.0 and safetensors 0.8.0; introduces digest-bound GitHub Artifact Attestations/Sigstore verification, a separately reviewed repository/workflow policy, explicit evidence states, bounded report/security requirements and a 14-case regression plan. This is documentation only: no verifier implementation, live verification, installability or trust promotion is included. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E mandatory Session guard at Worker admission
 
 - Made the final read-only Session guard mandatory for pre-queued Computer Use feedback submissions.
