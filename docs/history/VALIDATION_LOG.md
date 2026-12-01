@@ -1,3 +1,21 @@
+## 2026-12-01 — Diffusers Offline Release Bundle Contract / Batch 1 local validation PASS
+
+**Scope:** `backend/agent/inference/diffusers_offline_bundle_contract.py` and `backend/tests/test_diffusers_offline_bundle_contract.py`.
+
+**Developer-reported local commands (run from `backend` unless noted):**
+- `python -m pytest tests/test_diffusers_offline_bundle_contract.py -q` — **13 passed, 1 warning, 4 subtests passed** (0.12s). The sole warning is AnyIO's `PytestRemovedIn10Warning` for the `CallSpec2` alias.
+- `ruff check agent/inference/diffusers_offline_bundle_contract.py tests/test_diffusers_offline_bundle_contract.py` — **All checks passed**.
+- `python -m compileall -q agent/inference/diffusers_offline_bundle_contract.py` — completed with no diagnostics.
+- `git diff --check` (from repository root) — completed with no diagnostics.
+
+**Result:** Focused Batch 1 contract tests and the reported static checks PASS on the developer's local checkout.
+
+**Evidence boundary:** This validates the manifest/contract implementation and its focused tests only. It does not validate bundle creation, archive byte verification, wheel installation, package imports, sandbox operation, managed Runtime publication, MPS inference, CogVideoX, publisher identity, signature, security approval or runtime activation. Existing installability, publisher identity, signed, security-approved and runtime-activation flags remain false; the macOS sandbox blocker is unchanged.
+
+**Status:** BATCH 1 CONTRACT + FOCUSED LOCAL VALIDATION PASS / OFFLINE INSTALLATION NOT VERIFIED. Results are developer-reported; no independent execution was performed by this assistant.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E Request snapshot recovery isolation (VALIDATION NOT RUN)
 
 **Scope:** `backend/agent/core/request_state.py` and `backend/tests/test_request_state_response_contract.py`.
