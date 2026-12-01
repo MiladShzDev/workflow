@@ -1698,7 +1698,6 @@ class RequestStateManager:
             request_id = "unavailable"
             try:
                 candidate_request_id = snapshot.get("request_id")
-                snapshot_status = snapshot.get("status")
                 if (
                     not isinstance(candidate_request_id, str)
                     or not candidate_request_id.strip()
@@ -1707,7 +1706,11 @@ class RequestStateManager:
                 ):
                     continue
                 request_id = candidate_request_id
+                snapshot_status = snapshot.get("status")
             except Exception as exc:  # noqa: BLE001 - isolate unreadable startup candidates.
+                if request_id != "unavailable":
+                    with self._computer_use_admission_lock:
+                        self._terminal_cleanup_pending.add(request_id)
                 self._logger.error(
                     "REQUEST_TERMINAL_RECONCILIATION_CANDIDATE_READ_FAILED request_id=%s error_type=%s",
                     request_id,
@@ -1731,6 +1734,7 @@ class RequestStateManager:
                             or live_status not in self.TERMINAL_STATUSES
                         )
                 except Exception as exc:  # noqa: BLE001 - isolate unreadable live candidates.
+                    self._terminal_cleanup_pending.add(request_id)
                     self._logger.error(
                         "REQUEST_TERMINAL_RECONCILIATION_CANDIDATE_READ_FAILED request_id=%s error_type=%s",
                         request_id,
