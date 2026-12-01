@@ -1,3 +1,11 @@
+## 2026-12-01 — Diffusers Batch 3 focused local validation PASS; installation gate remains blocked
+
+Developer-reported local validation now covers the complete focused Batch 3 regression suite: **181 passed, 2 warnings, 19 subtests passed**. Targeted Ruff passed; targeted compileall and `git diff --check` completed cleanly. The two warnings are non-failing: AnyIO/pytest CallSpec2 deprecation and the intentional duplicate ZIP member warning from the archive-rejection regression.
+
+This closes the focused source/test validation gate for the current Batch 3 slice, including sandbox executable allowlist hardening. It does NOT close Batch 3 installation acceptance: the target-host macOS Seatbelt preflight remains blocked by SIGABRT (-6), and wheel-by-wheel human security review plus publisher identity/signature approval remain outstanding. No real package execution, offline installation, Registry publication/activation, MPS inference or Desktop flow is claimed. Desktop bundle-selection remains Batch 4.
+
+Source/test commits: `a6a3344fa05c65b73d1f4d643220b0f511482e1e`, `bb67c5b88a6bef6a672e354abcb137d1b6714530`.
+Validation Log commit: `cd116c879ba2352a661d8d5c47e38fae7db75257`; changelog commit: `6789f65b7095d3ad55bf1524b61a3b70ee474b69`; roadmap commit: `349f376e26e3bc597cf648b05c2b9e74c3c43a2e`.
 
 ## 2026-12-01 — ADR-080 CU-E exact feedback-ledger proof fence
 
