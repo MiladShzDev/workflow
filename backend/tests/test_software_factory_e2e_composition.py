@@ -266,7 +266,7 @@ class SoftwareFactoryE2ECompositionBoundaryTests(unittest.IsolatedAsyncioTestCas
             orchestration_policy=ProviderOrchestrationPolicy(
                 max_provider_attempts=1, max_failover_transitions=0
             ),
-            now=datetime(2026, 9, 20, tzinfo=timezone.utc),
+            now=datetime(2026, 9, 20, tzinfo=UTC),
             next_attempt_index=1,
         )
 
