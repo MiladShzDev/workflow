@@ -16,6 +16,7 @@ from scripts.evaluate_diffusers_security_review import SecurityReviewError, revi
 def _wheel(
     filename: str, project: str, version: str, *,
     pth: bool = False, bad_record: bool = False, missing_wheel: bool = False,
+    nested_dist_info: bool = False,
 ) -> bytes:
     dist_info = f"{project}-{version}.dist-info"
     files = {
@@ -30,6 +31,11 @@ def _wheel(
     }
     if pth:
         files["review_hook.pth"] = b"import os; os.environ['X'] = '1'\n"
+    if nested_dist_info:
+        nested = "testpkg/_vendor/vendored-1.0.dist-info"
+        files[f"{nested}/METADATA"] = b"Metadata-Version: 2.1\nName: vendored\nVersion: 1.0\n\n"
+        files[f"{nested}/WHEEL"] = b"Wheel-Version: 1.0\nGenerator: vendor\nRoot-Is-Purelib: true\nTag: py3-none-any\n\n"
+        files[f"{nested}/RECORD"] = b"vendored RECORD placeholder\n"
     if missing_wheel:
         files.pop(f"{dist_info}/WHEEL")
     rows = []
@@ -52,7 +58,7 @@ def _wheel(
 class DiffusersSecurityReviewTests(unittest.TestCase):
     def _fixture(
         self, root: Path, *, pth: bool = False, bad_record: bool = False,
-        missing_wheel: bool = False,
+        missing_wheel: bool = False, nested_dist_info: bool = False,
     ):
         specs = [
             ("torch", "2.15.0", "torch-2.15.0-py3-none-any.whl"),
@@ -67,6 +73,7 @@ class DiffusersSecurityReviewTests(unittest.TestCase):
                     pth=pth and project == "testpkg",
                     bad_record=bad_record and project == "testpkg",
                     missing_wheel=missing_wheel and project == "testpkg",
+                    nested_dist_info=nested_dist_info and project == "testpkg",
                 )
                 outer.writestr(f"wheelhouse/{filename}", content)
                 package_rows.append({
@@ -151,6 +158,15 @@ class DiffusersSecurityReviewTests(unittest.TestCase):
             self.assertIn("pth_startup_code_present", row["findings"])
             self.assertEqual(row["review_priority"], "P1")
             self.assertEqual(row["human_review_status"], "pending")
+
+    def test_accepts_nested_vendored_dist_info_members(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive, audit, trust, policy = self._fixture(root, nested_dist_info=True)
+            report = review(archive, audit, trust, policy, root / "review.json")
+            row = next(item for item in report["packages"] if item["project"] == "testpkg")
+            self.assertTrue(row["wheel_record_verified"])
+            self.assertEqual(row["static_scan_status"], "wheel_structure_verified")
 
     def test_reports_dist_info_members_when_required_file_is_missing(self):
         with tempfile.TemporaryDirectory() as directory:
