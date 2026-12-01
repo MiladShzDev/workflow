@@ -1,3 +1,11 @@
+### CU-E clarification — initial durable Session snapshot read fails closed (2026-12-01)
+
+The central TaskRunner feedback-resume path MUST treat failure to read the initial owning Session snapshot through SessionStore.find_by_request as an unavailable proof boundary. It MUST catch every ordinary Exception, log only Request ID and exception type, and return feedback_session_unavailable. It MUST NOT read the event ledger, release Operation scope, terminalize the Request, persist a feedback claim, or submit Worker/Provider work after this failure. A missing/non-dictionary snapshot remains session_unavailable. Startup recovery continues to count and log per-Request failures without aborting the remaining scan.
+
+Regression source: backend/tests/test_task_runner_computer_use_feedback_recovery.py. Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ### CU-E clarification — approval-rejection retry validates the complete durable ledger (2026-12-01)
 
 When the approval API retries an already-rejected Task-level Operation after the Request Operation scope has been released, it MUST inspect the owning Session's complete durable event ledger before classifying the request as a CU-E feedback retry. The Session must match the exact Request immutable binding; the ledger must be a list containing only event objects; and the matching entry must be an ApprovalDecided(rejected) event for the exact Operation with a feedback object. A malformed ledger MUST NOT be partially scanned or treated as proof. The API MUST reuse this validated result rather than reading the ledger a second time. Any ordinary lookup/read failure MUST be reported with metadata-only diagnostics (Request ID, Operation ID and exception type), without exception text or traceback. TaskRunner remains responsible for independently validating the feedback digest and the full ledger before claim persistence or Provider submission.
