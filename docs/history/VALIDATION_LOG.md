@@ -2,7 +2,7 @@
 
 **Scope:** private digest-addressed bundle persistence; source-specific offline Runtime Consent identity/review serialization; exact archive re-resolution at decision time and before one-time approval consumption; managed offline installer dispatch; authenticated local review API; inactive Registry provenance response validation.
 
-**Regression source added:** bundle-store import and symlink/replacement checks; offline identity and durable one-time approval round-trip; changed-archive review invalidation; provider revalidation before approval consumption; API review/approval operation and publication-provenance checks.
+**Regression source added:** bundle-store import and symlink/replacement checks; offline identity and durable one-time approval round-trip; changed-archive review invalidation; provider revalidation and security-gate checks before approval consumption; API review and fail-closed approval-rejection checks.
 
 **Validation:** NOT RUN locally after these changes. The developer-reported focused suite of 78 passed tests, 2 warnings and 15 subtests from the previous turn predates this Consent/store/API implementation and must not be applied to it. No pytest, Ruff, compileall or diff-check PASS is claimed for this change set. The known target-host Seatbelt preflight remains blocked with SIGABRT; no unsandboxed fallback, package execution or real installation is permitted.
 
