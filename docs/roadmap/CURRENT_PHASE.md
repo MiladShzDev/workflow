@@ -1,3 +1,8 @@
+## 2026-12-01 — ADR-080 CU-E final Session guard at Worker registration (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+The final Worker admission boundary now re-reads and validates the exact Session while holding the Request admission/cancellation lock, immediately before local Task registration. Stale/unreadable Session state prevents Task creation; the durable claim is preserved and the Request fails closed. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL.
+
+---
 ## 2026-12-01 — ADR-080 CU-E Session revision compare-and-claim fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 Feedback claim admission now re-reads the Session under the Request admission lock and compares the exact Session revision/lifecycle against the snapshot whose durable feedback was validated. Operation-scope release and claim persistence share that fence, so a concurrent Session transition or Request cancellation cannot interleave. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL.
