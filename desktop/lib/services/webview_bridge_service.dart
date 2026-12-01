@@ -131,7 +131,7 @@ class WebViewBridgeService {
 
   @visibleForTesting
   static bool isSupportedGeneratedMediaProvider(String provider) =>
-      const {'chatgpt', 'claude', 'gemini', 'copilot', 'perplexity'}
+      const {'chatgpt', 'gemini', 'copilot', 'perplexity'}
           .contains(provider);
 
   @visibleForTesting
