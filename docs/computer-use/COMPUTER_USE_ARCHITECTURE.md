@@ -597,3 +597,12 @@ The atomic Operation-scope-release/feedback-claim transition and final Worker di
 Source: `backend/agent/core/request_state.py`; regression: `backend/tests/test_request_state_response_contract.py`.
 Initial source commit: `154c26b3ddd56420c9525673c7e7d835bfae9447`; compatibility follow-up: `791fdbd2da8da992079fec2f839bfbda43855498`; regression commit: `5d214adf05e8e6f05ae7a2bb5d69494bea94e703`.
 Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E startup feedback recovery identity fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Startup Request recovery now accepts only built-in Request mappings and exact built-in Request-store key, embedded Request ID and lifecycle status strings before snapshotting or compare-and-persist. Specialized feedback-dispatch interruption classification additionally requires exact built-in feedback-state, Operation ID and digest strings. Malformed feedback claim metadata receives generic interrupted-Request recovery; valid durable claims remain evidence and are never replayed.
+
+Source: `backend/agent/core/request_state.py`; regression: `backend/tests/test_request_state_recovery.py`.
+Source commit: `070a1e1c564a7b9aef3e1bb7285c8e56c0c71ca3`; regression commit: `6d959ea24ef38298f298f5948b2510920959f2a2`.
+Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
