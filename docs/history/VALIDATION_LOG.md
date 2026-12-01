@@ -1257,3 +1257,16 @@ These are developer-supplied local results; they were not re-executed in this au
 **Commands:** No pytest/unittest, Ruff, formatter, compileall, type/static checks or runtime/Provider/Tool/Action operations were executed, by explicit user instruction.
 
 **Result:** NOT RUN. No PASS is claimed. Source commit `5ec77784da0786d142c0315a00d29193f07c3845`; regression commit `3cc72a7bde561e1535a906f1f9e823a070f63e12`. CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E standalone feedback-claim preparation identity fence (NOT RUN)
+
+**Scope:** `RequestStateManager.prepare_computer_use_feedback` in `backend/agent/core/request_state.py` and regression coverage in `backend/tests/test_request_state_persistence.py`.
+
+**Implementation evidence:** The compatibility helper now requires exact built-in string inputs, a built-in Request dictionary, and exact stored Request/status/optional Operation/feedback-claim identity representations before equality. Invalid values fail closed without mutation or Request-store writes. The canonical TaskRunner path remains the atomic scope-release/claim transition.
+
+**Regression authored:** `test_feedback_claim_preparation_requires_exact_builtin_identity_values` covers string-subclass inputs and comparison-raising stored Request/status/Operation/claim values, asserting that no save occurs.
+
+**Commands:** No pytest/unittest, Ruff, formatter, compileall, type/static checks or runtime/Provider/Tool/Action operations were executed, by explicit user instruction.
+
+**Result:** NOT RUN. No PASS is claimed. Source commit `b8f1d643bafb81b9c70a97e2add0ea058e9099d4`; regression commit `1b09016f6eed4abeb97445d98ed611fd9a235139`. CU-E remains PARTIAL.
