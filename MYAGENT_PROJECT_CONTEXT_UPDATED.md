@@ -1,3 +1,14 @@
+## 2026-12-01 — ADR-080 CU-E atomic Operation-scope release + feedback claim (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The validated CU-E feedback admission transition now clears the matching Request Operation scope and persists the exact digest-bound queued feedback claim in one Request-store save. This replaces two independently persisted mutations that could leave scope released without a durable claim if the second save failed. Regression source covers the single-save success case and confirms a failed save leaves Request state unchanged. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+
+Implementation:
+- RequestStateManager: `3f2b2a5997cca24a0460dc2142f0333f0e5e3b61`
+- TaskRunner: `75c77d736a6fd5c48b5a33f0506e8b2348f89139`
+- RequestState regression: `bf87a2636106f8c22fad1cc7a38f7f8a514e5ccb`
+- TaskRunner regression: `75e50026885febfa1d3ca47c73db5c0c4f1004c2`
+---
+
 ## 2026-12-01 — ADR-127 Provider WebView image-output transfer (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 Implemented the first connected source path for cloud WebView image output on `main`: fresh assistant-node capture with request/capture-generation correlation; bounded JPEG/PNG/WebP extraction; authenticated Desktop upload to `POST /api/v1/chat-assets/provider-output`; Backend Request/conversation/Provider verification and full raster validation; transient generated asset metadata bound to capture generation; ProviderBridge opaque asset-ID verification; and transcript marker extraction for the existing Chat image renderer. The Desktop bridge response contains only opaque asset IDs, never image Base64. Backend rejects stale/terminal/Computer Use requests, unsupported Providers, malformed media and mismatched asset references.
