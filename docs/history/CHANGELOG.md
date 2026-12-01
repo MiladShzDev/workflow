@@ -1,3 +1,12 @@
+## 2026-12-01 — Computer Use focused regression suite green; final Ruff cleanup
+
+- Developer-reported focused Backend regression run: **185 passed, 25 subtests passed, 1 AnyIO/pytest deprecation warning**.
+- Removed two redundant BLE001 suppressions in TaskRunner and three unused `timezone` imports in the Computer Use operation API tests. Ruff recheck after these final cleanup commits is pending.
+- Commits: `d4fb3823e0b6e8cacda6baea630bcbb04f7e5e46`, `d18dc39675b01621d09808b5138ec1b1e903bcb2`.
+- See `docs/history/VALIDATION_LOG.md` for exact validation scope and status.
+
+---
+
 ## 2026-12-01 — Computer Use feedback recovery test and Ruff follow-up
 
 Aligned the ambiguous queue-submission recovery test's SessionStore mock with the production in-lock durable Session re-read. Added explicit rationale to TaskRunner's broad exception normalization at durable feedback/storage boundaries, and corrected the reported import-order and UTC alias findings in the affected tests. Local retest is pending; see `docs/history/VALIDATION_LOG.md`.
