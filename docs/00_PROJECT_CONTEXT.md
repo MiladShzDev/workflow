@@ -1055,3 +1055,9 @@ The shared Request/Session binding assertion now rejects mapping subclasses and 
 The offline sandbox runner now supports explicit opt-in bounded stderr capture (8 KiB) and reports subprocess exit/signal metadata on failure; default production execution continues to discard child output. Added a macOS-only integration regression for creating a copied staging venv and executing its interpreter under the exact production Seatbelt policy. This is diagnostic/test infrastructure only. Local validation of these latest commits is pending; Batch 3 remains PARTIAL/BLOCKED and no actual installation, Registry activation or MPS inference is claimed.
 
 Source: `5aeac291be7db54ed54708d8e9b259825ab1d252`, `154fdce63e2e0a319dbc302044a31059fcdf2eda`. Tests: `5cb8833ffd7da3b4f18b1aed8ef0cec0ce3cd5b1`, `aea465f5f4f2b4f46aff43330dc3fddcb90c10dc`, `7015abe5bd91a527e613a8ea5e034f8a25f22911`, `3d461a7029f9dcaf252270a71d7dda4fcdce1cb5`.
+
+## 2026-12-01 — macOS Seatbelt executable mapping correction (LOCAL VALIDATION PENDING)
+
+The first target-host integration run reached production sandbox execution but `sandbox-exec` rejected the host venv Python launcher with exit 71 (`Operation not permitted`). The profile now allows file mapping only for the exact lexical/resolved host Python executable and for executable files under the private staging root; the lexical launcher and parent are included in narrowly scoped read roots for symlink traversal. Regression assertions cover both allowances. No broad root read or network access was introduced. This fix is not locally validated yet.
+
+Commits: `8570b8e5717af2d0e1a8a238a9245c3ea90911f5`, `5e84305777b338e2d35337508f5bbf14e5f83b5b`, `665607e08eca450f3b975814b4a486b74465c2b0`.
