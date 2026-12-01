@@ -729,3 +729,8 @@ The final known pre-registration Worker-refusal cleanup boundary now rejects str
 ## 2026-12-01 — ADR-080 CU-E standalone feedback-claim preparation identity fence
 
 The retained compatibility feedback-claim preparation helper now rejects string subclasses and type-checks stored Request/Operation/claim identity fields before equality. It remains non-canonical; production admission continues through the single-write atomic scope-release/claim transition. Regression source is committed; validation was not run by explicit instruction. CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E atomic claim and Worker lifecycle-state fence
+
+The atomic scope-release/feedback-claim and Worker dispatch-admission methods now reject non-built-in Request mappings, type-check stored lifecycle/claim strings before equality, and require explicit `computer_use_execution_admitted is False`. Regression source covers custom mappings, string-subclass lifecycle values and already-admitted Requests. Source/test commits are recorded; validation was not run by explicit instruction. CU-E remains PARTIAL.
