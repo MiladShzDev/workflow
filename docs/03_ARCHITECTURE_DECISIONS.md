@@ -6079,3 +6079,20 @@ Regression commit: `5d214adf05e8e6f05ae7a2bb5d69494bea94e703`.
 
 Source commit: `070a1e1c564a7b9aef3e1bb7285c8e56c0c71ca3`.
 Regression commit: `2cce58020086d7ad67fdb40ac7f46ff50f607b60`.
+
+
+
+## ADR-080 amendment — exact built-in snapshots at feedback-resume admission (2026-12-01)
+
+**Decision:** The central CU-E feedback-resume path MUST require exact built-in dictionaries for the parent Request snapshot and owning Session snapshot. The final Worker Session re-read MUST independently enforce the same rule. Session resource-budget metadata MUST be an exact built-in dictionary before equality comparison. Custom mapping subclasses MUST fail closed before feedback proof reads or Worker admission.
+
+**Context:** Exact built-in identity strings were already enforced at the central resume entry, and custom Request mappings were rejected in startup recovery and atomic Request mutation paths. The central resume and final Worker Session guard still accepted dictionary subclasses, allowing overridden accessors to execute while reading durable proof fields.
+
+**Rationale:** Durable Request/Session snapshots are security-sensitive evidence. Their access semantics must be deterministic and must not invoke custom mapping behavior at admission boundaries.
+
+**Consequences:** Custom Request/Session mappings are rejected before downstream feedback proof or admission work. A custom final Session snapshot is treated as an unavailable guard proof; the durable queued feedback claim remains preserved and the parent Request follows the existing fail-closed Worker rejection path. This does not change the at-most-once/uncertain-submission rule or claim exactly-once Provider execution.
+
+**Status:** Source and regression committed directly on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `581907f7b26f6380aeb5eead0e77a95ba5e1deef`.
+Regression commit: `466296c85d382005837bc7ae7619732647bdf456`.
