@@ -234,6 +234,27 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
             verify_commands = [args for args in calls if "attestation" in args]
             self.assertEqual(len(verify_commands), 2)
 
+    def test_archive_digest_mismatch_rejects_before_gh(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive, audit_doc, pypi, policy, rows = self._fixture(root)
+            with archive.open("ab") as stream:
+                stream.write(b"unexpected archive tail")
+            with (
+                patch("scripts.audit_diffusers_external_attestations.shutil.which") as which,
+                patch("scripts.audit_diffusers_external_attestations.subprocess.run") as invoke,
+            ):
+                with self.assertRaisesRegex(
+                    ExternalAttestationAuditError,
+                    "external_audit_archive_digest_mismatch",
+                ):
+                    audit(
+                        archive, audit_doc, pypi, policy, root / "external.json",
+                        client=_Client(rows),
+                    )
+            which.assert_not_called()
+            invoke.assert_not_called()
+
     def test_local_wheel_digest_mismatch_blocks_that_wheel_verification(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
