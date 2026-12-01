@@ -4857,3 +4857,7 @@ Source commits: dfa0110e81d40de14c4700c922d0703c846530bb, f8815c2102aa057a546f1c
 ## 2026-12-01 — CPC-001 Batch 1 focused regression result
 - Recorded the user-reported successful run of the four focused Flutter test files (143 tests; `All tests passed!`).
 - Formatter, full analyzer, and live WebView smoke/E2E checks remain pending; this does not yet constitute full Batch 1 acceptance.
+
+## 2026-12-01 — CPC-001 Batch 1 analyzer follow-up
+
+The developer-reported focused Flutter test run completed successfully (`All tests passed!`). The subsequent full `flutter analyze` exposed an unrelated malformed duplicate tail in `desktop/lib/widgets/conversation_timeline.dart`: a truncated fragment followed by duplicate widget/class declarations, plus an undefined `imageAssetId` reference in the retained timeline renderer. The source was repaired on `main` by removing only the malformed duplicated suffix, retaining the first complete implementations, and deriving the active image asset ID from the already-parsed asset ID list. This change does not alter local inference/routing behavior or the CPC cloud-provider bridge scope. The analyzer must be rerun against this revision; no analyzer PASS is claimed. Formatter and live WebView smoke/E2E validation remain pending.
