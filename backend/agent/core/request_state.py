@@ -1639,32 +1639,45 @@ class RequestStateManager:
                 else "invalid"
             )
             with self._computer_use_admission_lock:
-                state = self.requests.get(request_id)
-                if state is None:
-                    self._terminal_cleanup_pending.discard(request_id)
-                    continue
-                if not isinstance(state, dict):
+                try:
+                    state = self.requests.get(request_id)
+                    if state is None:
+                        self._terminal_cleanup_pending.discard(request_id)
+                        continue
+                    if not isinstance(state, dict):
+                        self._logger.error(
+                            "REQUEST_TERMINAL_CLEANUP_STATE_INVALID request_id=%s state_type=%s",
+                            safe_request_id,
+                            type(state).__name__,
+                        )
+                        continue
+                    embedded_request_id = state.get("request_id")
+                    computer_use_enabled = state.get("computer_use_enabled")
+                    terminal_status = state.get("status")
+                    if embedded_request_id != request_id:
+                        self._logger.error(
+                            "REQUEST_TERMINAL_CLEANUP_IDENTITY_MISMATCH request_id=%s",
+                            safe_request_id,
+                        )
+                        continue
+                    if (
+                        computer_use_enabled is not True
+                        or terminal_status not in self.TERMINAL_STATUSES
+                    ):
+                        self._terminal_cleanup_pending.discard(request_id)
+                        continue
+                except Exception as exc:  # noqa: BLE001 - isolate unreadable cleanup candidates.
+                    # A malformed mapping must remain pending and must not prevent
+                    # independent terminal Requests from being retried.
                     self._logger.error(
-                        "REQUEST_TERMINAL_CLEANUP_STATE_INVALID request_id=%s state_type=%s",
+                        "REQUEST_TERMINAL_CLEANUP_CANDIDATE_READ_FAILED request_id=%s error_type=%s",
                         safe_request_id,
-                        type(state).__name__,
+                        type(exc).__name__,
                     )
-                    continue
-                if state.get("request_id") != request_id:
-                    self._logger.error(
-                        "REQUEST_TERMINAL_CLEANUP_IDENTITY_MISMATCH request_id=%s",
-                        safe_request_id,
-                    )
-                    continue
-                if (
-                    state.get("computer_use_enabled") is not True
-                    or state.get("status") not in self.TERMINAL_STATUSES
-                ):
-                    self._terminal_cleanup_pending.discard(request_id)
                     continue
                 try:
                     terminal_state = deepcopy(state)
-                except Exception as exc:  # noqa: BLE001 - isolate terminal cleanup candidates.
+                except Exception as exc:  # noqa: BLE001 - isolate terminal cleanup snapshots.
                     self._logger.error(
                         "REQUEST_TERMINAL_CLEANUP_SNAPSHOT_FAILED request_id=%s error_type=%s",
                         safe_request_id,
