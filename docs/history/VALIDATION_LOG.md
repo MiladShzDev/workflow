@@ -7335,3 +7335,36 @@ Developer-reported focused validation before this cleanup: **45 pytest tests pas
 - `c5c9d8de70fe443f93cb48297422a2eed13dde2d`, `c469dbdb2e06c003d8781acd9725c3f153a63a7f`, `111fa46c32902a717116542ea579d454d79cd75d` — test import cleanup.
 
 These are source edits only. Ruff and pytest have **not** been rerun after these commits; no post-cleanup PASS is claimed. Developer-local rerun is required for the exact focused pytest and Ruff commands already listed in this log.
+
+
+## 2026-12-01 — Desktop Provider/WebView focused Flutter validation (PASS; DEVELOPER-REPORTED)
+
+**Scope:** `desktop/lib/screens/provider_panel.dart`, `desktop/lib/services/webview_bridge_service.dart`, and the focused regression tests:
+- `desktop/test/screens/provider_panel_dynamic_test.dart`
+- `desktop/test/services/webview_bridge_service_test.dart`
+- `desktop/test/webviews/webview_bridge_service_semantic_extraction_test.dart`
+
+Developer supplied local macOS terminal output from `desktop/` for:
+
+```bash
+flutter test \
+  test/screens/provider_panel_dynamic_test.dart \
+  test/services/webview_bridge_service_test.dart \
+  test/webviews/webview_bridge_service_semantic_extraction_test.dart
+```
+
+**Result:** `All tests passed!` — Flutter's progress counter reached `+123`; all tests in the three focused files passed. The output included expected diagnostic messages from negative-path semantic validation cases; the test process completed successfully.
+
+```bash
+flutter analyze \
+  lib/screens/provider_panel.dart \
+  lib/services/webview_bridge_service.dart
+```
+
+**Result:** `No issues found! (ran in 1.9s)` — targeted analysis is clean for both changed Dart files.
+
+Flutter also reported 22 packages with newer versions incompatible with the current dependency constraints. No dependency upgrades were performed or validated.
+
+**Status:** Focused Flutter tests **PASS** and targeted Flutter analysis **PASS**, based on developer-supplied local terminal output. This does not establish a repository-wide `flutter analyze` pass: the previously reported full Desktop analysis had 144 info-level findings before the bounded cleanup, and only the two targeted files were re-analyzed here. No full Desktop test suite, platform build, native-device integration test, or live WebView/media E2E is claimed.
+
+Evidence provenance: exact commands and terminal output supplied by the developer; the assistant did not execute the local commands. Dart format validation was not included in this report.
