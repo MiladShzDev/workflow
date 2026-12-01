@@ -1,3 +1,13 @@
+
+## 2026-12-01 — ADR-080 CU-E exact feedback-ledger proof fence
+
+The central feedback-resume and startup recovery paths require exact built-in ledger containers and event/payload types, and validate candidate Operation identity/status/decision/digest strings before comparison. Matching feedback must be a built-in dictionary; its outcome is type-checked before selecting the approval-rejection branch. Malformed proof fails closed before downstream claim/admission; startup recovery continues independent candidates. Regression source committed. Validation NOT RUN by explicit instruction; CU-E remains PARTIAL.
+
+Implementation: `backend/agent/task_runner.py`; regression: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+Source commits: `1e1e00564a9bdc44737c1c0f8bfce8cbe6b29efb`, `f56185ec2ad0a1dc78895ac8ca029fa5ca25da47`, `95bc6df3282cb3613f709120abd9a1f9144ce627`, `8fe22f8751c14766c3631044da53cf0eecf97d6d`.
+Regression commits: `72d1478ae02892c52774b7e56483dfd083ff6d0a`, `01b1ecc3c7d76f4f7e24e62c40aeb9910ecac3a3`.
+
+---
 ## 2026-12-01 — Diffusers Batch 3 offline Consent integration (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING; ISOLATION BLOCKED)
 
 Added a private digest-addressed offline bundle store and a distinct Runtime Consent identity for Diffusers offline archives. The review API accepts a selected local archive path plus its detached SHA-256; Backend persists the exact bytes under app-state storage and independently verifies the archive contract. Consent binds bundle fingerprint, archive digest/size, CPython 3.14, target and candidate fingerprint. The provider revalidates the exact stored archive at decision time and immediately before consuming the one-time approval, then invokes the existing managed offline installer. The API checks the published inactive Registry record against the approved bundle provenance.
