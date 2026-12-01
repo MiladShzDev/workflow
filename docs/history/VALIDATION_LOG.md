@@ -957,3 +957,15 @@ The developer-reported focused Flutter test run completed successfully (`All tes
 **Source commits:** `c92f7df676b2bcb103136c871a8a9bfb614a342d` (candidate + tests + documentation); `824d59d081efef7d6a39bbe32ef8cf40e4e443f7` (SHA-256 pattern correction).
 
 **Validation:** Developer-local pytest, Ruff, compileall and `git diff --check` NOT RUN/NOT REPORTED. No PASS is claimed. No installer integration, package execution, Registry publication or Runtime activation occurred.
+
+## 2026-12-01 — Diffusers Batch 3 offline candidate focused validation
+
+**Scope:** `backend/agent/inference/diffusers_offline_bundle_candidate.py`, `backend/tests/test_diffusers_offline_bundle_candidate.py`, and the read-only offline bundle verifier regression suite.
+
+**Developer-local evidence reported:**  
+- `python -m pytest tests/test_diffusers_offline_bundle_candidate.py tests/test_diffusers_offline_bundle_verifier.py -q`: **9 passed, 2 warnings** (AnyIO/pytest deprecation and intentional duplicate-ZIP fixture warning).  
+- `ruff check agent/inference/diffusers_offline_bundle_candidate.py tests/test_diffusers_offline_bundle_candidate.py`: **All checks passed!** after import-order correction commit `3d10746d3eed8f80ea5b0cd5d203604fe5d58b07`.  
+- `python -m compileall -q agent/inference/diffusers_offline_bundle_candidate.py`: completed without reported diagnostics.  
+- `git diff --check`: completed without reported diagnostics.
+
+**Status:** PASS for this focused offline verifier/candidate source-and-test slice only. This does not validate managed installation, package execution, Registry publication, Runtime activation, MPS inference or publisher identity. Package execution remains blocked pending a supported macOS isolation boundary.
