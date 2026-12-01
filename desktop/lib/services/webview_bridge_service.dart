@@ -502,6 +502,8 @@ class WebViewBridgeService {
       return null;
     }
 
+    final captureGeneration =
+        (captureMetadata['capture_generation'] as num).toInt();
     final images = <Map<String, dynamic>>[];
     var aggregateBase64Length = 0;
     for (var imageIndex = 0;
@@ -526,13 +528,24 @@ class WebViewBridgeService {
         final chunkScript = r'''
 (() => {
   const capture = window.__myagentGeneratedMediaCapture;
+  const probe = window.__myagentDomCompletionProbe;
   if (!capture || capture.request_id !== __REQUEST_ID__ ||
+      capture.capture_generation !== __CAPTURE_GENERATION__ ||
+      capture.status !== 'complete' ||
+      !probe || capture.source_probe !== probe ||
+      capture.source_node !== probe.node ||
+      !capture.source_node || !capture.source_node.isConnected ||
+      probe.capture_request_id !== __REQUEST_ID__ ||
+      probe.capture_generation !== __CAPTURE_GENERATION__ ||
+      probe.stable !== true || probe.stop_visible !== false ||
+      probe.send_enabled !== true ||
       !capture.images || !capture.images[__IMAGE_INDEX__]) return null;
   const value = capture.images[__IMAGE_INDEX__].image_base64;
   return JSON.stringify(value.slice(__START__, __END__));
 })();
 '''
             .replaceAll('__REQUEST_ID__', jsonEncode(requestId))
+            .replaceAll('__CAPTURE_GENERATION__', '$captureGeneration')
             .replaceAll('__IMAGE_INDEX__', '$imageIndex')
             .replaceAll('__START__', '$offset')
             .replaceAll('__END__', '$end');
@@ -551,22 +564,49 @@ class WebViewBridgeService {
       });
     }
 
+    final finalProvenanceResult = await controller
+        .runJavaScriptReturningResult(r'''
+(() => {
+  const capture = window.__myagentGeneratedMediaCapture;
+  const probe = window.__myagentDomCompletionProbe;
+  const valid = Boolean(capture && capture.request_id === __REQUEST_ID__ &&
+    capture.capture_generation === __CAPTURE_GENERATION__ &&
+    capture.status === 'complete' && probe &&
+    capture.source_probe === probe && capture.source_node === probe.node &&
+    capture.source_node && capture.source_node.isConnected &&
+    probe.capture_request_id === __REQUEST_ID__ &&
+    probe.capture_generation === __CAPTURE_GENERATION__ &&
+    probe.stable === true && probe.stop_visible === false &&
+    probe.send_enabled === true);
+  return JSON.stringify({valid});
+})();
+'''
+            .replaceAll('__REQUEST_ID__', jsonEncode(requestId))
+            .replaceAll('__CAPTURE_GENERATION__', '$captureGeneration'))
+        .timeout(javascriptTimeout);
+    final finalProvenance = _decodeJavaScriptResult(finalProvenanceResult);
+    if (finalProvenance is! Map || finalProvenance['valid'] != true) {
+      return null;
+    }
+
     try {
       await controller.runJavaScriptReturningResult(r'''
 (() => {
   const capture = window.__myagentGeneratedMediaCapture;
-  if (capture && capture.request_id === __REQUEST_ID__) {
+  if (capture && capture.request_id === __REQUEST_ID__ &&
+      capture.capture_generation === __CAPTURE_GENERATION__) {
     capture.images = [];
     capture.status = 'consumed';
     window.__myagentGeneratedMediaCapture = null;
   }
   return true;
 })();
-'''.replaceAll('__REQUEST_ID__', jsonEncode(requestId)));
+'''.replaceAll('__REQUEST_ID__', jsonEncode(requestId))
+        .replaceAll('__CAPTURE_GENERATION__', '$captureGeneration'));
     } catch (_) {}
 
     return {
-      'capture_generation': (captureMetadata['capture_generation'] as num).toInt(),
+      'capture_generation': captureGeneration,
       'generated_media': images,
     };
   }
