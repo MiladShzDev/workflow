@@ -1,3 +1,13 @@
+## 2026-12-01 — Diffusers external attestation audit design (NOT RUN)
+
+- Scope: design-only milestone for the 20 distributions reported as `provenance_absent` in developer-generated `provenance-audit-retry3.json`.
+- Priority packages: `torch==2.15.0`, `accelerate==1.16.0`, `safetensors==0.8.0`.
+- Design: separate GitHub Artifact Attestations / Sigstore verification channel; exact local wheel SHA-256 subject binding; separately reviewed repository + workflow/ref policy; explicit absent/mismatch/unavailable/manual-review states; independent report schema. Full plan and all 20 candidate repository mappings are in `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md`.
+- Source change: documentation only. No verifier implementation, live GitHub/Sigstore attestation query, local wheelhouse access, package execution, install, pytest/unittest, Ruff, compileall or diff-check was run in this milestone.
+- Result: DESIGN RECORDED / IMPLEMENTATION NOT RUN / VALIDATION NOT RUN. No cryptographic verification, publisher identity, signing or installability PASS is claimed.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E mandatory Session guard at Worker admission (NOT RUN)
 
 - Source: `backend/agent/execution/request_worker.py`, `backend/agent/task_runner.py`, `backend/agent/core/request_state.py`.
