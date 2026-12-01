@@ -5163,7 +5163,7 @@ Hardened `RequestStateManager.snapshot_requests` to reject invalid Request-store
 - Bound generated-image capture to the exact DOM completion-probe object and assistant node selected at capture start.
 - Revalidated Request ID, capture generation, probe identity, node identity and node connectivity during asynchronous byte retrieval and before capture completion; final metadata must prove these invariants before Desktop reads image chunks.
 - Required the selected assistant node to remain unchanged for the full DOM stability interval, preventing a replacement node with identical text/HTML from inheriting the prior node's completion proof.
-- Added Desktop negative metadata regressions and Backend cancellation-tombstone coverage for late image ingress.
+- Added Desktop negative metadata regressions, including rejection of each missing provenance assertion, and Backend cancellation-tombstone coverage for late image ingress.
 - Source commits: `5e7ca5853f902472281c82cc26423e1d2b5bb77d`, `156745fcdb98df8cfc57d4a4647b3ea7c928243d`, `01d30e723d140eec1817a390d8d0bfe2a95b8d33`, `e426d17b03db5afc7939325c435c71fae6f64ecd`.
 - Local validation after these changes is pending; Batch 4 remains PARTIAL and live WebView E2E remains deferred.
 
