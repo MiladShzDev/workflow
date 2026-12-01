@@ -969,3 +969,11 @@ Source: `154c26b3ddd56420c9525673c7e7d835bfae9447`, compatibility follow-up: `79
 Startup Request recovery now rejects custom mappings and validates exact built-in Request-store key, embedded Request ID, lifecycle status and feedback-claim metadata before comparison/classification. Malformed claims cannot receive the specialized feedback interruption reason; valid claims are preserved and never replayed. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
 
 Source: `070a1e1c564a7b9aef3e1bb7285c8e56c0c71ca3`; regression: `2cce58020086d7ad67fdb40ac7f46ff50f607b60`.
+
+
+
+## 2026-12-01 — ADR-080 CU-E feedback-resume built-in snapshot fence
+
+The central feedback-resume entry rejects custom Request and Session mapping subclasses before downstream proof reads. The final Worker Session guard independently rejects custom Session snapshots, and resource-budget metadata is checked as an exact built-in dictionary before comparison. Regression source committed. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source: `581907f7b26f6380aeb5eead0e77a95ba5e1deef`; regression: `466296c85d382005837bc7ae7619732647bdf456`.
