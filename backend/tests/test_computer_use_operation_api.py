@@ -213,6 +213,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "request_id": self.request_id,
             "status": "awaiting_computer_use",
             "computer_use_enabled": True,
+            "conversation_id": self.conversation_id,
             "provider": "provider-api",
             "computer_use_model_id": "gpt-4o-mini",
             "computer_use_provider_id": "provider-api",
