@@ -16,6 +16,7 @@ import tempfile
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 from zipfile import BadZipFile, ZipFile
 
 if __package__:
@@ -85,6 +86,15 @@ def _policy(value: dict) -> dict[str, dict[str, object]]:
             or predicate_type != "https://slsa.dev/provenance/v1"
         ):
             raise ExternalAttestationAuditError("external_policy_package_invalid")
+        evidence = row.get("policy_evidence")
+        if (
+            not isinstance(evidence, str)
+            or not evidence.startswith("https://github.com/")
+            or len(evidence) > 2048
+            or urlsplit(evidence).query
+            or urlsplit(evidence).fragment
+        ):
+            raise ExternalAttestationAuditError("external_policy_evidence_invalid")
         if signer_workflow is not None and (
             not isinstance(signer_workflow, str)
             or not _WORKFLOW.fullmatch(signer_workflow)
@@ -101,7 +111,7 @@ def _policy(value: dict) -> dict[str, dict[str, object]]:
             "source_ref": source_ref,
             "predicate_type": predicate_type,
             "policy_status": policy_status,
-            "policy_evidence": row.get("policy_evidence"),
+            "policy_evidence": evidence,
         }
     return result
 
@@ -336,7 +346,19 @@ def audit(
             results = []
             for project, _version in P0:
                 package = by_project[project]
-                if not _pypi_digest_matches(client, package):
+                try:
+                    pypi_matches = _pypi_digest_matches(client, package)
+                except ProvenanceAuditError as exc:
+                    results.append({
+                        "project": project,
+                        "version": package["version"],
+                        "filename": package["filename"],
+                        "sha256": package["sha256"],
+                        "status": "pypi_release_metadata_unavailable",
+                        "diagnostic": str(exc),
+                    })
+                    continue
+                if not pypi_matches:
                     results.append({
                         "project": project,
                         "version": package["version"],
@@ -346,10 +368,20 @@ def audit(
                         "diagnostic": "pypi_release_file_identity_mismatch",
                     })
                     continue
-                results.append(_verify_wheel(
-                    archive, package, policy[project],
-                    gh=gh, timeout_seconds=timeout_seconds,
-                ))
+                try:
+                    results.append(_verify_wheel(
+                        archive, package, policy[project],
+                        gh=gh, timeout_seconds=timeout_seconds,
+                    ))
+                except ProvenanceAuditError as exc:
+                    results.append({
+                        "project": project,
+                        "version": package["version"],
+                        "filename": package["filename"],
+                        "sha256": package["sha256"],
+                        "status": "input_digest_mismatch",
+                        "diagnostic": str(exc),
+                    })
     except (BadZipFile, OSError, KeyError) as exc:
         raise ExternalAttestationAuditError("external_audit_archive_invalid") from exc
     finally:
