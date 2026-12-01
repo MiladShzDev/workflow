@@ -75,13 +75,12 @@ _PROVIDER_CAPABILITIES = {
         "file_analysis", "data_analysis", "writing", "ui_design",
     }),
     "copilot_web": frozenset({
-        "coding", "code_review", "debugging", "repository_analysis", "search",
-        "image_generation", "image_understanding", "file_analysis",
-        "data_analysis", "document_creation", "writing",
+        "coding", "search", "image_generation", "image_understanding",
+        "file_analysis", "data_analysis", "document_creation", "writing",
     }),
     "perplexity_web": frozenset({
         "search", "research", "fact_checking", "web_analysis", "reasoning",
-        "file_analysis", "image_generation", "coding", "document_creation",
+        "file_analysis", "image_generation", "document_creation",
     }),
 }
 
