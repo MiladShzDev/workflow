@@ -42,43 +42,36 @@ TEXT_PROVIDER_TYPES = frozenset({
 })
 
 
+# Curated, code-owned capability profiles for the five cloud WebView providers.
+# These are product-level specialization metadata, not runtime capability probes.
+# Account, plan, region and rollout restrictions remain provider-side constraints.
 _PROVIDER_CAPABILITIES = {
     "chatgpt_web": frozenset({
-        "coding",
-        "architecture",
-        "reasoning",
-        "ui_design",
+        "coding", "architecture", "reasoning", "research", "search",
+        "ui_design", "multimodal", "image_generation", "image_understanding",
+        "file_analysis", "data_analysis", "writing",
     }),
     "claude_web": frozenset({
-        "architecture",
-        "reasoning",
-        "coding",
-        "research",
+        "architecture", "reasoning", "coding", "research", "image_understanding",
+        "file_analysis", "writing", "artifacts",
     }),
     "gemini_web": frozenset({
-        "reasoning",
-        "research",
-        "search",
-        "multimodal",
-        "architecture",
+        "reasoning", "research", "search", "multimodal", "architecture",
+        "coding", "image_generation", "image_editing", "image_understanding",
+        "file_analysis", "data_analysis", "writing", "ui_design",
     }),
     "copilot_web": frozenset({
-        "coding",
-        "code_review",
-        "debugging",
-        "repository_analysis",
+        "coding", "code_review", "debugging", "repository_analysis", "search",
+        "image_generation", "image_understanding", "file_analysis",
+        "data_analysis", "document_creation", "writing",
     }),
     "perplexity_web": frozenset({
-        "search",
-        "research",
-        "fact_checking",
-        "web_analysis",
+        "search", "research", "fact_checking", "web_analysis", "reasoning",
+        "file_analysis", "image_generation", "coding", "document_creation",
     }),
 }
 
-PROVIDER_CAPABILITIES = MappingProxyType(
-    _PROVIDER_CAPABILITIES
-)
+PROVIDER_CAPABILITIES = MappingProxyType(_PROVIDER_CAPABILITIES)
 
 
 def get_capabilities(provider_name: str) -> list[str]:
