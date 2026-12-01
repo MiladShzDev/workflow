@@ -616,6 +616,33 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.request_worker.submit.assert_awaited_once()
         self.request_manager.set_response.assert_not_called()
 
+    async def test_claim_state_lookup_failure_fails_closed_after_claim_transition_rejection(self):
+        state, _session = self._prepare_dispatchable_feedback_context()
+        self.request_manager.get.side_effect = [
+            state,
+            RuntimeError("private feedback claim state must not reach logs"),
+        ]
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.return_value = False
+
+        with (
+            patch("agent.task_runner.assert_request_session_binding"),
+            patch("agent.task_runner.validate_operation_feedback"),
+            self.assertLogs("agent.task_runner", level="ERROR") as captured,
+        ):
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(
+            result,
+            {"success": False, "status": "feedback_claim_state_unavailable"},
+        )
+        output = "\\n".join(captured.output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private feedback claim state", output)
+        self.request_worker.submit.assert_not_called()
+        self.request_manager.clear_computer_use_feedback_preparation.assert_not_called()
+
     async def test_duplicate_feedback_claim_requires_matching_digest_and_queued_state(self):
         state, _session = self._prepare_dispatchable_feedback_context()
         latest = dict(
