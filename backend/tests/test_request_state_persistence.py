@@ -631,6 +631,63 @@ class RequestStatePersistenceTests(unittest.TestCase):
                 save.assert_not_called()
             self.assertEqual(manager.snapshot_requests(), [])
 
+    def test_feedback_claim_cleanup_requires_exact_builtin_identity_values(self):
+        class StringSubclass(str):
+            def __eq__(self, other):
+                raise AssertionError("untrusted string equality must not run")
+
+            __hash__ = str.__hash__
+
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            valid_request_id = "request-feedback"
+            valid_operation_id = "a" * 32
+            valid_digest = "d" * 64
+
+            with patch.object(manager.store, "save", wraps=manager.store.save) as save:
+                self.assertFalse(manager.clear_computer_use_feedback_preparation(
+                    StringSubclass(valid_request_id),
+                    operation_id=valid_operation_id,
+                    feedback_digest=valid_digest,
+                ))
+                self.assertFalse(manager.clear_computer_use_feedback_preparation(
+                    valid_request_id,
+                    operation_id=StringSubclass(valid_operation_id),
+                    feedback_digest=valid_digest,
+                ))
+                self.assertFalse(manager.clear_computer_use_feedback_preparation(
+                    valid_request_id,
+                    operation_id=valid_operation_id,
+                    feedback_digest=StringSubclass(valid_digest),
+                ))
+
+                baseline = {
+                    "request_id": valid_request_id,
+                    "status": "queued",
+                    "computer_use_feedback_operation_id": valid_operation_id,
+                    "computer_use_feedback_digest": valid_digest,
+                    "computer_use_feedback_state": "queued",
+                }
+                for field in (
+                    "request_id",
+                    "status",
+                    "computer_use_feedback_operation_id",
+                    "computer_use_feedback_digest",
+                    "computer_use_feedback_state",
+                ):
+                    with self.subTest(field=field):
+                        state = dict(baseline)
+                        state[field] = StringSubclass(state[field])
+                        manager.requests[valid_request_id] = state
+                        self.assertFalse(manager.clear_computer_use_feedback_preparation(
+                            valid_request_id,
+                            operation_id=valid_operation_id,
+                            feedback_digest=valid_digest,
+                        ))
+
+                save.assert_not_called()
+            self.assertEqual(manager.requests[valid_request_id]["status"], "queued")
+
     def test_computer_use_feedback_claim_rejects_mismatched_operation(self):
         with tempfile.TemporaryDirectory() as directory:
             manager = RequestStateManager(RequestStore(directory))
