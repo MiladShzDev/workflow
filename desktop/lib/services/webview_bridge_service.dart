@@ -2983,7 +2983,7 @@ class WebViewBridgeService {
         var lowerContentType = String(contentType || '').toLowerCase();
         var hasDoneMarker =
           value.indexOf('[DONE]') >= 0 ||
-          value.indexOf('\\\"[DONE]\\\"') >= 0;
+          value.indexOf('\\"[DONE]\\"') >= 0;
         var hasEscapedIntentClass =
           value.indexOf('\\"intent_class\\"') >= 0 ||
           value.indexOf('\\\\\\"intent_class\\\\\\"') >= 0;
@@ -3661,7 +3661,7 @@ JSON.stringify({
 
   function addRenderTextNodeHit(value, scope) {
     if (renderTextNodeHits.length >= 12) return;
-    var textValue = String(value || '').replace(/\s+/g, ' ').trim();
+    var textValue = String(value || '').replace(/\\s+/g, ' ').trim();
     if (textValue.length < 12) return;
     renderTextNodeHits.push({
       scope: scope,
@@ -3723,7 +3723,7 @@ JSON.stringify({
 
   function addMutationSample(state, value, kind) {
     if (!value || state.samples.length >= 20) return;
-    var textValue = String(value).replace(/\s+/g, ' ').trim();
+    var textValue = String(value).replace(/\\s+/g, ' ').trim();
     if (!textValue) return;
     state.samples.push({
       kind: kind,
