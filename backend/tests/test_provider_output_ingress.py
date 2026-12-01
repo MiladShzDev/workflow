@@ -1,0 +1,179 @@
+import base64
+import tempfile
+import unittest
+from pathlib import Path
+
+from agent.inference.chat_asset_manager import ChatAssetManager
+from agent.inference.provider_output_ingress import ingest_provider_generated_media
+
+
+_PNG = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/6XcAAAAASUVORK5CYII="
+)
+
+
+class _RequestManager:
+    def __init__(self, state):
+        self.state = state
+
+    def get(self, request_id):
+        return dict(self.state) if self.state.get("request_id") == request_id else None
+
+
+class ProviderOutputIngressTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.root = Path(self.temporary.name) / "app-state"
+        self.root.mkdir(mode=0o700)
+        self.assets = ChatAssetManager(self.root)
+        self.state = {
+            "request_id": "request-1",
+            "provider": "chatgpt",
+            "prompt": "Create an image of a red fox.",
+            "status": "running",
+            "conversation_id": "a" * 32,
+            "computer_use_enabled": False,
+        }
+        self.requests = _RequestManager(self.state)
+        self.raw = {
+            "success": True,
+            "provider": "chatgpt",
+            "request_id": "request-1",
+            "capture_generation": 1,
+            "response": "Image generated.",
+            "generated_media": [{
+                "media_type": "image/png",
+                "image_base64": base64.b64encode(_PNG).decode("ascii"),
+            }],
+        }
+
+    def tearDown(self):
+        self.assets.close()
+        self.temporary.cleanup()
+
+    def test_ingests_fresh_request_bound_provider_image_as_generated_asset(self):
+        result = ingest_provider_generated_media(
+            provider_id="chatgpt",
+            request_id="request-1",
+            raw_result=self.raw,
+            request_manager=self.requests,
+            asset_manager=self.assets,
+        )
+
+        self.assertTrue(result["attempted"])
+        self.assertEqual(len(result["asset_ids"]), 1)
+        metadata = self.assets.get_metadata(
+            result["asset_ids"][0],
+            request_id="request-1",
+            conversation_id="a" * 32,
+        )
+        self.assertEqual(metadata["purpose"], "generated")
+        self.assertEqual(metadata["media_type"], "image/png")
+        image, media_type = self.assets.get_bytes(
+            result["asset_ids"][0],
+            request_id="request-1",
+            conversation_id="a" * 32,
+        )
+        self.assertEqual(image, _PNG)
+        self.assertEqual(media_type, "image/png")
+
+    def test_rejects_non_allowlisted_provider(self):
+        result = ingest_provider_generated_media(
+            provider_id="google-ai-studio",
+            request_id="request-1",
+            raw_result=self.raw,
+            request_manager=self.requests,
+            asset_manager=self.assets,
+        )
+        self.assertEqual(result["asset_ids"], [])
+        self.assertEqual(result["reason"], "request_binding_rejected")
+
+    def test_rejects_mismatched_request_and_provider_identity(self):
+        raw = {**self.raw, "request_id": "another-request"}
+        result = ingest_provider_generated_media(
+            provider_id="chatgpt",
+            request_id="request-1",
+            raw_result=raw,
+            request_manager=self.requests,
+            asset_manager=self.assets,
+        )
+        self.assertEqual(result["asset_ids"], [])
+        self.assertEqual(result["reason"], "request_binding_rejected")
+
+    def test_rejects_terminal_request_and_missing_conversation_binding(self):
+        self.state["status"] = "completed"
+        result = ingest_provider_generated_media(
+            provider_id="chatgpt",
+            request_id="request-1",
+            raw_result=self.raw,
+            request_manager=self.requests,
+            asset_manager=self.assets,
+        )
+        self.assertEqual(result["asset_ids"], [])
+
+        self.state["status"] = "running"
+        self.state.pop("conversation_id")
+        result = ingest_provider_generated_media(
+            provider_id="chatgpt",
+            request_id="request-1",
+            raw_result=self.raw,
+            request_manager=self.requests,
+            asset_manager=self.assets,
+        )
+        self.assertEqual(result["asset_ids"], [])
+
+    def test_rejects_non_image_request_and_computer_use(self):
+        self.state["prompt"] = "Explain how image compression works."
+        result = ingest_provider_generated_media(
+            provider_id="chatgpt",
+            request_id="request-1",
+            raw_result=self.raw,
+            request_manager=self.requests,
+            asset_manager=self.assets,
+        )
+        self.assertEqual(result["asset_ids"], [])
+
+        self.state["prompt"] = "Create an image of a red fox."
+        self.state["computer_use_enabled"] = True
+        result = ingest_provider_generated_media(
+            provider_id="chatgpt",
+            request_id="request-1",
+            raw_result=self.raw,
+            request_manager=self.requests,
+            asset_manager=self.assets,
+        )
+        self.assertEqual(result["asset_ids"], [])
+
+    def test_rejects_missing_or_invalid_capture_generation(self):
+        raw = {**self.raw, "capture_generation": 0}
+        result = ingest_provider_generated_media(
+            provider_id="chatgpt",
+            request_id="request-1",
+            raw_result=raw,
+            request_manager=self.requests,
+            asset_manager=self.assets,
+        )
+        self.assertEqual(result["reason"], "capture_envelope_invalid")
+
+    def test_rejects_remote_url_entries_and_invalid_base64(self):
+        raw = {
+            **self.raw,
+            "generated_media": [{
+                "media_type": "image/png",
+                "image_base64": "not-base64",
+                "url": "https://provider.example/image.png",
+            }],
+        }
+        result = ingest_provider_generated_media(
+            provider_id="chatgpt",
+            request_id="request-1",
+            raw_result=raw,
+            request_manager=self.requests,
+            asset_manager=self.assets,
+        )
+        self.assertEqual(result["reason"], "media_validation_rejected")
+        self.assertEqual(result["asset_ids"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()
