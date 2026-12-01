@@ -1695,23 +1695,49 @@ class RequestStateManager:
         """Re-run terminal callbacks for durable Computer Use Requests at startup."""
         reconciled = 0
         for snapshot in self.snapshot_requests():
-            request_id = snapshot.get("request_id")
-            if (
-                not isinstance(request_id, str)
-                or not request_id.strip()
-                or len(request_id) > 256
-                or any(ord(character) < 32 for character in request_id)
-            ):
-                continue
-            with self._computer_use_admission_lock:
-                state = self.requests.get(request_id)
+            request_id = "unavailable"
+            try:
+                candidate_request_id = snapshot.get("request_id")
+                snapshot_status = snapshot.get("status")
                 if (
-                    not isinstance(state, dict)
-                    or state.get("request_id") != request_id
-                    or state.get("status") != snapshot.get("status")
-                    or state.get("computer_use_enabled") is not True
-                    or state.get("status") not in self.TERMINAL_STATUSES
+                    not isinstance(candidate_request_id, str)
+                    or not candidate_request_id.strip()
+                    or len(candidate_request_id) > 256
+                    or any(ord(character) < 32 for character in candidate_request_id)
                 ):
+                    continue
+                request_id = candidate_request_id
+            except Exception as exc:  # noqa: BLE001 - isolate unreadable startup candidates.
+                self._logger.error(
+                    "REQUEST_TERMINAL_RECONCILIATION_CANDIDATE_READ_FAILED request_id=%s error_type=%s",
+                    request_id,
+                    type(exc).__name__,
+                )
+                continue
+
+            with self._computer_use_admission_lock:
+                try:
+                    state = self.requests.get(request_id)
+                    if not isinstance(state, dict):
+                        identity_or_state_mismatch = True
+                    else:
+                        live_request_id = state.get("request_id")
+                        live_status = state.get("status")
+                        computer_use_enabled = state.get("computer_use_enabled")
+                        identity_or_state_mismatch = (
+                            live_request_id != request_id
+                            or live_status != snapshot_status
+                            or computer_use_enabled is not True
+                            or live_status not in self.TERMINAL_STATUSES
+                        )
+                except Exception as exc:  # noqa: BLE001 - isolate unreadable live candidates.
+                    self._logger.error(
+                        "REQUEST_TERMINAL_RECONCILIATION_CANDIDATE_READ_FAILED request_id=%s error_type=%s",
+                        request_id,
+                        type(exc).__name__,
+                    )
+                    continue
+                if identity_or_state_mismatch:
                     self._logger.error(
                         "REQUEST_TERMINAL_RECONCILIATION_IDENTITY_OR_STATE_MISMATCH request_id=%s",
                         request_id,
