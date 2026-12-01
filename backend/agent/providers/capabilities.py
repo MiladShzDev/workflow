@@ -66,7 +66,7 @@ _PROVIDER_CAPABILITIES = {
         "file_analysis", "data_analysis", "writing",
     }),
     "claude_web": frozenset({
-        "architecture", "reasoning", "coding", "research", "image_understanding",
+        "architecture", "reasoning", "coding", "research", "search", "image_understanding",
         "file_analysis", "writing", "artifacts",
     }),
     "gemini_web": frozenset({
