@@ -1,3 +1,12 @@
+## 2026-12-01 — ADR-080 CU-E Request/Session binding and lifecycle snapshot isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The central feedback-resume path now isolates ordinary exceptions from Request/Session binding, deadline and Session idle-lifecycle field reads. Unreadable proof returns `feedback_binding_or_lifecycle_unavailable` and stops before event-ledger access; existing invalid-value and readable-mismatch classifications remain. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: `049b558e021025cf6bc488f0efbfdcdaf96ec6db`.
+Regression commit: `b98b5f9ef54705a2771b41a857f7b993520c323f`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E unreadable Request feedback-proof field isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Hardened the central `resume_computer_use_feedback` entry boundary: ordinary exceptions from Request ID/status/Computer Use-enable field access now return `request_state_unavailable` with metadata-only diagnostics. The path exits before Session proof reads or any mutation/admission side effect. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
