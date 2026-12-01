@@ -1,3 +1,19 @@
+## ADR-080 amendment — fail closed when the parent Request proof cannot be read (2026-12-01)
+
+**Decision:** TaskRunner.resume_computer_use_feedback MUST normalize every ordinary Exception from the parent RequestStateManager.get boundary to request_state_unavailable, with metadata-only diagnostics.
+
+**Context:** Session snapshot and event-ledger read failures already fail closed, but a Request snapshot/deep-copy failure occurred before those guards and could escape the feedback API as an adapter/runtime exception.
+
+**Rationale:** The parent Request is the first half of the immutable Request/Session proof. If it cannot be read, no later Session proof or dispatch decision is safe.
+
+**Consequences:** The central resume path logs only Request ID and exception type and performs no Session reads, Request mutation, terminalization, feedback claim, Worker registration or Provider continuation after a Request lookup failure. Process-control BaseExceptions remain unhandled.
+
+**Status:** Source and regression code committed; validation NOT RUN by explicit user request. CU-E remains PARTIAL.
+
+Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E validate identity before clearing a refused feedback claim (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 RequestStateManager.clear_computer_use_feedback_preparation now validates Request ID as a non-empty string and Operation ID as exactly 32 lowercase hexadecimal characters before entering the admission lock or performing dictionary lookup. It also confirms the stored Request ID matches the lookup key. Invalid identities return False without mutating or persisting Request state. This closes the lower-level cleanup API boundary independently of TaskRunner's earlier input validation and keeps stale/refused-dispatch cleanup bound to the exact Operation ID + feedback digest tuple.
