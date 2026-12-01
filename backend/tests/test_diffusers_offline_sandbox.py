@@ -181,7 +181,7 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
         self.assertIs(popen.call_args.kwargs["stderr"], subprocess.PIPE)
 
     def test_run_stderr_capture_is_bounded(self):
-        process = unittest.mock.Mock()
+        process = Mock()
         process.poll.side_effect = [None, 1]
         process.returncode = 1
         process.stderr = io.BytesIO(b"x" * 12000)
