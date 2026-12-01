@@ -782,13 +782,15 @@ class RequestStateManager:
         operation_id: str,
         feedback_digest: str,
         admission: Callable[[dict[str, Any]], Any],
+        terminalize_on_rejection: bool = False,
     ) -> Any:
         """Register feedback dispatch while serialized against Request cancellation.
 
         The callback must be synchronous and bounded. For CU-E it may perform
         one read-only exact Session snapshot guard before creating/registering the
         local Worker task. It must not await, use network/Provider/Tool/Workspace I/O,
-        or perform Session/Request mutations.
+        or perform Session/Request mutations. When enabled, a rejected callback
+        terminalizes the exact queued feedback Request under this same lock.
         """
         if (
             not isinstance(request_id, str) or not request_id.strip()
@@ -797,9 +799,11 @@ class RequestStateManager:
             or not isinstance(feedback_digest, str) or len(feedback_digest) != 64
             or any(char not in "0123456789abcdef" for char in feedback_digest)
             or not callable(admission)
+            or type(terminalize_on_rejection) is not bool
         ):
             return None
 
+        terminal_state = None
         with self._computer_use_admission_lock:
             state = self.requests.get(request_id)
             if (
@@ -812,7 +816,28 @@ class RequestStateManager:
                 or state.get("computer_use_feedback_state") != "queued"
             ):
                 return None
-            return admission(deepcopy(state))
+            result = admission(deepcopy(state))
+            if result is None and terminalize_on_rejection:
+                # A guard rejection and its terminal Request transition are one
+                # admission decision. Do not release the lock and race another
+                # Worker registration before failing the Request closed.
+                terminalized, terminal_state = self._set_response_locked(
+                    request_id,
+                    {
+                        "success": False,
+                        "status": "failed",
+                        "reason": "computer_use_feedback_session_admission_rejected",
+                    },
+                )
+                if not terminalized:
+                    self._logger.error(
+                        "COMPUTER_USE_FEEDBACK_ADMISSION_REJECTION_TERMINALIZATION_FAILED request_id=%s",
+                        request_id,
+                    )
+
+        if terminal_state is not None:
+            self._notify_terminal(request_id, terminal_state)
+        return result
 
     def clear_computer_use_feedback_preparation(
         self,
