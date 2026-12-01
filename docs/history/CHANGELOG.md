@@ -26,7 +26,7 @@ Source: 23444bd01a21b7de76373562c7c50cefbc9a2eb8; regression: 6a872bdf89ec7ba4b9
 - Added regression source in `backend/tests/test_provider_output_contract.py`.
 - Other text formats remain prompt-enforced only; image generation remains on the separate ADR-127 typed media path.
 - Tests and static validation NOT RUN by explicit user instruction; no PASS is claimed.
-- Source commits: `64dfbf537a09da966607c28b7079129fdc139886`, `e6d1f3afc64410b0186c3554fa1a74686607a81a`; regression source: `80ed0a637d6ad08f356535e71991adac8b528f50`.
+- Final source commits: output contract `ca9099a95cd495efcb460ff1255cd5ed5de7f8a4`, ProviderBridge `e8355556847860f58e42e1533fbfe1ea7dfaca3b`; regression source `ef660312ba8555d9f6195301b45a87dbdf2503cc`.
 
 ---
 
