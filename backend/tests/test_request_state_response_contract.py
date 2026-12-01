@@ -418,6 +418,43 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         self.assertEqual(recovered["computer_use_feedback_operation_id"], "a" * 32)
         self.assertEqual(recovered["computer_use_feedback_digest"], "d" * 64)
 
+    def test_restart_marks_running_feedback_claim_as_interrupted_without_replay(self):
+        manager = RequestStateManager()
+        request_id = "request-feedback-claim-running-restart"
+        manager.create(
+            request_id,
+            "provider-a",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="conversation-a",
+            computer_use_provider_id="provider-a",
+            computer_use_model_id="model-a",
+            computer_use_provider_fingerprint="f" * 64,
+        )
+        self.assertTrue(manager.update_status(request_id, "queued"))
+        self.assertTrue(manager.update_status(request_id, "running"))
+        self.assertTrue(manager.update_status(request_id, "awaiting_computer_use"))
+        self.assertTrue(manager.prepare_computer_use_feedback(
+            request_id,
+            operation_id="b" * 32,
+            feedback_digest="e" * 64,
+        ))
+        # Model a crash after the accepted Worker begins processing and
+        # transitions the Request from queued to running.
+        self.assertTrue(manager.update_status(request_id, "running"))
+
+        restarted_manager = RequestStateManager(store=manager.store)
+        self.assertEqual(restarted_manager.recover_interrupted_requests(), 1)
+
+        recovered = restarted_manager.get(request_id)
+        self.assertEqual(recovered["status"], "failed")
+        self.assertEqual(
+            recovered["response"]["reason"],
+            "computer_use_feedback_dispatch_interrupted",
+        )
+        self.assertEqual(recovered["computer_use_feedback_operation_id"], "b" * 32)
+        self.assertEqual(recovered["computer_use_feedback_digest"], "e" * 64)
+
     def test_restart_recovery_does_not_overwrite_request_transition_after_snapshot(self):
         manager = RequestStateManager()
         request_id = "request-restart-snapshot-transition"
