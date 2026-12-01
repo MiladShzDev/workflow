@@ -162,7 +162,7 @@ class TaskRunnerComputerUseSessionAdmissionTests(unittest.IsolatedAsyncioTestCas
             self.request_manager.get(result["id"])["status"],
             "created",
         )
-        self.assertNotIn("sensitive", "\\n".join(captured.output))
+        self.assertNotIn("sensitive", "\n".join(captured.output))
         self.runner._request_worker.submit.assert_not_called()
 
     async def test_session_admission_terminalization_rejection_is_explicit(self):
