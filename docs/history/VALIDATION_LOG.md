@@ -1,3 +1,13 @@
+## 2026-12-01 — ADR-080 CU-E preserve Request after uncertain Session completion recovery (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+When the durable Session completion callback raises an ordinary exception, its commit outcome is treated as indeterminate rather than as a confirmed refusal. RequestStateManager now leaves that Request unchanged and continues recovering independent candidates. This prevents a possibly completed Session from being paired with an interrupted Request failure. Diagnostics remain limited to Request ID and exception type.
+
+Source: `backend/agent/core/request_state.py`.
+Regression: `backend/tests/test_request_state_persistence.py`.
+Validation: NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS is claimed.
+
+---
+
 ## 2026-12-01 — CPC-001 Batch 2 Strict Artifact Output Contract (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:** Five bundled cloud WebView Providers only: ChatGPT, Claude, Gemini, Copilot and Perplexity. Local-model inference, routing, runtime, adapters and output paths are explicitly out of scope.
