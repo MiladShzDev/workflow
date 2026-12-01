@@ -1,3 +1,11 @@
+## 2026-12-01 — Diffusers validator test import ordering
+
+- Reordered one test-module import to resolve Ruff I001 after the developer's 11-test passing run.
+- No production behavior changed. Corrected test commit: `389df75c8186246b9bce3546d62a6fce10df8842`.
+- Local lint/retest and actual wheelhouse validation remain pending.
+
+---
+
 ## 2026-12-01 — Isolate Diffusers offline-install sandbox aborts
 
 - Added a sandboxed Python/pip startup preflight before any wheel installation.
