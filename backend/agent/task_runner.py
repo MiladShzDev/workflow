@@ -646,6 +646,18 @@ class TaskRunner:
                 if not isinstance(session, dict):
                     recovered["rejected"] += 1
                     continue
+                try:
+                    # Do not even inspect a Session event ledger until its
+                    # immutable owner binding matches this recovered Request.
+                    assert_request_session_binding(state, session)
+                except Exception as exc:
+                    self._logger.error(
+                        "COMPUTER_USE_FEEDBACK_RECOVERY_SESSION_BINDING_INVALID request_id=%s error_type=%s",
+                        request_id,
+                        type(exc).__name__,
+                    )
+                    recovered["rejected"] += 1
+                    continue
                 events = store.list_events(session["session_id"])
                 if (
                     not isinstance(events, list)
