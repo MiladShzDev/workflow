@@ -1361,3 +1361,12 @@ Regression source: `backend/tests/test_request_state_persistence.py`. Validation
 `RequestStateManager.run_computer_use_feedback_dispatch_admission` MUST independently revalidate a built-in Request dictionary, exact built-in Request ID/status/feedback Operation ID/feedback digest/feedback state, `status=queued`, `computer_use_enabled is True`, and `computer_use_execution_admitted` absent/`None` or exactly `False` before invoking the synchronous admission callback. A malformed lifecycle/claim value MUST reject admission without callback execution or Task registration. The Request admission/cancellation lock remains held through the callback; the durable claim is not cleared or replayed on rejection.
 
 Regression source: `backend/tests/test_request_state_response_contract.py`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+### CU-E clarification — exact built-in identities and claim metadata during restart recovery (2026-12-01)
+
+`RequestStateManager.recover_interrupted_requests` MUST enumerate only exact built-in string Request-store keys and built-in Request dictionaries. Before deep-copying a candidate, it MUST require the embedded Request ID to be an exact built-in string matching the store key and the lifecycle status to be an exact built-in string. The copied snapshot MUST retain those exact representations. Before live compare-and-persist, the current Request MUST again be a built-in dictionary with an exact built-in Request ID and status matching the candidate snapshot; custom mappings, string subclasses and mismatches MUST be skipped without invoking custom comparison behavior or mutating the candidate.
+
+The specialized `computer_use_feedback_dispatch_interrupted` classification MUST require exact built-in strings for feedback claim state, Operation ID and digest before comparing or validating their values. A well-formed queued/running Request with malformed or incomplete feedback claim metadata MUST continue through generic interrupted-Request recovery; it MUST NOT receive the specialized feedback-dispatch classification. A valid durable feedback claim MUST be preserved as evidence and MUST NOT be replayed after restart.
+
+Regression source: `backend/tests/test_request_state_recovery.py`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
