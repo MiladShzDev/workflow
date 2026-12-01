@@ -375,3 +375,10 @@ Local validation of the Consent/store/API changes is pending. The target-host Se
 The offline Seatbelt runner accepts only an absolute executable path resolving to the exact host `sys.executable` used for venv creation, or a regular executable whose lexical and resolved paths remain inside the private staging root. Staging interpreter symlinks, symlink escapes, relative/external executables and NUL-containing command arguments are rejected before preflight/process creation. The installer uses the host interpreter only for venv creation and the copied venv interpreter for pip and package probes. This is an application-level command allowlist layered on top of the OS deny-default/network-denying sandbox; it is not a substitute for a successful Seatbelt preflight.
 
 The executable-boundary source and regression tests are committed; local validation is pending.
+
+
+### Diffusers offline installer — macOS Seatbelt loader compatibility follow-up
+
+A target-host diagnostic on macOS 27.2.1 / CPython 3.14.6 showed that /usr/bin/true aborts under the previous restricted-read profile but succeeds under a diagnostic profile with explicit system read roots and file-map-executable access. The production runner now incorporates the tested narrow system read roots and executable-mapping paths. It intentionally does not include the diagnostic's blanket (allow file-read* (subpath "/")) rule.
+
+The policy continues to deny by default, deny all network operations, and permit writes only under the private staging root (plus /dev/null). The source/test change is committed, but local regression/static validation and the production preflight rerun are pending. A successful /usr/bin/true diagnostic is not evidence that host Python, the staging interpreter, pip, package imports or the real managed installation work.
