@@ -167,3 +167,23 @@ Deadline/session-expiry and iteration-budget exhaustion now use one RequestState
 - Result: SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
 ---
 
+
+
+## 2026-12-01 — per-wheel diffusers structural security review (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Scope:
+- Added a non-executing per-wheel structural inspection stage bound to the exact wheelhouse archive, builder audit and per-wheel Trust Decision report.
+- Checks nested wheel ZIP member paths/types/counts/sizes/compression ratios, distribution METADATA identity, WHEEL tags and per-member RECORD hashes/sizes.
+- Records native binaries, .pth/sitecustomize startup hooks, bundled scripts and console entry points; classifies P0/P1/P2 review priority without making a safety assertion.
+- Added regression tests for successful digest-bound inspection, startup-hook escalation, RECORD digest rejection, stale Trust Decision binding and archive digest drift.
+- Added a review triage policy. Every wheel remains pending human review; no security/install/runtime approval is granted.
+
+Validation:
+- `pytest tests/test_evaluate_diffusers_security_review.py -q`: NOT RUN locally.
+- `ruff check scripts/evaluate_diffusers_security_review.py tests/test_evaluate_diffusers_security_review.py`: NOT RUN locally.
+- `python -m compileall -q scripts/evaluate_diffusers_security_review.py tests/test_evaluate_diffusers_security_review.py`: NOT RUN locally.
+- `git diff --check`: NOT RUN locally.
+- Real 49-wheel structural review: NOT RUN.
+- Source-code review and malware analysis: NOT performed by this automated stage.
+
+Result: SOURCE + REGRESSION COMMITTED / LOCAL VALIDATION PENDING. No PASS is claimed. Wheel installation and Runtime activation remain blocked.
