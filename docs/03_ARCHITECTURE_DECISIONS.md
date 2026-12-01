@@ -1,3 +1,16 @@
+## ADR-080 amendment — defer Request Operation-scope release until feedback claim commit
+
+**Decision:** When terminal Operation finalization or explicit ApprovalDecided(rejected) produces a durable feedback event for a live Task-level Request, the Request Operation scope MUST remain bound until TaskRunner atomically releases that scope and persists the exact digest-bound feedback-dispatch claim in one Request-store save. API routes and terminal-verification helpers MUST NOT pre-release the Request scope for that feedback path. Terminal, cancelled, expired-without-feedback, and otherwise non-resumable Requests retain their existing terminal cleanup behavior.
+
+**Context:** The atomic RequestStateManager transition was previously bypassed by two upstream callers: the ApprovalDecided(rejected) API route released the scope before invoking TaskRunner, and OperationTerminalVerificationUseCase released it after Session reconciliation. A crash or claim-save failure in either gap could leave a live Request with no Operation binding and no durable at-most-once feedback claim.
+
+**Rationale:** The durable Session event is the feedback proof; the Request scope and feedback claim are one logical admission transition. Keeping the scope until the central TaskRunner path commits both prevents an intermediate unclaimed Request state.
+
+**Consequences:** The approval route now delegates scope release to TaskRunner. Terminal Operation verification defers release only when the parent Request remains awaiting_computer_use and the exact durable OperationVerified/Reconciled feedback event is present in a feedback Session with idle slots and matching immutable Request/Session identity. Other terminal-scope cleanup paths remain unchanged. No cross-store transaction or exactly-once Provider guarantee is introduced.
+
+**Status:** Source committed; tests and static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+---
+
 ## ADR-080 amendment — atomic Operation-scope release and feedback-dispatch claim
 
 **Decision:** When CU-E validates durable Operation feedback and admits a Provider continuation, RequestStateManager MUST persist release of the exact Operation scope and creation of the matching feedback-dispatch claim in one Request-store save under the Request admission/cancellation lock. The transition MUST leave the in-memory Request unchanged when save reports failure; no Worker submission may follow a reported failure.
