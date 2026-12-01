@@ -110,9 +110,10 @@ def _validate_host(target: object) -> str:
         or target.get("backend") != "metal"
         or target.get("python_implementation") != "cpython"
         or not isinstance(target.get("python_version"), str)
-        or target.get("python_version") not in {"3.11", "3.12", "3.13", "3.14"}
+        or target.get("python_version") != "3.14"
         or not isinstance(target.get("python_full_version"), str)
         or not isinstance(target.get("macos_version"), str)
+        or not target["python_full_version"].startswith("3.14.")
     ):
         raise DiffusersOfflineInstallValidationError("wheelhouse_target_invalid")
     if (
