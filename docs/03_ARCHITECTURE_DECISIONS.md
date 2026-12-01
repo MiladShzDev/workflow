@@ -1,3 +1,17 @@
+## ADR-080 amendment — restart recovery revalidates the live Request after snapshot enumeration (2026-11-30)
+
+**Decision:** RequestStateManager restart recovery MUST capture candidate Requests as deep-copied snapshots under the admission/cancellation lock. A candidate snapshot is enumeration evidence only. Before persisting an interrupted-Request terminal transition, recovery MUST reacquire the same lock, re-read the live Request and confirm its lifecycle status still equals the snapshot status and remains eligible for recovery. A concurrent transition MUST NOT be overwritten by stale recovery state. Terminal cleanup callbacks MUST execute after releasing the lock.
+
+**Context:** Recovery previously iterated a shallow list of the mutable Request dictionary and later persisted a deep copy of the previously observed state without revalidating its lifecycle. A concurrent Request transition could therefore be overwritten by startup recovery, including a transition into the Computer Use awaiting state.
+
+**Rationale:** Apply the same snapshot-is-enumeration-only rule already used by CU-E feedback recovery to interrupted Request recovery. The lock protects both the initial view and the final compare-and-persist boundary, while terminal callbacks remain outside the critical section.
+
+**Consequences:** Durable completion recovery retains its own live-state validation. Generic interrupted Requests and valid queued feedback claims are terminalized only if their status is unchanged at the final locked check. This prevents stale startup recovery from clobbering a concurrent state transition; it does not add replay or exactly-once semantics.
+
+**Status:** Source and regression code committed; tests and static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+
+---
+
 ## ADR-080 amendment — identify interrupted durable CU-E feedback dispatch claims (2026-11-30)
 
 **Decision:** During Request restart recovery, a persisted queued Request with computer_use_enabled=true and a structurally valid computer_use_feedback_state=queued claim (lowercase 32-character Operation ID and 64-character feedback digest) MUST be terminalized as failed with reason computer_use_feedback_dispatch_interrupted. Recovery MUST preserve the claim as evidence and MUST NOT replay the Provider continuation.
