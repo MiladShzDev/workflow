@@ -1,3 +1,13 @@
+### CU-E clarification — terminal Request cleanup requires isolated live snapshots (2026-12-01)
+
+The Request terminal cleanup retry and startup reconciliation paths MUST capture eligible terminal Computer Use Request state under the Request admission/cancellation lock. Startup reconciliation MUST treat the initial snapshot only as enumeration evidence and revalidate the live Request identity, lifecycle status and Computer Use enablement under the lock before invoking the terminal callback. The callback MUST receive an isolated deep copy, and all Session-store/cross-store I/O MUST remain outside the Request lock.
+
+This rule protects the Request-side scheduling boundary; it does not make RequestStore and ComputerUseSessionStore one atomic transaction. Reconciliation remains idempotent and MUST NOT replay Provider continuations, Tool Calls or Actions.
+
+Regression source: backend/tests/test_request_state_response_contract.py. Validation NOT RUN by explicit request.
+
+---
+
 ### CU-E clarification — restart recovery must compare-and-persist against live Request state (2026-11-30)
 
 RequestStateManager.recover_interrupted_requests MUST enumerate candidates from a deep-copied snapshot captured under the Request admission/cancellation lock. The snapshot MUST NOT be treated as authorization to overwrite current state. Immediately before persisting a failed restart-recovery transition, the manager MUST reacquire the same lock, re-read the Request, and require that its current lifecycle status still equals the snapshot status and remains eligible for recovery. If another transition has changed the status, recovery MUST leave the live Request untouched. Terminal cleanup callbacks MUST run after releasing the lock.
