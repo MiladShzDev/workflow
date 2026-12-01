@@ -1,6 +1,6 @@
 ## 2026-12-01 — ADR-080 CU-E atomic scope-release + feedback-claim persistence (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
-TaskRunner no longer performs Operation-scope release and feedback-claim preparation as two separate Request-store saves. RequestStateManager now persists scope clearing, exact feedback Operation ID/digest, queued claim state and Request queued status in one save under the admission lock. A failed save leaves the original Request state unchanged. Regression source covers the single-save success path and save-failure non-mutation. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+TaskRunner no longer performs Operation-scope release and feedback-claim preparation as two separate Request-store saves. RequestStateManager now persists scope clearing, exact feedback Operation ID/digest, queued claim state and Request queued status in one save under the admission lock. A reported save failure prevents Worker submission and leaves the in-memory Request unchanged; atomic file replacement means durable storage can contain the old or new complete snapshot depending on the failure point, never a partial transition. Regression source covers the single-save success path and save-failure non-mutation. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
 
 ---
 
