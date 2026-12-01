@@ -2013,7 +2013,6 @@ class WebViewBridgeService {
     return _looksLikeInternalPromptEcho(response);
   }
 
-  @visibleForTesting
   static bool isCloudWebViewProvider(String provider) => const {
         'chatgpt',
         'chatgpt_web',
@@ -2025,9 +2024,8 @@ class WebViewBridgeService {
         'copilot_web',
         'perplexity',
         'perplexity_web',
-      }.contains(provider);
+      }.contains(provider.trim().toLowerCase());
 
-  @visibleForTesting
   static bool isSupportedInteractionKindForProvider(
     String provider,
     String interactionKind,
