@@ -1,3 +1,13 @@
+## 2026-12-01 — Diffusers Batch 3 offline Consent integration
+
+- Added private, digest-addressed storage for selected Diffusers offline release archives, including no-follow regular-file checks, detached SHA-256 verification, atomic content-addressed publication and symlink/replacement defenses.
+- Added the separate offline_bundle Consent identity and durable serialization fields for bundle fingerprint, archive SHA-256/size and CPython version; PyPI and signed/release identities reject cross-source fields.
+- Added offline review creation, exact current-candidate revalidation, one-time approval consumption and dispatch to the existing managed offline Runtime installer.
+- Added the local authenticated offline-bundle review API and exact inactive Registry provenance validation.
+- Added focused regression source for storage, consent persistence/replay, candidate drift, provider installation and API operation flow.
+- Local validation is pending; the previous 78-test result predates this change. Seatbelt preflight remains blocked with SIGABRT. No real install, package execution, Runtime activation or inference is claimed.
+- Source anchors: 72cf2d7567e63ad624bae4aec0ed013238e99f41, b59008118e56ecf6d7e7e613e2a37b4cab834ac1, 12cb3f51cc1ee56531bce01ae62440118b5ff9b6, 8f61a552d90ef5a8361f12b777596442b67f9977.
+- Regression anchors: 1bdd38941ced058a9e5e1a8e340952030ab59c0d, f3bd29b44893462d0ab34bb5e43b4d7fcd968c8e, 861cb18c6e033a1a3f7a0b03f6e19453578e08ae, f899c12e39b40238d2aa1bb05e9b6a29ddac34ca.
 ## 2026-12-01 — ADR-080 CU-E feedback-resume entry identity fence
 
 - Require exact built-in string Request and Operation IDs at the central feedback-resume API.
