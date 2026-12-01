@@ -27,13 +27,13 @@
     },
     "safetensors": {
       "version": "0.8.0",
-      "repository": "huggingface/safetensors",
-      "signer_repository": "huggingface/safetensors",
-      "signer_workflow": "huggingface/safetensors/.github/workflows/python-release.yml",
+      "repository": "safetensors/safetensors",
+      "signer_repository": "safetensors/safetensors",
+      "signer_workflow": "safetensors/safetensors/.github/workflows/python-release.yml",
       "source_ref": "refs/tags/v0.8.0",
       "predicate_type": "https://slsa.dev/provenance/v1",
       "policy_status": "approved",
-      "policy_evidence": "https://github.com/huggingface/safetensors/blob/v0.8.0/RELEASE.md"
+      "policy_evidence": "https://github.com/safetensors/safetensors/blob/v0.8.0/RELEASE.md"
     }
   }
 }
