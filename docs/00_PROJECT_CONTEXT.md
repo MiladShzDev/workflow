@@ -826,3 +826,7 @@ Added `backend/agent/inference/diffusers_offline_bundle_candidate.py` and focuse
 ## 2026-12-01 — Diffusers Batch 3 offline candidate identity validation
 
 The transferred-bundle verifier and offline-specific Runtime candidate identity now have focused developer-local validation: 9 tests passed with 2 warnings; targeted Ruff passed after the import-order correction; compileall and diff-check completed without reported diagnostics. This PASS is limited to the read-only verifier/candidate identity slice. The candidate remains non-installable, publisher identity is unverified, and no package execution, installation, Registry publication, Runtime activation or MPS inference is claimed. Managed installer work remains blocked on a supported macOS isolation boundary.
+
+## 2026-12-01 — Diffusers Batch 3 macOS isolation primitive (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a dedicated macOS Seatbelt runner for offline package execution. It denies network access, restricts writes to private staging, bounds filesystem reads, and fails closed unless a sandboxed system-binary preflight succeeds. Focused regression tests cover profile policy and preflight failure before payload launch. This primitive is not yet integrated with the Managed Runtime installer; offline bundle installation, Registry publication and Runtime activation remain unavailable. Local pytest/Ruff/compileall/diff-check are pending. The previously observed host sandbox SIGABRT remains unresolved.
