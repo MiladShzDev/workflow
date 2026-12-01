@@ -249,23 +249,33 @@ class TaskRunner:
             return {"success": False, "status": "feedback_event_ledger_unavailable"}
 
         feedback_event = None
-        for event in reversed(session_events):
-            payload = event.get("payload")
-            if not isinstance(payload, dict) or payload.get("operation_id") != operation_id:
-                continue
-            if (
-                event.get("event_type") in {"OperationVerified", "Reconciled"}
-                and isinstance(payload.get("feedback"), dict)
-            ):
-                feedback_event = event
-                break
-            if (
-                event.get("event_type") == "ApprovalDecided"
-                and payload.get("decision") == "rejected"
-                and isinstance(payload.get("feedback"), dict)
-            ):
-                feedback_event = event
-                break
+        try:
+            for event in reversed(session_events):
+                payload = event.get("payload")
+                if not isinstance(payload, dict) or payload.get("operation_id") != operation_id:
+                    continue
+                if (
+                    event.get("event_type") in {"OperationVerified", "Reconciled"}
+                    and isinstance(payload.get("feedback"), dict)
+                ):
+                    feedback_event = event
+                    break
+                if (
+                    event.get("event_type") == "ApprovalDecided"
+                    and payload.get("decision") == "rejected"
+                    and isinstance(payload.get("feedback"), dict)
+                ):
+                    feedback_event = event
+                    break
+        except Exception as exc:  # noqa: BLE001 - isolate unreadable durable event entries.
+            # A dict-shaped event or payload can still fail during field access.
+            # Treat it as an unavailable proof ledger and never claim feedback.
+            self._logger.error(
+                "COMPUTER_USE_FEEDBACK_EVENT_LEDGER_ENTRY_READ_FAILED request_id=%s error_type=%s",
+                request_id,
+                type(exc).__name__,
+            )
+            return {"success": False, "status": "feedback_event_ledger_unavailable"}
         if feedback_event is None:
             return {"success": False, "status": "resolved_feedback_event_not_found"}
 
