@@ -390,3 +390,8 @@ python scripts/evaluate_diffusers_security_review.py \
 ```
 
 Local pytest, Ruff, compileall and diff-check have NOT been run on this implementation. Do not treat source commits or GitHub Actions as local validation evidence. The actual 49-wheel structural review has not yet been run. Commits: source `f0b80bddb0383b60751f7f45f348c7b113f02112`; regression `94ced6b332de42c8e758c7d61bf2ef57a294f34b`; policy `3f8799b276d06ca04d39f5f615a89026fb665693`; hardening/scope corrections `543d56eb78a5ed628859ce9886be0ee65fbec506`, `85940bca3e8128b4904462f514f6a0688ba0166d`.
+
+
+## 2026-12-01 — Offline validator CLI diagnostic visibility
+
+The developer reran the disposable offline install validator after the subprocess-output capture remediation. The CLI still printed only `offline_install_command_failed`, despite the validator constructing a bounded, path- and URL-redacted diagnostic. Root cause: the CLI's final exception filter accepted only a bare error token and discarded the optional diagnostic suffix. The CLI now preserves a bounded suffix only for `DiffusersOfflineInstallValidationError`; unexpected exception types remain generic. A regression test asserts the sanitized diagnostic reaches stderr. Focused test/Ruff/compileall/diff-check and the real wheelhouse validation must be rerun. No install PASS is claimed.
