@@ -2,7 +2,7 @@
 
 The current Backend no longer emits semantic_admission for generic user requests and no longer sends chat/question labels from ProviderBridge.respond. Generic requests are submitted once with the shared output-only prompt contract and the normal execution transport lifecycle. The legacy semantic extraction/fresh-conversation helpers documented below are historical compatibility code and are not the active generic request path. Explicit project planning remains a separate internal planning interaction.
 
-The bridge now has a typed image-output slice for explicit image-generation prompts on the five eligible Providers. It captures image bytes from the fresh request-correlated assistant node and sends them through the authenticated local Chat Asset API; the Bridge response carries opaque asset IDs, never Base64. This source path is not yet locally validated or accepted by live WebView E2E.
+The bridge now has a typed image-output slice for explicit image-generation prompts on the four image-generation-capable Providers (ChatGPT, Gemini, Copilot and Perplexity; Claude excluded). It captures image bytes from the fresh request-correlated assistant node and sends them through the authenticated local Chat Asset API; the Bridge response carries opaque asset IDs, never Base64. This source path is not yet locally validated or accepted by live WebView E2E.
 
 ---
 
