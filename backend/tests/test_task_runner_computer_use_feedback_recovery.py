@@ -482,6 +482,31 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
+    async def test_terminalization_adapter_exception_fails_closed(self):
+        self._expired_feedback_context()
+        self.request_manager.terminalize_computer_use_feedback.side_effect = RuntimeError(
+            "private terminalization adapter detail",
+        )
+
+        with self.assertLogs("agent.task_runner", level="ERROR") as captured:
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id,
+                self.operation_id,
+            )
+
+        self.assertEqual(
+            result,
+            {"success": False, "status": "feedback_terminalization_rejected"},
+        )
+        output = "\\\\n".join(captured.output)
+        self.assertIn("COMPUTER_USE_FEEDBACK_TERMINALIZATION_FAILED", output)
+        self.assertIn(self.request_id, output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private terminalization adapter detail", output)
+        self.request_manager.terminalize_computer_use_feedback.assert_called_once()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
     async def test_terminalizes_idle_request_when_feedback_deadline_elapsed(self):
         self._expired_feedback_context()
 
