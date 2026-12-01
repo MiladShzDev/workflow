@@ -1,3 +1,11 @@
+### CU-E clarification — sanitize Worker task-registration failure details (2026-12-01)
+
+If RequestWorker cannot create/register the local continuation task before crossing the queue-acceptance boundary, it MUST fail the Request with a stable generic reason and MUST NOT persist the exception message or traceback in the Request response. Diagnostics MUST contain only Request ID and exception type. This sanitization applies to the pre-queued CU-E feedback path; ordinary Request submission semantics are unchanged. If task registration may already have succeeded, the existing uncertain-outcome rule still applies: preserve the durable feedback claim and do not report a definite refusal.
+
+Regression source: `backend/tests/test_request_worker.py`. Tests/static validation NOT RUN by explicit user instruction.
+
+---
+
 ### CU-E clarification — running feedback claims remain interrupted across restart (2026-12-01)
 
 The specialized restart classification for a structurally valid durable feedback claim applies when the interrupted parent Request is either `queued` or `running`. The feedback claim remains in `computer_use_feedback_state=queued` after Worker admission; therefore a process interruption after the Worker begins and the Request transitions to `running` is still a feedback-dispatch interruption. Recovery MUST fail the Request with reason `computer_use_feedback_dispatch_interrupted`, preserve the Operation ID and digest, and MUST NOT replay the continuation. Malformed or incomplete claims retain generic restart classification.
