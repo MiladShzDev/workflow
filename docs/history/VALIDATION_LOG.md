@@ -1,3 +1,9 @@
+## 2026-12-01 — Diffusers validator Ruff boundary correction
+
+Developer evidence on main before this correction: focused pytest 9 passed with one AnyIO/Pytest deprecation warning; Ruff reported one BLE001 issue at the CLI exception boundary. The boundary intentionally catches unexpected exceptions so the CLI can emit sanitized, bounded diagnostics instead of an unhandled traceback. Added a narrow BLE001 suppression with an explanatory comment. Retest with Ruff, compileall, git diff --check and the actual wheelhouse command is pending. No offline installation PASS is claimed.
+
+---
+
 ## 2026-12-01 — Diffusers offline validator diagnostic follow-up (VALIDATION PENDING)
 
 Developer-local evidence on the current main revision before this correction:
