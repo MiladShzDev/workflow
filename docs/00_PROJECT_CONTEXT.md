@@ -818,3 +818,7 @@ The read-only transferred-archive verifier now has developer-reported focused va
 ## Diffusers offline candidate slice — validation pending
 
 Added `backend/agent/inference/diffusers_offline_bundle_candidate.py` and focused tests. Candidate identity is derived from a `VerifiedDiffusersOfflineBundle` and the archive is re-verified before identity construction. It binds the exact archive digest/size, bundle fingerprint and sorted wheel identities; source kind is explicitly `offline_bundle`, separate from the PyPI candidate. This is candidate metadata only: no install, package execution, Registry publication or Runtime activation. Developer-local pytest, Ruff, compileall and diff-check have not yet been reported; no PASS is claimed.
+
+## 2026-12-01 — Diffusers Batch 3 offline candidate identity validation
+
+The transferred-bundle verifier and offline-specific Runtime candidate identity now have focused developer-local validation: 9 tests passed with 2 warnings; targeted Ruff passed after the import-order correction; compileall and diff-check completed without reported diagnostics. This PASS is limited to the read-only verifier/candidate identity slice. The candidate remains non-installable, publisher identity is unverified, and no package execution, installation, Registry publication, Runtime activation or MPS inference is claimed. Managed installer work remains blocked on a supported macOS isolation boundary.
