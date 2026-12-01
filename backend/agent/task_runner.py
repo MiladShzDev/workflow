@@ -712,15 +712,23 @@ class TaskRunner:
         for state in request_snapshots:
             if not isinstance(state, dict):
                 continue
-            request_id = state.get("request_id")
-            if (
-                not isinstance(request_id, str)
-                or not request_id.strip()
-                or state.get("computer_use_enabled") is not True
-            ):
-                continue
-            recovered["scanned"] += 1
+            request_id = "unavailable"
             try:
+                # Candidate extraction belongs inside the same isolation boundary
+                # as its Session/ledger work. A dict subclass or corrupted
+                # snapshot can raise from get() before a Request ID is available;
+                # that must reject only this candidate, not abort the sweep.
+                candidate_request_id = state.get("request_id")
+                if (
+                    not isinstance(candidate_request_id, str)
+                    or not candidate_request_id.strip()
+                ):
+                    continue
+                request_id = candidate_request_id
+                if state.get("computer_use_enabled") is not True:
+                    continue
+                recovered["scanned"] += 1
+
                 session = store.find_by_request(request_id)
                 if not isinstance(session, dict):
                     recovered["rejected"] += 1
