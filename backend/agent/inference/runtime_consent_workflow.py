@@ -33,7 +33,7 @@ class RuntimeConsentWorkflowError(RuntimeError):
 
 @dataclass(frozen=True, slots=True)
 class RuntimeConsentIdentity:
-    """Exact consent identity for either signed-manifest or direct-upstream candidates."""
+    """Exact source-specific identity for a candidate approved for Runtime installation."""
 
     manifest_sequence: int | None
     manifest_sha256: str | None
