@@ -504,6 +504,18 @@ class RuntimeConsentIdentity:
                 "version": self.version,
                 "target": list(self.target),
             }
+        if self.source_kind == "offline_bundle":
+            return {
+                "source_kind": self.source_kind,
+                "python_version": self.python_version,
+                "bundle_fingerprint": self.bundle_fingerprint,
+                "archive_sha256": self.archive_sha256,
+                "archive_size_bytes": self.archive_size_bytes,
+                "candidate_fingerprint": self.candidate_fingerprint,
+                "runtime_id": self.runtime_id,
+                "version": self.version,
+                "target": list(self.target),
+            }
         return {
             "source_kind": self.source_kind,
             "upstream_source": self.upstream_source,
