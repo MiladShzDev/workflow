@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E terminal Session guard adapter-failure hardening (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner's Request-locked feedback terminalization guard now catches every ordinary exception raised while re-reading and validating the exact Session snapshot. It emits only Request ID and exception type and returns a false guard result; Request terminalization and Operation-scope release do not occur when the durable Session cannot be revalidated. Regression source covers an unexpected adapter RuntimeError and confirms exception-detail suppression and no Worker submission.
+
+Commits: source `5d44d97c8666d9a607d3fd87616fca349d642c49`; regression `74ee41887b7ed11108509b3ff47bd1e03afd819d`. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E initial Session snapshot lookup fail-closed (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner.resume_computer_use_feedback now catches every ordinary exception from the initial SessionStore.find_by_request read, emits only Request ID and exception type, and returns feedback_session_unavailable. It performs no event-ledger read, scope release, Request terminalization, feedback claim or Worker/Provider dispatch after lookup failure. Regression source verifies metadata-only diagnostics and no downstream side effects.
