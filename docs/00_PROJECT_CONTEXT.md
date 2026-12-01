@@ -14,7 +14,7 @@ Provider capability evidence and official references: docs/protocols/PROVIDER_CA
 
 Important limitation: the generic WebView bridge is still text-oriented. Prompting a Provider for an image does not yet deliver a binary image artifact into MYAGENT; typed media capture/transfer/rendering and live E2E remain open.
 
-Backend tests, Ruff, formatting, compileall and live WebView E2E were NOT RUN. No PASS is claimed. Latest source commit: b52227ae3ad68706dc20ae9447496157e8133ee7. Validation details: docs/history/VALIDATION_LOG.md.
+Backend tests, Ruff, formatting, compileall and live WebView E2E were NOT RUN. No PASS is claimed. Latest source commit: 6ea29b881b61604fd934675207a38b1807117e7e. Validation details: docs/history/VALIDATION_LOG.md.
 
 ---
 ## 2026-12-01 — ADR-080 CU-E terminal cleanup snapshot isolation and live-state revalidation (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
