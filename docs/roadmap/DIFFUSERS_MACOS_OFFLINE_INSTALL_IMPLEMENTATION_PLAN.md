@@ -191,3 +191,8 @@ Regression coverage was added for candidate drift, sandbox preflight refusal bef
 ### Batch 3 managed installer — local validation and isolation gate result
 
 Developer-reported local validation: 76 focused pytest tests passed (15 subtests; two warnings), targeted Ruff passed, compileall and diff-check completed cleanly. The actual target-host Seatbelt preflight failed with `diffusers_offline_isolation_preflight_failed`. This closes focused source/test validation only; it does not close the installation gate. Do not invoke package-controlled commands outside the deny-network sandbox. Installation and Runtime publication/activation remain blocked pending a working, validated isolation boundary.
+
+
+## Batch 3 status update — 2026-12-01
+
+**Source/test validation: PASS.** Developer-reported local focused suite: 77 passed, 2 warnings, 15 subtests; targeted Ruff passed; targeted compileall and `git diff --check` passed. The real macOS Seatbelt preflight remains **BLOCKED** with return code `-6` / `SIGABRT`. Consequently, managed offline installation, package execution, Registry publication/activation and MPS inference have not been demonstrated. Continue only with a supported isolation mechanism that preserves deny-by-default and network denial; do not add an unsandboxed fallback.
