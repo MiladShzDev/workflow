@@ -315,6 +315,9 @@ void main() {
       'probe_stop_visible': false,
       'probe_send_enabled': true,
       'probe_node_connected': true,
+      'capture_probe_identity_matches': true,
+      'capture_source_node_matches_probe': true,
+      'capture_source_node_connected': true,
       'probe_completed_at': 1730000000000,
       'images': [
         {'media_type': 'image/png', 'length': 12},
@@ -374,6 +377,9 @@ void main() {
       {'probe_stop_visible': null},
       {'probe_send_enabled': false},
       {'probe_node_connected': false},
+      {'capture_probe_identity_matches': false},
+      {'capture_source_node_matches_probe': false},
+      {'capture_source_node_connected': false},
       {'probe_completed_at': 0},
     ]) {
       expect(
