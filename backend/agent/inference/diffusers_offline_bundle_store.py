@@ -23,8 +23,8 @@ _MAX_ARCHIVE_BYTES = MAX_OFFLINE_BUNDLE_TOTAL_BYTES + 16 * 1024 * 1024
 _MAX_STORED_BUNDLES = 4
 _MAX_STORED_BYTES = 2 * 1024**3
 _MAX_STORE_ENTRIES = 8
-_STORED_NAME = re.compile(r"^[0-9a-f]{64}\\.zip$")
-_TEMP_NAME = re.compile(r"^\\.import-[0-9a-f]{32}\\.tmp$")
+_STORED_NAME = re.compile(r"^[0-9a-f]{64}\.zip$")
+_TEMP_NAME = re.compile(r"^\.import-[0-9a-f]{32}\.tmp$")
 _STORE_LOCK = threading.RLock()
 
 
