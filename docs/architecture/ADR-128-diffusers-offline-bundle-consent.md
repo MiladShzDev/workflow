@@ -40,7 +40,7 @@ The local path exception is deliberately narrow: it applies only to explicit imp
 ## Implementation anchors
 
 - Private store: 72cf2d7567e63ad624bae4aec0ed013238e99f41
-- Consent workflow: 406979015c316c065d81f131670f15602d9dd94a and 7378e613667f65335740d8ad4e362c8dc9e6036e
+- Consent workflow: 406979015c316c065d81f131670f15602d9dd94a, 7378e613667f65335740d8ad4e362c8dc9e6036e and 9fe67c350c5c562d456e8492fcf1b125fa87ee04
 - Provider: 0a6910f2396b8bd04fffbe66bed47886be99cf1a
 - API: f261193a8641fdaa6c05eb325ca76dd0f7915bf3
-- Regression suites: 1bdd38941ced058a9e5e1a8e340952030ab59c0d, 3465430dc015b6e66fa8b248b3c537042086d815, 210e9e94ddcdec057d4e5a620dcdddf0f9a28843, 7fe1509b8e8454f50c3becd5ecd5ef0cabdb3f03
+- Regression suites: 1bdd38941ced058a9e5e1a8e340952030ab59c0d, 99b83e6d31f72f1e257aafd50d48ed12a5e039cd, 07a9c384fb8e3a5ea4f1a14a1b30ff727d3def3b and 7fe1509b8e8454f50c3becd5ecd5ef0cabdb3f03
