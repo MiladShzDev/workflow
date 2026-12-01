@@ -533,7 +533,7 @@ class ExecutionEngine:
             and bool(getattr(intent, "operations", []))
             and (
                 not isinstance(metadata, dict)
-                or metadata.get("intent_resolution") in {None, "natural_language", "local_llm", "provider_nlu"}
+                or metadata.get("intent_resolution") in {None, "natural_language", "local_llm", "local_literal"}
             )
         )
 
