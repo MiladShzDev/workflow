@@ -1,3 +1,8 @@
+## 2026-12-01 — ADR-080 CU-E final Session guard at Worker registration (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+RequestWorker now runs a read-only exact Session guard under the same Request admission lock used to register the feedback continuation Task. The guard checks Session ID/revision/status, cancellation and active-operation state, Request/Session binding and deadlines. Rejection prevents task creation, preserves the durable claim and fails the parent Request closed. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL. See docs/00_PROJECT_CONTEXT.md, ADR-080, docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/history/VALIDATION_LOG.md.
+---
+
 ## 2026-12-01 — ADR-080 CU-E Session revision compare-and-claim fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner now re-reads the owning Session under the Request admission lock immediately before Operation-scope release and feedback-claim persistence. Session ID/revision/status, cancellation state and active-operation fields must still match the snapshot whose durable feedback was validated. Stale Session state fails closed before claim or Provider submission. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL. See docs/00_PROJECT_CONTEXT.md, ADR-080, docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/history/VALIDATION_LOG.md.
