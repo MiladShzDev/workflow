@@ -334,7 +334,15 @@ class RequestStateManager:
                     and len(state["computer_use_feedback_digest"]) == 64
                     and all(char in "0123456789abcdef" for char in state["computer_use_feedback_digest"])
                 )
-                updated_state = deepcopy(state)
+                try:
+                    updated_state = deepcopy(state)
+                except Exception as exc:  # noqa: BLE001 - isolate live recovery candidates.
+                    self._logger.error(
+                        "REQUEST_RECOVERY_LIVE_SNAPSHOT_COPY_FAILED request_id=%s error_type=%s",
+                        request_id,
+                        type(exc).__name__,
+                    )
+                    continue
                 updated_state["response"] = {
                     "success": False,
                     "status": "failed",
@@ -445,7 +453,17 @@ class RequestStateManager:
                 # state before its adapter raised. Without positive evidence
                 # either way, do not downgrade this Request to interrupted.
                 return None
-            updated_state = deepcopy(state)
+            try:
+                updated_state = deepcopy(state)
+            except Exception as exc:  # noqa: BLE001 - isolate live completion recovery candidates.
+                self._logger.error(
+                    "COMPUTER_USE_TASK_COMPLETION_RECOVERY_SNAPSHOT_FAILED request_id=%s error_type=%s",
+                    request_id,
+                    type(exc).__name__,
+                )
+                # The durable Request remains unchanged; do not turn an
+                # unreadable completion candidate into an interrupted failure.
+                return None
             updated_state["response"] = {
                 "success": True,
                 "status": "completed",
