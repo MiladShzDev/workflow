@@ -11,6 +11,7 @@ from agent.computer_use.session_domain import (
     utc_now,
 )
 from agent.computer_use.session_lifecycle import (
+    _has_durable_terminal_operation_event,
     reconcile_terminal_operation_session,
     reconcile_terminal_request_session,
 )
@@ -212,6 +213,59 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
         self.assertEqual(events[-1]["event_type"], "SessionRejected")
         self.assertEqual(events[-2]["event_type"], "Reconciled")
         self.assertNotIn("feedback", events[-2]["payload"])
+
+    def test_operation_reconciliation_rejects_custom_request_and_operation_snapshots(self):
+        class UntrustedDict(dict):
+            def get(self, key, default=None):
+                raise AssertionError("custom snapshot accessor executed")
+
+        executing = self._make_executing()
+        state = self._request_state("awaiting_computer_use")
+        operation = {
+            "operation_id": executing["active_operation_id"],
+            "request_id": self.request_id,
+            "conversation_id": "c" * 32,
+            "provider_id": "provider-local",
+            "model_id": "model-local",
+            "status": "succeeded",
+            "terminal_verification": {"verified": True},
+        }
+
+        with self.assertRaises(ValueError):
+            reconcile_terminal_operation_session(
+                self.store,
+                UntrustedDict(state),
+                operation,
+            )
+        with self.assertRaises(ValueError):
+            reconcile_terminal_operation_session(
+                self.store,
+                state,
+                UntrustedDict(operation),
+            )
+
+        unchanged = self.store.get(self.session["session_id"])
+        self.assertEqual(unchanged["status"], SessionStatus.EXECUTING.value)
+        self.assertEqual(unchanged["active_operation_id"], executing["active_operation_id"])
+
+    def test_terminal_operation_reconciliation_ledger_rejects_untrusted_entries(self):
+        class EqualityBomb:
+            def __eq__(self, _other):
+                raise AssertionError("untrusted event identity comparison executed")
+
+        malformed_ledgers = (
+            [{"event_type": "OperationVerified", "payload": {
+                "operation_id": "2" * 32,
+            }}, {"event_type": "Reconciled", "payload": {
+                "operation_id": EqualityBomb(),
+            }}],
+            [{"event_type": "Reconciled", "payload": {}}],
+            [object()],
+        )
+        for ledger in malformed_ledgers:
+            with self.subTest(ledger_type=type(ledger).__name__):
+                with self.assertRaises(SessionConflict):
+                    _has_durable_terminal_operation_event(ledger, "2" * 32)
 
     def test_completed_request_without_completion_evidence_fails_session_closed(self):
         result = reconcile_terminal_request_session(
