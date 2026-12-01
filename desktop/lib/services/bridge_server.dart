@@ -49,7 +49,7 @@ class BridgeServer {
 
         // Enforce the interaction contract at the HTTP boundary as well as
         // inside WebViewBridgeService, before any provider/controller work.
-        if (!WebViewBridgeService.isSupportedInteractionKind(interactionKind)) {
+        if (!WebViewBridgeService.isSupportedInteractionKindForProvider(provider, interactionKind)) {
           return _badRequest('unsupported_interaction_kind');
         }
 
