@@ -4522,3 +4522,9 @@ Validation has not been run after this addition. The prior 77-test PASS predates
 Added `test_cancellation_before_preflight_cleans_staging_and_preserves_active_runtime` in `backend/tests/test_diffusers_offline_runtime_installer.py`. It seeds an existing active offline-bundle Runtime, cancels at the first staging checkpoint, and asserts that sandbox preflight/payload process launch do not occur, the Registry remains unchanged, and owned staging is cleaned. Commit: `224e6440e2b0b933e6d907d4e4d693ba125d16ee`.
 
 Validation has not been run after this addition. The prior 77-test PASS predates this regression. macOS Seatbelt preflight remains blocked with SIGABRT (-6); real install and package execution remain blocked. Do not bypass network denial or use an unsandboxed fallback.
+## 2026-12-01 — CPC-001 Batch 4 implementation complete; Batch 5 active
+
+Batch 4 source implementation is complete. Developer-reported focused local validation: Flutter Desktop two-file suite **57 passed**; Backend Provider output ingress + Chat asset API **28 passed** with one non-failing AnyIO/PytestRemovedIn10Warning; targeted Ruff and compileall passed. Live Provider/WebView E2E and actual generated-image delivery into the same Chat conversation are deliberately deferred to Batch 5 per the agreed execution sequence, not treated as Batch 4 implementation blockers. Batch 5 is now ACTIVE for final cloud integration acceptance, local non-regression suites, evidence consolidation and CPC-001 closure. Full command evidence is in `docs/history/VALIDATION_LOG.md`; scope is in `docs/protocols/CLOUD_PROVIDER_COMPLETION_CONTRACT.md`.
+
+---
+
