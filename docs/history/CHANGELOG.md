@@ -1,3 +1,14 @@
+## 2026-12-01 — ADR-080 CU-E feedback-claim identity and Worker admission hardening
+
+- Enforced exact built-in string types for Request ID, Operation ID and feedback digest across the atomic durable claim transition and Worker dispatch-admission fence.
+- Validated stored Request/claim identity fields before equality, preventing arbitrary objects and string subclasses from executing custom comparison behavior.
+- Rejected string-subclass identifiers at the pre-queued RequestWorker API boundary before task lookup or registration.
+- Added focused regression source for corrupted stored fields and string-subclass inputs.
+- Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+- Source commits: `6c7e1f7cffc68df47dcf2a8b4549293ebba69c93`, `99a662132bbeea31341d0b96ddf72132887f1706`; regression commits: `4558a86a290c839b7099dd45dc316a11cd81a8eb`, `84b47a63962b1026076d250fd2748afb4cd2c455`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E terminal identity comparison hardening
 
 - Require exact built-in string Request identities during startup terminal reconciliation and in-process terminal cleanup retry.
