@@ -1,3 +1,13 @@
+## ADR-080 amendment — metadata-only diagnostics at feedback API boundaries
+
+**Decision:** API wrappers around TaskRunner's CU-E feedback dispatch MUST NOT use exception logging that emits traceback or exception text. They MUST log only Request ID, Operation ID and exception type while preserving the bounded error response.
+
+**Context:** TaskRunner already preserves ambiguous queue acceptance and logs metadata only, but the approval-rejection and terminal Operation API wrappers caught the re-raised exception with logger.exception(), reintroducing exception text and traceback at the outer boundary.
+
+**Consequences:** Both feedback API wrappers now use metadata-only error logging. The original exception type remains available in the returned error metadata; exception content and traceback are not emitted.
+**Status:** Source committed; tests/static validation NOT RUN by explicit request.
+---
+
 ## ADR-080 amendment — defer Request Operation-scope release until feedback claim commit
 
 **Decision:** When terminal Operation finalization or explicit ApprovalDecided(rejected) produces a durable feedback event for a live Task-level Request, the Request Operation scope MUST remain bound until TaskRunner atomically releases that scope and persists the exact digest-bound feedback-dispatch claim in one Request-store save. API routes and terminal-verification helpers MUST NOT pre-release the Request scope for that feedback path. Terminal, cancelled, expired-without-feedback, and otherwise non-resumable Requests retain their existing terminal cleanup behavior.
