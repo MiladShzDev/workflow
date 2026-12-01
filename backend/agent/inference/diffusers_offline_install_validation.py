@@ -291,6 +291,21 @@ def _installed_tree_size(root: Path) -> tuple[int, int]:
     return total, entries
 
 
+def _subprocess_exit_detail(*, stage: str, executable: str, return_code: int, output: str) -> str:
+    parts = [f"stage={stage}", f"executable={executable}", f"exit_status={return_code}"]
+    if return_code < 0:
+        try:
+            parts.append(f"signal={signal.Signals(-return_code).name}")
+        except ValueError:
+            parts.append(f"signal_number={-return_code}")
+    normalized_output = " ".join(output.split())[-1200:]
+    if normalized_output:
+        parts.append(f"output={normalized_output}")
+    else:
+        parts.append("output=<empty>")
+    return "; ".join(parts)
+
+
 class DiffusersOfflineInstallValidator:
     """Install exact audited wheels in a disposable, network-denied venv."""
 
@@ -311,6 +326,7 @@ class DiffusersOfflineInstallValidator:
         self,
         command: list[str],
         *,
+        stage: str,
         temporary_root: Path,
         environment: dict[str, str],
         timeout_seconds: int,
@@ -354,11 +370,12 @@ class DiffusersOfflineInstallValidator:
             detail = detail.replace(str(Path.home()), "<home>")
             detail = re.sub(r"https?://[^\s]+", "<redacted-url>", detail)
             detail = " ".join(detail.split())[-2000:]
-            if not detail:
-                detail = (
-                    "sandboxed subprocess exited with status "
-                    f"{return_code} and produced no diagnostic output"
-                )
+            detail = _subprocess_exit_detail(
+                stage=stage,
+                executable=Path(command[0]).name,
+                return_code=return_code,
+                output=detail,
+            )
             raise DiffusersOfflineInstallValidationError(
                 f"offline_install_command_failed: {detail}"
             )
@@ -413,20 +430,32 @@ class DiffusersOfflineInstallValidator:
                 "PYTHONNOUSERSITE": "1",
                 "PYTHONPATH": "",
                 "LC_ALL": "C",
+                "PYTHONFAULTHANDLER": "1",
+                "PYTHONUNBUFFERED": "1",
             }
             self._run(
-                [
-                    str(python_path), "-I", "-m", "pip", "install",
-                    "--no-index", "--no-deps", "--only-binary=:all:",
-                    "--no-cache-dir", "--disable-pip-version-check", "--no-input",
-                    *[str(path) for path in sorted(wheel_paths)],
-                ],
+                [str(python_path), "-I", "-m", "pip", "--version"],
+                stage="sandbox_python_pip_preflight",
                 temporary_root=temporary_root,
                 environment=environment,
-                timeout_seconds=900,
+                timeout_seconds=60,
             )
+            for wheel_path in sorted(wheel_paths):
+                self._run(
+                    [
+                        str(python_path), "-I", "-m", "pip", "install",
+                        "--no-index", "--no-deps", "--only-binary=:all:",
+                        "--no-cache-dir", "--disable-pip-version-check", "--no-input",
+                        str(wheel_path),
+                    ],
+                    stage=f"wheel_install:{wheel_path.name}",
+                    temporary_root=temporary_root,
+                    environment=environment,
+                    timeout_seconds=240,
+                )
             self._run(
                 [str(python_path), "-I", "-m", "pip", "check"],
+                stage="pip_check",
                 temporary_root=temporary_root,
                 environment=environment,
                 timeout_seconds=120,
@@ -446,6 +475,7 @@ class DiffusersOfflineInstallValidator:
             )
             self._run(
                 [str(python_path), "-I", "-c", probe],
+                stage="runtime_import_mps_probe",
                 temporary_root=temporary_root,
                 environment=environment,
                 timeout_seconds=240,
@@ -459,6 +489,7 @@ class DiffusersOfflineInstallValidator:
             )
             self._run(
                 [str(python_path), "-I", "-c", export_probe, str(video_path)],
+                stage="synthetic_video_export",
                 temporary_root=temporary_root,
                 environment=environment,
                 timeout_seconds=240,
