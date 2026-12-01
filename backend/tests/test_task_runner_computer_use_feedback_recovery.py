@@ -757,6 +757,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         )
         self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.return_value = True
         self.session_store.find_by_request.return_value = session
+        self.session_store.get.return_value = session
         self.session_store.list_events.return_value = [{
             "event_type": "OperationVerified",
             "payload": {
