@@ -590,6 +590,36 @@ class ComputerUseOperationApiTests(unittest.TestCase):
                     self.operation_id,
                 ))
 
+    def test_rejection_retry_requires_session_to_match_caller_request_id(self):
+        request_state = {
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "computer_use_enabled": True,
+            "provider": "provider-api",
+            "computer_use_provider_id": "provider-api",
+            "computer_use_model_id": "gpt-4o-mini",
+            "computer_use_provider_fingerprint": "2" * 64,
+        }
+        session = {
+            "session_id": "1" * 32,
+            "request_id": "another-request",
+            "conversation_id": self.conversation_id,
+            "provider_id": "provider-api",
+            "model_id": "gpt-4o-mini",
+            "provider_fingerprint": "2" * 64,
+        }
+        store = Mock()
+        store.find_by_request.return_value = session
+
+        self.assertFalse(approval_api._has_durable_approval_rejection_event(
+            store,
+            request_state,
+            self.request_id,
+            self.operation_id,
+        ))
+        store.find_by_request.assert_called_once_with(self.request_id)
+        store.list_events.assert_not_called()
+
     def test_approval_stops_when_operation_cannot_be_bound_to_request(self):
         operation = {
             "operation_id": self.operation_id,
