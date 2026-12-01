@@ -5248,3 +5248,11 @@ Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
 - Added regression coverage for string-subclass inputs and comparison-raising stored values; invalid claims cannot trigger a Request-store write.
 - Source: `5ec77784da0786d142c0315a00d29193f07c3845`; regression: `3cc72a7bde561e1535a906f1f9e823a070f63e12`.
 - Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E standalone feedback-claim preparation identity fence
+
+- Hardened the retained compatibility feedback-claim preparation helper to require exact built-in string inputs and type-check stored Request/Operation/claim identities before equality.
+- Added regression coverage for string-subclass inputs and comparison-raising stored values; malformed claims cannot trigger a Request-store write.
+- Source: `b8f1d643bafb81b9c70a97e2add0ea058e9099d4`; regression: `1b09016f6eed4abeb97445d98ed611fd9a235139`.
+- Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
