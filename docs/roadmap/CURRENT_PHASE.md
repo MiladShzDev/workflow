@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E terminal Operation proof and feedback handoff release fences (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Operation terminal verification now requires exact request/Operation/Request/Session snapshots and type-fenced Action Ledger, evidence metadata and post-claim envelope fields before comparisons or verifier continuation. The live feedback handoff release guard now preserves the Request Operation scope when Session/event-ledger proof is missing, malformed or unreadable; it no longer falls through to generic scope release. Regression source added. No tests or static checks were run; CU-E remains PARTIAL.
+
+Source commits: d8eccc4f2e3b720fa7309383124248beea5998cb, 2f6b5c0cb8d4a48514d90f19bcbe197401612dd4, 8d5bd3c5c25aee1a80d05cd77ef5f7e5ad2a618b, a1667bcdc31a993f847d0dad3eb8f3617eb988a0.
+Regression commit: 6ced02e96ed5bb26eef0751677032d756fb15e43.
+
+---
 ## 2026-12-01 — ADR-080 CU-E Request snapshot and claim reread proof fences (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Startup Request snapshot enumeration now accepts only exact built-in dictionaries and rejects non-built-in status values before status comparison. The post-rejection durable feedback-claim reread now validates the exact Request container, Request identity, lifecycle status and optional claim fields before duplicate-dispatch classification. Invalid proof cannot invoke custom equality, submit Worker work or clear a claim. Regression source added. No tests or static checks were run; CU-E remains PARTIAL.
