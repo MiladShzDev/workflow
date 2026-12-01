@@ -891,14 +891,22 @@ class RequestStateManager:
         request_id: str,
         *,
         operation_id: str,
+        feedback_digest: str,
     ) -> bool:
-        """Release only an unqueued feedback claim after submission was refused."""
+        """Release only the exact unqueued feedback claim after submission was refused."""
+        if (
+            not isinstance(feedback_digest, str)
+            or len(feedback_digest) != 64
+            or any(char not in "0123456789abcdef" for char in feedback_digest)
+        ):
+            return False
         with self._computer_use_admission_lock:
             state = self.requests.get(request_id)
             if (
                 not isinstance(state, dict)
                 or state.get("status") != "queued"
                 or state.get("computer_use_feedback_operation_id") != operation_id
+                or state.get("computer_use_feedback_digest") != feedback_digest
                 or state.get("computer_use_feedback_state") != "queued"
             ):
                 return False
