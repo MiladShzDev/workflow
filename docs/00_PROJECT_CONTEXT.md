@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E startup recovery owner-binding fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner startup recovery now validates the immutable Request/Session identity before reading the Session event ledger. A mismatch or ordinary validation exception rejects only the current Request, logs metadata only, and performs no ledger read or feedback resume. The central resume path continues to independently validate ownership and feedback evidence. Regression source covers a mismatched Request ID and asserts no ledger access or resume.
+
+Source commit: 910706617bc034dfda80f7dd18721656af7e24f9; regression commit: 8afb4709b322a8f3d750b06e1ad91d7307ae4e43. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E terminal Session guard read failure (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 The Session re-read inside TaskRunner's Request-locked feedback terminalization guard now catches every ordinary adapter/storage exception, logs only Request ID and exception type, and rejects terminalization without releasing Operation scope or persisting a Request failure. Regression source covers a backend-specific RuntimeError and exception-detail suppression. Source commit: 5d44d97c8666d9a607d3fd87616fca349d642c49; regression commit: 74ee41887b7ed11108509b3ff47bd1e03afd819d. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
