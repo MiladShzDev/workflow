@@ -1,3 +1,9 @@
+## 2026-12-01 — CPC-001 Batch 5 evidence consolidation (ACTIVE; NOT CLOSED)
+
+Focused developer-reported validation now recorded: Desktop WebView bridge + Chat image-asset tests **57 passed**; Backend Provider output ingress + Chat asset API tests **28 passed, 1 non-blocking AnyIO warning**; targeted Ruff and compileall passed. These are focused suites only. Full Backend/Desktop regression, local-model non-regression, five-Provider live WebView smoke, and actual image rendering in the same Chat conversation remain pending. CPC-001 stays ACTIVE; see `docs/protocols/CLOUD_PROVIDER_COMPLETION_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E feedback-claim identity fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 The atomic feedback-claim transition and Worker dispatch-admission fence now require exact built-in string Request/Operation/digest identities and type-check stored fields before equality. Pre-queued Worker submission rejects string subclasses before task lookup/registration. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL. Source: `6c7e1f7cffc68df47dcf2a8b4549293ebba69c93`, `99a662132bbeea31341d0b96ddf72132887f1706`; regressions: `4558a86a290c839b7099dd45dc316a11cd81a8eb`, `84b47a63962b1026076d250fd2748afb4cd2c455`.
