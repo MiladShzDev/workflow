@@ -204,6 +204,9 @@ class RuntimeRecord:
                 or self.publisher_digest_status != (
                     "verified" if self.publisher_sha256 is not None else "not_provided"
                 )
+                or any(value is not None for value in (
+                    self.bundle_fingerprint, self.bundle_sha256, self.bundle_size_bytes,
+                ))
             ):
                 raise ManagedRuntimeRegistryError("invalid_runtime_direct_upstream_release_provenance")
         else:
