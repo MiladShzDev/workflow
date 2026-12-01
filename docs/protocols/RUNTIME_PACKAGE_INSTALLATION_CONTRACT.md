@@ -358,3 +358,14 @@ Local execution of this new regression is pending. The earlier 77-test developer
 Added a managed-installer regression that starts from an existing active offline-bundle Runtime, cancels at the first staging checkpoint, and verifies: no sandbox preflight or payload subprocess is launched; the active Registry record is unchanged; and the owned staging directory is empty after failure. Test commit: `224e6440e2b0b933e6d907d4e4d693ba125d16ee`.
 
 Local execution of this new regression is pending. The earlier 77-test developer report does not cover it. The target-host Seatbelt preflight remains a hard blocker (`SIGABRT`, `-6`); no unsandboxed execution is permitted.
+
+
+## Diffusers offline bundle Consent integration — Batch 3
+
+The managed installer is now reachable through the existing Runtime Consent workflow using a dedicated offline_bundle source identity. The authenticated local review endpoint accepts a selected archive path and detached SHA-256; Backend copies the exact bytes into private digest-addressed app-state storage and verifies the source, archive member set, manifest, lock and wheel digests before review.
+
+The durable Consent identity binds bundle fingerprint, archive SHA-256/size, target, CPython 3.14 and candidate fingerprint. PyPI, signed Manifest and upstream-release identities reject offline bundle provenance fields. The provider reconstructs the current review from the stored archive at decision time, then re-verifies the archive and installed-version baseline immediately before consuming the one-time approval. A changed or missing archive cannot reuse the approval.
+
+After approval, the provider invokes the existing RuntimeManifestV2Installer.install_diffusers_offline_bundle method. The API validates the resulting inactive Registry record against the exact bundle provenance. Installation remains deny-network Seatbelt-only; no fallback is permitted. The review's approval_ready flag is separate from installable=false, and integrity-only verification does not imply publisher identity, signature or security approval.
+
+Local validation of the Consent/store/API changes is pending. The target-host Seatbelt preflight remains blocked with SIGABRT, so real installation and Runtime publication are not accepted. Desktop bundle selection remains Batch 4.
