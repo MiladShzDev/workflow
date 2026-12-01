@@ -133,7 +133,7 @@ class ChatAssetManager:
 
     def clear_request(
         self, request_id: str, conversation_id: str | None = None,
-        *, purpose: str | None = None,
+        *, purpose: str | None = None, capture_generation: int | None = None,
     ) -> int:
         """Release selected transient assets for one terminal request."""
         identities = (request_id,) if conversation_id is None else (request_id, conversation_id)
@@ -141,6 +141,13 @@ class ChatAssetManager:
             not isinstance(purpose, str) or purpose not in {"input", "generated"}
         ):
             raise ChatAssetError("invalid_asset_purpose")
+        if capture_generation is not None and (
+            isinstance(capture_generation, bool)
+            or not isinstance(capture_generation, int)
+            or capture_generation < 1
+            or purpose != "generated"
+        ):
+            raise ChatAssetError("invalid_capture_generation")
         if any(
             not isinstance(value, str) or not value.strip() or len(value) > 128
             for value in identities
@@ -153,6 +160,10 @@ class ChatAssetManager:
                 if item["metadata"]["request_id"] == request_id
                 and (conversation_id is None or item["metadata"]["conversation_id"] == conversation_id)
                 and (purpose is None or item["metadata"]["purpose"] == purpose)
+                and (
+                    capture_generation is None
+                    or item["metadata"].get("capture_generation") == capture_generation
+                )
             ]
             for asset_id in owned:
                 item = self._entries.pop(asset_id)
