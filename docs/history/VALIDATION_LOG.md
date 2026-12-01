@@ -832,3 +832,15 @@ The developer-reported focused Flutter test run completed successfully (`All tes
 **Static validation:** Ruff, formatter, compileall, type checks and all other static checks NOT RUN.
 **Operational validation:** Provider, Tool Dispatch, Computer Use, macOS/TCC and E2E NOT RUN.
 **Status:** NOT RUN — no PASS is claimed. ADR-080 CU-E remains PARTIAL.
+
+## 2026-12-01 — Diffusers Batch 3 read-only offline bundle verification (LOCAL VALIDATION PENDING)
+
+**Scope:** first bounded Batch 3 slice: verify a transferred release ZIP before any extraction or package-controlled execution.
+
+**Implementation:** Added `backend/agent/inference/diffusers_offline_bundle_verifier.py`. It requires the caller-supplied detached archive SHA-256, rejects unsafe archive paths/file types and excessive sizes, checks duplicate/unexpected/missing ZIP members and path traversal, parses the existing v1 manifest contract, verifies exact inventory, and streams lock/wheel bytes to verify declared sizes and SHA-256. ZIP CRC validation is included. The verifier returns an integrity-only result and always reports `installable=False`.
+
+**Regression source:** `backend/tests/test_diffusers_offline_bundle_verifier.py` covers successful read-only verification, archive digest mismatch, duplicate/unexpected members, tampered wheel bytes and malformed expected digest. Tests use a stub manifest parser for archive-boundary isolation; the existing contract suite separately owns manifest-schema semantics.
+
+**Validation:** NOT YET RUN locally. Run focused pytest, targeted Ruff, compileall and `git diff --check` on the developer Mac. No PASS is claimed. No archive extraction, pip, imports, venv creation, Runtime Registry publication, activation or inference was performed. The managed installation path remains security-blocked pending supported macOS process isolation.
+
+**Source commit:** `303ffa08414c85e905811fae84961d58edc7c39b`. **Test commit:** `193109c31dfa36e19f8b4c1d3731c03c0d95f9e6`.
