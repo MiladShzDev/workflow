@@ -606,3 +606,13 @@ Startup Request recovery now accepts only built-in Request mappings and exact bu
 Source: `backend/agent/core/request_state.py`; regression: `backend/tests/test_request_state_recovery.py`.
 Source commit: `070a1e1c564a7b9aef3e1bb7285c8e56c0c71ca3`; regression commit: `2cce58020086d7ad67fdb40ac7f46ff50f607b60`.
 Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+
+
+## 2026-12-01 — ADR-080 CU-E exact built-in snapshots at feedback-resume boundaries (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The central feedback-resume entry now rejects custom Request and initial Session dictionary subclasses before reading their fields or inspecting the Session event ledger. The final Worker Session re-read independently requires an exact built-in dictionary; a custom mapping is treated as unavailable admission proof, preserving the durable feedback claim and the existing fail-closed Request terminalization behavior. Session resource-budget metadata is type-fenced before comparison.
+
+Source: `backend/agent/task_runner.py`; regression: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+Source commit: `581907f7b26f6380aeb5eead0e77a95ba5e1deef`; regression commit: `466296c85d382005837bc7ae7619732647bdf456`.
+Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
