@@ -79,8 +79,14 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
                 archive.writestr(f"wheelhouse/{filename}", data)
 
         audit_path = root / "wheelhouse-audit.json"
+        archive_bytes = archive_path.read_bytes()
         audit_path.write_text(json.dumps({
             "schema": "myagent.diffusers-macos-arm64-cp314-wheelhouse-audit.v1",
+            "archive": {
+                "filename": archive_path.name,
+                "sha256": hashlib.sha256(archive_bytes).hexdigest(),
+                "size_bytes": len(archive_bytes),
+            },
             "package_count": len(packages),
             "packages": packages,
         }), encoding="utf-8")
@@ -242,6 +248,14 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
             with ZipFile(archive, "w") as target:
                 for name, data in members.items():
                     target.writestr(name, data)
+            audit_value = json.loads(audit_doc.read_text())
+            archive_bytes = archive.read_bytes()
+            audit_value["archive"] = {
+                "filename": archive.name,
+                "sha256": hashlib.sha256(archive_bytes).hexdigest(),
+                "size_bytes": len(archive_bytes),
+            }
+            audit_doc.write_text(json.dumps(audit_value), encoding="utf-8")
 
             def run(args, **kwargs):
                 if args[-1] == "--version":
