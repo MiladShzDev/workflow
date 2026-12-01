@@ -1354,6 +1354,25 @@ class WebViewBridgeService {
 ''');
         } catch (_) {}
       }
+      try {
+        await controller.runJavaScriptReturningResult('''
+(() => {
+  const requestId = ${jsonEncode(requestId)};
+  const capture = window.__myagentGeneratedMediaCapture;
+  if (capture && capture.request_id === requestId) {
+    capture.images = [];
+    window.__myagentGeneratedMediaCapture = null;
+  }
+  const probe = window.__myagentDomCompletionProbe;
+  if (probe && probe.capture_request_id === requestId) {
+    probe.node = null;
+    probe.html = '';
+    probe.text = '';
+  }
+  return true;
+})();
+''');
+      } catch (_) {}
       _finishRequest(requestId);
       if (_activeProviderRequests[provider] == requestId) {
         _activeProviderRequests.remove(provider);
