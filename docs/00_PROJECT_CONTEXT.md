@@ -690,3 +690,8 @@ TaskRunner now checks the durable Request terminalization result when Task-level
 ## 2026-12-01 — ADR-080 CU-E interrupted Task Session-admission recovery
 
 Startup recovery now fails a created Request only when its persisted identity proves Task-level Computer Use admission (conversation, Provider, Model and Provider fingerprint) and its exact Request ID matches the Request-store key. The live Request is revalidated under the admission lock; the stable failure reason is computer_use_session_admission_interrupted. Existing terminal callbacks reconcile the matching durable Session without replaying effects and preserve active Operation uncertainty. Ordinary and local-chat created Requests remain untouched. Source commits: 5073eafbfedb34a787871ed287e2246606fc04ee and fb0e09f2488ff772cc3ae106817d3ff4ebf6d152. Regression commit: 8d2a10569fef8af9c2fd3bcd0fe2328755ee2a91. Validation NOT RUN by explicit instruction; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E startup recovery candidate isolation
+
+General Request startup recovery now snapshots each Request independently. Invalid keys, non-dictionary states, identity mismatches and ordinary copy failures are skipped with metadata-only diagnostics rather than aborting recovery for independent Requests. Exact live Request ID/status are revalidated under the admission lock before terminalization. Regression source added; tests/static validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
