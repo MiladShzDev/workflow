@@ -139,7 +139,7 @@ class DiffusersTrustDecisionTests(unittest.TestCase):
     def test_rejects_legacy_unbound_pypi_report(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            archive, audit, pypi, external, policy = self._fixture(root)
+            archive, audit, pypi, external, policy, allowlist = self._fixture(root)
             value = json.loads(pypi.read_text())
             value.pop("wheelhouse_archive_sha256")
             pypi.write_text(json.dumps(value), encoding="utf-8")
@@ -149,17 +149,17 @@ class DiffusersTrustDecisionTests(unittest.TestCase):
             ).hexdigest()
             external.write_text(json.dumps(external_value), encoding="utf-8")
             with self.assertRaisesRegex(TrustDecisionError, "pypi_report_unbound"):
-                evaluate(archive, audit, pypi, external, policy, root / "decision.json")
+                evaluate(archive, audit, pypi, external, policy, allowlist, root / "decision.json")
 
     def test_rejects_external_report_from_different_policy(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            archive, audit, pypi, external, policy = self._fixture(root)
+            archive, audit, pypi, external, policy, allowlist = self._fixture(root)
             value = json.loads(external.read_text())
             value["external_policy_sha256"] = "0" * 64
             external.write_text(json.dumps(value), encoding="utf-8")
             with self.assertRaisesRegex(TrustDecisionError, "external_report_unbound"):
-                evaluate(archive, audit, pypi, external, policy, root / "decision.json")
+                evaluate(archive, audit, pypi, external, policy, allowlist, root / "decision.json")
 
     def test_rejects_pypi_report_publisher_identity_drift(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -194,7 +194,7 @@ class DiffusersTrustDecisionTests(unittest.TestCase):
     def test_rehashes_exact_wheel_bytes_before_decision(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            archive, audit, pypi, external, policy = self._fixture(root)
+            archive, audit, pypi, external, policy, allowlist = self._fixture(root)
             replacement = root / "replacement.zip"
             with ZipFile(archive, "r") as source, ZipFile(replacement, "w") as output:
                 for info in source.infolist():
@@ -208,7 +208,7 @@ class DiffusersTrustDecisionTests(unittest.TestCase):
             audit_doc["archive"]["size_bytes"] = archive.stat().st_size
             audit.write_text(json.dumps(audit_doc), encoding="utf-8")
             with self.assertRaisesRegex(TrustDecisionError, "wheel_digest_mismatch"):
-                evaluate(archive, audit, pypi, external, policy, root / "decision.json")
+                evaluate(archive, audit, pypi, external, policy, allowlist, root / "decision.json")
 
 
 if __name__ == "__main__":
