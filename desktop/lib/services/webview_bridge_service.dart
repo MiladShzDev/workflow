@@ -676,10 +676,20 @@ class WebViewBridgeService {
         }
       } catch (_) {}
     }
-    return found.filter((node) => {
+    const visible = found.filter((node) => {
       const r = node.getBoundingClientRect(), s = getComputedStyle(node);
       return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
     });
+    const roots = visible.filter((node) =>
+      !visible.some((other) => other !== node && other.contains(node))
+    );
+    roots.sort((a, b) => {
+      const position = a.compareDocumentPosition(b);
+      if (position & Node.DOCUMENT_POSITION_FOLLOWING) return -1;
+      if (position & Node.DOCUMENT_POSITION_PRECEDING) return 1;
+      return 0;
+    });
+    return roots;
   };
   const baselineNodes = assistantNodes();
   const baselineCount = baselineNodes.length;
