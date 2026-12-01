@@ -209,8 +209,8 @@ class OperationTerminalVerificationUseCase:
     def verify_and_finalize(
         self, request: OperationTerminalVerificationRequest
     ) -> OperationTerminalVerificationResult:
-        if not isinstance(request, OperationTerminalVerificationRequest):
-            raise TypeError("request must be OperationTerminalVerificationRequest")
+        if type(request) is not OperationTerminalVerificationRequest:
+            raise TypeError("request must be an exact OperationTerminalVerificationRequest")
         if not self._lock.acquire(blocking=False):
             return self._result(request, OperationTerminalVerificationStatus.BUSY, "terminal_verification_busy")
         try:
@@ -336,17 +336,16 @@ class OperationTerminalVerificationUseCase:
             try:
                 assert_request_session_binding(request_state, session)
             except SessionConflict:
-                    return self._result(
-                        request,
-                        OperationTerminalVerificationStatus.CONFLICT,
-                        "durable_session_operation_binding_mismatch",
-                    )
+                return self._result(
+                    request,
+                    OperationTerminalVerificationStatus.CONFLICT,
+                    "durable_session_operation_binding_mismatch",
+                )
             if (
                 request_state.get("request_id") != request.request_id
                 or request_state.get("computer_use_enabled") is not True
                 or request_state.get("provider") != operation.get("provider_id")
                 or request_state.get("computer_use_model_id") != operation.get("model_id")
-                or not isinstance(session, dict)
                 or session.get("request_id") != request.request_id
                 or session.get("policy_fingerprint") != build_policy_fingerprint()
                 or session.get("active_operation_id") != request.operation_id
@@ -481,10 +480,12 @@ class OperationTerminalVerificationUseCase:
                 return self._mark_unknown(request, "operation_scope_cancelled_before_terminal_verification")
         except (ApprovalConflict, ApprovalNotFound, OSError, TypeError, ValueError):
             latest = self._approval_store.get_operation(request.operation_id)
-            if latest is not None and latest.get("status") in {"failed", "unknown", "expired", "cancelled"}:
-                status = terminal.get(latest["status"], OperationTerminalVerificationStatus.CONFLICT)
-                released = self._release_terminal_scope(request)
-                return self._result(request, status, "operation_terminal_during_verification" if released else "operation_scope_release_failed")
+            if type(latest) is dict:
+                latest_status = latest.get("status")
+                if type(latest_status) is str and latest_status in {"failed", "unknown", "expired", "cancelled"}:
+                    status = terminal.get(latest_status, OperationTerminalVerificationStatus.CONFLICT)
+                    released = self._release_terminal_scope(request)
+                    return self._result(request, status, "operation_terminal_during_verification" if released else "operation_scope_release_failed")
             return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "operation_verification_claim_rejected")
 
         conditions = tuple(operation["envelope"]["intent"]["success_conditions"])
@@ -637,9 +638,14 @@ class OperationTerminalVerificationUseCase:
         )
 
     def _reconcile_session(self, request, operation) -> bool:
-        if self._session_store is None or not isinstance(operation, dict):
-            return self._session_store is None
-        if operation.get("status") not in {"succeeded", "failed"}:
+        if self._session_store is None:
+            return True
+        if type(operation) is not dict:
+            return False
+        operation_status = operation.get("status")
+        if type(operation_status) is not str:
+            return False
+        if operation_status not in {"succeeded", "failed"}:
             return True
         try:
             guarded, _ = self._request_reconciliation_guard(
