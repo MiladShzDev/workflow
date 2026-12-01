@@ -148,10 +148,6 @@ class RuntimeRecord:
                 or self.upstream_source is not None
                 or self.wheelhouse_fingerprint is not None
                 or self.python_version != "3.14"
-                or not {"torch", "diffusers", "transformers", "accelerate"}.issubset(
-                    {name for name, _version in self.installed_packages}
-                )
-                or dict(self.installed_packages).get("diffusers") != self.version
                 or not isinstance(self.bundle_fingerprint, str)
                 or not _SHA256.fullmatch(self.bundle_fingerprint)
                 or not isinstance(self.bundle_sha256, str)
@@ -266,6 +262,13 @@ class RuntimeRecord:
                 or not root_contract[0].issubset(package_names)
                 or dict(self.installed_packages).get(self.runtime_id) != self.version
                 or self.target != root_contract[1]
+            ):
+                raise ManagedRuntimeRegistryError("invalid_runtime_installed_packages")
+        if self.source_kind == "offline_bundle":
+            required_roots = {"torch", "diffusers", "transformers", "accelerate"}
+            if (
+                not required_roots.issubset(package_names)
+                or dict(self.installed_packages).get("diffusers") != self.version
             ):
                 raise ManagedRuntimeRegistryError("invalid_runtime_installed_packages")
         if self.source_kind == "direct_upstream_pypi":
