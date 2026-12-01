@@ -1,3 +1,23 @@
+## ADR-126 amendment — deterministic strict output formats (2026-12-01)
+
+**Decision:** The shared output-only Provider request contract MUST be augmented with a Backend-resolved strict output format when the user's wording explicitly requests JSON-only or Python source. The resolver MUST remain local and conservative; it MUST NOT ask a cloud Provider to classify the request or select its own output contract. ProviderBridge MUST validate the complete untrusted response before returning it: JSON through the standard JSON parser and Python source through Python AST parsing. One complete outer matching Markdown fence may be removed; surrounding prose or invalid syntax MUST fail closed.
+
+**Context:** ADR-126 established one shared output-only prompt, but its format requirements were instruction-only. A Provider could still return explanatory prose around JSON or invalid Python while the bridge accepted it as a successful response.
+
+**Rationale:** Explicit machine-readable/source-code deliverables benefit from deterministic validation at the Provider boundary. A narrow allowlist avoids brittle language inference and does not change ordinary prose/document requests.
+
+**Consequences:**
+- Explicit JSON-only and Python-source requests receive a typed local contract in both ordinary execution and response-only prompt construction.
+- Invalid strict-format responses return `provider_output_contract_violation`; invalid output is not exposed as a successful artifact.
+- Ambiguous requests retain the text contract.
+- Other formats (including general documents, translations and non-Python source languages) remain prompt-enforced only; no deterministic syntax guarantee is claimed.
+- Image artifacts remain on ADR-127's separate request-bound media-ingress path.
+- Provider output remains untrusted; this amendment does not authorize Workspace mutation or bypass ActionProtocol → ActionValidator → ActionExecutor.
+
+**Status:** Source and regression code committed; tests, Ruff, compileall, Desktop validation and live WebView E2E NOT RUN by explicit user instruction. No PASS is claimed. See `docs/protocols/PROVIDER_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## ADR-080 amendment — bind startup-recovered Session before event-ledger inspection (2026-12-01)
 
 **Decision:** Startup feedback recovery MUST call the immutable Request/Session binding validator before using the recovered Session ID to read its event ledger. A mismatch or ordinary validator exception rejects only that Request, emits metadata-only diagnostics, and performs no ledger read or resume attempt.
