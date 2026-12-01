@@ -567,6 +567,7 @@ class RequestWorker:
                     operation_id=computer_use_feedback_operation_id,
                     feedback_digest=computer_use_feedback_digest,
                     admission=admit_feedback_task,
+                    terminalize_on_rejection=True,
                 )
             except Exception as exc:
                 if registered_task is not None:
