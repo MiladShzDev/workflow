@@ -1,3 +1,8 @@
+### CU-E clarification — Session revision fence for feedback claim admission
+
+After validating the durable feedback event, TaskRunner MUST reacquire the owning Session snapshot while holding RequestStateManager's Computer Use admission lock through `run_computer_use_session_transition`. The fresh Session ID, revision, status, cancellation state and active-operation fields MUST still match the validated snapshot before the Request Operation scope is released and the feedback claim is persisted. Scope release and claim preparation MUST occur inside that same callback/lock boundary. If the Session revision or lifecycle changed, admission MUST fail closed without releasing the Operation scope, creating a feedback claim or submitting a Provider continuation. The local Worker task is still registered later through the separate atomic Worker-admission fence. Validation NOT RUN by explicit request.
+
+---
 ### CU-E clarification — validate the complete feedback event ledger before selection
 
 The central feedback-resume path MUST validate the entire durable event-ledger result as a list of event objects before scanning for an Operation feedback event. A malformed entry anywhere in the ledger MUST reject the whole ledger with feedback_event_ledger_unavailable, even when a later valid matching event exists. No Operation-scope release, Request terminalization, feedback claim or Provider continuation may occur from a partially inspected ledger. Validation NOT RUN by explicit request.
