@@ -1863,6 +1863,112 @@ class RuntimeConsentCandidateProvider:
             ) from exc
 
 
+    def _install_diffusers_offline_approved(
+        self,
+        decision_id: str,
+        *,
+        decision_store,
+        decision,
+        storage: ManagedInferenceStorage,
+        checkpoint=None,
+        cancelled=None,
+    ):
+        """Reverify and install the exact consented archive through the managed installer."""
+        from agent.inference.diffusers_offline_bundle_candidate import (
+            DiffusersOfflineRuntimeCandidate,
+        )
+        from agent.inference.diffusers_offline_bundle_store import (
+            DiffusersOfflineBundleStore,
+        )
+        from agent.inference.runtime_consent_workflow import RuntimeConsentReview
+        from agent.inference.runtime_manifest_v2_installer import (
+            RuntimeManifestV2Installer,
+        )
+
+        identity = decision.identity
+        if (
+            identity.source_kind != "offline_bundle"
+            or identity.runtime_id != "diffusers"
+            or not isinstance(self._app_version, str)
+            or not self._app_version.strip()
+        ):
+            raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
+        try:
+            self._assert_diffusers_offline_host(storage)
+            bundle = DiffusersOfflineBundleStore(storage.app_state_root).verify(
+                identity.archive_sha256
+            )
+            candidate = DiffusersOfflineRuntimeCandidate.from_verified_bundle(bundle)
+            installed_version = self._diffusers_offline_installed_version(storage)
+            current_review = RuntimeConsentReview.from_diffusers_offline_candidate(
+                candidate,
+                installed_version=installed_version,
+            )
+            expected_baseline = (
+                current_review.installed_version if current_review.is_update else None
+            )
+            if (
+                current_review.identity != identity
+                or not current_review.approval_ready
+                or expected_baseline != decision.installed_version
+            ):
+                raise RuntimeConsentCandidateProviderError(
+                    "runtime_candidate_changed_after_approval"
+                )
+        except RuntimeConsentCandidateProviderError:
+            raise
+        except Exception as exc:
+            code = str(exc).strip().lower()
+            if not (
+                re.fullmatch(r"[a-z0-9_]{1,96}", code)
+                and code.startswith("diffusers_offline_")
+            ):
+                code = "diffusers_offline_bundle_revalidation_failed"
+            raise RuntimeConsentCandidateProviderError(code) from exc
+
+        consumed = decision_store.consume_approval(
+            decision_id,
+            identity=identity,
+            installed_version=decision.installed_version,
+        )
+        if consumed is None:
+            raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
+
+        try:
+            installer = RuntimeManifestV2Installer(
+                app_state_root=storage.app_state_root,
+                runtime_root=storage.runtime_root,
+                app_version=self._app_version,
+                capabilities=self._capabilities or ("diffusers-runtime",),
+            )
+            with _RUNTIME_INSTALL_LOCK:
+                return installer.install_diffusers_offline_bundle(
+                    candidate=candidate,
+                    archive_path=bundle.archive_path,
+                    checkpoint=checkpoint,
+                    cancelled=cancelled,
+                )
+        except Exception as exc:
+            if callable(cancelled):
+                try:
+                    if cancelled():
+                        raise RuntimeConsentCandidateProviderError(
+                            "runtime_install_cancelled"
+                        ) from exc
+                except RuntimeConsentCandidateProviderError:
+                    raise
+                except Exception as cancellation_error:
+                    raise RuntimeConsentCandidateProviderError(
+                        "runtime_install_cancellation_check_failed"
+                    ) from cancellation_error
+            code = str(exc).strip().lower()
+            if not (
+                re.fullmatch(r"[a-z0-9_]{1,96}", code)
+                and code.startswith(("diffusers_offline_", "runtime_install_"))
+            ):
+                code = "diffusers_offline_install_failed_after_approval_consumed"
+            raise RuntimeConsentCandidateProviderError(code) from exc
+
     def _install_diffusers_approved(
         self,
         decision_id: str,
