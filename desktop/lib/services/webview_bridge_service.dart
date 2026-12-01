@@ -1353,8 +1353,11 @@ class WebViewBridgeService {
         return fail(reason);
       }
 
-      final response = observation.response;
-      if (response == null || response.trim().isEmpty) {
+      var responseText = observation.response?.trim() ?? '';
+      final expectsImageOutput =
+          isSupportedGeneratedMediaProvider(provider) &&
+          isExplicitImageGenerationRequest(prompt);
+      if (responseText.isEmpty && !expectsImageOutput) {
         return fail('response_not_received');
       }
 
@@ -1385,14 +1388,14 @@ class WebViewBridgeService {
         'success': true,
         'provider': provider,
         'request_id': requestId,
-        'response': response,
       };
+      var generatedAssetIds = <String>[];
       if (generatedMedia != null) {
         try {
           final captureGeneration = generatedMedia['capture_generation'];
           final media = generatedMedia['generated_media'];
           if (captureGeneration is int && media is List) {
-            final generatedAssetIds =
+            generatedAssetIds =
                 await ChatImageAssetService.createProviderOutput(
               providerId: provider,
               requestId: requestId,
@@ -1411,6 +1414,13 @@ class WebViewBridgeService {
           );
         }
       }
+      if (responseText.isEmpty) {
+        responseText = generatedAssetIds.isNotEmpty
+            ? 'Image generated. Save it to keep it in your local image library.'
+            : 'The selected Provider did not expose a complete image artifact; '
+                'image media is unavailable for this response.';
+      }
+      result['response'] = responseText;
       return result;
     } finally {
       if (!lifecycle.isTerminal) {
