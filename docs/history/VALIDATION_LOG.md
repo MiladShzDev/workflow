@@ -1,3 +1,44 @@
+## 2026-12-01 — Computer Use feedback / RequestWorker / ExecutionEngine regression batch (FAIL; CORRECTIONS COMMITTED; RETEST PENDING)
+
+Developer-reported command: a focused multi-file `pytest -q` run covering:
+- `tests/test_task_runner_computer_use_feedback_recovery.py`
+- `tests/test_request_worker.py`
+- `tests/test_request_worker_task_completion_preparation.py`
+- `tests/test_semantic_nlu_diagnostics.py`
+- `tests/test_software_factory_e2e_composition.py`
+- `tests/test_software_factory_mission_completion.py`
+- `tests/test_software_factory_mission_e2e_composition.py`
+- `tests/test_software_factory_provider_execution.py`
+- `tests/test_execution_engine_response_only.py`
+- `tests/test_execution_engine_provider_failure_lifecycle.py`
+- `tests/test_execution_engine_provider_request_identity_contract.py`
+- `tests/test_execution_engine_multi_provider.py`
+- `tests/test_execution_flow.py`
+- `tests/test_provider_action_validation_e2e.py`
+- `tests/test_provider_execution_integration.py`
+- `tests/test_operation_feedback.py`
+- `tests/test_computer_use_operation_api.py`
+- `tests/test_request_state_response_contract.py`
+- `tests/test_provider_tool_adapter_bindings.py`
+
+Reported result: **15 failed, 169 passed, 25 subtests passed, 1 warning** (3.04s). The failures were 11 in TaskRunner feedback recovery, one RequestWorker feedback-claim admission test, one ExecutionEngine request-identity test, one Provider action integration test and one Computer Use approval API test. Reported failure details are retained in the conversation transcript; no unreported test result is inferred.
+
+Developer-reported Ruff result from the same validation cycle: **34 errors**, including I001, SIM117 and RUF059 findings across several test modules. The affected TaskRunner and RequestWorker regression files were corrected for their reported Ruff findings. Unrelated software-factory and request-state test lint findings remain outside this bounded code batch and must be handled separately if full-repository Ruff cleanliness is required.
+
+Remediation on `main`:
+- Corrected TaskRunner's comparison against the actual `feedback_dispatch_claim_transition_rejected` status so it re-reads the durable Request claim and classifies an exact duplicate as already-dispatched or a mismatched claim as rejected.
+- Wrapped the TaskRunner recovery method with an AsyncMock spy in tests instead of asserting mock APIs on a bound method; isolated recovery-loop dispatch tests from resume-path validation; corrected the compact JSON assertion and configured the ambiguous queue-submission transition fixture.
+- Updated the RequestWorker test to use a fresh Request for the accepted-dispatch case after verifying that a missing session guard terminalizes the rejected Request.
+- Forced the two affected ExecutionEngine tests through the Provider execution route using an explicit execution intent, avoiding the local response-only admission path.
+- Added the missing immutable conversation binding to the approval API test fixture.
+- Corrected reported SIM117/import-order/unused-binding findings in the touched TaskRunner and RequestWorker test modules.
+
+Commits: `a82fb05b20c7535fda999b864503f3e1a84810df`, `28543577d8709765091da937143b5b6aa7e8ded8`, `62f7d55e961bea8652fd067c309c0fe7695e89ef`, `4bf17a711831f0a6da990f2cc70c843c828bc7f4`, `502bab5e9faed8459be2e65aced06198703ef432`, `0269957a74c7a202652eb61eb9b097324288e0cb`, `d5a3d1c117ce3f51e325d730ec52c8999a254288`, `136f185b2431062c82bdaf221581a4c67c06d91c`.
+
+Validation status: **RETEST PENDING**. The reported initial run remains FAIL; corrected pytest and focused Ruff results have not yet been supplied. No PASS is claimed.
+
+---
+
 ## 2026-12-01 — Diffusers offline-validator test import ordering
 
 Developer-local validation on the preceding revision: 11 passed with one AnyIO/Pytest deprecation warning; Ruff reported one I001 import-order issue in `backend/tests/test_diffusers_offline_install_validation.py`; compileall and `git diff --check` emitted no diagnostics. Corrected the import order only in commit `389df75c8186246b9bce3546d62a6fce10df8842`. Retest of Ruff, focused pytest, compileall, diff-check and the actual wheelhouse command is pending. No offline-install PASS is claimed.
