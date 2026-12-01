@@ -689,11 +689,42 @@ class TaskRunner:
                         "success": False,
                         "status": "feedback_claim_state_unavailable",
                     }
-                if latest.get("computer_use_feedback_operation_id") == operation_id:
+                if type(latest) is not dict:
+                    return {
+                        "success": False,
+                        "status": "feedback_dispatch_claim_mismatch",
+                    }
+                latest_request_id = latest.get("request_id")
+                latest_status = latest.get("status")
+                latest_operation_id = latest.get("computer_use_feedback_operation_id")
+                latest_feedback_digest = latest.get("computer_use_feedback_digest")
+                latest_feedback_state = latest.get("computer_use_feedback_state")
+                if (
+                    type(latest_request_id) is not str
+                    or latest_request_id != request_id
+                    or type(latest_status) is not str
+                    or (
+                        latest_operation_id is not None
+                        and type(latest_operation_id) is not str
+                    )
+                    or (
+                        latest_feedback_digest is not None
+                        and type(latest_feedback_digest) is not str
+                    )
+                    or (
+                        latest_feedback_state is not None
+                        and type(latest_feedback_state) is not str
+                    )
+                ):
+                    return {
+                        "success": False,
+                        "status": "feedback_dispatch_claim_mismatch",
+                    }
+                if latest_operation_id == operation_id:
                     if (
-                        latest.get("computer_use_feedback_digest") == feedback["feedback_digest"]
-                        and latest.get("computer_use_feedback_state") == "queued"
-                        and latest.get("status") in {"queued", "running"}
+                        latest_feedback_digest == feedback["feedback_digest"]
+                        and latest_feedback_state == "queued"
+                        and latest_status in {"queued", "running"}
                     ):
                         return {"success": True, "status": "already_dispatched"}
                     return {
