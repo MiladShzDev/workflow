@@ -417,6 +417,7 @@ class RuntimeConsentIdentity:
             DIFFUSERS_OFFLINE_ROOTS,
             DIFFUSERS_OFFLINE_TARGET,
             MAX_OFFLINE_BUNDLE_TOTAL_BYTES,
+            MAX_OFFLINE_BUNDLE_WHEELS,
             MAX_OFFLINE_BUNDLE_WHEEL_BYTES,
         )
 
@@ -465,8 +466,8 @@ class RuntimeConsentIdentity:
                 name not in packages or packages[name][0] != version
                 for name, version in DIFFUSERS_OFFLINE_ROOTS.items()
             )
-            or len(packages) > 128
-            or total_size > 1024 * 1024 * 1024
+            or len(packages) > MAX_OFFLINE_BUNDLE_WHEELS
+            or total_size > MAX_OFFLINE_BUNDLE_TOTAL_BYTES
             or candidate.archive_size_bytes < total_size
         ):
             raise RuntimeConsentWorkflowError("diffusers_offline_candidate_invalid")
