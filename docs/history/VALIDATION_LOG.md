@@ -1572,3 +1572,24 @@ flutter test \
 - Ruff / formatting / compileall / static checks: NOT RUN.
 - Provider, Tool, Computer Use, Desktop and E2E: NOT RUN.
 - No PASS is claimed. CU-E remains PARTIAL.
+
+
+## 2026-12-01 — CPC-001 Batch 5 live ChatGPT WebView smoke (FAIL-CLOSED; ROOT CAUSE DIAGNOSTICS PENDING)
+
+**Developer-reported live macOS test:** A real ChatGPT WebView interaction submitted the request `say hello`. ChatGPT visibly returned:
+```text
+MYAGENT_RESPONSE_BEGIN_991738072abb901ab372
+Hello! 👋
+MYAGENT_RESPONSE_END_991738072abb901ab372
+```
+The associated Request ID was `88dc93fb-6622-4ba7-9c0c-893310d65f9c`. The response marker token is consistent with the Backend contract, which derives the 20-character token as the first 20 hex characters of SHA-256(Request ID). The Request lifecycle nevertheless ended `failed` with `reason=outbound_prompt_mismatch` and an empty result.
+
+**Code-path interpretation:** In `desktop/lib/services/webview_bridge_service.dart`, the ChatGPT bridge sets this failure when the captured `/backend-api/f/conversation` POST JSON does not contain an exact string value equal to the prompt passed to `WebViewBridgeService.send`. This gate runs before the Backend can accept the returned response. The visible assistant answer and matching request-specific response markers therefore demonstrate that ChatGPT produced a correlated-looking response, but they do not prove that the Desktop exact outbound-body check passed. The failure is at the Desktop outbound-prompt verification boundary, not evidence of a ChatGPT connection failure or a Backend response-marker mismatch.
+
+**Unresolved diagnosis:** The developer supplied the prompt text visible in ChatGPT, but not the corresponding Desktop diagnostic line:
+`CHATGPT OUTBOUND PROMPT REJECTED request=... status=... body_length=... source=... parse=... expected_chars=... strings=... longest_string_chars=...`
+Without those bounded metadata values, it is not yet possible to distinguish a prompt/body mismatch from serialization/normalization or capture-shape behavior. Do not relax the fail-closed exact-body check or accept the response based only on the visible markers.
+
+**Next evidence required:** provide the exact `CHATGPT OUTBOUND PROMPT REJECTED` debug line for Request ID `88dc93fb-6622-4ba7-9c0c-893310d65f9c`, plus any immediately preceding `BRIDGE REQUEST SUBMIT` line for the same Request. Do not provide cookies, tokens, full network bodies or other private request contents.
+
+**Status:** Live ChatGPT smoke FAIL at outbound-prompt verification; response generation visibly occurred, but MYAGENT correctly did not mark the Request completed. CPC-001 Batch 5 remains ACTIVE. No acceptance PASS or closure is claimed.
