@@ -1,3 +1,13 @@
+
+### CU-E clarification — exact built-in event-ledger containers and feedback fields (2026-12-01)
+
+The central `TaskRunner.resume_computer_use_feedback` path MUST require the complete Session event-ledger result to be an exact built-in `list`. Every entry MUST be an exact built-in `dict` with an exact built-in string `event_type` and an exact built-in dictionary `payload` before any event selection begins. A malformed entry anywhere in the ledger MUST reject the complete proof with `feedback_event_ledger_unavailable`; a valid later event MUST NOT mask it.
+
+For a candidate `OperationVerified`, `Reconciled` or `ApprovalDecided` event, the Operation identity MUST be an exact built-in string before comparison. Verified/Reconciled candidates MUST carry an exact built-in string `operation_status` and exact built-in dictionary `feedback`. ApprovalDecided candidates MUST carry an exact built-in string `decision`; a rejected decision MUST additionally carry an exact built-in string `operation_digest` and exact built-in dictionary `feedback`. The feedback `outcome` MUST be `None` or an exact built-in string before comparison. Malformed matching proof fields MUST fail closed; custom equality/accessors MUST NOT execute.
+
+Startup feedback recovery MUST apply the same exact built-in ledger/list/event/payload and candidate identity/feedback fences before it selects a candidate for the central resume path. A malformed candidate increments the bounded rejected count and does not resume a continuation. These checks do not change digest validation, atomic Request claim, Session revision fencing, Worker admission, or the at-most-once/uncertain-submission rule.
+
+Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
 ### CU-E clarification — exact identity at feedback-resume entry (2026-12-01)
 
 `TaskRunner.resume_computer_use_feedback` MUST reject Request ID and Operation ID values unless `type(value) is str`; subclasses are not accepted. Before comparing the initial stored Request ID with the caller identity, the snapshot's Request ID and lifecycle status MUST be exact built-in strings, and its optional `computer_use_operation_id` MUST be `None` or an exact built-in string. Invalid input returns the existing invalid-identity result; malformed stored identity returns `request_not_resumable`. These checks MUST occur before Session lookup, event-ledger reads, claim mutation, Worker registration or Provider continuation. Custom equality must never be invoked for untrusted identity values.
