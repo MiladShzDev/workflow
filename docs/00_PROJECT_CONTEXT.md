@@ -1021,3 +1021,10 @@ The released-scope approval-rejection retry helper now requires exact built-in R
 ## 2026-12-01 — ADR-080 CU-E complete feedback-candidate validation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Live feedback resume and startup recovery now share one complete-ledger selector. It validates every candidate's exact Operation identity, event-specific status/decision/digest, feedback dictionary and outcome type before selecting the latest resumable event. Malformed older candidates cannot be hidden by a valid newer event; startup rejects only that candidate and continues the scan. The live path retains `resolved_feedback_invalid` for an invalid outcome on the requested Operation. The approval-rejection retry helper independently requires both the Request snapshot and returned Session to match the caller Request ID; regression covers a mismatched returned Session. Source: `e1c2ef62c824b9e78f682185c8e77ed9b3185261`, `bc69edc1dcf0f5834185fc3fc273279728921157`; regression: `a7b14ac4e5d298f1b32360406a9884b025ce1140`. Tests/static validation NOT RUN; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E feedback source and reconciliation proof hardening
+
+Operation-feedback and approval-rejection builders now require exact built-in Session/Operation dictionaries and bounded canonical JSON source snapshots. Replay validators independently fence the Session snapshot and Operation identity/status/digest arguments. Cross-store terminal Operation reconciliation validates Request/Operation/fresh Session snapshots and the complete prior Session event ledger before using OperationVerified/Reconciled evidence. Malformed snapshots or ledgers fail closed before event append, Operation-scope release or Provider continuation.
+
+Source: 29a73a57f38113e50c79930e212ccd554903ffcb, a2b7373efd2e21e55362d1dc640d5e65d47562df; regression source: 777031c18511cb22d1ed5aee1f165ca89b4950cd, 1c6b610385d6b8fbad48e3ae8fc7bc339be101fd, 3477a8b7b028d15d6605b8dc175ef1f03e776945. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
