@@ -1,3 +1,9 @@
+## 2026-12-01 — Diffusers P0 External Attestation Verifier (SOURCE + REGRESSION COMMITTED; LOCAL RUN PENDING)
+
+Added `backend/scripts/audit_diffusers_external_attestations.py`, its regression module, and a pinned P0 policy for Torch 2.15.0, Accelerate 1.16.0 and Safetensors 0.8.0. The verifier binds GitHub CLI 2.106.0 SLSA v1 verification to exact local wheel bytes and PyPI release metadata. Safetensors is constrained to `safetensors/safetensors`, `python-release.yml`, and `refs/tags/v0.8.0`; Torch and Accelerate remain discovery-only pending exact signer workflow review. The CLI does not install or import wheels and cannot change trust/installability flags. Public upstream discovery found Safetensors v0.8.0 attestations, but no exact local wheel was available in this edit session, so P0 verification and local tests/static checks remain NOT RUN. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md`, `docs/00_PROJECT_CONTEXT.md`, and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-01 — Desktop Provider/WebView analyzer cleanup (SOURCE COMMITTED; VALIDATION PENDING)
 
 A bounded cleanup addresses seven Flutter analyzer info findings in `desktop/lib/screens/provider_panel.dart` and `desktop/lib/services/webview_bridge_service.dart`: three interpolation findings in Provider UI and four unnecessary-escape findings in embedded WebView JavaScript. JavaScript string/regex behavior is preserved by correcting Dart-source escaping. The developer's pre-change full analyzer output had 144 info findings, zero errors and zero warnings; the remaining 137 info findings are outside this batch. Local formatting, targeted analysis and focused tests have NOT RUN after these commits. See `docs/desktop/DESKTOP_TESTING.md`, `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
