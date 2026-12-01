@@ -1080,7 +1080,7 @@ Desktop no longer uses the whole document body as the response fallback for the 
 
 Source commit: `d4289a605eee98461366c603e85a64b4134acc59` (initial selector-scoped snapshot).
 Selector deduplication commit: `af6c69b7696c485509a96fa830f8752bfadd237b` (assistant-root deduplication).
-Non-target observer compatibility commit: `7f748421b10536a18bc564e5a272b0fb65515106`; Copilot whole-turn extraction: `0adec4349e06504004f335c1f2de6c17d6515ec3`.
+Non-target observer compatibility commit: `7f748421b10536a18bc564e5a272b0fb65515106`; Copilot whole-turn extraction: `0adec4349e06504004f335c1f2de6c17d6515ec3`; primary-selector priority: `4a6a1d7a6ae4f287dba7a45a1e76f83d53ec820f`.
 Regression commit: `17ab225f6460c314ca7fd2547917d79070e0974f`; Copilot whole-turn regression: `2b1e9b328301c475b8a511dff823a38af1c76bfc`.
 Protocol commits: `b70b5daf580c98ecf50df4842c074a4c0fc6915c`, `1cc1c418148acd71b0e65b75137252ccac347563`.
 
