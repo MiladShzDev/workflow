@@ -1,3 +1,16 @@
+## ADR-080 amendment — atomic Operation-scope release and feedback-dispatch claim
+
+**Decision:** When CU-E validates durable Operation feedback and admits a Provider continuation, RequestStateManager MUST persist release of the exact Operation scope and creation of the matching feedback-dispatch claim in one Request-store save under the Request admission/cancellation lock. The transition MUST leave both fields unchanged when that save fails.
+
+**Context:** The previous TaskRunner callback invoked `release_operation_scope()` and `prepare_computer_use_feedback()` separately. Although both calls re-entered the same RLock, each performed its own durable save. A failure during the second save could therefore leave the Operation scope released while no at-most-once feedback claim existed, making the persisted Request lifecycle inconsistent with the dispatch authorization.
+
+**Rationale:** Lock serialization prevents concurrent Request transitions but does not make multiple storage writes atomic. The scope release and claim form one logical admission transition and require one persistence commit point.
+
+**Consequences:** RequestStateManager now validates the exact Request/Operation state, clears the Operation scope, records the Operation ID/digest/queued claim and changes Request status to queued in one copied state and one store save. A failed save leaves the in-memory Request unchanged. TaskRunner no longer composes the two separate mutators for CU-E admission. This remains a single Request-store atomicity boundary; it does not create a cross-store transaction or exactly-once Provider execution.
+
+**Status:** Source and regression code committed; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+---
+
 ## ADR-080 amendment — normalize all ordinary feedback-ledger read failures
 
 **Decision:** The central CU-E resume path MUST normalize every ordinary Exception raised while reading the durable Session event ledger to the stable feedback_event_ledger_unavailable result. Diagnostics MUST include only the Request ID and exception type; exception messages and tracebacks MUST NOT be emitted.
