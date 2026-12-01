@@ -232,7 +232,7 @@ class ProviderBridgeTests(unittest.TestCase):
         self.assertEqual(provider.last_interaction_kind, "execution")
         self.assertIn("<USER_REQUEST>", provider.last_prompt)
         self.assertIn("answer this question", provider.last_prompt)
-        self.assertIn("Return only the content the user asked for", provider.last_prompt)
+        self.assertIn("return only the content or artifact the user requested", provider.last_prompt)
         self.assertIn("Do not add an introduction", provider.last_prompt)
         self.assertNotIn("fresh, separate chat conversation", provider.last_prompt)
         self.assertNotIn("semantic_admission", provider.last_prompt)
@@ -254,7 +254,7 @@ class ProviderBridgeTests(unittest.TestCase):
         self.assertTrue(result["success"])
         self.assertIn("<USER_REQUEST>", provider.last_prompt)
         self.assertIn("Write a Python function that adds two numbers.", provider.last_prompt)
-        self.assertIn("Return only the content requested by the user", provider.last_prompt)
+        self.assertIn("return only the content or artifact the user requested", provider.last_prompt)
         self.assertNotIn("interaction_kind", provider.last_prompt)
         self.assertNotIn("semantic_admission", provider.last_prompt)
         self.assertNotIn("classif", provider.last_prompt.lower())
@@ -263,8 +263,8 @@ class ProviderBridgeTests(unittest.TestCase):
     def test_execution_request_uses_output_only_prompt_without_internal_routing_labels(self):
         prompt = ProviderBridge._build_request_prompt("Return a Python function that adds two numbers.")
 
-        self.assertIn("Return only the content requested by the user", prompt)
-        self.assertIn("source code", prompt)
+        self.assertIn("return only the content or artifact the user requested", prompt)
+        self.assertIn("when code is requested", prompt)
         self.assertIn("Return a Python function that adds two numbers.", prompt)
         self.assertNotIn("interaction_kind", prompt)
         self.assertNotIn("semantic_admission", prompt)
