@@ -53,7 +53,7 @@ class CapabilityProfileService:
         # Never ask a Provider to self-report its specialization at runtime.
         static_capabilities = PROVIDER_CAPABILITIES.get(provider_id)
         if static_capabilities is not None:
-            capabilities = tuple(sorted(static_capabilities))
+            capabilities = tuple(sorted(static_capabilities | {"text-generation"}))
             return CapabilityProfile(
                 provider_id=provider_id,
                 capabilities=capabilities,
