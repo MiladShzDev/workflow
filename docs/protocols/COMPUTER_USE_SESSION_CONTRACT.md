@@ -1352,3 +1352,12 @@ Regression source: `backend/tests/test_request_state_persistence.py`. Validation
 The compatibility helper `RequestStateManager.prepare_computer_use_feedback` MUST accept only exact built-in `str` Request ID, Operation ID and feedback digest values. Its stored Request record MUST be a built-in dictionary; stored Request ID and status MUST be exact built-in strings before equality; the optional Operation-scope ID and existing feedback Operation ID MUST be either `None` or exact built-in strings before comparison. Malformed values MUST return `False` without custom equality, in-memory mutation or Request-store writes. This helper MUST NOT be composed with a separate Operation-scope release to implement the canonical CU-E transition; production feedback admission MUST continue to use `release_operation_scope_and_prepare_computer_use_feedback` as the single durable Request write.
 
 Regression source: `backend/tests/test_request_state_persistence.py`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+### CU-E clarification — exact built-in lifecycle state at atomic feedback claim and Worker admission (2026-12-01)
+
+`RequestStateManager.release_operation_scope_and_prepare_computer_use_feedback` MUST accept only a built-in Request dictionary. Before comparing lifecycle state, it MUST require the stored Request ID and status to be exact built-in strings; the status MUST equal `awaiting_computer_use`. `computer_use_enabled` MUST be exactly `True` and `computer_use_execution_admitted` MUST be exactly `False`. The optional active Operation ID and prior feedback Operation ID MUST be `None` or exact built-in strings before comparison. Malformed state MUST fail closed without Request-store mutation.
+
+`RequestStateManager.run_computer_use_feedback_dispatch_admission` MUST independently revalidate a built-in Request dictionary, exact built-in Request ID/status/feedback Operation ID/feedback digest/feedback state, `status=queued`, `computer_use_enabled is True`, and `computer_use_execution_admitted is False` before invoking the synchronous admission callback. A malformed lifecycle/claim value MUST reject admission without callback execution or Task registration. The Request admission/cancellation lock remains held through the callback; the durable claim is not cleared or replayed on rejection.
+
+Regression source: `backend/tests/test_request_state_response_contract.py`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
