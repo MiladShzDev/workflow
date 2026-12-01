@@ -1,3 +1,13 @@
+## 2026-12-01 — ADR-080 CU-E post-Worker refusal proof and exact-claim cleanup hardening (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner now fails closed if the Request snapshot needed to confirm a Session-guard rejection's terminalization cannot be re-read. It returns `feedback_request_state_unavailable_after_worker_rejection`, reports `request_terminalized=false`, and logs only Request ID and exception type. The terminalization check is bound to the exact Request ID. After a known pre-registration Worker refusal, TaskRunner now checks the exact Operation ID + feedback digest claim-clear result and distinguishes `feedback_claim_cleanup_rejected` from `feedback_claim_cleanup_unavailable`; neither is treated as a successful release or permission to replay feedback.
+
+Source: `backend/agent/task_runner.py`. Regression: `backend/tests/test_task_runner_computer_use_feedback_recovery.py` (three new cases).
+Source commit: `f9d803463e76f467323a8f354d9c83c47547dae1`; regression commit: `5ff4335b9e69afe28545627492e9d1e8b7437f77`.
+Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E exact-digest feedback-claim refusal cleanup (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 A refused pre-queued Worker submission may release only the exact durable feedback claim whose Operation ID and feedback digest were submitted. A stale refusal carrying the same Operation ID but a different digest can no longer clear a newer claim. RequestStateManager validates the supplied SHA-256 digest and compares it under the admission lock; TaskRunner passes the digest from the validated feedback projection. Regression source verifies that a mismatched digest preserves the queued claim and the exact digest clears it after a known refusal.
