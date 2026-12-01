@@ -8,7 +8,7 @@ Source: 8425da6e6146f4d5b0f3011b61f6accce6a6b147; regression: d1e4e178934627daef
 
 ## 2026-12-01 — Cloud WebView Provider output-only flow (SOURCE COMMITTED; VALIDATION NOT RUN)
 
-ADR-126 now defines fixed code-owned Capability Profiles for the five built-in cloud WebView Providers and retires cloud request-type classification. Generic user requests go directly through the local request gate and one shared output-only Provider prompt; non-executable requests use ProviderBridge.respond without chat/question/project labels. Explicit mission:/project: prefixes remain local compatibility commands.
+ADR-126 defines immutable, code-owned Capability Profiles for the five built-in cloud WebView Providers. The profile API marks them code_owned, rejects manual overrides and Desktop renders them read-only. Generic user requests go directly through the local request gate and one shared output-only Provider prompt; non-executable requests use ProviderBridge.respond without chat/question/project labels. Explicit mission:/project: prefixes remain local compatibility commands.
 
 Read next:
 - docs/03_ARCHITECTURE_DECISIONS.md — ADR-126
@@ -17,7 +17,7 @@ Read next:
 - docs/protocols/REQUEST_LIFECYCLE.md — current local admission/response lifecycle
 - docs/history/VALIDATION_LOG.md — source scope and validation evidence
 
-Important: the generic WebView bridge remains text-oriented; image-only prompt instructions do not yet implement binary image/media capture or display. Backend tests, Ruff, formatting, compileall and live WebView/media E2E are NOT RUN. No PASS is claimed. Main source commit: 53ac4ba6df957544e951b93b0708a4272185bcdc.
+Important: the generic WebView bridge remains text-oriented; image-only prompt instructions do not yet implement binary image/media capture or display. Backend tests, Ruff, formatting, compileall and live WebView/media E2E are NOT RUN. No PASS is claimed. Main source commit: 4220be17a2b2a2e5c2edd2047c92d153ab965663.
 
 ---
 
