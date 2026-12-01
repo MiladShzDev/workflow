@@ -2,8 +2,8 @@
 
 - Source: `backend/agent/task_runner.py`.
 - Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
-- Change: after durable feedback validation, TaskRunner enters `RequestStateManager.run_computer_use_session_transition`, re-reads the owning Session under the Request admission lock, compares Session ID/revision/status/cancellation/active-operation state to the validated snapshot, then releases the exact Operation scope and persists the feedback claim within the same lock-held callback.
-- Regression case: the Session revision/status changes after the initial event proof read but before claim admission; no Operation-scope release, feedback claim or Worker submission may occur.
+- Change: after durable feedback validation, TaskRunner enters `RequestStateManager.run_computer_use_session_transition`, reloads the exact Session by ID under the Request admission lock, compares Session ID/revision/status/cancellation/active-operation state to the validated snapshot, then releases the exact Operation scope and persists the feedback claim within the same lock-held callback. A Session read error fails closed with metadata-only diagnostics.
+- Regression cases: (1) the Session revision/status changes after the initial event proof read but before claim admission; (2) the exact Session snapshot cannot be re-read. Neither case may release the Operation scope, persist a feedback claim or submit a Worker task.
 - Commands: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
 - Result: SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
 ---
