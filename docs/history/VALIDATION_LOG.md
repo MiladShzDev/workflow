@@ -1,3 +1,12 @@
+## 2026-12-01 — Diffusers Batch 3 offline Consent/store/API integration (NOT RUN LOCALLY)
+
+**Scope:** private digest-addressed bundle persistence; source-specific offline Runtime Consent identity/review serialization; exact archive re-resolution at decision time and before one-time approval consumption; managed offline installer dispatch; authenticated local review API; inactive Registry provenance response validation.
+
+**Regression source added:** bundle-store import and symlink/replacement checks; offline identity and durable one-time approval round-trip; changed-archive review invalidation; provider revalidation before approval consumption; API review/approval operation and publication-provenance checks.
+
+**Validation:** NOT RUN locally after these changes. The developer-reported focused suite of 78 passed tests, 2 warnings and 15 subtests from the previous turn predates this Consent/store/API implementation and must not be applied to it. No pytest, Ruff, compileall or diff-check PASS is claimed for this change set. The known target-host Seatbelt preflight remains blocked with SIGABRT; no unsandboxed fallback, package execution or real installation is permitted.
+
+**Status:** SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING; MANAGED INSTALLATION BLOCKED. Desktop bundle-selection flow remains Batch 4.
 ## 2026-12-01 — ADR-080 CU-E feedback-resume entry identity fence (NOT RUN)
 
 **Scope:** `TaskRunner.resume_computer_use_feedback` public Request/Operation inputs and initial stored Request identity/status/Operation-scope fields.
