@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E standalone feedback-claim preparation identity fence
+
+The retained compatibility feedback-claim preparation helper now requires exact built-in Request ID, Operation ID and feedback digest strings and validates stored Request/status/Operation/claim identity fields before equality. Invalid values fail closed without mutation or persistence. Production feedback admission continues through the atomic scope-release/claim transition. Regression source is committed; validation was NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source: `b8f1d643bafb81b9c70a97e2add0ea058e9099d4`; regression: `1b09016f6eed4abeb97445d98ed611fd9a235139`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E refused feedback-claim cleanup identity fence
 
 The final known pre-registration Worker-refusal cleanup boundary now requires exact built-in Request ID, Operation ID and feedback digest strings, and validates stored Request/claim field types before equality. Invalid values fail closed without mutation or persistence. Regression source is committed; validation was NOT RUN by explicit user instruction. CU-E remains PARTIAL.
