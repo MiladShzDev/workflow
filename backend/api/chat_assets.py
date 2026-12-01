@@ -15,10 +15,10 @@ from agent.inference.chat_asset_manager import (
 from agent.inference.image_input import MAX_IMAGE_BYTES
 from agent.inference.managed_storage import ManagedInferenceStorageError
 from agent.inference.provider_output_ingress import (
+    PROVIDER_PROFILE_IDS,
     cancel_provider_generated_capture,
     ingest_provider_generated_media,
     is_explicit_image_generation_request,
-    PROVIDER_PROFILE_IDS,
 )
 from agent.providers.capabilities import has_capability
 from api.local_client_auth import require_local_desktop_client
@@ -212,8 +212,8 @@ def cleanup_provider_generated_output(payload: dict, request: Request):
     ):
         raise HTTPException(status_code=422, detail={"code": "INVALID_PROVIDER_OUTPUT_CLEANUP_METADATA"})
 
-    from core.agent_container import container
     from api.conversations import store as conversation_store
+    from core.agent_container import container
 
     state = container.request_manager.get(request_id)
     if (
