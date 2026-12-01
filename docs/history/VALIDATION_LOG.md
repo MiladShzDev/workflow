@@ -1,3 +1,13 @@
+## 2026-11-30 — ADR-080 CU-E unreadable feedback-ledger fail-closed handling (NOT RUN)
+
+- Source: backend/agent/task_runner.py.
+- Regression source: backend/tests/test_task_runner_computer_use_feedback_recovery.py.
+- Change: Session event-ledger read exceptions and invalid top-level ledger shapes now return feedback_event_ledger_unavailable; no Operation-scope release, Request terminalization, feedback claim, or Provider Worker submission occurs without readable durable feedback proof. Logs contain only Request ID and exception type.
+- Regression case: an I/O error reading the Session event ledger leaves all Request mutation and Worker dispatch methods untouched.
+- Commands: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
+- Result: SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+---
+
 ## 2026-11-30 — ADR-080 CU-E terminal Session expiry dispatch fence (NOT RUN)
 
 - Source: `backend/agent/task_runner.py`.
