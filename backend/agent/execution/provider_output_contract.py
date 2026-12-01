@@ -1,8 +1,8 @@
 """Deterministic output-format contracts for untrusted Provider responses.
 
 The resolver is deliberately local and conservative: it recognizes only explicit
-Python-source and JSON deliverable requests. All other requests retain the text
-contract and are governed by the shared output-only Provider prompt.
+Python-source, JSON, CSV, and XML deliverable requests. All other requests retain
+the text contract and are governed by the shared output-only Provider prompt.
 """
 from __future__ import annotations
 
