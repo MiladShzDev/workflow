@@ -1,3 +1,15 @@
+## 2026-12-01 — Backend full-suite collection blocker and source correction
+
+Developer-local evidence on the pre-correction checkout:
+
+- Command: `pytest -q` (from `backend`).
+- Result: collection stopped with one `IndentationError` in `tests/test_task_runner_computer_use_feedback_recovery.py:94`; no full-suite tests ran.
+- The source inspection found two over-indented fixture assignments in that test module (lines 94 and 704). Both were corrected on `main` in source commit `907366aad6ad525597d13cb3f8a6f6a16d6e121c`.
+
+Validation status: **RETEST PENDING**. The reported failure is evidence for the old checkout only. No syntax, focused test, or full Backend PASS is claimed for the corrected revision. The previously reported Provider-focused suite remains 91 passed, 1 dependency deprecation warning, and 22 subtests passed; it did not cover collection of the entire Backend suite.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E reject malformed Operation IDs before feedback proof reads (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner.resume_computer_use_feedback now requires the canonical lowercase 32-character hexadecimal Operation ID before reading Request state, Session snapshots or the durable event ledger. Invalid, missing, uppercase, short, long or non-hex identifiers return the stable invalid_operation_id result with no Request/Session/Worker side effects. This keeps malformed identifiers outside the durable feedback-proof and retry-classification path.
