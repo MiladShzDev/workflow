@@ -127,6 +127,270 @@ class WebViewBridgeService {
     };
   }
 
+
+  @visibleForTesting
+  static bool isSupportedGeneratedMediaProvider(String provider) =>
+      const {'chatgpt', 'claude', 'gemini', 'copilot', 'perplexity'}
+          .contains(provider);
+
+  @visibleForTesting
+  static bool isExplicitImageGenerationRequest(String prompt) {
+    final normalized = prompt.trim().toLowerCase();
+    return RegExp(
+          r'\b(generate|create|draw|make|design|paint|illustrate)\b[\s\S]{0,120}\b(image|picture|illustration|artwork|graphic|wallpaper)\b',
+        ).hasMatch(normalized) ||
+        RegExp(
+          r'\b(image|picture|illustration|artwork|graphic|wallpaper)\b[\s\S]{0,80}\b(generate|create|draw|make|design|paint|illustrate)\b',
+        ).hasMatch(normalized) ||
+        RegExp(
+          r'(بساز|ایجاد\s*کن|تولید\s*کن|طراحی\s*کن|بکش)[\s\S]{0,100}(تصویر|عکس|نقاشی|طرح)',
+        ).hasMatch(normalized);
+  }
+
+  static Future<Map<String, dynamic>?> _captureGeneratedMedia(
+    WebViewController controller,
+    String provider,
+    String requestId,
+    String prompt,
+  ) async {
+    if (!isSupportedGeneratedMediaProvider(provider) ||
+        !isExplicitImageGenerationRequest(prompt)) {
+      return null;
+    }
+    const hosts = <String, String>{
+      'chatgpt': 'chatgpt.com',
+      'claude': 'claude.ai',
+      'gemini': 'gemini.google.com',
+      'copilot': 'copilot.microsoft.com',
+      'perplexity': 'perplexity.ai',
+    };
+    final expectedHost = hosts[provider]!;
+    final startScript = r'''
+(() => {
+  const requestId = __REQUEST_ID__;
+  const expectedHost = __EXPECTED_HOST__;
+  const host = String(location.hostname || '').toLowerCase();
+  if (host !== expectedHost && !host.endsWith('.' + expectedHost)) {
+    return JSON.stringify({status:'rejected'});
+  }
+  const probe = window.__myagentDomCompletionProbe;
+  if (!probe || probe.capture_request_id !== requestId ||
+      probe.stable !== true || !probe.node) {
+    return JSON.stringify({status:'not_ready'});
+  }
+  const existing = window.__myagentGeneratedMediaCapture;
+  if (existing && existing.request_id === requestId &&
+      existing.capture_generation === probe.capture_generation &&
+      (existing.status === 'pending' || existing.status === 'complete')) {
+    return JSON.stringify({status:existing.status});
+  }
+  const capture = {
+    request_id: requestId,
+    capture_generation: Number(probe.capture_generation || 0),
+    status: 'pending',
+    images: []
+  };
+  window.__myagentGeneratedMediaCapture = capture;
+  void (async () => {
+    try {
+      const images = Array.from(probe.node.querySelectorAll('img')).filter((image) => {
+        if (!image.complete || image.naturalWidth < 128 || image.naturalHeight < 128) return false;
+        if (image.closest('button,[role="button"],[aria-hidden="true"]')) return false;
+        const rect = image.getBoundingClientRect();
+        const style = getComputedStyle(image);
+        return rect.width >= 64 && rect.height >= 64 &&
+          style.display !== 'none' && style.visibility !== 'hidden';
+      });
+      if (images.length === 0) {
+        capture.status = 'empty';
+        return;
+      }
+      if (images.length > 4) {
+        capture.status = 'rejected';
+        capture.images = [];
+        return;
+      }
+      let aggregateBytes = 0;
+      for (const image of images) {
+        const source = image.currentSrc || image.src;
+        if (typeof source !== 'string' || !source) throw new Error('image_source_missing');
+        const response = await fetch(source, {credentials:'include', cache:'no-store'});
+        if (!response.ok) throw new Error('image_fetch_failed');
+        const buffer = await response.arrayBuffer();
+        if (buffer.byteLength < 1 || buffer.byteLength > 4 * 1024 * 1024) {
+          throw new Error('image_size_rejected');
+        }
+        aggregateBytes += buffer.byteLength;
+        if (aggregateBytes > 16 * 1024 * 1024) throw new Error('aggregate_size_rejected');
+        const bytes = new Uint8Array(buffer);
+        let mediaType = '';
+        if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 &&
+            bytes[2] === 0x4e && bytes[3] === 0x47 && bytes[4] === 0x0d &&
+            bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a) {
+          mediaType = 'image/png';
+        } else if (bytes.length >= 3 && bytes[0] === 0xff &&
+            bytes[1] === 0xd8 && bytes[2] === 0xff) {
+          mediaType = 'image/jpeg';
+        } else if (bytes.length >= 12 && bytes[0] === 0x52 &&
+            bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46 &&
+            bytes[8] === 0x57 && bytes[9] === 0x45 &&
+            bytes[10] === 0x42 && bytes[11] === 0x50) {
+          mediaType = 'image/webp';
+        }
+        if (!mediaType) throw new Error('unsupported_image_signature');
+        let binary = '';
+        for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(offset, offset + 0x8000));
+        }
+        capture.images.push({
+          media_type: mediaType,
+          image_base64: btoa(binary)
+        });
+      }
+      capture.status = 'complete';
+    } catch (_) {
+      capture.images = [];
+      capture.status = 'unavailable';
+    }
+  })();
+  return JSON.stringify({status:'pending', capture_generation:capture.capture_generation});
+})();
+'''
+        .replaceAll('__REQUEST_ID__', jsonEncode(requestId))
+        .replaceAll('__EXPECTED_HOST__', jsonEncode(expectedHost));
+
+    Map<String, dynamic>? state;
+    for (var attempt = 0; attempt < 40; attempt++) {
+      final result = await controller.runJavaScriptReturningResult(startScript)
+          .timeout(javascriptTimeout);
+      final decoded = _decodeJavaScriptResult(result);
+      if (decoded is Map<String, dynamic>) {
+        state = decoded;
+        if (state['status'] == 'pending' ||
+            state['status'] == 'complete') {
+          break;
+        }
+        if (state['status'] == 'rejected') return null;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+    if (state == null ||
+        !{'pending', 'complete'}.contains(state['status'])) {
+      return null;
+    }
+
+    final metadataScript = r'''
+(() => {
+  const capture = window.__myagentGeneratedMediaCapture;
+  if (!capture || capture.request_id !== __REQUEST_ID__) return null;
+  return JSON.stringify({
+    status:capture.status,
+    capture_generation:capture.capture_generation,
+    images:Array.isArray(capture.images)
+      ? capture.images.map((item) => ({
+          media_type:item.media_type,
+          length:typeof item.image_base64 === 'string' ? item.image_base64.length : 0
+        }))
+      : []
+  });
+})();
+'''.replaceAll('__REQUEST_ID__', jsonEncode(requestId));
+
+    Map<String, dynamic>? metadata;
+    for (var attempt = 0; attempt < 50; attempt++) {
+      final result = await controller
+          .runJavaScriptReturningResult(metadataScript)
+          .timeout(javascriptTimeout);
+      final decoded = _decodeJavaScriptResult(result);
+      if (decoded is Map<String, dynamic>) {
+        metadata = decoded;
+        if (metadata['status'] == 'complete' ||
+            metadata['status'] == 'empty' ||
+            metadata['status'] == 'unavailable' ||
+            metadata['status'] == 'rejected') {
+          break;
+        }
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+    if (metadata == null ||
+        metadata['status'] != 'complete' ||
+        metadata['capture_generation'] is! num ||
+        (metadata['capture_generation'] as num) < 1 ||
+        metadata['images'] is! List ||
+        (metadata['images'] as List).isEmpty ||
+        (metadata['images'] as List).length > 4) {
+      return null;
+    }
+
+    final images = <Map<String, dynamic>>[];
+    var aggregateBase64Length = 0;
+    for (var imageIndex = 0;
+        imageIndex < (metadata['images'] as List).length;
+        imageIndex++) {
+      final item = (metadata['images'] as List)[imageIndex];
+      if (item is! Map ||
+          !const {'image/jpeg', 'image/png', 'image/webp'}
+              .contains(item['media_type']) ||
+          item['length'] is! int ||
+          (item['length'] as int) < 1 ||
+          (item['length'] as int) > 5_592_408) {
+        return null;
+      }
+      final length = item['length'] as int;
+      aggregateBase64Length += length;
+      if (aggregateBase64Length > 22_369_632) return null;
+      final chunks = StringBuffer();
+      for (var offset = 0; offset < length; offset += 24 * 1024) {
+        final end = (offset + 24 * 1024).clamp(0, length);
+        final chunkScript = r'''
+(() => {
+  const capture = window.__myagentGeneratedMediaCapture;
+  if (!capture || capture.request_id !== __REQUEST_ID__ ||
+      !capture.images || !capture.images[__IMAGE_INDEX__]) return null;
+  const value = capture.images[__IMAGE_INDEX__].image_base64;
+  return JSON.stringify(value.slice(__START__, __END__));
+})();
+'''
+            .replaceAll('__REQUEST_ID__', jsonEncode(requestId))
+            .replaceAll('__IMAGE_INDEX__', '$imageIndex')
+            .replaceAll('__START__', '$offset')
+            .replaceAll('__END__', '$end');
+        final result = await controller
+            .runJavaScriptReturningResult(chunkScript)
+            .timeout(javascriptTimeout);
+        final decoded = _decodeJavaScriptResult(result);
+        if (decoded is! String || decoded.length != end - offset) {
+          return null;
+        }
+        chunks.write(decoded);
+      }
+      images.add({
+        'media_type': item['media_type'],
+        'image_base64': chunks.toString(),
+      });
+    }
+
+    try {
+      await controller.runJavaScriptReturningResult(r'''
+(() => {
+  const capture = window.__myagentGeneratedMediaCapture;
+  if (capture && capture.request_id === __REQUEST_ID__) {
+    capture.images = [];
+    capture.status = 'consumed';
+    window.__myagentGeneratedMediaCapture = null;
+  }
+  return true;
+})();
+'''.replaceAll('__REQUEST_ID__', jsonEncode(requestId)));
+    } catch (_) {}
+
+    return {
+      'capture_generation': (metadata['capture_generation'] as num).toInt(),
+      'generated_media': images,
+    };
+  }
+
   static Future<bool> _startFreshChatGPTConversation(
     WebViewController controller,
   ) async {
@@ -426,9 +690,16 @@ class WebViewBridgeService {
         s.visibility !== "hidden" && !n.disabled && n.getAttribute("aria-disabled") !== "true";
     }); } catch (_) { return false; }
   });
+  const previousCaptureGeneration = Number(
+    window.__myagentDomCompletionProbe &&
+    window.__myagentDomCompletionProbe.capture_generation || 0
+  );
+  const captureGeneration = previousCaptureGeneration + 1;
   const domProbe = window.__myagentDomCompletionProbe = {
     baseline_count: baselineCount, stable: false, stop_visible: stopVisible(),
-    send_enabled: sendEnabled(), text: "", html: "", mutation_count: 0
+    send_enabled: sendEnabled(), text: "", html: "", mutation_count: 0,
+    capture_request_id: ${jsonEncode(requestId)},
+    capture_generation: captureGeneration, node: null
   };
   let stableTimer = null, lastSignature = "", lastControlState = "";
   const observeAssistant = () => {
@@ -456,7 +727,7 @@ class WebViewBridgeService {
       const h = String(node.innerHTML || "");
       const stop = stopVisible(), send = sendEnabled();
       if (t && t + "\u0000" + h === lastSignature && !stop && send) {
-        Object.assign(domProbe, {text:t, html:h, stop_visible:false, send_enabled:true, stable:true, completed_at:Date.now()});
+        Object.assign(domProbe, {text:t, html:h, stop_visible:false, send_enabled:true, stable:true, completed_at:Date.now(), node:node});
       } else {
         domProbe.stop_visible = stop; domProbe.send_enabled = send; domProbe.stable = false;
         if (stop || !send) observeAssistant();
@@ -1032,14 +1303,33 @@ class WebViewBridgeService {
         return fail('response_not_received');
       }
 
+      Map<String, dynamic>? generatedMedia;
+      try {
+        generatedMedia = await _captureGeneratedMedia(
+          controller,
+          provider,
+          requestId,
+          prompt,
+        );
+      } on TimeoutException {
+        debugPrint('PROVIDER MEDIA CAPTURE TIMEOUT provider=$provider request=$requestId');
+      } catch (error) {
+        debugPrint(
+          'PROVIDER MEDIA CAPTURE UNAVAILABLE provider=$provider '
+          'request=$requestId type=' + error.runtimeType.toString(),
+        );
+      }
+
       final completedEvent = lifecycle.complete(source: 'validated_response');
       debugPrint('BRIDGE_LIFECYCLE request=$requestId provider=$provider state=done sequence=${completedEvent?.sequence} response_chars=${response.length}');
-      return {
+      final result = <String, dynamic>{
         'success': true,
         'provider': provider,
         'request_id': requestId,
         'response': response,
       };
+      if (generatedMedia != null) result.addAll(generatedMedia);
+      return result;
     } finally {
       if (!lifecycle.isTerminal) {
         final cancelled = _isCancelled(requestId);
