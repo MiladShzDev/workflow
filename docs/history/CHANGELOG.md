@@ -20,7 +20,7 @@ Validation: NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS 
 - Local pytest/Ruff/compileall/diff-check are pending; no validation PASS is claimed. Live WebView E2E is deferred until all CPC batches are implemented.
 - No local-model inference, routing, runtime, adapter or output path was changed.
 
-Implementation commits: `047cf7675753ebcd93bb14a12691ff4e26a9f795`, `addb02673566b808164661b83df9c991d464538a`, `23cda601b746efbfd2f34c94085d4a919fe329a0`, `66851e38a3bcdcca6e47153366e0ebbe17190c64`. Regression commits: `fceeac26f64c47db55e973c9c8b05a8a078105f6`, `e9fab57b570bb2be996314daaff6122ff2ae5ea1`, `fb8a65d22b01d2ef617fa539f0e25dff8727a40f`, `1deea628baf0a6777befc739123ec80bfdb46b78`.
+Implementation commits: `047cf7675753ebcd93bb14a12691ff4e26a9f795`, `addb02673566b808164661b83df9c991d464538a`, `23cda601b746efbfd2f34c94085d4a919fe329a0`, `66851e38a3bcdcca6e47153366e0ebbe17190c64`. Regression commits: `fceeac26f64c47db55e973c9c8b05a8a078105f6`, `e9fab57b570bb2be996314daaff6122ff2ae5ea1`, `fb8a65d22b01d2ef617fa539f0e25dff8727a40f`, `1deea628baf0a6777befc739123ec80bfdb46b78`, `9a1b2a4728a0932687f8cb1ff01c1ee9aa2d4c0d`.
 
 ---
 
