@@ -5338,3 +5338,8 @@ Regression fixture refinement: the nested-breadth case now exceeds the aggregate
 ## 2026-12-01 — ADR-080 CU-E approval-rejection retry proof hardening
 
 Hardened the already-rejected Operation retry evidence boundary: exact built-in Request/Session and ledger container types are required, all event entries are validated before a match is accepted, and untrusted identity values are type-checked before equality. Added regression source for custom containers and equality-raising values. Validation was not run by explicit user instruction; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E complete feedback-candidate validation
+
+Unified live feedback resume and startup recovery on one complete-ledger selector. Every feedback candidate is validated before selection, so malformed older OperationVerified/Reconciled/ApprovalDecided evidence cannot be masked by a newer valid event. Added regressions for malformed earlier candidates and equality-raising fields. Validation was not run by explicit user instruction; CU-E remains PARTIAL.
