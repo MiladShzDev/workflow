@@ -281,6 +281,8 @@ def audit(
     if output_path.exists() or output_path.is_symlink() or output_path.parent.is_symlink():
         raise ExternalAttestationAuditError("external_audit_output_path_unsafe")
 
+    if archive_path.stat().st_size > 6 * 1024**3:
+        raise ExternalAttestationAuditError("external_audit_archive_size_limit")
     wheelhouse_doc = _read_json(wheelhouse_audit_path)
     packages = _inventory(wheelhouse_doc)
     expected_archive = wheelhouse_doc.get("archive")
@@ -313,8 +315,6 @@ def audit(
         if p0_rows[project].get("version") != version or p0_rows[project].get("status") != "provenance_absent":
             raise ExternalAttestationAuditError("pypi_provenance_p0_not_absent")
 
-    if archive_path.stat().st_size > 6 * 1024**3:
-        raise ExternalAttestationAuditError("external_audit_archive_size_limit")
     try:
         archive_context = ZipFile(archive_path, "r")
     except (BadZipFile, OSError) as exc:
