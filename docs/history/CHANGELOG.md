@@ -1,3 +1,11 @@
+## 2026-12-01 — Diffusers offline validator first-run remediation (REVALIDATION PENDING)
+
+- Fixed duplicate project detection to track canonical distribution IDs separately from wheel filenames.
+- Corrected the sandbox path regression for macOS canonical /private paths.
+- Removed CLI import-order lint suppressions and flattened the nested test context.
+- Subprocess failure output is now captured in a bounded temporary log and surfaced as sanitized diagnostic text; URLs and local paths are redacted.
+- Developer-reported initial tests (5 passed, 2 failed), Ruff (3 findings) and actual install attempt (generic command failure) are not validation evidence for the corrected revision. Reruns remain pending.
+
 ## 2026-12-01 — Diffusers disposable offline-install validator (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Added a validation-only CLI that verifies the exact wheelhouse archive and wheel inventory against the builder audit, then installs exact wheels into a disposable CPython 3.14 venv.
