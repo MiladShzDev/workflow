@@ -1,3 +1,13 @@
+## 2026-12-01 — Computer Use feedback dispatch and execution regression follow-up (RETEST PENDING)
+
+The developer-reported cross-domain regression run found 15 failures, 169 passes, 25 passing subtests and one AnyIO/Pytest deprecation warning. The failures exposed one production status-classification mismatch in TaskRunner's durable feedback-claim retry path; the remaining failures were stale/incomplete test doubles or assertions that did not reflect the current contracts (AsyncMock spying, compact JSON, terminal-on-guard-rejection semantics, explicit provider-execution routing and immutable Request/Session identity fields). The production mismatch and affected regression fixtures were corrected on `main`. Ruff findings in the affected RequestWorker and TaskRunner tests were also corrected. The original run remains recorded as FAIL; the corrected batch has not yet been rerun and no PASS is claimed.
+
+Implementation/test commits: `a82fb05b20c7535fda999b864503f3e1a84810df`, `28543577d8709765091da937143b5b6aa7e8ded8`, `62f7d55e961bea8652fd067c309c0fe7695e89ef`, `4bf17a711831f0a6da990f2cc70c843c828bc7f4`, `502bab5e9faed8459be2e65aced06198703ef432`, `0269957a74c7a202652eb61eb9b097324288e0cb`, `d5a3d1c117ce3f51e325d730ec52c8999a254288`, `136f185b2431062c82bdaf221581a4c67c06d91c`.
+
+See `docs/history/VALIDATION_LOG.md` for the developer-reported command/result and pending retest. Unrelated Ruff findings in other test modules remain outside this bounded batch.
+
+---
+
 ## 2026-12-01 — Diffusers validator import-order correction (RETEST PENDING)
 
 Corrected the single Ruff I001 import-order finding in the offline-validator test module. Developer reported 11 focused tests passing; Ruff, compileall and diff-check must be rerun on the corrected commit. Real wheelhouse validation remains pending; no installation or Runtime activation is confirmed.
