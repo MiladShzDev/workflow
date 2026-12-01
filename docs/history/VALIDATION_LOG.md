@@ -1,3 +1,15 @@
+## 2026-12-01 — ADR-080 CU-E feedback-resume entry identity fence (NOT RUN)
+
+**Scope:** `TaskRunner.resume_computer_use_feedback` public Request/Operation inputs and initial stored Request identity/status/Operation-scope fields.
+
+**Regression source added:** Covers string-subclass Request and Operation inputs rejected before Request lookup, and a comparison-raising stored Request identity rejected without invoking custom equality or reading Session/event ledger.
+
+**Validation:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, runtime execution, Provider calls or Worker task execution was performed. No PASS is claimed. CU-E remains PARTIAL.
+
+**Commits:** Source `e682f228a37ff629c7e212368669f6be5974c487`; regression `550bd78ef5665e0ce05e997d905b3e3592b94124`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E feedback-claim identity and Worker admission hardening (NOT RUN)
 
 **Scope:** Exact built-in Request/Operation/digest identity at `release_operation_scope_and_prepare_computer_use_feedback`, `run_computer_use_feedback_dispatch_admission` and pre-queued `RequestWorker.submit`.
