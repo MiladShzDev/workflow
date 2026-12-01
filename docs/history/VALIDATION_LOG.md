@@ -1242,3 +1242,16 @@ These are developer-supplied local results; they were not re-executed in this au
 6. Verify cancellation/stale-capture cleanup and exact Request/Provider/generation correlation in the integrated path.
 
 **Status:** focused regression evidence recorded; Batch 5 remains ACTIVE. Live WebView/provider acceptance and the full local regression matrix are not evidenced here. CPC-001 MUST NOT be marked CLOSED until the remaining gates have actual local evidence.
+
+
+## 2026-12-01 — ADR-080 CU-E refused feedback-claim cleanup identity fence (NOT RUN)
+
+**Scope:** `RequestStateManager.clear_computer_use_feedback_preparation` in `backend/agent/core/request_state.py` and regression coverage in `backend/tests/test_request_state_persistence.py`.
+
+**Implementation evidence:** Cleanup now requires exact built-in string inputs for Request ID, Operation ID and feedback digest; it requires a built-in Request dictionary and validates stored Request ID, status, feedback Operation ID, digest and claim state types before equality. Invalid representations fail closed without in-memory mutation or Request-store writes.
+
+**Regression authored:** `test_feedback_claim_cleanup_requires_exact_builtin_identity_values` covers string-subclass inputs and comparison-raising string-subclass values in each stored identity/claim field, and asserts that no save occurs.
+
+**Commands:** No pytest/unittest, Ruff, formatter, compileall, type/static checks or runtime/Provider/Tool/Action operations were executed, by explicit user instruction.
+
+**Result:** NOT RUN. No PASS is claimed. Source commit `5ec77784da0786d142c0315a00d29193f07c3845`; regression commit `3cc72a7bde561e1535a906f1f9e823a070f63e12`. CU-E remains PARTIAL.
