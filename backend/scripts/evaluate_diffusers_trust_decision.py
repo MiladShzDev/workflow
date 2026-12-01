@@ -155,7 +155,8 @@ def _validate_archive(archive_path: Path, audit: dict, packages: list[dict]) -> 
 
 
 def _bound_pypi_report(
-    report: dict, packages: list[dict], archive_digest: str, audit_digest: str
+    report: dict, packages: list[dict], archive_digest: str, audit_digest: str,
+    allowlist_digest: str, publishers: dict[str, str],
 ) -> dict[str, dict]:
     rows = report.get("packages")
     if (
@@ -164,6 +165,7 @@ def _bound_pypi_report(
         or not isinstance(rows, list) or len(rows) != len(packages)
         or report.get("wheelhouse_archive_sha256") != archive_digest
         or report.get("wheelhouse_audit_sha256") != audit_digest
+        or report.get("publisher_allowlist_sha256") != allowlist_digest
     ):
         raise TrustDecisionError("trust_pypi_report_unbound_or_incomplete")
     expected = {row["project"]: row for row in packages}
@@ -181,10 +183,42 @@ def _bound_pypi_report(
         status = row.get("status")
         if not isinstance(status, str) or not status or len(status) > 96:
             raise TrustDecisionError("trust_pypi_report_status_invalid")
+        if status == "cryptographically_verified" and (
+            row.get("expected_repository") != publishers.get(project)
+            or project not in publishers
+        ):
+            raise TrustDecisionError("trust_pypi_report_publisher_binding_mismatch")
         matched[project] = row
     if set(matched) != set(expected):
         raise TrustDecisionError("trust_pypi_report_inventory_mismatch")
     return matched
+
+
+def _bound_publishers(value: dict) -> dict[str, str]:
+    publishers = value.get("publishers")
+    if (
+        value.get("schema") != "myagent.pypi-publisher-allowlist.v1"
+        or not isinstance(publishers, dict)
+    ):
+        raise TrustDecisionError("trust_pypi_publisher_allowlist_invalid")
+    result: dict[str, str] = {}
+    for project, repository in publishers.items():
+        if (
+            not isinstance(project, str) or not _PROJECT.fullmatch(project)
+            or project != project.lower()
+            or not isinstance(repository, str) or len(repository) > 512
+        ):
+            raise TrustDecisionError("trust_pypi_publisher_allowlist_invalid")
+        parsed = urlsplit(repository)
+        if (
+            parsed.scheme != "https" or parsed.hostname != "github.com"
+            or parsed.username is not None or parsed.password is not None
+            or parsed.port not in (None, 443) or parsed.query or parsed.fragment
+            or len([part for part in parsed.path.split("/") if part]) != 2
+        ):
+            raise TrustDecisionError("trust_pypi_publisher_repository_invalid")
+        result[project] = repository.rstrip("/")
+    return result
 
 
 def _bound_policy(policy: dict) -> dict[str, dict]:
@@ -249,9 +283,13 @@ def _bound_external_report(
 
 def evaluate(
     archive_path: Path, wheelhouse_audit_path: Path, pypi_report_path: Path,
-    external_report_path: Path, policy_path: Path, output_path: Path,
+    external_report_path: Path, policy_path: Path,
+    publisher_allowlist_path: Path, output_path: Path,
 ) -> dict:
-    inputs = (wheelhouse_audit_path, pypi_report_path, external_report_path, policy_path)
+    inputs = (
+        wheelhouse_audit_path, pypi_report_path, external_report_path,
+        policy_path, publisher_allowlist_path,
+    )
     if any(path.is_symlink() or not path.is_file() for path in inputs):
         raise TrustDecisionError("trust_input_file_invalid")
     if output_path.exists() or output_path.is_symlink() or output_path.parent.is_symlink():
@@ -262,8 +300,11 @@ def evaluate(
     audit_digest = _sha256_file(wheelhouse_audit_path)
     pypi_digest = _sha256_file(pypi_report_path)
     policy_digest = _sha256_file(policy_path)
+    allowlist_digest = _sha256_file(publisher_allowlist_path)
+    publishers = _bound_publishers(_read_json(publisher_allowlist_path))
     pypi_rows = _bound_pypi_report(
-        _read_json(pypi_report_path), packages, archive_digest, audit_digest
+        _read_json(pypi_report_path), packages, archive_digest, audit_digest,
+        allowlist_digest, publishers,
     )
     policy_rows = _bound_policy(_read_json(policy_path))
     external_rows = _bound_external_report(
@@ -340,6 +381,7 @@ def evaluate(
         "wheelhouse_archive_sha256": archive_digest,
         "wheelhouse_audit_sha256": audit_digest,
         "pypi_provenance_report_sha256": pypi_digest,
+        "publisher_allowlist_sha256": allowlist_digest,
         "external_attestation_report_sha256": _sha256_file(external_report_path),
         "external_policy_sha256": policy_digest,
         "package_count": len(decisions),
@@ -368,12 +410,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--pypi-provenance-report", required=True, type=Path)
     parser.add_argument("--external-attestation-report", required=True, type=Path)
     parser.add_argument("--external-policy", required=True, type=Path)
+    parser.add_argument("--publisher-allowlist", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args(argv)
     try:
         report = evaluate(
             args.archive, args.wheelhouse_audit, args.pypi_provenance_report,
-            args.external_attestation_report, args.external_policy, args.output,
+            args.external_attestation_report, args.external_policy,
+            args.publisher_allowlist, args.output,
         )
     except (TrustDecisionError, OSError, ValueError, TypeError) as exc:
         print(f"Diffusers trust decision rejected: {exc}", file=sys.stderr)
