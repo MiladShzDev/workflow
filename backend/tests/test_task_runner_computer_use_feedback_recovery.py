@@ -1338,5 +1338,80 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.runner.resume_computer_use_feedback.assert_not_awaited()
 
 
+    async def test_unreadable_feedback_projection_serialization_fails_closed_before_claim(self):
+        class BrokenFeedback(dict):
+            def items(self):
+                raise RuntimeError("private feedback serialization detail")
+
+        _state, _session = self._prepare_dispatchable_feedback_context()
+        feedback = BrokenFeedback({
+            "outcome": "operation_verified",
+            "feedback_digest": "d" * 64,
+        })
+        self.session_store.list_events.return_value = [{
+            "event_type": "OperationVerified",
+            "payload": {
+                "operation_id": self.operation_id,
+                "operation_status": "succeeded",
+                "feedback": feedback,
+            },
+        }]
+
+        with (
+            patch("agent.task_runner.assert_request_session_binding"),
+            patch("agent.task_runner.validate_operation_feedback"),
+            self.assertLogs("agent.task_runner", level="ERROR") as captured,
+        ):
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(
+            result,
+            {"success": False, "status": "resolved_feedback_unavailable"},
+        )
+        output = "\\n".join(captured.output)
+        self.assertIn("COMPUTER_USE_FEEDBACK_PROJECTION_BUILD_FAILED", output)
+        self.assertIn(self.request_id, output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private feedback serialization detail", output)
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
+        self.request_manager.run_computer_use_session_transition.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
+    async def test_unreadable_original_prompt_projection_fails_closed_before_claim(self):
+        class BrokenPromptRequest(dict):
+            def get(self, key, default=None):
+                if key == "prompt":
+                    raise RuntimeError("private original prompt accessor detail")
+                return super().get(key, default)
+
+        state, _session = self._prepare_dispatchable_feedback_context()
+        self.request_manager.get.return_value = BrokenPromptRequest(state)
+
+        with (
+            patch("agent.task_runner.assert_request_session_binding"),
+            patch("agent.task_runner.validate_operation_feedback"),
+            self.assertLogs("agent.task_runner", level="ERROR") as captured,
+        ):
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(
+            result,
+            {"success": False, "status": "resolved_feedback_unavailable"},
+        )
+        output = "\\n".join(captured.output)
+        self.assertIn("COMPUTER_USE_FEEDBACK_PROJECTION_BUILD_FAILED", output)
+        self.assertIn(self.request_id, output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private original prompt accessor detail", output)
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
+        self.request_manager.run_computer_use_session_transition.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
+
+
 if __name__ == "__main__":
     unittest.main()
