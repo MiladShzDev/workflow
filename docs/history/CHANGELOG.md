@@ -1,3 +1,12 @@
+## 2026-12-01 — Desktop Provider/WebView analyzer cleanup
+
+- Replaced three Provider Panel string concatenations with interpolation.
+- Corrected embedded WebView JavaScript string escaping and whitespace-regex escaping so Dart source escaping preserves the intended JavaScript behavior.
+- Scoped cleanup to seven info-level analyzer findings in the two files directly related to Provider presentation and WebView bridging; broader analyzer findings remain outside this batch.
+- Local formatter, targeted analyzer and Flutter tests are pending developer execution.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E ambiguous Worker submission diagnostics
 
 - Kept the durable feedback claim intact when RequestWorker submission has an ambiguous exception outcome.
