@@ -562,3 +562,11 @@ The central feedback-resume path now guards all Request/Session binding, deadlin
 Source commit: `049b558e021025cf6bc488f0efbfdcdaf96ec6db`.
 Regression commit: `b98b5f9ef54705a2771b41a857f7b993520c323f`.
 Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS is claimed.
+
+## 2026-12-01 — ADR-080 CU-E isolate unreadable durable feedback event entries (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The central feedback-resume path now catches ordinary exceptions raised while reading event/payload fields during reverse durable-event selection. It returns `feedback_event_ledger_unavailable` with metadata-only diagnostics and performs no feedback validation, claim, terminalization, Worker or Provider continuation for an unreadable proof ledger.
+
+Source commit: `5d68f0986cff58dac32054bb053419c150b7fe82`.
+Regression commit: `1211e0c3b4e3b58a4adba9ae4521a9fda9d7db1a`.
+Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS is claimed.
