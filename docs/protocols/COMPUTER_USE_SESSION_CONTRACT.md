@@ -1,3 +1,11 @@
+### CU-E clarification — atomic fail-closed terminalization on final Worker guard rejection (2026-12-01)
+
+The final pre-queued feedback Worker admission callback and its fail-closed Request terminalization MUST be one RequestStateManager admission-lock decision. When the exact queued feedback claim is current and the required Session guard is missing, false or raises, RequestStateManager MUST persist the failed Request response before releasing the same lock used for cancellation and competing Worker registration. The durable feedback Operation ID, digest and queued claim state MUST remain intact as evidence. TaskRunner MUST NOT call `set_response()` after the Worker admission method returns, because a competing Worker could otherwise register between guard rejection and Request terminalization. A stale/mismatched claim rejected by the initial admission fence MUST NOT be terminalized by this rejection path. No Provider continuation or claim replay is permitted.
+
+Regression source: `backend/tests/test_request_state_response_contract.py`, `backend/tests/test_request_worker.py` and `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Tests/static validation NOT RUN by explicit request.
+
+---
+
 ### CU-E clarification — Worker admission requires a current Session guard
 
 For every pre-queued Computer Use feedback claim, RequestWorker MUST reject admission when no `computer_use_feedback_session_guard` is supplied. When supplied, the guard MUST be called inside `run_computer_use_feedback_dispatch_admission` while the Request admission/cancellation lock is held and before Task creation. The guard performs one read-only `SessionStore.get(exact_session_id)` and verifies the Session revision/status, cancellation and active-operation state, Request/Session binding, and Request/Session deadlines. Guard false results or exceptions MUST create no Task. TaskRunner MUST preserve the durable feedback claim and terminalize the parent Request fail-closed; it MUST NOT clear the claim and retry the same feedback.
