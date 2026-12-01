@@ -5095,3 +5095,7 @@ Added a table-driven Flutter regression covering ordinary execution/planning adm
 ## 2026-12-01 — CPC-001 Batch 4 focused Flutter tests pass
 
 The developer reran `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart` after the all-provider request-correlation matrix was added. Result: `00:01 +55: All tests passed!`. This confirms the two focused Flutter test files, including the five-provider short/canonical ID matrix; it does not constitute live WebView or full integration acceptance.
+
+## 2026-12-01 — Diffusers Batch 3 Managed Offline Runtime Installer integration
+
+Added a transferred-bundle entry point to the existing managed Runtime installer, with archive/candidate revalidation, streamed wheel extraction and digest checks, sandbox-only venv/pip/probe execution, inactive atomic Registry publication and distinct `offline_bundle` provenance. Added focused regressions for candidate drift, sandbox fail-closed behavior and Registry serialization. Local validation is pending; target-host sandbox startup failure remains unresolved.
