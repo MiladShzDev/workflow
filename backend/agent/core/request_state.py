@@ -1390,10 +1390,18 @@ class RequestStateManager:
         with self._computer_use_admission_lock:
             snapshots = []
             for request_id, request in self.requests.items():
+                safe_request_id = (
+                    request_id
+                    if isinstance(request_id, str)
+                    and request_id.strip()
+                    and len(request_id) <= 256
+                    and all(ord(character) >= 32 for character in request_id)
+                    else "invalid"
+                )
                 if not isinstance(request, dict):
                     self._logger.error(
                         "REQUEST_SNAPSHOT_INVALID_STATE request_id=%s state_type=%s",
-                        request_id if isinstance(request_id, str) else "invalid",
+                        safe_request_id,
                         type(request).__name__,
                     )
                     continue
@@ -1406,7 +1414,7 @@ class RequestStateManager:
                     # durable feedback Requests from being enumerated at startup.
                     self._logger.error(
                         "REQUEST_SNAPSHOT_COPY_FAILED request_id=%s error_type=%s",
-                        request_id if isinstance(request_id, str) else "invalid",
+                        safe_request_id,
                         type(exc).__name__,
                     )
             return snapshots
