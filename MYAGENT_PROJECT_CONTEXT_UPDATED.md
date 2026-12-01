@@ -4684,3 +4684,9 @@ Source commits: 0cb41e8242103ccffd443849acf505885c7192a1, 2bef3994d62ae12095af64
 Added opt-in bounded stderr capture and subprocess exit/signal diagnostics to the offline sandbox runner. Added a macOS-only regression that creates a copied venv and executes its interpreter under the production Seatbelt policy. Local validation of these latest changes is pending; Batch 3 remains PARTIAL/BLOCKED. No install, Registry activation or MPS inference is claimed.
 
 Source: `5aeac291be7db54ed54708d8e9b259825ab1d252`, `154fdce63e2e0a319dbc302044a31059fcdf2eda`. Tests: `5cb8833ffd7da3b4f18b1aed8ef0cec0ce3cd5b1`, `aea465f5f4f2b4f46aff43330dc3fddcb90c10dc`, `7015abe5bd91a527e613a8ea5e034f8a25f22911`, `3d461a7029f9dcaf252270a71d7dda4fcdce1cb5`.
+
+## 2026-12-01 — macOS Seatbelt executable mapping correction
+
+The host integration test reported `sandbox-exec` exit 71 (`Operation not permitted`) when executing the host virtualenv Python. The profile now grants executable mapping only to the exact host interpreter launcher/realpath and executables inside the private staging directory; narrowly scoped read rules cover launcher traversal. Regression assertions were added. Local validation is pending; Batch 3 remains PARTIAL/BLOCKED.
+
+Commits: `8570b8e5717af2d0e1a8a238a9245c3ea90911f5`, `5e84305777b338e2d35337508f5bbf14e5f83b5b`, `665607e08eca450f3b975814b4a486b74465c2b0`.
