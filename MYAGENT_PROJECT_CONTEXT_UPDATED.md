@@ -4670,3 +4670,9 @@ The shared Request/Session binding assertion now rejects mapping subclasses and 
 The target-host diagnostic on macOS 27.2.1 / CPython 3.14.6 demonstrated that the old restricted-read profile aborts /usr/bin/true, while a diagnostic profile with explicit system read roots and executable-mapping permissions returns 0. The production sandbox profile now includes the tested narrow system configuration/metadata read roots, root-vnode existence permission, and file-map-executable for system frameworks and /usr/lib. The blanket diagnostic rule (allow file-read* (subpath "/")) was deliberately excluded. Deny-by-default, deny-network and staging-only writes remain unchanged.
 
 Source commits: 0cb41e8242103ccffd443849acf505885c7192a1, 2bef3994d62ae12095af64a2322c7dc9670c239c; regression: 9f466f8be5c4150eb29d00e18bb3fba0bb301aef. Local validation and the actual production preflight rerun are pending. The diagnostic only launched /usr/bin/true; host/staging Python, pip, package installation, Registry activation and MPS inference are not verified. Batch 3 remains PARTIAL/BLOCKED pending validation and separate human wheel security/publisher review.
+
+## 2026-12-01 — Diffusers Seatbelt bounded diagnostics and macOS integration regression
+
+Added opt-in bounded stderr capture and subprocess exit/signal diagnostics to the offline sandbox runner. Added a macOS-only regression that creates a copied venv and executes its interpreter under the production Seatbelt policy. Local validation of these latest changes is pending; Batch 3 remains PARTIAL/BLOCKED. No install, Registry activation or MPS inference is claimed.
+
+Source: `5aeac291be7db54ed54708d8e9b259825ab1d252`. Tests: `5cb8833ffd7da3b4f18b1aed8ef0cec0ce3cd5b1`, `aea465f5f4f2b4f46aff43330dc3fddcb90c10dc`, `7015abe5bd91a527e613a8ea5e034f8a25f22911`, `3d461a7029f9dcaf252270a71d7dda4fcdce1cb5`.
