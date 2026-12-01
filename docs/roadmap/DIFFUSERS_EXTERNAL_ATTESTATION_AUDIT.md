@@ -1,3 +1,9 @@
+## 2026-12-01 — Offline validator diagnostic visibility follow-up (LOCAL RETEST PENDING)
+
+The developer reran the actual 49-wheel disposable install after the prior CLI suffix fix, but the output still contained only the generic offline_install_command_failed token. Main now reports the sandbox subprocess exit status if its captured log is empty and exposes bounded sanitized diagnostics for unexpected ordinary exceptions as well as typed validator failures. Local paths and URLs are redacted; a regression covers unexpected-exception redaction. Focused pytest/Ruff/compileall/diff-check and the real wheelhouse retry remain pending. No installation, MPS, CogVideoX, export, security or Runtime PASS is claimed.
+
+---
+
 ## 2026-12-01 — Offline install validator first-run remediation (LOCAL REVALIDATION PENDING)
 
 Developer-reported macOS run: 5 focused tests passed and 2 failed; Ruff reported I001, RUF100 and SIM117. The disposable wheel installation then failed with a generic offline_install_command_failed message because subprocess output was discarded.
