@@ -135,8 +135,8 @@ class WebViewBridgeService {
       'claude_web': ['.font-claude-response','[data-testid="ai-message"]','[data-testid="message-assistant"]','[data-testid="assistant-message"]'],
       'gemini': ['model-response','structured-content-container.model-response-text','.model-response-text','.response-content','[data-test-id="model-response"]'],
       'gemini_web': ['model-response','structured-content-container.model-response-text','.model-response-text','.response-content','[data-test-id="model-response"]'],
-      'copilot': ['[data-content="assistant"]','.bot-turn','[data-testid="response-message"]','.ac-textBlock'],
-      'copilot_web': ['[data-content="assistant"]','.bot-turn','[data-testid="response-message"]','.ac-textBlock'],
+      'copilot': ['[data-content="assistant"]','.bot-turn','[data-testid="response-message"]'],
+      'copilot_web': ['[data-content="assistant"]','.bot-turn','[data-testid="response-message"]'],
       'perplexity': ['[data-testid="answer"]','[data-testid="assistant"]',".prose.text-pretty.dark\\:prose-invert","[class*='prose'][class*='prose-invert']"],
       'perplexity_web': ['[data-testid="answer"]','[data-testid="assistant"]',".prose.text-pretty.dark\\:prose-invert","[class*='prose'][class*='prose-invert']"],
     };
@@ -151,7 +151,9 @@ class WebViewBridgeService {
       case 'gemini': case 'gemini_web':
         return const ['structured-content-container.model-response-text','.model-response-text','.response-content'];
       case 'copilot': case 'copilot_web':
-        return const ['.ac-textBlock'];
+        // The assistant turn may contain multiple text blocks; keep the
+        // whole message root instead of truncating to its first block.
+        return const [];
       case 'perplexity': case 'perplexity_web':
         return const ['[data-testid="answer"]',"[class*='prose'][class*='prose-invert']",'.prose'];
       case 'chatgpt': case 'chatgpt_web':
