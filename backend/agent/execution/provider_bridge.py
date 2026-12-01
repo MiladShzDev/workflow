@@ -9,10 +9,10 @@ from agent.computer_use.provider_tool_turn import (
     ProviderToolTurnContext,
     ProviderToolTurnError,
 )
+from agent.events.event_manager import event_manager
 from agent.execution.provider_output_contract import (
     resolve_provider_output_contract,
 )
-from agent.events.event_manager import event_manager
 from agent.inference.provider_output_ingress import (
     PROVIDER_PROFILE_IDS,
     is_explicit_image_generation_request,
