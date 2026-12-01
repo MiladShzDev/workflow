@@ -126,13 +126,13 @@ class TaskRunner:
     ) -> dict[str, Any]:
         """Resume the same Request/Provider only from a durable verified feedback event."""
         if (
-            not isinstance(request_id, str)
+            type(request_id) is not str
             or not request_id.strip()
             or len(request_id) > 256
         ):
             return {"success": False, "status": "invalid_request_id"}
         if (
-            not isinstance(operation_id, str)
+            type(operation_id) is not str
             or len(operation_id) != 32
             or any(char not in "0123456789abcdef" for char in operation_id)
         ):
@@ -159,6 +159,7 @@ class TaskRunner:
             state_request_id = state.get("request_id")
             state_status = state.get("status")
             computer_use_enabled = state.get("computer_use_enabled")
+            state_operation_id = state.get("computer_use_operation_id")
         except Exception as exc:  # noqa: BLE001 - fail closed on unreadable Request proof fields.
             # A copied mapping may still be malformed at field-access time.
             # Do not let an ordinary accessor failure escape the feedback API
@@ -169,6 +170,15 @@ class TaskRunner:
                 type(exc).__name__,
             )
             return {"success": False, "status": "request_state_unavailable"}
+        if (
+            type(state_request_id) is not str
+            or type(state_status) is not str
+            or (
+                state_operation_id is not None
+                and type(state_operation_id) is not str
+            )
+        ):
+            return {"success": False, "status": "request_not_resumable"}
         if (
             state_request_id != request_id
             or state_status != "awaiting_computer_use"
