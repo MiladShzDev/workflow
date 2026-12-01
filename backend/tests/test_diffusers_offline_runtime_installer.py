@@ -1,14 +1,19 @@
+import hashlib
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
+from zipfile import ZipFile
 
 from agent.inference.diffusers_offline_bundle_candidate import (
     DiffusersOfflineRuntimeCandidate,
 )
-from agent.inference.diffusers_offline_sandbox import DiffusersOfflineIsolationError
+from agent.inference.diffusers_offline_sandbox import (
+    DiffusersOfflineIsolationError,
+    DiffusersOfflineSandboxRunner,
+)
 from agent.inference.runtime_manifest_v2_installer import (
     RuntimeManifestV2Installer,
     RuntimeV2InstallError,
@@ -153,6 +158,82 @@ class DiffusersOfflineRuntimeInstallerTests(unittest.TestCase):
 
         self.assertFalse(self.runtime_root.exists())
         self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
+
+
+    def test_verified_bundle_uses_sandboxed_offline_commands_and_publishes_inactive(self):
+        from agent.inference.system_profiler import SystemProfiler
+
+        archive_path = Path(self.temporary.name) / "bundle.zip"
+        with ZipFile(archive_path, "w") as archive:
+            archive.writestr("manifest.json", b"verified-manifest")
+            archive.writestr("requirements.lock.txt", b"verified-lock")
+            for wheel in self.verified.manifest.wheels:
+                archive.writestr(f"wheels/{wheel.filename}", b"wheel-bytes")
+        archive_digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+        candidate = DiffusersOfflineRuntimeCandidate(
+            python_version="3.14",
+            bundle_fingerprint=self.candidate.bundle_fingerprint,
+            archive_sha256=archive_digest,
+            archive_size_bytes=archive_path.stat().st_size,
+            packages=self.candidate.packages,
+            candidate_fingerprint=self.candidate.candidate_fingerprint,
+        )
+        verified = SimpleNamespace(
+            archive_size_bytes=archive_path.stat().st_size,
+            manifest=self.verified.manifest,
+        )
+        commands = []
+
+        def fake_sandboxed_command(command, **_kwargs):
+            commands.append(command)
+            if "-m" in command and "venv" in command:
+                venv_root = Path(command[-1])
+                python_path = venv_root / "bin" / "python"
+                python_path.parent.mkdir(parents=True)
+                python_path.write_bytes(b"managed-python-test-double")
+                python_path.chmod(0o700)
+
+        with (
+            patch("sys.platform", "darwin"),
+            patch("platform.machine", return_value="arm64"),
+            patch("platform.mac_ver", return_value=("15.0", ("", "", ""), "arm64")),
+            patch.object(SystemProfiler, "_metal_support", return_value=True),
+            patch(
+                "agent.inference.diffusers_offline_bundle_verifier.verify_diffusers_offline_bundle",
+                return_value=verified,
+            ),
+            patch.object(
+                DiffusersOfflineRuntimeCandidate,
+                "from_verified_bundle",
+                return_value=candidate,
+            ),
+            patch.object(DiffusersOfflineSandboxRunner, "preflight"),
+            patch.object(
+                DiffusersOfflineSandboxRunner,
+                "run",
+                side_effect=fake_sandboxed_command,
+            ),
+        ):
+            records = self.installer.install_diffusers_offline_bundle(
+                candidate=candidate,
+                archive_path=archive_path,
+            )
+
+        self.assertEqual(len(records), 1)
+        record = records[0]
+        self.assertEqual(record.source_kind, "offline_bundle")
+        self.assertEqual(record.bundle_sha256, archive_digest)
+        self.assertEqual(record.bundle_fingerprint, candidate.bundle_fingerprint)
+        self.assertFalse(record.active)
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [record])
+        install_command = next(
+            command for command in commands if "pip" in command and "install" in command
+        )
+        self.assertIn("--no-index", install_command)
+        self.assertIn("--no-deps", install_command)
+        self.assertFalse(any("https://" in item for item in install_command))
+        self.assertEqual(len(commands), 4)
+
 
 
 if __name__ == "__main__":
