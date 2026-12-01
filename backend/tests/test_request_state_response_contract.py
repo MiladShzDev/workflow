@@ -17,6 +17,76 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         self.assertTrue(manager.update_status(request_id, "queued"))
         self.assertTrue(manager.update_status(request_id, "running"))
 
+    def test_terminal_reconciliation_revalidates_live_request_after_snapshot(self):
+        manager = RequestStateManager()
+        request_id = "request-terminal-reconcile-live-check"
+        manager.create(
+            request_id,
+            "provider-a",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="conversation-a",
+            computer_use_provider_id="provider-a",
+            computer_use_model_id="model-a",
+            computer_use_provider_fingerprint="f" * 64,
+        )
+        self.assertTrue(manager.update_status(request_id, "queued"))
+        self.assertTrue(manager.update_status(request_id, "running"))
+        self.assertTrue(manager.set_response(
+            request_id,
+            {"success": False, "reason": "interrupted"},
+        ))
+        terminal_callback = Mock()
+        manager._on_terminal = terminal_callback
+        snapshot_requests = manager.snapshot_requests
+
+        def mutate_after_snapshot(*, status=None):
+            snapshots = snapshot_requests(status=status)
+            with manager._computer_use_admission_lock:
+                manager.requests[request_id]["computer_use_enabled"] = False
+            return snapshots
+
+        with patch.object(manager, "snapshot_requests", side_effect=mutate_after_snapshot):
+            self.assertEqual(manager.reconcile_terminal_requests(), 0)
+
+        terminal_callback.assert_not_called()
+
+    def test_terminal_cleanup_retry_passes_an_isolated_state_snapshot(self):
+        manager = RequestStateManager()
+        request_id = "request-terminal-cleanup-retry-snapshot"
+        manager.create(
+            request_id,
+            "provider-a",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="conversation-a",
+            computer_use_provider_id="provider-a",
+            computer_use_model_id="model-a",
+            computer_use_provider_fingerprint="f" * 64,
+        )
+        self.assertTrue(manager.update_status(request_id, "queued"))
+        self.assertTrue(manager.update_status(request_id, "running"))
+        self.assertTrue(manager.set_response(
+            request_id,
+            {"success": False, "reason": "interrupted"},
+        ))
+        manager._terminal_cleanup_pending.add(request_id)
+
+        def mutate_callback_state(_request_id, state):
+            state["response"]["reason"] = "mutated by cleanup callback"
+
+        with patch.object(
+            manager,
+            "_notify_terminal",
+            side_effect=mutate_callback_state,
+        ):
+            self.assertEqual(manager.retry_terminal_cleanup(), 1)
+
+        self.assertEqual(
+            manager.get(request_id)["response"]["reason"],
+            "interrupted",
+        )
+
     def test_restart_marks_queued_feedback_claim_as_interrupted_without_replay(self):
         manager = RequestStateManager()
         request_id = "request-feedback-claim-restart"
