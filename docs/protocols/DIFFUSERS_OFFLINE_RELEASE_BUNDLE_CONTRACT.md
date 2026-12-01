@@ -171,3 +171,9 @@ The builder serializes the manifest deterministically, stores already-compressed
 The output directory contains the release ZIP, a detached `.sha256` checksum sidecar, and `wheelhouse-audit.json` with the release bundle fingerprint and archive digest. The existing resolver report and wheelhouse audit archive remain available for the current provenance/structural-review tools. Provenance is not automatically evaluated by the builder and remains explicitly `not_evaluated` until the separate provenance workflow runs.
 
 The builder does not install or import wheels. The former `--run-offline-install-smoke` option is removed because package installation/import executes package-controlled code and the previous builder path did not establish the required macOS isolation boundary. Build success, archive integrity, provenance, publisher identity, signatures, security approval and installability remain separate statuses; the builder always leaves installability/security/activation flags false.
+
+## 9. Batch 3 — read-only transferred archive verification
+
+`backend/agent/inference/diffusers_offline_bundle_verifier.py` adds a read-only archive verification boundary. The caller must provide the detached archive SHA-256; the verifier checks the archive as a regular non-symlink file, bounded archive size, exact unique member inventory, ZIP member path/type constraints, manifest schema/fingerprint, lock bytes and each wheel's declared size/SHA-256. It also checks ZIP CRCs.
+
+This stage does not extract members, create a wheelhouse, invoke pip, import packages, create a venv, write a Runtime Registry record, or activate a Runtime. The returned `VerifiedDiffusersOfflineBundle` is integrity evidence only; `installable` remains false. A matching checksum is not publisher authentication, provenance approval, or malware review. Package execution remains blocked until a supported macOS isolation boundary is available.
