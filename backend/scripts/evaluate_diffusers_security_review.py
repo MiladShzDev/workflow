@@ -248,11 +248,19 @@ def _scan_wheel(path: Path, expected: dict, policy: dict) -> dict:
                 if "/.data/scripts/" in f"/{name}" or name.startswith("scripts/"):
                     script_count += 1
                 lower = name.lower()
-                if lower.endswith(".dist-info/metadata"):
+                # A wheel's own metadata directory is at archive root. Some
+                # distributions (notably setuptools) vendor other distributions
+                # with nested .dist-info trees; those remain ordinary members
+                # covered by the top-level RECORD, not competing wheel identities.
+                path_parts = PurePosixPath(name).parts
+                is_root_dist_info_member = (
+                    len(path_parts) == 2 and path_parts[0].lower().endswith(".dist-info")
+                )
+                if is_root_dist_info_member and lower.endswith(".dist-info/metadata"):
                     metadata_paths.append(name)
-                elif lower.endswith(".dist-info/wheel"):
+                elif is_root_dist_info_member and lower.endswith(".dist-info/wheel"):
                     wheel_paths.append(name)
-                elif lower.endswith(".dist-info/record"):
+                elif is_root_dist_info_member and lower.endswith(".dist-info/record"):
                     record_paths.append(name)
 
                 captured = bytearray() if (
