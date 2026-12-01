@@ -765,3 +765,6 @@ Regression commit: `466296c85d382005837bc7ae7619732647bdf456`.
 Both persisted feedback validators now require an exact built-in top-level dictionary and validate the entire digest-bound value as a bounded canonical JSON tree before field access or SHA-256 comparison. Custom nested mappings/lists/scalars, non-string object keys, cycles and excessive depth/size fail closed. Operation-feedback and approval-rejection regression source was added. No tests or static validation were run by explicit user instruction; CU-E remains PARTIAL.
 
 Source: backend/agent/computer_use/operation_feedback.py (1feeae643c3ef8b8dd78a396a26b36c1d7fb4b9b). Regression: backend/tests/test_operation_feedback.py, backend/tests/test_computer_use_operation_feedback.py (2c69c084fd3638c22b43c0bb84ad26ada310c213, 05ed42b2f0014b77626c048f2717a658697a8570, 4f244932888b89fc660e3f251900099682efbb00).
+
+
+CU-E bounded traversal follow-up: the canonical JSON tree walker now checks remaining node budget before expanding each built-in container, preventing an oversized list/dictionary from causing an unbounded traversal-stack allocation. Added a wide-tree regression source. Source follow-up: a20a6e7221842b46f9654340b31859a4b6e7c89c. Regression follow-up: 128aa3d0eb83818f71cfa1f8572036da6ab629c6. Validation remains NOT RUN by explicit user instruction; CU-E remains PARTIAL.
