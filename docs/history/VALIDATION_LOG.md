@@ -1,3 +1,19 @@
+## 2026-12-01 — ADR-080 CU-E Request snapshot recovery isolation (VALIDATION NOT RUN)
+
+**Scope:** `backend/agent/core/request_state.py` and `backend/tests/test_request_state_response_contract.py`.
+
+**Implementation:** Request snapshot enumeration now isolates ordinary per-candidate copy failures under the admission lock, logs metadata only, skips the unreadable record without mutation, and continues returning valid independent snapshots. One regression test was added.
+
+**Command:** NOT RUN (explicit user instruction).
+**Result:** NOT RUN.
+**Tests:** Regression source added; not executed.
+**Static validation:** Ruff, formatter, compileall, type checks and other static checks NOT RUN.
+**Operational validation:** Provider, Tool Dispatch, Computer Use, macOS/TCC and E2E NOT RUN.
+**Evidence:** Source commit `d7af1f734465c1515b1d250ad6492b2d09dbacf9`; regression commit `7d2ffdd317e4029687a7b236b8b27323d4e35ef4`.
+**Status:** NOT RUN — no PASS is claimed. ADR-080 CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E post-Worker refusal proof and claim cleanup hardening (VALIDATION NOT RUN)
 
 **Scope:** `backend/agent/task_runner.py` and `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
