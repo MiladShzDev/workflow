@@ -1,0 +1,82 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from subprocess import CompletedProcess
+
+from agent.inference.diffusers_offline_sandbox import (
+    DiffusersOfflineIsolationError,
+    DiffusersOfflineSandboxRunner,
+    _profile,
+)
+
+
+class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        self.stage = Path(self.temporary.name) / "stage"
+        self.stage.mkdir(mode=0o700)
+        self.stage.chmod(0o700)
+
+    def test_profile_denies_network_and_limits_writes_to_stage(self):
+        profile = _profile(self.stage)
+        self.assertIn("(deny default)", profile)
+        self.assertIn("(deny network*)", profile)
+        self.assertIn(f'(subpath "{self.stage}")', profile)
+        self.assertNotIn("(allow network", profile)
+
+    def test_preflight_rejects_non_private_stage(self):
+        self.stage.chmod(0o755)
+        with self.assertRaisesRegex(
+            DiffusersOfflineIsolationError,
+            "diffusers_offline_isolation_stage_permissions",
+        ):
+            DiffusersOfflineSandboxRunner.preflight(self.stage)
+
+    def test_preflight_fails_closed_when_seatbelt_returns_nonzero(self):
+        with (
+            patch("agent.inference.diffusers_offline_sandbox._SANDBOX_EXEC") as sandbox,
+            patch("agent.inference.diffusers_offline_sandbox._TRUE") as true,
+            patch("agent.inference.diffusers_offline_sandbox.os.access", return_value=True),
+            patch(
+                "agent.inference.diffusers_offline_sandbox.subprocess.run",
+                return_value=CompletedProcess([], -6),
+            ),
+        ):
+            sandbox.is_file.return_value = True
+            true.is_file.return_value = True
+            with self.assertRaisesRegex(
+                DiffusersOfflineIsolationError,
+                "diffusers_offline_isolation_preflight_failed",
+            ):
+                DiffusersOfflineSandboxRunner.preflight(self.stage)
+
+    def test_run_does_not_start_payload_when_preflight_fails(self):
+        with (
+            patch.object(
+                DiffusersOfflineSandboxRunner,
+                "preflight",
+                side_effect=DiffusersOfflineIsolationError(
+                    "diffusers_offline_isolation_preflight_failed"
+                ),
+            ),
+            patch(
+                "agent.inference.diffusers_offline_sandbox.subprocess.Popen"
+            ) as popen,
+            self.assertRaisesRegex(
+                DiffusersOfflineIsolationError,
+                "diffusers_offline_isolation_preflight_failed",
+            ),
+        ):
+            DiffusersOfflineSandboxRunner.run(
+                ["/usr/bin/true"],
+                stage_root=self.stage,
+                env={"PATH": "/usr/bin"},
+                timeout_seconds=5,
+            )
+        popen.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()
