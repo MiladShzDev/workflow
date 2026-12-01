@@ -712,3 +712,18 @@ The developer reran the focused offline validator checks after the diagnostic-vi
 **Static validation:** Ruff, formatter, compileall, type checks and all other static checks NOT RUN.
 **Operational validation:** Provider, Tool Dispatch, Computer Use, macOS/TCC and E2E NOT RUN.
 **Status:** NOT RUN — no PASS is claimed. ADR-080 CU-E remains PARTIAL.
+
+## 2026-12-01 — CPC-001 Batch 1 focused Flutter regression tests
+
+**User-reported command:**
+```bash
+flutter test \
+  test/services/bridge_server_test.dart \
+  test/services/webview_bridge_service_test.dart \
+  test/webviews/webview_bridge_service_lifecycle_test.dart \
+  test/webviews/webview_bridge_service_semantic_extraction_test.dart
+```
+
+**Observed result:** `All tests passed!` (final progress: `+143`). The earlier Dart compile failure caused by the duplicate local name was resolved by commit `f93fe0859635eaad4898c553797b2d5d0653bdde`.
+
+**Scope:** This is focused automated regression evidence for the four named test files only. Dart format, full `flutter analyze`, and live WebView smoke/E2E validation have not been reported and remain pending. Batch 1 is therefore not yet fully accepted. No local-model path was changed.
