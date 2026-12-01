@@ -1,3 +1,8 @@
+### CU-E clarification — startup feedback recovery diagnostics are metadata-only
+
+The startup feedback-recovery scanner MUST reject an event-ledger result unless it is a list containing only event objects. A malformed result MUST NOT be used to select a feedback Operation or invoke the continuation path. For any recovery exception, logs MUST contain only the Request ID and exception type; exception messages, tracebacks and feedback/event payloads MUST NOT be serialized. Recovery remains fail-closed and continues scanning other independent Requests.
+---
+
 ### CU-E clarification — unreadable durable feedback ledger fails closed
 
 If TaskRunner cannot read the owning Session's durable event ledger, or the returned ledger is not a list of event objects, it MUST return the stable status feedback_event_ledger_unavailable. It MUST NOT release the Request's Operation scope, terminalize the Request, prepare a feedback-dispatch claim, or submit a Provider continuation because the exact durable feedback proof is unavailable. The error log may include only the Request ID and exception type, never event payloads or feedback contents.
