@@ -278,7 +278,12 @@ class TaskRunner:
                         current_session.get("deadline_at"),
                         "deadline_at",
                     )
-                except (KeyError, OSError, RuntimeError, TypeError, ValueError):
+                except Exception as exc:
+                    self._logger.error(
+                        "COMPUTER_USE_FEEDBACK_TERMINAL_SESSION_GUARD_FAILED request_id=%s error_type=%s",
+                        request_id,
+                        type(exc).__name__,
+                    )
                     return False
 
                 current_now = utc_now()
