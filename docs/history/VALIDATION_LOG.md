@@ -5,6 +5,7 @@
 - Change: terminal cleanup callback failures still preserve the terminal Request and enter the pending retry set, but log only Request ID, terminal status and exception type. Exception text and traceback are excluded.
 - Regression case: callback raises a sentinel RuntimeError; only metadata is logged, pending retry is retained, and a subsequent successful retry clears it.
 - Commands: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
+- Commit: `4608ed091acc2ba5b72be875878f72f1a6310ad4`.
 - Result: SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
 ---
 
