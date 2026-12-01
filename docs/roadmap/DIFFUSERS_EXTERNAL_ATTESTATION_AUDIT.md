@@ -232,11 +232,11 @@ Added `backend/scripts/audit_diffusers_external_attestations.py`, its focused te
 
 The verifier:
 - Requires all three exact P0 distributions and exact versions, plus `provenance_absent` in the input PEP 740 report.
-- Revalidates the complete wheelhouse archive inventory, exact local wheel size/SHA-256 and exact PyPI release-file URL/hash/yanked state before invoking GitHub CLI.
+- Revalidates the complete wheelhouse archive filename, size and SHA-256 against the builder audit, exact archive membership, exact local wheel size/SHA-256 and exact PyPI release-file URL/hash/yanked state before invoking GitHub CLI.
 - Copies only the exact wheel bytes to a private temporary file; it never installs, imports, or executes wheel content.
-- Invokes the pinned GitHub CLI `gh attestation verify` with repository, signer repository, SLSA v1 predicate and exact release ref. Safetensors additionally requires the exact signer workflow.
+- Invokes the pinned GitHub CLI `gh attestation verify` with repository, SLSA v1 predicate, exact release ref, GitHub Actions OIDC issuer and hosted-runner-only policy. Safetensors additionally requires the exact signer repository and workflow. Discovery-only Torch/Accelerate runs do not constrain an unconfirmed signer repository/workflow and cannot receive PASS.
 - Classifies a repository-only positive result as `manual_review_required`; it cannot become a cryptographic PASS without an exact workflow identity.
-- Distinguishes absent attestations, identity mismatch, unavailable verifier, PyPI mismatch and local digest mismatch.
+- Distinguishes absent attestations, identity mismatch, unavailable verifier, PyPI mismatch, archive digest mismatch and local wheel digest mismatch.
 - Writes a separate `myagent.diffusers-external-attestation-audit.v1` report. The output always keeps `publisher_identity_verified=false`, `signed=false`, and `installable=false`.
 
 ### P0 policy evidence
