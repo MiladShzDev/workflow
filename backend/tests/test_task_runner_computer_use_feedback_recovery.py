@@ -160,7 +160,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             {"success": False, "status": "request_state_unavailable"},
         )
         self.request_manager.get.assert_called_once_with(self.request_id)
-        output = "\\\\n".join(captured.output)
+        output = "\n".join(captured.output)
         self.assertIn("COMPUTER_USE_FEEDBACK_REQUEST_SNAPSHOT_INVALID", output)
         self.assertIn(self.request_id, output)
         self.assertIn("RuntimeError", output)
@@ -193,7 +193,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             result,
             {"success": False, "status": "feedback_binding_or_lifecycle_unavailable"},
         )
-        output = "\\\\n".join(captured.output)
+        output = "\n".join(captured.output)
         self.assertIn("COMPUTER_USE_FEEDBACK_BINDING_SNAPSHOT_READ_FAILED", output)
         self.assertIn(self.request_id, output)
         self.assertIn("RuntimeError", output)
@@ -226,7 +226,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             result,
             {"success": False, "status": "feedback_event_ledger_unavailable"},
         )
-        output = "\\\\n".join(captured.output)
+        output = "\n".join(captured.output)
         self.assertIn("COMPUTER_USE_FEEDBACK_EVENT_LEDGER_ENTRY_READ_FAILED", output)
         self.assertIn(self.request_id, output)
         self.assertIn("RuntimeError", output)
@@ -262,7 +262,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             result,
             {"success": False, "status": "resolved_feedback_unavailable"},
         )
-        output = "\\\\n".join(captured.output)
+        output = "\n".join(captured.output)
         self.assertIn("COMPUTER_USE_FEEDBACK_VALIDATION_READ_FAILED", output)
         self.assertIn(self.request_id, output)
         self.assertIn("RuntimeError", output)
@@ -298,7 +298,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             result,
             {"success": False, "status": "resolved_feedback_unavailable"},
         )
-        output = "\\\\n".join(captured.output)
+        output = "\n".join(captured.output)
         self.assertIn("COMPUTER_USE_FEEDBACK_VALIDATION_READ_FAILED", output)
         self.assertIn(self.request_id, output)
         self.assertIn("RuntimeError", output)
@@ -498,7 +498,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             result,
             {"success": False, "status": "feedback_terminalization_rejected"},
         )
-        output = "\\\\n".join(captured.output)
+        output = "\n".join(captured.output)
         self.assertIn("COMPUTER_USE_FEEDBACK_TERMINALIZATION_FAILED", output)
         self.assertIn(self.request_id, output)
         self.assertIn("RuntimeError", output)
@@ -745,7 +745,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
                 "request_terminalized": True,
             },
         )
-        output = "\\\\n".join(captured.output)
+        output = "\n".join(captured.output)
         self.assertIn("COMPUTER_USE_FEEDBACK_WORKER_SESSION_PROOF_READ_FAILED", output)
         self.assertIn(self.request_id, output)
         self.assertIn("RuntimeError", output)
