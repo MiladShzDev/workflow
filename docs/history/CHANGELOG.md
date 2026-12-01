@@ -5282,5 +5282,5 @@ Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
 - Independently reject custom Session mappings at the final Worker admission guard; preserve the durable feedback claim on guard rejection.
 - Validate Session resource-budget metadata as a built-in dictionary before comparison.
 - Add/update focused regression source for custom Request/Session mappings.
-- Source: `581907f7b26f6380aeb5eead0e77a95ba5e1deef`; regression: `466296c85d382005837bc7ae7619732647bdf456`.
+- Source commits: `581907f7b26f6380aeb5eead0e77a95ba5e1deef`, `5ee2221c4b7e4354fe03a2cc593b9e4593e100ca`; regression: `466296c85d382005837bc7ae7619732647bdf456`.
 - Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
