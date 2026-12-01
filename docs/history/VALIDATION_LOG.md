@@ -1,3 +1,14 @@
+## 2026-11-30 — ADR-080 CU-E terminal Session expiry dispatch fence (NOT RUN)
+
+- Source: `backend/agent/task_runner.py`.
+- Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+- Change: a durable Session status of `expired` now blocks Provider feedback continuation regardless of whether its deadline timestamp is still in the future. The exact durable feedback and Request/Session binding are validated before the idle Request is terminalized; feedback claim preparation and Worker submission are skipped. A genuinely elapsed deadline retains precedence.
+- Regression case: terminal expired Session with future Request/Session deadlines is terminalized with `computer_use_session_expired`; no feedback claim or Worker submission is attempted.
+- Commands: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
+- Result: SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E approval-rejection consent boundary in Provider continuation (NOT RUN)
 
 - Source: backend/agent/task_runner.py.

@@ -209,10 +209,23 @@ class TaskRunner:
             return {"success": False, "status": "resolved_feedback_invalid"}
 
         now = utc_now()
-        if now >= request_deadline or now >= session_deadline:
-            # A deadline may close only an idle, unclaimed Request/Session pair.
-            # Release the exact terminal Operation binding first; terminal
-            # Request cleanup then reconciles the Session without replaying it.
+        deadline_elapsed = now >= request_deadline or now >= session_deadline
+        session_expired = session.get("status") == "expired"
+        if deadline_elapsed or session_expired:
+            # A terminal Session is never eligible for another Provider turn,
+            # even if its persisted deadline timestamp is still in the future.
+            # Validate durable feedback first, then close only the idle Request
+            # and release its exact terminal Operation binding.
+            terminal_reason = (
+                "computer_use_feedback_deadline_elapsed"
+                if deadline_elapsed
+                else "computer_use_session_expired"
+            )
+            terminal_status = (
+                "feedback_deadline_elapsed"
+                if deadline_elapsed
+                else "feedback_session_expired"
+            )
             if not self.request_manager.release_operation_scope(request_id, operation_id):
                 return {"success": False, "status": "feedback_operation_scope_release_rejected"}
             if not self.request_manager.set_response(
@@ -220,16 +233,21 @@ class TaskRunner:
                 {
                     "success": False,
                     "status": "failed",
-                    "reason": "computer_use_feedback_deadline_elapsed",
+                    "reason": terminal_reason,
                 },
             ):
-                return {"success": False, "status": "feedback_deadline_terminalization_rejected"}
+                return {"success": False, "status": "feedback_terminalization_rejected"}
             self._logger.info(
-                "Computer Use feedback deadline elapsed; Request terminalized request_id=%s operation_id=%s",
+                "Computer Use terminal feedback Request closed request_id=%s operation_id=%s reason=%s",
                 request_id,
                 operation_id,
+                terminal_reason,
             )
-            return {"success": False, "status": "feedback_deadline_elapsed", "request_terminalized": True}
+            return {
+                "success": False,
+                "status": terminal_status,
+                "request_terminalized": True,
+            }
 
         resource_budget = session.get("resource_budget")
         iteration_number = session.get("iteration_number")

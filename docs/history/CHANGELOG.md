@@ -1,3 +1,12 @@
+## 2026-11-30 — ADR-080 CU-E terminal Session expiry dispatch fence
+
+- Prevented a durable `expired` Session from preparing or dispatching another Provider feedback continuation when its deadline timestamp is still in the future.
+- Preserved exact durable feedback validation and terminal Operation-scope release before parent Request terminalization.
+- Added regression source for an expired Session with future deadlines; no feedback claim or Worker submission is permitted.
+- Validation: NOT RUN by explicit request; no PASS claimed. CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E approval-rejection consent boundary in Provider continuation
 
 - Distinguished approval rejection from execution failure in the Provider feedback continuation prompt.

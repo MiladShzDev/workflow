@@ -1,3 +1,17 @@
+## ADR-080 amendment — terminal expired Session cannot resume Provider feedback (2026-11-30)
+
+**Decision:** A Session whose durable status is `expired` MUST NOT dispatch or prepare another Provider feedback continuation, even when its persisted deadline timestamp is still in the future. After validating the exact durable Operation feedback and Request/Session binding, TaskRunner MUST terminalize the idle parent Request and release only the matching terminal Operation scope. An actually elapsed Request/Session deadline retains the deadline-specific failure reason.
+
+**Context:** The feedback resume gate accepted `expired` alongside resumable states, but terminalization depended only on comparing the current time with persisted deadlines. A terminal Session with a future timestamp could therefore proceed into feedback claim preparation and Worker submission.
+
+**Rationale:** Terminal lifecycle state is authoritative and cannot be weakened by a timestamp comparison. No terminal Session may create another Provider turn.
+
+**Consequences:** This is a fail-closed continuation gate. It does not replay the Operation or Action, and it preserves validation of the durable feedback event before Request terminalization.
+
+**Status:** Source and regression code committed; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+
+---
+
 ## ADR-080 amendment — approval rejection is a consent boundary in Provider feedback (2026-12-01)
 
 **Decision:** When CU-E resumes a Request from a durable ApprovalDecided event with decision=rejected, the continuation prompt MUST explicitly distinguish user rejection from an execution failure. It MUST prohibit repeating, paraphrasing, splitting, or automatically re-proposing the rejected Operation or an equivalent effect. Any later UI mutation still requires a new bounded Operation and separate explicit user approval.

@@ -138,6 +138,37 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         )
         self.request_manager.set_response.assert_called_once()
 
+    async def test_terminal_expired_session_never_queues_before_deadline(self):
+        state, session = self._prepare_dispatchable_feedback_context()
+        state["deadline_at"] = "2099-01-01T00:00:00+00:00"
+        session["deadline_at"] = "2099-01-01T00:00:00+00:00"
+        session["status"] = "expired"
+        session["iteration_number"] = 0
+
+        with (
+            patch("agent.task_runner.assert_request_session_binding"),
+            patch("agent.task_runner.validate_operation_feedback"),
+        ):
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(result["status"], "feedback_session_expired")
+        self.assertIs(result["request_terminalized"], True)
+        self.request_manager.release_operation_scope.assert_called_once_with(
+            self.request_id, self.operation_id,
+        )
+        self.request_manager.set_response.assert_called_once_with(
+            self.request_id,
+            {
+                "success": False,
+                "status": "failed",
+                "reason": "computer_use_session_expired",
+            },
+        )
+        self.request_manager.prepare_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
     async def test_does_not_queue_feedback_when_iteration_budget_is_exhausted(self):
         self._expired_feedback_context()
         self.request_manager.get.return_value["deadline_at"] = "2099-01-01T00:00:00+00:00"

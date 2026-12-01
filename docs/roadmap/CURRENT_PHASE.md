@@ -1,3 +1,9 @@
+## 2026-11-30 — ADR-080 CU-E terminal Session expiry dispatch fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+TaskRunner now treats durable Session `expired` status as terminal independently of the stored deadline timestamp. After validating the exact feedback event and Request/Session binding, it terminalizes the idle parent Request with `computer_use_session_expired` instead of preparing a feedback claim or submitting a Provider continuation. An actually elapsed deadline retains precedence and its existing reason. Regression source covers a terminal Session whose deadline remains in the future. Tests/static validation NOT RUN; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E approval-rejection consent boundary in Provider continuation (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 The CU-E continuation prompt now distinguishes a durable user approval rejection from an Operation execution failure. It explicitly prohibits repeating, paraphrasing, splitting, or automatically re-proposing the rejected Operation or equivalent effect; any later UI mutation still requires a new bounded Operation and separate explicit approval. Backend scope and approval checks remain authoritative. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL.

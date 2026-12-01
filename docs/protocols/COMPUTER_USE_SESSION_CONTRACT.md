@@ -1,3 +1,11 @@
+### CU-E clarification — terminal expired Sessions cannot dispatch feedback continuations (2026-11-30)
+
+A durable Session with `status=expired` is terminal and MUST NOT prepare or dispatch a Provider continuation, even if `deadline_at` is later than the current clock. TaskRunner MUST first validate the exact durable Operation feedback and immutable Request/Session binding, then release only the matching terminal Operation scope and terminalize the idle Request with `computer_use_session_expired`. If the Request or Session deadline has actually elapsed, the deadline-specific failure reason takes precedence. No feedback claim may be prepared and no RequestWorker submission may occur for an expired Session.
+
+Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Validation NOT RUN by explicit request.
+
+---
+
 ### CU-E clarification — approval rejection must remain a consent boundary (2026-12-01)
 
 When a durable ApprovalDecided event carries decision=rejected and a validated approval_rejected feedback projection, the Provider continuation MUST be told that this is a user consent decision, not an execution failure or evidence that the proposed effect occurred. The continuation MUST NOT repeat, paraphrase, split, or automatically re-propose the rejected Operation or an equivalent effect. A materially different plan may be considered, but any subsequent UI mutation MUST use a new bounded Operation and obtain separate explicit user approval.
