@@ -1,3 +1,16 @@
+## 2026-12-01 — ADR-080 CU-E atomic feedback claim persistence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The CU-E feedback admission path now uses one Request-store save to clear the matching Operation scope and persist the digest-bound at-most-once feedback claim. The previous pair of separate Request-store writes is removed from this path, eliminating the partial state where scope release could persist while claim preparation failed. A failed combined save leaves Request state unchanged. Regression source covers single-save success and failed-save non-mutation. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+
+Relevant implementation:
+- `backend/agent/core/request_state.py`
+- `backend/agent/task_runner.py`
+- `backend/tests/test_request_state_response_contract.py`
+- `backend/tests/test_task_runner_computer_use_feedback_recovery.py`
+
+Source commits: `3f2b2a5997cca24a0460dc2142f0333f0e5e3b61`, `75c77d736a6fd5c48b5a33f0506e8b2348f89139`. Regression commits: `bf87a2636106f8c22fad1cc7a38f7f8a514e5ccb`, `75e50026885febfa1d3ca47c73db5c0c4f1004c2`.
+---
+
 ## 2026-12-01 — ADR-127 Provider WebView image-output transfer (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 Added a request-bound image-output path for the five eligible cloud WebView Providers. Desktop captures only images from the fresh assistant response node, enforces provider-host, request/capture-generation, format, dimensions and byte limits, then uploads bytes through the authenticated `POST /api/v1/chat-assets/provider-output` route. Backend derives conversation ownership from active Request state, fully validates and decodes the raster, stores a transient generated asset with capture-generation metadata, and returns opaque asset IDs. ProviderBridge verifies those references and adds opaque image markers to the assistant result; transcript persistence recursively extracts the nested result. Raw Base64 and Provider URLs are not stored in transcript or passed back through ProviderBridge.
