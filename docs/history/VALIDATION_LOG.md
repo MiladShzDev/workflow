@@ -745,8 +745,8 @@ The developer-reported focused Flutter test run completed successfully (`All tes
 
 **Implementation:** Recovery persistence is isolated per Request. When RequestStore.save raises, Backend reads back the record and confirms Request ID, target status, update timestamp and recovery reason before accepting a possible post-replace commit. Unconfirmed transitions are not reflected in memory and do not invoke terminal cleanup. Independent candidates continue. Uncertain durable-completion writes do not fall through to an interrupted-failure transition.
 
-**Regression source:** Added coverage for a save failure before replacement (later candidate still recovers) and an exception after replacement (read-back confirms the persisted transition).
-**Evidence:** Source commit `ba172a672e94eaa42a502cd7c862413a1d31275d`; regression commit `f7ff7548648aff0b1137ad2260216ef21c637260`.
+**Regression source:** Added coverage for a save failure before replacement (later candidate still recovers), an exception after replacement (read-back confirms the persisted transition), and uncertain durable-completion persistence (the Request is not downgraded to failed).
+**Evidence:** Source commit `ba172a672e94eaa42a502cd7c862413a1d31275d`; regression commits `f7ff7548648aff0b1137ad2260216ef21c637260` and `44d3df65c69baf15dd77eda369a6d326e3238c18`.
 **Command:** NOT RUN (explicit user instruction).
 **Result:** NOT RUN.
 **Tests:** Regression source added; not executed.
