@@ -4265,3 +4265,12 @@ TaskRunner now checks the parent Request transition after Task-level Session cre
 Source commits: ae512d41170e4fda5f6d305692577a625814873f, 5fc9a661ac6bf41d97987b191011f9e2465e0718.
 Regression commits: 9b622d6aeba758b7a0aead41f4150805e64bdda4, 47e4df9ff4a53d09cb44940474cbf97c03099e55.
 Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E recover interrupted Task-level Session admission (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+RequestStateManager startup recovery now fails a `created` Request only when its complete persisted identity proves Task-level Computer Use admission: conversation ID, Provider ID, Model ID and lowercase SHA-256 Provider fingerprint. The live Request is re-read under the admission/cancellation lock before the transition. It is failed with reason `computer_use_session_admission_interrupted`; the existing terminal callback reconciles the matching Session event ledger and preserves any active Operation reconciliation fence. Ordinary Requests and local-chat created Requests without Task-level binding remain unchanged.
+
+Source commit: `5073eafbfedb34a787871ed287e2246606fc04ee`.
+Regression commit: `8d2a10569fef8af9c2fd3bcd0fe2328755ee2a91`.
+Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
