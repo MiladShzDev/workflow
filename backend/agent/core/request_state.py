@@ -781,8 +781,10 @@ class RequestStateManager:
     ) -> Any:
         """Register feedback dispatch while serialized against Request cancellation.
 
-        The callback must be synchronous and bounded: it may create/register the
-        local Worker task, but must not perform I/O, await, or call a Provider.
+        The callback must be synchronous and bounded. For CU-E it may perform
+        one read-only exact Session snapshot guard before creating/registering the
+        local Worker task. It must not await, use network/Provider/Tool/Workspace I/O,
+        or perform Session/Request mutations.
         """
         if (
             not isinstance(request_id, str) or not request_id.strip()
