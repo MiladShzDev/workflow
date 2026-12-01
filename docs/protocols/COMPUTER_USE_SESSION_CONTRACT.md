@@ -1240,3 +1240,10 @@ Regression source: `backend/tests/test_request_state_persistence.py`. Tests/stat
 The general startup interruption-recovery pass MUST enumerate and deep-copy Request records independently under the Request admission lock. A malformed/non-dictionary state, invalid store key, Request-ID/key mismatch, or ordinary candidate-copy exception MUST be logged with metadata-only diagnostics and skipped without mutation; it MUST NOT abort recovery of other candidates. Before a candidate is failed, the live Request MUST be re-read under the same lock and its exact Request ID and observed status MUST match the snapshot. Process-control BaseExceptions MUST propagate.
 
 This requirement applies to the general `recover_interrupted_requests` pass in addition to the isolated feedback-specific `snapshot_requests` path. Regression source: `backend/tests/test_request_state_persistence.py`. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+### CU-E clarification — isolate startup Recovery persistence failures (2026-12-01)
+
+An ordinary exception while persisting one startup-recovery transition MUST NOT abort recovery of other Request candidates. Backend MUST NOT update the in-memory Request or invoke terminal cleanup unless the transition is confirmed. Since RequestStore may raise after replacing the JSON file, Backend MUST attempt a read-back and require exact Request ID, target lifecycle status, update timestamp and recovery reason before treating the write as committed. If read-back fails or does not confirm the transition, leave the in-memory candidate unchanged and continue with independent candidates. If a durable Task-completion transition has an unconfirmed persistence outcome, do not fall through and terminalize that same Request as interrupted.
+
+Diagnostics MUST contain only Request ID and exception type. Regression source: `backend/tests/test_request_state_persistence.py`. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL. This does not create a cross-store transaction or exactly-once guarantee.
