@@ -1,3 +1,11 @@
+### CU-E clarification — all ordinary durable feedback-ledger read failures fail closed (2026-12-01)
+
+The central TaskRunner.resume_computer_use_feedback path MUST catch every ordinary Exception raised by SessionStore.list_events, not only a fixed list of built-in I/O and decoding exceptions. It MUST return the stable feedback_event_ledger_unavailable status and log only the Request ID and exception type. It MUST NOT expose exception text/tracebacks, release the Operation scope, terminalize the Request, prepare a feedback-dispatch claim or submit a Provider continuation. Process-control exceptions derived directly from BaseException are not normalized.
+
+Regression source: backend/tests/test_task_runner_computer_use_feedback_recovery.py. Tests/static validation NOT RUN by explicit request.
+
+---
+
 ### CU-E clarification — atomic fail-closed terminalization on final Worker guard rejection (2026-12-01)
 
 The final pre-queued feedback Worker admission callback and its fail-closed Request terminalization MUST be one RequestStateManager admission-lock decision. When the exact queued feedback claim is current and the required Session guard is missing, false or raises, RequestStateManager MUST persist the failed Request response before releasing the same lock used for cancellation and competing Worker registration. The durable feedback Operation ID, digest and queued claim state MUST remain intact as evidence. TaskRunner MUST NOT call `set_response()` after the Worker admission method returns, because a competing Worker could otherwise register between guard rejection and Request terminalization. A stale/mismatched claim rejected by the initial admission fence MUST NOT be terminalized by this rejection path. No Provider continuation or claim replay is permitted.
