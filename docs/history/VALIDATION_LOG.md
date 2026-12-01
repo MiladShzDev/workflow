@@ -1,3 +1,13 @@
+## 2026-12-01 — ADR-080 CU-E complete feedback event-ledger validation (NOT RUN)
+
+- Source: `backend/agent/task_runner.py`.
+- Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+- Change: central feedback resume validates the complete event-ledger list and every entry before reverse-scanning for a matching feedback event. Malformed earlier history cannot be hidden by a valid matching tail event.
+- Regression case: a malformed entry precedes a valid matching OperationVerified event; the whole ledger must be rejected before scope release, terminalization, claim preparation or Worker submission.
+- Commands: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
+- Result: SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E feedback admission outcome after Task registration (NOT RUN)
 
 - Source: `backend/agent/execution/request_worker.py`.
