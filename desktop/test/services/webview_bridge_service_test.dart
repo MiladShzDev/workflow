@@ -138,6 +138,68 @@ void main() {
     }
   });
 
+  test('cloud WebView send host mapping rejects cross-provider and lookalike origins', () {
+    const hosts = {
+      'chatgpt': 'chatgpt.com',
+      'claude': 'claude.ai',
+      'gemini': 'gemini.google.com',
+      'copilot': 'copilot.microsoft.com',
+      'perplexity': 'perplexity.ai',
+      'chatgpt_web': 'chatgpt.com',
+      'claude_web': 'claude.ai',
+      'gemini_web': 'gemini.google.com',
+      'copilot_web': 'copilot.microsoft.com',
+      'perplexity_web': 'perplexity.ai',
+    };
+    for (final entry in hosts.entries) {
+      expect(
+        WebViewBridgeService.cloudWebViewHostForProvider(entry.key),
+        entry.value,
+      );
+      expect(
+        WebViewBridgeService.isCloudWebViewHostAllowed(
+          entry.key,
+          entry.value,
+        ),
+        isTrue,
+      );
+      expect(
+        WebViewBridgeService.isCloudWebViewHostAllowed(
+          entry.key,
+          'app.${entry.value}',
+        ),
+        isTrue,
+      );
+      for (final wrongHost in hosts.values.toSet().where(
+        (host) => host != entry.value,
+      )) {
+        expect(
+          WebViewBridgeService.isCloudWebViewHostAllowed(
+            entry.key,
+            wrongHost,
+          ),
+          isFalse,
+          reason: '${entry.key} must reject another Provider origin: $wrongHost',
+        );
+      }
+      expect(
+        WebViewBridgeService.isCloudWebViewHostAllowed(
+          entry.key,
+          '${entry.value}.attacker.invalid',
+        ),
+        isFalse,
+      );
+    }
+    expect(WebViewBridgeService.cloudWebViewHostForProvider('mistral-le-chat'), isNull);
+    expect(
+      WebViewBridgeService.isCloudWebViewHostAllowed(
+        'mistral-le-chat',
+        'chatgpt.com',
+      ),
+      isFalse,
+    );
+  });
+
   test('generated media host mapping is exact and excludes unsupported Providers', () {
     const hosts = {
       'chatgpt': 'chatgpt.com',
