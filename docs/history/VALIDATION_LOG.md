@@ -1,3 +1,18 @@
+## 2026-12-01 — ADR-080 CU-E unreadable durable feedback event isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+**Scope:** `backend/agent/task_runner.py::TaskRunner.resume_computer_use_feedback` and `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+
+**Implementation evidence:** Reverse event selection now has a per-ledger ordinary-Exception boundary around event/payload field reads. A dictionary-shaped entry that raises during field access returns `feedback_event_ledger_unavailable`, logs only Request ID and exception type, and cannot reach feedback validation or any claim/terminalization/Worker/Provider path.
+
+**Regression authored:** `test_unreadable_feedback_event_fields_fail_closed` supplies an event mapping whose payload accessor raises and asserts the stable unavailable result, metadata-only diagnostic redaction and absence of downstream mutation/admission.
+
+**Validation:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation or E2E were executed. No PASS is claimed. CU-E remains PARTIAL.
+
+Source commit: `5d68f0986cff58dac32054bb053419c150b7fe82`.
+Regression commit: `1211e0c3b4e3b58a4adba9ae4521a9fda9d7db1a`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E Request/Session binding and lifecycle snapshot isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 **Scope:** `backend/agent/task_runner.py::TaskRunner.resume_computer_use_feedback` and `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
