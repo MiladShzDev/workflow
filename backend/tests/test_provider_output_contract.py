@@ -1,11 +1,11 @@
 import asyncio
 import unittest
 
+from agent.execution.provider_bridge import ProviderBridge
 from agent.execution.provider_output_contract import (
     ProviderOutputContract,
     resolve_provider_output_contract,
 )
-from agent.execution.provider_bridge import ProviderBridge
 from agent.router.provider_registry import init_registry
 
 
