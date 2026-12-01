@@ -624,5 +624,5 @@ The developer reran the focused offline validator checks after the diagnostic-vi
 **Tests:** Regression source added; not executed.
 **Static validation:** Ruff, formatter, compileall, type checks and other static checks NOT RUN.
 **Operational validation:** Provider, Tool Dispatch, Computer Use, macOS/TCC and E2E NOT RUN.
-**Evidence:** Source commits ae512d41170e4fda5f6d305692577a625814873f and 5fc9a661ac6bf41d97987b191011f9e2465e0718; regression commit 9b622d6aeba758b7a0aead41f4150805e64bdda4.
+**Evidence:** Source commits ae512d41170e4fda5f6d305692577a625814873f and 5fc9a661ac6bf41d97987b191011f9e2465e0718; regression commits 9b622d6aeba758b7a0aead41f4150805e64bdda4 and 47e4df9ff4a53d09cb44940474cbf97c03099e55.
 **Status:** NOT RUN — no PASS is claimed. ADR-080 CU-E remains PARTIAL.
