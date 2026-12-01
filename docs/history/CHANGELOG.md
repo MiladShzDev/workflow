@@ -1,3 +1,13 @@
+## 2026-12-01 — ADR-080 CU-E terminal identity comparison hardening
+
+- Require exact built-in string Request identities during startup terminal reconciliation and in-process terminal cleanup retry.
+- Reject malformed pending cleanup keys before dictionary/set lookup and avoid custom equality on corrupted embedded identities.
+- Add regression source proving equality-raising identity objects are rejected while independent terminal candidates continue.
+- Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+- Source: `de777f92cdfd8794a8c4aa507a2d2292ec84a6d4`; regression: `427e2c41f253fd03e0f9642d8a177dd3c6cbb583`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E unreadable durable feedback event isolation
 
 - Added an ordinary-Exception boundary around event/payload field access during reverse feedback-event selection.
