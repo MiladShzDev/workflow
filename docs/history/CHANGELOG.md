@@ -5171,3 +5171,11 @@ Hardened `RequestStateManager.snapshot_requests` to reject invalid Request-store
 ### CPC-001 Batch 4 — per-chunk capture provenance
 
 The Desktop image reader now repeats exact Request/generation, probe-object, assistant-node, connected-node and stable-completion checks for every Base64 chunk, followed by a final proof before capture buffers are consumed. Source commit: `2d39f70e9e39dbb8fd4b7a44223ab6f9df109cec`. Local validation remains pending.
+
+
+## 2026-12-01 — ADR-080 CU-E built-in Request snapshot identity types (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Hardened startup Request snapshot identity checks to require exact built-in string types for the Request-store key and embedded `request_id`. The embedded identity is type-checked before equality, preventing arbitrary objects or string subclasses from executing custom comparison behavior during recovery enumeration. Added regression source with a comparison-raising identity object. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: `658badb07edca52a51bc6ce4e20036f9477ea2da`.
+Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
