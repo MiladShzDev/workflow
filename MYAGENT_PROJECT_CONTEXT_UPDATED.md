@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E live startup recovery snapshot isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Isolated per-candidate live Request snapshot failures in both generic interrupted recovery and durable Computer Use completion recovery. Unreadable Requests remain unchanged and independent candidates continue. Added two focused regression cases.
+
+Source: `5a6e4569228c433d194b9699019bc4b4e2a5aa2b`; regression: `01d827292599ef16cbc377544418055fe9b094eb`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E startup terminal reconciliation isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Hardened `RequestStateManager.reconcile_terminal_requests` to revalidate exact live Request identity and isolate each live snapshot copy. An unreadable terminal candidate remains in the in-process cleanup retry set while independent candidates continue; callbacks remain outside the admission lock. Added a focused regression for copy failure, identity drift and independent continuation.
