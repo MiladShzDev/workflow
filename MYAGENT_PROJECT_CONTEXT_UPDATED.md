@@ -4643,3 +4643,10 @@ Source commit: `b07730887ccb1fba507fd673cf0f64b6b2dd380f`; regression commit: `e
 Latest implementation update: `backend/agent/task_runner.py` now uses one shared complete-ledger selector for live feedback resume and startup recovery. Every candidate's Operation identity, event-specific status/decision/digest, feedback dictionary and outcome type is checked before selecting the latest event; malformed older candidates cannot be hidden by a newer valid event. Startup rejects the malformed Request candidate without stopping independent recovery. The approval retry helper additionally verifies that both the Request snapshot and returned Session match the exact caller Request ID.
 
 Source commits: `e1c2ef62c824b9e78f682185c8e77ed9b3185261`, `bc69edc1dcf0f5834185fc3fc273279728921157`; regression: `a7b14ac4e5d298f1b32360406a9884b025ce1140`. Tests/static validation NOT RUN by explicit instruction. CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E feedback source and reconciliation proof hardening
+
+Latest implementation update: operation_feedback.py now validates exact built-in Session/Operation source snapshots as bounded canonical JSON trees before building verified or approval-rejection feedback. Replay validators independently fence Session snapshots and Operation identity/status/digest arguments. session_lifecycle.py now validates Request/Operation/fresh Session snapshots and the complete prior Session event ledger before cross-store terminal Operation reconciliation accepts OperationVerified/Reconciled evidence.
+
+Source commits: 29a73a57f38113e50c79930e212ccd554903ffcb, a2b7373efd2e21e55362d1dc640d5e65d47562df; regression commits: 777031c18511cb22d1ed5aee1f165ca89b4950cd, 1c6b610385d6b8fbad48e3ae8fc7bc339be101fd, 3477a8b7b028d15d6605b8dc175ef1f03e776945. Tests and static validation NOT RUN by explicit instruction; CU-E remains PARTIAL.
