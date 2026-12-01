@@ -244,3 +244,12 @@ Regression tests cover external shell rejection, staging-interpreter symlink esc
 Source commit: `a6a3344fa05c65b73d1f4d643220b0f511482e1e`. Test commit: `bb67c5b88a6bef6a672e354abcb137d1b6714530`.
 
 **Validation:** NOT RUN locally after this change. The previously reported 5 Provider tests and Ruff/compileall/diff-check results predate this runner hardening. Target-host Seatbelt SIGABRT remains a separate unresolved blocker; no unsandboxed fallback is permitted.
+
+
+### Batch 3 sandbox loader compatibility follow-up — SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING
+
+The target-host diagnostic established that a Seatbelt profile with narrowly enumerated system read roots and executable-mapping permissions can launch /usr/bin/true (return code 0), while the previous production profile aborted with SIGABRT. The production profile now adds the tested system configuration/metadata read roots, root-vnode existence/read permission, and narrowly scoped file-map-executable access for system frameworks and /usr/lib. It does NOT copy the diagnostic's blanket (allow file-read* (subpath "/")) exception. Deny-by-default, deny-network and staging-only writes remain intact.
+
+A regression asserts the loader permissions and rejects a broad root subpath grant. Source commits: 0cb41e8242103ccffd443849acf505885c7192a1, 2bef3994d62ae12095af64a2322c7dc9670c239c; test commit: 9f466f8be5c4150eb29d00e18bb3fba0bb301aef.
+
+Validation: local pytest/Ruff/compileall/diff-check for this source revision and the actual production preflight have not yet been run. The two successful diagnostic runs execute only /usr/bin/true; they do not prove Python host/staging execution or wheel installation. Batch 3 remains PARTIAL until the updated runner and full focused regression suite pass locally. Human wheel review/publisher identity approval, real installation, Registry activation and MPS inference remain outstanding.
