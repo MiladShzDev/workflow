@@ -94,7 +94,7 @@ class DiffusersOfflineInstallValidationTests(unittest.TestCase):
             root = Path(temporary)
             _archive, _audit, document, _payloads = _fixture(root)
             document["packages"][1]["project"] = "torch"
-            with self.assertRaisesRegex(
+            with patch("agent.inference.diffusers_offline_install_validation._validate_host", return_value="3.14"), self.assertRaisesRegex(
                 DiffusersOfflineInstallValidationError,
                 "wheelhouse_audit_package_invalid",
             ):
@@ -122,7 +122,8 @@ class DiffusersOfflineInstallValidationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             archive, _audit, document, _payloads = _fixture(root)
-            inventory, _expected = _validate_audit_document(document)
+            with patch("agent.inference.diffusers_offline_install_validation._validate_host", return_value="3.14"):
+                inventory, _expected = _validate_audit_document(document)
             extracted = _extract_verified_wheels(archive, inventory, root / "extracted")
             self.assertEqual(len(extracted), 4)
             self.assertTrue(all(path.is_file() and not path.is_symlink() for path in extracted))
@@ -133,7 +134,8 @@ class DiffusersOfflineInstallValidationTests(unittest.TestCase):
             archive, _audit, document, _payloads = _fixture(root)
             with ZipFile(archive, "a", compression=ZIP_STORED) as output:
                 output.writestr("unexpected.txt", b"unexpected")
-            inventory, _expected = _validate_audit_document(document)
+            with patch("agent.inference.diffusers_offline_install_validation._validate_host", return_value="3.14"):
+                inventory, _expected = _validate_audit_document(document)
             with self.assertRaisesRegex(
                 DiffusersOfflineInstallValidationError,
                 "wheelhouse_archive_inventory_mismatch",
