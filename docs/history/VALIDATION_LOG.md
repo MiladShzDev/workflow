@@ -1331,3 +1331,20 @@ Both failures were caused by process-global dynamic Provider runtime configurati
 **Retest required:** rerun the exact nine-module unittest command and the exact Ruff command against the updated `main` checkout. The current 121-test run remains FAIL; no PASS is claimed for the corrected revision yet. The transcript also contains three `REQUEST_TERMINAL_RESOURCE_CLEANUP_FAILED` RuntimeError diagnostics and many reconciliation identity/state mismatch diagnostics; these are retained as follow-up observability signals, not reclassified as additional unittest failures.
 
 **Status:** CPC-001 Batch 5 ACTIVE; Backend regression acceptance pending corrected-revision local evidence.
+
+
+## 2026-12-01 — CPC-001 Batch 5 Backend regression rerun (121 PASS; RUFF FIX COMMITTED; RETEST PENDING)
+
+**Developer-reported local command:** the nine-module `python -m unittest` selection covering Provider output ingress, Chat asset API/manager, terminal conversation persistence, ProviderBridge execution/dynamic runtime/cancellation, strict Provider output contract and Provider capability profiles.
+
+**Observed result:** `Ran 121 tests in 1.159s — OK`. Both previously failing Provider output-ingress response-bridge tests now pass on the updated `main` checkout. This is a focused nine-module Backend regression selection, not the full Backend suite.
+
+**Static validation:** the supplied Ruff command still reported two `I001` import-order findings in `backend/api/providers.py` and `backend/api/task.py`. The import blocks have now been reordered to Ruff's reported canonical order in commits:
+- `554e1f980cddfad8c6b1e8acb1bc386e3c5b4261` — Provider API imports.
+- `7bdb7ed3d653d11018689ca664fcdaf0469d8b30` — Task API imports.
+
+The developer reported that targeted `python -m compileall -q` and `git diff --check` completed without diagnostics before these import-only corrections. Ruff has **not yet been rerun** against the corrected imports; no Ruff PASS is claimed.
+
+**Observability follow-up:** the unittest transcript includes numerous `REQUEST_TERMINAL_RECONCILIATION_IDENTITY_OR_STATE_MISMATCH` diagnostics and three `REQUEST_TERMINAL_RESOURCE_CLEANUP_FAILED` diagnostics with `error_type=RuntimeError`. They did not fail this test run, but remain unresolved follow-up signals and are not classified as harmless or accepted without investigation.
+
+**Status:** Backend nine-module regression selection PASS (121 tests). Ruff retest pending. CPC-001 Batch 5 remains ACTIVE; full Backend/Desktop regression, local-model non-regression and live macOS WebView/image-rendering acceptance remain outstanding.
