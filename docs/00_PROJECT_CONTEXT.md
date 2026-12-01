@@ -1,3 +1,9 @@
+## 2026-12-01 — ADR-080 CU-E feedback-claim identity fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The atomic feedback-claim transition and Worker dispatch-admission fence now require exact built-in string Request/Operation/digest identities and type-check stored fields before equality. Pre-queued Worker submission rejects string subclasses before task lookup/registration. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL. Source: `6c7e1f7cffc68df47dcf2a8b4549293ebba69c93`, `99a662132bbeea31341d0b96ddf72132887f1706`; regressions: `4558a86a290c839b7099dd45dc316a11cd81a8eb`, `84b47a63962b1026076d250fd2748afb4cd2c455`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E terminal identity fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Startup terminal reconciliation and in-process cleanup retry now require exact built-in string Request identities before equality checks. Malformed pending cleanup keys and non-string live embedded identities fail closed without custom comparison; independent cleanup candidates continue. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL. Source: `de777f92cdfd8794a8c4aa507a2d2292ec84a6d4`; regression: `427e2c41f253fd03e0f9642d8a177dd3c6cbb583`.
