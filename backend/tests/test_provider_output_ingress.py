@@ -306,7 +306,7 @@ class ProviderOutputIngressTests(unittest.TestCase):
         self.assertTrue(result["success"])
         self.assertEqual(
             result["response"],
-            "A red fox in a forest.\\n\\n[MYAGENT_IMAGE_ASSET:" + asset_id + "]",
+            "A red fox in a forest.\n\n[MYAGENT_IMAGE_ASSET:" + asset_id + "]",
         )
 
     def test_non_image_generation_cloud_provider_does_not_enter_image_only_contract(self):
