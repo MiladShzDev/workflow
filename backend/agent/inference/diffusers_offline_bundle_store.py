@@ -66,6 +66,24 @@ class DiffusersOfflineBundleStore:
             raise DiffusersOfflineBundleStoreError(
                 "diffusers_offline_archive_digest_invalid"
             )
+        try:
+            root_info = self._root.lstat()
+        except FileNotFoundError as exc:
+            raise DiffusersOfflineBundleStoreError(
+                "diffusers_offline_bundle_not_found"
+            ) from exc
+        except OSError as exc:
+            raise DiffusersOfflineBundleStoreError(
+                "diffusers_offline_bundle_store_unavailable"
+            ) from exc
+        if (
+            not stat.S_ISDIR(root_info.st_mode)
+            or stat.S_ISLNK(root_info.st_mode)
+            or (os.name != "nt" and stat.S_IMODE(root_info.st_mode) & 0o077)
+        ):
+            raise DiffusersOfflineBundleStoreError(
+                "diffusers_offline_bundle_store_permissions_rejected"
+            )
         path = self._root / f"{archive_sha256}.zip"
         try:
             info = path.lstat()
@@ -122,10 +140,6 @@ class DiffusersOfflineBundleStore:
         with _STORE_LOCK:
             self._ensure_root()
             destination = self._root / f"{expected_archive_sha256}.zip"
-            if destination.exists() or destination.is_symlink():
-                existing = self.verify(expected_archive_sha256)
-                return existing
-
             temporary = self._root / f".import-{uuid.uuid4().hex}.tmp"
             source_fd = -1
             target_fd = -1
