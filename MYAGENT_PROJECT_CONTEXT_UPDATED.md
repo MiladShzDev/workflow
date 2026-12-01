@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-E interrupted feedback-claim restart classification (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+Request restart recovery now gives a well-formed queued CU-E feedback claim the explicit failure reason computer_use_feedback_dispatch_interrupted, preserves the claim metadata and never replays the Provider continuation. Other/malformed interrupted Requests retain generic recovery behavior. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL. See docs/00_PROJECT_CONTEXT.md, docs/03_ARCHITECTURE_DECISIONS.md, docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/history/VALIDATION_LOG.md.
+
+Source: 0465444f1287a3b18a88dbde4cf9571cdf087bd8; regression: 080a749f9d18c774ebd2b199bfd5ee97092cb587.
+
+---
+
 **Commit evidence — implementation:** RequestStateManager `64b828ba88be31accaa123f7a26e60e0ae977c37`; RequestWorker `51da3414b83be720fbebbcef3cdc4141023d0f7a`. **Regression source:** Request-state concurrency/digest cases `e0e38b32259a1b5c7006c09dede9fbdc7a20ec45`; RequestWorker cancellation case `d406beb6aeee94030f9382b2f473133a62e4e441`. Validation NOT RUN; CU-E remains PARTIAL.
 
 ## 2026-11-30 — ADR-080 CU-E atomic feedback Worker admission (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
