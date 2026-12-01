@@ -174,9 +174,17 @@ class ChatAssetManager:
         source_asset_id: str | None = None,
         request_id: str,
         conversation_id: str,
+        capture_generation: int | None = None,
     ) -> dict[str, Any]:
         if not isinstance(purpose, str) or purpose not in {"input", "generated"}:
             raise ChatAssetError("invalid_asset_purpose")
+        if capture_generation is not None and (
+            isinstance(capture_generation, bool)
+            or not isinstance(capture_generation, int)
+            or capture_generation < 1
+            or purpose != "generated"
+        ):
+            raise ChatAssetError("invalid_capture_generation")
         if any(
             not isinstance(value, str) or not value.strip() or len(value) > 128
             for value in (request_id, conversation_id)
@@ -235,6 +243,8 @@ class ChatAssetManager:
                 "request_id": request_id,
                 "conversation_id": conversation_id,
             }
+            if capture_generation is not None:
+                metadata["capture_generation"] = capture_generation
             # The original encoded bytes are retained only after full bounded raster decoding.
             metadata["width"], metadata["height"] = dimensions
             self._entries[asset_id] = {
