@@ -1,3 +1,13 @@
+## 2026-11-30 — Current cloud Provider request architecture (ADR-126)
+
+The active generic request path supersedes the older Provider-first semantic classification diagrams and notes below. The five built-in cloud WebView Providers use fixed, code-owned Capability Profiles. Generic requests are not sent to a cloud Provider for CHAT/QUESTION/TASK/PROJECT classification or semantic operation-graph generation. The original user request is sent directly through the shared output-only prompt contract; local code retains request identity, bounded local Action resolution, policy, validation and execution authority.
+
+Explicit mission:/project: prefixes remain local compatibility contracts. Provider output remains untrusted. Workspace mutation still requires ActionProtocol → ActionValidator → ActionExecutor. The generic WebView response bridge remains text-oriented; image-only prompt instructions do not prove binary media capture/rendering.
+
+See ADR-126, docs/protocols/PROVIDER_CONTRACT.md, docs/protocols/PROVIDER_CAPABILITY_TAXONOMY.md and docs/protocols/REQUEST_LIFECYCLE.md. Earlier semantic-admission descriptions below are historical and superseded for generic requests.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-B typed Provider Tool transport seam
 
 Added `ProviderToolTurnContext` to bind request projection and response admission to the exact live Session revision and backend-owned iteration/interaction IDs. `ProviderBridge.execute` accepts this typed context; for the supported dynamic HTTP runtime it sends only the negotiated OpenAI Chat Completions or Ollama Chat declaration shape, and sends nothing when the runtime adapter is missing or mismatched. The response is passed through the matching strict decoder and Request-bound admission ingress. Raw Tool arguments remain transient and are not copied into the durable Session event ledger.
