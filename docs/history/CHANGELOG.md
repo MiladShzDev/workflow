@@ -4812,3 +4812,13 @@ This is source and test authoring only. No local pytest, Ruff, compileall, diff-
 - This does not provide a cross-store transaction or guarantee cleanup of a SessionCreated event committed before a later Session snapshot-write failure.
 
 Source: ae512d41170e4fda5f6d305692577a625814873f, 5fc9a661ac6bf41d97987b191011f9e2465e0718. Regression commits: 9b622d6aeba758b7a0aead41f4150805e64bdda4, 47e4df9ff4a53d09cb44940474cbf97c03099e55. Validation NOT RUN; CU-E remains PARTIAL.
+
+## 2026-12-01 — ADR-080 CU-E interrupted Task Session-admission recovery
+
+- Startup recovery now terminalizes a created Request only when its complete persisted identity proves Task-level Computer Use admission and its Request ID matches the Request-store key.
+- The live Request and Task-level binding are revalidated under the admission lock before writing failed.
+- The stable reason is computer_use_session_admission_interrupted; the existing terminal callback reconciles a matching durable Session without replaying work or erasing an active Operation fence.
+- Ordinary Requests and local-chat registrations without Task-level binding are not affected.
+- Added two regression cases; tests and static validation were NOT RUN by explicit user instruction.
+
+Source commits: 5073eafbfedb34a787871ed287e2246606fc04ee, fb0e09f2488ff772cc3ae106817d3ff4ebf6d152. Regression commit: 8d2a10569fef8af9c2fd3bcd0fe2328755ee2a91. CU-E remains PARTIAL.
