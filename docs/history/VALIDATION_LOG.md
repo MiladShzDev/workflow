@@ -1,3 +1,16 @@
+## 2026-12-01 — ADR-080 CU-E terminal Operation proof and feedback handoff release fences (NOT RUN)
+
+**Scope:** backend/agent/computer_use/operation_terminal_verification.py and backend/tests/test_computer_use_operation_terminal_verification.py.
+
+**Implementation:** Added exact built-in identity/container checks for the terminal verification request, durable Operation, live Request and recovery Session snapshots, Action Ledger, Action parameters/postconditions, evidence metadata and the post-claim verifier envelope. The live Task feedback handoff now refuses to release the Request Operation scope unless an exact Session event ledger proves the matching OperationVerified/Reconciled feedback event. Missing/malformed handoff evidence no longer falls through to generic scope release.
+
+**Regression source added:** Coverage for string-subclass request identity, custom Operation mapping accessors, custom Action Ledger containers, and custom Session event-ledger containers blocking scope release.
+
+**Validation:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, runtime execution, read-only verifier call, Worker task, Provider call, Computer Use operation or E2E was performed. No PASS is claimed. CU-E remains PARTIAL.
+
+**Commits:** Source d8eccc4f2e3b720fa7309383124248beea5998cb, 2f6b5c0cb8d4a48514d90f19bcbe197401612dd4, 8d5bd3c5c25aee1a80d05cd77ef5f7e5ad2a618b, a1667bcdc31a993f847d0dad3eb8f3617eb988a0; regression 6ced02e96ed5bb26eef0751677032d756fb15e43.
+
+---
 ## 2026-12-01 — CPC-001 Batch 5 focused WebView bridge Flutter regression (PASS)
 
 **Developer-reported command (run from `desktop/`):**
