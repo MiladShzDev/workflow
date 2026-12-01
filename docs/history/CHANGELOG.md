@@ -1,3 +1,14 @@
+## 2026-12-01 — Diffusers 49-wheel structural security review completed
+
+- Fixed root-level distribution metadata detection so vendored nested .dist-info directories (for example setuptools bundled dependencies) are not mistaken for the wheel's own distribution metadata; nested members remain covered by RECORD verification.
+- Added regression coverage for nested .dist-info and missing required metadata diagnostics.
+- Developer-local validation: 7 focused tests passed; targeted Ruff passed; compileall and git diff --check completed without diagnostics.
+- Ran the non-executing structural review against the actual 49-wheel macOS ARM64 CPython 3.14 archive: all 49 completed; P0=5, P1=11, P2=33; 49/49 remain pending human review.
+- This is a structural-integrity result only. No source-code review, malware analysis, wheel installation/import/execution, security approval, installability or Runtime activation is claimed.
+- Source commit: 827d75ce80fbe8b0b6fd1fddde2aa9fe2578efbd; regression commit: 1ce3d84918fc05e5784a212bff0a57ec01632181.
+
+---
+
 ## 2026-12-01 — Strict Provider output-format enforcement
 
 - Added a conservative local output-contract resolver for explicit JSON-only and Python-source requests.
