@@ -5,6 +5,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from agent.providers.capabilities import PROVIDER_CAPABILITIES
 from agent.providers.capability_profile_service import default_capability_profile_service
 from agent.execution.provider_bridge import ProviderBridge
 from agent.providers.intelligence import CapabilityEvidence, EvidenceSource, utc_now
@@ -56,6 +57,7 @@ def _serialize(provider_id: str) -> dict[str, Any]:
     evidence = service.evidence_for(provider_id)
     return {
         "provider_id": profile.provider_id,
+        "code_owned": provider_id in PROVIDER_CAPABILITIES,
         "capabilities": list(profile.capabilities),
         "specialization_confidence": dict(profile.specialization_confidence),
         "modalities": list(profile.modalities),
@@ -169,5 +171,8 @@ async def probe_capability_profile(
 @router.post("/{provider_id}/capability-profile/reset-manual")
 async def reset_manual_capability_profile(provider_id: str):
     _definition(provider_id)
-    service.set_manual_capabilities(provider_id, None)
+    try:
+        service.set_manual_capabilities(provider_id, None)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     return _serialize(provider_id)
