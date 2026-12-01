@@ -55,6 +55,13 @@ def _validate_builtin_json_tree(value: Any) -> None:
             raise OperationFeedbackError("Operation feedback JSON must use built-in containers and scalars")
 
 
+def _validate_source_snapshot(value: Any, field: str) -> None:
+    """Require a bounded built-in JSON snapshot before reading trusted fields."""
+    if type(value) is not dict:
+        raise OperationFeedbackError(f"{field} snapshot must be a built-in dictionary")
+    _validate_builtin_json_tree(value)
+
+
 def _canonical(value: Any) -> bytes:
     _validate_builtin_json_tree(value)
     try:
@@ -123,8 +130,8 @@ def build_operation_feedback(
     session: Mapping[str, Any], operation: Mapping[str, Any],
 ) -> dict[str, Any]:
     """Build the minimal trusted feedback projection for one terminal Operation."""
-    if not isinstance(session, Mapping) or not isinstance(operation, Mapping):
-        raise OperationFeedbackError("Session and Operation must be objects")
+    _validate_source_snapshot(session, "Session")
+    _validate_source_snapshot(operation, "Operation")
 
     session_id = _opaque(session.get("session_id"), "session_id")
     operation_id = _opaque(operation.get("operation_id"), "operation_id")
@@ -298,6 +305,9 @@ def validate_operation_feedback(
 ) -> None:
     """Validate persisted feedback when a Session event ledger is replayed."""
     _validate_builtin_json_tree(value)
+    _validate_source_snapshot(session, "Session")
+    if type(operation_id) is not str or type(operation_status) is not str:
+        raise OperationFeedbackError("Feedback Operation identity and status must be built-in strings")
     required = {
         "schema_version", "session_id", "request_id", "conversation_id",
         "provider_id", "model_id", "provider_fingerprint", "policy_fingerprint",
@@ -404,8 +414,8 @@ def build_approval_rejection_feedback(
     session: Mapping[str, Any], operation: Mapping[str, Any],
 ) -> dict[str, Any]:
     """Build bounded feedback for a user-rejected Operation, not an execution failure."""
-    if not isinstance(session, Mapping) or not isinstance(operation, Mapping):
-        raise OperationFeedbackError("Session and Operation must be objects")
+    _validate_source_snapshot(session, "Session")
+    _validate_source_snapshot(operation, "Operation")
     operation_id = _opaque(operation.get("operation_id"), "operation_id")
     operation_digest = _digest(operation.get("operation_digest"), "operation_digest")
     if operation.get("status") != "rejected":
@@ -444,6 +454,9 @@ def validate_approval_rejection_feedback(
 ) -> None:
     """Validate the immutable projection persisted with ApprovalDecided(rejected)."""
     _validate_builtin_json_tree(value)
+    _validate_source_snapshot(session, "Session")
+    if type(operation_id) is not str or type(operation_digest) is not str:
+        raise OperationFeedbackError("Rejection Operation identity and digest must be built-in strings")
     required = {
         "schema_version", "outcome", "session_id", "request_id", "conversation_id",
         "provider_id", "model_id", "provider_fingerprint", "policy_fingerprint",
