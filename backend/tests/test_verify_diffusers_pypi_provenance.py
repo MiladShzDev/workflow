@@ -136,6 +136,20 @@ class DiffusersPypiProvenanceAuditTests(unittest.TestCase):
             self.assertEqual(result["cryptographically_verified_count"], 1)
             self.assertTrue(result["all_packages_cryptographically_verified"])
             self.assertFalse(result["installable"])
+            self.assertEqual(
+                result["wheelhouse_archive_sha256"],
+                hashlib.sha256(archive.read_bytes()).hexdigest(),
+            )
+            self.assertEqual(
+                result["wheelhouse_audit_sha256"],
+                hashlib.sha256(audit_doc.read_bytes()).hexdigest(),
+            )
+            package_result = result["packages"][0]
+            self.assertEqual(package_result["filename"], "demo_pkg-1.0-py3-none-any.whl")
+            self.assertEqual(package_result["sha256"], digest)
+            self.assertEqual(package_result["size_bytes"], Path(
+                archive.parent / "demo_pkg-1.0-py3-none-any.whl"
+            ).stat().st_size)
             args = run.call_args.args[0]
             self.assertIn("https://github.com/example/demo-pkg", args)
             self.assertIn(
