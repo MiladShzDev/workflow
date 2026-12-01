@@ -221,30 +221,27 @@ class ExecutionEngine:
                 }
             provider = route["provider"]
 
-        intent_kind = getattr(semantic_intent, "phase25_kind", None)
-        intent_kind = getattr(intent_kind, "value", intent_kind)
-        if intent_kind in {"CHAT", "QUESTION"}:
+        response_only = getattr(semantic_intent, "requires_execution", None) is False
+        if response_only:
             if computer_use_tool_turn is not None:
                 return {
                     "success": False,
                     "project": project_id,
                     "task": task,
                     "status": "computer_use_tool_turn_requires_execution_route",
-                    "reason": "Computer Use Tool turns cannot use the response-only chat/question route",
+                    "reason": "Computer Use Tool turns require the validated execution route",
                     "route": route,
                     "context": context.get_context(),
                 }
             self._logger.info(
-                "LIFECYCLE provider_response_only START request_id=%s provider=%s kind=%s",
+                "LIFECYCLE provider_response_only START request_id=%s provider=%s",
                 request_id,
                 provider,
-                intent_kind,
             )
             response_result = await self.bridge.respond(
                 provider,
                 task,
                 request_id,
-                interaction_kind="chat" if intent_kind == "CHAT" else "question",
             )
             status = "response_completed" if response_result.get("success") is True else "failed"
             context.update_task(
