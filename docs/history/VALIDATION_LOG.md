@@ -21,7 +21,7 @@ Source path now connects:
 - Desktop fresh assistant-node image capture with exact bridge `request_id` and DOM capture generation;
 - bounded JPEG/PNG/WebP extraction (four images maximum, 4 MiB each, 16 MiB aggregate, dimensions/pixel bounds) using incremental response-body reads;
 - authenticated `POST /api/v1/chat-assets/provider-output` upload using `LocalBackendAuth`;
-- Backend active Request, Provider, conversation and explicit image-intent checks, full raster validation, transient generated asset creation, and capture-generation metadata;
+- Backend active Request, Provider, conversation and explicit image-intent checks, fixed-profile `image_generation` gating (ChatGPT/Gemini/Copilot/Perplexity; Claude excluded), full raster validation, transient generated asset creation, and capture-generation metadata;
 - ProviderBridge opaque asset reference verification and assistant transcript marker insertion;
 - recursive terminal transcript extraction and existing Chat image asset rendering path.
 
@@ -31,6 +31,7 @@ Regression source added/extended:
 - `backend/tests/test_conversation_terminal_persistence.py`
 - `desktop/test/chat_image_asset_service_test.dart`
 - `desktop/test/services/webview_bridge_service_test.dart`
+- `desktop/test/widgets/conversation_timeline_test.dart`
 
 Implementation commits include Backend ingress/asset/ProviderBridge changes and Desktop capture/upload changes on `main`; docs/contracts updated under ADR-127, Chat Asset Management and Desktop WebView Bridge.
 
