@@ -654,6 +654,50 @@ class OperationTerminalVerificationUseCase:
             return True
         if bound != request.operation_id:
             return False
+
+        # A live Task-level Request must retain its exact Operation scope until
+        # TaskRunner can atomically release that scope with the feedback claim.
+        # The Session terminal event is already durable at this point; releasing
+        # here would create a crash window between two independent Request writes.
+        if (
+            self._session_store is not None
+            and state.get("status") == "awaiting_computer_use"
+            and state.get("computer_use_enabled") is True
+        ):
+            try:
+                session = self._session_store.find_by_request(request.request_id)
+                if isinstance(session, dict):
+                    assert_request_session_binding(state, session)
+                    if (
+                        session.get("status") == "feedback"
+                        and session.get("cancellation_state") == "not_cancelled"
+                        and all(
+                            session.get(field) is None
+                            for field in (
+                                "active_operation_id",
+                                "active_iteration_id",
+                                "active_provider_interaction_id",
+                                "active_tool_call_id",
+                            )
+                        )
+                    ):
+                        events = self._session_store.list_events(session["session_id"])
+                        if (
+                            isinstance(events, list)
+                            and all(isinstance(event, dict) for event in events)
+                            and any(
+                                event.get("event_type") in {"OperationVerified", "Reconciled"}
+                                and isinstance(event.get("payload"), dict)
+                                and event["payload"].get("operation_id") == request.operation_id
+                                and isinstance(event["payload"].get("feedback"), dict)
+                                for event in reversed(events)
+                            )
+                        ):
+                            return True
+            except Exception:
+                # Do not release a live Request scope when the durable feedback
+                # handoff cannot be inspected. Recovery can retry this boundary.
+                return False
         try:
             return self._request_scope_release(request.request_id, request.operation_id) is True
         except Exception:
