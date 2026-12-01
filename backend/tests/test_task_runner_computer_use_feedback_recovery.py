@@ -659,6 +659,65 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
+    async def test_malformed_older_feedback_candidate_is_not_hidden_by_valid_tail(self):
+        comparisons = []
+
+        class EqualityBomb:
+            def __eq__(self, _other):
+                comparisons.append("eq")
+                raise AssertionError("untrusted candidate field comparison executed")
+
+        self._prepare_dispatchable_feedback_context()
+        valid_feedback_event = {
+            "event_type": "OperationVerified",
+            "payload": {
+                "operation_id": self.operation_id,
+                "operation_status": "succeeded",
+                "feedback": {
+                    "outcome": "operation_verified",
+                    "feedback_digest": "d" * 64,
+                },
+            },
+        }
+        malformed_candidates = (
+            {
+                "event_type": "OperationVerified",
+                "payload": {
+                    "operation_id": "a" * 32,
+                    "operation_status": EqualityBomb(),
+                    "feedback": {"outcome": "operation_verified"},
+                },
+            },
+            {
+                "event_type": "ApprovalDecided",
+                "payload": {
+                    "operation_id": "b" * 32,
+                    "decision": EqualityBomb(),
+                },
+            },
+        )
+
+        for malformed_candidate in malformed_candidates:
+            with self.subTest(event_type=malformed_candidate["event_type"]):
+                self.session_store.list_events.return_value = [
+                    malformed_candidate,
+                    valid_feedback_event,
+                ]
+                with self.assertLogs("agent.task_runner", level="ERROR"):
+                    result = await self.runner.resume_computer_use_feedback(
+                        self.request_id,
+                        self.operation_id,
+                    )
+
+                self.assertEqual(
+                    result,
+                    {"success": False, "status": "feedback_event_ledger_unavailable"},
+                )
+                self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
+                self.request_worker.submit.assert_not_called()
+
+        self.assertEqual(comparisons, [])
+
     async def test_terminal_session_guard_storage_exception_fails_closed(self):
         self._expired_feedback_context()
         self.session_store.get.side_effect = RuntimeError(
@@ -1616,6 +1675,41 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         with self.assertLogs("agent.task_runner", level="ERROR") as captured:
             result = await self.runner.recover_pending_computer_use_feedback()
 
+        self.assertEqual(result["rejected"], 1)
+        self.runner.resume_computer_use_feedback.assert_not_awaited()
+        self.assertIn("EVENT_LEDGER_INVALID", "\\n".join(captured.output))
+
+    async def test_startup_rejects_malformed_older_candidate_before_valid_tail(self):
+        class EqualityBomb:
+            def __eq__(self, _other):
+                raise AssertionError("untrusted startup candidate comparison executed")
+
+        self.session_store.list_events.return_value = [
+            {
+                "event_type": "Reconciled",
+                "payload": {
+                    "operation_id": "a" * 32,
+                    "operation_status": EqualityBomb(),
+                    "feedback": {"outcome": "operation_verified"},
+                },
+            },
+            {
+                "event_type": "Reconciled",
+                "payload": {
+                    "operation_id": self.operation_id,
+                    "operation_status": "succeeded",
+                    "feedback": {
+                        "outcome": "operation_verified",
+                        "feedback_digest": "d" * 64,
+                    },
+                },
+            },
+        ]
+
+        with self.assertLogs("agent.task_runner", level="ERROR") as captured:
+            result = await self.runner.recover_pending_computer_use_feedback()
+
+        self.assertEqual(result["scanned"], 1)
         self.assertEqual(result["rejected"], 1)
         self.runner.resume_computer_use_feedback.assert_not_awaited()
         self.assertIn("EVENT_LEDGER_INVALID", "\\n".join(captured.output))
