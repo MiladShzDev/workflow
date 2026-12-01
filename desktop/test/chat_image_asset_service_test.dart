@@ -128,6 +128,65 @@ void main() {
     expect(result['asset_id'], assetId);
   });
 
+  test('uploads typed Provider image bytes through the authenticated ingress', () async {
+    final media = [
+      {
+        'media_type': 'image/png',
+        'image_base64': base64Encode([137, 80, 78, 71, 1, 2, 3, 4]),
+      },
+    ];
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/chat-assets/provider-output');
+      expect(
+        request.headers.entries.any(
+          (entry) =>
+              entry.key.toLowerCase() == 'authorization' &&
+              entry.value.startsWith('Bearer '),
+        ),
+        isTrue,
+      );
+      expect(jsonDecode(request.body), {
+        'provider_id': 'chatgpt',
+        'request_id': requestId,
+        'capture_generation': 7,
+        'generated_media': media,
+      });
+      return http.Response(
+        jsonEncode({
+          'provider_id': 'chatgpt',
+          'request_id': requestId,
+          'capture_generation': 7,
+          'asset_ids': [assetId],
+        }),
+        201,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+    final ids = await ChatImageAssetService.createProviderOutput(
+      providerId: 'chatgpt',
+      requestId: requestId,
+      captureGeneration: 7,
+      generatedMedia: media,
+      client: client,
+    );
+    expect(ids, [assetId]);
+  });
+
+  test('rejects non-allowlisted Provider image output before HTTP upload', () async {
+    await expectLater(
+      ChatImageAssetService.createProviderOutput(
+        providerId: 'grok',
+        requestId: requestId,
+        captureGeneration: 1,
+        generatedMedia: const [
+          {'media_type': 'image/png', 'image_base64': 'AQID'},
+        ],
+      ),
+      throwsArgumentError,
+    );
+  });
+
   test(
     'saves a generated image only with its original request identity',
     () async {
