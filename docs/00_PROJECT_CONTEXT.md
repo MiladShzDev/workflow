@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E running feedback-claim restart classification (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+A feedback claim remains durable while its accepted RequestWorker continuation moves the parent Request from queued to running. Restart recovery now gives both queued and running Requests the explicit computer_use_feedback_dispatch_interrupted failure reason when the exact feedback claim metadata is structurally valid. The Operation ID and digest remain preserved; no feedback replay is attempted. Malformed claims retain generic restart classification.
+
+Source: 23444bd01a21b7de76373562c7c50cefbc9a2eb8; regression: 6a872bdf89ec7ba4b97293014e2dc580698797b8. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — Diffusers 49-wheel structural security review (LOCAL PASS; HUMAN REVIEW OPEN)
 
 The non-executing structural review completed on the actual macOS ARM64 CPython 3.14 wheelhouse: 49/49 wheels passed archive structure, distribution metadata/tag and RECORD integrity checks. Triage: P0=5, P1=11, P2=33; all 49 remain pending human review. Source-code review and malware analysis have not been performed. Security approval, installability and Runtime activation remain false. Local evidence: 7 focused tests passed, Ruff passed, compileall and diff-check passed, and the real 49-wheel scan completed. See docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md and docs/history/VALIDATION_LOG.md.
