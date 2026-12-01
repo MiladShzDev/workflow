@@ -5076,3 +5076,7 @@ Source commit: `303ffa08414c85e905811fae84961d58edc7c39b`. Test commit: `193109c
 ## 2026-12-01 — Diffusers Batch 3 offline candidate identity and focused validation
 
 Added a dedicated offline Runtime candidate identity derived from a re-verified transferred bundle, distinct from the PyPI-bound candidate. The candidate binds target/Python identity, bundle fingerprint, detached archive digest/size and sorted wheel inventory; it remains non-installable and does not publish to Registry or activate Runtime. Developer-local focused validation is now recorded: 9 tests passed with 2 warnings; targeted Ruff passed after import-order correction; compileall and diff-check completed without reported diagnostics. Managed installation and execution remain blocked pending supported macOS isolation.
+
+## 2026-12-01 — Diffusers Batch 3 macOS offline isolation primitive
+
+Added a dedicated fail-closed Seatbelt runner and regression tests for the future offline managed installer. It explicitly denies network access, limits filesystem writes to private staging, restricts reads to system and selected Python runtime roots, and refuses to launch package-controlled commands unless a sandboxed preflight succeeds. No installer integration or Runtime publication is enabled yet; local validation remains pending.
