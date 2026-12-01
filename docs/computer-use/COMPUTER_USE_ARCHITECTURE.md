@@ -3,7 +3,7 @@
 RequestStateManager now filters and deep-copies each candidate Request independently under the existing admission lock. A non-dictionary Request state or ordinary per-candidate deepcopy exception is skipped with metadata-only diagnostics; other valid candidates remain available to the startup feedback scanner. The skipped Request is not modified or resumed, and all valid candidates still pass the independent central Request/Session/event-ledger/digest/lifecycle validation before claim or Worker admission.
 
 Source: `backend/agent/core/request_state.py`. Regression: `backend/tests/test_request_state_response_contract.py`.
-Source commit: `d7af1f734465c1515b1d250ad6492b2d09dbacf9`; regression commit: `7d2ffdd317e4029687a7b236b8b27323d4e35ef4`.
+Source commits: `d7af1f734465c1515b1d250ad6492b2d09dbacf9`, `70f7f2f90e5706ce980dd046baea2582b897f016` (bounded diagnostic identity); regression commit: `7d2ffdd317e4029687a7b236b8b27323d4e35ef4`.
 Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
 
 ---
