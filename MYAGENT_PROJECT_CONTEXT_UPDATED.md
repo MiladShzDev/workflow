@@ -4403,3 +4403,9 @@ Added a read-only verifier for transferred Diffusers release ZIPs. It validates 
 ## 2026-12-01 — Diffusers offline Runtime candidate identity (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 Added an offline-only Runtime candidate derived from a verified transferred bundle. Candidate construction re-verifies the archive checksum and exact bundle identity, then fingerprints the target, CPython version, archive digest/size, bundle fingerprint and sorted wheel inventory. The candidate uses `source_kind=offline_bundle`, is not interchangeable with the PyPI-bound candidate, and remains `installable=false`. No installation, package execution, Registry publication or Runtime activation is introduced. Focused local pytest/Ruff/compileall/diff-check are pending; no PASS is claimed.
+
+## 2026-12-01 — Diffusers Batch 3 offline candidate focused validation
+
+Recorded developer-local focused validation for the read-only transferred-bundle verifier and dedicated offline candidate identity: 9 pytest tests passed with 2 warnings; targeted Ruff passed after import-order correction commit `3d10746d3eed8f80ea5b0cd5d203604fe5d58b07`; compileall and `git diff --check` completed without reported diagnostics. PASS applies only to this verifier/candidate slice. The candidate remains non-installable; publisher identity/signature remain unverified; no pip execution, package installation, Registry publication, Runtime activation or MPS inference is claimed. Managed installer integration remains blocked until a supported macOS process-isolation boundary is available.
+
+---
