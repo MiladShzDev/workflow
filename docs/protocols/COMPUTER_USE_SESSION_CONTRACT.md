@@ -1,3 +1,10 @@
+
+
+### CU-E clarification — exact built-in Request identity during terminal cleanup (2026-12-01)
+
+Startup terminal reconciliation and in-process terminal cleanup retry MUST require the live embedded Request ID to be an exact built-in `str` before comparing it with the Request-store key. The cleanup retry set must likewise contain only exact built-in string keys that satisfy the bounded Request-ID shape. These boundaries MUST NOT invoke custom equality or string-subclass behavior on corrupted identity values. A non-string live identity is rejected for that candidate; terminal cleanup retry leaves it pending, while independent candidates continue. Diagnostics remain metadata-only. Process-control `BaseException` subclasses are not normalized.
+
+Regression source: `backend/tests/test_request_state_response_contract.py`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
 ### CU-E clarification — startup feedback snapshot enumeration failure is fail-closed (2026-12-01)
 
 Before iterating startup feedback-recovery candidates, `TaskRunner.recover_pending_computer_use_feedback` MUST obtain the Request snapshot inside an ordinary-Exception boundary. If the enumeration call itself fails, the method MUST return its normal aggregate result shape with `scanned=0` and one aggregate `rejected` count, and log only the stable snapshot-failure event, `request_id=unavailable`, and exception type. It MUST NOT read Session snapshots/event ledgers, release Request Operation scope, terminalize Requests, persist feedback claims, register Worker tasks or submit Provider continuations. Process-control BaseExceptions are not normalized.
