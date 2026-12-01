@@ -604,5 +604,5 @@ Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
 Startup Request recovery now accepts only built-in Request mappings and exact built-in Request-store key, embedded Request ID and lifecycle status strings before snapshotting or compare-and-persist. Specialized feedback-dispatch interruption classification additionally requires exact built-in feedback-state, Operation ID and digest strings. Malformed feedback claim metadata receives generic interrupted-Request recovery; valid durable claims remain evidence and are never replayed.
 
 Source: `backend/agent/core/request_state.py`; regression: `backend/tests/test_request_state_recovery.py`.
-Source commit: `070a1e1c564a7b9aef3e1bb7285c8e56c0c71ca3`; regression commit: `6d959ea24ef38298f298f5948b2510920959f2a2`.
+Source commit: `070a1e1c564a7b9aef3e1bb7285c8e56c0c71ca3`; regression commit: `2cce58020086d7ad67fdb40ac7f46ff50f607b60`.
 Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
