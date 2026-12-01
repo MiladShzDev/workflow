@@ -15,6 +15,9 @@ from agent.inference.diffusers_pypi_acquisition import (
 from agent.inference.diffusers_runtime_candidate import (
     DiffusersDirectUpstreamCandidate,
 )
+from agent.inference.diffusers_offline_bundle_candidate import (
+    DiffusersOfflineRuntimeCandidate,
+)
 from agent.inference.diffusers_wheelhouse_contract import (
     DiffusersWheelhouseContract,
     DiffusersWheelhousePackage,
@@ -76,6 +79,10 @@ class FakeCandidateProvider:
     async def resolve_current(self, _identity):
         return self.current
 
+    async def review_diffusers_offline_bundle(self, archive_path, archive_sha256):
+        self.offline_review_request = (archive_path, archive_sha256)
+        return self.current
+
     async def install_approved(self, decision_id, *, checkpoint=None, cancelled=None):
         from types import SimpleNamespace
         self.install_calls.append(decision_id)
@@ -94,13 +101,25 @@ class FakeCandidateProvider:
             (item.project, item.version)
             for item in self.current.package_artifacts
         ))
-        return (SimpleNamespace(
+        record = SimpleNamespace(
             runtime_id=identity.runtime_id,
             version=identity.version,
             candidate_fingerprint=identity.candidate_fingerprint,
             source_kind=identity.source_kind,
             installed_packages=packages,
-        ),)
+        )
+        if identity.source_kind == "offline_bundle":
+            record.bundle_fingerprint = identity.bundle_fingerprint
+            record.bundle_sha256 = identity.archive_sha256
+            record.bundle_size_bytes = identity.archive_size_bytes
+            record.python_version = identity.python_version
+            record.installed_packages = (
+                ("torch", "2.15.0"),
+                ("diffusers", identity.version),
+                ("transformers", "5.24.1"),
+                ("accelerate", "1.16.0"),
+            )
+        return (record,)
 
 
 def mlx_lm_direct_upstream_review():
@@ -187,6 +206,23 @@ def diffusers_direct_upstream_review():
         candidate,
         release_set,
     )
+
+
+def diffusers_offline_bundle_review():
+    candidate = DiffusersOfflineRuntimeCandidate(
+        python_version="3.14",
+        bundle_fingerprint="1" * 64,
+        archive_sha256="2" * 64,
+        archive_size_bytes=2048,
+        packages=(
+            ("torch", "2.15.0", 100, "a" * 64),
+            ("diffusers", "0.43.0", 100, "b" * 64),
+            ("transformers", "5.24.1", 100, "c" * 64),
+            ("accelerate", "1.16.0", 100, "d" * 64),
+        ),
+        candidate_fingerprint="3" * 64,
+    )
+    return RuntimeConsentReview.from_diffusers_offline_candidate(candidate)
 
 
 class RuntimeConsentApiTests(unittest.TestCase):
@@ -642,6 +678,55 @@ class RuntimeConsentApiTests(unittest.TestCase):
             time.sleep(0.01)
         self.assertEqual(operation["status"], "completed")
         self.assertEqual(operation["result"]["runtime_id"], "mlx-lm")
+        self.assertEqual(len(self.provider.install_calls), 1)
+
+    def test_offline_bundle_review_and_approval_bind_exact_archive_provenance(self):
+        self.provider.current = diffusers_offline_bundle_review()
+        review_response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/diffusers-offline-bundle-review",
+            json={
+                "archive_path": "/selected/diffusers-release.zip",
+                "archive_sha256": "2" * 64,
+            },
+        )
+        self.assertEqual(review_response.status_code, 200)
+        candidate = review_response.json()["candidates"][0]
+        self.assertEqual(candidate["source_kind"], "offline_bundle")
+        self.assertEqual(candidate["bundle_fingerprint"], "1" * 64)
+        self.assertEqual(candidate["archive_sha256"], "2" * 64)
+        self.assertEqual(candidate["archive_size_bytes"], 2048)
+        self.assertEqual(candidate["python_version"], "3.14")
+        self.assertEqual(candidate["trust_status"], "bundle_integrity_verified_only")
+        self.assertFalse(candidate["publisher_identity_verified"])
+        self.assertFalse(candidate["signed_candidate_bound"])
+        self.assertFalse(candidate["installable"])
+        self.assertTrue(candidate["approval_ready"])
+        self.assertEqual(
+            self.provider.offline_review_request,
+            ("/selected/diffusers-release.zip", "2" * 64),
+        )
+
+        decision_response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/decisions",
+            json={
+                "review_id": candidate["review_id"],
+                "action": "approve",
+            },
+        )
+        self.assertEqual(decision_response.status_code, 202)
+        self.assertEqual(decision_response.json()["source_kind"], "offline_bundle")
+        self.assertEqual(decision_response.json()["archive_sha256"], "2" * 64)
+        operation_id = decision_response.json()["operation_id"]
+        for _ in range(100):
+            operation = self.client.get(
+                f"/api/v1/native-inference/runtime-consent/operations/{operation_id}"
+            ).json()["operation"]
+            if operation["status"] in {"completed", "failed", "cancelled"}:
+                break
+            time.sleep(0.01)
+        self.assertEqual(operation["status"], "completed")
+        self.assertEqual(operation["result"]["source_kind"], "offline_bundle")
+        self.assertFalse(operation["result"]["download_started"])
         self.assertEqual(len(self.provider.install_calls), 1)
 
     def test_diffusers_direct_upstream_install_accepts_four_package_inventory(self):
