@@ -645,10 +645,9 @@ class TaskRunner:
                     current_request_state.get("deadline_at"),
                     "request_deadline_at",
                 )
-                current_session_deadline = parse_utc(
-                    current_session.get("deadline_at")
-                    if type(current_session) is dict else None,
-                    "deadline_at",
+                current_session_deadline = (
+                    parse_utc(current_session.get("deadline_at"), "deadline_at")
+                    if type(current_session) is dict else None
                 )
             except Exception as exc:  # noqa: BLE001 - normalize adapter failures at durable feedback boundaries.
                 session_guard_rejection_status = (
