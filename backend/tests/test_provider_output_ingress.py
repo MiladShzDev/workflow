@@ -391,6 +391,8 @@ class ProviderOutputIngressTests(unittest.TestCase):
 
         provider = _ImageProvider()
         with (
+            patch("agent.execution.provider_bridge._runtime_provider_manager", None),
+            patch("agent.execution.provider_bridge._runtime_definition_registry", None),
             patch("agent.execution.provider_bridge.get_provider", return_value=provider),
             patch.object(
                 ProviderBridge,
@@ -435,6 +437,8 @@ class ProviderOutputIngressTests(unittest.TestCase):
 
         provider = _ImageProvider()
         with (
+            patch("agent.execution.provider_bridge._runtime_provider_manager", None),
+            patch("agent.execution.provider_bridge._runtime_definition_registry", None),
             patch("agent.execution.provider_bridge.get_provider", return_value=provider),
             patch.object(
                 ProviderBridge,
