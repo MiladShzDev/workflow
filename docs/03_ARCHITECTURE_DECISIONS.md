@@ -1,3 +1,16 @@
+## ADR-080 amendment — registered feedback Worker task wins over later admission exception
+
+**Decision:** In the pre-queued CU-E feedback path, once RequestWorker has created and registered the local asyncio Task, a later exception from the admission wrapper MUST NOT be reported as `False`. The Worker MUST keep the Task and its coroutine alive and report the local submission as accepted. The durable feedback claim MUST remain intact; it MUST NOT be cleared or retried based on an exception raised after registration. Only a failure known to occur before Task creation may be reported as a refusal.
+
+**Context:** The admission callback runs under the Request cancellation lock and creates/registers the local Task. The surrounding admission call can still raise after invoking that callback. Treating every exception as pre-acceptance failure would close the coroutine, persist a failed Request response and return `False` even though a Task had crossed the local acceptance boundary.
+
+**Rationale:** Queue acceptance is a one-way boundary for at-most-once feedback dispatch. A later exception cannot retroactively prove that no Provider continuation can run.
+
+**Consequences:** RequestWorker tracks whether the current submission created a Task and returns accepted when an exception follows registration. Metadata-only diagnostics expose Request ID and exception type. This does not promise exactly-once Provider execution or automatic replay after process failure.
+
+**Status:** Source and regression code committed; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+---
+
 ## ADR-080 amendment — startup feedback recovery uses metadata-only diagnostics
 
 **Decision:** The CU-E startup scanner MUST validate the returned event-ledger container and every event entry before inspecting feedback candidates. A malformed ledger is rejected without calling the resume path. Recovery exceptions MUST be logged using only Request ID and exception type; raw exception messages, tracebacks and feedback/event payloads are excluded.
