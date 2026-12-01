@@ -1403,5 +1403,22 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         self.assertIn("RuntimeError", output)
         self.assertNotIn("private identity accessor detail", output)
 
+    def test_snapshot_requests_rejects_non_string_identity_without_comparison(self):
+        manager = RequestStateManager()
+        valid_id = "snapshot-valid-built-in-identity"
+        hostile_id = "snapshot-hostile-identity"
+        manager.create(valid_id, "provider-a", "Continue work")
+        manager.create(hostile_id, "provider-a", "Continue work")
+
+        class EqualityBomb:
+            def __eq__(self, other):
+                raise RuntimeError("identity comparison must never execute")
+
+        manager.requests[hostile_id]["request_id"] = EqualityBomb()
+
+        snapshots = manager.snapshot_requests()
+
+        self.assertEqual([item["request_id"] for item in snapshots], [valid_id])
+
 if __name__ == "__main__":
     unittest.main()
