@@ -9,19 +9,11 @@ from agent.runtime.application_intent_integration import (
 
 class ProviderRequestRoutingTests(unittest.IsolatedAsyncioTestCase):
     async def test_generic_request_never_invokes_provider_classifier_or_semantic_resolver(self):
-        class ForbiddenProviderInterpreter:
-            async def classify(self, *, text: str, request_id: str):
-                raise AssertionError("Provider must not classify the original user request")
+        class ForbiddenResolver:
+            async def resolve_async(self, text: str, request_id: str):
+                raise AssertionError("Generic request must not be sent for semantic classification")
 
-            async def interpret(self, *, text: str, request_id: str):
-                raise AssertionError("Provider must not interpret the original user request")
-
-        from agent.semantic.nlu import NaturalLanguageIntentResolver
-
-        boundary = ApplicationIntentIntegrationBoundary(
-            semantic_resolver=NaturalLanguageIntentResolver(
-            )
-        )
+        boundary = ApplicationIntentIntegrationBoundary(semantic_resolver=ForbiddenResolver())
         result = await boundary.evaluate_async(
             request_id="no-provider-classification",
             task="What is the difference between HTTP and HTTPS?",
