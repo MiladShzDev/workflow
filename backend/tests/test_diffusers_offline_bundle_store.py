@@ -64,6 +64,46 @@ class DiffusersOfflineBundleStoreTests(unittest.TestCase):
         self.assertTrue(bundle_root.is_dir())
         self.assertEqual(list(bundle_root.iterdir()), [])
 
+    def test_existing_digest_entry_does_not_skip_selected_source_verification(self):
+        def verified(path, *, expected_archive_sha256):
+            return VerifiedDiffusersOfflineBundle(
+                archive_path=path,
+                archive_size_bytes=len(self.payload),
+                archive_sha256=expected_archive_sha256,
+                manifest=object(),
+                verified_member_count=3,
+            )
+
+        with patch(
+            "agent.inference.diffusers_offline_bundle_store.verify_diffusers_offline_bundle",
+            side_effect=verified,
+        ):
+            self.store.import_bundle(
+                self.source,
+                expected_archive_sha256=self.digest,
+            )
+        self.source.write_bytes(b"replaced selected archive")
+        with self.assertRaisesRegex(
+            DiffusersOfflineBundleStoreError,
+            "diffusers_offline_archive_digest_mismatch",
+        ):
+            self.store.import_bundle(
+                self.source,
+                expected_archive_sha256=self.digest,
+            )
+
+    def test_digest_lookup_rejects_symlinked_store_directory(self):
+        target = self.root / "external"
+        target.mkdir()
+        (target / f"{self.digest}.zip").write_bytes(self.payload)
+        store_root = self.app_state / "diffusers-offline-bundles"
+        store_root.symlink_to(target, target_is_directory=True)
+        with self.assertRaisesRegex(
+            DiffusersOfflineBundleStoreError,
+            "diffusers_offline_bundle_store_permissions_rejected",
+        ):
+            self.store.path_for_digest(self.digest)
+
     def test_import_rejects_symlink_source(self):
         link = self.root / "bundle-link.zip"
         link.symlink_to(self.source)
