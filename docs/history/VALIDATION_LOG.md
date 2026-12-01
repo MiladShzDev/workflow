@@ -729,3 +729,7 @@ flutter test \
 **Observed result:** `All tests passed!` (final progress: `+143`). The earlier Dart compile failure caused by the duplicate local name was resolved by commit `f93fe0859635eaad4898c553797b2d5d0653bdde`.
 
 **Scope:** This is focused automated regression evidence for the four named test files only. Dart format, full `flutter analyze`, and live WebView smoke/E2E validation have not been reported and remain pending. Batch 1 is therefore not yet fully accepted. No local-model path was changed.
+
+## 2026-12-01 — CPC-001 Batch 1 analyzer follow-up
+
+The developer-reported focused Flutter test run completed successfully (`All tests passed!`). The subsequent full `flutter analyze` exposed an unrelated malformed duplicate tail in `desktop/lib/widgets/conversation_timeline.dart`: a truncated fragment followed by duplicate widget/class declarations, plus an undefined `imageAssetId` reference in the retained timeline renderer. The source was repaired on `main` by removing only the malformed duplicated suffix, retaining the first complete implementations, and deriving the active image asset ID from the already-parsed asset ID list. This change does not alter local inference/routing behavior or the CPC cloud-provider bridge scope. The analyzer must be rerun against this revision; no analyzer PASS is claimed. Formatter and live WebView smoke/E2E validation remain pending.
