@@ -219,3 +219,8 @@ Source and regression tests are committed; developer-local pytest, Ruff, compile
 ## Batch 3 managed installer validation status
 
 The managed installer integration and its regression suite have developer-reported focused local validation (76 tests and 15 subtests passed; two warnings; targeted Ruff, compileall and diff-check clean). However, the target-host Seatbelt preflight fails with `diffusers_offline_isolation_preflight_failed`. Therefore the implementation's fail-closed behavior is validated, but the offline installation lifecycle is not accepted as operational. No unsandboxed fallback is permitted. Publisher identity, signature, human review, Runtime activation and inference remain separate gates.
+
+
+## Managed installer isolation status — 2026-12-01
+
+The offline bundle verifier/candidate and managed-installer regression suite has developer-reported focused validation of 77 passing tests (2 warnings; 15 subtests), with targeted Ruff, compileall and diff-check passing. This does not establish installability. The target macOS Seatbelt preflight fails with SIGABRT (return code -6); package execution remains fail-closed. Bundle integrity does not establish publisher identity, signature, or security approval.
