@@ -242,7 +242,7 @@ class RequestStateManager:
                     continue
 
                 feedback_claim_interrupted = (
-                    current == "queued"
+                    current in {"queued", "running"}
                     and state.get("computer_use_enabled") is True
                     and state.get("computer_use_feedback_state") == "queued"
                     and isinstance(state.get("computer_use_feedback_operation_id"), str)
