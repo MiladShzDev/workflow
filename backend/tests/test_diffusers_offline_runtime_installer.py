@@ -48,10 +48,22 @@ class DiffusersOfflineRuntimeInstallerTests(unittest.TestCase):
             candidate_fingerprint="1" * 64,
         )
         wheels = (
-            SimpleNamespace(project="accelerate", version="1.16.0", filename="accelerate.whl", size_bytes=10, sha256="c" * 64),
-            SimpleNamespace(project="diffusers", version="0.43.0", filename="diffusers.whl", size_bytes=10, sha256="d" * 64),
-            SimpleNamespace(project="torch", version="2.15.0", filename="torch.whl", size_bytes=10, sha256="e" * 64),
-            SimpleNamespace(project="transformers", version="5.24.1", filename="transformers.whl", size_bytes=10, sha256="f" * 64),
+            SimpleNamespace(
+                project="accelerate", version="1.16.0", filename="accelerate.whl",
+                size_bytes=10, sha256="c" * 64,
+            ),
+            SimpleNamespace(
+                project="diffusers", version="0.43.0", filename="diffusers.whl",
+                size_bytes=10, sha256="d" * 64,
+            ),
+            SimpleNamespace(
+                project="torch", version="2.15.0", filename="torch.whl",
+                size_bytes=10, sha256="e" * 64,
+            ),
+            SimpleNamespace(
+                project="transformers", version="5.24.1", filename="transformers.whl",
+                size_bytes=10, sha256="f" * 64,
+            ),
         )
         self.verified = SimpleNamespace(
             archive_size_bytes=1024,
