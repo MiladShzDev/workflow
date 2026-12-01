@@ -7,12 +7,13 @@ import threading
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
-from agent.inference.chat_asset_manager import ChatAssetError, ChatAssetManager
-from agent.inference.image_input import MAX_IMAGE_BYTES
-from agent.inference.managed_storage import (
-    ManagedInferenceStorage,
-    ManagedInferenceStorageError,
+from agent.inference.chat_asset_manager import (
+    ChatAssetError,
+    ChatAssetManager,
+    get_shared_chat_asset_manager,
 )
+from agent.inference.image_input import MAX_IMAGE_BYTES
+from agent.inference.managed_storage import ManagedInferenceStorageError
 from api.local_client_auth import require_local_desktop_client
 
 router = APIRouter(
@@ -41,16 +42,13 @@ def _manager(request: Request) -> ChatAssetManager:
             request.app.state.chat_asset_manager = shared_manager
             return shared_manager
         try:
-            storage = ManagedInferenceStorage.from_environment()
+            manager = get_shared_chat_asset_manager()
         except ManagedInferenceStorageError as exc:
             raise HTTPException(
                 status_code=503,
                 detail={"code": str(exc).upper()},
             ) from exc
-        manager = ChatAssetManager(storage.app_state_root)
         request.app.state.chat_asset_manager = manager
-        from core.agent_container import container
-        container.chat_asset_manager = manager
         return manager
 
 
