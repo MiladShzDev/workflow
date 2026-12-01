@@ -8,7 +8,7 @@ Validation: NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS 
 
 ---
 
-## 2026-12-01 — CPC-001 Batch 2 Strict Artifact Output Contract (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+## 2026-12-01 — CPC-001 Batch 2 Strict Artifact Output Contract (FOCUSED LOCAL VALIDATION PASS)
 
 Implemented deterministic CSV/XML artifact resolution and validation for the five bundled cloud WebView Providers only. CSV parsing is strict and requires rectangular rows; XML must be well formed and cannot contain DOCTYPE/ENTITY declarations. Matching outer format fences are normalized; malformed content, mismatched fences and surrounding prose fail closed. Provider identity is threaded through execution and response-only prompt/validation paths. Cloud strict artifacts suppress parser-derived Action proposals. The existing JSON/Python contract remains, and non-cloud providers retain their previous text/JSON/Python behavior. No local-model inference, routing, runtime, adapter or output path was changed.
 
