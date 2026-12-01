@@ -7,6 +7,14 @@ The bridge now has a typed image-output slice for explicit image-generation prom
 ---
 
 
+## ChatGPT outbound prompt verification diagnostics
+
+The ChatGPT network probe verifies that the parsed `/backend-api/f/conversation` POST body contains a string exactly equal to the prompt submitted by the active Bridge request. A mismatch remains fail-closed; visible Provider output or a matching response marker is not a substitute for outbound-body verification.
+
+For a parsed mismatch, Desktop logs bounded comparison metadata only: body length/source/parse status, expected prompt length, JSON string count and maximum string length, number of same-length candidate strings, longest common prefix/suffix lengths for the closest same-length candidate, and the first differing UTF-16 code-unit index. It does not log prompt text, candidate text, JSON values, cookies, authorization headers or request tokens. Prefix/suffix/index fields are diagnostic only and never relax exact equality.
+
+A same-length candidate with a non-negative first-difference index proves that a string of the expected length was present but differed at that position; it does not identify the differing character. Use the metadata to determine whether the mismatch is near the beginning, middle or end without exposing prompt contents.
+
 ## Explicit Provider image-output capture (ADR-127; source implementation partial)
 
 Image extraction runs only for explicit image-generation prompts and the four Desktop Provider IDs whose fixed profile declares `image_generation`: `chatgpt`, `gemini`, `copilot`, and `perplexity` (also accepting their canonical `*_web` profile IDs). Claude remains a supported WebView Provider but is excluded from image generation because its fixed profile does not declare that capability. The current DOM observer records the fresh assistant node after the per-request baseline, along with the exact bridge `request_id` and an incrementing `capture_generation`. Extraction checks the active Provider host, request identity and capture generation; it does not search the full page for arbitrary images.
