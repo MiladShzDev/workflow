@@ -16,6 +16,7 @@ from agent.inference.chat_asset_manager import (
     get_shared_chat_asset_manager,
 )
 from agent.inference.image_input import MAX_IMAGE_BYTES
+from agent.providers.capabilities import has_capability
 
 PROVIDER_PROFILE_IDS = {
     "chatgpt": "chatgpt_web",
@@ -72,6 +73,7 @@ def ingest_provider_generated_media(
         or raw_result.get("provider") != provider_id
         or raw_result.get("request_id") != request_id
         or raw_result.get("success") is not True
+        or not has_capability(expected_profile, "image_generation")
         or not isinstance(state, dict)
         or state.get("request_id") != request_id
         or state.get("provider") != provider_id
@@ -168,6 +170,7 @@ def verify_provider_generated_assets(
         or raw_result.get("provider") != provider_id
         or raw_result.get("request_id") != request_id
         or raw_result.get("success") is not True
+        or not has_capability(expected_profile, "image_generation")
         or not isinstance(state, dict)
         or state.get("request_id") != request_id
         or state.get("provider") != provider_id
