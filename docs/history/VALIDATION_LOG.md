@@ -1,3 +1,14 @@
+## 2026-12-01 — ADR-080 CU-E terminal cleanup snapshot isolation and live-state revalidation (NOT RUN)
+
+- Source: backend/agent/core/request_state.py.
+- Regression source: backend/tests/test_request_state_response_contract.py.
+- Change: retry cleanup reads an isolated terminal Request snapshot under the admission/cancellation lock; startup reconciliation enumerates a lock-consistent snapshot, revalidates the live Request identity/status/Computer Use eligibility, and invokes cross-store callbacks outside the lock.
+- Regression cases: stale startup candidate is skipped after live eligibility changes; cleanup callback receives an isolated snapshot that cannot mutate Request memory.
+- Commands: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
+- Result: SOURCE + REGRESSION COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E restart recovery live-state compare-and-persist fence (NOT RUN)
 
 - Source: backend/agent/core/request_state.py.
