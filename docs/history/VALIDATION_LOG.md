@@ -342,3 +342,25 @@ Source commits: module bf53c62d054f47e597ed0cc9fdbbe5b6dd0a0103, script 70fa3941
 
 
 Implementation follow-up commit references: sandbox filesystem allowlist `890d4b5f1ca9ff0e6fcc5a00ca39910988dc2bb5`; process-group timeout cleanup and final source revision `5170881fe2184ac6a40299068610fea2e5205195`. These commits do not change the validation status above: local execution remains NOT RUN.
+
+
+## 2026-12-01 — Diffusers offline validator first-run failures and remediation (REVALIDATION PENDING)
+
+Developer-reported first run on macOS CPython 3.14:
+- Focused pytest: 5 passed, 2 failed.
+- Failure 1: duplicate audit project mutation returned wheelhouse_package_identity_invalid rather than the expected wheelhouse_audit_package_invalid. Root cause: duplicate projects were not tracked separately from inventory filename keys.
+- Failure 2: sandbox profile canonicalized the macOS temporary directory to /private/var/... while the test asserted the non-canonical /var/folders/... spelling.
+- Ruff: I001 and RUF100 in the CLI import bootstrap, plus SIM117 in the nested test context.
+- compileall and git diff --check commands were included in the developer transcript but no diagnostics/output were shown.
+- Actual disposable install command returned offline_install_command_failed. The implementation discarded stdout/stderr, so the exact failure cause was unavailable.
+
+Source remediation on main:
+- Added an independent project-name set for duplicate distribution detection.
+- Updated the sandbox regression to assert the resolved canonical path.
+- Reworked the CLI bootstrap through importlib to remove import-order suppression.
+- Flattened the nested test context.
+- Captures a bounded subprocess output tail in a file inside the temporary sandbox, redacts local paths and URLs, and includes only a sanitized bounded diagnostic in the raised error. Existing process-group timeout termination remains.
+- Source commits: 8b463c897b7a6a6a888b74abcb388bdef4ff9cd4; CLI 64d3d7b74db24a0130899ce21ceef13f54b6a67e; tests 8c48e8e4964ec7db250e031fd6be3bdbcaa30277 and 4435c861507f6fcfe989774d7459b07846ea71e2; URL redaction e9d7c1e724d2d11a6c4a9e749579ed09a0dc52de.
+
+Validation status: corrected pytest/Ruff/compileall/diff-check NOT YET REPORTED. Actual 49-wheel offline install validation remains unverified; the previous attempt failed without diagnostics. No PASS is claimed.
+
