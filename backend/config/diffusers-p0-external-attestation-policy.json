@@ -33,7 +33,7 @@
       "source_ref": "refs/tags/v0.8.0",
       "predicate_type": "https://slsa.dev/provenance/v1",
       "policy_status": "approved",
-      "policy_evidence": "https://github.com/huggingface/safetensors/blob/main/RELEASE.md"
+      "policy_evidence": "https://github.com/huggingface/safetensors/blob/v0.8.0/RELEASE.md"
     }
   }
 }
