@@ -244,3 +244,23 @@ Validation:
 - Source-code review and malware analysis: NOT performed by this automated stage.
 
 Result: SOURCE + REGRESSION COMMITTED / LOCAL VALIDATION PENDING. No PASS is claimed. Wheel installation and Runtime activation remain blocked.
+
+
+## 2026-12-01 — Diffusers 49-wheel structural security review (LOCAL VALIDATION PASS; SECURITY APPROVAL PENDING)
+
+Scope:
+- Ran the non-executing structural inspector against the developer's actual macOS ARM64 CPython 3.14 wheelhouse ZIP, builder audit and regenerated Trust Decision report.
+- All 49 wheel archives passed structural checks, including nested ZIP member/path/type constraints, distribution metadata identity, WHEEL tags and per-member RECORD size/digest verification.
+- Review triage: P0=5, P1=11, P2=33. Categories: core_runtime=5, installer_tooling=1, native_or_startup_execution_surface=10, pure_python_distribution=33.
+- Every package remains pending human review. This scan does not perform source-code review or malware analysis and does not install, import or execute wheel contents.
+
+Validation evidence (developer-reported local execution, 2026-12-01):
+- `python -m pytest tests/test_evaluate_diffusers_security_review.py -q`: 7 passed, 1 warning in 0.06s. Warning: AnyIO pytest plugin imports deprecated _pytest.python.CallSpec2; no test failure.
+- `ruff check scripts/evaluate_diffusers_security_review.py tests/test_evaluate_diffusers_security_review.py`: All checks passed!
+- `python -m compileall -q scripts/evaluate_diffusers_security_review.py tests/test_evaluate_diffusers_security_review.py`: completed without diagnostics.
+- `git diff --check`: completed without diagnostics.
+- Structural review command against artifacts/diffusers-macos-arm64-cp314-build1/diffusers-macos-arm64-cp314-wheelhouse.zip: status=security_review_completed; package_count=49; manual_review_pending_count=49; priority_counts P0=5/P1=11/P2=33; category_counts core_runtime=5/installer_tooling=1/native_or_startup_execution_surface=10/pure_python_distribution=33.
+
+Result: STRUCTURAL REVIEW PASS for all 49 wheel archives. security_approved=false, installable=false, and runtime_activation_eligible=false. Source-code review, malware analysis, offline installation, import smoke, MPS validation and inference remain NOT RUN.
+
+Implementation commits: source 827d75ce80fbe8b0b6fd1fddde2aa9fe2578efbd; regression 1ce3d84918fc05e5784a212bff0a57ec01632181.
