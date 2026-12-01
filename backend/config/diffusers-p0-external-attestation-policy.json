@@ -1,0 +1,35 @@
+{
+  "schema": "myagent.diffusers-external-attestation-policy.v1",
+  "packages": {
+    "torch": {
+      "version": "2.15.0",
+      "repository": "pytorch/pytorch",
+      "signer_repository": "pytorch/pytorch",
+      "signer_workflow": null,
+      "source_ref": "refs/tags/v2.15.0",
+      "predicate_type": "https://slsa.dev/provenance/v1",
+      "policy_status": "discovery_only",
+      "policy_evidence": "https://github.com/pytorch/pytorch/tree/v2.15.0/.github/workflows"
+    },
+    "accelerate": {
+      "version": "1.16.0",
+      "repository": "huggingface/accelerate",
+      "signer_repository": "huggingface/accelerate",
+      "signer_workflow": null,
+      "source_ref": "refs/tags/v1.16.0",
+      "predicate_type": "https://slsa.dev/provenance/v1",
+      "policy_status": "discovery_only",
+      "policy_evidence": "https://github.com/huggingface/accelerate/blob/v1.16.0/setup.py"
+    },
+    "safetensors": {
+      "version": "0.8.0",
+      "repository": "huggingface/safetensors",
+      "signer_repository": "huggingface/safetensors",
+      "signer_workflow": "huggingface/safetensors/.github/workflows/python-release.yml",
+      "source_ref": "refs/tags/v0.8.0",
+      "predicate_type": "https://slsa.dev/provenance/v1",
+      "policy_status": "approved",
+      "policy_evidence": "https://github.com/huggingface/safetensors/blob/main/RELEASE.md"
+    }
+  }
+}
