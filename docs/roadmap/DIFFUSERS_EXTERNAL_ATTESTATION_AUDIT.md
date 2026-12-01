@@ -1,3 +1,16 @@
+## 2026-12-01 — Offline install validator first-run remediation (LOCAL REVALIDATION PENDING)
+
+Developer-reported macOS run: 5 focused tests passed and 2 failed; Ruff reported I001, RUF100 and SIM117. The disposable wheel installation then failed with a generic offline_install_command_failed message because subprocess output was discarded.
+
+Remediation committed on main:
+- duplicate distribution project IDs are now tracked independently of wheel filename keys;
+- sandbox path regression compares the resolved canonical path, matching the profile's realpath;
+- CLI import bootstrap no longer needs a noqa directive;
+- nested test contexts were combined;
+- failed subprocesses now retain a bounded 8 KiB tail in the temporary sandbox log and expose at most 2,000 sanitized characters, with URLs and local paths redacted. Timeout still kills the process group.
+
+The reported compileall and git diff --check commands emitted no diagnostics in the supplied transcript, but no rerun evidence exists for the corrected source. Focused pytest/Ruff/compileall/diff-check and the actual wheelhouse validation remain pending. The prior installation attempt failed; no installability or security PASS is claimed.
+
 ## 2026-12-01 — Disposable Diffusers offline-install validation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 Added backend/agent/inference/diffusers_offline_install_validation.py and CLI backend/scripts/validate_diffusers_offline_install.py. This is a validation-only path, not the managed Runtime installer. It binds the actual builder audit to the exact archive SHA-256/size and all wheel filenames, sizes, project/version identities and digests; checks the pinned four root versions; and extracts only the exact expected stored ZIP members.
