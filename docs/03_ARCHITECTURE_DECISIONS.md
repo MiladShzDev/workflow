@@ -1,3 +1,16 @@
+## ADR-080 amendment — atomic terminalization after final CU-E Worker Session-guard rejection
+
+**Decision:** When the final pre-queued feedback Worker admission callback rejects a missing, stale, cancelled, expired or unreadable Session guard, RequestStateManager MUST persist the failed parent Request response while still holding the same Request admission/cancellation lock that evaluated the guard. The durable feedback Operation ID/digest/state claim MUST be preserved. TaskRunner MUST NOT release the lock and then call `set_response()` as a separate terminalization step.
+
+**Context:** The Session guard and local Task registration already share one admission lock, but the prior rejection path returned from that lock before TaskRunner terminalized the Request. A competing feedback submission could register a Task in that gap, after which the first caller could terminalize the Request underneath the accepted Task.
+
+**Rationale:** Guard rejection and fail-closed Request terminalization are one admission outcome. No competing Worker registration or Request cancellation may interleave between them.
+
+**Consequences:** RequestStateManager handles an explicit terminalize-on-rejection outcome inside `run_computer_use_feedback_dispatch_admission`; terminal cleanup notification remains outside the lock. A stale claim rejected by the initial exact-claim fence is not terminalized by this path. The durable feedback claim is retained as evidence, no Provider continuation is created, and no retry/replay is authorized. This remains process-local admission serialization, not a cross-store transaction or exactly-once Provider guarantee.
+
+**Status:** Source and regression code committed; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+---
+
 ## ADR-080 amendment — atomic CU-E feedback terminalization and Operation-scope release
 
 **Decision:** When validated durable Operation feedback proves that a Request must stop because its Request/Session deadline elapsed, its Session is terminally expired, or its iteration budget is exhausted, Backend MUST re-read the exact Session under the Request admission/cancellation lock. Backend MUST persist the failed Request response and clear the exact Operation scope in one Request-store save. It MUST NOT perform Operation-scope release and Request terminalization as separate writes.
