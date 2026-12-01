@@ -78,6 +78,59 @@ class ChatAssetApiTests(unittest.TestCase):
         self.assertEqual(metadata["purpose"], "generated")
         self.assertEqual(metadata["capture_generation"], 9)
 
+    def test_provider_output_cleanup_removes_only_the_failed_capture_generation(self):
+        request_id = "provider-output-cleanup"
+        conversation_id = "d" * 32
+        first = self.manager.create_transient(
+            _PNG,
+            "image/png",
+            purpose="generated",
+            request_id=request_id,
+            conversation_id=conversation_id,
+            capture_generation=9,
+        )
+        second = self.manager.create_transient(
+            _PNG,
+            "image/png",
+            purpose="generated",
+            request_id=request_id,
+            conversation_id=conversation_id,
+            capture_generation=10,
+        )
+        state = {
+            "request_id": request_id,
+            "provider": "chatgpt",
+            "prompt": "Create an image of a red fox",
+            "status": "running",
+            "conversation_id": conversation_id,
+            "computer_use_enabled": False,
+        }
+        request_manager = SimpleNamespace(
+            get=lambda value: dict(state) if value == request_id else None
+        )
+        with patch(
+            "core.agent_container.container",
+            SimpleNamespace(request_manager=request_manager),
+        ):
+            response = self.client.post(
+                "/api/v1/chat-assets/provider-output/cleanup",
+                headers=self.headers,
+                json={
+                    "provider_id": "chatgpt",
+                    "request_id": request_id,
+                    "capture_generation": 9,
+                },
+            )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["cleared_count"], 1)
+        self.assertEqual(len(self.manager._entries), 1)
+        remaining = self.manager.get_metadata(
+            second["asset_id"],
+            request_id=request_id,
+            conversation_id=conversation_id,
+        )
+        self.assertEqual(remaining["capture_generation"], 10)
+
     def test_provider_output_ingress_rejects_terminal_request(self):
         state = {
             "request_id": "provider-output-request",
