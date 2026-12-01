@@ -61,7 +61,7 @@ The five built-in cloud WebView providers have immutable service-specialty profi
 | `copilot_web` | Coding, web search, image understanding/generation, file analysis, data analysis, document creation and writing |
 | `perplexity_web` | Search, research, fact-checking, web analysis, reasoning, file analysis, image generation and document/app creation |
 
-These are curated service-level declarations, not a promise that every account, region, subscription, or current WebView adapter can exercise every feature. In particular, Claude does **not** generate photos or illustrations; its visual output is diagrams/charts/interactive visuals and its image capability is input/analysis. Copilot coding is based on Copilot Code, which is currently a preview and has separate account/region rollout conditions; it is not a guarantee that ordinary Copilot Chat exposes the coding workspace. Perplexity image generation and file/app creation are plan-limited. Gemini image generation/editing, ChatGPT image tools and Copilot image generation may also have account, plan, age, rollout or usage restrictions. The Desktop bridge's ability to capture and display generated media is a separate runtime integration gate.
+These are curated service-level declarations, not a promise that every account, region, subscription, or current WebView adapter can exercise every feature. In particular, Claude does **not** generate photos or illustrations; its visual output is diagrams/charts/interactive visuals and its image capability is input/analysis. Copilot coding is based on Copilot Code, which is currently a preview and has separate account/region rollout conditions; it is not a guarantee that ordinary Copilot Chat exposes the coding workspace. Perplexity image generation and file/app creation are plan-limited. Gemini image generation/editing, ChatGPT image tools and Copilot image generation may also have account, plan, age, rollout or usage restrictions. A source-level typed image-output path now exists for the four profiles that declare image generation (ChatGPT, Gemini, Copilot and Perplexity); Claude is excluded by its fixed profile. Provider-specific DOM selector compatibility and live WebView-to-Chat rendering remain separate runtime acceptance gates.
 
 ### Official capability references
 
@@ -96,7 +96,7 @@ Provider-specific capability declarations are intentionally conservative. They s
 
 The current code-owned chatgpt_web profile includes text generation, coding, architecture, reasoning, search, research, UI design, multimodal input, image understanding/generation, file analysis, data analysis and writing.
 
-The profile intentionally does not declare voice input/output, video generation or code execution. These are service-level declarations, not claims that the current generic Desktop WebView request bridge can exercise every listed mode. Current runtime evidence remains tied to the capabilities actually exercised by the Provider bridge.
+The profile intentionally does not declare voice input/output, video generation or code execution. These are service-level declarations, not claims that the current generic Desktop WebView request bridge can exercise every listed mode. A separate source-level image-output path exists for the four image-generation profiles, but it is not runtime-accepted until provider-specific DOM capture and same-conversation Chat rendering pass live tests. Current runtime evidence remains tied to the capabilities actually exercised by the Provider bridge.
 
 ## Chat specialty versus Computer Use Tool transport
 
