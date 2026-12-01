@@ -1028,3 +1028,8 @@ Live feedback resume and startup recovery now share one complete-ledger selector
 Operation-feedback and approval-rejection builders now require exact built-in Session/Operation dictionaries and bounded canonical JSON source snapshots. Replay validators independently fence the Session snapshot and Operation identity/status/digest arguments. Cross-store terminal Operation reconciliation validates Request/Operation/fresh Session snapshots and the complete prior Session event ledger before using OperationVerified/Reconciled evidence. Malformed snapshots or ledgers fail closed before event append, Operation-scope release or Provider continuation.
 
 Source: 29a73a57f38113e50c79930e212ccd554903ffcb, a2b7373efd2e21e55362d1dc640d5e65d47562df; regression source: 777031c18511cb22d1ed5aee1f165ca89b4950cd, 1c6b610385d6b8fbad48e3ae8fc7bc339be101fd, 3477a8b7b028d15d6605b8dc175ef1f03e776945. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E terminal Request reconciliation identity hardening
+
+The shared Request/Session binding assertion now rejects mapping subclasses and requires exact built-in strings for immutable identity fields. Terminal Request-to-Session reconciliation validates complete bounded Request and fresh Session snapshots before lifecycle reads or event writes, and validates active Operation identity before creating a reconciliation fence. Regression source added. Source: cca24399e93ded3a0425716a2a0d51cefce36b62; regression: 20793cae1a0f61c94a6cab95d616b16f3d5933e2. Validation NOT RUN; CU-E remains PARTIAL.
