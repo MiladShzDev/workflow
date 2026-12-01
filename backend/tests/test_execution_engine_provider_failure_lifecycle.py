@@ -1,4 +1,5 @@
 import unittest
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 from agent.execution.execution_engine import ExecutionEngine
@@ -68,6 +69,7 @@ class ExecutionEngineProviderFailureLifecycleTests(unittest.IsolatedAsyncioTestC
                 task="perform task",
                 request_id="provider-failure-001",
                 provider_name="provider_a",
+                semantic_intent=SimpleNamespace(requires_execution=True, operations=[]),
             )
 
         self.assertEqual(result["status"], "failed")
