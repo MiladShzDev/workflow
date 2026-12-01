@@ -126,6 +126,12 @@ class TaskRunner:
     ) -> dict[str, Any]:
         """Resume the same Request/Provider only from a durable verified feedback event."""
         if (
+            not isinstance(request_id, str)
+            or not request_id.strip()
+            or len(request_id) > 256
+        ):
+            return {"success": False, "status": "invalid_request_id"}
+        if (
             not isinstance(operation_id, str)
             or len(operation_id) != 32
             or any(char not in "0123456789abcdef" for char in operation_id)
