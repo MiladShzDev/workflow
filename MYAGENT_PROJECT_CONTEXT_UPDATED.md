@@ -1,3 +1,12 @@
+## 2026-12-01 — ADR-080 CU-E post-Worker refusal proof and claim cleanup hardening (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner now fails closed when the Request proof read after a Session-guard Worker rejection fails, confirms terminalization only for the exact Request ID, and checks the exact Operation ID + feedback digest cleanup result after a known pre-registration refusal. False/exceptional cleanup results have distinct stable statuses; no feedback replay is authorized. Three regression cases were added. Validation was NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: `f9d803463e76f467323a8f354d9c83c47547dae1`.
+Regression commit: `5ff4335b9e69afe28545627492e9d1e8b7437f77`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E fail closed when feedback claim state cannot be re-read (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 When the atomic feedback-claim transition reports that it did not commit, TaskRunner must re-read the durable Request to distinguish a matching already-dispatched claim from a rejected/mismatched transition. That secondary RequestStateManager.get is now guarded: ordinary read exceptions return feedback_claim_state_unavailable, with logs limited to Request ID and exception type. No Worker submission or claim cleanup is attempted when the durable claim state cannot be established.
