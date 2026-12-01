@@ -111,6 +111,32 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             },
         }]
 
+    async def test_invalid_operation_id_is_rejected_before_request_or_session_reads(self):
+        for invalid_operation_id in (
+            None,
+            "",
+            "a" * 31,
+            "a" * 33,
+            "A" * 32,
+            "g" * 32,
+        ):
+            with self.subTest(operation_id=invalid_operation_id):
+                result = await self.runner.resume_computer_use_feedback(
+                    self.request_id,
+                    invalid_operation_id,
+                )
+
+                self.assertEqual(
+                    result,
+                    {"success": False, "status": "invalid_operation_id"},
+                )
+
+        self.request_manager.get.assert_not_called()
+        self.session_store.find_by_request.assert_not_called()
+        self.session_store.list_events.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
     async def test_event_ledger_read_failure_fails_closed_before_scope_release(self):
         self._prepare_dispatchable_feedback_context()
         self.session_store.list_events.side_effect = OSError("event ledger unavailable")
