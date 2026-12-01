@@ -143,7 +143,7 @@ class TaskRunner:
             return {"success": False, "status": "feedback_unavailable"}
         try:
             state = self.request_manager.get(request_id)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - normalize adapter failures at durable feedback boundaries.
             # Request state is part of the durable feedback proof boundary.
             # A corrupted snapshot/deep-copy failure must not escape this API
             # or allow any Session proof reads and downstream admission work.
@@ -163,7 +163,7 @@ class TaskRunner:
 
         try:
             session = store.find_by_request(request_id)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - normalize adapter failures at durable feedback boundaries.
             # The initial durable Session snapshot is part of the feedback
             # proof boundary just like the event ledger. Normalize adapter-
             # specific read failures without releasing scope or claiming work.
@@ -200,7 +200,7 @@ class TaskRunner:
 
         try:
             session_events = store.list_events(session["session_id"])
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - normalize adapter failures at durable feedback boundaries.
             # Storage adapters may surface backend-specific ordinary exceptions
             # outside the built-in I/O/decoding families. A durable feedback
             # proof is mandatory, so normalize every ordinary read failure
@@ -302,7 +302,7 @@ class TaskRunner:
                         current_session.get("deadline_at"),
                         "deadline_at",
                     )
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001 - normalize adapter failures at durable feedback boundaries.
                     self._logger.error(
                         "COMPUTER_USE_FEEDBACK_TERMINAL_SESSION_GUARD_FAILED request_id=%s error_type=%s",
                         request_id,
@@ -491,7 +491,7 @@ class TaskRunner:
                 session_binding=session_binding,
                 transition=admit_feedback_claim,
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - normalize adapter failures at durable feedback boundaries.
             self._logger.error(
                 "COMPUTER_USE_FEEDBACK_CLAIM_ADMISSION_FAILED request_id=%s error_type=%s",
                 request_id,
@@ -541,7 +541,7 @@ class TaskRunner:
                     if isinstance(current_session, dict) else None,
                     "deadline_at",
                 )
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - normalize adapter failures at durable feedback boundaries.
                 session_guard_rejection_status = (
                     "feedback_session_unavailable_before_worker_admission"
                 )
@@ -603,7 +603,7 @@ class TaskRunner:
                 computer_use_feedback_digest=feedback["feedback_digest"],
                 computer_use_feedback_session_guard=guard_feedback_session_before_worker_admission,
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - normalize adapter failures at durable feedback boundaries.
             # Submission may have crossed the queue-acceptance boundary before
             # raising. Keep the durable claim: clearing it here could replay the
             # same feedback into a second Provider turn after an ambiguous outcome.
@@ -676,7 +676,7 @@ class TaskRunner:
                     # Do not even inspect a Session event ledger until its
                     # immutable owner binding matches this recovered Request.
                     assert_request_session_binding(state, session)
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001 - normalize adapter failures at durable feedback boundaries.
                     self._logger.error(
                         "COMPUTER_USE_FEEDBACK_RECOVERY_SESSION_BINDING_INVALID request_id=%s error_type=%s",
                         request_id,
@@ -726,7 +726,7 @@ class TaskRunner:
                     recovered[status] += 1
                 else:
                     recovered["rejected"] += 1
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - normalize adapter failures at durable feedback boundaries.
                 # Recovery diagnostics must not serialize exception messages,
                 # tracebacks, or durable feedback payloads into application logs.
                 self._logger.error(
@@ -879,7 +879,7 @@ class TaskRunner:
         if computer_use_enabled and not _deferred:
             try:
                 self._create_task_computer_use_session(request_id)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - normalize adapter failures at durable feedback boundaries.
                 self._logger.exception(
                     "Computer Use Session admission failed request_id=%s", request_id,
                 )
@@ -1336,7 +1336,7 @@ class TaskRunner:
                 computer_use_provider_fingerprint=computer_use_provider_fingerprint,
                 computer_use_postconditions=computer_use_postconditions,
             )
-        except Exception as exc:  # noqa: BLE001 - background task boundary must persist every unexpected terminal failure.
+        except Exception as exc:  # noqa: BLE001 - normalize adapter failures at durable feedback boundaries.  # noqa: BLE001 - background task boundary must persist every unexpected terminal failure.
             self.request_manager.set_response(
                 request_id,
                 {
