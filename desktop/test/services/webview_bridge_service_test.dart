@@ -9,7 +9,6 @@ void main() {
   test('generated media extraction is limited to the five approved WebView providers', () {
     for (final provider in const [
       'chatgpt',
-      'claude',
       'gemini',
       'copilot',
       'perplexity',
@@ -20,6 +19,7 @@ void main() {
       );
     }
     for (final provider in const [
+      'claude',
       'google-ai-studio',
       'grok',
       'deepseek',
