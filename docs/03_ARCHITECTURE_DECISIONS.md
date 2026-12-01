@@ -1,3 +1,16 @@
+## ADR-080 amendment — complete feedback ledger validation precedes event selection
+
+**Decision:** TaskRunner.resume_computer_use_feedback MUST validate that the complete Session event-ledger result is a list containing only event objects before selecting any feedback event. A malformed entry anywhere in the ledger rejects the entire proof with feedback_event_ledger_unavailable; a later matching event cannot mask malformed earlier history.
+
+**Context:** The central resume path checked event types while reverse-scanning and returned immediately after finding a matching feedback event. This allowed malformed entries earlier in the same ledger to remain unexamined. Startup recovery already rejects malformed entries before candidate selection.
+
+**Rationale:** Durable feedback authorization must be based on a structurally valid complete ledger, not a valid suffix selected before the rest of the history is inspected.
+
+**Consequences:** The central path now performs a full structural pass before event selection and fails closed without releasing the Operation scope, terminalizing the Request, preparing a claim or submitting a Provider continuation. This does not add new replay semantics.
+
+**Status:** Source and regression code committed; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+---
+
 ## ADR-080 amendment — registered feedback Worker task wins over later admission exception
 
 **Decision:** In the pre-queued CU-E feedback path, once RequestWorker has created and registered the local asyncio Task, a later exception from the admission wrapper MUST NOT be reported as `False`. The Worker MUST keep the Task and its coroutine alive and report the local submission as accepted. The durable feedback claim MUST remain intact; it MUST NOT be cleared or retried based on an exception raised after registration. Only a failure known to occur before Task creation may be reported as a refusal.
