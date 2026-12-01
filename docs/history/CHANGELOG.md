@@ -1,3 +1,20 @@
+## 2026-12-01 — CPC-001 Batch 3 Image-only Artifact Enforcement
+
+- Added code-owned capability gating for image-only artifacts: ChatGPT, Gemini, Copilot and Perplexity; Claude remains excluded because its profile does not declare image generation.
+- Added local intent detection for image-only requests versus explicit text-plus-image requests, including Persian text-companion phrases.
+- Added the `IMAGE_ONLY_ARTIFACT` Provider prompt instruction for image-only requests.
+- Successful image-only responses contain opaque image asset markers only and typed `artifact: {type: "image", asset_ids: [...]}` metadata; Provider captions/prose are suppressed.
+- Missing or unverifiable image media fails closed with `provider_image_artifact_unavailable` and an empty result, including media-only Provider completion envelopes with no text.
+- Unified execution and response-only media enforcement through the same ProviderBridge transformation helper.
+- Added regressions for capability scope, companion text, prompt instructions, typed media-only response, and fail-closed missing media.
+- Existing authenticated asset ingress, request binding, size/MIME limits, capture generation, cancellation, and Desktop marker rendering remain in place.
+- Developer-local pytest/Ruff/compileall/diff-check are pending; no validation PASS is claimed. Live WebView E2E remains deferred until all CPC batches are implemented.
+- No local-model inference, routing, runtime, adapter or output path was changed.
+
+Implementation commits: `540fdee77068597119225d4e36073b58fa7bf598`, `acb94c2356fe3ad618a37b484f9d8f2dae85802e`, `3ff371e164001b3731e6ba4c21df3f3017f82b8a`, `897b21e3df65c2299c228865cb527c6f7176c89c`, `b090fc45028941541c468bdab96ebd6aba47253f`, `fc00acb072e8b625f523c424a47f01a6e56b8408`. Regression commits: `4aad3f5c01c76b3e87ecb53520b13839ad3d2d82`, `23b0588976c8a76301d5e4e48f4179cdf949df28`, `523daeb511ec352b1b235ebec2beb8b29c46e1c2`, `58b68e52a230207723990f202a4aa2e479371bcb`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E isolate terminal cleanup retry candidates (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 RequestStateManager.retry_terminal_cleanup now validates the live Request identity and terminal Computer Use eligibility under the admission lock, isolates each candidate's deep-copy failure, and continues retrying independent terminal Requests. Unreadable or identity-mismatched candidates remain pending; missing or no-longer-eligible Requests are removed from the pending set. Cleanup callbacks still receive isolated snapshots and execute outside the Request lock. Diagnostics contain only bounded Request identity and exception type/state type.
