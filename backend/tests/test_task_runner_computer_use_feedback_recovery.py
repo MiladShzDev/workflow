@@ -108,6 +108,32 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             },
         }]
 
+    async def test_invalid_request_id_is_rejected_before_request_or_session_reads(self):
+        for invalid_request_id in (
+            None,
+            "",
+            "   ",
+            "r" * 257,
+            [],
+        ):
+            with self.subTest(request_id=invalid_request_id):
+                result = await self.runner.resume_computer_use_feedback(
+                    invalid_request_id,
+                    self.operation_id,
+                )
+
+                self.assertEqual(
+                    result,
+                    {"success": False, "status": "invalid_request_id"},
+                )
+
+        self.request_manager.get.assert_not_called()
+        self.session_store.find_by_request.assert_not_called()
+        self.session_store.list_events.assert_not_called()
+        self.session_store.get.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
     async def test_invalid_operation_id_is_rejected_before_request_or_session_reads(self):
         for invalid_operation_id in (
             None,
