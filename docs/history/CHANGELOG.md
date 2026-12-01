@@ -5382,3 +5382,11 @@ Tests and static validation were NOT RUN by explicit user instruction; CU-E rema
 - Added a regression for loader permissions and rejection of broad root-subpath access.
 - Source commits: 0cb41e8242103ccffd443849acf505885c7192a1, 2bef3994d62ae12095af64a2322c7dc9670c239c; test: 9f466f8be5c4150eb29d00e18bb3fba0bb301aef.
 - Local validation and actual production preflight rerun are pending; no installation or Runtime activation is claimed.
+
+## 2026-12-01 — Diffusers Seatbelt bounded diagnostics and macOS runtime integration regression
+
+- Added opt-in, bounded (8 KiB) stderr capture for the offline sandbox runner while preserving discarded stdout/stderr by default for production calls.
+- Failed sandbox commands now expose their exit code, signal name and opt-in diagnostic excerpt through the typed isolation exception.
+- Added a macOS-only integration regression that creates a copied staging venv under the production Seatbelt profile, then executes its interpreter under the same network-denying profile.
+- Local validation of these latest source/test commits is pending. Batch 3 remains PARTIAL/BLOCKED; no successful host/staging interpreter execution or installation is claimed.
+- Source: `5aeac291be7db54ed54708d8e9b259825ab1d252`; tests: `5cb8833ffd7da3b4f18b1aed8ef0cec0ce3cd5b1`, `aea465f5f4f2b4f46aff43330dc3fddcb90c10dc`, `7015abe5bd91a527e613a8ea5e034f8a25f22911`, `3d461a7029f9dcaf252270a71d7dda4fcdce1cb5`.
