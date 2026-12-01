@@ -2,7 +2,7 @@
 
 RequestStateManager.snapshot_requests now copies each candidate independently under the admission lock. A non-dictionary or uncopyable Request is skipped with metadata-only diagnostics without aborting enumeration of other Requests or mutating the skipped state. Valid snapshots still require central Request/Session/event-ledger/digest/lifecycle proof before Worker admission. One regression case was added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
 
-Source commit: `d7af1f734465c1515b1d250ad6492b2d09dbacf9`.
+Source commits: `d7af1f734465c1515b1d250ad6492b2d09dbacf9`, `70f7f2f90e5706ce980dd046baea2582b897f016` (bounded diagnostic identity).
 Regression commit: `7d2ffdd317e4029687a7b236b8b27323d4e35ef4`.
 
 ---
