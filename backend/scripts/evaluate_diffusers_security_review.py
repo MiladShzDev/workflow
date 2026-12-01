@@ -13,7 +13,6 @@ import csv
 import hashlib
 import json
 import re
-import shutil
 import stat
 import sys
 import tempfile
@@ -108,6 +107,7 @@ def _inventory(audit: dict) -> list[dict]:
             parsed.scheme != "https" or parsed.hostname != "files.pythonhosted.org"
             or parsed.username is not None or parsed.password is not None
             or port not in (None, 443) or parsed.query or parsed.fragment
+            or not parsed.path.startswith("/packages/")
             or parsed.path.rsplit("/", 1)[-1] != filename
             or canonicalize_name(str(wheel_project)) != project
             or str(wheel_version) != version
@@ -192,6 +192,9 @@ def _validate_policy(policy: dict) -> dict:
 
 def _safe_member_name(name: str) -> bool:
     if not name or "\\" in name or "\x00" in name:
+        return False
+    raw_parts = name.split("/")
+    if any(part in {"", ".", ".."} for part in raw_parts):
         return False
     path = PurePosixPath(name)
     return not path.is_absolute() and ".." not in path.parts
@@ -283,7 +286,10 @@ def _scan_wheel(path: Path, expected: dict, policy: dict) -> dict:
                                 break
                     elif name.endswith(".dist-info/entry_points.txt"):
                         parser = configparser.ConfigParser(interpolation=None)
-                        parser.read_string(data.decode("utf-8", errors="replace"))
+                        try:
+                            parser.read_string(data.decode("utf-8", errors="replace"))
+                        except configparser.Error as exc:
+                            raise SecurityReviewError("wheel_entry_points_invalid") from exc
                         for section in ("console_scripts", "gui_scripts"):
                             if parser.has_section(section):
                                 entry_points_count += len(parser.items(section))
@@ -453,8 +459,14 @@ def review(
             for package in packages:
                 name = f"wheelhouse/{package['filename']}"
                 info = actual[name]
-                if info.file_size != package["size_bytes"]:
-                    raise SecurityReviewError("security_review_wheel_size_mismatch")
+                if (
+                    info.file_size != package["size_bytes"]
+                    or (info.file_size and (
+                        info.compress_size == 0
+                        or info.file_size / info.compress_size > _MAX_COMPRESSION_RATIO
+                    ))
+                ):
+                    raise SecurityReviewError("security_review_wheel_size_or_ratio_mismatch")
                 with tempfile.NamedTemporaryFile(prefix="myagent-wheel-review-", suffix=".whl") as tmp:
                     digest = hashlib.sha256()
                     count = 0
@@ -524,7 +536,7 @@ def main(argv: list[str] | None = None) -> int:
             args.archive, args.wheelhouse_audit, args.trust_decision_report,
             args.policy, args.output,
         )
-    except (SecurityReviewError, OSError, ValueError, TypeError, csv.Error) as exc:
+    except (SecurityReviewError, OSError, ValueError, TypeError, csv.Error, configparser.Error) as exc:
         print(f"Diffusers security review rejected: {exc}", file=sys.stderr)
         return 2
     print(json.dumps({
