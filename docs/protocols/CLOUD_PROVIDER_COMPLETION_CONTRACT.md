@@ -99,7 +99,9 @@ Source and regression tests are committed on `main`. Developer-local pytest, Ruf
 Source-level capture/transfer preflight is now implemented for the four fixed image-capable WebView Providers (ChatGPT, Gemini, Copilot and Perplexity; Claude remains excluded):
 
 - Desktop provider-to-host mapping is centralized and tested for short and canonical IDs. Host matching accepts only the exact Provider host or its true subdomains; lookalike suffixes and Claude are rejected.
-- The capture metadata returned from the WebView now includes the exact bridge `request_id`; Desktop rejects a completed capture whose request identity differs, whose generation is invalid, or whose image count is outside 1–4.
+- The capture metadata returned from the WebView includes the exact bridge `request_id`; Desktop rejects a completed capture whose request identity differs, whose generation is invalid, or whose image count is outside 1–4.
+- Before image extraction, the WebView capture gate now requires the request-correlated DOM completion probe to be stable, the Stop control to be hidden, the Send control to be enabled, the fresh assistant node to remain connected, and a positive completion timestamp. The final metadata repeats the probe Request ID/generation and completion facts; Desktop validates them against the capture envelope before reading image bytes.
+- Desktop regressions reject stale probe identity/generation, unstable or still-generating states, disabled Send, detached response nodes and missing completion timestamps.
 - Authenticated Desktop transfer tests cover all four image-capable short IDs and canonical `*_web` IDs, and reject Backend responses with mismatched Provider, Request ID or capture generation.
 - Backend API regression source exercises the authenticated ingress for all four image-capable Providers across short and canonical IDs, verifying request ownership and capture-generation metadata.
 
