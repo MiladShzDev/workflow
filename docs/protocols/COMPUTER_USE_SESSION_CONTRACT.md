@@ -1,3 +1,13 @@
+### CU-E clarification — isolate live startup terminal reconciliation candidates (2026-12-01)
+
+During `RequestStateManager.reconcile_terminal_requests`, the manager MUST re-read each candidate under the Request admission/cancellation lock and verify that the live value is a dictionary, its embedded `request_id` exactly matches the lookup key, its status still matches the enumerated snapshot and is terminal, and `computer_use_enabled` is exactly `True`. The live-state deep copy MUST be isolated per candidate. An ordinary copy exception MUST leave the Request unchanged, add its ID to the in-process terminal cleanup retry set, and emit metadata-only diagnostics containing only the bounded Request ID and exception type; it MUST NOT abort reconciliation of other candidates. Identity/state mismatches MUST be skipped and logged without invoking the callback. Session/cross-store cleanup callbacks MUST execute outside the Request admission lock. Process-control BaseExceptions are not normalized.
+
+This is startup reconciliation resilience only. It does not authorize Provider continuation, Tool/Action replay, or weaken the central Request/Session proof path. The pending retry set remains process-local and does not provide cross-store atomicity.
+
+Regression source: `backend/tests/test_request_state_response_contract.py`. Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ### CU-E clarification — isolate Request snapshot copy failures during startup enumeration (2026-12-01)
 
 The startup feedback-recovery scanner MUST continue enumerating independent Requests when one in-memory Request snapshot cannot be deep-copied. `RequestStateManager.snapshot_requests(status="awaiting_computer_use")` MUST retain the admission/cancellation lock while filtering and copying each candidate independently. A non-dictionary candidate or an ordinary per-candidate copy Exception MUST be skipped without mutating its stored Request or aborting the remaining snapshot. Diagnostics MUST contain only the Request ID (when it is a string), state/exception type, and a stable event identifier; exception messages and Request payloads MUST NOT be logged. Valid candidates MUST remain isolated deep copies and still require the central resume path's independent Request/Session/digest/lifecycle proof before any claim or Worker admission.
