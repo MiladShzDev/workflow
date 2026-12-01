@@ -1,3 +1,16 @@
+## ADR-080 amendment — metadata-only diagnostics for terminal Session cleanup
+
+**Decision:** RequestStateManager terminal cleanup callbacks MUST preserve the already-persisted terminal Request state and enqueue failed cleanup for retry. Their diagnostics MUST contain only Request ID, terminal Request status and exception type; exception messages and tracebacks MUST NOT be logged.
+
+**Context:** Terminal cleanup crosses the Request/Session persistence boundary and may fail with filesystem or storage exceptions whose text and traceback can expose local paths, payload metadata or other sensitive implementation details. The existing callback is deliberately retried and must not mask or roll back the durable Request lifecycle transition.
+
+**Rationale:** Keep the retryable cleanup lifecycle observable without leaking raw exception content through application logs.
+
+**Consequences:** Cleanup failures remain in the in-process pending retry set and are retried by the existing bounded cleanup sweep. The original exception is contained at this lifecycle boundary; only its type is logged. This does not claim cross-store atomicity or guarantee cleanup completion.
+
+**Status:** Source and regression code committed; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+---
+
 ## ADR-080 amendment — metadata-only diagnostics for ambiguous CU-E Worker submission
 
 **Decision:** When RequestWorker submission raises after the durable CU-E feedback claim has been persisted, TaskRunner MUST preserve the claim and re-raise the original exception, but MUST log only the Request ID, Operation ID and exception type. It MUST NOT emit the exception message or traceback.

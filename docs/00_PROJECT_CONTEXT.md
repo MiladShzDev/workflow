@@ -1,6 +1,6 @@
-## 2026-12-01 — Diffusers P0 external GitHub attestation verifier (SOURCE + REGRESSION; LOCAL RUN PENDING)
+## 2026-12-01 — ADR-080 CU-E terminal cleanup metadata-only diagnostics (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
-Added a standalone P0 external-attestation verifier, policy and regression tests for Torch 2.15.0, Accelerate 1.16.0 and Safetensors 0.8.0. It revalidates exact wheelhouse bytes and PyPI release metadata, then uses pinned GitHub CLI 2.106.0 for SLSA v1 verification. Safetensors requires canonical repo `safetensors/safetensors`, `python-release.yml` and `refs/tags/v0.8.0`; Torch and Accelerate remain discovery-only pending exact workflow identity review. No wheel is installed/imported/executed and report trust flags remain false. Public Safetensors attestations provide a promising upstream signal, but exact local wheel verification has not yet run. The local wheelhouse was unavailable during this edit; tests, Ruff, compileall and diff-check remain NOT RUN. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
+RequestStateManager terminal Session cleanup now logs only Request ID, terminal Request status and exception type. Cleanup failures still enter the pending retry set and do not roll back the already-durable Request terminal state. Regression source verifies exception text/traceback suppression and successful retry bookkeeping. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
 ---
 
 ## 2026-12-01 — ADR-080 CU-E ambiguous Worker submission diagnostics (SOURCE + REGRESSION; VALIDATION NOT RUN)

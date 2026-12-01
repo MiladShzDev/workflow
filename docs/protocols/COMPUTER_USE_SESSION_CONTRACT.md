@@ -1050,3 +1050,8 @@ The selected Chat specialty is the text capability gate only; Tool Calling compa
 ### CU-E clarification — metadata-only diagnostics for ambiguous Worker submission (2026-12-01)
 
 When `RequestWorker.submit()` raises after TaskRunner has durably prepared the feedback claim, TaskRunner MUST preserve that claim and re-raise the original exception because local queue acceptance may be ambiguous. The diagnostic MUST contain only the Request ID, Operation ID and exception type. It MUST NOT log the exception message or traceback, because transport/provider exception text may contain sensitive request or response data. This does not change the at-most-once policy and MUST NOT trigger automatic replay. Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Validation NOT RUN by explicit request.
+
+
+### CU-E clarification — terminal Session cleanup diagnostics are metadata-only (2026-12-01)
+
+When the Request terminal callback fails while reconciling/cleaning its Computer Use Session resources, RequestStateManager MUST keep the already-durable terminal Request state, add the Request ID to the pending cleanup retry set, and log only Request ID, terminal Request status and exception type. Exception messages and tracebacks MUST NOT be emitted. The existing cleanup retry sweep remains responsible for retrying the callback outside the Request admission lock. This does not provide a cross-store transaction or claim that cleanup completed. Regression source: `backend/tests/test_request_state_response_contract.py`. Validation NOT RUN by explicit request.

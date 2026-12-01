@@ -17,6 +17,48 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         self.assertTrue(manager.update_status(request_id, "queued"))
         self.assertTrue(manager.update_status(request_id, "running"))
 
+    def test_terminal_cleanup_logs_metadata_only_and_retries_after_failure(self):
+        request_id = "request-terminal-cleanup-safe-diagnostics"
+        callback = Mock(side_effect=[
+            RuntimeError("sensitive storage path and payload details"),
+            None,
+        ])
+        manager = RequestStateManager(on_terminal=callback)
+        manager.create(
+            request_id,
+            "provider-a",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="conversation-a",
+            computer_use_provider_id="provider-a",
+            computer_use_model_id="model-a",
+            computer_use_provider_fingerprint="f" * 64,
+        )
+        self.assertTrue(manager.update_status(request_id, "queued"))
+        self.assertTrue(manager.update_status(request_id, "running"))
+
+        with (
+            patch.object(manager._logger, "error") as safe_log,
+            patch.object(manager._logger, "exception") as traceback_log,
+        ):
+            self.assertTrue(manager.set_response(
+                request_id,
+                {"success": False, "status": "failed", "reason": "operation failed"},
+            ))
+
+        safe_log.assert_called_once_with(
+            "REQUEST_TERMINAL_RESOURCE_CLEANUP_FAILED request_id=%s status=%s error_type=%s",
+            request_id,
+            "failed",
+            "RuntimeError",
+        )
+        traceback_log.assert_not_called()
+        self.assertIn(request_id, manager._terminal_cleanup_pending)
+
+        self.assertEqual(manager.retry_terminal_cleanup(), 1)
+        self.assertEqual(callback.call_count, 2)
+        self.assertNotIn(request_id, manager._terminal_cleanup_pending)
+
     def test_terminal_reconciliation_revalidates_live_request_after_snapshot(self):
         manager = RequestStateManager()
         request_id = "request-terminal-reconcile-live-check"

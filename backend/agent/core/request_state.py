@@ -1314,15 +1314,18 @@ class RequestStateManager:
             return
         try:
             self._on_terminal(request_id)
-        except Exception:
+        except Exception as exc:
             # The terminal state is already durable. Cleanup failure must not
             # roll back or mask that lifecycle result; the bounded expiry sweep retries.
+            # Cleanup exceptions can expose storage paths or payload metadata, so
+            # diagnostics intentionally contain only stable lifecycle identifiers.
             with self._computer_use_admission_lock:
                 self._terminal_cleanup_pending.add(request_id)
-            self._logger.exception(
-                "REQUEST_TERMINAL_RESOURCE_CLEANUP_FAILED request_id=%s status=%s",
+            self._logger.error(
+                "REQUEST_TERMINAL_RESOURCE_CLEANUP_FAILED request_id=%s status=%s error_type=%s",
                 request_id,
                 state.get("status"),
+                type(exc).__name__,
             )
         else:
             with self._computer_use_admission_lock:

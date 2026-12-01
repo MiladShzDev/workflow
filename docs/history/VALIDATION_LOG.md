@@ -1,17 +1,11 @@
-## 2026-12-01 — Diffusers P0 external GitHub attestation verifier (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION / P0 RUN NOT RUN)
+## 2026-12-01 — ADR-080 CU-E terminal cleanup metadata-only diagnostics (NOT RUN)
 
-- Source: `backend/scripts/audit_diffusers_external_attestations.py`.
-- Policy: `backend/config/diffusers-p0-external-attestation-policy.json`; pins GitHub CLI `2.106.0`.
-- Regression source: `backend/tests/test_audit_diffusers_external_attestations.py`.
-- Scope: `torch==2.15.0`, `accelerate==1.16.0`, `safetensors==0.8.0`.
-- Security behavior: validates full wheelhouse inventory, exact local wheel bytes and size/SHA-256, exact PyPI release URL/hash/yanked state, and requires the input PEP 740 report to retain `provenance_absent` for all three P0 distributions. Copies exact wheel bytes to a temporary file for GitHub CLI verification; never installs, imports or executes wheels. SLSA v1 predicate and exact release ref are enforced. Safetensors additionally requires `safetensors/safetensors/.github/workflows/python-release.yml`; Torch and Accelerate are discovery-only and cannot receive a PASS without later workflow policy review.
-- Report: separate `myagent.diffusers-external-attestation-audit.v1`; hardcoded `publisher_identity_verified=false`, `signed=false`, `installable=false`.
-- Upstream discovery: Safetensors v0.8.0 GitHub Attestations page lists two SLSA v1 records, each with 17 subjects, signed by `python-release.yml@refs/tags/v0.8.0`. PyPI macOS arm64 wheel metadata: `safetensors-0.8.0-cp310-abi3-macosx_11_0_arm64.whl`, SHA-256 `c80201d22cbf405b80647a60ada77bba06c8fba2da2743ba1e89cdcc39a81f25`, 484562 bytes. Exact local digest binding still requires the CLI run. Accelerate's tagged release instructions describe manual Twine upload; Torch's exact PyPI wheel publishing workflow remains unconfirmed.
-- Developer-local wheelhouse ZIP / PEP 740 report were unavailable in this repository-edit session. The P0 command against actual wheel files was NOT RUN. Pytest/unittest, Ruff, compileall and `git diff --check` were also NOT RUN.
-- Result: SOURCE + REGRESSION COMMITTED / UPSTREAM DISCOVERY PARTIAL / LOCAL P0 VERIFICATION NOT RUN / VALIDATION NOT RUN. No PASS is claimed; no runtime trust or installability state changed.
-
-Run command and evidence constraints: `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md`.
-
+- Source: `backend/agent/core/request_state.py`.
+- Regression source: `backend/tests/test_request_state_response_contract.py`.
+- Change: terminal cleanup callback failures still preserve the terminal Request and enter the pending retry set, but log only Request ID, terminal status and exception type. Exception text and traceback are excluded.
+- Regression case: callback raises a sentinel RuntimeError; only metadata is logged, pending retry is retained, and a subsequent successful retry clears it.
+- Commands: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
+- Result: SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
 ---
 
 ## 2026-12-01 — Desktop Provider/WebView analyzer cleanup (SOURCE COMMITTED; VALIDATION PENDING)

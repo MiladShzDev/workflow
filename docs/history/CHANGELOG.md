@@ -1,7 +1,9 @@
-## 2026-12-01 — Diffusers P0 external GitHub attestation verifier
+## 2026-12-01 — ADR-080 CU-E terminal cleanup metadata-only diagnostics
 
-Added a separate P0 audit CLI, regression tests and policy for torch 2.15.0, accelerate 1.16.0 and safetensors 0.8.0. It binds GitHub CLI SLSA v1 verification to exact local wheel bytes and PyPI release metadata; Safetensors is constrained to its canonical repository, python-release workflow and v0.8.0 tag. Torch and Accelerate remain discovery-only pending exact signer workflow review. The CLI is pinned to 2.106.0 and keeps publisher identity, signing and installability false. Upstream discovery found Safetensors v0.8.0 attestation records, but the actual local P0 run and all local validation remain pending because the developer wheelhouse ZIP was unavailable. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md`.
-
+- Replaced terminal cleanup traceback/exception-text logging with Request ID, terminal Request status and exception type only.
+- Preserved the pending cleanup retry set and existing retry sweep behavior.
+- Added regression source asserting sensitive exception text and traceback are not logged and a later retry clears pending cleanup.
+- Validation: NOT RUN by explicit user instruction; no PASS claimed. CU-E remains PARTIAL.
 ---
 
 ## 2026-12-01 — Desktop Provider/WebView analyzer cleanup
