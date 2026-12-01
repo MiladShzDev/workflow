@@ -131,6 +131,29 @@ class WebViewBridgeService {
       generatedMediaHostForProvider(provider) != null;
 
   @visibleForTesting
+  static String? cloudWebViewHostForProvider(String provider) => const {
+    'chatgpt': 'chatgpt.com',
+    'chatgpt_web': 'chatgpt.com',
+    'claude': 'claude.ai',
+    'claude_web': 'claude.ai',
+    'gemini': 'gemini.google.com',
+    'gemini_web': 'gemini.google.com',
+    'copilot': 'copilot.microsoft.com',
+    'copilot_web': 'copilot.microsoft.com',
+    'perplexity': 'perplexity.ai',
+    'perplexity_web': 'perplexity.ai',
+  }[provider.trim().toLowerCase()];
+
+  @visibleForTesting
+  static bool isCloudWebViewHostAllowed(String provider, String hostname) {
+    final expectedHost = cloudWebViewHostForProvider(provider);
+    final normalizedHost = hostname.trim().toLowerCase();
+    return expectedHost != null &&
+        (normalizedHost == expectedHost ||
+            normalizedHost.endsWith('.$expectedHost'));
+  }
+
+  @visibleForTesting
   static String? generatedMediaHostForProvider(String provider) => const {
     'chatgpt': 'chatgpt.com',
     'gemini': 'gemini.google.com',
@@ -560,12 +583,23 @@ class WebViewBridgeService {
       }
 
       final encodedPrompt = jsonEncode(prompt);
+      final expectedProviderHost = cloudWebViewHostForProvider(provider);
 
       Object? submissionResult;
       try {
         submissionResult = await controller
             .runJavaScriptReturningResult('''
 (() => {
+  const expectedProviderHost = ${jsonEncode(expectedProviderHost)};
+  const currentHost = String(location.hostname || '').toLowerCase();
+  if (expectedProviderHost &&
+      currentHost !== expectedProviderHost &&
+      !currentHost.endsWith('.' + expectedProviderHost)) {
+    return JSON.stringify({
+      success:false,
+      reason:'provider_host_mismatch'
+    });
+  }
   const text = $encodedPrompt;
   if (window.__myagentNetworkRequestProbe) {
     window.__myagentNetworkRequestProbe.capture_generation =
@@ -1236,6 +1270,14 @@ class WebViewBridgeService {
           'diagnostics=${diagnostic.length > 2400 ? diagnostic.substring(0, 2400) : diagnostic}',
         );
         return fail('input_not_found');
+      }
+
+      if (submissionResult.toString().contains('"reason":"provider_host_mismatch"')) {
+        debugPrint(
+          'SEND REJECTED provider=$provider request=$requestId '
+          'reason=provider_host_mismatch',
+        );
+        return fail('provider_host_mismatch');
       }
 
       if (!submissionResult.toString().contains('"success":true')) {
