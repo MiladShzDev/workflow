@@ -176,7 +176,7 @@ class RequestStatePersistenceTests(unittest.TestCase):
 
         self.assertEqual(manager.requests[broken_id]["status"], "running")
         self.assertEqual(manager.get(valid_id)["status"], "failed")
-        output = "\\n".join(captured.output)
+        output = "\n".join(captured.output)
         self.assertIn("REQUEST_RECOVERY_CANDIDATE_FAILED", output)
         self.assertIn(broken_id, output)
         self.assertIn("RuntimeError", output)
