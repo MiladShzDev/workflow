@@ -1,3 +1,13 @@
+### CU-E clarification — isolate Request snapshot copy failures during startup enumeration (2026-12-01)
+
+The startup feedback-recovery scanner MUST continue enumerating independent Requests when one in-memory Request snapshot cannot be deep-copied. `RequestStateManager.snapshot_requests(status="awaiting_computer_use")` MUST retain the admission/cancellation lock while filtering and copying each candidate independently. A non-dictionary candidate or an ordinary per-candidate copy Exception MUST be skipped without mutating its stored Request or aborting the remaining snapshot. Diagnostics MUST contain only the Request ID (when it is a string), state/exception type, and a stable event identifier; exception messages and Request payloads MUST NOT be logged. Valid candidates MUST remain isolated deep copies and still require the central resume path's independent Request/Session/digest/lifecycle proof before any claim or Worker admission.
+
+Process-control BaseExceptions are not normalized. This is enumeration resilience only; it does not authorize recovery, replay or Provider execution for the skipped Request.
+
+Regression source: `backend/tests/test_request_state_response_contract.py`. Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ### CU-E clarification — post-Worker refusal proof and claim cleanup failures fail closed (2026-12-01)
 
 When RequestWorker returns a known pre-registration refusal after the Session guard rejects admission, TaskRunner MUST re-read the exact parent Request before reporting whether the admission rejection terminalized it. If that Request read raises an ordinary Exception, return `feedback_request_state_unavailable_after_worker_rejection`, set `request_terminalized=false`, and log only Request ID and exception type. Do not clear the feedback claim or infer terminalization when the durable Request proof is unavailable. A terminalization match MUST also include the exact Request ID.
