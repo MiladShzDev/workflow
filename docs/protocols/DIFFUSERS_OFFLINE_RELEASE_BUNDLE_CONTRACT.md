@@ -1,0 +1,157 @@
+# Diffusers Offline Release Bundle Contract
+
+**Contract ID:** `myagent.diffusers-offline-release.v1`  
+**Format version:** `1`  
+**Status:** Source and regression tests committed; developer-local validation pending  
+**Initial target:** macOS 15.0+ / Apple Silicon arm64 / CPython 3.14 / ABI `cp314` / Metal intent
+
+## 1. Purpose and boundary
+
+This contract defines the metadata identity of a transferable Diffusers Python dependency bundle. It is deliberately separate from the online PyPI resolver contract.
+
+The contract validates a manifest mapping and dependency metadata only. It does not:
+- open or extract ZIP archives;
+- verify that wheel or lock bytes match declared size/SHA-256;
+- fetch PyPI metadata or resolve dependencies online;
+- establish publisher identity, signatures, provenance approval, or malware safety;
+- install packages, create a Runtime, or prove MPS inference.
+
+Those checks belong to the bundle builder and offline installer batches. A well-formed manifest is not proof that the archive contains the declared bytes.
+
+## 2. Canonical archive layout
+
+The v1 archive member set is exact:
+
+```text
+manifest.json
+requirements.lock.txt
+wheels/
+  <one wheel file per manifest inventory entry>
+```
+
+The wheel member path is `wheels/<filename>`. Directory entries may be omitted by ZIP writers; no unlisted file/member is permitted. Audit/provenance reports and the archive-level checksum are release sidecars, not additional v1 archive members. Model weights are never part of this bundle.
+
+## 3. Manifest schema
+
+Top-level keys are exact; missing and unknown keys are rejected:
+
+| Field | Contract |
+|---|---|
+| `schema` | `myagent.diffusers-offline-release.v1` |
+| `bundle_format_version` | Integer `1` (booleans are not integers for this field) |
+| `runtime_id` | `diffusers` |
+| `target` | Exact macOS/arm64/Metal-intent target below |
+| `python` | Exact CPython 3.14 / cp314 target below |
+| `roots` | Exact pinned root distribution map below |
+| `lock` | Exact lock filename, byte count, SHA-256 |
+| `wheels` | Canonically sorted complete distribution inventory |
+| `bundle_fingerprint` | SHA-256 of canonical manifest content excluding this field |
+
+### Target
+
+```json
+{
+  "os": "darwin",
+  "architecture": "arm64",
+  "backend": "metal",
+  "macos_min_version": "15.0"
+}
+```
+
+### Python
+
+```json
+{
+  "implementation": "cpython",
+  "version": "3.14",
+  "abi": "cp314"
+}
+```
+
+The initial v1 target is intentionally narrow. Other Python minors, architectures, operating systems, ABIs, or backend targets require a separately versioned/explicitly supported target contract; they must not be inferred from a wheel's tags.
+
+### Pinned roots
+
+```json
+{
+  "torch": "2.15.0",
+  "diffusers": "0.43.0",
+  "transformers": "5.24.1",
+  "accelerate": "1.16.0"
+}
+```
+
+### Lock record
+
+```json
+{
+  "filename": "requirements.lock.txt",
+  "size_bytes": 123,
+  "sha256": "<64 lowercase hexadecimal characters>"
+}
+```
+
+The lock is a reproducibility/audit artifact. It is not a substitute for the explicit wheel inventory and must not cause pip to resolve dependencies at install time.
+
+### Wheel inventory record
+
+Each wheel record has exactly these fields:
+
+```json
+{
+  "project": "example-distribution",
+  "version": "1.2.3",
+  "filename": "example_distribution-1.2.3-py3-none-any.whl",
+  "size_bytes": 123,
+  "sha256": "<64 lowercase hexadecimal characters>",
+  "tags": ["py3-none-any"],
+  "requires_python": ">=3.11",
+  "requires_dist": []
+}
+```
+
+Rules:
+- `project` is PEP 503 normalized (canonicalized) distribution name.
+- Filename must parse as a wheel and encode the same normalized project and version.
+- Declared tags must exactly equal the tags encoded in the wheel filename, be unique and sorted, and intersect the supported CPython 3.14/macOS arm64 tag set.
+- `size_bytes` is a positive integer; booleans are rejected. Per-wheel and aggregate limits are enforced.
+- SHA-256 is exactly 64 lowercase hexadecimal characters.
+- `requires_python` is null or a valid specifier that admits Python 3.14.0.
+- `requires_dist` contains bounded PEP 508 requirement strings. Active requirements with direct URLs or extras are rejected by v1. Environment markers are evaluated against the fixed CPython/macOS arm64 base environment.
+- Distribution names and filenames must be unique. Inventory order is canonicalized by normalized project name and noncanonical input order is rejected.
+- All four pinned roots must exist at their exact versions. Every active dependency must exist at a satisfying version. Every listed distribution must be reachable from a root; unreferenced/extra distributions are rejected.
+
+## 4. Fingerprint algorithm
+
+The manifest fingerprint is:
+
+1. Copy the complete manifest mapping.
+2. Remove only `bundle_fingerprint`.
+3. Serialize as UTF-8 JSON with sorted object keys, separators `,` and `:`, ASCII escaping enabled, and non-finite numbers disallowed.
+4. SHA-256 the resulting bytes and encode as lowercase hexadecimal.
+
+The fingerprint binds target, Python/ABI, roots, lock identity, wheel inventory, hashes, sizes, tags and dependency metadata. It is a content identity, not a digital signature and not publisher authentication.
+
+The Runtime candidate identity is separately derived from the validated local manifest. It includes the bundle fingerprint and exact wheel distribution/version/filename/size/hash inventory. It does not authorize installation or set `installable=true`.
+
+The ZIP file itself requires a separate archive SHA-256 in the builder output; that digest is not recursively embedded in the manifest.
+
+## 5. Deterministic validation failures and resource bounds
+
+The implementation exposes stable error identifiers prefixed by `diffusers_offline_`. Validation rejects malformed/duplicate JSON keys, unknown/missing fields, unsupported target/schema, invalid lock metadata, malformed wheel identity/tags, duplicate distributions/filenames, noncanonical inventory, incompatible Python/platform tags, root mismatch, dependency closure errors, size limits and fingerprint mismatch.
+
+Current v1 ceilings: 128 wheels, 256 MiB per wheel, 1 GiB aggregate wheel bytes, 8 MiB lock file, 256 active requirements per wheel, 64 tags per wheel, and 2 MiB manifest JSON.
+
+## 6. Compatibility and evolution
+
+- Unknown schema identifiers and format versions fail closed.
+- v1 target is CPython 3.14 only. Do not silently treat a future CPython minor or ABI as compatible.
+- Additive top-level or wheel fields are not accepted in v1; a schema/format version change is required.
+- A future target matrix or changed root versions requires an explicit contract change and new tests.
+- The online `DiffusersWheelhouseContract` remains the resolver/acquisition contract. This offline release manifest is not a replacement for it and contains no PyPI URL.
+
+## 7. Security and status semantics
+
+Manifest SHA-256 values bind declared bytes when the archive consumer independently recomputes them; they do not prove who published those bytes. Provenance, publisher identity, signature status, human review, structural review and installability remain separate evidence fields.
+
+The current implementation status is **source/tests committed; local validation not run**. No release bundle was built or installed by this Batch 1 change. Archive member validation, byte verification, bundle creation and managed installation remain later batch responsibilities.
