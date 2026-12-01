@@ -706,7 +706,7 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertFalse(candidate["publisher_identity_verified"])
         self.assertFalse(candidate["signed_candidate_bound"])
         self.assertFalse(candidate["installable"])
-        self.assertTrue(candidate["approval_ready"])
+        self.assertFalse(candidate["approval_ready"])
         self.assertEqual(
             self.provider.offline_review_request,
             ("/selected/diffusers-release.zip", "2" * 64),
@@ -719,21 +719,15 @@ class RuntimeConsentApiTests(unittest.TestCase):
                 "action": "approve",
             },
         )
-        self.assertEqual(decision_response.status_code, 202)
-        self.assertEqual(decision_response.json()["source_kind"], "offline_bundle")
-        self.assertEqual(decision_response.json()["archive_sha256"], "2" * 64)
-        operation_id = decision_response.json()["operation_id"]
-        for _ in range(100):
-            operation = self.client.get(
-                f"/api/v1/native-inference/runtime-consent/operations/{operation_id}"
-            ).json()["operation"]
-            if operation["status"] in {"completed", "failed", "cancelled"}:
-                break
-            time.sleep(0.01)
-        self.assertEqual(operation["status"], "completed")
-        self.assertEqual(operation["result"]["source_kind"], "offline_bundle")
-        self.assertFalse(operation["result"]["download_started"])
-        self.assertEqual(len(self.provider.install_calls), 1)
+        self.assertEqual(decision_response.status_code, 422)
+        self.assertEqual(
+            decision_response.json()["detail"]["code"],
+            "DIFFUSERS_OFFLINE_SECURITY_REVIEW_REQUIRED",
+        )
+        self.assertEqual(self.provider.install_calls, [])
+        self.assertFalse(
+            (Path(self.temp.name) / "runtime-security" / "runtime-consent-decisions.json").exists()
+        )
 
     def test_diffusers_direct_upstream_install_accepts_four_package_inventory(self):
         self.provider.current = diffusers_direct_upstream_review()
