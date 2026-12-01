@@ -220,11 +220,26 @@ class RequestStateManager:
             if "failed" not in self.ALLOWED_TRANSITIONS.get(current, frozenset()):
                 continue
 
+            feedback_claim_interrupted = (
+                current == "queued"
+                and state.get("computer_use_enabled") is True
+                and state.get("computer_use_feedback_state") == "queued"
+                and isinstance(state.get("computer_use_feedback_operation_id"), str)
+                and len(state["computer_use_feedback_operation_id"]) == 32
+                and all(char in "0123456789abcdef" for char in state["computer_use_feedback_operation_id"])
+                and isinstance(state.get("computer_use_feedback_digest"), str)
+                and len(state["computer_use_feedback_digest"]) == 64
+                and all(char in "0123456789abcdef" for char in state["computer_use_feedback_digest"])
+            )
             updated_state = deepcopy(state)
             updated_state["response"] = {
                 "success": False,
                 "status": "failed",
-                "reason": "Execution interrupted by process restart",
+                "reason": (
+                    "computer_use_feedback_dispatch_interrupted"
+                    if feedback_claim_interrupted
+                    else "Execution interrupted by process restart"
+                ),
             }
             updated_state["progress"] = []
             updated_state["status"] = "failed"
