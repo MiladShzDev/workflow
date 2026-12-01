@@ -1,3 +1,15 @@
+## 2026-12-01 — CPC-001 Batch 3 image-only artifact contract
+
+For the four cloud WebView Provider profiles that declare `image_generation` (ChatGPT, Gemini, Copilot and Perplexity), an explicit image-generation request is image-only unless the user explicitly requests accompanying text. The Provider prompt receives an `IMAGE_ONLY_ARTIFACT` instruction in that case.
+
+A verified image-only completion returns no Provider prose: the bridge result contains only opaque `[MYAGENT_IMAGE_ASSET:<asset_id>]` marker(s), together with typed metadata `artifact: {type: "image", asset_ids: [...]}`. Raw image bytes, Provider URLs and unverified references are never exposed in the conversation content. The existing Desktop timeline resolves opaque markers through the authenticated Chat Asset API.
+
+Missing or unverifiable media fails closed with `provider_image_artifact_unavailable` and an empty result; a textual description is not accepted as a substitute for the requested image. Explicit text-companion requests retain text-plus-image behavior. Claude is excluded because its code-owned profile has no image-generation capability. The resolver uses static capability profiles; Provider self-description is not consulted. Local-model inference, routing, runtime, adapters and output paths are unchanged.
+
+Source and regression coverage are committed. Developer-local pytest/Ruff/compileall validation is pending; no PASS is claimed. Live WebView validation remains deferred to CPC Batch 4/5.
+
+---
+
 ## 2026-12-01 — CPC-001 Batch 2 strict artifact formats
 
 The local `ProviderOutputContract` resolver recognizes explicit JSON-only and Python-source requests under the pre-existing shared contract. CPC-001 adds CSV-only and XML-only recognition exclusively for the five bundled cloud WebView Provider IDs (including their short aliases); other Provider paths retain their previous text/JSON/Python behavior. CSV requires strict parsing and rectangular rows; XML requires a single well-formed document and rejects DOCTYPE/ENTITY declarations. Matching outer format fences are normalized; mismatched fences, malformed artifacts and surrounding prose fail closed with `provider_output_contract_violation`.
