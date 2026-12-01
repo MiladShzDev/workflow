@@ -12,7 +12,7 @@ The central feedback-resume path normalizes all ordinary Session event-ledger re
 
 ## 2026-12-01 — Diffusers per-wheel Trust Decision gate (IMPLEMENTED; VALIDATION PENDING)
 
-Added a review-only per-wheel evidence evaluator. PEP 740 reports now bind exact wheelhouse archive, builder audit and each package identity; the P0 external-attestation report binds the reviewed policy file. The evaluator rehashes the archive and wheel bytes, joins the evidence channels without promoting global publisher identity/signing/installability, and rejects legacy unbound reports. Regenerate PEP 740 and P0 external reports before running the new decision command. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
+Implemented a review-only per-wheel evidence evaluator. PEP 740 reports bind the exact archive, builder audit, each wheel identity and the manually reviewed publisher-allowlist hash. Positive PEP results are accepted only when their expected repository matches that allowlist. The P0 external-attestation report binds the exact external policy. The evaluator rejects legacy unbound reports and never promotes global publisher identity, signing, installability or Runtime activation. Regenerate both evidence reports before running it. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
 ---
 
 ## 2026-12-01 — ADR-080 CU-E atomic final Worker guard rejection terminalization (SOURCE + REGRESSION; VALIDATION NOT RUN)
