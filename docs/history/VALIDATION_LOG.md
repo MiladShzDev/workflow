@@ -478,6 +478,7 @@ Source changes committed:
 - `desktop/lib/services/webview_bridge_service.dart`: `45f1affa45900d1e3d719e392138d6f1f132a35d`.
 - `desktop/test/services/webview_bridge_service_test.dart`: `86d8aad29d879f1bae5202e2933173ca45a0ed8a`.
 - `desktop/test/chat_image_asset_service_test.dart`: `01487cb8104a9a740eb7403972ab017c46394aa2`.
+- `backend/tests/test_chat_asset_api.py`: `7d49376a6e35cf8f3273adfa0eb66a3509f9bfaf`.
 
 Regression source covers exact Provider host mapping and suffix rejection, Request ID/capture-generation/image-count metadata validation, all four image-capable Providers' short and canonical IDs, and Backend response correlation mismatches. Developer-local Flutter/Backend tests, Dart analysis, and live WebView E2E have not been run for this change. Live testing remains deferred until all CPC batches are implemented; Batch 4 remains PARTIAL and no PASS is claimed.
 
