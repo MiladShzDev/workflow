@@ -978,7 +978,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         )
         output = "\\n".join(captured.output)
         self.assertIn("COMPUTER_USE_FEEDBACK_RECOVERY_FAILED", output)
-        self.assertIn("request_id=unavailable", output)
+        self.assertIn("request_id=broken-startup-candidate", output)
         self.assertIn("RuntimeError", output)
         self.assertNotIn("private malformed snapshot details", output)
         self.request_worker.submit.assert_not_called()
