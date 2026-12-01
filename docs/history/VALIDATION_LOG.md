@@ -596,3 +596,18 @@ The developer reran the focused offline validator checks after the diagnostic-vi
 **Result:** NOT RUN.
 **Evidence:** Documentation plan committed; this is not implementation or installation evidence.
 **Status:** PLAN RECORDED / IMPLEMENTATION NOT STARTED / OFFLINE INSTALLATION NOT VERIFIED. Existing sandbox blocker and prior security/installability flags remain unchanged.
+
+
+
+## 2026-12-01 — Diffusers Offline Release Bundle Contract / Batch 1 (VALIDATION NOT RUN)
+
+**Scope:** Added `backend/agent/inference/diffusers_offline_bundle_contract.py`, `backend/tests/test_diffusers_offline_bundle_contract.py`, and `docs/protocols/DIFFUSERS_OFFLINE_RELEASE_BUNDLE_CONTRACT.md`; updated the Diffusers offline implementation plan and project context.
+
+**Contract:** v1 manifest is fixed to macOS arm64 / Metal intent / macOS 15.0+ / CPython 3.14 / cp314 and pinned roots torch 2.15.0, diffusers 0.43.0, transformers 5.24.1, accelerate 1.16.0. It validates strict schema, wheel identity/tags, canonical inventory, dependency closure, lock metadata and deterministic fingerprint; it derives a local candidate identity without online resolution.
+
+**Commands:** NOT RUN in this execution. No local repository checkout/runtime was available to execute pytest, Ruff, compileall or git diff checks.
+**Result:** NOT RUN.
+**Tests:** Focused tests authored; not executed.
+**Operational validation:** Bundle build, archive member/byte verification, offline installation, Runtime publication, macOS Sandbox, MPS and inference NOT RUN.
+**Evidence:** Source/test commits `a119b036bd67bafea3df7c567d27799dd12f2a26`, `3ccecb24a00ec1e5d8bdad1417a53190a937aed6`, `b11fab422dcb04c3983578efad48278785f24d70`, `70e1ee2ca1be20bdb645c1be5fed13e67d9bb50f`, `c0cdbc01ec787052ea21edfcaf43676493d8c690`; protocol commit `c4784c5a8d800c76066166c87b17ffe30439d399`.
+**Status:** SOURCE + TESTS COMMITTED / LOCAL VALIDATION PENDING / BATCH 1 NOT PASS. Existing installability, publisher identity and runtime activation claims remain unchanged and false.
