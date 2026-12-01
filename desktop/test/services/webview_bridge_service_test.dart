@@ -138,6 +138,45 @@ void main() {
     }
   });
 
+  test('cloud Provider response extraction uses Provider-scoped assistant selectors', () {
+    const expected = {
+      'chatgpt': '[data-message-author-role="assistant"]',
+      'claude': '.font-claude-response',
+      'gemini': 'model-response',
+      'copilot': '[data-content="assistant"]',
+      'perplexity': '[data-testid="answer"]',
+    };
+    for (final entry in expected.entries) {
+      final selectors =
+          WebViewBridgeService.cloudProviderAssistantSelectorsForProvider(
+        entry.key,
+      );
+      expect(selectors, isNotEmpty, reason: entry.key);
+      expect(selectors.first, entry.value, reason: entry.key);
+      expect(
+        WebViewBridgeService.cloudProviderAssistantContentSelectorsForProvider(
+          entry.key,
+        ),
+        isNotEmpty,
+        reason: '${entry.key} must define a content boundary',
+      );
+      final canonical = '${entry.key}_web';
+      expect(
+        WebViewBridgeService.cloudProviderAssistantSelectorsForProvider(
+          canonical,
+        ),
+        selectors,
+        reason: 'short and canonical IDs must share the same selector profile',
+      );
+    }
+    expect(
+      WebViewBridgeService.cloudProviderAssistantSelectorsForProvider(
+        'mistral-le-chat',
+      ),
+      isEmpty,
+    );
+  });
+
   test('cloud WebView send host mapping rejects cross-provider and lookalike origins', () {
     const hosts = {
       'chatgpt': 'chatgpt.com',
