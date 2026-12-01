@@ -270,25 +270,27 @@ class TaskRunner:
                 event_type = event["event_type"]
                 payload = event["payload"]
                 candidate_operation_id = payload.get("operation_id")
-                if (
-                    candidate_operation_id is not None
-                    and type(candidate_operation_id) is not str
-                ):
-                    raise TypeError("Feedback event Operation identity must be a built-in string")
+                if event_type in {"OperationVerified", "Reconciled", "ApprovalDecided"}:
+                    if type(candidate_operation_id) is not str:
+                        raise TypeError("Feedback event Operation identity must be a built-in string")
                 if candidate_operation_id != operation_id:
                     continue
 
                 feedback = payload.get("feedback")
                 if event_type in {"OperationVerified", "Reconciled"}:
+                    if type(payload.get("operation_status")) is not str:
+                        raise TypeError("Verified feedback Operation status must be a built-in string")
                     if type(feedback) is not dict:
                         raise TypeError("Verified feedback event projection must be a built-in dictionary")
                     feedback_event = event
                     break
                 if event_type == "ApprovalDecided":
                     decision = payload.get("decision")
-                    if decision is not None and type(decision) is not str:
+                    if type(decision) is not str:
                         raise TypeError("Approval decision must be a built-in string")
                     if decision == "rejected":
+                        if type(payload.get("operation_digest")) is not str:
+                            raise TypeError("Rejected Operation digest must be a built-in string")
                         if type(feedback) is not dict:
                             raise TypeError("Rejected approval feedback must be a built-in dictionary")
                         feedback_event = event
@@ -894,28 +896,32 @@ class TaskRunner:
                     event_type = event["event_type"]
                     payload = event["payload"]
                     candidate_operation_id = payload.get("operation_id")
-                    if (
-                        candidate_operation_id is not None
-                        and type(candidate_operation_id) is not str
-                    ):
-                        ledger_entry_invalid = True
-                        break
+                    if event_type in {"OperationVerified", "Reconciled", "ApprovalDecided"}:
+                        if type(candidate_operation_id) is not str:
+                            ledger_entry_invalid = True
+                            break
                     if type(candidate_operation_id) is not str:
                         continue
                     feedback = payload.get("feedback")
                     if event_type in {"OperationVerified", "Reconciled"}:
-                        if type(feedback) is not dict:
+                        if (
+                            type(payload.get("operation_status")) is not str
+                            or type(feedback) is not dict
+                        ):
                             ledger_entry_invalid = True
                             break
                         feedback_event = event
                         break
                     if event_type == "ApprovalDecided":
                         decision = payload.get("decision")
-                        if decision is not None and type(decision) is not str:
+                        if type(decision) is not str:
                             ledger_entry_invalid = True
                             break
                         if decision == "rejected":
-                            if type(feedback) is not dict:
+                            if (
+                                type(payload.get("operation_digest")) is not str
+                                or type(feedback) is not dict
+                            ):
                                 ledger_entry_invalid = True
                                 break
                             feedback_event = event
