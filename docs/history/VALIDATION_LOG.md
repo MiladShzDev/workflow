@@ -1,3 +1,14 @@
+## 2026-12-01 — Diffusers per-wheel Trust Decision evaluator (SOURCE + REGRESSION COMMITTED; DEVELOPER VALIDATION PENDING)
+
+Scope: digest-bound aggregation of the 49-wheel builder inventory, PyPI PEP 740 report and P0 GitHub/SLSA report. Added `backend/scripts/evaluate_diffusers_trust_decision.py` and `backend/tests/test_evaluate_diffusers_trust_decision.py`. The evaluator independently hashes the wheelhouse archive and each wheel, checks exact ZIP inventory, binds PEP evidence to archive/audit hashes and each wheel tuple, and binds external evidence to the exact PEP report and reviewed external policy. Per-wheel outcomes retain separate PyPI and GitHub evidence channels. No install/import/execute/sign/activation occurs; global trust flags remain false.
+
+The PEP 740 report producer now emits archive/audit hashes and per-wheel filename/size/digest/URL. The external report producer emits the policy file hash. Old PEP and external reports lack one or more required bindings and must be regenerated; they are not accepted as current evidence.
+
+Source commits: `ce89a7e5729928a99a19e20cb35e16a1075c05cf`, `647abfe43c834eb114673637db13784d151abba1`, `30f6a5a801531f7aa956c1d19cebe572c77d2ed3`. Test commits: `163f9248c6640bf00c3086616019073805875af0` plus focused report-binding regression updates.
+
+Validation commands: NOT RUN by developer on this revision. Pytest, Ruff, compileall and `git diff --check` remain pending. No PASS is claimed.
+---
+
 ## 2026-12-01 — ADR-080 CU-E atomic final Worker guard rejection terminalization (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 - Source: `backend/agent/core/request_state.py`, `backend/agent/execution/request_worker.py`, `backend/agent/task_runner.py`.
