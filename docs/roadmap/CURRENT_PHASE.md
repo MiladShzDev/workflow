@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E terminal cleanup snapshot isolation and live-state revalidation (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+RequestStateManager terminal cleanup retry now captures isolated Request state under the admission/cancellation lock. Startup terminal reconciliation enumerates a deep-copied snapshot, revalidates the live Request identity/status/Computer Use eligibility under the lock, then invokes cross-store cleanup outside the lock. Regression source covers stale startup candidates and callback mutation isolation. No cross-store atomic transaction or replay semantics are introduced. Tests/static validation NOT RUN; CU-E remains PARTIAL.
+
+Source: 75093e4197a372fa24bee7d715ce4bcad2f9e504; regression: b7b4abb3507b9b1485143bfaddc25bd468c9870d.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E restart recovery live-state compare-and-persist fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 RequestStateManager.recover_interrupted_requests now enumerates deep-copied candidates under the admission/cancellation lock and revalidates the live Request status under that lock immediately before persisting a restart terminalization. If the Request transitioned after snapshot capture, recovery skips it instead of overwriting newer state. Terminal cleanup remains outside the lock. Regression source models a transition between enumeration and terminal persistence. Tests/static validation NOT RUN; CU-E remains PARTIAL.
