@@ -291,3 +291,12 @@ Source: `bbd122cfc85866a283ab63e319ce3768c1ffdd3a`, `87225e7e0029fae23bfa7f0abc1
 ## External artifact-attestation audit (DESIGN RECORDED; IMPLEMENTATION NOT RUN)
 
 The 20 distributions reported as `provenance_absent` by the developer-generated PEP 740 retry3 report have a separate audit design in [DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md](DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md). P0 packages are `torch==2.15.0`, `accelerate==1.16.0` and `safetensors==0.8.0`; the remaining 17 packages are included with candidate upstream repositories explicitly marked unapproved until reviewed. The proposed verifier requires a cryptographic attestation whose subject digest matches the exact local wheel and enforces a separately reviewed repository/workflow identity. PyPI provenance and external attestations remain separate evidence channels. No implementation, live upstream verification, installation or trust promotion is claimed.
+
+
+## P0 external GitHub artifact-attestation verifier (SOURCE COMMITTED; LOCAL RUN PENDING)
+
+Implemented `backend/scripts/audit_diffusers_external_attestations.py` with focused regression tests and a pinned policy file. It validates the exact three P0 wheel bytes against the builder inventory and PyPI release metadata, then uses GitHub CLI 2.106.0 to verify SLSA v1 attestations. Safetensors is constrained to the canonical `safetensors/safetensors` repository, `python-release.yml`, and `refs/tags/v0.8.0`; Torch and Accelerate remain discovery-only because their exact publishing workflow identities are not established. The verifier never installs/imports wheels and cannot promote signing or installability.
+
+Upstream research found two v0.8.0 Safetensors GitHub attestation records (17 subjects each) for the Python release workflow. The exact local macOS arm64 wheel still requires digest-bound verification on the developer host. Accelerate's tagged release instructions describe manual Twine upload; PyTorch's exact PyPI wheel signer workflow remains unconfirmed.
+
+Run the P0 command from `backend/` as documented in [DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md](DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md). The developer wheelhouse ZIP was not available in this repository-edit session, so actual P0 verification, tests, Ruff, compileall and diff-check remain NOT RUN. No PASS is claimed.
