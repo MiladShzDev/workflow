@@ -222,13 +222,14 @@ def _scan_wheel(path: Path, expected: dict, policy: dict) -> dict:
 
             for info in infos:
                 name = info.filename
+                if stat.S_ISLNK(info.external_attr >> 16):
+                    raise SecurityReviewError("wheel_member_symlink_rejected")
                 if info.is_dir():
                     if not _safe_member_name(name.rstrip("/")):
                         raise SecurityReviewError("wheel_member_path_unsafe")
                     continue
                 if (
                     not _safe_member_name(name) or name in files
-                    or stat.S_ISLNK(info.external_attr >> 16)
                     or info.file_size > _MAX_MEMBER_BYTES
                 ):
                     raise SecurityReviewError("wheel_member_path_or_type_invalid")
@@ -445,12 +446,13 @@ def review(
         with ZipFile(archive_path, "r") as outer:
             actual = {}
             for info in outer.infolist():
+                if stat.S_ISLNK(info.external_attr >> 16):
+                    raise SecurityReviewError("security_review_outer_symlink_rejected")
                 if info.filename == "wheelhouse/" and info.is_dir():
                     continue
                 if (
                     info.filename not in expected or info.is_dir()
                     or info.filename in actual
-                    or stat.S_ISLNK(info.external_attr >> 16)
                 ):
                     raise SecurityReviewError("security_review_outer_inventory_invalid")
                 actual[info.filename] = info
