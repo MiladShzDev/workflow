@@ -142,17 +142,20 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
                 if args[-1] == "--version":
                     return SimpleNamespace(returncode=0, stdout="gh version 2.106.0", stderr="")
                 self.assertIn("--repo", args)
-                self.assertIn("--signer-repo", args)
                 self.assertIn("--predicate-type", args)
                 self.assertIn("--source-ref", args)
+                self.assertIn("--cert-oidc-issuer", args)
+                self.assertIn("--deny-self-hosted-runners", args)
                 self.assertIn("--format", args)
                 self.assertTrue(Path(args[3]).is_file())
                 if "--signer-workflow" in args:
+                    self.assertIn("--signer-repo", args)
                     self.assertEqual(
                         args[args.index("--source-ref") + 1],
                         "refs/tags/v0.8.0",
                     )
                 else:
+                    self.assertNotIn("--signer-repo", args)
                     self.assertNotIn("--signer-workflow", args)
                 return SimpleNamespace(returncode=0, stdout='{"verified":true}', stderr="")
             with (
