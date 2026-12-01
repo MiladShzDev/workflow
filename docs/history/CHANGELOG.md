@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-E unreadable feedback-ledger fail-closed handling
+
+- Added a stable fail-closed result for Session event-ledger read errors or invalid top-level ledger shapes.
+- Kept the Request Operation scope and feedback claim unchanged when durable proof cannot be read; no Provider continuation is submitted.
+- Added regression source for an event-ledger I/O failure.
+- Validation: NOT RUN by explicit request; no PASS claimed. CU-E remains PARTIAL.
+---
+
 ## 2026-11-30 — ADR-080 CU-E terminal Session expiry dispatch fence
 
 - Prevented a durable `expired` Session from preparing or dispatching another Provider feedback continuation when its deadline timestamp is still in the future.
