@@ -1,3 +1,17 @@
+## ADR-080 amendment — terminal Session cleanup consumes revalidated Request snapshots (2026-12-01)
+
+**Decision:** RequestStateManager.retry_terminal_cleanup() and reconcile_terminal_requests() MUST read terminal Request state under the admission/cancellation lock and pass an isolated deep copy to terminal cleanup. Startup reconciliation MUST enumerate from a lock-consistent snapshot, then re-read the live Request under the lock and confirm it is still the same eligible terminal Computer Use Request before invoking the callback. Session-store/cross-store cleanup callbacks MUST remain outside the Request lock.
+
+**Context:** The retry path previously read the mutable Request registry without synchronization, while startup reconciliation iterated a shallow list of mutable state objects and invoked callbacks without a final live-state check. Terminal cleanup crosses the Request/Session persistence boundary and may perform filesystem I/O.
+
+**Rationale:** Apply the snapshot-is-enumeration-only and live-state revalidation rule to terminal cleanup scheduling. Isolated snapshots prevent callback-side mutation from leaking into Request memory; final eligibility checks avoid scheduling cleanup for stale candidates.
+
+**Consequences:** This does not create a cross-store transaction. The durable terminal Request remains the source for idempotent Session reconciliation; startup retry can safely repeat cleanup without replaying Provider, Tool or Action work.
+
+**Status:** Source and regression code committed; tests and static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+
+---
+
 ## ADR-080 amendment — restart recovery revalidates the live Request after snapshot enumeration (2026-11-30)
 
 **Decision:** RequestStateManager restart recovery MUST capture candidate Requests as deep-copied snapshots under the admission/cancellation lock. A candidate snapshot is enumeration evidence only. Before persisting an interrupted-Request terminal transition, recovery MUST reacquire the same lock, re-read the live Request and confirm its lifecycle status still equals the snapshot status and remains eligible for recovery. A concurrent transition MUST NOT be overwritten by stale recovery state. Terminal cleanup callbacks MUST execute after releasing the lock.
