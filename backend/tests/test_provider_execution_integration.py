@@ -166,6 +166,7 @@ class ProviderExecutionIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 task="فایل‌ها را پاک کن",
                 request_id="provider-integration-002",
                 provider_name="fake_provider",
+                semantic_intent=SimpleNamespace(requires_execution=True, operations=[]),
             )
 
         action_result = result["execution"]["actions"][0]
