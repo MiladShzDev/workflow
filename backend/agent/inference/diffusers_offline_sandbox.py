@@ -58,6 +58,16 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
         Path("/System"),
         Path("/usr"),
         Path("/Library/Apple/System/Library"),
+        Path("/Library/Apple"),
+        Path("/Library/Filesystems/NetFSPlugins"),
+        Path("/Library/Preferences/Logging"),
+        Path("/private/var/db/DarwinDirectory/local/recordStore.data"),
+        Path("/private/var/db/timezone"),
+        Path("/Library/Preferences"),
+        Path("/var/db"),
+        Path("/private/var/db"),
+        Path("/etc"),
+        Path("/private/etc"),
         stage_root,
     ]
     if include_host_python:
@@ -79,8 +89,18 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
         "(version 1)\n"
         "(deny default)\n"
         "(allow process*)\n"
-        f"(allow file-read* {' '.join(read_rules)})\n"
-        f'(allow file-write* (subpath "{escaped_stage}") (literal "/dev/null"))\n'
+        f"(allow file-read* {' '.join(read_rules)})\\n"
+        '(allow file-read* file-test-existence (literal "/"))\\n'
+        "(allow file-map-executable "
+        '(subpath "/Library/Apple/System/Library/Frameworks") '
+        '(subpath "/Library/Apple/System/Library/PrivateFrameworks") '
+        '(subpath "/Library/Apple/usr/lib") '
+        '(subpath "/System/Library/Extensions") '
+        '(subpath "/System/Library/Frameworks") '
+        '(subpath "/System/Library/PrivateFrameworks") '
+        '(subpath "/System/Library/SubFrameworks") '
+        '(subpath "/usr/lib"))\\n'
+        f'(allow file-write* (subpath "{escaped_stage}") (literal "/dev/null"))\\n'
         "(allow sysctl-read)\n"
         "(deny network*)\n"
     )
