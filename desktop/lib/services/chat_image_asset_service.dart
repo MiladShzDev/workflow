@@ -189,6 +189,7 @@ class ChatImageAssetService {
     }
 
     var aggregateBytes = 0;
+    var aggregateBase64Length = 0;
     for (final item in generatedMedia) {
       if (item.keys.toSet().difference({'media_type', 'image_base64'}).isNotEmpty ||
           !const {'image/jpeg', 'image/png', 'image/webp'}
@@ -196,9 +197,17 @@ class ChatImageAssetService {
           item['image_base64'] is! String) {
         throw ArgumentError('Provider image media metadata is invalid.');
       }
+      final encoded = item['image_base64'] as String;
+      if (encoded.isEmpty || encoded.length > 5_592_408) {
+        throw ArgumentError('Provider image exceeds the encoded byte limit.');
+      }
+      aggregateBase64Length += encoded.length;
+      if (aggregateBase64Length > 22_369_632) {
+        throw ArgumentError('Provider images exceed the aggregate encoded limit.');
+      }
       late final List<int> bytes;
       try {
-        bytes = base64Decode(item['image_base64'] as String);
+        bytes = base64Decode(encoded);
       } on FormatException {
         throw ArgumentError('Provider image bytes are not valid Base64.');
       }
