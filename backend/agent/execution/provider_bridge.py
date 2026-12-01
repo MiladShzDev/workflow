@@ -328,6 +328,10 @@ class ProviderBridge:
             text = structured_response.explanation.strip()
             output_contract = resolve_provider_output_contract(prompt)
             if output_contract.format != "text":
+                # A strict artifact is a deliverable, never an implicit Action
+                # proposal. Keep the exact artifact in result and suppress
+                # parser-derived actions for this request.
+                actions = []
                 validated_text = output_contract.normalize_and_validate(text)
                 if validated_text is None:
                     result = {
