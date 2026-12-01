@@ -4696,3 +4696,16 @@ The developer reran the disposable offline install validator after the subproces
 ## 2026-12-01 — Offline validator Ruff import-order correction
 
 The developer reran the focused offline validator checks after the diagnostic-visibility fix. Pytest passed (8 tests). Ruff reported one I001 import-order issue in the new CLI diagnostic regression test; this commit separates the aliased `main` import into the Ruff-required import group. The user-reported compileall and `git diff --check` commands emitted no diagnostics. Ruff and the complete focused checks must be rerun after this formatting-only correction. The actual wheelhouse install has not yet been rerun and remains unverified.
+
+
+## 2026-12-01 — Computer Use feedback claim recovery and regression alignment
+
+- Fixed TaskRunner's durable feedback claim rejection classification to match the RequestStateManager transition status and revalidate the persisted claim before reporting duplicate dispatch or mismatch.
+- Updated feedback-recovery tests to spy on the real async resume method, model the compact versioned JSON payload, and configure the durable transition boundary.
+- Separated RequestWorker's fail-closed missing-session-guard test from its successful dispatch case so the latter uses an independent queued claim.
+- Updated ExecutionEngine regression fixtures to explicitly select Provider execution rather than local response-only resolution.
+- Added the missing conversation identity to the Computer Use approval API fixture.
+- Corrected touched-test Ruff import ordering, SIM117 context management and unused unpacked bindings.
+- Local retest is pending; the developer-reported pre-fix suite result was 15 failed / 169 passed. No validation PASS is claimed.
+
+Commits: `a82fb05b20c7535fda999b864503f3e1a84810df`, `28543577d8709765091da937143b5b6aa7e8ded8`, `62f7d55e961bea8652fd067c309c0fe7695e89ef`, `4bf17a711831f0a6da990f2cc70c843c828bc7f4`, `502bab5e9faed8459be2e65aced06198703ef432`, `0269957a74c7a202652eb61eb9b097324288e0cb`, `d5a3d1c117ce3f51e325d730ec52c8999a254288`, `136f185b2431062c82bdaf221581a4c67c06d91c`.
