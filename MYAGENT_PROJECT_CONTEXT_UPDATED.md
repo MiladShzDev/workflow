@@ -4467,3 +4467,9 @@ Added `RuntimeManifestV2Installer.install_diffusers_offline_bundle()`, which acc
 ## 2026-12-01 — Diffusers Batch 3 managed offline installer validation
 
 Developer-reported local focused suite: **76 passed, 2 warnings, 15 subtests passed** across offline candidate/verifier/sandbox/installer, Runtime Registry and managed installer tests. Targeted Ruff passed; targeted compileall and `git diff --check` completed without diagnostics. The target-host Seatbelt preflight was then executed and failed with `diffusers_offline_isolation_preflight_failed`. Consequently the Batch 3 source/test slice is validated, but real package installation remains blocked. No network-isolation bypass or unsandboxed fallback is allowed; Runtime activation, publisher identity, signature, security approval and MPS inference remain unverified.
+
+## CPC-001 Batch 4 validation update — 2026-12-01
+
+Developer-reported macOS focused Desktop validation:
+`flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart`
+Result: `00:01 +57: All tests passed!` This run follows the Provider-scoped assistant response extraction and selector regression changes and supersedes the earlier 56-test report. It validates only the two named focused test files. Provider live DOM compatibility, actual image-byte capture, Backend API tests and integrated/live WebView E2E remain pending; Batch 4 remains PARTIAL. Dependency resolution reported 22 newer versions incompatible with existing constraints; no dependency changes were made.
