@@ -1,8 +1,5 @@
 from __future__ import annotations
 
-import hashlib
-import logging
-import re
 from dataclasses import dataclass
 
 from agent.domain.intake import MissionIntakeRequest
@@ -18,20 +15,7 @@ from agent.domain.intelligence_local_runtime import (
 )
 from agent.domain.intelligence_runtime import RuntimeIntelligenceAdapter
 from agent.domain.materialization import MissionProjectPlanMaterializationBoundary
-from agent.domain.models import Mission, MissionStatus, Project
-from agent.domain.planner import ProjectPlanRequest
-from agent.domain.provider_project_planning import (
-    ProviderProjectPlanningAdapter,
-    ValidatedProviderProjectPlan,
-)
-from agent.semantic.models import SemanticOperation, StructuredIntent
-from agent.semantic.nlu import (
-    NaturalLanguageIntent,
-    NaturalLanguageIntentResolver,
-    Phase25IntentKind,
-)
-
-_logger = logging.getLogger(__name__)
+from agent.domain.provider_project_planning import ValidatedProviderProjectPlan
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,8 +52,8 @@ class ApplicationIntentIntegrationBoundary:
 
     Ordinary coding/file requests remain on the existing path. Explicit
     mission/project contracts remain compatible; generic natural-language
-    Projects are admitted only through the canonical async semantic/provider
-    path.
+    Generic natural-language requests are passed through unchanged; project
+    admission requires an explicit machine-readable prefix.
     """
 
     _EXPLICIT_PREFIXES = ("mission:", "project:")
@@ -80,9 +64,6 @@ class ApplicationIntentIntegrationBoundary:
         intake=None,
         intelligence=None,
         materialization=None,
-        project_workflow=None,
-        semantic_resolver=None,
-        project_planner=None,
     ) -> None:
         self._intake = intake or _PassthroughIntentIntake()
         self._intelligence = intelligence or RuntimeIntelligenceAdapter(
@@ -91,8 +72,6 @@ class ApplicationIntentIntegrationBoundary:
         self._materialization = (
             materialization or MissionProjectPlanMaterializationBoundary()
         )
-        self._semantic_resolver = semantic_resolver or NaturalLanguageIntentResolver()
-        self._project_planner = project_planner or ProviderProjectPlanningAdapter()
 
     def evaluate(
         self,
@@ -107,9 +86,7 @@ class ApplicationIntentIntegrationBoundary:
 
         normalized = task.strip()
         is_explicit = normalized.casefold().startswith(self._EXPLICIT_PREFIXES)
-        # Generic natural-language Project admission is intentionally async-only:
-        # the canonical provider-backed semantic boundary lives in evaluate_async().
-        # The former Flutter/Android Studio/counter recognizer is not consulted.
+        # Only explicit machine-readable project/mission prefixes enter this boundary.
         if not is_explicit:
             return ApplicationIntentIntegrationResult(handled=False)
 
@@ -161,238 +138,6 @@ class ApplicationIntentIntegrationBoundary:
             return self.evaluate(request_id=request_id, task=normalized)
 
         return ApplicationIntentIntegrationResult(handled=False)
-
-    @staticmethod
-    def _is_explicit_persian_explanation_request(text: str) -> bool:
-        """Recognize a narrow, response-only Persian explanation form.
-
-        This is intentionally not a topic classifier: it requires an explicit
-        explanation verb at the end of the request and does not infer operations.
-        """
-        if not isinstance(text, str):
-            return False
-        normalized = " ".join(text.strip().casefold().split())
-        return bool(
-            re.fullmatch(
-                r"(?:در مورد|درباره|راجع به)\s+.+\s+(?:به من\s+)?(?:توضیح بده|توضیح بدهید|توضیح دهید|شرح بده|شرح بدهید|شرح دهید)[.!؟?،,؛;]*",
-                normalized,
-            )
-        )
-
-    @staticmethod
-    def _local_execution_intent(intent) -> StructuredIntent | None:
-        """Adapt admitted NLU operations to the existing ActionProtocol path.
-
-        NaturalLanguageIntent is an admission graph, not an executable intent
-        for ExecutionEngine. Convert only supported local action kinds to the
-        canonical StructuredIntent consumed by IntentConverter/ActionMapper;
-        ActionProtocol and ActionValidator remain the execution boundary.
-        """
-        if not isinstance(intent, NaturalLanguageIntent) or not intent.operations:
-            return None
-
-        executable_kinds = {
-            "create_file",
-            "write_file",
-            "create_directory",
-            "list_files",
-            "search_files",
-            "delete_file",
-            "move_file",
-            "computer_use",
-        }
-        operations = []
-        for operation in intent.operations:
-            if not isinstance(operation, dict):
-                return None
-            kind = operation.get("kind")
-            parameters = operation.get("parameters", {})
-            if kind not in executable_kinds or not isinstance(parameters, dict):
-                return None
-            operations.append(
-                SemanticOperation(name=kind, parameters=dict(parameters))
-            )
-
-        if not operations:
-            return None
-        return StructuredIntent(
-            intent=intent.kind,
-            requires_execution=True,
-            operations=operations,
-            explanation=intent.goal,
-            metadata={"intent_resolution": "provider_nlu"},
-        )
-
-    @staticmethod
-    def _has_project_identity(intent) -> bool:
-        """Return whether the semantic graph carries a stable project identity.
-
-        An explicit project label or a consistent directory root across file
-        operations means the request describes a project layout, not merely
-        artifacts to place in the current workspace.
-        """
-        if not isinstance(intent, NaturalLanguageIntent):
-            return False
-
-        name_keys = ("project_name", "project", "name")
-        for source in (intent.parameters, intent.entities or {}):
-            if any(
-                isinstance(source.get(key), str) and source[key].strip()
-                for key in name_keys
-            ):
-                return True
-
-        roots: list[str] = []
-        for operation in intent.operations:
-            if not isinstance(operation, dict) or operation.get("kind") not in {
-                "create_file", "write_file"
-            }:
-                continue
-            parameters = operation.get("parameters", {})
-            if not isinstance(parameters, dict):
-                return False
-            path = parameters.get("path")
-            if not isinstance(path, str):
-                return False
-            normalized = path.strip().replace("\\", "/")
-            if "/" not in normalized or normalized.startswith("/"):
-                return False
-            root = normalized.split("/", 1)[0].strip()
-            if not root or root in {".", ".."}:
-                return False
-            roots.append(root.casefold())
-
-        return bool(roots) and len(roots) == sum(
-            1 for operation in intent.operations
-            if isinstance(operation, dict)
-            and operation.get("kind") in {"create_file", "write_file"}
-        ) and len(set(roots)) == 1
-
-    @staticmethod
-    def _is_existing_workspace_task(intent) -> bool:
-        """Route bounded artifact/UI tasks to normal execution when no Project identity exists.
-
-        A PROJECT classification alone must not force Project creation for a task
-        that targets an existing workspace. These operations still pass through
-        the ordinary provider execution and ActionProtocol validation boundary;
-        this predicate never executes the provider-supplied operation graph.
-        """
-        if not isinstance(intent, NaturalLanguageIntent):
-            return False
-        if intent.phase25_kind != Phase25IntentKind.PROJECT or not intent.operations:
-            return False
-
-        allowed_operations = {
-            "create_file",
-            "write_file",
-            "create_directory",
-            "list_files",
-            "search_files",
-            "computer_use",
-        }
-        if any(
-            not isinstance(operation, dict)
-            or operation.get("kind") not in allowed_operations
-            or not isinstance(operation.get("parameters", {}), dict)
-            for operation in intent.operations
-        ):
-            return False
-
-        artifact_operations = [
-            operation
-            for operation in intent.operations
-            if operation["kind"] in {"create_file", "write_file"}
-        ]
-        if not artifact_operations:
-            return False
-
-        for operation in intent.operations:
-            kind = operation["kind"]
-            parameters = operation.get("parameters", {})
-            if kind in {"create_file", "write_file", "create_directory"}:
-                path = parameters.get("path")
-                if not isinstance(path, str) or not path.strip():
-                    return False
-                normalized = path.strip().replace("\\", "/")
-                if normalized.startswith("/") or any(
-                    part in {".", ".."} for part in normalized.split("/")
-                ):
-                    return False
-                if kind in {"create_file", "write_file"} and not isinstance(
-                    parameters.get("content"), str
-                ):
-                    return False
-
-        return True
-
-    @staticmethod
-    def _canonical_project_plan_request_from_user_request(
-        *,
-        request_id: str,
-        user_request: str,
-    ) -> ProjectPlanRequest:
-        """Create stable planning identity from the original request without NLU graph generation."""
-        suffix = hashlib.sha256(request_id.encode("utf-8")).hexdigest()[:16]
-        mission_id = f"mission-classified-{suffix}"
-        project_id = f"project-classified-{suffix}"
-        workspace_id = f"workspace-classified-{suffix}"
-        objective = user_request.strip()
-        if not objective:
-            raise ValueError("project request must not be empty")
-        project_name = " ".join(objective.split())[:80] or f"Requested project {suffix[:8]}"
-        mission = Mission(
-            id=mission_id,
-            project_id=project_id,
-            title=project_name,
-            objective=objective,
-            acceptance_criteria=(objective,),
-            status=MissionStatus.ACTIVE,
-        )
-        project = Project(
-            id=project_id,
-            name=project_name,
-            workspace_id=workspace_id,
-        )
-        return ProjectPlanRequest(
-            mission=mission,
-            project=project,
-            max_parallelism=1,
-            max_tasks=64,
-        )
-
-    @staticmethod
-    def _canonical_project_plan_request(
-        *,
-        request_id: str,
-        intent,
-    ) -> ProjectPlanRequest:
-        suffix = hashlib.sha256(request_id.encode("utf-8")).hexdigest()[:16]
-        mission_id = f"mission-nlu-{suffix}"
-        project_id = f"project-nlu-{suffix}"
-        workspace_id = f"workspace-nlu-{suffix}"
-        criteria = intent.requirements
-        if not criteria:
-            raise ValueError("canonical project intent requires at least one requirement")
-
-        mission = Mission(
-            id=mission_id,
-            project_id=project_id,
-            title=intent.project_name,
-            objective=intent.goal,
-            acceptance_criteria=criteria,
-            status=MissionStatus.ACTIVE,
-        )
-        project = Project(
-            id=project_id,
-            name=intent.project_name,
-            workspace_id=workspace_id,
-        )
-        return ProjectPlanRequest(
-            mission=mission,
-            project=project,
-            max_parallelism=1,
-            max_tasks=64,
-        )
 
     @staticmethod
     def summarize(
