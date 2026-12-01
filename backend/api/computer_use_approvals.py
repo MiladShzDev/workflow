@@ -188,25 +188,69 @@ def _has_durable_approval_rejection_event(
     operation_id: str,
 ) -> bool:
     """Return whether the exact rejection event exists in a complete Session ledger."""
+    if type(request_id) is not str or type(operation_id) is not str:
+        return False
+    if type(request_state) is not dict:
+        return False
+
     session = session_store.find_by_request(request_id)
+    if type(session) is not dict:
+        return False
+
+    # Fence every immutable binding value before the shared comparator can
+    # perform equality. This keeps corrupted/custom values out of the proof.
+    request_binding_fields = (
+        "request_id",
+        "conversation_id",
+        "provider",
+        "computer_use_provider_id",
+        "computer_use_model_id",
+        "computer_use_provider_fingerprint",
+    )
+    session_binding_fields = (
+        "request_id",
+        "conversation_id",
+        "provider_id",
+        "model_id",
+        "provider_fingerprint",
+    )
     if (
-        not isinstance(session, dict)
-        or not isinstance(session.get("session_id"), str)
+        request_state.get("computer_use_enabled") is not True
+        or any(type(request_state.get(field)) is not str for field in request_binding_fields)
+        or any(type(session.get(field)) is not str for field in session_binding_fields)
+        or type(session.get("session_id")) is not str
         or not session["session_id"].strip()
     ):
         return False
+
     assert_request_session_binding(request_state, session)
     events = session_store.list_events(session["session_id"])
-    if not isinstance(events, list) or any(not isinstance(event, dict) for event in events):
+    if type(events) is not list:
         return False
-    return any(
-        event.get("event_type") == "ApprovalDecided"
-        and isinstance(event.get("payload"), dict)
-        and event["payload"].get("operation_id") == operation_id
-        and event["payload"].get("decision") == "rejected"
-        and isinstance(event["payload"].get("feedback"), dict)
-        for event in events
-    )
+
+    matching_rejection = False
+    # Validate the entire ledger before accepting any matching event. A valid
+    # early event must not hide a malformed later entry.
+    for event in events:
+        if type(event) is not dict:
+            return False
+        event_type = event.get("event_type")
+        payload = event.get("payload")
+        if type(event_type) is not str or type(payload) is not dict:
+            return False
+        if event_type != "ApprovalDecided":
+            continue
+
+        candidate_operation_id = payload.get("operation_id")
+        decision = payload.get("decision")
+        if type(candidate_operation_id) is not str or type(decision) is not str:
+            return False
+        if candidate_operation_id == operation_id and decision == "rejected":
+            if type(payload.get("feedback")) is not dict:
+                return False
+            matching_rejection = True
+
+    return matching_rejection
 
 
 def _validate_payload_import_binding(
