@@ -1,3 +1,12 @@
+## 2026-12-01 — ADR-080 CU-E built-in Request snapshot identity types (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Hardened startup Request snapshot identity checks to require exact built-in string types for the Request-store key and embedded `request_id`. The embedded identity is type-checked before equality, preventing arbitrary objects or string subclasses from executing custom comparison behavior during recovery enumeration. Added regression source with a comparison-raising identity object. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: `658badb07edca52a51bc6ce4e20036f9477ea2da`.
+Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E unreadable durable feedback event isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 **Scope:** `backend/agent/task_runner.py::TaskRunner.resume_computer_use_feedback` and `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
