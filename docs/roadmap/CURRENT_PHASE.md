@@ -733,4 +733,4 @@ The retained compatibility feedback-claim preparation helper now rejects string 
 
 ## 2026-12-01 — ADR-080 CU-E atomic claim and Worker lifecycle-state fence
 
-The atomic scope-release/feedback-claim and Worker dispatch-admission methods now reject non-built-in Request mappings, type-check stored lifecycle/claim strings before equality, and require explicit `computer_use_execution_admitted is False`. Regression source covers custom mappings, string-subclass lifecycle values and already-admitted Requests. Source/test commits are recorded; validation was not run by explicit instruction. CU-E remains PARTIAL.
+The atomic scope-release/feedback-claim and Worker dispatch-admission methods now reject non-built-in Request mappings, type-check stored lifecycle/claim strings before equality, and require `computer_use_execution_admitted` to be absent/`None` or exactly `False`. Regression source covers custom mappings, string-subclass lifecycle values and already-admitted Requests. Source/test commits are recorded; validation was not run by explicit instruction. CU-E remains PARTIAL.
