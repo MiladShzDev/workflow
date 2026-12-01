@@ -20,16 +20,25 @@ void main() {
     ];
     for (final provider in cloudProviders) {
       expect(
-        WebViewBridgeService.isSupportedInteractionKindForProvider(provider, 'execution'),
+        WebViewBridgeService.isSupportedInteractionKindForProvider(
+          provider,
+          'execution',
+        ),
         isTrue,
       );
       expect(
-        WebViewBridgeService.isSupportedInteractionKindForProvider(provider, 'planning'),
+        WebViewBridgeService.isSupportedInteractionKindForProvider(
+          provider,
+          'planning',
+        ),
         isTrue,
       );
       for (final retiredKind in ['semantic_admission', 'chat', 'question']) {
         expect(
-          WebViewBridgeService.isSupportedInteractionKindForProvider(provider, retiredKind),
+          WebViewBridgeService.isSupportedInteractionKindForProvider(
+            provider,
+            retiredKind,
+          ),
           isFalse,
           reason: '$provider must reject $retiredKind',
         );
@@ -39,12 +48,21 @@ void main() {
     // Non-target bridge consumers keep the existing mode vocabulary.
     for (final legacyKind in ['semantic_admission', 'chat', 'question']) {
       expect(
-        WebViewBridgeService.isSupportedInteractionKindForProvider('mistral-le-chat', legacyKind),
+        WebViewBridgeService.isSupportedInteractionKindForProvider(
+          'mistral-le-chat',
+          legacyKind,
+        ),
         isTrue,
       );
     }
-    expect(WebViewBridgeService.emitsExecutionCompletion('planning'), isFalse);
-    expect(WebViewBridgeService.emitsExecutionCompletion('execution'), isTrue);
+    expect(
+      WebViewBridgeService.emitsExecutionCompletion('planning'),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.emitsExecutionCompletion('execution'),
+      isTrue,
+    );
   });
 
   test('rejects punctuation-only captures as CHAT/QUESTION answers', () {
