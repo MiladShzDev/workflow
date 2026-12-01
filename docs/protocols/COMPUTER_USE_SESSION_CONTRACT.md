@@ -1215,3 +1215,12 @@ When the Request terminal callback fails while reconciling/cleaning its Computer
 ### CU-E clarification — atomic feedback terminalization releases Operation scope in one Request write (2026-12-01)
 
 After validating the complete durable feedback event, TaskRunner MUST revalidate the exact Session ID/revision/status, cancellation state, active-operation fields, Request/Session binding and current deadlines while holding the Request admission/cancellation lock. For deadline elapsed, terminal Session expiry, or exhausted iteration budget, RequestStateManager MUST persist the failed Request response and clear `computer_use_operation_id` / `computer_use_operation_action_id` in the same Request-store save. Separate calls to `release_operation_scope()` and `set_response()` are forbidden for these CU-E terminal outcomes because Cancellation or another lifecycle transition could interleave between them. The synchronous Session guard performs only a bounded read-only Session lookup; terminal cleanup remains outside the lock. This is not a cross-store transaction. Regression source: `backend/tests/test_request_state_response_contract.py` and `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Validation NOT RUN by explicit request.
+
+
+### CU-E clarification — verify Request terminalization after Task Session admission failure (2026-12-01)
+
+If Task-level durable Session creation raises an ordinary Exception, TaskRunner MUST attempt to transition the exact parent Request to failed and MUST inspect the result. A true result may be reported as failed with request_terminalized=true. A false result MUST return computer_use_session_admission_terminalization_rejected; an ordinary transition exception MUST return computer_use_session_admission_state_unavailable. Both uncertain outcomes MUST set request_terminalized=false and MUST NOT continue to RequestWorker admission. A subsequent Request lookup failure MUST be normalized and MUST NOT replace the bounded failure response.
+
+Diagnostics MUST contain only Request ID and exception type; exception messages and tracebacks MUST NOT be logged. This is fail-closed reporting, not a cross-store transaction: a SessionCreated event may already be durable even when the SessionStore.create call later raises. No exactly-once or automatic orphan-Session cleanup guarantee is implied.
+
+Regression source: backend/tests/test_task_runner_computer_use_session_admission.py. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
