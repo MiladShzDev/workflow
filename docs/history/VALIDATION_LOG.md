@@ -1,3 +1,14 @@
+## 2026-12-01 — ADR-080 CU-E atomic final Worker guard rejection terminalization (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+- Source: `backend/agent/core/request_state.py`, `backend/agent/execution/request_worker.py`, `backend/agent/task_runner.py`.
+- Regression source: `backend/tests/test_request_state_response_contract.py`, `backend/tests/test_request_worker.py`, `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+- Change: a missing/false/raising final Session guard now terminalizes the exact queued feedback Request inside the RequestStateManager admission lock, eliminating the interval in which a competing Worker could register before the parent Request is failed.
+- Claim semantics: the durable feedback Operation ID, digest and queued state are retained; initial stale/mismatched claims are rejected without this terminalization. TaskRunner no longer calls `set_response()` after admission returns.
+- Commands: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
+- Result: SOURCE + REGRESSION CODE / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — Diffusers P0 focused-test fixture correction (SOURCE COMMITTED; RERUN PENDING)
 
 Developer-reported focused test run on main `32655d70ff1169ef3157300f0a35a6eb1c4fecd6`: 1 passed, 9 failed. The common root cause was the test helper's synthetic policy fixture omitting `policy_evidence`, which the production policy parser correctly requires. The checked-in production policy already supplied evidence URLs; therefore this was a regression-fixture defect, not evidence that the actual policy file was invalid. Updated Torch, Accelerate and Safetensors fixture rows with explicit policy evidence. Also corrected Ruff I001 import ordering and SIM117 nested context managers in the test module.
