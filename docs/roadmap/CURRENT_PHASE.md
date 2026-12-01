@@ -1,3 +1,12 @@
+## 2026-12-01 — ADR-080 CU-E isolate unreadable Request snapshots during startup recovery (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+RequestStateManager.snapshot_requests now copies each filtered Request independently while retaining the admission lock. One non-dictionary or uncopyable Request is skipped with metadata-only diagnostics instead of aborting the complete startup feedback enumeration; other valid Request snapshots remain eligible for the existing central proof path. The skipped Request is not mutated or replayed. One regression case was added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: `d7af1f734465c1515b1d250ad6492b2d09dbacf9`.
+Regression commit: `7d2ffdd317e4029687a7b236b8b27323d4e35ef4`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E post-Worker refusal proof and claim cleanup hardening (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner now guards the durable Request re-read used to confirm Session-guard rejection terminalization, binds that confirmation to the exact Request ID, and reports a stable unavailable status without clearing the claim if proof cannot be read. Known pre-registration Worker refusal now checks exact Operation ID + feedback digest cleanup and distinguishes rejected/unavailable cleanup outcomes. Three regression cases were added. No test or static validation was run; CU-E remains PARTIAL.
