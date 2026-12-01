@@ -432,6 +432,31 @@ class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedA
         await worker._tasks[request_id]
         worker.process.assert_awaited_once()
 
+    async def test_prequeued_feedback_session_guard_rejection_creates_no_task(self):
+        manager = RequestStateManager()
+        request_id = "worker-feedback-session-guard"
+        operation_id, feedback_digest = self._prepare_computer_use_feedback_claim(
+            manager, request_id,
+        )
+        worker = RequestWorker(ControlledEngine())
+        worker.process = AsyncMock(return_value={"success": True, "status": "completed"})
+
+        submitted = await worker.submit(
+            request_id, "default", "text-generation", "continuation", manager,
+            already_queued=True,
+            computer_use_feedback_operation_id=operation_id,
+            computer_use_feedback_digest=feedback_digest,
+            computer_use_feedback_session_guard=lambda _state: False,
+        )
+
+        self.assertFalse(submitted)
+        self.assertFalse(worker.is_running(request_id))
+        state = manager.get(request_id)
+        self.assertEqual(state["status"], "queued")
+        self.assertEqual(state["computer_use_feedback_operation_id"], operation_id)
+        self.assertEqual(state["computer_use_feedback_digest"], feedback_digest)
+        worker.process.assert_not_awaited()
+
     async def test_prequeued_feedback_task_is_registered_before_cancellation_can_win(self):
         manager = RequestStateManager()
         request_id = "worker-feedback-claim-cancel-race"
