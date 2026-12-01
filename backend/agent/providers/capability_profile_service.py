@@ -81,14 +81,20 @@ class CapabilityProfileService:
         provider_id: str,
         capabilities: tuple[str, ...] | None,
     ) -> CapabilityProfile:
+        if provider_id in PROVIDER_CAPABILITIES:
+            raise ValueError("Built-in cloud WebView capability profiles are code-owned")
         self._registry.set_manual_capabilities(provider_id, capabilities)
         return self._registry.profile_for(provider_id)
 
     def set_automatic_updates(self, provider_id: str, enabled: bool) -> CapabilityProfile:
+        if provider_id in PROVIDER_CAPABILITIES:
+            raise ValueError("Built-in cloud WebView capability profiles are code-owned")
         self._registry.set_automatic_updates(provider_id, enabled)
         return self._registry.profile_for(provider_id)
 
     def automatic_updates_for(self, provider_id: str) -> bool:
+        if provider_id in PROVIDER_CAPABILITIES:
+            return False
         return self._registry.automatic_updates_for(provider_id)
 
     def remove(self, provider_id: str) -> None:
