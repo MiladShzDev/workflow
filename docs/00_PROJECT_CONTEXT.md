@@ -897,3 +897,11 @@ The generated-image capture path now binds asynchronous media retrieval to the e
 ### CPC-001 Batch 4 per-chunk provenance update
 
 Desktop revalidates exact Request/generation, capture completion, probe object, assistant node identity/connectivity and stable idle controls for every Base64 chunk, then performs a final provenance check before consuming capture buffers. Source commit: `2d39f70e9e39dbb8fd4b7a44223ab6f9df109cec`. Validation after this change is pending; Batch 4 remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E built-in Request snapshot identity types (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Hardened startup Request snapshot identity checks to require exact built-in string types for the Request-store key and embedded `request_id`. The embedded identity is type-checked before equality, preventing arbitrary objects or string subclasses from executing custom comparison behavior during recovery enumeration. Added regression source with a comparison-raising identity object. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: `658badb07edca52a51bc6ce4e20036f9477ea2da`.
+Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
