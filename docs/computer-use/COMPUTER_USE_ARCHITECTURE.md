@@ -579,3 +579,12 @@ The known pre-registration Worker-refusal cleanup now accepts only exact built-i
 Source: `backend/agent/core/request_state.py`; regression: `backend/tests/test_request_state_persistence.py`.
 Source commit: `5ec77784da0786d142c0315a00d29193f07c3845`; regression commit: `3cc72a7bde561e1535a906f1f9e823a070f63e12`.
 Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E standalone feedback-claim preparation identity fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The retained compatibility helper `RequestStateManager.prepare_computer_use_feedback` now requires exact built-in string inputs and validates its stored Request identity, lifecycle state and optional Operation/feedback claim IDs before equality. Malformed values fail closed without mutation or Request-store writes. The helper remains non-canonical; production feedback admission continues to use the atomic Operation-scope-release plus feedback-claim transition.
+
+Source: `backend/agent/core/request_state.py`; regression: `backend/tests/test_request_state_persistence.py`.
+Source commit: `b8f1d643bafb81b9c70a97e2add0ea058e9099d4`; regression commit: `1b09016f6eed4abeb97445d98ed611fd9a235139`.
+Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
