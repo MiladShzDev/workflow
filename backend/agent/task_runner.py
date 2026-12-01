@@ -44,6 +44,14 @@ from agent.storage.history_metadata_store import HistoryMetadataStore
 from agent.workspace import WorkspaceManager
 
 
+class _MalformedFeedbackCandidate(TypeError):
+    """Carry the established failure classification for malformed feedback fields."""
+
+    def __init__(self, status: str):
+        super().__init__("Durable feedback candidate is malformed")
+        self.status = status
+
+
 def _find_latest_durable_feedback_event(
     events: object,
     operation_id: str | None = None,
@@ -98,7 +106,12 @@ def _find_latest_durable_feedback_event(
         ):
             outcome = feedback.get("outcome")
             if outcome is not None and type(outcome) is not str:
-                raise TypeError("Feedback outcome must be a built-in string")
+                status = (
+                    "resolved_feedback_invalid"
+                    if operation_id is not None and candidate_operation_id == operation_id
+                    else "feedback_event_ledger_unavailable"
+                )
+                raise _MalformedFeedbackCandidate(status)
 
     for event in reversed(events):
         payload = event["payload"]
@@ -324,6 +337,13 @@ class TaskRunner:
                 session_events,
                 operation_id,
             )
+        except _MalformedFeedbackCandidate as exc:
+            self._logger.error(
+                "COMPUTER_USE_FEEDBACK_EVENT_LEDGER_ENTRY_READ_FAILED request_id=%s error_type=%s",
+                request_id,
+                type(exc).__name__,
+            )
+            return {"success": False, "status": exc.status}
         except Exception as exc:  # noqa: BLE001 - isolate malformed durable event proofs.
             self._logger.error(
                 "COMPUTER_USE_FEEDBACK_EVENT_LEDGER_ENTRY_READ_FAILED request_id=%s error_type=%s",
