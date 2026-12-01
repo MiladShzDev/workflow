@@ -118,26 +118,64 @@ void main() {
     });
   });
 
-  test('response-only interaction kinds reach the declared mode guard', () async {
-    for (final kind in ['chat', 'question']) {
+  test('retired classifier and response-only modes fail for cloud providers', () async {
+    for (final kind in ['semantic_admission', 'chat', 'question']) {
       final response = await _request(
         method: 'POST',
         path: '/send',
         body: jsonEncode({
-          'provider': 'unknown-provider',
+          'provider': 'chatgpt_web',
           'prompt': 'hello',
           'request_id': 'request-$kind',
           'interaction_kind': kind,
         }),
       );
 
+      expect(response.statusCode, 400);
+      expect(await _jsonBody(response), {
+        'success': false,
+        'reason': 'unsupported_interaction_kind',
+      });
+    }
+  });
+
+  test('non-target WebView providers retain legacy interaction modes', () async {
+    for (final kind in ['semantic_admission', 'chat', 'question']) {
+      final response = await _request(
+        method: 'POST',
+        path: '/send',
+        body: jsonEncode({
+          'provider': 'mistral-le-chat',
+          'prompt': 'hello',
+          'request_id': 'non-target-$kind',
+          'interaction_kind': kind,
+        }),
+      );
+
+      expect(response.statusCode, 200);
       final body = await _jsonBody(response);
-      expect(body['success'], false);
-      expect(body['request_id'], 'request-$kind');
-      // The request passes interaction-kind validation; only provider lookup
-      // fails, proving response-only modes are wired through this boundary.
+      expect(body['success'], isFalse);
       expect(body['reason'], 'controller_not_found');
     }
+  });
+
+  test('explicit Project planning remains an active bridge mode', () async {
+    final response = await _request(
+      method: 'POST',
+      path: '/send',
+      body: jsonEncode({
+        'provider': 'chatgpt_web',
+        'prompt': 'plan this project',
+        'request_id': 'request-planning',
+        'interaction_kind': 'planning',
+      }),
+    );
+
+    expect(response.statusCode, 200);
+    final body = await _jsonBody(response);
+    expect(body['success'], false);
+    expect(body['request_id'], 'request-planning');
+    expect(body['reason'], 'controller_not_found');
   });
 
   test('response endpoint rejects missing provider explicitly', () async {
