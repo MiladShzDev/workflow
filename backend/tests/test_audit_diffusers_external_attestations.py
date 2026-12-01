@@ -95,6 +95,7 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
         policy_path = root / "policy.json"
         policy_path.write_text(json.dumps({
             "schema": "myagent.diffusers-external-attestation-policy.v1",
+            "verifier": {"name": "gh", "version": "2.106.0"},
             "packages": {
                 "torch": {
                     "version": "2.15.0",
@@ -138,7 +139,7 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
             client = _Client(rows)
             def run(args, **kwargs):
                 if args[-1] == "--version":
-                    return SimpleNamespace(returncode=0, stdout="gh version 2.86.0", stderr="")
+                    return SimpleNamespace(returncode=0, stdout="gh version 2.106.0", stderr="")
                 self.assertIn("--repo", args)
                 self.assertIn("--signer-repo", args)
                 self.assertIn("--predicate-type", args)
@@ -176,7 +177,7 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
             archive, audit_doc, pypi, policy, rows = self._fixture(root)
             def run(args, **kwargs):
                 if args[-1] == "--version":
-                    return SimpleNamespace(returncode=0, stdout="gh version 2.86.0", stderr="")
+                    return SimpleNamespace(returncode=0, stdout="gh version 2.106.0", stderr="")
                 return SimpleNamespace(returncode=1, stdout="", stderr="no attestations found")
             with (
                 patch("scripts.audit_diffusers_external_attestations.shutil.which", return_value="/usr/bin/gh"),
@@ -201,7 +202,7 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
             def run(args, **kwargs):
                 calls.append(args)
                 if args[-1] == "--version":
-                    return SimpleNamespace(returncode=0, stdout="gh version 2.86.0", stderr="")
+                    return SimpleNamespace(returncode=0, stdout="gh version 2.106.0", stderr="")
                 return SimpleNamespace(returncode=1, stdout="", stderr="no attestations found")
             with (
                 patch("scripts.audit_diffusers_external_attestations.shutil.which", return_value="/usr/bin/gh"),
