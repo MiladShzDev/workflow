@@ -219,7 +219,11 @@ def cleanup_provider_generated_output(payload: dict, request: Request):
         not isinstance(state, dict)
         or state.get("request_id") != request_id
         or state.get("provider") != provider_id
+        or state.get("status") not in {"running", "completed", "failed", "cancelled"}
+        or state.get("computer_use_enabled") is True
         or not isinstance(state.get("conversation_id"), str)
+        or not state["conversation_id"].strip()
+        or len(state["conversation_id"]) > 128
         or not is_explicit_image_generation_request(state.get("prompt"))
     ):
         raise HTTPException(status_code=404, detail={"code": "PROVIDER_OUTPUT_REQUEST_NOT_FOUND"})
