@@ -474,6 +474,26 @@ class TaskRunner:
             return {"success": False, "status": "original_task_unavailable"}
         if feedback_size > 32768:
             return {"success": False, "status": "feedback_payload_too_large"}
+
+        # Resolve the Worker capability before committing the durable at-most-once
+        # claim. A local decomposer failure is a known pre-submission refusal and
+        # must not strand a queued Request with no registered Worker.
+        try:
+            capability = (
+                "coding"
+                if self._coding_task_decomposer.decompose(original_task) is not None
+                else "text-generation"
+            )
+        except Exception as exc:  # noqa: BLE001 - isolate pre-claim Worker preparation.
+            self._logger.error(
+                "COMPUTER_USE_FEEDBACK_WORKER_CAPABILITY_BUILD_FAILED request_id=%s error_type=%s",
+                request_id,
+                type(exc).__name__,
+            )
+            return {
+                "success": False,
+                "status": "feedback_worker_capability_unavailable",
+            }
         if feedback_outcome == "approval_rejected":
             feedback_instruction = (
                 "The user explicitly rejected the previous Operation proposal. This is a "
@@ -603,11 +623,6 @@ class TaskRunner:
                 return {"success": False, "status": "feedback_dispatch_claim_rejected"}
             return {"success": False, "status": status}
 
-        capability = (
-            "coding"
-            if self._coding_task_decomposer.decompose(original_task) is not None
-            else "text-generation"
-        )
         session_guard_rejection_status = None
 
         def guard_feedback_session_before_worker_admission(current_request_state):
