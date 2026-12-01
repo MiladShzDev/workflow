@@ -2,7 +2,7 @@ import asyncio
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.core.request_state import RequestStateManager
@@ -128,6 +128,73 @@ class TaskRunnerComputerUseSessionAdmissionTests(unittest.IsolatedAsyncioTestCas
             self.request_manager.get(result["id"])["status"],
             "failed",
         )
+
+
+    async def test_session_admission_terminalization_failure_is_sanitized_and_reported(self):
+        self.session_store.create = Mock(
+            side_effect=RuntimeError("sensitive session storage detail"),
+        )
+        with (
+            patch.object(
+                self.request_manager,
+                "update_status",
+                side_effect=OSError("sensitive request storage detail"),
+            ),
+            self.assertLogs("agent.task_runner", level="ERROR") as captured,
+        ):
+            result = await self.runner.run(
+                "Open the target application",
+                provider_name="provider-local",
+                conversation_id="c" * 32,
+                computer_use_enabled=True,
+                computer_use_provider_id="provider-local",
+                computer_use_model_id="model-local",
+                computer_use_provider_fingerprint="a" * 64,
+            )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(
+            result["status"],
+            "computer_use_session_admission_state_unavailable",
+        )
+        self.assertFalse(result["request_terminalized"])
+        self.assertEqual(
+            self.request_manager.get(result["id"])["status"],
+            "created",
+        )
+        self.assertNotIn("sensitive", "\\n".join(captured.output))
+        self.runner._request_worker.submit.assert_not_called()
+
+    async def test_session_admission_terminalization_rejection_is_explicit(self):
+        self.session_store.create = Mock(
+            side_effect=RuntimeError("session creation failed"),
+        )
+        with patch.object(
+            self.request_manager,
+            "update_status",
+            return_value=False,
+        ):
+            result = await self.runner.run(
+                "Open the target application",
+                provider_name="provider-local",
+                conversation_id="c" * 32,
+                computer_use_enabled=True,
+                computer_use_provider_id="provider-local",
+                computer_use_model_id="model-local",
+                computer_use_provider_fingerprint="a" * 64,
+            )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(
+            result["status"],
+            "computer_use_session_admission_terminalization_rejected",
+        )
+        self.assertFalse(result["request_terminalized"])
+        self.assertEqual(
+            self.request_manager.get(result["id"])["status"],
+            "created",
+        )
+        self.runner._request_worker.submit.assert_not_called()
 
 
 if __name__ == "__main__":
