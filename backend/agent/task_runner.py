@@ -374,12 +374,23 @@ class TaskRunner:
                     current_reason = None
                 return current_reason == reason
 
-            return self.request_manager.terminalize_computer_use_feedback(
-                request_id,
-                operation_id=operation_id,
-                reason=reason,
-                session_guard=guard_terminal_session,
-            )
+            try:
+                return self.request_manager.terminalize_computer_use_feedback(
+                    request_id,
+                    operation_id=operation_id,
+                    reason=reason,
+                    session_guard=guard_terminal_session,
+                )
+            except Exception as exc:  # noqa: BLE001 - normalize terminalization adapter failures.
+                # The durable terminal transition may have failed before or
+                # after its persistence boundary. Never claim terminalization
+                # succeeded and never continue into Worker/Provider admission.
+                self._logger.error(
+                    "COMPUTER_USE_FEEDBACK_TERMINALIZATION_FAILED request_id=%s error_type=%s",
+                    request_id,
+                    type(exc).__name__,
+                )
+                return False
 
         now = utc_now()
         deadline_elapsed = now >= request_deadline or now >= session_deadline
