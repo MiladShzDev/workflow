@@ -3,7 +3,7 @@
 The shared ProviderBridge output-only prompt now adds a locally resolved typed output contract for explicit JSON-only and Python-source requests. The resolver is conservative and does not ask a Provider to classify the request. Python source requests take precedence when JSON is mentioned as data handled by the generated program.
 
 For these two strict formats, Backend validates the final untrusted Provider response before returning it:
-- JSON: the complete response (optionally enclosed in one outer JSON Markdown fence) must parse as exactly one JSON value; surrounding prose, comments and malformed JSON are rejected.
+- JSON: the complete response (optionally enclosed in one outer JSON Markdown fence) must parse as exactly one JSON value; duplicate object keys, non-standard NaN/Infinity constants, surrounding prose, comments and malformed JSON are rejected.
 - Python source: the complete response (optionally enclosed in one outer Python Markdown fence) must parse with Python's AST; surrounding prose and invalid syntax are rejected.
 - A rejected strict-format response returns `provider_output_contract_violation` and no user-facing artifact.
 - Other text/document/translation formats continue to use the shared output-only instruction and are not claimed to have deterministic syntax validation.
