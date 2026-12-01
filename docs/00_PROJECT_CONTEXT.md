@@ -1,3 +1,8 @@
+## 2026-12-01 — ADR-080 CU-E mandatory Session guard at Worker admission (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+RequestWorker now rejects pre-queued Computer Use feedback admission when the Session guard is missing. The guard runs under the Request admission/cancellation lock before Task creation and validates the exact Session revision/lifecycle, Request binding and deadlines. False results or exceptions create no Task; TaskRunner preserves the claim and fails the Request closed. Regression source covers missing, rejected and exceptional guards. Tests/static validation NOT RUN; CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E final Session guard at Worker registration (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 RequestWorker now runs a read-only exact Session guard inside the same Request admission lock that registers the feedback continuation Task. The guard compares Session ID/revision/status, cancellation and active-operation state, Request/Session identity and deadlines. A stale or unreadable Session creates no Task; the durable claim is preserved and the parent Request fails closed. Regression source covers stale Session and guard-error rejection. Tests/static validation NOT RUN; CU-E remains PARTIAL.
