@@ -1,3 +1,10 @@
+## 2026-12-01 — P0 local test-fixture correction (SOURCE COMMITTED; DEVELOPER RERUN PENDING)
+
+Developer-local focused test output on the prior main revision reported 1 passed and 9 failed. All nine failures stopped in policy validation because the synthetic test policy fixture omitted the now-required `policy_evidence` field; the production policy file already contains the required evidence URLs. Updated all three synthetic P0 policy rows with explicit evidence URLs. Also addressed the two Ruff findings in the test module (import ordering and nested context-manager style).
+
+Test-only commit: `f0018a6f6cffd5a2381f2dbf45dd48b12a24b260`. The updated tests, Ruff and compileall have NOT yet been rerun by the developer. No PASS is claimed, and the real-wheelhouse external attestation audit remains pending.
+---
+
 ## 2026-12-01 — P0 local diagnostic follow-up (SOURCE + REGRESSION; RE-RUN PENDING)
 
 Developer-local P0 execution with GitHub CLI 2.106.0 exposed two verifier issues. First, GitHub's exact `/attestations/sha256:<digest>` endpoint returned HTTP 404 for the Torch 2.15.0 and Accelerate 1.16.0 wheel digests; this is now classified as `external_attestation_not_found` (absence of a matching published attestation, not proof of an invalid wheel). Second, the Safetensors invocation passed both `--signer-repo` and `--signer-workflow`, which GitHub CLI declares mutually exclusive. The verifier now supplies only the exact `--signer-workflow` selector, which includes owner/repository/path. Regression cases cover endpoint-scoped 404 classification and the mutually exclusive selector contract.
