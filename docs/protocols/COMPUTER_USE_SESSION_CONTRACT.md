@@ -1404,3 +1404,10 @@ CU-E traversal-budget correction: the bounded walker now accounts for both alrea
 
 
 Regression fixture refinement: the nested-breadth case now exceeds the aggregate 4096-node bound after accounting for the enclosing feedback object and sibling values. Regression source commit: 20464e09fe160a76030249d2c506127d2a97e30d. Validation remains NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+### CU-E clarification — exact built-in approval-rejection retry ledger proof (2026-12-01)
+
+The released-Operation-scope approval-rejection retry helper MUST require exact built-in dictionaries for the Request snapshot, Session snapshot, every event entry and every event payload, plus an exact built-in list for the complete event ledger. The immutable Request/Session binding fields and Session ID MUST be exact built-in strings before the shared binding comparator runs. Every ledger entry MUST be structurally validated before a matching event is accepted; a valid early rejection event MUST NOT mask a malformed later entry. Every ApprovalDecided candidate MUST carry exact built-in string Operation ID and decision fields; a matching rejected candidate MUST carry an exact built-in feedback dictionary. Malformed proof returns false without invoking custom equality. TaskRunner remains the independent feedback digest validator and atomic claim owner.
+
+Regression source: `backend/tests/test_computer_use_operation_api.py`. Source commit: `b07730887ccb1fba507fd673cf0f64b6b2dd380f`; regression commit: `e6b8fd8447b8d3370a5ee868bb83a0a13a19829c`. Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
