@@ -4284,3 +4284,12 @@ RequestStateManager startup recovery now fails a created Request only when its c
 Source commits: 5073eafbfedb34a787871ed287e2246606fc04ee, fb0e09f2488ff772cc3ae106817d3ff4ebf6d152.
 Regression commit: 8d2a10569fef8af9c2fd3bcd0fe2328755ee2a91.
 Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E isolate malformed startup recovery candidates (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+RequestStateManager.recover_interrupted_requests no longer deep-copies the entire Request map in one operation. Each candidate is independently validated and copied under the admission lock; invalid Request IDs, non-dictionary states, key/state identity mismatches and ordinary copy failures are logged using metadata-only diagnostics and skipped. Before terminalization, the live Request ID and observed status are revalidated under the same lock. A regression case verifies that an uncopyable/non-dictionary record cannot block recovery of a separate interrupted Task-level Request.
+
+Source commits: dfa0110e81d40de14c4700c922d0703c846530bb, f8815c2102aa057a546f1c12cfc9cdceedd5e342.
+Regression commit: 62e5fc23c3da3436c2c3551404217c4eb675c777.
+Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
