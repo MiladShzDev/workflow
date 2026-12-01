@@ -4600,3 +4600,6 @@ Deleted the dedicated Provider classify method, classification-only prompt templ
 - Explicitly does not perform source-code review, malware analysis, install/import/execute wheels, or grant security/install/runtime approval.
 - Local tests, Ruff, compileall, diff-check and real wheelhouse review remain pending.
 - Source: `f0b80bddb0383b60751f7f45f348c7b113f02112`, `543d56eb78a5ed628859ce9886be0ee65fbec506`, `85940bca3e8128b4904462f514f6a0688ba0166d`; tests: `94ced6b332de42c8e758c7d61bf2ef57a294f34b`; policy: `3f8799b276d06ca04d39f5f615a89026fb665693`.
+
+
+Offline validator follow-up hardening: expanded the read-only sandbox runtime-library allowlist and ensured timeout cleanup kills the complete sandboxed process group. Final source revision: `5170881fe2184ac6a40299068610fea2e5205195`. Local validation remains pending.
