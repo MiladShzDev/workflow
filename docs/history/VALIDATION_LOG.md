@@ -1,3 +1,19 @@
+## 2026-12-01 — Diffusers sandbox SIGABRT isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer evidence on the previous `main` revision:
+
+- Actual command: `python scripts/validate_diffusers_offline_install.py --archive artifacts/diffusers-macos-arm64-cp314-build1/diffusers-macos-arm64-cp314-wheelhouse.zip --wheelhouse-audit artifacts/diffusers-macos-arm64-cp314-build1/wheelhouse-audit.json --output artifacts/diffusers-macos-arm64-cp314-build1/offline-install-validation.json --acknowledge-unreviewed-wheel-execution`.
+- Result: `offline_install_command_failed: sandboxed subprocess exited with status -6 and produced no diagnostic output`.
+- Interpretation: status -6 is consistent with SIGABRT, but the prior single pip invocation did not identify whether the abort occurred at sandbox/Python startup or while processing a particular wheel.
+
+Correction on `main`: added a sandboxed Python/pip preflight; split pip installation into one subprocess per wheel; enabled Python faulthandler/unbuffered output; and added bounded diagnostics containing stage, wheel filename, executable, exit status and signal. Added focused unit tests for SIGABRT mapping and output bounds.
+
+Source commit: `f6eb9407808e1dd3b4137baa8da02e1a861e2f82`. Test commit: `c4d2116dbd139f2d52d0f5cecb196f5ed7ffc6a2`.
+
+Validation status: developer-local focused tests, Ruff, compileall, diff-check and real wheelhouse retry are pending. No offline installation, MPS, CogVideoX import, video export, security approval, installability or Runtime activation PASS is claimed.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E validate identity before clearing a refused feedback claim (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 RequestStateManager.clear_computer_use_feedback_preparation now validates Request ID as a non-empty string and Operation ID as exactly 32 lowercase hexadecimal characters before entering the admission lock or performing dictionary lookup. It also confirms the stored Request ID matches the lookup key. Invalid identities return False without mutating or persisting Request state. This closes the lower-level cleanup API boundary independently of TaskRunner's earlier input validation and keeps stale/refused-dispatch cleanup bound to the exact Operation ID + feedback digest tuple.
