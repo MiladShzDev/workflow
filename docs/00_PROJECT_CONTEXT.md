@@ -748,3 +748,7 @@ General Request startup recovery now snapshots each Request independently. Inval
 ## 2026-12-01 — ADR-080 CU-E startup Recovery persistence isolation
 
 Startup recovery now isolates RequestStore save failures per candidate and verifies a possible post-replace commit by reading back the exact Request ID/status/update timestamp/recovery reason. Unconfirmed transitions do not mutate in-memory state or invoke terminal cleanup; independent candidates continue. Uncertain completion persistence is not converted into an interrupted failure. Three regression cases added; tests/static validation NOT RUN by explicit instruction. CU-E remains PARTIAL.
+
+## 2026-12-01 — Diffusers Batch 3 archive verification slice (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+Added read-only verification for transferred Diffusers release ZIPs. The verifier checks the detached archive digest, strict member inventory, safe member paths/types, v1 manifest contract, lock bytes and wheel digests without extracting or executing package code. It does not yet install or publish a managed Runtime. Local validation is pending; no PASS, security approval, installability or Runtime activation is claimed. The existing macOS package-execution isolation blocker remains open. See the Diffusers offline bundle protocol, implementation roadmap and Validation Log.
