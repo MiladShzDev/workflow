@@ -1,3 +1,9 @@
+## 2026-12-01 — Offline validator diagnostic visibility follow-up
+
+A second developer-reported real wheelhouse attempt still returned only the generic offline_install_command_failed token. The validator now includes the sandboxed subprocess exit status when the captured output log is empty. The CLI also preserves bounded diagnostic text for unexpected ordinary exceptions, while redacting home/input paths, common local filesystem paths and URLs. A focused regression covers unexpected exception redaction. These changes improve diagnosis only; they do not establish offline installation success. Focused local checks and the actual wheelhouse retry are pending.
+
+---
+
 ## 2026-12-01 — Offline validator failure diagnostics and regression fixes
 
 Developer-reported first run on macOS CPython 3.14: focused pytest had 2 failures / 5 passes, Ruff had three findings, and the actual disposable install attempt exited with the generic offline_install_command_failed status. The failure reason was not captured in the first implementation.
