@@ -1608,3 +1608,17 @@ Without those bounded metadata values, it is not yet possible to distinguish a p
 - Ruff / formatting / compileall / type/static checks: NOT RUN.
 - Provider calls, Tool dispatch, real Computer Use, macOS/TCC and E2E: NOT RUN.
 - No PASS is claimed. CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E terminal Request reconciliation identity fence (NOT RUN)
+
+**Scope:** backend/agent/computer_use/session_lifecycle.py shared Request/Session binding and terminal Request-to-Session reconciliation; backend/tests/test_computer_use_task_session_lifecycle.py.
+
+**Implementation:** Shared immutable binding now rejects mapping subclasses and requires exact built-in strings for all compared fields. Terminal Request reconciliation validates the complete bounded Request and fresh Session snapshots before lifecycle reads or event writes and requires an exact active Operation ID before ReconciliationRequired.
+
+**Evidence:**
+- Source commit: cca24399e93ded3a0425716a2a0d51cefce36b62.
+- Regression commit: 20793cae1a0f61c94a6cab95d616b16f3d5933e2.
+- pytest / unittest, Ruff, formatting, compileall and static checks: NOT RUN.
+- Provider, Tool, real Computer Use, macOS/TCC and E2E: NOT RUN.
+- No PASS is claimed. CU-E remains PARTIAL.
