@@ -1349,6 +1349,15 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
                 return_value=candidate,
             ),
             patch(
+                "agent.inference.runtime_consent_workflow.RuntimeConsentReview.from_diffusers_offline_candidate",
+                return_value=SimpleNamespace(
+                    identity=identity,
+                    approval_ready=True,
+                    installed_version=None,
+                    is_update=False,
+                ),
+            ),
+            patch(
                 "agent.inference.runtime_manifest_v2_installer.RuntimeManifestV2Installer"
             ) as installer_type,
         ):
@@ -1374,6 +1383,49 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
             checkpoint=None,
             cancelled=None,
         )
+
+    def test_offline_install_stays_blocked_without_security_review(self):
+        candidate = self.candidate()
+        identity = RuntimeConsentIdentity.from_diffusers_offline_candidate(candidate)
+        decision = SimpleNamespace(identity=identity, installed_version=None)
+        storage = SimpleNamespace(
+            app_state_root=Path("/private/app-state"),
+            runtime_root=Path("/private/runtimes"),
+        )
+        decision_store = SimpleNamespace(consume_approval=Mock())
+        provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+
+        with (
+            patch.object(provider, "_assert_diffusers_offline_host"),
+            patch.object(provider, "_diffusers_offline_installed_version", return_value=None),
+            patch(
+                "agent.inference.diffusers_offline_bundle_store.DiffusersOfflineBundleStore"
+            ) as store_type,
+            patch(
+                "agent.inference.diffusers_offline_bundle_candidate.DiffusersOfflineRuntimeCandidate.from_verified_bundle",
+                return_value=candidate,
+            ),
+            patch(
+                "agent.inference.runtime_manifest_v2_installer.RuntimeManifestV2Installer"
+            ) as installer_type,
+            self.assertRaises(RuntimeConsentCandidateProviderError) as raised,
+        ):
+            store_type.return_value.verify.return_value = SimpleNamespace(
+                archive_path=Path("/private/bundles/exact.zip")
+            )
+            provider._install_diffusers_offline_approved(
+                "a" * 32,
+                decision_store=decision_store,
+                decision=decision,
+                storage=storage,
+            )
+
+        self.assertEqual(
+            str(raised.exception),
+            "diffusers_offline_security_review_required",
+        )
+        decision_store.consume_approval.assert_not_called()
+        installer_type.assert_not_called()
 
     def test_offline_install_rejects_replaced_archive_before_consuming_approval(self):
         candidate = self.candidate()
