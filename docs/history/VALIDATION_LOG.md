@@ -570,3 +570,13 @@ The developer reran the disposable offline install validator after the subproces
 ## 2026-12-01 — Offline validator Ruff import-order correction
 
 The developer reran the focused offline validator checks after the diagnostic-visibility fix. Pytest passed (8 tests). Ruff reported one I001 import-order issue in the new CLI diagnostic regression test; this commit separates the aliased `main` import into the Ruff-required import group. The user-reported compileall and `git diff --check` commands emitted no diagnostics. Ruff and the complete focused checks must be rerun after this formatting-only correction. The actual wheelhouse install has not yet been rerun and remains unverified.
+
+
+## 2026-12-01 — Diffusers macOS offline installation plan registration (DOCUMENTATION ONLY)
+
+**Scope:** Added `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md` and linked it from project context.
+
+**Command:** No tests or static validation were run; this change only records a plan.
+**Result:** NOT RUN.
+**Evidence:** Documentation plan committed; this is not implementation or installation evidence.
+**Status:** PLAN RECORDED / IMPLEMENTATION NOT STARTED / OFFLINE INSTALLATION NOT VERIFIED. Existing sandbox blocker and prior security/installability flags remain unchanged.
