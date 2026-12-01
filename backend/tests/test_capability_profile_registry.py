@@ -3,13 +3,13 @@ import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 
+from agent.providers.capability_profile_service import CapabilityProfileService
 from agent.providers.intelligence import (
     CapabilityEvidence,
     EvidenceSource,
     ProviderCapabilityRegistry,
 )
 from agent.providers.models import ProviderDefinition, ProviderType
-from agent.providers.capability_profile_service import CapabilityProfileService
 from agent.providers.profile_persistence import CapabilityProfileStore
 
 
