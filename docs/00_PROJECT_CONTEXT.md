@@ -1016,3 +1016,8 @@ Regression fixture refinement: the nested-breadth case now exceeds the aggregate
 ## 2026-12-01 — ADR-080 CU-E approval-rejection retry exact-ledger type fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 The released-scope approval-rejection retry helper now requires exact built-in Request/Session/event/payload dictionaries and a built-in list for the complete durable ledger. Immutable binding and candidate identity/decision values are type-checked before comparison, and the full ledger is validated before accepting a matching rejection event. Regression source covers custom list/dict/string subclasses and equality-raising candidate identity. Source: `b07730887ccb1fba507fd673cf0f64b6b2dd380f`; regression: `e6b8fd8447b8d3370a5ee868bb83a0a13a19829c`. Tests and static validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E complete feedback-candidate validation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Live feedback resume and startup recovery now share one complete-ledger selector. It validates every candidate's exact Operation identity, event-specific status/decision/digest, feedback dictionary and outcome type before selecting the latest resumable event. Malformed older candidates cannot be hidden by a valid newer event; startup rejects only that candidate and continues the scan. The live path retains `resolved_feedback_invalid` for an invalid outcome on the requested Operation. Source: `e1c2ef62c824b9e78f682185c8e77ed9b3185261`, `bc69edc1dcf0f5834185fc3fc273279728921157`; regression: `a7b14ac4e5d298f1b32360406a9884b025ce1140`. Tests/static validation NOT RUN; CU-E remains PARTIAL.
