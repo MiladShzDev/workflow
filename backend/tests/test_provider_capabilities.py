@@ -7,8 +7,8 @@ from agent.providers.capabilities import (
 )
 from agent.providers.chatgpt_web import ChatGPTWebProvider
 from agent.providers.claude_web import ClaudeWebProvider
-from agent.providers.gemini_web import GeminiWebProvider
 from agent.providers.copilot_web import CopilotWebProvider
+from agent.providers.gemini_web import GeminiWebProvider
 from agent.providers.perplexity_web import PerplexityWebProvider
 
 
