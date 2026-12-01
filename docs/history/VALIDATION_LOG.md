@@ -1,3 +1,13 @@
+## 2026-12-01 — ADR-080 CU-E final Session guard at Worker registration (NOT RUN)
+
+- Source: `backend/agent/execution/request_worker.py`, `backend/agent/task_runner.py`, `backend/agent/core/request_state.py`.
+- Regression source: `backend/tests/test_request_worker.py`, `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+- Change: RequestWorker invokes TaskRunner's read-only Session guard inside the same Request admission lock that validates the exact durable feedback claim and registers the local Task. The guard compares the exact Session revision/lifecycle, Request/Session binding and deadlines. Guard exceptions/rejections create no Task; TaskRunner preserves the durable claim and fails the parent Request closed rather than clearing/replaying it.
+- Regression cases: Worker guard false/exception creates no task; TaskRunner rejects a Session revision change between claim and Worker registration and does not clear the claim.
+- Commands: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
+- Result: SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E Session revision compare-and-claim fence (NOT RUN)
 
 - Source: `backend/agent/task_runner.py`.
