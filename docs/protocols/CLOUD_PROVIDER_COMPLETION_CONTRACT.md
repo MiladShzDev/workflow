@@ -138,12 +138,52 @@ The Batch 3 and Batch 4 results above are developer-reported local evidence, not
 **Remaining Batch 5 acceptance gates:**
 1. Full relevant Backend cloud-provider regression selection, including ProviderBridge, strict output contract, capability profiles and asset ingress.
 2. Full Desktop Flutter suite and `flutter analyze`.
-3. Selected local-model inference/routing/runtime non-regression suites, with no CPC-induced local-path changes.
+3. Selected local-model inference/routing/runtime non-regression suites, with no CPC-induced local-path changes. The executable local regression selection is defined below; it is a preservation gate, not authorization to refactor local inference.
 4. Live macOS ordinary-response smoke coverage for all five cloud Providers.
 5. Live image capture and actual rendering in the same Chat conversation for ChatGPT, Gemini, Copilot and Perplexity; Claude remains excluded by its fixed capability profile.
 6. Integrated cancellation, stale-capture cleanup and exact Request/Provider/capture-generation correlation checks.
 
 Do not mark Batch 5 or CPC-001 CLOSED until these gates have actual local/live evidence.
+
+### Batch 5 — Local-model non-regression gate (developer-local execution required)
+
+Run the following from `backend/` on the current `main` checkout. These suites cover the direct GGUF adapter/planning/parser/foundation and generation path, followed by the signed compatibility, adapter-dispatch and lifecycle matrix defined by UMRMP Batches 09–13:
+
+```bash
+.venv/bin/python -m unittest \
+  tests.test_llama_cpp_adapter \
+  tests.test_gguf_planning_pipeline \
+  tests.test_gguf_metadata_parser \
+  tests.test_native_inference_foundation \
+  tests.test_gguf_inference -v
+
+.venv/bin/python -m unittest \
+  tests.test_native_inference_api \
+  tests.test_model_runtime_compatibility \
+  tests.test_runtime_consent_provider \
+  tests.test_runtime_inference_adapters \
+  tests.test_native_inference_batch09_13_acceptance \
+  tests.test_runtime_consent_api \
+  tests.test_runtime_install_operations \
+  tests.test_runtime_activation_api \
+  tests.test_runtime_activation_controller \
+  tests.test_native_inference_real_model_e2e -v
+```
+
+The real-model E2E is opt-in and requires its documented immutable Hugging Face coordinates and an explicitly configured executable. Do not enable it or trigger model downloads as part of this preservation gate unless those prerequisites are intentionally configured. A skipped opt-in test is not evidence of real inference.
+
+Run the following from `desktop/`:
+
+```bash
+flutter test \
+  test/discovery_runtime_section_test.dart \
+  test/native_inference_tuning_settings_test.dart \
+  test/native_inference_service_test.dart \
+  test/services/provider_definition_service_test.dart
+```
+
+Record the exact local output in `docs/history/VALIDATION_LOG.md`. These selections are sourced from `docs/roadmap/UMRMP_BATCH_09_13_ACCEPTANCE_MATRIX.md`, `docs/protocols/NATIVE_INFERENCE_ENGINE_CONTRACT.md`, `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/desktop/DESKTOP_TESTING.md`. They do not replace the live macOS Provider gates and do not imply that managed runtime acquisition, installation or real model inference is accepted.
+
 
 ## Batch 1 validation status
 
