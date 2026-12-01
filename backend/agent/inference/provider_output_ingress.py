@@ -10,7 +10,11 @@ import binascii
 import re
 from typing import Any
 
-from agent.inference.chat_asset_manager import ChatAssetError, ChatAssetManager
+from agent.inference.chat_asset_manager import (
+    ChatAssetError,
+    ChatAssetManager,
+    get_shared_chat_asset_manager,
+)
 from agent.inference.image_input import MAX_IMAGE_BYTES
 
 PROVIDER_PROFILE_IDS = {
@@ -41,19 +45,8 @@ def is_explicit_image_generation_request(prompt: Any) -> bool:
 
 
 def _asset_manager() -> ChatAssetManager:
-    """Return the one process-owned manager shared with the authenticated API."""
-    from core.agent_container import container
-
-    manager = getattr(container, "chat_asset_manager", None)
-    if isinstance(manager, ChatAssetManager):
-        return manager
-
-    from agent.inference.managed_storage import ManagedInferenceStorage
-
-    storage = ManagedInferenceStorage.from_environment()
-    manager = ChatAssetManager(storage.app_state_root)
-    container.chat_asset_manager = manager
-    return manager
+    """Return the same process-owned manager used by the authenticated Chat API."""
+    return get_shared_chat_asset_manager()
 
 
 def ingest_provider_generated_media(
