@@ -1,3 +1,16 @@
+## 2026-12-01 — ADR-080 CU-E unreadable durable feedback event isolation
+
+- Added an ordinary-Exception boundary around event/payload field access during reverse feedback-event selection.
+- Unreadable dictionary-shaped event entries now return `feedback_event_ledger_unavailable` with metadata-only diagnostics.
+- No feedback validation, claim, terminalization, Worker registration or Provider continuation occurs for an unreadable proof ledger.
+- Added regression coverage for event accessor failure and side-effect suppression.
+- Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: `5d68f0986cff58dac32054bb053419c150b7fe82`.
+Regression commit: `1211e0c3b4e3b58a4adba9ae4521a9fda9d7db1a`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E Request/Session binding and lifecycle snapshot isolation
 
 - Moved Request/Session immutable-binding, deadline and Session idle-lifecycle reads into one ordinary-Exception boundary.
