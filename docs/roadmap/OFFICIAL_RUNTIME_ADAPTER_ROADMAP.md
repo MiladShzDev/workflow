@@ -1,3 +1,9 @@
+## 2026-12-01 — Diffusers disposable offline-install validation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+A separate validation-only path now exists for the exact macOS ARM64 CPython 3.14 wheelhouse. It validates the builder audit/archive bindings, extracts only exact SHA-256-matching wheels, installs them into a disposable copied-interpreter venv with pip index access disabled, and runs pip check, exact-version/import/CogVideoX/MPS checks plus a synthetic MP4 export. Installation/import subprocesses require macOS sandbox-exec with network denied. The temporary environment is deleted; the managed Runtime root and Registry are untouched and no Runtime is activated.
+
+The command requires the explicit --acknowledge-unreviewed-wheel-execution option because wheel installation executes package-controlled code. This is a deliberate operator risk acknowledgement, not a trust decision or security approval. Missing sandbox support rejects execution. Source and regression tests are committed; developer-local pytest/Ruff/compileall/diff-check and the real wheelhouse validation remain pending. See the Runtime Package Installation Contract and Validation Log.
+
 # Phase II — Runtime Acquisition & Installation
 
 **Current milestone:** Batch 4 — Installation Strategies. OpenVINO Batch 4B5 and MLX-LM Runtime-1 retain their prior source/local validation evidence. Diffusers now has a source-implemented Direct Upstream PyPI acquisition and offline managed-install path for Apple Silicon macOS; local validation and live installation remain pending.
