@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E terminal Operation proof and feedback handoff release fences (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Operation terminal verification now type-fences exact request/Operation/Request/Session snapshots, Action Ledger entries, evidence metadata and the post-claim verifier envelope. The live feedback handoff release guard no longer releases Request Operation scope without an exact matching durable Session event-ledger proof. Regression source committed; tests/static validation NOT RUN. CU-E remains PARTIAL. See the Computer Use Session Contract, ADR-080 and Validation Log.
+
+Source: d8eccc4f2e3b720fa7309383124248beea5998cb, 2f6b5c0cb8d4a48514d90f19bcbe197401612dd4, 8d5bd3c5c25aee1a80d05cd77ef5f7e5ad2a618b, a1667bcdc31a993f847d0dad3eb8f3617eb988a0.
+Regression: 6ced02e96ed5bb26eef0751677032d756fb15e43.
+
+---
 ## 2026-12-01 — ADR-080 CU-E Request snapshot and claim reread proof fences (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Startup Request snapshot filtering now rejects mapping subclasses and type-checks lifecycle status before comparison. The central feedback path also validates the exact Request snapshot and feedback-claim fields after an atomic claim-transition rejection, before deciding whether work was already dispatched. Malformed proof fails closed without Worker submission or claim cleanup. Regression source is committed; tests/static validation NOT RUN. CU-E remains PARTIAL. See docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md, ADR-080, and Validation Log.
