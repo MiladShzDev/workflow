@@ -39,7 +39,7 @@ The local path exception is deliberately narrow: it applies only to explicit imp
 
 ## Implementation anchors
 
-- Private store: 72cf2d7567e63ad624bae4aec0ed013238e99f41, capacity hardening 0c5abdbea269252e5c519bfff90516d2bf389f16 and private-mode enforcement 75022ea7b7f436c1b59ac7d95a92b207e2c4515a
+- Private store: 72cf2d7567e63ad624bae4aec0ed013238e99f41, capacity hardening 0c5abdbea269252e5c519bfff90516d2bf389f16 private-mode enforcement 75022ea7b7f436c1b59ac7d95a92b207e2c4515a and inventory-pattern correction 778177542c75b26b2cc46340080dff3d95c24fc9
 - Consent workflow: 406979015c316c065d81f131670f15602d9dd94a, 7378e613667f65335740d8ad4e362c8dc9e6036e and 9fe67c350c5c562d456e8492fcf1b125fa87ee04
 - Provider: 0a6910f2396b8bd04fffbe66bed47886be99cf1a
 - API: f261193a8641fdaa6c05eb325ca76dd0f7915bf3
