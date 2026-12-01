@@ -1,6 +1,6 @@
 ## 2026-12-01 — Diffusers Batch 3 offline Consent integration
 
-- Added private, digest-addressed storage for selected Diffusers offline release archives, including no-follow regular-file checks, detached SHA-256 verification, atomic content-addressed publication and symlink/replacement defenses.
+- Added private, digest-addressed storage for selected Diffusers offline release archives, including no-follow regular-file checks, detached SHA-256 verification, atomic content-addressed publication, symlink/replacement defenses and a four-archive/2 GiB aggregate storage quota.
 - Added the separate offline_bundle Consent identity and durable serialization fields for bundle fingerprint, archive SHA-256/size and CPython version; PyPI and signed/release identities reject cross-source fields.
 - Added offline review creation, exact current-candidate revalidation, one-time approval consumption and dispatch to the existing managed offline Runtime installer.
 - Added the local authenticated offline-bundle review API and exact inactive Registry provenance validation.
