@@ -276,6 +276,11 @@ class ProviderOutputIngressTests(unittest.TestCase):
             )
         )
         self.assertFalse(
+            is_image_only_artifact_request(
+                "Create an image of a red fox and a caption.", "chatgpt"
+            )
+        )
+        self.assertFalse(
             is_image_only_artifact_request("Create an image of a red fox.", "claude")
         )
         self.assertFalse(
