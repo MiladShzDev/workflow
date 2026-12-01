@@ -1,3 +1,13 @@
+## 2026-12-01 — ADR-080 CU-E isolate startup terminal reconciliation candidates (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+`RequestStateManager.reconcile_terminal_requests` now validates the exact live Request identity under the admission lock, catches ordinary per-candidate live snapshot-copy failures, preserves unreadable terminal Requests in the pending cleanup retry set, and continues reconciling independent terminal Requests. Identity/state mismatches are skipped with metadata-only diagnostics; callbacks remain outside the Request lock.
+
+Source commit: `6135c41665c2e9fa3644a44be4139b5f29a3f8de`.
+Regression commit: `1a67c046afcbf690b753c8d6136eecfdf9094ee4`.
+Validation: NOT RUN by explicit user instruction. No tests, static checks or runtime operations were executed. CU-E remains PARTIAL; no PASS is claimed.
+
+---
+
 ## 2026-12-01 — CPC-001 Batch 3 Image-only Artifact Enforcement (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 Implemented image-only output enforcement for the four cloud WebView profiles whose fixed capability metadata declares image generation: ChatGPT, Gemini, Copilot and Perplexity. Claude is excluded. Explicit image-only requests receive a dedicated Provider prompt instruction; verified outputs return opaque image markers only plus typed image artifact metadata. Missing/unverified media fails closed with an empty result. Explicit text-companion requests retain text-plus-image behavior. Execution and response-only paths share the enforcement helper. Existing authenticated asset ingress and Desktop marker rendering are reused. No local-model inference, routing, runtime, adapter or output path was changed.
