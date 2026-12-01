@@ -2,7 +2,7 @@
 
 Added a private digest-addressed offline bundle store and a distinct Runtime Consent identity for Diffusers offline archives. The review API accepts a selected local archive path plus its detached SHA-256; Backend persists the exact bytes under app-state storage and independently verifies the archive contract. Consent binds bundle fingerprint, archive digest/size, CPython 3.14, target and candidate fingerprint. The provider revalidates the exact stored archive at decision time and immediately before consuming the one-time approval, then invokes the existing managed offline installer. The API checks the published inactive Registry record against the approved bundle provenance.
 
-Integrity-only trust is kept separate from publisher identity, signature and security approval. The review reports approval_ready separately from installable=false. Desktop bundle selection and user-facing review integration remain Batch 4 work.
+Integrity-only trust is kept separate from publisher identity, signature and security approval. The review reports approval_ready=false and installable=false; approval is rejected until wheel security review is approved and execution isolation is available. Desktop bundle selection and user-facing review integration remain Batch 4 work.
 
 Local validation for this new Consent/store/API slice is pending. The prior 78-test focused result predates this change. The actual macOS Seatbelt preflight remains blocked with SIGABRT; no real package execution, installation, Registry publication, Runtime activation or inference is claimed.
 ## 2026-12-01 — ADR-080 CU-E feedback-resume entry identity fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
