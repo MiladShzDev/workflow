@@ -1,6 +1,7 @@
 import base64
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from agent.execution.provider_bridge import ProviderBridge
@@ -319,6 +320,89 @@ class ProviderOutputIngressTests(unittest.TestCase):
             {"attempted": False, "asset_ids": []},
         )
         self.assertEqual(result["response"], "I can describe an image.")
+
+    def test_response_bridge_returns_typed_image_only_artifact_without_provider_prose(self):
+        asset_id = "ast_" + "C" * 32
+
+        class _ImageProvider:
+            def status(self):
+                return {"connected": True}
+
+            async def send(self, prompt, request_id):
+                self.prompt = prompt
+                begin, end = ProviderBridge._response_markers(request_id)
+                return {
+                    "success": True,
+                    "provider": "chatgpt",
+                    "request_id": request_id,
+                    "response": f"{begin}\\nImage generated successfully.\\n{end}",
+                    "generated_asset_ids": [asset_id],
+                    "capture_generation": 1,
+                }
+
+        provider = _ImageProvider()
+        with (
+            patch("agent.execution.provider_bridge.get_provider", return_value=provider),
+            patch.object(
+                ProviderBridge,
+                "_ingest_provider_media",
+                return_value={"attempted": True, "asset_ids": [asset_id]},
+            ),
+        ):
+            result = asyncio.run(
+                ProviderBridge().respond(
+                    "chatgpt",
+                    "Create an image of a red fox.",
+                    "request-image-only-response",
+                )
+            )
+
+        self.assertTrue(result["success"])
+        self.assertEqual(
+            result["result"],
+            "[MYAGENT_IMAGE_ASSET:" + asset_id + "]",
+        )
+        self.assertEqual(
+            result["artifact"],
+            {"type": "image", "asset_ids": [asset_id]},
+        )
+        self.assertNotIn("Image generated successfully", result["result"])
+        self.assertIn("IMAGE_ONLY_ARTIFACT", provider.prompt)
+
+    def test_response_bridge_fails_closed_when_image_only_media_is_missing(self):
+        class _ImageProvider:
+            def status(self):
+                return {"connected": True}
+
+            async def send(self, prompt, request_id):
+                begin, end = ProviderBridge._response_markers(request_id)
+                return {
+                    "success": True,
+                    "provider": "chatgpt",
+                    "request_id": request_id,
+                    "response": f"{begin}\\nImage generated successfully.\\n{end}",
+                }
+
+        provider = _ImageProvider()
+        with (
+            patch("agent.execution.provider_bridge.get_provider", return_value=provider),
+            patch.object(
+                ProviderBridge,
+                "_ingest_provider_media",
+                return_value={"attempted": False, "asset_ids": []},
+            ),
+        ):
+            result = asyncio.run(
+                ProviderBridge().respond(
+                    "chatgpt",
+                    "Create an image of a red fox.",
+                    "request-image-only-missing",
+                )
+            )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "provider_image_artifact_unavailable")
+        self.assertEqual(result["result"], "")
 
     def test_rejects_remote_url_entries_and_invalid_base64(self):
         raw = {
