@@ -878,3 +878,8 @@ Developer-reported local validation on macOS / CPython 3.14.6: the focused candi
 The latest developer-reported focused Desktop command,
 `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart`,
 completed with `00:01 +57: All tests passed!` after the Provider-scoped assistant response extraction changes. This supersedes the previous 56-test focused result. The result is limited to the two named test files; live Provider DOM compatibility, real image capture, Backend API tests and integrated/live WebView E2E remain unverified. Batch 4 remains PARTIAL and final CPC acceptance is still pending. Dependency resolution noted 22 package updates incompatible with current constraints; none were applied.
+
+
+## 2026-12-01 — Diffusers Batch 3 managed installer validation update (77 TESTS PASS; SEATBELT BLOCKED)
+
+Developer-reported local validation on macOS Apple Silicon / CPython 3.14.6: the six focused pytest files completed with **77 passed, 2 warnings, 15 subtests passed**. Targeted Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. The actual Seatbelt preflight still fails with `diffusers_offline_isolation_preflight_failed`, return code `-6`, signal `SIGABRT`. Focused source/test validation is PASS; real installation, package execution, Runtime publication/activation and inference remain BLOCKED/NOT VERIFIED. No unsandboxed fallback or network-denial relaxation is permitted. See the Validation Log and offline-install roadmap.
