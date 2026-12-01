@@ -1,3 +1,14 @@
+## 2026-12-01 — ADR-080 CU-E terminal Session guard fail-closed hardening
+
+- Normalize every ordinary SessionStore exception from the Request-locked feedback terminalization guard to a rejected guard result.
+- Log only Request ID and exception type; suppress adapter exception messages and tracebacks.
+- Preserve the existing atomic Request terminalization boundary: no scope release or Request failure is persisted unless the exact live Session can be revalidated.
+- Add regression source for an unexpected adapter RuntimeError.
+- Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+- Source: `5d44d97c8666d9a607d3fd87616fca349d642c49`; regression: `74ee41887b7ed11108509b3ff47bd1e03afd819d`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E fail-closed initial Session snapshot lookup
 
 - Normalized ordinary SessionStore.find_by_request exceptions in the central feedback-resume path to feedback_session_unavailable.
