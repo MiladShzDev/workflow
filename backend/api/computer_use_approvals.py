@@ -864,7 +864,7 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
                 operation_id,
             )
         except Exception as exc:
-            _logger.exception(
+            _logger.error(
                 "COMPUTER_USE_APPROVAL_REJECTION_FEEDBACK_FAILED request_id=%s operation_id=%s error_type=%s",
                 existing["request_id"],
                 operation_id,
@@ -1469,7 +1469,7 @@ async def finalize_operation_api(
                 operation_id,
             )
         except Exception as exc:
-            _logger.exception(
+            _logger.error(
                 "COMPUTER_USE_PROVIDER_FEEDBACK_DISPATCH_FAILED request_id=%s operation_id=%s error_type=%s",
                 payload.request_id,
                 operation_id,
