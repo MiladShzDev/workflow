@@ -3,15 +3,15 @@ import unittest
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from agent.inference.diffusers_offline_bundle_candidate import (
+    DiffusersOfflineRuntimeCandidate,
+)
 from agent.inference.openvino_pypi_acquisition import (
     OPENVINO_PYPI_VERSIONS,
     OpenVinoPyPiReleaseSet,
     OpenVinoPyPiWheel,
 )
 from agent.inference.openvino_runtime_candidate import OpenVinoDirectUpstreamCandidate
-from agent.inference.diffusers_offline_bundle_candidate import (
-    DiffusersOfflineRuntimeCandidate,
-)
 from agent.inference.runtime_consent_workflow import (
     RuntimeConsentDecisionStore,
     RuntimeConsentIdentity,
