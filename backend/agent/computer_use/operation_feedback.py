@@ -19,6 +19,7 @@ MAX_EVIDENCE_REFS = 65
 _OPAQUE_ID = re.compile(r"^[0-9a-f]{32}$")
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _CONDITION_ID = re.compile(r"^[a-z][a-z0-9_]{0,127}$")
+_SUPPORTED_CONDITION_IDS = frozenset({"application_running", "application_focused"})
 _ALLOWED_ACTION_STATUSES = frozenset({"succeeded", "failed"})
 
 
@@ -61,6 +62,8 @@ def _text(value: Any, field: str, maximum: int = 512) -> str:
 def _condition_id(value: Any, field: str) -> str:
     if not isinstance(value, str) or not _CONDITION_ID.fullmatch(value):
         raise OperationFeedbackError(f"{field} must be a canonical condition identifier")
+    if value not in _SUPPORTED_CONDITION_IDS:
+        raise OperationFeedbackError(f"{field} is not supported by the trusted terminal verifier")
     return value
 
 
