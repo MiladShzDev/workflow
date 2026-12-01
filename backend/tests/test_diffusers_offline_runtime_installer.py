@@ -1,0 +1,147 @@
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from agent.inference.diffusers_offline_bundle_candidate import (
+    DiffusersOfflineRuntimeCandidate,
+)
+from agent.inference.diffusers_offline_sandbox import DiffusersOfflineIsolationError
+from agent.inference.runtime_manifest_v2_installer import (
+    RuntimeManifestV2Installer,
+    RuntimeV2InstallError,
+)
+from agent.inference.runtime_registry import ManagedRuntimeRegistry
+
+
+@unittest.skipUnless(
+    sys.implementation.name == "cpython" and sys.version_info[:2] == (3, 14),
+    "offline Diffusers bundle contract currently targets CPython 3.14",
+)
+class DiffusersOfflineRuntimeInstallerTests(unittest.TestCase):
+    def setUp(self):
+        self.temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temporary.cleanup)
+        root = Path(self.temporary.name)
+        self.state_root = root / "state"
+        self.state_root.mkdir(mode=0o700)
+        self.runtime_root = root / "runtimes"
+        self.installer = RuntimeManifestV2Installer(
+            app_state_root=self.state_root,
+            runtime_root=self.runtime_root,
+            app_version="0.1.0",
+            capabilities=("python", "metal"),
+        )
+        self.candidate = DiffusersOfflineRuntimeCandidate(
+            python_version="3.14",
+            bundle_fingerprint="a" * 64,
+            archive_sha256="b" * 64,
+            archive_size_bytes=1024,
+            packages=(
+                ("accelerate", "1.16.0", 10, "c" * 64),
+                ("diffusers", "0.43.0", 10, "d" * 64),
+                ("torch", "2.15.0", 10, "e" * 64),
+                ("transformers", "5.24.1", 10, "f" * 64),
+            ),
+            candidate_fingerprint="1" * 64,
+        )
+        wheels = (
+            SimpleNamespace(project="accelerate", version="1.16.0", filename="accelerate.whl", size_bytes=10, sha256="c" * 64),
+            SimpleNamespace(project="diffusers", version="0.43.0", filename="diffusers.whl", size_bytes=10, sha256="d" * 64),
+            SimpleNamespace(project="torch", version="2.15.0", filename="torch.whl", size_bytes=10, sha256="e" * 64),
+            SimpleNamespace(project="transformers", version="5.24.1", filename="transformers.whl", size_bytes=10, sha256="f" * 64),
+        )
+        self.verified = SimpleNamespace(
+            archive_size_bytes=1024,
+            manifest=SimpleNamespace(wheels=wheels),
+        )
+
+    def test_sandbox_preflight_failure_blocks_before_archive_extraction_or_registry(self):
+        from agent.inference.system_profiler import SystemProfiler
+
+        with (
+            patch("sys.platform", "darwin"),
+            patch("platform.machine", return_value="arm64"),
+            patch("platform.mac_ver", return_value=("15.0", ("", "", ""), "arm64")),
+            patch.object(SystemProfiler, "_metal_support", return_value=True),
+            patch(
+                "agent.inference.diffusers_offline_bundle_verifier.verify_diffusers_offline_bundle",
+                return_value=self.verified,
+            ),
+            patch.object(
+                DiffusersOfflineRuntimeCandidate,
+                "from_verified_bundle",
+                return_value=self.candidate,
+            ),
+            patch(
+                "agent.inference.diffusers_offline_sandbox.DiffusersOfflineSandboxRunner.preflight",
+                side_effect=DiffusersOfflineIsolationError(
+                    "diffusers_offline_isolation_preflight_failed"
+                ),
+            ),
+            patch(
+                "agent.inference.diffusers_offline_sandbox.subprocess.Popen"
+            ) as payload_process,
+            self.assertRaisesRegex(
+                RuntimeV2InstallError,
+                "diffusers_offline_isolation_preflight_failed",
+            ),
+        ):
+            self.installer.install_diffusers_offline_bundle(
+                candidate=self.candidate,
+                archive_path=Path(self.temporary.name) / "bundle.zip",
+            )
+
+        payload_process.assert_not_called()
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
+        self.assertFalse(
+            any(
+                path.name.startswith("diffusers-")
+                for path in self.runtime_root.iterdir()
+                if path.is_dir()
+            )
+        )
+
+    def test_candidate_drift_is_rejected_before_runtime_storage_creation(self):
+        from agent.inference.system_profiler import SystemProfiler
+
+        changed = DiffusersOfflineRuntimeCandidate(
+            python_version="3.14",
+            bundle_fingerprint="9" * 64,
+            archive_sha256="b" * 64,
+            archive_size_bytes=1024,
+            packages=self.candidate.packages,
+            candidate_fingerprint="8" * 64,
+        )
+        with (
+            patch("sys.platform", "darwin"),
+            patch("platform.machine", return_value="arm64"),
+            patch("platform.mac_ver", return_value=("15.0", ("", "", ""), "arm64")),
+            patch.object(SystemProfiler, "_metal_support", return_value=True),
+            patch(
+                "agent.inference.diffusers_offline_bundle_verifier.verify_diffusers_offline_bundle",
+                return_value=self.verified,
+            ),
+            patch.object(
+                DiffusersOfflineRuntimeCandidate,
+                "from_verified_bundle",
+                return_value=changed,
+            ),
+            self.assertRaisesRegex(
+                RuntimeV2InstallError,
+                "diffusers_offline_candidate_changed_before_install",
+            ),
+        ):
+            self.installer.install_diffusers_offline_bundle(
+                candidate=self.candidate,
+                archive_path=Path(self.temporary.name) / "bundle.zip",
+            )
+
+        self.assertFalse(self.runtime_root.exists())
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
