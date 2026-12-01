@@ -42,18 +42,33 @@ class DiffusersTrustDecisionTests(unittest.TestCase):
         }), encoding="utf-8")
         audit_digest = hashlib.sha256(audit_path.read_bytes()).hexdigest()
 
+        allowlist_path = root / "publishers.json"
+        allowlist_path.write_text(json.dumps({
+            "schema": "myagent.pypi-publisher-allowlist.v1",
+            "publishers": {"testpkg": "https://github.com/example/testpkg"},
+        }), encoding="utf-8")
+        allowlist_digest = hashlib.sha256(allowlist_path.read_bytes()).hexdigest()
         pypi_rows = [
-            {**row, "status": (
-                "provenance_absent" if row["project"] in {"torch", "accelerate", "safetensors"}
-                else "cryptographically_verified"
-            )}
+            {
+                **row,
+                "status": (
+                    "provenance_absent"
+                    if row["project"] in {"torch", "accelerate", "safetensors"}
+                    else "cryptographically_verified"
+                ),
+                **(
+                    {"expected_repository": "https://github.com/example/testpkg"}
+                    if row["project"] == "testpkg" else {}
+                ),
+            }
             for row in packages
         ]
         pypi_path = root / "pypi.json"
         pypi_path.write_text(json.dumps({
             "schema": "myagent.diffusers-pypi-provenance-audit.v1",
             "package_count": len(packages), "wheelhouse_archive_sha256": archive_digest,
-            "wheelhouse_audit_sha256": audit_digest, "packages": pypi_rows,
+            "wheelhouse_audit_sha256": audit_digest,
+            "publisher_allowlist_sha256": allowlist_digest, "packages": pypi_rows,
         }), encoding="utf-8")
         pypi_digest = hashlib.sha256(pypi_path.read_bytes()).hexdigest()
 
@@ -99,13 +114,13 @@ class DiffusersTrustDecisionTests(unittest.TestCase):
             "pypi_provenance_report_sha256": pypi_digest,
             "external_policy_sha256": policy_digest, "packages": external_rows,
         }), encoding="utf-8")
-        return archive_path, audit_path, pypi_path, external_path, policy_path
+        return archive_path, audit_path, pypi_path, external_path, policy_path, allowlist_path
 
     def test_digest_bound_decisions_keep_evidence_channels_separate(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            archive, audit, pypi, external, policy = self._fixture(root)
-            report = evaluate(archive, audit, pypi, external, policy, root / "decision.json")
+            archive, audit, pypi, external, policy, allowlist = self._fixture(root)
+            report = evaluate(archive, audit, pypi, external, policy, allowlist, root / "decision.json")
             decisions = {row["project"]: row["decision"] for row in report["packages"]}
             self.assertEqual(decisions["testpkg"], "pypi_provenance_verified")
             self.assertEqual(decisions["safetensors"], "external_attestation_verified")
@@ -116,6 +131,10 @@ class DiffusersTrustDecisionTests(unittest.TestCase):
             self.assertFalse(report["signed"])
             self.assertFalse(report["installable"])
             self.assertFalse(report["runtime_activation_eligible"])
+            self.assertEqual(
+                report["publisher_allowlist_sha256"],
+                hashlib.sha256(allowlist.read_bytes()).hexdigest(),
+            )
 
     def test_rejects_legacy_unbound_pypi_report(self):
         with tempfile.TemporaryDirectory() as directory:
