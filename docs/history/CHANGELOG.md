@@ -5157,3 +5157,12 @@ Recorded the developer-reported macOS command `flutter test test/services/webvie
 ## 2026-12-01 — ADR-080 CU-E startup Request snapshot identity fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Hardened `RequestStateManager.snapshot_requests` to reject invalid Request-store keys, unreadable embedded Request IDs and key/state identity mismatches before copying or returning a recovery candidate. Failures are isolated per candidate with metadata-only diagnostics; independent valid snapshots continue. Regression source covers all three rejection cases. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+## 2026-12-01 — CPC-001 Batch 4 exact assistant-node provenance hardening
+
+- Bound generated-image capture to the exact DOM completion-probe object and assistant node selected at capture start.
+- Revalidated Request ID, capture generation, probe identity, node identity and node connectivity during asynchronous byte retrieval and before capture completion; final metadata must prove these invariants before Desktop reads image chunks.
+- Required the selected assistant node to remain unchanged for the full DOM stability interval, preventing a replacement node with identical text/HTML from inheriting the prior node's completion proof.
+- Added Desktop negative metadata regressions and Backend cancellation-tombstone coverage for late image ingress.
+- Source commits: `5e7ca5853f902472281c82cc26423e1d2b5bb77d`, `156745fcdb98df8cfc57d4a4647b3ea7c928243d`, `01d30e723d140eec1817a390d8d0bfe2a95b8d33`, `e426d17b03db5afc7939325c435c71fae6f64ecd`.
+- Local validation after these changes is pending; Batch 4 remains PARTIAL and live WebView E2E remains deferred.
