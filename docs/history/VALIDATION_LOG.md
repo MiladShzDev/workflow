@@ -1,3 +1,22 @@
+## 2026-12-01 — ADR-080 CU-E live startup recovery snapshot isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+**Scope:** `RequestStateManager.recover_interrupted_requests`, its durable Computer Use completion-recovery helper, and `backend/tests/test_request_state_persistence.py`.
+
+**Implementation evidence:** The live Request deep copy preceding the interrupted-failure transition is now isolated per candidate. An ordinary copy exception leaves that Request unchanged and the sweep continues. The durable completion-recovery helper also catches its live snapshot-copy exception and returns without changing Request state, preventing an unreadable candidate from being downgraded to an interrupted failure.
+
+**Regression authored:**
+- `test_live_recovery_snapshot_failure_does_not_abort_independent_requests`
+- `test_live_completion_recovery_snapshot_failure_preserves_request_and_continues`
+
+Both cases arrange for initial enumeration copying to succeed and the subsequent live-state copy to fail, then verify preservation of the affected Request, continuation of an independent Request, and metadata-only diagnostics.
+
+**Validation:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation or E2E were executed. No PASS is claimed. CU-E remains PARTIAL.
+
+Source commit: `5a6e4569228c433d194b9699019bc4b4e2a5aa2b`.
+Regression commit: `01d827292599ef16cbc377544418055fe9b094eb`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E startup terminal reconciliation isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 **Scope:** `RequestStateManager.reconcile_terminal_requests` and its direct response-contract regression module.
