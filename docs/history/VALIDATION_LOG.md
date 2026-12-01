@@ -9,7 +9,7 @@
 
 **Commands:** None. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Worker task dispatch, Tool/Action execution, Computer Use operation, macOS/TCC or E2E validation was run, per explicit user instruction.
 
-**Evidence:** Source commits `1e1e00564a9bdc44737c1c0f8bfce8cbe6b29efb`, `f56185ec2ad0a1dc78895ac8ca029fa5ca25da47`, `95bc6df3282cb3613f709120abd9a1f9144ce627`, `8fe22f8751c14766c3631044da53cf0eecf97d6d`; regression commits `72d1478ae02892c52774b7e56483dfd083ff6d0a`, `01b1ecc3c7d76f4f7e24e62c40aeb9910ecac3a3`.
+**Evidence:** Source commits `1e1e00564a9bdc44737c1c0f8bfce8cbe6b29efb`, `f56185ec2ad0a1dc78895ac8ca029fa5ca25da47`, `95bc6df3282cb3613f709120abd9a1f9144ce627`, `8fe22f8751c14766c3631044da53cf0eecf97d6d`; regression commits `72d1478ae02892c52774b7e56483dfd083ff6d0a`, `01b1ecc3c7d76f4f7e24e62c40aeb9910ecac3a3`, `55a85df453031aa07ccc3869a598cab0b9beacf6`, `1e24758ce6e0cb92dd8607ad4f746288a85309ad`.
 
 **Status:** NOT RUN. No PASS is claimed. ADR-080 CU-E remains PARTIAL.
 
