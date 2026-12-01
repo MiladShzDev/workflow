@@ -100,6 +100,7 @@ class ExecutionEngineProviderRequestIdentityContractTests(
                 task="explain result",
                 request_id="request-002",
                 provider_name="provider_a",
+                semantic_intent=SimpleNamespace(requires_execution=True, operations=[]),
             )
 
         self.assertEqual(result["status"], "failed")
