@@ -1649,18 +1649,39 @@ class RequestStateManager:
         reconciled = 0
         for snapshot in self.snapshot_requests():
             request_id = snapshot.get("request_id")
-            if not isinstance(request_id, str) or not request_id:
+            if (
+                not isinstance(request_id, str)
+                or not request_id.strip()
+                or len(request_id) > 256
+                or any(ord(character) < 32 for character in request_id)
+            ):
                 continue
             with self._computer_use_admission_lock:
                 state = self.requests.get(request_id)
                 if (
                     not isinstance(state, dict)
+                    or state.get("request_id") != request_id
                     or state.get("status") != snapshot.get("status")
                     or state.get("computer_use_enabled") is not True
                     or state.get("status") not in self.TERMINAL_STATUSES
                 ):
+                    self._logger.error(
+                        "REQUEST_TERMINAL_RECONCILIATION_IDENTITY_OR_STATE_MISMATCH request_id=%s",
+                        request_id,
+                    )
                     continue
-                terminal_state = deepcopy(state)
+                try:
+                    terminal_state = deepcopy(state)
+                except Exception as exc:  # noqa: BLE001 - isolate startup reconciliation candidates.
+                    # Keep unreadable terminal Requests eligible for the bounded
+                    # in-process cleanup retry sweep; never block independent ones.
+                    self._terminal_cleanup_pending.add(request_id)
+                    self._logger.error(
+                        "REQUEST_TERMINAL_RECONCILIATION_SNAPSHOT_FAILED request_id=%s error_type=%s",
+                        request_id,
+                        type(exc).__name__,
+                    )
+                    continue
             # Reconcile the Request/Session pair only from a fresh terminal
             # state, with cross-store I/O outside the Request lock.
             self._notify_terminal(request_id, terminal_state)
