@@ -124,6 +124,80 @@ class RequestStateRecoveryTests(unittest.TestCase):
                 "Execution interrupted by process restart",
             )
 
+    def test_feedback_restart_recovery_requires_exact_builtin_claim_metadata(self):
+        class StringSubclass(str):
+            def __init__(self, value):
+                self.compared = False
+
+            def __eq__(self, other):
+                self.compared = True
+                raise AssertionError("untrusted recovery string comparison executed")
+
+            __hash__ = str.__hash__
+
+        class DictSubclass(dict):
+            def get(self, key, default=None):
+                raise AssertionError("untrusted recovery mapping accessed")
+
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+
+            def create_running(request_id):
+                manager.create(
+                    request_id,
+                    "provider-a",
+                    "Continue Computer Use",
+                    computer_use_enabled=True,
+                )
+                self.assertTrue(manager.update_status(request_id, "queued"))
+                self.assertTrue(manager.update_status(request_id, "running"))
+
+            create_running("valid-feedback-recovery")
+            manager.requests["valid-feedback-recovery"].update({
+                "computer_use_feedback_state": "queued",
+                "computer_use_feedback_operation_id": "a" * 32,
+                "computer_use_feedback_digest": "d" * 64,
+            })
+
+            create_running("malformed-feedback-recovery")
+            malformed_feedback_state = StringSubclass("queued")
+            manager.requests["malformed-feedback-recovery"].update({
+                "computer_use_feedback_state": malformed_feedback_state,
+                "computer_use_feedback_operation_id": "b" * 32,
+                "computer_use_feedback_digest": "e" * 64,
+            })
+
+            create_running("untrusted-status-recovery")
+            untrusted_status = StringSubclass("running")
+            manager.requests["untrusted-status-recovery"]["status"] = untrusted_status
+
+            create_running("untrusted-identity-recovery")
+            untrusted_request_id = StringSubclass("untrusted-identity-recovery")
+            manager.requests["untrusted-identity-recovery"]["request_id"] = untrusted_request_id
+
+            create_running("custom-mapping-recovery")
+            manager.requests["custom-mapping-recovery"] = DictSubclass(
+                manager.requests["custom-mapping-recovery"]
+            )
+
+            recovered = manager.recover_interrupted_requests()
+
+            self.assertEqual(recovered, 2)
+            self.assertEqual(
+                manager.get("valid-feedback-recovery")["response"]["reason"],
+                "computer_use_feedback_dispatch_interrupted",
+            )
+            self.assertEqual(
+                manager.get("malformed-feedback-recovery")["response"]["reason"],
+                "Execution interrupted by process restart",
+            )
+            self.assertEqual(str(manager.requests["untrusted-status-recovery"]["status"]), "running")
+            self.assertEqual(str(manager.requests["untrusted-identity-recovery"]["request_id"]), "untrusted-identity-recovery")
+            self.assertIsInstance(manager.requests["custom-mapping-recovery"], DictSubclass)
+            self.assertFalse(malformed_feedback_state.compared)
+            self.assertFalse(untrusted_status.compared)
+            self.assertFalse(untrusted_request_id.compared)
+
     def test_terminal_requests_are_unchanged_after_explicit_recovery(self):
         with tempfile.TemporaryDirectory() as directory:
             store = RequestStore(directory)
