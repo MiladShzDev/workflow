@@ -5105,6 +5105,6 @@ Added a transferred-bundle entry point to the existing managed Runtime installer
 - Hardened image capture admission to require a stable, request-correlated DOM completion probe, no visible Stop control, an enabled Send control, a connected fresh assistant node and a positive completion timestamp.
 - Bound the final media metadata to the exact probe Request ID and capture generation; Desktop rejects stale or incomplete DOM completion evidence before transferring image bytes.
 - Added focused negative regression cases for stale identity/generation, unstable response, active generation, disabled Send, detached response node and missing completion timestamp.
-- Source: `126bc9cd90dff72598240031e67e5ae01c8a595e`; tests: `61bda8a6e7bb5011857ce422255d066d2562dc9a`.
+- Source: `126bc9cd90dff72598240031e67e5ae01c8a595e`, `cda291fef6abb073bc651c6c1239d94556512cd8`; tests: `61bda8a6e7bb5011857ce422255d066d2562dc9a`, `7feb7dbe264fccdf351abe86b0311afd5c049394`.
 - Local retest is pending; live Provider UI compatibility remains deferred.
 
