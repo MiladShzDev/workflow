@@ -1,3 +1,13 @@
+
+## 2026-12-01 — ADR-080 CU-E exact feedback-ledger proof fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The central feedback-resume and startup recovery paths now require exact built-in list/dict ledger containers, exact event/payload shapes, and exact built-in strings for candidate Operation identity and event-specific status/decision/digest fields. Matching feedback projections must be exact built-in dictionaries; outcome values are type-checked before consent-branch comparison. Malformed ledgers/candidates fail closed without claim, terminalization, Worker registration or Provider continuation. Regression source covers custom list/event/payload/feedback containers and equality-raising feedback outcome values.
+
+Source commits: `1e1e00564a9bdc44737c1c0f8bfce8cbe6b29efb`, `f56185ec2ad0a1dc78895ac8ca029fa5ca25da47`, `95bc6df3282cb3613f709120abd9a1f9144ce627`, `8fe22f8751c14766c3631044da53cf0eecf97d6d`.
+Regression commits: `72d1478ae02892c52774b7e56483dfd083ff6d0a`, `01b1ecc3c7d76f4f7e24e62c40aeb9910ecac3a3`.
+No tests or static validation were run by explicit user instruction. CU-E remains PARTIAL.
+
+---
 ## 2026-12-01 — ADR-080 CU-E feedback-resume entry identity fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Hardened the central feedback-resume entry to require exact built-in string Request/Operation inputs. The initial stored Request ID/status and optional Operation-scope identifier are type-checked before equality. String-subclass inputs and malformed stored identity values fail closed before Session/event-ledger access or downstream mutation/admission. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
