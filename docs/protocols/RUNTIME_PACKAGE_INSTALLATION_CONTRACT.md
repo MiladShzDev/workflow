@@ -1,3 +1,9 @@
+## 2026-12-01 — Disposable Diffusers validator: per-stage subprocess isolation
+
+A macOS sandboxed subprocess exit of `-6` with an empty log is treated as an unresolved abort, not as evidence of a particular wheel failure. The validation CLI now runs a sandboxed Python/pip preflight before installation and invokes pip separately for each exact wheel. Failure diagnostics include the stage, wheel filename when applicable, executable and terminating signal, with bounded output. This improves fault localization while preserving `--no-index`, network denial, disposable-venv scope and the rule that no managed Runtime is activated. Local retest is pending; this diagnostic change does not establish package security or installability.
+
+---
+
 ## 2026-12-01 — CLI exception-boundary lint correction
 
 The outer CLI boundary intentionally catches unexpected exceptions to ensure diagnostics are sanitized and bounded rather than emitting raw tracebacks or local paths. A narrow BLE001 suppression with rationale documents this deliberate boundary; it does not widen catches inside validation logic. Local Ruff, compileall, diff-check and real wheelhouse validation remain pending.
