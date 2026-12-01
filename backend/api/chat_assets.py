@@ -30,12 +30,16 @@ def _manager(request: Request) -> ChatAssetManager:
         from core.agent_container import container
         container.chat_asset_manager = manager
         return manager
+    from core.agent_container import container
     with _MANAGER_INIT_LOCK:
         manager = getattr(request.app.state, "chat_asset_manager", None)
         if isinstance(manager, ChatAssetManager):
-            from core.agent_container import container
             container.chat_asset_manager = manager
             return manager
+        shared_manager = getattr(container, "chat_asset_manager", None)
+        if isinstance(shared_manager, ChatAssetManager):
+            request.app.state.chat_asset_manager = shared_manager
+            return shared_manager
         try:
             storage = ManagedInferenceStorage.from_environment()
         except ManagedInferenceStorageError as exc:
