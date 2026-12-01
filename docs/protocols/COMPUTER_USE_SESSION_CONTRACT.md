@@ -1,3 +1,11 @@
+### CU-E clarification — startup recovery validates Request/Session ownership before ledger access (2026-12-01)
+
+During startup recovery, TaskRunner MUST validate the immutable Request/Session binding returned by SessionStore.find_by_request before reading that Session's event ledger or selecting a feedback Operation ID. A mismatch or ordinary validation exception MUST reject only that Request, log only Request ID and exception type, skip list_events and central resume, and continue scanning later Requests. This early recovery check does not replace the central resume path's independent binding, digest and lifecycle validation.
+
+Regression source: backend/tests/test_task_runner_computer_use_feedback_recovery.py. Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ### CU-E clarification — terminal Session guard read failures fail closed (2026-12-01)
 
 When TaskRunner re-reads the owning Session inside the Request-locked terminalization guard, every ordinary storage/adapter Exception MUST be normalized to a rejected terminalization. The guard MUST log only Request ID and exception type and MUST NOT release the Operation scope or persist Request terminalization when the exact live Session cannot be revalidated. Process-control BaseExceptions are not normalized.
