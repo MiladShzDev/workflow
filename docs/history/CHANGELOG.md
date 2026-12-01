@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E Session revision compare-and-claim fence
+
+- Added a lock-held Session re-read and revision/lifecycle comparison between durable feedback validation and Request feedback claim admission.
+- Operation-scope release and feedback claim persistence now occur within the same Request admission-lock callback that excludes concurrent Session transitions and Request cancellation.
+- Added regression source for a Session revision/status change in the validation-to-claim window.
+- Validation: NOT RUN by explicit request; no PASS claimed. CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E complete feedback event-ledger validation
 
 - Central feedback resume now validates the entire durable event ledger before selecting a matching feedback event.
