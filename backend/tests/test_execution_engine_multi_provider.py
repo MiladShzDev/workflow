@@ -1,5 +1,6 @@
 import unittest
 from dataclasses import dataclass
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 from agent.actions.models import ActionExecutionResult, ActionResult
@@ -121,7 +122,7 @@ class ExecutionEngineMultiProviderTests(unittest.IsolatedAsyncioTestCase):
         engine, context = self._engine()
         bridge_result = {"success": True, "provider": "other-provider", "request_id": "single-002", "result": "candidate", "actions": []}
         with patch.object(engine.bridge, "execute", new=AsyncMock(return_value=bridge_result)):
-            result = await engine.execute(project_id="project", capability="research", task="explain result", request_id="single-002", provider_name="provider_a")
+            result = await engine.execute(project_id="project", capability="research", task="explain result", request_id="single-002", provider_name="provider_a", semantic_intent=SimpleNamespace(requires_execution=True, operations=[]))
         self.assertEqual(result["status"], "failed")
         self.assertEqual(result["execution"]["reason"], "Provider identity mismatch")
         engine.orchestrator.execute.assert_not_called()
