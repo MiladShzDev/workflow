@@ -4805,7 +4805,7 @@ Source: ae512d41170e4fda5f6d305692577a625814873f, 5fc9a661ac6bf41d97987b191011f9
 ## 2026-12-01 — ADR-080 CU-E interrupted Task Session-admission recovery
 
 - Startup recovery now terminalizes a `created` Request only when its complete persisted identity proves it is a Task-level Computer Use admission.
-- The live Request and Task-level binding are revalidated under the admission lock before writing `failed`.
+- The live Request ID and Task-level binding are revalidated under the admission lock before writing `failed` (source commits `5073eaf` and `fb0e09f`).
 - The stable reason is `computer_use_session_admission_interrupted`; the existing terminal callback reconciles a matching durable Session without replaying work or erasing an active Operation fence.
 - Ordinary Requests and local-chat registrations without Task-level binding are not affected.
 - Added two regression cases; no tests or static validation were run by explicit user instruction.
