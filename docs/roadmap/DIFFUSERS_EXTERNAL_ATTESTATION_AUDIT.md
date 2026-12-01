@@ -1,6 +1,6 @@
 # Diffusers External Attestation Audit Design
 
-**Status:** DESIGN DEFINED; implementation and validation NOT RUN  
+**Status:** P0 VERIFIER SOURCE + REGRESSION COMMITTED; LOCAL P0 EXECUTION AND VALIDATION PENDING  
 **Scope:** The 20 distributions marked `provenance_absent` in the developer-generated `provenance-audit-retry3.json` for the 49-wheel macOS arm64 / CPython 3.14.6 wheelhouse.  
 **Priority order:** `torch==2.15.0`, `accelerate==1.16.0`, `safetensors==0.8.0`, then the remaining 17 packages.
 
@@ -224,3 +224,47 @@ No external attestation has been verified by this design document. P0 repositori
 - GitHub attestation verification guidance: https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/using-artifact-attestations-to-establish-provenance
 - GitHub attestation REST API: https://docs.github.com/en/rest/orgs/attestations
 - Sigstore Python verification: https://sigstore.github.io/sigstore-python/verify/
+
+
+## 13. P0 verifier implementation checkpoint (SOURCE + REGRESSION COMMITTED; LOCAL EXECUTION PENDING)
+
+Added `backend/scripts/audit_diffusers_external_attestations.py`, its focused test module, and the P0 policy at `backend/config/diffusers-p0-external-attestation-policy.json`.
+
+The verifier:
+- Requires all three exact P0 distributions and exact versions, plus `provenance_absent` in the input PEP 740 report.
+- Revalidates the complete wheelhouse archive inventory, exact local wheel size/SHA-256 and exact PyPI release-file URL/hash/yanked state before invoking GitHub CLI.
+- Copies only the exact wheel bytes to a private temporary file; it never installs, imports, or executes wheel content.
+- Invokes the pinned GitHub CLI `gh attestation verify` with repository, signer repository, SLSA v1 predicate and exact release ref. Safetensors additionally requires the exact signer workflow.
+- Classifies a repository-only positive result as `manual_review_required`; it cannot become a cryptographic PASS without an exact workflow identity.
+- Distinguishes absent attestations, identity mismatch, unavailable verifier, PyPI mismatch and local digest mismatch.
+- Writes a separate `myagent.diffusers-external-attestation-audit.v1` report. The output always keeps `publisher_identity_verified=false`, `signed=false`, and `installable=false`.
+
+### P0 policy evidence
+
+- `safetensors==0.8.0`: the canonical GitHub repository is `safetensors/safetensors`. Its public Attestations page lists two SLSA v1 provenance entries for the v0.8.0 Python release, each with 17 subjects, signed by `python-release.yml@refs/tags/v0.8.0`. The policy therefore constrains repository, signer workflow, predicate and source ref. The PyPI macOS arm64 wheel is `safetensors-0.8.0-cp310-abi3-macosx_11_0_arm64.whl`, SHA-256 `c80201d22cbf405b80647a60ada77bba06c8fba2da2743ba1e89cdcc39a81f25`, size 484562 bytes. This is strong discovery evidence, but the exact local wheel still must pass `gh attestation verify`; the public page's 17-subject summary alone is not treated as exact digest verification.
+- `accelerate==1.16.0`: PyPI records a Twine upload and no Trusted Publishing/provenance. The release checklist in the versioned source uses manual `make target=pypi upload_release`; the candidate repository is discovery-only because an exact artifact-attestation workflow has not been independently established.
+- `torch==2.15.0`: PyPI marks the CPython 3.14 macOS arm64 wheel without provenance. The source tag has macOS build and binary-upload workflows, but the exact release signer workflow for the PyPI wheel has not been established. The repository mapping remains discovery-only.
+
+The policy pins GitHub CLI **2.106.0** and records the runtime version. A different CLI version is rejected as verifier-unavailable; do not silently change the pin.
+
+### Developer-local P0 execution
+
+Run from `backend/` after installing the pinned GitHub CLI and authenticating it for public repository access:
+
+```bash
+gh --version
+gh auth status
+
+python scripts/audit_diffusers_external_attestations.py \
+  --archive artifacts/diffusers-macos-arm64-cp314-build1/diffusers-macos-arm64-cp314-wheelhouse.zip \
+  --wheelhouse-audit artifacts/diffusers-macos-arm64-cp314-build1/wheelhouse-audit.json \
+  --pypi-provenance-report artifacts/diffusers-macos-arm64-cp314-build1/provenance-audit-retry3.json \
+  --policy config/diffusers-p0-external-attestation-policy.json \
+  --output artifacts/diffusers-macos-arm64-cp314-build1/external-attestation-p0.json
+```
+
+The command returns 0 only when all three P0 wheels pass the exact workflow-bound verification. A nonzero result is an audit outcome, not a reason to bypass policy. Preserve the JSON report and send it for review.
+
+**Execution boundary:** the developer's 186 MB wheelhouse ZIP and local PEP 740 report were not attached to this repository-edit session. The P0 CLI audit has therefore NOT been run against the actual local wheels. Tests, Ruff, compileall and `git diff --check` were also NOT RUN in this session. No external attestation PASS, publisher identity verification, signing or installability is claimed.
+
+References: GitHub CLI verifier manual https://cli.github.com/manual/gh_attestation_verify ; Safetensors release process https://github.com/safetensors/safetensors/blob/v0.8.0/RELEASE.md ; Safetensors attestation listing https://github.com/safetensors/safetensors/attestations ; Accelerate release instructions https://github.com/huggingface/accelerate/blob/v1.16.0/setup.py ; PyPI release pages https://pypi.org/project/torch/2.15.0/ https://pypi.org/project/accelerate/1.16.0/ https://pypi.org/project/safetensors/0.8.0/ .
