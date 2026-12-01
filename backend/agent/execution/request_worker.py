@@ -486,11 +486,16 @@ class RequestWorker:
         if type(already_queued) is not bool:
             return False
         if already_queued:
+            # CU-E durable claims use exact built-in identifiers. Reject string
+            # subclasses before dictionary lookup or any claim comparison.
             if (
-                not isinstance(computer_use_feedback_operation_id, str)
+                type(request_id) is not str
+                or not request_id.strip()
+                or len(request_id) > 256
+                or type(computer_use_feedback_operation_id) is not str
                 or len(computer_use_feedback_operation_id) != 32
                 or any(char not in "0123456789abcdef" for char in computer_use_feedback_operation_id)
-                or not isinstance(computer_use_feedback_digest, str)
+                or type(computer_use_feedback_digest) is not str
                 or len(computer_use_feedback_digest) != 64
                 or any(char not in "0123456789abcdef" for char in computer_use_feedback_digest)
             ):
