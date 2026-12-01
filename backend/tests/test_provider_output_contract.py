@@ -99,7 +99,7 @@ class ProviderOutputContractTests(unittest.TestCase):
     def test_csv_contract_accepts_rectangular_csv_and_strips_bom_and_fence(self):
         contract = ProviderOutputContract(format="csv")
         self.assertEqual(
-            contract.normalize_and_validate("\ufeff\u0060\u0060\u0060csv\nname,score\nAda,10\n\u0060\u0060\u0060"),
+            contract.normalize_and_validate("\u0060\u0060\u0060csv\n\ufeffname,score\nAda,10\n\u0060\u0060\u0060"),
             "name,score\nAda,10",
         )
 
