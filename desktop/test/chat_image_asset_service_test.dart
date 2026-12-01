@@ -173,6 +173,32 @@ void main() {
     expect(ids, [assetId]);
   });
 
+  test('cleans an unacknowledged capture generation through authenticated ingress', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(
+        request.url.path,
+        '/api/v1/chat-assets/provider-output/cleanup',
+      );
+      expect(jsonDecode(request.body), {
+        'provider_id': 'chatgpt',
+        'request_id': requestId,
+        'capture_generation': 11,
+      });
+      return http.Response(
+        jsonEncode({'success': true, 'cleared_count': 1}),
+        200,
+        headers: {'content-type': 'application/json'},
+      );
+    });
+    await ChatImageAssetService.clearProviderOutput(
+      providerId: 'chatgpt',
+      requestId: requestId,
+      captureGeneration: 11,
+      client: client,
+    );
+  });
+
   test('rejects Providers without a fixed image-generation profile before upload', () async {
     for (final provider in const ['claude', 'grok']) {
       await expectLater(
