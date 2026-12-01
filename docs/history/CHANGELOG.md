@@ -1,3 +1,12 @@
+## 2026-12-01 — ADR-080 CU-E remove upstream pre-release before feedback claim
+
+- Removed the ApprovalDecided(rejected) API route's independent Request Operation-scope release; TaskRunner now owns the combined scope-release + feedback-claim save.
+- Updated OperationTerminalVerificationUseCase to retain the Request scope when the live parent Request has a matching durable OperationVerified/Reconciled feedback event and idle feedback Session, deferring release to TaskRunner.
+- Terminal/non-resumable Operation cleanup remains on the existing release path.
+- Source commits: 1cda45413de5bc94aaa3425db45d3eca1d8f13f3, d22bdbea5c802553b14145124d30bc4b4025395b.
+- Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E atomic Operation-scope release and feedback claim
 
 - Added `RequestStateManager.release_operation_scope_and_prepare_computer_use_feedback()` as a single-save transition for the exact Operation scope and digest-bound feedback claim.
