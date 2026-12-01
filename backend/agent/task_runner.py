@@ -450,15 +450,31 @@ class TaskRunner:
                 "request_terminalized": True,
             }
 
-        original_task = state.get("prompt")
+        try:
+            # Build the complete Provider-facing projection before the durable
+            # claim. Dict-shaped snapshots can still raise from custom field or
+            # iteration accessors while the prompt and canonical JSON are read.
+            original_task = state.get("prompt")
+            feedback_outcome = feedback.get("outcome")
+            feedback_json = json.dumps(
+                feedback, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+            )
+            feedback_size = len(feedback_json.encode("utf-8"))
+        except (TypeError, ValueError):
+            return {"success": False, "status": "resolved_feedback_invalid"}
+        except Exception as exc:  # noqa: BLE001 - isolate unreadable continuation projection.
+            self._logger.error(
+                "COMPUTER_USE_FEEDBACK_PROJECTION_BUILD_FAILED request_id=%s error_type=%s",
+                request_id,
+                type(exc).__name__,
+            )
+            return {"success": False, "status": "resolved_feedback_unavailable"}
+
         if not isinstance(original_task, str) or not original_task.strip():
             return {"success": False, "status": "original_task_unavailable"}
-        feedback_json = json.dumps(
-            feedback, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
-        )
-        if len(feedback_json.encode("utf-8")) > 32768:
+        if feedback_size > 32768:
             return {"success": False, "status": "feedback_payload_too_large"}
-        if feedback.get("outcome") == "approval_rejected":
+        if feedback_outcome == "approval_rejected":
             feedback_instruction = (
                 "The user explicitly rejected the previous Operation proposal. This is a "
                 "consent decision, not an execution failure and not evidence that the proposed "
