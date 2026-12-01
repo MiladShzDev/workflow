@@ -5138,5 +5138,5 @@ Source: `4085cecae5e85e3d3b9f45655c4ffc9330b820d4`; tests: `33bef7113b8de6234632
 - Added selector-profile regression coverage for all five Providers and short/canonical IDs.
 - Local validation is pending; public selector references do not replace live authenticated WebView checks.
 
-Source: `d4289a605eee98461366c603e85a64b4134acc59`; deduplication: `af6c69b7696c485509a96fa830f8752bfadd237b`; non-target compatibility: `7f748421b10536a18bc564e5a272b0fb65515106`; tests: `17ab225f6460c314ca7fd2547917d79070e0974f`; protocol: `b70b5daf580c98ecf50df4842c074a4c0fc6915c`, `1cc1c418148acd71b0e65b75137252ccac347563`.
+Source: `d4289a605eee98461366c603e85a64b4134acc59` (initial selector-scoped snapshot); deduplication: `af6c69b7696c485509a96fa830f8752bfadd237b` (assistant-root deduplication); non-target compatibility: `7f748421b10536a18bc564e5a272b0fb65515106`; Copilot whole-turn extraction: `0adec4349e06504004f335c1f2de6c17d6515ec3`; tests: `17ab225f6460c314ca7fd2547917d79070e0974f`; Copilot whole-turn regression: `2b1e9b328301c475b8a511dff823a38af1c76bfc`; protocol: `b70b5daf580c98ecf50df4842c074a4c0fc6915c`, `1cc1c418148acd71b0e65b75137252ccac347563`.
 
