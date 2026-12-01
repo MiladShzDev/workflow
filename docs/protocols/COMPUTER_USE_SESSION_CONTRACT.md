@@ -1,3 +1,8 @@
+### CU-E clarification — validate the complete feedback event ledger before selection
+
+The central feedback-resume path MUST validate the entire durable event-ledger result as a list of event objects before scanning for an Operation feedback event. A malformed entry anywhere in the ledger MUST reject the whole ledger with feedback_event_ledger_unavailable, even when a later valid matching event exists. No Operation-scope release, Request terminalization, feedback claim or Provider continuation may occur from a partially inspected ledger. Validation NOT RUN by explicit request.
+
+---
 ### CU-E clarification — Worker admission exceptions after task registration
 
 For a pre-queued feedback continuation, the RequestWorker admission callback is the local queue-acceptance boundary. If the callback has already created and registered the asyncio Task, a subsequent exception from the admission wrapper MUST NOT be converted into an explicit submission refusal. RequestWorker MUST preserve the registered Task, MUST NOT close its coroutine or terminalize the Request as a submission failure, and MUST report the submission as accepted. The durable feedback claim remains in force and MUST NOT be cleared or replayed. An exception before Task creation may still be treated as a known refusal. This preserves the at-most-once contract when the local queue-acceptance outcome is otherwise ambiguous.
