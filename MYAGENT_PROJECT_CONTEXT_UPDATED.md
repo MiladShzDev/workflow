@@ -1,3 +1,9 @@
+## 2026-12-01 — Diffusers External Attestation Audit (DESIGN ONLY)
+
+A separate external-attestation audit is designed for the 20 wheelhouse distributions with no PyPI PEP 740 provenance. P0: torch 2.15.0, accelerate 1.16.0, safetensors 0.8.0. The design binds upstream GitHub Artifact Attestations/Sigstore evidence to exact local wheel SHA-256 and a separately reviewed repository/workflow identity; PyPI and external evidence remain separate channels. No implementation, live verification, install, signing, publisher identity promotion or installability claim has been made. Read `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md`, `docs/00_PROJECT_CONTEXT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E mandatory Session guard at Worker admission (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 RequestWorker now requires a read-only exact Session guard for pre-queued Computer Use feedback submissions. The guard executes under the Request admission/cancellation lock before Task registration and checks Session revision/lifecycle, Request binding and deadlines. Missing, false or exceptional guards create no Task; TaskRunner preserves the durable claim and fails the Request closed. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL. See docs/00_PROJECT_CONTEXT.md, ADR-080, docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/history/VALIDATION_LOG.md.
