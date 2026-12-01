@@ -110,12 +110,12 @@ class DiffusersOfflineInstallValidationTests(unittest.TestCase):
                 DiffusersOfflineInstallValidationError,
                 "wheelhouse_archive_digest_mismatch",
             ):
-                    validator.validate(
-                        archive_path=archive,
-                        audit_path=audit,
-                        output_path=root / "report.json",
-                        acknowledge_unreviewed_wheel_execution=True,
-                    )
+                validator.validate(
+                    archive_path=archive,
+                    audit_path=audit,
+                    output_path=root / "report.json",
+                    acknowledge_unreviewed_wheel_execution=True,
+                )
 
     def test_extracts_only_exact_members_and_rechecks_wheel_digests(self):
         with tempfile.TemporaryDirectory() as temporary:
