@@ -102,7 +102,7 @@ No local test or compile PASS is claimed until the developer reports the actual 
 
 The authenticated `POST /api/v1/chat-assets/provider-output` route is separate from the ordinary `/transient` user-input endpoint. It accepts exactly:
 
-- `provider_id`: one of `chatgpt`, `claude`, `gemini`, `copilot`, `perplexity` (mapped to the five code-owned `*_web` profiles);
+- `provider_id`: one of the five mapped WebView IDs (`chatgpt`, `claude`, `gemini`, `copilot`, `perplexity`); Backend additionally requires the corresponding fixed `*_web` profile to declare `image_generation` (currently ChatGPT, Gemini, Copilot and Perplexity; Claude is excluded);
 - `request_id`: the active Backend Request ID;
 - `capture_generation`: a positive integer from the Desktop WebView capture;
 - `generated_media`: one to four entries containing only `media_type` and `image_base64`.
