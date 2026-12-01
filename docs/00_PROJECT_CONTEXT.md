@@ -1,3 +1,9 @@
+## 2026-12-01 — CPC-001 Batch 4 stable DOM completion provenance gate (SOURCE + REGRESSION; LOCAL RETEST PENDING)
+
+Desktop generated-image capture now requires a stable request-correlated DOM completion probe, hidden Stop control, enabled Send control, connected fresh assistant node and positive completion timestamp. Final capture metadata is bound to the probe Request ID and generation and is rejected if any completion fact is stale or incomplete. Source: `126bc9cd90dff72598240031e67e5ae01c8a595e`; regression: `61bda8a6e7bb5011857ce422255d066d2562dc9a`. Documentation: CPC-001 and ADR-127. Local focused retest is pending; live Provider UI validation remains deferred. Batch 4 remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E fail closed on unreadable durable feedback event entries (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 The central feedback-resume path now treats ordinary event/payload field-access exceptions as an unavailable durable feedback ledger. It returns `feedback_event_ledger_unavailable` with metadata-only diagnostics before feedback validation or downstream side effects. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
