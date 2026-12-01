@@ -1,3 +1,13 @@
+## 2026-12-01 — Provider strict output-format enforcement (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The shared output-only Provider prompt now attaches a deterministic local format contract for explicit JSON-only and Python-source requests. ProviderBridge validates the final untrusted response before returning it: JSON must parse as one complete JSON value; Python must parse as valid source; one outer matching Markdown fence may be removed. Surrounding prose and malformed output fail closed with `provider_output_contract_violation`. Ambiguous requests remain text; image artifacts continue through the separate ADR-127 media-ingress path. Other requested formats remain prompt-enforced only and are not claimed to have syntax-level validation.
+
+Implementation: `backend/agent/execution/provider_output_contract.py`, `backend/agent/execution/provider_bridge.py`. Regression source: `backend/tests/test_provider_output_contract.py`.
+
+Validation: NOT RUN by explicit user instruction. No PASS is claimed. See `docs/protocols/PROVIDER_CONTRACT.md`, ADR-126 amendment in `docs/03_ARCHITECTURE_DECISIONS.md`, and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E startup recovery owner-binding fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner startup recovery now validates the immutable Request/Session identity before reading the Session event ledger. A mismatch or ordinary validation exception rejects only the current Request, logs metadata only, and performs no ledger read or feedback resume. The central resume path continues to independently validate ownership and feedback evidence. Regression source covers a mismatched Request ID and asserts no ledger access or resume.
