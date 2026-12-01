@@ -1,3 +1,8 @@
+## 2026-12-01 — ADR-080 CU-E metadata-only feedback API diagnostics (SOURCE COMMITTED; VALIDATION NOT RUN)
+
+The approval-rejection and terminal Operation feedback API wrappers no longer re-emit ambiguous TaskRunner submission exceptions with traceback/exception text. Both now log only Request ID, Operation ID and exception type. Source commit: 03886aa44a11a64d02a4d6d98eec3bfe89d69cff. Tests/static validation NOT RUN by explicit request.
+---
+
 ## 2026-12-01 — ADR-080 CU-E preserve Operation scope until atomic feedback claim (SOURCE COMMITTED; VALIDATION NOT RUN)
 
 Removed two upstream pre-release paths that bypassed the atomic TaskRunner feedback admission transition. The ApprovalDecided(rejected) API route no longer releases the Request Operation scope before calling TaskRunner. OperationTerminalVerificationUseCase now defers scope release only when the live parent Request has a matching durable feedback event in an idle feedback Session; terminal/non-resumable paths retain cleanup. This closes the crash window between scope release and digest-bound claim persistence for both rejection and verified Operation outcomes.
