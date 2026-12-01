@@ -1,3 +1,20 @@
+## ADR-080 amendment — fail closed on startup feedback snapshot enumeration failure (2026-12-01)
+
+**Decision:** `TaskRunner.recover_pending_computer_use_feedback` MUST isolate the initial `RequestStateManager.snapshot_requests(status="awaiting_computer_use")` call from the candidate loop. If enumeration raises an ordinary Exception, the scanner MUST emit a stable metadata-only diagnostic with `request_id=unavailable` and exception type, increment the aggregate rejected count once, and return the normal recovery result shape without reading Session state, validating feedback, releasing Request scope, claiming feedback, registering Worker work or submitting Provider continuation. Process-control BaseExceptions are not normalized.
+
+**Context:** Per-candidate Session, event-ledger and resume failures were already isolated, and RequestStateManager independently isolates malformed candidate copies. However, the scanner invoked snapshot enumeration outside any exception boundary; a failure acquiring the Request lock or enumerating the store escaped the recovery API entirely.
+
+**Rationale:** A global enumeration failure has no trustworthy candidate identity and cannot safely be retried per Request in this pass. Returning a bounded aggregate failure preserves the API contract and guarantees no downstream side effects without pretending any candidate was scanned.
+
+**Consequences:** The scanner reports one rejected aggregate unit (`scanned=0`) and stops this pass. It does not infer that individual Requests are invalid or terminal, and does not authorize replay.
+
+**Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `11a60204ee48542f00a6707710e41e9578b0d920`.
+Regression commit: `44d38b6a93a2f59a4aa84c398537eb073249e4b3`.
+
+---
+
 ## ADR-080 amendment — isolate live startup Request recovery snapshots (2026-12-01)
 
 **Decision:** During `RequestStateManager.recover_interrupted_requests`, the live Request state MUST be deep-copied under the admission/cancellation lock inside a per-candidate ordinary-Exception boundary before constructing an interrupted-failure transition. A copy failure MUST leave that Request unchanged, emit metadata-only diagnostics containing the bounded Request ID and exception type, and continue with independent candidates. The durable Computer Use completion-recovery path MUST apply the same isolation: if its live Request snapshot cannot be copied, it MUST preserve the Request and return an indeterminate/non-recovered result rather than downgrade it to an interrupted failure. Process-control BaseExceptions are not normalized.
