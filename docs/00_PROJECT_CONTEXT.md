@@ -1,3 +1,9 @@
+## 2026-12-01 — Diffusers validator import-order correction (RETEST PENDING)
+
+Corrected the single Ruff I001 import-order finding in the offline-validator test module. Developer reported 11 focused tests passing; Ruff, compileall and diff-check must be rerun on the corrected commit. Real wheelhouse validation remains pending; no installation or Runtime activation is confirmed.
+
+---
+
 ## 2026-12-01 — Diffusers offline validator: SIGABRT isolation (RETEST PENDING)
 
 The developer's macOS run returned `-6` with no subprocess output. The validator now performs a sandboxed Python/pip preflight and installs wheels one at a time, reporting the exact stage and wheel filename plus signal identity. Local focused validation and the real wheelhouse retry are pending. No offline-install, MPS, CogVideoX, video-export or Runtime activation PASS is claimed. See `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`, `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
