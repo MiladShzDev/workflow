@@ -1,3 +1,19 @@
+## ADR-126 — Fixed cloud WebView capability profiles and output-only Provider requests (2026-11-30)
+
+**Decision:** The five bundled cloud WebView Providers (chatgpt_web, claude_web, gemini_web, copilot_web, perplexity_web) MUST use code-owned, reviewed Capability Profiles. Request admission MUST NOT ask a cloud Provider to classify the user's request as CHAT, QUESTION, TASK, PROJECT, or another internal category, nor request confidence scores or semantic operation graphs. All ordinary Provider requests MUST use one output-only prompt contract that preserves the original user request and instructs the Provider to return only the requested content/artifact in the user's requested format.
+
+**Context:** The former Provider-first admission flow spent a Provider turn asking it to classify a request, then made a second turn for the actual answer. It also exposed internal conversation labels and added latency without value because the cloud WebView Providers are a fixed application catalogue. Capability specialization is likewise a known product-level property and should not be rediscovered by asking each Provider at runtime.
+
+**Rationale:** Keep provider specialization deterministic and reviewable in source. Keep request routing and local action admission inside MYAGENT. A Provider is a response generator, not the authority for deciding MYAGENT's request lifecycle. One shared output contract produces code-only, JSON-only, translation-only, document-only or media-only output when explicitly requested, while allowing explanations when explanations are the requested deliverable.
+
+**Consequences:** CapabilityProfileService.profile_for() serves static profiles for the five built-in cloud WebView IDs; these are service-level declarations and do not imply account/plan availability or verified WebView execution. Generic requests pass through the local request gate and use the normal response-generation path. Explicit mission: / project: prefixes remain a local compatibility contract. Provider output remains untrusted and any Workspace mutation still requires the existing ActionProtocol → ActionValidator → ActionExecutor path. The current WebView response bridge remains text-oriented; image-generation prompting does not by itself establish binary/media extraction or rendering, which requires a separate typed media transport and E2E acceptance.
+
+**Supersedes:** ADR-050's Provider-first semantic classification requirement for generic natural-language requests. ADR-050 remains historical context only; its two-stage classifier/answer interaction is retired.
+
+**Status:** Source and regression changes committed directly to main. Backend tests, Ruff, formatting, compileall and live WebView/media E2E have NOT been run in this environment. No validation PASS is claimed.
+
+---
+
 ## ADR-080 amendment — terminal Session cleanup consumes revalidated Request snapshots (2026-12-01)
 
 **Decision:** RequestStateManager.retry_terminal_cleanup() and reconcile_terminal_requests() MUST read terminal Request state under the admission/cancellation lock and pass an isolated deep copy to terminal cleanup. Startup reconciliation MUST enumerate from a lock-consistent snapshot, then re-read the live Request under the lock and confirm it is still the same eligible terminal Computer Use Request before invoking the callback. Session-store/cross-store cleanup callbacks MUST remain outside the Request lock.
