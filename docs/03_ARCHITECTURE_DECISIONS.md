@@ -1,3 +1,14 @@
+## ADR-080 amendment — bind startup-recovered Session before event-ledger inspection (2026-12-01)
+
+**Decision:** Startup feedback recovery MUST call the immutable Request/Session binding validator before using the recovered Session ID to read its event ledger. A mismatch or ordinary validator exception rejects only that Request, emits metadata-only diagnostics, and performs no ledger read or resume attempt.
+
+**Context:** The recovery scanner previously used the Session returned by `find_by_request` to read events and select an Operation ID before the central resume method independently validated ownership. The later validation prevented unauthorized claim/dispatch, but the early scan still inspected a ledger before establishing its owner binding.
+
+**Consequences:** Recovery now fails closed at the earliest durable-read boundary and continues with subsequent Requests. The central resume path retains its independent validation; this is defense in depth, not a replacement or a cross-store transaction.
+
+**Status:** Source and regression code committed; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+---
+
 ## ADR-080 amendment — normalize terminal feedback Session guard read failures (2026-12-01)
 
 **Decision:** The Session re-read performed by the Request-locked feedback terminalization guard MUST catch every ordinary `Exception`. On failure it MUST emit metadata-only diagnostics (Request ID and exception type), return a rejected guard result, and leave the Request/Operation state unchanged.
