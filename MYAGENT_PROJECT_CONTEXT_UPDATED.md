@@ -24,7 +24,7 @@ A dedicated local review API accepts the selected archive path and detached dige
 
 Source anchors: store 72cf2d7567e63ad624bae4aec0ed013238e99f41; Consent workflow b59008118e56ecf6d7e7e613e2a37b4cab834ac1; provider 12cb3f51cc1ee56531bce01ae62440118b5ff9b6; API 8f61a552d90ef5a8361f12b777596442b67f9977. Regression anchors: store 1bdd38941ced058a9e5e1a8e340952030ab59c0d; workflow f3bd29b44893462d0ab34bb5e43b4d7fcd968c8e; provider 861cb18c6e033a1a3f7a0b03f6e19453578e08ae; API f899c12e39b40238d2aa1bb05e9b6a29ddac34ca.
 
-See the Diffusers offline implementation plan, offline bundle contract, Runtime package installation contract, Runtime install Consent API contract and Validation Log.
+Architecture decision: docs/architecture/ADR-128-diffusers-offline-bundle-consent.md (indexed in docs/03_ARCHITECTURE_DECISIONS.md). See also the Diffusers offline implementation plan, offline bundle contract, Runtime package installation contract, Runtime install Consent API contract and Validation Log.
 ## 2026-12-01 — ADR-080 CU-E feedback-resume entry identity fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 The central feedback-resume API now rejects string-subclass Request/Operation identifiers and type-checks the initial stored Request ID, lifecycle status and optional Operation-scope ID before equality. Malformed identities fail closed before Session/ledger reads or claim/Worker/Provider work. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
