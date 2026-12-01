@@ -254,7 +254,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             result,
             {"success": False, "status": "feedback_event_ledger_unavailable"},
         )
-        output = "\\n".join(captured.output)
+        output = "\n".join(captured.output)
         self.assertIn("COMPUTER_USE_FEEDBACK_EVENT_LEDGER_INVALID", output)
         self.assertNotIn("private event ledger field detail", output)
         self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
@@ -289,7 +289,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             result,
             {"success": False, "status": "feedback_event_ledger_unavailable"},
         )
-        output = "\\n".join(captured.output)
+        output = "\n".join(captured.output)
         self.assertIn("COMPUTER_USE_FEEDBACK_EVENT_LEDGER_INVALID", output)
         self.assertNotIn("private feedback payload access detail", output)
         self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
@@ -472,8 +472,8 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result, {
             "success": False, "status": "feedback_event_ledger_unavailable",
         })
-        self.assertIn("COMPUTER_USE_FEEDBACK_EVENT_LEDGER_INVALID", "\\n".join(captured.output))
-        self.assertNotIn("private event ledger iterator detail", "\\n".join(captured.output))
+        self.assertIn("COMPUTER_USE_FEEDBACK_EVENT_LEDGER_INVALID", "\n".join(captured.output))
+        self.assertNotIn("private event ledger iterator detail", "\n".join(captured.output))
         self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
@@ -538,7 +538,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result, {
             "success": False, "status": "feedback_event_ledger_unavailable",
         })
-        output = "\\n".join(captured.output)
+        output = "\n".join(captured.output)
         self.assertIn("COMPUTER_USE_FEEDBACK_EVENT_LEDGER_ENTRY_READ_FAILED", output)
         self.assertIn("TypeError", output)
         self.assertNotIn("private feedback outcome accessor detail", output)
@@ -1524,8 +1524,8 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(result["rejected"], 1)
         self.runner.resume_computer_use_feedback.assert_not_awaited()
-        self.assertIn("COMPUTER_USE_FEEDBACK_RECOVERY_EVENT_LEDGER_INVALID", "\\n".join(captured.output))
-        self.assertNotIn("private startup ledger iterator detail", "\\n".join(captured.output))
+        self.assertIn("COMPUTER_USE_FEEDBACK_RECOVERY_EVENT_LEDGER_INVALID", "\n".join(captured.output))
+        self.assertNotIn("private startup ledger iterator detail", "\n".join(captured.output))
 
     async def test_startup_rejects_malformed_event_ledger_without_resuming(self):
         self.session_store.list_events.return_value = [None]
