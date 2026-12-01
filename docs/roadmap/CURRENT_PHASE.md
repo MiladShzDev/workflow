@@ -1,3 +1,11 @@
+## 2026-11-30 — ADR-080 CU-E restart recovery live-state compare-and-persist fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+RequestStateManager.recover_interrupted_requests now enumerates deep-copied candidates under the admission/cancellation lock and revalidates the live Request status under that lock immediately before persisting a restart terminalization. If the Request transitioned after snapshot capture, recovery skips it instead of overwriting newer state. Terminal cleanup remains outside the lock. Regression source models a transition between enumeration and terminal persistence. Tests/static validation NOT RUN; CU-E remains PARTIAL.
+
+Source: eabbb5347d9827da02cc170b9f74d0b6eb1b42ec; regression: 9e3566ef105a174ceb02f72fff0917d39746ac96.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E interrupted feedback-claim restart classification (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 RequestStateManager restart recovery now recognizes a structurally valid durable CU-E feedback claim on an interrupted queued Request and records the explicit failure reason computer_use_feedback_dispatch_interrupted. The claim metadata is preserved as evidence; no feedback/Provider replay is attempted. Ordinary interrupted Requests and malformed claims retain the generic restart failure reason. Regression source models reopening the durable Request store and confirms fail-closed terminalization. Tests and static validation NOT RUN; CU-E remains PARTIAL.
