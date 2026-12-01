@@ -579,7 +579,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.request_manager.set_response.assert_not_called()
 
     async def test_approval_rejection_feedback_cannot_repropose_equivalent_effect(self):
-        state, session = self._prepare_dispatchable_feedback_context()
+        _state, session = self._prepare_dispatchable_feedback_context()
         session["status"] = "active"
         feedback = {
             "outcome": "approval_rejected",
@@ -617,7 +617,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.request_manager.set_response.assert_not_called()
 
     async def test_duplicate_feedback_claim_requires_matching_digest_and_queued_state(self):
-        state, session = self._prepare_dispatchable_feedback_context()
+        state, _session = self._prepare_dispatchable_feedback_context()
         latest = dict(
             state,
             status="queued",
@@ -640,7 +640,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.request_worker.submit.assert_not_called()
 
     async def test_matching_durable_feedback_claim_is_reported_as_already_dispatched(self):
-        state, session = self._prepare_dispatchable_feedback_context()
+        state, _session = self._prepare_dispatchable_feedback_context()
         latest = dict(
             state,
             status="queued",
@@ -775,11 +775,11 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             patch("agent.task_runner.validate_operation_feedback"),
             patch.object(self.runner._logger, "error") as safe_log,
             patch.object(self.runner._logger, "exception") as traceback_log,
+            self.assertRaisesRegex(RuntimeError, "submission outcome unavailable"),
         ):
-            with self.assertRaisesRegex(RuntimeError, "submission outcome unavailable"):
-                await self.runner.resume_computer_use_feedback(
-                    self.request_id, self.operation_id,
-                )
+            await self.runner.resume_computer_use_feedback(
+                self.request_id, self.operation_id,
+            )
 
         safe_log.assert_called_once_with(
             "Computer Use feedback submission outcome is uncertain request_id=%s operation_id=%s error_type=%s",
