@@ -311,6 +311,110 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         self.assertEqual(callback.call_count, 2)
         self.assertNotIn(request_id, manager._terminal_cleanup_pending)
 
+    def test_terminal_reconciliation_isolates_unreadable_snapshot_fields(self):
+        broken_id = "request-terminal-reconcile-snapshot-unreadable"
+        valid_id = "request-terminal-reconcile-snapshot-valid"
+        manager = RequestStateManager()
+        for request_id in (broken_id, valid_id):
+            manager.create(
+                request_id,
+                "provider-a",
+                "Open Calculator",
+                computer_use_enabled=True,
+                conversation_id="conversation-a",
+                computer_use_provider_id="provider-a",
+                computer_use_model_id="model-a",
+                computer_use_provider_fingerprint="f" * 64,
+            )
+            self.assertTrue(manager.update_status(request_id, "queued"))
+            self.assertTrue(manager.update_status(request_id, "running"))
+            self.assertTrue(manager.set_response(
+                request_id,
+                {"success": False, "reason": "interrupted"},
+            ))
+
+        class UnreadableSnapshot(dict):
+            def get(self, key, default=None):
+                if key == "request_id":
+                    raise RuntimeError("private snapshot field")
+                return super().get(key, default)
+
+        with manager._computer_use_admission_lock:
+            manager.requests[broken_id] = UnreadableSnapshot(
+                manager.requests[broken_id]
+            )
+        callback = Mock()
+        manager._on_terminal = callback
+
+        with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
+            self.assertEqual(manager.reconcile_terminal_requests(), 1)
+
+        callback.assert_called_once_with(valid_id)
+        self.assertIn(broken_id, manager._terminal_cleanup_pending)
+        output = "\\n".join(captured.output)
+        self.assertIn("REQUEST_TERMINAL_RECONCILIATION_CANDIDATE_READ_FAILED", output)
+        self.assertIn("request_id=unavailable", output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private snapshot field", output)
+
+    def test_terminal_reconciliation_isolates_unreadable_live_candidate_fields(self):
+        broken_id = "request-terminal-reconcile-live-unreadable"
+        valid_id = "request-terminal-reconcile-live-valid"
+        manager = RequestStateManager()
+        for request_id in (broken_id, valid_id):
+            manager.create(
+                request_id,
+                "provider-a",
+                "Open Calculator",
+                computer_use_enabled=True,
+                conversation_id="conversation-a",
+                computer_use_provider_id="provider-a",
+                computer_use_model_id="model-a",
+                computer_use_provider_fingerprint="f" * 64,
+            )
+            self.assertTrue(manager.update_status(request_id, "queued"))
+            self.assertTrue(manager.update_status(request_id, "running"))
+            self.assertTrue(manager.set_response(
+                request_id,
+                {"success": False, "reason": "interrupted"},
+            ))
+
+        class UnreadableLiveRequest(dict):
+            def get(self, key, default=None):
+                if key == "status":
+                    raise RuntimeError("private live field")
+                return super().get(key, default)
+
+        snapshot_requests = manager.snapshot_requests
+
+        def corrupt_live_candidate(*, status=None):
+            snapshots = snapshot_requests(status=status)
+            with manager._computer_use_admission_lock:
+                manager.requests[broken_id] = UnreadableLiveRequest(
+                    manager.requests[broken_id]
+                )
+            return snapshots
+
+        callback = Mock()
+        manager._on_terminal = callback
+        with (
+            patch.object(
+                manager,
+                "snapshot_requests",
+                side_effect=corrupt_live_candidate,
+            ),
+            self.assertLogs("agent.core.request_state", level="ERROR") as captured,
+        ):
+            self.assertEqual(manager.reconcile_terminal_requests(), 1)
+
+        callback.assert_called_once_with(valid_id)
+        self.assertIn(broken_id, manager._terminal_cleanup_pending)
+        output = "\\n".join(captured.output)
+        self.assertIn("REQUEST_TERMINAL_RECONCILIATION_CANDIDATE_READ_FAILED", output)
+        self.assertIn(broken_id, output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private live field", output)
+
     def test_terminal_reconciliation_revalidates_live_request_after_snapshot(self):
         manager = RequestStateManager()
         request_id = "request-terminal-reconcile-live-check"
