@@ -1,4 +1,5 @@
 import io
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -177,9 +178,7 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
         self.assertEqual(raised.exception.returncode, 1)
         self.assertIsNone(raised.exception.signal_name)
         self.assertEqual(raised.exception.stderr_excerpt, "wheel bootstrap failed")
-        self.assertIs(popen.call_args.kwargs["stderr"], __import__(
-            "agent.inference.diffusers_offline_sandbox", fromlist=["subprocess"]
-        ).subprocess.PIPE)
+        self.assertIs(popen.call_args.kwargs["stderr"], subprocess.PIPE)
 
     def test_run_stderr_capture_is_bounded(self):
         process = unittest.mock.Mock()
