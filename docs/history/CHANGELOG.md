@@ -5271,5 +5271,5 @@ Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
 
 - Hardened startup recovery to reject custom Request mappings and require exact built-in Request-store key, embedded Request ID and lifecycle status values before snapshot/copy and live compare-and-persist.
 - Specialized feedback-dispatch interruption classification now requires exact built-in claim-state, Operation ID and digest strings; malformed metadata receives generic recovery, not the specialized claim classification.
-- Source: `070a1e1c564a7b9aef3e1bb7285c8e56c0c71ca3`; regression: `6d959ea24ef38298f298f5948b2510920959f2a2`.
+- Source: `070a1e1c564a7b9aef3e1bb7285c8e56c0c71ca3`; regression: `2cce58020086d7ad67fdb40ac7f46ff50f607b60`.
 - Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
