@@ -12,6 +12,7 @@ from agent.computer_use.session_domain import (
 )
 from agent.computer_use.session_lifecycle import (
     _has_durable_terminal_operation_event,
+    assert_request_session_binding,
     reconcile_terminal_operation_session,
     reconcile_terminal_request_session,
 )
@@ -213,6 +214,46 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
         self.assertEqual(events[-1]["event_type"], "SessionRejected")
         self.assertEqual(events[-2]["event_type"], "Reconciled")
         self.assertNotIn("feedback", events[-2]["payload"])
+
+    def test_request_session_binding_rejects_custom_mapping_snapshots(self):
+        class UntrustedDict(dict):
+            def get(self, key, default=None):
+                raise AssertionError("custom binding accessor executed")
+
+        with self.assertRaises(SessionConflict):
+            assert_request_session_binding(
+                UntrustedDict(self._request_state("failed")),
+                self.session,
+            )
+        with self.assertRaises(SessionConflict):
+            assert_request_session_binding(
+                self._request_state("failed"),
+                UntrustedDict(self.session),
+            )
+
+    def test_terminal_request_reconciliation_rejects_custom_source_snapshots(self):
+        from unittest.mock import patch
+
+        class UntrustedDict(dict):
+            def get(self, key, default=None):
+                raise AssertionError("custom reconciliation accessor executed")
+
+        with self.assertRaises(ValueError):
+            reconcile_terminal_request_session(
+                self.store,
+                UntrustedDict(self._request_state("failed")),
+            )
+
+        with patch.object(
+            self.store,
+            "find_by_request",
+            return_value=UntrustedDict(self.session),
+        ):
+            with self.assertRaises(ValueError):
+                reconcile_terminal_request_session(
+                    self.store,
+                    self._request_state("failed"),
+                )
 
     def test_operation_reconciliation_rejects_custom_request_and_operation_snapshots(self):
         class UntrustedDict(dict):
