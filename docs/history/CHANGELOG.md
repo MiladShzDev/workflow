@@ -1,3 +1,12 @@
+## 2026-12-01 — ADR-080 CU-E approval-rejection consent boundary in Provider continuation
+
+- Distinguished approval rejection from execution failure in the Provider feedback continuation prompt.
+- Prohibited automatic repetition, paraphrasing, splitting, or equivalent-effect re-proposals after explicit user rejection; subsequent UI mutation still requires separate approval.
+- Added regression source for the approval-rejection continuation branch.
+- Validation: NOT RUN by explicit request; no PASS claimed. CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-126 fixed cloud profiles and output-only Provider requests
 
 - Added curated, immutable Capability Profiles for ChatGPT, Claude, Gemini, Copilot and Perplexity WebView providers, backed by official product references and explicit account/plan caveats.
