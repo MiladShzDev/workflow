@@ -93,6 +93,24 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             },
         }]
 
+    async def test_event_ledger_read_failure_fails_closed_before_scope_release(self):
+        self._prepare_dispatchable_feedback_context()
+        self.session_store.list_events.side_effect = OSError("event ledger unavailable")
+
+        with patch("agent.task_runner.assert_request_session_binding"):
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(
+            result,
+            {"success": False, "status": "feedback_event_ledger_unavailable"},
+        )
+        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.set_response.assert_not_called()
+        self.request_manager.prepare_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
     async def test_terminalizes_idle_request_when_feedback_deadline_elapsed(self):
         self._expired_feedback_context()
 
