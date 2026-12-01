@@ -91,7 +91,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             "feedback_digest": "d" * 64,
         }
         self.request_manager.get.return_value = state
-                self.request_manager.set_response.return_value = True
+        self.request_manager.set_response.return_value = True
         self.session_store.find_by_request.return_value = session
         self.session_store.get.return_value = session
         self.request_manager.run_computer_use_session_transition.side_effect = (
@@ -701,7 +701,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             "feedback_digest": "d" * 64,
         }
         self.request_manager.get.return_value = state
-                self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.return_value = True
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.return_value = True
         self.session_store.find_by_request.return_value = session
         self.session_store.list_events.return_value = [{
             "event_type": "OperationVerified",
