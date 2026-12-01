@@ -1,3 +1,14 @@
+## 2026-12-01 — ADR-126 Cloud WebView output-only request flow (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+The five built-in cloud WebView Providers now have code-owned Capability Profiles. Generic requests no longer ask a cloud Provider to classify CHAT/QUESTION/TASK/PROJECT; they pass through the local request gate and use a shared output-only prompt contract. Non-executable requests route directly to ProviderBridge.respond without conversation labels. Explicit mission:/project: prefixes remain local compatibility commands.
+
+Provider capability evidence and official references: docs/protocols/PROVIDER_CAPABILITY_TAXONOMY.md. Active Provider request contract: docs/protocols/PROVIDER_CONTRACT.md. Architecture decision: ADR-126 in docs/03_ARCHITECTURE_DECISIONS.md. Historical semantic-admission documentation is marked superseded.
+
+Important limitation: the generic WebView bridge is still text-oriented. Prompting a Provider for an image does not yet deliver a binary image artifact into MYAGENT; typed media capture/transfer/rendering and live E2E remain open.
+
+Backend tests, Ruff, formatting, compileall and live WebView E2E were NOT RUN. No PASS is claimed. Latest source commit before this context update: 53ac4ba6df957544e951b93b0708a4272185bcdc. Validation details: docs/history/VALIDATION_LOG.md.
+
+---
 ## 2026-12-01 — ADR-080 CU-E terminal cleanup snapshot isolation and live-state revalidation (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 Terminal cleanup retry now consumes isolated Request snapshots captured under the admission/cancellation lock. Startup reconciliation enumerates a consistent snapshot and revalidates live Request identity/status/Computer Use eligibility before invoking Session cleanup outside the lock. Regression source covers stale candidate rejection and callback mutation isolation. Tests/static validation NOT RUN; CU-E remains PARTIAL.
