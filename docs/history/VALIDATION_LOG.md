@@ -1,3 +1,13 @@
+## 2026-12-01 — CPC-001 Batch 1: user-reported Flutter compile failure and source fix
+
+**Observed result:** The four focused Flutter test files did not load because `webview_bridge_service.dart` declared `Object? result` for the JavaScript submission return and later declared `final result = <String, dynamic>` in the same function scope. This also caused inferred `Object` map-indexing and return-type errors at the later declaration.
+
+**Source fix committed:** Renamed the JavaScript submission variable and its three subsequent reads to `submissionResult`; retained the final response map name and behavior. Commit: `f93fe0859635eaad4898c553797b2d5d0653bdde`.
+
+**Status:** FIX COMMITTED; focused Flutter tests, formatter, and analyzer have NOT YET BEEN rerun. No PASS is claimed. Local-model source and runtime paths were not changed.
+
+---
+
 ## 2026-12-01 — Diffusers macOS Offline Bundle Builder / Batch 2 (LOCAL VALIDATION NOT RUN)
 
 **Scope:** `backend/agent/inference/diffusers_offline_bundle_builder.py`, `backend/scripts/prepare_diffusers_macos_wheelhouse.py`, and focused builder tests.
