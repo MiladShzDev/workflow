@@ -1,3 +1,11 @@
+## 2026-12-01 — CPC-001 Batch 1 compile fix
+
+- Fixed a Dart local-variable name collision in `WebViewBridgeService.send` by renaming the JavaScript submission result to `submissionResult`; the final response map remains unchanged.
+- User-reported focused Flutter tests exposed the compile failure. Rerun is pending; no test PASS is claimed.
+- No local-model paths were changed.
+
+---
+
 ## 2026-12-01 — Diffusers macOS Offline Bundle Builder / Batch 2
 
 - Added a dedicated v1 release bundle builder that reuses the existing resolver report, hash-pinned lock and wheel acquisition.
