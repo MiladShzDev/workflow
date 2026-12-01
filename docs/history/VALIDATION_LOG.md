@@ -1542,3 +1542,18 @@ flutter test \
 **Evidence boundary:** This is developer-supplied local output and was not re-executed by the assistant. It does not establish a full Desktop suite or `flutter analyze` result, and it does not satisfy live macOS Provider/image-rendering/cancellation acceptance. The missing first Backend local-model command output and unresolved Request terminal reconciliation/resource-cleanup diagnostics remain outstanding.
 
 **Status:** Corrected four-file Desktop local-model selection PASS (159 tests as reported). CPC-001 Batch 5 remains ACTIVE; no closure is claimed.
+
+
+## 2026-12-01 — ADR-080 CU-E approval-rejection retry exact-ledger type fence (SOURCE + REGRESSION; NOT RUN)
+
+**Scope:** `backend/api/computer_use_approvals.py::_has_durable_approval_rejection_event` and `backend/tests/test_computer_use_operation_api.py`.
+
+**Implementation:** The released-scope retry proof now requires exact built-in Request/Session/event/payload dictionaries and a built-in list ledger; immutable binding values and ApprovalDecided candidate identifiers/decision fields are type-fenced before comparison. The complete ledger is validated before accepting a match, and malformed late entries cannot be hidden by an earlier valid event. Regression source covers list/dict/string subclasses and equality-raising candidate identity values.
+
+**Evidence:**
+- Source commit: `b07730887ccb1fba507fd673cf0f64b6b2dd380f`.
+- Regression commit: `e6b8fd8447b8d3370a5ee868bb83a0a13a19829c`.
+- Tests: NOT RUN.
+- Ruff / formatting / compileall / static checks: NOT RUN.
+- Provider, Tool, Computer Use, Desktop and E2E: NOT RUN.
+- No PASS is claimed. CU-E remains PARTIAL.
