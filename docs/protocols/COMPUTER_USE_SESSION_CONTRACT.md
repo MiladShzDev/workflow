@@ -1,3 +1,13 @@
+### CU-E clarification — restart recovery must compare-and-persist against live Request state (2026-11-30)
+
+RequestStateManager.recover_interrupted_requests MUST enumerate candidates from a deep-copied snapshot captured under the Request admission/cancellation lock. The snapshot MUST NOT be treated as authorization to overwrite current state. Immediately before persisting a failed restart-recovery transition, the manager MUST reacquire the same lock, re-read the Request, and require that its current lifecycle status still equals the snapshot status and remains eligible for recovery. If another transition has changed the status, recovery MUST leave the live Request untouched. Terminal cleanup callbacks MUST run after releasing the lock.
+
+The durable Computer Use completion-recovery path MUST retain its independent live-state validation. This compare-and-persist fence prevents stale startup recovery from overwriting a concurrent transition, including a transition into awaiting_computer_use. It does not replay a Provider continuation or change the at-most-once feedback-claim policy.
+
+Regression source: backend/tests/test_request_state_response_contract.py. Validation NOT RUN by explicit request.
+
+---
+
 ### CU-E clarification — classify a claimed feedback continuation interrupted by restart (2026-11-30)
 
 When Request restart recovery encounters a queued Request with computer_use_enabled=true, computer_use_feedback_state=queued, a lowercase 32-character computer_use_feedback_operation_id, and a lowercase 64-character computer_use_feedback_digest, it MUST terminalize the Request as failed with reason computer_use_feedback_dispatch_interrupted. It MUST preserve the durable claim as evidence and MUST NOT replay the feedback continuation. This state represents an ambiguous process boundary: the claim was durable, but a persisted claim alone does not prove that RequestWorker accepted or completed a Provider turn.
