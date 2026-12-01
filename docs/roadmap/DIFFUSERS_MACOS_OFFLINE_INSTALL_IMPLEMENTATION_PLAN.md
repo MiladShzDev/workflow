@@ -1,6 +1,6 @@
 # Diffusers macOS Offline Installation — Implementation Contract
 
-**Status:** BATCH 1 SOURCE + TESTS COMMITTED / LOCAL VALIDATION PENDING  
+**Status:** BATCH 1 CONTRACT + FOCUSED LOCAL VALIDATION PASS / OFFLINE INSTALLATION NOT VERIFIED  
 **Target:** macOS Apple Silicon (arm64), initial bundle target CPython 3.14  
 **Branch:** `main`
 
@@ -57,7 +57,7 @@ This is an inspection baseline, not a claim that every listed file must change. 
 
 **Implementation recorded:** `backend/agent/inference/diffusers_offline_bundle_contract.py` defines the v1 manifest parser, strict schema/target/ABI checks, wheel identity/tag validation, dependency-closure checks, lock and inventory binding, deterministic bundle fingerprint, and local candidate identity. `backend/tests/test_diffusers_offline_bundle_contract.py` adds focused regression coverage. The canonical field-level contract is `docs/protocols/DIFFUSERS_OFFLINE_RELEASE_BUNDLE_CONTRACT.md`.
 
-**Acceptance:** tests are authored for valid bundle, duplicate JSON keys, unknown schema, missing/extra fields, target/ABI mismatch, duplicate distributions, missing/wrong roots, missing/unreferenced inventory entries, dependency errors, incompatible tags/Python requirements, lock/hash/size/fingerprint drift, and deterministic fingerprint. Tests and static validation have not yet been run locally. No package installation occurs in this batch.
+**Acceptance:** tests cover valid bundle, duplicate JSON keys, unknown schema, missing/extra fields, target/ABI mismatch, duplicate distributions, missing/wrong roots, missing/unreferenced inventory entries, dependency errors, incompatible tags/Python requirements, lock/hash/size/fingerprint drift, and deterministic fingerprint. Developer-reported local validation: 13 passed, 1 AnyIO/Pytest deprecation warning, 4 subtests passed; targeted Ruff passed; targeted compileall and git diff-check completed without diagnostics. No package installation occurs in this batch.
 
 ### Batch 2 — macOS Offline Bundle Builder
 
@@ -151,4 +151,4 @@ This is an inspection baseline, not a claim that every listed file must change. 
 - No managed offline installer from a transferred ZIP has been accepted.
 - No actual MPS inference or CogVideoX macOS inference is established.
 
-**Overall:** BATCH 1 SOURCE + TESTS COMMITTED / LOCAL VALIDATION NOT RUN / OFFLINE INSTALLATION NOT VERIFIED.
+**Overall:** BATCH 1 CONTRACT + FOCUSED LOCAL VALIDATION PASS / OFFLINE INSTALLATION NOT VERIFIED. Bundle build, archive verification, package installation, sandbox, managed Runtime activation, MPS inference, publisher identity and security approval remain unverified or false.
