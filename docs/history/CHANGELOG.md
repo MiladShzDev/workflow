@@ -1,3 +1,11 @@
+## 2026-12-01 — Diffusers Offline Release Bundle Contract / Batch 1 local validation
+
+- Developer-reported local focused pytest: **13 passed, 1 AnyIO/Pytest deprecation warning, 4 subtests passed**.
+- Targeted Ruff: **All checks passed**.
+- Targeted compileall and repository-root `git diff --check`: completed without diagnostics.
+- Batch 1 is now **CONTRACT + FOCUSED LOCAL VALIDATION PASS**. The warning is the existing AnyIO `CallSpec2` deprecation notice and did not fail the test run.
+- This is not bundle-build, archive-verification, installation, sandbox, managed Runtime, MPS/inference, publisher-authentication or security-approval evidence. Installability and runtime activation remain false.
+
 ## 2026-12-01 — ADR-080 CU-E isolate unreadable Request snapshots during startup recovery
 
 Changed RequestStateManager.snapshot_requests to filter and deep-copy candidates independently under the Request admission lock. A single malformed/non-dictionary or uncopyable Request no longer prevents other independent Request snapshots from being enumerated. The affected record is skipped without mutation and only metadata is logged. Added a regression case for a failing per-record deepcopy.
