@@ -3,6 +3,8 @@ import json
 import platform
 import tempfile
 import unittest
+from contextlib import redirect_stderr
+from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 from zipfile import ZIP_STORED, ZipFile, ZipInfo
@@ -12,6 +14,7 @@ from agent.inference.diffusers_offline_install_validation import (
     DiffusersOfflineInstallValidator,
     _extract_verified_wheels,
     _validate_audit_document,
+    main as validator_main,
 )
 
 ROOTS = {
@@ -151,6 +154,27 @@ class DiffusersOfflineInstallValidationTests(unittest.TestCase):
             self.assertIn("(deny default)", profile)
             self.assertIn(f'(subpath "{root.resolve()}")', profile)
             self.assertNotIn("(allow network*)", profile)
+
+
+    def test_cli_preserves_sanitized_subprocess_diagnostic(self):
+        stderr = StringIO()
+        with patch(
+            "agent.inference.diffusers_offline_install_validation.DiffusersOfflineInstallValidator.validate",
+            side_effect=DiffusersOfflineInstallValidationError(
+                "offline_install_command_failed: pip exited 1: <sandbox>/command-output.log"
+            ),
+        ), redirect_stderr(stderr):
+            result = validator_main([
+                "--archive", "/tmp/wheelhouse.zip",
+                "--wheelhouse-audit", "/tmp/audit.json",
+                "--output", "/tmp/report.json",
+                "--acknowledge-unreviewed-wheel-execution",
+            ])
+        self.assertEqual(result, 2)
+        self.assertIn(
+            "offline_install_command_failed: pip exited 1: <sandbox>/command-output.log",
+            stderr.getvalue(),
+        )
 
     def test_rejects_output_overwrite(self):
         with tempfile.TemporaryDirectory() as temporary:
