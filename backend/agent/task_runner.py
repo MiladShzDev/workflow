@@ -516,14 +516,17 @@ class TaskRunner:
                 computer_use_feedback_digest=feedback["feedback_digest"],
                 computer_use_feedback_session_guard=guard_feedback_session_before_worker_admission,
             )
-        except Exception:
+        except Exception as exc:
             # Submission may have crossed the queue-acceptance boundary before
             # raising. Keep the durable claim: clearing it here could replay the
             # same feedback into a second Provider turn after an ambiguous outcome.
-            self._logger.exception(
-                "Computer Use feedback submission outcome is uncertain request_id=%s operation_id=%s",
+            # Exception text and traceback may contain sensitive payloads; expose
+            # only the exception type while preserving the original exception.
+            self._logger.error(
+                "Computer Use feedback submission outcome is uncertain request_id=%s operation_id=%s error_type=%s",
                 request_id,
                 operation_id,
+                type(exc).__name__,
             )
             raise
         if not submitted:

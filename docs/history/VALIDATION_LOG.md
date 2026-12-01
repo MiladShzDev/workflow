@@ -1,3 +1,13 @@
+## 2026-12-01 — ADR-080 CU-E ambiguous Worker submission diagnostics (NOT RUN)
+
+- Source: `backend/agent/task_runner.py`.
+- Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+- Change: ambiguous RequestWorker submission still preserves the durable feedback claim and re-raises the original exception, but diagnostics now log only Request ID, Operation ID and exception type. Exception messages and tracebacks are excluded.
+- Regression case: a submission exception containing a sentinel message remains propagated to the caller while the logger receives only metadata and no traceback call.
+- Commands: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
+- Result: SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — Diffusers external attestation audit design (NOT RUN)
 
 - Scope: design-only milestone for the 20 distributions reported as `provenance_absent` in developer-generated `provenance-audit-retry3.json`.

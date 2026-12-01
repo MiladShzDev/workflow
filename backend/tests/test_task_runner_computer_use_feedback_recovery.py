@@ -617,11 +617,21 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         with (
             patch("agent.task_runner.assert_request_session_binding"),
             patch("agent.task_runner.validate_operation_feedback"),
+            patch.object(self.runner._logger, "error") as safe_log,
+            patch.object(self.runner._logger, "exception") as traceback_log,
         ):
             with self.assertRaisesRegex(RuntimeError, "submission outcome unavailable"):
                 await self.runner.resume_computer_use_feedback(
                     self.request_id, self.operation_id,
                 )
+
+        safe_log.assert_called_once_with(
+            "Computer Use feedback submission outcome is uncertain request_id=%s operation_id=%s error_type=%s",
+            self.request_id,
+            self.operation_id,
+            "RuntimeError",
+        )
+        traceback_log.assert_not_called()
 
         self.request_manager.prepare_computer_use_feedback.assert_called_once_with(
             self.request_id,

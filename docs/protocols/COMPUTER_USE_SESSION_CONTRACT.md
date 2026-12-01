@@ -1045,3 +1045,8 @@ Specialty metadata is an eligibility signal only. It does **not** establish Tool
 Regression source adds negative cases for empty, Coding-only and Research-only capability declarations. Validation was NOT RUN by explicit request; no PASS is claimed.
 
 The selected Chat specialty is the text capability gate only; Tool Calling compatibility remains independently bound to the explicit reviewed transport adapter.
+
+
+### CU-E clarification — metadata-only diagnostics for ambiguous Worker submission (2026-12-01)
+
+When `RequestWorker.submit()` raises after TaskRunner has durably prepared the feedback claim, TaskRunner MUST preserve that claim and re-raise the original exception because local queue acceptance may be ambiguous. The diagnostic MUST contain only the Request ID, Operation ID and exception type. It MUST NOT log the exception message or traceback, because transport/provider exception text may contain sensitive request or response data. This does not change the at-most-once policy and MUST NOT trigger automatic replay. Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Validation NOT RUN by explicit request.

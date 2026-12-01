@@ -1,3 +1,16 @@
+## ADR-080 amendment — metadata-only diagnostics for ambiguous CU-E Worker submission
+
+**Decision:** When RequestWorker submission raises after the durable CU-E feedback claim has been persisted, TaskRunner MUST preserve the claim and re-raise the original exception, but MUST log only the Request ID, Operation ID and exception type. It MUST NOT emit the exception message or traceback.
+
+**Context:** The ambiguous-submission branch previously used logger.exception(). Provider/transport exceptions can carry request fragments, response excerpts or other sensitive payloads. A traceback also serializes the exception text, crossing the feedback diagnostic boundary even though the durable claim correctly remains at-most-once.
+
+**Rationale:** Preserve the queue-acceptance ambiguity semantics without exposing potentially sensitive runtime data in application logs.
+
+**Consequences:** The original exception remains observable to the caller and the feedback claim is never cleared on an uncertain outcome. The log is metadata-only. This does not alter retry, replay, or exactly-once semantics.
+
+**Status:** Source and regression code committed; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+---
+
 ## ADR-080 amendment — Session guard is mandatory at pre-queued Worker admission
 
 **Decision:** RequestWorker MUST reject every pre-queued Computer Use feedback submission that does not provide a Session guard. The guard MUST run inside the existing Request admission/cancellation lock, before local Task creation, and MUST validate the exact Session revision/lifecycle, Request binding and deadlines. Guard exceptions are fail-closed. TaskRunner preserves the feedback claim and terminalizes the parent Request rather than clearing/replaying the claim.

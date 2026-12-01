@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E ambiguous Worker submission diagnostics
+
+- Kept the durable feedback claim intact when RequestWorker submission has an ambiguous exception outcome.
+- Replaced traceback/exception-text logging with metadata-only Request ID, Operation ID and exception type.
+- Added regression source asserting the original exception still propagates while the log excludes exception text and traceback.
+- Validation: NOT RUN by explicit user instruction; no PASS claimed. CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — Diffusers external attestation audit design
 
 Added a design for independently auditing the 20 wheelhouse packages without PyPI PEP 740 provenance. The plan prioritizes torch 2.15.0, accelerate 1.16.0 and safetensors 0.8.0; introduces digest-bound GitHub Artifact Attestations/Sigstore verification, a separately reviewed repository/workflow policy, explicit evidence states, bounded report/security requirements and a 14-case regression plan. This is documentation only: no verifier implementation, live verification, installability or trust promotion is included. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md`.

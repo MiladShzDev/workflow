@@ -1,3 +1,8 @@
+## 2026-12-01 — ADR-080 CU-E ambiguous Worker submission diagnostics (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner preserves the durable at-most-once feedback claim and re-raises an ambiguous RequestWorker submission exception, but now logs only Request ID, Operation ID and exception type. Raw exception messages and tracebacks are excluded because submission exceptions may contain sensitive feedback/provider payloads. Regression source asserts metadata-only logging while preserving exception propagation. Tests/static validation NOT RUN; CU-E remains PARTIAL. See docs/00_PROJECT_CONTEXT.md, ADR-080, docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/history/VALIDATION_LOG.md.
+---
+
 ## 2026-12-01 — Diffusers external wheel attestation audit design (DESIGN ONLY; IMPLEMENTATION NOT RUN)
 
 Defined a separate digest-bound external-attestation audit for the 20 wheelhouse distributions without PyPI PEP 740 provenance. Priorities: torch 2.15.0, accelerate 1.16.0 and safetensors 0.8.0. The design separates GitHub Artifact Attestations/Sigstore evidence from PyPI provenance, requires exact local wheel SHA-256 and independently reviewed repository/workflow policy, and keeps publisher identity, signing and installability unpromoted. Full scope, package inventory, statuses, report contract, security controls and tests: docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md. No implementation or validation PASS is claimed.
