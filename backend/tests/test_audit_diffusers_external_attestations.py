@@ -146,6 +146,13 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
                 self.assertIn("--source-ref", args)
                 self.assertIn("--format", args)
                 self.assertTrue(Path(args[3]).is_file())
+                if "--signer-workflow" in args:
+                    self.assertEqual(
+                        args[args.index("--source-ref") + 1],
+                        "refs/tags/v0.8.0",
+                    )
+                else:
+                    self.assertNotIn("--signer-workflow", args)
                 return SimpleNamespace(returncode=0, stdout='{"verified":true}', stderr="")
             with (
                 patch("scripts.audit_diffusers_external_attestations.shutil.which", return_value="/usr/bin/gh"),
@@ -246,6 +253,32 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
                 {"external_attestation_verifier_unavailable": 3},
             )
             self.assertFalse(report["all_p0_external_attestations_verified"])
+
+    def test_gh_version_pin_mismatch_blocks_all_verification(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive, audit_doc, pypi, policy, rows = self._fixture(root)
+            with (
+                patch("scripts.audit_diffusers_external_attestations.shutil.which", return_value="/usr/bin/gh"),
+                patch(
+                    "scripts.audit_diffusers_external_attestations.subprocess.run",
+                    return_value=SimpleNamespace(
+                        returncode=0, stdout="gh version 2.105.0", stderr=""
+                    ),
+                ) as invoke,
+            ):
+                report = audit(
+                    archive, audit_doc, pypi, policy, root / "external.json",
+                    client=_Client(rows),
+                )
+            self.assertEqual(invoke.call_count, 1)
+            self.assertEqual(
+                report["status_counts"],
+                {"external_attestation_verifier_unavailable": 3},
+            )
+            self.assertEqual(
+                report["verifier"]["error"], "gh_version_pin_mismatch"
+            )
 
     def test_policy_rejects_approved_repository_without_exact_workflow(self):
         with tempfile.TemporaryDirectory() as directory:
