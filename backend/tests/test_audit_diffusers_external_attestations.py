@@ -117,10 +117,10 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
                 },
                 "safetensors": {
                     "version": "0.8.0",
-                    "repository": "huggingface/safetensors",
-                    "signer_repository": "huggingface/safetensors",
+                    "repository": "safetensors/safetensors",
+                    "signer_repository": "safetensors/safetensors",
                     "signer_workflow": (
-                        "huggingface/safetensors/"
+                        "safetensors/safetensors/"
                         ".github/workflows/python-release.yml"
                     ),
                     "source_ref": "refs/tags/v0.8.0",
@@ -173,7 +173,7 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
             safe_command = next(command for command in commands if "safetensors" in str(command))
             self.assertIn("--signer-workflow", safe_command)
             self.assertIn(
-                "huggingface/safetensors/.github/workflows/python-release.yml",
+                "safetensors/safetensors/.github/workflows/python-release.yml",
                 safe_command,
             )
             self.assertTrue(client.closed)
