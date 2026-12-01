@@ -163,6 +163,7 @@ def _validate_audit_document(audit: dict[str, object]) -> tuple[dict[str, dict[s
         raise DiffusersOfflineInstallValidationError("wheelhouse_audit_archive_invalid")
 
     inventory: dict[str, dict[str, object]] = {}
+    projects: set[str] = set()
     filenames: set[str] = set()
     total_bytes = 0
     for item in packages:
@@ -173,7 +174,7 @@ def _validate_audit_document(audit: dict[str, object]) -> tuple[dict[str, dict[s
         if (
             not isinstance(project, str)
             or canonicalize_name(project) != project
-            or project in inventory
+            or project in projects
             or not isinstance(version, str)
             or not isinstance(filename, str)
             or Path(filename).name != filename
@@ -204,6 +205,7 @@ def _validate_audit_document(audit: dict[str, object]) -> tuple[dict[str, dict[s
         ):
             raise DiffusersOfflineInstallValidationError("wheelhouse_package_identity_invalid")
         inventory[filename] = item
+        projects.add(project)
         filenames.add(filename)
         total_bytes += size
         if total_bytes > _MAX_TOTAL_WHEEL_BYTES:
@@ -313,35 +315,49 @@ class DiffusersOfflineInstallValidator:
         environment: dict[str, str],
         timeout_seconds: int,
     ) -> None:
+        log_path = temporary_root / "command-output.log"
         try:
-            process = subprocess.Popen(
-                self._sandbox_command(command, temporary_root),
-                cwd=temporary_root,
-                env=environment,
-                stdin=subprocess.DEVNULL,
-                stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
-                start_new_session=True,
-            )
-            try:
-                return_code = process.wait(timeout=timeout_seconds)
-            except subprocess.TimeoutExpired as exc:
+            with log_path.open("wb") as log_stream:
+                process = subprocess.Popen(
+                    self._sandbox_command(command, temporary_root),
+                    cwd=temporary_root,
+                    env=environment,
+                    stdin=subprocess.DEVNULL,
+                    stdout=log_stream,
+                    stderr=subprocess.STDOUT,
+                    start_new_session=True,
+                )
                 try:
-                    os.killpg(process.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
-                except OSError:
-                    process.kill()
-                process.wait()
-                raise DiffusersOfflineInstallValidationError(
-                    "offline_install_command_timeout"
-                ) from exc
+                    return_code = process.wait(timeout=timeout_seconds)
+                except subprocess.TimeoutExpired as exc:
+                    try:
+                        os.killpg(process.pid, signal.SIGKILL)
+                    except ProcessLookupError:
+                        pass
+                    except OSError:
+                        process.kill()
+                    process.wait()
+                    raise DiffusersOfflineInstallValidationError(
+                        "offline_install_command_timeout"
+                    ) from exc
         except DiffusersOfflineInstallValidationError:
             raise
         except OSError as exc:
             raise DiffusersOfflineInstallValidationError("offline_install_command_unavailable") from exc
         if return_code != 0:
-            raise DiffusersOfflineInstallValidationError("offline_install_command_failed")
+            with log_path.open("rb") as log_stream:
+                log_stream.seek(0, os.SEEK_END)
+                log_size = log_stream.tell()
+                log_stream.seek(max(0, log_size - 8192))
+                detail = log_stream.read(8192).decode("utf-8", errors="replace")
+            detail = detail.replace(str(temporary_root), "<sandbox>")
+            detail = detail.replace(str(Path.home()), "<home>")
+            detail = re.sub(r"https?://[^\\s]+", "<redacted-url>", detail)
+            detail = " ".join(detail.split())[-2000:]
+            suffix = f": {detail}" if detail else ""
+            raise DiffusersOfflineInstallValidationError(
+                f"offline_install_command_failed{suffix}"
+            )
 
     def validate(
         self,
