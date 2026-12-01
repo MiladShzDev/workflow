@@ -680,28 +680,27 @@ class WebViewBridgeService {
           ],
   )};
   const assistantNodes = () => {
-    const found = [];
     for (const selector of responseSelectors) {
       try {
-        for (const node of document.querySelectorAll(selector)) {
-          if (!found.includes(node)) found.push(node);
-        }
+        const matches = Array.from(document.querySelectorAll(selector)).filter((node) => {
+          const r = node.getBoundingClientRect(), s = getComputedStyle(node);
+          return r.width > 0 && r.height > 0 &&
+            s.display !== "none" && s.visibility !== "hidden";
+        });
+        if (!matches.length) continue;
+        const roots = matches.filter((node) =>
+          !matches.some((other) => other !== node && other.contains(node))
+        );
+        roots.sort((a, b) => {
+          const position = a.compareDocumentPosition(b);
+          if (position & Node.DOCUMENT_POSITION_FOLLOWING) return -1;
+          if (position & Node.DOCUMENT_POSITION_PRECEDING) return 1;
+          return 0;
+        });
+        return roots;
       } catch (_) {}
     }
-    const visible = found.filter((node) => {
-      const r = node.getBoundingClientRect(), s = getComputedStyle(node);
-      return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
-    });
-    const roots = visible.filter((node) =>
-      !visible.some((other) => other !== node && other.contains(node))
-    );
-    roots.sort((a, b) => {
-      const position = a.compareDocumentPosition(b);
-      if (position & Node.DOCUMENT_POSITION_FOLLOWING) return -1;
-      if (position & Node.DOCUMENT_POSITION_PRECEDING) return 1;
-      return 0;
-    });
-    return roots;
+    return [];
   };
   const baselineNodes = assistantNodes();
   const baselineCount = baselineNodes.length;
@@ -2925,20 +2924,24 @@ class WebViewBridgeService {
 (() => {
   const selectors = ${jsonEncode(selectors)};
   const contentSelectors = ${jsonEncode(contentSelectors)};
-  const found = [];
+  let roots = [];
+  let matchedSelector = '';
   for (const selector of selectors) {
-    try { for (const node of document.querySelectorAll(selector)) {
-      if (!found.includes(node)) found.push(node);
-    }} catch (_) {}
+    try {
+      const matches = Array.from(document.querySelectorAll(selector)).filter((node) => {
+        const rect = node.getBoundingClientRect(), style = getComputedStyle(node);
+        return rect.width > 0 && rect.height > 0 &&
+          style.display !== 'none' && style.visibility !== 'hidden';
+      });
+      if (matches.length) {
+        roots = matches.filter((node) =>
+          !matches.some((other) => other !== node && other.contains(node))
+        );
+        matchedSelector = selector;
+        break;
+      }
+    } catch (_) {}
   }
-  const visible = found.filter((node) => {
-    const rect = node.getBoundingClientRect(), style = getComputedStyle(node);
-    return rect.width > 0 && rect.height > 0 &&
-      style.display !== 'none' && style.visibility !== 'hidden';
-  });
-  const roots = visible.filter((node) =>
-    !visible.some((other) => other !== node && other.contains(node))
-  );
   roots.sort((a,b) => {
     const pos = a.compareDocumentPosition(b);
     if (pos & Node.DOCUMENT_POSITION_FOLLOWING) return -1;
@@ -2958,7 +2961,7 @@ class WebViewBridgeService {
   for (const node of clone.querySelectorAll('script,style,button,[aria-hidden="true"],.sr-only,.cdk-visually-hidden')) node.remove();
   const text = String(clone.innerText || clone.textContent || '').trim();
   return JSON.stringify({found:text.length>0,count:roots.length,text,body_text:text,
-    selector_hit:selectors.find((selector) => { try { return last.matches(selector); } catch (_) { return false; } }) || ''});
+    selector_hit:matchedSelector});
 })();
 ''').timeout(javascriptTimeout);
       final decoded = _decodeJavaScriptResult(result);
