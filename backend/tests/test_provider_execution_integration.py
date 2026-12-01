@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -122,6 +123,7 @@ class ProviderExecutionIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 task="فایل integration.txt را ایجاد کن",
                 request_id="provider-integration-001",
                 provider_name="fake_provider",
+                semantic_intent=SimpleNamespace(requires_execution=True, operations=[]),
             )
 
         action_result = result["execution"]["actions"][0]
