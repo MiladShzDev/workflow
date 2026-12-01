@@ -1388,3 +1388,12 @@ The developer supplied `ruff check --diff api/providers.py api/task.py` output. 
 - `backend/api/task.py`: remove one extra blank line before `logger = logging.getLogger(__name__)`.
 
 **Validation:** the developer-provided `ruff check --diff` output is the evidence used to make this correction; Ruff has not yet been rerun after the change. No lint PASS is claimed. The focused Backend unittest evidence (87 tests) remains separate and unchanged. Resource-cleanup RuntimeError diagnostics and terminal reconciliation identity/state mismatch signals remain follow-up items; full Flutter validation and live Provider WebView-to-Chat acceptance remain pending.
+
+
+## 2026-12-01 — ADR-127 targeted Ruff diff verification (NO DIFF)
+
+**Developer-reported command:** `ruff check --diff api/providers.py api/task.py`.
+
+**Observed result:** command completed with empty output after the whitespace-only corrections. Ruff proposed no further changes for either file. This verifies only that these two files have no remaining Ruff diff under this command; it is not evidence that the broader 14-file Ruff check passes.
+
+**Next validation:** run the previously supplied full 14-file `ruff check` command against the updated `main` checkout. CPC-001 Batch 5 remains ACTIVE; no full Ruff PASS or CPC-001 closure is claimed.
