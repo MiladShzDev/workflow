@@ -131,7 +131,10 @@ class WebViewBridgeService {
 
   @visibleForTesting
   static bool isSupportedGeneratedMediaProvider(String provider) =>
-      const {'chatgpt', 'gemini', 'copilot', 'perplexity'}
+      const {
+        'chatgpt', 'gemini', 'copilot', 'perplexity',
+        'chatgpt_web', 'gemini_web', 'copilot_web', 'perplexity_web',
+      }
           .contains(provider);
 
   @visibleForTesting
@@ -167,6 +170,10 @@ class WebViewBridgeService {
       'gemini': 'gemini.google.com',
       'copilot': 'copilot.microsoft.com',
       'perplexity': 'perplexity.ai',
+      'chatgpt_web': 'chatgpt.com',
+      'gemini_web': 'gemini.google.com',
+      'copilot_web': 'copilot.microsoft.com',
+      'perplexity_web': 'perplexity.ai',
     };
     final expectedHost = hosts[provider]!;
     final startScript = r'''
