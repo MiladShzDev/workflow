@@ -44,6 +44,9 @@ class ProviderCapabilitySourceOfTruthTests(unittest.TestCase):
             )
         )
 
+        self.assertTrue(has_capability("gemini_web", "image-generation"))
+        self.assertTrue(has_capability("claude_web", "vision"))
+
         self.assertEqual(
             providers_for_capability(
                 "coding"
