@@ -5208,3 +5208,13 @@ Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
 - The regression verifies no sandbox or package-controlled process starts, an existing active offline-bundle Runtime remains unchanged, and owned staging is cleaned.
 - Source/test commit: `224e6440e2b0b933e6d907d4e4d693ba125d16ee`.
 - Local validation is pending; the previous 77-test result predates this test. The macOS Seatbelt preflight remains blocked (`SIGABRT`, `-6`); no real installation is claimed.
+
+---
+
+## 2026-12-01 — CPC-001 Batch 5 evidence consolidation started
+
+- Recorded developer-reported focused Desktop validation: **57 Flutter tests passed** across the WebView bridge and Chat image-asset service test files.
+- Recorded developer-reported focused Backend validation: **28 pytest tests passed, 1 non-blocking AnyIO deprecation warning** across Provider output ingress and Chat asset API tests.
+- Recorded targeted Ruff clean and targeted compileall completion without diagnostics.
+- Updated CPC-001 documentation to distinguish focused regression evidence from full-project regression and live macOS WebView acceptance.
+- Batch 5 remains ACTIVE. Full Backend/Desktop/local-model non-regression suites and live five-Provider / same-conversation image acceptance remain pending; CPC-001 is not closed.
