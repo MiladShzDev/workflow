@@ -183,7 +183,7 @@ class ProviderOutputIngressTests(unittest.TestCase):
         self.assertNotIn("generated_media", result)
         self.assertEqual(
             result["response"],
-            "Image generated.\\n\\n[MYAGENT_IMAGE_ASSET:" + asset_id + "]",
+            "Image generated.\n\n[MYAGENT_IMAGE_ASSET:" + asset_id + "]",
         )
         self.assertNotIn("sensitive-bytes", str(result))
 
