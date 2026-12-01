@@ -66,7 +66,7 @@ class CapabilityProfileService:
                 }),
                 modalities=(
                     ("text", "image")
-                    if "image_understanding" in static_capabilities
+                    if {"image_understanding", "image_generation"} & static_capabilities
                     else ("text",)
                 ),
                 evidence_count=len(self._registry.evidence_for(provider_id)),
