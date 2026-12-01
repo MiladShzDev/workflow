@@ -16,6 +16,8 @@
 - Added direct tests for archive round-trip/determinism, exact members, missing/extra/corrupt wheels, lock drift, dependency closure and archive tampering.
 - Developer-local validation and a target-host build are pending; no PASS or installation/security approval is claimed.
 
+- Source commit: `9b51171c4a78f36145a608f362eba4a842f95489`; archive-validation follow-up commit: `912a59dfd822e71f5d4cdcbf925ebd372c91399b`.
+
 ## 2026-12-01 — CPC-001 Batch 1 Desktop Cloud Provider Legacy Isolation
 
 - Removed the obsolete ChatGPT semantic-admission fresh-conversation reset state and classifier/answer reset sequence from the Desktop bridge.

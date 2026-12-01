@@ -76,6 +76,8 @@ This is an inspection baseline, not a claim that every listed file must change. 
 
 **Acceptance:** Focused local validation and a developer-local target-host build are pending. No bundle build has been executed by this implementation change. Build does not claim installability, publisher identity, signature or security approval.
 
+Source commit: `9b51171c4a78f36145a608f362eba4a842f95489`; archive-validation follow-up commit: `912a59dfd822e71f5d4cdcbf925ebd372c91399b`.
+
 ### Batch 3 — Managed Offline Runtime Installer
 
 **Purpose:** install a transferred bundle through the existing managed Runtime lifecycle without PyPI.

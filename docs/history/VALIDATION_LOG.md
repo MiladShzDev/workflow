@@ -20,6 +20,8 @@
 
 **Result:** SOURCE + TESTS COMMITTED / LOCAL VALIDATION NOT RUN / BUNDLE BUILD NOT RUN. No PASS is claimed.
 
+Source commit: `9b51171c4a78f36145a608f362eba4a842f95489`; archive-validation follow-up commit: `912a59dfd822e71f5d4cdcbf925ebd372c91399b`.
+
 ## 2026-12-01 — CPC-001 Batch 1 Desktop Cloud Provider Legacy Isolation (VALIDATION PENDING)
 
 **Scope:** Desktop cloud WebView bridge interaction boundary and regression tests only. Target IDs: `chatgpt(_web)`, `claude(_web)`, `gemini(_web)`, `copilot(_web)`, `perplexity(_web)`.
