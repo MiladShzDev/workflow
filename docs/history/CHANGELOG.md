@@ -5204,5 +5204,5 @@ Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
 - Recorded developer-reported local Flutter validation: the two focused Desktop test files passed **57 tests**.
 - Recorded developer-reported Backend validation: Provider output ingress and Chat asset API suites passed **28 tests** with one non-failing AnyIO/PytestRemovedIn10Warning; targeted Ruff and compileall passed.
 - This evidence follows the request-bound assistant-node and per-chunk image provenance hardening.
-- Live Provider DOM compatibility, real image-byte transfer into the same Chat conversation, all-five-provider live smoke and integrated WebView E2E remain unverified. Batch 4 remains PARTIAL; Batch 5 acceptance is still required.
+- Live Provider DOM compatibility, real image-byte transfer into the same Chat conversation, all-five-provider live smoke and integrated WebView E2E remain unverified. Batch 4 implementation is complete; integrated live WebView acceptance is intentionally deferred to Batch 5. Batch 5 is now active.
 - No dependency upgrades, implementation changes, or claims of live E2E success are included in this documentation update.
