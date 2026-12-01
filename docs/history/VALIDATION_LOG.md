@@ -28,7 +28,11 @@ Source commit: `9b51171c4a78f36145a608f362eba4a842f95489`; archive-validation fo
 
 **Implementation:** Removed the obsolete ChatGPT fresh-conversation reset state and classifier/answer reset sequence. Added Provider-scoped mode enforcement: target cloud Providers accept `execution` and explicit `planning`; `semantic_admission`, `chat`, and `question` are rejected before controller lookup. Non-target WebView consumers retain the existing mode vocabulary. Regression source covers the target cloud allowlist, retired-mode rejection, planning preservation and non-target compatibility.
 
-**Local commands:** NOT RUN in this environment. Flutter tests, `dart format --set-exit-if-changed`, `flutter analyze`, and live macOS WebView smoke are pending developer-local execution.
+**Developer-reported local validation:**
+- Focused Flutter suite (`bridge_server_test.dart`, `webview_bridge_service_test.dart`, `webview_bridge_service_lifecycle_test.dart`, `webview_bridge_service_semantic_extraction_test.dart`) — **143 tests passed**.
+- `flutter analyze` — completed; **140 issues, all reported as `info`** in the supplied second run. No `error` or `warning` diagnostics appeared in that run. The earlier analyzer run had compile errors in `conversation_timeline.dart`; the second supplied run no longer reports them. The analyzer output is user-reported evidence, not independently executed here.
+- `dart format --set-exit-if-changed` — NOT YET REPORTED.
+- Live macOS WebView smoke for the five Providers — NOT YET REPORTED.
 
 **Local-model isolation:** No local inference, local routing, model runtime, Ollama, llama.cpp, Diffusers, local multimodal, inventory or adapter source files were changed. No local-model runtime validation was executed; no runtime PASS is claimed.
 
