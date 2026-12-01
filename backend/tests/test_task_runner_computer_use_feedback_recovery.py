@@ -918,6 +918,31 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         )
         self.request_manager.clear_computer_use_feedback_preparation.assert_not_called()
 
+    async def test_startup_snapshot_enumeration_failure_fails_closed(self):
+        self.request_manager.snapshot_requests.side_effect = RuntimeError(
+            "private Request enumeration details must not reach logs",
+        )
+
+        with self.assertLogs("agent.task_runner", level="ERROR") as captured:
+            result = await self.runner.recover_pending_computer_use_feedback()
+
+        self.assertEqual(
+            result,
+            {"scanned": 0, "queued": 0, "already_dispatched": 0, "rejected": 1},
+        )
+        self.request_manager.snapshot_requests.assert_called_once_with(
+            status="awaiting_computer_use",
+        )
+        self.session_store.find_by_request.assert_not_called()
+        self.session_store.list_events.assert_not_called()
+        self.runner.resume_computer_use_feedback.assert_not_awaited()
+        self.request_worker.submit.assert_not_called()
+        output = "\\n".join(captured.output)
+        self.assertIn("COMPUTER_USE_FEEDBACK_RECOVERY_SNAPSHOT_FAILED", output)
+        self.assertIn("request_id=unavailable", output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private Request enumeration details", output)
+
     async def test_recovers_durable_unclaimed_rejection_feedback(self):
         self.runner.resume_computer_use_feedback.return_value = {
             "success": True,
