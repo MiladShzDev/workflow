@@ -1331,3 +1331,10 @@ Regression source: `backend/tests/test_request_state_response_contract.py`. Test
 The Request-store key and embedded `request_id` used by `RequestStateManager.snapshot_requests` MUST be exact built-in `str` values, not merely string subclasses or arbitrary objects. The embedded identity MUST be type-checked before equality so custom comparison methods cannot execute at the startup recovery boundary. A non-string or mismatched embedded identity MUST be skipped as an identity mismatch; it MUST NOT abort enumeration or prevent independent valid candidates from being copied. The existing per-candidate ordinary-Exception isolation for identity field access remains, and process-control `BaseException` subclasses MUST propagate.
 
 This check establishes representation safety before equality; it does not replace the central Request/Session/event-ledger/digest/lifecycle proof or Worker admission fences. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+### CU-E clarification — exact identity at refused feedback-claim cleanup (2026-12-01)
+
+`RequestStateManager.clear_computer_use_feedback_preparation` MUST accept only exact built-in `str` values for the Request ID, Operation ID and feedback digest. Before equality, it MUST require the stored Request ID, Request status, feedback Operation ID, feedback digest and feedback-claim state to be exact built-in strings. The stored Request record MUST be a built-in dictionary. A malformed identity or claim MUST return `False` without invoking custom equality, changing in-memory state or writing the Request Store. A valid cleanup MUST continue to match the complete Request ID + Operation ID + feedback digest + queued-state tuple. This cleanup is permitted only after a known pre-registration Worker refusal; it does not authorize replay after ambiguous submission.
+
+Regression source: `backend/tests/test_request_state_persistence.py`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
