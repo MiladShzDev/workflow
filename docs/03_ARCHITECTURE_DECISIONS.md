@@ -10,7 +10,7 @@
 
 **Status:** Source and regression code committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
 
-Source commit: `d7af1f734465c1515b1d250ad6492b2d09dbacf9`.
+Source commits: `d7af1f734465c1515b1d250ad6492b2d09dbacf9`, `70f7f2f90e5706ce980dd046baea2582b897f016` (bounded diagnostic identity).
 Regression commit: `7d2ffdd317e4029687a7b236b8b27323d4e35ef4`.
 
 ---
