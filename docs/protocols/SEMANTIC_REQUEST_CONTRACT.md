@@ -12,7 +12,7 @@ The active generic flow is: local request gate → local bounded Action resoluti
 
 The output-only contract controls presentation, not execution authority. Code-only, JSON-only, translation-only, document-only and media-only are output-format instructions. They do not authorize Workspace mutation. All mutating Actions still require canonical ActionProtocol validation and Local Agent execution. The code-owned cloud Provider Capability Profiles are documented in docs/protocols/PROVIDER_CAPABILITY_TAXONOMY.md.
 
-Important media limitation: the prompt tells a capable Provider to return only the requested image/media artifact, but the current generic WebView response bridge remains text-oriented. Media artifact capture, transfer, persistence and display require a separate typed transport and are not accepted by this change.
+Media boundary (ADR-127): explicit image-generation requests now have a separate typed cloud-WebView capture and authenticated Chat Asset ingress path for ChatGPT, Gemini, Copilot and Perplexity; Claude remains excluded by its fixed profile. The source path is implemented, but focused local validation and live macOS WebView-to-Chat E2E remain pending. This media path does not alter local multimodal inference, authorize arbitrary remote URLs, or treat a Provider text claim as an image artifact.
 
 Supersedes the earlier two-stage classifier/answer behavior documented below. Earlier entries remain as historical implementation notes, not the current contract. Backend tests, Ruff, formatting, compileall and live WebView/media E2E have NOT been run in this environment; no PASS is claimed.
 
