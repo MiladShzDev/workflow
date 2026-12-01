@@ -317,7 +317,8 @@ class ConversationTimeline extends StatelessWidget {
           final legacyAssetId = message['image_asset_id']?.toString();
           final imageAssetIds = <String>{
             if (legacyAssetId != null &&
-                RegExp(r'^ast_[A-Za-z0-9_-]{32}
+                RegExp(r'^ast_[A-Za-z0-9_-]{32}$').hasMatch(legacyAssetId))
+              legacyAssetId,
             ...assetMarkerPattern
                 .allMatches(rawText)
                 .map((marker) => marker.group(1)!)
