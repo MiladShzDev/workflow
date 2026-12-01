@@ -5003,6 +5003,7 @@ Source commit: `303ffa08414c85e905811fae84961d58edc7c39b`. Test commit: `193109c
 - Added a dedicated offline candidate schema derived from the verified transferred bundle, separate from the PyPI-bound candidate.
 - Re-verifies archive checksum and exact bundle identity before candidate construction; fingerprint binds target, Python version, bundle/archive identity and sorted wheel inventory.
 - Candidate remains non-installable; publisher identity and signature remain unverified. No package execution, installer integration, Registry publication or Runtime activation.
+- Source commit: `c92f7df676b2bcb103136c871a8a9bfb614a342d`; digest-pattern correction: `824d59d081efef7d6a39bbe32ef8cf40e4e443f7`.
 - Focused developer-local validation is pending; no PASS is claimed.
 
 ---
