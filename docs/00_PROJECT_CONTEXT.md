@@ -1,3 +1,8 @@
+## 2026-12-01 — ADR-080 CU-E complete-ledger validation for approval-rejection retry (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The already-rejected Operation retry path now verifies the exact Request/Session binding and validates the entire Session event ledger before accepting an ApprovalDecided(rejected) event as CU-E retry evidence. It rejects malformed event-ledger containers/entries, reuses the single validated read, and emits metadata-only diagnostics on lookup failures. TaskRunner continues to revalidate the feedback digest and durable proof before claim persistence or Provider submission. Source commit: a52163860dea016c42711c5ba4add2e0c1ebbf74; regression commit: 6f82cf931d7a3612929d8ec3493cd16ce644de1c. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E metadata-only feedback API diagnostics (SOURCE COMMITTED; VALIDATION NOT RUN)
 
 Both API wrappers around CU-E feedback dispatch now avoid traceback and exception-message logging, preserving the metadata-only Request/Operation/exception-type diagnostic boundary. Source commit: 03886aa44a11a64d02a4d6d98eec3bfe89d69cff. Tests/static validation NOT RUN by explicit request.
