@@ -5080,3 +5080,8 @@ Added a dedicated offline Runtime candidate identity derived from a re-verified 
 ## 2026-12-01 — Diffusers Batch 3 macOS offline isolation primitive
 
 Added a dedicated fail-closed Seatbelt runner and regression tests for the future offline managed installer. It explicitly denies network access, limits filesystem writes to private staging, restricts reads to system and selected Python runtime roots, and refuses to launch package-controlled commands unless a sandboxed preflight succeeds. No installer integration or Runtime publication is enabled yet; local validation remains pending.
+
+
+## 2026-12-01 — CPC-001 Batch 4 focused Flutter regression result
+
+Recorded the developer-reported command `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart`: both focused files passed, with final output `00:01 +54: All tests passed!`. This validates the focused bridge and authenticated image-asset service tests after the nullable capture-metadata fix; it is not live WebView or full integration acceptance. See `docs/history/VALIDATION_LOG.md`.
