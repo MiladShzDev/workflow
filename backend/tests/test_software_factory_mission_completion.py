@@ -112,7 +112,7 @@ class SoftwareFactoryMissionCompletionAdmissionBoundaryTests(unittest.TestCase):
         self.boundary = SoftwareFactoryMissionCompletionAdmissionBoundary()
 
     def test_admits_only_when_every_task_completed(self):
-        _mission, project, plan, graph_result = make_complete_graph_result()
+        mission, project, plan, graph_result = make_complete_graph_result()
 
         result = self.boundary.admit(
             task_graph_result=graph_result,
