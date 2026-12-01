@@ -335,7 +335,7 @@ class ProviderOutputIngressTests(unittest.TestCase):
                     "success": True,
                     "provider": "chatgpt",
                     "request_id": request_id,
-                    "response": f"{begin}\\nImage generated successfully.\\n{end}",
+                    "response": f"{begin}\nImage generated successfully.\n{end}",
                     "generated_asset_ids": [asset_id],
                     "capture_generation": 1,
                 }
@@ -380,7 +380,7 @@ class ProviderOutputIngressTests(unittest.TestCase):
                     "success": True,
                     "provider": "chatgpt",
                     "request_id": request_id,
-                    "response": f"{begin}\\nImage generated successfully.\\n{end}",
+                    "response": f"{begin}\nImage generated successfully.\n{end}",
                 }
 
         provider = _ImageProvider()
