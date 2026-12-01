@@ -588,3 +588,12 @@ The retained compatibility helper `RequestStateManager.prepare_computer_use_feed
 Source: `backend/agent/core/request_state.py`; regression: `backend/tests/test_request_state_persistence.py`.
 Source commit: `b8f1d643bafb81b9c70a97e2add0ea058e9099d4`; regression commit: `1b09016f6eed4abeb97445d98ed611fd9a235139`.
 Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E atomic claim and Worker lifecycle-state fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The atomic Operation-scope-release/feedback-claim transition and final Worker dispatch-admission fence now require a built-in Request dictionary and exact built-in lifecycle/claim strings before equality. Claim preparation requires `awaiting_computer_use`, Computer Use enabled and execution admission explicitly false. Worker registration independently requires `queued`, the exact Operation/digest/queued claim, Computer Use enabled and execution admission explicitly false. Malformed state fails closed before persistence or callback/task registration.
+
+Source: `backend/agent/core/request_state.py`; regression: `backend/tests/test_request_state_response_contract.py`.
+Source commit: `154c26b3ddd56420c9525673c7e7d835bfae9447`; regression commit: `5d214adf05e8e6f05ae7a2bb5d69494bea94e703`.
+Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
