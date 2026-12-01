@@ -670,5 +670,92 @@ class RequestStatePersistenceTests(unittest.TestCase):
         self.assertIn("RuntimeError", output)
         self.assertNotIn("private recovery payload", output)
 
+    def test_startup_recovery_save_failure_does_not_block_other_requests(self):
+        with tempfile.TemporaryDirectory() as directory:
+            class SelectiveFailureStore(RequestStore):
+                def __init__(self, storage_path):
+                    super().__init__(storage_path)
+                    self.fail_request_ids = set()
+
+                def save(self, request_id, state):
+                    if request_id in self.fail_request_ids:
+                        raise OSError("private storage detail")
+                    return super().save(request_id, state)
+
+            store = SelectiveFailureStore(directory)
+            manager = RequestStateManager(store)
+            common = {
+                "computer_use_enabled": True,
+                "conversation_id": "c" * 32,
+                "computer_use_provider_id": "provider-api",
+                "computer_use_model_id": "model-api",
+                "computer_use_provider_fingerprint": "f" * 64,
+            }
+            for request_id in ("recovery-save-fails", "recovery-save-succeeds"):
+                manager.create(
+                    request_id,
+                    "provider-api",
+                    "Open Calculator",
+                    **common,
+                )
+            store.fail_request_ids.add("recovery-save-fails")
+            terminal_callback = Mock()
+            manager._on_terminal = terminal_callback
+
+            with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
+                recovered = manager.recover_interrupted_requests()
+
+            self.assertEqual(recovered, 1)
+            self.assertEqual(manager.get("recovery-save-fails")["status"], "created")
+            self.assertEqual(manager.get("recovery-save-succeeds")["status"], "failed")
+            terminal_callback.assert_called_once_with("recovery-save-succeeds")
+            output = "\\n".join(captured.output)
+            self.assertIn("REQUEST_RECOVERY_PERSIST_FAILED", output)
+            self.assertIn("recovery-save-fails", output)
+            self.assertIn("OSError", output)
+            self.assertNotIn("private storage detail", output)
+
+    def test_startup_recovery_confirms_transition_when_save_raises_after_replace(self):
+        with tempfile.TemporaryDirectory() as directory:
+            class PostReplaceFailureStore(RequestStore):
+                def __init__(self, storage_path):
+                    super().__init__(storage_path)
+                    self.fail_after_replace = False
+
+                def save(self, request_id, state):
+                    super().save(request_id, state)
+                    if self.fail_after_replace:
+                        self.fail_after_replace = False
+                        raise OSError("directory sync outcome unavailable")
+
+            store = PostReplaceFailureStore(directory)
+            manager = RequestStateManager(store)
+            manager.create(
+                "recovery-post-replace",
+                "provider-api",
+                "Open Calculator",
+                computer_use_enabled=True,
+                conversation_id="c" * 32,
+                computer_use_provider_id="provider-api",
+                computer_use_model_id="model-api",
+                computer_use_provider_fingerprint="f" * 64,
+            )
+            terminal_callback = Mock()
+            manager._on_terminal = terminal_callback
+            store.fail_after_replace = True
+
+            with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
+                recovered = manager.recover_interrupted_requests()
+
+            self.assertEqual(recovered, 1)
+            state = manager.get("recovery-post-replace")
+            self.assertEqual(state["status"], "failed")
+            self.assertEqual(
+                state["response"]["reason"],
+                "computer_use_session_admission_interrupted",
+            )
+            terminal_callback.assert_called_once_with("recovery-post-replace")
+            self.assertIn("REQUEST_RECOVERY_PERSIST_FAILED", "\\n".join(captured.output))
+
 if __name__ == "__main__":
     unittest.main()
