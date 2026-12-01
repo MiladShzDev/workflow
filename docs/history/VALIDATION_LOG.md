@@ -1,3 +1,20 @@
+## 2026-12-01 — ADR-080 CU-E initial Session snapshot lookup failure (SOURCE + REGRESSION; NOT RUN)
+
+Scope:
+- Wrapped the initial SessionStore.find_by_request read in the central TaskRunner feedback-resume path.
+- All ordinary adapter/storage exceptions now return feedback_session_unavailable with Request ID and exception type only.
+- No event-ledger read, Operation-scope release, Request terminalization, feedback claim, Worker registration or Provider submission occurs after lookup failure.
+- Added regression source asserting metadata-only diagnostics and zero downstream side effects.
+
+Validation:
+- Tests: NOT RUN (explicit user instruction).
+- Ruff / compileall / formatting / static validation: NOT RUN.
+- Provider/network / Computer Use operation / Desktop / E2E: NOT RUN.
+- Source and regression-code inspection only; no PASS is claimed.
+
+Status: SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN; CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E approval-rejection retry ledger hardening (SOURCE + REGRESSION; NOT RUN)
 
 Scope:
