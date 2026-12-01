@@ -1,3 +1,10 @@
+## 2026-12-01 — ADR-080 CU-E metadata-only feedback API diagnostics
+
+- Replaced exception/traceback logging in the approval-rejection and terminal Operation feedback API wrappers with metadata-only error logs (Request ID, Operation ID, exception type).
+- Source commit: 03886aa44a11a64d02a4d6d98eec3bfe89d69cff.
+- Tests/static validation NOT RUN by explicit request.
+---
+
 ## 2026-12-01 — ADR-080 CU-E remove upstream pre-release before feedback claim
 
 - Removed the ApprovalDecided(rejected) API route's independent Request Operation-scope release; TaskRunner now owns the combined scope-release + feedback-claim save.
