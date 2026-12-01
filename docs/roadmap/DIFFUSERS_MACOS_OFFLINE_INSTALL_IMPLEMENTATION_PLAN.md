@@ -1,6 +1,6 @@
 # Diffusers macOS Offline Installation — Implementation Contract
 
-**Status:** BATCH 1 CONTRACT + FOCUSED LOCAL VALIDATION PASS / BATCH 2 BUILDER SOURCE + TESTS COMMITTED / LOCAL VALIDATION PENDING  
+**Status:** BATCH 1 CONTRACT + FOCUSED LOCAL VALIDATION PASS / BATCH 2 FOCUSED SOURCE VALIDATION PASS / TARGET-HOST BUNDLE BUILD PENDING  
 **Target:** macOS Apple Silicon (arm64), initial bundle target CPython 3.14  
 **Branch:** `main`
 
@@ -157,4 +157,4 @@ Source commit: `9b51171c4a78f36145a608f362eba4a842f95489`; archive-validation fo
 - No managed offline installer from a transferred ZIP has been accepted.
 - No actual MPS inference or CogVideoX macOS inference is established.
 
-**Overall:** BATCH 1 CONTRACT + FOCUSED LOCAL VALIDATION PASS / BATCH 2 BUILDER SOURCE + TESTS COMMITTED / LOCAL VALIDATION PENDING. No release bundle has yet been built by the Batch 2 implementation. Package installation, sandbox, managed Runtime activation, MPS inference, publisher identity and security approval remain unverified or false.
+**Overall:** BATCH 1 CONTRACT + FOCUSED LOCAL VALIDATION PASS / BATCH 2 FOCUSED SOURCE VALIDATION PASS. The actual target-host release bundle build has not yet been run. Package installation, sandbox, managed Runtime activation, MPS inference, publisher identity and security approval remain unverified or false.
