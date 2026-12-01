@@ -498,6 +498,30 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             self.request_id, self.operation_id,
         )
 
+    async def test_startup_event_ledger_failure_logs_only_exception_type(self):
+        self.session_store.list_events.side_effect = RuntimeError(
+            "secret ledger payload must not reach logs",
+        )
+
+        with self.assertLogs("agent.task_runner", level="ERROR") as captured:
+            result = await self.runner.recover_pending_computer_use_feedback()
+
+        self.assertEqual(result["rejected"], 1)
+        self.runner.resume_computer_use_feedback.assert_not_awaited()
+        output = "\\n".join(captured.output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("secret ledger payload", output)
+
+    async def test_startup_rejects_malformed_event_ledger_without_resuming(self):
+        self.session_store.list_events.return_value = [None]
+
+        with self.assertLogs("agent.task_runner", level="ERROR") as captured:
+            result = await self.runner.recover_pending_computer_use_feedback()
+
+        self.assertEqual(result["rejected"], 1)
+        self.runner.resume_computer_use_feedback.assert_not_awaited()
+        self.assertIn("EVENT_LEDGER_INVALID", "\\n".join(captured.output))
+
     async def test_ignores_requests_without_durable_feedback_event(self):
         self.session_store.list_events.return_value = [{
             "event_type": "ApprovalDecided",
