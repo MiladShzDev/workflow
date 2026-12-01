@@ -1,3 +1,12 @@
+## 2026-12-01 — ADR-080 CU-E isolate startup feedback candidate extraction failures (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The startup feedback scanner now performs Request ID and Computer Use eligibility extraction inside its per-candidate exception boundary. A malformed candidate mapping rejects only itself with metadata-only diagnostics; independent candidates continue through the existing central Request/Session/event-ledger/digest/lifecycle proof path. Regression source added. Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `11ca47a5df6bd88a5e25372cad92592f787e23b0`.
+Regression commits: `2a0221e2520711b9214e6724962f93a9c7e843e0`, `0a8454c832d9394defb8df252fa1dfbe8edcbfd8`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E fail closed on startup feedback snapshot enumeration failure (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner now catches ordinary exceptions from the initial Request snapshot enumeration in startup feedback recovery. It returns the established aggregate result shape with zero scanned candidates and one rejected aggregate unit, emits metadata-only diagnostics, and performs no Session reads, claim mutation or Worker/Provider submission.
