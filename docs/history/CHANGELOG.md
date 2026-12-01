@@ -5412,3 +5412,11 @@ Tests and static validation were NOT RUN by explicit user instruction; CU-E rema
 - Added a macOS-only integration regression that creates a copied staging venv under the production Seatbelt profile, then executes its interpreter under the same network-denying profile.
 - Local validation of these latest source/test commits is pending. Batch 3 remains PARTIAL/BLOCKED; no successful host/staging interpreter execution or installation is claimed.
 - Source: `5aeac291be7db54ed54708d8e9b259825ab1d252`, `154fdce63e2e0a319dbc302044a31059fcdf2eda`; tests: `5cb8833ffd7da3b4f18b1aed8ef0cec0ce3cd5b1`, `aea465f5f4f2b4f46aff43330dc3fddcb90c10dc`, `7015abe5bd91a527e613a8ea5e034f8a25f22911`, `3d461a7029f9dcaf252270a71d7dda4fcdce1cb5`.
+
+## 2026-12-01 — Scope executable mappings for macOS Seatbelt Python launch
+
+- Addressed the local macOS integration failure (`sandbox-exec` exit 71 / `Operation not permitted`) by allowing executable mapping only for the exact host Python launcher/realpath and for executables beneath the private staging root.
+- Added lexical launcher path and its parent to the narrowly scoped read roots so `execvp` can traverse a venv launcher symlink; the resolved executable and parent are also covered.
+- Added regression assertions for the host interpreter mapping and staging-only executable mapping. No broad filesystem reads or network permissions were added.
+- Local validation of this change remains pending. The prior local run reported 10 passed / 1 failed against the previous commit; do not treat that run as validation of this fix.
+- Commits: `8570b8e5717af2d0e1a8a238a9245c3ea90911f5`, `5e84305777b338e2d35337508f5bbf14e5f83b5b`, `665607e08eca450f3b975814b4a486b74465c2b0`.
