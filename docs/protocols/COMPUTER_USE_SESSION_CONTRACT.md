@@ -1,3 +1,11 @@
+### CU-E clarification — approval-rejection retry validates the complete durable ledger (2026-12-01)
+
+When the approval API retries an already-rejected Task-level Operation after the Request Operation scope has been released, it MUST inspect the owning Session's complete durable event ledger before classifying the request as a CU-E feedback retry. The Session must match the exact Request immutable binding; the ledger must be a list containing only event objects; and the matching entry must be an ApprovalDecided(rejected) event for the exact Operation with a feedback object. A malformed ledger MUST NOT be partially scanned or treated as proof. The API MUST reuse this validated result rather than reading the ledger a second time. Any ordinary lookup/read failure MUST be reported with metadata-only diagnostics (Request ID, Operation ID and exception type), without exception text or traceback. TaskRunner remains responsible for independently validating the feedback digest and the full ledger before claim persistence or Provider submission.
+
+Regression source: backend/tests/test_computer_use_operation_api.py. Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ### CU-E clarification — feedback API wrappers must preserve metadata-only diagnostics
 
 When TaskRunner raises from an ambiguous CU-E feedback submission, API wrappers MUST log only Request ID, Operation ID and exception type. They MUST NOT use traceback/exception logging or serialize exception text. The wrapper may return the exception type as bounded error metadata while preserving the durable at-most-once feedback claim.
