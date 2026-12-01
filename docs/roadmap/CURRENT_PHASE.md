@@ -1,3 +1,12 @@
+## 2026-12-01 — ADR-080 CU-E built-in Request snapshot identity types (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Hardened startup Request snapshot identity checks to require exact built-in string types for the Request-store key and embedded `request_id`. The embedded identity is type-checked before equality, preventing arbitrary objects or string subclasses from executing custom comparison behavior during recovery enumeration. Added regression source with a comparison-raising identity object. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: `658badb07edca52a51bc6ce4e20036f9477ea2da`.
+Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E unreadable durable feedback event isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 The central feedback-resume path now isolates ordinary exceptions from event/payload field access during durable feedback-event selection. Unreadable event proof returns `feedback_event_ledger_unavailable` with metadata-only diagnostics before feedback validation or downstream side effects. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
