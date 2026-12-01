@@ -477,6 +477,64 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
+    async def test_untrusted_event_operation_id_is_rejected_before_equality(self):
+        comparisons = []
+
+        class EqualityBomb:
+            def __eq__(self, _other):
+                comparisons.append("eq")
+                raise AssertionError("untrusted event Operation ID comparison executed")
+
+        self._expired_feedback_context()
+        self.session_store.list_events.return_value = [{
+            "event_type": "OperationVerified",
+            "payload": {
+                "operation_id": EqualityBomb(),
+                "operation_status": "succeeded",
+                "feedback": {"outcome": "operation_verified"},
+            },
+        }]
+
+        result = await self.runner.resume_computer_use_feedback(
+            self.request_id, self.operation_id,
+        )
+
+        self.assertEqual(result, {
+            "success": False, "status": "feedback_event_ledger_unavailable",
+        })
+        self.assertEqual(comparisons, [])
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
+    async def test_untrusted_event_operation_status_is_rejected_before_comparison(self):
+        comparisons = []
+
+        class EqualityBomb:
+            def __eq__(self, _other):
+                comparisons.append("eq")
+                raise AssertionError("untrusted Operation status comparison executed")
+
+        self._expired_feedback_context()
+        self.session_store.list_events.return_value = [{
+            "event_type": "OperationVerified",
+            "payload": {
+                "operation_id": self.operation_id,
+                "operation_status": EqualityBomb(),
+                "feedback": {"outcome": "operation_verified"},
+            },
+        }]
+
+        result = await self.runner.resume_computer_use_feedback(
+            self.request_id, self.operation_id,
+        )
+
+        self.assertEqual(result, {
+            "success": False, "status": "feedback_event_ledger_unavailable",
+        })
+        self.assertEqual(comparisons, [])
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
     async def test_untrusted_feedback_outcome_is_rejected_before_equality(self):
         comparisons = []
 
