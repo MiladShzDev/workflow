@@ -1,3 +1,9 @@
+## 2026-12-01 — Diffusers disposable offline-install validation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+A separate CLI now validates the exact Diffusers macOS ARM64 CPython 3.14 wheelhouse by installing it into a disposable venv with pip index access disabled and macOS sandbox-exec network denial. It checks pip consistency, exact versions, imports, CogVideoXPipeline, MPS availability and synthetic MP4 export; then deletes the temporary venv without touching the managed Runtime Registry or activating Runtime. The CLI requires explicit acknowledgement before executing unreviewed wheel code. This is not a security approval. Local validation and the actual wheelhouse install smoke are pending. See docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md, docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md and docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-01 — Provider strict-format execution regression follow-up
 
 The ProviderBridge failure reported by the developer was traced to the test MockProvider returning its generic file-operation fixture for a request explicitly requiring Python source. Strict validation correctly rejected that fixture response. The fixture now returns valid Python for the Python-source prompt, and a negative execution-path regression covers malformed Python rejection. Ruff-reported import formatting is synchronized. Follow-up local retest is pending; see `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
