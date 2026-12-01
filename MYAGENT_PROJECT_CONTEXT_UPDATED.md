@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E atomic claim and Worker lifecycle-state fence
+
+The atomic scope-release/feedback-claim and final Worker admission boundaries now reject custom Request mappings, type-check lifecycle/claim strings before equality, and require execution admission explicitly false. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source: `154c26b3ddd56420c9525673c7e7d835bfae9447`; regression: `5d214adf05e8e6f05ae7a2bb5d69494bea94e703`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E standalone feedback-claim preparation identity fence
 
 The retained compatibility feedback-claim preparation helper now requires exact built-in Request ID, Operation ID and feedback digest strings and validates stored Request/status/Operation/claim identity fields before equality. Invalid values fail closed without mutation or persistence. Production feedback admission continues through the atomic scope-release/claim transition. Regression source is committed; validation was NOT RUN by explicit user instruction. CU-E remains PARTIAL.
