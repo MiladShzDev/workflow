@@ -163,8 +163,33 @@ class TaskRunner:
         ):
             return {"success": False, "status": "feedback_binding_or_lifecycle_mismatch"}
 
+        try:
+            session_events = store.list_events(session["session_id"])
+        except (KeyError, OSError, RuntimeError, TypeError, ValueError) as exc:
+            # A durable feedback proof is mandatory. An unavailable or corrupt
+            # event ledger must never release the Operation scope or create a
+            # Request feedback claim that could lead to another Provider turn.
+            self._logger.error(
+                "COMPUTER_USE_FEEDBACK_EVENT_LEDGER_READ_FAILED request_id=%s error_type=%s",
+                request_id,
+                type(exc).__name__,
+            )
+            return {"success": False, "status": "feedback_event_ledger_unavailable"}
+        if not isinstance(session_events, list):
+            self._logger.error(
+                "COMPUTER_USE_FEEDBACK_EVENT_LEDGER_INVALID request_id=%s",
+                request_id,
+            )
+            return {"success": False, "status": "feedback_event_ledger_unavailable"}
+
         feedback_event = None
-        for event in reversed(store.list_events(session["session_id"])):
+        for event in reversed(session_events):
+            if not isinstance(event, dict):
+                self._logger.error(
+                    "COMPUTER_USE_FEEDBACK_EVENT_LEDGER_INVALID request_id=%s",
+                    request_id,
+                )
+                return {"success": False, "status": "feedback_event_ledger_unavailable"}
             payload = event.get("payload")
             if not isinstance(payload, dict) or payload.get("operation_id") != operation_id:
                 continue
