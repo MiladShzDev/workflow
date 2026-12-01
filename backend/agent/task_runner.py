@@ -889,6 +889,7 @@ class TaskRunner:
                     continue
 
                 feedback_event = None
+                ledger_entry_invalid = False
                 for event in reversed(events):
                     event_type = event["event_type"]
                     payload = event["payload"]
@@ -897,28 +898,35 @@ class TaskRunner:
                         candidate_operation_id is not None
                         and type(candidate_operation_id) is not str
                     ):
-                        feedback_event = None
+                        ledger_entry_invalid = True
                         break
                     if type(candidate_operation_id) is not str:
                         continue
                     feedback = payload.get("feedback")
                     if event_type in {"OperationVerified", "Reconciled"}:
                         if type(feedback) is not dict:
-                            feedback_event = None
+                            ledger_entry_invalid = True
                             break
                         feedback_event = event
                         break
                     if event_type == "ApprovalDecided":
                         decision = payload.get("decision")
                         if decision is not None and type(decision) is not str:
-                            feedback_event = None
+                            ledger_entry_invalid = True
                             break
                         if decision == "rejected":
                             if type(feedback) is not dict:
-                                feedback_event = None
+                                ledger_entry_invalid = True
                                 break
                             feedback_event = event
                             break
+                if ledger_entry_invalid:
+                    self._logger.error(
+                        "COMPUTER_USE_FEEDBACK_RECOVERY_EVENT_LEDGER_INVALID request_id=%s",
+                        request_id,
+                    )
+                    recovered["rejected"] += 1
+                    continue
                 if feedback_event is None:
                     continue
 
