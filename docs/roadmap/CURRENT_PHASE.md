@@ -600,3 +600,8 @@ RequestStateManager now recognizes a `created` Request as an interrupted Task-le
 ## 2026-12-01 — ADR-080 CU-E isolate malformed startup recovery candidates (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 RequestStateManager.recover_interrupted_requests now deep-copies each Request independently, skips invalid/non-dictionary/mismatched/unreadable records with metadata-only diagnostics, and continues processing independent candidates. It revalidates the exact live Request ID and status under the admission lock before terminalization. One regression case covers an uncopyable candidate and a non-dictionary candidate preceding a valid interrupted Task-level Request. No tests or static validation were run; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E isolate startup Recovery persistence failures (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Recovery now handles RequestStore save exceptions per candidate. A read-back confirms whether a raised save nevertheless committed the exact transition after file replacement; without exact Request ID/status/update timestamp/reason evidence, the Request is not changed in memory or terminal-cleaned. Independent candidates continue. An uncertain durable-completion write is not followed by a contradictory failure transition. Two persistence regressions were added. No tests or static validation were run; CU-E remains PARTIAL.
