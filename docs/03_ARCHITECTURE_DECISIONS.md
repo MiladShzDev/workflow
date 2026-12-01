@@ -6061,5 +6061,5 @@ See [ADR-128](architecture/ADR-128-diffusers-offline-bundle-consent.md). The tra
 
 **Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
 
-Source commit: `154c26b3ddd56420c9525673c7e7d835bfae9447`.
+Source commit: `791fdbd2da8da992079fec2f839bfbda43855498` (follow-up preserves the existing absent/`None` execution-fence semantics).
 Regression commit: `5d214adf05e8e6f05ae7a2bb5d69494bea94e703`.
