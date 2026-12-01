@@ -1,3 +1,25 @@
+## 2026-12-01 — Diffusers disposable offline-install validation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The separate validation command backend/scripts/validate_diffusers_offline_install.py validates the exact builder archive in a disposable CPython 3.14 virtual environment. It is intentionally distinct from the production managed installer: it does not use the managed Runtime root, publish a Registry record, write an active pointer, or activate a Runtime.
+
+The validator requires an explicit --acknowledge-unreviewed-wheel-execution flag because wheel installation and import execute package-controlled code. It verifies the builder audit schema, target, archive filename/size/SHA-256, exact wheel inventory, each wheel's project/version/filename/size/SHA-256 and pinned root versions before extraction. It rejects extra/missing archive members, compressed members, symlinks/special files, duplicate names and path mismatches.
+
+All installation and smoke subprocesses run through macOS sandbox-exec with a deny-default profile and an explicit deny network* rule. Writes are restricted to the temporary validation root; readable paths are restricted to OS/Python runtime paths and that temporary root. Missing sandbox support fails closed. The temporary venv uses copied interpreter files and is removed after the run.
+
+The offline checks are: direct-wheel pip install --no-index --no-deps --only-binary=:all:, pip check, exact distribution versions, imports of Torch/Diffusers/Transformers/Accelerate, CogVideoXPipeline, MPS built/available checks, and a synthetic two-frame MP4 export smoke. The JSON report records that the Registry was not modified and Runtime was not activated; publisher identity, security approval, installability and activation eligibility remain false.
+
+Run from backend/ after local tests pass:
+
+    python scripts/validate_diffusers_offline_install.py \
+      --archive artifacts/diffusers-macos-arm64-cp314-build1/diffusers-macos-arm64-cp314-wheelhouse.zip \
+      --wheelhouse-audit artifacts/diffusers-macos-arm64-cp314-build1/wheelhouse-audit.json \
+      --output artifacts/diffusers-macos-arm64-cp314-build1/offline-install-validation.json \
+      --acknowledge-unreviewed-wheel-execution
+
+This command deliberately executes unreviewed wheels only after the operator supplies the explicit acknowledgement and only inside the network-denied temporary sandbox. That acknowledgement is not a security approval. Local tests, Ruff, compileall, diff-check and the actual target-host validation have NOT yet been run; no installation PASS is claimed.
+
+---
+
 ## 2026-11-29 — llama.cpp native GitHub Release archive installation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 `RuntimeManifestV2Installer.install_llama_cpp_release()` is a source-specific native archive strategy for the official `ggml-org/llama.cpp` repository and exact macOS arm64 Metal target. It does not install Python packages or create a virtual environment.
