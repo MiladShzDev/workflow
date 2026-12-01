@@ -1052,5 +1052,5 @@ Regression commit: `33bef7113b8de6234632f3c2ef3adc76d343a209`.
 Protocol commit: `7ff172e252787088d6c115854db98554e1b61c81`.
 ADR-127 note: `9a9f5492c51031f76891d6ce9ec336c2938cecca`.
 
-Validation: NOT RUN locally after these changes. The previously reported 55 focused Flutter tests predate this origin guard and its new host matrix. Re-run the focused Flutter tests after syncing `main`; live Provider UI compatibility remains deferred until all CPC batches are implemented. Batch 4 remains PARTIAL.
+Validation: User-reported developer-local command: `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart` — **56 tests passed** (`00:01 +56: All tests passed!`). This run includes the all-provider origin matrix and the focused Desktop capture/asset regressions. Dependency resolution reported 22 packages with newer versions incompatible with current constraints; no dependency changes were made. Backend API tests and live Provider UI/WebView E2E remain pending/deferred. This is focused Desktop validation only; Batch 4 remains PARTIAL.
 
