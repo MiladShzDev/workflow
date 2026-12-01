@@ -139,7 +139,15 @@ def ingest_provider_generated_media(
                 capture_generation=generation,
             )
             created_ids.append(metadata["asset_id"])
-    except (ChatAssetError, OSError, RuntimeError, ValueError):
+    except ChatAssetError as exc:
+        if manager is not None and created_ids:
+            manager.clear_request(
+                request_id,
+                conversation_id,
+                purpose="generated",
+            )
+        return {"attempted": True, "asset_ids": [], "reason": exc.code}
+    except (OSError, RuntimeError, ValueError):
         if manager is not None and created_ids:
             manager.clear_request(
                 request_id,
