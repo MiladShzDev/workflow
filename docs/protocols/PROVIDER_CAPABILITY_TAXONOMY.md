@@ -23,6 +23,23 @@ Runtime capability is established separately through the persisted capability-pr
 | `video-generation` | Generate or edit video. |
 | `code-generation` | Generate, explain, or transform source code. |
 | `code-execution` | Execute code in a provider-managed runtime/sandbox. |
+| `coding` | Generate, review, explain or transform code as a service speciality. |
+| `architecture` | Design software/system architecture and technical structure. |
+| `ui-design` | Design user interfaces and visual layouts. |
+| `writing` | Draft, revise and structure written content. |
+| `artifacts` | Produce self-contained visual, document or interactive artifacts. |
+| `search` | Search the web or other connected information sources. |
+| `research` | Conduct multi-step research and synthesis. |
+| `image-understanding` | Interpret images and visual inputs. |
+| `image-editing` | Modify existing images. |
+| `data-analysis` | Analyze structured data and produce insights/visualizations. |
+| `document-creation` | Create documents or application/file deliverables. |
+| `fact-checking` | Verify claims against evidence and sources. |
+| `web-analysis` | Analyze web sources and synthesize findings. |
+| `code-review` | Review source code for defects, quality and maintainability. |
+| `debugging` | Diagnose and help repair software defects. |
+| `repository-analysis` | Understand and analyze repository structure and source. |
+| `multimodal` | Work across text and image modalities in one interaction. |
 | `structured-output` | Produce schema-constrained or otherwise structured model output. |
 | `voice-input` | Accept spoken/voice input. |
 | `voice-output` | Produce spoken/audio responses. |
@@ -58,7 +75,7 @@ The profile deliberately excludes voice, video generation, code execution, and a
 
 ### Capability ID normalization
 
-The routing API accepts the hyphenated taxonomy forms and normalizes them to the code-owned specialization IDs. Current aliases include: code-generation → coding; image-generation → image_generation; image-editing → image_editing; vision/image-input → image_understanding; file-analysis → file_analysis; web-browsing → search; deep-research → research; data-analysis → data_analysis; and the matching code-review, repository-analysis, fact-checking, web-analysis, document-creation and ui-design forms.
+The routing API accepts the hyphenated taxonomy forms and normalizes them to the code-owned specialization IDs. Current aliases include: code-generation → coding; image-generation → image_generation; image-editing → image_editing; vision/image-input → image_understanding; file-analysis → file_analysis; web-browsing → search; deep-research → research; data-analysis → data_analysis; and the matching code-review, repository-analysis, fact-checking, web-analysis, document-creation, ui-design and multimodal-input forms.
 
 ## Evidence semantics
 
