@@ -746,5 +746,5 @@ Startup Request recovery now rejects custom Request mappings and requires exact 
 
 The central feedback-resume path now requires exact built-in Request and Session dictionaries before field access and durable feedback-ledger inspection. The final Worker Session re-read and Session resource-budget object are independently type-fenced. Regression source covers custom Request/Session mappings and the final Worker Session guard; the queued claim remains preserved on an unreadable final guard. No tests or static validation were run by explicit user instruction. CU-E remains PARTIAL.
 
-Source commit: `581907f7b26f6380aeb5eead0e77a95ba5e1deef`.
+Source commits: `581907f7b26f6380aeb5eead0e77a95ba5e1deef`, `5ee2221c4b7e4354fe03a2cc593b9e4593e100ca`.
 Regression commit: `466296c85d382005837bc7ae7619732647bdf456`.
