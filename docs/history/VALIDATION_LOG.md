@@ -1,3 +1,15 @@
+## 2026-12-01 — ADR-080 CU-E feedback-claim identity and Worker admission hardening (NOT RUN)
+
+**Scope:** Exact built-in Request/Operation/digest identity at `release_operation_scope_and_prepare_computer_use_feedback`, `run_computer_use_feedback_dispatch_admission` and pre-queued `RequestWorker.submit`.
+
+**Regression source added:** RequestStateManager cases inject equality-raising objects into stored Request identity, active Operation scope, feedback Operation ID and feedback digest fields, and assert rejection without invoking comparison or the Worker admission callback. RequestWorker coverage rejects string-subclass Request IDs, Operation IDs and digests before task creation.
+
+**Validation:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, runtime execution, Provider calls or Worker task execution was performed. No PASS is claimed. CU-E remains PARTIAL.
+
+**Commits:** RequestStateManager source `6c7e1f7cffc68df47dcf2a8b4549293ebba69c93`; RequestWorker source `99a662132bbeea31341d0b96ddf72132887f1706`; RequestStateManager regressions `4558a86a290c839b7099dd45dc316a11cd81a8eb`; Worker regressions `84b47a63962b1026076d250fd2748afb4cd2c455`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E terminal identity comparison hardening (NOT RUN)
 
 **Scope:** `RequestStateManager.reconcile_terminal_requests` and `retry_terminal_cleanup` exact identity fences.
