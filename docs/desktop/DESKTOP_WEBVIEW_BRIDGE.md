@@ -134,3 +134,16 @@ Each request follows a deterministic lifecycle: `idle → sending → streaming 
 The bridge currently logs lifecycle metadata and response length only; it does not log prompt or response text. Existing request-scoped Fetch/XHR instrumentation and terminal SSE reconstruction remain the preferred ChatGPT transport. MutationObserver remains a guarded fallback and cannot bypass semantic framing or executable Action validation.
 
 The existing JavaScript (10s) and response observation (60s) deadlines remain in force. Automatic retry is not performed after provider submission because a timeout does not prove the provider failed to receive the prompt. Remote configuration and event-driven JSChannel delivery require a separately verified server contract and replay/E2E coverage; this slice does not claim either capability.
+
+
+## Provider image-output transport — ADR-127 (implementation pending)
+
+The current `/send` response is text-only. The target response adds a typed media collection, not an inline data URL or a Provider-controlled URL. Each media item must be extracted from a fresh assistant response in the exact active Request/capture generation and contain bounded Base64 bytes plus a declared supported media type. The Desktop bridge must validate collection count and encoded size before returning or forwarding the payload.
+
+The five eligible WebView catalogue IDs are the ADR-126 built-ins. The implementation must map each catalogue ID to its exact registered WebView controller identity; it must not infer provider identity from arbitrary page hostname text or allow a caller to select a different controller through media metadata.
+
+The Desktop-to-Backend handoff must use the authenticated local Chat Asset API and preserve Request/conversation identity. The Backend remains responsible for validating the active Request, media signature and raster decode. The WebView must never cause Backend to fetch a remote media URL. The Desktop bridge must clear partial extraction buffers on cancellation, timeout, controller replacement or request termination.
+
+The assistant Chat timeline already has a generated-image asset card backed by `ChatImageAssetService`; the new path should reuse that rendering/persistence contract rather than invent a second image widget. Only opaque asset IDs may be written to the transcript.
+
+This section is the ADR-127 target contract only. The existing text-only result remains the implemented behavior until extraction, transfer, Backend asset admission and Chat message wiring are all committed and validated.
