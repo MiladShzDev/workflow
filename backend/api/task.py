@@ -307,8 +307,8 @@ def _terminal_response_text(request_state: dict) -> str | None:
             return value.strip() or None
         if isinstance(value, dict):
             for key in (
-                "result", "response", "content", "text", "output", "message",
-                "execution", "data", "reason", "error",
+                "result", "response", "execution", "data", "content", "text",
+                "output", "message", "reason", "error",
             ):
                 if key in value:
                     candidate = find_text(value[key], depth + 1)
