@@ -172,6 +172,37 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.request_manager.terminalize_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
+    async def test_unreadable_session_lifecycle_fields_fail_closed_before_ledger_reads(self):
+        class BrokenSessionSnapshot(dict):
+            def get(self, key, default=None):
+                if key == "active_operation_id":
+                    raise RuntimeError("private Session lifecycle field detail")
+                return super().get(key, default)
+
+        self._expired_feedback_context()
+        broken_session = BrokenSessionSnapshot(self.session_store.find_by_request.return_value)
+        self.session_store.find_by_request.return_value = broken_session
+
+        with self.assertLogs("agent.task_runner", level="ERROR") as captured:
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id,
+                self.operation_id,
+            )
+
+        self.assertEqual(
+            result,
+            {"success": False, "status": "feedback_binding_or_lifecycle_unavailable"},
+        )
+        output = "\\\\n".join(captured.output)
+        self.assertIn("COMPUTER_USE_FEEDBACK_BINDING_SNAPSHOT_READ_FAILED", output)
+        self.assertIn(self.request_id, output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private Session lifecycle field detail", output)
+        self.session_store.list_events.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
+        self.request_manager.terminalize_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
     async def test_invalid_request_id_is_rejected_before_request_or_session_reads(self):
         for invalid_request_id in (
             None,
