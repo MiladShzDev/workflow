@@ -538,3 +538,11 @@ The general Request startup recovery loop now isolates each candidate's snapshot
 ## 2026-12-01 — ADR-080 CU-E startup Recovery persistence isolation
 
 Startup recovery now isolates Request-store write failures per candidate. If a save raises, the exact Request record is read back to distinguish a confirmed post-replace transition from an unconfirmed write. Only a confirmed Request ID/status/update-time/reason tuple is reflected in memory and passed to terminal cleanup. Unconfirmed writes leave the candidate unchanged in memory and do not stop unrelated candidates. An uncertain completion write is not downgraded to an interrupted failure. Metadata-only diagnostics and three regression cases were added for pre-replace failure, post-replace confirmation and uncertain completion persistence; tests/static validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+## 2026-12-01 — ADR-080 CU-E isolate startup feedback candidate extraction failures (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The startup feedback scanner now includes Request ID and Computer Use eligibility extraction within its per-candidate exception boundary. A malformed snapshot mapping that raises during field access is rejected independently, logged with only the validated Request ID (or `unavailable`) and exception type, and cannot stop later valid Requests from reaching the existing central feedback-proof path. The failed candidate receives no Session, claim, Worker or Provider side effects. Regression source covers a field-access exception followed by a valid independent candidate.
+
+Source commit: `11ca47a5df6bd88a5e25372cad92592f787e23b0`.
+Regression commits: `2a0221e2520711b9214e6724962f93a9c7e843e0`, `0a8454c832d9394defb8df252fa1dfbe8edcbfd8`.
+Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS is claimed.
