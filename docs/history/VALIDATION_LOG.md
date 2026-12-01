@@ -1,3 +1,13 @@
+## 2026-11-30 — ADR-080 CU-E restart recovery live-state compare-and-persist fence (NOT RUN)
+
+- Source: backend/agent/core/request_state.py.
+- Regression source: backend/tests/test_request_state_response_contract.py.
+- Change: restart recovery now enumerates a deep-copied candidate snapshot under the admission/cancellation lock, then re-reads and compares the live Request lifecycle status under that same lock before persisting failure. Concurrent status transitions are not overwritten; terminal callbacks execute outside the lock.
+- Commands: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
+- Result: SOURCE + REGRESSION COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E interrupted feedback-claim restart classification (NOT RUN)
 
 - Source: backend/agent/core/request_state.py.
