@@ -1142,7 +1142,7 @@ Backend regression coverage adds a cancellation tombstone case proving that a la
 **Source commits:**
 - Desktop capture provenance: `5e7ca5853f902472281c82cc26423e1d2b5bb77d`
 - Stable assistant-node identity: `156745fcdb98df8cfc57d4a4647b3ea7c928243d`
-- Desktop provenance regression: `01d30e723d140eec1817a390d8d0bfe2a95b8d33`
+- Desktop provenance regression: `01d30e723d140eec1817a390d8d0bfe2a95b8d33`, `b49a62e9bede79f0a65962d7f31b9dbb408ff5dd` (also rejects each missing provenance assertion).
 - Backend late-ingress cancellation regression: `e426d17b03db5afc7939325c435c71fae6f64ecd`
 
 **Validation:** NOT RUN after these latest changes. The previously reported 57-test Flutter result predates this source/test follow-up and is not evidence for the latest revision. The new focused Flutter suite, Backend ingress/API tests, targeted Ruff/compile checks and repository-root diff check remain pending. Live Provider UI/WebView E2E remains intentionally deferred until all CPC batches are implemented. Batch 4 remains PARTIAL; no new PASS is claimed.
