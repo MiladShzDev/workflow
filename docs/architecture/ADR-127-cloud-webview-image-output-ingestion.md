@@ -1,12 +1,12 @@
 # ADR-127 — Explicit cloud WebView image-output ingestion into ordinary Chat
 
 **Date:** 2026-12-01  
-**Status:** ACCEPTED POLICY AMENDMENT; IMPLEMENTATION AND LOCAL VALIDATION PENDING  
+**Status:** ACCEPTED POLICY; SOURCE IMPLEMENTATION PARTIAL; LOCAL VALIDATION AND LIVE E2E PENDING  
 **Supersedes:** The prohibition in ADR-083 only for the narrowly scoped provider-output ingestion path defined below. All other ADR-083 restrictions remain in force.
 
 ## Context
 
-ADR-126 defines five bundled cloud WebView Providers and an output-only request contract. Their Desktop WebView bridge currently returns a text response. The repository already has a request-bound `ChatAssetManager`, authenticated local Chat Asset APIs, and an assistant image-asset renderer, but these pieces are not connected to Provider WebView output. A prompt asking a Provider to create an image is not evidence that image bytes reached MYAGENT Chat.
+ADR-126 defines five bundled cloud WebView Providers and an output-only request contract. The first source implementation now captures bounded bytes from a request-correlated fresh assistant node, uploads them through the authenticated local Chat Asset API, and verifies the returned opaque asset references in Backend ProviderBridge before transcript publication. This path has not yet been validated locally or against live Provider UIs. A prompt asking a Provider to create an image is not evidence that image bytes reached MYAGENT Chat.
 
 ADR-083 currently prohibits cloud/API execution, remote asset transfer and remote fallback. The product requirement is specifically to ingest an image that a user explicitly asked a selected cloud WebView Provider to generate, then transfer that output inward through the trusted Desktop bridge to the local Backend and render it in the same Chat conversation. This is not permission to upload local assets to a Provider or to route local multimodal inference to a cloud service.
 
@@ -32,8 +32,21 @@ The amendment satisfies the explicit product requirement while preserving a stri
 - ADR-083 remains local-only for inference and all other multimodal execution. This ADR is a narrowly scoped exception for importing user-requested output from the five built-in WebView Providers.
 - ADR-084 remains the owner of Chat asset identity, validation, quotas, TTL, explicit persistence and private storage. Its API/contract must be extended only for the authenticated Desktop-to-Backend generated-output ingress described here.
 - ADR-126 remains the owner of fixed Provider capability profiles and output-only prompting. It does not imply every Provider can generate an image or that extraction succeeds.
-- The Desktop WebView bridge contract must add a typed, request-bound media result alongside text. The Backend Provider result/event and Desktop Chat message path must preserve the same Request and conversation identity.
-- No implementation or end-to-end acceptance is implied by this decision record. The feature remains PARTIAL until focused Backend/Flutter tests and a live WebView-to-Chat image acceptance run demonstrate actual bytes rendered in the intended conversation.
+- The Desktop WebView bridge now adds a typed, request-bound media capture and calls the authenticated `/api/v1/chat-assets/provider-output` ingress. Backend derives conversation identity from active Request state, binds capture generation into transient asset metadata, verifies opaque IDs in ProviderBridge, and adds only opaque markers to the assistant result.
+- Source implementation is PARTIAL and does not imply acceptance. The current extractor uses a provider-host allowlist and the fresh assistant node selected by the existing DOM observer; provider-specific selector compatibility, local test/analysis runs, and live WebView-to-Chat acceptance remain pending. The feature remains PARTIAL until focused Backend/Flutter tests and a live WebView-to-Chat image acceptance run demonstrate actual bytes rendered in the intended conversation.
+
+
+## Current source implementation slice (not yet accepted)
+
+The current source path is:
+
+`Provider WebView fresh assistant node → Desktop byte capture → authenticated POST /api/v1/chat-assets/provider-output → Backend ChatAssetManager transient generated asset → opaque asset IDs returned to Desktop → ProviderBridge verifies Request/Provider/conversation/capture generation → assistant transcript marker → existing Chat image asset card`.
+
+The Desktop payload contains `provider_id`, `request_id`, `capture_generation`, and bounded `generated_media` entries (`media_type`, `image_base64`). It deliberately contains no `conversation_id`; Backend derives that value from the active Request. The Backend persists `capture_generation` in transient asset metadata so ProviderBridge can verify that the IDs returned by Desktop refer to the same capture. The raw Base64 is not returned through the ProviderBridge result or written to the transcript.
+
+Current implementation limits are four images, 4 MiB per image, 16 MiB aggregate, JPEG/PNG/WebP signature sniffing in Desktop, and full Backend raster validation before asset creation. Only the five mapped WebView IDs (`chatgpt`, `claude`, `gemini`, `copilot`, `perplexity`) are eligible; these map to the code-owned profiles `*_web`.
+
+Outstanding gates: provider-specific selector validation (the current DOM observer is shared and host-gated), live provider UI compatibility, focused Backend and Flutter tests, formatter/analyzer checks, and a real macOS run proving that the decoded image appears in the same Chat transcript. Until those pass, this is source implementation only.
 
 ## Required acceptance
 
