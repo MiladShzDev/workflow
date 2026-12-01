@@ -1,3 +1,14 @@
+## 2026-12-01 — ADR-080 CU-E terminal Operation proof hardening
+
+- Added exact identity and container fences to terminal Operation verification and post-claim verifier-envelope handling.
+- Type-fenced Action Ledger, action parameters/postconditions and durable evidence metadata.
+- Changed live feedback handoff scope release to fail closed when Session/event-ledger proof is missing, malformed or unreadable.
+- Added regression source for string-subclass identities, custom Operation mapping, custom Action Ledger and malformed feedback event ledger.
+- Validation intentionally NOT RUN; CU-E remains PARTIAL.
+
+Commits: d8eccc4f2e3b720fa7309383124248beea5998cb, 2f6b5c0cb8d4a48514d90f19bcbe197401612dd4, 8d5bd3c5c25aee1a80d05cd77ef5f7e5ad2a618b, a1667bcdc31a993f847d0dad3eb8f3617eb988a0, 6ced02e96ed5bb26eef0751677032d756fb15e43.
+
+---
 ## 2026-12-01 — CPC-001 Batch 5 ChatGPT outbound prompt mismatch diagnostics
 
 - Reproduced local macOS ChatGPT bridge failure with a parsed outbound request body and a same-length (1497-character) candidate string that did not exactly equal the expected prompt. The strict gate remains fail-closed.
