@@ -1,3 +1,12 @@
+## 2026-12-01 — ADR-080 CU-E startup feedback snapshot enumeration failure isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The startup feedback scanner now normalizes ordinary exceptions from the initial Request snapshot enumeration. Since no candidate identity exists on this failure path, it returns `scanned=0`, increments the aggregate rejected count once, and exits without Session/Worker/Provider side effects. Per-candidate isolation remains unchanged. Regression source added; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `11a60204ee48542f00a6707710e41e9578b0d920`.
+Regression commit: `44d38b6a93a2f59a4aa84c398537eb073249e4b3`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E live startup recovery snapshot isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Hardened both live-state copy boundaries in startup recovery: generic interrupted-Request failure transition and durable Computer Use completion recovery. Per-candidate copy exceptions preserve the affected Request and allow independent recovery candidates to continue. Regression source added for both paths. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
