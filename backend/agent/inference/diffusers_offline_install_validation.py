@@ -533,9 +533,13 @@ def main(argv: list[str] | None = None) -> int:
             acknowledge_unreviewed_wheel_execution=args.acknowledge_unreviewed_wheel_execution,
         )
     except (DiffusersOfflineInstallValidationError, OSError, ValueError, TypeError) as exc:
-        code = str(exc)
-        if not re.fullmatch(r"[a-z0-9_]{1,96}", code):
-            code = "offline_install_validation_failed"
+        code = "offline_install_validation_failed"
+        if isinstance(exc, DiffusersOfflineInstallValidationError):
+            match = re.fullmatch(r"([a-z0-9_]{1,96})(?:: (.{1,2000}))?", str(exc))
+            if match:
+                code = match.group(1)
+                if match.group(2):
+                    code = f"{code}: {match.group(2)}"
         print(f"Diffusers offline install validation rejected: {code}", file=sys.stderr)
         return 2
     print(json.dumps({
