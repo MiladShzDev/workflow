@@ -27,7 +27,32 @@ class OperationFeedbackError(ValueError):
     """A terminal Operation cannot produce a trusted bounded feedback envelope."""
 
 
+def _validate_builtin_json_tree(value: Any) -> None:
+    """Reject custom containers/scalars before digest-bound JSON is inspected."""
+    pending = [(value, 0)]
+    visited = 0
+    while pending:
+        current, depth = pending.pop()
+        visited += 1
+        if visited > 4096 or depth > 32:
+            raise OperationFeedbackError("Operation feedback JSON exceeds its structural bound")
+
+        current_type = type(current)
+        if current_type is dict:
+            for key, item in dict.items(current):
+                if type(key) is not str:
+                    raise OperationFeedbackError("Operation feedback JSON object keys must be strings")
+                pending.append((item, depth + 1))
+        elif current_type is list:
+            pending.extend((item, depth + 1) for item in list.__iter__(current))
+        elif current is None or current_type in (str, int, float, bool):
+            continue
+        else:
+            raise OperationFeedbackError("Operation feedback JSON must use built-in containers and scalars")
+
+
 def _canonical(value: Any) -> bytes:
+    _validate_builtin_json_tree(value)
     try:
         return json.dumps(
             value, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
@@ -268,6 +293,7 @@ def validate_operation_feedback(
     value: Any, *, session: Mapping[str, Any], operation_id: str, operation_status: str,
 ) -> None:
     """Validate persisted feedback when a Session event ledger is replayed."""
+    _validate_builtin_json_tree(value)
     required = {
         "schema_version", "session_id", "request_id", "conversation_id",
         "provider_id", "model_id", "provider_fingerprint", "policy_fingerprint",
@@ -276,7 +302,7 @@ def validate_operation_feedback(
         "verification_evidence_ref", "source_verification_digest",
         "evidence_refs", "feedback_digest",
     }
-    if not isinstance(value, Mapping) or set(value) != required:
+    if type(value) is not dict or set(value) != required:
         raise OperationFeedbackError("Persisted Operation feedback fields are invalid")
     if value.get("schema_version") != FEEDBACK_SCHEMA_VERSION:
         raise OperationFeedbackError("Persisted Operation feedback version is unsupported")
@@ -413,12 +439,13 @@ def validate_approval_rejection_feedback(
     operation_digest: str,
 ) -> None:
     """Validate the immutable projection persisted with ApprovalDecided(rejected)."""
+    _validate_builtin_json_tree(value)
     required = {
         "schema_version", "outcome", "session_id", "request_id", "conversation_id",
         "provider_id", "model_id", "provider_fingerprint", "policy_fingerprint",
         "operation_id", "operation_digest", "decision", "decision_at", "feedback_digest",
     }
-    if not isinstance(value, Mapping) or set(value) != required:
+    if type(value) is not dict or set(value) != required:
         raise OperationFeedbackError("Approval rejection feedback fields are invalid")
     if (
         value.get("schema_version") != FEEDBACK_SCHEMA_VERSION
