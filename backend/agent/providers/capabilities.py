@@ -3,7 +3,6 @@ from types import MappingProxyType
 
 from agent.providers.models import ProviderDefinition, ProviderType
 
-
 TEXT_GENERATION_CAPABILITY = "text-generation"
 TEXT_MODALITY = "text"
 
