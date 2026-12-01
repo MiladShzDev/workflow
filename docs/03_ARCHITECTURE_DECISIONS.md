@@ -1,3 +1,16 @@
+## ADR-080 amendment — complete-ledger proof for approval-rejection retry (2026-12-01)
+
+**Decision:** The approval API's retry path for an already-rejected Task-level Operation MUST validate the complete durable Session event ledger and exact Request/Session binding before classifying the request as eligible for CU-E feedback resume. It MUST require a matching ApprovalDecided(rejected) event for the exact Operation with a feedback object, reject malformed ledger containers/entries, and reuse the validated result rather than performing a second ledger read. Lookup/read failures MUST use metadata-only diagnostics.
+
+**Context:** The released-Operation-scope retry branch performed two independent partial scans of the Session ledger. The scan did not validate the full ledger shape or immutable Request/Session binding, and its exception logger emitted traceback and exception text. TaskRunner later performed stronger validation, so this did not authorize a bypass, but the API retry classifier itself was weaker and duplicated I/O.
+
+**Rationale:** A retry classifier must not treat a partially inspected durable ledger as proof. Reusing one exact validated snapshot removes the duplicate read and keeps the API boundary consistent with the central fail-closed feedback path.
+
+**Consequences:** computer_use_approvals.py now uses one bounded helper to validate Session identity, the complete list of event objects, and the exact rejection event. The retry path logs only Request ID, Operation ID and exception type. TaskRunner still independently validates the digest-bound feedback before the atomic Request claim and Worker admission.
+
+**Status:** Source and regression code committed; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+---
+
 ## ADR-080 amendment — metadata-only diagnostics at feedback API boundaries
 
 **Decision:** API wrappers around TaskRunner's CU-E feedback dispatch MUST NOT use exception logging that emits traceback or exception text. They MUST log only Request ID, Operation ID and exception type while preserving the bounded error response.
