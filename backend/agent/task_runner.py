@@ -694,9 +694,22 @@ class TaskRunner:
         if store is None:
             return recovered
 
-        for state in self.request_manager.snapshot_requests(
-            status="awaiting_computer_use",
-        ):
+        try:
+            request_snapshots = self.request_manager.snapshot_requests(
+                status="awaiting_computer_use",
+            )
+        except Exception as exc:  # noqa: BLE001 - isolate startup enumeration failure.
+            # No candidate identity is available when enumeration itself fails.
+            # Return a bounded aggregate rejection without entering Session or
+            # Worker paths; per-candidate failures remain handled below.
+            self._logger.error(
+                "COMPUTER_USE_FEEDBACK_RECOVERY_SNAPSHOT_FAILED request_id=unavailable error_type=%s",
+                type(exc).__name__,
+            )
+            recovered["rejected"] += 1
+            return recovered
+
+        for state in request_snapshots:
             if not isinstance(state, dict):
                 continue
             request_id = state.get("request_id")
