@@ -1,3 +1,17 @@
+## 2026-11-30 — Retire cloud Provider request classification
+
+This contract's former Provider-first Stage-A classification flow is retired for generic user requests. The cloud Provider is not asked to determine whether the request is CHAT, QUESTION, TASK, PROJECT or AMBIGUOUS, and it is not asked to generate a semantic intent graph. Natural-language request admission no longer invokes a cloud Provider interpreter.
+
+The active generic flow is: local request gate → local bounded Action resolution when an explicit supported local operation is present → otherwise the original user request is sent directly to the selected Provider with the shared output-only prompt contract. Explicit mission: / project: prefixes remain local compatibility commands. They are not inferred by asking the cloud Provider to classify the request.
+
+The output-only contract controls presentation, not execution authority. Code-only, JSON-only, translation-only, document-only and media-only are output-format instructions. They do not authorize Workspace mutation. All mutating Actions still require canonical ActionProtocol validation and Local Agent execution. The code-owned cloud Provider Capability Profiles are documented in docs/protocols/PROVIDER_CAPABILITY_TAXONOMY.md.
+
+Important media limitation: the prompt tells a capable Provider to return only the requested image/media artifact, but the current generic WebView response bridge remains text-oriented. Media artifact capture, transfer, persistence and display require a separate typed transport and are not accepted by this change.
+
+Supersedes the earlier two-stage classifier/answer behavior documented below. Earlier entries remain as historical implementation notes, not the current contract. Backend tests, Ruff, formatting, compileall and live WebView/media E2E have NOT been run in this environment; no PASS is claimed.
+
+---
+
 ## 2026-11-30 — Safe classifier rejection reason codes
 
 The classifier now includes a bounded, allow-listed rejection reason in the raised admission error (for example `classification_markers_missing`, `intent_class_invalid`, or `confidence_out_of_range`). Provider-controlled free text is never copied into the exception. This makes a future admission failure diagnosable without exposing response content or credentials.
