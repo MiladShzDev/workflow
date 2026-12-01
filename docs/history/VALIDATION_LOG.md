@@ -989,3 +989,15 @@ The developer-reported focused Flutter test run completed successfully (`All tes
 **Implementation:** Added a dedicated Seatbelt runner with deny-by-default policy, explicit network denial, stage-only writes, bounded system/Python/staging reads, a sandboxed `/usr/bin/true` preflight, no-shell process launch, timeout and process-group cancellation. The regression suite covers network/write policy, private-stage enforcement, nonzero preflight failure and the guarantee that payload process creation does not occur after preflight failure.
 
 **Validation:** NOT RUN locally yet. No pytest, Ruff, compileall or diff-check PASS is claimed. The existing target-host `sandbox-exec` SIGABRT remains a known blocker. The runner is not yet integrated into managed offline installation.
+
+
+## 2026-12-01 — CPC-001 Batch 4 focused Flutter regression validation
+
+**Developer-reported command:**
+```bash
+flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart
+```
+
+**Observed result:** `00:01 +54: All tests passed!` Both named test files completed successfully after the nullable capture-metadata promotion fix in `9e283f2da7dd3a87be2eff5f07308acc4438de66`. The output includes expected negative-case diagnostics for rejected retired interaction kinds, missing non-target test controllers, and a semantic-marker mismatch fixture; the test runner's final result is PASS.
+
+**Scope:** Focused automated Flutter regression evidence for these two files only. This does not establish all-provider ordinary-response coverage, provider-specific live DOM selector compatibility, real image-byte capture from provider pages, integrated Desktop/Backend E2E, or live macOS WebView acceptance. Those checks remain deferred to the planned final integrated acceptance. No local-model path was changed.
