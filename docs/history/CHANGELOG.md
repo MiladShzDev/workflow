@@ -4496,3 +4496,14 @@ Applied the output-only wrapper to typed Tool transport as well as ordinary text
 ### 2026-11-30 — Remove Provider classification API surface
 
 Deleted the dedicated Provider classify method, classification-only prompt template and NaturalLanguageIntentResolver.classify_async entrypoint. The normal request path already uses local-only request resolution; the remaining Provider-facing output contracts no longer mention classification or internal intent labels at all. Regression coverage now asserts the classifier APIs are absent and generic request admission never invokes an injected Provider interpreter.
+
+
+## 2026-12-01 — Diffusers per-wheel structural security review
+
+- Added a non-executing wheelhouse review tool that binds the exact archive, builder audit and Trust Decision report.
+- Validates nested wheel ZIP structure, safe member paths/types, distribution METADATA/WHEEL identity, platform tags and RECORD hashes/sizes.
+- Surfaces native binaries, startup hooks, bundled scripts and console entry points for manual review.
+- Adds P0/P1/P2 review triage policy; all packages remain pending human review.
+- Explicitly does not perform source-code review, malware analysis, install/import/execute wheels, or grant security/install/runtime approval.
+- Local tests, Ruff, compileall, diff-check and real wheelhouse review remain pending.
+- Source: `f0b80bddb0383b60751f7f45f348c7b113f02112`, `543d56eb78a5ed628859ce9886be0ee65fbec506`, `85940bca3e8128b4904462f514f6a0688ba0166d`; tests: `94ced6b332de42c8e758c7d61bf2ef57a294f34b`; policy: `3f8799b276d06ca04d39f5f615a89026fb665693`.
