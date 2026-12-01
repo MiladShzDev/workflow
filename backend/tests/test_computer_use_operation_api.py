@@ -1316,7 +1316,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
 
     def test_dual_observation_keeps_ax_and_visual_results_independent_and_hides_image_bytes(self):
         import base64
-        from datetime import datetime, timezone
+        from datetime import datetime
 
         image = b"\x89PNG\r\n\x1a\n" + b"private-image-payload"
         consent = {
@@ -1385,7 +1385,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
 
     def test_visual_bytes_are_rejected_without_backend_verified_consent(self):
         import base64
-        from datetime import datetime, timezone
+        from datetime import datetime
 
         operation = {
             "operation_id": self.operation_id,
@@ -1424,7 +1424,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
 
 
     def test_visual_capture_failure_does_not_erase_successful_ax_observation(self):
-        from datetime import datetime, timezone
+        from datetime import datetime
 
         consent = {
             "granted": True,
