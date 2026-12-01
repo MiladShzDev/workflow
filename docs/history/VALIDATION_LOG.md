@@ -894,4 +894,6 @@ The developer-reported focused Flutter test run completed successfully (`All tes
 
 **Regression coverage authored:** offline source-kind and trust-state fields, exact archive re-verification, non-verifier input rejection and archive identity drift rejection.
 
+**Source commits:** `c92f7df676b2bcb103136c871a8a9bfb614a342d` (candidate + tests + documentation); `824d59d081efef7d6a39bbe32ef8cf40e4e443f7` (SHA-256 pattern correction).
+
 **Validation:** Developer-local pytest, Ruff, compileall and `git diff --check` NOT RUN/NOT REPORTED. No PASS is claimed. No installer integration, package execution, Registry publication or Runtime activation occurred.
