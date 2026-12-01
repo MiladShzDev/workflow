@@ -1,3 +1,13 @@
+
+## 2026-12-01 — ADR-080 CU-E exact feedback-ledger proof fence
+
+Central feedback resume and startup recovery now require exact built-in ledger lists, event dictionaries, event-type strings and payload dictionaries. Candidate Operation IDs/status/decision/digest values are type-checked before comparison; feedback projections and outcomes are type-fenced before consent-branch selection. Malformed proof fails closed and startup recovery continues independent candidates. Regression source committed. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Implementation: `backend/agent/task_runner.py`; regression: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+Source commits: `1e1e00564a9bdc44737c1c0f8bfce8cbe6b29efb`, `f56185ec2ad0a1dc78895ac8ca029fa5ca25da47`, `95bc6df3282cb3613f709120abd9a1f9144ce627`, `8fe22f8751c14766c3631044da53cf0eecf97d6d`.
+Regression commits: `72d1478ae02892c52774b7e56483dfd083ff6d0a`, `01b1ecc3c7d76f4f7e24e62c40aeb9910ecac3a3`.
+
+---
 ## 2026-12-01 — ADR-080 CU-E startup feedback recovery identity fence
 
 Startup Request recovery now rejects custom mappings and validates exact built-in Request-store key, embedded Request ID, lifecycle status and feedback-claim metadata before comparison/classification. Malformed claims cannot receive the specialized feedback interruption reason; valid claims are preserved and never replayed. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
