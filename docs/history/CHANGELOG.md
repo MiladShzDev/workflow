@@ -1,3 +1,19 @@
+## 2026-12-01 — CPC-001 Batch 2 Strict Artifact Output Contract
+
+- Added deterministic CSV and XML artifact formats to the local output contract, scoped only to the five bundled cloud WebView Provider IDs and short aliases.
+- CSV validation uses strict parsing, rejects malformed quoting and requires consistent column counts; UTF-8 BOM is normalized.
+- XML validation requires one well-formed document and rejects DOCTYPE/ENTITY declarations.
+- Matching outer `csv`/`xml` fences are normalized; malformed artifacts, mismatched fences and surrounding prose fail closed.
+- Wired Provider identity through execution and response-only prompt construction and validation.
+- Strict cloud artifact responses suppress parser-derived Action proposals; Action authorization/execution and Workspace boundaries are unchanged.
+- Added regression coverage for cloud-only resolution, non-cloud text fallback, CSV/XML validation and ProviderBridge behavior.
+- Local pytest/Ruff/compileall/diff-check are pending; no validation PASS is claimed. Live WebView E2E is deferred until all CPC batches are implemented.
+- No local-model inference, routing, runtime, adapter or output path was changed.
+
+Implementation commits: `047cf7675753ebcd93bb14a12691ff4e26a9f795`, `addb02673566b808164661b83df9c991d464538a`, `23cda601b746efbfd2f34c94085d4a919fe329a0`, `66851e38a3bcdcca6e47153366e0ebbe17190c64`. Regression commits: `fceeac26f64c47db55e973c9c8b05a8a078105f6`, `e9fab57b570bb2be996314daaff6122ff2ae5ea1`, `fb8a65d22b01d2ef617fa539f0e25dff8727a40f`, `1deea628baf0a6777befc739123ec80bfdb46b78`.
+
+---
+
 ## 2026-12-01 — Diffusers macOS Offline Bundle Builder / Batch 2 focused validation
 
 - Recorded developer-local focused validation: 31 tests passed (4 subtests); targeted Ruff passed after four import/unused-import auto-fixes; compileall completed without diagnostics; repository-root `git diff --check` had no diagnostics.
