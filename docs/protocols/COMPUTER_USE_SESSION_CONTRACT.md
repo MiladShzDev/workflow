@@ -1,3 +1,13 @@
+### CU-E clarification — post-Worker refusal proof and claim cleanup failures fail closed (2026-12-01)
+
+When RequestWorker returns a known pre-registration refusal after the Session guard rejects admission, TaskRunner MUST re-read the exact parent Request before reporting whether the admission rejection terminalized it. If that Request read raises an ordinary Exception, return `feedback_request_state_unavailable_after_worker_rejection`, set `request_terminalized=false`, and log only Request ID and exception type. Do not clear the feedback claim or infer terminalization when the durable Request proof is unavailable. A terminalization match MUST also include the exact Request ID.
+
+After a known pre-registration Worker refusal without a Session-guard rejection, TaskRunner MUST inspect the result of clearing the exact queued claim (Request ID + Operation ID + feedback digest). A false result MUST return `feedback_claim_cleanup_rejected`; an ordinary exception MUST return `feedback_claim_cleanup_unavailable` with metadata-only diagnostics. Neither result authorizes replay or a second Worker submission. Only an explicit successful exact-claim clear may return `feedback_dispatch_not_queued`.
+
+Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ### CU-E clarification — fail closed when the post-rejection claim-state read fails (2026-12-01)
 
 If the atomic feedback-claim transition reports rejection, TaskRunner MUST re-read durable Request state before classifying the result as already dispatched or claim mismatch. If that read raises an ordinary Exception, return feedback_claim_state_unavailable, log only Request ID and exception type, and MUST NOT submit Worker work or clear the feedback claim. This preserves the at-most-once rule when the durable claim cannot be established.
