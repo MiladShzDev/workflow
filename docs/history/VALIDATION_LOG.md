@@ -1348,3 +1348,20 @@ The developer reported that targeted `python -m compileall -q` and `git diff --c
 **Observability follow-up:** the unittest transcript includes numerous `REQUEST_TERMINAL_RECONCILIATION_IDENTITY_OR_STATE_MISMATCH` diagnostics and three `REQUEST_TERMINAL_RESOURCE_CLEANUP_FAILED` diagnostics with `error_type=RuntimeError`. They did not fail this test run, but remain unresolved follow-up signals and are not classified as harmless or accepted without investigation.
 
 **Status:** Backend nine-module regression selection PASS (121 tests). Ruff retest pending. CPC-001 Batch 5 remains ACTIVE; full Backend/Desktop regression, local-model non-regression and live macOS WebView/image-rendering acceptance remain outstanding.
+
+
+## 2026-12-01 — CPC-001 Batch 5 Ruff retest (FAIL; import grouping/order corrected; retest pending)
+
+**Developer-reported command:** the focused Ruff check over the 14 Backend implementation/test files listed in the terminal transcript.
+
+**Observed result:** Ruff still reported two `I001` findings:
+- `backend/api/providers.py`: `httpx` and `fastapi.APIRouter` must remain in the same third-party import block (no blank line between them).
+- `backend/api/task.py`: standard-library `import uuid` must precede `from collections.abc import Mapping`.
+
+**Corrections committed directly to `main`:**
+- `327cea29448b219092b90a6b7c4be50e04a313d3` — remove the unintended blank line between the third-party imports in `backend/api/providers.py`.
+- `020df517ef92a9f0db599bcff6594f4259a49eae` — match Ruff's reported standard-library import ordering in `backend/api/task.py`.
+
+No Ruff PASS is claimed for these latest commits because the developer has not rerun the command against them. The earlier 121-test Backend selection remains developer-reported PASS on the preceding revision; the import-only commits have not yet been locally revalidated.
+
+**Status:** CPC-001 Batch 5 ACTIVE. Await corrected-revision Ruff result; reconciliation identity/state mismatch and resource cleanup RuntimeError diagnostics remain separate observability follow-ups.
