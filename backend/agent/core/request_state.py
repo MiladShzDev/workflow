@@ -1676,7 +1676,7 @@ class RequestStateManager:
                         safe_request_id,
                     )
                     continue
-                if not isinstance(request, dict):
+                if type(request) is not dict:
                     self._logger.error(
                         "REQUEST_SNAPSHOT_INVALID_STATE request_id=%s state_type=%s",
                         safe_request_id,
@@ -1708,6 +1708,13 @@ class RequestStateManager:
                             "REQUEST_SNAPSHOT_FILTER_FAILED request_id=%s error_type=%s",
                             safe_request_id,
                             type(exc).__name__,
+                        )
+                        continue
+                    if type(candidate_status) is not str:
+                        self._logger.error(
+                            "REQUEST_SNAPSHOT_FILTER_INVALID request_id=%s status_type=%s",
+                            safe_request_id,
+                            type(candidate_status).__name__,
                         )
                         continue
                     if candidate_status != status:
