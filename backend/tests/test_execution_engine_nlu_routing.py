@@ -113,8 +113,6 @@ class ExecutionEngineNaturalLanguageRoutingTests(unittest.IsolatedAsyncioTestCas
             context=context,
             semantic_analyzer=SemanticAnalyzer(resolver=NaturalLanguageIntentResolver()),
         )
-
-        )
         engine.bridge.respond = AsyncMock(
             return_value={
                 "success": True,
