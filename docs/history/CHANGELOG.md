@@ -5239,3 +5239,11 @@ Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
 - Recorded targeted Ruff clean and targeted compileall completion without diagnostics.
 - Updated CPC-001 documentation to distinguish focused regression evidence from full-project regression and live macOS WebView acceptance.
 - Batch 5 remains ACTIVE. Full Backend/Desktop/local-model non-regression suites and live five-Provider / same-conversation image acceptance remain pending; CPC-001 is not closed.
+
+
+## 2026-12-01 — ADR-080 CU-E refused feedback-claim cleanup identity fence
+
+- Hardened the final known pre-registration Worker-refusal cleanup boundary to require exact built-in Request/Operation/digest strings and type-check persisted claim fields before equality.
+- Added regression coverage for string-subclass inputs and comparison-raising stored values; invalid claims cannot trigger a Request-store write.
+- Source: `5ec77784da0786d142c0315a00d29193f07c3845`; regression: `3cc72a7bde561e1535a906f1f9e823a070f63e12`.
+- Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
