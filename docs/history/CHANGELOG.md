@@ -16,7 +16,7 @@
 - Unified normal Provider execution and response-only generation under one output-only prompt contract.
 - Updated Backend regression source and superseded the old Provider-first classification documentation.
 - Media limitation: image/media-only prompt instruction is present, but typed binary/media capture and rendering are not implemented or validated.
-- Validation: NOT RUN; no PASS claimed. See docs/history/VALIDATION_LOG.md. Main source commit: 4220be17a2b2a2e5c2edd2047c92d153ab965663.
+- Validation: NOT RUN; no PASS claimed. See docs/history/VALIDATION_LOG.md. Main source commit: b52227ae3ad68706dc20ae9447496157e8133ee7.
 
 
 ---
