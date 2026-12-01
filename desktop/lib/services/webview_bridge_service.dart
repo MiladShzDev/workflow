@@ -159,8 +159,17 @@ class WebViewBridgeService {
     if (metadata == null ||
         metadata['status'] != 'complete' ||
         metadata['request_id'] != requestId ||
+        metadata['probe_request_id'] != requestId ||
         metadata['capture_generation'] is! num ||
         (metadata['capture_generation'] as num) < 1 ||
+        metadata['probe_capture_generation'] is! num ||
+        metadata['probe_capture_generation'] != metadata['capture_generation'] ||
+        metadata['probe_stable'] != true ||
+        metadata['probe_stop_visible'] != false ||
+        metadata['probe_send_enabled'] != true ||
+        metadata['probe_node_connected'] != true ||
+        metadata['probe_completed_at'] is! num ||
+        (metadata['probe_completed_at'] as num) < 1 ||
         metadata['images'] is! List) {
       return false;
     }
@@ -207,7 +216,12 @@ class WebViewBridgeService {
   }
   const probe = window.__myagentDomCompletionProbe;
   if (!probe || probe.capture_request_id !== requestId ||
-      !probe.node || Number(probe.capture_generation || 0) < 1) {
+      !probe.node || !probe.node.isConnected ||
+      Number(probe.capture_generation || 0) < 1 ||
+      probe.stable !== true || probe.stop_visible !== false ||
+      probe.send_enabled !== true ||
+      !Number.isFinite(Number(probe.completed_at)) ||
+      Number(probe.completed_at) < 1) {
     return JSON.stringify({status:'not_ready'});
   }
   const existing = window.__myagentGeneratedMediaCapture;
@@ -357,11 +371,20 @@ class WebViewBridgeService {
     final metadataScript = r'''
 (() => {
   const capture = window.__myagentGeneratedMediaCapture;
-  if (!capture || capture.request_id !== __REQUEST_ID__) return null;
+  const probe = window.__myagentDomCompletionProbe;
+  if (!capture || capture.request_id !== __REQUEST_ID__ ||
+      !probe || probe.capture_request_id !== __REQUEST_ID__) return null;
   return JSON.stringify({
     status:capture.status,
     request_id:capture.request_id,
     capture_generation:capture.capture_generation,
+    probe_request_id:probe.capture_request_id,
+    probe_capture_generation:probe.capture_generation,
+    probe_stable:probe.stable === true,
+    probe_stop_visible:probe.stop_visible === true,
+    probe_send_enabled:probe.send_enabled === true,
+    probe_node_connected:Boolean(probe.node && probe.node.isConnected),
+    probe_completed_at:Number(probe.completed_at || 0),
     images:Array.isArray(capture.images)
       ? capture.images.map((item) => ({
           media_type:item.media_type,
