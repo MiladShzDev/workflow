@@ -1,3 +1,14 @@
+## ADR-080 amendment — normalize terminal feedback Session guard read failures (2026-12-01)
+
+**Decision:** The Session re-read performed by the Request-locked feedback terminalization guard MUST catch every ordinary `Exception`. On failure it MUST emit metadata-only diagnostics (Request ID and exception type), return a rejected guard result, and leave the Request/Operation state unchanged.
+
+**Context:** Initial Session lookup, event-ledger reads and final Worker admission guard already normalized arbitrary adapter exceptions, but the deadline/expiry/budget terminalization guard caught only a fixed set of built-in exception classes.
+
+**Consequences:** A backend-specific SessionStore exception can no longer escape the central feedback resume API or be mistaken for successful terminalization. The RequestStateManager's atomic terminal transition proceeds only when the exact live Session snapshot can be revalidated.
+
+**Status:** Source and regression code committed; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+---
+
 ## ADR-080 amendment — fail closed on initial feedback Session snapshot read failure (2026-12-01)
 
 **Decision:** TaskRunner MUST normalize ordinary exceptions from the initial SessionStore.find_by_request call in resume_computer_use_feedback to feedback_session_unavailable. Diagnostics MUST contain only Request ID and exception type. No event-ledger read, Operation-scope release, Request terminalization, feedback claim, Worker registration or Provider submission is permitted after this failure.
