@@ -138,6 +138,14 @@ def verify_diffusers_offline_bundle(
                     "diffusers_offline_archive_member_unexpected"
                 )
             manifest_info = archive.getinfo("manifest.json")
+            manifest_mode = manifest_info.external_attr >> 16
+            if (
+                stat.S_IFMT(manifest_mode) not in {0, stat.S_IFREG}
+                or manifest_info.is_dir()
+            ):
+                raise DiffusersOfflineBundleVerificationError(
+                    "diffusers_offline_archive_member_type_or_size_invalid"
+                )
             if not 1 <= manifest_info.file_size <= 2 * 1024 * 1024:
                 raise DiffusersOfflineBundleVerificationError(
                     "diffusers_offline_manifest_size_invalid"
