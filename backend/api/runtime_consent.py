@@ -135,6 +135,8 @@ class RuntimeConsentSessionManager:
                         "trust_status": "bundle_integrity_verified_only",
                         "publisher_identity_verified": False,
                         "signed_candidate_bound": False,
+                        "security_review_status": "not_approved",
+                        "execution_isolation_status": "preflight_required",
                         "installation_status": "not_installed",
                     }
                 elif identity.source_kind == "direct_upstream_release":
