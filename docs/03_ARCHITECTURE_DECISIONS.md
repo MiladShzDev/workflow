@@ -6154,3 +6154,19 @@ Regression fixture refinement: the nested-breadth case now exceeds the aggregate
 
 Source commits: 29a73a57f38113e50c79930e212ccd554903ffcb, a2b7373efd2e21e55362d1dc640d5e65d47562df.
 Regression commits: 777031c18511cb22d1ed5aee1f165ca89b4950cd, 1c6b610385d6b8fbad48e3ae8fc7bc339be101fd, 3477a8b7b028d15d6605b8dc175ef1f03e776945.
+
+
+## ADR-080 amendment — exact Request/Session snapshots for terminal lifecycle reconciliation (2026-12-01)
+
+**Decision:** The shared Request/Session binding assertion MUST accept only exact built-in dictionaries and exact built-in strings for all immutable binding fields before equality. Terminal Request-to-Session reconciliation MUST validate the bounded canonical JSON shape of the complete Request and freshly loaded Session snapshots before lifecycle reads or event writes. An executing Session's active Operation ID MUST be an exact built-in string before creating ReconciliationRequired.
+
+**Context:** The terminal Operation reconciliation path had been hardened, but terminal Request reconciliation and the shared binding helper still used permissive mapping/string checks. This left cancellation, rejection and failure cleanup with a weaker source-snapshot boundary.
+
+**Rationale:** Every cross-store terminal transition must establish the same immutable Request/Session identity proof before changing durable Session state. A malformed snapshot cannot authorize cancellation intent, Operation reconciliation fencing or terminalization.
+
+**Consequences:** Custom mapping/scalar values fail closed before Session event writes. Existing revision/CAS, cancellation intent, active-Operation uncertainty and no-replay behavior are unchanged.
+
+**Status:** Source and regression code committed directly on main; tests and static validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: cca24399e93ded3a0425716a2a0d51cefce36b62.
+Regression commit: 20793cae1a0f61c94a6cab95d616b16f3d5933e2.
