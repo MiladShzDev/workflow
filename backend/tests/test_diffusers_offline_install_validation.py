@@ -4,7 +4,6 @@ import platform
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
 from unittest.mock import patch
 from zipfile import ZIP_STORED, ZipFile, ZipInfo
 
@@ -107,7 +106,7 @@ class DiffusersOfflineInstallValidationTests(unittest.TestCase):
             archive, audit, _document, _payloads = _fixture(root)
             archive.write_bytes(archive.read_bytes() + b"x")
             validator = DiffusersOfflineInstallValidator()
-            with patch.object(validator, "_validate_host", return_value="3.14"):
+            with patch("agent.inference.diffusers_offline_install_validation._validate_host", return_value="3.14"):
                 with self.assertRaisesRegex(
                     DiffusersOfflineInstallValidationError,
                     "wheelhouse_archive_digest_mismatch",
