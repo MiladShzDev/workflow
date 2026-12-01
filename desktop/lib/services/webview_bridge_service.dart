@@ -722,6 +722,10 @@ class WebViewBridgeService {
     window.__myagentNetworkRequestProbe.outbound_prompt_expected_chars = text.length;
     window.__myagentNetworkRequestProbe.outbound_prompt_string_count = 0;
     window.__myagentNetworkRequestProbe.outbound_prompt_longest_string_chars = 0;
+    window.__myagentNetworkRequestProbe.outbound_prompt_same_length_string_count = 0;
+    window.__myagentNetworkRequestProbe.outbound_prompt_best_prefix_chars = 0;
+    window.__myagentNetworkRequestProbe.outbound_prompt_best_suffix_chars = 0;
+    window.__myagentNetworkRequestProbe.outbound_prompt_first_difference_index = -1;
   }
   const isGemini = location.hostname.includes("gemini.google.com");
   const isGrok = location.hostname.includes("grok.com");
@@ -3153,6 +3157,10 @@ class WebViewBridgeService {
     outbound_prompt_expected_chars: probe ? Number(probe.outbound_prompt_expected_chars || 0) : 0,
     outbound_prompt_string_count: probe ? Number(probe.outbound_prompt_string_count || 0) : 0,
     outbound_prompt_longest_string_chars: probe ? Number(probe.outbound_prompt_longest_string_chars || 0) : 0,
+    outbound_prompt_same_length_string_count: probe ? Number(probe.outbound_prompt_same_length_string_count || 0) : 0,
+    outbound_prompt_best_prefix_chars: probe ? Number(probe.outbound_prompt_best_prefix_chars || 0) : 0,
+    outbound_prompt_best_suffix_chars: probe ? Number(probe.outbound_prompt_best_suffix_chars || 0) : 0,
+    outbound_prompt_first_difference_index: probe ? Number(probe.outbound_prompt_first_difference_index ?? -1) : -1,
     semantic_sse: semanticComplete ? semanticText.slice(0, $chatGPTNetworkPayloadChunkSize) : "",
     semantic_sse_length: semanticText.length,
     semantic_buffer_length: semanticBuffer.length,
@@ -3210,6 +3218,14 @@ class WebViewBridgeService {
             (decoded['outbound_prompt_string_count'] as num?)?.toInt() ?? 0;
         final outboundLongestStringChars =
             (decoded['outbound_prompt_longest_string_chars'] as num?)?.toInt() ?? 0;
+        final outboundSameLengthStringCount =
+            (decoded['outbound_prompt_same_length_string_count'] as num?)?.toInt() ?? 0;
+        final outboundBestPrefixChars =
+            (decoded['outbound_prompt_best_prefix_chars'] as num?)?.toInt() ?? 0;
+        final outboundBestSuffixChars =
+            (decoded['outbound_prompt_best_suffix_chars'] as num?)?.toInt() ?? 0;
+        final outboundFirstDifferenceIndex =
+            (decoded['outbound_prompt_first_difference_index'] as num?)?.toInt() ?? -1;
         if (outboundPromptStatus == 'pending') {
           return const _ChatGPTSemanticObservation(captured: false);
         }
@@ -3219,7 +3235,11 @@ class WebViewBridgeService {
             'status=$outboundPromptStatus body_length=$outboundBodyLength '
             'source=$outboundSource parse=$outboundParseStatus '
             'expected_chars=$outboundExpectedChars strings=$outboundStringCount '
-            'longest_string_chars=$outboundLongestStringChars',
+            'longest_string_chars=$outboundLongestStringChars '
+            'same_length_strings=$outboundSameLengthStringCount '
+            'best_prefix_chars=$outboundBestPrefixChars '
+            'best_suffix_chars=$outboundBestSuffixChars '
+            'first_difference_index=$outboundFirstDifferenceIndex',
           );
           return _ChatGPTSemanticObservation(
             captured: false,
@@ -3599,6 +3619,10 @@ class WebViewBridgeService {
         outbound_prompt_expected_chars: 0,
         outbound_prompt_string_count: 0,
         outbound_prompt_longest_string_chars: 0,
+        outbound_prompt_same_length_string_count: 0,
+        outbound_prompt_best_prefix_chars: 0,
+        outbound_prompt_best_suffix_chars: 0,
+        outbound_prompt_first_difference_index: -1,
         latest_sse: '',
         latest_sse_at: 0,
         latest_sse_complete: false,
@@ -3719,6 +3743,11 @@ class WebViewBridgeService {
                 var parseStatus = 'body_unavailable';
                 var stringCount = 0;
                 var longestStringChars = 0;
+                var sameLengthStringCount = 0;
+                var bestPrefixChars = 0;
+                var bestSuffixChars = 0;
+                var firstDifferenceIndex = -1;
+                var bestMatchScore = -1;
                 var bodyLength = typeof bodyText === 'string' ? bodyText.length : 0;
                 var bodyByteLength = typeof bodyText === 'string'
                     ? new TextEncoder().encode(bodyText).byteLength : 0;
@@ -3735,6 +3764,28 @@ class WebViewBridgeService {
                       if (typeof value === 'string') {
                         stringCount += 1;
                         if (value.length > longestStringChars) longestStringChars = value.length;
+                        if (value.length === expectedPrompt.length) {
+                          sameLengthStringCount += 1;
+                          var prefixChars = 0;
+                          while (prefixChars < expectedPrompt.length &&
+                              value.charCodeAt(prefixChars) === expectedPrompt.charCodeAt(prefixChars)) {
+                            prefixChars += 1;
+                          }
+                          var suffixChars = 0;
+                          while (suffixChars < expectedPrompt.length - prefixChars &&
+                              value.charCodeAt(value.length - 1 - suffixChars) ===
+                                  expectedPrompt.charCodeAt(expectedPrompt.length - 1 - suffixChars)) {
+                            suffixChars += 1;
+                          }
+                          var matchScore = prefixChars + suffixChars;
+                          if (matchScore > bestMatchScore) {
+                            bestMatchScore = matchScore;
+                            bestPrefixChars = prefixChars;
+                            bestSuffixChars = suffixChars;
+                            firstDifferenceIndex = prefixChars < expectedPrompt.length
+                                ? prefixChars : -1;
+                          }
+                        }
                         return value === expectedPrompt;
                       }
                       if (Array.isArray(value)) {
@@ -3764,6 +3815,10 @@ class WebViewBridgeService {
                   state.outbound_prompt_expected_chars = expectedPrompt.length;
                   state.outbound_prompt_string_count = stringCount;
                   state.outbound_prompt_longest_string_chars = longestStringChars;
+                  state.outbound_prompt_same_length_string_count = sameLengthStringCount;
+                  state.outbound_prompt_best_prefix_chars = bestPrefixChars;
+                  state.outbound_prompt_best_suffix_chars = bestSuffixChars;
+                  state.outbound_prompt_first_difference_index = firstDifferenceIndex;
                 }
               };
               Promise.resolve().then(inspectOutboundBody).catch(function() {
