@@ -852,7 +852,7 @@ The developer-reported focused Flutter test run completed successfully (`All tes
 **Operational validation:** Provider, Tool Dispatch, Computer Use, macOS/TCC and E2E NOT RUN.
 **Status:** NOT RUN — no PASS is claimed. ADR-080 CU-E remains PARTIAL.
 
-## 2026-12-01 — Diffusers Batch 3 read-only offline bundle verification (LOCAL VALIDATION PENDING)
+## 2026-12-01 — Diffusers Batch 3 read-only offline bundle verification (FOCUSED LOCAL VALIDATION PASS)
 
 **Scope:** first bounded Batch 3 slice: verify a transferred release ZIP before any extraction or package-controlled execution.
 
@@ -860,6 +860,12 @@ The developer-reported focused Flutter test run completed successfully (`All tes
 
 **Regression source:** `backend/tests/test_diffusers_offline_bundle_verifier.py` covers successful read-only verification, archive digest mismatch, duplicate/unexpected members, tampered wheel bytes and malformed expected digest. Tests use a stub manifest parser for archive-boundary isolation; the existing contract suite separately owns manifest-schema semantics.
 
-**Validation:** NOT YET RUN locally. Run focused pytest, targeted Ruff, compileall and `git diff --check` on the developer Mac. No PASS is claimed. No archive extraction, pip, imports, venv creation, Runtime Registry publication, activation or inference was performed. The managed installation path remains security-blocked pending supported macOS process isolation.
+**Developer-reported local validation:**
+- `python -m pytest tests/test_diffusers_offline_bundle_verifier.py -q` — **6 passed**. Two warnings: the existing AnyIO/pytest deprecation (`CallSpec2`) and the intentional duplicate-ZIP-member fixture warning.
+- `ruff check agent/inference/diffusers_offline_bundle_verifier.py tests/test_diffusers_offline_bundle_verifier.py` — **All checks passed** after fixing C401 and two SIM117 findings in the test file.
+- `python -m compileall -q agent/inference/diffusers_offline_bundle_verifier.py` — completed successfully (reported before the lint-only test edits).
+- `git diff --check` — completed successfully (reported before the lint-only test edits).
+
+**Status:** focused verifier tests and targeted Ruff PASS. Compileall and diff-check were also reported successful on the pre-lint-fix state; they have not been rerun after the test-only cleanup. This is not a full Batch 3 or installer PASS. No archive extraction, pip, imports, venv creation, Runtime Registry publication, activation or inference was performed. The managed installation path remains security-blocked pending supported macOS process isolation.
 
 **Source commit:** `303ffa08414c85e905811fae84961d58edc7c39b`. **Test commit:** `193109c31dfa36e19f8b4c1d3731c03c0d95f9e6`.

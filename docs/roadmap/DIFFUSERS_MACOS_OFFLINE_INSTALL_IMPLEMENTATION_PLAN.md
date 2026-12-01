@@ -165,4 +165,4 @@ Added `backend/agent/inference/diffusers_offline_bundle_verifier.py` and focused
 
 **Security gate:** no pip/venv/import subprocess is enabled by this slice. The existing Diffusers managed installer still executes package-controlled code without the required isolation boundary; do not call it for this bundle until the macOS isolation design is implemented and validated. `sandbox-exec` failure remains a blocker.
 
-**Validation status:** source and regression tests committed; developer-local pytest, Ruff, compileall and diff-check are pending. No PASS or installability claim is made.
+**Validation status:** focused verifier pytest PASS (6 passed) and targeted Ruff PASS, based on developer-reported local output. Verifier-source compileall and `git diff --check` also passed before the final test-only lint cleanup; those two checks were not rerun afterward. This closes only the read-only verifier slice, not Batch 3 installation. No installability claim is made.

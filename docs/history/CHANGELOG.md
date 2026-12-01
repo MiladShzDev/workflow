@@ -4974,3 +4974,11 @@ Source commit: ba172a672e94eaa42a502cd7c862413a1d31275d. Regression commits: f7f
 - Local pytest/Ruff/compileall/diff-check are pending; no validation PASS is claimed. Existing package execution remains blocked until a supported macOS isolation boundary is available.
 
 Source commit: `303ffa08414c85e905811fae84961d58edc7c39b`. Test commit: `193109c31dfa36e19f8b4c1d3731c03c0d95f9e6`.
+
+
+## 2026-12-01 — Diffusers Batch 3 verifier focused validation
+
+- Recorded developer-local focused pytest result: 6 passed; two expected/non-blocking warnings (AnyIO pytest deprecation and duplicate ZIP fixture warning).
+- Targeted Ruff passed after correcting one C401 and two SIM117 findings in the verifier tests.
+- `compileall` for the verifier source and `git diff --check` were reported successful before the final test-only lint cleanup; neither was rerun after that cleanup.
+- This closes focused source/test validation for the read-only verifier slice only. Managed offline candidate integration, safe package execution, installation, Registry publication, Runtime activation and MPS inference remain unimplemented/unverified.

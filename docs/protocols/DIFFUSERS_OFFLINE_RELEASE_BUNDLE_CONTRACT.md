@@ -177,3 +177,14 @@ The builder does not install or import wheels. The former `--run-offline-install
 `backend/agent/inference/diffusers_offline_bundle_verifier.py` adds a read-only archive verification boundary. The caller must provide the detached archive SHA-256; the verifier checks the archive as a regular non-symlink file, bounded archive size, exact unique member inventory, ZIP member path/type constraints, manifest schema/fingerprint, lock bytes and each wheel's declared size/SHA-256. It also checks ZIP CRCs.
 
 This stage does not extract members, create a wheelhouse, invoke pip, import packages, create a venv, write a Runtime Registry record, or activate a Runtime. The returned `VerifiedDiffusersOfflineBundle` is integrity evidence only; `installable` remains false. A matching checksum is not publisher authentication, provenance approval, or malware review. Package execution remains blocked until a supported macOS isolation boundary is available.
+
+
+## 10. Batch 3 verifier validation evidence
+
+Developer-reported focused local validation for the read-only verifier:
+- `python -m pytest tests/test_diffusers_offline_bundle_verifier.py -q`: 6 passed; two warnings (AnyIO/pytest `CallSpec2` deprecation and intentional duplicate ZIP member fixture warning).
+- `ruff check agent/inference/diffusers_offline_bundle_verifier.py tests/test_diffusers_offline_bundle_verifier.py`: all checks passed after test lint fixes.
+- `python -m compileall -q agent/inference/diffusers_offline_bundle_verifier.py`: successful before the final test-only lint cleanup.
+- `git diff --check`: successful before the final test-only lint cleanup.
+
+This evidence closes focused validation of the verifier slice only. It does not validate installation, package execution, Managed Runtime integration/activation, publisher identity, security approval or MPS inference. The two latter checks (compileall and diff-check) should be rerun against the post-cleanup working tree when convenient.

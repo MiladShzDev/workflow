@@ -762,3 +762,8 @@ Startup recovery now isolates RequestStore save failures per candidate and verif
 ## 2026-12-01 — Diffusers Batch 3 archive verification slice (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 Added read-only verification for transferred Diffusers release ZIPs. The verifier checks the detached archive digest, strict member inventory, safe member paths/types, v1 manifest contract, lock bytes and wheel digests without extracting or executing package code. It does not yet install or publish a managed Runtime. Local validation is pending; no PASS, security approval, installability or Runtime activation is claimed. The existing macOS package-execution isolation blocker remains open. See the Diffusers offline bundle protocol, implementation roadmap and Validation Log.
+
+
+## 2026-12-01 — Diffusers Batch 3 verifier validation update
+
+The read-only transferred-archive verifier now has developer-reported focused validation: 6 pytest tests passed and targeted Ruff passed. The verifier remains integrity-only (`installable=false`); this does not establish a managed offline installer, package execution safety, Runtime activation, publisher identity, security approval or MPS inference. `compileall` and `git diff --check` passed on the pre-lint-fix state and were not rerun after the final test-only lint cleanup. See the protocol and Validation Log for exact commands and warning details.
