@@ -533,3 +533,8 @@ RequestStateManager startup recovery now fails only fully bound Task-level Compu
 ## 2026-12-01 — ADR-080 CU-E startup recovery candidate isolation
 
 The general Request startup recovery loop now isolates each candidate's snapshot copy. A single malformed, non-dictionary, identity-mismatched or uncopyable Request no longer aborts recovery for unrelated Requests. Request-store key identity and live Request ID/status are checked before terminalization. Failures are logged using bounded metadata only; the unreadable record remains untouched for a later repair/recovery pass. Regression source added; tests/static validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E startup Recovery persistence isolation
+
+Startup recovery now isolates Request-store write failures per candidate. If a save raises, the exact Request record is read back to distinguish a confirmed post-replace transition from an unconfirmed write. Only a confirmed Request ID/status/update-time/reason tuple is reflected in memory and passed to terminal cleanup. Unconfirmed writes leave the candidate unchanged in memory and do not stop unrelated candidates. An uncertain completion write is not downgraded to an interrupted failure. Metadata-only diagnostics and regression source were added; tests/static validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
