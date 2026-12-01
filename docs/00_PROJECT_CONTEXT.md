@@ -955,3 +955,10 @@ Source: `5ec77784da0786d142c0315a00d29193f07c3845`; regression: `3cc72a7bde561e1
 The retained compatibility feedback-claim preparation helper now requires exact built-in string inputs and validates stored Request/status/Operation/claim identity fields before equality. Invalid values fail closed without mutation or persistence. Production feedback admission continues to use the atomic scope-release/claim transition. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
 
 Source: `b8f1d643bafb81b9c70a97e2add0ea058e9099d4`; regression: `1b09016f6eed4abeb97445d98ed611fd9a235139`.
+
+
+## 2026-12-01 — ADR-080 CU-E atomic claim and Worker lifecycle-state fence
+
+The atomic scope-release/feedback-claim and final Worker admission boundaries now reject custom Request mappings, type-check lifecycle/claim strings before equality, and require execution admission explicitly false. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source: `154c26b3ddd56420c9525673c7e7d835bfae9447`; regression: `5d214adf05e8e6f05ae7a2bb5d69494bea94e703`.
