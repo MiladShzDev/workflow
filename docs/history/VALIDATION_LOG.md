@@ -1146,3 +1146,8 @@ Backend regression coverage adds a cancellation tombstone case proving that a la
 - Backend late-ingress cancellation regression: `e426d17b03db5afc7939325c435c71fae6f64ecd`
 
 **Validation:** NOT RUN after these latest changes. The previously reported 57-test Flutter result predates this source/test follow-up and is not evidence for the latest revision. The new focused Flutter suite, Backend ingress/API tests, targeted Ruff/compile checks and repository-root diff check remain pending. Live Provider UI/WebView E2E remains intentionally deferred until all CPC batches are implemented. Batch 4 remains PARTIAL; no new PASS is claimed.
+
+
+### CPC-001 Batch 4 — per-chunk image provenance revalidation (SOURCE; LOCAL VALIDATION PENDING)
+
+The Desktop byte reader now rechecks the exact Request ID/generation, complete capture status, probe object, assistant node identity/connectivity and stable idle controls for every Base64 chunk. A final proof is checked after the last chunk before the WebView capture buffer is consumed. Source commit: `2d39f70e9e39dbb8fd4b7a44223ab6f9df109cec`. This is source-level hardening only; no local validation has been run after it.
