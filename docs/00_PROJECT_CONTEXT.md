@@ -697,3 +697,8 @@ Startup recovery now fails a created Request only when its persisted identity pr
 ## 2026-12-01 — ADR-080 CU-E startup recovery candidate isolation
 
 General Request startup recovery now snapshots each Request independently. Invalid keys, non-dictionary states, identity mismatches and ordinary copy failures are skipped with metadata-only diagnostics rather than aborting recovery for independent Requests. Exact live Request ID/status are revalidated under the admission lock before terminalization. Regression source added; tests/static validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E startup Recovery persistence isolation
+
+Startup recovery now isolates RequestStore save failures per candidate and verifies a possible post-replace commit by reading back the exact Request ID/status/update timestamp/recovery reason. Unconfirmed transitions do not mutate in-memory state or invoke terminal cleanup; independent candidates continue. Uncertain completion persistence is not converted into an interrupted failure. Regression source added; tests/static validation NOT RUN by explicit instruction. CU-E remains PARTIAL.
