@@ -46,7 +46,9 @@ Image-only responses are admitted only when the stable request-scoped DOM probe 
 
 Current implementation limits are four images, 4 MiB per image, 16 MiB aggregate, JPEG/PNG/WebP signature sniffing in Desktop, and full Backend raster validation before asset creation. The five mapped WebView runtime IDs (`chatgpt`, `claude`, `gemini`, `copilot`, `perplexity`) and canonical `*_web` IDs map to the code-owned profiles; actual image ingestion additionally requires that the fixed profile declares `image_generation`. At present that means ChatGPT, Gemini, Copilot and Perplexity. Claude remains eligible for other WebView interactions but its fixed profile does not advertise image generation, so this path rejects it.
 
-Outstanding gates: provider-specific selector validation (the current DOM observer is shared and host-gated), live provider UI compatibility, focused Backend and Flutter tests, formatter/analyzer checks, and a real macOS run proving that the decoded image appears in the same Chat transcript. Until those pass, this is source implementation only.
+Source-level capture hardening now centralizes the four image-capable Provider host mappings, rejects lookalike hosts, includes the exact bridge Request ID in capture metadata, and validates Request identity, positive capture generation and the 1–4 image bound before byte transfer. Desktop transfer regressions cover each supported short/canonical Provider ID and reject mismatched Backend correlation fields.
+
+Outstanding gates: provider-specific selector validation (the current DOM observer remains shared and host-gated), live provider UI compatibility, focused Backend and Flutter tests on the developer host, formatter/analyzer checks, ordinary-response smoke coverage for all five Providers, and a real macOS run proving that decoded image bytes appear in the same Chat transcript. Until those pass, this is source implementation only.
 
 ## Required acceptance
 
