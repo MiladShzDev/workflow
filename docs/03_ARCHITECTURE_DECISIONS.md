@@ -6063,3 +6063,19 @@ See [ADR-128](architecture/ADR-128-diffusers-offline-bundle-consent.md). The tra
 
 Source commit: `791fdbd2da8da992079fec2f839bfbda43855498` (follow-up preserves the existing absent/`None` execution-fence semantics).
 Regression commit: `5d214adf05e8e6f05ae7a2bb5d69494bea94e703`.
+
+
+## ADR-080 amendment — exact identity and feedback-claim metadata at startup recovery (2026-12-01)
+
+**Decision:** Startup Request recovery MUST accept only exact built-in string store keys, built-in Request dictionaries, and exact built-in embedded Request ID and lifecycle status values before equality or lifecycle classification. It MUST revalidate the live Request dictionary, Request ID and status under the admission lock before persistence. The specialized interrupted-feedback classification MUST require exact built-in feedback-state, Operation ID and digest strings before comparison/format validation.
+
+**Context:** The normal feedback claim and Worker admission paths had exact-type fences, but startup recovery still accepted string subclasses through `isinstance` and compared embedded identities/status/feedback state before proving their representation. That could execute custom comparison behavior or incorrectly classify malformed durable claim metadata.
+
+**Rationale:** Startup recovery is a privileged lifecycle mutation boundary. Its snapshot and live compare-and-persist checks must be at least as strict as the normal admission path; malformed feedback evidence must never be mistaken for a valid at-most-once claim.
+
+**Consequences:** Invalid Request mappings/identities/statuses are isolated and skipped. Malformed feedback claim metadata receives only generic interrupted-Request recovery, while a fully valid claim is terminalized with the specialized interruption reason and never replayed. Independent candidates continue through recovery.
+
+**Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `070a1e1c564a7b9aef3e1bb7285c8e56c0c71ca3`.
+Regression commit: `6d959ea24ef38298f298f5948b2510920959f2a2`.
