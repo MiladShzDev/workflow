@@ -1,3 +1,17 @@
+## 2026-12-01 — Provider strict output-format enforcement (SOURCE COMMITTED; VALIDATION NOT RUN)
+
+The shared cloud WebView Provider prompt now carries a locally resolved strict contract for explicit JSON-only and Python-source requests. ProviderBridge validates the final response and fails closed on malformed JSON, invalid Python syntax or surrounding prose. Ambiguous requests retain the text contract; image artifacts remain on ADR-127's typed media path. Other output formats remain prompt-enforced only.
+
+Read next:
+- `docs/00_PROJECT_CONTEXT.md` — current implementation and validation state
+- `docs/protocols/PROVIDER_CONTRACT.md` — strict output-format rules and limitations
+- `docs/03_ARCHITECTURE_DECISIONS.md` — ADR-126 amendment
+- `docs/history/VALIDATION_LOG.md` — explicit NOT RUN evidence
+
+Tests and static validation were NOT RUN by explicit user instruction; no PASS is claimed.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E startup recovery owner-binding fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Startup feedback recovery now checks the immutable Request/Session binding before reading the recovered Session event ledger. A mismatched or unreadable binding rejects only that Request with metadata-only diagnostics and skips both ledger inspection and central resume; subsequent Requests remain eligible for scanning. The central resume method still independently validates ownership, feedback digest and lifecycle.
