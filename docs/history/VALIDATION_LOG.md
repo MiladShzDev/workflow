@@ -981,3 +981,11 @@ The developer-reported focused Flutter test run completed successfully (`All tes
 - `git diff --check`: completed without reported diagnostics.
 
 **Status:** PASS for this focused offline verifier/candidate source-and-test slice only. This does not validate managed installation, package execution, Registry publication, Runtime activation, MPS inference or publisher identity. Package execution remains blocked pending a supported macOS isolation boundary.
+
+## 2026-12-01 — Diffusers Batch 3 macOS isolation primitive (VALIDATION PENDING)
+
+**Scope:** `backend/agent/inference/diffusers_offline_sandbox.py` and `backend/tests/test_diffusers_offline_sandbox.py`.
+
+**Implementation:** Added a dedicated Seatbelt runner with deny-by-default policy, explicit network denial, stage-only writes, bounded system/Python/staging reads, a sandboxed `/usr/bin/true` preflight, no-shell process launch, timeout and process-group cancellation. The regression suite covers network/write policy, private-stage enforcement, nonzero preflight failure and the guarantee that payload process creation does not occur after preflight failure.
+
+**Validation:** NOT RUN locally yet. No pytest, Ruff, compileall or diff-check PASS is claimed. The existing target-host `sandbox-exec` SIGABRT remains a known blocker. The runner is not yet integrated into managed offline installation.
