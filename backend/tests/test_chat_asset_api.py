@@ -90,6 +90,7 @@ class ChatAssetApiTests(unittest.TestCase):
             conversation_id=conversation_id,
             capture_generation=9,
         )
+        self.assertEqual(first["capture_generation"], 9)
         second = self.manager.create_transient(
             _PNG,
             "image/png",
