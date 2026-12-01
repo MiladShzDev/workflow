@@ -9,6 +9,9 @@ from agent.inference.openvino_pypi_acquisition import (
     OpenVinoPyPiWheel,
 )
 from agent.inference.openvino_runtime_candidate import OpenVinoDirectUpstreamCandidate
+from agent.inference.diffusers_offline_bundle_candidate import (
+    DiffusersOfflineRuntimeCandidate,
+)
 from agent.inference.runtime_consent_workflow import (
     RuntimeConsentDecisionStore,
     RuntimeConsentIdentity,
@@ -473,6 +476,112 @@ class DirectUpstreamRuntimeConsentIdentityTests(unittest.TestCase):
                 ),
                 asset_size_bytes=4096,
             )
+
+class DiffusersOfflineConsentWorkflowTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name) / "app-state"
+        self.root.mkdir(mode=0o700)
+        self.store = RuntimeConsentDecisionStore(self.root)
+        self.now = datetime(2026, 12, 1, 12, 0, tzinfo=UTC)
+
+    @staticmethod
+    def candidate(*, archive_sha256="e" * 64, candidate_fingerprint="f" * 64):
+        packages = (
+            ("torch", "2.15.0", 100, "a" * 64),
+            ("diffusers", "0.43.0", 100, "b" * 64),
+            ("transformers", "5.24.1", 100, "c" * 64),
+            ("accelerate", "1.16.0", 100, "d" * 64),
+        )
+        return DiffusersOfflineRuntimeCandidate(
+            python_version="3.14",
+            bundle_fingerprint="1" * 64,
+            archive_sha256=archive_sha256,
+            archive_size_bytes=2048,
+            packages=packages,
+            candidate_fingerprint=candidate_fingerprint,
+        )
+
+    def test_offline_review_binds_archive_digest_size_and_bundle_fingerprint(self):
+        candidate = self.candidate()
+        reviewed = RuntimeConsentReview.from_diffusers_offline_candidate(candidate)
+        identity = reviewed.identity
+
+        self.assertTrue(reviewed.approval_ready)
+        self.assertEqual(identity.source_kind, "offline_bundle")
+        self.assertEqual(identity.archive_sha256, candidate.archive_sha256)
+        self.assertEqual(identity.archive_size_bytes, candidate.archive_size_bytes)
+        self.assertEqual(identity.bundle_fingerprint, candidate.bundle_fingerprint)
+        self.assertEqual(identity.python_version, "3.14")
+        self.assertIsNone(identity.manifest_sequence)
+        self.assertIsNone(identity.wheelhouse_fingerprint)
+        self.assertIsNone(reviewed.artifact_url)
+        self.assertFalse(reviewed.review_metadata_complete)
+
+    def test_offline_approval_round_trips_and_is_single_use(self):
+        reviewed = RuntimeConsentReview.from_diffusers_offline_candidate(
+            self.candidate()
+        )
+        decision = self.store.decide(
+            reviewed=reviewed,
+            current=reviewed,
+            submitted_identity=reviewed.identity,
+            action="approve",
+            now=self.now,
+        )
+        loaded = self.store.get(decision.decision_id, now=self.now)
+        self.assertEqual(loaded.identity, reviewed.identity)
+        self.assertEqual(loaded.identity.to_document(), reviewed.identity.to_document())
+
+        consumed = self.store.consume_approval(
+            decision.decision_id,
+            identity=reviewed.identity,
+            now=self.now + timedelta(seconds=1),
+        )
+        self.assertIsNotNone(consumed)
+        self.assertTrue(consumed.consumed)
+        self.assertIsNone(self.store.consume_approval(
+            decision.decision_id,
+            identity=reviewed.identity,
+            now=self.now + timedelta(seconds=2),
+        ))
+
+    def test_replaced_archive_cannot_reuse_reviewed_approval(self):
+        reviewed = RuntimeConsentReview.from_diffusers_offline_candidate(
+            self.candidate()
+        )
+        replacement = RuntimeConsentReview.from_diffusers_offline_candidate(
+            self.candidate(
+                archive_sha256="9" * 64,
+                candidate_fingerprint="8" * 64,
+            )
+        )
+        decision = self.store.decide(
+            reviewed=reviewed,
+            current=replacement,
+            submitted_identity=reviewed.identity,
+            action="approve",
+            now=self.now,
+        )
+        self.assertEqual(decision.action, "review_required")
+
+    def test_offline_identity_rejects_py_pi_and_release_cross_source_fields(self):
+        with self.assertRaises(RuntimeConsentWorkflowError):
+            RuntimeConsentIdentity(
+                manifest_sequence=None,
+                manifest_sha256=None,
+                candidate_fingerprint="a" * 64,
+                runtime_id="diffusers",
+                version="0.43.0",
+                target=("darwin", "arm64", "metal", "macos-arm64"),
+                source_kind="direct_upstream_pypi",
+                upstream_source="https://pypi.org",
+                wheelhouse_fingerprint="b" * 64,
+                python_version="3.14",
+                bundle_fingerprint="c" * 64,
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
