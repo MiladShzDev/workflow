@@ -63,7 +63,7 @@ TEXT_PROVIDER_TYPES = frozenset({
 _PROVIDER_CAPABILITIES = {
     "chatgpt_web": frozenset({
         "coding", "architecture", "reasoning", "research", "search",
-        "ui_design", "multimodal", "image_generation", "image_understanding",
+        "ui_design", "multimodal", "image_generation", "image_editing", "image_understanding",
         "file_analysis", "data_analysis", "writing",
     }),
     "claude_web": frozenset({
