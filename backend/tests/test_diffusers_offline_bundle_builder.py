@@ -8,8 +8,8 @@ from zipfile import ZIP_STORED, ZipFile
 
 from agent.inference.diffusers_offline_bundle_builder import (
     DiffusersOfflineBundleBuildError,
-    _verify_archive,
     build_offline_release_bundle,
+    _verify_archive,
 )
 from agent.inference.diffusers_offline_bundle_contract import (
     DiffusersOfflineReleaseManifest,
