@@ -1,6 +1,6 @@
 # Diffusers External Attestation Audit Design
 
-**Status:** DESIGN APPROVED FOR IMPLEMENTATION PLANNING; implementation and validation NOT RUN  
+**Status:** DESIGN DEFINED; implementation and validation NOT RUN  
 **Scope:** The 20 distributions marked `provenance_absent` in the developer-generated `provenance-audit-retry3.json` for the 49-wheel macOS arm64 / CPython 3.14.6 wheelhouse.  
 **Priority order:** `torch==2.15.0`, `accelerate==1.16.0`, `safetensors==0.8.0`, then the remaining 17 packages.
 
