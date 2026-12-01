@@ -2,8 +2,8 @@
 
 When the durable Session completion callback raises an ordinary exception, its commit outcome is treated as indeterminate rather than as a confirmed refusal. RequestStateManager now leaves that Request unchanged and continues recovering independent candidates. This prevents a possibly completed Session from being paired with an interrupted Request failure. Diagnostics remain limited to Request ID and exception type.
 
-Source: `backend/agent/core/request_state.py`.
-Regression: `backend/tests/test_request_state_persistence.py`.
+Source: `backend/agent/core/request_state.py` — commit `3aeaa26036e3cb6b3d71226e0b4b24148b2751be`.
+Regression: `backend/tests/test_request_state_persistence.py` — commit `b045ae6b343133fd9a76d4860a114b170cb17d0c`.
 Validation: NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS is claimed.
 
 ---
