@@ -273,7 +273,17 @@ def audit(
     if len(by_project) != len(packages):
         raise ExternalAttestationAuditError("external_audit_duplicate_inventory")
     p0_rows = _pypi_absent_rows(_read_json(pypi_report_path))
-    policy = _policy(_read_json(policy_path))
+    policy_doc = _read_json(policy_path)
+    policy = _policy(policy_doc)
+    verifier_policy = policy_doc.get("verifier")
+    if (
+        not isinstance(verifier_policy, dict)
+        or verifier_policy.get("name") != "gh"
+        or not isinstance(verifier_policy.get("version"), str)
+        or not re.fullmatch(r"[0-9]+\\.[0-9]+\\.[0-9]+", verifier_policy["version"])
+    ):
+        raise ExternalAttestationAuditError("external_policy_verifier_pin_invalid")
+    expected_gh_version = verifier_policy["version"]
     for project, version in P0:
         package = by_project.get(project)
         if package is None or package["version"] != version:
@@ -307,6 +317,10 @@ def audit(
             )
             if version_result.returncode == 0:
                 gh_version = _bounded_output(version_result.stdout)
+                match = re.search(r"\\bgh version ([0-9]+\\.[0-9]+\\.[0-9]+)\\b", gh_version)
+                if match is None or match.group(1) != expected_gh_version:
+                    gh_version_error = "gh_version_pin_mismatch"
+                    gh = None
             else:
                 gh_version_error = "gh_version_command_failed"
                 gh = None
@@ -356,7 +370,7 @@ def audit(
         "wheelhouse_archive_sha256": _sha256_file(archive_path),
         "wheelhouse_audit_sha256": _sha256_file(wheelhouse_audit_path),
         "pypi_provenance_report_sha256": _sha256_file(pypi_report_path),
-        "verifier": {"name": "GitHub CLI gh attestation verify", "version_output": gh_version, "error": gh_version_error},
+        "verifier": {"name": "GitHub CLI gh attestation verify", "expected_version": expected_gh_version, "version_output": gh_version, "error": gh_version_error},
         "package_count": len(results),
         "external_attestation_verified_count": verified,
         "all_p0_external_attestations_verified": verified == len(P0),
