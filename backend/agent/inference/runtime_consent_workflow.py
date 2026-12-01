@@ -83,6 +83,7 @@ class RuntimeConsentIdentity:
                     self.upstream_source, self.wheelhouse_fingerprint, self.python_version,
                     self.release_repository, self.release_tag, self.asset_name,
                     self.asset_url, self.asset_size_bytes, self.publisher_sha256,
+                    self.bundle_fingerprint, self.archive_sha256, self.archive_size_bytes,
                 ))
             ):
                 raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
@@ -105,6 +106,7 @@ class RuntimeConsentIdentity:
                 or any(value is not None for value in (
                     self.release_repository, self.release_tag, self.asset_name,
                     self.asset_url, self.asset_size_bytes, self.publisher_sha256,
+                    self.bundle_fingerprint, self.archive_sha256, self.archive_size_bytes,
                 ))
             ):
                 raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
@@ -126,7 +128,8 @@ class RuntimeConsentIdentity:
                 or self.manifest_sha256 is not None
                 or self.upstream_source != "https://github.com/ggml-org/llama.cpp"
                 or any(value is not None for value in (
-                    self.wheelhouse_fingerprint, self.python_version
+                    self.wheelhouse_fingerprint, self.python_version,
+                    self.bundle_fingerprint, self.archive_sha256, self.archive_size_bytes,
                 ))
                 or self.release_repository != "ggml-org/llama.cpp"
                 or not isinstance(self.release_tag, str)
