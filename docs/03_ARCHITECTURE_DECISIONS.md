@@ -1,3 +1,16 @@
+## ADR-080 amendment — unreadable Session feedback ledger is a fail-closed boundary
+
+**Decision:** If the durable Session event ledger cannot be read, or does not return a valid list, TaskRunner MUST stop feedback recovery with feedback_event_ledger_unavailable. It MUST NOT release the Request Operation scope, terminalize the parent Request, prepare a feedback claim, or dispatch another Provider turn.
+
+**Context:** Feedback continuation authorization depends on locating and validating the exact durable Operation feedback event. A storage read exception previously escaped the continuation method instead of producing a stable fail-closed result.
+
+**Rationale:** Missing proof is not equivalent to negative or positive feedback. The Request and Operation lifecycle must remain unchanged until durable evidence can be read and validated.
+
+**Consequences:** The caller receives a bounded status code; logs expose only Request ID and exception type. No feedback content, Provider call, Action, or replay is introduced.
+
+**Status:** Source and regression code committed; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+---
+
 ## ADR-080 amendment — terminal expired Session cannot resume Provider feedback (2026-11-30)
 
 **Decision:** A Session whose durable status is `expired` MUST NOT dispatch or prepare another Provider feedback continuation, even when its persisted deadline timestamp is still in the future. After validating the exact durable Operation feedback and Request/Session binding, TaskRunner MUST terminalize the idle parent Request and release only the matching terminal Operation scope. An actually elapsed Request/Session deadline retains the deadline-specific failure reason.
