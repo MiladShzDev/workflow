@@ -1,3 +1,18 @@
+## 2026-12-01 — ADR-126 fixed cloud profiles and output-only Provider requests (NOT RUN)
+
+- Scope: five built-in cloud WebView Providers only — chatgpt_web, claude_web, gemini_web, copilot_web, perplexity_web.
+- Capability profiles are now code-owned and served directly by CapabilityProfileService; no request-time Provider self-description is used. Official product references and account/plan caveats are documented in docs/protocols/PROVIDER_CAPABILITY_TAXONOMY.md.
+- Removed ExistingProviderLanguageInterpreter and the Provider-backed NaturalLanguageIntentResolver path. Generic natural-language requests bypass cloud semantic admission; only explicit mission:/project: prefixes enter the local project compatibility boundary.
+- ExecutionEngine routes locally non-executable requests to ProviderBridge.respond. respond has no chat/question/project classification parameter and uses the ordinary Provider execution transport.
+- ProviderBridge now shares one output-only prompt builder between ordinary execution and response-only generation. It preserves the original user request and instructs the Provider to return only the requested code, JSON, translation, document, or media artifact, with no unsolicited explanation.
+- Regression source updated/added: provider bridge output contract, semantic prompt isolation, local-only NLU, response-only execution routing, generic request pass-through, provider lifecycle defaults, and fixed cloud capability profiles.
+- Important limitation: the generic WebView response bridge remains text-oriented. This prompt change does not implement binary image/media extraction, persistence or rendering. A typed media transport and live WebView E2E are still required.
+- Validation commands: NOT RUN. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Flutter tests, Provider/network requests or live macOS WebView/media E2E were executed in this environment.
+- Result: SOURCE + REGRESSION COMMITTED / NOT VALIDATED. No PASS is claimed.
+- Main commit: 53ac4ba6df957544e951b93b0708a4272185bcdc.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E terminal cleanup snapshot isolation and live-state revalidation (NOT RUN)
 
 - Source: backend/agent/core/request_state.py.
