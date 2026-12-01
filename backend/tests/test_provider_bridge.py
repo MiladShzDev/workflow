@@ -31,7 +31,10 @@ class MockProvider:
         self.last_prompt = prompt
         if "CAPABILITY_PROBE_OK" in prompt:
             return {"result": "CAPABILITY_PROBE_OK"}
-        response_text = """
+        if "OUTPUT_FORMAT: PYTHON_SOURCE" in prompt:
+            response_text = "def add(a, b):\\n    return a + b"
+        else:
+            response_text = """
 create file test.txt
 
 content:
@@ -252,6 +255,7 @@ class ProviderBridgeTests(unittest.TestCase):
         )
 
         self.assertTrue(result["success"])
+        self.assertEqual(result["result"], "def add(a, b):\\n    return a + b")
         self.assertIn("<USER_REQUEST>", provider.last_prompt)
         self.assertIn("Write a Python function that adds two numbers.", provider.last_prompt)
         self.assertIn("return only the content or artifact the user requested", provider.last_prompt)
@@ -259,6 +263,28 @@ class ProviderBridgeTests(unittest.TestCase):
         self.assertNotIn("semantic_admission", provider.last_prompt)
         self.assertNotIn("classif", provider.last_prompt.lower())
         self.assertNotIn("PROJECT", provider.last_prompt)
+
+    def test_execute_rejects_invalid_python_output_contract(self):
+        class InvalidPythonProvider(MockProvider):
+            async def send(self, prompt, request_id, interaction_kind="execution"):
+                self.last_interaction_kind = interaction_kind
+                self.last_prompt = prompt
+                return {"result": "Here is the function:\\ndef add(a, b):\\n    return a + b"}
+
+        provider = InvalidPythonProvider()
+        init_registry(MockManager(provider))
+        result = asyncio.run(
+            ProviderBridge().execute(
+                "mock",
+                "Write a Python function that adds two numbers.",
+                "request-invalid-python-execute",
+            )
+        )
+
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "provider_output_contract_violation")
+        self.assertEqual(result["result"], "")
+        self.assertEqual(result["actions"], [])
 
     def test_execution_request_uses_output_only_prompt_without_internal_routing_labels(self):
         prompt = ProviderBridge._build_request_prompt("Return a Python function that adds two numbers.")
