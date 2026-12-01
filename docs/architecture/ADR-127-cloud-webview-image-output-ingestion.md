@@ -1,0 +1,48 @@
+# ADR-127 — Explicit cloud WebView image-output ingestion into ordinary Chat
+
+**Date:** 2026-12-01  
+**Status:** ACCEPTED POLICY AMENDMENT; IMPLEMENTATION AND LOCAL VALIDATION PENDING  
+**Supersedes:** The prohibition in ADR-083 only for the narrowly scoped provider-output ingestion path defined below. All other ADR-083 restrictions remain in force.
+
+## Context
+
+ADR-126 defines five bundled cloud WebView Providers and an output-only request contract. Their Desktop WebView bridge currently returns a text response. The repository already has a request-bound `ChatAssetManager`, authenticated local Chat Asset APIs, and an assistant image-asset renderer, but these pieces are not connected to Provider WebView output. A prompt asking a Provider to create an image is not evidence that image bytes reached MYAGENT Chat.
+
+ADR-083 currently prohibits cloud/API execution, remote asset transfer and remote fallback. The product requirement is specifically to ingest an image that a user explicitly asked a selected cloud WebView Provider to generate, then transfer that output inward through the trusted Desktop bridge to the local Backend and render it in the same Chat conversation. This is not permission to upload local assets to a Provider or to route local multimodal inference to a cloud service.
+
+## Decision
+
+1. Permit one narrow exception to ADR-083: a user-requested image output produced in an active, selected built-in cloud WebView Provider session may be transferred **from that WebView, through Desktop, into the local Backend ChatAssetManager**, then rendered in the same MYAGENT Chat conversation.
+2. This exception is output-ingestion only. It does not enable cloud/API model execution through Backend inference adapters, local-to-cloud asset upload, remote asset storage, cloud sync, remote fallback, Provider fan-out, or model substitution.
+3. Only the five code-owned built-in WebView Provider IDs from ADR-126 are eligible: `chatgpt_web`, `claude_web`, `gemini_web`, `copilot_web`, and `perplexity_web`. Actual support remains conditional on that Provider's live UI exposing a complete, extractable image artifact; a capability profile is not runtime proof.
+4. The Desktop bridge may extract media only from a fresh assistant response associated with the exact active bridge `request_id` and capture generation. It must not scrape unrelated page images, prior conversation images, user uploads, avatars, thumbnails, or arbitrary page resources. DOM selectors and extraction logic must be Provider-scoped and fail closed when response ownership cannot be proven.
+5. The transport carries image bytes, not a remote URL. Backend must never fetch a Provider-supplied URL. Desktop must bound extraction and transfer before materializing bytes. The initial accepted formats are JPEG, PNG and WebP; each image is limited to 4 MiB, 8192 pixels per axis and 4,194,304 decoded pixels, and only one raster frame is accepted. A response may contain at most four images and 16 MiB aggregate encoded bytes.
+6. Backend validates the active Request, exact conversation binding, Provider allowlist, media signature/type, dimensions, pixel count and complete raster decode before creating an opaque transient asset with `purpose=generated`. Request and conversation IDs are obtained from trusted Backend Request state, not trusted solely because Desktop supplied them. Asset bytes remain in memory under the existing bounded TTL/quota policy; durable persistence still requires the user's explicit save action.
+7. The result is represented in the existing assistant Chat message contract using opaque `image_asset_id` references and the existing image asset card. The transcript stores only the opaque asset marker; it never stores Base64, data URLs, remote URLs, raw HTML or local paths.
+8. Image output is not an Action, Provider Tool, Workspace file, Computer Use visual evidence or approval payload. It cannot authorize filesystem or Workspace mutation. Computer Use remains text-only and isolated.
+9. Cancellation, timeout, Provider disconnect, stale capture generation, incomplete transfer, malformed media, quota exhaustion or request/conversation mismatch must discard partial bytes/assets and must not publish a successful image message. Diagnostics may contain only bounded metadata and error codes, never image bytes, prompts, URLs, credentials or raw Provider content.
+10. If a Provider UI does not expose a complete image artifact through a reviewed extraction path, MYAGENT must report media unavailable rather than inventing a URL, showing a broken placeholder, or claiming that the image was delivered.
+
+## Rationale
+
+The amendment satisfies the explicit product requirement while preserving a strict directionality and trust boundary: user-requested Provider output flows inward to local storage; local user data is not sent outward by this feature. Request-scoped extraction prevents stale or unrelated page content from being attached to a Chat turn. Backend-owned validation and opaque asset IDs preserve the existing asset lifecycle and keep WebView/Provider output untrusted.
+
+## Consequences
+
+- ADR-083 remains local-only for inference and all other multimodal execution. This ADR is a narrowly scoped exception for importing user-requested output from the five built-in WebView Providers.
+- ADR-084 remains the owner of Chat asset identity, validation, quotas, TTL, explicit persistence and private storage. Its API/contract must be extended only for the authenticated Desktop-to-Backend generated-output ingress described here.
+- ADR-126 remains the owner of fixed Provider capability profiles and output-only prompting. It does not imply every Provider can generate an image or that extraction succeeds.
+- The Desktop WebView bridge contract must add a typed, request-bound media result alongside text. The Backend Provider result/event and Desktop Chat message path must preserve the same Request and conversation identity.
+- No implementation or end-to-end acceptance is implied by this decision record. The feature remains PARTIAL until focused Backend/Flutter tests and a live WebView-to-Chat image acceptance run demonstrate actual bytes rendered in the intended conversation.
+
+## Required acceptance
+
+1. A selected eligible Provider receives the original user request with the shared output-only prompt contract; no extra classification turn is introduced.
+2. A fresh assistant image is extracted from that response only, with exact Request/capture-generation correlation.
+3. Desktop transfers bounded image bytes to the authenticated local Backend; Backend validates and creates a transient generated Chat asset bound to the active Request and exact conversation.
+4. The same Chat conversation renders the actual decoded image from the opaque asset reference.
+5. The conversation transcript contains only the opaque asset marker, not image bytes or remote URLs.
+6. Cancellation, stale capture, malformed/oversized/animated images, unsupported media and mismatched identities fail closed without partial assets or success events.
+7. Existing local-only multimodal inference, Computer Use text-only isolation, explicit-save semantics and all ADR-083 non-goals remain unchanged.
+
+**Related contracts:** ADR-083, ADR-084, ADR-126; `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`, `docs/backend/CHAT_ASSET_MANAGEMENT_CONTRACT.md`, `docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md`.
