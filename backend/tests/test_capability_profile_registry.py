@@ -20,7 +20,7 @@ class CapabilityProfileRegistryTests(unittest.TestCase):
                 CapabilityProfileStore(Path(tmp) / "capabilities.json")
             )
             expected = {
-                "chatgpt_web": {"coding", "reasoning", "image_generation", "text-generation"},
+                "chatgpt_web": {"coding", "reasoning", "image_generation", "image_editing", "text-generation"},
                 "claude_web": {"coding", "reasoning", "search", "image_understanding", "text-generation"},
                 "gemini_web": {"coding", "reasoning", "image_generation", "text-generation"},
                 "copilot_web": {"coding", "image_understanding", "image_generation", "text-generation"},
