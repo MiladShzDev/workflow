@@ -90,6 +90,10 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             lambda request_id, *, session_binding, transition:
             transition(self.request_manager.get.return_value)
         )
+        self.request_manager.terminalize_computer_use_feedback.side_effect = (
+            lambda request_id, *, operation_id, reason, session_guard:
+            session_guard(self.request_manager.get.return_value)
+        )
         self.session_store.list_events.return_value = [{
             "event_type": "OperationVerified",
             "payload": {
@@ -161,17 +165,13 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(result["status"], "feedback_deadline_elapsed")
         self.assertIs(result["request_terminalized"], True)
-        self.request_manager.release_operation_scope.assert_called_once_with(
-            self.request_id, self.operation_id,
+        self.request_manager.terminalize_computer_use_feedback.assert_called_once()
+        self.assertEqual(
+            self.request_manager.terminalize_computer_use_feedback.call_args.kwargs["reason"],
+            "computer_use_feedback_deadline_elapsed",
         )
-        self.request_manager.set_response.assert_called_once_with(
-            self.request_id,
-            {
-                "success": False,
-                "status": "failed",
-                "reason": "computer_use_feedback_deadline_elapsed",
-            },
-        )
+        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.set_response.assert_not_called()
         self.request_worker.submit.assert_not_called()
         self.request_manager.prepare_computer_use_feedback.assert_not_called()
 
@@ -188,10 +188,13 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(result["status"], "feedback_deadline_elapsed")
         self.assertIs(result["request_terminalized"], True)
-        self.request_manager.release_operation_scope.assert_called_once_with(
-            self.request_id, self.operation_id,
+        self.request_manager.terminalize_computer_use_feedback.assert_called_once()
+        self.assertEqual(
+            self.request_manager.terminalize_computer_use_feedback.call_args.kwargs["reason"],
+            "computer_use_feedback_deadline_elapsed",
         )
-        self.request_manager.set_response.assert_called_once()
+        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.set_response.assert_not_called()
 
     async def test_terminal_expired_session_never_queues_before_deadline(self):
         state, session = self._prepare_dispatchable_feedback_context()
@@ -210,17 +213,13 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(result["status"], "feedback_session_expired")
         self.assertIs(result["request_terminalized"], True)
-        self.request_manager.release_operation_scope.assert_called_once_with(
-            self.request_id, self.operation_id,
+        self.request_manager.terminalize_computer_use_feedback.assert_called_once()
+        self.assertEqual(
+            self.request_manager.terminalize_computer_use_feedback.call_args.kwargs["reason"],
+            "computer_use_session_expired",
         )
-        self.request_manager.set_response.assert_called_once_with(
-            self.request_id,
-            {
-                "success": False,
-                "status": "failed",
-                "reason": "computer_use_session_expired",
-            },
-        )
+        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.set_response.assert_not_called()
         self.request_manager.prepare_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
@@ -239,17 +238,13 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(result["status"], "feedback_iteration_budget_exhausted")
         self.assertIs(result["request_terminalized"], True)
-        self.request_manager.release_operation_scope.assert_called_once_with(
-            self.request_id, self.operation_id,
+        self.request_manager.terminalize_computer_use_feedback.assert_called_once()
+        self.assertEqual(
+            self.request_manager.terminalize_computer_use_feedback.call_args.kwargs["reason"],
+            "computer_use_iteration_budget_exhausted",
         )
-        self.request_manager.set_response.assert_called_once_with(
-            self.request_id,
-            {
-                "success": False,
-                "status": "failed",
-                "reason": "computer_use_iteration_budget_exhausted",
-            },
-        )
+        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.set_response.assert_not_called()
         self.request_worker.submit.assert_not_called()
         self.request_manager.prepare_computer_use_feedback.assert_not_called()
 

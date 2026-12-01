@@ -17,6 +17,94 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         self.assertTrue(manager.update_status(request_id, "queued"))
         self.assertTrue(manager.update_status(request_id, "running"))
 
+    def test_computer_use_feedback_terminalization_releases_scope_in_same_persisted_transition(self):
+        manager = RequestStateManager()
+        request_id = "request-feedback-atomic-terminalization"
+        operation_id = "a" * 32
+        manager.create(
+            request_id,
+            "provider-a",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="conversation-a",
+            computer_use_provider_id="provider-a",
+            computer_use_model_id="model-a",
+            computer_use_provider_fingerprint="f" * 64,
+        )
+        self.assertTrue(manager.update_status(request_id, "queued"))
+        self.assertTrue(manager.update_status(request_id, "running"))
+        self.assertTrue(manager.update_status(request_id, "awaiting_computer_use"))
+        self.assertTrue(manager.bind_computer_use_operation(
+            request_id,
+            operation_id,
+            provider_id="provider-a",
+            model_id="model-a",
+        ))
+        terminal_callback = Mock()
+        manager._on_terminal = terminal_callback
+        session_guard = Mock(return_value=True)
+
+        self.assertTrue(manager.terminalize_computer_use_feedback(
+            request_id,
+            operation_id=operation_id,
+            reason="computer_use_feedback_deadline_elapsed",
+            session_guard=session_guard,
+        ))
+
+        state = manager.get(request_id)
+        self.assertEqual(state["status"], "failed")
+        self.assertEqual(
+            state["response"],
+            {
+                "success": False,
+                "status": "failed",
+                "reason": "computer_use_feedback_deadline_elapsed",
+            },
+        )
+        self.assertIsNone(state["computer_use_operation_id"])
+        self.assertIsNone(state["computer_use_operation_action_id"])
+        session_guard.assert_called_once()
+        terminal_callback.assert_called_once_with(request_id)
+
+    def test_computer_use_feedback_terminalization_rejects_stale_session_guard_without_mutation(self):
+        manager = RequestStateManager()
+        request_id = "request-feedback-stale-terminalization"
+        operation_id = "b" * 32
+        manager.create(
+            request_id,
+            "provider-a",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="conversation-a",
+            computer_use_provider_id="provider-a",
+            computer_use_model_id="model-a",
+            computer_use_provider_fingerprint="f" * 64,
+        )
+        self.assertTrue(manager.update_status(request_id, "queued"))
+        self.assertTrue(manager.update_status(request_id, "running"))
+        self.assertTrue(manager.update_status(request_id, "awaiting_computer_use"))
+        self.assertTrue(manager.bind_computer_use_operation(
+            request_id,
+            operation_id,
+            provider_id="provider-a",
+            model_id="model-a",
+        ))
+        terminal_callback = Mock()
+        manager._on_terminal = terminal_callback
+
+        self.assertFalse(manager.terminalize_computer_use_feedback(
+            request_id,
+            operation_id=operation_id,
+            reason="computer_use_session_expired",
+            session_guard=Mock(return_value=False),
+        ))
+
+        state = manager.get(request_id)
+        self.assertEqual(state["status"], "awaiting_computer_use")
+        self.assertEqual(state["computer_use_operation_id"], operation_id)
+        self.assertNotIn("response", state)
+        terminal_callback.assert_not_called()
+
     def test_terminal_cleanup_logs_metadata_only_and_retries_after_failure(self):
         request_id = "request-terminal-cleanup-safe-diagnostics"
         callback = Mock(side_effect=[

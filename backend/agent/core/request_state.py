@@ -388,6 +388,7 @@ class RequestStateManager:
         response,
         *,
         completion_prepared: bool | None = None,
+        clear_operation_scope: bool = False,
     ):
         state = self.requests.get(request_id)
         if state is None or state["status"] in self.TERMINAL_STATUSES:
@@ -511,6 +512,9 @@ class RequestStateManager:
         updated_state["response"] = response
         updated_state["progress"] = []
         updated_state["status"] = target_status
+        if clear_operation_scope:
+            updated_state["computer_use_operation_id"] = None
+            updated_state["computer_use_operation_action_id"] = None
         updated_state["updated_at"] = self._now()
         self.store.save(request_id, updated_state)
         self.requests[request_id] = updated_state
@@ -964,6 +968,76 @@ class RequestStateManager:
             ):
                 return False, {"operation_rejected": "operation_scope_not_active"}
             return True, operation()
+
+    def terminalize_computer_use_feedback(
+        self,
+        request_id: str,
+        *,
+        operation_id: str,
+        reason: str,
+        session_guard: Callable[[dict[str, Any]], bool],
+    ) -> bool:
+        """Atomically release the exact Operation scope and fail an idle CU-E Request.
+
+        The synchronous Session guard runs under the Request admission/cancellation
+        lock. It must perform only a bounded read-only Session check; it must not
+        await or perform Provider, Tool, Workspace, or network I/O.
+        """
+        allowed_reasons = {
+            "computer_use_feedback_deadline_elapsed",
+            "computer_use_session_expired",
+            "computer_use_iteration_budget_exhausted",
+        }
+        if (
+            not isinstance(request_id, str)
+            or not request_id.strip()
+            or len(request_id) > 256
+            or not isinstance(operation_id, str)
+            or len(operation_id) != 32
+            or any(character not in "0123456789abcdef" for character in operation_id)
+            or not isinstance(reason, str)
+            or reason not in allowed_reasons
+            or not callable(session_guard)
+        ):
+            return False
+
+        response = {
+            "success": False,
+            "status": "failed",
+            "reason": reason,
+        }
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if (
+                not isinstance(state, dict)
+                or state.get("request_id") != request_id
+                or state.get("status") != "awaiting_computer_use"
+                or state.get("computer_use_enabled") is not True
+                or state.get("computer_use_execution_admitted") is True
+                or state.get("computer_use_operation_id") not in (None, operation_id)
+                or state.get("computer_use_operation_action_id") is not None
+            ):
+                return False
+            try:
+                if session_guard(deepcopy(state)) is not True:
+                    return False
+            except Exception as exc:
+                self._logger.error(
+                    "COMPUTER_USE_FEEDBACK_TERMINAL_SESSION_GUARD_FAILED request_id=%s error_type=%s",
+                    request_id,
+                    type(exc).__name__,
+                )
+                return False
+
+            succeeded, terminal_state = self._set_response_locked(
+                request_id,
+                response,
+                clear_operation_scope=True,
+            )
+
+        if terminal_state is not None:
+            self._notify_terminal(request_id, terminal_state)
+        return succeeded
 
     def release_operation_scope(self, request_id: str, operation_id: str) -> bool:
         """Unbind an Operation only after its trusted terminal outcome is durable."""

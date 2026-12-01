@@ -1,3 +1,16 @@
+## ADR-080 amendment — atomic CU-E feedback terminalization and Operation-scope release
+
+**Decision:** When validated durable Operation feedback proves that a Request must stop because its Request/Session deadline elapsed, its Session is terminally expired, or its iteration budget is exhausted, Backend MUST re-read the exact Session under the Request admission/cancellation lock. Backend MUST persist the failed Request response and clear the exact Operation scope in one Request-store save. It MUST NOT perform Operation-scope release and Request terminalization as separate writes.
+
+**Context:** The previous deadline/expiry and iteration-budget branches called `release_operation_scope()` and `set_response()` separately. Cancellation or another Request lifecycle transition could interleave between those writes, leaving a non-terminal Request with its Operation scope already released.
+
+**Rationale:** The durable feedback event authorizes terminalization only while the same Session revision/lifecycle and idle Request remain current. A single Request transition makes the terminal response and scope release one admission-serialized persistence operation.
+
+**Consequences:** RequestStateManager exposes a bounded synchronous terminalization boundary whose Session guard runs under the same lock as cancellation and Session transitions. The guard performs a read-only exact Session lookup and revalidates Session identity/revision/status, cancellation/active-operation fields, Request binding, deadlines and the applicable terminal reason. The Request response and Operation binding are saved together; terminal cleanup runs after releasing the lock. This does not create a cross-store transaction or exactly-once guarantee.
+
+**Status:** Source and regression code committed; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+---
+
 ## ADR-080 amendment — metadata-only diagnostics for terminal Session cleanup
 
 **Decision:** RequestStateManager terminal cleanup callbacks MUST preserve the already-persisted terminal Request state and enqueue failed cleanup for retry. Their diagnostics MUST contain only Request ID, terminal Request status and exception type; exception messages and tracebacks MUST NOT be logged.

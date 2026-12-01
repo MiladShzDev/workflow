@@ -232,14 +232,78 @@ class TaskRunner:
         except (TypeError, ValueError):
             return {"success": False, "status": "resolved_feedback_invalid"}
 
+        def terminalize_feedback_request(reason: str) -> bool:
+            # Re-read the exact Session while the Request manager holds the same
+            # admission lock used by cancellation and Session lifecycle transitions.
+            # The Request scope release and terminal response are persisted together.
+            def guard_terminal_session(current_request_state: dict[str, Any]) -> bool:
+                try:
+                    current_session = store.get(session["session_id"])
+                    if (
+                        not isinstance(current_session, dict)
+                        or current_session.get("session_id") != session.get("session_id")
+                        or current_session.get("revision") != session.get("revision")
+                        or current_session.get("status") != session.get("status")
+                        or current_session.get("status") not in {"feedback", "active", "expired"}
+                        or current_session.get("cancellation_state") != "not_cancelled"
+                        or any(
+                            current_session.get(field) is not None
+                            for field in (
+                                "active_operation_id",
+                                "active_iteration_id",
+                                "active_provider_interaction_id",
+                                "active_tool_call_id",
+                            )
+                        )
+                    ):
+                        return False
+                    assert_request_session_binding(current_request_state, current_session)
+                    current_request_deadline = parse_utc(
+                        current_request_state.get("deadline_at"),
+                        "request_deadline_at",
+                    )
+                    current_session_deadline = parse_utc(
+                        current_session.get("deadline_at"),
+                        "deadline_at",
+                    )
+                except (KeyError, OSError, RuntimeError, TypeError, ValueError):
+                    return False
+
+                current_now = utc_now()
+                current_deadline_elapsed = (
+                    current_now >= current_request_deadline
+                    or current_now >= current_session_deadline
+                )
+                current_session_expired = current_session.get("status") == "expired"
+                if current_deadline_elapsed:
+                    current_reason = "computer_use_feedback_deadline_elapsed"
+                elif current_session_expired:
+                    current_reason = "computer_use_session_expired"
+                elif (
+                    current_session.get("resource_budget") == SESSION_RESOURCE_BUDGET
+                    and type(current_session.get("iteration_number")) is int
+                    and current_session["iteration_number"] >= SESSION_RESOURCE_BUDGET["max_iterations"]
+                ):
+                    current_reason = "computer_use_iteration_budget_exhausted"
+                else:
+                    current_reason = None
+                return current_reason == reason
+
+            return self.request_manager.terminalize_computer_use_feedback(
+                request_id,
+                operation_id=operation_id,
+                reason=reason,
+                session_guard=guard_terminal_session,
+            )
+
         now = utc_now()
         deadline_elapsed = now >= request_deadline or now >= session_deadline
         session_expired = session.get("status") == "expired"
         if deadline_elapsed or session_expired:
             # A terminal Session is never eligible for another Provider turn,
             # even if its persisted deadline timestamp is still in the future.
-            # Validate durable feedback first, then close only the idle Request
-            # and release its exact terminal Operation binding.
+            # The guard revalidates the same Session revision under the Request
+            # admission lock; Request failure and Operation release share one save.
             terminal_reason = (
                 "computer_use_feedback_deadline_elapsed"
                 if deadline_elapsed
@@ -250,16 +314,7 @@ class TaskRunner:
                 if deadline_elapsed
                 else "feedback_session_expired"
             )
-            if not self.request_manager.release_operation_scope(request_id, operation_id):
-                return {"success": False, "status": "feedback_operation_scope_release_rejected"}
-            if not self.request_manager.set_response(
-                request_id,
-                {
-                    "success": False,
-                    "status": "failed",
-                    "reason": terminal_reason,
-                },
-            ):
+            if not terminalize_feedback_request(terminal_reason):
                 return {"success": False, "status": "feedback_terminalization_rejected"}
             self._logger.info(
                 "Computer Use terminal feedback Request closed request_id=%s operation_id=%s reason=%s",
@@ -283,17 +338,9 @@ class TaskRunner:
             return {"success": False, "status": "feedback_session_budget_invalid"}
         if iteration_number >= resource_budget["max_iterations"]:
             # Do not enqueue a continuation that cannot open another bounded
-            # Session iteration. Close only the exact, already-verified Operation.
-            if not self.request_manager.release_operation_scope(request_id, operation_id):
-                return {"success": False, "status": "feedback_operation_scope_release_rejected"}
-            if not self.request_manager.set_response(
-                request_id,
-                {
-                    "success": False,
-                    "status": "failed",
-                    "reason": "computer_use_iteration_budget_exhausted",
-                },
-            ):
+            # Session iteration. Revalidate the Session and persist both Request
+            # terminalization and Operation-scope release under one admission lock.
+            if not terminalize_feedback_request("computer_use_iteration_budget_exhausted"):
                 return {"success": False, "status": "feedback_budget_terminalization_rejected"}
             self._logger.info(
                 "Computer Use iteration budget exhausted; Request terminalized request_id=%s operation_id=%s iteration_number=%s",
