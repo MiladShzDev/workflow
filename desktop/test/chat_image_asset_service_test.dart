@@ -173,18 +173,20 @@ void main() {
     expect(ids, [assetId]);
   });
 
-  test('rejects non-allowlisted Provider image output before HTTP upload', () async {
-    await expectLater(
-      ChatImageAssetService.createProviderOutput(
-        providerId: 'grok',
-        requestId: requestId,
-        captureGeneration: 1,
-        generatedMedia: const [
-          {'media_type': 'image/png', 'image_base64': 'AQID'},
-        ],
-      ),
-      throwsArgumentError,
-    );
+  test('rejects Providers without a fixed image-generation profile before upload', () async {
+    for (final provider in const ['claude', 'grok']) {
+      await expectLater(
+        ChatImageAssetService.createProviderOutput(
+          providerId: provider,
+          requestId: requestId,
+          captureGeneration: 1,
+          generatedMedia: const [
+            {'media_type': 'image/png', 'image_base64': 'AQID'},
+          ],
+        ),
+        throwsArgumentError,
+      );
+    }
   });
 
   test(
