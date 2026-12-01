@@ -122,6 +122,33 @@ class RuntimeConsentSessionManager:
                     task=task,
                 )
                 identity = review.identity
+                trust_metadata = {}
+                if identity.source_kind == "direct_upstream_pypi":
+                    trust_metadata = {
+                        "trust_status": "pypi_release_metadata_only",
+                        "publisher_identity_verified": False,
+                        "signed_candidate_bound": False,
+                        "installation_status": "not_installed",
+                    }
+                elif identity.source_kind == "offline_bundle":
+                    trust_metadata = {
+                        "trust_status": "bundle_integrity_verified_only",
+                        "publisher_identity_verified": False,
+                        "signed_candidate_bound": False,
+                        "installation_status": "not_installed",
+                    }
+                elif identity.source_kind == "direct_upstream_release":
+                    trust_metadata = {
+                        "trust_status": "upstream_release_metadata_only",
+                        "publisher_digest_status": (
+                            "publisher_declared_unverified"
+                            if identity.publisher_sha256 is not None
+                            else "not_provided"
+                        ),
+                        "publisher_identity_verified": False,
+                        "signed_candidate_bound": False,
+                        "installation_status": "not_installed",
+                    }
                 results.append({
                     "review_id": review_id,
                     **identity.to_document(),
@@ -131,39 +158,7 @@ class RuntimeConsentSessionManager:
                     "package_artifacts": [
                         item.to_document() for item in review.package_artifacts
                     ],
-                    **(
-                        {
-                            "trust_status": "pypi_release_metadata_only",
-                            "publisher_identity_verified": False,
-                            "signed_candidate_bound": False,
-                            "installation_status": "not_installed",
-                        }
-                        if identity.source_kind == "direct_upstream_pypi"
-                        else (
-                            {
-                                "trust_status": "bundle_integrity_verified_only",
-                                "publisher_identity_verified": False,
-                                "signed_candidate_bound": False,
-                                "installation_status": "not_installed",
-                            }
-                            if identity.source_kind == "offline_bundle"
-                            else (
-                            {
-                                "trust_status": "upstream_release_metadata_only",
-                                "publisher_digest_status": (
-                                    "publisher_declared_unverified"
-                                    if identity.publisher_sha256 is not None
-                                    else "not_provided"
-                                ),
-                                "publisher_identity_verified": False,
-                                "signed_candidate_bound": False,
-                                "installation_status": "not_installed",
-                            }
-                            if identity.source_kind == "direct_upstream_release"
-                            else {}
-                            )
-                        )
-                    ),
+                    **trust_metadata,
                     "license_id": review.license_id,
                     "source_url": review.source_url,
                     "source_revision": review.source_revision,
