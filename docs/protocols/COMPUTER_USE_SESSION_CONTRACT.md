@@ -1,3 +1,11 @@
+### CU-E clarification — fail closed when the post-rejection claim-state read fails (2026-12-01)
+
+If the atomic feedback-claim transition reports rejection, TaskRunner MUST re-read durable Request state before classifying the result as already dispatched or claim mismatch. If that read raises an ordinary Exception, return feedback_claim_state_unavailable, log only Request ID and exception type, and MUST NOT submit Worker work or clear the feedback claim. This preserves the at-most-once rule when the durable claim cannot be established.
+
+Regression source: backend/tests/test_task_runner_computer_use_feedback_recovery.py. Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ### CU-E clarification — Request proof lookup failures fail closed (2026-12-01)
 
 In TaskRunner.resume_computer_use_feedback, an ordinary Exception raised while reading/deep-copying the parent Request state MUST return the stable status request_state_unavailable. Diagnostics MUST contain only Request ID and exception type. The path MUST NOT read the owning Session snapshot or event ledger, mutate/release the Request Operation scope, terminalize the Request, persist a feedback claim, register a Worker task, or submit Provider work. Process-control BaseExceptions are not normalized.
