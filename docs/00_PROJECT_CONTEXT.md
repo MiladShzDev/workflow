@@ -1,3 +1,8 @@
+## 2026-12-01 — ADR-080 CU-E complete feedback event-ledger validation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner now validates every event entry in the durable Session ledger before selecting the feedback event. A malformed earlier entry can no longer be hidden by a valid matching event later in reverse scan. Invalid ledgers fail closed before Operation-scope release, Request terminalization, feedback claim or Provider submission. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E feedback admission outcome after Task registration (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 RequestWorker now distinguishes an admission exception before Task creation from an exception after the feedback Task has been registered. A registered Task remains accepted; its coroutine and durable at-most-once claim are preserved, and the Request is not falsely terminalized as a refused submission. Regression source covers an admission wrapper that raises after invoking the registration callback. Tests/static validation NOT RUN; CU-E remains PARTIAL. See ADR-080, the Computer Use Session contract and Validation Log.
