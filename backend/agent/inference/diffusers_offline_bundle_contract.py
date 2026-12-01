@@ -49,7 +49,6 @@ MAX_OFFLINE_BUNDLE_TOTAL_BYTES = 1024 * 1024 * 1024
 MAX_OFFLINE_LOCK_BYTES = 8 * 1024 * 1024
 MAX_OFFLINE_REQUIREMENTS = 256
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
-_MACOS_VERSION = re.compile(r"^(?:1[5-9]|[2-9][0-9])\.\d{1,2}$")
 
 
 class DiffusersOfflineBundleContractError(ValueError):
@@ -179,9 +178,7 @@ class DiffusersOfflineWheel:
             canonicalize_name(str(wheel_name)) != project
             or wheel_version != parsed_version
             or set(tags) != {str(tag) for tag in parsed_tags}
-            or not parsed_tags.intersection(
-                {tag for tag in parsed_tags if str(tag) in _target_tags()}
-            )
+            or not {str(tag) for tag in parsed_tags}.intersection(_target_tags())
         ):
             raise DiffusersOfflineBundleContractError(
                 "diffusers_offline_wheel_identity_or_tag_mismatch"
