@@ -5353,3 +5353,13 @@ Unified live feedback resume and startup recovery on one complete-ledger selecto
 - Add regression source for custom source mappings/containers, untrusted identity subclasses and malformed/equality-raising reconciliation events.
 
 Tests and static validation were NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E terminal Request reconciliation identity fence
+
+- Reject custom Request/Session mapping snapshots in the shared immutable-binding assertion.
+- Require exact built-in strings for all Request/Session binding fields before comparison.
+- Validate bounded Request and Session snapshots before terminal Request reconciliation and require an exact active Operation ID before recording ReconciliationRequired.
+- Add regression source for custom mapping snapshots.
+
+Tests and static validation were NOT RUN by explicit user instruction; CU-E remains PARTIAL.
