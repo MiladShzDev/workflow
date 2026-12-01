@@ -1297,3 +1297,16 @@ Both commands were run by the developer on the local macOS Desktop checkout and 
 **Commands:** No pytest/unittest, Ruff, formatter, compileall, type/static checks or runtime/Provider/Tool/Action operations were executed, by explicit user instruction.
 
 **Result:** NOT RUN. No PASS is claimed. Initial source commit `154c26b3ddd56420c9525673c7e7d835bfae9447`; compatibility follow-up `791fdbd2da8da992079fec2f839bfbda43855498`; regression commit `5d214adf05e8e6f05ae7a2bb5d69494bea94e703`. CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E startup feedback recovery identity fence (NOT RUN)
+
+**Scope:** `RequestStateManager.recover_interrupted_requests` in `backend/agent/core/request_state.py` and `backend/tests/test_request_state_recovery.py`.
+
+**Implementation evidence:** Startup enumeration now requires exact built-in string Request-store keys, a built-in Request dictionary, and exact built-in embedded Request ID/status values before copying. Live Request identity/status are revalidated under the admission lock before persistence. Specialized feedback-dispatch interruption classification requires exact built-in feedback-state, Operation ID and digest strings; malformed claim metadata follows generic interrupted recovery and cannot trigger the specialized classification.
+
+**Regression authored:** `test_feedback_restart_recovery_requires_exact_builtin_claim_metadata` covers valid specialized recovery, malformed feedback-state subclasses, untrusted status/embedded identity subclasses and custom Request mappings; independent valid candidates continue.
+
+**Commands:** No pytest/unittest, Ruff, formatter, compileall, type/static checks or runtime/Provider/Tool/Action operations were executed, by explicit user instruction.
+
+**Result:** NOT RUN. No PASS is claimed. Source commit `070a1e1c564a7b9aef3e1bb7285c8e56c0c71ca3`; regression commit `6d959ea24ef38298f298f5948b2510920959f2a2`. CU-E remains PARTIAL.
