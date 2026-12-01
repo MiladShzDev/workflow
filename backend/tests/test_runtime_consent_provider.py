@@ -1323,6 +1323,71 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
             candidate_fingerprint=candidate_fingerprint,
         )
 
+    def test_offline_review_imports_selected_archive_into_private_store(self):
+        candidate = self.candidate()
+        storage = SimpleNamespace(app_state_root=Path("/private/app-state"))
+        bundle = SimpleNamespace(archive_path=Path("/private/bundles/exact.zip"))
+        provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+
+        with (
+            patch(
+                "agent.inference.managed_storage.ManagedInferenceStorage.from_environment",
+                return_value=storage,
+            ),
+            patch.object(provider, "_assert_diffusers_offline_host"),
+            patch.object(provider, "_diffusers_offline_installed_version", return_value=None),
+            patch(
+                "agent.inference.diffusers_offline_bundle_store.DiffusersOfflineBundleStore"
+            ) as store_type,
+            patch(
+                "agent.inference.diffusers_offline_bundle_candidate.DiffusersOfflineRuntimeCandidate.from_verified_bundle",
+                return_value=candidate,
+            ),
+        ):
+            store_type.return_value.import_bundle.return_value = bundle
+            review = provider._review_diffusers_offline_bundle(
+                "/selected/diffusers-release.zip",
+                "e" * 64,
+            )
+
+        store_type.return_value.import_bundle.assert_called_once_with(
+            "/selected/diffusers-release.zip",
+            expected_archive_sha256="e" * 64,
+        )
+        self.assertEqual(review.identity.archive_sha256, "e" * 64)
+        self.assertEqual(review.identity.bundle_fingerprint, "1" * 64)
+        self.assertFalse(review.approval_ready)
+
+    def test_resolve_current_reverifies_the_exact_stored_archive(self):
+        candidate = self.candidate()
+        identity = RuntimeConsentIdentity.from_diffusers_offline_candidate(candidate)
+        storage = SimpleNamespace(app_state_root=Path("/private/app-state"))
+        bundle = SimpleNamespace(archive_path=Path("/private/bundles/exact.zip"))
+        provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+
+        with (
+            patch(
+                "agent.inference.managed_storage.ManagedInferenceStorage.from_environment",
+                return_value=storage,
+            ),
+            patch.object(provider, "_assert_diffusers_offline_host"),
+            patch.object(provider, "_diffusers_offline_installed_version", return_value=None),
+            patch(
+                "agent.inference.diffusers_offline_bundle_store.DiffusersOfflineBundleStore"
+            ) as store_type,
+            patch(
+                "agent.inference.diffusers_offline_bundle_candidate.DiffusersOfflineRuntimeCandidate.from_verified_bundle",
+                return_value=candidate,
+            ),
+        ):
+            store_type.return_value.verify.return_value = bundle
+            review = provider._resolve_offline_diffusers_review(identity)
+
+        store_type.return_value.verify.assert_called_once_with("e" * 64)
+        self.assertIsNotNone(review)
+        self.assertEqual(review.identity, identity)
+        self.assertFalse(review.approval_ready)
+
     def test_offline_install_reverifies_and_consumes_exact_bundle_approval(self):
         candidate = self.candidate()
         identity = RuntimeConsentIdentity.from_diffusers_offline_candidate(candidate)
