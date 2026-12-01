@@ -13,20 +13,25 @@ from zipfile import ZipFile
 from scripts.evaluate_diffusers_security_review import SecurityReviewError, review
 
 
-def _wheel(filename: str, project: str, version: str, *, pth: bool = False, bad_record: bool = False) -> bytes:
+def _wheel(
+    filename: str, project: str, version: str, *,
+    pth: bool = False, bad_record: bool = False, missing_wheel: bool = False,
+) -> bytes:
     dist_info = f"{project}-{version}.dist-info"
     files = {
         f"{dist_info}/METADATA": (
             f"Metadata-Version: 2.1\nName: {project}\nVersion: {version}\n\n"
         ).encode(),
         f"{dist_info}/WHEEL": (
-            "Wheel-Version: 1.0\nGenerator: test\nRoot-Is-Purelib: true\n"
-            "Tag: py3-none-any\n\n"
-        ).encode(),
+            b"Wheel-Version: 1.0\nGenerator: test\nRoot-Is-Purelib: true\n"
+            b"Tag: py3-none-any\n\n"
+        ),
         f"{project}/__init__.py": b"VALUE = 1\n",
     }
     if pth:
         files["review_hook.pth"] = b"import os; os.environ['X'] = '1'\n"
+    if missing_wheel:
+        files.pop(f"{dist_info}/WHEEL")
     rows = []
     for name, data in files.items():
         digest = base64.urlsafe_b64encode(hashlib.sha256(data).digest()).decode().rstrip("=")
@@ -45,7 +50,10 @@ def _wheel(filename: str, project: str, version: str, *, pth: bool = False, bad_
 
 
 class DiffusersSecurityReviewTests(unittest.TestCase):
-    def _fixture(self, root: Path, *, pth: bool = False, bad_record: bool = False):
+    def _fixture(
+        self, root: Path, *, pth: bool = False, bad_record: bool = False,
+        missing_wheel: bool = False,
+    ):
         specs = [
             ("torch", "2.15.0", "torch-2.15.0-py3-none-any.whl"),
             ("testpkg", "1.0", "testpkg-1.0-py3-none-any.whl"),
@@ -58,6 +66,7 @@ class DiffusersSecurityReviewTests(unittest.TestCase):
                     filename, project, version,
                     pth=pth and project == "testpkg",
                     bad_record=bad_record and project == "testpkg",
+                    missing_wheel=missing_wheel and project == "testpkg",
                 )
                 outer.writestr(f"wheelhouse/{filename}", content)
                 package_rows.append({
@@ -142,6 +151,16 @@ class DiffusersSecurityReviewTests(unittest.TestCase):
             self.assertIn("pth_startup_code_present", row["findings"])
             self.assertEqual(row["review_priority"], "P1")
             self.assertEqual(row["human_review_status"], "pending")
+
+    def test_reports_dist_info_members_when_required_file_is_missing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive, audit, trust, policy = self._fixture(root, missing_wheel=True)
+            with self.assertRaisesRegex(
+                SecurityReviewError,
+                r"wheel_dist_info_files_invalid:testpkg-1.0-py3-none-any.whl:metadata=1,wheel=0,record=1",
+            ):
+                review(archive, audit, trust, policy, root / "review.json")
 
     def test_rejects_wheel_record_digest_mismatch(self):
         with tempfile.TemporaryDirectory() as directory:
