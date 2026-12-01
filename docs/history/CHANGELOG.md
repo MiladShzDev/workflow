@@ -1,3 +1,17 @@
+## 2026-12-01 — ADR-080 CU-E startup feedback snapshot enumeration failure isolation
+
+- Wrapped the initial Request snapshot enumeration in a dedicated ordinary-Exception boundary.
+- On enumeration failure, returns the standard aggregate counters with zero scanned and one rejected aggregate unit.
+- Emits metadata-only diagnostics with an unavailable request identity and exception type.
+- Prevents Session/event-ledger reads, Request claim mutation, Worker registration and Provider continuation when no complete candidate snapshot exists.
+- Added regression coverage for redaction and absence of downstream side effects.
+- Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: `11a60204ee48542f00a6707710e41e9578b0d920`.
+Regression commit: `44d38b6a93a2f59a4aa84c398537eb073249e4b3`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E live startup recovery snapshot isolation
 
 - Added per-candidate exception isolation around the live Request deep copy used before persisting an interrupted-recovery failure.
