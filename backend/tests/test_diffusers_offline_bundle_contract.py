@@ -3,8 +3,6 @@ import hashlib
 import json
 import unittest
 
-from packaging.tags import parse_tag
-
 from agent.inference.diffusers_offline_bundle_contract import (
     DIFFUSERS_OFFLINE_BUNDLE_SCHEMA,
     DIFFUSERS_OFFLINE_ROOTS,
@@ -27,6 +25,17 @@ def _wheel(project, version, filename, *, requires_dist=None):
         "requires_python": ">=3.11",
         "requires_dist": list(requires_dist or []),
     }
+
+
+def _refresh_fingerprint(mapping):
+    mapping["bundle_fingerprint"] = hashlib.sha256(
+        json.dumps(
+            {key: value for key, value in mapping.items() if key != "bundle_fingerprint"},
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode()
+    ).hexdigest()
+    return mapping
 
 
 def _manifest():
@@ -110,17 +119,11 @@ class DiffusersOfflineBundleContractTests(unittest.TestCase):
 
     def test_rejects_duplicate_distribution_and_filename(self):
         mapping = _manifest()
-        mapping["wheels"][1]["project"] = "torch"
-        mapping["wheels"][1]["filename"] = "torch-2.15.0-py3-none-any.whl"
-        mapping["wheels"][1]["tags"] = ["py3-none-any"]
+        mapping["wheels"][1] = copy.deepcopy(
+            next(item for item in mapping["wheels"] if item["project"] == "torch")
+        )
         mapping["wheels"] = sorted(mapping["wheels"], key=lambda item: item["project"])
-        mapping["bundle_fingerprint"] = hashlib.sha256(
-            json.dumps(
-                {key: value for key, value in mapping.items() if key != "bundle_fingerprint"},
-                sort_keys=True,
-                separators=(",", ":"),
-            ).encode()
-        ).hexdigest()
+        _refresh_fingerprint(mapping)
         with self.assertRaisesRegex(
             DiffusersOfflineBundleContractError,
             "distribution_duplicate",
@@ -130,13 +133,7 @@ class DiffusersOfflineBundleContractTests(unittest.TestCase):
     def test_rejects_missing_root_and_wrong_root_version(self):
         mapping = _manifest()
         mapping["wheels"] = [wheel for wheel in mapping["wheels"] if wheel["project"] != "torch"]
-        mapping["bundle_fingerprint"] = hashlib.sha256(
-            json.dumps(
-                {key: value for key, value in mapping.items() if key != "bundle_fingerprint"},
-                sort_keys=True,
-                separators=(",", ":"),
-            ).encode()
-        ).hexdigest()
+        _refresh_fingerprint(mapping)
         with self.assertRaisesRegex(
             DiffusersOfflineBundleContractError,
             "root_package_missing_or_mismatched",
@@ -144,19 +141,11 @@ class DiffusersOfflineBundleContractTests(unittest.TestCase):
             DiffusersOfflineReleaseManifest.from_mapping(mapping)
 
         mapping = _manifest()
-        mapping["wheels"][0]["version"] = "2.15.1"
-        mapping["wheels"][0]["filename"] = "torch-2.15.1-cp314-cp314-macosx_14_0_arm64.whl"
-        mapping["wheels"][0]["sha256"] = hashlib.sha256(b"new").hexdigest()
-        mapping["wheels"][0]["tags"] = sorted(
-            str(tag) for tag in parse_tag("cp314-cp314-macosx_14_0_arm64")
-        )
-        mapping["bundle_fingerprint"] = hashlib.sha256(
-            json.dumps(
-                {key: value for key, value in mapping.items() if key != "bundle_fingerprint"},
-                sort_keys=True,
-                separators=(",", ":"),
-            ).encode()
-        ).hexdigest()
+        torch = next(item for item in mapping["wheels"] if item["project"] == "torch")
+        torch["version"] = "2.15.1"
+        torch["filename"] = "torch-2.15.1-cp314-cp314-macosx_14_0_arm64.whl"
+        torch["sha256"] = hashlib.sha256(b"new").hexdigest()
+        _refresh_fingerprint(mapping)
         with self.assertRaisesRegex(
             DiffusersOfflineBundleContractError,
             "root_package_missing_or_mismatched",
@@ -199,14 +188,9 @@ class DiffusersOfflineBundleContractTests(unittest.TestCase):
 
     def test_rejects_dependency_missing_or_version_mismatch(self):
         mapping = _manifest()
-        mapping["wheels"][1]["requires_dist"] = ["missing-dependency>=1"]
-        mapping["bundle_fingerprint"] = hashlib.sha256(
-            json.dumps(
-                {key: value for key, value in mapping.items() if key != "bundle_fingerprint"},
-                sort_keys=True,
-                separators=(",", ":"),
-            ).encode()
-        ).hexdigest()
+        diffusers = next(item for item in mapping["wheels"] if item["project"] == "diffusers")
+        diffusers["requires_dist"] = ["missing-dependency>=1"]
+        _refresh_fingerprint(mapping)
         with self.assertRaisesRegex(
             DiffusersOfflineBundleContractError,
             "dependency_missing",
@@ -215,14 +199,9 @@ class DiffusersOfflineBundleContractTests(unittest.TestCase):
 
     def test_rejects_python_incompatible_and_non_macos_wheel_tags(self):
         mapping = _manifest()
-        mapping["wheels"][0]["tags"] = ["cp314-cp314-manylinux_2_28_aarch64"]
-        mapping["bundle_fingerprint"] = hashlib.sha256(
-            json.dumps(
-                {key: value for key, value in mapping.items() if key != "bundle_fingerprint"},
-                sort_keys=True,
-                separators=(",", ":"),
-            ).encode()
-        ).hexdigest()
+        torch = next(item for item in mapping["wheels"] if item["project"] == "torch")
+        torch["tags"] = ["cp314-cp314-manylinux_2_28_aarch64"]
+        _refresh_fingerprint(mapping)
         with self.assertRaisesRegex(
             DiffusersOfflineBundleContractError,
             "wheel_identity_or_tag_mismatch",
@@ -230,14 +209,9 @@ class DiffusersOfflineBundleContractTests(unittest.TestCase):
             DiffusersOfflineReleaseManifest.from_mapping(mapping)
 
         mapping = _manifest()
-        mapping["wheels"][1]["requires_python"] = ">=3.15"
-        mapping["bundle_fingerprint"] = hashlib.sha256(
-            json.dumps(
-                {key: value for key, value in mapping.items() if key != "bundle_fingerprint"},
-                sort_keys=True,
-                separators=(",", ":"),
-            ).encode()
-        ).hexdigest()
+        diffusers = next(item for item in mapping["wheels"] if item["project"] == "diffusers")
+        diffusers["requires_python"] = ">=3.15"
+        _refresh_fingerprint(mapping)
         with self.assertRaisesRegex(
             DiffusersOfflineBundleContractError,
             "python_requirement_mismatch",
