@@ -1,3 +1,20 @@
+## ADR-080 amendment — fail closed on unreadable Request/Session binding and lifecycle snapshots (2026-12-01)
+
+**Decision:** `TaskRunner.resume_computer_use_feedback` MUST evaluate the Request/Session immutable binding, deadlines and Session lifecycle fields inside one ordinary-`Exception` boundary after the exact Session snapshot is loaded. Type/value validation failures retain `request_session_binding_or_deadline_invalid`. Any other ordinary exception raised while reading these proof fields MUST return `feedback_binding_or_lifecycle_unavailable`, log only Request ID and exception type, and stop before event-ledger inspection or any mutation/admission. A readable but mismatched binding/lifecycle retains `feedback_binding_or_lifecycle_mismatch`. Process-control `BaseException` subclasses MUST propagate.
+
+**Context:** The Session lookup and selected validation calls were guarded, but the subsequent Request/Session `.get()` calls used to establish idle lifecycle and exact provider/model/conversation binding were outside an ordinary-exception boundary. A malformed mapping accessor could escape the feedback API.
+
+**Rationale:** Durable feedback may be resumed only after complete positive proof. An unreadable lifecycle field is not equivalent to an idle Session and cannot authorize reading further recovery evidence or claiming continuation work.
+
+**Consequences:** Unreadable proof snapshots fail closed before ledger reads; the existing digest validation, Session revision compare-and-claim, exact claim persistence and final Worker admission fences remain unchanged.
+
+**Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `049b558e021025cf6bc488f0efbfdcdaf96ec6db`.
+Regression commit: `b98b5f9ef54705a2771b41a857f7b993520c323f`.
+
+---
+
 ## ADR-080 amendment — fail closed on unreadable Request feedback-proof fields (2026-12-01)
 
 **Decision:** `TaskRunner.resume_computer_use_feedback` MUST isolate ordinary exceptions raised while reading the copied Request's identity, lifecycle status or Computer Use enablement fields. Such a failure MUST return `request_state_unavailable`, emit only the requested Request ID and exception type, and stop before any Session lookup, event-ledger read, claim mutation, terminalization, Worker registration or Provider continuation. A non-dictionary or readable-but-nonresumable Request retains the existing `request_not_resumable` result. Process-control `BaseException` subclasses MUST propagate.
