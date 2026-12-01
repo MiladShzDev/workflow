@@ -1,3 +1,21 @@
+## 2026-12-01 — ADR-080 CU-E terminal Session guard adapter exception (SOURCE + REGRESSION; NOT RUN)
+
+Scope:
+- Expanded the Request-locked terminal feedback Session guard from a fixed exception tuple to every ordinary `Exception` raised during exact Session re-read, identity/lifecycle validation or deadline parsing.
+- Added metadata-only diagnostics containing Request ID and exception type; exception messages and tracebacks are not emitted.
+- A failed guard returns false, so atomic Request terminalization and Operation-scope release do not proceed.
+- Added regression source using a backend-specific RuntimeError and asserting stable rejection, no detail leakage and no Worker submission.
+
+Validation:
+- Tests: NOT RUN (explicit user instruction).
+- Ruff / compileall / formatting / static validation: NOT RUN.
+- Provider/network / Computer Use operation / Desktop / E2E: NOT RUN.
+- Source and regression-code inspection only; no PASS is claimed.
+
+Status: SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E initial Session snapshot lookup failure (SOURCE + REGRESSION; NOT RUN)
 
 Scope:
