@@ -1,3 +1,12 @@
+## 2026-12-01 — ADR-080 CU-E startup terminal reconciliation isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Hardened `RequestStateManager.reconcile_terminal_requests` against live Request identity drift and per-candidate deep-copy failures. Unreadable terminal candidates remain pending for the in-process cleanup retry sweep; independent candidates continue. Cross-store callbacks remain outside the Request lock. Regression authored; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `6135c41665c2e9fa3644a44be4139b5f29a3f8de`.
+Regression commit: `1a67c046afcbf690b753c8d6136eecfdf9094ee4`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E isolate terminal cleanup retry candidates (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 RequestStateManager.retry_terminal_cleanup now validates the live Request identity and terminal Computer Use eligibility under the admission lock, isolates each candidate's deep-copy failure, and continues retrying independent terminal Requests. Unreadable or identity-mismatched candidates remain pending; missing or no-longer-eligible Requests are removed from the pending set. Cleanup callbacks still receive isolated snapshots and execute outside the Request lock. Diagnostics contain only bounded Request identity and exception type/state type.
