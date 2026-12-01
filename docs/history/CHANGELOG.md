@@ -5296,3 +5296,13 @@ Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
 - Add/update focused regression source for custom Request/Session mappings.
 - Source commits: `581907f7b26f6380aeb5eead0e77a95ba5e1deef`, `5ee2221c4b7e4354fe03a2cc593b9e4593e100ca`; regression: `466296c85d382005837bc7ae7619732647bdf456`.
 - Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E bounded canonical feedback JSON tree
+
+- Added a bounded built-in JSON-tree validator at the digest canonicalization boundary.
+- Both persisted Operation-feedback and approval-rejection validators now reject custom nested containers/scalars, non-string object keys, cycles, depth greater than 32 and more than 4096 visited values before schema inspection or digest comparison.
+- Required exact built-in top-level feedback dictionaries; canonical serialization continues to reject non-finite numbers.
+- Added regression source for nested custom Mapping/list/string values, cycles, excessive nesting and custom approval-feedback mappings.
+- Source: 1feeae643c3ef8b8dd78a396a26b36c1d7fb4b9b; regressions: 2c69c084fd3638c22b43c0bb84ad26ada310c213, 05ed42b2f0014b77626c048f2717a658697a8570, 4f244932888b89fc660e3f251900099682efbb00.
+- Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
