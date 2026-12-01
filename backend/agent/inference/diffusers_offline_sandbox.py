@@ -11,6 +11,7 @@ import os
 import signal
 import stat
 import subprocess
+import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -41,19 +42,38 @@ def _validated_stage_root(value: str | os.PathLike[str]) -> Path:
     return resolved
 
 
-def _profile(stage_root: Path) -> str:
-    """Return a deny-by-default Seatbelt profile with stage-only writes."""
-    escaped = str(stage_root).replace("\\", "\\\\").replace('"', '\\"')
+def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
+    """Deny by default; permit system/runtime reads and writes only under staging."""
+    read_roots = [
+        Path("/System"),
+        Path("/usr"),
+        Path("/Library/Apple/System/Library"),
+        stage_root,
+    ]
+    if include_host_python:
+        for candidate in (Path(sys.base_prefix), Path(sys.executable).resolve()):
+            try:
+                resolved = candidate.resolve(strict=True)
+            except (OSError, RuntimeError) as exc:
+                raise DiffusersOfflineIsolationError(
+                    "diffusers_offline_isolation_python_path_unavailable"
+                ) from exc
+            if resolved not in read_roots:
+                read_roots.append(resolved)
+    read_rules = []
+    for root in read_roots:
+        escaped_root = str(root).replace("\\", "\\\\").replace('"', '\\"')
+        read_rules.append(f'(subpath "{escaped_root}")')
+    escaped_stage = str(stage_root).replace("\\", "\\\\").replace('"', '\\"')
     return (
         "(version 1)\n"
         "(deny default)\n"
         "(allow process*)\n"
-        "(allow file-read*)\n"
-        f'(allow file-write* (subpath "{escaped}") (literal "/dev/null"))\n'
+        f"(allow file-read* {' '.join(read_rules)})\n"
+        f'(allow file-write* (subpath "{escaped_stage}") (literal "/dev/null"))\n'
         "(allow sysctl-read)\n"
         "(deny network*)\n"
     )
-
 
 class DiffusersOfflineSandboxRunner:
     """Run trusted bootstrap and untrusted wheel code under network-denying Seatbelt."""
@@ -62,7 +82,8 @@ class DiffusersOfflineSandboxRunner:
     def preflight(cls, stage_root: str | os.PathLike[str]) -> None:
         stage = _validated_stage_root(stage_root)
         if (
-            os.name != "posix"
+            sys.platform != "darwin"
+            or os.name != "posix"
             or not _SANDBOX_EXEC.is_file()
             or not os.access(_SANDBOX_EXEC, os.X_OK)
             or not _TRUE.is_file()
@@ -116,7 +137,7 @@ class DiffusersOfflineSandboxRunner:
         cls.preflight(stage)
         try:
             process = subprocess.Popen(
-                [str(_SANDBOX_EXEC), "-p", _profile(stage), *command],
+                [str(_SANDBOX_EXEC), "-p", _profile(stage, include_host_python=True), *command],
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
