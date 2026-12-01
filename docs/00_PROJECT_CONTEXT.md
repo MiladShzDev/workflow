@@ -840,3 +840,8 @@ The developer reported successful execution of `flutter test test/services/webvi
 ### CPC-001 Batch 4 source-level provider matrix
 
 A new Flutter regression test covers all five cloud WebView Providers in short and canonical ID form. It verifies execution/planning admission, retired/unknown mode rejection and exact request-ID correlation. Commit: `2fa262442e78e4eeb7e9a604b8fa19b856bde137`. The updated focused test has not yet been rerun locally; live WebView E2E remains deferred.
+
+
+### CPC-001 Batch 4 updated focused Flutter validation — PASS
+
+The developer reran `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart` after adding the five-provider request/correlation matrix. Final output: `00:01 +55: All tests passed!`. This is focused automated coverage only; provider-specific live DOM capture and integrated/live WebView E2E remain pending.
