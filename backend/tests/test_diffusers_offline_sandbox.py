@@ -36,6 +36,7 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
 
     def test_preflight_fails_closed_when_seatbelt_returns_nonzero(self):
         with (
+            patch("sys.platform", "darwin"),
             patch("agent.inference.diffusers_offline_sandbox._SANDBOX_EXEC") as sandbox,
             patch("agent.inference.diffusers_offline_sandbox._TRUE") as true,
             patch("agent.inference.diffusers_offline_sandbox.os.access", return_value=True),
