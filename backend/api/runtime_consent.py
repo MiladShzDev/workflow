@@ -739,6 +739,17 @@ async def decide_runtime_candidate(
             "manifest_sequence": decision.identity.manifest_sequence,
             "manifest_sha256": decision.identity.manifest_sha256,
             "candidate_fingerprint": decision.identity.candidate_fingerprint,
+            "source_kind": decision.identity.source_kind,
+            **(
+                {
+                    "bundle_fingerprint": decision.identity.bundle_fingerprint,
+                    "archive_sha256": decision.identity.archive_sha256,
+                    "archive_size_bytes": decision.identity.archive_size_bytes,
+                    "python_version": decision.identity.python_version,
+                }
+                if decision.identity.source_kind == "offline_bundle"
+                else {}
+            ),
             "runtime_id": decision.identity.runtime_id,
             "version": decision.identity.version,
             "expires_at": decision.expires_at.isoformat(),
@@ -793,6 +804,21 @@ async def decide_runtime_candidate(
                 or getattr(root, "entrypoint", None) is None
             ):
                 raise RuntimeError("runtime_install_release_provenance_invalid")
+        if decision.identity.source_kind == "offline_bundle":
+            root = root_records[0]
+            package_versions = dict(getattr(root, "installed_packages", ()))
+            required_roots = {"torch", "diffusers", "transformers", "accelerate"}
+            if (
+                len(installed_records) != 1
+                or getattr(root, "source_kind", None) != "offline_bundle"
+                or getattr(root, "bundle_fingerprint", None) != decision.identity.bundle_fingerprint
+                or getattr(root, "bundle_sha256", None) != decision.identity.archive_sha256
+                or getattr(root, "bundle_size_bytes", None) != decision.identity.archive_size_bytes
+                or getattr(root, "python_version", None) != decision.identity.python_version
+                or not required_roots.issubset(package_versions)
+                or package_versions.get("diffusers") != decision.identity.version
+            ):
+                raise RuntimeError("diffusers_offline_install_provenance_invalid")
         if decision.identity.source_kind == "direct_upstream_pypi":
             root = root_records[0]
             package_versions = dict(getattr(root, "installed_packages", ()))
@@ -823,6 +849,17 @@ async def decide_runtime_candidate(
             "runtime_id": decision.identity.runtime_id,
             "version": decision.identity.version,
             "candidate_fingerprint": decision.identity.candidate_fingerprint,
+            "source_kind": decision.identity.source_kind,
+            **(
+                {
+                    "bundle_fingerprint": decision.identity.bundle_fingerprint,
+                    "archive_sha256": decision.identity.archive_sha256,
+                    "archive_size_bytes": decision.identity.archive_size_bytes,
+                    "python_version": decision.identity.python_version,
+                }
+                if decision.identity.source_kind == "offline_bundle"
+                else {}
+            ),
             "installed_packages": [
                 {
                     "runtime_id": item.runtime_id,
@@ -835,7 +872,13 @@ async def decide_runtime_candidate(
                 }
                 for item in installed_records
             ],
-            "download_started": decision.identity.source_kind != "direct_upstream_pypi" or decision.identity.runtime_id == "diffusers",
+            "download_started": (
+                decision.identity.source_kind != "direct_upstream_pypi"
+                and decision.identity.source_kind != "offline_bundle"
+            ) or (
+                decision.identity.source_kind == "direct_upstream_pypi"
+                and decision.identity.runtime_id == "diffusers"
+            ),
             "installation_enabled": True,
             "generation_enabled": False,
         }
