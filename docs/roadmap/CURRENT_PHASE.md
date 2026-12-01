@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E running feedback-claim restart classification (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+A feedback claim remains durable while its accepted RequestWorker continuation moves the parent Request from queued to running. Restart recovery now gives both queued and running Requests the explicit computer_use_feedback_dispatch_interrupted failure reason when the exact feedback claim metadata is structurally valid. The Operation ID and digest remain preserved; no feedback replay is attempted. Malformed claims retain generic restart classification.
+
+Source: 23444bd01a21b7de76373562c7c50cefbc9a2eb8; regression: 6a872bdf89ec7ba4b97293014e2dc580698797b8. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E startup recovery Session ownership fence
 
 Startup feedback recovery now validates the immutable Request/Session binding immediately after `find_by_request` and before reading the Session event ledger. A mismatch or ordinary validator exception increments the per-Request rejected count, emits only Request ID and exception type, skips ledger access and resume, and allows the scan to continue. Central resume still performs its own independent proof validation. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL.
