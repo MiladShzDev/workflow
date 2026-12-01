@@ -40,7 +40,7 @@ The amendment satisfies the explicit product requirement while preserving a stri
 
 The current source path is:
 
-`Provider WebView fresh assistant node → Desktop byte capture → authenticated POST /api/v1/chat-assets/provider-output → Backend ChatAssetManager transient generated asset → opaque asset IDs returned to Desktop → ProviderBridge verifies Request/Provider/conversation/capture generation → assistant transcript marker → existing Chat image asset card`.
+`Provider WebView fresh assistant node → Desktop byte capture → authenticated POST /api/v1/chat-assets/provider-output → Backend ChatAssetManager transient generated asset → opaque asset IDs returned to Desktop → ProviderBridge verifies Request/Provider/conversation/capture generation → assistant transcript marker → existing Chat image asset card`. Failed or unacknowledged uploads call authenticated `POST /api/v1/chat-assets/provider-output/cleanup`, which clears only the matching transient capture generation unless the transcript already references a published image.
 
 Image-only responses are admitted only when the stable request-scoped DOM probe finds a fresh assistant image node. The Desktop payload contains `provider_id`, `request_id`, `capture_generation`, and bounded `generated_media` entries (`media_type`, `image_base64`). It deliberately contains no `conversation_id`; Backend derives that value from the active Request. The Backend persists `capture_generation` in transient asset metadata so ProviderBridge can verify that the IDs returned by Desktop refer to the same capture. The raw Base64 is not returned through the ProviderBridge result or written to the transcript.
 
