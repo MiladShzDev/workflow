@@ -1,3 +1,9 @@
+## 2026-12-01 — Diffusers P0 external GitHub attestation verifier
+
+Added a separate P0 audit CLI, regression tests and policy for torch 2.15.0, accelerate 1.16.0 and safetensors 0.8.0. It binds GitHub CLI SLSA v1 verification to exact local wheel bytes and PyPI release metadata; Safetensors is constrained to its canonical repository, python-release workflow and v0.8.0 tag. Torch and Accelerate remain discovery-only pending exact signer workflow review. The CLI is pinned to 2.106.0 and keeps publisher identity, signing and installability false. Upstream discovery found Safetensors v0.8.0 attestation records, but the actual local P0 run and all local validation remain pending because the developer wheelhouse ZIP was unavailable. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md`.
+
+---
+
 ## 2026-12-01 — Desktop Provider/WebView analyzer cleanup
 
 - Replaced three Provider Panel string concatenations with interpolation.
