@@ -3,7 +3,7 @@
 Scope:
 - Added a local, conservative output-contract resolver for explicit JSON-only and Python-source requests.
 - Added matching format instructions to the shared ProviderBridge prompt used by ordinary execution and response-only generation.
-- Added strict final-response validation: JSON parsing and Python AST parsing, with optional removal of one complete matching outer Markdown fence.
+- Added strict final-response validation: JSON parsing rejects duplicate object keys and non-standard NaN/Infinity constants; Python AST parsing validates source syntax. One complete matching outer Markdown fence may be removed.
 - Invalid strict-format responses fail closed with `provider_output_contract_violation`.
 - Added regression source in `backend/tests/test_provider_output_contract.py`.
 - Text/document/translation formats other than JSON and Python remain prompt-enforced only; image output remains governed by ADR-127.
