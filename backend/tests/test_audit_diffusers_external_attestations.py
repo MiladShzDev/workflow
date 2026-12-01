@@ -155,7 +155,7 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
                 self.assertIn("--format", args)
                 self.assertTrue(Path(args[3]).is_file())
                 if "--signer-workflow" in args:
-                    self.assertIn("--signer-repo", args)
+                    self.assertNotIn("--signer-repo", args)
                     self.assertEqual(
                         args[args.index("--source-ref") + 1],
                         "refs/tags/v0.8.0",
@@ -209,6 +209,50 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
                 {"external_attestation_not_found": 3},
             )
             self.assertEqual(report["external_attestation_verified_count"], 0)
+
+    def test_github_attestation_digest_404_is_classified_as_absent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive, audit_doc, pypi, policy, rows = self._fixture(root)
+
+            def run(args, **kwargs):
+                if args[-1] == "--version":
+                    return SimpleNamespace(
+                        returncode=0, stdout="gh version 2.106.0", stderr=""
+                    )
+                digest = next(
+                    row["sha256"] for row in rows
+                    if row["filename"] in str(args[-1])
+                )
+                repository = args[args.index("--repo") + 1]
+                return SimpleNamespace(
+                    returncode=1,
+                    stdout="",
+                    stderr=(
+                        "Error: HTTP 404: Not Found "
+                        f"(https://api.github.com/repos/{repository}/attestations/"
+                        f"sha256:{digest}?per_page=30)\\n"
+                    ),
+                )
+
+            with (
+                patch(
+                    "scripts.audit_diffusers_external_attestations.shutil.which",
+                    return_value="/usr/bin/gh",
+                ),
+                patch(
+                    "scripts.audit_diffusers_external_attestations.subprocess.run",
+                    side_effect=run,
+                ),
+            ):
+                report = audit(
+                    archive, audit_doc, pypi, policy, root / "external.json",
+                    client=_Client(rows),
+                )
+            self.assertEqual(
+                report["status_counts"],
+                {"external_attestation_not_found": 3},
+            )
 
     def test_pypi_digest_mismatch_blocks_gh_for_that_package(self):
         with tempfile.TemporaryDirectory() as directory:
