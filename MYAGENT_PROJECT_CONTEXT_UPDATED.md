@@ -4415,3 +4415,9 @@ Added an offline-only Runtime candidate derived from a verified transferred bund
 Recorded developer-local focused validation for the read-only transferred-bundle verifier and dedicated offline candidate identity: 9 pytest tests passed with 2 warnings; targeted Ruff passed after import-order correction commit `3d10746d3eed8f80ea5b0cd5d203604fe5d58b07`; compileall and `git diff --check` completed without reported diagnostics. PASS applies only to this verifier/candidate slice. The candidate remains non-installable; publisher identity/signature remain unverified; no pip execution, package installation, Registry publication, Runtime activation or MPS inference is claimed. Managed installer integration remains blocked until a supported macOS process-isolation boundary is available.
 
 ---
+
+## 2026-12-01 — Diffusers Batch 3 macOS isolation primitive
+
+Added a dedicated fail-closed macOS Seatbelt runner and focused tests. The runner uses a deny-by-default profile, denies network access, limits writes to private staging, restricts reads to system and selected Python runtime roots, and requires a successful sandboxed `/usr/bin/true` preflight before package-controlled commands. It is not yet wired into `RuntimeManifestV2Installer`; no offline install or Registry publication is enabled. Local validation is pending and the known target-host sandbox SIGABRT remains a blocker.
+
+---
