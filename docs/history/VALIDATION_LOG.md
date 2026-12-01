@@ -21,7 +21,7 @@
 - Important limitation: the generic WebView response bridge remains text-oriented. The prompt can request an image-only result, but binary image/media extraction, transfer, persistence and rendering are not implemented by this batch.
 - Validation commands: NOT RUN. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Flutter tests, Provider/network requests or live macOS WebView/media E2E were executed in this environment.
 - Result: SOURCE + REGRESSION COMMITTED / NOT VALIDATED. No PASS is claimed.
-- Main commit: 4220be17a2b2a2e5c2edd2047c92d153ab965663.
+- Main commit: b52227ae3ad68706dc20ae9447496157e8133ee7.
 
 
 ---
