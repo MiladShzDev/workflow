@@ -8,7 +8,7 @@
 
 ## 2026-12-01 — ADR-127 cloud WebView image-output transfer (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
-- Desktop WebView now captures bounded raster bytes from the fresh assistant response node for the five eligible Provider hosts, correlated to the active bridge Request ID and capture generation.
+- Desktop WebView now captures bounded raster bytes from the fresh assistant response node for the four image-generation-capable Provider hosts (ChatGPT, Gemini, Copilot and Perplexity; Claude excluded), correlated to the active bridge Request ID and capture generation.
 - Added authenticated `POST /api/v1/chat-assets/provider-output`. Backend derives the owning conversation from active Request state and stores fully validated JPEG/PNG/WebP outputs as transient generated assets.
 - Capture generation is bound into asset metadata; ProviderBridge verifies returned opaque IDs before adding image asset markers to the response.
 - Added transcript result extraction for nested response envelopes and Backend/Flutter regression source.
