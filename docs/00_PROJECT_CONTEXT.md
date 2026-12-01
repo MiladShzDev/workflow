@@ -1,3 +1,9 @@
+## 2026-12-01 — CPC-001 Batch 1: Desktop Cloud Provider Legacy Isolation (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+The Desktop WebView bridge now enforces a Provider-scoped allowlist for the five bundled cloud integrations: `execution` and explicit `planning` remain supported; `semantic_admission`, `chat`, and `question` are rejected before controller lookup. The obsolete ChatGPT fresh-conversation reset state/sequence has been removed. Non-target WebView interaction modes and historical task-result rendering compatibility remain intact. No local-model source, routing, runtime, or adapter files were changed. Flutter tests, Dart formatting/analyzer and live macOS WebView validation remain pending. Contract: [CPC-001](protocols/CLOUD_PROVIDER_COMPLETION_CONTRACT.md).
+
+---
+
 ## 2026-12-01 — Diffusers Offline Release Bundle Contract / Batch 1 focused validation PASS
 
 Developer-reported local validation for the v1 manifest contract: focused pytest **13 passed, 1 AnyIO/Pytest deprecation warning, 4 subtests passed**; targeted Ruff reported all checks passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. Batch 1 contract and focused local validation are PASS. This evidence does not cover bundle build/verification, wheel installation, sandbox, managed Runtime activation, MPS/inference, publisher identity or security approval. Those states remain unverified/false; the macOS sandbox blocker remains unchanged. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
@@ -675,8 +681,3 @@ This is source and test authoring only. No local pytest, Ruff, compileall, diff-
 ## 2026-12-01 — ADR-080 CU-E Session-admission terminalization failure handling
 
 TaskRunner now checks the durable Request terminalization result when Task-level Session creation fails. Rejected and unavailable Request transitions are reported separately, request_terminalized=false is explicit unless the transition is confirmed, and exception diagnostics are metadata-only. Regression source added; tests/static validation NOT RUN by explicit user instruction. RequestStore and SessionStore remain separate durable stores; this amendment does not claim a cross-store transaction or automatic orphan-Session repair. CU-E remains PARTIAL. See docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/history/VALIDATION_LOG.md.
-
-
-## 2026-12-01 — ADR-080 CU-E interrupted Task Session-admission recovery
-
-Startup recovery now fails a `created` Request only when its persisted identity proves Task-level Computer Use admission (conversation, provider, model and Provider fingerprint). The Request is revalidated under the admission lock; the stable failure reason is `computer_use_session_admission_interrupted`. Existing terminal callbacks reconcile the matching durable Session without replaying effects and preserve active Operation uncertainty. Ordinary and local-chat created Requests remain untouched. Two regression cases added; validation NOT RUN by explicit instruction; CU-E remains PARTIAL.
