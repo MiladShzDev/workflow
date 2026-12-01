@@ -1,3 +1,20 @@
+## ADR-080 amendment — isolate startup terminal reconciliation candidates (2026-12-01)
+
+**Decision:** `RequestStateManager.reconcile_terminal_requests` MUST revalidate the exact live Request identity under the admission lock before invoking a terminal cleanup callback. A live Request whose embedded ID differs from the lookup key MUST be skipped with metadata-only diagnostics. An ordinary exception while copying one live terminal candidate MUST add that Request ID to the pending cleanup retry set, log only the bounded Request ID and exception type, and MUST NOT stop reconciliation of independent terminal Requests. Session/cross-store callbacks MUST remain outside the Request admission lock. Process-control BaseExceptions are not normalized.
+
+**Context:** Startup reconciliation previously deep-copied the live Request without a per-candidate exception boundary and did not verify that the embedded Request ID still matched the dictionary key. A live state mutation or uncopyable value between initial enumeration and the locked re-read could abort the complete startup sweep; a mismatched identity could also be passed to the callback under the lookup key.
+
+**Rationale:** Startup reconciliation and in-process cleanup retry must share candidate isolation and identity-fencing guarantees. Unreadable candidates remain eligible for bounded retry, while unrelated durable terminal Requests continue to reconcile independently.
+
+**Consequences:** No Provider/Tool/Action replay is introduced. This does not create cross-store atomicity or make the in-memory pending set durable across process loss.
+
+**Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `6135c41665c2e9fa3644a44be4139b5f29a3f8de`.
+Regression commit: `1a67c046afcbf690b753c8d6136eecfdf9094ee4`.
+
+---
+
 ## ADR-080 amendment — isolate terminal cleanup retry candidates (2026-12-01)
 
 **Decision:** `RequestStateManager.retry_terminal_cleanup` MUST re-read each pending Request under the Request admission/cancellation lock and require a dictionary state whose embedded Request ID matches the pending key and whose Computer Use enablement and terminal lifecycle status remain eligible. The cleanup callback MUST receive an isolated deep copy, and all Session-store/cross-store I/O MUST remain outside the Request lock. An ordinary exception while copying one candidate MUST be logged with metadata-only diagnostics, leave that candidate pending, and MUST NOT prevent cleanup retries for independent Requests. Missing or no-longer-eligible Requests may be removed from the pending set; malformed or identity-mismatched live state remains pending for later repair/retry.
