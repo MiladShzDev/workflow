@@ -612,5 +612,63 @@ class RequestStatePersistenceTests(unittest.TestCase):
             self.assertEqual(restored.get("ordinary-created")["status"], "created")
             self.assertEqual(restored.get("local-chat-created")["status"], "created")
 
+    def test_startup_recovery_isolates_unreadable_request_candidates(self):
+        manager = RequestStateManager()
+        common = {
+            "computer_use_enabled": True,
+            "conversation_id": "c" * 32,
+            "computer_use_provider_id": "provider-api",
+            "computer_use_model_id": "model-api",
+            "computer_use_provider_fingerprint": "f" * 64,
+        }
+        manager.create(
+            "unreadable-recovery-candidate",
+            "provider-api",
+            "Open Calculator",
+            **common,
+        )
+        manager.create(
+            "valid-recovery-candidate",
+            "provider-api",
+            "Open Calculator",
+            **common,
+        )
+
+        class UncopyableValue:
+            def __deepcopy__(self, memo):
+                raise RuntimeError("private recovery payload")
+
+        manager.requests["unreadable-recovery-candidate"]["private"] = UncopyableValue()
+        manager.requests["non-dictionary-recovery-candidate"] = ["invalid"]
+        terminal_callback = Mock()
+        manager._on_terminal = terminal_callback
+
+        with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
+            recovered = manager.recover_interrupted_requests()
+
+        self.assertEqual(recovered, 1)
+        self.assertEqual(
+            manager.requests["unreadable-recovery-candidate"]["status"],
+            "created",
+        )
+        self.assertEqual(
+            manager.requests["non-dictionary-recovery-candidate"],
+            ["invalid"],
+        )
+        valid = manager.get("valid-recovery-candidate")
+        self.assertEqual(valid["status"], "failed")
+        self.assertEqual(
+            valid["response"]["reason"],
+            "computer_use_session_admission_interrupted",
+        )
+        terminal_callback.assert_called_once_with("valid-recovery-candidate")
+
+        output = "\\n".join(captured.output)
+        self.assertIn("REQUEST_RECOVERY_SNAPSHOT_COPY_FAILED", output)
+        self.assertIn("REQUEST_RECOVERY_INVALID_STATE", output)
+        self.assertIn("unreadable-recovery-candidate", output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private recovery payload", output)
+
 if __name__ == "__main__":
     unittest.main()
