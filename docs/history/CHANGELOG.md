@@ -1,3 +1,13 @@
+## 2026-12-01 — ADR-080 CU-E Request proof boundary hardening
+
+- Request snapshot enumeration now rejects mapping subclasses and validates lifecycle status type before filtering.
+- Feedback claim reread after an atomic transition rejection now validates exact Request and claim identity types before duplicate-dispatch classification.
+- Added regression source for custom status equality and corrupted feedback claim identity.
+- Validation intentionally NOT RUN; CU-E remains PARTIAL.
+
+Commits: db1de0331808454ddb5c61b3355bee68aa029554, 2190f1c5239de301f781cd1503651a6fe4b78fc4, 3feec899bc3f4442278ab057a4d49e3141d3b709, 6909dd0ecdf1e7b3ca58d0412aefb7cb34aecf4a.
+
+---
 ## 2026-12-01 — Diffusers Batch 3 focused regression validation
 
 - Developer-reported local regression suite passed: **181 passed, 2 warnings, 19 subtests passed** across the ten offline bundle, sandbox, installer, Registry and Runtime Consent test modules.
