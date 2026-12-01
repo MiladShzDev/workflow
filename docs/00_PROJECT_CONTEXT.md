@@ -1,3 +1,8 @@
+## 2026-12-01 — ADR-080 CU-E initial Session snapshot lookup fail-closed (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The central feedback-resume path now normalizes ordinary exceptions from the initial SessionStore.find_by_request call to feedback_session_unavailable with metadata-only diagnostics. It performs no event-ledger read or Request/Operation/Worker side effects after lookup failure. Regression source verifies exception-detail suppression and no dispatch. Source commit: fe07f309dd440fcd217d890d66891439f436e08a; regression commit: 6dc07681876aeab771a83f9620a43f51e38eb9c1. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E complete-ledger validation for approval-rejection retry (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 The already-rejected Operation retry path now verifies the exact Request/Session binding and validates the entire Session event ledger before accepting an ApprovalDecided(rejected) event as CU-E retry evidence. It rejects malformed event-ledger containers/entries, reuses the single validated read, and emits metadata-only diagnostics on lookup failures. TaskRunner continues to revalidate the feedback digest and durable proof before claim persistence or Provider submission. Source commit: a52163860dea016c42711c5ba4add2e0c1ebbf74; regression commit: 6f82cf931d7a3612929d8ec3493cd16ce644de1c. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
