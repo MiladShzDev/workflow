@@ -1,3 +1,19 @@
+## ADR-080 amendment — exact terminal Operation proof and fail-closed feedback handoff release (2026-12-01)
+
+**Decision:** Operation terminal verification MUST validate the exact request object and exact built-in string identities at entry. Durable Operation, Request, Session and Action Ledger snapshots MUST be exact built-in containers, and identity/status/outcome fields MUST be type-checked before comparison. The post-claim Operation envelope, Action parameters/postconditions and evidence metadata MUST be validated before digesting or invoking the independent read-only verifier. When a live Task Request retains its Operation scope for feedback dispatch, a malformed or unreadable Session/event-ledger handoff MUST NOT authorize scope release.
+
+**Context:** The terminal-verification path had permissive dataclass/container checks and compared durable Operation/Request/Session/Action fields directly. Its live feedback handoff guard also allowed an invalid Session/event ledger to fall through to the generic Request scope-release callback, even though the retained scope is required for the atomic feedback claim.
+
+**Rationale:** Terminal verification is an authorization boundary: only complete, readable, exact proof can establish an Operation outcome or authorize cross-store scope release. An uncertain handoff must preserve the Request scope for recovery rather than risk duplicate Worker continuation or loss of feedback evidence.
+
+**Consequences:** Malformed Operation proof fails closed before read-only verifier invocation; malformed Action evidence moves the Operation into the existing unknown/recovery path; malformed feedback handoff evidence keeps the Request Operation scope intact. The at-most-once Worker policy and no-Provider-replay guarantee are unchanged. Regression source added. Validation NOT RUN by explicit user instruction.
+
+**Status:** Source and regression committed directly on main; CU-E remains PARTIAL.
+
+Source commits: d8eccc4f2e3b720fa7309383124248beea5998cb, 2f6b5c0cb8d4a48514d90f19bcbe197401612dd4, 8d5bd3c5c25aee1a80d05cd77ef5f7e5ad2a618b, a1667bcdc31a993f847d0dad3eb8f3617eb988a0.
+Regression commit: 6ced02e96ed5bb26eef0751677032d756fb15e43.
+
+---
 ## ADR-080 amendment — exact Request snapshot filter and feedback claim reread proof (2026-12-01)
 
 **Decision:** Startup Request snapshot enumeration MUST reject Request mapping subclasses and MUST type-check a stored lifecycle status as an exact built-in string before comparing it with the requested status. After a rejected feedback-claim transition, TaskRunner MUST validate the re-read Request snapshot and its embedded Request/claim identity fields as exact built-in types before duplicate-claim classification.
