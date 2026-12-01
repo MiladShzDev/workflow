@@ -956,6 +956,37 @@ class RuntimeConsentReview:
         )
 
     @classmethod
+    def from_diffusers_offline_candidate(
+        cls,
+        candidate,
+        *,
+        installed_version: str | None = None,
+    ) -> RuntimeConsentReview:
+        identity = RuntimeConsentIdentity.from_diffusers_offline_candidate(candidate)
+        if installed_version is not None and (
+            not isinstance(installed_version, str) or not installed_version.strip()
+        ):
+            raise RuntimeConsentWorkflowError("invalid_installed_runtime_version")
+        return cls(
+            identity=identity,
+            package_size_bytes=identity.archive_size_bytes,
+            package_sha256=identity.archive_sha256,
+            artifact_url=None,
+            license_id="",
+            source_url="local://diffusers-offline-bundle",
+            source_revision=identity.bundle_fingerprint,
+            provenance_url="",
+            dependency_ids=tuple(
+                f"{name}@{version}"
+                for name, version, _size, _digest in candidate.packages
+                if name != "diffusers"
+            ),
+            review_metadata_complete=False,
+            is_update=installed_version is not None and installed_version != identity.version,
+            installed_version=installed_version,
+        )
+
+    @classmethod
     def from_candidate(
         cls,
         candidate: RuntimeCatalogCandidate,
