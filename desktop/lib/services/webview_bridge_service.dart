@@ -381,7 +381,7 @@ class WebViewBridgeService {
     probe_request_id:probe.capture_request_id,
     probe_capture_generation:probe.capture_generation,
     probe_stable:probe.stable === true,
-    probe_stop_visible:probe.stop_visible === true,
+    probe_stop_visible:probe.stop_visible,
     probe_send_enabled:probe.send_enabled === true,
     probe_node_connected:Boolean(probe.node && probe.node.isConnected),
     probe_completed_at:Number(probe.completed_at || 0),
