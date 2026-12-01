@@ -8,9 +8,20 @@
 - Result: SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
 ---
 
-## 2026-12-01 — Diffusers P0 external GitHub attestation verifier (SOURCE + REGRESSION; LOCAL P0 RUN / VALIDATION NOT RUN)
+## 2026-12-01 — Diffusers P0 external GitHub attestation verifier (SOURCE + REGRESSION COMMITTED; LOCAL P0 RUN / VALIDATION NOT RUN)
 
-Added a standalone P0 verifier, regression tests and policy for `torch==2.15.0`, `accelerate==1.16.0`, and `safetensors==0.8.0`. It revalidates exact local wheel bytes and PyPI release metadata, then uses GitHub CLI 2.106.0 for SLSA v1 verification. Safetensors is constrained to canonical repository `safetensors/safetensors`, workflow `python-release.yml`, and tag `v0.8.0`; Torch and Accelerate remain discovery-only pending exact workflow identity review. No wheel is installed/imported/executed; publisher identity, signing and installability flags remain false. Public Safetensors attestations provide a promising upstream signal, but exact local wheel verification has not yet run because the developer wheelhouse ZIP was unavailable. Tests, Ruff, compileall and diff-check are NOT RUN. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
+- Source: `backend/scripts/audit_diffusers_external_attestations.py`.
+- Policy: `backend/config/diffusers-p0-external-attestation-policy.json`; pins GitHub CLI `2.106.0`.
+- Regression source: `backend/tests/test_audit_diffusers_external_attestations.py`; 8 focused cases cover exact Safetensors workflow policy, discovery-only classification, absent attestations, PyPI/local/archive digest mismatch, CLI absence/version drift and invalid policy.
+- Scope: `torch==2.15.0`, `accelerate==1.16.0`, `safetensors==0.8.0`.
+- Security behavior: validates builder archive filename/size/SHA-256, full wheelhouse inventory, exact local wheel bytes and size/SHA-256, exact PyPI release URL/hash/yanked state, and requires the input PEP 740 report to retain `provenance_absent` for all three P0 distributions. GitHub CLI enforces SLSA v1, source ref, GitHub Actions OIDC issuer and rejects self-hosted runners. Safetensors additionally requires `safetensors/safetensors/.github/workflows/python-release.yml`; Torch and Accelerate are discovery-only and cannot receive PASS without later workflow policy review. Wheels are copied to a temporary file only; no install/import/execute occurs.
+- Report: separate `myagent.diffusers-external-attestation-audit.v1`; hardcoded `publisher_identity_verified=false`, `signed=false`, `installable=false`.
+- Upstream discovery: Safetensors v0.8.0 GitHub Attestations page lists two SLSA v1 records, each with 17 subjects, signed by `python-release.yml@refs/tags/v0.8.0`. PyPI macOS arm64 wheel metadata: `safetensors-0.8.0-cp310-abi3-macosx_11_0_arm64.whl`, SHA-256 `c80201d22cbf405b80647a60ada77bba06c8fba2da2743ba1e89cdcc39a81f25`, 484562 bytes. Exact local digest binding still requires the CLI run. Accelerate's tagged release instructions describe manual Twine upload; Torch's exact PyPI wheel publishing workflow remains unconfirmed.
+- Commit evidence: source `8194d5e5454369930751cb8d7a128a148df1ea8e`; regression tests `2e699f570d4a37447594d8247267e56a6e42ec3f`; P0 policy `bbb9e84730a4d313cf2690ee4d2d8d5bf5ddd737`.
+- Developer-local wheelhouse ZIP / PEP 740 report were unavailable in this repository-edit session. The P0 command against actual wheel files was NOT RUN. Pytest/unittest, Ruff, compileall and `git diff --check` were also NOT RUN.
+- Result: SOURCE + REGRESSION COMMITTED / UPSTREAM DISCOVERY PARTIAL / LOCAL P0 VERIFICATION NOT RUN / VALIDATION NOT RUN. No PASS is claimed; no runtime trust or installability state changed.
+
+Run command and evidence constraints: `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md`.
 ---
 
 ## 2026-12-01 — Desktop Provider/WebView analyzer cleanup (SOURCE COMMITTED; VALIDATION PENDING)
