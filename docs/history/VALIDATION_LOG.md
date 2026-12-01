@@ -1160,3 +1160,14 @@ Backend regression coverage adds a cancellation tombstone case proving that a la
 ### CPC-001 Batch 4 — per-chunk image provenance revalidation (SOURCE; LOCAL VALIDATION PENDING)
 
 The Desktop byte reader now rechecks the exact Request ID/generation, complete capture status, probe object, assistant node identity/connectivity and stable idle controls for every Base64 chunk. A final proof is checked after the last chunk before the WebView capture buffer is consumed. Source commit: `2d39f70e9e39dbb8fd4b7a44223ab6f9df109cec`. This is source-level hardening only; no local validation has been run after it.
+
+
+## 2026-12-01 — Diffusers Batch 3 cancellation cleanup regression (NOT RUN)
+
+**Scope:** `backend/tests/test_diffusers_offline_runtime_installer.py::DiffusersOfflineRuntimeInstallerTests.test_cancellation_before_preflight_cleans_staging_and_preserves_active_runtime`.
+
+**Regression authored:** Seeds an existing active `offline_bundle` Diffusers Runtime record, triggers cancellation at the first staging checkpoint, and asserts that Seatbelt preflight and payload subprocess launch are not reached, the existing Registry record is unchanged, and installer-owned staging is empty.
+
+**Source/test commit:** `224e6440e2b0b933e6d907d4e4d693ba125d16ee`.
+
+**Validation:** NOT RUN locally after this addition. The previously reported 77 passed tests predate this test and do not cover it. No PASS is claimed. The actual target-host Seatbelt preflight remains blocked with `SIGABRT` (return code `-6`); no real package installation, Runtime publication or inference is claimed.
