@@ -390,16 +390,18 @@ class WebViewBridgeService {
       }
       await Future<void>.delayed(const Duration(milliseconds: 200));
     }
-    if (!isGeneratedMediaCaptureMetadataValid(requestId, metadata)) {
+    final captureMetadata = metadata;
+    if (captureMetadata == null ||
+        !isGeneratedMediaCaptureMetadataValid(requestId, captureMetadata)) {
       return null;
     }
 
     final images = <Map<String, dynamic>>[];
     var aggregateBase64Length = 0;
     for (var imageIndex = 0;
-        imageIndex < (metadata['images'] as List).length;
+        imageIndex < (captureMetadata['images'] as List).length;
         imageIndex++) {
-      final item = (metadata['images'] as List)[imageIndex];
+      final item = (captureMetadata['images'] as List)[imageIndex];
       if (item is! Map ||
           !const {'image/jpeg', 'image/png', 'image/webp'}
               .contains(item['media_type']) ||
@@ -458,7 +460,7 @@ class WebViewBridgeService {
     } catch (_) {}
 
     return {
-      'capture_generation': (metadata['capture_generation'] as num).toInt(),
+      'capture_generation': (captureMetadata['capture_generation'] as num).toInt(),
       'generated_media': images,
     };
   }
