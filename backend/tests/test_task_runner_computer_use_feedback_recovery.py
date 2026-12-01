@@ -121,6 +121,31 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.request_manager.prepare_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
+    async def test_unexpected_ledger_storage_exception_fails_closed_without_leaking_details(self):
+        self._prepare_dispatchable_feedback_context()
+        self.session_store.list_events.side_effect = Exception(
+            "private storage detail must not reach logs",
+        )
+
+        with (
+            patch("agent.task_runner.assert_request_session_binding"),
+            self.assertLogs("agent.task_runner", level="ERROR") as captured,
+        ):
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(
+            result,
+            {"success": False, "status": "feedback_event_ledger_unavailable"},
+        )
+        self.assertIn("Exception", "\\n".join(captured.output))
+        self.assertNotIn("private storage detail", "\\n".join(captured.output))
+        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.set_response.assert_not_called()
+        self.request_manager.prepare_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
     async def test_rejects_malformed_earlier_event_before_selecting_valid_feedback(self):
         self._prepare_dispatchable_feedback_context()
         valid_feedback_event = {
