@@ -56,7 +56,7 @@ The five built-in cloud WebView providers have immutable service-specialty profi
 | Provider ID | Fixed declared specialities |
 |---|---|
 | `chatgpt_web` | Coding, architecture, reasoning, web search, deep research, image understanding/generation/editing, file analysis, data analysis, writing, UI design, multimodal |
-| `claude_web` | Coding, architecture, reasoning, image understanding, file analysis, web search/research, writing, artifacts and interactive visuals |
+| `claude_web` | Coding, architecture, reasoning, image understanding, file analysis, data analysis, document creation, web search/research, writing, artifacts and interactive visuals |
 | `gemini_web` | Coding, architecture, reasoning, web search/research, image understanding/generation/editing, file analysis, data analysis, writing, UI design, multimodal |
 | `copilot_web` | Coding, web search, image understanding/generation, file analysis, data analysis, document creation and writing |
 | `perplexity_web` | Search, research, fact-checking, web analysis, reasoning, file analysis, image generation and document/app creation |
@@ -68,7 +68,7 @@ These are curated service-level declarations, not a promise that every account, 
 - OpenAI — [ChatGPT capabilities overview](https://help.openai.com/en/articles/9260256-chatgpt-capabilities-overview): search/deep research, image input and generation, file uploads, data analysis, reasoning and coding.
 - Anthropic — [Claude vision](https://platform.claude.com/docs/en/build-with-claude/vision), [file uploads](https://support.claude.com/en/articles/8241126-upload-files-to-claude), [web search](https://support.claude.com/en/articles/10684626-enable-and-use-web-search), [research](https://support.claude.com/en/articles/11088861-use-research-on-claude), [file creation](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude), and [image-generation limitation](https://support.claude.com/en/articles/9002504-can-claude-produce-images).
 - Google — [Gemini image generation and editing](https://support.google.com/gemini/answer/14286560) and [file upload and analysis](https://support.google.com/gemini/answer/14903178).
-- Microsoft — [Copilot image generation](https://support.microsoft.com/en-gb/microsoft-copilot/using-image-generation-in-microsoft-copilot), [Copilot Chat FAQ](https://learn.microsoft.com/en-us/copilot/faq), and [Copilot Code](https://support.microsoft.com/en-us/microsoft-365-copilot/copilot-code-build-and-refine-projects).
+- Microsoft — [Copilot image generation](https://support.microsoft.com/en-us/microsoft-copilot/using-image-generation-in-microsoft-copilot), [Create app image capabilities](https://support.microsoft.com/en-us/microsoft-365-copilot/frequently-asked-questions-about-create-in-the-microsoft-365-copilot-app), and [Copilot Code](https://support.microsoft.com/en-us/microsoft-365-copilot/copilot-code-build-and-refine-projects).
 - Perplexity — [plan capability matrix](https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you) and [Perplexity Pro feature details](https://www.perplexity.ai/help-center/en/articles/10352901-what-is-perplexity-pro).
 
 The profile deliberately excludes voice, video generation, code execution, and any feature not confirmed as a stable Web-app capability in the cited product references. These profiles must be updated in code when official product capabilities materially change; no live capability probe is performed at request time.
