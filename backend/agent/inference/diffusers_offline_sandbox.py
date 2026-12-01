@@ -86,6 +86,41 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
     )
 
 
+def _validate_command_executable(command: list[str], stage_root: Path) -> None:
+    """Allow only the host interpreter or a non-symlink interpreter inside staging."""
+    executable = Path(command[0])
+    if not executable.is_absolute():
+        raise DiffusersOfflineIsolationError(
+            "diffusers_offline_isolation_command_invalid"
+        )
+
+    host_executable = Path(os.path.abspath(sys.executable))
+    lexical_executable = Path(os.path.abspath(executable))
+    if lexical_executable == host_executable:
+        return
+
+    try:
+        lexical_executable.relative_to(stage_root)
+        if lexical_executable.is_symlink():
+            raise DiffusersOfflineIsolationError(
+                "diffusers_offline_isolation_command_invalid"
+            )
+        resolved_executable = lexical_executable.resolve(strict=True)
+        resolved_executable.relative_to(stage_root)
+        metadata = resolved_executable.stat()
+    except DiffusersOfflineIsolationError:
+        raise
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise DiffusersOfflineIsolationError(
+            "diffusers_offline_isolation_command_invalid"
+        ) from exc
+
+    if not stat.S_ISREG(metadata.st_mode) or not os.access(resolved_executable, os.X_OK):
+        raise DiffusersOfflineIsolationError(
+            "diffusers_offline_isolation_command_invalid"
+        )
+
+
 class DiffusersOfflineSandboxRunner:
     """Run trusted bootstrap and untrusted wheel code under network-denying Seatbelt."""
 
@@ -147,7 +182,10 @@ class DiffusersOfflineSandboxRunner:
         if (
             not isinstance(command, list)
             or not command
-            or any(not isinstance(item, str) or not item for item in command)
+            or any(
+                not isinstance(item, str) or not item or "\\x00" in item
+                for item in command
+            )
             or not isinstance(env, dict)
             or not set(env).issubset({
                 "PATH", "HOME", "TMPDIR", "PIP_CONFIG_FILE", "PIP_NO_INDEX",
@@ -164,6 +202,7 @@ class DiffusersOfflineSandboxRunner:
         ):
             raise DiffusersOfflineIsolationError("diffusers_offline_isolation_command_invalid")
         stage = _validated_stage_root(stage_root)
+        _validate_command_executable(command, stage)
         cls.preflight(stage)
         try:
             process = subprocess.Popen(
