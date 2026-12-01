@@ -201,6 +201,44 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         )
         self.request_manager.set_response.assert_not_called()
 
+    async def test_approval_rejection_feedback_cannot_repropose_equivalent_effect(self):
+        state, session = self._prepare_dispatchable_feedback_context()
+        session["status"] = "active"
+        feedback = {
+            "outcome": "approval_rejected",
+            "operation_id": self.operation_id,
+            "feedback_digest": "d" * 64,
+        }
+        self.session_store.list_events.return_value = [{
+            "event_type": "ApprovalDecided",
+            "payload": {
+                "operation_id": self.operation_id,
+                "operation_digest": "e" * 64,
+                "decision": "rejected",
+                "feedback": feedback,
+            },
+        }]
+        self.request_manager.prepare_computer_use_feedback.return_value = True
+        self.request_worker.submit = AsyncMock(return_value=True)
+        self.runner._coding_task_decomposer.decompose = Mock(return_value=None)
+
+        with (
+            patch("agent.task_runner.assert_request_session_binding"),
+            patch("agent.task_runner.validate_approval_rejection_feedback"),
+        ):
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(result["status"], "queued")
+        continuation_prompt = self.request_worker.submit.await_args.kwargs["task"]
+        self.assertIn("The user explicitly rejected the previous Operation proposal", continuation_prompt)
+        self.assertIn("Do not repeat, paraphrase, split, or automatically re-propose", continuation_prompt)
+        self.assertIn("separate explicit user approval", continuation_prompt)
+        self.assertIn('"outcome": "approval_rejected"', continuation_prompt)
+        self.request_worker.submit.assert_awaited_once()
+        self.request_manager.set_response.assert_not_called()
+
     async def test_duplicate_feedback_claim_requires_matching_digest_and_queued_state(self):
         state, session = self._prepare_dispatchable_feedback_context()
         latest = dict(
