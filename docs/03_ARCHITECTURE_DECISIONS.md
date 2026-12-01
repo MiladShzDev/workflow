@@ -6047,3 +6047,19 @@ Regression commit: `1b09016f6eed4abeb97445d98ed611fd9a235139`.
 ## ADR-128 — Diffusers offline bundle Consent and private archive intake
 
 See [ADR-128](architecture/ADR-128-diffusers-offline-bundle-consent.md). The transferred Diffusers archive uses a source-specific offline_bundle Consent identity and private digest-addressed intake. Archive integrity alone does not authorize execution: approval remains blocked until wheel security review and deny-network isolation gates pass.
+
+
+## ADR-080 amendment — exact lifecycle state at atomic feedback claim and Worker admission (2026-12-01)
+
+**Decision:** The atomic Operation-scope-release/feedback-claim transition and the final Worker dispatch-admission fence MUST require a built-in Request dictionary. The claim transition MUST type-check the stored Request ID and lifecycle status as exact built-in strings before equality, require `status=awaiting_computer_use`, `computer_use_enabled is True`, and `computer_use_execution_admitted is False`, and validate optional Operation/feedback Operation IDs as `None` or exact built-in strings. Worker admission MUST independently require exact built-in Request ID, status, feedback Operation ID, digest and claim-state strings, `status=queued`, `computer_use_enabled is True`, and `computer_use_execution_admitted is False` before invoking its callback.
+
+**Context:** Existing fences validated Request/Operation/digest identity fields but compared the stored lifecycle status and feedback-claim state without first validating their representation. They also accepted non-`True` execution-admission values as equivalent to not admitted. A custom mapping could execute accessor code, and a custom string could execute equality at the final mutation/registration boundary.
+
+**Rationale:** Every read of durable state at the atomic claim and Worker registration boundary is a fresh trust boundary. Identity validation alone is insufficient if lifecycle or admission-state values remain malformed.
+
+**Consequences:** Malformed mappings, string subclasses and inconsistent execution-admission state fail closed before Request persistence or Worker callback execution. The single durable Request write, cancellation lock, Session guard and at-most-once ambiguous-submission semantics remain unchanged; no exactly-once Provider guarantee is introduced.
+
+**Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `154c26b3ddd56420c9525673c7e7d835bfae9447`.
+Regression commit: `5d214adf05e8e6f05ae7a2bb5d69494bea94e703`.
