@@ -1,3 +1,15 @@
+## 2026-12-01 — ADR-080 CU-E terminal identity comparison hardening (NOT RUN)
+
+**Scope:** `RequestStateManager.reconcile_terminal_requests` and `retry_terminal_cleanup` exact identity fences.
+
+**Regression source added:** Two cases inject an embedded identity object whose equality operators raise, then assert the identity is rejected without invoking those operators and that an independent terminal Request still reaches cleanup.
+
+**Validation:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, runtime operation, Session callback integration or Provider continuation was executed. No PASS is claimed. CU-E remains PARTIAL.
+
+**Commits:** Source `de777f92cdfd8794a8c4aa507a2d2292ec84a6d4`; regression `427e2c41f253fd03e0f9642d8a177dd3c6cbb583`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E built-in Request snapshot identity types (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Hardened startup Request snapshot identity checks to require exact built-in string types for the Request-store key and embedded `request_id`. The embedded identity is type-checked before equality, preventing arbitrary objects or string subclasses from executing custom comparison behavior during recovery enumeration. Added regression source with a comparison-raising identity object. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
