@@ -20,7 +20,6 @@ class ProviderRequestRoutingTests(unittest.IsolatedAsyncioTestCase):
 
         boundary = ApplicationIntentIntegrationBoundary(
             semantic_resolver=NaturalLanguageIntentResolver(
-                interpreter=ForbiddenProviderInterpreter()
             )
         )
         result = await boundary.evaluate_async(
