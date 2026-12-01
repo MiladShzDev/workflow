@@ -103,6 +103,7 @@ class DiffusersOfflineSandboxRunner:
                 shell=False,
                 check=False,
                 timeout=10,
+                cwd=stage,
             )
         except (OSError, subprocess.TimeoutExpired) as exc:
             raise DiffusersOfflineIsolationError(
@@ -128,6 +129,11 @@ class DiffusersOfflineSandboxRunner:
             or not command
             or any(not isinstance(item, str) or not item for item in command)
             or not isinstance(env, dict)
+            or not set(env).issubset({
+                "PATH", "HOME", "TMPDIR", "PIP_CONFIG_FILE", "PIP_NO_INDEX",
+                "PIP_DISABLE_PIP_VERSION_CHECK", "PYTHONNOUSERSITE", "PYTHONPATH",
+                "LC_ALL", "VIRTUAL_ENV",
+            })
             or any(
                 not isinstance(key, str) or not isinstance(value, str)
                 for key, value in env.items()
@@ -153,6 +159,7 @@ class DiffusersOfflineSandboxRunner:
                 env=env,
                 shell=False,
                 start_new_session=True,
+                cwd=stage,
             )
         except OSError as exc:
             raise DiffusersOfflineIsolationError(
