@@ -1,3 +1,16 @@
+## ADR-080 amendment — fail closed on initial feedback Session snapshot read failure (2026-12-01)
+
+**Decision:** TaskRunner MUST normalize ordinary exceptions from the initial SessionStore.find_by_request call in resume_computer_use_feedback to feedback_session_unavailable. Diagnostics MUST contain only Request ID and exception type. No event-ledger read, Operation-scope release, Request terminalization, feedback claim, Worker registration or Provider submission is permitted after this failure.
+
+**Context:** Event-ledger reads and later Session re-reads already had fail-closed handling, but the initial durable Session snapshot lookup was outside an exception boundary. Direct API callers therefore received an adapter-specific exception while startup recovery handled it through a wider per-Request catch.
+
+**Rationale:** All durable Session reads that establish feedback proof must have deterministic fail-closed behavior regardless of which supported caller enters the central resume method.
+
+**Consequences:** The central method now returns a stable unavailable status and emits metadata-only diagnostics; startup recovery remains isolated per Request. Regression source verifies no downstream ledger or dispatch side effects.
+
+**Status:** Source and regression code committed; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+---
+
 ## ADR-080 amendment — complete-ledger proof for approval-rejection retry (2026-12-01)
 
 **Decision:** The approval API's retry path for an already-rejected Task-level Operation MUST validate the complete durable Session event ledger and exact Request/Session binding before classifying the request as eligible for CU-E feedback resume. It MUST require a matching ApprovalDecided(rejected) event for the exact Operation with a feedback object, reject malformed ledger containers/entries, and reuse the validated result rather than performing a second ledger read. Lookup/read failures MUST use metadata-only diagnostics.
