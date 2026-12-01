@@ -39,6 +39,22 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
         self.assertIn('(subpath "/private/etc")', profile)
         self.assertIn('(subpath "/private/var/db")', profile)
         self.assertIn("(allow file-map-executable", profile)
+        self.assertIn(
+            f'(literal "{Path(sys.executable).resolve()}")',
+            profile,
+        )
+        self.assertIn(
+            f'(subpath "{Path(sys.executable).parent}")',
+            profile,
+        )
+        self.assertIn(
+            f'(subpath "{self.stage}")',
+            profile,
+        )
+        self.assertIn(
+            f'(literal "{Path(sys.executable).resolve()}")',
+            profile.split("(allow file-map-executable", 1)[1],
+        )
         for root in (
             "/Library/Apple/System/Library/Frameworks",
             "/Library/Apple/System/Library/PrivateFrameworks",
