@@ -218,6 +218,16 @@ class OperationFeedbackTests(unittest.TestCase):
                 feedback, session=session, operation_id="3" * 32, operation_status="succeeded"
             )
 
+        feedback = build_operation_feedback(session, _operation())
+        deeply_nested = []
+        for _ in range(34):
+            deeply_nested = [deeply_nested]
+        feedback["action_outcomes"] = deeply_nested
+        with self.assertRaises(OperationFeedbackError):
+            validate_operation_feedback(
+                feedback, session=session, operation_id="3" * 32, operation_status="succeeded"
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
