@@ -4655,3 +4655,10 @@ Source commits: 29a73a57f38113e50c79930e212ccd554903ffcb, a2b7373efd2e21e55362d1
 ## 2026-12-01 — ADR-080 CU-E terminal Request reconciliation identity fence
 
 The shared Request/Session binding assertion now rejects mapping subclasses and requires exact built-in strings for immutable binding fields. Terminal Request-to-Session reconciliation validates bounded Request and fresh Session snapshots before lifecycle reads or Session event writes; active Operation identity is type-fenced before reconciliation. Source commit: cca24399e93ded3a0425716a2a0d51cefce36b62; regression: 20793cae1a0f61c94a6cab95d616b16f3d5933e2. Tests/static validation NOT RUN by explicit instruction; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — Diffusers Batch 3 macOS Seatbelt loader compatibility follow-up
+
+The target-host diagnostic on macOS 27.2.1 / CPython 3.14.6 demonstrated that the old restricted-read profile aborts /usr/bin/true, while a diagnostic profile with explicit system read roots and executable-mapping permissions returns 0. The production sandbox profile now includes the tested narrow system configuration/metadata read roots, root-vnode existence permission, and file-map-executable for system frameworks and /usr/lib. The blanket diagnostic rule (allow file-read* (subpath "/")) was deliberately excluded. Deny-by-default, deny-network and staging-only writes remain unchanged.
+
+Source commits: 0cb41e8242103ccffd443849acf505885c7192a1, 2bef3994d62ae12095af64a2322c7dc9670c239c; regression: 9f466f8be5c4150eb29d00e18bb3fba0bb301aef. Local validation and the actual production preflight rerun are pending. The diagnostic only launched /usr/bin/true; host/staging Python, pip, package installation, Registry activation and MPS inference are not verified. Batch 3 remains PARTIAL/BLOCKED pending validation and separate human wheel security/publisher review.
