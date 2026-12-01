@@ -37,7 +37,7 @@ class ProviderCapabilitySourceOfTruthTests(unittest.TestCase):
             )
         )
 
-        self.assertFalse(
+        self.assertTrue(
             has_capability(
                 "chatgpt_web",
                 "search",
