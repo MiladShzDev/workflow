@@ -441,7 +441,10 @@ class RequestStateManager:
                     request_id,
                     type(exc).__name__,
                 )
-                return False
+                # The Session completion callback may have committed durable
+                # state before its adapter raised. Without positive evidence
+                # either way, do not downgrade this Request to interrupted.
+                return None
             updated_state = deepcopy(state)
             updated_state["response"] = {
                 "success": True,
