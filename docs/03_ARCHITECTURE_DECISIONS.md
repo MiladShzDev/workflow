@@ -1,3 +1,20 @@
+## ADR-080 amendment — exact Request snapshot filter and feedback claim reread proof (2026-12-01)
+
+**Decision:** Startup Request snapshot enumeration MUST reject Request mapping subclasses and MUST type-check a stored lifecycle status as an exact built-in string before comparing it with the requested status. After a rejected feedback-claim transition, TaskRunner MUST validate the re-read Request snapshot and its embedded Request/claim identity fields as exact built-in types before duplicate-claim classification.
+
+**Context:** The startup snapshot filter previously compared an untrusted status value directly, and the post-rejection duplicate-claim check compared re-read Request fields without first validating their types. Both are earlier/later boundaries around the same durable feedback recovery protocol and could invoke custom equality behavior on corrupted state.
+
+**Rationale:** Exact container and scalar fences make these proof boundaries deterministic, prevent custom accessor/equality execution, and preserve fail-closed behavior without weakening the durable claim or at-most-once Worker submission semantics.
+
+**Consequences:** Malformed candidates are skipped or classified as claim mismatch; no Worker task is submitted and no claim is cleared from an invalid proof. Independent startup candidates continue. Regression source is added; validation remains NOT RUN by explicit user instruction.
+
+**Status:** Source and regression committed directly on main; CU-E remains PARTIAL.
+
+Source commits: db1de0331808454ddb5c61b3355bee68aa029554, 2190f1c5239de301f781cd1503651a6fe4b78fc4.
+Regression commits: 3feec899bc3f4442278ab057a4d49e3141d3b709, 6909dd0ecdf1e7b3ca58d0412aefb7cb34aecf4a.
+
+---
+
 
 ## ADR-080 amendment — exact built-in event-ledger proof before CU-E feedback selection (2026-12-01)
 
