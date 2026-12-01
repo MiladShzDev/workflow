@@ -106,11 +106,10 @@ class DiffusersOfflineInstallValidationTests(unittest.TestCase):
             archive, audit, _document, _payloads = _fixture(root)
             archive.write_bytes(archive.read_bytes() + b"x")
             validator = DiffusersOfflineInstallValidator()
-            with patch("agent.inference.diffusers_offline_install_validation._validate_host", return_value="3.14"):
-                with self.assertRaisesRegex(
-                    DiffusersOfflineInstallValidationError,
-                    "wheelhouse_archive_digest_mismatch",
-                ):
+            with patch("agent.inference.diffusers_offline_install_validation._validate_host", return_value="3.14"), self.assertRaisesRegex(
+                DiffusersOfflineInstallValidationError,
+                "wheelhouse_archive_digest_mismatch",
+            ):
                     validator.validate(
                         archive_path=archive,
                         audit_path=audit,
@@ -150,7 +149,7 @@ class DiffusersOfflineInstallValidationTests(unittest.TestCase):
             profile = command[2]
             self.assertIn("(deny network*)", profile)
             self.assertIn("(deny default)", profile)
-            self.assertIn(f'(subpath "{root}")', profile)
+            self.assertIn(f'(subpath "{root.resolve()}")', profile)
             self.assertNotIn("(allow network*)", profile)
 
     def test_rejects_output_overwrite(self):
