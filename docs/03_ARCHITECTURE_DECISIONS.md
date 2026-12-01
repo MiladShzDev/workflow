@@ -1,3 +1,20 @@
+## ADR-080 amendment — fail closed on unreadable durable feedback event entries (2026-12-01)
+
+**Decision:** `TaskRunner.resume_computer_use_feedback` MUST isolate ordinary exceptions raised while reading event or payload fields during durable feedback-event selection. Such a failure MUST return `feedback_event_ledger_unavailable`, log only Request ID and exception type, and stop before feedback validation, Operation-scope release, Request mutation, Worker registration or Provider continuation. Process-control `BaseException` subclasses MUST propagate.
+
+**Context:** The central resume path verified that the complete ledger was a list of dictionary-shaped entries, but dictionary subclasses and malformed payload mappings could still raise during `.get()` calls in the reverse event-selection pass.
+
+**Rationale:** Structural `dict` membership alone does not establish that the durable proof can be read. An unreadable event entry cannot authorize selection of a verified feedback Operation or a continuation claim.
+
+**Consequences:** Unreadable event/payload fields are classified as an unavailable proof ledger. Existing event-type, Operation ID, feedback digest, Request/Session identity and lifecycle checks remain mandatory.
+
+**Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `5d68f0986cff58dac32054bb053419c150b7fe82`.
+Regression commit: `1211e0c3b4e3b58a4adba9ae4521a9fda9d7db1a`.
+
+---
+
 ## ADR-080 amendment — fail closed on unreadable Request/Session binding and lifecycle snapshots (2026-12-01)
 
 **Decision:** `TaskRunner.resume_computer_use_feedback` MUST evaluate the Request/Session immutable binding, deadlines and Session lifecycle fields inside one ordinary-`Exception` boundary after the exact Session snapshot is loaded. Type/value validation failures retain `request_session_binding_or_deadline_invalid`. Any other ordinary exception raised while reading these proof fields MUST return `feedback_binding_or_lifecycle_unavailable`, log only Request ID and exception type, and stop before event-ledger inspection or any mutation/admission. A readable but mismatched binding/lifecycle retains `feedback_binding_or_lifecycle_mismatch`. Process-control `BaseException` subclasses MUST propagate.
