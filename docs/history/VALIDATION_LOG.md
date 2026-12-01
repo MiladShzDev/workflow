@@ -1365,3 +1365,17 @@ The developer reported that targeted `python -m compileall -q` and `git diff --c
 No Ruff PASS is claimed for these latest commits because the developer has not rerun the command against them. The earlier 121-test Backend selection remains developer-reported PASS on the preceding revision; the import-only commits have not yet been locally revalidated.
 
 **Status:** CPC-001 Batch 5 ACTIVE. Await corrected-revision Ruff result; reconciliation identity/state mismatch and resource cleanup RuntimeError diagnostics remain separate observability follow-ups.
+
+
+
+## 2026-12-01 — ADR-080 CU-E feedback-resume built-in snapshot fence (NOT RUN)
+
+**Scope:** `backend/agent/task_runner.py::TaskRunner.resume_computer_use_feedback` and `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+
+**Implementation evidence:** Parent Request and initial Session snapshots now require exact built-in dictionaries before field access. The final Worker Session re-read is independently fenced; resource-budget metadata is checked before equality comparison. Regression source covers custom Request/Session mapping rejection and preservation of the durable feedback claim when the final Worker Session guard receives a custom mapping.
+
+**Commands:** None. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Worker task dispatch, Tool/Action execution, Computer Use operation, macOS/TCC or E2E validation was run, per explicit user instruction.
+
+**Evidence:** Source commit `581907f7b26f6380aeb5eead0e77a95ba5e1deef`; regression commit `466296c85d382005837bc7ae7619732647bdf456`.
+
+**Status:** NOT RUN. No PASS is claimed. ADR-080 CU-E remains PARTIAL.
