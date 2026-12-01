@@ -1,3 +1,7 @@
+## 2026-12-01 — Diffusers offline validator remediation (REVALIDATION PENDING)
+
+The initial macOS run exposed two test failures, three Ruff findings and a generic install subprocess failure with no captured diagnostic. Main now fixes duplicate project detection, the canonical macOS sandbox path test, CLI import ordering and test context style, and captures a bounded sanitized subprocess output tail for diagnosis. Corrected local pytest/Ruff/compileall/diff-check and actual wheelhouse validation remain pending. See docs/history/VALIDATION_LOG.md and docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md.
+
 ## 2026-12-01 — Diffusers disposable offline-install validation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 A separate CLI now validates the exact Diffusers macOS ARM64 CPython 3.14 wheelhouse by installing it into a disposable venv with pip index access disabled and macOS sandbox-exec network denial. It checks pip consistency, exact versions, imports, CogVideoXPipeline, MPS availability and synthetic MP4 export; then deletes the temporary venv without touching the managed Runtime Registry or activating Runtime. The CLI requires explicit acknowledgement before executing unreviewed wheel code. This is not a security approval. Local validation and the actual wheelhouse install smoke are pending. See docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md, docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md and docs/history/VALIDATION_LOG.md.
