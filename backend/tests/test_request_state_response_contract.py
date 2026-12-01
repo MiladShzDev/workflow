@@ -17,6 +17,82 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         self.assertTrue(manager.update_status(request_id, "queued"))
         self.assertTrue(manager.update_status(request_id, "running"))
 
+    def test_feedback_claim_and_operation_scope_release_share_one_durable_save(self):
+        manager = RequestStateManager()
+        request_id = "request-feedback-atomic-claim"
+        operation_id = "a" * 32
+        feedback_digest = "d" * 64
+        manager.create(
+            request_id,
+            "provider-a",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="conversation-a",
+            computer_use_provider_id="provider-a",
+            computer_use_model_id="model-a",
+            computer_use_provider_fingerprint="f" * 64,
+        )
+        self.assertTrue(manager.update_status(request_id, "queued"))
+        self.assertTrue(manager.update_status(request_id, "running"))
+        self.assertTrue(manager.update_status(request_id, "awaiting_computer_use"))
+        self.assertTrue(manager.bind_computer_use_operation(
+            request_id,
+            operation_id,
+            provider_id="provider-a",
+            model_id="model-a",
+        ))
+
+        with patch.object(manager.store, "save", wraps=manager.store.save) as save:
+            self.assertTrue(manager.release_operation_scope_and_prepare_computer_use_feedback(
+                request_id,
+                operation_id=operation_id,
+                feedback_digest=feedback_digest,
+            ))
+
+        save.assert_called_once()
+        state = manager.get(request_id)
+        self.assertEqual(state["status"], "queued")
+        self.assertIsNone(state["computer_use_operation_id"])
+        self.assertIsNone(state["computer_use_operation_action_id"])
+        self.assertEqual(state["computer_use_feedback_operation_id"], operation_id)
+        self.assertEqual(state["computer_use_feedback_digest"], feedback_digest)
+        self.assertEqual(state["computer_use_feedback_state"], "queued")
+
+    def test_feedback_claim_save_failure_preserves_operation_scope_and_request_state(self):
+        manager = RequestStateManager()
+        request_id = "request-feedback-atomic-claim-save-failure"
+        operation_id = "b" * 32
+        manager.create(
+            request_id,
+            "provider-a",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="conversation-a",
+            computer_use_provider_id="provider-a",
+            computer_use_model_id="model-a",
+            computer_use_provider_fingerprint="f" * 64,
+        )
+        self.assertTrue(manager.update_status(request_id, "queued"))
+        self.assertTrue(manager.update_status(request_id, "running"))
+        self.assertTrue(manager.update_status(request_id, "awaiting_computer_use"))
+        self.assertTrue(manager.bind_computer_use_operation(
+            request_id,
+            operation_id,
+            provider_id="provider-a",
+            model_id="model-a",
+        ))
+        before = manager.get(request_id)
+
+        with patch.object(manager.store, "save", side_effect=OSError("disk unavailable")) as save:
+            self.assertFalse(manager.release_operation_scope_and_prepare_computer_use_feedback(
+                request_id,
+                operation_id=operation_id,
+                feedback_digest="e" * 64,
+            ))
+
+        save.assert_called_once()
+        self.assertEqual(manager.get(request_id), before)
+
     def test_computer_use_feedback_terminalization_releases_scope_in_same_persisted_transition(self):
         manager = RequestStateManager()
         request_id = "request-feedback-atomic-terminalization"
