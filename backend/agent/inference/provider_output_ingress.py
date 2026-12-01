@@ -71,8 +71,14 @@ def cancel_provider_generated_capture(
     now = time.monotonic()
     with _CAPTURE_CANCELLATION_LOCK:
         _purge_capture_cancellations_locked(now)
-        if key not in _CAPTURE_CANCELLATIONS and len(_CAPTURE_CANCELLATIONS) >= _CAPTURE_CANCELLATION_MAX_ENTRIES:
-            oldest = min(_CAPTURE_CANCELLATIONS, key=_CAPTURE_CANCELLATIONS.get)
+        if (
+            key not in _CAPTURE_CANCELLATIONS
+            and len(_CAPTURE_CANCELLATIONS) >= _CAPTURE_CANCELLATION_MAX_ENTRIES
+        ):
+            oldest = min(
+                _CAPTURE_CANCELLATIONS,
+                key=_CAPTURE_CANCELLATIONS.get,
+            )
             _CAPTURE_CANCELLATIONS.pop(oldest, None)
         _CAPTURE_CANCELLATIONS[key] = now + _CAPTURE_CANCELLATION_TTL_SECONDS
         return manager.clear_request(
