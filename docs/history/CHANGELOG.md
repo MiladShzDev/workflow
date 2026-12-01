@@ -1,3 +1,11 @@
+## 2026-12-01 — Computer Use feedback recovery test and Ruff follow-up
+
+Aligned the ambiguous queue-submission recovery test's SessionStore mock with the production in-lock durable Session re-read. Added explicit rationale to TaskRunner's broad exception normalization at durable feedback/storage boundaries, and corrected the reported import-order and UTC alias findings in the affected tests. Local retest is pending; see `docs/history/VALIDATION_LOG.md`.
+
+Commits: `21edec3d076b0fce417ffcc4b38b9f2d5cea9535`, `96e7b84597977e1b3b9bddb3c3022e2c10d73be5`, `19badc79ecae73205e33362901f5fd5efa19abdf`, `a4afc2229c4e3e94f42f615650b741f9fb77f0e9`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E fail closed when Request proof lookup fails (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner.resume_computer_use_feedback now normalizes ordinary exceptions from RequestStateManager.get to request_state_unavailable. It logs only Request ID and exception type and performs no Session snapshot/event-ledger reads, Request claim/terminalization, Worker registration or Provider continuation after the Request proof lookup fails.
