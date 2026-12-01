@@ -1,6 +1,6 @@
 ## ADR-080 amendment — atomic Operation-scope release and feedback-dispatch claim
 
-**Decision:** When CU-E validates durable Operation feedback and admits a Provider continuation, RequestStateManager MUST persist release of the exact Operation scope and creation of the matching feedback-dispatch claim in one Request-store save under the Request admission/cancellation lock. The transition MUST leave both fields unchanged when that save fails.
+**Decision:** When CU-E validates durable Operation feedback and admits a Provider continuation, RequestStateManager MUST persist release of the exact Operation scope and creation of the matching feedback-dispatch claim in one Request-store save under the Request admission/cancellation lock. The transition MUST leave the in-memory Request unchanged when save reports failure; no Worker submission may follow a reported failure.
 
 **Context:** The previous TaskRunner callback invoked `release_operation_scope()` and `prepare_computer_use_feedback()` separately. Although both calls re-entered the same RLock, each performed its own durable save. A failure during the second save could therefore leave the Operation scope released while no at-most-once feedback claim existed, making the persisted Request lifecycle inconsistent with the dispatch authorization.
 
