@@ -178,7 +178,7 @@ class WebViewBridgeService {
   }
   const probe = window.__myagentDomCompletionProbe;
   if (!probe || probe.capture_request_id !== requestId ||
-      probe.stable !== true || !probe.node) {
+      !probe.node || Number(probe.capture_generation || 0) < 1) {
     return JSON.stringify({status:'not_ready'});
   }
   const existing = window.__myagentGeneratedMediaCapture;
@@ -196,7 +196,11 @@ class WebViewBridgeService {
   window.__myagentGeneratedMediaCapture = capture;
   void (async () => {
     try {
-      const images = Array.from(probe.node.querySelectorAll('img')).filter((image) => {
+      const candidates = Array.from(probe.node.querySelectorAll('img'));
+      await Promise.all(candidates.map((image) =>
+        typeof image.decode === 'function' ? image.decode().catch(() => null) : null
+      ));
+      const images = candidates.filter((image) => {
         if (!image.complete || image.naturalWidth < 128 || image.naturalHeight < 128) return false;
         if (image.closest('button,[role="button"],[aria-hidden="true"]')) return false;
         const rect = image.getBoundingClientRect();
@@ -711,7 +715,8 @@ class WebViewBridgeService {
     const last = nodes[nodes.length - 1];
     const text = String(last.innerText || last.textContent || "").trim();
     const html = String(last.innerHTML || "");
-    if (!text) return;
+    if (!text && !last.querySelector('img')) return;
+    domProbe.node = last;
     const signature = text + "\u0000" + html;
     const stopNow = stopVisible(), sendNow = sendEnabled();
     const controlState = String(stopNow) + ":" + String(sendNow);
@@ -729,7 +734,8 @@ class WebViewBridgeService {
       const t = String(node.innerText || node.textContent || "").trim();
       const h = String(node.innerHTML || "");
       const stop = stopVisible(), send = sendEnabled();
-      if (t && t + "\u0000" + h === lastSignature && !stop && send) {
+      if ((t || node.querySelector('img')) &&
+          t + "\u0000" + h === lastSignature && !stop && send) {
         Object.assign(domProbe, {text:t, html:h, stop_visible:false, send_enabled:true, stable:true, completed_at:Date.now(), node:node});
       } else {
         domProbe.stop_visible = stop; domProbe.send_enabled = send; domProbe.stable = false;
