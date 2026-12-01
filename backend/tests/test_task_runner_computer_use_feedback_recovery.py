@@ -203,6 +203,38 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.request_manager.terminalize_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
+    async def test_unreadable_feedback_event_fields_fail_closed(self):
+        class BrokenFeedbackEvent(dict):
+            def get(self, key, default=None):
+                if key == "payload":
+                    raise RuntimeError("private event ledger field detail")
+                return super().get(key, default)
+
+        self._expired_feedback_context()
+        self.session_store.list_events.return_value = [BrokenFeedbackEvent({
+            "event_type": "OperationVerified",
+            "payload": {},
+        })]
+
+        with self.assertLogs("agent.task_runner", level="ERROR") as captured:
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id,
+                self.operation_id,
+            )
+
+        self.assertEqual(
+            result,
+            {"success": False, "status": "feedback_event_ledger_unavailable"},
+        )
+        output = "\\\\n".join(captured.output)
+        self.assertIn("COMPUTER_USE_FEEDBACK_EVENT_LEDGER_ENTRY_READ_FAILED", output)
+        self.assertIn(self.request_id, output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private event ledger field detail", output)
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
+        self.request_manager.terminalize_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
     async def test_invalid_request_id_is_rejected_before_request_or_session_reads(self):
         for invalid_request_id in (
             None,
