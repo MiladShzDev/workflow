@@ -8,10 +8,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from api.task import _terminal_response_text, create_task
 from agent.core.request_state import RequestStateManager
 from agent.storage.conversation_store import ConversationStore
 from agent.storage.request_store import RequestStore
+from api.task import _terminal_response_text, create_task
 
 
 class ConversationTerminalPersistenceTests(unittest.TestCase):
@@ -208,6 +208,7 @@ with TestClient(main.app) as client:
         """Reopen durable stores, recover an interrupted task, and read its status twice."""
         from fastapi import FastAPI
         from fastapi.testclient import TestClient
+
         from api.task import router
 
         with tempfile.TemporaryDirectory() as temp_dir:
