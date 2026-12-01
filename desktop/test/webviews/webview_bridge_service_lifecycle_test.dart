@@ -6,7 +6,10 @@ void main() {
   test('only execution interactions emit execution completion', () {
     expect(WebViewBridgeService.emitsExecutionCompletion('execution'), isTrue);
     expect(WebViewBridgeService.emitsExecutionCompletion('planning'), isFalse);
-    expect(WebViewBridgeService.emitsExecutionCompletion('semantic_admission'), isFalse);
+    expect(
+      WebViewBridgeService.emitsExecutionCompletion('semantic_admission'),
+      isFalse,
+    );
   });
 
   test('user-facing execution emits execution completion', () {
