@@ -1,3 +1,4 @@
+import io
 import sys
 import tempfile
 import unittest
@@ -148,6 +149,60 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
             )
         preflight.assert_not_called()
         popen.assert_not_called()
+
+    def test_run_can_capture_bounded_stderr_and_exit_diagnostics(self):
+        process = unittest.mock.Mock()
+        process.poll.side_effect = [None, 1]
+        process.returncode = 1
+        process.stderr = io.BytesIO(b"wheel bootstrap failed")
+        with (
+            patch.object(DiffusersOfflineSandboxRunner, "preflight"),
+            patch(
+                "agent.inference.diffusers_offline_sandbox.subprocess.Popen",
+                return_value=process,
+            ) as popen,
+            self.assertRaisesRegex(
+                DiffusersOfflineIsolationError,
+                "diffusers_offline_isolation_command_failed",
+            ) as raised,
+        ):
+            DiffusersOfflineSandboxRunner.run(
+                [sys.executable, "-c", "raise SystemExit(1)"],
+                stage_root=self.stage,
+                env={"PATH": "/usr/bin"},
+                timeout_seconds=5,
+                capture_stderr=True,
+            )
+
+        self.assertEqual(raised.exception.returncode, 1)
+        self.assertIsNone(raised.exception.signal_name)
+        self.assertEqual(raised.exception.stderr_excerpt, "wheel bootstrap failed")
+        self.assertIs(popen.call_args.kwargs["stderr"], __import__(
+            "agent.inference.diffusers_offline_sandbox", fromlist=["subprocess"]
+        ).subprocess.PIPE)
+
+    def test_run_stderr_capture_is_bounded(self):
+        process = unittest.mock.Mock()
+        process.poll.side_effect = [None, 1]
+        process.returncode = 1
+        process.stderr = io.BytesIO(b"x" * 12000)
+        with (
+            patch.object(DiffusersOfflineSandboxRunner, "preflight"),
+            patch(
+                "agent.inference.diffusers_offline_sandbox.subprocess.Popen",
+                return_value=process,
+            ),
+            self.assertRaises(DiffusersOfflineIsolationError) as raised,
+        ):
+            DiffusersOfflineSandboxRunner.run(
+                [sys.executable, "-c", "raise SystemExit(1)"],
+                stage_root=self.stage,
+                env={"PATH": "/usr/bin"},
+                timeout_seconds=5,
+                capture_stderr=True,
+            )
+
+        self.assertEqual(len(raised.exception.stderr_excerpt), 8192)
 
     def test_run_does_not_start_payload_when_preflight_fails(self):
         with (
