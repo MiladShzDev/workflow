@@ -1,3 +1,13 @@
+## 2026-12-01 — ADR-080 CU-E validate identity before clearing a refused feedback claim (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+RequestStateManager.clear_computer_use_feedback_preparation now validates Request ID as a non-empty string and Operation ID as exactly 32 lowercase hexadecimal characters before entering the admission lock or performing dictionary lookup. It also confirms the stored Request ID matches the lookup key. Invalid identities return False without mutating or persisting Request state. This closes the lower-level cleanup API boundary independently of TaskRunner's earlier input validation and keeps stale/refused-dispatch cleanup bound to the exact Operation ID + feedback digest tuple.
+
+Source commit: 155486f91133458df87a3be2f34c9eb04b03e35d.
+Regression commit: 740a5d856e5fe93823b8c4398d40aecd5510b2e8.
+Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — Diffusers validator Ruff boundary correction (RETEST PENDING)
 
 Developer-local focused tests passed (9 passed, one AnyIO/Pytest deprecation warning), but Ruff flagged BLE001 on the CLI's broad exception boundary. The broad catch is intentional at this command-line boundary so unexpected validator failures can be converted into bounded, redacted diagnostics rather than leaking a traceback or local paths. Added an explicit BLE001 suppression with rationale on that single boundary. Ruff, compileall, diff-check and the actual wheelhouse retry remain pending.
