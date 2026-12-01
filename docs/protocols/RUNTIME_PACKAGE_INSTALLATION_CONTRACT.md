@@ -1,3 +1,11 @@
+## 2026-12-01 — Offline validator failure diagnostics and regression fixes
+
+Developer-reported first run on macOS CPython 3.14: focused pytest had 2 failures / 5 passes, Ruff had three findings, and the actual disposable install attempt exited with the generic offline_install_command_failed status. The failure reason was not captured in the first implementation.
+
+The validator source now rejects duplicate project names explicitly (rather than relying on wheel filename uniqueness), captures only the final bounded subprocess-output tail inside the disposable sandbox, redacts URLs and local paths before surfacing a failure detail, and retains process-group timeout cleanup. The regression test now compares the canonical resolved temporary path used by sandbox-exec. The CLI avoids a Ruff import-order suppression and the nested test context was flattened.
+
+These are source fixes only. No local rerun has yet been reported for this revision. The actual installation result remains FAILED/UNDIAGNOSED from the prior run; rerun focused tests and static checks first, then retry the disposable validation only after they pass. Do not interpret improved diagnostics as installation success or security approval.
+
 ## 2026-12-01 — Diffusers disposable offline-install validation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 The separate validation command backend/scripts/validate_diffusers_offline_install.py validates the exact builder archive in a disposable CPython 3.14 virtual environment. It is intentionally distinct from the production managed installer: it does not use the managed Runtime root, publish a Registry record, write an active pointer, or activate a Runtime.
