@@ -1,3 +1,12 @@
+## 2026-12-01 — ADR-080 CU-E live startup recovery snapshot isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Hardened both live-state copy boundaries in startup recovery: generic interrupted-Request failure transition and durable Computer Use completion recovery. Per-candidate copy exceptions preserve the affected Request and allow independent recovery candidates to continue. Regression source added for both paths. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: `5a6e4569228c433d194b9699019bc4b4e2a5aa2b`.
+Regression commit: `01d827292599ef16cbc377544418055fe9b094eb`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E startup terminal reconciliation isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Hardened `RequestStateManager.reconcile_terminal_requests` against live Request identity drift and per-candidate deep-copy failures. Unreadable terminal candidates remain pending for the in-process cleanup retry sweep; independent candidates continue. Cross-store callbacks remain outside the Request lock. Regression authored; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
