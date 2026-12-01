@@ -1,0 +1,169 @@
+"""Fail-closed macOS Seatbelt boundary for offline Diffusers package execution.
+
+This runner is deliberately separate from the general Runtime subprocess runner.
+It is only suitable for the macOS offline bundle path and refuses to execute
+anything unless the OS sandbox preflight succeeds for the exact private staging
+directory. A sandbox startup failure is a hard installation blocker.
+"""
+from __future__ import annotations
+
+import os
+import signal
+import stat
+import subprocess
+import time
+from collections.abc import Callable
+from pathlib import Path
+
+
+class DiffusersOfflineIsolationError(RuntimeError):
+    """The required no-network package-execution boundary is unavailable."""
+
+
+_SANDBOX_EXEC = Path("/usr/bin/sandbox-exec")
+_TRUE = Path("/usr/bin/true")
+_MAX_TIMEOUT_SECONDS = 600
+
+
+def _validated_stage_root(value: str | os.PathLike[str]) -> Path:
+    stage = Path(value)
+    if not stage.is_absolute() or stage.is_symlink() or not stage.is_dir():
+        raise DiffusersOfflineIsolationError("diffusers_offline_isolation_stage_unsafe")
+    try:
+        resolved = stage.resolve(strict=True)
+        metadata = resolved.stat()
+    except (OSError, RuntimeError) as exc:
+        raise DiffusersOfflineIsolationError(
+            "diffusers_offline_isolation_stage_unsafe"
+        ) from exc
+    if not stat.S_ISDIR(metadata.st_mode) or metadata.st_mode & 0o077:
+        raise DiffusersOfflineIsolationError("diffusers_offline_isolation_stage_permissions")
+    return resolved
+
+
+def _profile(stage_root: Path) -> str:
+    """Return a deny-by-default Seatbelt profile with stage-only writes."""
+    escaped = str(stage_root).replace("\\", "\\\\").replace('"', '\\"')
+    return (
+        "(version 1)\n"
+        "(deny default)\n"
+        "(allow process*)\n"
+        "(allow file-read*)\n"
+        f'(allow file-write* (subpath "{escaped}") (literal "/dev/null"))\n'
+        "(allow sysctl-read)\n"
+        "(deny network*)\n"
+    )
+
+
+class DiffusersOfflineSandboxRunner:
+    """Run trusted bootstrap and untrusted wheel code under network-denying Seatbelt."""
+
+    @classmethod
+    def preflight(cls, stage_root: str | os.PathLike[str]) -> None:
+        stage = _validated_stage_root(stage_root)
+        if (
+            os.name != "posix"
+            or not _SANDBOX_EXEC.is_file()
+            or not os.access(_SANDBOX_EXEC, os.X_OK)
+            or not _TRUE.is_file()
+            or not os.access(_TRUE, os.X_OK)
+        ):
+            raise DiffusersOfflineIsolationError(
+                "diffusers_offline_isolation_unavailable"
+            )
+        try:
+            completed = subprocess.run(
+                [str(_SANDBOX_EXEC), "-p", _profile(stage), str(_TRUE)],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                env={"PATH": os.defpath, "HOME": str(stage), "TMPDIR": str(stage)},
+                shell=False,
+                check=False,
+                timeout=10,
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise DiffusersOfflineIsolationError(
+                "diffusers_offline_isolation_preflight_failed"
+            ) from exc
+        if completed.returncode != 0:
+            raise DiffusersOfflineIsolationError(
+                "diffusers_offline_isolation_preflight_failed"
+            )
+
+    @classmethod
+    def run(
+        cls,
+        command: list[str],
+        *,
+        stage_root: str | os.PathLike[str],
+        env: dict[str, str],
+        timeout_seconds: int,
+        cancelled: Callable[[], bool] | None = None,
+    ) -> None:
+        if (
+            not isinstance(command, list)
+            or not command
+            or any(not isinstance(item, str) or not item for item in command)
+            or not isinstance(env, dict)
+            or any(not isinstance(key, str) or not isinstance(value, str) for key, value in env.items())
+            or isinstance(timeout_seconds, bool)
+            or not isinstance(timeout_seconds, int)
+            or not 1 <= timeout_seconds <= _MAX_TIMEOUT_SECONDS
+        ):
+            raise DiffusersOfflineIsolationError("diffusers_offline_isolation_command_invalid")
+        stage = _validated_stage_root(stage_root)
+        cls.preflight(stage)
+        try:
+            process = subprocess.Popen(
+                [str(_SANDBOX_EXEC), "-p", _profile(stage), *command],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                env=env,
+                shell=False,
+                start_new_session=True,
+            )
+        except OSError as exc:
+            raise DiffusersOfflineIsolationError(
+                "diffusers_offline_isolation_process_start_failed"
+            ) from exc
+
+        deadline = time.monotonic() + timeout_seconds
+        while process.poll() is None:
+            if cancelled is not None:
+                try:
+                    should_cancel = cancelled() is True
+                except Exception as exc:
+                    cls._kill_process(process)
+                    raise DiffusersOfflineIsolationError(
+                        "diffusers_offline_isolation_cancellation_check_failed"
+                    ) from exc
+                if should_cancel:
+                    cls._kill_process(process)
+                    raise DiffusersOfflineIsolationError(
+                        "diffusers_offline_isolation_cancelled"
+                    )
+            if time.monotonic() >= deadline:
+                cls._kill_process(process)
+                raise DiffusersOfflineIsolationError(
+                    "diffusers_offline_isolation_command_timeout"
+                )
+            time.sleep(0.1)
+        if process.returncode != 0:
+            raise DiffusersOfflineIsolationError(
+                "diffusers_offline_isolation_command_failed"
+            )
+
+    @staticmethod
+    def _kill_process(process: subprocess.Popen) -> None:
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        except OSError:
+            try:
+                process.kill()
+            except ProcessLookupError:
+                pass
+        process.wait()
