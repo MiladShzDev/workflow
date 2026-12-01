@@ -144,6 +144,9 @@ class WebViewBridgeService {
         ).hasMatch(normalized) ||
         RegExp(
           r'(بساز|ایجاد\s*کن|تولید\s*کن|طراحی\s*کن|بکش)[\s\S]{0,100}(تصویر|عکس|نقاشی|طرح)',
+        ).hasMatch(normalized) ||
+        RegExp(
+          r'(تصویر|عکس|نقاشی|طرح)[\s\S]{0,100}(بساز|ایجاد\s*کن|تولید\s*کن|طراحی\s*کن|بکش)',
         ).hasMatch(normalized);
   }
 
