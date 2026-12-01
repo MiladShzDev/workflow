@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E refused feedback-claim cleanup identity fence
+
+The final known pre-registration Worker-refusal cleanup boundary now requires exact built-in Request ID, Operation ID and feedback digest strings, and validates stored Request/claim field types before equality. Invalid values fail closed without mutation or persistence. Regression source is committed; validation was NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source: `5ec77784da0786d142c0315a00d29193f07c3845`; regression: `3cc72a7bde561e1535a906f1f9e823a070f63e12`.
+
+---
+
 ## 2026-12-01 — Diffusers Batch 3 offline Consent integration (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING; INSTALLATION BLOCKED)
 
 The existing Managed Offline Runtime Installer is now connected to the candidate-bound Runtime Consent lifecycle through a source-specific offline bundle identity. A selected archive is copied into private app-state storage at a digest-addressed path, then verified against the caller-supplied detached SHA-256 and the strict archive/manifest/lock/wheel contract. Consent binds the exact bundle fingerprint, archive SHA-256, archive size, CPython 3.14 identity, target and deterministic candidate fingerprint; it does not reuse PyPI candidate semantics.
