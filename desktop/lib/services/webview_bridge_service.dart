@@ -204,7 +204,9 @@ class WebViewBridgeService {
           typeof image.decode === 'function' ? image.decode().catch(() => null) : null
         ));
         images = candidates.filter((image) => {
-          if (!image.complete || image.naturalWidth < 128 || image.naturalHeight < 128) return false;
+          if (!image.complete || image.naturalWidth < 128 || image.naturalHeight < 128 ||
+              image.naturalWidth > 8192 || image.naturalHeight > 8192 ||
+              image.naturalWidth * image.naturalHeight > 4194304) return false;
           if (image.closest('button,[role="button"],[aria-hidden="true"]')) return false;
           const rect = image.getBoundingClientRect();
           const style = getComputedStyle(image);
@@ -228,14 +230,33 @@ class WebViewBridgeService {
         const source = image.currentSrc || image.src;
         if (typeof source !== 'string' || !source) throw new Error('image_source_missing');
         const response = await fetch(source, {credentials:'include', cache:'no-store'});
-        if (!response.ok) throw new Error('image_fetch_failed');
-        const buffer = await response.arrayBuffer();
-        if (buffer.byteLength < 1 || buffer.byteLength > 4 * 1024 * 1024) {
-          throw new Error('image_size_rejected');
+        if (!response.ok || !response.body || !response.body.getReader) {
+          throw new Error('image_fetch_failed');
         }
-        aggregateBytes += buffer.byteLength;
-        if (aggregateBytes > 16 * 1024 * 1024) throw new Error('aggregate_size_rejected');
-        const bytes = new Uint8Array(buffer);
+        const declaredLength = Number(response.headers.get('content-length') || 0);
+        if (declaredLength > 4 * 1024 * 1024) throw new Error('image_size_rejected');
+        const reader = response.body.getReader();
+        const chunks = [];
+        let byteLength = 0;
+        while (true) {
+          const part = await reader.read();
+          if (part.done) break;
+          byteLength += part.value.byteLength;
+          if (byteLength > 4 * 1024 * 1024 ||
+              aggregateBytes + byteLength > 16 * 1024 * 1024) {
+            await reader.cancel();
+            throw new Error('image_size_rejected');
+          }
+          chunks.push(part.value);
+        }
+        if (byteLength < 1) throw new Error('empty_image_payload');
+        aggregateBytes += byteLength;
+        const bytes = new Uint8Array(byteLength);
+        let writeOffset = 0;
+        for (const chunk of chunks) {
+          bytes.set(chunk, writeOffset);
+          writeOffset += chunk.byteLength;
+        }
         let mediaType = '';
         if (bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 &&
             bytes[2] === 0x4e && bytes[3] === 0x47 && bytes[4] === 0x0d &&
