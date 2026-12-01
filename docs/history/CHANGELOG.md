@@ -5343,3 +5343,13 @@ Hardened the already-rejected Operation retry evidence boundary: exact built-in 
 ## 2026-12-01 — ADR-080 CU-E complete feedback-candidate validation
 
 Unified live feedback resume and startup recovery on one complete-ledger selector. Every feedback candidate is validated before selection, so malformed older OperationVerified/Reconciled/ApprovalDecided evidence cannot be masked by a newer valid event. Added regressions for malformed earlier candidates, equality-raising fields and mismatched caller Request identity in the approval retry path. The retry helper now also requires both stored Request and Session identities to match the caller Request ID. Validation was not run by explicit user instruction; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E feedback source snapshot and reconciliation hardening
+
+- Require exact built-in Session/Operation snapshots and bounded canonical JSON source trees before constructing verified Operation or approval-rejection feedback.
+- Require exact built-in Session snapshots and exact Operation identity/status/digest arguments during feedback replay validation.
+- Validate Request/Operation/fresh Session snapshots and the complete prior Session event ledger before cross-store terminal Operation reconciliation accepts OperationVerified/Reconciled proof.
+- Add regression source for custom source mappings/containers, untrusted identity subclasses and malformed/equality-raising reconciliation events.
+
+Tests and static validation were NOT RUN by explicit user instruction; CU-E remains PARTIAL.
