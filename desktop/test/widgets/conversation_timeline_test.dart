@@ -346,6 +346,53 @@ void main() {
     },
   );
 
+  testWidgets('renders every generated image marker in the same assistant turn', (tester) async {
+    const firstAssetId = 'ast_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+    const secondAssetId = 'ast_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+    final imageBytes = base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADUlEQVR4nGP4z8AAAAMBAQDJ/pLvAAAAAElFTkSuQmCC',
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            conversationId: 'conversation-1',
+            messages: [
+              {
+                'role': 'assistant',
+                'content': 'Here are the images.\\n\\n'
+                    '[MYAGENT_IMAGE_ASSET:$firstAssetId]\\n'
+                    '[MYAGENT_IMAGE_ASSET:$secondAssetId]',
+                'request_id': 'request-1',
+                'image_bytes': imageBytes,
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(
+        const ValueKey<String>(
+          'conversation-generated-image-card-$firstAssetId',
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(
+        const ValueKey<String>(
+          'conversation-generated-image-card-$secondAssetId',
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byType(Image), findsNWidgets(2));
+    expect(find.textContaining('MYAGENT_IMAGE_ASSET'), findsNothing);
+  });
+
   testWidgets('aligns the image generation loader to RTL conversations', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
