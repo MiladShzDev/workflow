@@ -578,18 +578,21 @@ class TaskRunner:
             raise
         if not submitted:
             if session_guard_rejection_status is not None:
-                terminalized = self.request_manager.set_response(
-                    request_id,
-                    {
-                        "success": False,
-                        "status": "failed",
-                        "reason": "computer_use_feedback_session_admission_rejected",
-                    },
+                latest = self.request_manager.get(request_id)
+                latest_response = (
+                    latest.get("response") if isinstance(latest, dict) else None
+                )
+                terminalized = (
+                    isinstance(latest, dict)
+                    and latest.get("status") == "failed"
+                    and isinstance(latest_response, dict)
+                    and latest_response.get("reason")
+                    == "computer_use_feedback_session_admission_rejected"
                 )
                 return {
                     "success": False,
                     "status": session_guard_rejection_status,
-                    "request_terminalized": terminalized is True,
+                    "request_terminalized": terminalized,
                 }
             self.request_manager.clear_computer_use_feedback_preparation(
                 request_id, operation_id=operation_id,
