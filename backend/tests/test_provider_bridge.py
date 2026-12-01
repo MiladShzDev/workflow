@@ -37,10 +37,15 @@ create file test.txt
 content:
 hello world
 """.strip()
-        if interaction_kind in {"chat", "question"}:
+        if "MYAGENT_RESPONSE_BEGIN_" in prompt:
             begin, end = ProviderBridge._response_markers(request_id)
             response_text = f"{begin}\n{response_text}\n{end}"
-            return {"success": True, "response": response_text}
+            return {
+                "success": True,
+                "provider": self.name,
+                "request_id": request_id,
+                "response": response_text,
+            }
         return {"result": response_text}
 
 
@@ -217,14 +222,14 @@ class ProviderBridgeTests(unittest.TestCase):
         bridge = ProviderBridge()
 
         result = asyncio.run(
-            bridge.respond("mock", "answer this question", "request-chat", interaction_kind="chat")
+            bridge.respond("mock", "answer this question", "request-chat")
         )
 
         self.assertTrue(result["success"])
         self.assertEqual(result["result"], "create file test.txt\n\ncontent:\nhello world")
         self.assertEqual(result["actions"], [])
-        self.assertEqual(result["interaction_kind"], "chat")
-        self.assertEqual(provider.last_interaction_kind, "chat")
+        self.assertNotIn("interaction_kind", result)
+        self.assertEqual(provider.last_interaction_kind, "execution")
         self.assertIn("<USER_REQUEST>", provider.last_prompt)
         self.assertIn("answer this question", provider.last_prompt)
         self.assertIn("Return only the content the user asked for", provider.last_prompt)
@@ -276,7 +281,7 @@ class ProviderBridgeTests(unittest.TestCase):
         init_registry(MockManager(provider))
         result = asyncio.run(
             ProviderBridge().respond(
-                "mock", "answer this question", "request-unframed", interaction_kind="chat"
+                "mock", "answer this question", "request-unframed"
             )
         )
         self.assertFalse(result["success"])
@@ -297,7 +302,7 @@ class ProviderBridgeTests(unittest.TestCase):
         init_registry(MockManager(CorrelatedUnframedProvider()))
         result = asyncio.run(
             ProviderBridge().respond(
-                "mock", "answer this question", "request-correlated-unframed", interaction_kind="chat"
+                "mock", "answer this question", "request-correlated-unframed"
             )
         )
         self.assertTrue(result["success"])
@@ -318,26 +323,18 @@ class ProviderBridgeTests(unittest.TestCase):
         init_registry(MockManager(MismatchedUnframedProvider()))
         result = asyncio.run(
             ProviderBridge().respond(
-                "mock", "answer this question", "request-correlation-mismatch", interaction_kind="chat"
+                "mock", "answer this question", "request-correlation-mismatch"
             )
         )
         self.assertFalse(result["success"])
         self.assertEqual(result["reason"], "provider_response_markers_missing")
         self.assertEqual(result["result"], "")
 
-    def test_response_only_path_rejects_execution_kind(self):
-        provider = MockProvider()
-        init_registry(MockManager(provider))
-        bridge = ProviderBridge()
+    def test_response_only_api_has_no_conversation_classification_parameter(self):
+        import inspect
 
-        result = asyncio.run(
-            bridge.respond("mock", "answer this question", "request-invalid-kind", interaction_kind="execution")
-        )
-
-        self.assertFalse(result["success"])
-        self.assertEqual(result["actions"], [])
-        self.assertEqual(result["reason"], "ProviderBridge.respond only accepts chat or question")
-        self.assertIsNone(provider.last_interaction_kind)
+        parameters = inspect.signature(ProviderBridge.respond).parameters
+        self.assertEqual(tuple(parameters), ("self", "provider_name", "prompt", "request_id"))
 
     def test_response_only_path_rejects_empty_text(self):
         class EmptyProvider(MockProvider):
@@ -350,7 +347,7 @@ class ProviderBridgeTests(unittest.TestCase):
         bridge = ProviderBridge()
 
         result = asyncio.run(
-            bridge.respond("mock", "answer this question", "request-empty-chat", interaction_kind="question")
+            bridge.respond("mock", "answer this question", "request-empty-chat")
         )
 
         self.assertFalse(result["success"])
