@@ -1,3 +1,14 @@
+## 2026-12-01 — Provider strict-format execution regression fixture correction
+
+- Corrected the ProviderBridge execution mock so an explicit Python-source request receives valid Python source instead of the fixture's unrelated file-operation text.
+- Added an execution-path regression proving malformed Python output fails closed with `provider_output_contract_violation`.
+- Synchronized Ruff-reported import formatting in ProviderBridge and the output-contract module.
+- This is a test-fixture and formatting correction; the production strict-format acceptance policy is unchanged.
+- Commits: test regression `c0aaf981b5bcb7c486f1ce8534ffce8d25ad6e40`, ProviderBridge import formatting `ae88fab166cd96d509b16d2f5d8677311e7f8307`, output-contract import formatting `1e88b65a78088b985eff41af39cadd7baf93db63`.
+- Retest after this correction is pending; no new PASS is claimed.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E exact-digest feedback-claim refusal cleanup
 
 A refused pre-queued Worker submission may release only the exact durable feedback claim whose Operation ID and feedback digest were submitted. A stale refusal carrying the same Operation ID but a different digest can no longer clear a newer claim. RequestStateManager validates the supplied SHA-256 digest and compares it under the admission lock; TaskRunner passes the digest from the validated feedback projection. Regression source verifies that a mismatched digest preserves the queued claim and the exact digest clears it after a known refusal.
