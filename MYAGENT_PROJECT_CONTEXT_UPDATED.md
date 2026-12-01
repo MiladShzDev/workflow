@@ -4421,3 +4421,8 @@ Recorded developer-local focused validation for the read-only transferred-bundle
 Added a dedicated fail-closed macOS Seatbelt runner and focused tests. The runner uses a deny-by-default profile, denies network access, limits writes to private staging, restricts reads to system and selected Python runtime roots, and requires a successful sandboxed `/usr/bin/true` preflight before package-controlled commands. It is not yet wired into `RuntimeManifestV2Installer`; no offline install or Registry publication is enabled. Local validation is pending and the known target-host sandbox SIGABRT remains a blocker.
 
 ---
+
+
+## CPC-001 Batch 4 focused Flutter validation — 2026-12-01
+
+The developer-reported command `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart` completed successfully with `00:01 +54: All tests passed!`. The result covers only the two named focused test files after the nullable metadata fix. It does not prove provider-specific live DOM selectors, real image extraction, full Desktop/Backend integration, or live WebView E2E. Those remain deferred until all CPC batches are implemented and integrated acceptance is run. See `docs/history/VALIDATION_LOG.md`.
