@@ -4346,3 +4346,7 @@ Request startup recovery now isolates RequestStore persistence failures per cand
 Source commit: ba172a672e94eaa42a502cd7c862413a1d31275d.
 Regression commits: f7ff7548648aff0b1137ad2260216ef21c637260, 44d3df65c69baf15dd77eda369a6d326e3238c18. Three cases cover pre-replace save failure, post-replace confirmation, and uncertain completion persistence without failure downgrade.
 Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
+
+## 2026-12-01 — Diffusers Batch 3 archive verification slice (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a read-only verifier for transferred Diffusers release ZIPs. It validates the detached archive checksum, exact ZIP inventory, safe member paths/types, v1 manifest contract/fingerprint, lock bytes and wheel digests without extraction or package execution. It does not create a Managed Runtime, invoke pip, import packages, publish Registry state or activate a Runtime. Local pytest/Ruff/compileall/diff-check remain pending; no PASS or installability claim is made. The existing macOS process-isolation blocker remains unresolved. See `docs/protocols/DIFFUSERS_OFFLINE_RELEASE_BUNDLE_CONTRACT.md` and `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
