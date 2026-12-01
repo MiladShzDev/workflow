@@ -1042,3 +1042,15 @@ Protocol/ADR documentation commits: `399414730406dbd20ebc70945b39cbb9e8701e57`, 
 Validation: NOT RUN in the developer-local environment. The user-reported prior focused Flutter run (`webview_bridge_service_test.dart` and `chat_image_asset_service_test.dart`) passed 55 tests before this change and does not validate this new gate. Re-run those focused tests after syncing `main`; Backend API tests and live WebView E2E remain pending. No Batch 4 or live E2E PASS is claimed.
 
 **Source/test commits:** isolation runner `35508307cd50e4b6974a4c8476bf2b2481efb719`; sandbox tests `15d19cd22f2745e8119ed810dbdaae639264c23a`; managed installer entry point `fd7d9f6b9ca249a4c761de122cf6fe73491644b2`; installer fail-closed/publication regressions `67f8966a2796e956d483a6cc40ea9788c873616b`, `01118c2b86ae6cd9125734a79c3ec49060ed4652`, `c0ac3ec7a5df709e7dd8026ff35f2963dfc1723b`; Registry provenance `e3cf0a08afd33aa75ea899b9589c0934f65ab850`; Registry regressions `05cfc03db85280ab34e99a67b02972bb972002a1`. Hardening follow-ups: `79dc3c4c1eff3ea851a64b80723c3a6ac90d744f`, `34f51e4c49c32a7dd65a3ca2ec60e21e84f178e0`, `b78eab6c88a2d739adedc4a64fab6a4e374a383e`, `74c6c5adcc0c4620a2436e7f3bb7dd4d88120d96`, `4dfe42d881b70712b2467b2bb86fab59768af5a9`, `170ada89c13c31ded6dbd5dd54d0ba7f466723e6`.
+
+## 2026-12-01 — CPC-001 Batch 4 all-provider WebView origin isolation (LOCAL VALIDATION PENDING)
+
+Desktop now resolves a fixed canonical hostname for each of the five cloud WebView Providers and validates the active page origin before mutating the composer or injecting a prompt. Exact hosts and true subdomains are accepted; cross-Provider origins, lookalike suffixes and non-target providers are rejected. A rejected page returns the stable reason `provider_host_mismatch`. This applies to ordinary execution and explicit planning for all five Providers, independently of the four-provider image-generation allowlist.
+
+Source commit: `4085cecae5e85e3d3b9f45655c4ffc9330b820d4`.
+Regression commit: `33bef7113b8de6234632f3c2ef3adc76d343a209`.
+Protocol commit: `7ff172e252787088d6c115854db98554e1b61c81`.
+ADR-127 note: `9a9f5492c51031f76891d6ce9ec336c2938cecca`.
+
+Validation: NOT RUN locally after these changes. The previously reported 55 focused Flutter tests predate this origin guard and its new host matrix. Re-run the focused Flutter tests after syncing `main`; live Provider UI compatibility remains deferred until all CPC batches are implemented. Batch 4 remains PARTIAL.
+
