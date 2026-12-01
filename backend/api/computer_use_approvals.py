@@ -222,6 +222,11 @@ def _has_durable_approval_rejection_event(
         or not session["session_id"].strip()
     ):
         return False
+    if (
+        request_state["request_id"] != request_id
+        or session["request_id"] != request_id
+    ):
+        return False
 
     assert_request_session_binding(request_state, session)
     events = session_store.list_events(session["session_id"])
