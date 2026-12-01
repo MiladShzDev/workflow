@@ -6026,3 +6026,19 @@ Regression source adds negative cases for empty, Coding-only and Research-only c
 
 Source commit: `5ec77784da0786d142c0315a00d29193f07c3845`.
 Regression commit: `3cc72a7bde561e1535a906f1f9e823a070f63e12`.
+
+
+## ADR-080 amendment — exact identity at standalone feedback-claim preparation (2026-12-01)
+
+**Decision:** The compatibility helper `RequestStateManager.prepare_computer_use_feedback` MUST accept exact built-in string Request ID, Operation ID and feedback digest inputs. Its stored Request must be a built-in dictionary; stored Request ID and lifecycle status must be exact built-in strings before equality; optional Operation-scope and existing feedback Operation IDs must be `None` or exact built-in strings before comparison. Invalid representations fail closed without mutation or persistence.
+
+**Context:** The canonical atomic scope-release/feedback-claim transition already enforces exact identity, but the retained standalone preparation helper remained a weaker alternate mutation boundary.
+
+**Rationale:** Every callable feedback-claim mutation primitive must preserve deterministic identity semantics, even when it is not used by the production TaskRunner path.
+
+**Consequences:** The helper rejects string subclasses and arbitrary stored identity values before comparison. It remains compatibility-only: production CU-E MUST continue to use `release_operation_scope_and_prepare_computer_use_feedback` so scope release and claim persistence share one durable Request write.
+
+**Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `b8f1d643bafb81b9c70a97e2add0ea058e9099d4`.
+Regression commit: `1b09016f6eed4abeb97445d98ed611fd9a235139`.
