@@ -1,0 +1,151 @@
+"""Request-bound ingestion of user-requested cloud WebView image outputs.
+
+This is a narrow inward-only exception for the five bundled WebView Providers.
+Provider URLs and raw media never enter the conversation transcript.
+"""
+from __future__ import annotations
+
+import base64
+import binascii
+import re
+from typing import Any
+
+from agent.inference.chat_asset_manager import ChatAssetError, ChatAssetManager
+from agent.inference.image_input import MAX_IMAGE_BYTES
+
+PROVIDER_PROFILE_IDS = {
+    "chatgpt": "chatgpt_web",
+    "claude": "claude_web",
+    "gemini": "gemini_web",
+    "copilot": "copilot_web",
+    "perplexity": "perplexity_web",
+}
+MAX_PROVIDER_IMAGES = 4
+MAX_PROVIDER_IMAGE_BYTES = 16 * 1024 * 1024
+_MAX_BASE64_LENGTH = ((MAX_IMAGE_BYTES + 2) // 3) * 4
+_IMAGE_REQUEST = re.compile(
+    r"(?:\\b(?:generate|create|draw|make|design|paint|illustrate)\\b"
+    r"[\\s\\S]{0,120}\\b(?:image|picture|illustration|artwork|graphic|wallpaper)\\b)"
+    r"|(?:\\b(?:image|picture|illustration|artwork|graphic|wallpaper)\\b"
+    r"[\\s\\S]{0,80}\\b(?:generate|create|draw|make|design|paint|illustrate)\\b)"
+    r"|(?:(?:بساز|ایجاد\\s*کن|تولید\\s*کن|طراحی\\s*کن|بکش)"
+    r"[\\s\\S]{0,100}(?:تصویر|عکس|نقاشی|طرح))",
+    re.IGNORECASE,
+)
+
+
+def is_explicit_image_generation_request(prompt: Any) -> bool:
+    return isinstance(prompt, str) and bool(_IMAGE_REQUEST.search(prompt.strip()))
+
+
+def _asset_manager() -> ChatAssetManager:
+    """Return the one process-owned manager shared with the authenticated API."""
+    from core.agent_container import container
+
+    manager = getattr(container, "chat_asset_manager", None)
+    if isinstance(manager, ChatAssetManager):
+        return manager
+
+    from agent.inference.managed_storage import ManagedInferenceStorage
+
+    storage = ManagedInferenceStorage.from_environment()
+    manager = ChatAssetManager(storage.app_state_root)
+    container.chat_asset_manager = manager
+    return manager
+
+
+def ingest_provider_generated_media(
+    *,
+    provider_id: str,
+    request_id: str,
+    raw_result: Any,
+    request_manager: Any,
+    asset_manager: ChatAssetManager | None = None,
+) -> dict[str, Any]:
+    """Validate and publish generated media as transient assets for one live Request.
+
+    Return shape: attempted, asset_ids, reason. Reasons are bounded internal codes.
+    """
+    if not isinstance(raw_result, dict) or "generated_media" not in raw_result:
+        return {"attempted": False, "asset_ids": []}
+
+    media = raw_result.get("generated_media")
+    state = request_manager.get(request_id) if request_manager is not None else None
+    expected_profile = PROVIDER_PROFILE_IDS.get(provider_id)
+    if (
+        expected_profile is None
+        or raw_result.get("provider") != provider_id
+        or raw_result.get("request_id") != request_id
+        or not isinstance(state, dict)
+        or state.get("request_id") != request_id
+        or state.get("provider") != provider_id
+        or state.get("status") != "running"
+        or state.get("computer_use_enabled") is True
+        or not isinstance(state.get("conversation_id"), str)
+        or not state["conversation_id"].strip()
+        or not is_explicit_image_generation_request(state.get("prompt"))
+    ):
+        return {"attempted": True, "asset_ids": [], "reason": "request_binding_rejected"}
+
+    generation = raw_result.get("capture_generation")
+    if (
+        isinstance(generation, bool)
+        or not isinstance(generation, int)
+        or generation < 1
+        or not isinstance(media, list)
+        or not 1 <= len(media) <= MAX_PROVIDER_IMAGES
+    ):
+        return {"attempted": True, "asset_ids": [], "reason": "capture_envelope_invalid"}
+
+    decoded_images: list[tuple[bytes, str]] = []
+    aggregate_bytes = 0
+    try:
+        for item in media:
+            if not isinstance(item, dict) or set(item) != {"media_type", "image_base64"}:
+                raise ValueError("invalid_media_entry")
+            media_type = item.get("media_type")
+            encoded = item.get("image_base64")
+            if (
+                media_type not in {"image/jpeg", "image/png", "image/webp"}
+                or not isinstance(encoded, str)
+                or not 1 <= len(encoded) <= _MAX_BASE64_LENGTH
+            ):
+                raise ValueError("invalid_media_metadata")
+            image = base64.b64decode(encoded, validate=True)
+            if not 1 <= len(image) <= MAX_IMAGE_BYTES:
+                raise ValueError("image_size_out_of_bounds")
+            aggregate_bytes += len(image)
+            if aggregate_bytes > MAX_PROVIDER_IMAGE_BYTES:
+                raise ValueError("aggregate_image_size_out_of_bounds")
+            decoded_images.append((image, media_type))
+    except (binascii.Error, ValueError, TypeError):
+        return {"attempted": True, "asset_ids": [], "reason": "media_validation_rejected"}
+
+    manager = asset_manager
+    created_ids: list[str] = []
+    conversation_id = state["conversation_id"]
+    try:
+        manager = manager or _asset_manager()
+        for image, media_type in decoded_images:
+            metadata = manager.create_transient(
+                image,
+                media_type,
+                purpose="generated",
+                request_id=request_id,
+                conversation_id=conversation_id,
+            )
+            created_ids.append(metadata["asset_id"])
+    except (ChatAssetError, OSError, RuntimeError, ValueError):
+        if manager is not None and created_ids:
+            manager.clear_request(
+                request_id,
+                conversation_id,
+                purpose="generated",
+            )
+        return {"attempted": True, "asset_ids": [], "reason": "asset_ingress_rejected"}
+
+    return {
+        "attempted": True,
+        "asset_ids": created_ids,
+        "capture_generation": generation,
+    }
