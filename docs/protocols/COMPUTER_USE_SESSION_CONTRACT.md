@@ -1,3 +1,9 @@
+### CU-E clarification — exact identity at feedback-resume entry (2026-12-01)
+
+`TaskRunner.resume_computer_use_feedback` MUST reject Request ID and Operation ID values unless `type(value) is str`; subclasses are not accepted. Before comparing the initial stored Request ID with the caller identity, the snapshot's Request ID and lifecycle status MUST be exact built-in strings, and its optional `computer_use_operation_id` MUST be `None` or an exact built-in string. Invalid input returns the existing invalid-identity result; malformed stored identity returns `request_not_resumable`. These checks MUST occur before Session lookup, event-ledger reads, claim mutation, Worker registration or Provider continuation. Custom equality must never be invoked for untrusted identity values.
+
+Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
 
 
 ### CU-E clarification — exact built-in identity for durable feedback claims and Worker admission (2026-12-01)
