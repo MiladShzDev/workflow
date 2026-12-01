@@ -9,33 +9,35 @@ void main() {
   test(
     'send rejects retired modes for cloud providers before controller lookup',
     () async {
-    for (final kind in ['semantic_admission', 'chat', 'question']) {
-      final requestId = 'cloud-retired-$kind';
-      final result = await WebViewBridgeService.send(
-        'chatgpt_web',
-        'prompt',
-        requestId,
-        interactionKind: kind,
-      );
-      expect(result['success'], isFalse);
-      expect(result['reason'], 'unsupported_interaction_kind');
-      expect(WebViewBridgeService.isActive(requestId), isFalse);
-    }
-  });
+      for (final kind in ['semantic_admission', 'chat', 'question']) {
+        final requestId = 'cloud-retired-$kind';
+        final result = await WebViewBridgeService.send(
+          'chatgpt_web',
+          'prompt',
+          requestId,
+          interactionKind: kind,
+        );
+        expect(result['success'], isFalse);
+        expect(result['reason'], 'unsupported_interaction_kind');
+        expect(WebViewBridgeService.isActive(requestId), isFalse);
+      }
+    },
+  );
 
   test(
     'non-target WebView providers retain legacy interaction compatibility',
     () async {
-    for (final kind in ['semantic_admission', 'chat', 'question']) {
-      final result = await WebViewBridgeService.send(
-        'mistral-le-chat',
-        'prompt',
-        'non-target-$kind',
-        interactionKind: kind,
-      );
-      expect(result['reason'], 'controller_not_found');
-    }
-  });
+      for (final kind in ['semantic_admission', 'chat', 'question']) {
+        final result = await WebViewBridgeService.send(
+          'mistral-le-chat',
+          'prompt',
+          'non-target-$kind',
+          interactionKind: kind,
+        );
+        expect(result['reason'], 'controller_not_found');
+      }
+    },
+  );
 
   test('generated media extraction is limited to the five approved WebView providers', () {
     for (final provider in const [
