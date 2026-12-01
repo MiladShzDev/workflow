@@ -369,3 +369,9 @@ The durable Consent identity binds bundle fingerprint, archive SHA-256/size, tar
 After approval, the provider invokes the existing RuntimeManifestV2Installer.install_diffusers_offline_bundle method. The API validates the resulting inactive Registry record against the exact bundle provenance. Installation remains deny-network Seatbelt-only; no fallback is permitted. The review reports approval_ready=false and installable=false; approve is rejected until wheel security review and execution-isolation gates are satisfied. Integrity-only verification does not imply publisher identity, signature or security approval.
 
 Local validation of the Consent/store/API changes is pending. The target-host Seatbelt preflight remains blocked with SIGABRT, so real installation and Runtime publication are not accepted. Desktop bundle selection remains Batch 4.
+
+### Diffusers offline installer — sandbox executable boundary
+
+The offline Seatbelt runner accepts only an absolute executable path resolving to the exact host `sys.executable` used for venv creation, or a regular executable whose lexical and resolved paths remain inside the private staging root. Staging interpreter symlinks, symlink escapes, relative/external executables and NUL-containing command arguments are rejected before preflight/process creation. The installer uses the host interpreter only for venv creation and the copied venv interpreter for pip and package probes. This is an application-level command allowlist layered on top of the OS deny-default/network-denying sandbox; it is not a substitute for a successful Seatbelt preflight.
+
+The executable-boundary source and regression tests are committed; local validation is pending.
