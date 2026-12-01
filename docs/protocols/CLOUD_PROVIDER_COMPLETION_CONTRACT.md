@@ -133,3 +133,6 @@ Pending: consolidate evidence, close documentation drift, and run the required c
 
 
 Batch 4 source-level follow-up: `desktop/test/services/webview_bridge_service_test.dart` now includes a matrix over all five cloud WebView Providers and their short/canonical IDs. It asserts that ordinary `execution` and explicit `planning` are admitted, retired/unknown interaction kinds are rejected, and request-capture correlation accepts only the exact request ID. This is a pure contract regression test; it does not simulate a live Provider page or replace live WebView E2E. The newly added test has not yet been run locally.
+
+
+The byte-transfer stage now repeats the same provenance gate for every Base64 chunk: exact Request ID and capture generation, complete capture status, same probe object, same assistant node, connected node, stable completion state, hidden Stop and enabled Send. A final provenance check runs after all chunks and before capture buffers are consumed. This closes the gap between one-time metadata validation and multi-call WebView chunk reads.
