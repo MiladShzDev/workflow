@@ -63,3 +63,6 @@ Outstanding gates: provider-specific selector validation (the current DOM observ
 7. Existing local-only multimodal inference, Computer Use text-only isolation, explicit-save semantics and all ADR-083 non-goals remain unchanged.
 
 **Related contracts:** ADR-083, ADR-084, ADR-126; `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md`, `docs/backend/CHAT_ASSET_MANAGEMENT_CONTRACT.md`, `docs/desktop/DESKTOP_WEBVIEW_BRIDGE.md`.
+
+
+The Desktop chunk reader revalidates this provenance on every JavaScript chunk read, including complete capture state, exact Request/generation, probe-object identity, assistant-node identity/connectivity, stable completion, hidden Stop and enabled Send. A final proof is checked after the last chunk and before capture buffers are consumed. A capture that changes ownership mid-transfer is discarded.
