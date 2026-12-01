@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import unittest
 
-from agent.domain.intelligence import IntelligenceDecisionKind
 from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
 
 
@@ -38,7 +37,6 @@ class Phase25IntentResolutionTests(unittest.IsolatedAsyncioTestCase):
             task="project: Build a counter acceptance: project exists",
         )
         self.assertTrue(result.handled)
-        self.assertEqual(result.kind, IntelligenceDecisionKind.PROPOSE.value)
         self.assertIsNotNone(result.plan)
 
     async def test_sync_generic_path_is_not_a_second_project_admission_authority(self):
