@@ -1,3 +1,7 @@
+## 2026-12-01 — ADR-080 CU-E startup recovery Session ownership fence
+
+Startup feedback recovery now validates the immutable Request/Session binding immediately after `find_by_request` and before reading the Session event ledger. A mismatch or ordinary validator exception increments the per-Request rejected count, emits only Request ID and exception type, skips ledger access and resume, and allows the scan to continue. Central resume still performs its own independent proof validation. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL.
+
 ## 2026-12-01 — ADR-080 CU-E terminal Session guard adapter-failure hardening
 
 TaskRunner's Request-locked terminalization guard now normalizes every ordinary SessionStore.get exception to a false guard result and metadata-only diagnostics. Deadline, Session-expiry and iteration-budget cleanup therefore remain fail-closed when an adapter-specific exception occurs; Request scope release and terminal response persistence are rejected unless the exact live Session is revalidated. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL.
