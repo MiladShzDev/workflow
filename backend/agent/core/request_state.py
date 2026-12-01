@@ -197,10 +197,39 @@ class RequestStateManager:
         """Recover durable Task completions before failing interrupted Requests."""
         recovered = 0
         with self._computer_use_admission_lock:
-            candidates = [
-                (request_id, deepcopy(state))
-                for request_id, state in self.requests.items()
-            ]
+            candidates = []
+            for request_id, state in self.requests.items():
+                safe_request_id = (
+                    request_id
+                    if isinstance(request_id, str)
+                    and request_id.strip()
+                    and len(request_id) <= 256
+                    and all(ord(character) >= 32 for character in request_id)
+                    else "invalid"
+                )
+                if not isinstance(state, dict):
+                    self._logger.error(
+                        "REQUEST_RECOVERY_INVALID_STATE request_id=%s state_type=%s",
+                        safe_request_id,
+                        type(state).__name__,
+                    )
+                    continue
+                try:
+                    snapshot = deepcopy(state)
+                except Exception as exc:  # noqa: BLE001 - isolate malformed recovery candidates.
+                    self._logger.error(
+                        "REQUEST_RECOVERY_SNAPSHOT_COPY_FAILED request_id=%s error_type=%s",
+                        safe_request_id,
+                        type(exc).__name__,
+                    )
+                    continue
+                if snapshot.get("request_id") != request_id:
+                    self._logger.error(
+                        "REQUEST_RECOVERY_IDENTITY_MISMATCH request_id=%s",
+                        safe_request_id,
+                    )
+                    continue
+                candidates.append((request_id, snapshot))
 
         for request_id, snapshot in candidates:
             current = snapshot.get("status")
@@ -246,7 +275,11 @@ class RequestStateManager:
                 # The initial snapshot is enumeration evidence only. Re-read the
                 # live Request and refuse to overwrite any transition made since it.
                 state = self.requests.get(request_id)
-                if not isinstance(state, dict) or state.get("status") != current:
+                if (
+                    not isinstance(state, dict)
+                    or state.get("request_id") != request_id
+                    or state.get("status") != current
+                ):
                     continue
                 live_task_admission = (
                     current == "created"
