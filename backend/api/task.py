@@ -6,14 +6,14 @@ from collections.abc import Mapping
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
 
-from core.agent_container import container
-from agent.task_runner import TaskRunner
-from api.conversations import store as conversation_store
-from agent.providers.models import ProviderType
 from agent.computer_use.session_domain import (
     build_provider_fingerprint,
     build_task_postcondition_manifest,
 )
+from agent.providers.models import ProviderType
+from agent.task_runner import TaskRunner
+from api.conversations import store as conversation_store
+from core.agent_container import container
 
 
 logger = logging.getLogger(__name__)
@@ -129,7 +129,7 @@ async def create_task(
             return {"success": False, "status": "invalid_request", "error_code": "invalid_conversation_id", "message": "conversation_id must be a non-empty string"}
         try:
             conversation = conversation_store.get(conversation_id)
-        except ValueError as exc:
+        except ValueError:
             return {"success": False, "status": "invalid_request", "error_code": "invalid_conversation_id", "message": "conversation_id is invalid"}
         if conversation is None:
             return {"success": False, "status": "not_found", "conversation_id": conversation_id}
@@ -137,8 +137,9 @@ async def create_task(
     provider_name = payload.get("provider_name")
     provider_names = payload.get("provider_names")
 
-    if provider_name is not None:
-        if not isinstance(provider_name, str) or not provider_name.strip():
+    if provider_name is not None and (
+        not isinstance(provider_name, str) or not provider_name.strip()
+    ):
             return {
                 "success": False,
                 "status": "invalid_request",
