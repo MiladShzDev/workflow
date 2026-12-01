@@ -5197,3 +5197,12 @@ Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
 - The regression verifies no sandbox or package-controlled process starts, an existing active offline-bundle Runtime remains unchanged, and owned staging is cleaned.
 - Source/test commit: `224e6440e2b0b933e6d907d4e4d693ba125d16ee`.
 - Local validation is pending; the previous 77-test result predates this test. The macOS Seatbelt preflight remains blocked (`SIGABRT`, `-6`); no real installation is claimed.
+
+
+## 2026-12-01 — CPC-001 Batch 4 focused validation evidence recorded
+
+- Recorded developer-reported local Flutter validation: the two focused Desktop test files passed **57 tests**.
+- Recorded developer-reported Backend validation: Provider output ingress and Chat asset API suites passed **28 tests** with one non-failing AnyIO/PytestRemovedIn10Warning; targeted Ruff and compileall passed.
+- This evidence follows the request-bound assistant-node and per-chunk image provenance hardening.
+- Live Provider DOM compatibility, real image-byte transfer into the same Chat conversation, all-five-provider live smoke and integrated WebView E2E remain unverified. Batch 4 remains PARTIAL; Batch 5 acceptance is still required.
+- No dependency upgrades, implementation changes, or claims of live E2E success are included in this documentation update.
