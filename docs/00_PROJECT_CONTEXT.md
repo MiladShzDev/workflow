@@ -1,3 +1,8 @@
+## 2026-12-01 — ADR-080 CU-E metadata-only feedback API diagnostics (SOURCE COMMITTED; VALIDATION NOT RUN)
+
+Both API wrappers around CU-E feedback dispatch now avoid traceback and exception-message logging, preserving the metadata-only Request/Operation/exception-type diagnostic boundary. Source commit: 03886aa44a11a64d02a4d6d98eec3bfe89d69cff. Tests/static validation NOT RUN by explicit request.
+---
+
 ## 2026-12-01 — ADR-080 CU-E preserve Request scope through feedback admission (SOURCE COMMITTED; VALIDATION NOT RUN)
 
 The approval-rejection API and terminal Operation verification paths no longer pre-release the Request Operation scope when a durable feedback continuation is eligible. The scope remains bound until TaskRunner performs the combined single-save scope-release and digest-bound feedback-claim transition. Non-resumable terminal cleanup retains its existing behavior. Source commits: 1cda45413de5bc94aaa3425db45d3eca1d8f13f3, d22bdbea5c802553b14145124d30bc4b4025395b. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
