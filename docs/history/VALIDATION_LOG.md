@@ -6,6 +6,8 @@
 
 **Validation:** NOT RUN locally after these changes. The developer-reported focused suite of 78 passed tests, 2 warnings and 15 subtests from the previous turn predates this Consent/store/API implementation and must not be applied to it. No pytest, Ruff, compileall or diff-check PASS is claimed for this change set. The known target-host Seatbelt preflight remains blocked with SIGABRT; no unsandboxed fallback, package execution or real installation is permitted.
 
+**Security gate:** The offline review reports approval_ready=false and installable=false. Approve is rejected with DIFFUSERS_OFFLINE_SECURITY_REVIEW_REQUIRED; no approval record is persisted and the provider independently blocks before consuming any legacy/manually persisted offline approval. Human wheel review/security approval and a working deny-network isolation preflight are still absent.
+
 **Status:** SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING; MANAGED INSTALLATION BLOCKED. Desktop bundle-selection flow remains Batch 4.
 ## 2026-12-01 — ADR-080 CU-E feedback-resume entry identity fence (NOT RUN)
 
