@@ -1,5 +1,5 @@
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock, Mock, patch
 
 from fastapi import FastAPI
@@ -7,12 +7,12 @@ from fastapi.testclient import TestClient
 
 from agent.actions.models import ActionRequest
 from agent.computer_use.operation_action_admission import OperationActionAdmissionResult
-from agent.computer_use.operation_content_preview import OperationContentPreviewResolver
 from agent.computer_use.operation_action_execution import (
     OperationActionExecutionRequest,
     OperationActionExecutionResult,
     OperationActionExecutionStatus,
 )
+from agent.computer_use.operation_content_preview import OperationContentPreviewResolver
 from agent.computer_use.operation_terminal_verification import (
     OperationTerminalVerificationRequest,
     OperationTerminalVerificationResult,
@@ -685,7 +685,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "operation_digest": self.digest,
             "decision_request_digest": self.digest,
             "status": "approved",
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
             "envelope": {
                 "scope": {
                     "application_targets": ["com.example.editor"],
@@ -782,7 +782,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "operation_digest": self.digest,
             "decision_request_digest": self.digest,
             "status": "approved",
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
             "envelope": {
                 "scope": {
                     "application_targets": ["com.example.editor"],
@@ -886,7 +886,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "model_id": "gpt-4o-mini", "approval_id": self.approval_id,
             "operation_digest": self.digest, "decision_request_digest": self.digest,
             "status": "approved",
-            "created_at": (datetime.now(timezone.utc) - timedelta(seconds=180)).isoformat(),
+            "created_at": (datetime.now(UTC) - timedelta(seconds=180)).isoformat(),
             "envelope": {
                 "scope": {"application_targets": ["com.example.editor"], "deadline_seconds": 60},
                 "visual_observation": {
@@ -935,7 +935,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "conversation_id": self.conversation_id, "provider_id": "provider-api",
             "model_id": "gpt-4o-mini", "approval_id": self.approval_id,
             "operation_digest": self.digest, "decision_request_digest": self.digest,
-            "status": "approved", "created_at": datetime.now(timezone.utc).isoformat(),
+            "status": "approved", "created_at": datetime.now(UTC).isoformat(),
             "envelope": {
                 "scope": {"application_targets": ["com.example.editor"], "deadline_seconds": 120},
                 "visual_observation": {
@@ -997,7 +997,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "conversation_id": self.conversation_id, "provider_id": "provider-api",
             "model_id": "gpt-4o-mini", "approval_id": self.approval_id,
             "operation_digest": self.digest, "decision_request_digest": self.digest,
-            "status": "approved", "created_at": datetime.now(timezone.utc).isoformat(),
+            "status": "approved", "created_at": datetime.now(UTC).isoformat(),
             "envelope": {
                 "scope": {"application_targets": ["com.example.editor"], "deadline_seconds": 120},
                 "visual_observation": {
@@ -1333,7 +1333,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "conversation_id": self.conversation_id,
             "operation_digest": self.digest,
             "status": "executing",
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
             "envelope": {
                 "scope": {"application_targets": ["com.example.editor"], "deadline_seconds": 120},
                 "visual_observation": {"desktop_consent": consent},
@@ -1356,8 +1356,8 @@ class ComputerUseOperationApiTests(unittest.TestCase):
                 "reference": "visual-ref", "sha256": "1" * 64,
                 "window_id": 42,
                 "window_frame": {"x": 10.0, "y": 20.0, "width": 800.0, "height": 600.0},
-                "observed_at": datetime.now(timezone.utc).isoformat(),
-                "expires_at": datetime.now(timezone.utc).isoformat(),
+                "observed_at": datetime.now(UTC).isoformat(),
+                "expires_at": datetime.now(UTC).isoformat(),
             }) as put,
         ):
             response = self.client.post(
@@ -1394,7 +1394,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "conversation_id": self.conversation_id,
             "operation_digest": self.digest,
             "status": "approved",
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
             "envelope": {
                 "scope": {"application_targets": ["com.example.editor"], "deadline_seconds": 120},
                 "visual_observation": {},
@@ -1439,7 +1439,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "conversation_id": self.conversation_id,
             "operation_digest": self.digest,
             "status": "executing",
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
             "envelope": {
                 "scope": {"application_targets": ["com.example.editor"], "deadline_seconds": 120},
                 "visual_observation": {"desktop_consent": consent},
@@ -1454,7 +1454,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             }),
             patch.object(approval_api.MacOSAccessibilityObserver, "observe", return_value={
                 "status": "complete", "application_id": "com.example.editor",
-                "window_id": "Main", "observed_at": datetime.now(timezone.utc).isoformat(),
+                "window_id": "Main", "observed_at": datetime.now(UTC).isoformat(),
                 "process_id": 123, "process_instance_id": "instance-1",
                 "text": "Local AX text", "elements": [{"element_id": "e1"}],
             }),
