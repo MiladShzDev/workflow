@@ -733,3 +733,19 @@ flutter test \
 ## 2026-12-01 — CPC-001 Batch 1 analyzer follow-up
 
 The developer-reported focused Flutter test run completed successfully (`All tests passed!`). The subsequent full `flutter analyze` exposed an unrelated malformed duplicate tail in `desktop/lib/widgets/conversation_timeline.dart`: a truncated fragment followed by duplicate widget/class declarations, plus an undefined `imageAssetId` reference in the retained timeline renderer. The source was repaired on `main` by removing only the malformed duplicated suffix, retaining the first complete implementations, and deriving the active image asset ID from the already-parsed asset ID list. This change does not alter local inference/routing behavior or the CPC cloud-provider bridge scope. The analyzer must be rerun against this revision; no analyzer PASS is claimed. Formatter and live WebView smoke/E2E validation remain pending.
+
+
+## 2026-12-01 — ADR-080 CU-E startup Recovery persistence isolation (VALIDATION NOT RUN)
+
+**Scope:** `backend/agent/core/request_state.py` and `backend/tests/test_request_state_persistence.py`.
+
+**Implementation:** Recovery persistence is isolated per Request. When RequestStore.save raises, Backend reads back the record and confirms Request ID, target status, update timestamp and recovery reason before accepting a possible post-replace commit. Unconfirmed transitions are not reflected in memory and do not invoke terminal cleanup. Independent candidates continue. Uncertain durable-completion writes do not fall through to an interrupted-failure transition.
+
+**Regression source:** Added coverage for a save failure before replacement (later candidate still recovers) and an exception after replacement (read-back confirms the persisted transition).
+**Evidence:** Source commit `ba172a672e94eaa42a502cd7c862413a1d31275d`; regression commit `f7ff7548648aff0b1137ad2260216ef21c637260`.
+**Command:** NOT RUN (explicit user instruction).
+**Result:** NOT RUN.
+**Tests:** Regression source added; not executed.
+**Static validation:** Ruff, formatter, compileall, type checks and all other static checks NOT RUN.
+**Operational validation:** Provider, Tool Dispatch, Computer Use, macOS/TCC and E2E NOT RUN.
+**Status:** NOT RUN — no PASS is claimed. ADR-080 CU-E remains PARTIAL.
