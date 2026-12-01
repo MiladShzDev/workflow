@@ -1,3 +1,9 @@
+## 2026-12-01 — ADR-080 CU-E atomic scope-release + feedback-claim persistence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner no longer performs Operation-scope release and feedback-claim preparation as two separate Request-store saves. RequestStateManager now persists scope clearing, exact feedback Operation ID/digest, queued claim state and Request queued status in one save under the admission lock. A failed save leaves the original Request state unchanged. Regression source covers the single-save success path and save-failure non-mutation. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E normalize unexpected durable feedback-ledger read failures (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 The central feedback-resume path now catches all ordinary exceptions from SessionStore.list_events, including adapter-specific exception types outside the prior built-in exception tuple. It returns feedback_event_ledger_unavailable, emits metadata-only diagnostics, and performs no Operation-scope release, Request terminalization, feedback claim preparation or Worker submission. Regression source covers the generic Exception case and verifies exception-detail suppression. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
