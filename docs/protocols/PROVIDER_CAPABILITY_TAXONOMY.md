@@ -31,6 +31,31 @@ Runtime capability is established separately through the persisted capability-pr
 | `video-understanding` | Interpret video frames or temporal video content. |
 | `embeddings` | Produce vector embeddings for semantic retrieval or similarity. |
 
+
+## Bundled cloud WebView profiles
+
+The five built-in cloud WebView providers have immutable service-specialty profiles in `backend/agent/providers/capabilities.py`. `CapabilityProfileService.profile_for()` returns these profiles directly; it does not ask a Provider to inspect, classify, or report its own capabilities. The shared `text-generation` baseline is added by the profile service.
+
+| Provider ID | Fixed declared specialities |
+|---|---|
+| `chatgpt_web` | Coding, architecture, reasoning, web search, deep research, image understanding/generation/editing, file analysis, data analysis, writing, UI design, multimodal |
+| `claude_web` | Coding, architecture, reasoning, image understanding, file analysis, web search/research, writing, artifacts and interactive visuals |
+| `gemini_web` | Coding, architecture, reasoning, web search/research, image understanding/generation/editing, file analysis, data analysis, writing, UI design, multimodal |
+| `copilot_web` | Coding, web search, image understanding/generation, file analysis, data analysis, document creation and writing |
+| `perplexity_web` | Search, research, fact-checking, web analysis, reasoning, file analysis, image generation and document/app creation |
+
+These are curated service-level declarations, not a promise that every account, region, subscription, or current WebView adapter can exercise every feature. In particular, Claude does **not** generate photos or illustrations; its visual output is diagrams/charts/interactive visuals and its image capability is input/analysis. Perplexity image generation and file/app creation are plan-limited. Gemini image generation/editing, ChatGPT image tools and Copilot image generation may also have account, plan, rollout or usage restrictions. The Desktop bridge's ability to capture and display generated media is a separate runtime integration gate.
+
+### Official capability references
+
+- OpenAI — [ChatGPT capabilities overview](https://help.openai.com/en/articles/9260256-chatgpt-capabilities-overview): search/deep research, image input and generation, file uploads, data analysis, reasoning and coding.
+- Anthropic — [Claude vision](https://platform.claude.com/docs/en/build-with-claude/vision), [file uploads](https://support.claude.com/en/articles/8241126-upload-files-to-claude), [web search](https://support.claude.com/en/articles/10684626-enable-and-use-web-search), [research](https://support.claude.com/en/articles/11088861-use-research-on-claude), [file creation](https://support.claude.com/en/articles/12111783-create-and-edit-files-with-claude), and [image-generation limitation](https://support.claude.com/en/articles/9002504-can-claude-produce-images).
+- Google — [Gemini image generation and editing](https://support.google.com/gemini/answer/14286560) and [file upload and analysis](https://support.google.com/gemini/answer/14903178).
+- Microsoft — [Copilot image generation](https://support.microsoft.com/en-gb/microsoft-copilot/using-image-generation-in-microsoft-copilot), [Copilot Chat FAQ](https://learn.microsoft.com/en-us/copilot/faq), and [Copilot Code](https://support.microsoft.com/en-us/microsoft-365-copilot/copilot-code-build-and-refine-projects).
+- Perplexity — [plan capability matrix](https://www.perplexity.ai/help-center/en/articles/11187416-which-perplexity-subscription-plan-is-right-for-you) and [Perplexity Pro feature details](https://www.perplexity.ai/help-center/en/articles/10352901-what-is-perplexity-pro).
+
+The profile deliberately excludes voice, video generation, code execution, and any feature not confirmed as a stable Web-app capability in the cited product references. These profiles must be updated in code when official product capabilities materially change; no live capability probe is performed at request time.
+
 ## Evidence semantics
 
 - **Declared** — represented by bundled/provider-definition metadata. This is a service capability declaration and may depend on plan, model, region, account, or feature flags.
