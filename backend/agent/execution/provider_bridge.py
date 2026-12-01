@@ -77,8 +77,13 @@ class ProviderBridge:
         raw_result: Any,
         ingestion: dict[str, Any],
     ) -> Any:
-        if not isinstance(raw_result, dict) or raw_result.get("success") is not True:
+        if not isinstance(raw_result, dict):
             return raw_result
+        if raw_result.get("success") is not True:
+            return {
+                key: value for key, value in raw_result.items()
+                if key != "generated_media"
+            }
         eligible = provider_name in PROVIDER_PROFILE_IDS
         if not eligible or not is_explicit_image_generation_request(prompt):
             # Never allow unrequested or non-allowlisted WebView media to cross
