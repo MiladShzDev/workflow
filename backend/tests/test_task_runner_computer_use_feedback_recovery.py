@@ -342,6 +342,53 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         )
         self.request_manager.clear_computer_use_feedback_preparation.assert_not_called()
 
+    async def test_worker_admission_session_read_failure_preserves_claim_and_fails_request(self):
+        state, session = self._prepare_dispatchable_feedback_context()
+        self.session_store.get.side_effect = [session, OSError("session snapshot unavailable")]
+        self.request_manager.prepare_computer_use_feedback.return_value = True
+
+        async def reject_after_running_session_guard(**kwargs):
+            guard = kwargs["computer_use_feedback_session_guard"]
+            queued_state = dict(
+                state,
+                status="queued",
+                computer_use_feedback_operation_id=self.operation_id,
+                computer_use_feedback_digest="d" * 64,
+                computer_use_feedback_state="queued",
+            )
+            return guard(queued_state)
+
+        self.request_worker.submit = AsyncMock(
+            side_effect=reject_after_running_session_guard,
+        )
+
+        with (
+            patch("agent.task_runner.assert_request_session_binding"),
+            patch("agent.task_runner.validate_operation_feedback"),
+        ):
+            result = await TaskRunner.resume_computer_use_feedback(
+                self.runner, self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(
+            result,
+            {
+                "success": False,
+                "status": "feedback_session_unavailable_before_worker_admission",
+                "request_terminalized": True,
+            },
+        )
+        self.request_manager.prepare_computer_use_feedback.assert_called_once()
+        self.request_manager.set_response.assert_called_once_with(
+            self.request_id,
+            {
+                "success": False,
+                "status": "failed",
+                "reason": "computer_use_feedback_session_admission_rejected",
+            },
+        )
+        self.request_manager.clear_computer_use_feedback_preparation.assert_not_called()
+
     async def test_allows_feedback_continuation_at_last_available_iteration(self):
         self._expired_feedback_context(iteration_number=19)
         self.request_manager.get.return_value["deadline_at"] = "2099-01-01T00:00:00+00:00"
