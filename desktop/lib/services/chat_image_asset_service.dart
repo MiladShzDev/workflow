@@ -177,6 +177,10 @@ class ChatImageAssetService {
       'gemini',
       'copilot',
       'perplexity',
+      'chatgpt_web',
+      'gemini_web',
+      'copilot_web',
+      'perplexity_web',
     };
     if (!eligibleProviders.contains(providerId) ||
         requestId.trim().isEmpty ||
