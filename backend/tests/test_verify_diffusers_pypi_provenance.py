@@ -144,6 +144,10 @@ class DiffusersPypiProvenanceAuditTests(unittest.TestCase):
                 result["wheelhouse_audit_sha256"],
                 hashlib.sha256(audit_doc.read_bytes()).hexdigest(),
             )
+            self.assertEqual(
+                result["publisher_allowlist_sha256"],
+                hashlib.sha256(allowlist.read_bytes()).hexdigest(),
+            )
             package_result = result["packages"][0]
             self.assertEqual(package_result["filename"], "demo_pkg-1.0-py3-none-any.whl")
             self.assertEqual(package_result["sha256"], digest)
