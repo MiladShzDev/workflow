@@ -1,3 +1,13 @@
+## 2026-12-01 — ADR-080 CU-E reject malformed Operation IDs before feedback proof reads (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner.resume_computer_use_feedback now requires the canonical lowercase 32-character hexadecimal Operation ID before reading Request state, Session snapshots or the durable event ledger. Invalid, missing, uppercase, short, long or non-hex identifiers return the stable invalid_operation_id result with no Request/Session/Worker side effects. This keeps malformed identifiers outside the durable feedback-proof and retry-classification path.
+
+Source commit: 5e2aa9c3d1df17aabe74f45eede60a9eb16774fa.
+Regression source commit: 57ef8c7ef75c554360caa51a00caa388f3406ed8.
+Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — Diffusers offline validator remediation (REVALIDATION PENDING)
 
 The initial macOS run exposed two test failures, three Ruff findings and a generic install subprocess failure with no captured diagnostic. Main now fixes duplicate project detection, the canonical macOS sandbox path test, CLI import ordering and test context style, and captures a bounded sanitized subprocess output tail for diagnosis. Corrected local pytest/Ruff/compileall/diff-check and actual wheelhouse validation remain pending. See docs/history/VALIDATION_LOG.md and docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md.
