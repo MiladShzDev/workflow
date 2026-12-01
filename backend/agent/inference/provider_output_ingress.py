@@ -24,6 +24,11 @@ PROVIDER_PROFILE_IDS = {
     "gemini": "gemini_web",
     "copilot": "copilot_web",
     "perplexity": "perplexity_web",
+    "chatgpt_web": "chatgpt_web",
+    "gemini_web": "gemini_web",
+    "copilot_web": "copilot_web",
+    "perplexity_web": "perplexity_web",
+    "claude_web": "claude_web",
 }
 MAX_PROVIDER_IMAGES = 4
 MAX_PROVIDER_IMAGE_BYTES = 16 * 1024 * 1024
