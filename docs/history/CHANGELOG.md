@@ -5342,4 +5342,4 @@ Hardened the already-rejected Operation retry evidence boundary: exact built-in 
 
 ## 2026-12-01 — ADR-080 CU-E complete feedback-candidate validation
 
-Unified live feedback resume and startup recovery on one complete-ledger selector. Every feedback candidate is validated before selection, so malformed older OperationVerified/Reconciled/ApprovalDecided evidence cannot be masked by a newer valid event. Added regressions for malformed earlier candidates and equality-raising fields. Validation was not run by explicit user instruction; CU-E remains PARTIAL.
+Unified live feedback resume and startup recovery on one complete-ledger selector. Every feedback candidate is validated before selection, so malformed older OperationVerified/Reconciled/ApprovalDecided evidence cannot be masked by a newer valid event. Added regressions for malformed earlier candidates, equality-raising fields and mismatched caller Request identity in the approval retry path. The retry helper now also requires both stored Request and Session identities to match the caller Request ID. Validation was not run by explicit user instruction; CU-E remains PARTIAL.
