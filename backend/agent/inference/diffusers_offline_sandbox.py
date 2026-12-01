@@ -51,7 +51,7 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
         stage_root,
     ]
     if include_host_python:
-        for candidate in (Path(sys.base_prefix), Path(sys.executable).resolve()):
+        for candidate in (Path(sys.prefix), Path(sys.base_prefix), Path(sys.executable).resolve()):
             try:
                 resolved = candidate.resolve(strict=True)
             except (OSError, RuntimeError) as exc:
@@ -74,6 +74,7 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
         "(allow sysctl-read)\n"
         "(deny network*)\n"
     )
+
 
 class DiffusersOfflineSandboxRunner:
     """Run trusted bootstrap and untrusted wheel code under network-denying Seatbelt."""
@@ -127,7 +128,10 @@ class DiffusersOfflineSandboxRunner:
             or not command
             or any(not isinstance(item, str) or not item for item in command)
             or not isinstance(env, dict)
-            or any(not isinstance(key, str) or not isinstance(value, str) for key, value in env.items())
+            or any(
+                not isinstance(key, str) or not isinstance(value, str)
+                for key, value in env.items()
+            )
             or isinstance(timeout_seconds, bool)
             or not isinstance(timeout_seconds, int)
             or not 1 <= timeout_seconds <= _MAX_TIMEOUT_SECONDS
@@ -137,7 +141,12 @@ class DiffusersOfflineSandboxRunner:
         cls.preflight(stage)
         try:
             process = subprocess.Popen(
-                [str(_SANDBOX_EXEC), "-p", _profile(stage, include_host_python=True), *command],
+                [
+                    str(_SANDBOX_EXEC),
+                    "-p",
+                    _profile(stage, include_host_python=True),
+                    *command,
+                ],
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
