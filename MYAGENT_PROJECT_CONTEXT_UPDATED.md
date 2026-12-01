@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E fail closed on unreadable durable feedback event entries (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner now normalizes ordinary exceptions raised while reading event/payload fields during feedback-event selection. An unreadable event proof returns `feedback_event_ledger_unavailable` and cannot reach feedback validation, claim mutation, terminalization, Worker registration or Provider continuation. Added regression coverage.
+
+Source: `5d68f0986cff58dac32054bb053419c150b7fe82`; regression: `1211e0c3b4e3b58a4adba9ae4521a9fda9d7db1a`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E isolate unreadable Request/Session proof fields (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner now catches ordinary exceptions raised while validating the immutable Request/Session binding, deadlines and idle Session lifecycle. It returns `feedback_binding_or_lifecycle_unavailable` before event-ledger access or downstream work; established invalid-value and mismatch classifications remain intact. Added regression coverage for an unreadable Session lifecycle field.
