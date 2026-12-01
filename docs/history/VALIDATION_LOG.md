@@ -13,7 +13,7 @@
 
 - Source: `backend/scripts/audit_diffusers_external_attestations.py`.
 - Policy: `backend/config/diffusers-p0-external-attestation-policy.json`; pins GitHub CLI `2.106.0`.
-- Regression source: `backend/tests/test_audit_diffusers_external_attestations.py`; 8 focused cases cover exact Safetensors workflow policy, discovery-only classification, absent attestations, PyPI/local/archive digest mismatch, CLI absence/version drift and invalid policy.
+- Regression source: `backend/tests/test_audit_diffusers_external_attestations.py`; 9 focused cases cover exact Safetensors workflow policy, discovery-only classification, absent attestations, PyPI/local/archive digest mismatch, CLI absence/version drift and invalid policy.
 - Scope: `torch==2.15.0`, `accelerate==1.16.0`, `safetensors==0.8.0`.
 - Security behavior: validates builder archive filename/size/SHA-256, full wheelhouse inventory, exact local wheel bytes and size/SHA-256, exact PyPI release URL/hash/yanked state, and requires the input PEP 740 report to retain `provenance_absent` for all three P0 distributions. GitHub CLI enforces SLSA v1, source ref, GitHub Actions OIDC issuer and rejects self-hosted runners. Safetensors additionally requires `safetensors/safetensors/.github/workflows/python-release.yml`; Torch and Accelerate are discovery-only and cannot receive PASS without later workflow policy review. Wheels are copied to a temporary file only; no install/import/execute occurs.
 - Report: separate `myagent.diffusers-external-attestation-audit.v1`; hardcoded `publisher_identity_verified=false`, `signed=false`, `installable=false`.
