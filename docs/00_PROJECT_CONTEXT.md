@@ -948,3 +948,10 @@ Added a regression for cancellation at the first staging checkpoint, proving no 
 The final known pre-registration Worker-refusal cleanup boundary now requires exact built-in Request ID, Operation ID and feedback digest strings, and validates stored Request/claim field types before equality. Invalid values fail closed without mutation or persistence. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
 
 Source: `5ec77784da0786d142c0315a00d29193f07c3845`; regression: `3cc72a7bde561e1535a906f1f9e823a070f63e12`.
+
+
+## 2026-12-01 — ADR-080 CU-E standalone feedback-claim preparation identity fence
+
+The retained compatibility feedback-claim preparation helper now requires exact built-in string inputs and validates stored Request/status/Operation/claim identity fields before equality. Invalid values fail closed without mutation or persistence. Production feedback admission continues to use the atomic scope-release/claim transition. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source: `b8f1d643bafb81b9c70a97e2add0ea058e9099d4`; regression: `1b09016f6eed4abeb97445d98ed611fd9a235139`.
