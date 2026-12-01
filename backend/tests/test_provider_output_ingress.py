@@ -7,6 +7,7 @@ from agent.inference.chat_asset_manager import ChatAssetManager
 from agent.inference.provider_output_ingress import (
     ingest_provider_generated_media,
     is_explicit_image_generation_request,
+    verify_provider_generated_assets,
 )
 from agent.execution.provider_bridge import ProviderBridge
 
@@ -81,6 +82,53 @@ class ProviderOutputIngressTests(unittest.TestCase):
         )
         self.assertEqual(image, _PNG)
         self.assertEqual(media_type, "image/png")
+
+    def test_verifies_backend_created_asset_id_against_request_and_capture_generation(self):
+        ingested = ingest_provider_generated_media(
+            provider_id="chatgpt",
+            request_id="request-1",
+            raw_result=self.raw,
+            request_manager=self.requests,
+            asset_manager=self.assets,
+        )
+        verified = verify_provider_generated_assets(
+            provider_id="chatgpt",
+            request_id="request-1",
+            raw_result={
+                "success": True,
+                "provider": "chatgpt",
+                "request_id": "request-1",
+                "capture_generation": 1,
+                "generated_asset_ids": ingested["asset_ids"],
+            },
+            request_manager=self.requests,
+            asset_manager=self.assets,
+        )
+        self.assertEqual(verified["asset_ids"], ingested["asset_ids"])
+
+    def test_rejects_stale_capture_generation_and_cleans_partial_assets(self):
+        ingested = ingest_provider_generated_media(
+            provider_id="chatgpt",
+            request_id="request-1",
+            raw_result=self.raw,
+            request_manager=self.requests,
+            asset_manager=self.assets,
+        )
+        verified = verify_provider_generated_assets(
+            provider_id="chatgpt",
+            request_id="request-1",
+            raw_result={
+                "success": True,
+                "provider": "chatgpt",
+                "request_id": "request-1",
+                "capture_generation": 2,
+                "generated_asset_ids": ingested["asset_ids"],
+            },
+            request_manager=self.requests,
+            asset_manager=self.assets,
+        )
+        self.assertEqual(verified["asset_ids"], [])
+        self.assertEqual(self.assets._entries, {})
 
     def test_rejects_non_allowlisted_provider(self):
         result = ingest_provider_generated_media(
