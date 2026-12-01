@@ -1557,3 +1557,18 @@ flutter test \
 - Ruff / formatting / compileall / static checks: NOT RUN.
 - Provider, Tool, Computer Use, Desktop and E2E: NOT RUN.
 - No PASS is claimed. CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E complete feedback-candidate validation before selection (SOURCE + REGRESSION; NOT RUN)
+
+**Scope:** `backend/agent/task_runner.py` live feedback resume and startup feedback recovery; `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+
+**Implementation:** Added one shared durable-ledger selector that validates the complete list, all event/payload containers and every feedback candidate's identity/status/decision/digest/projection/outcome types before selecting the latest resumable event. Malformed older candidates cannot be hidden by a valid newer event. Startup recovery uses the same selector and isolates a malformed candidate from independent Requests. The live path retains `resolved_feedback_invalid` for malformed outcome values on the requested Operation.
+
+**Evidence:**
+- Source commits: `e1c2ef62c824b9e78f682185c8e77ed9b3185261`, `bc69edc1dcf0f5834185fc3fc273279728921157`.
+- Regression commit: `a7b14ac4e5d298f1b32360406a9884b025ce1140`.
+- Tests: NOT RUN.
+- Ruff / formatting / compileall / static checks: NOT RUN.
+- Provider, Tool, Computer Use, Desktop and E2E: NOT RUN.
+- No PASS is claimed. CU-E remains PARTIAL.
