@@ -164,18 +164,24 @@ class DiffusersOfflineRuntimeInstallerTests(unittest.TestCase):
         from agent.inference.system_profiler import SystemProfiler
 
         archive_path = Path(self.temporary.name) / "bundle.zip"
+        wheel_digest = hashlib.sha256(b"wheelbytes").hexdigest()
+        for wheel in self.verified.manifest.wheels:
+            wheel.sha256 = wheel_digest
         with ZipFile(archive_path, "w") as archive:
             archive.writestr("manifest.json", b"verified-manifest")
             archive.writestr("requirements.lock.txt", b"verified-lock")
             for wheel in self.verified.manifest.wheels:
-                archive.writestr(f"wheels/{wheel.filename}", b"wheel-bytes")
+                archive.writestr(f"wheels/{wheel.filename}", b"wheelbytes")
         archive_digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
         candidate = DiffusersOfflineRuntimeCandidate(
             python_version="3.14",
             bundle_fingerprint=self.candidate.bundle_fingerprint,
             archive_sha256=archive_digest,
             archive_size_bytes=archive_path.stat().st_size,
-            packages=self.candidate.packages,
+            packages=tuple(
+                (wheel.project, wheel.version, wheel.size_bytes, wheel.sha256)
+                for wheel in sorted(self.verified.manifest.wheels, key=lambda item: item.filename)
+            ),
             candidate_fingerprint=self.candidate.candidate_fingerprint,
         )
         verified = SimpleNamespace(
