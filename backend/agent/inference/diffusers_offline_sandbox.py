@@ -60,7 +60,7 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
                 ) from exc
             if resolved not in read_roots:
                 read_roots.append(resolved)
-    read_rules = []
+    read_rules = ['(literal "/dev/null")']
     for root in read_roots:
         escaped_root = str(root).replace("\\", "\\\\").replace('"', '\\"')
         read_rules.append(f'(subpath "{escaped_root}")')
