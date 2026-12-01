@@ -4621,3 +4621,8 @@ Deleted the dedicated Provider classify method, classification-only prompt templ
 
 
 Offline validator follow-up hardening: expanded the read-only sandbox runtime-library allowlist and ensured timeout cleanup kills the complete sandboxed process group. Final source revision: `5170881fe2184ac6a40299068610fea2e5205195`. Local validation remains pending.
+
+
+## 2026-12-01 — Offline validator CLI diagnostic visibility
+
+The developer reran the disposable offline install validator after the subprocess-output capture remediation. The CLI still printed only `offline_install_command_failed`, despite the validator constructing a bounded, path- and URL-redacted diagnostic. Root cause: the CLI's final exception filter accepted only a bare error token and discarded the optional diagnostic suffix. The CLI now preserves a bounded suffix only for `DiffusersOfflineInstallValidationError`; unexpected exception types remain generic. A regression test asserts the sanitized diagnostic reaches stderr. Focused test/Ruff/compileall/diff-check and the real wheelhouse validation must be rerun. No install PASS is claimed.
