@@ -227,3 +227,13 @@ The offline bundle is now a first-class, source-specific Runtime Consent candida
 **Validation:** NOT RUN locally after this integration. The previously reported 78-test focused suite predates these changes. The target-host Seatbelt preflight remains blocked with SIGABRT, so no package-controlled command, real installation or Runtime publication is accepted. No unsandboxed fallback is permitted.
 
 **Boundary:** Desktop bundle selection and presentation remain Batch 4. Batch 3 remains PARTIAL/BLOCKED until local validation is performed and a supported macOS isolation boundary passes.
+
+### Batch 3 hardening — sandbox executable allowlist (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The dedicated offline Seatbelt runner now accepts payload commands only when the executable is the exact host Python interpreter used for venv creation or a regular executable resolved inside the private staging root. Relative executables, external executables, symlinked staging interpreters and symlink escapes are rejected before sandbox preflight or process creation. Command arguments containing NUL are rejected at the runner boundary. This narrows the runner API to the actual managed-installer use case; it does not replace Seatbelt or relax deny-network policy.
+
+Regression tests cover external shell rejection, staging-interpreter symlink escape rejection and preservation of the existing preflight-failure behavior.
+
+Source commit: `a6a3344fa05c65b73d1f4d643220b0f511482e1e`. Test commit: `bb67c5b88a6bef6a672e354abcb137d1b6714530`.
+
+**Validation:** NOT RUN locally after this change. The previously reported 5 Provider tests and Ruff/compileall/diff-check results predate this runner hardening. Target-host Seatbelt SIGABRT remains a separate unresolved blocker; no unsandboxed fallback is permitted.
