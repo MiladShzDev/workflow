@@ -179,6 +179,10 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
             self.assertEqual(by_project["torch"]["status"], "manual_review_required")
             self.assertEqual(by_project["accelerate"]["status"], "manual_review_required")
             self.assertEqual(report["external_attestation_verified_count"], 1)
+            self.assertEqual(
+                report["external_policy_sha256"],
+                hashlib.sha256(policy.read_bytes()).hexdigest(),
+            )
             self.assertFalse(report["publisher_identity_verified"])
             self.assertFalse(report["signed"])
             self.assertFalse(report["installable"])
