@@ -41,7 +41,10 @@ class RuntimeConsentIdentity:
     runtime_id: str
     version: str
     target: tuple[str, str, str, str]
-    source_kind: Literal["signed_manifest_v2", "direct_upstream_pypi", "direct_upstream_release"] = "signed_manifest_v2"
+    source_kind: Literal["signed_manifest_v2", "direct_upstream_pypi", "direct_upstream_release", "offline_bundle"] = "signed_manifest_v2"
+    bundle_fingerprint: str | None = None
+    archive_sha256: str | None = None
+    archive_size_bytes: int | None = None
     upstream_source: str | None = None
     wheelhouse_fingerprint: str | None = None
     python_version: str | None = None
