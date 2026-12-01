@@ -84,6 +84,10 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.request_manager.release_operation_scope.return_value = True
         self.request_manager.set_response.return_value = True
         self.session_store.find_by_request.return_value = session
+        self.request_manager.run_computer_use_session_transition.side_effect = (
+            lambda request_id, *, session_binding, transition:
+            transition(self.request_manager.get.return_value)
+        )
         self.session_store.list_events.return_value = [{
             "event_type": "OperationVerified",
             "payload": {
@@ -246,6 +250,27 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         )
         self.request_worker.submit.assert_not_called()
         self.request_manager.prepare_computer_use_feedback.assert_not_called()
+
+    async def test_session_revision_change_before_claim_rejects_feedback_dispatch(self):
+        _, session = self._prepare_dispatchable_feedback_context()
+        changed_session = dict(session, revision=session["revision"] + 1, status="expired")
+        self.session_store.find_by_request.side_effect = [session, changed_session]
+
+        with (
+            patch("agent.task_runner.assert_request_session_binding"),
+            patch("agent.task_runner.validate_operation_feedback"),
+        ):
+            result = await TaskRunner.resume_computer_use_feedback(
+                self.runner, self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(
+            result,
+            {"success": False, "status": "feedback_session_changed_before_claim"},
+        )
+        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.prepare_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
 
     async def test_allows_feedback_continuation_at_last_available_iteration(self):
         self._expired_feedback_context(iteration_number=19)
