@@ -110,6 +110,7 @@ class RuntimeRecord:
                     self.release_repository, self.release_tag, self.asset_name,
                     self.asset_url, self.asset_size_bytes, self.asset_sha256,
                     self.publisher_sha256, self.publisher_digest_status,
+                    self.bundle_fingerprint, self.bundle_sha256, self.bundle_size_bytes,
                 ))
             ):
                 raise ManagedRuntimeRegistryError("invalid_runtime_manifest_sequence")
