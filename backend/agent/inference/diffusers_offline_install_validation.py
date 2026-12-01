@@ -14,6 +14,7 @@ import os
 import platform
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -314,20 +315,31 @@ class DiffusersOfflineInstallValidator:
         timeout_seconds: int,
     ) -> None:
         try:
-            result = self._command_runner(
+            process = subprocess.Popen(
                 self._sandbox_command(command, temporary_root),
                 cwd=temporary_root,
                 env=environment,
-                timeout=timeout_seconds,
-                check=False,
-                capture_output=True,
-                text=True,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                start_new_session=True,
             )
-        except subprocess.TimeoutExpired as exc:
-            raise DiffusersOfflineInstallValidationError("offline_install_command_timeout") from exc
+            try:
+                return_code = process.wait(timeout=timeout_seconds)
+            except subprocess.TimeoutExpired as exc:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                process.wait()
+                raise DiffusersOfflineInstallValidationError(
+                    "offline_install_command_timeout"
+                ) from exc
+        except DiffusersOfflineInstallValidationError:
+            raise
         except OSError as exc:
             raise DiffusersOfflineInstallValidationError("offline_install_command_unavailable") from exc
-        if result.returncode != 0:
+        if return_code != 0:
             raise DiffusersOfflineInstallValidationError("offline_install_command_failed")
 
     def validate(
