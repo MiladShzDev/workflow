@@ -1,3 +1,9 @@
+## 2026-12-01 — Diffusers offline-validator test import ordering
+
+Developer-local validation on the preceding revision: 11 passed with one AnyIO/Pytest deprecation warning; Ruff reported one I001 import-order issue in `backend/tests/test_diffusers_offline_install_validation.py`; compileall and `git diff --check` emitted no diagnostics. Corrected the import order only in commit `389df75c8186246b9bce3546d62a6fce10df8842`. Retest of Ruff, focused pytest, compileall, diff-check and the actual wheelhouse command is pending. No offline-install PASS is claimed.
+
+---
+
 ## 2026-12-01 — Diffusers sandbox SIGABRT isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Developer evidence on the previous `main` revision:
