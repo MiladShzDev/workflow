@@ -1,3 +1,18 @@
+## 2026-12-01 — ADR-080 CU-E startup feedback candidate extraction isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+**Scope:** `backend/agent/task_runner.py::TaskRunner.recover_pending_computer_use_feedback` and `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+
+**Implementation evidence:** Request ID and Computer Use eligibility reads are now inside the per-candidate ordinary-Exception boundary. A malformed mapping that raises during candidate extraction increments the rejected counter once, emits only the bounded Request ID (or `unavailable`) and exception type, and does not stop independent candidates from being processed. No downstream side effect occurs for the rejected candidate.
+
+**Regression authored:** `test_startup_candidate_extraction_failure_does_not_abort_independent_requests` supplies a mapping whose eligibility read raises, followed by a valid Request; it records the expected aggregate counters, metadata-only diagnostic, continuation of the valid candidate and absence of Worker submission for the isolated failure.
+
+**Validation:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation or E2E were executed. No PASS is claimed. CU-E remains PARTIAL.
+
+Source commit: `11ca47a5df6bd88a5e25372cad92592f787e23b0`.
+Regression commits: `2a0221e2520711b9214e6724962f93a9c7e843e0`, `0a8454c832d9394defb8df252fa1dfbe8edcbfd8`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E startup feedback snapshot enumeration failure isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 **Scope:** `backend/agent/task_runner.py::TaskRunner.recover_pending_computer_use_feedback` and `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
