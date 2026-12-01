@@ -354,9 +354,13 @@ class DiffusersOfflineInstallValidator:
             detail = detail.replace(str(Path.home()), "<home>")
             detail = re.sub(r"https?://[^\s]+", "<redacted-url>", detail)
             detail = " ".join(detail.split())[-2000:]
-            suffix = f": {detail}" if detail else ""
+            if not detail:
+                detail = (
+                    "sandboxed subprocess exited with status "
+                    f"{return_code} and produced no diagnostic output"
+                )
             raise DiffusersOfflineInstallValidationError(
-                f"offline_install_command_failed{suffix}"
+                f"offline_install_command_failed: {detail}"
             )
 
     def validate(
@@ -532,14 +536,33 @@ def main(argv: list[str] | None = None) -> int:
             output_path=args.output.expanduser().absolute(),
             acknowledge_unreviewed_wheel_execution=args.acknowledge_unreviewed_wheel_execution,
         )
-    except (DiffusersOfflineInstallValidationError, OSError, ValueError, TypeError) as exc:
+    except Exception as exc:
         code = "offline_install_validation_failed"
+        detail = ""
         if isinstance(exc, DiffusersOfflineInstallValidationError):
-            match = re.fullmatch(r"([a-z0-9_]{1,96})(?:: (.{1,2000}))?", str(exc))
+            match = re.match(r"^([a-z0-9_]{1,96})(?::\s*(.*))?$", str(exc), re.DOTALL)
             if match:
                 code = match.group(1)
-                if match.group(2):
-                    code = f"{code}: {match.group(2)}"
+                detail = match.group(2) or ""
+        else:
+            detail = f"{type(exc).__name__}: {exc}"
+        for sensitive_path in (
+            str(Path.home()),
+            str(args.archive.expanduser().absolute()),
+            str(args.wheelhouse_audit.expanduser().absolute()),
+            str(args.output.expanduser().absolute()),
+        ):
+            if sensitive_path:
+                detail = detail.replace(sensitive_path, "<redacted-path>")
+        detail = re.sub(r"https?://[^\s]+", "<redacted-url>", detail)
+        detail = re.sub(
+            r"(?<![A-Za-z0-9])/(?:private/)?(?:Users|var|tmp|Volumes)/[^\s,:;]+",
+            "<redacted-path>",
+            detail,
+        )
+        detail = " ".join(detail.split())[:1200]
+        if detail:
+            code = f"{code}: {detail}"
         print(f"Diffusers offline install validation rejected: {code}", file=sys.stderr)
         return 2
     print(json.dumps({
