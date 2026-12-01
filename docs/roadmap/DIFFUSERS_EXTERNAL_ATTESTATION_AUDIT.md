@@ -1,3 +1,12 @@
+## 2026-12-01 — P0 local diagnostic follow-up (SOURCE + REGRESSION; RE-RUN PENDING)
+
+Developer-local P0 execution with GitHub CLI 2.106.0 exposed two verifier issues. First, GitHub's exact `/attestations/sha256:<digest>` endpoint returned HTTP 404 for the Torch 2.15.0 and Accelerate 1.16.0 wheel digests; this is now classified as `external_attestation_not_found` (absence of a matching published attestation, not proof of an invalid wheel). Second, the Safetensors invocation passed both `--signer-repo` and `--signer-workflow`, which GitHub CLI declares mutually exclusive. The verifier now supplies only the exact `--signer-workflow` selector, which includes owner/repository/path. Regression cases cover endpoint-scoped 404 classification and the mutually exclusive selector contract.
+
+Source commit: `4885ff2b350590224a012d118a3356e4c99f1495`; regression commits: `f3e056965191f850220c897953057cdf1f7c55f8`, `cb3786f0c5c0451582fc51bd3a0b2bbbee92c458`.
+
+The P0 command has NOT been rerun against the real 186 MB wheelhouse after these corrections. No external attestation PASS, publisher identity verification, signing, installability or offline installation is claimed. Torch and Accelerate remain discovery-only pending an exact independently reviewed release workflow identity.
+---
+
 # Diffusers External Attestation Audit Design
 
 **Status:** P0 VERIFIER SOURCE + REGRESSION COMMITTED; LOCAL P0 EXECUTION AND VALIDATION PENDING  
