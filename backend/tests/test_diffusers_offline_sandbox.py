@@ -24,6 +24,8 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
         self.assertIn("(deny default)", profile)
         self.assertIn("(deny network*)", profile)
         self.assertIn(f'(subpath "{self.stage}")', profile)
+        self.assertIn('(literal "/dev/null")', profile)
+        self.assertNotIn("(allow file-read*)\\n", profile)
         self.assertNotIn("(allow network", profile)
 
     def test_preflight_rejects_non_private_stage(self):
