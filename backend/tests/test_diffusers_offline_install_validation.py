@@ -14,8 +14,8 @@ from agent.inference.diffusers_offline_install_validation import (
     DiffusersOfflineInstallValidator,
     _extract_verified_wheels,
     _validate_audit_document,
-    main as validator_main,
 )
+from agent.inference.diffusers_offline_install_validation import main as validator_main
 
 ROOTS = {
     "torch": ("2.15.0", "torch-2.15.0-py3-none-any.whl"),
