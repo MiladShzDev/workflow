@@ -5273,3 +5273,14 @@ Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
 - Specialized feedback-dispatch interruption classification now requires exact built-in claim-state, Operation ID and digest strings; malformed metadata receives generic recovery, not the specialized claim classification.
 - Source: `070a1e1c564a7b9aef3e1bb7285c8e56c0c71ca3`; regression: `2cce58020086d7ad67fdb40ac7f46ff50f607b60`.
 - Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+
+## 2026-12-01 — ADR-080 CU-E feedback-resume snapshot identity hardening
+
+- Require exact built-in Request and Session dictionaries at the central feedback-resume entry.
+- Independently reject custom Session mappings at the final Worker admission guard; preserve the durable feedback claim on guard rejection.
+- Validate Session resource-budget metadata as a built-in dictionary before comparison.
+- Add/update focused regression source for custom Request/Session mappings.
+- Source: `581907f7b26f6380aeb5eead0e77a95ba5e1deef`; regression: `466296c85d382005837bc7ae7619732647bdf456`.
+- Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
