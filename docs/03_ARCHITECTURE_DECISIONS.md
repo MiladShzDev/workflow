@@ -5950,3 +5950,16 @@ Regression source adds negative cases for empty, Coding-only and Research-only c
 **Consequences:** Invalid keys, unreadable identity fields and key/state identity drift are skipped with metadata-only diagnostics. Independent valid snapshots remain deep-copied under the admission lock and still require the full central feedback proof and Worker admission fences. No Provider/Tool/Action replay or execution authority is added.
 
 **Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. ADR-080 CU-E remains PARTIAL.
+
+
+## ADR-080 amendment — require built-in string identity at startup snapshot boundary (2026-12-01)
+
+**Decision:** Startup Request snapshot enumeration MUST accept only exact built-in string types for both the Request-store key and embedded `request_id`. The embedded value MUST be type-checked before equality; arbitrary objects and string subclasses MUST NOT execute custom comparison behavior while recovery candidates are being enumerated. Invalid identity representations are skipped as mismatches, while independent valid candidates continue.
+
+**Context:** The existing snapshot identity fence checked key/state equality after reading the embedded field. Equality itself can invoke user-defined `__eq__` for arbitrary objects or string subclasses, allowing ordinary exceptions or unexpected code execution to escape the per-candidate identity-read boundary.
+
+**Rationale:** The Request ID contract is a canonical bounded string identifier. Requiring the built-in representation makes the equality operation deterministic and side-effect-free at this trust boundary.
+
+**Consequences:** Non-built-in-string keys and embedded IDs fail closed before equality; malformed candidates are not copied or returned. Existing lock consistency, per-candidate fault isolation, metadata-only diagnostics and downstream central proof requirements remain unchanged. No replay or Provider execution authority is added.
+
+**Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. ADR-080 CU-E remains PARTIAL.
