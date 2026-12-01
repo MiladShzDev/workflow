@@ -1,3 +1,19 @@
+## ADR-080 amendment — fail closed when claim-state disambiguation cannot read Request (2026-12-01)
+
+**Decision:** After a rejected feedback-claim transition, failure to re-read the durable Request MUST return feedback_claim_state_unavailable. The TaskRunner logs only Request ID and exception type.
+
+**Context:** The transition-rejection path re-reads Request state to distinguish a matching already-dispatched claim from a stale/mismatched claim. That secondary read was not normalized even though the initial proof read was guarded.
+
+**Rationale:** Without the durable claim snapshot, the path cannot safely classify the transition or infer whether continuation work was admitted.
+
+**Consequences:** No Worker submission or claim cleanup occurs after the disambiguation read fails. Existing at-most-once semantics remain unchanged.
+
+**Status:** Source and regression code committed; validation NOT RUN by explicit user request. CU-E remains PARTIAL.
+
+Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+
+---
+
 ## ADR-080 amendment — fail closed when the parent Request proof cannot be read (2026-12-01)
 
 **Decision:** TaskRunner.resume_computer_use_feedback MUST normalize every ordinary Exception from the parent RequestStateManager.get boundary to request_state_unavailable, with metadata-only diagnostics.
