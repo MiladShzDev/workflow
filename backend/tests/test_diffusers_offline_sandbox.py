@@ -1,8 +1,8 @@
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
 from subprocess import CompletedProcess
+from unittest.mock import patch
 
 from agent.inference.diffusers_offline_sandbox import (
     DiffusersOfflineIsolationError,
