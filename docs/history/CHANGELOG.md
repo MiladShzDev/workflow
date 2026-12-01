@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E final Session guard at Worker registration
+
+- RequestWorker now executes a read-only Session revision/lifecycle guard under the same Request admission lock as local feedback Task registration.
+- The guard checks exact Session identity/revision/status, cancellation/active-operation state, Request binding and deadlines.
+- Rejected or unreadable Session state creates no task; the durable feedback claim is retained and the parent Request fails closed. Guard exceptions are contained with metadata-only logs.
+- Added Worker and TaskRunner regression source. Validation NOT RUN by explicit request; no PASS claimed. CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E Session revision compare-and-claim fence
 
 - Added a lock-held Session re-read and revision/lifecycle comparison between durable feedback validation and Request feedback claim admission.
