@@ -6,6 +6,66 @@ import 'package:desktop/services/webview_bridge_service.dart';
 import 'package:desktop/services/provider_response_lifecycle.dart';
 
 void main() {
+  test('generated media extraction is limited to the five approved WebView providers', () {
+    for (final provider in const [
+      'chatgpt',
+      'claude',
+      'gemini',
+      'copilot',
+      'perplexity',
+    ]) {
+      expect(
+        WebViewBridgeService.isSupportedGeneratedMediaProvider(provider),
+        isTrue,
+      );
+    }
+    for (final provider in const [
+      'google-ai-studio',
+      'grok',
+      'deepseek',
+      'meta-ai',
+      'unknown',
+    ]) {
+      expect(
+        WebViewBridgeService.isSupportedGeneratedMediaProvider(provider),
+        isFalse,
+      );
+    }
+  });
+
+  test('image generation capture requires an explicit creation request', () {
+    expect(
+      WebViewBridgeService.isExplicitImageGenerationRequest(
+        'Create an image of a red fox.',
+      ),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.isExplicitImageGenerationRequest(
+        'Draw a picture of a mountain.',
+      ),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.isExplicitImageGenerationRequest(
+        'برای من یک تصویر از کوه بساز',
+      ),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.isExplicitImageGenerationRequest(
+        'Explain how image compression works.',
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isExplicitImageGenerationRequest(
+        'Find a photo of a red fox on the web.',
+      ),
+      isFalse,
+    );
+  });
+
   test('cancel before activation is consumed by send without submitting work', () async {
     const requestId = 'cancel-before-activation-regression';
     expect(WebViewBridgeService.cancel(requestId), isTrue);
