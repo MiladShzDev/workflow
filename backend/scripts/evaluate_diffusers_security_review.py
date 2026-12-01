@@ -386,7 +386,7 @@ def _scan_wheel(path: Path, expected: dict, policy: dict) -> dict:
             else:
                 priority, category = "P2", "pure_python_distribution"
             return {
-                "static_scan_status": "static_metadata_verified",
+                "static_scan_status": "wheel_structure_verified",
                 "wheel_record_verified": True,
                 "wheel_metadata_identity_verified": True,
                 "archive_member_count": len(files),
@@ -510,7 +510,9 @@ def review(
         "priority_counts": priority_counts,
         "category_counts": category_counts,
         "trust_decision_counts": trust_counts,
-        "static_inspection_complete": True,
+        "wheel_structure_inspection_complete": True,
+        "source_code_review_performed": False,
+        "malware_analysis_performed": False,
         "manual_review_pending_count": len(results),
         "security_approved": False,
         "installable": False,
