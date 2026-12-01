@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E mandatory Session guard at Worker admission
+
+- Made the final read-only Session guard mandatory for pre-queued Computer Use feedback submissions.
+- RequestWorker rejects missing, false or raising guards before creating a Task.
+- TaskRunner preserves the durable feedback claim and fails the Request closed when the final Session guard rejects or cannot read the exact Session.
+- Added regression source for missing/false/raising guard and the validation-to-Worker-registration race. Validation NOT RUN by explicit request; no PASS claimed. CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E final Session guard at Worker registration
 
 - RequestWorker now executes a read-only Session revision/lifecycle guard under the same Request admission lock as local feedback Task registration.
