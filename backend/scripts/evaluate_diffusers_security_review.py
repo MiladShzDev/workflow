@@ -257,7 +257,7 @@ def _scan_wheel(path: Path, expected: dict, policy: dict) -> dict:
 
                 captured = bytearray() if (
                     name in metadata_paths or name in wheel_paths or name in record_paths
-                    or name.endswith(".pth") or name.endswith(".dist-info/entry_points.txt")
+                    or name.endswith((".pth", ".dist-info/entry_points.txt"))
                 ) else None
                 digest = hashlib.sha256()
                 count = 0
@@ -298,7 +298,17 @@ def _scan_wheel(path: Path, expected: dict, policy: dict) -> dict:
                     sitecustomize.append(name)
 
             if len(metadata_paths) != 1 or len(wheel_paths) != 1 or len(record_paths) != 1:
-                raise SecurityReviewError("wheel_dist_info_files_invalid")
+                dist_info_members = sorted(
+                    name for name in files
+                    if ".dist-info/" in name.lower()
+                )[:12]
+                raise SecurityReviewError(
+                    "wheel_dist_info_files_invalid:"
+                    f"{expected.get('filename', 'unknown')}:"
+                    f"metadata={len(metadata_paths)},wheel={len(wheel_paths)},"
+                    f"record={len(record_paths)}:"
+                    f"members={dist_info_members!r}"
+                )
             if metadata_bytes is None or wheel_bytes is None or record_bytes is None:
                 raise SecurityReviewError("wheel_dist_info_read_failed")
 
@@ -349,7 +359,6 @@ def _scan_wheel(path: Path, expected: dict, policy: dict) -> dict:
                     recorded_size = int(size_text)
                 except (ValueError, TypeError) as exc:
                     raise SecurityReviewError("wheel_record_value_invalid") from exc
-                info = files[name]
                 digest = hashlib.new(algorithm)
                 count = 0
                 with wheel.open(info, "r") as stream:
