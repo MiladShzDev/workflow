@@ -381,6 +381,53 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
             "interrupted",
         )
 
+    def test_terminal_cleanup_retry_skips_unreadable_request_and_continues(self):
+        broken_id = "request-terminal-cleanup-unreadable"
+        valid_id = "request-terminal-cleanup-independent"
+        callback = Mock(side_effect=[
+            RuntimeError("private cleanup failure"),
+            RuntimeError("private cleanup failure"),
+            None,
+        ])
+        manager = RequestStateManager(on_terminal=callback)
+
+        for request_id in (broken_id, valid_id):
+            manager.create(
+                request_id,
+                "provider-a",
+                "Open Calculator",
+                computer_use_enabled=True,
+                conversation_id="conversation-a",
+                computer_use_provider_id="provider-a",
+                computer_use_model_id="model-a",
+                computer_use_provider_fingerprint="f" * 64,
+            )
+            self.assertTrue(manager.update_status(request_id, "queued"))
+            self.assertTrue(manager.update_status(request_id, "running"))
+            self.assertTrue(manager.set_response(
+                request_id,
+                {"success": False, "reason": "interrupted"},
+            ))
+
+        class UncopyableValue:
+            def __deepcopy__(self, memo):
+                raise RuntimeError("private terminal Request payload")
+
+        manager.requests[broken_id]["unavailable_payload"] = UncopyableValue()
+
+        with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
+            self.assertEqual(manager.retry_terminal_cleanup(), 1)
+
+        output = "\\n".join(captured.output)
+        self.assertIn("REQUEST_TERMINAL_CLEANUP_SNAPSHOT_FAILED", output)
+        self.assertIn(broken_id, output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private terminal Request payload", output)
+        self.assertIn(broken_id, manager._terminal_cleanup_pending)
+        self.assertNotIn(valid_id, manager._terminal_cleanup_pending)
+        self.assertEqual(callback.call_count, 3)
+        self.assertEqual(manager.get(valid_id)["status"], "failed")
+
     def test_restart_marks_queued_feedback_claim_as_interrupted_without_replay(self):
         manager = RequestStateManager()
         request_id = "request-feedback-claim-restart"
