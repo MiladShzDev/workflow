@@ -590,3 +590,8 @@ Source commits: 83af6cce4b60a326f0ab8a74a0f766e315021260, c35cdf0698ada6490f977a
 ## 2026-12-01 — ADR-080 CU-E verify parent Request terminalization after Session admission failure (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner no longer logs Session-admission exception text/tracebacks and no longer ignores the RequestStateManager.update_status result. It returns distinct stable statuses for a rejected or unavailable Request terminalization and exposes request_terminalized=false unless the durable transition is confirmed. The failure path returns before Worker admission. Two regression cases were added. No tests or static validation were run by explicit user instruction; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E recover interrupted Task-level Session admission (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+RequestStateManager now recognizes a `created` Request as an interrupted Task-level Computer Use admission only when the persisted conversation/provider/model/fingerprint binding is complete. It revalidates the live state under the admission lock, fails the Request with `computer_use_session_admission_interrupted`, and invokes the existing terminal reconciliation callback. Ordinary and local-chat created Requests remain unchanged. Two regression cases were added. No tests or static validation were run; CU-E remains PARTIAL.
