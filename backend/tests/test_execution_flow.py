@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
 
 from agent.actions.executor import ActionExecutor
@@ -268,6 +269,7 @@ class ProviderExecutionFilesystemE2ETests(unittest.IsolatedAsyncioTestCase):
                 task="create provider e2e file",
                 request_id="provider-e2e-1",
                 provider_name="mock_provider",
+                semantic_intent=SimpleNamespace(requires_execution=True, operations=[]),
             )
 
             self.assertEqual(result["status"], "completed")
@@ -347,6 +349,7 @@ class ProviderMultiActionExecutionFilesystemE2ETests(unittest.IsolatedAsyncioTes
                 task="create two provider e2e files",
                 request_id="provider-multi-e2e-1",
                 provider_name="mock_multi_provider",
+                semantic_intent=SimpleNamespace(requires_execution=True, operations=[]),
             )
 
             self.assertEqual(result["status"], "completed")
