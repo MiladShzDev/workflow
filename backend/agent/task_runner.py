@@ -153,11 +153,26 @@ class TaskRunner:
                 type(exc).__name__,
             )
             return {"success": False, "status": "request_state_unavailable"}
+        if not isinstance(state, dict):
+            return {"success": False, "status": "request_not_resumable"}
+        try:
+            state_request_id = state.get("request_id")
+            state_status = state.get("status")
+            computer_use_enabled = state.get("computer_use_enabled")
+        except Exception as exc:  # noqa: BLE001 - fail closed on unreadable Request proof fields.
+            # A copied mapping may still be malformed at field-access time.
+            # Do not let an ordinary accessor failure escape the feedback API
+            # or proceed to any Session proof read.
+            self._logger.error(
+                "COMPUTER_USE_FEEDBACK_REQUEST_SNAPSHOT_INVALID request_id=%s error_type=%s",
+                request_id,
+                type(exc).__name__,
+            )
+            return {"success": False, "status": "request_state_unavailable"}
         if (
-            not isinstance(state, dict)
-            or state.get("request_id") != request_id
-            or state.get("status") != "awaiting_computer_use"
-            or state.get("computer_use_enabled") is not True
+            state_request_id != request_id
+            or state_status != "awaiting_computer_use"
+            or computer_use_enabled is not True
         ):
             return {"success": False, "status": "request_not_resumable"}
 
