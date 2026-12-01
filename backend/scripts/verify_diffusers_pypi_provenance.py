@@ -412,6 +412,7 @@ def audit(
         "schema": "myagent.diffusers-pypi-provenance-audit.v1",
         "wheelhouse_archive_sha256": _sha256_file(archive_path),
         "wheelhouse_audit_sha256": _sha256_file(audit_path),
+        "publisher_allowlist_sha256": _sha256_file(allowlist_path),
         "package_count": len(results),
         "cryptographically_verified_count": verified,
         "all_packages_cryptographically_verified": verified == len(results),
