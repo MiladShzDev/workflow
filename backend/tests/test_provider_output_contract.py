@@ -92,6 +92,14 @@ class ProviderOutputContractTests(unittest.TestCase):
             contract.normalize_and_validate('Here is the JSON: {"ok": true}')
         )
 
+    def test_json_contract_rejects_python_fence(self):
+        contract = ProviderOutputContract(format="json")
+        self.assertIsNone(
+            contract.normalize_and_validate(
+                '```python\n{"ok": true}\n```'
+            )
+        )
+
     def test_python_contract_accepts_source_and_strips_outer_fence(self):
         contract = ProviderOutputContract(format="python")
         self.assertEqual(
