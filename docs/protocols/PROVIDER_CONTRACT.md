@@ -1,3 +1,13 @@
+## 2026-12-01 — CPC-001 Batch 2 strict artifact formats
+
+The local `ProviderOutputContract` resolver now recognizes explicit JSON-only, Python-source, CSV-only and XML-only requests. JSON and Python retain their existing strict validators. CSV requires strict parsing and rectangular rows; XML requires a single well-formed document and rejects DOCTYPE/ENTITY declarations. Matching outer format fences are normalized; mismatched fences, malformed artifacts and surrounding prose fail closed with `provider_output_contract_violation`.
+
+Strict-format execution returns the requested artifact as content and suppresses parser-derived Action proposals. This does not authorize or execute an Action, and Workspace mutation remains behind ActionProtocol → ActionValidator → ActionExecutor. Format selection is local; ambiguous requests continue to use the text fallback. These changes apply through the shared ProviderBridge contract and do not change local-model inference/output paths.
+
+Source and regression tests are committed. Developer-local tests and static validation are pending; no PASS is claimed.
+
+---
+
 ## 2026-12-01 — Deterministic strict output formats
 
 The shared ProviderBridge output-only prompt now adds a locally resolved typed output contract for explicit JSON-only and Python-source requests. The resolver is conservative and does not ask a Provider to classify the request. Python source requests take precedence when JSON is mentioned as data handled by the generated program.
