@@ -23,7 +23,7 @@ class CapabilityProfileRegistryTests(unittest.TestCase):
                 "chatgpt_web": {"coding", "reasoning", "image_generation", "text-generation"},
                 "claude_web": {"coding", "reasoning", "image_understanding", "text-generation"},
                 "gemini_web": {"coding", "reasoning", "image_generation", "text-generation"},
-                "copilot_web": {"coding", "code_review", "image_generation", "text-generation"},
+                "copilot_web": {"coding", "image_understanding", "image_generation", "text-generation"},
                 "perplexity_web": {"search", "research", "fact_checking", "text-generation"},
             }
             for provider_id, required in expected.items():
