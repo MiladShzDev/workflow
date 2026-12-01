@@ -58,8 +58,10 @@ def _manifest():
 
 class DiffusersOfflineBundleContractTests(unittest.TestCase):
     def test_accepts_exact_cpython314_macos_arm64_release_manifest(self):
-        manifest = DiffusersOfflineReleaseManifest.from_mapping(_manifest())
-        self.assertEqual(manifest.bundle_fingerprint, _manifest()["bundle_fingerprint"])
+        mapping = _manifest()
+        manifest = DiffusersOfflineReleaseManifest.from_mapping(mapping)
+        self.assertEqual(mapping["schema"], DIFFUSERS_OFFLINE_BUNDLE_SCHEMA)
+        self.assertEqual(manifest.bundle_fingerprint, mapping["bundle_fingerprint"])
         self.assertEqual(
             {wheel.project: wheel.version for wheel in manifest.wheels},
             DIFFUSERS_OFFLINE_ROOTS,
@@ -233,6 +235,16 @@ class DiffusersOfflineBundleContractTests(unittest.TestCase):
             "bundle_fingerprint_mismatch",
         ):
             DiffusersOfflineReleaseManifest.from_mapping(mapping)
+
+    def test_fingerprint_rejects_wheel_digest_and_size_drift(self):
+        for field, changed in (("sha256", "0" * 64), ("size_bytes", 2048)):
+            mapping = _manifest()
+            mapping["wheels"][0][field] = changed
+            with self.subTest(field=field), self.assertRaisesRegex(
+                DiffusersOfflineBundleContractError,
+                "bundle_fingerprint_mismatch",
+            ):
+                DiffusersOfflineReleaseManifest.from_mapping(mapping)
 
     def test_fingerprint_is_stable_and_binds_lock_and_wheel_inventory(self):
         first = _manifest()
