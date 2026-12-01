@@ -1,3 +1,7 @@
+## 2026-12-01 — Diffusers Offline Release Bundle Contract / Batch 1 focused validation PASS
+
+Developer-reported local validation for the v1 manifest contract: focused pytest **13 passed, 1 AnyIO/Pytest deprecation warning, 4 subtests passed**; targeted Ruff reported all checks passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. Batch 1 contract and focused local validation are PASS. This evidence does not cover bundle build/verification, wheel installation, sandbox, managed Runtime activation, MPS/inference, publisher identity or security approval. Those states remain unverified/false; the macOS sandbox blocker remains unchanged. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
+
 ## 2026-12-01 — ADR-080 CU-E isolate unreadable Request snapshots during startup recovery (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 RequestStateManager.snapshot_requests now copies each candidate independently under the admission lock. A non-dictionary or uncopyable Request is skipped with metadata-only diagnostics without aborting enumeration of other Requests or mutating the skipped state. Valid snapshots still require central Request/Session/event-ledger/digest/lifecycle proof before Worker admission. One regression case was added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
