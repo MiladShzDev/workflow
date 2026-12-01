@@ -1,3 +1,25 @@
+## 2026-12-01 — CPC-001 Batch 5 ChatGPT outbound prompt mismatch reproduction (LIVE SMOKE FAIL; DIAGNOSTIC REFINEMENT NOT RUN)
+
+**Scope:** Developer-reported macOS `flutter run -d macos` with the local Backend and ChatGPT WebView, Request `9bdcfadd-c6f6-4749-b8d7-edd428b5aa96`.
+
+**Observed local runtime evidence:** Backend health returned HTTP 200; macOS app built and launched; ChatGPT WebView initialized and finished loading; controller/register endpoints returned HTTP 200; `CHATGPT JS BRIDGE SMOKE PASS`, `CHATGPT WEBKIT PREFLIGHT PASS`, and `CHATGPT NETWORK PROBE INSTALL PASS` were reported; the request entered sending and streaming. The outbound request verifier then logged:
+
+```text
+CHATGPT OUTBOUND PROMPT REJECTED request=9bdcfadd-c6f6-4749-b8d7-edd428b5aa96 status=mismatch body_length=2523 source=init_string parse=parsed expected_chars=1497 strings=21 longest_string_chars=1497
+```
+
+**Interpretation:** The actual POST body was read from `init.body` and parsed as JSON. At least one string had the same character length as the expected prompt, but no parsed string was exactly equal. This localizes the failure to strict content equality, not body-read failure or JSON parse failure. The evidence does not identify which character differs. Response admission correctly remained fail-closed; no successful Provider response was accepted.
+
+**Diagnostic refinement committed:** Desktop now records same-length candidate count, best common-prefix/common-suffix lengths and first differing UTF-16 code-unit index. These are bounded metadata only; prompt/candidate text, JSON values, cookies and tokens are never logged. Exact equality remains mandatory. Added a regression assertion that a same-length prompt mutation is rejected.
+
+**Other runtime signals in the supplied startup transcript:** repeated `REQUEST_TERMINAL_RECONCILIATION_IDENTITY_OR_STATE_MISMATCH`, three `REQUEST_TERMINAL_RESOURCE_CLEANUP_FAILED` records with `error_type=RuntimeError`, `COMPUTER_USE_FEEDBACK_RECOVERY_SESSION_BINDING_INVALID` with `SessionConflict`, and `Managed runtime release composition unavailable`. Their emitting tests/requests and lifecycle causes are not established by this transcript; they remain unresolved and are not classified as harmless or as proven causes of this ChatGPT mismatch.
+
+**Validation status:** The developer supplied a live runtime transcript, not a Flutter test/analyze result. The updated focused Flutter test, full Desktop suite, `flutter analyze`, and a repeated live ChatGPT smoke using the new metadata have NOT RUN / are NOT PROVIDED. No PASS is claimed. CPC-001 Batch 5 remains ACTIVE.
+
+**Commits on main:** diagnostic implementation `e06471f5da1ac18eac602039a3238e60f8afc42f`; same-length rejection regression `2a7278581b99f8a18f37cd9610641f19b64143df`; Desktop diagnostic contract `d3cd547c23d04cb6d6f9c393504926cd0e96c891`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E Request snapshot and claim reread proof fences (NOT RUN)
 
 **Scope:** backend/agent/core/request_state.py::RequestStateManager.snapshot_requests, backend/agent/task_runner.py::TaskRunner.resume_computer_use_feedback, and their focused regression modules.
