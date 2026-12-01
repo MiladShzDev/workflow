@@ -125,6 +125,13 @@ class TaskRunner:
         operation_id: str,
     ) -> dict[str, Any]:
         """Resume the same Request/Provider only from a durable verified feedback event."""
+        if (
+            not isinstance(operation_id, str)
+            or len(operation_id) != 32
+            or any(char not in "0123456789abcdef" for char in operation_id)
+        ):
+            return {"success": False, "status": "invalid_operation_id"}
+
         store = self.computer_use_session_store
         if store is None:
             return {"success": False, "status": "feedback_unavailable"}
