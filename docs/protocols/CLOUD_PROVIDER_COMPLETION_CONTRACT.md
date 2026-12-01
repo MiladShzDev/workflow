@@ -106,7 +106,20 @@ Source-level capture/transfer preflight is now implemented for the four fixed im
 - Authenticated Desktop transfer tests cover all four image-capable short IDs and canonical `*_web` IDs, and reject Backend responses with mismatched Provider, Request ID or capture generation.
 - Backend API regression source exercises the authenticated ingress for all four image-capable Providers across short and canonical IDs, verifying request ownership and capture-generation metadata.
 
-This is source-level regression coverage, not live WebView E2E acceptance. Provider-specific DOM selector compatibility, real UI extraction, actual image-byte delivery into the same Chat conversation, all five Provider ordinary-response smoke paths, and full Desktop/Backend integration runs remain pending. Per the user's execution sequence, live WebView testing is deferred until all CPC batches are implemented; no live PASS is claimed.
+Provider response extraction is now scoped to a code-owned selector profile for each cloud Provider rather than falling back to the entire page body:
+- ChatGPT: assistant-role message nodes.
+- Claude: `.font-claude-response` and assistant test-id fallbacks; markdown content is extracted separately.
+- Gemini: `model-response` / structured model-response content nodes.
+- Copilot: `[data-content="assistant"]` and response-message fallbacks.
+- Perplexity: answer/assistant test-id and prose-content fallbacks.
+The extractor removes nested duplicate matches, selects the last visible assistant root, strips hidden accessibility labels and controls from the content clone, and returns only that response text. The completion observer uses the same Provider-scoped selector profile and detects both newly appended messages and in-place updates to the latest assistant node, while retaining request ID, generation and stable-completion checks. These selectors are provisional source-level candidates derived from public selector inventories, not live-verified MYAGENT WebView fixtures; provider UI compatibility remains an explicit live acceptance item.
+
+This is source-level regression coverage, not live WebView E2E acceptance. Real UI extraction, actual image-byte delivery into the same Chat conversation, all five Provider ordinary-response smoke paths, and full Desktop/Backend integration runs remain pending. Per the user's execution sequence, live WebView testing is deferred until all CPC batches are implemented; no live PASS is claimed.
+
+Selector research references (third-party, subject to drift):
+- https://github.com/owenkleinmaier/glassbox/blob/main/SELECTORS.md
+- https://github.com/Eshaan-Nair/ArcRift/blob/main/PLATFORM_SELECTORS.md
+- https://github.com/JoonJ14/ai-conversation-navigator/blob/main/DOM-REFERENCE.md
 
 ### Batch 5 — Contract Closure and Regression Acceptance
 
