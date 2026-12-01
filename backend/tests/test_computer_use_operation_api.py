@@ -526,6 +526,70 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         store.find_by_request.assert_called_once_with(self.request_id)
         store.list_events.assert_called_once_with(session["session_id"])
 
+    def test_rejection_retry_requires_exact_builtin_ledger_proof_types(self):
+        class ListSubclass(list):
+            pass
+
+        class DictSubclass(dict):
+            pass
+
+        class StringSubclass(str):
+            pass
+
+        class EqualityBomb:
+            def __eq__(self, other):
+                raise AssertionError("untrusted equality must not execute")
+
+        request_state = {
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "computer_use_enabled": True,
+            "provider": "provider-api",
+            "computer_use_provider_id": "provider-api",
+            "computer_use_model_id": "gpt-4o-mini",
+            "computer_use_provider_fingerprint": "2" * 64,
+        }
+        session = {
+            "session_id": "1" * 32,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "provider_id": "provider-api",
+            "model_id": "gpt-4o-mini",
+            "provider_fingerprint": "2" * 64,
+        }
+        valid_payload = {
+            "operation_id": self.operation_id,
+            "decision": "rejected",
+            "feedback": {"outcome": "approval_rejected"},
+        }
+        valid_event = {"event_type": "ApprovalDecided", "payload": valid_payload}
+        malformed_ledgers = (
+            ListSubclass([valid_event]),
+            [DictSubclass(valid_event)],
+            [{"event_type": StringSubclass("ApprovalDecided"), "payload": valid_payload}],
+            [{"event_type": "ApprovalDecided", "payload": DictSubclass(valid_payload)}],
+            [
+                valid_event,
+                {"event_type": "ApprovalDecided", "payload": {
+                    "operation_id": EqualityBomb(),
+                    "decision": "rejected",
+                    "feedback": {},
+                }},
+            ],
+        )
+
+        store = Mock()
+        store.find_by_request.return_value = session
+        for ledger in malformed_ledgers:
+            with self.subTest(ledger_type=type(ledger).__name__):
+                store.list_events.return_value = ledger
+                self.assertFalse(approval_api._has_durable_approval_rejection_event(
+                    store,
+                    request_state,
+                    self.request_id,
+                    self.operation_id,
+                ))
+
     def test_approval_stops_when_operation_cannot_be_bound_to_request(self):
         operation = {
             "operation_id": self.operation_id,
