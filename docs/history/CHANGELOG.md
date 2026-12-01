@@ -1,3 +1,16 @@
+## 2026-12-01 — ADR-080 CU-E Request/Session binding and lifecycle snapshot isolation
+
+- Moved Request/Session immutable-binding, deadline and Session idle-lifecycle reads into one ordinary-Exception boundary.
+- Unreadable proof fields now return `feedback_binding_or_lifecycle_unavailable` with metadata-only diagnostics.
+- Preserved existing invalid-value and readable binding/lifecycle mismatch statuses.
+- Added regression coverage for an unreadable Session lifecycle accessor and absence of downstream ledger/claim/Worker operations.
+- Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: `049b558e021025cf6bc488f0efbfdcdaf96ec6db`.
+Regression commit: `b98b5f9ef54705a2771b41a857f7b993520c323f`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E unreadable Request feedback-proof field isolation
 
 - Guarded Request ID, lifecycle status and Computer Use enablement field access after the durable Request lookup.
