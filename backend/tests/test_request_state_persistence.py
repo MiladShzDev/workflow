@@ -454,9 +454,19 @@ class RequestStatePersistenceTests(unittest.TestCase):
             state = manager.get("request-feedback")
             self.assertEqual(state["computer_use_feedback_operation_id"], operation_id)
             self.assertEqual(state["computer_use_feedback_digest"], "d" * 64)
+            self.assertFalse(manager.clear_computer_use_feedback_preparation(
+                "request-feedback",
+                operation_id=operation_id,
+                feedback_digest="e" * 64,
+            ))
+            self.assertEqual(
+                manager.get("request-feedback")["computer_use_feedback_digest"],
+                "d" * 64,
+            )
             self.assertTrue(manager.clear_computer_use_feedback_preparation(
                 "request-feedback",
                 operation_id=operation_id,
+                feedback_digest="d" * 64,
             ))
             self.assertNotIn("computer_use_feedback_operation_id", manager.get("request-feedback"))
 
