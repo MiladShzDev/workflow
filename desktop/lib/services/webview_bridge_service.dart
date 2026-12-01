@@ -196,18 +196,23 @@ class WebViewBridgeService {
   window.__myagentGeneratedMediaCapture = capture;
   void (async () => {
     try {
-      const candidates = Array.from(probe.node.querySelectorAll('img'));
-      await Promise.all(candidates.map((image) =>
-        typeof image.decode === 'function' ? image.decode().catch(() => null) : null
-      ));
-      const images = candidates.filter((image) => {
-        if (!image.complete || image.naturalWidth < 128 || image.naturalHeight < 128) return false;
-        if (image.closest('button,[role="button"],[aria-hidden="true"]')) return false;
-        const rect = image.getBoundingClientRect();
-        const style = getComputedStyle(image);
-        return rect.width >= 64 && rect.height >= 64 &&
-          style.display !== 'none' && style.visibility !== 'hidden';
-      });
+      let images = [];
+      for (let attempt = 0; attempt < 20; attempt++) {
+        const candidates = Array.from(probe.node.querySelectorAll('img'));
+        await Promise.all(candidates.map((image) =>
+          typeof image.decode === 'function' ? image.decode().catch(() => null) : null
+        ));
+        images = candidates.filter((image) => {
+          if (!image.complete || image.naturalWidth < 128 || image.naturalHeight < 128) return false;
+          if (image.closest('button,[role="button"],[aria-hidden="true"]')) return false;
+          const rect = image.getBoundingClientRect();
+          const style = getComputedStyle(image);
+          return rect.width >= 64 && rect.height >= 64 &&
+            style.display !== 'none' && style.visibility !== 'hidden';
+        });
+        if (images.length > 0) break;
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
       if (images.length === 0) {
         capture.status = 'empty';
         return;
