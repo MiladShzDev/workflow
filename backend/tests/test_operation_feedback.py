@@ -132,6 +132,65 @@ class OperationFeedbackTests(unittest.TestCase):
         with self.assertRaises(OperationFeedbackError):
             build_operation_feedback(_session(), operation)
 
+    def test_builder_rejects_custom_source_snapshot_containers_before_access(self):
+        class UntrustedDict(dict):
+            def get(self, key, default=None):
+                raise AssertionError("custom source accessor executed")
+
+        class UntrustedList(list):
+            pass
+
+        session = _session()
+        operation = _operation()
+        with self.assertRaises(OperationFeedbackError):
+            build_operation_feedback(UntrustedDict(session), operation)
+
+        operation = _operation()
+        operation["action_ledger"] = UntrustedList(operation["action_ledger"])
+        with self.assertRaises(OperationFeedbackError):
+            build_operation_feedback(session, operation)
+
+        operation = _operation()
+        operation["terminal_verification"] = UntrustedDict(
+            operation["terminal_verification"]
+        )
+        with self.assertRaises(OperationFeedbackError):
+            build_operation_feedback(session, operation)
+
+    def test_validator_rejects_untrusted_session_and_identity_arguments(self):
+        class UntrustedDict(dict):
+            def get(self, key, default=None):
+                raise AssertionError("custom Session accessor executed")
+
+        class UntrustedString(str):
+            pass
+
+        session = _session()
+        feedback = build_operation_feedback(session, _operation())
+        with self.assertRaises(OperationFeedbackError):
+            validate_operation_feedback(
+                feedback,
+                session=UntrustedDict(session),
+                operation_id="3" * 32,
+                operation_status="succeeded",
+            )
+
+        with self.assertRaises(OperationFeedbackError):
+            validate_operation_feedback(
+                feedback,
+                session=session,
+                operation_id=UntrustedString("3" * 32),
+                operation_status="succeeded",
+            )
+
+        with self.assertRaises(OperationFeedbackError):
+            validate_operation_feedback(
+                feedback,
+                session=session,
+                operation_id="3" * 32,
+                operation_status=UntrustedString("succeeded"),
+            )
+
     def test_persisted_feedback_rejects_non_identifier_condition_even_with_valid_digest(self):
         session = _session()
         feedback = build_operation_feedback(session, _operation())
