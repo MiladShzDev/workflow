@@ -5,6 +5,7 @@ import unittest
 from agent.semantic.action_mapper import ActionMapper
 from agent.semantic.analyzer import SemanticAnalyzer
 from agent.semantic.intent_converter import IntentConverter
+from agent.semantic.models import Operation, ProviderIntent
 
 
 class SemanticNLUIntegrationTests(unittest.IsolatedAsyncioTestCase):
@@ -50,8 +51,6 @@ class SemanticNLUIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(semantic.operations, [])
 
     def test_explicit_multi_file_parameters_are_not_overridden_by_version_number(self):
-        from agent.semantic.models import Operation, ProviderIntent
-
         semantic = ProviderIntent(
             intent="file_operation",
             requires_execution=True,
