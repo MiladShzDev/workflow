@@ -961,4 +961,4 @@ Source: `b8f1d643bafb81b9c70a97e2add0ea058e9099d4`; regression: `1b09016f6eed4ab
 
 The atomic scope-release/feedback-claim and final Worker admission boundaries now reject custom Request mappings, type-check lifecycle/claim strings before equality, and require execution admission absent/`None` or explicitly false. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
 
-Source: `154c26b3ddd56420c9525673c7e7d835bfae9447`; regression: `5d214adf05e8e6f05ae7a2bb5d69494bea94e703`.
+Source: `154c26b3ddd56420c9525673c7e7d835bfae9447`, compatibility follow-up: `791fdbd2da8da992079fec2f839bfbda43855498`; regression: `5d214adf05e8e6f05ae7a2bb5d69494bea94e703`.
