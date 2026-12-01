@@ -217,6 +217,8 @@ Regression source: backend/tests/test_request_state_response_contract.py. Valida
 
 ---
 
+For the in-process terminal cleanup retry set, each pending key MUST be re-read and validated independently. A malformed state, Request-ID/key mismatch or ordinary deep-copy exception MUST NOT abort the sweep; unreadable/mismatched candidates remain pending and independent eligible candidates continue. The isolated callback snapshot is captured under the Request lock, while the callback itself remains outside the lock. Diagnostics MUST remain metadata-only.
+
 ### CU-E clarification — restart recovery must compare-and-persist against live Request state (2026-11-30)
 
 RequestStateManager.recover_interrupted_requests MUST enumerate candidates from a deep-copied snapshot captured under the Request admission/cancellation lock. The snapshot MUST NOT be treated as authorization to overwrite current state. Immediately before persisting a failed restart-recovery transition, the manager MUST reacquire the same lock, re-read the Request, and require that its current lifecycle status still equals the snapshot status and remains eligible for recovery. If another transition has changed the status, recovery MUST leave the live Request untouched. Terminal cleanup callbacks MUST run after releasing the lock.
