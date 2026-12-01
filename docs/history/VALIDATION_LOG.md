@@ -1,3 +1,13 @@
+## 2026-11-30 — ADR-080 CU-E startup recovery ledger validation and safe diagnostics (NOT RUN)
+
+- Source: backend/agent/task_runner.py.
+- Regression source: backend/tests/test_task_runner_computer_use_feedback_recovery.py.
+- Change: startup feedback recovery validates the event-ledger list and every event entry before candidate selection. Malformed ledgers are rejected without invoking resume. Recovery exceptions log only Request ID and exception type; exception messages and tracebacks are not emitted.
+- Regression cases: malformed event entry is rejected without resume; storage exception containing a sentinel payload is not copied into logs.
+- Commands: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider/network requests, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed.
+- Result: SOURCE + REGRESSION CODE COMMITTED / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+---
+
 ## 2026-11-30 — ADR-080 CU-E unreadable feedback-ledger fail-closed handling (NOT RUN)
 
 - Source: backend/agent/task_runner.py.
