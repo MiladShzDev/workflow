@@ -2,9 +2,22 @@
 
 The current Backend no longer emits semantic_admission for generic user requests and no longer sends chat/question labels from ProviderBridge.respond. Generic requests are submitted once with the shared output-only prompt contract and the normal execution transport lifecycle. The legacy semantic extraction/fresh-conversation helpers documented below are historical compatibility code and are not the active generic request path. Explicit project planning remains a separate internal planning interaction.
 
-The bridge's generic response result is currently text-oriented. Prompting a cloud Provider to create an image does not by itself transfer the generated binary/media artifact into MYAGENT's response renderer. Media capture, persistence and display require a typed media transport and live WebView E2E; they are not accepted by the output-only prompt change.
+The bridge now has a typed image-output slice for explicit image-generation prompts on the five eligible Providers. It captures image bytes from the fresh request-correlated assistant node and sends them through the authenticated local Chat Asset API; the Bridge response carries opaque asset IDs, never Base64. This source path is not yet locally validated or accepted by live WebView E2E.
 
 ---
+
+
+## Explicit Provider image-output capture (ADR-127; source implementation partial)
+
+Image extraction runs only for explicit image-generation prompts and the five supported Desktop Provider IDs: `chatgpt`, `claude`, `gemini`, `copilot`, and `perplexity`. The current DOM observer records the fresh assistant node after the per-request baseline, along with the exact bridge `request_id` and an incrementing `capture_generation`. Extraction checks the active Provider host, request identity and capture generation; it does not search the full page for arbitrary images.
+
+The extractor waits briefly for delayed image elements, filters out small/invisible/button-contained images, bounds dimensions to 8192 per axis and 4,194,304 pixels, and accepts only PNG/JPEG/WebP signatures. It reads response bodies incrementally, enforcing 4 MiB per image, four images maximum and 16 MiB aggregate before constructing the final byte arrays. Cross-origin/CORS failures, unsupported signatures, missing images, oversized data or stale identity fail closed. No Provider image URL is sent to Backend.
+
+Desktop sends the resulting typed bytes to the authenticated `POST /api/v1/chat-assets/provider-output` endpoint using `LocalBackendAuth`. The request contains Provider ID, Request ID, capture generation and media bytes; it does not send a conversation ID. Backend derives conversation ownership from its active Request state and returns opaque asset IDs. The WebView bridge then returns only those IDs and the capture generation to the original Backend Provider request.
+
+The source currently reuses the shared assistant-node observer across hosts with a strict host allowlist; per-Provider selector compatibility still requires live review. No image output is considered delivered merely because the Provider text claims success. Backend replaces an explicit image-generation response without verified asset IDs with a media-unavailable result.
+
+**Validation status:** focused Backend/Flutter tests, Dart formatting/analyzer, full Desktop regression and live macOS Provider WebView-to-Chat rendering have NOT yet been run on this source revision. Do not claim acceptance until the actual decoded image appears in the same conversation and the transcript contains only opaque asset markers.
 
 ## Completed SSE without a semantic payload
 
