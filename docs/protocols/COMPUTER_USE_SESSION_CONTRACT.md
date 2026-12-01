@@ -1,3 +1,11 @@
+### CU-E clarification — running feedback claims remain interrupted across restart (2026-12-01)
+
+The specialized restart classification for a structurally valid durable feedback claim applies when the interrupted parent Request is either `queued` or `running`. The feedback claim remains in `computer_use_feedback_state=queued` after Worker admission; therefore a process interruption after the Worker begins and the Request transitions to `running` is still a feedback-dispatch interruption. Recovery MUST fail the Request with reason `computer_use_feedback_dispatch_interrupted`, preserve the Operation ID and digest, and MUST NOT replay the continuation. Malformed or incomplete claims retain generic restart classification.
+
+Regression source: `backend/tests/test_request_state_response_contract.py`. Tests/static validation NOT RUN by explicit user instruction.
+
+---
+
 ### CU-E clarification — startup recovery validates Request/Session ownership before ledger access (2026-12-01)
 
 During startup recovery, TaskRunner MUST validate the immutable Request/Session binding returned by SessionStore.find_by_request before reading that Session's event ledger or selecting a feedback Operation ID. A mismatch or ordinary validation exception MUST reject only that Request, log only Request ID and exception type, skip list_events and central resume, and continue scanning later Requests. This early recovery check does not replace the central resume path's independent binding, digest and lifecycle validation.
@@ -141,7 +149,7 @@ Regression source: backend/tests/test_request_state_response_contract.py. Valida
 
 ### CU-E clarification — classify a claimed feedback continuation interrupted by restart (2026-11-30)
 
-When Request restart recovery encounters a queued Request with computer_use_enabled=true, computer_use_feedback_state=queued, a lowercase 32-character computer_use_feedback_operation_id, and a lowercase 64-character computer_use_feedback_digest, it MUST terminalize the Request as failed with reason computer_use_feedback_dispatch_interrupted. It MUST preserve the durable claim as evidence and MUST NOT replay the feedback continuation. This state represents an ambiguous process boundary: the claim was durable, but a persisted claim alone does not prove that RequestWorker accepted or completed a Provider turn.
+When Request restart recovery encounters a queued or running Request with computer_use_enabled=true, computer_use_feedback_state=queued, a lowercase 32-character computer_use_feedback_operation_id, and a lowercase 64-character computer_use_feedback_digest, it MUST terminalize the Request as failed with reason computer_use_feedback_dispatch_interrupted. It MUST preserve the durable claim as evidence and MUST NOT replay the feedback continuation. This state represents an ambiguous process boundary: the claim was durable, but a persisted claim alone does not prove that RequestWorker accepted or completed a Provider turn.
 
 Malformed or incomplete claim metadata MUST NOT receive this specialized classification; it remains under the generic interrupted-Request recovery behavior. This is diagnostic specialization only and preserves bounded at-most-once/fail-closed semantics. It does not promise exactly-once execution or guaranteed delivery.
 
