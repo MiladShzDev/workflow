@@ -922,25 +922,42 @@ class RequestStateManager:
     ) -> bool:
         """Persist one exact terminal Operation feedback dispatch claim."""
         if (
-            not isinstance(request_id, str) or not request_id.strip()
-            or not isinstance(operation_id, str) or len(operation_id) != 32
+            type(request_id) is not str or not request_id.strip()
+            or type(operation_id) is not str or len(operation_id) != 32
             or any(char not in "0123456789abcdef" for char in operation_id)
-            or not isinstance(feedback_digest, str) or len(feedback_digest) != 64
+            or type(feedback_digest) is not str or len(feedback_digest) != 64
             or any(char not in "0123456789abcdef" for char in feedback_digest)
         ):
             return False
         with self._computer_use_admission_lock:
             state = self.requests.get(request_id)
+            if type(state) is not dict:
+                return False
+            stored_request_id = state.get("request_id")
+            stored_status = state.get("status")
+            stored_operation_id = state.get("computer_use_operation_id")
+            stored_feedback_operation_id = state.get("computer_use_feedback_operation_id")
             if (
-                not isinstance(state, dict)
-                or state.get("request_id") != request_id
-                or state.get("status") != "awaiting_computer_use"
+                type(stored_request_id) is not str
+                or stored_request_id != request_id
+                or type(stored_status) is not str
+                or stored_status != "awaiting_computer_use"
                 or state.get("computer_use_enabled") is not True
                 or state.get("computer_use_execution_admitted") is True
-                or state.get("computer_use_operation_id") not in (None, operation_id)
+                or (
+                    stored_operation_id is not None
+                    and (
+                        type(stored_operation_id) is not str
+                        or stored_operation_id != operation_id
+                    )
+                )
+                or (
+                    stored_feedback_operation_id is not None
+                    and type(stored_feedback_operation_id) is not str
+                )
             ):
                 return False
-            if state.get("computer_use_feedback_operation_id") == operation_id:
+            if stored_feedback_operation_id == operation_id:
                 return False
             updated = deepcopy(state)
             updated["computer_use_feedback_operation_id"] = operation_id
