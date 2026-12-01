@@ -1183,3 +1183,14 @@ The Desktop byte reader now rechecks the exact Request ID/generation, complete c
 **Source/test commit:** `224e6440e2b0b933e6d907d4e4d693ba125d16ee`.
 
 **Validation:** NOT RUN locally after this addition. The previously reported 77 passed tests predate this test and do not cover it. No PASS is claimed. The actual target-host Seatbelt preflight remains blocked with `SIGABRT` (return code `-6`); no real package installation, Runtime publication or inference is claimed.
+
+
+## 2026-12-01 — CPC-001 Batch 4 focused local validation; implementation complete (BATCH 5 ACTIVE)
+
+**Evidence source:** Developer-reported local macOS command output supplied on 2026-12-01; not re-executed by this documentation update.
+
+**Desktop:** `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart` — `00:01 +57: All tests passed!` The output includes retired cloud interaction-kind rejection, non-target WebView compatibility, cancellation-before-activation, and correlated ChatGPT semantic-admission classification. Dependency resolution reported 22 newer packages incompatible with current constraints; no dependency upgrades were made.
+
+**Backend:** `pytest tests/test_provider_output_ingress.py tests/test_chat_asset_api.py` — `28 passed, 1 warning in 0.62s`; targeted `ruff check agent/inference/provider_output_ingress.py tests/test_provider_output_ingress.py` — `All checks passed!`; targeted `python -m compileall -q agent/inference/provider_output_ingress.py tests/test_provider_output_ingress.py` completed without diagnostics. The warning is AnyIO's non-failing `PytestRemovedIn10Warning` for deprecated `CallSpec2`.
+
+**Status:** Batch 4 source implementation and focused automated validation are complete based on the code register and developer-provided local evidence. Per the user's agreed sequence, live Provider/WebView E2E, real generated-image capture/delivery into the same Chat conversation, and all-provider integrated smoke tests are deliberately deferred to Batch 5; they are not Batch 4 implementation blockers. This entry does not claim live E2E success. Batch 5 is now ACTIVE for final cloud integration acceptance, local non-regression validation, evidence consolidation and contract closure. `git diff --check`, Flutter analyze/format, full cloud/local non-regression suites and live Provider E2E are not included in the supplied evidence.
