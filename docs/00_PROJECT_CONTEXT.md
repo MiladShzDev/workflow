@@ -1,3 +1,9 @@
+## 2026-12-01 — CPC-001 Batch 4 all-provider WebView origin isolation (SOURCE + REGRESSION; LOCAL RETEST PENDING)
+
+Desktop now validates the active WebView hostname against the selected cloud Provider before composer mutation or prompt injection. All five Providers and short/canonical IDs are mapped; cross-Provider origins, lookalike suffixes and non-target IDs fail closed with `provider_host_mismatch`. Source: `4085cecae5e85e3d3b9f45655c4ffc9330b820d4`; regression: `33bef7113b8de6234632f3c2ef3adc76d343a209`. Protocol: `7ff172e252787088d6c115854db98554e1b61c81`. Local focused retest is pending; live WebView validation remains deferred. Batch 4 remains PARTIAL.
+
+---
+
 ## 2026-12-01 — CPC-001 Batch 4 stable DOM completion provenance gate (SOURCE + REGRESSION; LOCAL RETEST PENDING)
 
 Desktop generated-image capture now requires a stable request-correlated DOM completion probe, hidden Stop control, enabled Send control, connected fresh assistant node and positive completion timestamp. Final capture metadata is bound to the probe Request ID and generation and is rejected if any completion fact is stale or incomplete. Source: `126bc9cd90dff72598240031e67e5ae01c8a595e`, `cda291fef6abb073bc651c6c1239d94556512cd8`, `b36903e07e3dd13c2bf880b675fa26f5b67ac871`; regression: `61bda8a6e7bb5011857ce422255d066d2562dc9a`, `7feb7dbe264fccdf351abe86b0311afd5c049394`, `4341ca22455e89f40598949298d905aa231bb909`. Documentation: CPC-001 and ADR-127. Local focused retest is pending; live Provider UI validation remains deferred. Batch 4 remains PARTIAL.
