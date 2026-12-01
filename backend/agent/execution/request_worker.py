@@ -1,4 +1,5 @@
 import asyncio
+from collections.abc import Callable
 import logging
 import math
 import os
@@ -480,6 +481,7 @@ class RequestWorker:
         already_queued: bool = False,
         computer_use_feedback_operation_id: str | None = None,
         computer_use_feedback_digest: str | None = None,
+        computer_use_feedback_session_guard: Callable[[dict], bool] | None = None,
     ) -> bool:
         if type(already_queued) is not bool:
             return False
@@ -496,6 +498,12 @@ class RequestWorker:
         elif (
             computer_use_feedback_operation_id is not None
             or computer_use_feedback_digest is not None
+            or computer_use_feedback_session_guard is not None
+        ):
+            return False
+        if (
+            computer_use_feedback_session_guard is not None
+            and not callable(computer_use_feedback_session_guard)
         ):
             return False
         existing = self._tasks.get(request_id)
@@ -536,12 +544,20 @@ class RequestWorker:
             return task_handle
 
         if already_queued:
+            def admit_feedback_task(state):
+                if (
+                    computer_use_feedback_session_guard is not None
+                    and computer_use_feedback_session_guard(state) is not True
+                ):
+                    return None
+                return register_task()
+
             try:
                 task_handle = request_manager.run_computer_use_feedback_dispatch_admission(
                     request_id,
                     operation_id=computer_use_feedback_operation_id,
                     feedback_digest=computer_use_feedback_digest,
-                    admission=lambda _state: register_task(),
+                    admission=admit_feedback_task,
                 )
             except Exception as exc:
                 if registered_task is not None:
