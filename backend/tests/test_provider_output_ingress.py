@@ -4,7 +4,11 @@ import unittest
 from pathlib import Path
 
 from agent.inference.chat_asset_manager import ChatAssetManager
-from agent.inference.provider_output_ingress import ingest_provider_generated_media
+from agent.inference.provider_output_ingress import (
+    ingest_provider_generated_media,
+    is_explicit_image_generation_request,
+)
+from agent.execution.provider_bridge import ProviderBridge
 
 
 _PNG = base64.b64decode(
@@ -154,6 +158,43 @@ class ProviderOutputIngressTests(unittest.TestCase):
             asset_manager=self.assets,
         )
         self.assertEqual(result["reason"], "capture_envelope_invalid")
+
+    def test_explicit_image_intent_is_bounded_and_supports_persian(self):
+        self.assertTrue(is_explicit_image_generation_request("Create an image of a fox"))
+        self.assertTrue(is_explicit_image_generation_request("برای من یک تصویر از کوه بساز"))
+        self.assertFalse(is_explicit_image_generation_request("Explain image compression"))
+        self.assertFalse(is_explicit_image_generation_request("Find a photo of a fox"))
+
+    def test_provider_bridge_adds_only_opaque_asset_markers_to_response_text(self):
+        asset_id = "ast_" + "A" * 32
+        raw = {
+            "success": True,
+            "provider": "chatgpt",
+            "request_id": "request-1",
+            "response": "Image generated.",
+            "generated_media": [{"image_base64": "sensitive-bytes"}],
+        }
+        result = ProviderBridge._apply_provider_media_to_raw_result(
+            "chatgpt",
+            "Create an image of a red fox.",
+            raw,
+            {"attempted": True, "asset_ids": [asset_id]},
+        )
+        self.assertNotIn("generated_media", result)
+        self.assertEqual(
+            result["response"],
+            "Image generated.\\n\\n[MYAGENT_IMAGE_ASSET:" + asset_id + "]",
+        )
+        self.assertNotIn("sensitive-bytes", str(result))
+
+    def test_explicit_image_request_without_valid_media_does_not_claim_successful_artifact(self):
+        result = ProviderBridge._apply_provider_media_to_raw_result(
+            "chatgpt",
+            "Create an image of a red fox.",
+            {"success": True, "response": "Done."},
+            {"attempted": False, "asset_ids": []},
+        )
+        self.assertIn("image media is unavailable", result["response"])
 
     def test_rejects_remote_url_entries_and_invalid_base64(self):
         raw = {
