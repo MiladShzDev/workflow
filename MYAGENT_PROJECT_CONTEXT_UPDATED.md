@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E startup feedback recovery identity fence
+
+Startup Request recovery now rejects custom mappings and validates exact built-in Request-store key, embedded Request ID, lifecycle status and feedback-claim metadata before comparison/classification. Malformed claims cannot receive the specialized feedback interruption reason; valid claims are preserved and never replayed. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source: `070a1e1c564a7b9aef3e1bb7285c8e56c0c71ca3`; regression: `6d959ea24ef38298f298f5948b2510920959f2a2`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E atomic claim and Worker lifecycle-state fence
 
 The atomic scope-release/feedback-claim and final Worker admission boundaries now reject custom Request mappings, type-check lifecycle/claim strings before equality, and require execution admission absent/`None` or explicitly false. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
