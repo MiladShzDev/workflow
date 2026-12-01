@@ -1,3 +1,22 @@
+## 2026-12-01 — Diffusers 49-wheel structural security review (LOCAL PASS; HUMAN REVIEW OPEN)
+
+The structural inspector now completes against the developer's real macOS ARM64 CPython 3.14 wheelhouse. It examined all 49 wheel archives without installing, importing or executing them. All nested archive structure, root distribution METADATA/WHEEL identity, platform tags and per-member RECORD checks passed.
+
+Result:
+- status=security_review_completed, package_count=49.
+- Priority queue: P0=5, P1=11, P2=33.
+- Categories: core_runtime=5, installer_tooling=1, native_or_startup_execution_surface=10, pure_python_distribution=33.
+- manual_review_pending_count=49; all human_review_status=pending and security_approved=false.
+- Global installable=false and runtime_activation_eligible=false.
+
+Developer-local validation: focused pytest 7 passed (one unrelated AnyIO deprecation warning); targeted Ruff passed; compileall and git diff --check passed. The real-wheelhouse scan completed successfully.
+
+This closes only the automated structural-inspection milestone. It does not establish that package code is benign, does not include source-code review or malware analysis, and does not authorize installation or Runtime activation. Next gate is prioritized human review, beginning with P0 and native/startup execution surfaces.
+
+Implementation commits: source 827d75ce80fbe8b0b6fd1fddde2aa9fe2578efbd; regression 1ce3d84918fc05e5784a212bff0a57ec01632181. See docs/history/VALIDATION_LOG.md for exact local evidence.
+
+---
+
 ## 2026-12-01 — Per-wheel Diffusers Trust Decision (SOURCE + REGRESSION COMMITTED; DEVELOPER VALIDATION PENDING)
 
 Added `scripts/evaluate_diffusers_trust_decision.py` and focused tests. The evaluator joins the builder inventory, PEP 740 report, P0 GitHub/SLSA report and reviewed P0 policy into a sorted per-wheel decision matrix. It rehashes the complete wheelhouse archive and every wheel, validates the exact archive inventory, and requires the PEP 740 report to bind archive SHA-256, builder-audit SHA-256, publisher-allowlist SHA-256 and each package's version/filename/size/SHA-256/PyPI URL. Each positive PEP 740 result must carry the exact expected repository from the same reviewed allowlist. The external report must bind the exact archive, builder audit, PEP report and external policy file. The evaluator validates exact policy evidence URLs, signer repository/workflow constraints, successful verifier exit code and verification-output digest. Discovery-only Torch/Accelerate policy can never be promoted by a repository-only match.
