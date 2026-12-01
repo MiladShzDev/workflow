@@ -235,6 +235,78 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.request_manager.terminalize_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
+    async def test_unreadable_selected_feedback_payload_fails_closed(self):
+        class BrokenFeedbackPayload(dict):
+            def __getitem__(self, key):
+                if key == "feedback":
+                    raise RuntimeError("private feedback payload access detail")
+                return super().__getitem__(key)
+
+        self._expired_feedback_context()
+        self.session_store.list_events.return_value = [{
+            "event_type": "OperationVerified",
+            "payload": BrokenFeedbackPayload({
+                "operation_id": self.operation_id,
+                "operation_status": "succeeded",
+                "feedback": {"outcome": "operation_verified"},
+            }),
+        }]
+
+        with self.assertLogs("agent.task_runner", level="ERROR") as captured:
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id,
+                self.operation_id,
+            )
+
+        self.assertEqual(
+            result,
+            {"success": False, "status": "resolved_feedback_unavailable"},
+        )
+        output = "\\\\n".join(captured.output)
+        self.assertIn("COMPUTER_USE_FEEDBACK_VALIDATION_READ_FAILED", output)
+        self.assertIn(self.request_id, output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private feedback payload access detail", output)
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
+        self.request_manager.terminalize_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
+    async def test_unreadable_feedback_validation_fields_fail_closed(self):
+        class BrokenFeedback(dict):
+            def get(self, key, default=None):
+                if key == "outcome":
+                    raise RuntimeError("private feedback validation field detail")
+                return super().get(key, default)
+
+        self._expired_feedback_context()
+        self.session_store.list_events.return_value = [{
+            "event_type": "OperationVerified",
+            "payload": {
+                "operation_id": self.operation_id,
+                "operation_status": "succeeded",
+                "feedback": BrokenFeedback({"outcome": "operation_verified"}),
+            },
+        }]
+
+        with self.assertLogs("agent.task_runner", level="ERROR") as captured:
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id,
+                self.operation_id,
+            )
+
+        self.assertEqual(
+            result,
+            {"success": False, "status": "resolved_feedback_unavailable"},
+        )
+        output = "\\\\n".join(captured.output)
+        self.assertIn("COMPUTER_USE_FEEDBACK_VALIDATION_READ_FAILED", output)
+        self.assertIn(self.request_id, output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private feedback validation field detail", output)
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
+        self.request_manager.terminalize_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
     async def test_invalid_request_id_is_rejected_before_request_or_session_reads(self):
         for invalid_request_id in (
             None,
