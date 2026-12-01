@@ -853,18 +853,9 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
 
     provider_feedback = None
     if payload.decision == "rejected":
-        if request_state.get("computer_use_operation_id") == operation_id:
-            released = await run_in_threadpool(
-                container.request_manager.release_operation_scope,
-                existing["request_id"],
-                operation_id,
-            )
-            if not released:
-                return {
-                    "success": False,
-                    "status": "rejected_operation_scope_release_failed",
-                    "operation": record,
-                }
+        # Keep the Request Operation scope bound until TaskRunner atomically
+        # releases it together with the digest-bound feedback dispatch claim.
+        # Releasing here would create a crash window with no durable claim.
         try:
             from api.task import runner as task_runner
 
