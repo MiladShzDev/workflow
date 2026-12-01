@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from agent.inference.chat_asset_manager import ChatAssetManager
+from agent.inference.provider_output_ingress import ingest_provider_generated_media
 from api.chat_assets import router
 
 _PNG = base64.b64decode(
@@ -130,6 +131,25 @@ class ChatAssetApiTests(unittest.TestCase):
             conversation_id=conversation_id,
         )
         self.assertEqual(remaining["capture_generation"], 10)
+        late_ingress = ingest_provider_generated_media(
+            provider_id="chatgpt",
+            request_id=request_id,
+            raw_result={
+                "success": True,
+                "provider": "chatgpt",
+                "request_id": request_id,
+                "capture_generation": 9,
+                "generated_media": [{
+                    "media_type": "image/png",
+                    "image_base64": base64.b64encode(_PNG).decode("ascii"),
+                }],
+            },
+            request_manager=request_manager,
+            asset_manager=self.manager,
+        )
+        self.assertEqual(late_ingress["asset_ids"], [])
+        self.assertEqual(late_ingress["reason"], "provider_capture_cancelled")
+        self.assertEqual(len(self.manager._entries), 1)
 
     def test_provider_output_ingress_rejects_terminal_request(self):
         state = {
