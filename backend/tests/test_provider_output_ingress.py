@@ -345,7 +345,6 @@ class ProviderOutputIngressTests(unittest.TestCase):
 
             async def send(self, prompt, request_id):
                 self.prompt = prompt
-                begin, end = ProviderBridge._response_markers(request_id)
                 return {
                     "success": True,
                     "provider": "chatgpt",
@@ -390,7 +389,6 @@ class ProviderOutputIngressTests(unittest.TestCase):
                 return {"connected": True}
 
             async def send(self, prompt, request_id):
-                begin, end = ProviderBridge._response_markers(request_id)
                 return {
                     "success": True,
                     "provider": "chatgpt",
