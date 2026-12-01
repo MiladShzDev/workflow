@@ -76,6 +76,7 @@ def ingest_provider_generated_media(
         expected_profile is None
         or raw_result.get("provider") != provider_id
         or raw_result.get("request_id") != request_id
+        or raw_result.get("success") is not True
         or not isinstance(state, dict)
         or state.get("request_id") != request_id
         or state.get("provider") != provider_id
