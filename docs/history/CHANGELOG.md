@@ -1,3 +1,13 @@
+## 2026-12-01 — ADR-080 CU-E fail closed when feedback claim state cannot be re-read (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+When the atomic feedback-claim transition reports that it did not commit, TaskRunner must re-read the durable Request to distinguish a matching already-dispatched claim from a rejected/mismatched transition. That secondary RequestStateManager.get is now guarded: ordinary read exceptions return feedback_claim_state_unavailable, with logs limited to Request ID and exception type. No Worker submission or claim cleanup is attempted when the durable claim state cannot be established.
+
+Source commit: 023b5f986df751b8219e87b498445d7b12d07769.
+Regression commit: b8ba5393ff79318ef4042ca2050fa5e1773578ee.
+Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — Computer Use focused regression suite green; final Ruff cleanup
 
 - Developer-reported focused Backend regression run: **185 passed, 25 subtests passed, 1 AnyIO/pytest deprecation warning**.
