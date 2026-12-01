@@ -1,3 +1,8 @@
+## 2026-12-01 — Diffusers P0 test fixture and lint correction
+
+Updated synthetic external-attestation policy fixtures to include the required per-package `policy_evidence` URLs. Corrected test import ordering and nested context-manager lint. This addresses the common policy-validation failure reported in the developer's focused test run; rerun of pytest/Ruff/compileall is pending. Commit: `f0018a6f6cffd5a2381f2dbf45dd48b12a24b260`.
+---
+
 ## 2026-12-01 — Diffusers P0 external-attestation verifier corrections
 
 Corrected the Safetensors GitHub CLI invocation to use `--signer-workflow` without the mutually exclusive `--signer-repo` option. Added endpoint-specific classification for GitHub attestation-by-digest HTTP 404 responses as `external_attestation_not_found`, plus regression coverage. Torch and Accelerate remain discovery-only; the real P0 rerun and local test suite are pending. No attestation, publisher identity, signing or installability PASS is claimed. Source: `4885ff2b350590224a012d118a3356e4c99f1495`; tests: `f3e056965191f850220c897953057cdf1f7c55f8`, `cb3786f0c5c0451582fc51bd3a0b2bbbee92c458`.
