@@ -19,11 +19,6 @@ from agent.semantic.nlu import NaturalLanguageIntentResolver
 from agent.workspace import WorkspaceManager
 
 
-class _FakeInterpreter:
-    async def interpret(self, *, text: str, request_id: str):
-        raise AssertionError("Provider must not interpret or classify the original user request")
-
-
 class _Context:
     def __init__(self) -> None:
         self.data = {"tasks": [], "provider_history": [], "files_changed": []}
@@ -167,7 +162,7 @@ class ExecutionEngineNaturalLanguageRoutingTests(unittest.IsolatedAsyncioTestCas
             orchestrator=orchestrator,
             context=context,
             semantic_analyzer=SemanticAnalyzer(
-                resolver=NaturalLanguageIntentResolver(interpreter=_FakeInterpreter())
+                resolver=NaturalLanguageIntentResolver()
             ),
         )
         engine.bridge.execute = AsyncMock(
