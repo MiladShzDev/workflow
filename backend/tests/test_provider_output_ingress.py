@@ -73,6 +73,7 @@ class ProviderOutputIngressTests(unittest.TestCase):
         )
         self.assertEqual(metadata["purpose"], "generated")
         self.assertEqual(metadata["media_type"], "image/png")
+        self.assertEqual(metadata["capture_generation"], 1)
         image, media_type = self.assets.get_bytes(
             result["asset_ids"][0],
             request_id="request-1",
