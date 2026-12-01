@@ -1,3 +1,12 @@
+## 2026-12-01 — ADR-080 CU-E feedback API diagnostic boundary (SOURCE COMMITTED; NOT RUN)
+
+- The approval-rejection and terminal Operation feedback API wrappers now use metadata-only error logging and no longer emit caught exception tracebacks or messages.
+- Tests: NOT RUN by explicit user instruction.
+- Ruff / compileall / static validation: NOT RUN.
+- Runtime / Provider / Desktop E2E: NOT RUN.
+- Source inspection only; no PASS is claimed.
+---
+
 ## 2026-12-01 — ADR-080 CU-E upstream scope-release deferral (SOURCE COMMITTED; NOT RUN)
 
 Scope:
