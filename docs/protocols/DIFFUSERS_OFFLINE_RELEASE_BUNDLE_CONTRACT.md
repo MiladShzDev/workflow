@@ -238,3 +238,20 @@ The new regression has not yet been run locally. Existing 77-test evidence preda
 Added a regression proving that cancellation at the first managed staging checkpoint prevents sandbox/package process launch, removes the installer's owned staging directory, and preserves an already-registered active Diffusers `offline_bundle` Runtime record. Test commit: `224e6440e2b0b933e6d907d4e4d693ba125d16ee`.
 
 The new regression has not yet been run locally. Existing 77-test evidence predates this addition; no updated PASS is claimed. The actual macOS Seatbelt preflight remains blocked (`SIGABRT`, return code `-6`), so package execution and real offline installation remain unavailable.
+
+
+## Offline bundle Consent binding — Batch 3
+
+The managed offline Runtime path now uses the existing Runtime Consent decision journal with a dedicated source_kind=offline_bundle identity. The identity is not a direct_upstream_pypi candidate and must not contain PyPI metadata fields. It binds:
+
+- deterministic offline candidate fingerprint;
+- offline manifest bundle fingerprint;
+- detached archive SHA-256 and archive size;
+- exact macOS arm64 / Metal target and CPython 3.14 identity;
+- Diffusers root version and the verified wheel inventory through the candidate fingerprint.
+
+The local review API imports the selected archive into private app-state storage under diffusers-offline-bundles/<archive_sha256>.zip. Store import checks the selected source bytes even if an entry for that digest already exists, rejects symlinked store roots/files, uses a temporary private file and no-overwrite content-addressed publication, and verifies the stored archive before review. A matching digest is integrity evidence only, not publisher authentication.
+
+The provider re-verifies the stored archive when resolving the current review and again immediately before consuming the one-time approval. Archive replacement, digest/size drift, bundle fingerprint drift or installed-version baseline drift invalidates the approval. Successful approval dispatches to RuntimeManifestV2Installer.install_diffusers_offline_bundle; the existing managed installer remains responsible for deny-network sandbox preflight, exact wheel extraction/install, inactive Registry publication and recovery.
+
+The API verifies the returned Registry record against the consented bundle fingerprint, archive SHA-256/size and Python version. The review exposes approval_ready separately from installable; publisher identity, signature, human security review and isolation availability remain separate gates. Desktop file selection is Batch 4. Local validation is pending and real installation remains blocked while target-host Seatbelt preflight fails with SIGABRT.
