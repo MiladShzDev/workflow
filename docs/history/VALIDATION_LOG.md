@@ -1,3 +1,10 @@
+## 2026-12-01 — Diffusers P0 focused-test fixture correction (SOURCE COMMITTED; RERUN PENDING)
+
+Developer-reported focused test run on main `32655d70ff1169ef3157300f0a35a6eb1c4fecd6`: 1 passed, 9 failed. The common root cause was the test helper's synthetic policy fixture omitting `policy_evidence`, which the production policy parser correctly requires. The checked-in production policy already supplied evidence URLs; therefore this was a regression-fixture defect, not evidence that the actual policy file was invalid. Updated Torch, Accelerate and Safetensors fixture rows with explicit policy evidence. Also corrected Ruff I001 import ordering and SIM117 nested context managers in the test module.
+
+Commit: `f0018a6f6cffd5a2381f2dbf45dd48b12a24b260`. Validation of this correction has NOT been reported: pytest, Ruff and compileall must be rerun on the new HEAD. The user's compileall command emitted no diagnostics, but it ran against the pre-correction checkout. No PASS is claimed. Real P0 wheelhouse rerun remains pending.
+---
+
 ## 2026-12-01 — Diffusers P0 external-attestation diagnostic corrections (SOURCE + REGRESSION; LOCAL VALIDATION / P0 RE-RUN PENDING)
 
 Developer-reported command on the real macOS wheelhouse, using GitHub CLI 2.106.0, completed report generation but returned `external_attestation_verifier_unavailable` for all three P0 wheels. The report showed:
