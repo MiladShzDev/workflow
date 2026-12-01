@@ -1,3 +1,13 @@
+## 2026-12-01 — ADR-080 CU-E isolate terminal cleanup retry candidates (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+RequestStateManager.retry_terminal_cleanup now validates the live Request identity and terminal Computer Use eligibility under the admission lock, isolates each candidate's deep-copy failure, and continues retrying independent terminal Requests. Unreadable or identity-mismatched candidates remain pending; missing or no-longer-eligible Requests are removed from the pending set. Cleanup callbacks still receive isolated snapshots and execute outside the Request lock. Diagnostics contain only bounded Request identity and exception type/state type.
+
+Source commit: `e6d21d0dcac4561dd998aab1efcc4f325103dbe3`.
+Regression commit: `eb035fda66871af04815205bc29b7cd4820e9a62`.
+Validation: NOT RUN by explicit user instruction. No tests, static checks or runtime operations were executed. CU-E remains PARTIAL; no PASS is claimed.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E isolate unreadable Request snapshots during startup recovery (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 RequestStateManager.snapshot_requests now copies each filtered Request independently while retaining the admission lock. One non-dictionary or uncopyable Request is skipped with metadata-only diagnostics instead of aborting the complete startup feedback enumeration; other valid Request snapshots remain eligible for the existing central proof path. The skipped Request is not mutated or replayed. One regression case was added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
