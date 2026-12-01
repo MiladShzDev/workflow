@@ -452,12 +452,12 @@ class ComputerUseOperationApiTests(unittest.TestCase):
                 approval_api.container.computer_use_session_store,
                 "find_by_request",
                 return_value=session,
-            ),
+            ) as find_session,
             patch.object(
                 approval_api.container.computer_use_session_store,
                 "list_events",
                 return_value=[event],
-            ),
+            ) as list_events,
             patch.object(
                 approval_api.container.computer_use_session_store,
                 "record_event",
@@ -483,6 +483,47 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         self.assertTrue(response.json()["success"])
         record_event.assert_not_called()
         resume_feedback.assert_awaited_once_with(self.request_id, self.operation_id)
+        find_session.assert_called_once_with(self.request_id)
+        list_events.assert_called_once_with(session["session_id"])
+
+    def test_rejection_retry_rejects_malformed_session_event_ledger(self):
+        request_state = {
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "computer_use_enabled": True,
+            "provider": "provider-api",
+            "computer_use_provider_id": "provider-api",
+            "computer_use_model_id": "gpt-4o-mini",
+            "computer_use_provider_fingerprint": "2" * 64,
+        }
+        session = {
+            "session_id": "1" * 32,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "provider_id": "provider-api",
+            "model_id": "gpt-4o-mini",
+            "provider_fingerprint": "2" * 64,
+        }
+        valid_event = {
+            "event_type": "ApprovalDecided",
+            "payload": {
+                "operation_id": self.operation_id,
+                "decision": "rejected",
+                "feedback": {"outcome": "approval_rejected"},
+            },
+        }
+        store = Mock()
+        store.find_by_request.return_value = session
+        store.list_events.return_value = [valid_event, None]
+
+        self.assertFalse(approval_api._has_durable_approval_rejection_event(
+            store,
+            request_state,
+            self.request_id,
+            self.operation_id,
+        ))
+        store.find_by_request.assert_called_once_with(self.request_id)
+        store.list_events.assert_called_once_with(session["session_id"])
 
     def test_approval_stops_when_operation_cannot_be_bound_to_request(self):
         operation = {
