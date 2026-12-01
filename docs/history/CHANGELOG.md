@@ -4861,3 +4861,15 @@ Source commits: dfa0110e81d40de14c4700c922d0703c846530bb, f8815c2102aa057a546f1c
 ## 2026-12-01 — CPC-001 Batch 1 analyzer follow-up
 
 The developer-reported focused Flutter test run completed successfully (`All tests passed!`). The subsequent full `flutter analyze` exposed an unrelated malformed duplicate tail in `desktop/lib/widgets/conversation_timeline.dart`: a truncated fragment followed by duplicate widget/class declarations, plus an undefined `imageAssetId` reference in the retained timeline renderer. The source was repaired on `main` by removing only the malformed duplicated suffix, retaining the first complete implementations, and deriving the active image asset ID from the already-parsed asset ID list. This change does not alter local inference/routing behavior or the CPC cloud-provider bridge scope. The analyzer must be rerun against this revision; no analyzer PASS is claimed. Formatter and live WebView smoke/E2E validation remain pending.
+
+
+## 2026-12-01 — ADR-080 CU-E startup Recovery persistence isolation
+
+- Added per-candidate recovery persistence handling so one RequestStore exception does not stop unrelated Request recovery.
+- When save raises, read back the Request and confirm exact Request ID, target status, update timestamp and recovery reason before accepting a post-replace transition.
+- Leave unconfirmed candidates unchanged in memory and skip terminal cleanup; continue independent candidates.
+- Prevent an uncertain durable-completion save from falling through into a contradictory interrupted-failure transition.
+- Added regressions for a pre-write save failure and a save exception after successful file replacement.
+- Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: ba172a672e94eaa42a502cd7c862413a1d31275d. Regression commit: f7ff7548648aff0b1137ad2260216ef21c637260.
