@@ -141,7 +141,18 @@ class TaskRunner:
         store = self.computer_use_session_store
         if store is None:
             return {"success": False, "status": "feedback_unavailable"}
-        state = self.request_manager.get(request_id)
+        try:
+            state = self.request_manager.get(request_id)
+        except Exception as exc:
+            # Request state is part of the durable feedback proof boundary.
+            # A corrupted snapshot/deep-copy failure must not escape this API
+            # or allow any Session proof reads and downstream admission work.
+            self._logger.error(
+                "COMPUTER_USE_FEEDBACK_REQUEST_LOOKUP_FAILED request_id=%s error_type=%s",
+                request_id,
+                type(exc).__name__,
+            )
+            return {"success": False, "status": "request_state_unavailable"}
         if (
             not isinstance(state, dict)
             or state.get("request_id") != request_id
