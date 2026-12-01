@@ -279,6 +279,166 @@ class RuntimeConsentCandidateProvider:
         )
         return signed + ((direct,) if direct is not None else ())
 
+    async def review_diffusers_offline_bundle(
+        self,
+        archive_path: str,
+        archive_sha256: str,
+    ) -> RuntimeConsentReview:
+        """Import and review one exact transferred archive in private app storage."""
+        return await asyncio.to_thread(
+            self._review_diffusers_offline_bundle,
+            archive_path,
+            archive_sha256,
+        )
+
+    def _assert_diffusers_offline_host(self, storage: ManagedInferenceStorage) -> None:
+        import platform as host_platform
+
+        from packaging.version import Version
+
+        if (
+            sys.implementation.name != "cpython"
+            or f"{sys.version_info.major}.{sys.version_info.minor}" != "3.14"
+        ):
+            raise RuntimeConsentCandidateProviderError(
+                "diffusers_offline_runtime_host_unsupported"
+            )
+        profile = SystemProfiler().profile_system(
+            storage_path=storage.app_state_root.parent
+        )
+        target = PlatformCapabilityDetector.detect_profile(
+            profile,
+            metal_supported=SystemProfiler._metal_support(),
+        )
+        if (
+            (target.os_name, target.architecture, target.backend, target.abi)
+            != ("darwin", "arm64", "metal", "macos-arm64")
+            or not SystemProfiler._metal_support()
+        ):
+            raise RuntimeConsentCandidateProviderError(
+                "diffusers_offline_runtime_host_unsupported"
+            )
+        try:
+            macos_version = Version(host_platform.mac_ver()[0])
+        except (TypeError, ValueError) as exc:
+            raise RuntimeConsentCandidateProviderError(
+                "diffusers_offline_macos_version_unavailable"
+            ) from exc
+        if macos_version < Version("15.0"):
+            raise RuntimeConsentCandidateProviderError(
+                "diffusers_offline_runtime_host_unsupported"
+            )
+
+    @staticmethod
+    def _diffusers_offline_installed_version(storage: ManagedInferenceStorage) -> str | None:
+        target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+        records = ManagedRuntimeRegistry(storage.app_state_root).list()
+        installed = [
+            item for item in records
+            if item.runtime_id == "diffusers" and item.target == target
+        ]
+        active = [item for item in installed if item.active]
+        selected = active[0] if len(active) == 1 else (
+            installed[0] if len(installed) == 1 else None
+        )
+        if installed and selected is None:
+            raise RuntimeConsentCandidateProviderError(
+                "diffusers_offline_installed_baseline_ambiguous"
+            )
+        return selected.version if selected is not None else None
+
+    def _review_diffusers_offline_bundle(
+        self,
+        archive_path: str,
+        archive_sha256: str,
+    ) -> RuntimeConsentReview:
+        from agent.inference.diffusers_offline_bundle_candidate import (
+            DiffusersOfflineRuntimeCandidate,
+        )
+        from agent.inference.diffusers_offline_bundle_store import (
+            DiffusersOfflineBundleStore,
+            DiffusersOfflineBundleStoreError,
+        )
+        from agent.inference.runtime_consent_workflow import RuntimeConsentReview
+
+        try:
+            storage = ManagedInferenceStorage.from_environment()
+            self._assert_diffusers_offline_host(storage)
+            bundle = DiffusersOfflineBundleStore(storage.app_state_root).import_bundle(
+                archive_path,
+                expected_archive_sha256=archive_sha256,
+            )
+            candidate = DiffusersOfflineRuntimeCandidate.from_verified_bundle(bundle)
+            installed_version = self._diffusers_offline_installed_version(storage)
+            return RuntimeConsentReview.from_diffusers_offline_candidate(
+                candidate,
+                installed_version=installed_version,
+            )
+        except RuntimeConsentCandidateProviderError:
+            raise
+        except (
+            DiffusersOfflineBundleStoreError,
+            ManagedInferenceStorageError,
+            OSError,
+            ValueError,
+            RuntimeError,
+        ) as exc:
+            code = str(exc).strip().lower()
+            if not (
+                re.fullmatch(r"[a-z0-9_]{1,96}", code)
+                and code.startswith("diffusers_offline_")
+            ):
+                code = "diffusers_offline_bundle_review_unavailable"
+            raise RuntimeConsentCandidateProviderError(code) from exc
+
+    def _resolve_offline_diffusers_review(
+        self,
+        identity: RuntimeConsentIdentity,
+    ) -> RuntimeConsentReview | None:
+        from agent.inference.diffusers_offline_bundle_candidate import (
+            DiffusersOfflineRuntimeCandidate,
+        )
+        from agent.inference.diffusers_offline_bundle_store import (
+            DiffusersOfflineBundleStore,
+            DiffusersOfflineBundleStoreError,
+        )
+        from agent.inference.runtime_consent_workflow import RuntimeConsentReview
+
+        try:
+            storage = ManagedInferenceStorage.from_environment()
+            self._assert_diffusers_offline_host(storage)
+            bundle = DiffusersOfflineBundleStore(storage.app_state_root).verify(
+                identity.archive_sha256
+            )
+            candidate = DiffusersOfflineRuntimeCandidate.from_verified_bundle(bundle)
+            installed_version = self._diffusers_offline_installed_version(storage)
+            review = RuntimeConsentReview.from_diffusers_offline_candidate(
+                candidate,
+                installed_version=installed_version,
+            )
+            return review if review.identity == identity else None
+        except RuntimeConsentCandidateProviderError:
+            raise
+        except (
+            DiffusersOfflineBundleStoreError,
+            ManagedInferenceStorageError,
+            OSError,
+            ValueError,
+            RuntimeError,
+        ) as exc:
+            code = str(exc).strip().lower()
+            if (
+                code == "diffusers_offline_bundle_not_found"
+                or code == "diffusers_offline_stored_bundle_verification_failed"
+            ):
+                return None
+            if not (
+                re.fullmatch(r"[a-z0-9_]{1,96}", code)
+                and code.startswith("diffusers_offline_")
+            ):
+                code = "diffusers_offline_bundle_revalidation_failed"
+            raise RuntimeConsentCandidateProviderError(code) from exc
+
     async def resolve_current(
         self, identity: RuntimeConsentIdentity
     ) -> RuntimeConsentReview | None:
