@@ -49,6 +49,8 @@ _SANDBOX_PROFILE_TEMPLATE = (
     "(allow iokit-open)"
     "(allow file-read-metadata)"
     "(allow file-read* (subpath \"/System\") (subpath \"/usr\") "
+    "(subpath \"/usr/local\") (subpath \"/opt/homebrew\") "
+    "(subpath \"/Library/Developer/CommandLineTools\") "
     "(subpath \"/Library/Frameworks\") (subpath \"{python_prefix}\") "
     "(subpath \"{temporary_root}\"))"
     "(allow file-write* (subpath \"{temporary_root}\"))"
