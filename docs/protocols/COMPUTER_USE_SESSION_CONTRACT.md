@@ -1304,3 +1304,10 @@ Before returning any candidate from `RequestStateManager.snapshot_requests`, the
 This is an enumeration-integrity fence only. Snapshot output remains non-authoritative: every feedback candidate MUST still pass the central Request/Session/event-ledger/digest/lifecycle and Worker admission checks before dispatch. It does not authorize replay or Provider execution.
 
 Regression source: `backend/tests/test_request_state_response_contract.py`. Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+### CU-E clarification — constrain snapshot identity values to built-in strings (2026-12-01)
+
+The Request-store key and embedded `request_id` used by `RequestStateManager.snapshot_requests` MUST be exact built-in `str` values, not merely string subclasses or arbitrary objects. The embedded identity MUST be type-checked before equality so custom comparison methods cannot execute at the startup recovery boundary. A non-string or mismatched embedded identity MUST be skipped as an identity mismatch; it MUST NOT abort enumeration or prevent independent valid candidates from being copied. The existing per-candidate ordinary-Exception isolation for identity field access remains, and process-control `BaseException` subclasses MUST propagate.
+
+This check establishes representation safety before equality; it does not replace the central Request/Session/event-ledger/digest/lifecycle proof or Worker admission fences. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
