@@ -200,3 +200,9 @@ The offline candidate schema is `myagent.diffusers-offline-runtime-candidate.v1`
 The candidate trust state is integrity-only: `trust_status=bundle_integrity_verified_only`; publisher identity and signed-candidate binding remain false; `installable=false` and installation status remains `not_installed`. This candidate is deliberately separate from the existing PyPI-metadata-bound candidate. It performs no pip invocation, package execution, Registry publication or Runtime activation.
 
 Focused developer-local validation: 9 tests passed (2 warnings); targeted Ruff passed after import-order correction; compileall and diff-check completed without reported diagnostics. See `docs/history/VALIDATION_LOG.md`.
+
+## Batch 3 — macOS offline execution isolation boundary
+
+Added `backend/agent/inference/diffusers_offline_sandbox.py` as a dedicated fail-closed Seatbelt runner for the future offline managed installer. It uses `/usr/bin/sandbox-exec` with a deny-by-default profile, explicit `(deny network*)`, bounded filesystem reads (system roots, the selected host Python roots and the private staging root), and writes limited to the private staging root plus `/dev/null`. The preflight runs only `/usr/bin/true`; every package-controlled command must pass this preflight before launch. The runner uses argument arrays, a sanitized caller-supplied environment, bounded timeout, process-group cancellation and no shell.
+
+This is an isolation primitive only. It is not yet connected to the managed Diffusers offline install lifecycle. A nonzero/aborted sandbox preflight blocks execution; it must never fall back to the general unsandboxed Runtime command runner. The host's previously observed `sandbox-exec` SIGABRT means real installation remains blocked until the target host passes this preflight and the complete install path is integrated and validated.
