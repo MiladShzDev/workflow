@@ -1,3 +1,8 @@
+## 2026-12-01 — ADR-080 CU-E feedback admission outcome after Task registration (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+RequestWorker now distinguishes pre-registration failure from an exception after the local feedback Task is registered. The latter is treated as accepted; the Task-owned coroutine and durable at-most-once feedback claim are preserved, and no false Request terminalization is performed. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL. See docs/00_PROJECT_CONTEXT.md, ADR-080, docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/history/VALIDATION_LOG.md.
+---
+
 ## 2026-11-30 — ADR-080 CU-E startup recovery ledger validation and safe diagnostics (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Startup feedback recovery rejects malformed event-ledger containers and event entries before candidate selection. Recovery diagnostics expose only Request ID and exception type; raw exception messages and tracebacks are not logged. Regression source covers malformed event entries and sensitive exception-message suppression. Tests/static validation NOT RUN; CU-E remains PARTIAL. See docs/00_PROJECT_CONTEXT.md, ADR-080, docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/history/VALIDATION_LOG.md.
