@@ -6,7 +6,6 @@ from dataclasses import dataclass
 from typing import Any
 
 
-
 class IntentKind:
     CREATE_FILE = "create_file"
     CREATE_PROJECT = "create_project"
@@ -42,10 +41,17 @@ class NaturalLanguageIntentResolver:
     """Canonical, non-executing language-to-intent boundary."""
 
     def __init__(self) -> None:
-        """Create a local-only resolver; cloud Providers are response generators, not classifiers."""
+        """Create a local-only resolver.
 
-    async def resolve_async(self, text: str, request_id: str) -> NaturalLanguageIntent:
-        """Resolve only explicit literal operations locally; never call a cloud Provider."""
+        Cloud Providers are response generators, not request classifiers.
+        """
+
+    async def resolve_async(
+        self,
+        text: str,
+        request_id: str,
+    ) -> NaturalLanguageIntent:
+        """Resolve explicit literal operations locally; never call a cloud Provider."""
         del request_id  # Kept for API compatibility with asynchronous analyzer callers.
         normalized = self._normalize(text)
         if not normalized:
@@ -89,7 +95,12 @@ class NaturalLanguageIntentResolver:
             language="unknown",
             confidence=1.0,
             parameters={"path": path, "content": content},
-            operations=({"kind": IntentKind.CREATE_FILE, "parameters": {"path": path, "content": content}},),
+            operations=(
+                {
+                    "kind": IntentKind.CREATE_FILE,
+                    "parameters": {"path": path, "content": content},
+                },
+            ),
         )
 
     @staticmethod
