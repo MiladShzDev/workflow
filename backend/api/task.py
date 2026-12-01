@@ -295,21 +295,31 @@ def _cancel_unconsumed_computer_use_proposals(request_id: str, request_state: di
 
 
 def _terminal_response_text(request_state: dict) -> str | None:
-    """Extract user-facing output from the canonical status envelope.
-
-    TaskRunner.get_status exposes the stored response under data rather than
-    response. Accept both shapes for compatibility with older callers.
-    """
+    """Extract user-facing output, including typed Chat asset markers, recursively."""
     response = request_state.get("response")
     if response is None:
         response = request_state.get("data")
-    if isinstance(response, str):
-        return response.strip() or None
+
+    def find_text(value, depth: int = 0) -> str | None:
+        if depth > 8:
+            return None
+        if isinstance(value, str):
+            return value.strip() or None
+        if isinstance(value, dict):
+            for key in (
+                "result", "response", "content", "text", "output", "message",
+                "execution", "data", "reason", "error",
+            ):
+                if key in value:
+                    candidate = find_text(value[key], depth + 1)
+                    if candidate:
+                        return candidate
+        return None
+
+    text = find_text(response)
+    if text:
+        return text
     if isinstance(response, dict):
-        for key in ("response", "content", "text", "output", "message", "reason", "error"):
-            value = response.get(key)
-            if isinstance(value, str) and value.strip():
-                return value.strip()
         return json.dumps(response, ensure_ascii=False, default=str)
     return None
 
