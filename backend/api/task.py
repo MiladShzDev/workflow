@@ -1,7 +1,7 @@
 import json
 import logging
-from collections.abc import Mapping
 import uuid
+from collections.abc import Mapping
 
 from fastapi import APIRouter
 from pydantic import BaseModel, Field
