@@ -1,3 +1,14 @@
+## 2026-12-01 — Per-wheel Diffusers Trust Decision (SOURCE + REGRESSION COMMITTED; DEVELOPER VALIDATION PENDING)
+
+Added `scripts/evaluate_diffusers_trust_decision.py` and focused tests. The evaluator joins the builder inventory, PEP 740 report, P0 GitHub/SLSA report and reviewed P0 policy into one deterministic per-wheel decision matrix. Before making decisions it rehashes the complete wheelhouse archive and every wheel, validates the exact archive inventory, and requires the PEP 740 report to bind the archive SHA-256, builder-audit SHA-256 and each package's version/filename/size/SHA-256/PyPI URL. It also requires the external report to bind the exact archive, builder audit, PEP report and external policy file.
+
+The PEP 740 producer now emits those input and per-wheel identity bindings; the external-attestation producer now records the reviewed policy file hash. Legacy PEP reports without these bindings are deliberately rejected and must be regenerated. The only approved P0 external result can be Safetensors under the exact reviewed workflow; Torch and Accelerate remain discovery-only even if a repository-scoped lookup changes. The output preserves separate evidence channels and hardcodes `publisher_identity_verified=false`, `signed=false`, `installable=false`, and `runtime_activation_eligible=false`. No package is installed, imported, executed or activated.
+
+Source commits: PEP report binding `ce89a7e5729928a99a19e20cb35e16a1075c05cf`; external policy binding `647abfe43c834eb114673637db13784d151abba1`; evaluator `30f6a5a801531f7aa956c1d19cebe572c77d2ed3`; evaluator tests `163f9248c6640bf00c3086616019073805875af0`. Regression updates: PEP report `pypiTestCommit`; external policy `externalTestCommit`.
+
+Developer-local pytest, Ruff, compileall and diff-check have NOT yet been run on this main revision. Existing `provenance-audit-retry3.json` and `external-attestation-p0-retry2.json` predate the new bindings and cannot be consumed by the new evaluator. Regenerate both reports before producing the final Trust Decision.
+---
+
 ## 2026-12-01 — P0 local test-fixture correction (SOURCE COMMITTED; DEVELOPER RERUN PENDING)
 
 Developer-local focused test output on the prior main revision reported 1 passed and 9 failed. All nine failures stopped in policy validation because the synthetic test policy fixture omitted the now-required `policy_evidence` field; the production policy file already contains the required evidence URLs. Updated all three synthetic P0 policy rows with explicit evidence URLs. Also addressed the two Ruff findings in the test module (import ordering and nested context-manager style).
