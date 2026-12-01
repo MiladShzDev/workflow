@@ -1,3 +1,14 @@
+
+## 2026-12-01 — ADR-080 CU-E exact built-in feedback-ledger proof boundary (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Central feedback resume now requires an exact built-in event-ledger list; each event must be an exact built-in dictionary with a built-in string event type and built-in dictionary payload. Candidate Operation identity, Operation status, approval decision and Operation digest are type-checked before equality. A matching feedback projection must be an exact built-in dictionary, and its outcome is type-checked before consent-branch selection.
+
+Startup feedback recovery applies the same structural and candidate-field fences. Malformed ledgers/candidates are rejected without resuming Provider work; independent startup candidates continue. The existing feedback digest, atomic Request claim, Session revision compare-and-claim, final Worker admission and at-most-once/uncertain-submission semantics are unchanged.
+
+Source: `backend/agent/task_runner.py`. Regression: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+Source commits: `1e1e00564a9bdc44737c1c0f8bfce8cbe6b29efb`, `f56185ec2ad0a1dc78895ac8ca029fa5ca25da47`, `95bc6df3282cb3613f709120abd9a1f9144ce627`, `8fe22f8751c14766c3631044da53cf0eecf97d6d`.
+Regression commits: `72d1478ae02892c52774b7e56483dfd083ff6d0a`, `01b1ecc3c7d76f4f7e24e62c40aeb9910ecac3a3`.
+Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
 ## 2026-12-01 — ADR-080 CU-E isolate malformed Request snapshots during startup recovery (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 RequestStateManager now filters and deep-copies each candidate Request independently under the existing admission lock. A non-dictionary Request state or ordinary per-candidate deepcopy exception is skipped with metadata-only diagnostics; other valid candidates remain available to the startup feedback scanner. The skipped Request is not modified or resumed, and all valid candidates still pass the independent central Request/Session/event-ledger/digest/lifecycle validation before claim or Worker admission.
