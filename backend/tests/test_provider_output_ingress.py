@@ -1,4 +1,3 @@
-import asyncio
 import base64
 import tempfile
 import unittest
@@ -338,6 +337,8 @@ class ProviderOutputIngressTests(unittest.TestCase):
         self.assertEqual(result["response"], "I can describe an image.")
 
     def test_response_bridge_returns_typed_image_only_artifact_without_provider_prose(self):
+        import asyncio
+
         asset_id = "ast_" + "C" * 32
 
         class _ImageProvider:
@@ -385,6 +386,8 @@ class ProviderOutputIngressTests(unittest.TestCase):
         self.assertIn("IMAGE_ONLY_ARTIFACT", provider.prompt)
 
     def test_response_bridge_fails_closed_when_image_only_media_is_missing(self):
+        import asyncio
+
         class _ImageProvider:
             def status(self):
                 return {"connected": True}
