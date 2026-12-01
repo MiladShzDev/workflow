@@ -1,3 +1,14 @@
+## 2026-12-01 — CPC-001 Batch 5 ChatGPT outbound prompt mismatch diagnostics
+
+- Reproduced local macOS ChatGPT bridge failure with a parsed outbound request body and a same-length (1497-character) candidate string that did not exactly equal the expected prompt. The strict gate remains fail-closed.
+- Added bounded common-prefix/common-suffix and first-difference metadata for same-length candidates; no prompt or candidate content is logged.
+- Added regression coverage for rejecting a same-length prompt mutation.
+- Live smoke evidence is recorded as FAIL; diagnostic refinement and regression test require developer-local validation. CPC-001 Batch 5 remains ACTIVE.
+
+Commits: `e06471f5da1ac18eac602039a3238e60f8afc42f`, `2a7278581b99f8a18f37cd9610641f19b64143df`, `d3cd547c23d04cb6d6f9c393504926cd0e96c891`, `e725c9b328e67d0187e4e683e03fbcc053d65984`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E Request proof boundary hardening
 
 - Request snapshot enumeration now rejects mapping subclasses and validates lifecycle status type before filtering.
