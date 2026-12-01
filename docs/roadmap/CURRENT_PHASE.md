@@ -1,3 +1,9 @@
+## 2026-12-01 — ADR-080 CU-E normalize unexpected durable feedback-ledger read failures (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The central feedback-resume path now catches all ordinary exceptions from SessionStore.list_events, including adapter-specific exception types outside the prior built-in exception tuple. It returns feedback_event_ledger_unavailable, emits metadata-only diagnostics, and performs no Operation-scope release, Request terminalization, feedback claim preparation or Worker submission. Regression source covers the generic Exception case and verifies exception-detail suppression. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E atomic final Worker guard rejection terminalization (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Final feedback Worker Session-guard rejection now terminalizes the parent Request under the same Request admission/cancellation lock that validates the exact queued feedback claim. The durable feedback claim is preserved, stale claims are not terminalized by this path, and TaskRunner no longer performs a racy post-admission `set_response()`. Regression source covers atomic terminalization, claim preservation and stale-claim rejection. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
