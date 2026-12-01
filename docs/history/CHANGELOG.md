@@ -4772,3 +4772,13 @@ Commits: `a82fb05b20c7535fda999b864503f3e1a84810df`, `28543577d8709765091da93714
 ## 2026-12-01 — Record Diffusers macOS offline installation implementation contract
 
 Added `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md` as the canonical six-batch contract: Offline Release Bundle Contract; macOS Offline Bundle Builder; Managed Offline Runtime Installer; Consent/API/Desktop Integration; Real macOS Offline Acceptance; and separate macOS/MPS Model Inference follow-on. It reuses the existing Runtime lifecycle, excludes model weights from the wheel bundle, and explicitly disallows unsandboxed execution as a workaround. Documentation-only change; no source implementation or validation was performed.
+
+
+
+## 2026-12-01 — Diffusers Offline Release Bundle Contract (Batch 1 source committed; validation pending)
+
+Added the v1 offline release manifest contract and focused regression tests. The manifest binds the fixed macOS arm64 / Metal-intent / CPython 3.14 / cp314 target, exact Diffusers root versions, lock-file size and SHA-256, canonical wheel inventory, wheel tags and active dependency closure. Its deterministic SHA-256 fingerprint excludes only the fingerprint field itself; a separate candidate identity is derived from local manifest data without a PyPI resolver. The online PyPI wheelhouse contract remains unchanged. The field-level contract is documented at docs/protocols/DIFFUSERS_OFFLINE_RELEASE_BUNDLE_CONTRACT.md.
+
+Source/test commits: a119b036bd67bafea3df7c567d27799dd12f2a26, 3ccecb24a00ec1e5d8bdad1417a53190a937aed6, b11fab422dcb04c3983578efad48278785f24d70, 70e1ee2ca1be20bdb645c1be5fed13e67d9bb50f, c0cdbc01ec787052ea21edfcaf43676493d8c690; protocol documentation commit: c4784c5a8d800c76066166c87b17ffe30439d399.
+
+This is source and test authoring only. No local pytest, Ruff, compileall, diff-check, builder run, archive byte verification, installation, or macOS runtime validation was performed in this execution. Batch 1 is not declared PASS; developer-local validation is required.
