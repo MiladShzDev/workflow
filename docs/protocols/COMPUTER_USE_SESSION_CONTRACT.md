@@ -1,3 +1,10 @@
+### CU-E clarification — Request Operation scope remains bound until feedback claim commit
+
+For a live awaiting_computer_use parent Request with a durable, validated feedback-bearing OperationVerified, Reconciled, or ApprovalDecided(decision=rejected) event, no upstream API route or Operation terminal-verification helper may release computer_use_operation_id before TaskRunner admission. TaskRunner MUST own the single RequestStateManager transition that clears the exact Operation scope and persists the matching feedback Operation ID, digest, queued claim state and Request queued status in one Request-store save. This applies to both Operation terminal feedback and explicit approval rejection. Terminal/cancelled/expired Requests or terminal outcomes with no resumable feedback retain their existing cleanup path. If the durable feedback event cannot be inspected safely, keep the Request scope bound and fail closed.
+
+Regression tests were not modified or run by explicit user instruction. Static validation NOT RUN.
+---
+
 ### CU-E clarification — Operation-scope release and feedback claim are one durable transition
 
 After validating the exact durable Operation feedback and revalidating the Session under the Request admission/cancellation lock, TaskRunner MUST call the atomic RequestStateManager transition that releases the matching Operation scope and persists the feedback Operation ID, digest, queued claim state and Request queued status in a single Request-store save. It MUST NOT compose `release_operation_scope()` and `prepare_computer_use_feedback()` as separate saves. If the save reports failure, no Worker submission is allowed and the in-memory Request snapshot MUST remain unchanged. RequestStore commits by atomic file replacement: a failure before replacement leaves the old durable snapshot, while a post-replacement durability error may leave the complete new snapshot durable. The store MUST never expose a partially combined scope/claim state. This is Request-store atomicity only, not a cross-store transaction or exactly-once Provider guarantee.
