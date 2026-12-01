@@ -112,3 +112,6 @@ Pending: consolidate evidence, close documentation drift, and run the required c
 ## Batch 1 validation status
 
 **AUTOMATED VALIDATION RECORDED; INTEGRATED WEBVIEW ACCEPTANCE DEFERRED.** The developer reported 143 focused Flutter tests passing and `flutter analyze` completing with 140 info diagnostics and no error/warning in the subsequent run. Live macOS WebView smoke/E2E is intentionally deferred until all five CPC batches are implemented. Do not claim live WebView PASS before that evidence is supplied.
+
+
+Batch 4 source-level follow-up: `desktop/test/services/webview_bridge_service_test.dart` now includes a matrix over all five cloud WebView Providers and their short/canonical IDs. It asserts that ordinary `execution` and explicit `planning` are admitted, retired/unknown interaction kinds are rejected, and request-capture correlation accepts only the exact request ID. This is a pure contract regression test; it does not simulate a live Provider page or replace live WebView E2E. The newly added test has not yet been run locally.
