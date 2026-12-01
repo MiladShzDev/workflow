@@ -1395,3 +1395,6 @@ Before validating or hashing persisted Operation feedback or approval-rejection 
 This hardens the canonicalization boundary only. It does not change the feedback schema, SHA-256 construction, Session/Operation binding, atomic Request claim, final Worker admission or at-most-once/uncertain-submission semantics.
 
 Regression sources: backend/tests/test_operation_feedback.py and backend/tests/test_computer_use_operation_feedback.py. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+CU-E bounded traversal follow-up: the canonical JSON tree walker now checks remaining node budget before expanding each built-in container, preventing an oversized list/dictionary from causing an unbounded traversal-stack allocation. Added a wide-tree regression source. Source follow-up: a20a6e7221842b46f9654340b31859a4b6e7c89c. Regression follow-up: 128aa3d0eb83818f71cfa1f8572036da6ab629c6. Validation remains NOT RUN by explicit user instruction; CU-E remains PARTIAL.
