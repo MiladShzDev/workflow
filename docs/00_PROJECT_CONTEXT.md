@@ -1,3 +1,8 @@
+## 2026-12-01 — Diffusers per-wheel Trust Decision gate (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+A review-only evaluator now produces an independently bound trust decision for every wheel in the macOS arm64 / CPython 3.14 Diffusers wheelhouse. It rehashes the archive and each wheel, binds PEP 740 results to the exact archive/builder inventory and binds P0 GitHub/SLSA evidence to the exact PEP report and reviewed external policy. The evaluator never installs, imports, executes, signs or activates package contents. Legacy provenance reports lacking the new digest bindings are rejected and must be regenerated. All global publisher identity, signed, installable and Runtime activation flags remain false. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md`.
+---
+
 ## 2026-12-01 — ADR-080 CU-E atomic final Worker guard rejection terminalization (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Final feedback Worker Session-guard rejection now terminalizes the parent Request under the same Request admission/cancellation lock that validates the exact queued feedback claim. The durable feedback claim is preserved, stale claims are not terminalized by this path, and TaskRunner no longer performs a racy post-admission `set_response()`. Regression source covers atomic terminalization, claim preservation and stale-claim rejection. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
