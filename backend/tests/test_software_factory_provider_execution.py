@@ -144,7 +144,7 @@ class SoftwareFactoryProviderExecutionBoundaryTests(unittest.IsolatedAsyncioTest
             quota=ProviderQuotaTracker(),
             prompt="Implement the feature",
             bridge=bridge,
-            now=datetime(2026, 9, 20, tzinfo=timezone.utc),
+            now=datetime(2026, 9, 20, tzinfo=UTC),
         )
 
         self.assertEqual(result.execution.status, ProviderOrchestrationStatus.COMPLETED)
