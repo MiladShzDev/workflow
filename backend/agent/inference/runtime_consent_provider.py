@@ -1912,11 +1912,14 @@ class RuntimeConsentCandidateProvider:
             )
             if (
                 current_review.identity != identity
-                or not current_review.approval_ready
                 or expected_baseline != decision.installed_version
             ):
                 raise RuntimeConsentCandidateProviderError(
                     "runtime_candidate_changed_after_approval"
+                )
+            if not current_review.approval_ready:
+                raise RuntimeConsentCandidateProviderError(
+                    "diffusers_offline_security_review_required"
                 )
         except RuntimeConsentCandidateProviderError:
             raise
