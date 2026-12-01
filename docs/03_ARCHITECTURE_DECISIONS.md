@@ -5788,3 +5788,16 @@ Regression source adds negative cases for empty, Coding-only and Research-only c
 **Consequences:** Recoverable candidates are isolated individually; invalid/unreadable records remain unchanged and are skipped for that pass. Live identity/status are revalidated before persistence. Diagnostics include only a bounded Request ID (or the literal invalid marker) and exception/state type. Process-control BaseExceptions are not caught.
 
 **Status:** Source and regression code committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+
+## ADR-080 amendment — isolate startup Recovery persistence failures (2026-12-01)
+
+**Decision:** The Request startup-recovery loop MUST isolate ordinary persistence failures per candidate. A failed recovery save MUST NOT abort processing of unrelated Requests, and the failed candidate MUST NOT be reflected as transitioned in memory without evidence. Because `RequestStore.save` can raise after the atomic file replacement (for example, during directory fsync), Backend MUST read back the exact Request and confirm Request ID, target status, update timestamp and recovery reason before treating a raised save as committed. If read-back cannot prove the transition, the candidate remains unchanged in memory and is skipped. An uncertain durable-completion write MUST NOT be followed by a contradictory interrupted-failure transition.
+
+**Context:** Candidate snapshot failures were already isolated, but an exception from the per-candidate `store.save` still escaped `recover_interrupted_requests` and could stop recovery of later Requests. The RequestStore implementation replaces the target file before syncing its parent directory, so a raised exception does not necessarily mean the replacement did not occur.
+
+**Rationale:** Recovery must be resilient to one Request's storage fault while remaining truthful about the persistence outcome. A positive read-back is required to reconcile a post-replace error; absent that evidence, preserving uncertainty is safer than mutating memory or overwriting a potentially completed Request.
+
+**Consequences:** Recovery terminalization and durable-completion recovery use a bounded persistence/read-back helper. Unconfirmed writes are skipped independently with metadata-only diagnostics. A confirmed post-replace transition updates in-memory state and proceeds with the existing terminal callback. This remains a single-Request-store read-back check, not a cross-store transaction or exactly-once guarantee.
+
+**Status:** Source and regression code committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
