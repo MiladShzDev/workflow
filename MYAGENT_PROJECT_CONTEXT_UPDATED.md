@@ -1,3 +1,9 @@
+## 2026-12-01 — CPC-001 Batch 1: Desktop Cloud Provider Legacy Isolation (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+The Desktop WebView bridge now enforces a Provider-scoped allowlist for the five bundled cloud integrations: `execution` and explicit `planning` remain supported; `semantic_admission`, `chat`, and `question` are rejected before controller lookup. The obsolete ChatGPT fresh-conversation reset state/sequence has been removed. Non-target WebView interaction modes and historical task-result rendering compatibility remain intact. No local-model source, routing, runtime, or adapter files were changed. Flutter tests, Dart formatting/analyzer and live macOS WebView validation remain pending. Contract: [CPC-001](docs/protocols/CLOUD_PROVIDER_COMPLETION_CONTRACT.md).
+
+---
+
 ## 2026-12-01 — Diffusers Offline Release Bundle Contract / Batch 1 focused validation PASS
 
 Developer-reported local validation for the v1 manifest contract: focused pytest **13 passed, 1 AnyIO/Pytest deprecation warning, 4 subtests passed**; targeted Ruff reported all checks passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. Batch 1 contract and focused local validation are PASS. This evidence does not cover bundle build/verification, wheel installation, sandbox, managed Runtime activation, MPS/inference, publisher identity or security approval. Those states remain unverified/false; the macOS sandbox blocker remains unchanged. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
@@ -4264,13 +4270,4 @@ TaskRunner now checks the parent Request transition after Task-level Session cre
 
 Source commits: ae512d41170e4fda5f6d305692577a625814873f, 5fc9a661ac6bf41d97987b191011f9e2465e0718.
 Regression commits: 9b622d6aeba758b7a0aead41f4150805e64bdda4, 47e4df9ff4a53d09cb44940474cbf97c03099e55.
-Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
-
-
-## 2026-12-01 — ADR-080 CU-E recover interrupted Task-level Session admission (SOURCE + REGRESSION; VALIDATION NOT RUN)
-
-RequestStateManager startup recovery now fails a `created` Request only when its complete persisted identity proves Task-level Computer Use admission: conversation ID, Provider ID, Model ID and lowercase SHA-256 Provider fingerprint. The live Request is re-read under the admission/cancellation lock before the transition. It is failed with reason `computer_use_session_admission_interrupted`; the existing terminal callback reconciles the matching Session event ledger and preserves any active Operation reconciliation fence. Ordinary Requests and local-chat created Requests without Task-level binding remain unchanged.
-
-Source commits: `5073eafbfedb34a787871ed287e2246606fc04ee`, `fb0e09f2488ff772cc3ae106817d3ff4ebf6d152`.
-Regression commit: `8d2a10569fef8af9c2fd3bcd0fe2328755ee2a91`.
 Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
