@@ -25,6 +25,74 @@ void main() {
   );
 
   test(
+    'all five cloud WebView providers preserve ordinary request correlation',
+    () {
+      const providers = [
+        'chatgpt',
+        'claude',
+        'gemini',
+        'copilot',
+        'perplexity',
+        'chatgpt_web',
+        'claude_web',
+        'gemini_web',
+        'copilot_web',
+        'perplexity_web',
+      ];
+      for (final provider in providers) {
+        expect(
+          WebViewBridgeService.isSupportedInteractionKindForProvider(
+            provider,
+            'execution',
+          ),
+          isTrue,
+          reason: '$provider must admit an ordinary execution request',
+        );
+        expect(
+          WebViewBridgeService.isSupportedInteractionKindForProvider(
+            provider,
+            'planning',
+          ),
+          isTrue,
+          reason: '$provider must admit explicit Project planning',
+        );
+        for (final retiredKind in const [
+          'semantic_admission',
+          'chat',
+          'question',
+          'unknown',
+        ]) {
+          expect(
+            WebViewBridgeService.isSupportedInteractionKindForProvider(
+              provider,
+              retiredKind,
+            ),
+            isFalse,
+            reason: '$provider must reject $retiredKind',
+          );
+        }
+        final requestId = 'cpc-correlation-$provider';
+        expect(
+          WebViewBridgeService.shouldAcceptNetworkCaptureForRequest(
+            requestId,
+            requestId,
+          ),
+          isTrue,
+          reason: '$provider must accept only its exact request identity',
+        );
+        expect(
+          WebViewBridgeService.shouldAcceptNetworkCaptureForRequest(
+            requestId,
+            '$requestId-stale',
+          ),
+          isFalse,
+          reason: '$provider must reject stale capture identity',
+        );
+      }
+    },
+  );
+
+  test(
     'non-target WebView providers retain legacy interaction compatibility',
     () async {
       for (final kind in ['semantic_admission', 'chat', 'question']) {
