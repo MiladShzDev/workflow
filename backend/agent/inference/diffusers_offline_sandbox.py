@@ -79,14 +79,18 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
         stage_root,
     ]
     host_executable_paths: list[Path] = []
+    host_executable_files: list[Path] = []
     if include_host_python:
         # Keep both the lexical launcher path (which execvp traverses, and
         # which may be a venv symlink) and its resolved target readable.
         lexical_executable = Path(os.path.abspath(sys.executable))
-        host_executable_paths.append(lexical_executable)
-        host_executable_paths.append(lexical_executable.parent)
+        host_executable_files.append(lexical_executable)
+        host_executable_paths.extend(
+            (lexical_executable, lexical_executable.parent)
+        )
         try:
             resolved_executable = lexical_executable.resolve(strict=True)
+            host_executable_files.append(resolved_executable)
             host_executable_paths.extend(
                 (resolved_executable, resolved_executable.parent)
             )
@@ -111,6 +115,10 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
         escaped_root = str(root).replace("\\", "\\\\").replace('"', '\\"')
         read_rules.append(f'(subpath "{escaped_root}")')
     escaped_stage = str(stage_root).replace("\\", "\\\\").replace('"', '\\"')
+    host_executable_map_rules = " ".join(
+        '(literal "' + str(path).replace("\\", "\\\\").replace('"', '\\"') + '")'
+        for path in host_executable_files
+    )
     return (
         "(version 1)\n"
         "(deny default)\n"
@@ -119,16 +127,7 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
         '(allow file-read* file-test-existence (literal "/"))\n'
         "(allow file-map-executable "
         f'(subpath "{escaped_stage}") '
-        + (
-            " ".join(
-                f'(literal "{str(path).replace(chr(92), chr(92) * 2).replace(chr(34), chr(92) + chr(34))}")'
-                for path in host_executable_paths
-                if path.is_absolute()
-            )
-            + " "
-            if include_host_python
-            else ""
-        )
+        + (host_executable_map_rules + " " if include_host_python else "")
         + '(subpath "/Library/Apple/System/Library/Frameworks") '
         '(subpath "/Library/Apple/System/Library/PrivateFrameworks") '
         '(subpath "/Library/Apple/usr/lib") '
