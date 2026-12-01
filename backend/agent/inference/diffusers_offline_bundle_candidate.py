@@ -16,7 +16,7 @@ from agent.inference.diffusers_offline_bundle_verifier import (
     verify_diffusers_offline_bundle,
 )
 
-_SHA256 = re.compile(r"[0-9a-f]{64}\\Z")
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
 class DiffusersOfflineRuntimeCandidateError(ValueError):
