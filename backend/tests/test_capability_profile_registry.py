@@ -31,6 +31,8 @@ class CapabilityProfileRegistryTests(unittest.TestCase):
                 self.assertTrue(required.issubset(set(profile.capabilities)))
                 self.assertEqual(profile.evidence_count, 0)
                 self.assertEqual(profile.specialization_confidence["text-generation"], 0.95)
+                if "image_generation" in required or "image_understanding" in required:
+                    self.assertIn("image", profile.modalities)
 
     def test_builtin_profile_bootstrap_ignores_provider_definition_capability_subset(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
