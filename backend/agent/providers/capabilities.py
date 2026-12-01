@@ -11,6 +11,20 @@ TEXT_MODALITY = "text"
 # Keep declared metadata intact and normalize only when matching requirements.
 CAPABILITY_ALIASES = MappingProxyType({
     "code-generation": "coding",
+    "image-generation": "image_generation",
+    "image-editing": "image_editing",
+    "vision": "image_understanding",
+    "image-input": "image_understanding",
+    "file-analysis": "file_analysis",
+    "web-browsing": "search",
+    "deep-research": "research",
+    "data-analysis": "data_analysis",
+    "code-review": "code_review",
+    "repository-analysis": "repository_analysis",
+    "fact-checking": "fact_checking",
+    "web-analysis": "web_analysis",
+    "document-creation": "document_creation",
+    "ui-design": "ui_design",
 })
 
 
