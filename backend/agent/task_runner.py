@@ -44,6 +44,80 @@ from agent.storage.history_metadata_store import HistoryMetadataStore
 from agent.workspace import WorkspaceManager
 
 
+def _find_latest_durable_feedback_event(
+    events: object,
+    operation_id: str | None = None,
+) -> dict[str, Any] | None:
+    """Validate the complete feedback ledger before selecting a resumable event."""
+    if type(events) is not list:
+        raise TypeError("Feedback event ledger must be a built-in list")
+    if operation_id is not None and type(operation_id) is not str:
+        raise TypeError("Feedback Operation identity must be a built-in string")
+
+    candidate_types = {"OperationVerified", "Reconciled", "ApprovalDecided"}
+    for event in events:
+        if type(event) is not dict:
+            raise TypeError("Feedback event must be a built-in dictionary")
+        event_type = event.get("event_type")
+        payload = event.get("payload")
+        if type(event_type) is not str or type(payload) is not dict:
+            raise TypeError("Feedback event envelope is malformed")
+
+        candidate_operation_id = payload.get("operation_id")
+        if (
+            candidate_operation_id is not None
+            and type(candidate_operation_id) is not str
+        ):
+            raise TypeError("Feedback event Operation identity must be a built-in string")
+        if event_type not in candidate_types:
+            continue
+        if type(candidate_operation_id) is not str:
+            raise TypeError("Feedback candidate Operation identity is missing")
+
+        if event_type in {"OperationVerified", "Reconciled"}:
+            feedback = payload.get("feedback")
+            if (
+                type(payload.get("operation_status")) is not str
+                or type(feedback) is not dict
+            ):
+                raise TypeError("Verified feedback candidate is malformed")
+        else:
+            decision = payload.get("decision")
+            if type(decision) is not str:
+                raise TypeError("Approval decision must be a built-in string")
+            if decision == "rejected":
+                feedback = payload.get("feedback")
+                if (
+                    type(payload.get("operation_digest")) is not str
+                    or type(feedback) is not dict
+                ):
+                    raise TypeError("Rejected approval feedback candidate is malformed")
+
+        if event_type in {"OperationVerified", "Reconciled"} or (
+            event_type == "ApprovalDecided" and payload.get("decision") == "rejected"
+        ):
+            outcome = feedback.get("outcome")
+            if outcome is not None and type(outcome) is not str:
+                raise TypeError("Feedback outcome must be a built-in string")
+
+    for event in reversed(events):
+        payload = event["payload"]
+        if (
+            operation_id is not None
+            and payload.get("operation_id") != operation_id
+        ):
+            continue
+        event_type = event["event_type"]
+        if event_type in {"OperationVerified", "Reconciled"}:
+            return event
+        if (
+            event_type == "ApprovalDecided"
+            and payload.get("decision") == "rejected"
+        ):
+            return event
+    return None
+
+
 class TaskRunner:
 
     _logger = logging.getLogger(__name__)
@@ -236,75 +310,21 @@ class TaskRunner:
         try:
             session_events = store.list_events(session["session_id"])
         except Exception as exc:  # noqa: BLE001 - normalize adapter failures at durable feedback boundaries.
-            # Storage adapters may surface backend-specific ordinary exceptions
-            # outside the built-in I/O/decoding families. A durable feedback
-            # proof is mandatory, so normalize every ordinary read failure
-            # without exposing exception text or allowing claim/Provider work.
             self._logger.error(
                 "COMPUTER_USE_FEEDBACK_EVENT_LEDGER_READ_FAILED request_id=%s error_type=%s",
                 request_id,
                 type(exc).__name__,
             )
             return {"success": False, "status": "feedback_event_ledger_unavailable"}
-        if (
-            type(session_events) is not list
-            or any(
-                type(event) is not dict
-                or type(event.get("event_type")) is not str
-                or type(event.get("payload")) is not dict
-                for event in session_events
-            )
-        ):
-            # Validate every event and payload before selecting any feedback.
-            # Exact built-in containers keep custom accessors/equality out of proof.
-            # A valid tail event must not hide malformed earlier durable history.
-            self._logger.error(
-                "COMPUTER_USE_FEEDBACK_EVENT_LEDGER_INVALID request_id=%s",
-                request_id,
-            )
-            return {"success": False, "status": "feedback_event_ledger_unavailable"}
 
-        feedback_event = None
         try:
-            for event in reversed(session_events):
-                event_type = event["event_type"]
-                payload = event["payload"]
-                candidate_operation_id = payload.get("operation_id")
-                if (
-                    candidate_operation_id is not None
-                    and type(candidate_operation_id) is not str
-                ):
-                    raise TypeError("Feedback event Operation identity must be a built-in string")
-                if (
-                    event_type in {"OperationVerified", "Reconciled", "ApprovalDecided"}
-                    and type(candidate_operation_id) is not str
-                ):
-                    raise TypeError("Feedback candidate Operation identity is missing")
-                if candidate_operation_id != operation_id:
-                    continue
-
-                feedback = payload.get("feedback")
-                if event_type in {"OperationVerified", "Reconciled"}:
-                    if type(payload.get("operation_status")) is not str:
-                        raise TypeError("Verified feedback Operation status must be a built-in string")
-                    if type(feedback) is not dict:
-                        raise TypeError("Verified feedback event projection must be a built-in dictionary")
-                    feedback_event = event
-                    break
-                if event_type == "ApprovalDecided":
-                    decision = payload.get("decision")
-                    if type(decision) is not str:
-                        raise TypeError("Approval decision must be a built-in string")
-                    if decision == "rejected":
-                        if type(payload.get("operation_digest")) is not str:
-                            raise TypeError("Rejected Operation digest must be a built-in string")
-                        if type(feedback) is not dict:
-                            raise TypeError("Rejected approval feedback must be a built-in dictionary")
-                        feedback_event = event
-                        break
-        except Exception as exc:  # noqa: BLE001 - isolate unreadable durable event entries.
-            # A dict-shaped event or payload can still fail during field access.
-            # Treat it as an unavailable proof ledger and never claim feedback.
+            # Validate every feedback candidate before selecting the newest one.
+            # A malformed older candidate must not be hidden by a valid tail event.
+            feedback_event = _find_latest_durable_feedback_event(
+                session_events,
+                operation_id,
+            )
+        except Exception as exc:  # noqa: BLE001 - isolate malformed durable event proofs.
             self._logger.error(
                 "COMPUTER_USE_FEEDBACK_EVENT_LEDGER_ENTRY_READ_FAILED request_id=%s error_type=%s",
                 request_id,
@@ -848,19 +868,17 @@ class TaskRunner:
             return recovered
 
         for state in request_snapshots:
-            if not isinstance(state, dict):
+            if type(state) is not dict:
+                recovered["rejected"] += 1
                 continue
             request_id = "unavailable"
             try:
-                # Candidate extraction belongs inside the same isolation boundary
-                # as its Session/ledger work. A dict subclass or corrupted
-                # snapshot can raise from get() before a Request ID is available;
-                # that must reject only this candidate, not abort the sweep.
                 candidate_request_id = state.get("request_id")
                 if (
-                    not isinstance(candidate_request_id, str)
+                    type(candidate_request_id) is not str
                     or not candidate_request_id.strip()
                 ):
+                    recovered["rejected"] += 1
                     continue
                 request_id = candidate_request_id
                 if state.get("computer_use_enabled") is not True:
@@ -868,12 +886,12 @@ class TaskRunner:
                 recovered["scanned"] += 1
 
                 session = store.find_by_request(request_id)
-                if not isinstance(session, dict):
+                if type(session) is not dict:
                     recovered["rejected"] += 1
                     continue
                 try:
-                    # Do not even inspect a Session event ledger until its
-                    # immutable owner binding matches this recovered Request.
+                    # Do not inspect a Session event ledger until its immutable
+                    # owner binding matches this recovered Request.
                     assert_request_session_binding(state, session)
                 except Exception as exc:  # noqa: BLE001 - normalize adapter failures at durable feedback boundaries.
                     self._logger.error(
@@ -884,70 +902,15 @@ class TaskRunner:
                     recovered["rejected"] += 1
                     continue
                 events = store.list_events(session["session_id"])
-                if (
-                    type(events) is not list
-                    or any(
-                        type(event) is not dict
-                        or type(event.get("event_type")) is not str
-                        or type(event.get("payload")) is not dict
-                        for event in events
-                    )
-                ):
+                try:
+                    # Startup recovery uses the same complete-ledger candidate
+                    # validator as the live feedback-resume path.
+                    feedback_event = _find_latest_durable_feedback_event(events)
+                except Exception as exc:  # noqa: BLE001 - reject only this malformed candidate ledger.
                     self._logger.error(
-                        "COMPUTER_USE_FEEDBACK_RECOVERY_EVENT_LEDGER_INVALID request_id=%s",
+                        "COMPUTER_USE_FEEDBACK_RECOVERY_EVENT_LEDGER_INVALID request_id=%s error_type=%s",
                         request_id,
-                    )
-                    recovered["rejected"] += 1
-                    continue
-
-                feedback_event = None
-                ledger_entry_invalid = False
-                for event in reversed(events):
-                    event_type = event["event_type"]
-                    payload = event["payload"]
-                    candidate_operation_id = payload.get("operation_id")
-                    if (
-                        candidate_operation_id is not None
-                        and type(candidate_operation_id) is not str
-                    ):
-                        ledger_entry_invalid = True
-                        break
-                    if (
-                        event_type in {"OperationVerified", "Reconciled", "ApprovalDecided"}
-                        and type(candidate_operation_id) is not str
-                    ):
-                        ledger_entry_invalid = True
-                        break
-                    if type(candidate_operation_id) is not str:
-                        continue
-                    feedback = payload.get("feedback")
-                    if event_type in {"OperationVerified", "Reconciled"}:
-                        if (
-                            type(payload.get("operation_status")) is not str
-                            or type(feedback) is not dict
-                        ):
-                            ledger_entry_invalid = True
-                            break
-                        feedback_event = event
-                        break
-                    if event_type == "ApprovalDecided":
-                        decision = payload.get("decision")
-                        if type(decision) is not str:
-                            ledger_entry_invalid = True
-                            break
-                        if decision == "rejected":
-                            if (
-                                type(payload.get("operation_digest")) is not str
-                                or type(feedback) is not dict
-                            ):
-                                ledger_entry_invalid = True
-                                break
-                            feedback_event = event
-                            break
-                if ledger_entry_invalid:
-                    self._logger.error(
-                        "COMPUTER_USE_FEEDBACK_RECOVERY_EVENT_LEDGER_INVALID request_id=%s",
-                        request_id,
+                        type(exc).__name__,
                     )
                     recovered["rejected"] += 1
                     continue
