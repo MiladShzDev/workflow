@@ -105,6 +105,96 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         self.assertNotIn("response", state)
         terminal_callback.assert_not_called()
 
+    def test_feedback_dispatch_guard_rejection_terminalizes_atomically_and_preserves_claim(self):
+        manager = RequestStateManager()
+        request_id = "request-feedback-dispatch-guard-rejected"
+        operation_id = "c" * 32
+        feedback_digest = "d" * 64
+        manager.create(
+            request_id,
+            "provider-a",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="conversation-a",
+            computer_use_provider_id="provider-a",
+            computer_use_model_id="model-a",
+            computer_use_provider_fingerprint="f" * 64,
+        )
+        self.assertTrue(manager.update_status(request_id, "queued"))
+        self.assertTrue(manager.update_status(request_id, "running"))
+        self.assertTrue(manager.update_status(request_id, "awaiting_computer_use"))
+        self.assertTrue(manager.prepare_computer_use_feedback(
+            request_id,
+            operation_id=operation_id,
+            feedback_digest=feedback_digest,
+        ))
+        terminal_callback = Mock()
+        manager._on_terminal = terminal_callback
+        admission = Mock(return_value=None)
+
+        result = manager.run_computer_use_feedback_dispatch_admission(
+            request_id,
+            operation_id=operation_id,
+            feedback_digest=feedback_digest,
+            admission=admission,
+            terminalize_on_rejection=True,
+        )
+
+        self.assertIsNone(result)
+        state = manager.get(request_id)
+        self.assertEqual(state["status"], "failed")
+        self.assertEqual(
+            state["response"],
+            {
+                "success": False,
+                "status": "failed",
+                "reason": "computer_use_feedback_session_admission_rejected",
+            },
+        )
+        self.assertEqual(state["computer_use_feedback_operation_id"], operation_id)
+        self.assertEqual(state["computer_use_feedback_digest"], feedback_digest)
+        self.assertEqual(state["computer_use_feedback_state"], "queued")
+        admission.assert_called_once()
+        terminal_callback.assert_called_once_with(request_id)
+
+    def test_feedback_dispatch_guard_rejection_is_not_applied_to_stale_claim(self):
+        manager = RequestStateManager()
+        request_id = "request-feedback-dispatch-stale-claim"
+        operation_id = "e" * 32
+        feedback_digest = "f" * 64
+        manager.create(
+            request_id,
+            "provider-a",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="conversation-a",
+            computer_use_provider_id="provider-a",
+            computer_use_model_id="model-a",
+            computer_use_provider_fingerprint="f" * 64,
+        )
+        self.assertTrue(manager.update_status(request_id, "queued"))
+        self.assertTrue(manager.update_status(request_id, "running"))
+        self.assertTrue(manager.update_status(request_id, "awaiting_computer_use"))
+        self.assertTrue(manager.prepare_computer_use_feedback(
+            request_id,
+            operation_id=operation_id,
+            feedback_digest=feedback_digest,
+        ))
+        manager.requests[request_id]["computer_use_feedback_digest"] = "0" * 64
+        admission = Mock(return_value=None)
+
+        result = manager.run_computer_use_feedback_dispatch_admission(
+            request_id,
+            operation_id=operation_id,
+            feedback_digest=feedback_digest,
+            admission=admission,
+            terminalize_on_rejection=True,
+        )
+
+        self.assertIsNone(result)
+        self.assertEqual(manager.get(request_id)["status"], "queued")
+        admission.assert_not_called()
+
     def test_terminal_cleanup_logs_metadata_only_and_retries_after_failure(self):
         request_id = "request-terminal-cleanup-safe-diagnostics"
         callback = Mock(side_effect=[
