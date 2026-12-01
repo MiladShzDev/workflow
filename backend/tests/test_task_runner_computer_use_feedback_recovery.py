@@ -943,6 +943,46 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("RuntimeError", output)
         self.assertNotIn("private Request enumeration details", output)
 
+    async def test_startup_candidate_extraction_failure_does_not_abort_independent_requests(self):
+        class BrokenRequestSnapshot(dict):
+            def get(self, key, default=None):
+                if key == "computer_use_enabled":
+                    raise RuntimeError("private malformed snapshot details")
+                return super().get(key, default)
+
+        broken_state = BrokenRequestSnapshot({
+            "request_id": "broken-startup-candidate",
+            "status": "awaiting_computer_use",
+            "computer_use_enabled": True,
+        })
+        self.request_manager.snapshot_requests.return_value = [
+            broken_state,
+            self.request_state,
+        ]
+        self.runner.resume_computer_use_feedback.return_value = {
+            "success": True,
+            "status": "queued",
+        }
+
+        with self.assertLogs("agent.task_runner", level="ERROR") as captured:
+            result = await self.runner.recover_pending_computer_use_feedback()
+
+        self.assertEqual(
+            result,
+            {"scanned": 1, "queued": 1, "already_dispatched": 0, "rejected": 1},
+        )
+        self.session_store.find_by_request.assert_called_once_with(self.request_id)
+        self.runner.resume_computer_use_feedback.assert_awaited_once_with(
+            self.request_id,
+            self.operation_id,
+        )
+        output = "\\n".join(captured.output)
+        self.assertIn("COMPUTER_USE_FEEDBACK_RECOVERY_FAILED", output)
+        self.assertIn("request_id=unavailable", output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private malformed snapshot details", output)
+        self.request_worker.submit.assert_not_called()
+
     async def test_recovers_durable_unclaimed_rejection_feedback(self):
         self.runner.resume_computer_use_feedback.return_value = {
             "success": True,
