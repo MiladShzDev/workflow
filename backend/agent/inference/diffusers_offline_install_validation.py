@@ -45,6 +45,7 @@ _SANDBOX_PROFILE_TEMPLATE = (
     "(deny default)"
     "(allow process*)"
     "(allow sysctl-read)"
+    "(allow mach-lookup)"
     "(allow file-read-metadata)"
     "(allow file-read* (subpath \"/System\") (subpath \"/usr\") "
     "(subpath \"/Library/Frameworks\") (subpath \"{python_prefix}\") "
@@ -492,9 +493,9 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         report = DiffusersOfflineInstallValidator().validate(
-            archive_path=args.archive.expanduser().resolve(strict=True),
-            audit_path=args.wheelhouse_audit.expanduser().resolve(strict=True),
-            output_path=args.output.expanduser(),
+            archive_path=args.archive.expanduser().absolute(),
+            audit_path=args.wheelhouse_audit.expanduser().absolute(),
+            output_path=args.output.expanduser().absolute(),
             acknowledge_unreviewed_wheel_execution=args.acknowledge_unreviewed_wheel_execution,
         )
     except (DiffusersOfflineInstallValidationError, OSError, ValueError, TypeError) as exc:
