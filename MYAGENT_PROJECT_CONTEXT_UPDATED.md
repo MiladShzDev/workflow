@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E terminal identity comparison hardening (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Startup terminal reconciliation and in-process cleanup retry now require exact built-in string Request identities before comparing live state with Request-store keys. Invalid pending cleanup keys are skipped; non-string embedded identities fail closed without invoking custom comparison, while independent terminal candidates continue. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source: `de777f92cdfd8794a8c4aa507a2d2292ec84a6d4`; regression: `427e2c41f253fd03e0f9642d8a177dd3c6cbb583`.
+
+---
+
 ## 2026-12-01 — CPC-001 Batch 4 Provider-scoped assistant response extraction (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
 The four non-ChatGPT cloud WebView response paths now use Provider-specific assistant selectors and content boundaries instead of whole-page body text. The extractor selects the last visible assistant root, removes nested duplicate matches and hidden UI/accessibility content, and returns bounded response text. The DOM completion observer uses the same selector profiles and supports appended turns and in-place updates. ChatGPT keeps its correlated network/SSE response path; non-target providers are unchanged. Source: `d4289a605eee98461366c603e85a64b4134acc59` (initial selector-scoped snapshot); deduplication: `af6c69b7696c485509a96fa830f8752bfadd237b` (assistant-root deduplication); non-target compatibility: `7f748421b10536a18bc564e5a272b0fb65515106`; Copilot whole-turn extraction: `0adec4349e06504004f335c1f2de6c17d6515ec3`; primary-selector priority: `4a6a1d7a6ae4f287dba7a45a1e76f83d53ec820f`; tests: `17ab225f6460c314ca7fd2547917d79070e0974f`; Copilot whole-turn regression: `2b1e9b328301c475b8a511dff823a38af1c76bfc`; protocol: `b70b5daf580c98ecf50df4842c074a4c0fc6915c`, `1cc1c418148acd71b0e65b75137252ccac347563`. Local validation is pending; live Provider UI verification remains deferred. Batch 4 remains PARTIAL.
