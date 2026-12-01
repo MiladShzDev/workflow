@@ -86,6 +86,51 @@ class ProviderOutputContractTests(unittest.TestCase):
         )
         self.assertEqual(contract.format, "text")
 
+    def test_resolves_explicit_csv_and_xml_artifact_requests(self):
+        self.assertEqual(
+            resolve_provider_output_contract("Return only CSV with two columns.").format,
+            "csv",
+        )
+        self.assertEqual(
+            resolve_provider_output_contract("Return only valid XML.").format,
+            "xml",
+        )
+
+    def test_csv_contract_accepts_rectangular_csv_and_strips_bom_and_fence(self):
+        contract = ProviderOutputContract(format="csv")
+        self.assertEqual(
+            contract.normalize_and_validate("\\ufeff\u0060\u0060\u0060csv\\nname,score\\nAda,10\\n\u0060\u0060\u0060"),
+            "name,score\\nAda,10",
+        )
+
+    def test_csv_contract_rejects_ragged_rows_and_malformed_quotes(self):
+        contract = ProviderOutputContract(format="csv")
+        self.assertIsNone(contract.normalize_and_validate("name,score\\nAda"))
+        self.assertIsNone(contract.normalize_and_validate('name,score\\n"Ada,10'))
+
+    def test_xml_contract_accepts_well_formed_document(self):
+        contract = ProviderOutputContract(format="xml")
+        self.assertEqual(
+            contract.normalize_and_validate("<root><item id='1'>ok</item></root>"),
+            "<root><item id='1'>ok</item></root>",
+        )
+
+    def test_xml_contract_rejects_malformed_document_and_entity_declarations(self):
+        contract = ProviderOutputContract(format="xml")
+        self.assertIsNone(contract.normalize_and_validate("<root><item></root>"))
+        self.assertIsNone(
+            contract.normalize_and_validate(
+                '<!DOCTYPE root [<!ENTITY x "unsafe">]><root>&x;</root>'
+            )
+        )
+
+    def test_xml_contract_rejects_surrounding_prose(self):
+        contract = ProviderOutputContract(format="xml")
+        self.assertIsNone(
+            contract.normalize_and_validate("Here is the XML: <root />")
+        )
+
+
     def test_json_contract_rejects_surrounding_prose(self):
         contract = ProviderOutputContract(format="json")
         self.assertIsNone(
@@ -131,6 +176,35 @@ class ProviderOutputContractTests(unittest.TestCase):
         self.assertEqual(result["reason"], "provider_output_contract_violation")
         self.assertEqual(result["result"], "")
         self.assertIn("OUTPUT_FORMAT: JSON", provider.last_prompt)
+
+    def test_response_bridge_returns_valid_csv_artifact(self):
+        provider = _Provider("name,score\\nAda,10")
+        init_registry(_Manager(provider))
+        result = asyncio.run(
+            ProviderBridge().respond(
+                provider.name,
+                "Return only CSV with name and score columns.",
+                "request-valid-csv-contract",
+            )
+        )
+        self.assertTrue(result["success"])
+        self.assertEqual(result["result"], "name,score\\nAda,10")
+        self.assertIn("OUTPUT_FORMAT: CSV", provider.last_prompt)
+
+    def test_response_bridge_rejects_invalid_xml_artifact(self):
+        provider = _Provider("Here is XML: <root>")
+        init_registry(_Manager(provider))
+        result = asyncio.run(
+            ProviderBridge().respond(
+                provider.name,
+                "Return only valid XML.",
+                "request-invalid-xml-contract",
+            )
+        )
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "provider_output_contract_violation")
+        self.assertEqual(result["result"], "")
+        self.assertIn("OUTPUT_FORMAT: XML", provider.last_prompt)
 
     def test_response_bridge_returns_valid_python_source_without_fence(self):
         provider = _Provider(
