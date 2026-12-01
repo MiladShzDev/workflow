@@ -10,7 +10,7 @@ MIN_CONFIDENCE = 0.60
 
 @dataclass(frozen=True, slots=True)
 class Phase25IntentResolution:
-    """Immutable, provider-derived Phase 25 admission classification."""
+    """Legacy projection of an already-local intent object; not used for generic request admission."""
 
     kind: str
     confidence: float
@@ -29,7 +29,7 @@ class Phase25IntentResolution:
 
 
 class Phase25IntentResolutionBoundary:
-    """Fail-closed projection of provider NLU into the five-class contract."""
+    """Legacy local-only projection; no cloud Provider classification is performed here."""
 
     @staticmethod
     def resolve(intent: NaturalLanguageIntent) -> Phase25IntentResolution:
