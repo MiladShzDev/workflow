@@ -16,6 +16,7 @@ from agent.inference.image_input import MAX_IMAGE_BYTES
 from agent.inference.managed_storage import ManagedInferenceStorageError
 from agent.inference.provider_output_ingress import (
     PROVIDER_PROFILE_IDS,
+    cancel_provider_generated_capture,
     ingest_provider_generated_media,
     is_explicit_image_generation_request,
 )
@@ -241,11 +242,11 @@ def cleanup_provider_generated_output(payload: dict, request: Request):
         return {"success": True, "cleared_count": 0, "published": True}
 
     manager = _manager(request)
-    cleared = manager.clear_request(
-        request_id,
-        conversation_id,
-        purpose="generated",
+    cleared = cancel_provider_generated_capture(
+        request_id=request_id,
+        conversation_id=conversation_id,
         capture_generation=generation,
+        asset_manager=manager,
     )
     return {"success": True, "cleared_count": cleared, "published": False}
 
