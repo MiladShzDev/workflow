@@ -129,6 +129,7 @@ def ingest_provider_generated_media(
                 purpose="generated",
                 request_id=request_id,
                 conversation_id=conversation_id,
+                capture_generation=generation,
             )
             created_ids.append(metadata["asset_id"])
     except (ChatAssetError, OSError, RuntimeError, ValueError):
@@ -143,5 +144,76 @@ def ingest_provider_generated_media(
     return {
         "attempted": True,
         "asset_ids": created_ids,
+        "capture_generation": generation,
+    }
+
+def verify_provider_generated_assets(
+    *,
+    provider_id: str,
+    request_id: str,
+    raw_result: Any,
+    request_manager: Any,
+    asset_manager: ChatAssetManager | None = None,
+) -> dict[str, Any]:
+    """Verify opaque IDs returned by the authenticated Desktop output ingress."""
+    if not isinstance(raw_result, dict) or "generated_asset_ids" not in raw_result:
+        return {"attempted": False, "asset_ids": []}
+
+    state = request_manager.get(request_id) if request_manager is not None else None
+    generation = raw_result.get("capture_generation")
+    asset_ids = raw_result.get("generated_asset_ids")
+    expected_profile = PROVIDER_PROFILE_IDS.get(provider_id)
+    if (
+        expected_profile is None
+        or raw_result.get("provider") != provider_id
+        or raw_result.get("request_id") != request_id
+        or raw_result.get("success") is not True
+        or not isinstance(state, dict)
+        or state.get("request_id") != request_id
+        or state.get("provider") != provider_id
+        or state.get("status") != "running"
+        or state.get("computer_use_enabled") is True
+        or not isinstance(state.get("conversation_id"), str)
+        or not state["conversation_id"].strip()
+        or not is_explicit_image_generation_request(state.get("prompt"))
+        or isinstance(generation, bool)
+        or not isinstance(generation, int)
+        or generation < 1
+        or not isinstance(asset_ids, list)
+        or not 1 <= len(asset_ids) <= MAX_PROVIDER_IMAGES
+        or any(not isinstance(asset_id, str) or not ChatAssetManager._ASSET_ID.fullmatch(asset_id) for asset_id in asset_ids)
+        or len(set(asset_ids)) != len(asset_ids)
+    ):
+        return {"attempted": True, "asset_ids": [], "reason": "asset_reference_binding_rejected"}
+
+    manager = asset_manager
+    conversation_id = state["conversation_id"]
+    try:
+        manager = manager or _asset_manager()
+        for asset_id in asset_ids:
+            metadata = manager.get_metadata(
+                asset_id,
+                request_id=request_id,
+                conversation_id=conversation_id,
+            )
+            if (
+                metadata.get("purpose") != "generated"
+                or metadata.get("saved") is not False
+                or metadata.get("capture_generation") != generation
+                or metadata.get("media_type") not in {"image/jpeg", "image/png", "image/webp"}
+            ):
+                raise ChatAssetError("provider_asset_reference_mismatch")
+    except (ChatAssetError, OSError, RuntimeError, ValueError):
+        if manager is not None:
+            manager.clear_request(
+                request_id,
+                conversation_id,
+                purpose="generated",
+            )
+        return {"attempted": True, "asset_ids": [], "reason": "asset_reference_verification_failed"}
+
+    return {
+        "attempted": True,
+        "asset_ids": list(asset_ids),
         "capture_generation": generation,
     }
