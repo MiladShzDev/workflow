@@ -70,6 +70,117 @@ void main() {
     }
   });
 
+  test('generated media host mapping is exact and excludes unsupported Providers', () {
+    const hosts = {
+      'chatgpt': 'chatgpt.com',
+      'gemini': 'gemini.google.com',
+      'copilot': 'copilot.microsoft.com',
+      'perplexity': 'perplexity.ai',
+      'chatgpt_web': 'chatgpt.com',
+      'gemini_web': 'gemini.google.com',
+      'copilot_web': 'copilot.microsoft.com',
+      'perplexity_web': 'perplexity.ai',
+    };
+    for (final entry in hosts.entries) {
+      expect(
+        WebViewBridgeService.generatedMediaHostForProvider(entry.key),
+        entry.value,
+      );
+      expect(
+        WebViewBridgeService.isGeneratedMediaHostAllowed(
+          entry.key,
+          entry.value,
+        ),
+        isTrue,
+      );
+      expect(
+        WebViewBridgeService.isGeneratedMediaHostAllowed(
+          entry.key,
+          'cdn.${entry.value}',
+        ),
+        isTrue,
+      );
+      expect(
+        WebViewBridgeService.isGeneratedMediaHostAllowed(
+          entry.key,
+          '${entry.value}.attacker.invalid',
+        ),
+        isFalse,
+      );
+    }
+    expect(WebViewBridgeService.generatedMediaHostForProvider('claude'), isNull);
+    expect(
+      WebViewBridgeService.isGeneratedMediaHostAllowed(
+        'claude',
+        'claude.ai',
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isGeneratedMediaHostAllowed(
+        'chatgpt',
+        'notchatgpt.com',
+      ),
+      isFalse,
+    );
+  });
+
+  test('generated media metadata must match the active request and bounded image count', () {
+    const valid = {
+      'status': 'complete',
+      'request_id': 'request-42',
+      'capture_generation': 3,
+      'images': [
+        {'media_type': 'image/png', 'length': 12},
+      ],
+    };
+    expect(
+      WebViewBridgeService.isGeneratedMediaCaptureMetadataValid(
+        'request-42',
+        valid,
+      ),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.isGeneratedMediaCaptureMetadataValid(
+        'request-43',
+        valid,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isGeneratedMediaCaptureMetadataValid(
+        'request-42',
+        {...valid, 'capture_generation': 0},
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isGeneratedMediaCaptureMetadataValid(
+        'request-42',
+        {...valid, 'images': []},
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isGeneratedMediaCaptureMetadataValid(
+        'request-42',
+        {
+          ...valid,
+          'images': List.filled(5, {'media_type': 'image/png', 'length': 12}),
+        },
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isGeneratedMediaCaptureMetadataValid(
+        'request-42',
+        {...valid, 'status': 'pending'},
+      ),
+      isFalse,
+    );
+  });
+
   test('image generation capture requires an explicit creation request', () {
     expect(
       WebViewBridgeService.isExplicitImageGenerationRequest(
