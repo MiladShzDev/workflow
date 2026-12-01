@@ -2,7 +2,11 @@ import asyncio
 import tempfile
 import threading
 import unittest
+from unittest.mock import AsyncMock, Mock
 
+from agent.computer_use.provider_tool_interaction_lifecycle import (
+    ProviderToolInteractionLifecycle,
+)
 from agent.core.request_state import RequestStateManager
 from agent.execution.request_worker import RequestWorker
 from agent.storage.request_store import RequestStore
@@ -14,6 +18,17 @@ class CompletedTaskEngine:
 
 
 class RequestWorkerTaskCompletionPreparationTests(unittest.TestCase):
+    def _worker(self, prepare):
+        lifecycle = Mock(spec=ProviderToolInteractionLifecycle)
+        lifecycle.begin_request_interaction.return_value = object()
+        worker = RequestWorker(
+            CompletedTaskEngine(),
+            prepare_computer_use_completion=prepare,
+            computer_use_interaction_lifecycle=lifecycle,
+            prepare_computer_use_tool_turn=AsyncMock(return_value=object()),
+        )
+        return worker, lifecycle
+
     def _manager(self, before_complete):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -46,10 +61,7 @@ class RequestWorkerTaskCompletionPreparationTests(unittest.TestCase):
             preparation_thread_ids.append(threading.get_ident())
             return True
 
-        worker = RequestWorker(
-            CompletedTaskEngine(),
-            prepare_computer_use_completion=prepare,
-        )
+        worker, lifecycle = self._worker(prepare)
         result = asyncio.run(worker.process(
             request_id="request-worker-task-completion",
             project_id="project",
@@ -69,10 +81,7 @@ class RequestWorkerTaskCompletionPreparationTests(unittest.TestCase):
     def test_failed_preparation_prevents_request_completion_commit(self):
         commit_calls = []
         manager = self._manager(lambda _request_id: commit_calls.append("commit") or True)
-        worker = RequestWorker(
-            CompletedTaskEngine(),
-            prepare_computer_use_completion=lambda _request_id: False,
-        )
+        worker, lifecycle = self._worker(lambda _request_id: False)
         result = asyncio.run(worker.process(
             request_id="request-worker-task-completion",
             project_id="project",
