@@ -1,3 +1,13 @@
+## 2026-12-01 — ADR-080 CU-E fail closed on startup feedback snapshot enumeration failure (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner now catches ordinary exceptions from the initial Request snapshot enumeration in startup feedback recovery. It returns the established aggregate result shape with zero scanned candidates and one rejected aggregate unit, emits metadata-only diagnostics, and performs no Session reads, claim mutation or Worker/Provider submission.
+
+Source commit: `11a60204ee48542f00a6707710e41e9578b0d920`.
+Regression commit: `44d38b6a93a2f59a4aa84c398537eb073249e4b3`.
+Validation: NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS is claimed.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E isolate live startup Request recovery snapshots (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Startup Request recovery now isolates deep-copy failures at the later live-state transition boundary as well as initial enumeration. An unreadable ordinary recovery candidate remains unchanged while independent candidates continue. The durable Computer Use completion-recovery path also preserves the Request on live snapshot failure instead of downgrading it to an interrupted failure.
