@@ -1,3 +1,28 @@
+## 2026-12-01 — ADR-127 Provider WebView image-output transfer (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Added request-correlated fresh assistant-node image capture in `webview_bridge_service.dart`, bounded JPEG/PNG/WebP byte extraction, and authenticated upload through `ChatImageAssetService.createProviderOutput` to `POST /api/v1/chat-assets/provider-output`. The bridge returns only opaque asset IDs to Backend. Backend derives conversation ownership, validates the active Request and capture generation, and ProviderBridge verifies the asset references before adding transcript markers.
+
+After pulling `main`, run from `backend/`:
+
+```bash
+python -m unittest tests.test_provider_output_ingress tests.test_chat_asset_api tests.test_conversation_terminal_persistence tests.test_provider_bridge -v
+ruff check agent/inference/chat_asset_manager.py agent/inference/provider_output_ingress.py agent/execution/provider_bridge.py api/chat_assets.py api/task.py tests/test_provider_output_ingress.py tests/test_chat_asset_api.py tests/test_conversation_terminal_persistence.py
+python -m compileall -q agent/inference/chat_asset_manager.py agent/inference/provider_output_ingress.py agent/execution/provider_bridge.py api/chat_assets.py api/task.py tests/test_provider_output_ingress.py tests/test_chat_asset_api.py tests/test_conversation_terminal_persistence.py
+git diff --check
+```
+
+Then run from `desktop/`:
+
+```bash
+dart format --output=none --set-exit-if-changed lib/services/webview_bridge_service.dart lib/services/chat_image_asset_service.dart test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart
+flutter analyze lib/services/webview_bridge_service.dart lib/services/chat_image_asset_service.dart
+flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart test/webviews/webview_bridge_service_semantic_extraction_test.dart
+```
+
+These commands have NOT been run on this revision. Live macOS acceptance must also verify a real image appears in the same conversation, survives transcript reopen within the transient TTL, and that the transcript contains only opaque asset markers. No PASS or completed E2E is claimed.
+
+---
+
 ## 2026-12-01 — Output-only Provider WebView lint cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The user-reported full `flutter analyze` completed with 0 errors, 0 warnings and 144 info-level findings. This bounded cleanup addresses the seven info findings in the two Desktop files directly involved in Provider presentation/WebView bridge behavior: `provider_panel.dart` (three string-interpolation findings) and `webview_bridge_service.dart` (one escaped-quote finding plus two embedded-JavaScript whitespace-regex escape findings). The embedded JavaScript escapes were adjusted to preserve the intended JavaScript string/regex behavior while satisfying Dart string parsing. The other 137 project-wide info findings are outside this batch and remain untouched.
