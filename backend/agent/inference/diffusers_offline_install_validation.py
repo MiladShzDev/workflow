@@ -292,8 +292,7 @@ def _installed_tree_size(root: Path) -> tuple[int, int]:
 class DiffusersOfflineInstallValidator:
     """Install exact audited wheels in a disposable, network-denied venv."""
 
-    def __init__(self, *, command_runner=None, sandbox_executable: str | None = None) -> None:
-        self._command_runner = command_runner or subprocess.run
+    def __init__(self, *, sandbox_executable: str | None = None) -> None:
         self._sandbox_executable = sandbox_executable
 
     def _sandbox_command(self, command: list[str], temporary_root: Path) -> list[str]:
@@ -331,6 +330,8 @@ class DiffusersOfflineInstallValidator:
                     os.killpg(process.pid, signal.SIGKILL)
                 except ProcessLookupError:
                     pass
+                except OSError:
+                    process.kill()
                 process.wait()
                 raise DiffusersOfflineInstallValidationError(
                     "offline_install_command_timeout"
