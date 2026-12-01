@@ -965,23 +965,40 @@ class RequestStateManager:
     ) -> bool:
         """Atomically release one Operation scope and claim its exact feedback."""
         if (
-            not isinstance(request_id, str) or not request_id.strip()
-            or not isinstance(operation_id, str) or len(operation_id) != 32
+            type(request_id) is not str or not request_id.strip()
+            or type(operation_id) is not str or len(operation_id) != 32
             or any(char not in "0123456789abcdef" for char in operation_id)
-            or not isinstance(feedback_digest, str) or len(feedback_digest) != 64
+            or type(feedback_digest) is not str or len(feedback_digest) != 64
             or any(char not in "0123456789abcdef" for char in feedback_digest)
         ):
             return False
         with self._computer_use_admission_lock:
             state = self.requests.get(request_id)
+            if not isinstance(state, dict):
+                return False
+            stored_request_id = state.get("request_id")
+            stored_operation_id = state.get("computer_use_operation_id")
+            stored_feedback_operation_id = state.get("computer_use_feedback_operation_id")
             if (
-                not isinstance(state, dict)
-                or state.get("request_id") != request_id
+                type(stored_request_id) is not str
+                or stored_request_id != request_id
                 or state.get("status") != "awaiting_computer_use"
                 or state.get("computer_use_enabled") is not True
                 or state.get("computer_use_execution_admitted") is True
-                or state.get("computer_use_operation_id") not in (None, operation_id)
-                or state.get("computer_use_feedback_operation_id") == operation_id
+                or (
+                    stored_operation_id is not None
+                    and (
+                        type(stored_operation_id) is not str
+                        or stored_operation_id != operation_id
+                    )
+                )
+                or (
+                    stored_feedback_operation_id is not None
+                    and (
+                        type(stored_feedback_operation_id) is not str
+                        or stored_feedback_operation_id == operation_id
+                    )
+                )
             ):
                 return False
 
@@ -1021,10 +1038,10 @@ class RequestStateManager:
         terminalizes the exact queued feedback Request under this same lock.
         """
         if (
-            not isinstance(request_id, str) or not request_id.strip()
-            or not isinstance(operation_id, str) or len(operation_id) != 32
+            type(request_id) is not str or not request_id.strip()
+            or type(operation_id) is not str or len(operation_id) != 32
             or any(char not in "0123456789abcdef" for char in operation_id)
-            or not isinstance(feedback_digest, str) or len(feedback_digest) != 64
+            or type(feedback_digest) is not str or len(feedback_digest) != 64
             or any(char not in "0123456789abcdef" for char in feedback_digest)
             or not callable(admission)
             or type(terminalize_on_rejection) is not bool
@@ -1034,13 +1051,20 @@ class RequestStateManager:
         terminal_state = None
         with self._computer_use_admission_lock:
             state = self.requests.get(request_id)
+            if not isinstance(state, dict):
+                return None
+            stored_request_id = state.get("request_id")
+            stored_operation_id = state.get("computer_use_feedback_operation_id")
+            stored_feedback_digest = state.get("computer_use_feedback_digest")
             if (
-                not isinstance(state, dict)
-                or state.get("request_id") != request_id
+                type(stored_request_id) is not str
+                or stored_request_id != request_id
                 or state.get("status") != "queued"
                 or state.get("computer_use_enabled") is not True
-                or state.get("computer_use_feedback_operation_id") != operation_id
-                or state.get("computer_use_feedback_digest") != feedback_digest
+                or type(stored_operation_id) is not str
+                or stored_operation_id != operation_id
+                or type(stored_feedback_digest) is not str
+                or stored_feedback_digest != feedback_digest
                 or state.get("computer_use_feedback_state") != "queued"
             ):
                 return None
