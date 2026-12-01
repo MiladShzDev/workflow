@@ -3,7 +3,7 @@
 Scope:
 - Added one RequestStateManager persistence transition that clears the exact Operation scope and records the matching feedback Operation ID, digest, queued claim state and Request queued status in a single store save.
 - Replaced TaskRunner's two-save sequence with the atomic transition inside the existing Session revision / Request admission lock.
-- Added RequestStateManager regression source asserting one save on success and no in-memory state mutation when the save raises.
+- Added RequestStateManager regression source asserting one save on success and no in-memory state mutation when the save raises. RequestStore uses atomic file replacement, so a failure may leave either the old or new complete durable snapshot depending on the failure point, but never a partial scope/claim combination.
 - Updated TaskRunner regression source to assert the combined API is the only feedback claim transition used by the resume path.
 
 Validation:
