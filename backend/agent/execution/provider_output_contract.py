@@ -10,6 +10,7 @@ import ast
 import json
 import re
 from dataclasses import dataclass
+from typing import Literal
 
 
 _JSON_ONLY_PATTERNS = (
@@ -44,7 +45,7 @@ def _reject_non_finite_json_constant(value: str) -> None:
 
 
 _CODE_FENCE = re.compile(
-    r"\A\s*```(?:python|json)?[ \t]*\r?\n(?P<body>[\s\S]*?)\r?\n```\s*\Z",
+    r"\A\s*```(?P<language>python|json)?[ \t]*\r?\n(?P<body>[\s\S]*?)\r?\n```\s*\Z",
     re.IGNORECASE,
 )
 
@@ -53,7 +54,7 @@ _CODE_FENCE = re.compile(
 class ProviderOutputContract:
     """A local, immutable contract for the expected user-facing artifact."""
 
-    format: str = "text"
+    format: Literal["text", "json", "python"] = "text"
 
     @property
     def prompt_instruction(self) -> str:
@@ -77,6 +78,9 @@ class ProviderOutputContract:
         candidate = output.strip()
         fence = _CODE_FENCE.fullmatch(candidate)
         if fence is not None:
+            language = fence.group("language")
+            if language is not None and language.lower() != self.format:
+                return None
             candidate = fence.group("body").strip()
 
         if self.format == "json":
