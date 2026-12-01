@@ -31,7 +31,7 @@ The local path exception is deliberately narrow: it applies only to explicit imp
 ## Consequences
 
 - Runtime Consent identity, durable serialization, provider review/resolve/install dispatch, local API response and Registry publication validation now have an offline_bundle-specific branch.
-- Bundle storage is private and digest-addressed under the application state root. Existing digest entries are not overwritten; the newly selected source bytes are still hashed before an existing entry is reused.
+- Bundle storage is private and digest-addressed under the application state root. Existing digest entries are not overwritten; the newly selected source bytes are still hashed before an existing entry is reused. Persistent storage is bounded to four published archives, 2 GiB aggregate bytes and eight total store entries, including interrupted temporary entries.
 - The review response explicitly reports integrity-only trust, publisher_identity_verified=false, signed_candidate_bound=false, security_review_status=not_approved, execution_isolation_status=preflight_required, approval_ready=false and installable=false.
 - The installer path is wired but cannot currently consume an approval because the security gate is intentionally closed. A future security-review workflow must provide trusted, exact-bundle review evidence before this gate can be lifted.
 - Desktop file-picker/selection and presentation integration remains Batch 4. This ADR does not claim a completed end-user UI flow.
