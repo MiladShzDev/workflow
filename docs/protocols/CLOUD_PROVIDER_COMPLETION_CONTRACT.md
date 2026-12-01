@@ -78,7 +78,7 @@ Source and regression coverage implemented for the existing strict JSON/Python c
 - For cloud strict-format execution, parser-derived Action proposals are suppressed so a requested artifact is not reinterpreted as an Action. Existing ActionProtocol/ActionValidator/ActionExecutor boundaries remain unchanged.
 - Provider identity is carried through output-only prompt construction and response validation. No local-model inference, routing, runtime, adapter, or output path was changed.
 
-Source/test authoring is committed on `main`. Developer-local focused tests, Ruff, compileall and regression validation have NOT yet been reported. Batch 2 remains IMPLEMENTED / VALIDATION PENDING; no PASS is claimed.
+Source/test authoring is committed on `main`. Developer-reported macOS focused validation: **23 pytest tests passed** with one AnyIO/PytestRemovedIn10Warning; targeted Ruff reported **All checks passed!**; targeted compileall completed without diagnostics. `git diff --check` was not reported. Batch 2 focused automated validation is PASS; integrated WebView acceptance remains deferred until Batch 5.
 
 ### Batch 3 — Image-only Artifact Enforcement
 
