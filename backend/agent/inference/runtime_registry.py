@@ -77,6 +77,9 @@ class RuntimeRecord:
     asset_sha256: str | None = None
     publisher_sha256: str | None = None
     publisher_digest_status: str | None = None
+    bundle_fingerprint: str | None = None
+    bundle_sha256: str | None = None
+    bundle_size_bytes: int | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.runtime_id, str) or not _RUNTIME_ID.fullmatch(self.runtime_id):
@@ -130,9 +133,34 @@ class RuntimeRecord:
                     self.release_repository, self.release_tag, self.asset_name,
                     self.asset_url, self.asset_size_bytes, self.asset_sha256,
                     self.publisher_sha256, self.publisher_digest_status,
+                    self.bundle_fingerprint, self.bundle_sha256, self.bundle_size_bytes,
                 ))
             ):
                 raise ManagedRuntimeRegistryError("invalid_runtime_direct_upstream_provenance")
+        elif self.source_kind == "offline_bundle":
+            if (
+                self.runtime_id != "diffusers"
+                or self.target != PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+                or self.package_sha256 is not None
+                or self.manifest_sequence is not None
+                or self.manifest_sha256 is not None
+                or self.upstream_source is not None
+                or self.wheelhouse_fingerprint is not None
+                or self.python_version != "3.14"
+                or not isinstance(self.bundle_fingerprint, str)
+                or not _SHA256.fullmatch(self.bundle_fingerprint)
+                or not isinstance(self.bundle_sha256, str)
+                or not _SHA256.fullmatch(self.bundle_sha256)
+                or isinstance(self.bundle_size_bytes, bool)
+                or not isinstance(self.bundle_size_bytes, int)
+                or not 1 <= self.bundle_size_bytes <= 2 * 1024**3
+                or any(value is not None for value in (
+                    self.release_repository, self.release_tag, self.asset_name,
+                    self.asset_url, self.asset_size_bytes, self.asset_sha256,
+                    self.publisher_sha256, self.publisher_digest_status,
+                ))
+            ):
+                raise ManagedRuntimeRegistryError("invalid_runtime_offline_bundle_provenance")
         elif self.source_kind == "direct_upstream_release":
             if (
                 self.runtime_id != "llama.cpp-cli"
@@ -277,18 +305,28 @@ class RuntimeRecord:
                         "python_version": self.python_version,
                     }
                     if self.source_kind == "direct_upstream_pypi"
-                    else {
-                        "source_kind": self.source_kind,
-                        "upstream_source": self.upstream_source,
-                        "release_repository": self.release_repository,
-                        "release_tag": self.release_tag,
-                        "asset_name": self.asset_name,
-                        "asset_url": self.asset_url,
-                        "asset_size_bytes": self.asset_size_bytes,
-                        "asset_sha256": self.asset_sha256,
-                        "publisher_sha256": self.publisher_sha256,
-                        "publisher_digest_status": self.publisher_digest_status,
-                    }
+                    else (
+                        {
+                            "source_kind": self.source_kind,
+                            "bundle_fingerprint": self.bundle_fingerprint,
+                            "bundle_sha256": self.bundle_sha256,
+                            "bundle_size_bytes": self.bundle_size_bytes,
+                            "python_version": self.python_version,
+                        }
+                        if self.source_kind == "offline_bundle"
+                        else {
+                            "source_kind": self.source_kind,
+                            "upstream_source": self.upstream_source,
+                            "release_repository": self.release_repository,
+                            "release_tag": self.release_tag,
+                            "asset_name": self.asset_name,
+                            "asset_url": self.asset_url,
+                            "asset_size_bytes": self.asset_size_bytes,
+                            "asset_sha256": self.asset_sha256,
+                            "publisher_sha256": self.publisher_sha256,
+                            "publisher_digest_status": self.publisher_digest_status,
+                        }
+                    )
                 )
             ),
         }
@@ -311,11 +349,18 @@ class RuntimeRecord:
             "source_kind", "upstream_source", "release_repository", "release_tag",
             "asset_name", "asset_url", "asset_size_bytes", "asset_sha256", "publisher_sha256", "publisher_digest_status",
         }
+        offline_fields = {
+            "runtime_id", "version", "target", "candidate_fingerprint",
+            "package_directory", "entrypoint", "installed_at", "active",
+            "source_kind", "bundle_fingerprint", "bundle_sha256", "bundle_size_bytes",
+            "python_version",
+        }
         if not isinstance(payload, dict):
             raise ManagedRuntimeRegistryError("invalid_runtime_record")
         source_kind = payload.get("source_kind")
         allowed_fields = (
             direct_fields if source_kind == "direct_upstream_pypi"
+            else offline_fields if source_kind == "offline_bundle"
             else release_fields if source_kind == "direct_upstream_release"
             else signed_fields
         )
@@ -366,6 +411,9 @@ class RuntimeRecord:
             asset_sha256=payload.get("asset_sha256"),
             publisher_sha256=payload.get("publisher_sha256"),
             publisher_digest_status=payload.get("publisher_digest_status"),
+            bundle_fingerprint=payload.get("bundle_fingerprint"),
+            bundle_sha256=payload.get("bundle_sha256"),
+            bundle_size_bytes=payload.get("bundle_size_bytes"),
         )
 
 
