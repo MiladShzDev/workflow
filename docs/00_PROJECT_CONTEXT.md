@@ -666,3 +666,8 @@ Added the v1 offline release manifest contract and focused regression tests. The
 Source/test commits: a119b036bd67bafea3df7c567d27799dd12f2a26, 3ccecb24a00ec1e5d8bdad1417a53190a937aed6, b11fab422dcb04c3983578efad48278785f24d70, 70e1ee2ca1be20bdb645c1be5fed13e67d9bb50f, c0cdbc01ec787052ea21edfcaf43676493d8c690; protocol documentation commit: c4784c5a8d800c76066166c87b17ffe30439d399.
 
 This is source and test authoring only. No local pytest, Ruff, compileall, diff-check, builder run, archive byte verification, installation, or macOS runtime validation was performed in this execution. Batch 1 is not declared PASS; developer-local validation is required.
+
+
+## 2026-12-01 — ADR-080 CU-E Session-admission terminalization failure handling
+
+TaskRunner now checks the durable Request terminalization result when Task-level Session creation fails. Rejected and unavailable Request transitions are reported separately, request_terminalized=false is explicit unless the transition is confirmed, and exception diagnostics are metadata-only. Regression source added; tests/static validation NOT RUN by explicit user instruction. RequestStore and SessionStore remain separate durable stores; this amendment does not claim a cross-store transaction or automatic orphan-Session repair. CU-E remains PARTIAL. See docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/history/VALIDATION_LOG.md.
