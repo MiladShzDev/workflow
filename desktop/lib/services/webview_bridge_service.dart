@@ -771,6 +771,7 @@ class WebViewBridgeService {
     capture_generation: captureGeneration, node: null
   };
   let stableTimer = null, lastSignature = "", lastControlState = "";
+  let lastObservedNode = null;
   const observeAssistant = () => {
     const nodes = assistantNodes();
     if (!nodes.length) return;
@@ -778,6 +779,7 @@ class WebViewBridgeService {
     const text = String(last.innerText || last.textContent || "").trim();
     const html = String(last.innerHTML || "");
     if (!text && !last.querySelector('img')) return;
+    const nodeChanged = last !== lastObservedNode;
     domProbe.node = last;
     const signature = text + "\u0000" + html;
     if (nodes.length <= baselineCount && last === baselineLastNode &&
@@ -787,7 +789,9 @@ class WebViewBridgeService {
     domProbe.text = text; domProbe.html = html; domProbe.mutation_count++;
     domProbe.stop_visible = stopNow; domProbe.send_enabled = sendNow;
     domProbe.stable = false;
-    if (signature === lastSignature && controlState === lastControlState) return;
+    if (!nodeChanged && signature === lastSignature &&
+        controlState === lastControlState) return;
+    lastObservedNode = last;
     lastSignature = signature;
     lastControlState = controlState;
     if (stableTimer !== null) clearTimeout(stableTimer);
@@ -798,12 +802,13 @@ class WebViewBridgeService {
       const t = String(node.innerText || node.textContent || "").trim();
       const h = String(node.innerHTML || "");
       const stop = stopVisible(), send = sendEnabled();
-      if ((t || node.querySelector('img')) &&
+      if (node === lastObservedNode && node === last &&
+          (t || node.querySelector('img')) &&
           t + "\u0000" + h === lastSignature && !stop && send) {
         Object.assign(domProbe, {text:t, html:h, stop_visible:false, send_enabled:true, stable:true, completed_at:Date.now(), node:node});
       } else {
         domProbe.stop_visible = stop; domProbe.send_enabled = send; domProbe.stable = false;
-        if (stop || !send) observeAssistant();
+        if (stop || !send || node !== lastObservedNode) observeAssistant();
       }
     }, 2000);
     domProbe.stable_timer = stableTimer;
