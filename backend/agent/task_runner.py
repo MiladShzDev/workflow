@@ -270,9 +270,16 @@ class TaskRunner:
                 event_type = event["event_type"]
                 payload = event["payload"]
                 candidate_operation_id = payload.get("operation_id")
-                if event_type in {"OperationVerified", "Reconciled", "ApprovalDecided"}:
-                    if type(candidate_operation_id) is not str:
-                        raise TypeError("Feedback event Operation identity must be a built-in string")
+                if (
+                    candidate_operation_id is not None
+                    and type(candidate_operation_id) is not str
+                ):
+                    raise TypeError("Feedback event Operation identity must be a built-in string")
+                if (
+                    event_type in {"OperationVerified", "Reconciled", "ApprovalDecided"}
+                    and type(candidate_operation_id) is not str
+                ):
+                    raise TypeError("Feedback candidate Operation identity is missing")
                 if candidate_operation_id != operation_id:
                     continue
 
@@ -899,10 +906,18 @@ class TaskRunner:
                     event_type = event["event_type"]
                     payload = event["payload"]
                     candidate_operation_id = payload.get("operation_id")
-                    if event_type in {"OperationVerified", "Reconciled", "ApprovalDecided"}:
-                        if type(candidate_operation_id) is not str:
-                            ledger_entry_invalid = True
-                            break
+                    if (
+                        candidate_operation_id is not None
+                        and type(candidate_operation_id) is not str
+                    ):
+                        ledger_entry_invalid = True
+                        break
+                    if (
+                        event_type in {"OperationVerified", "Reconciled", "ApprovalDecided"}
+                        and type(candidate_operation_id) is not str
+                    ):
+                        ledger_entry_invalid = True
+                        break
                     if type(candidate_operation_id) is not str:
                         continue
                     feedback = payload.get("feedback")
