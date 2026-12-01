@@ -1379,3 +1379,12 @@ No Ruff PASS is claimed for these latest commits because the developer has not r
 **Evidence:** Source commits `581907f7b26f6380aeb5eead0e77a95ba5e1deef` and `5ee2221c4b7e4354fe03a2cc593b9e4593e100ca`; regression commit `466296c85d382005837bc7ae7619732647bdf456`.
 
 **Status:** NOT RUN. No PASS is claimed. ADR-080 CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-127 exact Ruff import-section whitespace correction
+
+The developer supplied `ruff check --diff api/providers.py api/task.py` output. Ruff's only requested changes for these two files were removal of one excess blank line between the final third-party/local import and the following module-level logger assignment. Applied those exact whitespace-only changes directly on `main`:
+- `backend/api/providers.py`: remove one extra blank line before `_logger = logging.getLogger(__name__)`.
+- `backend/api/task.py`: remove one extra blank line before `logger = logging.getLogger(__name__)`.
+
+**Validation:** the developer-provided `ruff check --diff` output is the evidence used to make this correction; Ruff has not yet been rerun after the change. No lint PASS is claimed. The focused Backend unittest evidence (87 tests) remains separate and unchanged. Resource-cleanup RuntimeError diagnostics and terminal reconciliation identity/state mismatch signals remain follow-up items; full Flutter validation and live Provider WebView-to-Chat acceptance remain pending.
