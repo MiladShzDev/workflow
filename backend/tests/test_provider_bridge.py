@@ -32,7 +32,7 @@ class MockProvider:
         if "CAPABILITY_PROBE_OK" in prompt:
             return {"result": "CAPABILITY_PROBE_OK"}
         if "OUTPUT_FORMAT: PYTHON_SOURCE" in prompt:
-            response_text = "def add(a, b):\\n    return a + b"
+            response_text = "def add(a, b):\n    return a + b"
         else:
             response_text = """
 create file test.txt
@@ -255,7 +255,7 @@ class ProviderBridgeTests(unittest.TestCase):
         )
 
         self.assertTrue(result["success"])
-        self.assertEqual(result["result"], "def add(a, b):\\n    return a + b")
+        self.assertEqual(result["result"], "def add(a, b):\n    return a + b")
         self.assertIn("<USER_REQUEST>", provider.last_prompt)
         self.assertIn("Write a Python function that adds two numbers.", provider.last_prompt)
         self.assertIn("return only the content or artifact the user requested", provider.last_prompt)
@@ -269,7 +269,7 @@ class ProviderBridgeTests(unittest.TestCase):
             async def send(self, prompt, request_id, interaction_kind="execution"):
                 self.last_interaction_kind = interaction_kind
                 self.last_prompt = prompt
-                return {"result": "Here is the function:\\ndef add(a, b):\\n    return a + b"}
+                return {"result": "Here is the function:\ndef add(a, b):\n    return a + b"}
 
         provider = InvalidPythonProvider()
         init_registry(MockManager(provider))
