@@ -90,7 +90,7 @@ class FakeCandidateProvider:
             checkpoint({
                 "stage": (
                     "installing"
-                    if self.current.identity.source_kind == "direct_upstream_pypi"
+                    if self.current.identity.source_kind in {"direct_upstream_pypi", "offline_bundle"}
                     else "downloading"
                 ),
                 "completed": 1,
@@ -701,6 +701,8 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertEqual(candidate["archive_size_bytes"], 2048)
         self.assertEqual(candidate["python_version"], "3.14")
         self.assertEqual(candidate["trust_status"], "bundle_integrity_verified_only")
+        self.assertEqual(candidate["security_review_status"], "not_approved")
+        self.assertEqual(candidate["execution_isolation_status"], "preflight_required")
         self.assertFalse(candidate["publisher_identity_verified"])
         self.assertFalse(candidate["signed_candidate_bound"])
         self.assertFalse(candidate["installable"])
