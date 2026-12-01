@@ -1424,3 +1424,16 @@ The developer supplied `ruff check --diff api/providers.py api/task.py` output. 
 **Result:** PASS for the exact 14 files in the supplied command on the updated local `main` checkout. This does not claim a full-repository Ruff pass, full Backend test-suite pass, or CPC-001 Batch 5 closure.
 
 **Status:** The previously recorded 121-test focused Backend regression selection remains PASS. CPC-001 Batch 5 remains ACTIVE; full Backend/Desktop regression, local-model non-regression and live macOS WebView/image-rendering acceptance remain outstanding.
+
+
+## 2026-12-01 — CPC-001 Batch 5 full Desktop test and analysis report (TEST PASS; ANALYZER INFO FINDINGS)
+
+**Developer-reported local validation:** From the Desktop checkout:
+- `flutter test` — terminal progress reached `00:25 +772: All tests passed!`. Recorded as the developer-reported full Desktop test command/result; the supplied transcript does not include the exact invocation or an explicit test-file scope beyond the `desktop` working directory.
+- `flutter analyze` — completed with **140 info-level findings** and no error- or warning-level diagnostics shown in the supplied output. Findings include style lints in `computer_use_operation_runner.dart`, `computer_use_operation_service.dart`, `macos_visual_capture_service.dart`, `native_inference_service.dart`, `native_inference_tuning_settings.dart`, `webview_bridge_service.dart`, `conversation_timeline.dart`, and several test files. This is not a clean analyzer result; no source changes were made to silence these findings.
+- Dependency resolution succeeded. It reported 22 packages with newer versions incompatible with the current dependency constraints; no dependency upgrades were performed.
+- The supplied test transcript also contains `TASK QUEUED: success=false status=invalid_request` and `TASK REJECTED: success=false status=invalid_request`. Their expected/unexpected status cannot be determined from this output alone; retain them as diagnostics pending correlation with the relevant test.
+
+**Evidence boundary:** These are developer-supplied local results and were not re-executed here. The test result is recorded as reported; the analyzer completed with info-level lint findings, not a clean analysis. No live macOS WebView/provider smoke, image capture/rendering, or integrated cancellation/correlation acceptance is claimed.
+
+**Status:** Desktop test gate reported PASS (772 tests as shown); Desktop analysis completed with 140 info findings. CPC-001 Batch 5 remains ACTIVE and MUST NOT be marked CLOSED until remaining Backend/local-model and live macOS acceptance gates have evidence.
