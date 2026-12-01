@@ -506,7 +506,18 @@ class TaskRunner:
                 else "feedback_claim_admission_rejected"
             )
             if status == "feedback_dispatch_claim_transition_rejected":
-                latest = self.request_manager.get(request_id) or {}
+                try:
+                    latest = self.request_manager.get(request_id) or {}
+                except Exception as exc:  # noqa: BLE001 - normalize durable claim-state read failures.
+                    self._logger.error(
+                        "COMPUTER_USE_FEEDBACK_CLAIM_STATE_LOOKUP_FAILED request_id=%s error_type=%s",
+                        request_id,
+                        type(exc).__name__,
+                    )
+                    return {
+                        "success": False,
+                        "status": "feedback_claim_state_unavailable",
+                    }
                 if latest.get("computer_use_feedback_operation_id") == operation_id:
                     if (
                         latest.get("computer_use_feedback_digest") == feedback["feedback_digest"]
