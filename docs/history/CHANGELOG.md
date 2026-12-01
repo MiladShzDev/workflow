@@ -25,7 +25,9 @@
 - Preserved legacy interaction modes for non-target WebView consumers and preserved historical task-result rendering compatibility.
 - Added regression coverage for cloud mode rejection, explicit planning preservation and non-target compatibility.
 - No local-model source, routing, runtime, inventory, multimodal or adapter files were changed.
-- Flutter tests, Dart formatting/analyzer and live macOS WebView validation are pending; no PASS is claimed.
+- Developer-reported focused Flutter suite: **143 tests passed**.
+- Developer-reported second `flutter analyze`: **140 info diagnostics; no errors or warnings**. Earlier `conversation_timeline.dart` compile diagnostics were absent in the second run.
+- `dart format --set-exit-if-changed` and live macOS WebView validation remain pending; Batch 1 is not yet fully accepted.
 - Contract: [CPC-001](../protocols/CLOUD_PROVIDER_COMPLETION_CONTRACT.md).
 
 ---
