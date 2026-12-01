@@ -7,6 +7,7 @@ from unittest.mock import patch
 from agent.execution.provider_bridge import ProviderBridge
 from agent.inference.chat_asset_manager import ChatAssetManager
 from agent.inference.provider_output_ingress import (
+    cancel_provider_generated_capture,
     ingest_provider_generated_media,
     is_explicit_image_generation_request,
     is_image_generation_provider,
@@ -107,6 +108,39 @@ class ProviderOutputIngressTests(unittest.TestCase):
             asset_manager=self.assets,
         )
         self.assertEqual(verified["asset_ids"], ingested["asset_ids"])
+
+    def test_cancelled_capture_generation_cannot_ingest_late_media(self):
+        request_id = "cancelled-capture-request"
+        conversation_id = "b" * 32
+        state = {
+            **self.state,
+            "request_id": request_id,
+            "conversation_id": conversation_id,
+        }
+        requests = _RequestManager(state)
+        raw = {
+            **self.raw,
+            "request_id": request_id,
+            "capture_generation": 17,
+        }
+
+        cancel_provider_generated_capture(
+            request_id=request_id,
+            conversation_id=conversation_id,
+            capture_generation=17,
+            asset_manager=self.assets,
+        )
+        result = ingest_provider_generated_media(
+            provider_id="chatgpt",
+            request_id=request_id,
+            raw_result=raw,
+            request_manager=requests,
+            asset_manager=self.assets,
+        )
+
+        self.assertEqual(result["asset_ids"], [])
+        self.assertEqual(result["reason"], "provider_capture_cancelled")
+        self.assertEqual(self.assets._entries, {})
 
     def test_rejects_stale_capture_generation_and_cleans_partial_assets(self):
         ingested = ingest_provider_generated_media(
