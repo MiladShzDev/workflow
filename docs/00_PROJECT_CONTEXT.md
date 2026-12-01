@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E terminal cleanup snapshot isolation and live-state revalidation (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+Terminal cleanup retry now consumes isolated Request snapshots captured under the admission/cancellation lock. Startup reconciliation enumerates a consistent snapshot and revalidates live Request identity/status/Computer Use eligibility before invoking Session cleanup outside the lock. Regression source covers stale candidate rejection and callback mutation isolation. Tests/static validation NOT RUN; CU-E remains PARTIAL.
+
+Source: 75093e4197a372fa24bee7d715ce4bcad2f9e504; regression: b7b4abb3507b9b1485143bfaddc25bd468c9870d.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E restart recovery live-state compare-and-persist fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 Interrupted Request recovery now captures a lock-consistent deep-copied candidate snapshot and revalidates each live Request status under the same lock immediately before terminal persistence. Stale recovery cannot overwrite a concurrent lifecycle transition; terminal cleanup callbacks remain outside the lock. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL.
