@@ -55,6 +55,16 @@ class OperationTerminalVerificationRequest:
     request_id: str
     conversation_id: str
 
+    def __post_init__(self) -> None:
+        for field, value in (
+            ("operation_id", self.operation_id),
+            ("expected_operation_digest", self.expected_operation_digest),
+            ("request_id", self.request_id),
+            ("conversation_id", self.conversation_id),
+        ):
+            if type(value) is not str or not value or value != value.strip():
+                raise ValueError(f"{field} must be an exact non-empty built-in string")
+
 
 @dataclass(frozen=True, slots=True)
 class OperationStateVerificationRequest:
@@ -217,10 +227,29 @@ class OperationTerminalVerificationUseCase:
             return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "operation_record_invalid")
         if operation is None:
             return self._result(request, OperationTerminalVerificationStatus.NOT_FOUND, "operation_not_found")
+        if type(operation) is not dict:
+            return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "operation_record_invalid")
+        operation_digest = operation.get("operation_digest")
+        operation_request_id = operation.get("request_id")
+        operation_conversation_id = operation.get("conversation_id")
+        operation_status = operation.get("status")
+        provider_id = operation.get("provider_id")
+        model_id = operation.get("model_id")
+        recovery_code = operation.get("recovery_code")
         if (
-            operation.get("operation_digest") != request.expected_operation_digest
-            or operation.get("request_id") != request.request_id
-            or operation.get("conversation_id") != request.conversation_id
+            type(operation_digest) is not str
+            or type(operation_request_id) is not str
+            or type(operation_conversation_id) is not str
+            or type(operation_status) is not str
+            or type(provider_id) is not str
+            or type(model_id) is not str
+            or (recovery_code is not None and type(recovery_code) is not str)
+        ):
+            return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "operation_record_invalid")
+        if (
+            operation_digest != request.expected_operation_digest
+            or operation_request_id != request.request_id
+            or operation_conversation_id != request.conversation_id
         ):
             return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "operation_identity_mismatch")
         try:
@@ -234,8 +263,8 @@ class OperationTerminalVerificationUseCase:
             "terminal_verification_unknown",
         }
         recovery = (
-            operation.get("status") in {"unknown", "verifying"}
-            and operation.get("recovery_code") in recovery_codes
+            operation_status in {"unknown", "verifying"}
+            and recovery_code in recovery_codes
         )
         terminal = {
             "succeeded": OperationTerminalVerificationStatus.SUCCEEDED,
@@ -262,8 +291,23 @@ class OperationTerminalVerificationUseCase:
             request_state = self._request_state_getter(request.request_id)
         except Exception:
             return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "request_state_unavailable")
-        if not isinstance(request_state, dict):
+        if type(request_state) is not dict:
             return self._result(request, OperationTerminalVerificationStatus.NOT_FOUND, "request_not_found")
+        state_request_id = request_state.get("request_id")
+        state_status = request_state.get("status")
+        state_provider = request_state.get("provider")
+        state_model_id = request_state.get("computer_use_model_id")
+        state_operation_id = request_state.get("computer_use_operation_id")
+        if (
+            type(state_request_id) is not str
+            or type(state_status) is not str
+            or type(state_provider) is not str
+            or type(state_model_id) is not str
+            or (state_operation_id is not None and type(state_operation_id) is not str)
+        ):
+            return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "request_state_invalid")
+        if state_request_id != request.request_id:
+            return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "request_state_identity_mismatch")
 
         if recovery:
             if self._session_store is None:
@@ -272,14 +316,26 @@ class OperationTerminalVerificationUseCase:
                 session = self._session_store.find_by_request(request.request_id)
             except Exception:
                 return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "durable_session_lookup_failed")
-            terminal_request = request_state.get("status") in {
+            if type(session) is not dict:
+                return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "durable_session_operation_binding_mismatch")
+            session_fields = (
+                session.get("request_id"),
+                session.get("policy_fingerprint"),
+                session.get("active_operation_id"),
+                session.get("status"),
+                session.get("conversation_id"),
+                session.get("provider_id"),
+                session.get("model_id"),
+            )
+            if any(type(value) is not str for value in session_fields):
+                return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "durable_session_operation_binding_mismatch")
+            terminal_request = state_status in {
                 "completed", "failed", "cancelled", "intelligence_proposed",
                 "planning_review_required", "clarify", "rejected",
             }
-            if isinstance(session, dict):
-                try:
-                    assert_request_session_binding(request_state, session)
-                except SessionConflict:
+            try:
+                assert_request_session_binding(request_state, session)
+            except SessionConflict:
                     return self._result(
                         request,
                         OperationTerminalVerificationStatus.CONFLICT,
@@ -317,45 +373,63 @@ class OperationTerminalVerificationUseCase:
             return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "exact_request_operation_scope_missing")
 
         ledger = operation.get("action_ledger")
-        if not isinstance(ledger, list) or not ledger:
+        if type(ledger) is not list or not ledger:
             return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "operation_has_no_admitted_actions")
-        if any(isinstance(entry, dict) and entry.get("status") == "admitted" for entry in ledger):
+        if any(type(entry) is not dict for entry in ledger):
+            return self._mark_unknown(request, "action_outcome_or_ledger_not_verifiable")
+        entry_statuses = [entry.get("status") for entry in ledger]
+        if any(type(value) is not str for value in entry_statuses):
+            return self._mark_unknown(request, "action_outcome_or_ledger_not_verifiable")
+        if any(value == "admitted" for value in entry_statuses):
             return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "operation_actions_still_in_flight")
         if any(
-            not isinstance(entry, dict)
-            or entry.get("status") != "succeeded"
-            or entry.get("outcome_verified") is not True
-            for entry in ledger
+            entry_statuses[index] != "succeeded"
+            or type(ledger[index].get("outcome_verified")) is not bool
+            or ledger[index].get("outcome_verified") is not True
+            for index in range(len(ledger))
         ):
             return self._mark_unknown(request, "action_outcome_or_ledger_not_verifiable")
 
         try:
             for entry in ledger:
                 evidence_id = entry.get("evidence_id")
-                if not isinstance(evidence_id, str):
-                    raise OperationEvidenceConflict("verified Action has no durable evidence")
+                action_id = entry.get("action_id")
+                action_digest = entry.get("action_digest")
+                action_type = entry.get("action_type")
+                parameters = entry.get("parameters")
+                postconditions = entry.get("postconditions")
+                if (
+                    type(evidence_id) is not str
+                    or type(action_id) is not str
+                    or type(action_digest) is not str
+                    or type(action_type) is not str
+                    or type(parameters) is not dict
+                    or type(postconditions) is not list
+                    or any(type(value) is not str for value in postconditions)
+                ):
+                    raise OperationEvidenceConflict("verified Action proof fields are invalid")
                 metadata = self._evidence_store.get_metadata(
                     operation_id=request.operation_id, evidence_id=evidence_id
                 )
-                application = entry.get("parameters", {}).get("application")
+                application = parameters.get("application")
                 expected_action = {
                     "LAUNCH_APPLICATION": "launch_application",
                     "FOCUS_APPLICATION": "focus_application",
-                }.get(entry.get("action_type"))
-                if not isinstance(application, str) or not application:
+                }.get(action_type)
+                if type(application) is not str or not application:
                     raise OperationEvidenceConflict("Action application target is invalid")
                 expected_target_id = application
                 parameters_digest = hashlib.sha256(json.dumps(
-                    entry["parameters"], ensure_ascii=False, sort_keys=True,
+                    parameters, ensure_ascii=False, sort_keys=True,
                     separators=(",", ":"), allow_nan=False,
                 ).encode("utf-8")).hexdigest()
-                if not isinstance(metadata, dict) or (
+                if type(metadata) is not dict or (
                     metadata.get("scope") != "action"
                     or metadata.get("operation_digest") != request.expected_operation_digest
                     or metadata.get("request_id") != request.request_id
                     or metadata.get("conversation_id") != request.conversation_id
-                    or metadata.get("action_id") != entry.get("action_id")
-                    or metadata.get("action_digest") != entry.get("action_digest")
+                    or metadata.get("action_id") != action_id
+                    or metadata.get("action_digest") != action_digest
                     or metadata.get("action") != expected_action
                     or metadata.get("parameters_sha256") != parameters_digest
                     or metadata.get("target_kind") != "application"
@@ -363,7 +437,7 @@ class OperationTerminalVerificationUseCase:
                     or metadata.get("capability_id") != "ui.accessibility"
                     or metadata.get("capability_operation") != "verify_application_state"
                     or metadata.get("source_adapter_id") != "macos.accessibility"
-                    or metadata.get("postcondition_id") not in entry.get("postconditions", [])
+                    or metadata.get("postcondition_id") not in postconditions
                     or metadata.get("postcondition_matched") is not True
                     or metadata.get("completeness") != "complete"
                     or metadata.get("trust_class") != "local_source_untrusted_content"
@@ -375,8 +449,8 @@ class OperationTerminalVerificationUseCase:
                     operation_digest=request.expected_operation_digest,
                     request_id=request.request_id,
                     conversation_id=request.conversation_id,
-                    action_id=entry["action_id"],
-                    action_digest=entry["action_digest"],
+                    action_id=action_id,
+                    action_digest=action_digest,
                 )
                 if not isinstance(content, bytes) or not content:
                     raise OperationEvidenceConflict("Action evidence bytes are unavailable")
@@ -647,9 +721,19 @@ class OperationTerminalVerificationUseCase:
             state = self._request_state_getter(request.request_id)
         except Exception:
             return False
-        if not isinstance(state, dict):
+        if type(state) is not dict:
             return False
+        state_request_id = state.get("request_id")
+        state_status = state.get("status")
+        state_enabled = state.get("computer_use_enabled")
         bound = state.get("computer_use_operation_id")
+        if (
+            type(state_request_id) is not str
+            or state_request_id != request.request_id
+            or type(state_status) is not str
+            or (bound is not None and type(bound) is not str)
+        ):
+            return False
         if bound is None:
             return True
         if bound != request.operation_id:
@@ -661,12 +745,12 @@ class OperationTerminalVerificationUseCase:
         # here would create a crash window between two independent Request writes.
         if (
             self._session_store is not None
-            and state.get("status") == "awaiting_computer_use"
-            and state.get("computer_use_enabled") is True
+            and state_status == "awaiting_computer_use"
+            and state_enabled is True
         ):
             try:
                 session = self._session_store.find_by_request(request.request_id)
-                if isinstance(session, dict):
+                if type(session) is dict:
                     assert_request_session_binding(state, session)
                     if (
                         session.get("status") == "feedback"
@@ -681,15 +765,23 @@ class OperationTerminalVerificationUseCase:
                             )
                         )
                     ):
-                        events = self._session_store.list_events(session["session_id"])
+                        session_id = session.get("session_id")
+                        if type(session_id) is not str:
+                            return False
+                        events = self._session_store.list_events(session_id)
                         if (
-                            isinstance(events, list)
-                            and all(isinstance(event, dict) for event in events)
+                            type(events) is list
+                            and all(
+                                type(event) is dict
+                                and type(event.get("event_type")) is str
+                                and type(event.get("payload")) is dict
+                                for event in events
+                            )
                             and any(
-                                event.get("event_type") in {"OperationVerified", "Reconciled"}
-                                and isinstance(event.get("payload"), dict)
-                                and event["payload"].get("operation_id") == request.operation_id
-                                and isinstance(event["payload"].get("feedback"), dict)
+                                event["event_type"] in {"OperationVerified", "Reconciled"}
+                                and type(event["payload"].get("operation_id")) is str
+                                and event["payload"]["operation_id"] == request.operation_id
+                                and type(event["payload"].get("feedback")) is dict
                                 for event in reversed(events)
                             )
                         ):
