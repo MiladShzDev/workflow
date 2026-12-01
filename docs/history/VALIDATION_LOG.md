@@ -1,3 +1,20 @@
+## 2026-12-01 — Computer Use feedback ambiguous queue-submission regression follow-up (SOURCE + TEST CORRECTIONS; RETEST PENDING)
+
+Developer-local focused validation after the preceding correction batch:
+- Focused pytest command covering 19 Backend test modules: **1 failed, 184 passed, 25 subtests passed, 1 warning** (3.01s).
+- Sole failure: `test_keeps_claim_when_queue_submission_raises_ambiguously`. The test's mocked SessionStore returned a generic Mock for the in-lock `get(session_id)` re-read, so the production admission guard correctly refused to claim and never reached the configured Worker exception. The fixture now returns the same durable Session snapshot from both `find_by_request` and `get`.
+- Ruff command over seven touched source/test files: **21 findings**. Findings were eight BLE001 exception-boundary annotations in TaskRunner, import ordering/UTC alias issues in Computer Use API tests, and import ordering in Provider execution integration tests. Added narrow BLE001 suppressions with rationale at the TaskRunner durable storage/feedback boundaries and corrected the reported test style issues.
+
+Correction commits:
+- TaskRunner exception-boundary rationale: `21edec3d076b0fce417ffcc4b38b9f2d5cea9535`
+- Feedback retry test SessionStore fixture: `96e7b84597977e1b3b9bddb3c3022e2c10d73be5`
+- Computer Use API test imports/UTC: `19badc79ecae73205e33362901f5fd5efa19abdf`
+- Provider integration test imports: `a4afc2229c4e3e94f42f615650b741f9fb77f0e9`
+
+Validation status: **RETEST PENDING**. The only reported pytest failure has a fixture-level cause and is corrected in source, but neither the focused pytest suite nor Ruff has been rerun against these commits. No PASS is claimed. The broader Backend suite remains unvalidated after these changes.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E fail closed when Request proof lookup fails (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner.resume_computer_use_feedback now normalizes ordinary exceptions from RequestStateManager.get to request_state_unavailable. It logs only Request ID and exception type and performs no Session snapshot/event-ledger reads, Request claim/terminalization, Worker registration or Provider continuation after the Request proof lookup fails.
