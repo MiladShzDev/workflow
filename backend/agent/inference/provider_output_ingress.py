@@ -118,7 +118,11 @@ _TEXT_COMPANION_REQUEST = re.compile(
 
 
 def is_image_generation_provider(provider_id: str) -> bool:
-    profile_id = PROVIDER_PROFILE_IDS.get(provider_id.strip().lower()) if isinstance(provider_id, str) else None
+    profile_id = (
+        PROVIDER_PROFILE_IDS.get(provider_id.strip().lower())
+        if isinstance(provider_id, str)
+        else None
+    )
     return profile_id is not None and has_capability(profile_id, "image_generation")
 
 
