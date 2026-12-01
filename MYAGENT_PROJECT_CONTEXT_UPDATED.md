@@ -4431,3 +4431,8 @@ The developer-reported command `flutter test test/services/webview_bridge_servic
 ### CPC-001 Batch 4 all-provider request correlation test
 
 Added a source-level Flutter matrix for all five cloud WebView Providers (short and canonical IDs), asserting execution/planning admission, retired-mode rejection and exact request-ID capture correlation. Commit: `2fa262442e78e4eeb7e9a604b8fa19b856bde137`. The test was added after the reported 54-test run and therefore still requires a local rerun. It does not constitute live WebView E2E evidence.
+
+
+### CPC-001 Batch 4 updated Flutter validation — PASS
+
+The updated command `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart` completed with `00:01 +55: All tests passed!`, including the all-five-provider short/canonical ID contract matrix. This validates the two focused test files only and does not claim live WebView E2E or full Desktop/Backend integration. See `docs/history/VALIDATION_LOG.md`.
