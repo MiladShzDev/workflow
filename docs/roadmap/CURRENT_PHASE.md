@@ -1,3 +1,12 @@
+## 2026-12-01 — ADR-080 CU-E feedback-resume entry identity fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Hardened the central feedback-resume entry to require exact built-in string Request/Operation inputs. The initial stored Request ID/status and optional Operation-scope identifier are type-checked before equality. String-subclass inputs and malformed stored identity values fail closed before Session/event-ledger access or downstream mutation/admission. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: `e682f228a37ff629c7e212368669f6be5974c487`.
+Regression commit: `550bd78ef5665e0ce05e997d905b3e3592b94124`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E exact identity at feedback-claim and Worker admission boundaries (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Hardened the atomic feedback-claim transition and the Worker dispatch-admission fence to require exact built-in strings for Request ID, Operation ID and feedback digest. Stored Request/claim identifiers are type-checked before equality, and pre-queued Worker submission rejects string subclasses before task lookup or registration. Added regression source for equality-raising stored values and string-subclass API inputs. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
