@@ -6010,3 +6010,19 @@ Regression source adds negative cases for empty, Coding-only and Research-only c
 **Consequences:** Non-built-in-string keys and embedded IDs fail closed before equality; malformed candidates are not copied or returned. Existing lock consistency, per-candidate fault isolation, metadata-only diagnostics and downstream central proof requirements remain unchanged. No replay or Provider execution authority is added.
 
 **Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. ADR-080 CU-E remains PARTIAL.
+
+
+## ADR-080 amendment — exact identity at refused feedback-claim cleanup (2026-12-01)
+
+**Decision:** `RequestStateManager.clear_computer_use_feedback_preparation` MUST require exact built-in string types for its Request ID, Operation ID and feedback digest inputs. It MUST type-check the stored Request ID, lifecycle status, feedback Operation ID, feedback digest and feedback-claim state before equality. The stored Request record MUST be a built-in dictionary. Invalid representations MUST fail closed without invoking custom comparison behavior or mutating/persisting Request state.
+
+**Context:** The refused-dispatch cleanup path already matched the full Request/Operation/digest/queued claim, but its lower-level guard still accepted string subclasses and compared stored claim fields before proving their representation. This left a gap after TaskRunner exact-claim cleanup checks.
+
+**Rationale:** The exact-identity invariant must extend through the final cleanup boundary. A known Worker refusal may release only the exact unqueued claim; malformed or custom-comparison values cannot prove that identity.
+
+**Consequences:** Cleanup is deterministic and fail-closed for malformed input or persisted claim fields. A successful cleanup still performs one Request-store transition from queued to awaiting_computer_use. Ambiguous Worker submission continues to preserve its claim and cannot be cleaned or replayed automatically.
+
+**Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `5ec77784da0786d142c0315a00d29193f07c3845`.
+Regression commit: `3cc72a7bde561e1535a906f1f9e823a070f63e12`.
