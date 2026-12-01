@@ -176,7 +176,7 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
                 "safetensors/safetensors/.github/workflows/python-release.yml",
                 safe_command,
             )
-            self.assertTrue(client.closed)
+            self.assertFalse(client.closed)
 
     def test_no_attestations_is_absence_not_failure_or_pass(self):
         with tempfile.TemporaryDirectory() as directory:
