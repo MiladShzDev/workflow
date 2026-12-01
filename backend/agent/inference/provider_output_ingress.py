@@ -8,6 +8,8 @@ from __future__ import annotations
 import base64
 import binascii
 import re
+import threading
+import time
 from typing import Any
 
 from agent.inference.chat_asset_manager import (
@@ -31,6 +33,56 @@ PROVIDER_PROFILE_IDS = {
     "claude_web": "claude_web",
 }
 MAX_PROVIDER_IMAGES = 4
+_CAPTURE_CANCELLATION_TTL_SECONDS = 15 * 60
+_CAPTURE_CANCELLATION_MAX_ENTRIES = 4096
+_CAPTURE_CANCELLATIONS: dict[tuple[str, int], float] = {}
+_CAPTURE_CANCELLATION_LOCK = threading.RLock()
+
+
+def _purge_capture_cancellations_locked(now: float) -> None:
+    expired = [
+        key for key, expires_at in _CAPTURE_CANCELLATIONS.items()
+        if expires_at <= now
+    ]
+    for key in expired:
+        _CAPTURE_CANCELLATIONS.pop(key, None)
+
+
+def cancel_provider_generated_capture(
+    *,
+    request_id: str,
+    conversation_id: str,
+    capture_generation: int,
+    asset_manager: ChatAssetManager | None = None,
+) -> int:
+    """Tombstone one capture generation and remove any bytes already ingested."""
+    if (
+        not isinstance(request_id, str)
+        or not request_id.strip()
+        or not isinstance(conversation_id, str)
+        or not conversation_id.strip()
+        or isinstance(capture_generation, bool)
+        or not isinstance(capture_generation, int)
+        or capture_generation < 1
+    ):
+        raise ChatAssetError("invalid_capture_cleanup_identity")
+    manager = asset_manager or _asset_manager()
+    key = (request_id, capture_generation)
+    now = time.monotonic()
+    with _CAPTURE_CANCELLATION_LOCK:
+        _purge_capture_cancellations_locked(now)
+        if key not in _CAPTURE_CANCELLATIONS and len(_CAPTURE_CANCELLATIONS) >= _CAPTURE_CANCELLATION_MAX_ENTRIES:
+            oldest = min(_CAPTURE_CANCELLATIONS, key=_CAPTURE_CANCELLATIONS.get)
+            _CAPTURE_CANCELLATIONS.pop(oldest, None)
+        _CAPTURE_CANCELLATIONS[key] = now + _CAPTURE_CANCELLATION_TTL_SECONDS
+        return manager.clear_request(
+            request_id,
+            conversation_id,
+            purpose="generated",
+            capture_generation=capture_generation,
+        )
+
+
 MAX_PROVIDER_IMAGE_BYTES = 16 * 1024 * 1024
 _MAX_BASE64_LENGTH = ((MAX_IMAGE_BYTES + 2) // 3) * 4
 _IMAGE_REQUEST = re.compile(
@@ -130,14 +182,19 @@ def ingest_provider_generated_media(
     try:
         manager = manager or _asset_manager()
         for image, media_type in decoded_images:
-            metadata = manager.create_transient(
-                image,
-                media_type,
-                purpose="generated",
-                request_id=request_id,
-                conversation_id=conversation_id,
-                capture_generation=generation,
-            )
+            with _CAPTURE_CANCELLATION_LOCK:
+                now = time.monotonic()
+                _purge_capture_cancellations_locked(now)
+                if (request_id, generation) in _CAPTURE_CANCELLATIONS:
+                    raise ChatAssetError("provider_capture_cancelled")
+                metadata = manager.create_transient(
+                    image,
+                    media_type,
+                    purpose="generated",
+                    request_id=request_id,
+                    conversation_id=conversation_id,
+                    capture_generation=generation,
+                )
             created_ids.append(metadata["asset_id"])
     except ChatAssetError as exc:
         if manager is not None and created_ids:
