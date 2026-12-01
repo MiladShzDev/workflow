@@ -51,6 +51,26 @@ class DiffusersOfflineBundleStoreTests(unittest.TestCase):
         self.assertEqual(expected.stat().st_nlink, 1)
         self.assertEqual(expected.stat().st_mode & 0o777, 0o600)
 
+    def test_import_enforces_private_store_bundle_count_limit(self):
+        bundle_root = self.app_state / "diffusers-offline-bundles"
+        bundle_root.mkdir(mode=0o700)
+        for index in range(4):
+            payload = f"existing-{index}".encode()
+            digest = hashlib.sha256(payload).hexdigest()
+            stored = bundle_root / f"{digest}.zip"
+            stored.write_bytes(payload)
+            stored.chmod(0o600)
+
+        with self.assertRaisesRegex(
+            DiffusersOfflineBundleStoreError,
+            "diffusers_offline_bundle_store_capacity_exceeded",
+        ):
+            self.store.import_bundle(
+                self.source,
+                expected_archive_sha256=self.digest,
+            )
+        self.assertEqual(len(list(bundle_root.glob("*.zip"))), 4)
+
     def test_import_rejects_detached_digest_mismatch_without_persisting(self):
         with self.assertRaisesRegex(
             DiffusersOfflineBundleStoreError,
