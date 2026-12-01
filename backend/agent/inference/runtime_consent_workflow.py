@@ -159,6 +159,31 @@ class RuntimeConsentIdentity:
                 raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
             return
 
+        if self.source_kind == "offline_bundle":
+            if (
+                (self.runtime_id, self.target) != (
+                    "diffusers", ("darwin", "arm64", "metal", "macos-arm64")
+                )
+                or self.manifest_sequence is not None
+                or self.manifest_sha256 is not None
+                or self.upstream_source is not None
+                or self.wheelhouse_fingerprint is not None
+                or self.python_version != "3.14"
+                or any(value is not None for value in (
+                    self.release_repository, self.release_tag, self.asset_name,
+                    self.asset_url, self.asset_size_bytes, self.publisher_sha256,
+                ))
+                or not isinstance(self.bundle_fingerprint, str)
+                or not _DIGEST.fullmatch(self.bundle_fingerprint)
+                or not isinstance(self.archive_sha256, str)
+                or not _DIGEST.fullmatch(self.archive_sha256)
+                or isinstance(self.archive_size_bytes, bool)
+                or not isinstance(self.archive_size_bytes, int)
+                or not 1 <= self.archive_size_bytes <= 2 * 1024**3
+            ):
+                raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
+            return
+
         raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
 
     @classmethod
