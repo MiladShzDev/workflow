@@ -1,3 +1,10 @@
+### CU-E clarification — unreadable durable feedback ledger fails closed
+
+If TaskRunner cannot read the owning Session's durable event ledger, or the returned ledger is not a list of event objects, it MUST return the stable status feedback_event_ledger_unavailable. It MUST NOT release the Request's Operation scope, terminalize the Request, prepare a feedback-dispatch claim, or submit a Provider continuation because the exact durable feedback proof is unavailable. The error log may include only the Request ID and exception type, never event payloads or feedback contents.
+
+Regression source: backend/tests/test_task_runner_computer_use_feedback_recovery.py. Validation NOT RUN by explicit instruction.
+---
+
 ### CU-E clarification — terminal expired Sessions cannot dispatch feedback continuations (2026-11-30)
 
 A durable Session with `status=expired` is terminal and MUST NOT prepare or dispatch a Provider continuation, even if `deadline_at` is later than the current clock. TaskRunner MUST first validate the exact durable Operation feedback and immutable Request/Session binding, then release only the matching terminal Operation scope and terminalize the idle Request with `computer_use_session_expired`. If the Request or Session deadline has actually elapsed, the deadline-specific failure reason takes precedence. No feedback claim may be prepared and no RequestWorker submission may occur for an expired Session.
