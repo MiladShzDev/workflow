@@ -5762,3 +5762,16 @@ Regression source adds negative cases for empty, Coding-only and Research-only c
 **Consequences:** The path now reports a stable unavailable/rejected state when Request terminalization cannot be confirmed and does not reach Worker submission. This does not create a cross-store transaction or repair a Session event that may have been fsynced before a later snapshot-write failure.
 
 **Status:** Source and regression code committed on main; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+
+## ADR-080 amendment — recover interrupted Task-level Session admission (2026-12-01)
+
+**Decision:** During Request startup recovery, a Request in `created` state MUST be failed as an interrupted admission only when it is a Task-level Computer Use Request with a complete persisted binding: Computer Use enabled, non-empty conversation/provider/model identities, and a lowercase 64-character Provider fingerprint. The manager MUST re-read the live Request under the admission lock and revalidate the same predicate before persisting. Ordinary Requests and local-chat Computer Use registrations without the Task-level binding MUST remain untouched.
+
+**Context:** TaskRunner persists the parent Request before creating the durable Session. A process interruption or SessionStore failure after the SessionCreated event is durable but before Request admission advances can leave a created Request and a created Session. The existing restart recovery handled queued/running Requests but left this Task-level admission window unclassified.
+
+**Rationale:** A created Task-level Request cannot have crossed Worker admission. Failing it during startup is safe, and its existing terminal callback reconciles the matching Session from the durable Request identity. Session reconciliation preserves the active-Operation fence and never fabricates an Operation outcome.
+
+**Consequences:** Startup recovery now assigns the stable reason `computer_use_session_admission_interrupted`, persists the Request as failed, and invokes the existing terminal callback. The callback reconciles a matching created Session to a terminal Session event; a mismatch or storage failure remains fail-closed and enters the existing terminal-cleanup retry path. This is a recovery protocol, not a cross-store transaction.
+
+**Status:** Source and regression code committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
