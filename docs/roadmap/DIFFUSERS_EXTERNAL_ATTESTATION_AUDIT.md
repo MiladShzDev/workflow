@@ -1,0 +1,226 @@
+# Diffusers External Attestation Audit Design
+
+**Status:** DESIGN APPROVED FOR IMPLEMENTATION PLANNING; implementation and validation NOT RUN  
+**Scope:** The 20 distributions marked `provenance_absent` in the developer-generated `provenance-audit-retry3.json` for the 49-wheel macOS arm64 / CPython 3.14.6 wheelhouse.  
+**Priority order:** `torch==2.15.0`, `accelerate==1.16.0`, `safetensors==0.8.0`, then the remaining 17 packages.
+
+## 1. Objective
+
+Find independently verifiable upstream attestations for the exact wheel bytes already present in the reviewed wheelhouse, where PyPI's PEP 740 Integrity API returned 404. The audit must establish all of the following before assigning a positive artifact-attestation result:
+
+1. The evidence is a cryptographically verifiable attestation from a supported trust root (initially GitHub Artifact Attestations / Sigstore).
+2. The attestation subject digest equals the SHA-256 of the exact local wheel.
+3. The signer identity is bound to a separately reviewed repository and, where the evidence exposes it, an expected workflow, ref/tag and source commit.
+4. The evidence is valid under the selected verifier's current trust roots and transparency-log policy.
+5. The attestation predicate is understood: build provenance, release/publish provenance and a generic signature are different claims.
+
+A source repository, release page, tag, checksum file, PyPI project URL, GitHub release asset name, or successful HTTPS download is not an artifact attestation by itself.
+
+## 2. Non-goals and trust boundaries
+
+- Do not install, import, execute, extract-to-import-path, or run package hooks from any wheel.
+- Do not modify Runtime trust, Runtime Manifest v2, candidate activation, signing state or installation eligibility.
+- Do not infer the expected publisher repository from the attestation being verified.
+- Do not accept a repository-wide attestation whose subject digest does not match the local wheel.
+- Do not treat a source tag or a source-tree commit as proof that a separately built wheel has those bytes.
+- Do not equate PyPI JSON SHA-256 with publisher authentication.
+- Do not automatically approve licenses, native dependency closure, package safety, or runtime compatibility.
+- Do not silently fall back from a failed cryptographic verification to a metadata-only PASS.
+
+The current PEP 740 audit remains an independent evidence channel. External evidence is additive and must retain its own provenance, verifier, trust root and result fields.
+
+## 3. Input contract
+
+The implementation should consume the existing immutable audit inputs:
+
+- Wheelhouse ZIP.
+- Builder `wheelhouse-audit.json`.
+- Existing `provenance-audit-retry3.json` (or a schema-equivalent report).
+- A new, separately reviewed external-attestation policy file.
+- Explicitly pinned verifier executable/version and trust configuration.
+
+For every package, bind the evidence request to the tuple:
+
+`(canonical_project, exact_version, wheel_filename, wheel_size, local_sha256, PyPI_file_url)`.
+
+Before evidence lookup, independently revalidate ZIP inventory, wheel bytes, size and SHA-256 against both the builder report and exact PyPI release-file metadata. Any mismatch is a hard failure and blocks external verification.
+
+The policy file must not be generated from PyPI project URLs or attestation claims at runtime. It is a human-reviewed trust input, version-controlled separately from the generated evidence report, and records at minimum:
+
+- canonical distribution name;
+- expected GitHub repository (`owner/repo`);
+- allowed attestation predicate(s);
+- allowed workflow identity/path (exact, if known);
+- allowed release ref/tag pattern (exact or narrowly bounded);
+- allowed source repository and source tag/commit policy;
+- reviewer, review date and evidence URL;
+- rationale and any known release-pipeline exception.
+
+Repository mapping alone is not sufficient for a final PASS when a more specific workflow identity can be checked.
+
+## 4. Evidence discovery and verification adapters
+
+### 4.1 GitHub Artifact Attestations (primary external adapter)
+
+For each reviewed repository, query the GitHub artifact-attestation service/API for attestations associated with the local wheel's SHA-256. If discovery is repository-scoped, query only the repository in the reviewed policy. Persist the raw bounded response and its retrieval metadata as evidence.
+
+Verify the local wheel using the supported GitHub CLI attestation verifier (or a pinned, maintained API/library implementation) with an explicit expected repository. The verification must check the subject digest, signer certificate, OIDC issuer, transparency-log inclusion and repository identity. Where supported, additionally enforce workflow path, source ref/tag and source commit.
+
+A successful repository-scoped verification is not enough if the local wheel digest is not the attested subject. A source archive or another platform wheel is not a substitute.
+
+### 4.2 Sigstore bundles / detached signatures
+
+If the upstream release publishes a Sigstore bundle adjacent to the exact wheel, verify the bundle against the wheel bytes and enforce the GitHub Actions identity, OIDC issuer, repository, workflow identity and release ref. Use the Sigstore verifier's GitHub-specific verification mode where applicable.
+
+Do not accept a bare checksum, a signature without a trusted certificate/transparency proof, or a signature whose identity is only a generic email/hostname when the repository/workflow identity can be constrained.
+
+### 4.3 Other upstream evidence
+
+The following are useful corroboration but do not independently produce `external_attestation_verified`:
+
+- exact release tag and commit;
+- upstream release notes and workflow source;
+- GitHub release asset listing;
+- signed source tag;
+- source-to-wheel reproducible-build comparison without a defined reproducibility policy;
+- package maintainer statements;
+- PyPI JSON metadata and file hashes.
+
+Record these as `source_release_correlated_only` or `manual_review_required`. A future adapter for another attestation ecosystem requires a separately reviewed trust model and tests; do not add generic key/certificate acceptance.
+
+## 5. Package inventory and initial repository candidates
+
+The following repository values are **discovery candidates only**, not approved publisher identities. Resolve them against exact-version PyPI project metadata and upstream release documentation, then have a reviewer approve the repository and workflow policy before verification. A missing or ambiguous mapping remains `source_repository_unconfirmed`.
+
+| Priority | Distribution | Version | Candidate upstream repository | Review focus |
+|---|---|---:|---|---|
+| P0 | `torch` | `2.15.0` | `pytorch/pytorch` | Exact CPython 3.14 macOS arm64 wheel digest; distinguish source release from wheel build/publishing workflow |
+| P0 | `accelerate` | `1.16.0` | `huggingface/accelerate` | Exact wheel subject; release workflow identity and tag/commit |
+| P0 | `safetensors` | `0.8.0` | `huggingface/safetensors` | Exact platform wheel subject; Rust/Python build and release workflow |
+| P1 | `annotated-doc` | `0.0.7` | `pydantic/annotated-doc` | Confirm canonical repo and release workflow |
+| P1 | `annotated-types` | `0.8.0` | `pydantic/annotated-types` | Confirm canonical repo and release workflow |
+| P1 | `fsspec` | `2026.9.0` | `fsspec/filesystem_spec` | Confirm project URL, tag and wheel build workflow |
+| P1 | `h11` | `0.16.0` | `python-hyper/h11` | Confirm project URL and release workflow |
+| P1 | `importlib-metadata` | `10.2.0` | `python/importlib_metadata` | Confirm canonical repository and tag mapping |
+| P1 | `mdurl` | `0.1.2` | `executablebooks/mdurl` | Confirm canonical repo and release workflow |
+| P1 | `mpmath` | `1.3.0` | `mpmath/mpmath` | Confirm canonical repo; check whether wheel is built/published from tagged source |
+| P1 | `psutil` | `7.2.2` | `giampaolo/psutil` | Native wheel build provenance; exact macOS arm64 subject |
+| P1 | `pydantic-core` | `2.50.5` | `pydantic/pydantic-core` | Rust/maturin wheel build provenance and exact platform digest |
+| P1 | `pygments` | `2.21.0` | `pygments/pygments` | Confirm canonical repo and wheel release process |
+| P1 | `pyyaml` | `6.0.4` | `yaml/pyyaml` | Native extension build provenance and exact wheel digest |
+| P1 | `regex` | `2026.11.30` | `mrabarnett/mrab-regex` | Native extension build provenance and exact wheel digest |
+| P1 | `rich` | `15.0.0` | `Textualize/rich` | Confirm canonical repo and release workflow |
+| P1 | `setuptools` | `84.2.1` | `pypa/setuptools` | Confirm canonical repo and release workflow |
+| P1 | `shellingham` | `1.5.4` | `sarugaku/shellingham` | Confirm canonical repo and release workflow |
+| P1 | `typer` | `0.29.3` | `fastapi/typer` | Confirm canonical repo and release workflow |
+| P1 | `zipp` | `4.1.2` | `jaraco/zipp` | Confirm canonical repo and release workflow |
+
+The P0 candidate repositories must be reviewed first. For PyTorch in particular, the source repository and the repository/workflow that actually builds or publishes a wheel may differ. The expected signer must be derived from documented release ownership and independently reviewed workflow evidence, not guessed from the source URL.
+
+## 6. Per-package state machine
+
+Use explicit outcomes; never collapse absence, mismatch, unavailable tooling and cryptographic failure:
+
+- `input_digest_mismatch`: local wheel, builder report and/or PyPI release-file digest disagree; hard fail.
+- `source_repository_unconfirmed`: no independently reviewed expected repository/workflow policy.
+- `external_attestation_not_found`: no candidate attestation found for the exact subject digest after bounded discovery.
+- `external_attestation_digest_mismatch`: evidence exists but subject digest/filename does not bind to the local wheel.
+- `external_attestation_identity_mismatch`: signature is invalid or signer/repository/workflow/ref is outside policy.
+- `external_attestation_verifier_unavailable`: verifier missing, unsupported, timed out or trust service unavailable; not a PASS.
+- `external_attestation_verified`: cryptographic verification and all configured identity/predicate constraints passed for the exact wheel bytes.
+- `source_release_correlated_only`: release/tag/source evidence exists but no cryptographic artifact binding was established.
+- `manual_review_required`: ambiguous predicate, workflow exception, incomplete evidence or policy conflict.
+
+A 404/no-result is absence, not a verification failure and not proof of maliciousness. HTTP 403/5xx, rate limits, network errors, unsupported predicates and verifier errors are unavailable/indeterminate, not absence.
+
+## 7. Report schema
+
+Create a separate report, for example `external-attestation-audit.json`, with schema `myagent.diffusers-external-attestation-audit.v1`. Do not overwrite the PEP 740 report.
+
+Top-level fields:
+
+- schema, generated_at_utc, target tuple, wheelhouse archive SHA-256;
+- source PEP 740 report SHA-256 and builder audit SHA-256;
+- verifier name/version, verification command/versioned contract, trust-root/CLI version;
+- package_count, external_attestation_verified_count and status_counts;
+- `publisher_identity_verified=false`, `signed=false`, `installable=false`;
+- per-package records and evidence-file references.
+
+Per-package records include exact distribution/version/filename/size/SHA-256, candidate and approved repository, predicate type, subject digest, signer identity, OIDC issuer, workflow path/ref, source commit, transparency-log entry/inclusion result, verifier exit code, bounded diagnostics, evidence URL and status.
+
+Do not store tokens, private keys, full environment variables, or unbounded command output. Raw bundles/responses are size-bounded, stored as evidence files, and hashed in the report. Redact credentials and private query values.
+
+## 8. Security and reliability requirements
+
+- Exact HTTPS host allowlists for GitHub and Sigstore services; no arbitrary URL following from remote JSON.
+- Redirects disabled or revalidated against the same host allowlist.
+- Bounded response bytes, package count, number of evidence candidates, subprocess timeout, output bytes and retry budget.
+- Invoke subprocesses with argument arrays and `shell=False`; never interpolate user-controlled values into shell text.
+- Pin verifier tool version and record it; do not silently upgrade verification semantics.
+- Verify every candidate independently; one package failure must not hide later package outcomes.
+- Preserve deterministic package ordering and stable status codes.
+- Treat untrusted attestation payloads as data, never instructions.
+- Do not run wheels or import their metadata using Python's package import mechanism. ZIP metadata parsing must remain bounded and non-executing.
+- A missing GitHub API result due to permission filtering is not equivalent to proof that no attestation exists; record access scope and query completeness.
+
+## 9. Test plan
+
+Unit tests must cover:
+
+1. Exact wheel digest match and mismatch.
+2. Correct subject filename with wrong digest, and correct digest under wrong repository.
+3. Repository match but workflow/ref mismatch.
+4. Invalid signature, invalid OIDC issuer and missing transparency proof.
+5. Valid GitHub attestation for the exact wheel.
+6. Attestation for source archive or another platform wheel is rejected.
+7. No result versus 404 versus 403/429/5xx/network failure.
+8. Missing verifier, timeout and non-zero exit are non-PASS.
+9. Malformed/oversized JSON, duplicate candidates, path/URL injection and redirect rejection.
+10. Evidence bundle hash binding and deterministic report serialization.
+11. All 20 inventory entries accounted for exactly once; no omitted/duplicate package.
+12. PEP 740 positive result remains distinct from external-attestation positive result.
+13. No wheel extraction/import/install/activation side effect.
+14. Report always retains `publisher_identity_verified=false`, `signed=false`, `installable=false`.
+
+Integration validation on the developer's macOS target host must run the audit against the exact 49-wheel ZIP and report, then independently inspect the three P0 evidence records. The audit itself must not install or execute packages. Local pytest/unittest, Ruff, compileall and `git diff --check` are required; GitHub Actions is not the acceptance criterion.
+
+## 10. Execution sequence and gates
+
+### Stage A — P0 discovery and policy review
+- Reconfirm exact PyPI filenames, SHA-256, upload timestamps and project URLs for torch, accelerate and safetensors.
+- Identify the actual release/build workflow for each artifact, not merely the source repository.
+- Determine whether a GitHub attestation exists for the exact macOS arm64 / CPython 3.14 wheel digest.
+- Human-review and approve the repository/workflow policy.
+
+### Stage B — P0 cryptographic verification
+- Retrieve bounded evidence from the reviewed upstream repository.
+- Verify each local wheel against the exact subject digest and signer identity.
+- Record verified / absent / mismatch / unavailable separately.
+- If Torch or Accelerate has no matching attestation, retain that gap explicitly; do not synthesize a positive result from tags or checksums.
+
+### Stage C — Remaining 17 packages
+- Resolve and review the candidate repositories from exact-version metadata.
+- Apply the same digest-bound verifier and status model.
+- Prioritize native-extension packages (pydantic-core, psutil, PyYAML, regex) after P0 because their wheel build provenance is especially relevant to platform-specific artifacts.
+
+### Stage D — Combined manual release review
+- Join PEP 740 and external-attestation reports by exact filename + SHA-256.
+- Do not double-count the same evidence copied through two APIs.
+- Review licenses, native dependency closure, SBOM and runtime compatibility separately.
+- Only a separate future release decision may change signing or installability state.
+
+## 11. Current evidence and limitations
+
+The developer-reported retry3 PEP 740 report covers 49 wheels: 29 cryptographically verified and 20 `provenance_absent`, with no unresolved package status. The 20-package inventory above is copied from that report. The wheelhouse archive SHA-256 was previously reported by the developer as matching the builder audit. This design does not independently access the developer's local ZIP or validate the 20 upstream attestations.
+
+No external attestation has been verified by this design document. P0 repositories are discovery candidates pending exact workflow review. No installation, runtime trust promotion, signing, or MPS inference is authorized.
+
+## 12. References
+
+- PyPI provenance semantics and the meaning of “No provenance”: https://docs.pypi.org/using-pypi/package-security/provenance/
+- PyPI attestation framework and supported predicates: https://docs.pypi.org/attestations/
+- PyPI Integrity API: https://docs.pypi.org/api/integrity/
+- GitHub artifact attestations: https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations
+- GitHub attestation verification guidance: https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/using-artifact-attestations-to-establish-provenance
+- GitHub attestation REST API: https://docs.github.com/en/rest/orgs/attestations
+- Sigstore Python verification: https://sigstore.github.io/sigstore-python/verify/
