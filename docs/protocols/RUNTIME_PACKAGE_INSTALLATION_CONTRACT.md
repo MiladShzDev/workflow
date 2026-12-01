@@ -1,3 +1,9 @@
+## 2026-12-01 — Offline validator test lint follow-up
+
+The developer reported 11 focused tests passing, with one Ruff I001 import-order finding in the test module. The import order was corrected without changing validator behavior. Local retest and actual wheelhouse validation remain pending; no installability or Runtime activation claim is made.
+
+---
+
 ## 2026-12-01 — Disposable Diffusers validator: per-stage subprocess isolation
 
 A macOS sandboxed subprocess exit of `-6` with an empty log is treated as an unresolved abort, not as evidence of a particular wheel failure. The validation CLI now runs a sandboxed Python/pip preflight before installation and invokes pip separately for each exact wheel. Failure diagnostics include the stage, wheel filename when applicable, executable and terminating signal, with bounded output. This improves fault localization while preserving `--no-index`, network denial, disposable-venv scope and the rule that no managed Runtime is activated. Local retest is pending; this diagnostic change does not establish package security or installability.
