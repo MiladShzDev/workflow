@@ -5,12 +5,12 @@ from typing import Any
 
 import httpx
 
-from agent.execution.provider_output_contract import (
-    resolve_provider_output_contract,
-)
 from agent.computer_use.provider_tool_turn import (
     ProviderToolTurnContext,
     ProviderToolTurnError,
+)
+from agent.execution.provider_output_contract import (
+    resolve_provider_output_contract,
 )
 from agent.events.event_manager import event_manager
 from agent.inference.provider_output_ingress import (
