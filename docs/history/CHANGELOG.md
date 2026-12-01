@@ -1,3 +1,8 @@
+## 2026-12-01 — Diffusers per-wheel Trust Decision evaluator
+
+Added a review-only per-wheel trust decision evaluator that binds PEP 740 and P0 GitHub/SLSA evidence to the exact wheelhouse archive, builder audit, wheel filename/size/SHA-256 and reviewed external policy. Extended both evidence producers to emit the hashes and per-wheel identity fields required for safe joining. Legacy unbound reports are rejected. No global publisher identity, signing, installability or Runtime activation is granted. Focused developer-local validation and regenerated evidence reports are pending.
+---
+
 ## 2026-12-01 — ADR-080 CU-E atomic final Worker guard rejection terminalization (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Final feedback Worker Session-guard rejection now terminalizes the parent Request under the same Request admission/cancellation lock that validates the exact queued feedback claim. The durable feedback claim is preserved, stale claims are not terminalized by this path, and TaskRunner no longer performs a racy post-admission `set_response()`. Regression source covers atomic terminalization, claim preservation and stale-claim rejection. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
