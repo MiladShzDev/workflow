@@ -1,3 +1,20 @@
+## 2026-12-01 — ADR-080 CU-E approval-rejection retry ledger hardening (SOURCE + REGRESSION; NOT RUN)
+
+Scope:
+- Added one bounded approval-rejection retry helper that checks the exact Request/Session immutable binding and validates the complete durable event ledger before recognizing the exact ApprovalDecided(rejected) event with a feedback projection.
+- Removed the second redundant Session/event-ledger read from the retry path; TaskRunner remains the independent digest/feedback validator and atomic claim owner.
+- Replaced traceback/exception-message logging on retry lookup failures with Request ID, Operation ID and exception type only.
+- Added regression source for malformed event-ledger entries and single-read retry behavior.
+
+Validation:
+- Tests: NOT RUN (explicit user instruction).
+- Ruff / compileall / formatting / static validation: NOT RUN.
+- Provider/network / Computer Use operation / Desktop / E2E: NOT RUN.
+- Source and regression-code inspection only; no PASS is claimed.
+
+Status: SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN; CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E feedback API diagnostic boundary (SOURCE COMMITTED; NOT RUN)
 
 - The approval-rejection and terminal Operation feedback API wrappers now use metadata-only error logging and no longer emit caught exception tracebacks or messages.
