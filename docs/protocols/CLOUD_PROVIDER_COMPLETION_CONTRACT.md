@@ -136,3 +136,8 @@ Batch 4 source-level follow-up: `desktop/test/services/webview_bridge_service_te
 
 
 The byte-transfer stage now repeats the same provenance gate for every Base64 chunk: exact Request ID and capture generation, complete capture status, same probe object, same assistant node, connected node, stable completion state, hidden Stop and enabled Send. A final provenance check runs after all chunks and before capture buffers are consumed. This closes the gap between one-time metadata validation and multi-call WebView chunk reads.
+
+
+**Batch 4 completion update (2026-12-01):** Source-level implementation and focused automated validation are complete. Developer-reported local results: focused Desktop Flutter tests **57 passed**; focused Backend Provider-output-ingress/Chat-asset API tests **28 passed** with one non-failing AnyIO/PytestRemovedIn10Warning; targeted Ruff and compileall passed. As agreed, live Provider/WebView E2E and real same-conversation image-delivery verification are deferred to Batch 5 and are not Batch 4 implementation blockers.
+
+**Batch 5 is now ACTIVE:** consolidate acceptance evidence, close documentation drift, execute required cloud integration and local non-regression suites, perform deferred live WebView/provider acceptance, and close CPC-001. Do not mark CPC-001 closed until Batch 5 evidence is recorded.
