@@ -1,3 +1,11 @@
+## 2026-12-01 — Provider strict-format execution regression follow-up
+
+The ProviderBridge failure reported by the developer was traced to the test MockProvider returning its generic file-operation fixture for a request explicitly requiring Python source. Strict validation correctly rejected that fixture response. The fixture now returns valid Python for the Python-source prompt, and a negative execution-path regression covers malformed Python rejection. Ruff-reported import formatting is synchronized. Follow-up local retest is pending; see `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+
+Commits: `c0aaf981b5bcb7c486f1ce8534ffce8d25ad6e40`, `ae88fab166cd96d509b16d2f5d8677311e7f8307`, `1e88b65a78088b985eff41af39cadd7baf93db63`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E exact-digest feedback-claim refusal cleanup (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 A refused pre-queued Worker submission may release only the exact durable feedback claim whose Operation ID and feedback digest were submitted. A stale refusal carrying the same Operation ID but a different digest can no longer clear a newer claim. RequestStateManager validates the supplied SHA-256 digest and compares it under the admission lock; TaskRunner passes the digest from the validated feedback projection. Regression source verifies that a mismatched digest preserves the queued claim and the exact digest clears it after a known refusal.
