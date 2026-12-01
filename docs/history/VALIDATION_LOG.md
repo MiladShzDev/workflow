@@ -1,3 +1,18 @@
+## 2026-12-01 — ADR-080 CU-E startup terminal reconciliation isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+**Scope:** `RequestStateManager.reconcile_terminal_requests` and its direct response-contract regression module.
+
+**Implementation evidence:** Live Request identity is now checked against the exact store key under the admission lock. Per-candidate live-state deep-copy exceptions are caught independently, recorded with bounded metadata-only diagnostics, and retained in the in-process cleanup retry set. Other terminal Requests continue through the existing callback path, which remains outside the Request lock.
+
+**Regression authored:** `backend/tests/test_request_state_response_contract.py::test_terminal_reconciliation_isolates_live_snapshot_failures` covers a Request becoming uncopyable after enumeration, live embedded-ID drift, continued reconciliation of a valid independent Request, pending retry retention, and diagnostic redaction.
+
+**Validation:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, or E2E were executed. No PASS is claimed. CU-E remains PARTIAL.
+
+Source commit: `6135c41665c2e9fa3644a44be4139b5f29a3f8de`.
+Regression commit: `1a67c046afcbf690b753c8d6136eecfdf9094ee4`.
+
+---
+
 ## 2026-12-01 — CPC-001 Batch 3 Image-only Artifact Enforcement (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:** Image-generation-capable subset of the five cloud WebView Providers only: ChatGPT, Gemini, Copilot and Perplexity. Claude is excluded by its fixed code-owned profile. Local-model inference, routing, runtime, adapters and output paths are unchanged.
