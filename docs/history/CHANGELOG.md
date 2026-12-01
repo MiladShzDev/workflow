@@ -4,7 +4,7 @@
 - Added the separate offline_bundle Consent identity and durable serialization fields for bundle fingerprint, archive SHA-256/size and CPython version; PyPI and signed/release identities reject cross-source fields.
 - Added offline review creation, exact current-candidate revalidation, one-time approval consumption and dispatch to the existing managed offline Runtime installer.
 - Added the local authenticated offline-bundle review API and exact inactive Registry provenance validation.
-- Added focused regression source for storage, consent persistence/replay, candidate drift, provider installation and API review flow.
+- Added focused regression source for storage, consent persistence/replay, candidate drift, provider pre-install security gate and API review/approval rejection.
 - Kept offline approval fail-closed: approval_ready=false until wheel security review and execution isolation gates are satisfied; provider rechecks this before consuming any approval.
 - Local validation is pending; the previous 78-test result predates this change. Seatbelt preflight remains blocked with SIGABRT. No real install, package execution, Runtime activation or inference is claimed.
 - Source anchors: 72cf2d7567e63ad624bae4aec0ed013238e99f41, b59008118e56ecf6d7e7e613e2a37b4cab834ac1, 12cb3f51cc1ee56531bce01ae62440118b5ff9b6, 8f61a552d90ef5a8361f12b777596442b67f9977.
