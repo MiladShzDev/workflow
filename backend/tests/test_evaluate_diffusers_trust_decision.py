@@ -146,9 +146,19 @@ class DiffusersTrustDecisionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             archive, audit, pypi, external, policy = self._fixture(root)
-            with ZipFile(archive, "w") as output:
-                output.writestr("wheelhouse/torch-2.15.0-cp314-cp314-macosx_14_0_arm64.whl", b"tampered")
-            with self.assertRaises(TrustDecisionError):
+            replacement = root / "replacement.zip"
+            with ZipFile(archive, "r") as source, ZipFile(replacement, "w") as output:
+                for info in source.infolist():
+                    data = source.read(info.filename)
+                    if info.filename.endswith("torch-2.15.0-cp314-cp314-macosx_14_0_arm64.whl"):
+                        data = b"X" * len(data)
+                    output.writestr(info.filename, data)
+            replacement.replace(archive)
+            audit_doc = json.loads(audit.read_text())
+            audit_doc["archive"]["sha256"] = hashlib.sha256(archive.read_bytes()).hexdigest()
+            audit_doc["archive"]["size_bytes"] = archive.stat().st_size
+            audit.write_text(json.dumps(audit_doc), encoding="utf-8")
+            with self.assertRaisesRegex(TrustDecisionError, "wheel_digest_mismatch"):
                 evaluate(archive, audit, pypi, external, policy, root / "decision.json")
 
 
