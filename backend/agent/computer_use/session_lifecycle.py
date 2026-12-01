@@ -2,7 +2,10 @@
 
 from typing import Any
 
-from agent.computer_use.operation_feedback import build_operation_feedback
+from agent.computer_use.operation_feedback import (
+    _validate_source_snapshot,
+    build_operation_feedback,
+)
 from agent.computer_use.session_domain import (
     SessionConflict,
     TERMINAL_SESSION_STATUSES,
@@ -174,6 +177,28 @@ def reconcile_terminal_request_session(
     raise SessionConflict("Request-to-Session terminal reconciliation did not converge")
 
 
+def _has_durable_terminal_operation_event(events: Any, operation_id: str) -> bool:
+    """Require a readable complete Session event ledger before reconciliation replay."""
+    if type(events) is not list or type(operation_id) is not str:
+        raise SessionConflict("Session reconciliation event ledger is invalid")
+
+    found = False
+    for event in events:
+        if type(event) is not dict:
+            raise SessionConflict("Session reconciliation event ledger is invalid")
+        event_type = event.get("event_type")
+        payload = event.get("payload")
+        if type(event_type) is not str or type(payload) is not dict:
+            raise SessionConflict("Session reconciliation event ledger is invalid")
+        if event_type in {"OperationVerified", "Reconciled"}:
+            candidate_operation_id = payload.get("operation_id")
+            if type(candidate_operation_id) is not str:
+                raise SessionConflict("Session reconciliation event identity is invalid")
+            if candidate_operation_id == operation_id:
+                found = True
+    return found
+
+
 def reconcile_terminal_operation_session(
     session_store,
     request_state: dict[str, Any],
@@ -185,16 +210,18 @@ def reconcile_terminal_operation_session(
     with revision/CAS. Replays repair a crash between stores without replaying
     native side effects.
     """
-    if not isinstance(request_state, dict) or not isinstance(operation, dict):
-        raise ValueError("Request state and Operation must be objects")
+    _validate_source_snapshot(request_state, "Request")
+    _validate_source_snapshot(operation, "Operation")
     request_id = request_state.get("request_id")
     operation_id = operation.get("operation_id")
     operation_status = operation.get("status")
     if (
-        not isinstance(request_id, str) or not request_id.strip()
-        or request_id != operation.get("request_id")
-        or not isinstance(operation_id, str) or len(operation_id) != 32
+        type(request_id) is not str or not request_id.strip()
+        or type(operation.get("request_id")) is not str
+        or request_id != operation["request_id"]
+        or type(operation_id) is not str or len(operation_id) != 32
         or any(char not in "0123456789abcdef" for char in operation_id)
+        or type(operation_status) is not str
         or operation_status not in {"succeeded", "failed"}
     ):
         raise SessionConflict("Terminal Operation identity or outcome is invalid")
@@ -220,6 +247,7 @@ def reconcile_terminal_operation_session(
         session = session_store.find_by_request(request_id)
         if session is None:
             raise SessionConflict("Durable Session for terminal Operation was not found")
+        _validate_source_snapshot(session, "Session")
         assert_request_session_binding(request_state, session)
         if (
             session.get("conversation_id") != operation.get("conversation_id")
@@ -287,12 +315,7 @@ def reconcile_terminal_operation_session(
         if session.get("active_operation_id") is not None:
             raise SessionConflict("Session is bound to a different active Operation")
         prior = session_store.list_events(session_id)
-        if not any(
-            event.get("event_type") in {"OperationVerified", "Reconciled"}
-            and isinstance(event.get("payload"), dict)
-            and event["payload"].get("operation_id") == operation_id
-            for event in prior
-        ):
+        if not _has_durable_terminal_operation_event(prior, operation_id):
             raise SessionConflict("Session has no durable reconciliation event for this Operation")
         request_status = request_state.get("status")
         if (
