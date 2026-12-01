@@ -1,3 +1,14 @@
+## 2026-12-01 — ADR-080 CU-E unexpected feedback-ledger read exception (SOURCE + REGRESSION; NOT RUN)
+
+- Source: backend/agent/task_runner.py.
+- Regression source: backend/tests/test_task_runner_computer_use_feedback_recovery.py.
+- Change: the central feedback resume path now normalizes every ordinary exception from durable Session event-ledger reads to feedback_event_ledger_unavailable; diagnostics expose only Request ID and exception type.
+- Fail-closed effects: no Operation-scope release, Request terminalization, feedback claim preparation or Worker submission occurs after the read failure.
+- Commands: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Provider/network requests, Computer Use operation or E2E were executed.
+- Result: SOURCE + REGRESSION CODE / NOT RUN / NOT VERIFIED. No PASS is claimed. CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — Diffusers per-wheel Trust Decision evaluator (SOURCE + REGRESSION COMMITTED; DEVELOPER VALIDATION PENDING)
 
 Scope: digest-bound aggregation of the 49-wheel builder inventory, PyPI PEP 740 report and P0 GitHub/SLSA report. Added `backend/scripts/evaluate_diffusers_trust_decision.py` and `backend/tests/test_evaluate_diffusers_trust_decision.py`. The evaluator independently hashes the wheelhouse archive and each wheel, checks exact ZIP inventory, binds PEP evidence to archive/audit hashes and each wheel tuple, and binds external evidence to the exact PEP report and reviewed external policy. Per-wheel outcomes retain separate PyPI and GitHub evidence channels. No install/import/execute/sign/activation occurs; global trust flags remain false.
