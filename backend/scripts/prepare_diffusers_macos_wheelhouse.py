@@ -31,7 +31,7 @@ _BACKEND_ROOT = Path(__file__).resolve().parents[1]
 if str(_BACKEND_ROOT) not in sys.path:
     sys.path.insert(0, str(_BACKEND_ROOT))
 
-from agent.inference.diffusers_offline_bundle_builder import (  # noqa: E402
+from agent.inference.diffusers_offline_bundle_builder import (
     DiffusersOfflineBundleBuildError,
     build_offline_release_bundle,
 )
