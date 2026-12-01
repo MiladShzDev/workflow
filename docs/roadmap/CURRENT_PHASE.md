@@ -758,3 +758,10 @@ The central feedback-resume path now requires exact built-in Request and Session
 
 Source commits: `581907f7b26f6380aeb5eead0e77a95ba5e1deef`, `5ee2221c4b7e4354fe03a2cc593b9e4593e100ca`.
 Regression commit: `466296c85d382005837bc7ae7619732647bdf456`.
+
+
+## 2026-12-01 — ADR-080 CU-E bounded canonical feedback JSON tree (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Both persisted feedback validators now require an exact built-in top-level dictionary and validate the entire digest-bound value as a bounded canonical JSON tree before field access or SHA-256 comparison. Custom nested mappings/lists/scalars, non-string object keys, cycles and excessive depth/size fail closed. Operation-feedback and approval-rejection regression source was added. No tests or static validation were run by explicit user instruction; CU-E remains PARTIAL.
+
+Source: backend/agent/computer_use/operation_feedback.py (1feeae643c3ef8b8dd78a396a26b36c1d7fb4b9b). Regression: backend/tests/test_operation_feedback.py, backend/tests/test_computer_use_operation_feedback.py (2c69c084fd3638c22b43c0bb84ad26ada310c213, 05ed42b2f0014b77626c048f2717a658697a8570, 4f244932888b89fc660e3f251900099682efbb00).
