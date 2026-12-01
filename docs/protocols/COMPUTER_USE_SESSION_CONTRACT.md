@@ -1,3 +1,13 @@
+### CU-E clarification — exact Request snapshot and post-claim reread identities (2026-12-01)
+
+Startup Request snapshot enumeration MUST accept only exact built-in Request dictionaries. When filtering by lifecycle status, the stored status MUST be an exact built-in string before comparison with the requested status; malformed/custom values MUST be skipped with metadata-only diagnostics, without invoking custom mapping accessors or equality behavior. Independent valid Request snapshots MUST continue to be returned.
+
+After the atomic feedback-claim transition rejects, the central resume path MUST treat the subsequent Request read as a separate proof boundary. It MUST require an exact built-in dictionary, an exact built-in Request ID matching the requested Request, an exact built-in lifecycle status, and None or exact built-in strings for the feedback Operation ID, digest and claim state before any equality or duplicate-claim classification. Invalid proof MUST return feedback_dispatch_claim_mismatch; it MUST NOT submit Worker work or clear a claim. This preserves the at-most-once rule.
+
+Regression sources: backend/tests/test_request_state_response_contract.py and backend/tests/test_task_runner_computer_use_feedback_recovery.py. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 
 ### CU-E clarification — exact built-in event-ledger containers and feedback fields (2026-12-01)
 
