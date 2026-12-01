@@ -257,6 +257,7 @@ void main() {
     for (final invalidProbe in const [
       {'probe_request_id': 'stale-request'},
       {'probe_capture_generation': 2},
+      {'capture_generation': 3.5, 'probe_capture_generation': 3.5},
       {'probe_stable': false},
       {'probe_stop_visible': true},
       {'probe_stop_visible': null},
