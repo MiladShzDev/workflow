@@ -14,6 +14,7 @@ from agent.inference.chat_asset_manager import (
 )
 from agent.inference.image_input import MAX_IMAGE_BYTES
 from agent.inference.managed_storage import ManagedInferenceStorageError
+from agent.inference.provider_output_ingress import ingest_provider_generated_media
 from api.local_client_auth import require_local_desktop_client
 
 router = APIRouter(
@@ -119,6 +120,67 @@ def create_transient_chat_input(payload: dict, request: Request):
     except ChatAssetError as exc:
         _raise_asset_error(exc)
     return {**metadata, "saved": False, "retention_seconds": ChatAssetManager.TRANSIENT_TTL_SECONDS}
+
+
+@router.post("/provider-output", status_code=status.HTTP_201_CREATED)
+def create_provider_generated_output(payload: dict, request: Request):
+    """Ingest bytes from the authenticated Desktop WebView bridge for one active Chat turn."""
+    if not isinstance(payload, dict) or set(payload) != {
+        "provider_id", "request_id", "capture_generation", "generated_media"
+    }:
+        raise HTTPException(status_code=422, detail={"code": "INVALID_PROVIDER_OUTPUT_REQUEST"})
+    provider_id = payload.get("provider_id")
+    request_id = payload.get("request_id")
+    generation = payload.get("capture_generation")
+    media = payload.get("generated_media")
+    if (
+        not isinstance(provider_id, str)
+        or not provider_id.strip()
+        or len(provider_id) > 128
+        or not isinstance(request_id, str)
+        or not request_id.strip()
+        or len(request_id) > 128
+        or isinstance(generation, bool)
+        or not isinstance(generation, int)
+        or generation < 1
+        or not isinstance(media, list)
+        or not 1 <= len(media) <= 4
+    ):
+        raise HTTPException(status_code=422, detail={"code": "INVALID_PROVIDER_OUTPUT_METADATA"})
+
+    from core.agent_container import container
+
+    raw_result = {
+        "success": True,
+        "provider": provider_id,
+        "request_id": request_id,
+        "capture_generation": generation,
+        "generated_media": media,
+    }
+    try:
+        result = ingest_provider_generated_media(
+            provider_id=provider_id,
+            request_id=request_id,
+            raw_result=raw_result,
+            request_manager=container.request_manager,
+            asset_manager=_manager(request),
+        )
+    except (AttributeError, RuntimeError, ValueError) as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "PROVIDER_OUTPUT_INGRESS_UNAVAILABLE"},
+        ) from exc
+    asset_ids = result.get("asset_ids")
+    if not isinstance(asset_ids, list) or not asset_ids:
+        reason = result.get("reason")
+        code = reason.upper() if isinstance(reason, str) else "PROVIDER_OUTPUT_REJECTED"
+        raise HTTPException(status_code=422, detail={"code": code})
+    return {
+        "provider_id": provider_id,
+        "request_id": request_id,
+        "capture_generation": generation,
+        "asset_ids": asset_ids,
+    }
 
 
 @router.get("/{asset_id}")
