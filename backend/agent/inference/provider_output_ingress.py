@@ -109,10 +109,10 @@ def is_explicit_image_generation_request(prompt: Any) -> bool:
 
 
 _TEXT_COMPANION_REQUEST = re.compile(
-    r"\\b(?:also|and)\\s+(?:include|provide|write|add|give|explain|describe)\\b"
-    r"|\\bwith\\s+(?:a\\s+)?(?:caption|description|explanation)\\b"
-    r"|(?:همراه\\s+(?:با\\s+)?(?:توضیح|توضیحات|شرح|کپشن))"
-    r"|(?:همراهش\\s+(?:توضیح|شرح|کپشن))",
+    r"\b(?:also|and)\s+(?:include|provide|write|add|give|explain|describe)\b"
+    r"|\bwith\s+(?:a\s+)?(?:caption|description|explanation)\b"
+    r"|(?:همراه\s+(?:با\s+)?(?:توضیح|توضیحات|شرح|کپشن))"
+    r"|(?:همراهش\s+(?:توضیح|شرح|کپشن))",
     re.IGNORECASE,
 )
 
