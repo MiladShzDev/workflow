@@ -192,3 +192,11 @@ This evidence closes focused validation of the verifier slice only. It does not 
 ## Offline Runtime candidate identity
 
 The offline candidate schema is `myagent.diffusers-offline-runtime-candidate.v1`. It is derived only from `VerifiedDiffusersOfflineBundle`, and candidate creation re-runs archive verification against the detached archive SHA-256 and compares archive size, manifest identity and bundle fingerprint. Its deterministic fingerprint binds the target, CPython version, bundle fingerprint, archive digest/size and sorted wheel project/version/size/digest tuples. The source kind is `offline_bundle`; it is not interchangeable with the PyPI-bound direct-upstream candidate. Integrity verification does not establish publisher identity, signature, malware safety or installability. The candidate always reports `installable=false` and `installation_status=not_installed` until the managed installer has a validated macOS isolation boundary.
+
+## Offline Runtime candidate identity — Batch 3 follow-up
+
+`backend/agent/inference/diffusers_offline_bundle_candidate.py` defines the separate `myagent.diffusers-offline-runtime-candidate.v1` identity for a transferred bundle. It accepts only the read-only verifier's `VerifiedDiffusersOfflineBundle`, re-verifies the archive against the detached SHA-256, and binds target, CPython version, bundle fingerprint, archive digest/size and sorted wheel project/version/size/digest tuples into a deterministic candidate fingerprint.
+
+The candidate trust state is integrity-only: `trust_status=bundle_integrity_verified_only`; publisher identity and signed-candidate binding remain false; `installable=false` and installation status remains `not_installed`. This candidate is deliberately separate from the existing PyPI-metadata-bound candidate. It performs no pip invocation, package execution, Registry publication or Runtime activation.
+
+Focused developer-local validation: 9 tests passed (2 warnings); targeted Ruff passed after import-order correction; compileall and diff-check completed without reported diagnostics. See `docs/history/VALIDATION_LOG.md`.
