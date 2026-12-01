@@ -433,6 +433,17 @@ class TaskRunner:
                     recovered["rejected"] += 1
                     continue
                 events = store.list_events(session["session_id"])
+                if (
+                    not isinstance(events, list)
+                    or any(not isinstance(event, dict) for event in events)
+                ):
+                    self._logger.error(
+                        "COMPUTER_USE_FEEDBACK_RECOVERY_EVENT_LEDGER_INVALID request_id=%s",
+                        request_id,
+                    )
+                    recovered["rejected"] += 1
+                    continue
+
                 feedback_event = None
                 for event in reversed(events):
                     payload = event.get("payload")
@@ -463,9 +474,13 @@ class TaskRunner:
                     recovered[status] += 1
                 else:
                     recovered["rejected"] += 1
-            except Exception:
-                self._logger.exception(
-                    "Computer Use feedback recovery failed request_id=%s", request_id,
+            except Exception as exc:
+                # Recovery diagnostics must not serialize exception messages,
+                # tracebacks, or durable feedback payloads into application logs.
+                self._logger.error(
+                    "COMPUTER_USE_FEEDBACK_RECOVERY_FAILED request_id=%s error_type=%s",
+                    request_id,
+                    type(exc).__name__,
                 )
                 recovered["rejected"] += 1
         return recovered
