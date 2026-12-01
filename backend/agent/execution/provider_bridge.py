@@ -397,7 +397,7 @@ class ProviderBridge:
             )
         output_contract = resolve_provider_output_contract(prompt)
         format_instruction = (
-            f"\\n{output_contract.prompt_instruction}"
+            f"\n{output_contract.prompt_instruction}"
             if output_contract.prompt_instruction
             else ""
         )
