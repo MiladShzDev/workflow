@@ -25,6 +25,7 @@ CAPABILITY_ALIASES = MappingProxyType({
     "web-analysis": "web_analysis",
     "document-creation": "document_creation",
     "ui-design": "ui_design",
+    "multimodal-input": "multimodal",
 })
 
 
