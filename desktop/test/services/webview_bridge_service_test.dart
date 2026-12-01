@@ -259,6 +259,7 @@ void main() {
       {'probe_capture_generation': 2},
       {'probe_stable': false},
       {'probe_stop_visible': true},
+      {'probe_stop_visible': null},
       {'probe_send_enabled': false},
       {'probe_node_connected': false},
       {'probe_completed_at': 0},
