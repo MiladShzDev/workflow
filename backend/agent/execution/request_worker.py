@@ -523,8 +523,12 @@ class RequestWorker:
             semantic_intent=semantic_intent,
         )
 
+        registered_task = None
+
         def register_task():
+            nonlocal registered_task
             task_handle = asyncio.create_task(process_coro)
+            registered_task = task_handle
             self._tasks[request_id] = task_handle
             task_handle.add_done_callback(
                 lambda completed: self._cleanup_task(request_id, completed),
@@ -540,6 +544,16 @@ class RequestWorker:
                     admission=lambda _state: register_task(),
                 )
             except Exception as exc:
+                if registered_task is not None:
+                    # The admission callback crossed the local queue-acceptance
+                    # boundary. Do not close its coroutine or report a refusal:
+                    # the caller must preserve the durable at-most-once claim.
+                    self._logger.error(
+                        "REQUEST_WORKER_FEEDBACK_ADMISSION_UNCERTAIN request_id=%s error_type=%s",
+                        request_id,
+                        type(exc).__name__,
+                    )
+                    return True
                 process_coro.close()
                 self._record_submission_failure(
                     request_id,
