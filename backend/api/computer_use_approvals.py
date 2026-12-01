@@ -180,6 +180,35 @@ def _api_destination_digest(
     return hashlib.sha256(canonical).hexdigest()
 
 
+
+def _has_durable_approval_rejection_event(
+    session_store,
+    request_state: dict,
+    request_id: str,
+    operation_id: str,
+) -> bool:
+    """Return whether the exact rejection event exists in a complete Session ledger."""
+    session = session_store.find_by_request(request_id)
+    if (
+        not isinstance(session, dict)
+        or not isinstance(session.get("session_id"), str)
+        or not session["session_id"].strip()
+    ):
+        return False
+    assert_request_session_binding(request_state, session)
+    events = session_store.list_events(session["session_id"])
+    if not isinstance(events, list) or any(not isinstance(event, dict) for event in events):
+        return False
+    return any(
+        event.get("event_type") == "ApprovalDecided"
+        and isinstance(event.get("payload"), dict)
+        and event["payload"].get("operation_id") == operation_id
+        and event["payload"].get("decision") == "rejected"
+        and isinstance(event["payload"].get("feedback"), dict)
+        for event in events
+    )
+
+
 def _validate_payload_import_binding(
     request_id: str, request_prompt: str, parameters: dict
 ) -> tuple[str | None, str | None]:
@@ -676,6 +705,7 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
         and request_state.get("computer_use_operation_id") not in (None, operation_id)
     ):
         return {"success": False, "status": "computer_use_operation_scope_mismatch"}
+    retry_rejection_event_found = False
     if (
         not task_session_operation
         and request_state.get("computer_use_enabled") is True
@@ -683,25 +713,20 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
         and payload.decision == "rejected"
         and existing.get("status") == "rejected"
     ):
-        # Recover a retry after the rejection event was committed and the
-        # Request scope released, but feedback queue submission was refused.
+        # Retry only from the complete, well-formed durable Session ledger.
+        # TaskRunner independently revalidates the feedback digest before claim.
         session_store_for_retry = container.computer_use_session_store
         try:
-            retry_session = await run_in_threadpool(
-                session_store_for_retry.find_by_request, existing["request_id"],
+            retry_rejection_event_found = await run_in_threadpool(
+                _has_durable_approval_rejection_event,
+                session_store_for_retry,
+                request_state,
+                existing["request_id"],
+                operation_id,
             )
-            if isinstance(retry_session, dict):
-                retry_events = await run_in_threadpool(
-                    session_store_for_retry.list_events, retry_session["session_id"],
-                )
-                task_session_operation = any(
-                    event.get("event_type") == "ApprovalDecided"
-                    and event.get("payload", {}).get("operation_id") == operation_id
-                    and event.get("payload", {}).get("decision") == "rejected"
-                    for event in retry_events
-                )
+            task_session_operation = retry_rejection_event_found
         except Exception as exc:
-            _logger.exception(
+            _logger.error(
                 "COMPUTER_USE_APPROVAL_REJECTION_RETRY_LOOKUP_FAILED request_id=%s operation_id=%s error_type=%s",
                 existing["request_id"],
                 operation_id,
@@ -826,20 +851,14 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
             )
             if not allowed:
                 return {"success": False, "status": "computer_use_operation_scope_rejected"}
-        elif current_operation is None and payload.decision == "rejected":
-            session = await run_in_threadpool(
-                session_store.find_by_request, existing["request_id"],
-            )
-            matching = isinstance(session, dict) and any(
-                event.get("event_type") == "ApprovalDecided"
-                and event.get("payload", {}).get("operation_id") == operation_id
-                and event.get("payload", {}).get("decision") == "rejected"
-                for event in await run_in_threadpool(
-                    session_store.list_events, session["session_id"],
-                )
-            )
-            if not matching:
-                return {"success": False, "status": "computer_use_operation_scope_rejected"}
+        elif (
+            current_operation is None
+            and payload.decision == "rejected"
+            and retry_rejection_event_found
+        ):
+            # The exact rejection event was already checked against the full
+            # Session ledger above. TaskRunner performs the digest-bound check.
+            pass
         else:
             return {"success": False, "status": "computer_use_operation_scope_rejected"}
     except Exception as exc:
