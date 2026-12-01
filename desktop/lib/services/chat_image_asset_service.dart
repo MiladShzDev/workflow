@@ -165,6 +165,94 @@ class ChatImageAssetService {
     }
   }
 
+  static Future<List<String>> createProviderOutput({
+    required String providerId,
+    required String requestId,
+    required int captureGeneration,
+    required List<Map<String, dynamic>> generatedMedia,
+    http.Client? client,
+  }) async {
+    const eligibleProviders = {
+      'chatgpt',
+      'claude',
+      'gemini',
+      'copilot',
+      'perplexity',
+    };
+    if (!eligibleProviders.contains(providerId) ||
+        requestId.trim().isEmpty ||
+        requestId.length > 128 ||
+        captureGeneration < 1 ||
+        generatedMedia.isEmpty ||
+        generatedMedia.length > 4) {
+      throw ArgumentError('A request-bound supported Provider image output is required.');
+    }
+
+    var aggregateBytes = 0;
+    for (final item in generatedMedia) {
+      if (item.keys.toSet().difference({'media_type', 'image_base64'}).isNotEmpty ||
+          !const {'image/jpeg', 'image/png', 'image/webp'}
+              .contains(item['media_type']) ||
+          item['image_base64'] is! String) {
+        throw ArgumentError('Provider image media metadata is invalid.');
+      }
+      late final List<int> bytes;
+      try {
+        bytes = base64Decode(item['image_base64'] as String);
+      } on FormatException {
+        throw ArgumentError('Provider image bytes are not valid Base64.');
+      }
+      if (bytes.isEmpty || bytes.length > 4 * 1024 * 1024) {
+        throw ArgumentError('Provider image exceeds the per-image byte limit.');
+      }
+      aggregateBytes += bytes.length;
+      if (aggregateBytes > 16 * 1024 * 1024) {
+        throw ArgumentError('Provider images exceed the aggregate byte limit.');
+      }
+    }
+
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse('$_baseUrl/provider-output'),
+            headers: {
+              ...LocalBackendAuth.headers(),
+              'content-type': 'application/json',
+            },
+            body: jsonEncode({
+              'provider_id': providerId,
+              'request_id': requestId,
+              'capture_generation': captureGeneration,
+              'generated_media': generatedMedia,
+            }),
+          )
+          .timeout(const Duration(seconds: 90));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 201 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['provider_id'] != providerId ||
+          decoded['request_id'] != requestId ||
+          decoded['capture_generation'] != captureGeneration ||
+          decoded['asset_ids'] is! List) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw StateError(
+          'Could not ingest Provider image output: ${code ?? response.statusCode}.',
+        );
+      }
+      final assetIds = (decoded['asset_ids'] as List).cast<String>();
+      if (assetIds.length != generatedMedia.length ||
+          assetIds.any((assetId) => !_assetIdPattern.hasMatch(assetId))) {
+        throw StateError('Backend returned invalid Provider image asset references.');
+      }
+      return List.unmodifiable(assetIds);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> saveGenerated({
     required String assetId,
     required String requestId,
