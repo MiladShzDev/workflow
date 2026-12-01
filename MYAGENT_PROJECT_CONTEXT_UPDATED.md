@@ -1,3 +1,9 @@
+## 2026-12-01 — CPC-001 Batch 4 Provider-scoped assistant response extraction (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+The four non-ChatGPT cloud WebView response paths now use Provider-specific assistant selectors and content boundaries instead of whole-page body text. The extractor selects the last visible assistant root, removes nested duplicate matches and hidden UI/accessibility content, and returns bounded response text. The DOM completion observer uses the same selector profiles and supports appended turns and in-place updates. ChatGPT keeps its correlated network/SSE response path; non-target providers are unchanged. Source: `d4289a605eee98461366c603e85a64b4134acc59`; deduplication: `af6c69b7696c485509a96fa830f8752bfadd237b`; tests: `17ab225f6460c314ca7fd2547917d79070e0974f`; protocol: `b70b5daf580c98ecf50df4842c074a4c0fc6915c`. Local validation is pending; live Provider UI verification remains deferred. Batch 4 remains PARTIAL.
+
+---
+
 ## 2026-12-01 — CPC-001 Batch 4 all-provider WebView origin isolation (SOURCE + REGRESSION; FOCUSED DESKTOP VALIDATION PASS)
 
 Desktop now validates the active WebView hostname against the selected cloud Provider before composer mutation or prompt injection. All five Providers and short/canonical IDs are mapped; cross-Provider origins, lookalike suffixes and non-target IDs fail closed with `provider_host_mismatch`. Source: `4085cecae5e85e3d3b9f45655c4ffc9330b820d4`; regression: `33bef7113b8de6234632f3c2ef3adc76d343a209`. Protocol: `7ff172e252787088d6c115854db98554e1b61c81`. Developer-reported focused Flutter command `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart` passed **56 tests** (`00:01 +56: All tests passed!`). Live WebView validation remains deferred. Batch 4 remains PARTIAL.
