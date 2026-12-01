@@ -580,6 +580,20 @@ class RuntimeConsentReview:
         """Whether the current source-specific review has all installer inputs."""
         if self.identity.source_kind == "signed_manifest_v2":
             return self.review_metadata_complete
+        if self.identity.source_kind == "offline_bundle":
+            return (
+                self.identity.runtime_id == "diffusers"
+                and self.identity.python_version == "3.14"
+                and self.package_size_bytes == self.identity.archive_size_bytes
+                and self.package_sha256 == self.identity.archive_sha256
+                and self.artifact_url is None
+                and self.source_url == "local://diffusers-offline-bundle"
+                and self.source_revision == self.identity.bundle_fingerprint
+                and self.provenance_url == ""
+                and not self.package_artifacts
+                and self.review_metadata_complete is False
+                and type(self.is_prerelease) is bool
+            )
         if self.identity.source_kind == "direct_upstream_release":
             return (
                 self.identity.runtime_id == "llama.cpp-cli"
