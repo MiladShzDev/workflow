@@ -2,8 +2,10 @@ from __future__ import annotations
 
 from pathlib import Path
 from threading import RLock
+from types import MappingProxyType
 
 from agent.providers.capabilities import (
+    PROVIDER_CAPABILITIES,
     TEXT_MODALITY,
     bootstrap_capabilities,
 )
@@ -47,6 +49,24 @@ class CapabilityProfileService:
             return self._registry.profile_for(definition.id)
 
     def profile_for(self, provider_id: str) -> CapabilityProfile:
+        # Built-in cloud WebView providers use reviewed, code-owned profiles.
+        # Never ask a Provider to self-report its specialization at runtime.
+        static_capabilities = PROVIDER_CAPABILITIES.get(provider_id)
+        if static_capabilities is not None:
+            capabilities = tuple(sorted(static_capabilities))
+            return CapabilityProfile(
+                provider_id=provider_id,
+                capabilities=capabilities,
+                specialization_confidence=MappingProxyType({
+                    capability: 0.95 for capability in capabilities
+                }),
+                modalities=(
+                    ("text", "image")
+                    if "image_understanding" in static_capabilities
+                    else ("text",)
+                ),
+                evidence_count=0,
+            )
         return self._registry.profile_for(provider_id)
 
     def evidence_for(self, provider_id: str) -> tuple[CapabilityEvidence, ...]:
