@@ -14,7 +14,6 @@ from agent.inference.provider_output_ingress import (
     verify_provider_generated_assets,
 )
 
-
 _PNG = base64.b64decode(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/6XcAAAAASUVORK5CYII="
 )
