@@ -1380,6 +1380,9 @@ class WebViewBridgeService {
         );
       }
 
+      if (responseText == 'Image artifact ready for capture') {
+        responseText = '';
+      }
       if (_isCancelled(requestId)) return fail('cancelled');
 
       final result = <String, dynamic>{
@@ -1506,6 +1509,9 @@ class WebViewBridgeService {
     String interactionKind = 'execution',
     String? initialResponse,    int? initialMessageCount,    String? initialBodyText,  }) async {
     debugPrint('E2E OBSERVE_START provider=$provider request=$requestId kind=$interactionKind');
+    final expectsImageOutput =
+        isSupportedGeneratedMediaProvider(provider) &&
+        isExplicitImageGenerationRequest(prompt);
     final initialSignature =
         initialResponse == null ? null : _normalize(initialResponse);
     final observationStartedAt = DateTime.now();
@@ -1682,6 +1688,48 @@ class WebViewBridgeService {
         }
 
         final snapshot = await _readProviderResponseSnapshot(controller, provider);
+        if (expectsImageOutput) {
+          try {
+            final imageProbeScript = r'''
+(() => {
+  const p = window.__myagentDomCompletionProbe;
+  if (!p || p.capture_request_id !== __REQUEST_ID__ ||
+      p.stable !== true || p.stop_visible === true ||
+      p.send_enabled !== true || !p.node) return null;
+  const hasImage = Array.from(p.node.querySelectorAll('img')).some((image) =>
+    typeof image.currentSrc === 'string' && image.currentSrc.length > 0 ||
+    typeof image.src === 'string' && image.src.length > 0
+  );
+  if (!hasImage) return null;
+  return JSON.stringify({
+    request_id:p.capture_request_id,
+    capture_generation:p.capture_generation,
+    stable:p.stable,
+    has_image:hasImage,
+    text:typeof p.text === 'string' ? p.text : ''
+  });
+})();
+'''.replaceAll('__REQUEST_ID__', jsonEncode(requestId));
+            final probeResult = await controller
+                .runJavaScriptReturningResult(imageProbeScript)
+                .timeout(javascriptTimeout);
+            final imageProbe = _decodeJavaScriptResult(probeResult);
+            if (imageProbe is Map<String, dynamic> &&
+                imageProbe['request_id'] == requestId &&
+                imageProbe['capture_generation'] is num &&
+                (imageProbe['capture_generation'] as num) > 0 &&
+                imageProbe['stable'] == true &&
+                imageProbe['has_image'] == true) {
+              final imageText = imageProbe['text'];
+              final text = imageText is String ? imageText.trim() : '';
+              return _ObservationResult(
+                response: text.isNotEmpty
+                    ? text
+                    : 'Image artifact ready for capture',
+              );
+            }
+          } catch (_) {}
+        }
         final bodyDelta = snapshot.bodyText == null
             ? null
             : extractBodyDelta(snapshot.bodyText!, initialBodyText);
