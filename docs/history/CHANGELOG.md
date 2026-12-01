@@ -99,7 +99,7 @@ Regression commit: `1a67c046afcbf690b753c8d6136eecfdf9094ee4`.
 - This is source-level preflight only. Provider-specific live DOM selector compatibility, real WebView extraction, all-five-provider smoke paths and image rendering in the same Chat remain deferred; no live E2E PASS is claimed.
 
 Source commit: `45f1affa45900d1e3d719e392138d6f1f132a35d`.
-Regression commits: `86d8aad29d879f1bae5202e2933173ca45a0ed8a`, `01487cb8104a9a740eb7403972ab017c46394aa2`.
+Regression commits: `86d8aad29d879f1bae5202e2933173ca45a0ed8a`, `01487cb8104a9a740eb7403972ab017c46394aa2`, `7d49376a6e35cf8f3273adfa0eb66a3509f9bfaf` (Backend authenticated ingress across all eligible provider IDs).
 Local Flutter/Backend tests and static checks are pending developer execution.
 
 ---
