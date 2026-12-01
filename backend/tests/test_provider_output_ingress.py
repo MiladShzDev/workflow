@@ -141,6 +141,23 @@ class ProviderOutputIngressTests(unittest.TestCase):
         self.assertEqual(result["asset_ids"], [])
         self.assertEqual(result["reason"], "request_binding_rejected")
 
+    def test_rejects_provider_whose_fixed_profile_has_no_image_generation(self):
+        result = ingest_provider_generated_media(
+            provider_id="claude",
+            request_id="request-1",
+            raw_result={
+                **self.raw,
+                "provider": "claude",
+            },
+            request_manager=_RequestManager({
+                **self.state,
+                "provider": "claude",
+            }),
+            asset_manager=self.assets,
+        )
+        self.assertEqual(result["asset_ids"], [])
+        self.assertEqual(result["reason"], "request_binding_rejected")
+
     def test_rejects_mismatched_request_and_provider_identity(self):
         raw = {**self.raw, "request_id": "another-request"}
         result = ingest_provider_generated_media(
