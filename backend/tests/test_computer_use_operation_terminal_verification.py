@@ -847,6 +847,42 @@ class OperationTerminalVerificationTests(unittest.TestCase):
             self.operation.operation_id,
         )
 
+    def test_feedback_handoff_with_custom_event_ledger_does_not_release_request_scope(self):
+        class UntrustedLedger(list):
+            pass
+
+        session = {
+            "session_id": "session-1",
+            "request_id": "request-1",
+            "conversation_id": "conversation-1",
+            "provider_id": "provider-local",
+            "model_id": "model-local",
+            "provider_fingerprint": "a" * 64,
+            "status": "feedback",
+            "cancellation_state": "not_cancelled",
+            "active_operation_id": None,
+            "active_iteration_id": None,
+            "active_provider_interaction_id": None,
+            "active_tool_call_id": None,
+        }
+
+        class SessionStore:
+            def find_by_request(self, request_id):
+                return session
+
+            def list_events(self, session_id):
+                return UntrustedLedger([])
+
+        use_case = self._use_case(session_store=SessionStore())
+        released = use_case._release_terminal_scope(self._request())
+
+        self.assertFalse(released)
+        self.assertEqual(self.release_calls, 0)
+        self.assertEqual(
+            self.request_state["computer_use_operation_id"],
+            self.operation.operation_id,
+        )
+
     def test_verifying_transition_closes_further_action_admission(self):
         self.approval_store.begin_operation_verification(
             self.operation.operation_id,
