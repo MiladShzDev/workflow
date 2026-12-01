@@ -4252,3 +4252,12 @@ Added the v1 offline release manifest contract and focused regression tests. The
 Source/test commits: a119b036bd67bafea3df7c567d27799dd12f2a26, 3ccecb24a00ec1e5d8bdad1417a53190a937aed6, b11fab422dcb04c3983578efad48278785f24d70, 70e1ee2ca1be20bdb645c1be5fed13e67d9bb50f, c0cdbc01ec787052ea21edfcaf43676493d8c690; protocol documentation commit: c4784c5a8d800c76066166c87b17ffe30439d399.
 
 This is source and test authoring only. No local pytest, Ruff, compileall, diff-check, builder run, archive byte verification, installation, or macOS runtime validation was performed in this execution. Batch 1 is not declared PASS; developer-local validation is required.
+
+
+## 2026-12-01 — ADR-080 CU-E verify Request terminalization after Session admission failure (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner now checks the parent Request transition after Task-level Session creation fails. It reports computer_use_session_admission_terminalization_rejected when the transition returns false and computer_use_session_admission_state_unavailable when it raises; both set request_terminalized=false and return before Worker admission. Exception/traceback logging was replaced with Request-ID/exception-type diagnostics. Two regression cases were added. This is not a RequestStore/SessionStore transaction and does not guarantee orphan-Session repair after a partially durable SessionStore.create failure.
+
+Source commits: ae512d41170e4fda5f6d305692577a625814873f, 5fc9a661ac6bf41d97987b191011f9e2465e0718.
+Regression commit: 9b622d6aeba758b7a0aead41f4150805e64bdda4.
+Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
