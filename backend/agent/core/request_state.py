@@ -1388,12 +1388,28 @@ class RequestStateManager:
         if status is not None and status not in self.ALLOWED_TRANSITIONS:
             raise ValueError(f"Unknown request status: {status}")
         with self._computer_use_admission_lock:
-            snapshots = [
-                request
-                for request in self.requests.values()
-                if status is None or request.get("status") == status
-            ]
-            return deepcopy(snapshots)
+            snapshots = []
+            for request_id, request in self.requests.items():
+                if not isinstance(request, dict):
+                    self._logger.error(
+                        "REQUEST_SNAPSHOT_INVALID_STATE request_id=%s state_type=%s",
+                        request_id if isinstance(request_id, str) else "invalid",
+                        type(request).__name__,
+                    )
+                    continue
+                if status is not None and request.get("status") != status:
+                    continue
+                try:
+                    snapshots.append(deepcopy(request))
+                except Exception as exc:  # noqa: BLE001 - isolate corrupt snapshots during startup recovery.
+                    # One malformed in-memory Request must not prevent independent
+                    # durable feedback Requests from being enumerated at startup.
+                    self._logger.error(
+                        "REQUEST_SNAPSHOT_COPY_FAILED request_id=%s error_type=%s",
+                        request_id if isinstance(request_id, str) else "invalid",
+                        type(exc).__name__,
+                    )
+            return snapshots
 
     def list_requests(
         self,
