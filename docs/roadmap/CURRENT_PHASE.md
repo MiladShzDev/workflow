@@ -734,3 +734,8 @@ The retained compatibility feedback-claim preparation helper now rejects string 
 ## 2026-12-01 — ADR-080 CU-E atomic claim and Worker lifecycle-state fence
 
 The atomic scope-release/feedback-claim and Worker dispatch-admission methods now reject non-built-in Request mappings, type-check stored lifecycle/claim strings before equality, and require `computer_use_execution_admitted` to be absent/`None` or exactly `False`. Regression source covers custom mappings, string-subclass lifecycle values and already-admitted Requests. Source/test commits are recorded; validation was not run by explicit instruction. CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E startup feedback recovery identity fence
+
+Startup Request recovery now rejects custom Request mappings and requires exact built-in Request-store key, embedded Request ID and lifecycle status strings before snapshot/copy and live compare-and-persist. Specialized feedback-dispatch interruption classification requires exact built-in claim-state, Operation ID and digest strings. Malformed claim metadata follows generic interrupted recovery; valid claims are preserved and never replayed. Regression source committed; validation NOT RUN by explicit instruction. CU-E remains PARTIAL.
