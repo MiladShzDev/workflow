@@ -1030,3 +1030,14 @@ flutter test test/services/webview_bridge_service_test.dart test/chat_image_asse
 **Regression coverage authored:** candidate drift fails before Runtime storage creation; sandbox preflight failure occurs before archive extraction or payload process creation and leaves the Registry empty; offline Registry provenance round-trips and rejects invalid/cross-source identity.
 
 **Validation:** NOT RUN locally. Required commands are the focused pytest modules, targeted Ruff, targeted compileall and repository-root `git diff --check`. The previously observed target-host `sandbox-exec` SIGABRT remains a known live-install blocker. No installation PASS is claimed.
+
+## 2026-12-01 — CPC-001 Batch 4 stable DOM completion provenance gate (LOCAL RETEST PENDING)
+
+Desktop generated-media capture now fails closed unless the active request's DOM completion probe is stable, the Stop control is hidden, the Send control is enabled, the fresh assistant node remains connected, and a positive completion timestamp is present. The returned capture metadata carries the probe Request ID and generation plus these completion facts; Desktop validates them against the media capture envelope before reading image bytes.
+
+Source commit: `126bc9cd90dff72598240031e67e5ae01c8a595e`.
+Regression commit: `61bda8a6e7bb5011857ce422255d066d2562dc9a`.
+Protocol/ADR documentation commits: `399414730406dbd20ebc70945b39cbb9e8701e57`, `6db9f10cce41d9338da51a031c20b9ecb463a623`.
+
+Validation: NOT RUN in the developer-local environment. The user-reported prior focused Flutter run (`webview_bridge_service_test.dart` and `chat_image_asset_service_test.dart`) passed 55 tests before this change and does not validate this new gate. Re-run those focused tests after syncing `main`; Backend API tests and live WebView E2E remain pending. No Batch 4 or live E2E PASS is claimed.
+
