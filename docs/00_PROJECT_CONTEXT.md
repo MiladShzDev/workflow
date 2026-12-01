@@ -1,3 +1,8 @@
+## 2026-11-30 — ADR-080 CU-E startup recovery ledger validation and safe diagnostics (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Startup feedback recovery now rejects non-list ledgers and non-object event entries before candidate selection. Recovery exception logs expose only Request ID and exception type, without traceback or exception message content. Regression source covers malformed ledgers and metadata-only error logging. Tests/static validation NOT RUN; CU-E remains PARTIAL.
+---
+
 ## 2026-11-30 — ADR-080 CU-E unreadable feedback-ledger fail-closed handling (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner now converts Session event-ledger read failures and invalid ledger container shapes into feedback_event_ledger_unavailable. It preserves the Request Operation scope and does not terminalize, claim, or submit Provider feedback when durable proof cannot be read. Regression source covers an I/O failure. Tests/static validation NOT RUN; CU-E remains PARTIAL.
