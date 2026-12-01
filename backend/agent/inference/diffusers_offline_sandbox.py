@@ -11,6 +11,7 @@ import os
 import signal
 import stat
 import subprocess
+import threading
 import sys
 import time
 from collections.abc import Callable
@@ -20,7 +21,13 @@ from pathlib import Path
 class DiffusersOfflineIsolationError(RuntimeError):
     """The required no-network package-execution boundary is unavailable."""
 
-    def __init__(self, reason: str, *, returncode: int | None = None) -> None:
+    def __init__(
+        self,
+        reason: str,
+        *,
+        returncode: int | None = None,
+        stderr_excerpt: str | None = None,
+    ) -> None:
         super().__init__(reason)
         self.reason = reason
         self.returncode = returncode
@@ -29,6 +36,7 @@ class DiffusersOfflineIsolationError(RuntimeError):
             if isinstance(returncode, int) and returncode < 0
             else None
         )
+        self.stderr_excerpt = stderr_excerpt
 
 
 _SANDBOX_EXEC = Path("/usr/bin/sandbox-exec")
@@ -198,6 +206,7 @@ class DiffusersOfflineSandboxRunner:
         env: dict[str, str],
         timeout_seconds: int,
         cancelled: Callable[[], bool] | None = None,
+        capture_stderr: bool = False,
     ) -> None:
         if (
             not isinstance(command, list)
@@ -206,6 +215,7 @@ class DiffusersOfflineSandboxRunner:
                 not isinstance(item, str) or not item or "\\x00" in item
                 for item in command
             )
+            or type(capture_stderr) is not bool
             or not isinstance(env, dict)
             or not set(env).issubset({
                 "PATH", "HOME", "TMPDIR", "PIP_CONFIG_FILE", "PIP_NO_INDEX",
@@ -224,6 +234,7 @@ class DiffusersOfflineSandboxRunner:
         stage = _validated_stage_root(stage_root)
         _validate_command_executable(command, stage)
         cls.preflight(stage)
+        stderr_pipe = subprocess.PIPE if capture_stderr else subprocess.DEVNULL
         try:
             process = subprocess.Popen(
                 [
@@ -234,7 +245,7 @@ class DiffusersOfflineSandboxRunner:
                 ],
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+                stderr=stderr_pipe,
                 env=env,
                 shell=False,
                 start_new_session=True,
@@ -245,6 +256,29 @@ class DiffusersOfflineSandboxRunner:
                 "diffusers_offline_isolation_process_start_failed"
             ) from exc
 
+        stderr_bytes = bytearray()
+        stderr_thread = None
+        if capture_stderr and process.stderr is not None:
+            def drain_stderr() -> None:
+                while True:
+                    chunk = process.stderr.read(1024)
+                    if not chunk:
+                        return
+                    remaining = 8192 - len(stderr_bytes)
+                    if remaining > 0:
+                        stderr_bytes.extend(chunk[:remaining])
+
+            stderr_thread = threading.Thread(target=drain_stderr, daemon=True)
+            stderr_thread.start()
+
+        def finish_stderr_capture() -> str | None:
+            if stderr_thread is None:
+                return None
+            stderr_thread.join(timeout=1)
+            if stderr_thread.is_alive():
+                return None
+            return bytes(stderr_bytes).decode("utf-8", errors="replace")
+
         deadline = time.monotonic() + timeout_seconds
         while process.poll() is None:
             if cancelled is not None:
@@ -252,23 +286,29 @@ class DiffusersOfflineSandboxRunner:
                     should_cancel = cancelled() is True
                 except Exception as exc:
                     cls._kill_process(process)
+                    finish_stderr_capture()
                     raise DiffusersOfflineIsolationError(
                         "diffusers_offline_isolation_cancellation_check_failed"
                     ) from exc
                 if should_cancel:
                     cls._kill_process(process)
+                    finish_stderr_capture()
                     raise DiffusersOfflineIsolationError(
                         "diffusers_offline_isolation_cancelled"
                     )
             if time.monotonic() >= deadline:
                 cls._kill_process(process)
+                finish_stderr_capture()
                 raise DiffusersOfflineIsolationError(
                     "diffusers_offline_isolation_command_timeout"
                 )
             time.sleep(0.1)
+        stderr_excerpt = finish_stderr_capture()
         if process.returncode != 0:
             raise DiffusersOfflineIsolationError(
-                "diffusers_offline_isolation_command_failed"
+                "diffusers_offline_isolation_command_failed",
+                returncode=process.returncode,
+                stderr_excerpt=stderr_excerpt,
             )
 
     @staticmethod
