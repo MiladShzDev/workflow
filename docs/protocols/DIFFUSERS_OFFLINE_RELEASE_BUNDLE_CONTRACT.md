@@ -224,3 +224,10 @@ The managed installer integration and its regression suite have developer-report
 ## Managed installer isolation status — 2026-12-01
 
 The offline bundle verifier/candidate and managed-installer regression suite has developer-reported focused validation of 77 passing tests (2 warnings; 15 subtests), with targeted Ruff, compileall and diff-check passing. This does not establish installability. The target macOS Seatbelt preflight fails with SIGABRT (return code -6); package execution remains fail-closed. Bundle integrity does not establish publisher identity, signature, or security approval.
+
+
+## Batch 3 cancellation regression — 2026-12-01
+
+Added a regression proving that cancellation at the first managed staging checkpoint prevents sandbox/package process launch, removes the installer's owned staging directory, and preserves an already-registered active Diffusers `offline_bundle` Runtime record. Test commit: `224e6440e2b0b933e6d907d4e4d693ba125d16ee`.
+
+The new regression has not yet been run locally. Existing 77-test evidence predates this addition; no updated PASS is claimed. The actual macOS Seatbelt preflight remains blocked (`SIGABRT`, return code `-6`), so package execution and real offline installation remain unavailable.
