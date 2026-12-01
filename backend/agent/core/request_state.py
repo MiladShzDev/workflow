@@ -997,13 +997,14 @@ class RequestStateManager:
             stored_status = state.get("status")
             stored_operation_id = state.get("computer_use_operation_id")
             stored_feedback_operation_id = state.get("computer_use_feedback_operation_id")
+            execution_admitted = state.get("computer_use_execution_admitted")
             if (
                 type(stored_request_id) is not str
                 or stored_request_id != request_id
                 or type(stored_status) is not str
                 or stored_status != "awaiting_computer_use"
                 or state.get("computer_use_enabled") is not True
-                or state.get("computer_use_execution_admitted") is not False
+                or (execution_admitted is not None and execution_admitted is not False)
                 or (
                     stored_operation_id is not None
                     and (
@@ -1077,13 +1078,14 @@ class RequestStateManager:
             stored_operation_id = state.get("computer_use_feedback_operation_id")
             stored_feedback_digest = state.get("computer_use_feedback_digest")
             stored_feedback_state = state.get("computer_use_feedback_state")
+            execution_admitted = state.get("computer_use_execution_admitted")
             if (
                 type(stored_request_id) is not str
                 or stored_request_id != request_id
                 or type(stored_status) is not str
                 or stored_status != "queued"
                 or state.get("computer_use_enabled") is not True
-                or state.get("computer_use_execution_admitted") is not False
+                or (execution_admitted is not None and execution_admitted is not False)
                 or type(stored_operation_id) is not str
                 or stored_operation_id != operation_id
                 or type(stored_feedback_digest) is not str
