@@ -895,6 +895,50 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("RuntimeError", output)
         self.assertNotIn("private durable claim detail", output)
 
+    async def test_reconciled_operation_feedback_resumes_same_provider(self):
+        _state, session = self._prepare_dispatchable_feedback_context()
+        feedback = {
+            "outcome": "operation_verified",
+            "feedback_digest": "d" * 64,
+        }
+        self.session_store.list_events.return_value = [{
+            "event_type": "Reconciled",
+            "payload": {
+                "operation_id": self.operation_id,
+                "operation_status": "succeeded",
+                "feedback": feedback,
+            },
+        }]
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.return_value = True
+        self.request_worker.submit = AsyncMock(return_value=True)
+        self.runner._coding_task_decomposer.decompose = Mock(return_value=None)
+
+        with (
+            patch("agent.task_runner.assert_request_session_binding"),
+            patch("agent.task_runner.validate_operation_feedback") as validate_feedback,
+        ):
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(result["status"], "queued")
+        validate_feedback.assert_called_once_with(
+            feedback,
+            session=session,
+            operation_id=self.operation_id,
+            operation_status="succeeded",
+        )
+        self.request_worker.submit.assert_awaited_once()
+        self.assertEqual(
+            self.request_worker.submit.await_args.kwargs["provider_name"],
+            session["provider_id"],
+        )
+        self.assertEqual(
+            self.request_worker.submit.await_args.kwargs["computer_use_feedback_operation_id"],
+            self.operation_id,
+        )
+        self.request_manager.set_response.assert_not_called()
+
     async def test_allows_feedback_continuation_at_last_available_iteration(self):
         self._expired_feedback_context(iteration_number=19)
         self.request_manager.get.return_value["deadline_at"] = "2099-01-01T00:00:00+00:00"
@@ -1253,6 +1297,33 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(result["scanned"], 1)
         self.assertEqual(result["queued"], 1)
+        self.runner.resume_computer_use_feedback.assert_awaited_once_with(
+            self.request_id, self.operation_id,
+        )
+
+    async def test_startup_recovers_durable_reconciled_feedback(self):
+        self.session_store.list_events.return_value = [{
+            "event_type": "Reconciled",
+            "payload": {
+                "operation_id": self.operation_id,
+                "operation_status": "succeeded",
+                "feedback": {
+                    "outcome": "operation_verified",
+                    "feedback_digest": "d" * 64,
+                },
+            },
+        }]
+        self.runner.resume_computer_use_feedback.return_value = {
+            "success": True,
+            "status": "queued",
+        }
+
+        result = await self.runner.recover_pending_computer_use_feedback()
+
+        self.assertEqual(
+            result,
+            {"scanned": 1, "queued": 1, "already_dispatched": 0, "rejected": 0},
+        )
         self.runner.resume_computer_use_feedback.assert_awaited_once_with(
             self.request_id, self.operation_id,
         )
