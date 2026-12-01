@@ -822,6 +822,40 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
             {pending_id, completed_id},
         )
 
+    def test_snapshot_requests_skips_one_unreadable_state_and_keeps_other_candidates(self):
+        manager = RequestStateManager()
+        broken_id = "request-state-snapshot-unreadable"
+        valid_id = "request-state-snapshot-valid"
+
+        for request_id in (broken_id, valid_id):
+            manager.create(
+                request_id,
+                "provider-a",
+                "Open Calculator",
+                computer_use_enabled=True,
+            )
+            self.assertTrue(manager.update_status(request_id, "queued"))
+            self.assertTrue(manager.update_status(request_id, "running"))
+            self.assertTrue(manager.update_status(request_id, "awaiting_computer_use"))
+
+        class UncopyableValue:
+            def __deepcopy__(self, memo):
+                raise RuntimeError("private snapshot payload")
+
+        manager.requests[broken_id]["unavailable_payload"] = UncopyableValue()
+
+        with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
+            snapshots = manager.snapshot_requests(status="awaiting_computer_use")
+
+        self.assertEqual([item["request_id"] for item in snapshots], [valid_id])
+        output = "\\n".join(captured.output)
+        self.assertIn("REQUEST_SNAPSHOT_COPY_FAILED", output)
+        self.assertIn(broken_id, output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private snapshot payload", output)
+        self.assertIsNotNone(manager.get(valid_id))
+        self.assertIsNotNone(manager.get(broken_id))
+
     def test_feedback_dispatch_admission_holds_cancellation_lock_until_task_registration(self):
         manager = RequestStateManager()
         request_id = "request-feedback-dispatch-admission"
