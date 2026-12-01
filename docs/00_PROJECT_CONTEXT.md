@@ -845,3 +845,7 @@ A new Flutter regression test covers all five cloud WebView Providers in short a
 ### CPC-001 Batch 4 updated focused Flutter validation — PASS
 
 The developer reran `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart` after adding the five-provider request/correlation matrix. Final output: `00:01 +55: All tests passed!`. This is focused automated coverage only; provider-specific live DOM capture and integrated/live WebView E2E remain pending.
+
+## 2026-12-01 — Diffusers Batch 3 Managed Offline Runtime Installer (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+Connected the verified offline bundle candidate to `RuntimeManifestV2Installer.install_diffusers_offline_bundle()`. The path revalidates archive identity, extracts only declared wheels into owned staging with per-wheel digest checks, runs venv/pip/check/import/MPS commands only through the dedicated network-denying Seatbelt runner, and publishes an inactive Registry record with distinct `offline_bundle` provenance via the existing atomic managed Runtime lifecycle. Regression tests cover sandbox-preflight fail-closed behavior, candidate drift and Registry provenance. Local validation is pending. The known target-host `sandbox-exec` SIGABRT remains an unresolved blocker; real install, security approval, publisher identity, Runtime activation and MPS inference are not claimed.
