@@ -82,8 +82,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             "feedback_digest": "d" * 64,
         }
         self.request_manager.get.return_value = state
-        self.request_manager.release_operation_scope.return_value = True
-        self.request_manager.set_response.return_value = True
+                self.request_manager.set_response.return_value = True
         self.session_store.find_by_request.return_value = session
         self.session_store.get.return_value = session
         self.request_manager.run_computer_use_session_transition.side_effect = (
@@ -116,9 +115,9 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             result,
             {"success": False, "status": "feedback_event_ledger_unavailable"},
         )
-        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_manager.set_response.assert_not_called()
-        self.request_manager.prepare_computer_use_feedback.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
     async def test_unexpected_ledger_storage_exception_fails_closed_without_leaking_details(self):
@@ -141,9 +140,9 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertIn("Exception", "\\n".join(captured.output))
         self.assertNotIn("private storage detail", "\\n".join(captured.output))
-        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_manager.set_response.assert_not_called()
-        self.request_manager.prepare_computer_use_feedback.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
     async def test_rejects_malformed_earlier_event_before_selecting_valid_feedback(self):
@@ -172,9 +171,9 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             result,
             {"success": False, "status": "feedback_event_ledger_unavailable"},
         )
-        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_manager.set_response.assert_not_called()
-        self.request_manager.prepare_computer_use_feedback.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
     async def test_terminalizes_idle_request_when_feedback_deadline_elapsed(self):
@@ -195,10 +194,10 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             self.request_manager.terminalize_computer_use_feedback.call_args.kwargs["reason"],
             "computer_use_feedback_deadline_elapsed",
         )
-        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_manager.set_response.assert_not_called()
         self.request_worker.submit.assert_not_called()
-        self.request_manager.prepare_computer_use_feedback.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
 
     async def test_expired_session_with_verified_feedback_is_terminalized(self):
         self._expired_feedback_context(session_status="expired")
@@ -218,7 +217,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             self.request_manager.terminalize_computer_use_feedback.call_args.kwargs["reason"],
             "computer_use_feedback_deadline_elapsed",
         )
-        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_manager.set_response.assert_not_called()
 
     async def test_terminal_expired_session_never_queues_before_deadline(self):
@@ -243,9 +242,9 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             self.request_manager.terminalize_computer_use_feedback.call_args.kwargs["reason"],
             "computer_use_session_expired",
         )
-        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_manager.set_response.assert_not_called()
-        self.request_manager.prepare_computer_use_feedback.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
     async def test_does_not_queue_feedback_when_iteration_budget_is_exhausted(self):
@@ -268,10 +267,10 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             self.request_manager.terminalize_computer_use_feedback.call_args.kwargs["reason"],
             "computer_use_iteration_budget_exhausted",
         )
-        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_manager.set_response.assert_not_called()
         self.request_worker.submit.assert_not_called()
-        self.request_manager.prepare_computer_use_feedback.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
 
     async def test_session_revision_change_before_claim_rejects_feedback_dispatch(self):
         _, session = self._prepare_dispatchable_feedback_context()
@@ -290,8 +289,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             result,
             {"success": False, "status": "feedback_session_changed_before_claim"},
         )
-        self.request_manager.release_operation_scope.assert_not_called()
-        self.request_manager.prepare_computer_use_feedback.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
     async def test_session_reread_failure_fails_closed_before_claim(self):
@@ -310,8 +308,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             result,
             {"success": False, "status": "feedback_claim_admission_unavailable"},
         )
-        self.request_manager.release_operation_scope.assert_not_called()
-        self.request_manager.prepare_computer_use_feedback.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
     async def test_session_change_before_worker_registration_preserves_claim_and_fails_request(self):
@@ -338,7 +335,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
                 }
             return accepted
 
-        self.request_manager.prepare_computer_use_feedback.return_value = True
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.return_value = True
         self.request_worker.submit = AsyncMock(
             side_effect=reject_after_running_session_guard,
         )
@@ -359,14 +356,14 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
                 "request_terminalized": True,
             },
         )
-        self.request_manager.prepare_computer_use_feedback.assert_called_once()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_called_once()
         self.request_manager.set_response.assert_not_called()
         self.request_manager.clear_computer_use_feedback_preparation.assert_not_called()
 
     async def test_worker_admission_session_read_failure_preserves_claim_and_fails_request(self):
         state, session = self._prepare_dispatchable_feedback_context()
         self.session_store.get.side_effect = [session, OSError("session snapshot unavailable")]
-        self.request_manager.prepare_computer_use_feedback.return_value = True
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.return_value = True
 
         async def reject_after_running_session_guard(**kwargs):
             guard = kwargs["computer_use_feedback_session_guard"]
@@ -407,7 +404,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
                 "request_terminalized": True,
             },
         )
-        self.request_manager.prepare_computer_use_feedback.assert_called_once()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_called_once()
         self.request_manager.set_response.assert_not_called()
         self.request_manager.clear_computer_use_feedback_preparation.assert_not_called()
 
@@ -415,7 +412,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self._expired_feedback_context(iteration_number=19)
         self.request_manager.get.return_value["deadline_at"] = "2099-01-01T00:00:00+00:00"
         self.session_store.find_by_request.return_value["deadline_at"] = "2099-01-01T00:00:00+00:00"
-        self.request_manager.prepare_computer_use_feedback.return_value = True
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.return_value = True
         self.request_worker.submit = AsyncMock(return_value=True)
         self.runner._coding_task_decomposer.decompose = Mock(return_value=None)
 
@@ -463,7 +460,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
                 "feedback": feedback,
             },
         }]
-        self.request_manager.prepare_computer_use_feedback.return_value = True
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.return_value = True
         self.request_worker.submit = AsyncMock(return_value=True)
         self.runner._coding_task_decomposer.decompose = Mock(return_value=None)
 
@@ -494,7 +491,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             computer_use_feedback_state="queued",
         )
         self.request_manager.get.side_effect = [state, latest]
-        self.request_manager.prepare_computer_use_feedback.return_value = False
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.return_value = False
 
         with (
             patch("agent.task_runner.assert_request_session_binding"),
@@ -517,7 +514,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             computer_use_feedback_state="queued",
         )
         self.request_manager.get.side_effect = [state, latest]
-        self.request_manager.prepare_computer_use_feedback.return_value = False
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.return_value = False
 
         with (
             patch("agent.task_runner.assert_request_session_binding"),
@@ -553,9 +550,9 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(result["status"], "feedback_session_budget_invalid")
-        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_manager.set_response.assert_not_called()
-        self.request_manager.prepare_computer_use_feedback.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
     async def test_expired_request_without_durable_feedback_is_not_terminalized(self):
@@ -568,7 +565,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(result["status"], "resolved_feedback_event_not_found")
-        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_manager.set_response.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
@@ -581,7 +578,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(result["status"], "feedback_binding_or_lifecycle_mismatch")
-        self.request_manager.release_operation_scope.assert_not_called()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_manager.set_response.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
@@ -620,8 +617,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             "feedback_digest": "d" * 64,
         }
         self.request_manager.get.return_value = state
-        self.request_manager.release_operation_scope.return_value = True
-        self.request_manager.prepare_computer_use_feedback.return_value = True
+                self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.return_value = True
         self.session_store.find_by_request.return_value = session
         self.session_store.list_events.return_value = [{
             "event_type": "OperationVerified",
@@ -655,7 +651,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         )
         traceback_log.assert_not_called()
 
-        self.request_manager.prepare_computer_use_feedback.assert_called_once_with(
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_called_once_with(
             self.request_id,
             operation_id=self.operation_id,
             feedback_digest=feedback["feedback_digest"],
