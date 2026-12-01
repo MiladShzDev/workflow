@@ -10,8 +10,8 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 from scripts.audit_diffusers_external_attestations import (
-    ExternalAttestationAuditError,
     P0,
+    ExternalAttestationAuditError,
     audit,
 )
 
@@ -112,6 +112,7 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
                     "source_ref": "refs/tags/v2.15.0",
                     "predicate_type": "https://slsa.dev/provenance/v1",
                     "policy_status": "discovery_only",
+                    "policy_evidence": "https://github.com/pytorch/pytorch/tree/v2.15.0/.github/workflows",
                 },
                 "accelerate": {
                     "version": "1.16.0",
@@ -121,6 +122,7 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
                     "source_ref": "refs/tags/v1.16.0",
                     "predicate_type": "https://slsa.dev/provenance/v1",
                     "policy_status": "discovery_only",
+                    "policy_evidence": "https://github.com/huggingface/accelerate/blob/v1.16.0/setup.py",
                 },
                 "safetensors": {
                     "version": "0.8.0",
@@ -133,6 +135,7 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
                     "source_ref": "refs/tags/v0.8.0",
                     "predicate_type": "https://slsa.dev/provenance/v1",
                     "policy_status": "approved",
+                    "policy_evidence": "https://github.com/safetensors/safetensors/blob/v0.8.0/RELEASE.md",
                 },
             },
         }), encoding="utf-8")
@@ -287,15 +290,15 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
             with (
                 patch("scripts.audit_diffusers_external_attestations.shutil.which") as which,
                 patch("scripts.audit_diffusers_external_attestations.subprocess.run") as invoke,
-            ):
-                with self.assertRaisesRegex(
+                self.assertRaisesRegex(
                     ExternalAttestationAuditError,
                     "external_audit_archive_digest_mismatch",
-                ):
-                    audit(
-                        archive, audit_doc, pypi, policy, root / "external.json",
-                        client=_Client(rows),
-                    )
+                ),
+            ):
+                audit(
+                    archive, audit_doc, pypi, policy, root / "external.json",
+                    client=_Client(rows),
+                )
             which.assert_not_called()
             invoke.assert_not_called()
 
