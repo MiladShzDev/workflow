@@ -1,3 +1,10 @@
+### CU-E clarification — Operation-scope release and feedback claim are one durable transition
+
+After validating the exact durable Operation feedback and revalidating the Session under the Request admission/cancellation lock, TaskRunner MUST call the atomic RequestStateManager transition that releases the matching Operation scope and persists the feedback Operation ID, digest, queued claim state and Request queued status in a single Request-store save. It MUST NOT compose `release_operation_scope()` and `prepare_computer_use_feedback()` as separate saves. If the single save fails, both the Operation scope and feedback claim MUST remain unchanged in memory and durable storage; no Worker submission is allowed. This is Request-store atomicity only, not a cross-store transaction or exactly-once Provider guarantee.
+
+Regression source: `backend/tests/test_request_state_response_contract.py` and `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Tests/static validation NOT RUN by explicit request.
+---
+
 ### CU-E clarification — all ordinary durable feedback-ledger read failures fail closed (2026-12-01)
 
 The central TaskRunner.resume_computer_use_feedback path MUST catch every ordinary Exception raised by SessionStore.list_events, not only a fixed list of built-in I/O and decoding exceptions. It MUST return the stable feedback_event_ledger_unavailable status and log only the Request ID and exception type. It MUST NOT expose exception text/tracebacks, release the Operation scope, terminalize the Request, prepare a feedback-dispatch claim or submit a Provider continuation. Process-control exceptions derived directly from BaseException are not normalized.
