@@ -620,6 +620,46 @@ class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedA
         self.assertEqual(state["response"]["status"], "failed")
         self.assertFalse(worker.is_running(request_id))
 
+    async def test_prequeued_feedback_task_creation_failure_hides_exception_details(self):
+        manager = RequestStateManager()
+        request_id = "worker-feedback-task-create-failure"
+        operation_id, feedback_digest = self._prepare_computer_use_feedback_claim(
+            manager, request_id,
+        )
+        worker = RequestWorker(ControlledEngine())
+        worker.process = AsyncMock(return_value={"success": True, "status": "completed"})
+
+        with (
+            patch(
+                "agent.execution.request_worker.asyncio.create_task",
+                side_effect=RuntimeError("sensitive provider payload and local path"),
+            ),
+            patch.object(worker._logger, "error") as safe_log,
+        ):
+            submitted = await worker.submit(
+                request_id, "default", "text-generation", "continuation", manager,
+                already_queued=True,
+                computer_use_feedback_operation_id=operation_id,
+                computer_use_feedback_digest=feedback_digest,
+                computer_use_feedback_session_guard=lambda _state: True,
+            )
+
+        state = manager.get(request_id)
+        self.assertFalse(submitted)
+        self.assertEqual(state["status"], "failed")
+        self.assertEqual(
+            state["response"]["reason"],
+            "Computer Use feedback continuation could not be queued",
+        )
+        self.assertNotIn("sensitive provider payload", str(state["response"]))
+        safe_log.assert_called_once_with(
+            "REQUEST_WORKER_FEEDBACK_TASK_REGISTRATION_FAILED request_id=%s error_type=%s",
+            request_id,
+            "RuntimeError",
+        )
+        worker.process.assert_not_awaited()
+        self.assertFalse(worker.is_running(request_id))
+
     async def test_engine_cancellation_task_creation_failure_closes_coroutine(self):
         manager = RequestStateManager()
         engine = CancellationSchedulingEngine()
