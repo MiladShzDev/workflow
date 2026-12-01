@@ -295,6 +295,7 @@ class WebViewBridgeService {
 
     Map<String, dynamic>? state;
     for (var attempt = 0; attempt < 40; attempt++) {
+      if (_isCancelled(requestId)) return null;
       final result = await controller.runJavaScriptReturningResult(startScript)
           .timeout(javascriptTimeout);
       final decoded = _decodeJavaScriptResult(result);
@@ -332,6 +333,7 @@ class WebViewBridgeService {
 
     Map<String, dynamic>? metadata;
     for (var attempt = 0; attempt < 50; attempt++) {
+      if (_isCancelled(requestId)) return null;
       final result = await controller
           .runJavaScriptReturningResult(metadataScript)
           .timeout(javascriptTimeout);
@@ -376,6 +378,7 @@ class WebViewBridgeService {
       if (aggregateBase64Length > 22_369_632) return null;
       final chunks = StringBuffer();
       for (var offset = 0; offset < length; offset += 24 * 1024) {
+        if (_isCancelled(requestId)) return null;
         final end = (offset + 24 * 1024).clamp(0, length);
         final chunkScript = r'''
 (() => {
@@ -1339,6 +1342,8 @@ class WebViewBridgeService {
         return fail('response_not_received');
       }
 
+      if (_isCancelled(requestId)) return fail('cancelled');
+
       Map<String, dynamic>? generatedMedia;
       try {
         generatedMedia = await _captureGeneratedMedia(
@@ -1355,6 +1360,8 @@ class WebViewBridgeService {
           'request=$requestId type=' + error.runtimeType.toString(),
         );
       }
+
+      if (_isCancelled(requestId)) return fail('cancelled');
 
       final completedEvent = lifecycle.complete(source: 'validated_response');
       debugPrint('BRIDGE_LIFECYCLE request=$requestId provider=$provider state=done sequence=${completedEvent?.sequence} response_chars=${response.length}');
