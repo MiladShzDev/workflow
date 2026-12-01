@@ -350,6 +350,7 @@ class TaskRunner:
         # the earlier durable feedback validation and dispatch admission.
         def admit_feedback_claim(current_request_state):
             current_session = store.get(session["session_id"])
+            now = utc_now()
             if (
                 not isinstance(current_session, dict)
                 or current_session.get("session_id") != session.get("session_id")
@@ -486,8 +487,8 @@ class TaskRunner:
                 or current_request_state.get("computer_use_feedback_operation_id") != operation_id
                 or current_request_state.get("computer_use_feedback_digest") != feedback["feedback_digest"]
                 or current_request_state.get("computer_use_feedback_state") != "queued"
-                or utc_now() >= current_request_deadline
-                or utc_now() >= current_session_deadline
+                or now >= current_request_deadline
+                or now >= current_session_deadline
             ):
                 session_guard_rejection_status = (
                     "feedback_session_changed_before_worker_admission"
