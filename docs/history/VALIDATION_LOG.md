@@ -696,3 +696,19 @@ The developer reran the focused offline validator checks after the diagnostic-vi
 **Static validation:** Ruff, formatter, compileall, type checks and other static checks NOT RUN.
 **Operational validation:** Provider, Tool Dispatch, Computer Use, macOS/TCC and E2E NOT RUN.
 **Status:** NOT RUN — no PASS is claimed. ADR-080 CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E startup recovery candidate isolation (VALIDATION NOT RUN)
+
+**Scope:** `backend/agent/core/request_state.py` and `backend/tests/test_request_state_persistence.py`.
+
+**Implementation:** Startup recovery now snapshots Request candidates independently, skips invalid keys/non-dictionary states/key-state identity mismatches and ordinary deepcopy failures with metadata-only diagnostics, and revalidates exact live Request ID/status under the admission lock before terminalization.
+
+**Regression source:** One case covers an uncopyable Request and a non-dictionary Request preceding a valid interrupted Task-level Request; it verifies that the valid candidate is still recovered and sensitive exception text is not logged.
+**Evidence:** Source commits `dfa0110e81d40de14c4700c922d0703c846530bb` and `f8815c2102aa057a546f1c12cfc9cdceedd5e342`; regression commit `62e5fc23c3da3436c2c3551404217c4eb675c777`.
+**Command:** NOT RUN (explicit user instruction).
+**Result:** NOT RUN.
+**Tests:** Regression source added; not executed.
+**Static validation:** Ruff, formatter, compileall, type checks and all other static checks NOT RUN.
+**Operational validation:** Provider, Tool Dispatch, Computer Use, macOS/TCC and E2E NOT RUN.
+**Status:** NOT RUN — no PASS is claimed. ADR-080 CU-E remains PARTIAL.
