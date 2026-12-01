@@ -1,3 +1,8 @@
+## 2026-12-01 — ADR-080 CU-E unexpected feedback-ledger read failure hardening (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The central feedback-resume path now treats every ordinary exception from Session event-ledger reads as feedback_event_ledger_unavailable, with metadata-only diagnostics and no Request/Operation/Worker side effects. Regression source added. Tests/static validation were not run by explicit request; CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — Diffusers per-wheel Trust Decision gate (IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 A review-only evaluator now produces an independently bound trust decision for every wheel in the macOS arm64 / CPython 3.14 Diffusers wheelhouse. It rehashes the archive and each wheel, binds PEP 740 results to the exact archive/builder inventory and binds P0 GitHub/SLSA evidence to the exact PEP report and reviewed external policy. The evaluator never installs, imports, executes, signs or activates package contents. Legacy provenance reports lacking the new digest bindings are rejected and must be regenerated. All global publisher identity, signed, installable and Runtime activation flags remain false. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md`.
