@@ -1098,3 +1098,26 @@ flutter test test/services/webview_bridge_service_test.dart test/chat_image_asse
 Dependency resolution reported 22 packages with newer versions incompatible with the current constraints. No dependency upgrade was requested or performed.
 
 **Scope and limits:** Focused Desktop bridge and authenticated image-asset service regression validation is PASS (57 tests). This does not establish that the provisional Provider DOM selectors match current live Provider pages, that real generated image bytes can be captured from those pages, that Backend API tests pass, or that integrated Desktop/Backend and live macOS WebView E2E pass. Those remain pending/deferred until CPC-001 final integrated acceptance, as requested. Batch 4 remains PARTIAL; CPC-001 is not complete.
+
+
+## 2026-12-01 — Diffusers Batch 3 latest focused validation (77 PASS; ISOLATION FAIL)
+
+**Environment:** developer-reported macOS Apple Silicon, CPython 3.14.6, project virtual environment.
+
+**Pytest command:**
+```bash
+python -m pytest \
+  tests/test_diffusers_offline_bundle_candidate.py \
+  tests/test_diffusers_offline_bundle_verifier.py \
+  tests/test_diffusers_offline_sandbox.py \
+  tests/test_diffusers_offline_runtime_installer.py \
+  tests/test_runtime_registry.py \
+  tests/test_runtime_manifest_v2_installer.py -q
+```
+**Result:** `77 passed, 2 warnings, 15 subtests passed in 0.57s`. Warnings: AnyIO's pytest plugin imports deprecated `_pytest.python.CallSpec2`; duplicate ZIP member warning is intentionally emitted by the duplicate-member rejection fixture.
+
+**Static checks:** targeted Ruff reported `All checks passed!`; targeted `python -m compileall -q` completed without diagnostics; repository-root `git diff --check` completed without diagnostics.
+
+**Actual Seatbelt preflight:** `DiffusersOfflineSandboxRunner.preflight(stage)` failed with reason `diffusers_offline_isolation_preflight_failed`, return code `-6`, signal `SIGABRT`. The failure was propagated through the updated diagnostics. No actual venv creation, pip install, package import, Runtime publication or inference was performed.
+
+**Status:** focused Batch 3 source/test validation **PASS**. macOS isolation preflight **FAIL / BLOCKER**. Real installation and Runtime publication/activation remain blocked. No network-denial bypass or unsandboxed fallback is permitted. Publisher identity, signature, human security approval and MPS/CogVideoX inference remain unverified/not approved. Evidence is developer-reported; no local execution was performed by the repository integration agent.
