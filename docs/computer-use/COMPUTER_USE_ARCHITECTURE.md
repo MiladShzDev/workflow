@@ -595,5 +595,5 @@ Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
 The atomic Operation-scope-release/feedback-claim transition and final Worker dispatch-admission fence now require a built-in Request dictionary and exact built-in lifecycle/claim strings before equality. Claim preparation requires `awaiting_computer_use`, Computer Use enabled and execution admission absent/`None` or explicitly false. Worker registration independently requires `queued`, the exact Operation/digest/queued claim, Computer Use enabled and execution admission explicitly false. Malformed state fails closed before persistence or callback/task registration.
 
 Source: `backend/agent/core/request_state.py`; regression: `backend/tests/test_request_state_response_contract.py`.
-Source commit: `154c26b3ddd56420c9525673c7e7d835bfae9447`; regression commit: `5d214adf05e8e6f05ae7a2bb5d69494bea94e703`.
+Initial source commit: `154c26b3ddd56420c9525673c7e7d835bfae9447`; compatibility follow-up: `791fdbd2da8da992079fec2f839bfbda43855498`; regression commit: `5d214adf05e8e6f05ae7a2bb5d69494bea94e703`.
 Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
