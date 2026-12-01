@@ -905,3 +905,8 @@ Hardened startup Request snapshot identity checks to require exact built-in stri
 
 Source commit: `658badb07edca52a51bc6ce4e20036f9477ea2da`.
 Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
+
+
+### Diffusers Batch 3 — cancellation cleanup regression (2026-12-01)
+
+Added a regression for cancellation at the first staging checkpoint, proving no sandbox/payload process launch, preservation of an existing active offline-bundle Registry record, and cleanup of owned staging. Commit: `224e6440e2b0b933e6d907d4e4d693ba125d16ee`. Local retest is pending; the earlier 77-test evidence predates this addition. macOS Seatbelt preflight remains blocked (`SIGABRT`, -6), so real package installation remains blocked.
