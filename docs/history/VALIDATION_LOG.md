@@ -1073,3 +1073,15 @@ python -m pytest tests/test_diffusers_offline_bundle_candidate.py tests/test_dif
 **Status:** Focused Batch 3 source/test validation **PASS**. Real installation and managed Runtime publication remain **BLOCKED** by target-host Seatbelt preflight failure. Do not bypass network denial or use an unsandboxed fallback. Publisher identity, signature, human security review, Runtime activation and MPS/CogVideoX inference remain unverified/not approved.
 
 Implementation/test commit anchors are recorded in the preceding Batch 3 entry. This validation evidence was reported by the developer; no local execution was performed by the repository integration agent.
+ 
+## 2026-12-01 — CPC-001 Batch 4 Provider-scoped assistant response extraction (LOCAL VALIDATION PENDING)
+
+Desktop no longer uses the whole document body as the response fallback for the four non-ChatGPT cloud WebView Providers. Added code-owned assistant selector/content profiles for Claude, Gemini, Copilot and Perplexity (and shared profiles for canonical/short IDs), a bounded visible-root extractor that removes nested duplicate matches and hidden accessibility/control content, and Provider-scoped completion observation that recognizes both appended assistant turns and in-place updates to the latest assistant node. ChatGPT retains its request-correlated network/SSE extractor. Non-target WebView response paths are unchanged.
+
+Source commit: `d4289a605eee98461366c603e85a64b4134acc59`.
+Selector deduplication commit: `af6c69b7696c485509a96fa830f8752bfadd237b`.
+Regression commit: `17ab225f6460c314ca7fd2547917d79070e0974f`.
+Protocol documentation commit: `b70b5daf580c98ecf50df4842c074a4c0fc6915c`.
+
+Validation: NOT RUN locally after these source/test changes. The 56-test Flutter PASS reported by the developer applies to the immediately preceding origin-isolation revision, not this new extraction implementation. Re-run focused Flutter tests after syncing `main`. Selector references are third-party public inventories and are not live MYAGENT WebView verification. Provider-specific live UI checks and full Backend integration remain deferred/pending. Batch 4 remains PARTIAL.
+
