@@ -1,3 +1,8 @@
+## 2026-12-01 — ADR-080 CU-E generic durable feedback-ledger read failure handling
+
+Normalized all ordinary SessionStore.list_events exceptions in the central feedback-resume path to feedback_event_ledger_unavailable. Metadata-only logging is retained, and no Operation scope release, Request terminalization, claim preparation or Worker submission occurs on an unreadable ledger. Added regression source for an unexpected base Exception. Validation was not run by explicit request.
+---
+
 ## 2026-12-01 — Diffusers per-wheel Trust Decision evaluator
 
 Added a review-only per-wheel trust decision evaluator that binds PEP 740 and P0 GitHub/SLSA evidence to the exact wheelhouse archive, builder audit, wheel filename/size/SHA-256 and reviewed external policy. Extended both evidence producers to emit the hashes and per-wheel identity fields required for safe joining. Legacy unbound reports are rejected. No global publisher identity, signing, installability or Runtime activation is granted. Focused developer-local validation and regenerated evidence reports are pending.
