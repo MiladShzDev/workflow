@@ -235,3 +235,19 @@ The Bundled inference engine catalog remains discovery metadata and retains `ins
 Consent remains review-session scoped and one-time. Approve is still subject to fresh signed-manifest/replay/candidate/source revalidation and the separate update confirmation where applicable. It starts the existing durable RuntimeInstallOperation; progress, cancellation and recovery use the existing operation endpoints. Successful installation publishes the verified dependency closure inactive. Activation and model readiness are not implied.
 
 The static catalog, source search results, unsigned metadata, downloaded upstream archives and adapter declarations are not install authorization. With the checked-in acquisition configuration empty or the durable replay checkpoint/release trust inputs absent, candidate review remains unavailable and every card stays non-installable. This Batch 3 UI integration does not provision production trust or artifacts and does not relax any API invariant.
+
+
+## Offline bundle Consent binding — Batch 3 (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The local authenticated Backend exposes:
+
+- POST /api/v1/native-inference/runtime-consent/diffusers-offline-bundle-review
+- JSON body: archive_path (strict local path string) and archive_sha256 (lowercase 64-character SHA-256).
+
+The path is accepted only by the local Desktop-authenticated API. Backend does not trust client-supplied package inventory, bundle fingerprint or candidate fingerprint. It copies the selected archive into the private app-state Diffusers offline bundle store, verifies the exact source bytes against the supplied detached SHA-256, and runs the existing strict offline archive verifier before creating the review session.
+
+The returned candidate uses source_kind=offline_bundle and binds bundle_fingerprint, archive_sha256, archive_size_bytes, python_version, target and candidate_fingerprint. Trust is bundle_integrity_verified_only; publisher_identity_verified=false and signed_candidate_bound=false. The response exposes approval_ready separately and reports installable=false; bundle integrity is not a security approval or proof that the host isolation preflight is available.
+
+At decision time, the provider resolves the exact stored digest-addressed archive again. A missing, replaced or changed archive produces review_required and cannot reuse the previous review. Before install, the provider repeats archive verification and installed-version baseline comparison, then consumes the one-time approval for the exact identity. The existing durable install operation invokes the managed offline installer and checks that the returned inactive Registry record carries the exact bundle fingerprint, archive SHA-256/size and Python version. No download is started for this offline source.
+
+Desktop file selection/presentation is intentionally outside this Batch 3 API addition and remains Batch 4. Local validation is pending; target-host Seatbelt SIGABRT still blocks real installation.
