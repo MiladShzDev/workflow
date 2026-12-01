@@ -1290,7 +1290,7 @@ Both commands were run by the developer on the local macOS Desktop checkout and 
 
 **Scope:** `RequestStateManager.release_operation_scope_and_prepare_computer_use_feedback` and `run_computer_use_feedback_dispatch_admission` in `backend/agent/core/request_state.py`; regression coverage in `backend/tests/test_request_state_response_contract.py`.
 
-**Implementation evidence:** Both boundaries now require a built-in Request dictionary and exact built-in lifecycle/claim strings before equality. Claim preparation requires `awaiting_computer_use`, Computer Use enabled and execution admission explicitly false. Worker admission independently requires `queued`, the exact feedback Operation/digest/queued claim, Computer Use enabled and execution admission explicitly false. Invalid values fail closed before persistence or admission callback invocation.
+**Implementation evidence:** Both boundaries now require a built-in Request dictionary and exact built-in lifecycle/claim strings before equality. Claim preparation requires `awaiting_computer_use`, Computer Use enabled and execution admission absent/`None` or explicitly false. Worker admission independently requires `queued`, the exact feedback Operation/digest/queued claim, Computer Use enabled and execution admission explicitly false. Invalid values fail closed before persistence or admission callback invocation.
 
 **Regression authored:** `test_feedback_claim_and_dispatch_require_builtin_lifecycle_state` covers custom Request mappings, string-subclass lifecycle values and already-admitted Request state; it asserts no save/callback for invalid state.
 
