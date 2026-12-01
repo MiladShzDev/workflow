@@ -1078,10 +1078,10 @@ Implementation/test commit anchors are recorded in the preceding Batch 3 entry. 
 
 Desktop no longer uses the whole document body as the response fallback for the four non-ChatGPT cloud WebView Providers. Added code-owned assistant selector/content profiles for Claude, Gemini, Copilot and Perplexity (and shared profiles for canonical/short IDs), a bounded visible-root extractor that removes nested duplicate matches and hidden accessibility/control content, and Provider-scoped completion observation that recognizes both appended assistant turns and in-place updates to the latest assistant node. ChatGPT retains its request-correlated network/SSE extractor. Non-target WebView response paths are unchanged.
 
-Source commit: `d4289a605eee98461366c603e85a64b4134acc59`.
-Selector deduplication commit: `af6c69b7696c485509a96fa830f8752bfadd237b`.
-Non-target observer compatibility commit: `7f748421b10536a18bc564e5a272b0fb65515106`.
-Regression commit: `17ab225f6460c314ca7fd2547917d79070e0974f`.
+Source commit: `d4289a605eee98461366c603e85a64b4134acc59` (initial selector-scoped snapshot).
+Selector deduplication commit: `af6c69b7696c485509a96fa830f8752bfadd237b` (assistant-root deduplication).
+Non-target observer compatibility commit: `7f748421b10536a18bc564e5a272b0fb65515106`; Copilot whole-turn extraction: `0adec4349e06504004f335c1f2de6c17d6515ec3`.
+Regression commit: `17ab225f6460c314ca7fd2547917d79070e0974f`; Copilot whole-turn regression: `2b1e9b328301c475b8a511dff823a38af1c76bfc`.
 Protocol commits: `b70b5daf580c98ecf50df4842c074a4c0fc6915c`, `1cc1c418148acd71b0e65b75137252ccac347563`.
 
 Validation: NOT RUN locally after these source/test changes. The 56-test Flutter PASS reported by the developer applies to the immediately preceding origin-isolation revision, not this new extraction implementation. Re-run focused Flutter tests after syncing `main`. Selector references are third-party public inventories and are not live MYAGENT WebView verification. Provider-specific live UI checks and full Backend integration remain deferred/pending. Batch 4 remains PARTIAL.
