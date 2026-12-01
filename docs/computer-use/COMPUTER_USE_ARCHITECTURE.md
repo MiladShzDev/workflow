@@ -1,3 +1,13 @@
+## 2026-12-01 — ADR-080 CU-E isolate malformed Request snapshots during startup recovery (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+RequestStateManager now filters and deep-copies each candidate Request independently under the existing admission lock. A non-dictionary Request state or ordinary per-candidate deepcopy exception is skipped with metadata-only diagnostics; other valid candidates remain available to the startup feedback scanner. The skipped Request is not modified or resumed, and all valid candidates still pass the independent central Request/Session/event-ledger/digest/lifecycle validation before claim or Worker admission.
+
+Source: `backend/agent/core/request_state.py`. Regression: `backend/tests/test_request_state_response_contract.py`.
+Source commit: `d7af1f734465c1515b1d250ad6492b2d09dbacf9`; regression commit: `7d2ffdd317e4029687a7b236b8b27323d4e35ef4`.
+Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E post-Worker refusal proof and exact-claim cleanup hardening (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner now fails closed if the Request snapshot needed to confirm a Session-guard rejection's terminalization cannot be re-read. It returns `feedback_request_state_unavailable_after_worker_rejection`, reports `request_terminalized=false`, and logs only Request ID and exception type. The terminalization check is bound to the exact Request ID. After a known pre-registration Worker refusal, TaskRunner now checks the exact Operation ID + feedback digest claim-clear result and distinguishes `feedback_claim_cleanup_rejected` from `feedback_claim_cleanup_unavailable`; neither is treated as a successful release or permission to replay feedback.
