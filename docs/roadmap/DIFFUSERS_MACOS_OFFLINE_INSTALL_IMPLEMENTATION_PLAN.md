@@ -55,7 +55,9 @@ This is an inspection baseline, not a claim that every listed file must change. 
 - Define conversion from verified local manifest to the existing Runtime candidate without online resolver calls.
 - Specify schema evolution and compatibility behavior.
 
-**Acceptance:** contract tests cover valid bundle, unknown schema, missing/extra fields, duplicate distributions, target mismatch, missing/extra/duplicate wheel, hash/size drift and deterministic fingerprint. No package installation in this batch.
+**Implementation recorded:** `backend/agent/inference/diffusers_offline_bundle_contract.py` defines the v1 manifest parser, strict schema/target/ABI checks, wheel identity/tag validation, dependency-closure checks, lock and inventory binding, deterministic bundle fingerprint, and local candidate identity. `backend/tests/test_diffusers_offline_bundle_contract.py` adds focused regression coverage. The canonical field-level contract is `docs/protocols/DIFFUSERS_OFFLINE_RELEASE_BUNDLE_CONTRACT.md`.
+
+**Acceptance:** tests are authored for valid bundle, duplicate JSON keys, unknown schema, missing/extra fields, target/ABI mismatch, duplicate distributions, missing/wrong roots, missing/unreferenced inventory entries, dependency errors, incompatible tags/Python requirements, lock/hash/size/fingerprint drift, and deterministic fingerprint. Tests and static validation have not yet been run locally. No package installation occurs in this batch.
 
 ### Batch 2 — macOS Offline Bundle Builder
 
