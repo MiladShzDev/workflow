@@ -1,0 +1,152 @@
+# Diffusers macOS Offline Installation — Implementation Contract
+
+**Status:** PLAN RECORDED / IMPLEMENTATION NOT STARTED  
+**Target:** macOS Apple Silicon (arm64), initial bundle target CPython 3.14  
+**Branch:** `main`
+
+## 1. Goal and boundaries
+
+Deliver a transferable, self-contained Diffusers dependency bundle installable on a supported macOS Apple Silicon machine without contacting PyPI or another package index. Installation must use the existing managed Runtime lifecycle; no parallel installer or Registry is to be introduced.
+
+Bundle creation is not installation proof. Package installation is not proof of MPS inference, CogVideoX support, publisher identity, or security approval. Model weights are outside the wheel bundle and inference is a separate follow-on.
+
+## 2. Existing implementation to reuse and inspect
+
+The repository already has Diffusers host policy, PyPI resolution/acquisition, wheelhouse contract/acquisition, Runtime candidate/fingerprint, consent, managed Runtime installer, bundle preparation, a disposable validation-only installer, and provenance/structural-review tooling.
+
+Before implementation, inspect current source, direct dependencies, tests and contracts for:
+- `backend/agent/inference/diffusers_install_host_policy.py`
+- `backend/agent/inference/diffusers_pypi_acquisition.py`
+- `backend/agent/inference/diffusers_wheelhouse_contract.py`
+- `backend/agent/inference/diffusers_wheelhouse_acquisition.py`
+- `backend/agent/inference/diffusers_runtime_candidate.py`
+- `backend/agent/inference/runtime_consent_provider.py`
+- `backend/agent/inference/runtime_manifest_v2_installer.py`
+- `backend/agent/inference/diffusers_offline_install_validation.py`
+- `backend/scripts/prepare_diffusers_macos_wheelhouse.py`
+- `backend/scripts/validate_diffusers_offline_install.py`
+- directly related tests and `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`.
+
+This is an inspection baseline, not a claim that every listed file must change. Reuse existing resolver, acquisition, candidate, consent, staging, publication, recovery and Registry contracts. Verify APIs on the batch's starting HEAD; do not assume methods exist based on prior discussion.
+
+## 3. Global invariants
+
+1. Initial supported target is macOS arm64 + CPython 3.14, matching the current prepared wheelhouse. Do not silently broaden the matrix.
+2. Offline installation must not invoke a resolver, PyPI, package index, or network fallback.
+3. Verify manifest/schema, target compatibility, exact wheel inventory, package identity/version, archive members, sizes and SHA-256 before installation.
+4. Install only the verified wheel set with pip index access disabled and dependency resolution disabled; the manifest/lock defines the complete dependency closure.
+5. Preserve existing managed Runtime staging, atomic publication, Registry, activation and recovery semantics. A failed install must not publish a partial Runtime or disturb the active Runtime.
+6. Installation/import executes package-controlled code. Do not bypass a failed security boundary by silently executing untrusted wheels unsandboxed. Select and document a macOS-supported isolation design before enabling production installation; fail closed while the required boundary is unavailable.
+7. Report provenance, publisher identity, signatures, human review and structural review as distinct evidence. Hash consistency is not publisher authentication. Never imply an unreviewed bundle is safe.
+8. Consent is bound to the exact verified bundle fingerprint and target. Cancellation/failure must clean staging safely.
+9. No model weights in the wheel bundle. No MPS inference, CogVideoX macOS support or video-generation claim from package-install evidence.
+10. No PASS without developer-local command output and evidence in the Validation Log. GitHub Actions is not acceptance evidence.
+
+## 4. Batch contracts
+
+### Batch 1 — Offline Release Bundle Contract
+
+**Purpose:** define a deterministic, versioned, self-contained bundle and candidate derived from local metadata.
+
+**Tasks:**
+- Specify manifest schema/version and required target fields: OS/platform, architecture, Python implementation/version/ABI, macOS minimum where evidence supports it, backend intent, root packages and exact versions.
+- Bind each wheel by canonical filename, normalized distribution name, version, size, SHA-256 and compatible tags; reject duplicate identities and incomplete/extra inventory.
+- Define archive layout, lock semantics, bundle fingerprint, compatibility policy and deterministic failure codes.
+- Define conversion from verified local manifest to the existing Runtime candidate without online resolver calls.
+- Specify schema evolution and compatibility behavior.
+
+**Acceptance:** contract tests cover valid bundle, unknown schema, missing/extra fields, duplicate distributions, target mismatch, missing/extra/duplicate wheel, hash/size drift and deterministic fingerprint. No package installation in this batch.
+
+### Batch 2 — macOS Offline Bundle Builder
+
+**Purpose:** produce the contract-compliant bundle on an online build host.
+
+**Tasks:**
+- Reuse the existing resolver, acquirer and lock generation.
+- Emit a self-contained release archive containing manifest, lock and exact wheel inventory; emit checksum and audit/provenance reports as specified.
+- Reopen the archive and verify exact members and digests before declaring build success.
+- Fail on incomplete dependency closure or incompatible wheels; make outputs deterministic where practical.
+- Separate build success, provenance, structural review and installation validation. Rename/remove any smoke option that could misleadingly imply sandbox/security validation when it does not provide that guarantee.
+
+**Acceptance:** tests cover archive round trip, deterministic manifest/fingerprint, missing/extra/corrupt wheel, incompatible target and incomplete closure. A developer-local build produces a bundle whose inventory/digests independently verify. Build does not claim installability.
+
+### Batch 3 — Managed Offline Runtime Installer
+
+**Purpose:** install a transferred bundle through the existing managed Runtime lifecycle without PyPI.
+
+**Tasks:**
+- Add an offline entry path accepting a bundle path; derive the candidate solely from verified local metadata.
+- Validate archive and all wheel evidence before extraction or package execution.
+- Reuse existing consent, staging, venv, install orchestration, publication, Registry and recovery boundaries; do not create a second installer.
+- Install the explicit verified wheel set with index access and dependency resolution disabled.
+- Run consistency, exact-version and core-import checks required by the install contract.
+- Preserve inactive-by-default behavior unless the existing Runtime contract explicitly says otherwise.
+- Define and implement a supported macOS isolation boundary for package-controlled installation/import. The current `sandbox-exec` failure is an unresolved blocker, not permission to remove network denial or run without isolation.
+- Ensure failure/cancellation cannot leave a partial Registry record, mutate the active pointer, or leak staging.
+
+**Acceptance:** tests prove no resolver/PyPI/network fallback; consent binds the exact bundle fingerprint; invalid bundles fail before package execution; failure/cancellation cleans staging; publication/recovery invariants hold. Real macOS installation acceptance belongs to Batch 5.
+
+### Batch 4 — Consent, API and Desktop Integration
+
+**Purpose:** expose offline installation as a first-class workflow while retaining the existing installation operation lifecycle.
+
+**Tasks:**
+- Trace existing API, operation/progress, consent and Flutter/Desktop flow before editing.
+- Add bundle selection/review and pass exact bundle identity to backend; backend verifies it rather than trusting client inventory/fingerprint.
+- Present target, Python, package roots, size, wheel count, integrity and provenance distinctly.
+- Expose stable progress, failure and cancellation using existing operation contracts.
+- Preserve online installation and llama.cpp/OpenVINO behavior.
+
+**Acceptance:** API/contract tests cover review, consent binding, stale/replaced bundle, cancellation, progress and failure; focused Desktop tests cover the flow; no regression in existing engines.
+
+### Batch 5 — Real macOS Offline Acceptance
+
+**Purpose:** prove installation on the actual supported Mac.
+
+**Tasks:**
+- Run focused backend tests, Ruff, compileall and diff-check locally.
+- Use the exact release bundle in the offline installation path.
+- Verify installation with network unavailable at the system boundary, not merely pip's `--no-index`.
+- Verify exact versions, `pip check`, core imports, managed Runtime integrity, Registry state and failure cleanup.
+- Record macOS build, architecture, Python executable/version, bundle fingerprint, commands, exit codes and bounded output.
+- Verify failed attempts preserve the active Runtime.
+
+**Acceptance:** all required local commands and real macOS installation succeed with evidence. If the supported OS isolation boundary remains unavailable, status is BLOCKED; do not weaken it to obtain PASS. MPS built/available is a separate capability probe, not inference proof.
+
+### Batch 6 — macOS/MPS Model Inference (separate follow-on)
+
+**Purpose:** assess and, if feasible, implement actual local model inference on macOS/MPS.
+
+**Tasks:** inspect adapter/pipeline support; define model-weight acquisition and offline layout separately from Python wheels; implement explicit local-only model loading; measure memory/performance; run a real minimal inference. CogVideoX support is not inferred from successful Diffusers imports.
+
+**Acceptance:** a real model and pipeline execute on the target Mac with weights already local and network disabled, with measured resource use and reproducible output. This batch is not required to declare the package installer complete.
+
+## 5. Batch execution and change control
+
+- Execute one bounded batch at a time on `main`; do not create branches.
+- Before writes, resolve latest `main`, fetch exact file contents/blob SHAs and update using current SHAs.
+- Inspect source, dependencies, tests and contracts before implementation; keep changes focused.
+- Add direct and regression tests with each batch.
+- Run validation locally; CI is supplementary, not acceptance evidence.
+- After substantive implementation, sync the relevant domain contract, `docs/00_PROJECT_CONTEXT.md`, `MYAGENT_PROJECT_CONTEXT_UPDATED.md`, `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+- Record scope, changed files, commands, results, evidence, commit SHA and PASS/FAIL/BLOCKED. Never claim unrun tests.
+- Do not commit wheelhouse archives, user reports, local artifacts, secrets or machine-specific data.
+
+## 6. Explicit non-goals
+
+- No Linux/CUDA adapter conversion in the macOS offline-install scope.
+- No model weights inside the Python wheel bundle.
+- No inference claim from installation, imports, MPS availability or synthetic video export.
+- No blanket security approval from PyPI hashes or PEP 740 digest binding.
+- No removal of network denial or unsandboxed execution as a workaround for the current macOS sandbox failure.
+- No rewrite of llama.cpp or OpenVINO installation.
+
+## 7. Known baseline and status
+
+- The existing 49-wheel macOS arm64 CPython 3.14 archive passed structural archive inspection, but all 49 wheels remain pending human review; source-code review/malware analysis is not established.
+- Publisher identity/signature/security approval and installability remain false in existing evidence.
+- The disposable validator has not completed a real install. The macOS `sandbox-exec` path fails during startup/application of the sandbox; exact OS root cause remains unresolved.
+- No managed offline installer from a transferred ZIP has been accepted.
+- No actual MPS inference or CogVideoX macOS inference is established.
+
+**Overall:** PLAN RECORDED / IMPLEMENTATION NOT STARTED / OFFLINE INSTALLATION NOT VERIFIED.
