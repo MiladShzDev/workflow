@@ -1,3 +1,9 @@
+## CPC-001 Desktop transport enforcement — 2026-12-01
+
+The five bundled cloud WebView integrations accept only `execution` and explicit `planning` at the Desktop bridge. `semantic_admission`, `chat`, and `question` are rejected before Provider controller access. This does not remove local semantic/NLU processing or the explicit Project planning interaction. See [Cloud Provider Completion Contract](CLOUD_PROVIDER_COMPLETION_CONTRACT.md).
+
+---
+
 ## 2026-11-30 — Retire cloud Provider request classification
 
 This contract's former Provider-first Stage-A classification flow is retired for generic user requests. The cloud Provider is not asked to determine whether the request is CHAT, QUESTION, TASK, PROJECT or AMBIGUOUS, and it is not asked to generate a semantic intent graph. Natural-language request admission no longer invokes a cloud Provider interpreter.
