@@ -6042,3 +6042,8 @@ Regression commit: `3cc72a7bde561e1535a906f1f9e823a070f63e12`.
 
 Source commit: `b8f1d643bafb81b9c70a97e2add0ea058e9099d4`.
 Regression commit: `1b09016f6eed4abeb97445d98ed611fd9a235139`.
+
+
+## ADR-128 — Diffusers offline bundle Consent and private archive intake
+
+See [ADR-128](architecture/ADR-128-diffusers-offline-bundle-consent.md). The transferred Diffusers archive uses a source-specific offline_bundle Consent identity and private digest-addressed intake. Archive integrity alone does not authorize execution: approval remains blocked until wheel security review and deny-network isolation gates pass.
