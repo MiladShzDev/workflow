@@ -1,3 +1,14 @@
+## 2026-12-01 — ADR-080 CU-E feedback-resume entry identity fence
+
+- Require exact built-in string Request and Operation IDs at the central feedback-resume API.
+- Type-check stored Request ID/status and optional Operation-scope ID before equality.
+- Reject string subclasses and corrupted stored identities before Session/ledger reads or downstream side effects.
+- Add regression source for string-subclass inputs and comparison-raising stored identity.
+- Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+- Source: `e682f228a37ff629c7e212368669f6be5974c487`; regression: `550bd78ef5665e0ce05e997d905b3e3592b94124`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E feedback-claim identity and Worker admission hardening
 
 - Enforced exact built-in string types for Request ID, Operation ID and feedback digest across the atomic durable claim transition and Worker dispatch-admission fence.
