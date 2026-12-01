@@ -1,3 +1,8 @@
+## 2026-12-01 — Diffusers P0 test fixture correction (SOURCE COMMITTED; VALIDATION PENDING)
+
+Fixed the synthetic P0 policy fixture by adding the mandatory per-package `policy_evidence` URLs and resolved the reported Ruff import-order/context-manager findings. Commit: `f0018a6f6cffd5a2381f2dbf45dd48b12a24b260`. Focused pytest, Ruff and compileall have not yet been rerun on this revision. No PASS is claimed; the real wheelhouse P0 audit remains pending. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
+---
+
 ## 2026-12-01 — Diffusers P0 external-attestation verifier diagnostic fixes (SOURCE + REGRESSION; VALIDATION PENDING)
 
 Corrected the Safetensors GitHub CLI selector conflict and classify only GitHub attestation-by-digest HTTP 404 responses as `external_attestation_not_found`. Regression source covers both cases. Developer's prior P0 run found no attestation for the queried Torch/Accelerate wheel digests and exposed the Safetensors CLI argument conflict. Corrected verifier has not yet been rerun on the actual wheelhouse; tests/Ruff/compileall/diff-check remain pending. No publisher identity, signing or installability PASS is claimed. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
