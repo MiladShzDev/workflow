@@ -1,3 +1,15 @@
+## 2026-12-01 — CPC-001 Batch 1 Desktop Cloud Provider Legacy Isolation
+
+- Removed the obsolete ChatGPT semantic-admission fresh-conversation reset state and classifier/answer reset sequence from the Desktop bridge.
+- Added Provider-scoped Desktop mode enforcement for the five bundled cloud WebView Providers: only `execution` and explicit `planning` remain active; `semantic_admission`, `chat`, and `question` are rejected before controller lookup.
+- Preserved legacy interaction modes for non-target WebView consumers and preserved historical task-result rendering compatibility.
+- Added regression coverage for cloud mode rejection, explicit planning preservation and non-target compatibility.
+- No local-model source, routing, runtime, inventory, multimodal or adapter files were changed.
+- Flutter tests, Dart formatting/analyzer and live macOS WebView validation are pending; no PASS is claimed.
+- Contract: [CPC-001](../protocols/CLOUD_PROVIDER_COMPLETION_CONTRACT.md).
+
+---
+
 ## 2026-12-01 — Diffusers Offline Release Bundle Contract / Batch 1 local validation
 
 - Developer-reported local focused pytest: **13 passed, 1 AnyIO/Pytest deprecation warning, 4 subtests passed**.
@@ -4800,13 +4812,3 @@ This is source and test authoring only. No local pytest, Ruff, compileall, diff-
 - This does not provide a cross-store transaction or guarantee cleanup of a SessionCreated event committed before a later Session snapshot-write failure.
 
 Source: ae512d41170e4fda5f6d305692577a625814873f, 5fc9a661ac6bf41d97987b191011f9e2465e0718. Regression commits: 9b622d6aeba758b7a0aead41f4150805e64bdda4, 47e4df9ff4a53d09cb44940474cbf97c03099e55. Validation NOT RUN; CU-E remains PARTIAL.
-
-
-## 2026-12-01 — ADR-080 CU-E interrupted Task Session-admission recovery
-
-- Startup recovery now terminalizes a `created` Request only when its complete persisted identity proves it is a Task-level Computer Use admission.
-- The live Request ID and Task-level binding are revalidated under the admission lock before writing `failed` (source commits `5073eaf` and `fb0e09f`).
-- The stable reason is `computer_use_session_admission_interrupted`; the existing terminal callback reconciles a matching durable Session without replaying work or erasing an active Operation fence.
-- Ordinary Requests and local-chat registrations without Task-level binding are not affected.
-- Added two regression cases; no tests or static validation were run by explicit user instruction.
-
