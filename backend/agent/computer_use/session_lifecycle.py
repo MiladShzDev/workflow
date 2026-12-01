@@ -19,19 +19,32 @@ def assert_request_session_binding(
     session: dict[str, Any],
 ) -> None:
     """Reject a Request/Session pair whose persisted admission identity diverged."""
-    if not isinstance(request_state, dict) or not isinstance(session, dict):
+    if type(request_state) is not dict or type(session) is not dict:
         raise SessionConflict("Request and durable Session identity are unavailable")
-    expected = {
-        "request_id": session.get("request_id"),
-        "conversation_id": session.get("conversation_id"),
-        "provider": session.get("provider_id"),
-        "computer_use_provider_id": session.get("provider_id"),
-        "computer_use_model_id": session.get("model_id"),
-        "computer_use_provider_fingerprint": session.get("provider_fingerprint"),
-    }
-    if request_state.get("computer_use_enabled") is not True or any(
-        request_state.get(field) != value for field, value in expected.items()
+    session_fields = (
+        "request_id", "conversation_id", "provider_id", "model_id",
+        "provider_fingerprint",
+    )
+    request_fields = (
+        "request_id", "conversation_id", "provider",
+        "computer_use_provider_id", "computer_use_model_id",
+        "computer_use_provider_fingerprint",
+    )
+    if (
+        request_state.get("computer_use_enabled") is not True
+        or any(type(session.get(field)) is not str for field in session_fields)
+        or any(type(request_state.get(field)) is not str for field in request_fields)
     ):
+        raise SessionConflict("Request and durable Session immutable bindings are invalid")
+    expected = {
+        "request_id": session["request_id"],
+        "conversation_id": session["conversation_id"],
+        "provider": session["provider_id"],
+        "computer_use_provider_id": session["provider_id"],
+        "computer_use_model_id": session["model_id"],
+        "computer_use_provider_fingerprint": session["provider_fingerprint"],
+    }
+    if any(request_state[field] != value for field, value in expected.items()):
         raise SessionConflict("Request and durable Session immutable bindings do not match")
 
 
@@ -46,12 +59,12 @@ def reconcile_terminal_request_session(
     CANCELLED/FAILED until the unknown side effect has been independently
     reconciled.
     """
-    if not isinstance(request_state, dict):
-        raise ValueError("request_state must be an object")
+    _validate_source_snapshot(request_state, "Request")
     request_id = request_state.get("request_id")
     request_status = request_state.get("status")
     if (
-        not isinstance(request_id, str) or not request_id.strip()
+        type(request_id) is not str or not request_id.strip()
+        or type(request_status) is not str
         or request_status not in {
             "completed", "failed", "cancelled", "intelligence_proposed",
             "planning_review_required", "clarify", "rejected",
@@ -63,6 +76,7 @@ def reconcile_terminal_request_session(
         session = session_store.find_by_request(request_id)
         if session is None:
             return None
+        _validate_source_snapshot(session, "Session")
         assert_request_session_binding(request_state, session)
         if session.get("status") in TERMINAL_SESSION_STATUSES:
             return session
@@ -89,7 +103,7 @@ def reconcile_terminal_request_session(
                     continue
                 continue
             operation_id = session.get("active_operation_id")
-            if not isinstance(operation_id, str):
+            if type(operation_id) is not str:
                 raise SessionConflict("Executing Session has no active Operation")
             try:
                 return session_store.record_event(
