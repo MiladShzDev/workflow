@@ -1,3 +1,10 @@
+## 2026-12-01 — ADR-080 CU-E initial Session snapshot lookup fail-closed (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner.resume_computer_use_feedback now catches every ordinary exception from the initial SessionStore.find_by_request read, emits only Request ID and exception type, and returns feedback_session_unavailable. It performs no event-ledger read, scope release, Request terminalization, feedback claim or Worker/Provider dispatch after lookup failure. Regression source verifies metadata-only diagnostics and no downstream side effects.
+
+Commits: source fe07f309dd440fcd217d890d66891439f436e08a; regression 6dc07681876aeab771a83f9620a43f51e38eb9c1. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E approval-rejection retry ledger hardening (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 The already-rejected Operation retry path now verifies the exact Request/Session immutable binding and validates the complete durable Session event ledger before accepting an ApprovalDecided(rejected) event as CU-E retry evidence. Malformed ledger containers/entries fail closed; the same validated result is reused without a second read; lookup diagnostics expose only Request ID, Operation ID and exception type. TaskRunner remains the independent digest-bound feedback validator and atomic claim owner.
