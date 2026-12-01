@@ -1579,11 +1579,38 @@ class RequestStateManager:
                     and all(ord(character) >= 32 for character in request_id)
                     else "invalid"
                 )
+                valid_request_key = (
+                    isinstance(request_id, str)
+                    and request_id.strip()
+                    and len(request_id) <= 256
+                    and all(ord(character) >= 32 for character in request_id)
+                )
+                if not valid_request_key:
+                    self._logger.error(
+                        "REQUEST_SNAPSHOT_INVALID_KEY request_id=%s",
+                        safe_request_id,
+                    )
+                    continue
                 if not isinstance(request, dict):
                     self._logger.error(
                         "REQUEST_SNAPSHOT_INVALID_STATE request_id=%s state_type=%s",
                         safe_request_id,
                         type(request).__name__,
+                    )
+                    continue
+                try:
+                    embedded_request_id = request.get("request_id")
+                except Exception as exc:  # noqa: BLE001 - isolate unreadable identity fields.
+                    self._logger.error(
+                        "REQUEST_SNAPSHOT_IDENTITY_READ_FAILED request_id=%s error_type=%s",
+                        safe_request_id,
+                        type(exc).__name__,
+                    )
+                    continue
+                if embedded_request_id != request_id:
+                    self._logger.error(
+                        "REQUEST_SNAPSHOT_IDENTITY_MISMATCH request_id=%s",
+                        safe_request_id,
                     )
                     continue
                 if status is not None:

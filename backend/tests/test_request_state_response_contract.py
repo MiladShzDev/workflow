@@ -1371,5 +1371,37 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
                     "Invalid execution response",
                 )
 
+    def test_snapshot_requests_rejects_invalid_keys_and_embedded_identity_drift(self):
+        manager = RequestStateManager()
+        valid_id = "snapshot-valid-request"
+        mismatch_key = "snapshot-mismatched-key"
+        unreadable_id = "snapshot-unreadable-identity"
+        for request_id in (valid_id, mismatch_key, unreadable_id):
+            manager.create(request_id, "provider-a", "Continue work")
+
+        manager.requests[mismatch_key]["request_id"] = "different-request-id"
+
+        class UnreadableIdentity(dict):
+            def get(self, key, default=None):
+                if key == "request_id":
+                    raise RuntimeError("private identity accessor detail")
+                return super().get(key, default)
+
+        manager.requests[unreadable_id] = UnreadableIdentity(
+            manager.requests[unreadable_id]
+        )
+        manager.requests[object()] = {"request_id": "invalid-key-request"}
+
+        with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
+            snapshots = manager.snapshot_requests()
+
+        self.assertEqual([item["request_id"] for item in snapshots], [valid_id])
+        output = "\\n".join(captured.output)
+        self.assertIn("REQUEST_SNAPSHOT_IDENTITY_MISMATCH", output)
+        self.assertIn("REQUEST_SNAPSHOT_IDENTITY_READ_FAILED", output)
+        self.assertIn("REQUEST_SNAPSHOT_INVALID_KEY", output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private identity accessor detail", output)
+
 if __name__ == "__main__":
     unittest.main()

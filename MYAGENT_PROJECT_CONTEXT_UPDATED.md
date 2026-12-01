@@ -4478,3 +4478,8 @@ Result: `00:01 +57: All tests passed!` This run follows the Provider-scoped assi
 ## 2026-12-01 — Diffusers Batch 3 managed installer validation update (77 TESTS PASS; SEATBELT BLOCKED)
 
 Developer-reported local validation on macOS Apple Silicon / CPython 3.14.6: the six focused pytest files completed with **77 passed, 2 warnings, 15 subtests passed**. Targeted Ruff reported **All checks passed!**; targeted compileall and repository-root `git diff --check` completed without diagnostics. The actual Seatbelt preflight still fails with `diffusers_offline_isolation_preflight_failed`, return code `-6`, signal `SIGABRT`. This updates the earlier 76-test report and confirms that the diagnostic propagation added in commits `848ef6075d83de0e512bcffce7f299ae144eae68` and `c1a5e4cc4c09a1561fe2f3462d684ed9658eab78` is observable. Focused source/test validation is PASS; real installation, package execution, Runtime publication/activation and inference remain BLOCKED/NOT VERIFIED. No unsandboxed fallback or network-denial relaxation is permitted.
+
+
+## 2026-12-01 — ADR-080 CU-E startup Request snapshot identity fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Hardened `RequestStateManager.snapshot_requests` to reject invalid Request-store keys, unreadable embedded Request IDs and key/state identity mismatches before copying or returning a recovery candidate. Failures are isolated per candidate with metadata-only diagnostics; independent valid snapshots continue. Regression source covers all three rejection cases. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.

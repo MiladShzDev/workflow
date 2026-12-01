@@ -1295,3 +1295,12 @@ After loading the durable Session snapshot, TaskRunner MUST evaluate Request/Ses
 ### CU-E clarification — unreadable durable feedback event entries (2026-12-01)
 
 The central feedback-resume path MUST isolate ordinary exceptions raised while reading event and payload fields during durable feedback-event selection. An unreadable entry or payload MUST return `feedback_event_ledger_unavailable`, log only Request ID and exception type, and stop before feedback validation, Operation-scope release, Request mutation/terminalization, Worker registration or Provider continuation. Checking that the ledger is a list of dictionaries is not sufficient when a dictionary-shaped entry can still fail on field access. Process-control `BaseException` subclasses MUST propagate. Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+### CU-E clarification — validate Request-store identity during startup snapshots (2026-12-01)
+
+Before returning any candidate from `RequestStateManager.snapshot_requests`, the manager MUST validate the Request-store key as a non-empty printable string of at most 256 characters and require the embedded `request_id` to exactly equal that key. An ordinary Exception while reading the embedded identity MUST isolate and skip only that candidate with metadata-only diagnostics containing the bounded store key and exception type. Invalid keys and readable identity mismatches MUST be skipped and logged without copying or returning the candidate. Independent valid candidates MUST continue to be copied under the admission/cancellation lock. Process-control BaseExceptions MUST propagate.
+
+This is an enumeration-integrity fence only. Snapshot output remains non-authoritative: every feedback candidate MUST still pass the central Request/Session/event-ledger/digest/lifecycle and Worker admission checks before dispatch. It does not authorize replay or Provider execution.
+
+Regression source: `backend/tests/test_request_state_response_contract.py`. Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.

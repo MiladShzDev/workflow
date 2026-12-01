@@ -1121,3 +1121,14 @@ python -m pytest \
 **Actual Seatbelt preflight:** `DiffusersOfflineSandboxRunner.preflight(stage)` failed with reason `diffusers_offline_isolation_preflight_failed`, return code `-6`, signal `SIGABRT`. The failure was propagated through the updated diagnostics. No actual venv creation, pip install, package import, Runtime publication or inference was performed.
 
 **Status:** focused Batch 3 source/test validation **PASS**. macOS isolation preflight **FAIL / BLOCKER**. Real installation and Runtime publication/activation remain blocked. No network-denial bypass or unsandboxed fallback is permitted. Publisher identity, signature, human security approval and MPS/CogVideoX inference remain unverified/not approved. Evidence is developer-reported; no local execution was performed by the repository integration agent.
+
+
+## 2026-12-01 — ADR-080 CU-E startup Request snapshot identity fence (VALIDATION NOT RUN)
+
+**Scope:** `backend/agent/core/request_state.py::RequestStateManager.snapshot_requests` and `backend/tests/test_request_state_response_contract.py`.
+
+**Implementation evidence:** Snapshot enumeration now validates each store key and the embedded Request ID before status filtering/deep-copy. Invalid keys, identity mismatches and ordinary exceptions from identity access are isolated per candidate; no malformed candidate is returned and independent valid candidates continue under the admission lock.
+
+**Regression authored:** `test_snapshot_requests_rejects_invalid_keys_and_embedded_identity_drift` covers an invalid non-string key, a mismatched embedded Request ID, an unreadable identity accessor, independent valid-candidate retention and exception-detail redaction.
+
+**Validation:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks or runtime operations were executed. No PASS is claimed; ADR-080 CU-E remains PARTIAL.

@@ -5937,3 +5937,16 @@ Regression source adds negative cases for empty, Coding-only and Research-only c
 **Consequences:** Recovery terminalization and durable-completion recovery use a bounded persistence/read-back helper. Unconfirmed writes are skipped independently with metadata-only diagnostics. A confirmed post-replace transition updates in-memory state and proceeds with the existing terminal callback. This remains a single-Request-store read-back check, not a cross-store transaction or exactly-once guarantee.
 
 **Status:** Source and regression code committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+
+## ADR-080 amendment — validate Request-store identity during startup snapshot enumeration (2026-12-01)
+
+**Decision:** `RequestStateManager.snapshot_requests` MUST reject invalid Request-store keys and any candidate whose embedded `request_id` does not exactly match its store key. Ordinary exceptions raised while reading that identity MUST be isolated per candidate, logged with only the bounded store key and exception type, and skipped without aborting independent snapshots. Process-control `BaseException` subclasses MUST propagate.
+
+**Context:** Startup feedback recovery enumerates Request snapshots before the central resume path re-reads durable state. The snapshot method previously copied dictionary-shaped values without proving that the embedded Request identity matched the mapping key. A corrupted or manually inconsistent in-memory mapping could therefore introduce a candidate under an identity different from its storage slot.
+
+**Rationale:** Candidate enumeration must preserve the same key-to-record identity invariant enforced by live startup terminal reconciliation. Filtering at the snapshot boundary prevents ambiguous records from entering recovery bookkeeping while retaining per-candidate fault isolation.
+
+**Consequences:** Invalid keys, unreadable identity fields and key/state identity drift are skipped with metadata-only diagnostics. Independent valid snapshots remain deep-copied under the admission lock and still require the full central feedback proof and Worker admission fences. No Provider/Tool/Action replay or execution authority is added.
+
+**Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. ADR-080 CU-E remains PARTIAL.

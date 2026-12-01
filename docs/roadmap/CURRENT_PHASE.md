@@ -678,3 +678,8 @@ RequestStateManager.recover_interrupted_requests now deep-copies each Request in
 ## 2026-12-01 — ADR-080 CU-E isolate startup Recovery persistence failures (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Recovery now handles RequestStore save exceptions per candidate. A read-back confirms whether a raised save nevertheless committed the exact transition after file replacement; without exact Request ID/status/update timestamp/reason evidence, the Request is not changed in memory or terminal-cleaned. Independent candidates continue. An uncertain durable-completion write is not followed by a contradictory failure transition. Three persistence regressions were added. No tests or static validation were run; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E startup Request snapshot identity fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Hardened `RequestStateManager.snapshot_requests` to reject invalid Request-store keys, unreadable embedded Request IDs and key/state identity mismatches before copying or returning a recovery candidate. Failures are isolated per candidate with metadata-only diagnostics; independent valid snapshots continue. Regression source covers all three rejection cases. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.

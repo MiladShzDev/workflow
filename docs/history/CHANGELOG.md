@@ -5152,3 +5152,8 @@ Recorded the developer-reported macOS command `flutter test test/services/webvie
 - Developer-reported focused local validation: 77 tests passed, 2 warnings, 15 subtests; targeted Ruff passed; compileall and `git diff --check` completed without diagnostics.
 - Target-host Seatbelt preflight still fails with `SIGABRT` (return code `-6`). Real installation, package execution, Runtime publication/activation and inference remain blocked; no unsandboxed fallback is permitted.
 - Commits: `848ef6075d83de0e512bcffce7f299ae144eae68`, `c1a5e4cc4c09a1561fe2f3462d684ed9658eab78`.
+
+
+## 2026-12-01 — ADR-080 CU-E startup Request snapshot identity fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Hardened `RequestStateManager.snapshot_requests` to reject invalid Request-store keys, unreadable embedded Request IDs and key/state identity mismatches before copying or returning a recovery candidate. Failures are isolated per candidate with metadata-only diagnostics; independent valid snapshots continue. Regression source covers all three rejection cases. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
