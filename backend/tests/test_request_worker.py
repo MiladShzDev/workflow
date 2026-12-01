@@ -546,12 +546,14 @@ class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedA
             operation_id,
             feedback_digest,
             admission,
+            terminalize_on_rejection=False,
         ):
             original_admission(
                 admitted_request_id,
                 operation_id=operation_id,
                 feedback_digest=feedback_digest,
                 admission=admission,
+                terminalize_on_rejection=terminalize_on_rejection,
             )
             raise RuntimeError("post-registration outcome is uncertain")
 
