@@ -1,7 +1,7 @@
 import base64
 import tempfile
 import unittest
-from asyncio import run
+import asyncio
 from pathlib import Path
 from unittest.mock import patch
 
@@ -364,7 +364,7 @@ class ProviderOutputIngressTests(unittest.TestCase):
                 return_value={"attempted": True, "asset_ids": [asset_id]},
             ),
         ):
-            result = run(
+            result = asyncio.run(
                 ProviderBridge().respond(
                     "chatgpt",
                     "Create an image of a red fox.",
@@ -406,7 +406,7 @@ class ProviderOutputIngressTests(unittest.TestCase):
                 return_value={"attempted": False, "asset_ids": []},
             ),
         ):
-            result = run(
+            result = asyncio.run(
                 ProviderBridge().respond(
                     "chatgpt",
                     "Create an image of a red fox.",
