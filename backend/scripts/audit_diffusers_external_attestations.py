@@ -18,14 +18,24 @@ from datetime import UTC, datetime
 from pathlib import Path
 from zipfile import BadZipFile, ZipFile
 
-from scripts.verify_diffusers_pypi_provenance import (
-    ProvenanceAuditError,
-    _inventory,
-    _pypi_digest_matches,
-    _read_json,
-    _validate_archive,
-    _wheel_digest,
-)
+if __package__:
+    from scripts.verify_diffusers_pypi_provenance import (
+        ProvenanceAuditError,
+        _inventory,
+        _pypi_digest_matches,
+        _read_json,
+        _validate_archive,
+        _wheel_digest,
+    )
+else:
+    from verify_diffusers_pypi_provenance import (
+        ProvenanceAuditError,
+        _inventory,
+        _pypi_digest_matches,
+        _read_json,
+        _validate_archive,
+        _wheel_digest,
+    )
 
 P0 = (
     ("torch", "2.15.0"),
