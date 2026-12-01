@@ -1364,6 +1364,115 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         admission.assert_not_called()
         self.assertEqual(manager.get(request_id)["status"], "queued")
 
+    def test_feedback_claim_transition_rejects_untrusted_identity_values_without_comparison(self):
+        class EqualityBomb:
+            compared = False
+
+            def __eq__(self, other):
+                self.compared = True
+                raise RuntimeError("custom equality executed")
+
+            def __ne__(self, other):
+                self.compared = True
+                raise RuntimeError("custom inequality executed")
+
+        request_id = "request-feedback-claim-exact-identity"
+        operation_id = "a" * 32
+        fields = (
+            "request_id",
+            "computer_use_operation_id",
+            "computer_use_feedback_operation_id",
+        )
+        for field in fields:
+            with self.subTest(field=field):
+                manager = RequestStateManager()
+                manager.create(
+                    request_id,
+                    "provider-a",
+                    "Open Calculator",
+                    computer_use_enabled=True,
+                    conversation_id="conversation-a",
+                    computer_use_provider_id="provider-a",
+                    computer_use_model_id="model-a",
+                    computer_use_provider_fingerprint="f" * 64,
+                )
+                self.assertTrue(manager.update_status(request_id, "queued"))
+                self.assertTrue(manager.update_status(request_id, "running"))
+                self.assertTrue(manager.update_status(request_id, "awaiting_computer_use"))
+                self.assertTrue(manager.bind_computer_use_operation(
+                    request_id,
+                    operation_id,
+                    provider_id="provider-a",
+                    model_id="model-a",
+                ))
+                bomb = EqualityBomb()
+                with manager._computer_use_admission_lock:
+                    manager.requests[request_id][field] = bomb
+
+                self.assertFalse(manager.release_operation_scope_and_prepare_computer_use_feedback(
+                    request_id,
+                    operation_id=operation_id,
+                    feedback_digest="d" * 64,
+                ))
+                self.assertFalse(bomb.compared)
+
+    def test_feedback_dispatch_admission_rejects_untrusted_claim_values_without_comparison(self):
+        class EqualityBomb:
+            compared = False
+
+            def __eq__(self, other):
+                self.compared = True
+                raise RuntimeError("custom equality executed")
+
+            def __ne__(self, other):
+                self.compared = True
+                raise RuntimeError("custom inequality executed")
+
+        request_id = "request-feedback-dispatch-exact-identity"
+        operation_id = "b" * 32
+        feedback_digest = "e" * 64
+        fields = (
+            "request_id",
+            "computer_use_feedback_operation_id",
+            "computer_use_feedback_digest",
+        )
+        for field in fields:
+            with self.subTest(field=field):
+                manager = RequestStateManager()
+                manager.create(
+                    request_id,
+                    "provider-a",
+                    "Open Calculator",
+                    computer_use_enabled=True,
+                    conversation_id="conversation-a",
+                    computer_use_provider_id="provider-a",
+                    computer_use_model_id="model-a",
+                    computer_use_provider_fingerprint="f" * 64,
+                )
+                self.assertTrue(manager.update_status(request_id, "queued"))
+                self.assertTrue(manager.update_status(request_id, "running"))
+                self.assertTrue(manager.update_status(request_id, "awaiting_computer_use"))
+                self.assertTrue(manager.prepare_computer_use_feedback(
+                    request_id,
+                    operation_id=operation_id,
+                    feedback_digest=feedback_digest,
+                ))
+                bomb = EqualityBomb()
+                with manager._computer_use_admission_lock:
+                    manager.requests[request_id][field] = bomb
+                admission = Mock(return_value="task-registered")
+
+                result = manager.run_computer_use_feedback_dispatch_admission(
+                    request_id,
+                    operation_id=operation_id,
+                    feedback_digest=feedback_digest,
+                    admission=admission,
+                )
+
+                self.assertIsNone(result)
+                self.assertFalse(bomb.compared)
+                admission.assert_not_called()
+
     def test_list_requests_returns_isolated_state_copies(self):
         with tempfile.TemporaryDirectory() as directory:
             manager = RequestStateManager(RequestStore(directory))
