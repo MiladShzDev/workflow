@@ -1,3 +1,11 @@
+### CU-E clarification — bind refused-dispatch cleanup to the exact feedback digest (2026-12-01)
+
+When RequestWorker reports a known pre-registration refusal, TaskRunner MAY clear the queued feedback claim only when both the exact Operation ID and the exact feedback_digest submitted to that Worker still match the durable Request claim. RequestStateManager MUST validate the lowercase 64-character SHA-256 digest and compare it under the admission/cancellation lock. A stale refusal with the same Operation ID but a different digest MUST leave the current claim untouched. This does not authorize replay after an ambiguous Worker-registration outcome; the existing at-most-once rule remains authoritative.
+
+Regression source: `backend/tests/test_request_state_persistence.py`. Tests/static validation NOT RUN by explicit user instruction.
+
+---
+
 ### CU-E clarification — sanitize Worker task-registration failure details (2026-12-01)
 
 If RequestWorker cannot create/register the local continuation task before crossing the queue-acceptance boundary, it MUST fail the Request with a stable generic reason and MUST NOT persist the exception message or traceback in the Request response. Diagnostics MUST contain only Request ID and exception type. This sanitization applies to the pre-queued CU-E feedback path; ordinary Request submission semantics are unchanged. If task registration may already have succeeded, the existing uncertain-outcome rule still applies: preserve the durable feedback claim and do not report a definite refusal.
