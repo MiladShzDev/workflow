@@ -99,14 +99,14 @@ class ProviderOutputContractTests(unittest.TestCase):
     def test_csv_contract_accepts_rectangular_csv_and_strips_bom_and_fence(self):
         contract = ProviderOutputContract(format="csv")
         self.assertEqual(
-            contract.normalize_and_validate("\\ufeff\u0060\u0060\u0060csv\\nname,score\\nAda,10\\n\u0060\u0060\u0060"),
-            "name,score\\nAda,10",
+            contract.normalize_and_validate("\ufeff\u0060\u0060\u0060csv\nname,score\nAda,10\n\u0060\u0060\u0060"),
+            "name,score\nAda,10",
         )
 
     def test_csv_contract_rejects_ragged_rows_and_malformed_quotes(self):
         contract = ProviderOutputContract(format="csv")
-        self.assertIsNone(contract.normalize_and_validate("name,score\\nAda"))
-        self.assertIsNone(contract.normalize_and_validate('name,score\\n"Ada,10'))
+        self.assertIsNone(contract.normalize_and_validate("name,score\nAda"))
+        self.assertIsNone(contract.normalize_and_validate('name,score\n"Ada,10'))
 
     def test_xml_contract_accepts_well_formed_document(self):
         contract = ProviderOutputContract(format="xml")
@@ -178,7 +178,7 @@ class ProviderOutputContractTests(unittest.TestCase):
         self.assertIn("OUTPUT_FORMAT: JSON", provider.last_prompt)
 
     def test_response_bridge_returns_valid_csv_artifact(self):
-        provider = _Provider("name,score\\nAda,10")
+        provider = _Provider("name,score\nAda,10")
         init_registry(_Manager(provider))
         result = asyncio.run(
             ProviderBridge().respond(
@@ -188,7 +188,7 @@ class ProviderOutputContractTests(unittest.TestCase):
             )
         )
         self.assertTrue(result["success"])
-        self.assertEqual(result["result"], "name,score\\nAda,10")
+        self.assertEqual(result["result"], "name,score\nAda,10")
         self.assertIn("OUTPUT_FORMAT: CSV", provider.last_prompt)
 
     def test_response_bridge_rejects_invalid_xml_artifact(self):
