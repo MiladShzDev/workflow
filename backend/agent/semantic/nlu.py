@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import re
 import unicodedata
 from dataclasses import dataclass
@@ -68,6 +69,60 @@ class NaturalLanguageIntentResolver:
             phase25_kind=Phase25IntentKind.AMBIGUOUS,
             evidence=("local_response_only_fallback",),
         )
+
+    @staticmethod
+    def _semantic_payload_diagnostic(payload: Any) -> dict[str, Any]:
+        """Return bounded semantic-envelope diagnostics without exposing response content."""
+        diagnostic: dict[str, Any] = {"payload_type": type(payload).__name__}
+        if not isinstance(payload, dict):
+            if isinstance(payload, str):
+                try:
+                    parsed = json.loads(payload)
+                except (TypeError, ValueError):
+                    diagnostic["failure"] = "provider_response_not_valid_json"
+                    diagnostic["response_length"] = len(payload)
+                else:
+                    diagnostic["failure"] = "semantic_graph_validation_failed"
+                    diagnostic["parsed_type"] = type(parsed).__name__
+            else:
+                diagnostic["failure"] = "provider_payload_not_mapping"
+            return diagnostic
+
+        diagnostic["keys"] = sorted(str(key) for key in payload)
+        if "response" not in payload:
+            diagnostic["failure"] = "provider_response_envelope_missing"
+            return diagnostic
+        if payload.get("success") is not True:
+            diagnostic["failure"] = "provider_response_unsuccessful"
+            return diagnostic
+
+        response = payload["response"]
+        if isinstance(response, str):
+            diagnostic["response_type"] = "str"
+            diagnostic["response_length"] = len(response)
+            try:
+                response = json.loads(response)
+            except (TypeError, ValueError):
+                diagnostic["failure"] = "provider_response_not_valid_json"
+                return diagnostic
+        if not isinstance(response, dict):
+            diagnostic["failure"] = "provider_response_unsupported_type"
+            diagnostic["response_type"] = type(response).__name__
+            return diagnostic
+
+        intent_class = response.get("intent_class", response.get("intent_kind"))
+        if isinstance(intent_class, str):
+            diagnostic["intent_class"] = intent_class
+        elif intent_class is not None:
+            diagnostic["intent_class"] = type(intent_class).__name__
+        if intent_class is not None and (
+            not isinstance(intent_class, str)
+            or intent_class.strip().upper() not in Phase25IntentKind.ALL
+        ):
+            diagnostic["failure"] = "intent_class_invalid"
+        else:
+            diagnostic["failure"] = "semantic_graph_validation_failed"
+        return diagnostic
 
     def resolve(self, text: str) -> NaturalLanguageIntent | None:
         """Legacy deterministic API retained for direct unit-level callers."""
