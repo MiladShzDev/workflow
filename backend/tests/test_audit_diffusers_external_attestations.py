@@ -222,7 +222,7 @@ class DiffusersExternalAttestationAuditTests(unittest.TestCase):
                     )
                 digest = next(
                     row["sha256"] for row in rows
-                    if row["filename"] in str(args[-1])
+                    if row["filename"] in str(args[3])
                 )
                 repository = args[args.index("--repo") + 1]
                 return SimpleNamespace(
