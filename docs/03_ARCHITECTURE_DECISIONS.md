@@ -6,6 +6,22 @@ Source: 1c6a8e5655726a5b57441767bb5d4212c67b8f77; regression: 4b74ef459a9811b920
 
 ---
 
+## ADR-080 amendment — exact-digest binding for refused feedback dispatch cleanup (2026-12-01)
+
+**Decision:** A known pre-registration Worker refusal may clear a queued feedback claim only when the Request still contains the exact Operation ID and feedback digest that were submitted. The comparison and clear transition remain under the Request admission/cancellation lock.
+
+**Context:** The previous cleanup API matched only the Operation ID. A stale refusal for an earlier feedback projection could therefore clear a newer claim for the same Operation if its digest had changed.
+
+**Rationale:** The durable at-most-once claim is the tuple of Operation identity and feedback projection digest. Refusal cleanup must be fenced by the same tuple rather than a partial identifier.
+
+**Consequences:** RequestStateManager rejects malformed digests and refuses cleanup on any digest mismatch. TaskRunner supplies the digest from the validated feedback projection. Ambiguous outcomes after Worker task registration continue to preserve the claim and are never cleared by this path.
+
+**Status:** Source and regression code committed; validation NOT RUN by explicit user request. CU-E remains PARTIAL.
+
+Regression source: `backend/tests/test_request_state_persistence.py`.
+
+---
+
 ## ADR-080 amendment — classify running feedback claims interrupted by restart (2026-12-01)
 
 **Decision:** A structurally valid durable CU-E feedback claim MUST receive the specialized `computer_use_feedback_dispatch_interrupted` restart failure reason when the parent Request is either `queued` or `running`. The Operation ID and digest MUST remain preserved and the continuation MUST NOT be replayed.
