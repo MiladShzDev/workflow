@@ -810,3 +810,9 @@ Hardened shared Request/Session binding to reject mapping subclasses and type-ch
 Source commit: cca24399e93ded3a0425716a2a0d51cefce36b62.
 Regression commit: 20793cae1a0f61c94a6cab95d616b16f3d5933e2.
 Tests, Ruff, formatting, compileall and static checks NOT RUN by explicit user instruction. No PASS is claimed; CU-E remains PARTIAL.
+
+## 2026-12-01 — Diffusers Batch 3 Seatbelt target-host diagnostic gate (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Added opt-in bounded subprocess stderr diagnostics and a macOS-only regression that exercises both the host Python venv bootstrap and the copied staging interpreter under the production no-network Seatbelt profile. Next acceptance evidence must come from the developer's local macOS run of this regression. Batch 3 remains PARTIAL/BLOCKED until it passes and the separate human wheel security/publisher review, real installation, Registry activation and MPS inference gates are addressed.
+
+Source: `5aeac291be7db54ed54708d8e9b259825ab1d252`. Tests: `5cb8833ffd7da3b4f18b1aed8ef0cec0ce3cd5b1`, `aea465f5f4f2b4f46aff43330dc3fddcb90c10dc`, `7015abe5bd91a527e613a8ea5e034f8a25f22911`, `3d461a7029f9dcaf252270a71d7dda4fcdce1cb5`.
