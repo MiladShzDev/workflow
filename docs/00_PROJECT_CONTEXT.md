@@ -1,3 +1,8 @@
+## 2026-12-01 — Diffusers P0 external-attestation verifier diagnostic fixes
+
+The P0 verifier now classifies GitHub attestation-by-digest HTTP 404 as `external_attestation_not_found` and uses only `--signer-workflow` for Safetensors because the GitHub CLI signer selectors are mutually exclusive. Regression source is committed. Developer's prior real-wheelhouse report showed no matching attestation for the queried Torch/Accelerate wheel digests and a CLI argument conflict for Safetensors. The corrected verifier has not yet been rerun against the real wheelhouse; local tests and static validation are pending. No publisher identity, signing or installability promotion is made. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md` and `docs/history/VALIDATION_LOG.md`.
+---
+
 ## 2026-12-01 — ADR-080 CU-E atomic feedback terminalization (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Deadline/session-expiry and iteration-budget exhaustion now use one RequestStateManager admission-lock transition. The exact Session revision/lifecycle is re-read under that lock, then the failed Request response and Operation-scope release are persisted in one Request-store save. Regression source covers atomic scope release and stale Session-guard rejection. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
