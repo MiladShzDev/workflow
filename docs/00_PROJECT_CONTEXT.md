@@ -976,4 +976,4 @@ Source: `070a1e1c564a7b9aef3e1bb7285c8e56c0c71ca3`; regression: `2cce58020086d7a
 
 The central feedback-resume entry rejects custom Request and Session mapping subclasses before downstream proof reads. The final Worker Session guard independently rejects custom Session snapshots, and resource-budget metadata is checked as an exact built-in dictionary before comparison. Regression source committed. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
 
-Source: `581907f7b26f6380aeb5eead0e77a95ba5e1deef`; regression: `466296c85d382005837bc7ae7619732647bdf456`.
+Source commits: `581907f7b26f6380aeb5eead0e77a95ba5e1deef`, `5ee2221c4b7e4354fe03a2cc593b9e4593e100ca`; regression: `466296c85d382005837bc7ae7619732647bdf456`.
