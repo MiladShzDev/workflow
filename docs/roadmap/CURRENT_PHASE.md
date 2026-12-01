@@ -595,3 +595,8 @@ TaskRunner no longer logs Session-admission exception text/tracebacks and no lon
 ## 2026-12-01 — ADR-080 CU-E recover interrupted Task-level Session admission (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 RequestStateManager now recognizes a `created` Request as an interrupted Task-level Computer Use admission only when the persisted conversation/provider/model/fingerprint binding is complete. It revalidates the live state under the admission lock, fails the Request with `computer_use_session_admission_interrupted`, and invokes the existing terminal reconciliation callback. Ordinary and local-chat created Requests remain unchanged. Two regression cases were added. No tests or static validation were run; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E isolate malformed startup recovery candidates (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+RequestStateManager.recover_interrupted_requests now deep-copies each Request independently, skips invalid/non-dictionary/mismatched/unreadable records with metadata-only diagnostics, and continues processing independent candidates. It revalidates the exact live Request ID and status under the admission lock before terminalization. One regression case covers an uncopyable candidate and a non-dictionary candidate preceding a valid interrupted Task-level Request. No tests or static validation were run; CU-E remains PARTIAL.
