@@ -27,6 +27,8 @@ class CapabilityProfileService:
         self._lock = RLock()
 
     def initialize(self, definition: ProviderDefinition) -> CapabilityProfile:
+        if definition.id in PROVIDER_CAPABILITIES:
+            return self.profile_for(definition.id)
         with self._lock:
             self._registry.ensure_provider(definition.id)
             if definition.enabled:
@@ -38,6 +40,8 @@ class CapabilityProfileService:
             return self._registry.profile_for(definition.id)
 
     def refresh_metadata(self, definition: ProviderDefinition) -> CapabilityProfile:
+        if definition.id in PROVIDER_CAPABILITIES:
+            return self.profile_for(definition.id)
         with self._lock:
             self._registry.ensure_provider(definition.id)
             self._registry.sync_metadata(
