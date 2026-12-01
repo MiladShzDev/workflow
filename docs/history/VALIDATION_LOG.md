@@ -17,11 +17,11 @@
 - Removed ExistingProviderLanguageInterpreter and the Provider-backed NaturalLanguageIntentResolver payload canonicalizer. Generic natural-language requests bypass cloud semantic admission; only explicit mission:/project: prefixes enter the local project compatibility boundary.
 - ExecutionEngine routes locally non-executable requests to ProviderBridge.respond. respond has no chat/question/project classification parameter and uses the ordinary execution transport.
 - ProviderBridge shares one output-only prompt builder between ordinary execution and response-only generation. The original user request is preserved inside USER_REQUEST delimiters. The contract requests only the deliverable in its required format: code, JSON, translation, document/artifact or media, without unsolicited explanation.
-- Regression source updated/added: Provider bridge output contract, semantic prompt isolation, local-only NLU, response-only execution routing, generic request pass-through, provider lifecycle defaults, fixed cloud profiles, alias normalization and code-owned profile immutability.
+- Regression source updated/added: Provider bridge output contract, semantic prompt isolation (including image-only output and shared-template checks), local-only NLU, response-only execution routing, generic request pass-through, provider lifecycle defaults, fixed cloud profiles, alias normalization and code-owned profile immutability.
 - Important limitation: the generic WebView response bridge remains text-oriented. The prompt can request an image-only result, but binary image/media extraction, transfer, persistence and rendering are not implemented by this batch.
 - Validation commands: NOT RUN. No pytest/unittest, Ruff, formatter, compileall, static/type checks, Flutter tests, Provider/network requests or live macOS WebView/media E2E were executed in this environment.
 - Result: SOURCE + REGRESSION COMMITTED / NOT VALIDATED. No PASS is claimed.
-- Main commit: b52227ae3ad68706dc20ae9447496157e8133ee7.
+- Main commit: 6ea29b881b61604fd934675207a38b1807117e7e.
 
 
 ---
