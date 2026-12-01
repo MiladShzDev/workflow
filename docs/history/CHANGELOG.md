@@ -1,3 +1,16 @@
+## 2026-12-01 — ADR-080 CU-E live startup recovery snapshot isolation
+
+- Added per-candidate exception isolation around the live Request deep copy used before persisting an interrupted-recovery failure.
+- Added equivalent isolation to durable Computer Use completion recovery; unreadable state is preserved and is not downgraded to an interrupted failure.
+- Independent startup recovery candidates continue after either live-copy failure.
+- Added two regression cases covering both live snapshot boundaries and metadata-only diagnostics.
+- Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: `5a6e4569228c433d194b9699019bc4b4e2a5aa2b`.
+Regression commit: `01d827292599ef16cbc377544418055fe9b094eb`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E startup terminal reconciliation isolation
 
 - Revalidated exact live Request ID against its store key during startup terminal reconciliation.
