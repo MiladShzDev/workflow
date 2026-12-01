@@ -1,5 +1,21 @@
 
 
+## ADR-080 amendment — exact built-in identity at feedback-claim and Worker admission boundaries (2026-12-01)
+
+**Decision:** The atomic feedback-claim transition and the second Worker dispatch-admission fence MUST require exact built-in strings for Request ID, Operation ID and feedback digest before any equality comparison. Stored Request identity and stored claim fields must be type-checked before comparison; optional Operation-scope identifiers may be `None` or exact built-in strings only. The pre-queued Worker API rejects string subclasses before task lookup or registration.
+
+**Context:** Startup enumeration and terminal cleanup already had exact-string identity fences, but the durable feedback-claim write and Worker admission still relied on direct comparisons after only `isinstance(..., str)` or no explicit type check for stored fields. A corrupted mapping could therefore supply a string subclass or arbitrary object with custom equality behavior at the last durable dispatch boundaries.
+
+**Rationale:** The exact-identity rule must hold continuously from Request snapshots through durable claim commit and Worker task registration. A prior proof does not make a newly read stored field trustworthy.
+
+**Consequences:** Malformed identity/claim values fail closed before Request mutation, admission callback execution or task registration. Valid claims retain the existing atomic Request-store commit, cancellation lock and at-most-once uncertainty semantics. No exactly-once Provider guarantee is introduced.
+
+**Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commits: `6c7e1f7cffc68df47dcf2a8b4549293ebba69c93`, `99a662132bbeea31341d0b96ddf72132887f1706`.
+Regression commits: `4558a86a290c839b7099dd45dc316a11cd81a8eb`, `84b47a63962b1026076d250fd2748afb4cd2c455`.
+
+
 ## ADR-080 amendment — exact built-in identity at terminal cleanup boundaries (2026-12-01)
 
 **Decision:** `RequestStateManager.reconcile_terminal_requests` and `retry_terminal_cleanup` MUST type-check the live embedded Request ID as an exact built-in `str` before equality with the Request-store key. The in-process pending cleanup key MUST also be validated as an exact built-in string with the existing bounded Request-ID constraints before dictionary/set operations that depend on it. Invalid live identities are rejected without invoking custom equality; unreadable retry candidates remain pending and independent candidates continue.
