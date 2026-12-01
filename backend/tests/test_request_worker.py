@@ -457,6 +457,31 @@ class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedA
         self.assertEqual(state["computer_use_feedback_digest"], feedback_digest)
         worker.process.assert_not_awaited()
 
+    async def test_prequeued_feedback_session_guard_exception_fails_closed(self):
+        manager = RequestStateManager()
+        request_id = "worker-feedback-session-guard-error"
+        operation_id, feedback_digest = self._prepare_computer_use_feedback_claim(
+            manager, request_id,
+        )
+        worker = RequestWorker(ControlledEngine())
+        worker.process = AsyncMock(return_value={"success": True, "status": "completed"})
+
+        def fail_guard(_state):
+            raise OSError("session store unavailable")
+
+        submitted = await worker.submit(
+            request_id, "default", "text-generation", "continuation", manager,
+            already_queued=True,
+            computer_use_feedback_operation_id=operation_id,
+            computer_use_feedback_digest=feedback_digest,
+            computer_use_feedback_session_guard=fail_guard,
+        )
+
+        self.assertFalse(submitted)
+        self.assertFalse(worker.is_running(request_id))
+        self.assertEqual(manager.get(request_id)["status"], "queued")
+        worker.process.assert_not_awaited()
+
     async def test_prequeued_feedback_task_is_registered_before_cancellation_can_win(self):
         manager = RequestStateManager()
         request_id = "worker-feedback-claim-cancel-race"
