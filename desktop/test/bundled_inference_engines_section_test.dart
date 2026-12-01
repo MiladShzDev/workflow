@@ -183,7 +183,6 @@ void main() {
     await pumpCatalog(
       tester,
       buildSubject(
-        standaloneReviewRuntimeIds: const {'diffusers'},
         onInstallRuntime: (runtimeId) => selectedRuntimeId = runtimeId,
       ),
     );
@@ -300,12 +299,13 @@ void main() {
     expect(selectedRuntimeId, 'mlx-lm');
   });
 
-  testWidgets('routes Diffusers Install to its standalone signed package review',
+  testWidgets('routes Diffusers Install to its standalone PyPI package review',
       (tester) async {
     String? selectedRuntimeId;
     await pumpCatalog(
       tester,
       buildSubject(
+        standaloneReviewRuntimeIds: const {'diffusers'},
         onInstallRuntime: (runtimeId) => selectedRuntimeId = runtimeId,
       ),
     );
