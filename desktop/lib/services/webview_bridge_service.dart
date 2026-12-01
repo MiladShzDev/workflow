@@ -19,9 +19,6 @@ class WebViewBridgeService {
   // Bounded tombstones close the race where cancellation arrives before
   // /send activates the request. Request IDs are unique per outer request.
   static final Set<String> _pendingCancellationRequests = {};
-  // A semantic-admission turn is internal routing metadata, not user-facing context.
-  static final Set<String> _chatGPTNeedsFreshConversationRequests = {};
-
   static const Duration javascriptTimeout = Duration(seconds: 10);
   static const Duration responseTimeout = Duration(seconds: 60);
   static const Duration responsePollInterval = Duration(milliseconds: 250);
@@ -447,122 +444,6 @@ class WebViewBridgeService {
     };
   }
 
-  static Future<bool> _startFreshChatGPTConversation(
-    WebViewController controller,
-  ) async {
-    try {
-      // Clicking New Chat is not proof that ChatGPT left the previous
-      // conversation. Verify the active conversation and visible turns.
-      final result = await controller.runJavaScriptReturningResult(r''' 
-(() => {
-  const conversationId = () => {
-    const parts = location.pathname.split('/c/');
-    return parts.length > 1 ? parts[1].split('/')[0] || null : null;
-  };
-  const messageCount = () => document.querySelectorAll(
-    'main [data-message-author-role="user"], main [data-message-author-role="assistant"]'
-  ).length;
-  const before = {
-    conversation_id: conversationId(),
-    message_count: messageCount()
-  };
-  const selectors = [
-    'button[data-testid="create-new-chat-button"]',
-    'a[data-testid="create-new-chat-button"]',
-    'button[aria-label="New chat"]',
-    'button[aria-label*="New chat" i]',
-    'a[aria-label="New chat"]',
-    'a[aria-label*="New chat" i]'
-  ];
-  for (const selector of selectors) {
-    const target = Array.from(document.querySelectorAll(selector)).find((el) => {
-      const rect = el.getBoundingClientRect();
-      const style = getComputedStyle(el);
-      return rect.width > 0 && rect.height > 0 &&
-        style.visibility !== 'hidden' && style.display !== 'none' &&
-        el.getAttribute('aria-disabled') !== 'true';
-    });
-    if (target) {
-      target.click();
-      return JSON.stringify({...before, clicked: true, selector});
-    }
-  }
-  return JSON.stringify({...before, clicked: false});
-})();
-''');
-      final before = _decodeJavaScriptResult(result);
-      if (before is! Map || before['clicked'] != true) {
-        debugPrint('BRIDGE FRESH_CHAT_RESET_NOT_CONFIRMED reason=new_chat_control_missing');
-        return false;
-      }
-
-      Map? after;
-      for (var attempt = 0; attempt < 5; attempt++) {
-        await Future<void>.delayed(const Duration(milliseconds: 300));
-        final state = await controller.runJavaScriptReturningResult(r''' 
-(() => {
-  const parts = location.pathname.split('/c/');
-  const conversationId = parts.length > 1 ? parts[1].split('/')[0] || null : null;
-  return JSON.stringify({
-    conversation_id: conversationId,
-    message_count: document.querySelectorAll(
-      'main [data-message-author-role="user"], main [data-message-author-role="assistant"]'
-    ).length,
-    composer: Boolean(document.querySelector('#prompt-textarea, [data-testid="prompt-textarea"], [contenteditable="true"][role="textbox"]'))
-  });
-})();
-''');
-        final decodedState = _decodeJavaScriptResult(state);
-        if (decodedState is Map) {
-          final current = decodedState;
-          after = current;
-          if (shouldAcceptChatGPTFreshConversationReset(
-            previousConversationId: before['conversation_id'] as String?,
-            currentConversationId: current['conversation_id'] as String?,
-            previousMessageCount: (before['message_count'] as num?)?.toInt() ?? 0,
-            currentMessageCount: (current['message_count'] as num?)?.toInt() ?? 0,
-            composerVisible: current['composer'] == true,
-          )) {
-            debugPrint(
-              'BRIDGE FRESH_CHAT_RESET_CONFIRMED '
-              'conversation_changed=${before['conversation_id'] != current['conversation_id']} '
-              'messages_before=${before['message_count']} '
-              'messages_after=${current['message_count']} attempt=${attempt + 1}',
-            );
-            return true;
-          }
-        }
-      }
-      debugPrint(
-        'BRIDGE FRESH_CHAT_RESET_NOT_CONFIRMED '
-        'conversation_changed=${before['conversation_id'] != after?['conversation_id']} '
-        'messages_before=${before['message_count']} '
-        'messages_after=${after?['message_count']} '
-        'composer_visible=${after?['composer'] == true}',
-      );
-      return false;
-    } catch (error) {
-      debugPrint('BRIDGE FRESH_CHAT_RESET_ERROR type=${error.runtimeType}');
-      return false;
-    }
-  }
-
-  @visibleForTesting
-  static bool shouldAcceptChatGPTFreshConversationReset({
-    required String? previousConversationId,
-    required String? currentConversationId,
-    required int previousMessageCount,
-    required int currentMessageCount,
-    required bool composerVisible,
-  }) {
-    if (!composerVisible || currentMessageCount != 0) return false;
-    if (previousConversationId != null && previousConversationId.isNotEmpty) {
-      return currentConversationId != previousConversationId;
-    }
-    if (previousMessageCount > 0) return currentMessageCount < previousMessageCount;
-    return true;
-  }
-
   static Future<Map<String, dynamic>> send(
     String provider,
     String prompt,
@@ -573,7 +454,7 @@ class WebViewBridgeService {
       return _failure(provider, requestId, 'invalid_request_identity');
     }
 
-    if (!isSupportedInteractionKind(interactionKind)) {
+    if (!isSupportedInteractionKindForProvider(provider, interactionKind)) {
       debugPrint(
         'SEND FAILED: unsupported interaction kind '
         'provider=$provider kind=$interactionKind',
@@ -617,47 +498,13 @@ class WebViewBridgeService {
 
     debugPrint('BRIDGE_LIFECYCLE request=$requestId provider=$provider state=sending sequence=${sendingEvent?.sequence}');
     try {
-      if (shouldStartFreshChatGPTConversationBeforeSemanticAdmission(
-      provider,
-      interactionKind,
-    )) {
-      // Stage A must not inherit prior user conversation state, custom GPT
-      // mode, or a previous artifact/code response. Stage B is separately
-      // reset below so the internal semantic envelope is not user-visible.
-      final reset = await _startFreshChatGPTConversation(controller);
-      if (!reset) {
-        debugPrint(
-          'BRIDGE FRESH_CHAT_REQUIRED provider=$provider request=$requestId '
-          'stage=semantic_admission',
-        );
-        return fail('fresh_conversation_unavailable');
-      }
-      _chatGPTNeedsFreshConversationRequests.add('$provider:$requestId');
+      // Generic cloud requests and explicit Project planning each use one
+      // Provider turn. There is no Desktop-side semantic-admission stage or
+      // fresh-conversation reset between classifier and answer.
       debugPrint(
-        'BRIDGE FRESH_CHAT_RESET provider=$provider request=$requestId '
-        'stage=semantic_admission',
+        'BRIDGE REQUEST SUBMIT provider=$provider request=$requestId '
+        'kind=$interactionKind prompt_chars=${prompt.length}',
       );
-    }
-    // Correlate the request at the WebView boundary without logging user text.
-    debugPrint(
-      'BRIDGE REQUEST SUBMIT provider=$provider request=$requestId '
-      'kind=$interactionKind prompt_chars=${prompt.length}',
-    );
-
-      // Do not let the internal classification turn contaminate any second-stage
-      // interaction (response-only, task semantic resolution, or project planning).
-      if (shouldStartFreshChatGPTConversationAfterClassification(
-        provider,
-        interactionKind,
-        _chatGPTNeedsFreshConversationRequests.contains('$provider:$requestId'),
-      )) {
-        final reset = await _startFreshChatGPTConversation(controller);
-        if (!reset) {
-          debugPrint('BRIDGE FRESH_CHAT_REQUIRED provider=$provider request=$requestId');
-          return fail('fresh_conversation_unavailable');
-        }
-        _chatGPTNeedsFreshConversationRequests.remove('$provider:$requestId');
-      }
 
       // Snapshot acquisition belongs to the request lifecycle. Keep it inside
       // try/finally so a WebView/JavaScript failure cannot leak active state.
@@ -2166,10 +2013,35 @@ class WebViewBridgeService {
     return _looksLikeInternalPromptEcho(response);
   }
 
+  @visibleForTesting
+  static bool isCloudWebViewProvider(String provider) => const {
+        'chatgpt',
+        'chatgpt_web',
+        'claude',
+        'claude_web',
+        'gemini',
+        'gemini_web',
+        'copilot',
+        'copilot_web',
+        'perplexity',
+        'perplexity_web',
+      }.contains(provider);
+
+  @visibleForTesting
+  static bool isSupportedInteractionKindForProvider(
+    String provider,
+    String interactionKind,
+  ) {
+    // CPC-001 applies only to the five bundled cloud WebView integrations.
+    // Other bridge consumers retain their pre-existing interaction contract.
+    if (isCloudWebViewProvider(provider)) {
+      return const {'planning', 'execution'}.contains(interactionKind);
+    }
+    return isSupportedInteractionKind(interactionKind);
+  }
+
   static bool isSupportedInteractionKind(String interactionKind) {
-    // Keep provider transport modes explicit. An unknown mode must never fall
-    // through to generic response handling and accidentally acquire execution
-    // semantics in a future caller.
+    // Preserve the legacy mode vocabulary for non-CPC bridge consumers.
     return const {
       'semantic_admission',
       'planning',
@@ -4595,25 +4467,6 @@ JSON.stringify({
   @visibleForTesting
   static String? extractChatGPTJsonFromText(String bodyText) {
     return _extractChatGPTJsonFromBodyText(bodyText);
-  }
-
-  @visibleForTesting
-  static bool shouldStartFreshChatGPTConversationAfterClassification(
-    String provider,
-    String interactionKind,
-    bool classificationConversationPendingReset,
-  ) {
-    return provider == 'chatgpt' &&
-        interactionKind != 'semantic_admission' &&
-        classificationConversationPendingReset;
-  }
-
-  @visibleForTesting
-  static bool shouldStartFreshChatGPTConversationBeforeSemanticAdmission(
-    String provider,
-    String interactionKind,
-  ) {
-    return provider == 'chatgpt' && interactionKind == 'semantic_admission';
   }
 
   @visibleForTesting
