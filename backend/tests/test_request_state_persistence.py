@@ -470,6 +470,29 @@ class RequestStatePersistenceTests(unittest.TestCase):
             ))
             self.assertNotIn("computer_use_feedback_operation_id", manager.get("request-feedback"))
 
+    def test_feedback_claim_cleanup_rejects_invalid_identity_before_store_access(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            with patch.object(manager.store, "save", wraps=manager.store.save) as save:
+                for invalid_request_id in (None, "", "   ", []):
+                    with self.subTest(request_id=invalid_request_id):
+                        self.assertFalse(manager.clear_computer_use_feedback_preparation(
+                            invalid_request_id,
+                            operation_id="a" * 32,
+                            feedback_digest="d" * 64,
+                        ))
+
+                for invalid_operation_id in ("", "A" * 32, "a" * 31, "g" * 32, None):
+                    with self.subTest(operation_id=invalid_operation_id):
+                        self.assertFalse(manager.clear_computer_use_feedback_preparation(
+                            "request-feedback",
+                            operation_id=invalid_operation_id,
+                            feedback_digest="d" * 64,
+                        ))
+
+                save.assert_not_called()
+            self.assertEqual(manager.snapshot_requests(), [])
+
     def test_computer_use_feedback_claim_rejects_mismatched_operation(self):
         with tempfile.TemporaryDirectory() as directory:
             manager = RequestStateManager(RequestStore(directory))
