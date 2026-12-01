@@ -554,3 +554,11 @@ Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS i
 Source commit: `92c554fe441f3fb39852f76286739256f5f22f3e`.
 Regression commit: `dc6a0b547f8c015d0127eaa35fc32df73c37d197`.
 Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS is claimed.
+
+## 2026-12-01 — ADR-080 CU-E isolate Request/Session binding and lifecycle snapshot failures (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The central feedback-resume path now guards all Request/Session binding, deadline and idle-lifecycle field reads. An ordinary accessor exception returns `feedback_binding_or_lifecycle_unavailable` with metadata-only diagnostics and exits before event-ledger inspection or any claim/terminalization/Worker/Provider work. Existing invalid-value and readable-mismatch statuses are preserved.
+
+Source commit: `049b558e021025cf6bc488f0efbfdcdaf96ec6db`.
+Regression commit: `b98b5f9ef54705a2771b41a857f7b993520c323f`.
+Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS is claimed.
