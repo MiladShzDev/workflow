@@ -26,6 +26,27 @@ class ConversationTerminalPersistenceTests(unittest.TestCase):
     def test_supports_legacy_response_envelope(self):
         self.assertEqual(_terminal_response_text({"response": {"content": "Legacy answer"}}), "Legacy answer")
 
+    def test_extracts_provider_image_asset_marker_from_nested_response(self):
+        asset_id = "ast_" + "A" * 32
+        status = {
+            "id": "request-image-1",
+            "status": "completed",
+            "data": {
+                "success": True,
+                "status": "completed",
+                "response": {
+                    "success": True,
+                    "result": "Image generated.\\n\\n[MYAGENT_IMAGE_ASSET:"
+                    + asset_id
+                    + "]",
+                },
+            },
+        }
+        self.assertEqual(
+            _terminal_response_text(status),
+            "Image generated.\\n\\n[MYAGENT_IMAGE_ASSET:" + asset_id + "]",
+        )
+
     def test_returns_none_when_no_response_is_available(self):
         self.assertIsNone(_terminal_response_text({"status": "failed"}))
 
