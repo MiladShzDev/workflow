@@ -1,8 +1,8 @@
 import asyncio
-from collections.abc import Callable
 import logging
 import math
 import os
+from collections.abc import Callable
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
@@ -545,11 +545,18 @@ class RequestWorker:
 
         if already_queued:
             def admit_feedback_task(state):
-                if (
-                    computer_use_feedback_session_guard is not None
-                    and computer_use_feedback_session_guard(state) is not True
-                ):
-                    return None
+                if computer_use_feedback_session_guard is not None:
+                    try:
+                        guard_accepted = computer_use_feedback_session_guard(state)
+                    except Exception as exc:
+                        self._logger.error(
+                            "REQUEST_WORKER_FEEDBACK_SESSION_GUARD_FAILED request_id=%s error_type=%s",
+                            request_id,
+                            type(exc).__name__,
+                        )
+                        return None
+                    if guard_accepted is not True:
+                        return None
                 return register_task()
 
             try:
