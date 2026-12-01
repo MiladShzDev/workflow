@@ -8,6 +8,8 @@ from agent.inference.chat_asset_manager import ChatAssetManager
 from agent.inference.provider_output_ingress import (
     ingest_provider_generated_media,
     is_explicit_image_generation_request,
+    is_image_generation_provider,
+    is_image_only_artifact_request,
     verify_provider_generated_assets,
 )
 
@@ -251,20 +253,72 @@ class ProviderOutputIngressTests(unittest.TestCase):
         self.assertNotIn("generated_media", result)
         self.assertNotIn("generated_asset_ids", result)
         self.assertNotIn("capture_generation", result)
-        self.assertEqual(
-            result["response"],
-            "Image generated.\n\n[MYAGENT_IMAGE_ASSET:" + asset_id + "]",
-        )
+        self.assertEqual(result["response"], "[MYAGENT_IMAGE_ASSET:" + asset_id + "]")
+        self.assertNotIn("Image generated.", result["response"])
         self.assertNotIn("sensitive-bytes", str(result))
 
-    def test_explicit_image_request_without_valid_media_does_not_claim_successful_artifact(self):
+    def test_image_only_contract_is_capability_scoped_and_allows_explicit_text_companion(self):
+        self.assertTrue(is_image_generation_provider("chatgpt"))
+        self.assertTrue(is_image_generation_provider("gemini_web"))
+        self.assertFalse(is_image_generation_provider("claude"))
+        self.assertTrue(
+            is_image_only_artifact_request("Create an image of a red fox.", "chatgpt")
+        )
+        self.assertFalse(
+            is_image_only_artifact_request(
+                "Create an image of a red fox and also describe it.", "chatgpt"
+            )
+        )
+        self.assertFalse(
+            is_image_only_artifact_request("Create an image of a red fox.", "claude")
+        )
+        prompt = ProviderBridge._build_request_prompt(
+            "Create an image of a red fox.", "chatgpt_web"
+        )
+        self.assertIn("IMAGE_ONLY_ARTIFACT", prompt)
+        self.assertNotIn(
+            "IMAGE_ONLY_ARTIFACT",
+            ProviderBridge._build_request_prompt(
+                "Create an image and also describe it.", "chatgpt_web"
+            ),
+        )
+
+    def test_explicit_image_request_without_valid_media_fails_closed_without_text(self):
         result = ProviderBridge._apply_provider_media_to_raw_result(
             "chatgpt",
             "Create an image of a red fox.",
             {"success": True, "response": "Done."},
             {"attempted": False, "asset_ids": []},
         )
-        self.assertIn("image media is unavailable", result["response"])
+        self.assertFalse(result["success"])
+        self.assertEqual(result["reason"], "provider_image_artifact_unavailable")
+        self.assertEqual(result["response"], "")
+        self.assertEqual(result["result"], "")
+
+    def test_explicit_text_companion_keeps_text_alongside_verified_image_marker(self):
+        asset_id = "ast_" + "B" * 32
+        result = ProviderBridge._apply_provider_media_to_raw_result(
+            "chatgpt",
+            "Create an image of a red fox and also describe it.",
+            {"success": True, "response": "A red fox in a forest."},
+            {"attempted": True, "asset_ids": [asset_id]},
+        )
+        self.assertTrue(result["success"])
+        self.assertEqual(
+            result["response"],
+            "A red fox in a forest.\\n\\n[MYAGENT_IMAGE_ASSET:" + asset_id + "]",
+        )
+
+    def test_non_image_generation_cloud_provider_does_not_enter_image_only_contract(self):
+        raw = {"success": True, "provider": "claude", "request_id": "request-1",
+               "response": "I can describe an image."}
+        result = ProviderBridge._apply_provider_media_to_raw_result(
+            "claude",
+            "Create an image of a red fox.",
+            raw,
+            {"attempted": False, "asset_ids": []},
+        )
+        self.assertEqual(result["response"], "I can describe an image.")
 
     def test_rejects_remote_url_entries_and_invalid_base64(self):
         raw = {
