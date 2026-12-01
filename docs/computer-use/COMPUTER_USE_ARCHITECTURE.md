@@ -614,5 +614,5 @@ Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
 The central feedback-resume entry now rejects custom Request and initial Session dictionary subclasses before reading their fields or inspecting the Session event ledger. The final Worker Session re-read independently requires an exact built-in dictionary; a custom mapping is treated as unavailable admission proof, preserving the durable feedback claim and the existing fail-closed Request terminalization behavior. Session resource-budget metadata is type-fenced before comparison.
 
 Source: `backend/agent/task_runner.py`; regression: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
-Source commit: `581907f7b26f6380aeb5eead0e77a95ba5e1deef`; regression commit: `466296c85d382005837bc7ae7619732647bdf456`.
+Source commits: `581907f7b26f6380aeb5eead0e77a95ba5e1deef`, `5ee2221c4b7e4354fe03a2cc593b9e4593e100ca`; regression commit: `466296c85d382005837bc7ae7619732647bdf456`.
 Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
