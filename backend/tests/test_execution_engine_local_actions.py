@@ -40,7 +40,7 @@ class ExecutionEngineLocalActionsTests(unittest.TestCase):
                     },
                 )
             ],
-            metadata={"intent_resolution": "provider_nlu"},
+            metadata={"intent_resolution": "local_literal"},
         )
 
         result = asyncio.run(
@@ -126,7 +126,7 @@ class ExecutionEngineLocalActionsTests(unittest.TestCase):
                 intent="create_file",
                 requires_execution=True,
                 operations=operations,
-                metadata={"intent_resolution": "provider_nlu"},
+                metadata={"intent_resolution": "local_literal"},
             )
 
             result = asyncio.run(
