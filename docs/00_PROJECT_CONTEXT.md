@@ -835,3 +835,8 @@ Added a dedicated macOS Seatbelt runner for offline package execution. It denies
 ## CPC-001 Batch 4 focused validation update — 2026-12-01
 
 The developer reported successful execution of `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart` with `00:01 +54: All tests passed!`. This is focused Flutter regression evidence only. Provider-specific live DOM capture, ordinary-response smoke across all five cloud Providers, integrated Desktop/Backend E2E, and live macOS WebView acceptance remain deferred; no live E2E PASS is claimed.
+
+
+### CPC-001 Batch 4 source-level provider matrix
+
+A new Flutter regression test covers all five cloud WebView Providers in short and canonical ID form. It verifies execution/planning admission, retired/unknown mode rejection and exact request-ID correlation. Commit: `2fa262442e78e4eeb7e9a604b8fa19b856bde137`. The updated focused test has not yet been rerun locally; live WebView E2E remains deferred.
