@@ -1,3 +1,9 @@
+## 2026-12-01 — CPC-001 Batch 4 focused automated validation updated (DESKTOP + BACKEND PASS; LIVE E2E PENDING)
+
+Developer-reported local validation after the latest assistant-node and per-chunk capture-provenance changes: focused Flutter Desktop command passed **57 tests**; focused Backend Provider output ingress + Chat asset API command passed **28 tests** with one non-failing AnyIO/PytestRemovedIn10Warning; targeted Ruff and compileall passed. This is focused automated validation only. Live Provider DOM compatibility, actual image-byte delivery into the same Chat conversation, all-five-provider smoke and integrated WebView E2E remain pending. Batch 4 remains PARTIAL; Batch 5 acceptance remains pending. Full command/result evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E terminal identity fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Startup terminal reconciliation and in-process cleanup retry now require exact built-in string Request identities before equality checks. Malformed pending cleanup keys and non-string live embedded identities fail closed without custom comparison; independent cleanup candidates continue. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL. Source: `de777f92cdfd8794a8c4aa507a2d2292ec84a6d4`; regression: `427e2c41f253fd03e0f9642d8a177dd3c6cbb583`.
