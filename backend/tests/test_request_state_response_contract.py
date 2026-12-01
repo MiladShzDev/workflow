@@ -1,13 +1,12 @@
 import tempfile
 import threading
 import unittest
-
-from tests.request_store_isolation import RequestStoreIsolationMixin
 from pathlib import Path
 from unittest.mock import Mock, patch
 
 from agent.core.request_state import RequestStateManager
 from agent.storage.request_store import RequestStore
+from tests.request_store_isolation import RequestStoreIsolationMixin
 
 
 class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.TestCase):
@@ -699,12 +698,14 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
             store = RequestStore(directory)
             state = {"request_id": "store-cleanup", "status": "created"}
 
-            with patch(
-                "agent.storage.request_store.os.replace",
-                side_effect=OSError("replace failed"),
+            with (
+                patch(
+                    "agent.storage.request_store.os.replace",
+                    side_effect=OSError("replace failed"),
+                ),
+                self.assertRaises(OSError),
             ):
-                with self.assertRaises(OSError):
-                    store.save("store-cleanup", state)
+                store.save("store-cleanup", state)
 
             self.assertEqual(list(Path(directory).glob("*.tmp")), [])
 
@@ -728,13 +729,15 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         manager.create(request_id, "auto", "test prompt")
         original = manager.get(request_id).copy()
 
-        with patch.object(
-            manager.store,
-            "save",
-            side_effect=OSError("persistence failed"),
+        with (
+            patch.object(
+                manager.store,
+                "save",
+                side_effect=OSError("persistence failed"),
+            ),
+            self.assertRaises(OSError),
         ):
-            with self.assertRaises(OSError):
-                manager.update_status(request_id, "queued")
+            manager.update_status(request_id, "queued")
 
         self.assertEqual(manager.get(request_id), original)
 
@@ -745,13 +748,15 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         original = manager.get(request_id).copy()
         response = {"success": True, "status": "completed"}
 
-        with patch.object(
-            manager.store,
-            "save",
-            side_effect=OSError("persistence failed"),
+        with (
+            patch.object(
+                manager.store,
+                "save",
+                side_effect=OSError("persistence failed"),
+            ),
+            self.assertRaises(OSError),
         ):
-            with self.assertRaises(OSError):
-                manager.set_response(request_id, response)
+            manager.set_response(request_id, response)
 
         self.assertEqual(manager.get(request_id), original)
 
@@ -761,13 +766,15 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         self._create_running_request(manager, request_id)
         original = manager.get(request_id).copy()
 
-        with patch.object(
-            manager.store,
-            "save",
-            side_effect=OSError("persistence failed"),
+        with (
+            patch.object(
+                manager.store,
+                "save",
+                side_effect=OSError("persistence failed"),
+            ),
+            self.assertRaises(OSError),
         ):
-            with self.assertRaises(OSError):
-                manager.cancel(request_id)
+            manager.cancel(request_id)
 
         self.assertEqual(manager.get(request_id), original)
 
