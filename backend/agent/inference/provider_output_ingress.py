@@ -29,7 +29,9 @@ _IMAGE_REQUEST = re.compile(
     r"|(?:\b(?:image|picture|illustration|artwork|graphic|wallpaper)\b"
     r"[\s\S]{0,80}\b(?:generate|create|draw|make|design|paint|illustrate)\b)"
     r"|(?:(?:بساز|ایجاد\s*کن|تولید\s*کن|طراحی\s*کن|بکش)"
-    r"[\s\S]{0,100}(?:تصویر|عکس|نقاشی|طرح))",
+    r"[\s\S]{0,100}(?:تصویر|عکس|نقاشی|طرح))"
+    r"|(?:(?:تصویر|عکس|نقاشی|طرح)[\s\S]{0,100}"
+    r"(?:بساز|ایجاد\s*کن|تولید\s*کن|طراحی\s*کن|بکش))",
     re.IGNORECASE,
 )
 
