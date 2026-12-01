@@ -1,3 +1,17 @@
+## ADR-080 amendment — identify interrupted durable CU-E feedback dispatch claims (2026-11-30)
+
+**Decision:** During Request restart recovery, a persisted queued Request with computer_use_enabled=true and a structurally valid computer_use_feedback_state=queued claim (lowercase 32-character Operation ID and 64-character feedback digest) MUST be terminalized as failed with reason computer_use_feedback_dispatch_interrupted. Recovery MUST preserve the claim as evidence and MUST NOT replay the Provider continuation.
+
+**Context:** The durable feedback claim is persisted before RequestWorker queue submission. A process may stop after the claim commit but before the in-memory Worker task is accepted or completed. Existing restart recovery already fails interrupted queued/running Requests closed; the generic reason did not distinguish this CU-E ambiguity.
+
+**Rationale:** Preserve the at-most-once boundary while making the restart outcome explicit and diagnosable. A durable claim is not proof that a Provider turn ran, and it is not permission to replay one.
+
+**Consequences:** RequestStateManager specializes only well-formed queued CU-E feedback claims. Other interrupted Requests and malformed/untrusted claim metadata retain the generic restart failure reason. No exactly-once or guaranteed-delivery behavior is introduced.
+
+**Status:** Source and regression code committed; tests and static validation NOT RUN by explicit request. CU-E remains PARTIAL.
+
+---
+
 **Implementation commits:** `64b828ba88be31accaa123f7a26e60e0ae977c37`, `51da3414b83be720fbebbcef3cdc4141023d0f7a`. **Regression commits:** `e0e38b32259a1b5c7006c09dede9fbdc7a20ec45`, `d406beb6aeee94030f9382b2f473133a62e4e441`.
 
 ## ADR-080 amendment — atomic CU-E feedback Worker admission versus Cancellation (2026-11-30)
