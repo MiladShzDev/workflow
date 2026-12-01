@@ -429,16 +429,22 @@ class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedA
             computer_use_feedback_digest=feedback_digest,
         )
         self.assertFalse(missing_session_guard)
+        self.assertEqual(manager.get(request_id)["status"], "failed")
 
+        accepted_manager = RequestStateManager()
+        accepted_request_id = "worker-feedback-claim-accepted"
+        accepted_operation_id, accepted_digest = self._prepare_computer_use_feedback_claim(
+            accepted_manager, accepted_request_id,
+        )
         submitted = await worker.submit(
-            request_id, "default", "text-generation", "continuation", manager,
+            accepted_request_id, "default", "text-generation", "continuation", accepted_manager,
             already_queued=True,
-            computer_use_feedback_operation_id=operation_id,
-            computer_use_feedback_digest=feedback_digest,
+            computer_use_feedback_operation_id=accepted_operation_id,
+            computer_use_feedback_digest=accepted_digest,
             computer_use_feedback_session_guard=lambda _state: True,
         )
         self.assertTrue(submitted)
-        await worker._tasks[request_id]
+        await worker._tasks[accepted_request_id]
         worker.process.assert_awaited_once()
 
     async def test_prequeued_feedback_session_guard_rejection_creates_no_task(self):
