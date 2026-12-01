@@ -1,3 +1,9 @@
+## 2026-12-01 — Backend test collection correction (RETEST PENDING)
+
+The full Backend pytest attempt stopped during collection because of two over-indented fixture assignments in `tests/test_task_runner_computer_use_feedback_recovery.py`. Both indentation defects are corrected on `main`; no production code changed. The full Backend suite must be rerun on the corrected checkout. Evidence and exact command/result are recorded in `docs/history/VALIDATION_LOG.md`. Source commit: `907366aad6ad525597d13cb3f8a6f6a16d6e121c`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E reject malformed Operation IDs before feedback proof reads (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner.resume_computer_use_feedback now requires the canonical lowercase 32-character hexadecimal Operation ID before reading Request state, Session snapshots or the durable event ledger. Invalid, missing, uppercase, short, long or non-hex identifiers return the stable invalid_operation_id result with no Request/Session/Worker side effects. This keeps malformed identifiers outside the durable feedback-proof and retry-classification path.
