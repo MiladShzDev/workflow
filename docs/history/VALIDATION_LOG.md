@@ -1195,3 +1195,29 @@ The Desktop byte reader now rechecks the exact Request ID/generation, complete c
 **Source/test commit:** `224e6440e2b0b933e6d907d4e4d693ba125d16ee`.
 
 **Validation:** NOT RUN locally after this addition. The previously reported 77 passed tests predate this test and do not cover it. No PASS is claimed. The actual target-host Seatbelt preflight remains blocked with `SIGABRT` (return code `-6`); no real package installation, Runtime publication or inference is claimed.
+
+---
+
+## 2026-12-01 — CPC-001 Batch 5 evidence consolidation (IN PROGRESS; NOT CLOSED)
+
+**Scope:** Consolidate the reported focused Cloud Provider regressions, correct CPC documentation drift, and define the remaining regression-acceptance gates. This entry does not claim full CPC-001 acceptance.
+
+**Developer-reported local validation evidence:**
+
+- Desktop/macOS: `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart` — `00:01 +57: All tests passed!`. This covers the two focused Flutter files only. Dependency resolution reported 22 newer package versions incompatible with current constraints; no package upgrades were performed.
+- Backend: `pytest tests/test_provider_output_ingress.py tests/test_chat_asset_api.py` — **28 passed, 1 warning**. The warning is AnyIO's `PytestRemovedIn10Warning` concerning deprecated `CallSpec2`; it did not fail the suite.
+- Backend static checks: `ruff check agent/inference/provider_output_ingress.py tests/test_provider_output_ingress.py` — **All checks passed!**
+- Backend bytecode validation: `python -m compileall -q agent/inference/provider_output_ingress.py tests/test_provider_output_ingress.py` — completed without diagnostics.
+
+These are developer-supplied local results; they were not re-executed in this authoring environment. The Flutter result validates only the two named test files; the Backend result validates only the two named pytest files. Neither result is a full-project regression result.
+
+**Still required for Batch 5 acceptance:**
+
+1. Run the full relevant Backend cloud-provider regression selection on the current `main` checkout, including the strict output contract, ProviderBridge, capability-profile and asset-ingress paths.
+2. Run the full Desktop Flutter suite and `flutter analyze` on the current `main` checkout.
+3. Run the selected local-model inference/routing/runtime non-regression suites; CPC-001 must not alter those paths.
+4. Complete live macOS WebView ordinary-response smoke coverage for all five Providers.
+5. Complete live image-generation capture and same-conversation Chat rendering for the four code-owned image-capable Providers (ChatGPT, Gemini, Copilot and Perplexity); Claude remains excluded from image-generation capability.
+6. Verify cancellation/stale-capture cleanup and exact Request/Provider/generation correlation in the integrated path.
+
+**Status:** focused regression evidence recorded; Batch 5 remains ACTIVE. Live WebView/provider acceptance and the full local regression matrix are not evidenced here. CPC-001 MUST NOT be marked CLOSED until the remaining gates have actual local evidence.
