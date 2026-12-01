@@ -4259,5 +4259,5 @@ This is source and test authoring only. No local pytest, Ruff, compileall, diff-
 TaskRunner now checks the parent Request transition after Task-level Session creation fails. It reports computer_use_session_admission_terminalization_rejected when the transition returns false and computer_use_session_admission_state_unavailable when it raises; both set request_terminalized=false and return before Worker admission. Exception/traceback logging was replaced with Request-ID/exception-type diagnostics. Two regression cases were added. This is not a RequestStore/SessionStore transaction and does not guarantee orphan-Session repair after a partially durable SessionStore.create failure.
 
 Source commits: ae512d41170e4fda5f6d305692577a625814873f, 5fc9a661ac6bf41d97987b191011f9e2465e0718.
-Regression commit: 9b622d6aeba758b7a0aead41f4150805e64bdda4.
+Regression commits: 9b622d6aeba758b7a0aead41f4150805e64bdda4, 47e4df9ff4a53d09cb44940474cbf97c03099e55.
 Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
