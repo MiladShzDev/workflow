@@ -1,3 +1,9 @@
+## 2026-12-01 — Diffusers 49-wheel structural security review (LOCAL PASS; HUMAN REVIEW OPEN)
+
+The actual macOS ARM64 CPython 3.14 wheelhouse passed the non-executing structural review for all 49 wheels. Review queue: P0=5, P1=11, P2=33; all 49 remain pending human review. Focused tests (7), Ruff, compileall, diff-check and the real archive scan passed locally. This is not source-code review or malware analysis; no wheel was installed/imported/executed, and security approval, installability and Runtime activation remain false. Details and exact evidence: docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md, docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-01 — Provider strict output-format enforcement (SOURCE COMMITTED; VALIDATION NOT RUN)
 
 The shared cloud WebView Provider prompt now carries a locally resolved strict contract for explicit JSON-only and Python-source requests. ProviderBridge validates the final response and fails closed on malformed JSON, invalid Python syntax or surrounding prose. Ambiguous requests retain the text contract; image artifacts remain on ADR-127's typed media path. Other output formats remain prompt-enforced only.
