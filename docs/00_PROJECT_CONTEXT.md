@@ -453,3 +453,8 @@ Desktop WebView now emits safe bounded metadata for outbound prompt verification
 ## 2026-11-30 — Provider output-only request contract update
 
 Generic user requests no longer enter Provider-backed semantic classification. ProviderBridge now sends the original request with a universal output-only contract and strips response framing before returning user-facing content. Explicit local project admission remains available; Provider output remains untrusted and Workspace mutation remains guarded by ActionProtocol, ActionValidator and ActionExecutor. Implementation commits and pending local validation are recorded in docs/history/CHANGELOG.md and docs/history/VALIDATION_LOG.md. Current status: SOURCE COMMITTED / VALIDATION PENDING.
+
+
+## 2026-12-01 — Per-wheel Diffusers structural security review (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Added a non-executing wheel structural review stage after the digest-bound Trust Decision. It verifies exact archive/audit/report bindings, nested wheel ZIP structure, METADATA/WHEEL identity and RECORD hashes/sizes; it surfaces native binaries, startup hooks, scripts and entry points and creates a P0/P1/P2 manual-review queue. This stage does not inspect source-code semantics or perform malware analysis. Every wheel remains pending human review; security approval, installability and Runtime activation remain false. Local validation and execution against the actual 49-wheel archive are pending. See `docs/roadmap/DIFFUSERS_EXTERNAL_ATTESTATION_AUDIT.md`.
