@@ -1,8 +1,8 @@
 import base64
 import tempfile
 import unittest
-from unittest.mock import patch
 from pathlib import Path
+from unittest.mock import patch
 
 from agent.execution.provider_bridge import ProviderBridge
 from agent.inference.chat_asset_manager import ChatAssetManager
@@ -259,9 +259,14 @@ class ProviderOutputIngressTests(unittest.TestCase):
         self.assertNotIn("sensitive-bytes", str(result))
 
     def test_image_only_contract_is_capability_scoped_and_allows_explicit_text_companion(self):
-        self.assertTrue(is_image_generation_provider("chatgpt"))
-        self.assertTrue(is_image_generation_provider("gemini_web"))
+        for provider_id in (
+            "chatgpt", "chatgpt_web", "gemini", "gemini_web",
+            "copilot", "copilot_web", "perplexity", "perplexity_web",
+        ):
+            self.assertTrue(is_image_generation_provider(provider_id))
         self.assertFalse(is_image_generation_provider("claude"))
+        self.assertFalse(is_image_generation_provider("claude_web"))
+        self.assertFalse(is_image_generation_provider("local-model"))
         self.assertTrue(
             is_image_only_artifact_request("Create an image of a red fox.", "chatgpt")
         )
@@ -272,6 +277,11 @@ class ProviderOutputIngressTests(unittest.TestCase):
         )
         self.assertFalse(
             is_image_only_artifact_request("Create an image of a red fox.", "claude")
+        )
+        self.assertFalse(
+            is_image_only_artifact_request(
+                "برای من یک تصویر بساز و همراهش توضیح بده.", "chatgpt"
+            )
         )
         prompt = ProviderBridge._build_request_prompt(
             "Create an image of a red fox.", "chatgpt_web"
