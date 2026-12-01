@@ -1,11 +1,10 @@
-"""Resolve, download and smoke-test the pinned Diffusers wheelhouse on target macOS.
+"""Resolve and package the pinned Diffusers dependency closure for macOS ARM64.
 
-This release-builder runs only on Apple Silicon macOS with CPython 3.14.6+.
-It uses pip's resolver for the host's actual PEP 508 environment, downloads
-binary wheels only, verifies every downloaded byte against pip's PyPI report,
-optionally installs the complete set into a disposable venv with networking disabled when the explicit smoke flag is supplied.
-It emits an unsigned wheelhouse archive and an audit report; it never signs a
-manifest, changes the application environment, or enables MPS inference.
+The builder runs on Apple Silicon macOS with CPython 3.14.6+, uses pip's
+resolver for the host PEP 508 environment, downloads binary wheels only, and
+verifies wheel bytes against pip's PyPI report. It emits the legacy wheelhouse
+audit artifacts plus a v1 transferable release bundle. It never installs or
+imports downloaded packages, signs a manifest, or activates a Runtime.
 """
 from __future__ import annotations
 
@@ -19,7 +18,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import venv
 import zlib
 from email.parser import Parser
 from pathlib import Path
@@ -29,17 +27,24 @@ from zipfile import ZIP_STORED, BadZipFile, ZipFile, ZipInfo
 from packaging.tags import sys_tags
 from packaging.utils import canonicalize_name, parse_wheel_filename
 
+_BACKEND_ROOT = Path(__file__).resolve().parents[1]
+if str(_BACKEND_ROOT) not in sys.path:
+    sys.path.insert(0, str(_BACKEND_ROOT))
+
+from agent.inference.diffusers_offline_bundle_builder import (  # noqa: E402
+    DiffusersOfflineBundleBuildError,
+    build_offline_release_bundle,
+)
+
 ROOT_REQUIREMENTS = (
     "torch==2.15.0",
     "diffusers==0.43.0",
     "transformers==5.24.1",
     "accelerate==1.16.0",
 )
-OPTIONAL_TORCHVISION = "torchvision==0.29.2"
 MAX_WHEELS = 128
 MAX_WHEEL_BYTES = 2 * 1024**3
 MAX_WHEELHOUSE_BYTES = 6 * 1024**3
-MAX_INSTALLED_BYTES = 8 * 1024**3
 MAX_REPORT_BYTES = 32 * 1024**2
 MAX_WHEEL_ENTRIES = 100_000
 MAX_WHEEL_METADATA_BYTES = 1024 * 1024
@@ -268,27 +273,6 @@ def _verify_wheel(path: Path, expected: dict[str, object]) -> int:
     return size
 
 
-def _measure_tree(root: Path) -> int:
-    total = 0
-    for directory, dirnames, filenames in os.walk(root, followlinks=False):
-        base = Path(directory)
-        for name in dirnames:
-            item = base / name
-            if item.is_symlink():
-                raise WheelhouseBuildError("diffusers_validation_venv_symlink")
-        for name in filenames:
-            item = base / name
-            if item.is_symlink():
-                continue
-            info = item.stat(follow_symlinks=False)
-            if not item.is_file() or info.st_size < 0:
-                raise WheelhouseBuildError("diffusers_validation_venv_invalid")
-            total += info.st_size
-            if total > MAX_INSTALLED_BYTES:
-                raise WheelhouseBuildError("diffusers_installed_size_limit")
-    return total
-
-
 def _sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -313,43 +297,7 @@ def _write_deterministic_archive(wheelhouse: Path, destination: Path) -> None:
 
 
 
-def _run_offline_video_export_smoke(python: Path, validation_env: Path) -> None:
-    """Exercise the exact Diffusers video-export helper with synthetic frames."""
-    output = validation_env / "video-export-smoke.mp4"
-    if output.exists() or output.is_symlink():
-        raise WheelhouseBuildError("diffusers_video_export_smoke_output_exists")
-    script = (
-        "import sys; "
-        "from pathlib import Path; "
-        "from PIL import Image; "
-        "from diffusers.utils import export_to_video; "
-        "frames = [Image.new('RGB', (16, 16), (0, 0, 0)) for _ in range(2)]; "
-        "export_to_video(frames, sys.argv[1], fps=2)"
-    )
-    _run([str(python), "-c", script, str(output)])
-    try:
-        metadata = output.lstat()
-        if (
-            not output.is_file()
-            or output.is_symlink()
-            or metadata.st_size < 16
-            or metadata.st_size > 16 * 1024 * 1024
-        ):
-            raise ValueError
-        with output.open("rb") as stream:
-            header = stream.read(12)
-        if len(header) < 12 or header[4:8] != b"ftyp":
-            raise ValueError
-    except (OSError, ValueError) as exc:
-        raise WheelhouseBuildError("diffusers_video_export_smoke_invalid") from exc
-
-
-def build(
-    output_dir: Path,
-    *,
-    include_torchvision: bool = False,
-    run_offline_smoke: bool = False,
-) -> dict[str, object]:
+def build(output_dir: Path) -> dict[str, object]:
     host = validate_target_host()
     if output_dir.exists() or output_dir.is_symlink():
         raise WheelhouseBuildError("diffusers_output_directory_must_not_exist")
@@ -364,9 +312,7 @@ def build(
         wheelhouse = staging / "wheelhouse"
         wheelhouse.mkdir(mode=0o700)
         report_path = staging / "pip-resolution-report.json"
-        requirements = [*ROOT_REQUIREMENTS]
-        if include_torchvision:
-            requirements.append(OPTIONAL_TORCHVISION)
+        requirements = list(ROOT_REQUIREMENTS)
 
         _run([
             sys.executable, "-m", "pip", "install",
@@ -406,45 +352,24 @@ def build(
             if total_bytes > MAX_WHEELHOUSE_BYTES:
                 raise WheelhouseBuildError("diffusers_wheelhouse_size_limit")
 
-        installed_bytes = None
-        offline_smoke = "not_run_untrusted_wheels"
-        pipeline_import_smoke = "not_run"
-        video_export_smoke = "not_run"
-        mps_available = None
-        if run_offline_smoke:
-            # Installing a wheel executes package installation hooks and may
-            # process .pth files. Keep this explicit until release provenance
-            # and publisher review authorize execution of the selected wheels.
-            validation_env = staging / "validation-venv"
-            venv.EnvBuilder(with_pip=True, clear=False).create(validation_env)
-            python = validation_env / "bin" / "python"
-            _run([
-                str(python), "-m", "pip", "install",
-                "--no-index", "--find-links", str(wheelhouse),
-                "--only-binary=:all:", "--require-hashes", "--no-deps",
-                "-r", str(lock_path),
-            ])
-            _run([str(python), "-m", "pip", "check"])
-            _run([
-                str(python), "-c",
-                (
-                    "import torch, diffusers, transformers, accelerate; "
-                    "from diffusers import CogVideoXPipeline; "
-                    "assert torch.backends.mps.is_built(); "
-                    "assert torch.backends.mps.is_available()"
-                ),
-            ])
-            _run_offline_video_export_smoke(python, validation_env)
-            installed_bytes = _measure_tree(validation_env)
-            offline_smoke = "passed"
-            pipeline_import_smoke = "passed"
-            video_export_smoke = "passed"
-            mps_available = True
-            shutil.rmtree(validation_env)
-
         archive_path = staging / "diffusers-macos-arm64-cp314-wheelhouse.zip"
         _write_deterministic_archive(wheelhouse, archive_path)
         archive_digest = _sha256_file(archive_path)
+
+        release_archive_path = (
+            staging / "diffusers-macos-arm64-cp314-release-bundle.zip"
+        )
+        release_bundle = build_offline_release_bundle(
+            wheelhouse,
+            lock_path,
+            packages,
+            release_archive_path,
+        )
+        checksum_name = f"{release_archive_path.name}.sha256"
+        (staging / checksum_name).write_text(
+            f"{release_bundle['sha256']}  {release_archive_path.name}\n",
+            encoding="ascii",
+        )
         report = {
             "schema": "myagent.diffusers-macos-arm64-cp314-wheelhouse-audit.v1",
             "runtime_id": "diffusers",
@@ -453,23 +378,28 @@ def build(
             "packages": packages,
             "package_count": len(packages),
             "wheelhouse_size_bytes": total_bytes,
-            "installed_validation_size_bytes": installed_bytes,
+            "installed_validation_size_bytes": None,
             "archive": {
                 "filename": archive_path.name,
                 "size_bytes": archive_path.stat().st_size,
                 "sha256": archive_digest,
             },
             "pip_resolved_dependency_closure_complete": True,
-            "offline_install_smoke": offline_smoke,
-            "cogvideox_pipeline_import_smoke": pipeline_import_smoke,
-            "video_export_smoke": video_export_smoke,
-            "mps_backend_available": mps_available,
+            "offline_release_bundle": release_bundle,
+            "offline_release_bundle_checksum": checksum_name,
+            "offline_install_smoke": "not_run_builder_does_not_execute_wheels",
+            "cogvideox_pipeline_import_smoke": "not_run",
+            "video_export_smoke": "not_run",
+            "mps_backend_available": None,
             "video_export_dependency_review": "pending_human_native_and_license_review",
             "inference_generation_tested": False,
             "trust_status": "pypi_release_metadata_only",
             "publisher_identity_verified": False,
             "signed": False,
+            "security_approved": False,
             "installable": False,
+            "runtime_activation_eligible": False,
+            "provenance_status": "not_evaluated",
             "model_weights_included": False,
             "created_with": {
                 "python": platform.python_version(),
@@ -493,6 +423,8 @@ def build(
     ) as exc:
         if isinstance(exc, WheelhouseBuildError):
             raise
+        if isinstance(exc, DiffusersOfflineBundleBuildError):
+            raise WheelhouseBuildError(str(exc)) from exc
         raise WheelhouseBuildError("diffusers_wheelhouse_build_failed") from exc
     finally:
         if staging.exists() and not staging.is_symlink():
@@ -502,29 +434,9 @@ def build(
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", required=True, type=Path)
-    parser.add_argument(
-        "--run-offline-install-smoke",
-        action="store_true",
-        help=(
-            "Explicitly execute downloaded wheels in a disposable venv "
-            "after supply-chain review."
-        ),
-    )
-    parser.add_argument(
-        "--include-torchvision",
-        action="store_true",
-        help=(
-            "Include the audited optional torchvision root; disabled unless "
-            "the pipeline requires it."
-        ),
-    )
     args = parser.parse_args(argv)
     try:
-        report = build(
-            args.output_dir.expanduser(),
-            include_torchvision=args.include_torchvision,
-            run_offline_smoke=args.run_offline_install_smoke,
-        )
+        report = build(args.output_dir.expanduser())
     except WheelhouseBuildError as exc:
         print(f"Diffusers wheelhouse build rejected: {exc}", file=sys.stderr)
         return 2
@@ -533,16 +445,15 @@ def main(argv: list[str] | None = None) -> int:
         "output_dir": str(args.output_dir),
         "package_count": report["package_count"],
         "wheelhouse_size_bytes": report["wheelhouse_size_bytes"],
-        "installed_validation_size_bytes": report["installed_validation_size_bytes"],
         "archive": report["archive"],
+        "offline_release_bundle": report["offline_release_bundle"],
+        "offline_release_bundle_checksum": report["offline_release_bundle_checksum"],
         "trust_status": report["trust_status"],
-        "offline_install_smoke": report["offline_install_smoke"],
-        "video_export_smoke": report["video_export_smoke"],
         "signed": False,
         "installable": False,
         "next_step": (
-            "review SBOM/licenses/native libraries and provenance, then "
-            "build and sign a Runtime Manifest v2 release"
+            "review provenance, SBOM, licenses and native libraries; "
+            "installation remains a separate gated workflow"
         ),
     }, indent=2))
     return 0

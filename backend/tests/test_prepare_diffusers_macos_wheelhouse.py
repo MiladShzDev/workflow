@@ -11,7 +11,6 @@ from zipfile import ZipFile
 from scripts.prepare_diffusers_macos_wheelhouse import (
     WheelhouseBuildError,
     _read_report,
-    _run_offline_video_export_smoke,
     _verify_wheel,
 )
 
@@ -180,46 +179,6 @@ class PrepareDiffusersMacosWheelhouseTests(unittest.TestCase):
             }
             with self.assertRaises(WheelhouseBuildError):
                 _verify_wheel(wheel, expected)
-
-
-    def test_offline_video_export_smoke_validates_mp4_output(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            python = root / "python"
-            python.touch()
-
-            def fake_run(arguments):
-                self.assertIn("export_to_video", arguments[2])
-                Path(arguments[-1]).write_bytes(
-                    b"\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00"
-                )
-                return ""
-
-            with patch(
-                "scripts.prepare_diffusers_macos_wheelhouse._run",
-                side_effect=fake_run,
-            ):
-                _run_offline_video_export_smoke(python, root)
-
-    def test_offline_video_export_smoke_rejects_non_mp4_output(self) -> None:
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            python = root / "python"
-            python.touch()
-            with (
-                patch(
-                    "scripts.prepare_diffusers_macos_wheelhouse._run",
-                    side_effect=lambda arguments: Path(arguments[-1]).write_bytes(
-                        b"not-an-mp4-file"
-                    ),
-                ),
-                self.assertRaisesRegex(
-                    WheelhouseBuildError,
-                    "diffusers_video_export_smoke_invalid",
-                ),
-            ):
-                _run_offline_video_export_smoke(python, root)
-
 
 if __name__ == "__main__":
     unittest.main()

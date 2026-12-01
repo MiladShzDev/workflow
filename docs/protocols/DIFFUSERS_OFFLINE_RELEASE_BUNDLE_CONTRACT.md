@@ -2,7 +2,7 @@
 
 **Contract ID:** `myagent.diffusers-offline-release.v1`  
 **Format version:** `1`  
-**Status:** Source and regression tests committed; developer-local validation pending  
+**Status:** Batch 1 contract validated locally; Batch 2 builder source/tests committed; developer-local validation pending  
 **Initial target:** macOS 15.0+ / Apple Silicon arm64 / CPython 3.14 / ABI `cp314` / Metal intent
 
 ## 1. Purpose and boundary
@@ -155,3 +155,19 @@ Current v1 ceilings: 128 wheels, 256 MiB per wheel, 1 GiB aggregate wheel bytes,
 Manifest SHA-256 values bind declared bytes when the archive consumer independently recomputes them; they do not prove who published those bytes. Provenance, publisher identity, signature status, human review, structural review and installability remain separate evidence fields.
 
 The current implementation status is **source/tests committed; local validation not run**. No release bundle was built or installed by this Batch 1 change. Archive member validation, byte verification, bundle creation and managed installation remain later batch responsibilities.
+
+
+## 8. Builder output and verification
+
+The Batch 2 builder runs on the supported Apple Silicon macOS / CPython 3.14.6+ host and reuses the existing PyPI resolver, hash-pinned lock generation and wheel acquisition. The v1 release archive is a separate artifact from the legacy `wheelhouse/` archive retained for existing audit tooling.
+
+The release ZIP contains exactly:
+- `manifest.json`
+- `requirements.lock.txt`
+- `wheels/<filename>` for every manifest wheel
+
+The builder serializes the manifest deterministically, stores already-compressed wheel bytes without recompression, fixes ZIP member timestamps and ordering, then reopens the completed archive. It verifies the exact unique member set, regular-file member types, manifest schema/fingerprint, lock bytes/size/SHA-256, and every wheel's byte count and SHA-256. Any missing, extra, duplicate, incompatible, corrupt or unreferenced distribution fails the build.
+
+The output directory contains the release ZIP, a detached `.sha256` checksum sidecar, and `wheelhouse-audit.json` with the release bundle fingerprint and archive digest. The existing resolver report and wheelhouse audit archive remain available for the current provenance/structural-review tools. Provenance is not automatically evaluated by the builder and remains explicitly `not_evaluated` until the separate provenance workflow runs.
+
+The builder does not install or import wheels. The former `--run-offline-install-smoke` option is removed because package installation/import executes package-controlled code and the previous builder path did not establish the required macOS isolation boundary. Build success, archive integrity, provenance, publisher identity, signatures, security approval and installability remain separate statuses; the builder always leaves installability/security/activation flags false.

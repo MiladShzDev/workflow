@@ -1,3 +1,13 @@
+## 2026-12-01 — Diffusers macOS Offline Bundle Builder / Batch 2
+
+- Added a dedicated v1 release bundle builder that reuses the existing resolver report, hash-pinned lock and wheel acquisition.
+- Emits an exact-layout ZIP (`manifest.json`, `requirements.lock.txt`, `wheels/<filename>`), detached SHA-256 sidecar and audit metadata.
+- Reopens the archive and verifies exact unique members, manifest contract/fingerprint, lock bytes and wheel sizes/digests before build success.
+- Preserves the legacy wheelhouse archive and audit output for existing provenance/structural-review tooling.
+- Removed the previous optional package install/import smoke path from the builder; bundle generation no longer executes downloaded wheel code.
+- Added direct tests for archive round-trip/determinism, exact members, missing/extra/corrupt wheels, lock drift, dependency closure and archive tampering.
+- Developer-local validation and a target-host build are pending; no PASS or installation/security approval is claimed.
+
 ## 2026-12-01 — CPC-001 Batch 1 Desktop Cloud Provider Legacy Isolation
 
 - Removed the obsolete ChatGPT semantic-admission fresh-conversation reset state and classifier/answer reset sequence from the Desktop bridge.

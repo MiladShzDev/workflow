@@ -1,3 +1,15 @@
+## 2026-12-01 — Diffusers macOS Offline Bundle Builder / Batch 2 (LOCAL VALIDATION NOT RUN)
+
+**Scope:** `backend/agent/inference/diffusers_offline_bundle_builder.py`, `backend/scripts/prepare_diffusers_macos_wheelhouse.py`, and focused builder tests.
+
+**Implementation:** Added v1 release ZIP generation using the existing resolver output, lock file and wheel acquisition. The archive layout is exactly `manifest.json`, `requirements.lock.txt`, and `wheels/<wheel filename>`. The builder writes a detached archive SHA-256 sidecar and reopens the ZIP to validate exact unique members, file types, manifest schema/fingerprint, lock identity and every wheel's size/SHA-256. Existing wheelhouse archive and audit artifacts remain intact. Removed the builder's optional unsandboxed package install/import smoke path; the builder now never executes downloaded wheel code. Installability, provenance approval, publisher identity, signature, security approval and Runtime activation remain false/not established.
+
+**Tests authored:** `backend/tests/test_diffusers_offline_bundle_builder.py` covers round trip, exact member set, deterministic archive bytes, missing/extra/corrupt wheel, lock drift, dependency closure failure and archive-member rejection. Existing builder tests were adjusted to remove the deleted install-smoke helper.
+
+**Local commands:** NOT RUN in this environment. Developer-local pytest, Ruff, compileall and `git diff --check` are pending. A real target-host build against the user's 49-wheel archive is also pending; no output bundle was produced in this implementation session.
+
+**Result:** SOURCE + TESTS COMMITTED / LOCAL VALIDATION NOT RUN / BUNDLE BUILD NOT RUN. No PASS is claimed.
+
 ## 2026-12-01 — CPC-001 Batch 1 Desktop Cloud Provider Legacy Isolation (VALIDATION PENDING)
 
 **Scope:** Desktop cloud WebView bridge interaction boundary and regression tests only. Target IDs: `chatgpt(_web)`, `claude(_web)`, `gemini(_web)`, `copilot(_web)`, `perplexity(_web)`.

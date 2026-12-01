@@ -1,6 +1,6 @@
 # Diffusers macOS Offline Installation — Implementation Contract
 
-**Status:** BATCH 1 CONTRACT + FOCUSED LOCAL VALIDATION PASS / OFFLINE INSTALLATION NOT VERIFIED  
+**Status:** BATCH 1 CONTRACT + FOCUSED LOCAL VALIDATION PASS / BATCH 2 BUILDER SOURCE + TESTS COMMITTED / LOCAL VALIDATION PENDING  
 **Target:** macOS Apple Silicon (arm64), initial bundle target CPython 3.14  
 **Branch:** `main`
 
@@ -70,7 +70,11 @@ This is an inspection baseline, not a claim that every listed file must change. 
 - Fail on incomplete dependency closure or incompatible wheels; make outputs deterministic where practical.
 - Separate build success, provenance, structural review and installation validation. Rename/remove any smoke option that could misleadingly imply sandbox/security validation when it does not provide that guarantee.
 
-**Acceptance:** tests cover archive round trip, deterministic manifest/fingerprint, missing/extra/corrupt wheel, incompatible target and incomplete closure. A developer-local build produces a bundle whose inventory/digests independently verify. Build does not claim installability.
+**Implementation recorded:** Added `backend/agent/inference/diffusers_offline_bundle_builder.py` as the archive/manifest assembly boundary and integrated it into `backend/scripts/prepare_diffusers_macos_wheelhouse.py`. The builder reuses the existing resolver, report, lock and wheel acquisition; emits a v1 ZIP with the exact `manifest.json`, `requirements.lock.txt`, and `wheels/<filename>` members; writes an archive SHA-256 sidecar; and reopens the ZIP to verify unique/exact members, manifest contract/fingerprint, lock bytes and every wheel digest. The legacy wheelhouse ZIP and audit sidecars remain for existing review tooling. Package execution/install smoke was removed from this build path.
+
+**Tests added:** `backend/tests/test_diffusers_offline_bundle_builder.py` covers archive round-trip, exact members, deterministic archive bytes, extra/missing/corrupt wheel, lock drift, incomplete dependency closure and archive-member rejection. Existing wheelhouse builder tests no longer invoke the removed package-execution smoke helper.
+
+**Acceptance:** Focused local validation and a developer-local target-host build are pending. No bundle build has been executed by this implementation change. Build does not claim installability, publisher identity, signature or security approval.
 
 ### Batch 3 — Managed Offline Runtime Installer
 
@@ -151,4 +155,4 @@ This is an inspection baseline, not a claim that every listed file must change. 
 - No managed offline installer from a transferred ZIP has been accepted.
 - No actual MPS inference or CogVideoX macOS inference is established.
 
-**Overall:** BATCH 1 CONTRACT + FOCUSED LOCAL VALIDATION PASS / OFFLINE INSTALLATION NOT VERIFIED. Bundle build, archive verification, package installation, sandbox, managed Runtime activation, MPS inference, publisher identity and security approval remain unverified or false.
+**Overall:** BATCH 1 CONTRACT + FOCUSED LOCAL VALIDATION PASS / BATCH 2 BUILDER SOURCE + TESTS COMMITTED / LOCAL VALIDATION PENDING. No release bundle has yet been built by the Batch 2 implementation. Package installation, sandbox, managed Runtime activation, MPS inference, publisher identity and security approval remain unverified or false.
