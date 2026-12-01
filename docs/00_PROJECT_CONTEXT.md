@@ -830,3 +830,8 @@ The transferred-bundle verifier and offline-specific Runtime candidate identity 
 ## 2026-12-01 — Diffusers Batch 3 macOS isolation primitive (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 Added a dedicated macOS Seatbelt runner for offline package execution. It denies network access, restricts writes to private staging, bounds filesystem reads, and fails closed unless a sandboxed system-binary preflight succeeds. Focused regression tests cover profile policy and preflight failure before payload launch. This primitive is not yet integrated with the Managed Runtime installer; offline bundle installation, Registry publication and Runtime activation remain unavailable. Local pytest/Ruff/compileall/diff-check are pending. The previously observed host sandbox SIGABRT remains unresolved.
+
+
+## CPC-001 Batch 4 focused validation update — 2026-12-01
+
+The developer reported successful execution of `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart` with `00:01 +54: All tests passed!`. This is focused Flutter regression evidence only. Provider-specific live DOM capture, ordinary-response smoke across all five cloud Providers, integrated Desktop/Backend E2E, and live macOS WebView acceptance remain deferred; no live E2E PASS is claimed.
