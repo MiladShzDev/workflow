@@ -159,12 +159,28 @@ class RequestStateRecoveryTests(unittest.TestCase):
                 "computer_use_feedback_digest": "d" * 64,
             })
 
-            create_running("malformed-feedback-recovery")
+            create_running("malformed-feedback-state-recovery")
             malformed_feedback_state = StringSubclass("queued")
-            manager.requests["malformed-feedback-recovery"].update({
+            manager.requests["malformed-feedback-state-recovery"].update({
                 "computer_use_feedback_state": malformed_feedback_state,
                 "computer_use_feedback_operation_id": "b" * 32,
                 "computer_use_feedback_digest": "e" * 64,
+            })
+
+            create_running("malformed-feedback-operation-recovery")
+            malformed_feedback_operation = StringSubclass("c" * 32)
+            manager.requests["malformed-feedback-operation-recovery"].update({
+                "computer_use_feedback_state": "queued",
+                "computer_use_feedback_operation_id": malformed_feedback_operation,
+                "computer_use_feedback_digest": "f" * 64,
+            })
+
+            create_running("malformed-feedback-digest-recovery")
+            malformed_feedback_digest = StringSubclass("g" * 64)
+            manager.requests["malformed-feedback-digest-recovery"].update({
+                "computer_use_feedback_state": "queued",
+                "computer_use_feedback_operation_id": "h" * 32,
+                "computer_use_feedback_digest": malformed_feedback_digest,
             })
 
             create_running("untrusted-status-recovery")
@@ -182,19 +198,26 @@ class RequestStateRecoveryTests(unittest.TestCase):
 
             recovered = manager.recover_interrupted_requests()
 
-            self.assertEqual(recovered, 2)
+            self.assertEqual(recovered, 4)
             self.assertEqual(
                 manager.get("valid-feedback-recovery")["response"]["reason"],
                 "computer_use_feedback_dispatch_interrupted",
             )
-            self.assertEqual(
-                manager.get("malformed-feedback-recovery")["response"]["reason"],
-                "Execution interrupted by process restart",
-            )
+            for request_id in (
+                "malformed-feedback-state-recovery",
+                "malformed-feedback-operation-recovery",
+                "malformed-feedback-digest-recovery",
+            ):
+                self.assertEqual(
+                    manager.get(request_id)["response"]["reason"],
+                    "Execution interrupted by process restart",
+                )
             self.assertEqual(str(manager.requests["untrusted-status-recovery"]["status"]), "running")
             self.assertEqual(str(manager.requests["untrusted-identity-recovery"]["request_id"]), "untrusted-identity-recovery")
             self.assertIsInstance(manager.requests["custom-mapping-recovery"], DictSubclass)
             self.assertFalse(malformed_feedback_state.compared)
+            self.assertFalse(malformed_feedback_operation.compared)
+            self.assertFalse(malformed_feedback_digest.compared)
             self.assertFalse(untrusted_status.compared)
             self.assertFalse(untrusted_request_id.compared)
 
