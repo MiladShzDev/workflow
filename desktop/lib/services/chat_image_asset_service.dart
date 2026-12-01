@@ -174,7 +174,6 @@ class ChatImageAssetService {
   }) async {
     const eligibleProviders = {
       'chatgpt',
-      'claude',
       'gemini',
       'copilot',
       'perplexity',
