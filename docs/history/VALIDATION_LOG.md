@@ -1,3 +1,19 @@
+
+## 2026-12-01 — ADR-080 CU-E exact feedback-ledger proof fence (NOT RUN)
+
+**Scope:** `backend/agent/task_runner.py` central `resume_computer_use_feedback` ledger selection and `recover_pending_computer_use_feedback` startup scanning; `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+
+**Implementation:** Exact built-in list/event/payload container checks precede selection. Candidate Operation IDs and event-specific status/decision/digest values are exact built-in strings before comparison. Matching feedback projections are exact built-in dictionaries; feedback outcome is checked before approval-rejection branch comparison. Startup recovery rejects malformed candidate proof and preserves scanning of independent candidates.
+
+**Regression source:** Custom list/event/payload/feedback container cases; malformed complete-ledger cases; equality-raising feedback outcome case; startup custom-ledger rejection case.
+
+**Commands:** None. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Worker task dispatch, Tool/Action execution, Computer Use operation, macOS/TCC or E2E validation was run, per explicit user instruction.
+
+**Evidence:** Source commits `1e1e00564a9bdc44737c1c0f8bfce8cbe6b29efb`, `f56185ec2ad0a1dc78895ac8ca029fa5ca25da47`, `95bc6df3282cb3613f709120abd9a1f9144ce627`, `8fe22f8751c14766c3631044da53cf0eecf97d6d`; regression commits `72d1478ae02892c52774b7e56483dfd083ff6d0a`, `01b1ecc3c7d76f4f7e24e62c40aeb9910ecac3a3`.
+
+**Status:** NOT RUN. No PASS is claimed. ADR-080 CU-E remains PARTIAL.
+
+---
 ## 2026-12-01 — Diffusers Batch 3 offline Consent/store/API integration (NOT RUN LOCALLY)
 
 **Scope:** private digest-addressed bundle persistence; source-specific offline Runtime Consent identity/review serialization; exact archive re-resolution at decision time and before one-time approval consumption; managed offline installer dispatch; authenticated local review API; inactive Registry provenance response validation.
