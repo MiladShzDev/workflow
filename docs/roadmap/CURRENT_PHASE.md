@@ -739,3 +739,12 @@ The atomic scope-release/feedback-claim and Worker dispatch-admission methods no
 ## 2026-12-01 — ADR-080 CU-E startup feedback recovery identity fence
 
 Startup Request recovery now rejects custom Request mappings and requires exact built-in Request-store key, embedded Request ID and lifecycle status strings before snapshot/copy and live compare-and-persist. Specialized feedback-dispatch interruption classification requires exact built-in claim-state, Operation ID and digest strings. Malformed claim metadata follows generic interrupted recovery; valid claims are preserved and never replayed. Regression source committed; validation NOT RUN by explicit instruction. CU-E remains PARTIAL.
+
+
+
+## 2026-12-01 — ADR-080 CU-E feedback-resume built-in snapshot fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The central feedback-resume path now requires exact built-in Request and Session dictionaries before field access and durable feedback-ledger inspection. The final Worker Session re-read and Session resource-budget object are independently type-fenced. Regression source covers custom Request/Session mappings and the final Worker Session guard; the queued claim remains preserved on an unreadable final guard. No tests or static validation were run by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `581907f7b26f6380aeb5eead0e77a95ba5e1deef`.
+Regression commit: `466296c85d382005837bc7ae7619732647bdf456`.
