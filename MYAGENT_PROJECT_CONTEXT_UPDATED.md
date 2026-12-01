@@ -1,6 +1,6 @@
-## 2026-12-01 — CPC-001 Batch 4 all-provider WebView origin isolation (SOURCE + REGRESSION; LOCAL RETEST PENDING)
+## 2026-12-01 — CPC-001 Batch 4 all-provider WebView origin isolation (SOURCE + REGRESSION; FOCUSED DESKTOP VALIDATION PASS)
 
-Desktop now validates the active WebView hostname against the selected cloud Provider before composer mutation or prompt injection. All five Providers and short/canonical IDs are mapped; cross-Provider origins, lookalike suffixes and non-target IDs fail closed with `provider_host_mismatch`. Source: `4085cecae5e85e3d3b9f45655c4ffc9330b820d4`; regression: `33bef7113b8de6234632f3c2ef3adc76d343a209`. Protocol: `7ff172e252787088d6c115854db98554e1b61c81`. Local focused retest is pending; live WebView validation remains deferred. Batch 4 remains PARTIAL.
+Desktop now validates the active WebView hostname against the selected cloud Provider before composer mutation or prompt injection. All five Providers and short/canonical IDs are mapped; cross-Provider origins, lookalike suffixes and non-target IDs fail closed with `provider_host_mismatch`. Source: `4085cecae5e85e3d3b9f45655c4ffc9330b820d4`; regression: `33bef7113b8de6234632f3c2ef3adc76d343a209`. Protocol: `7ff172e252787088d6c115854db98554e1b61c81`. Developer-reported focused Flutter command `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart` passed **56 tests** (`00:01 +56: All tests passed!`). Live WebView validation remains deferred. Batch 4 remains PARTIAL.
 
 ---
 
