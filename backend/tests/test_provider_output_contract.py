@@ -70,6 +70,22 @@ class ProviderOutputContractTests(unittest.TestCase):
             '{"ok": true}',
         )
 
+    def test_json_contract_rejects_duplicate_object_keys(self):
+        contract = ProviderOutputContract(format="json")
+        self.assertIsNone(
+            contract.normalize_and_validate('{"ok": true, "ok": false}')
+        )
+
+    def test_json_contract_rejects_non_standard_numeric_constants(self):
+        contract = ProviderOutputContract(format="json")
+        self.assertIsNone(contract.normalize_and_validate('{"value": NaN}'))
+
+    def test_explanation_of_json_format_is_not_treated_as_json_output(self):
+        contract = resolve_provider_output_contract(
+            "Explain the JSON format and when it is useful."
+        )
+        self.assertEqual(contract.format, "text")
+
     def test_json_contract_rejects_surrounding_prose(self):
         contract = ProviderOutputContract(format="json")
         self.assertIsNone(
