@@ -176,7 +176,7 @@ Run the following from `desktop/`:
 
 ```bash
 flutter test \
-  test/discovery_runtime_section_test.dart \
+  test/managed_runtime_inference_section_test.dart \
   test/native_inference_tuning_settings_test.dart \
   test/native_inference_service_test.dart \
   test/services/provider_definition_service_test.dart
@@ -194,3 +194,6 @@ Batch 4 source-level follow-up: `desktop/test/services/webview_bridge_service_te
 
 
 The byte-transfer stage now repeats the same provenance gate for every Base64 chunk: exact Request ID and capture generation, complete capture status, same probe object, same assistant node, connected node, stable completion state, hidden Stop and enabled Send. A final provenance check runs after all chunks and before capture buffers are consumed. This closes the gap between one-time metadata validation and multi-call WebView chunk reads.
+
+
+**Desktop selection correction (2026-12-01):** `test/discovery_runtime_section_test.dart` is not present on current `main` (GitHub contents lookup returned 404). The command above therefore uses the existing `test/managed_runtime_inference_section_test.dart` as the available managed-runtime UI regression. This replacement does **not** claim direct widget coverage for `DiscoveryRuntimeSection`; that coverage remains an explicit gap until a current test is identified or restored. Do not retry the deleted path.
