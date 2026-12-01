@@ -1212,15 +1212,44 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
 
         self.assertEqual([item["request_id"] for item in snapshots], [valid_id])
         output = "\\n".join(captured.output)
-        self.assertIn("REQUEST_SNAPSHOT_FILTER_FAILED", output)
+        self.assertIn("REQUEST_SNAPSHOT_INVALID_STATE", output)
+        self.assertNotIn("REQUEST_SNAPSHOT_FILTER_FAILED", output)
         self.assertIn(broken_id, output)
-        self.assertIn("RuntimeError", output)
         self.assertNotIn("private filter state", output)
         self.assertEqual(
             dict.__getitem__(manager.requests[broken_id], "status"),
             "awaiting_computer_use",
         )
         self.assertIsNotNone(manager.get(valid_id))
+
+    def test_snapshot_requests_rejects_non_string_status_before_comparison(self):
+        manager = RequestStateManager()
+        broken_id = "request-state-snapshot-status-equality"
+        valid_id = "request-state-snapshot-status-valid"
+        for request_id in (broken_id, valid_id):
+            manager.create(
+                request_id,
+                "provider-a",
+                "Open Calculator",
+                computer_use_enabled=True,
+            )
+            self.assertTrue(manager.update_status(request_id, "queued"))
+            self.assertTrue(manager.update_status(request_id, "running"))
+            self.assertTrue(manager.update_status(request_id, "awaiting_computer_use"))
+
+        class EqualityBomb:
+            def __eq__(self, other):
+                raise AssertionError("untrusted Request status equality was invoked")
+
+        manager.requests[broken_id]["status"] = EqualityBomb()
+        with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
+            snapshots = manager.snapshot_requests(status="awaiting_computer_use")
+
+        self.assertEqual([item["request_id"] for item in snapshots], [valid_id])
+        output = "\\n".join(captured.output)
+        self.assertIn("REQUEST_SNAPSHOT_FILTER_INVALID", output)
+        self.assertIn(broken_id, output)
+        self.assertNotIn("untrusted Request status equality", output)
 
     def test_snapshot_requests_skips_one_unreadable_state_and_keeps_other_candidates(self):
         manager = RequestStateManager()
