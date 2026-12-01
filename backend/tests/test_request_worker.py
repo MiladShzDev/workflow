@@ -461,9 +461,14 @@ class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedA
         self.assertFalse(submitted)
         self.assertFalse(worker.is_running(request_id))
         state = manager.get(request_id)
-        self.assertEqual(state["status"], "queued")
+        self.assertEqual(state["status"], "failed")
+        self.assertEqual(
+            state["response"]["reason"],
+            "computer_use_feedback_session_admission_rejected",
+        )
         self.assertEqual(state["computer_use_feedback_operation_id"], operation_id)
         self.assertEqual(state["computer_use_feedback_digest"], feedback_digest)
+        self.assertEqual(state["computer_use_feedback_state"], "queued")
         worker.process.assert_not_awaited()
 
     async def test_prequeued_feedback_session_guard_exception_fails_closed(self):
@@ -488,7 +493,14 @@ class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedA
 
         self.assertFalse(submitted)
         self.assertFalse(worker.is_running(request_id))
-        self.assertEqual(manager.get(request_id)["status"], "queued")
+        state = manager.get(request_id)
+        self.assertEqual(state["status"], "failed")
+        self.assertEqual(
+            state["response"]["reason"],
+            "computer_use_feedback_session_admission_rejected",
+        )
+        self.assertEqual(state["computer_use_feedback_operation_id"], operation_id)
+        self.assertEqual(state["computer_use_feedback_state"], "queued")
         worker.process.assert_not_awaited()
 
     async def test_prequeued_feedback_task_is_registered_before_cancellation_can_win(self):
