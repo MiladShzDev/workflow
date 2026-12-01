@@ -15,10 +15,10 @@ from agent.inference.chat_asset_manager import (
 from agent.inference.image_input import MAX_IMAGE_BYTES
 from agent.inference.managed_storage import ManagedInferenceStorageError
 from agent.inference.provider_output_ingress import (
-    PROVIDER_PROFILE_IDS,
     cancel_provider_generated_capture,
     ingest_provider_generated_media,
     is_explicit_image_generation_request,
+    PROVIDER_PROFILE_IDS,
 )
 from agent.providers.capabilities import has_capability
 from api.local_client_auth import require_local_desktop_client
