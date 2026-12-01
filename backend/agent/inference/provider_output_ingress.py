@@ -108,6 +108,28 @@ def is_explicit_image_generation_request(prompt: Any) -> bool:
     return isinstance(prompt, str) and bool(_IMAGE_REQUEST.search(prompt.strip()))
 
 
+_TEXT_COMPANION_REQUEST = re.compile(
+    r"\\b(?:also|and)\\s+(?:include|provide|write|add|give|explain|describe)\\b"
+    r"|\\bwith\\s+(?:a\\s+)?(?:caption|description|explanation)\\b"
+    r"|(?:همراه\\s+(?:با\\s+)?(?:توضیح|توضیحات|شرح|کپشن))"
+    r"|(?:همراهش\\s+(?:توضیح|شرح|کپشن))",
+    re.IGNORECASE,
+)
+
+
+def is_image_generation_provider(provider_id: str) -> bool:
+    profile_id = PROVIDER_PROFILE_IDS.get(provider_id.strip().lower()) if isinstance(provider_id, str) else None
+    return profile_id is not None and has_capability(profile_id, "image_generation")
+
+
+def is_image_only_artifact_request(prompt: Any, provider_id: str) -> bool:
+    return (
+        is_image_generation_provider(provider_id)
+        and is_explicit_image_generation_request(prompt)
+        and not _TEXT_COMPANION_REQUEST.search(prompt)
+    )
+
+
 def _asset_manager() -> ChatAssetManager:
     """Return the same process-owned manager used by the authenticated Chat API."""
     return get_shared_chat_asset_manager()
