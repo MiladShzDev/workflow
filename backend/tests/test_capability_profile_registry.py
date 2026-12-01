@@ -24,7 +24,7 @@ class CapabilityProfileRegistryTests(unittest.TestCase):
                 "claude_web": {"coding", "reasoning", "search", "image_understanding", "text-generation"},
                 "gemini_web": {"coding", "reasoning", "image_generation", "text-generation"},
                 "copilot_web": {"coding", "image_understanding", "image_generation", "text-generation"},
-                "perplexity_web": {"search", "research", "fact_checking", "text-generation"},
+                "perplexity_web": {"search", "research", "fact_checking", "image_generation", "text-generation"},
             }
             for provider_id, required in expected.items():
                 profile = service.profile_for(provider_id)
