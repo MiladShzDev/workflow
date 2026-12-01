@@ -1,9 +1,14 @@
-## 2026-12-01 — ADR-080 CU-E running feedback-claim restart classification (SOURCE + REGRESSION; VALIDATION NOT RUN)
+## ADR-080 amendment — classify running feedback claims interrupted by restart (2026-12-01)
 
-A feedback claim remains durable while its accepted RequestWorker continuation moves the parent Request from queued to running. Restart recovery now gives both queued and running Requests the explicit computer_use_feedback_dispatch_interrupted failure reason when the exact feedback claim metadata is structurally valid. The Operation ID and digest remain preserved; no feedback replay is attempted. Malformed claims retain generic restart classification.
+**Decision:** A structurally valid durable CU-E feedback claim MUST receive the specialized `computer_use_feedback_dispatch_interrupted` restart failure reason when the parent Request is either `queued` or `running`. The Operation ID and digest MUST remain preserved and the continuation MUST NOT be replayed.
 
-Source: 23444bd01a21b7de76373562c7c50cefbc9a2eb8; regression: 6a872bdf89ec7ba4b97293014e2dc580698797b8. Tests/static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+**Context:** The feedback claim remains recorded as `computer_use_feedback_state=queued` after RequestWorker admission. A process can therefore stop after the Worker starts and the parent Request transitions to `running`, before a terminal response is persisted. Previously only the queued lifecycle status received the specialized classification, leaving this same claimed continuation under the generic interruption reason.
 
+**Consequences:** Restart recovery now applies the same at-most-once, fail-closed classification to both sides of the local Worker start boundary. Malformed or incomplete claim metadata continues to use generic interrupted-Request recovery. This is diagnostic specialization only; it does not imply exactly-once execution or guaranteed delivery.
+
+**Status:** Source and regression code committed; tests/static validation NOT RUN by explicit user request. CU-E remains PARTIAL.
+
+Source: `23444bd01a21b7de76373562c7c50cefbc9a2eb8`; regression: `6a872bdf89ec7ba4b97293014e2dc580698797b8`.
 ---
 
 ## ADR-126 amendment — deterministic strict output formats (2026-12-01)
