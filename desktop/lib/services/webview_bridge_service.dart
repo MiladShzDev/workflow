@@ -127,6 +127,41 @@ class WebViewBridgeService {
 
 
   @visibleForTesting
+  static List<String> cloudProviderAssistantSelectorsForProvider(String provider) {
+    const map = {
+      'chatgpt': ['[data-message-author-role="assistant"]','[data-role="assistant"]','[data-message-author="assistant"]','.agent-turn'],
+      'chatgpt_web': ['[data-message-author-role="assistant"]','[data-role="assistant"]','[data-message-author="assistant"]','.agent-turn'],
+      'claude': ['.font-claude-response','[data-testid="ai-message"]','[data-testid="message-assistant"]','[data-testid="assistant-message"]'],
+      'claude_web': ['.font-claude-response','[data-testid="ai-message"]','[data-testid="message-assistant"]','[data-testid="assistant-message"]'],
+      'gemini': ['model-response','structured-content-container.model-response-text','.model-response-text','.response-content','[data-test-id="model-response"]'],
+      'gemini_web': ['model-response','structured-content-container.model-response-text','.model-response-text','.response-content','[data-test-id="model-response"]'],
+      'copilot': ['[data-content="assistant"]','.bot-turn','[data-testid="response-message"]','.ac-textBlock'],
+      'copilot_web': ['[data-content="assistant"]','.bot-turn','[data-testid="response-message"]','.ac-textBlock'],
+      'perplexity': ['[data-testid="answer"]','[data-testid="assistant"]',".prose.text-pretty.dark\\:prose-invert","[class*='prose'][class*='prose-invert']"],
+      'perplexity_web': ['[data-testid="answer"]','[data-testid="assistant"]',".prose.text-pretty.dark\\:prose-invert","[class*='prose'][class*='prose-invert']"],
+    };
+    return List<String>.unmodifiable(map[provider.trim().toLowerCase()] ?? const <String>[]);
+  }
+
+  @visibleForTesting
+  static List<String> cloudProviderAssistantContentSelectorsForProvider(String provider) {
+    switch (provider.trim().toLowerCase()) {
+      case 'claude': case 'claude_web':
+        return const ['.standard-markdown','.progressive-markdown','.markdown','.prose'];
+      case 'gemini': case 'gemini_web':
+        return const ['structured-content-container.model-response-text','.model-response-text','.response-content'];
+      case 'copilot': case 'copilot_web':
+        return const ['.ac-textBlock'];
+      case 'perplexity': case 'perplexity_web':
+        return const ['[data-testid="answer"]',"[class*='prose'][class*='prose-invert']",'.prose'];
+      case 'chatgpt': case 'chatgpt_web':
+        return const ['.markdown','.prose','[class*="markdown"]'];
+      default:
+        return const [];
+    }
+  }
+
+  @visibleForTesting
   static bool isSupportedGeneratedMediaProvider(String provider) =>
       generatedMediaHostForProvider(provider) != null;
 
@@ -631,13 +666,7 @@ class WebViewBridgeService {
     location.hostname.endsWith(".chatgpt.com");
   // MutationObserver fallback: require a fresh assistant node, 2s stable
   // text+HTML, hidden Stop control, and enabled Send control.
-  const responseSelectors = [
-    '[data-message-author-role="assistant"]',
-    '[data-testid="assistant-message"]',
-    '[data-role="assistant"]',
-    '[data-message-author="assistant"]',
-    '.assistant-message'
-  ];
+  const responseSelectors = ${jsonEncode(cloudProviderAssistantSelectorsForProvider(provider))};
   const assistantNodes = () => {
     const found = [];
     for (const selector of responseSelectors) {
@@ -652,7 +681,13 @@ class WebViewBridgeService {
       return r.width > 0 && r.height > 0 && s.display !== "none" && s.visibility !== "hidden";
     });
   };
-  const baselineCount = assistantNodes().length;
+  const baselineNodes = assistantNodes();
+  const baselineCount = baselineNodes.length;
+  const baselineLastNode = baselineNodes.length ? baselineNodes[baselineNodes.length - 1] : null;
+  const baselineLastSignature = baselineLastNode
+    ? String(baselineLastNode.innerText || baselineLastNode.textContent || "") +
+      "\\u0000" + String(baselineLastNode.innerHTML || "")
+    : "";
   const stopVisible = () => [
     'button[data-testid*="stop" i]', 'button[aria-label*="Stop" i]',
     'button[title*="Stop" i]'
@@ -695,13 +730,15 @@ class WebViewBridgeService {
   let stableTimer = null, lastSignature = "", lastControlState = "";
   const observeAssistant = () => {
     const nodes = assistantNodes();
-    if (nodes.length <= baselineCount) return;
+    if (!nodes.length) return;
     const last = nodes[nodes.length - 1];
     const text = String(last.innerText || last.textContent || "").trim();
     const html = String(last.innerHTML || "");
     if (!text && !last.querySelector('img')) return;
     domProbe.node = last;
     const signature = text + "\u0000" + html;
+    if (nodes.length <= baselineCount && last === baselineLastNode &&
+        signature === baselineLastSignature) return;
     const stopNow = stopVisible(), sendNow = sendEnabled();
     const controlState = String(stopNow) + ":" + String(sendNow);
     domProbe.text = text; domProbe.html = html; domProbe.mutation_count++;
@@ -713,7 +750,7 @@ class WebViewBridgeService {
     if (stableTimer !== null) clearTimeout(stableTimer);
     stableTimer = setTimeout(() => {
       const current = assistantNodes();
-      if (current.length <= baselineCount) return;
+      if (!current.length) return;
       const node = current[current.length - 1];
       const t = String(node.innerText || node.textContent || "").trim();
       const h = String(node.innerHTML || "");
@@ -2821,6 +2858,9 @@ class WebViewBridgeService {
     WebViewController controller,
     String provider,
   ) async {
+    if (isCloudWebViewProvider(provider) && !usesChatGPTResponseExtractor(provider)) {
+      return _readCloudProviderResponseSnapshot(controller, provider);
+    }
     if (usesChatGPTResponseExtractor(provider)) {
       return _readChatGPTResponseSnapshot(controller);
     }
@@ -2836,6 +2876,9 @@ class WebViewBridgeService {
     WebViewController controller,
     String provider,
   ) async {
+    if (isCloudWebViewProvider(provider) && !usesChatGPTResponseExtractor(provider)) {
+      return (await _readCloudProviderResponseSnapshot(controller, provider)).response;
+    }
     if (usesChatGPTResponseExtractor(provider)) {
       return _readChatGPTResponse(controller);
     }
@@ -2846,6 +2889,71 @@ class WebViewBridgeService {
       return _readGrokResponse(controller);
     }
     return _readPageText(controller);
+  }
+
+  static Future<_ProviderResponseSnapshot> _readCloudProviderResponseSnapshot(
+    WebViewController controller,
+    String provider,
+  ) async {
+    final selectors = cloudProviderAssistantSelectorsForProvider(provider);
+    final contentSelectors = cloudProviderAssistantContentSelectorsForProvider(provider);
+    if (selectors.isEmpty) return const _ProviderResponseSnapshot();
+    try {
+      final result = await controller.runJavaScriptReturningResult('''
+(() => {
+  const selectors = ${jsonEncode(selectors)};
+  const contentSelectors = ${jsonEncode(contentSelectors)};
+  const found = [];
+  for (const selector of selectors) {
+    try { for (const node of document.querySelectorAll(selector)) {
+      if (!found.includes(node)) found.push(node);
+    }} catch (_) {}
+  }
+  const visible = found.filter((node) => {
+    const rect = node.getBoundingClientRect(), style = getComputedStyle(node);
+    return rect.width > 0 && rect.height > 0 &&
+      style.display !== 'none' && style.visibility !== 'hidden';
+  });
+  const roots = visible.filter((node) =>
+    !visible.some((other) => other !== node && other.contains(node))
+  );
+  roots.sort((a,b) => {
+    const pos = a.compareDocumentPosition(b);
+    if (pos & Node.DOCUMENT_POSITION_FOLLOWING) return -1;
+    if (pos & Node.DOCUMENT_POSITION_PRECEDING) return 1;
+    return 0;
+  });
+  const last = roots.length ? roots[roots.length - 1] : null;
+  if (!last) return JSON.stringify({found:false,count:0,text:''});
+  let content = last;
+  for (const selector of contentSelectors) {
+    try {
+      const candidate = last.matches(selector) ? last : last.querySelector(selector);
+      if (candidate) { content = candidate; break; }
+    } catch (_) {}
+  }
+  const clone = content.cloneNode(true);
+  for (const node of clone.querySelectorAll('script,style,button,[aria-hidden="true"],.sr-only,.cdk-visually-hidden')) node.remove();
+  const text = String(clone.innerText || clone.textContent || '').trim();
+  return JSON.stringify({found:text.length>0,count:roots.length,text,body_text:text,
+    selector_hit:selectors.find((selector) => { try { return last.matches(selector); } catch (_) { return false; } }) || ''});
+})();
+''').timeout(javascriptTimeout);
+      final decoded = _decodeJavaScriptResult(result);
+      if (decoded is! Map<String, dynamic>) return const _ProviderResponseSnapshot();
+      final value = decoded['text'];
+      final response = value is String && value.trim().isNotEmpty ? value.trim() : null;
+      return _ProviderResponseSnapshot(
+        response: response,
+        messageCount: decoded['count'] is num ? (decoded['count'] as num).toInt() : null,
+        extractionMode: response == null ? 'cloud-provider-assistant-node-empty' : 'cloud-provider-assistant-node',
+        bodyText: decoded['body_text'] is String ? decoded['body_text'] as String : null,
+        responseProbe: decoded['selector_hit'] is String ? decoded['selector_hit'] as String : null,
+      );
+    } catch (error) {
+      debugPrint('CLOUD PROVIDER RESPONSE SNAPSHOT ERROR provider=$provider type=${error.runtimeType}');
+      return const _ProviderResponseSnapshot();
+    }
   }
 
   static Future<String?> _readGrokResponse(
