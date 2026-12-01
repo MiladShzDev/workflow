@@ -1,3 +1,14 @@
+## 2026-12-01 — ADR-080 CU-E startup recovery ownership validation
+
+- Validate immutable Request/Session binding before startup recovery reads the Session event ledger.
+- Reject mismatched or unreadable bindings per Request with metadata-only diagnostics; do not read events or invoke central feedback resume for that Request.
+- Preserve independent ownership/digest/lifecycle validation in the central resume path.
+- Add regression source for a mismatched Session owner.
+- Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+- Source: `910706617bc034dfda80f7dd18721656af7e24f9`; regression: `8afb4709b322a8f3d750b06e1ad91d7307ae4e43`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E terminal Session guard fail-closed hardening
 
 - Normalize every ordinary SessionStore exception from the Request-locked feedback terminalization guard to a rejected guard result.
