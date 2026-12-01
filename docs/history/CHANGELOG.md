@@ -5143,3 +5143,12 @@ Source: `d4289a605eee98461366c603e85a64b4134acc59` (initial selector-scoped snap
 ## 2026-12-01 — CPC-001 Batch 4 focused Flutter validation — 57 tests PASS
 
 Recorded the developer-reported macOS command `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart`, which completed with `00:01 +57: All tests passed!` after provider-scoped assistant response extraction and its selector regression test were added. This supersedes the prior 56-test result for the focused files. Dependency resolution noted 22 newer package versions incompatible with current constraints; no dependency changes were made. This is focused Desktop validation only. Live Provider DOM compatibility, actual image capture, Backend API validation and integrated/live WebView E2E remain pending; Batch 4 remains PARTIAL.
+
+
+## 2026-12-01 — Diffusers Batch 3 installer diagnostics and focused validation
+
+- Seatbelt preflight now validates the same host-Python read policy used for package execution and exposes stable isolation diagnostics, including return code and signal name.
+- The managed installer preserves the isolation failure diagnostics instead of reducing them to a generic installer error.
+- Developer-reported focused local validation: 77 tests passed, 2 warnings, 15 subtests; targeted Ruff passed; compileall and `git diff --check` completed without diagnostics.
+- Target-host Seatbelt preflight still fails with `SIGABRT` (return code `-6`). Real installation, package execution, Runtime publication/activation and inference remain blocked; no unsandboxed fallback is permitted.
+- Commits: `848ef6075d83de0e512bcffce7f299ae144eae68`, `c1a5e4cc4c09a1561fe2f3462d684ed9658eab78`.
