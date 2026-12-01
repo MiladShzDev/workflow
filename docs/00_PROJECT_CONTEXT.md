@@ -916,3 +916,9 @@ Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
 ### Diffusers Batch 3 — cancellation cleanup regression (2026-12-01)
 
 Added a regression for cancellation at the first staging checkpoint, proving no sandbox/payload process launch, preservation of an existing active offline-bundle Registry record, and cleanup of owned staging. Commit: `224e6440e2b0b933e6d907d4e4d693ba125d16ee`. Local retest is pending; the earlier 77-test evidence predates this addition. macOS Seatbelt preflight remains blocked (`SIGABRT`, -6), so real package installation remains blocked.
+## 2026-12-01 — CPC-001 Batch 4 implementation complete; Batch 5 active
+
+Batch 4 source implementation is complete. Developer-reported focused local validation: Flutter Desktop two-file suite **57 passed**; Backend Provider output ingress + Chat asset API **28 passed** with one non-failing AnyIO/PytestRemovedIn10Warning; targeted Ruff and compileall passed. Live Provider/WebView E2E and actual generated-image delivery into the same Chat conversation are deliberately deferred to Batch 5 per the agreed execution sequence, not treated as Batch 4 implementation blockers. Batch 5 is now ACTIVE for final cloud integration acceptance, local non-regression suites, evidence consolidation and CPC-001 closure. Full command evidence is in `docs/history/VALIDATION_LOG.md`; scope is in `docs/protocols/CLOUD_PROVIDER_COMPLETION_CONTRACT.md`.
+
+---
+
