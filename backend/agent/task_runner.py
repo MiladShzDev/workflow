@@ -279,9 +279,9 @@ class TaskRunner:
         if feedback_event is None:
             return {"success": False, "status": "resolved_feedback_event_not_found"}
 
-        payload = feedback_event["payload"]
-        feedback = payload["feedback"]
         try:
+            payload = feedback_event["payload"]
+            feedback = payload["feedback"]
             if feedback.get("outcome") == "approval_rejected":
                 if session.get("status") not in {"active", "expired"} or feedback_event.get("event_type") != "ApprovalDecided":
                     return {"success": False, "status": "approval_rejection_session_state_mismatch"}
@@ -302,6 +302,15 @@ class TaskRunner:
                 )
         except (TypeError, ValueError):
             return {"success": False, "status": "resolved_feedback_invalid"}
+        except Exception as exc:  # noqa: BLE001 - fail closed on unreadable feedback proof fields.
+            # Selection alone does not prove that a dict-shaped payload remains
+            # readable through indexing or schema-validation field access.
+            self._logger.error(
+                "COMPUTER_USE_FEEDBACK_VALIDATION_READ_FAILED request_id=%s error_type=%s",
+                request_id,
+                type(exc).__name__,
+            )
+            return {"success": False, "status": "resolved_feedback_unavailable"}
 
         def terminalize_feedback_request(reason: str) -> bool:
             # Re-read the exact Session while the Request manager holds the same
