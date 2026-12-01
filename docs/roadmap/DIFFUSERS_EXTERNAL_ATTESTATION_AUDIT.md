@@ -1,3 +1,9 @@
+## 2026-12-01 — CLI exception-boundary lint correction (RETEST PENDING)
+
+The developer reported 9 focused tests passing (one unrelated AnyIO/Pytest deprecation warning) and Ruff identifying BLE001 at the outer CLI exception boundary. That boundary intentionally sanitizes unexpected failures for command-line output; the single catch now carries a narrow BLE001 suppression and rationale. Targeted lint/compile/diff checks and actual offline wheelhouse validation remain pending.
+
+---
+
 ## 2026-12-01 — Offline validator diagnostic visibility follow-up (LOCAL RETEST PENDING)
 
 The developer reran the actual 49-wheel disposable install after the prior CLI suffix fix, but the output still contained only the generic offline_install_command_failed token. Main now reports the sandbox subprocess exit status if its captured log is empty and exposes bounded sanitized diagnostics for unexpected ordinary exceptions as well as typed validator failures. Local paths and URLs are redacted; a regression covers unexpected-exception redaction. Focused pytest/Ruff/compileall/diff-check and the real wheelhouse retry remain pending. No installation, MPS, CogVideoX, export, security or Runtime PASS is claimed.
