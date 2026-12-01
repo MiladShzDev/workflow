@@ -32,6 +32,25 @@ class CapabilityProfileRegistryTests(unittest.TestCase):
                 self.assertEqual(profile.evidence_count, 0)
                 self.assertEqual(profile.specialization_confidence["text-generation"], 0.95)
 
+    def test_builtin_profile_bootstrap_ignores_provider_definition_capability_subset(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            service = CapabilityProfileService(
+                CapabilityProfileStore(Path(tmp) / "capabilities.json")
+            )
+            definition = ProviderDefinition(
+                id="chatgpt_web",
+                display_name="ChatGPT Web",
+                provider_type=ProviderType.WEB,
+                capabilities=("text-generation",),
+                enabled=True,
+            )
+
+            profile = service.initialize(definition)
+
+            self.assertIn("image_generation", profile.capabilities)
+            self.assertIn("research", profile.capabilities)
+            self.assertIn("text-generation", profile.capabilities)
+
     def test_builtin_cloud_profiles_reject_manual_overrides(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             service = CapabilityProfileService(
