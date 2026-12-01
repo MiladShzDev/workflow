@@ -444,6 +444,11 @@ class RuntimeConsentCandidateProvider:
     ) -> RuntimeConsentReview | None:
         if not isinstance(identity, RuntimeConsentIdentity):
             raise RuntimeConsentCandidateProviderError("runtime_consent_identity_required")
+        if identity.source_kind == "offline_bundle":
+            return await asyncio.to_thread(
+                self._resolve_offline_diffusers_review,
+                identity,
+            )
         if identity.source_kind == "direct_upstream_pypi":
             resolver = {
                 "openvino": self._resolve_openvino_direct_review,
