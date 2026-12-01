@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E Request snapshot and claim reread proof fences (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Startup Request snapshot filtering now rejects mapping subclasses and type-checks lifecycle status before comparison. The central feedback path also validates the exact Request snapshot and feedback-claim fields after an atomic claim-transition rejection, before deciding whether work was already dispatched. Malformed proof fails closed without Worker submission or claim cleanup. Regression source is committed; tests/static validation NOT RUN. CU-E remains PARTIAL. See docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md, ADR-080, and Validation Log.
+
+Source: db1de0331808454ddb5c61b3355bee68aa029554, 2190f1c5239de301f781cd1503651a6fe4b78fc4.
+Regression: 3feec899bc3f4442278ab057a4d49e3141d3b709, 6909dd0ecdf1e7b3ca58d0412aefb7cb34aecf4a.
+
+---
 ## 2026-12-01 — Diffusers Batch 3 focused local validation PASS; installation gate remains blocked
 
 Developer-reported local validation now covers the complete focused Batch 3 regression suite: **181 passed, 2 warnings, 19 subtests passed**. Targeted Ruff passed; targeted compileall and `git diff --check` completed cleanly. The two warnings are non-failing: AnyIO/pytest CallSpec2 deprecation and the intentional duplicate ZIP member warning from the archive-rejection regression.
