@@ -1,0 +1,86 @@
+# Cloud Provider Completion Contract — CPC-001
+
+## Purpose and scope
+
+This contract governs completion of the five bundled cloud WebView Provider integrations only:
+
+- `chatgpt_web`
+- `claude_web`
+- `gemini_web`
+- `copilot_web`
+- `perplexity_web`
+
+The corresponding short Desktop controller IDs (`chatgpt`, `claude`, `gemini`, `copilot`, `perplexity`) are treated as the same integrations.
+
+No CPC-001 batch may change local-model inference, local model routing, Ollama, llama.cpp, Diffusers, local multimodal inference, model inventory, local runtime lifecycle, or local model adapters. Shared code may be changed only when the cloud behavior is explicitly scoped and regression evidence demonstrates no local-model behavior change. A cloud-only requirement is not grounds for a general local inference refactor.
+
+## Current cloud WebView interaction contract
+
+For the five target cloud Provider IDs, Desktop accepts only:
+
+| `interaction_kind` | Status | Meaning |
+|---|---|---|
+| `execution` | Allowed | Ordinary user request / response generation |
+| `planning` | Allowed | Explicit Project planning interaction |
+| `semantic_admission` | Rejected | Retired Provider-first request classification |
+| `chat` | Rejected | Retired response-only lifecycle mode |
+| `question` | Rejected | Retired response-only lifecycle mode |
+| Any unknown value | Rejected | Unsupported transport mode |
+
+The Desktop HTTP bridge and `WebViewBridgeService.send` enforce this policy before controller lookup, request activation, or Provider UI interaction. The policy is Provider-scoped: non-target bridge consumers retain their existing interaction vocabulary and behavior.
+
+Generic user requests are admitted/classified locally. The original request is sent directly to the selected cloud Provider using the shared output-only prompt contract and the normal `execution` lifecycle. Desktop must not issue a classifier prompt or a second response-only turn, and must not reset ChatGPT into a new conversation to isolate a classifier turn that no longer exists.
+
+Explicit Project planning remains a distinct `planning` interaction. It is not generic conversation classification and must retain its request correlation and planning-response validation behavior.
+
+## Legacy compatibility boundary
+
+- Persisted historical task/result envelopes may still contain CHAT/QUESTION or semantic-admission metadata. Desktop task-history rendering may continue to recognize and suppress internal semantic payloads so they are never displayed as user-facing answers.
+- Such historical rendering compatibility is not permission to issue those interaction kinds to the five target cloud Providers.
+- Historical semantic extraction helpers may remain temporarily in the bridge source while they are unreachable from the target Provider send boundary. They must not be reconnected to the generic request path.
+- Legacy helper removal must be a separate bounded change if it would otherwise disturb shared capture, planning, request lifecycle, cancellation, or provider compatibility.
+
+## Required invariants
+
+1. Capability profiles remain code-owned and fixed for the five cloud integrations.
+2. Provider specialization/capability self-description is not used for routing.
+3. Generic request classification remains local; no CHAT/QUESTION/TASK/PROJECT classifier turn is sent to a cloud Provider.
+4. The original user request is preserved for the Provider response turn.
+5. `planning` remains available for explicit Project planning only.
+6. Request identity, capture generation, cancellation, timeout, terminal-state and per-Provider serialization guarantees remain intact.
+7. Provider output remains untrusted. Workspace mutation still requires ActionProtocol → ActionValidator → ActionExecutor.
+8. The local-model paths listed in the scope exclusion remain unchanged.
+
+## Batch register
+
+### Batch 1 — Desktop Legacy Isolation
+
+Implemented source intent:
+- remove the obsolete ChatGPT fresh-conversation reset state and classifier/answer reset sequence;
+- enforce the target-cloud interaction allowlist (`execution`, `planning`);
+- reject `semantic_admission`, `chat`, and `question` at the Desktop HTTP and service boundaries;
+- preserve non-target WebView interaction compatibility;
+- preserve explicit Project planning and historical task-result rendering compatibility;
+- add regression coverage for cloud rejection, planning acceptance, and non-target compatibility.
+
+Acceptance remains pending until developer-local Flutter tests, Dart formatting/analyzer, and relevant macOS WebView smoke checks are reported. Source/test authoring is not a validation PASS.
+
+### Batch 2 — Strict Artifact Output Contract
+
+Pending: extend deterministic local artifact format resolution and validation without changing local-model output paths.
+
+### Batch 3 — Image-only Artifact Enforcement
+
+Pending: complete typed image-only output enforcement for cloud image-capable Providers only.
+
+### Batch 4 — Cloud Provider WebView E2E
+
+Pending: validate the five target cloud WebViews and image-capable subset on the actual Desktop host.
+
+### Batch 5 — Contract Closure and Regression Acceptance
+
+Pending: consolidate evidence, close documentation drift, and run the required cloud plus local non-regression suites.
+
+## Batch 1 validation status
+
+**LOCAL VALIDATION PENDING.** The implementation environment does not execute the project's developer-local Flutter/macOS test suite. Do not claim test, analyzer, formatter, or live WebView PASS until the developer reports the exact commands and results.
