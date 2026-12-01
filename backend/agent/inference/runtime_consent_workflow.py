@@ -417,8 +417,8 @@ class RuntimeConsentIdentity:
             DIFFUSERS_OFFLINE_ROOTS,
             DIFFUSERS_OFFLINE_TARGET,
             MAX_OFFLINE_BUNDLE_TOTAL_BYTES,
-            MAX_OFFLINE_BUNDLE_WHEELS,
             MAX_OFFLINE_BUNDLE_WHEEL_BYTES,
+            MAX_OFFLINE_BUNDLE_WHEELS,
         )
 
         if (
