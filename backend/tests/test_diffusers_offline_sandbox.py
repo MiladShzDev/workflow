@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from subprocess import CompletedProcess
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from agent.inference.diffusers_offline_sandbox import (
     DiffusersOfflineIsolationError,
@@ -152,7 +152,7 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
         popen.assert_not_called()
 
     def test_run_can_capture_bounded_stderr_and_exit_diagnostics(self):
-        process = unittest.mock.Mock()
+        process = Mock()
         process.poll.side_effect = [None, 1]
         process.returncode = 1
         process.stderr = io.BytesIO(b"wheel bootstrap failed")
@@ -202,6 +202,38 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
             )
 
         self.assertEqual(len(raised.exception.stderr_excerpt), 8192)
+
+    @unittest.skipUnless(sys.platform == "darwin", "macOS Seatbelt integration only")
+    def test_macos_sandbox_executes_host_and_staging_python(self):
+        venv = self.stage / "venv"
+        base_env = {
+            "PATH": "/usr/bin:/bin",
+            "HOME": str(self.stage),
+            "TMPDIR": str(self.stage),
+        }
+
+        def run_with_diagnostics(command):
+            try:
+                DiffusersOfflineSandboxRunner.run(
+                    command,
+                    stage_root=self.stage,
+                    env=base_env,
+                    timeout_seconds=180,
+                    capture_stderr=True,
+                )
+            except DiffusersOfflineIsolationError as exc:
+                self.fail(
+                    f"{exc.reason}; returncode={exc.returncode}; "
+                    f"signal={exc.signal_name}; stderr={exc.stderr_excerpt!r}"
+                )
+
+        run_with_diagnostics(
+            [sys.executable, "-I", "-m", "venv", "--copies", str(venv)]
+        )
+        staged_python = venv / "bin" / "python"
+        run_with_diagnostics(
+            [str(staged_python), "-I", "-c", "assert sum((1, 2, 3)) == 6"]
+        )
 
     def test_run_does_not_start_payload_when_preflight_fails(self):
         with (
