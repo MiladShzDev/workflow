@@ -4851,3 +4851,7 @@ Source commits: 5073eafbfedb34a787871ed287e2246606fc04ee, fb0e09f2488ff772cc3ae1
 - Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
 
 Source commits: dfa0110e81d40de14c4700c922d0703c846530bb, f8815c2102aa057a546f1c12cfc9cdceedd5e342. Regression commit: 62e5fc23c3da3436c2c3551404217c4eb675c777.
+
+## 2026-12-01 — CPC-001 Batch 1 focused regression result
+- Recorded the user-reported successful run of the four focused Flutter test files (143 tests; `All tests passed!`).
+- Formatter, full analyzer, and live WebView smoke/E2E checks remain pending; this does not yet constitute full Batch 1 acceptance.
