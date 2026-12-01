@@ -374,3 +374,8 @@ Source remediation on main:
 
 Validation status: corrected pytest/Ruff/compileall/diff-check NOT YET REPORTED. Actual 49-wheel offline install validation remains unverified; the previous attempt failed without diagnostics. No PASS is claimed.
 
+
+
+## 2026-12-01 — Offline validator CLI diagnostic visibility
+
+The developer reran the disposable offline install validator after the subprocess-output capture remediation. The CLI still printed only `offline_install_command_failed`, despite the validator constructing a bounded, path- and URL-redacted diagnostic. Root cause: the CLI's final exception filter accepted only a bare error token and discarded the optional diagnostic suffix. The CLI now preserves a bounded suffix only for `DiffusersOfflineInstallValidationError`; unexpected exception types remain generic. A regression test asserts the sanitized diagnostic reaches stderr. Focused test/Ruff/compileall/diff-check and the real wheelhouse validation must be rerun. No install PASS is claimed.
