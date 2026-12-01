@@ -5363,3 +5363,12 @@ Tests and static validation were NOT RUN by explicit user instruction; CU-E rema
 - Add regression source for custom mapping snapshots.
 
 Tests and static validation were NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — Diffusers Batch 3 Seatbelt loader compatibility follow-up
+
+- Added narrowly scoped macOS system read roots and file-map-executable permissions for system frameworks and /usr/lib, based on a successful target-host diagnostic.
+- Preserved deny-by-default, deny-network and staging-only writes; did not add the diagnostic's blanket filesystem read permission.
+- Added a regression for loader permissions and rejection of broad root-subpath access.
+- Source commits: 0cb41e8242103ccffd443849acf505885c7192a1, 2bef3994d62ae12095af64a2322c7dc9670c239c; test: 9f466f8be5c4150eb29d00e18bb3fba0bb301aef.
+- Local validation and actual production preflight rerun are pending; no installation or Runtime activation is claimed.
