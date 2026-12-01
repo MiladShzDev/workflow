@@ -58,6 +58,7 @@ class _CapabilityProfileScreenState extends State<CapabilityProfileScreen> {
 
   bool get _automaticUpdates => profile?['automatic_updates'] == true;
   bool get _hasManualOverride => profile?['manual_capabilities'] != null;
+  bool get _codeOwned => profile?['code_owned'] == true;
 
   Map<String, Set<String>> _evidenceSources() {
     final raw = profile?['evidence'];
@@ -74,6 +75,7 @@ class _CapabilityProfileScreenState extends State<CapabilityProfileScreen> {
   }
 
   String _capabilitySource(String capability) {
+    if (_codeOwned) return 'code-owned';
     final sources = _evidenceSources()[capability] ?? const <String>{};
     final declared = sources.contains('metadata');
     final verified = sources.any((source) => source != 'metadata');
@@ -260,7 +262,7 @@ class _CapabilityProfileScreenState extends State<CapabilityProfileScreen> {
         actions: [
           IconButton(
             tooltip: 'Refresh metadata',
-            onPressed: loading || saving ? null : _refreshMetadata,
+            onPressed: loading || saving || _codeOwned ? null : _refreshMetadata,
             icon: const Icon(Icons.refresh),
           ),
         ],
@@ -326,7 +328,12 @@ class _CapabilityProfileScreenState extends State<CapabilityProfileScreen> {
                         ),
                       ),
                     ),
-                    if (_hasManualOverride)
+                    if (_codeOwned)
+                      const Chip(
+                        avatar: Icon(Icons.lock_outline, size: 16),
+                        label: Text('Code-owned profile'),
+                      )
+                    else if (_hasManualOverride)
                       const Chip(
                         avatar: Icon(Icons.edit, size: 16),
                         label: Text('Manual override'),
@@ -334,9 +341,11 @@ class _CapabilityProfileScreenState extends State<CapabilityProfileScreen> {
                   ],
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Service declarations are metadata; runtime evidence is shown separately in each capability chip.',
-                  style: TextStyle(color: Colors.white54),
+                Text(
+                  _codeOwned
+                      ? 'This cloud Provider profile is fixed in MYAGENT source. Runtime evidence is shown separately and cannot change its declared specialities.'
+                      : 'Service declarations are metadata; runtime evidence is shown separately in each capability chip.',
+                  style: const TextStyle(color: Colors.white54),
                 ),
                 const SizedBox(height: 12),
                 Wrap(
@@ -375,13 +384,13 @@ class _CapabilityProfileScreenState extends State<CapabilityProfileScreen> {
                 Row(
                   children: [
                     FilledButton.icon(
-                      onPressed: saving ? null : _editCapabilities,
+                      onPressed: saving || _codeOwned ? null : _editCapabilities,
                       icon: const Icon(Icons.edit),
                       label: const Text('Edit manually'),
                     ),
                     const SizedBox(width: 10),
                     OutlinedButton.icon(
-                      onPressed: saving || !_hasManualOverride
+                      onPressed: saving || _codeOwned || !_hasManualOverride
                           ? null
                           : _resetManual,
                       icon: const Icon(Icons.restore),
@@ -397,11 +406,13 @@ class _CapabilityProfileScreenState extends State<CapabilityProfileScreen> {
         Card(
           child: SwitchListTile(
             title: const Text('Automatic updates'),
-            subtitle: const Text(
-              'Keep metadata-derived capabilities synchronized when the provider definition changes.',
+            subtitle: Text(
+              _codeOwned
+                  ? 'Disabled: this cloud Provider profile is maintained in MYAGENT source.'
+                  : 'Keep metadata-derived capabilities synchronized when the provider definition changes.',
             ),
             value: _automaticUpdates,
-            onChanged: saving
+            onChanged: saving || _codeOwned
                 ? null
                 : (value) => _save(automaticUpdates: value),
           ),
