@@ -1429,3 +1429,10 @@ Cross-store terminal Operation reconciliation MUST apply the same bounded built-
 This closes the custom-mapping and custom-equality gap at the feedback source-construction and Reconciled cross-store handoff boundaries. It does not broaden trusted terminal verifier authority, treat an unknown Operation outcome as verified, replay an Action/Operation, or change the at-most-once feedback-dispatch claim.
 
 Regression sources: backend/tests/test_operation_feedback.py, backend/tests/test_computer_use_operation_feedback.py, and backend/tests/test_computer_use_task_session_lifecycle.py. Source commits: 29a73a57f38113e50c79930e212ccd554903ffcb, a2b7373efd2e21e55362d1dc640d5e65d47562df; regression commits: 777031c18511cb22d1ed5aee1f165ca89b4950cd, 1c6b610385d6b8fbad48e3ae8fc7bc339be101fd, 3477a8b7b028d15d6605b8dc175ef1f03e776945. Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+### CU-E clarification — exact Request/Session identity for terminal reconciliation (2026-12-01)
+
+The shared Request/Session immutable-binding assertion MUST reject mapping subclasses and require exact built-in strings for every Request and Session binding field before equality. Terminal Request-to-Session reconciliation MUST validate the complete Request and freshly loaded Session snapshots as bounded built-in JSON trees before reading lifecycle state or appending terminal/cancellation events. An executing Session's active Operation ID MUST be an exact built-in string before it can authorize a ReconciliationRequired event. These checks apply to rejected, failed, cancelled and completed parent-Request terminalization paths; malformed proof fails closed without Session mutation.
+
+Regression source: backend/tests/test_computer_use_task_session_lifecycle.py. Source commit: cca24399e93ded3a0425716a2a0d51cefce36b62; regression commit: 20793cae1a0f61c94a6cab95d616b16f3d5933e2. Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
