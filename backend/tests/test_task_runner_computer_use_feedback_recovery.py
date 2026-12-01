@@ -373,6 +373,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             already_queued=True,
             computer_use_feedback_operation_id=self.operation_id,
             computer_use_feedback_digest="d" * 64,
+            computer_use_feedback_session_guard=unittest.mock.ANY,
         )
         self.request_manager.set_response.assert_not_called()
 
