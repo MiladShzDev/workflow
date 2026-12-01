@@ -67,7 +67,18 @@ Developer-local focused Flutter tests are reported PASS (143 tests). A subsequen
 
 ### Batch 2 — Strict Artifact Output Contract
 
-Pending: extend deterministic local artifact format resolution and validation without changing local-model output paths.
+Source and regression coverage implemented for the existing strict JSON/Python contracts and two additional deterministic formats:
+
+- JSON: exactly one JSON value; duplicate object keys and non-standard NaN/Infinity constants are rejected.
+- Python: the complete artifact must parse as Python source.
+- CSV: strict CSV parsing, non-empty header/first row, and consistent column counts are required.
+- XML: exactly one well-formed XML document is required; DOCTYPE and ENTITY declarations are rejected.
+- A single matching outer Markdown fence is normalized for the selected format; mismatched language fences and surrounding prose fail validation.
+- Format resolution remains local and conservative. Only explicit CSV/XML output requests are added; ambiguous requests retain the text fallback.
+- Strict artifact execution suppresses parser-derived Action proposals so a requested JSON artifact is not reinterpreted as an Action. Existing ActionProtocol/ActionValidator/ActionExecutor boundaries remain unchanged.
+- Shared output-only prompt instructions now include CSV/XML requirements. No local-model inference, routing, runtime, adapter, or output path was changed.
+
+Source/test authoring is committed on `main`. Developer-local focused tests, Ruff, compileall and regression validation have NOT yet been reported. Batch 2 remains IMPLEMENTED / VALIDATION PENDING; no PASS is claimed.
 
 ### Batch 3 — Image-only Artifact Enforcement
 
