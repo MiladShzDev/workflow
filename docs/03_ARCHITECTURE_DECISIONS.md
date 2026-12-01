@@ -8,7 +8,7 @@
 
 **Consequences:** Valid Request snapshots remain lock-consistent and independently isolated. A malformed record is not mutated, claimed, terminalized, or replayed by this change; it is reported through metadata-only logging and requires later repair/recovery. The central TaskRunner resume path remains the only authorization path for feedback claim and Worker admission.
 
-**Status:** Source and regression code committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+**Status:** Source and three regression cases committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
 
 Source commits: `d7af1f734465c1515b1d250ad6492b2d09dbacf9`, `70f7f2f90e5706ce980dd046baea2582b897f016` (bounded diagnostic identity).
 Regression commit: `7d2ffdd317e4029687a7b236b8b27323d4e35ef4`.
