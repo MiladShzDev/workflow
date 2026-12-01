@@ -199,6 +199,32 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
+    async def test_terminal_session_guard_storage_exception_fails_closed(self):
+        self._expired_feedback_context()
+        self.session_store.get.side_effect = RuntimeError(
+            "private terminal session lookup detail must not reach logs",
+        )
+
+        with (
+            patch("agent.task_runner.assert_request_session_binding"),
+            patch("agent.task_runner.validate_operation_feedback"),
+            self.assertLogs("agent.task_runner", level="ERROR") as captured,
+        ):
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(
+            result,
+            {"success": False, "status": "feedback_terminalization_rejected"},
+        )
+        output = "\\n".join(captured.output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private terminal session lookup detail", output)
+        self.request_manager.terminalize_computer_use_feedback.assert_called_once()
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
     async def test_terminalizes_idle_request_when_feedback_deadline_elapsed(self):
         self._expired_feedback_context()
 
