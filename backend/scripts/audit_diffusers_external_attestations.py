@@ -215,14 +215,17 @@ def _verify_wheel(
         command = [
             gh, "attestation", "verify", str(wheel_path),
             "--repo", str(policy["repository"]),
-            "--signer-repo", str(policy["signer_repository"]),
             "--predicate-type", str(policy["predicate_type"]),
             "--source-ref", str(policy["source_ref"]),
+            "--cert-oidc-issuer", "https://token.actions.githubusercontent.com",
+            "--deny-self-hosted-runners",
             "--format", "json",
         ]
         workflow = policy["signer_workflow"]
-        if workflow:
-            command.extend(["--signer-workflow", str(workflow)])
+        if policy["policy_status"] == "approved":
+            command.extend(["--signer-repo", str(policy["signer_repository"])])
+            if workflow:
+                command.extend(["--signer-workflow", str(workflow)])
         try:
             completed = subprocess.run(
                 command,
