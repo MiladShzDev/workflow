@@ -1,3 +1,8 @@
+## 2026-12-01 — ADR-080 CU-E Session revision compare-and-claim fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner now re-reads the owning Session inside the Request admission lock immediately before releasing the Operation scope and persisting the feedback claim. The exact Session ID/revision/status, cancellation state and active-operation fields must still match the snapshot whose durable feedback was validated. A stale or changed Session fails closed before claim or Provider submission. Regression source covers a Session revision/status change in the validation-to-claim window. Tests/static validation NOT RUN; CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E complete feedback event-ledger validation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner now validates every event entry in the durable Session ledger before selecting the feedback event. A malformed earlier entry can no longer be hidden by a valid matching event later in reverse scan. Invalid ledgers fail closed before Operation-scope release, Request terminalization, feedback claim or Provider submission. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL.
