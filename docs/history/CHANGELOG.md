@@ -1,3 +1,14 @@
+## 2026-12-01 — ADR-080 CU-E fail-closed initial Session snapshot lookup
+
+- Normalized ordinary SessionStore.find_by_request exceptions in the central feedback-resume path to feedback_session_unavailable.
+- Diagnostics contain only Request ID and exception type.
+- No ledger read, Operation-scope release, Request terminalization, feedback claim or Worker/Provider dispatch occurs after failure.
+- Added regression source for metadata-only diagnostics and no downstream side effects.
+- Source commit: fe07f309dd440fcd217d890d66891439f436e08a.
+- Regression commit: 6dc07681876aeab771a83f9620a43f51e38eb9c1.
+- Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E complete-ledger approval-rejection retry
 
 - Added exact Request/Session binding and complete event-ledger validation to the released-scope approval-rejection retry path.
