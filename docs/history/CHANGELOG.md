@@ -5265,3 +5265,11 @@ Regression commit: `a93bb159cfbf682235b62f386afd3ce9f909ac4b`.
 - Added regression coverage for custom mappings, string-subclass lifecycle fields and already-admitted Request state.
 - Source: `154c26b3ddd56420c9525673c7e7d835bfae9447`, compatibility follow-up: `791fdbd2da8da992079fec2f839bfbda43855498`; regression: `5d214adf05e8e6f05ae7a2bb5d69494bea94e703`.
 - Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E startup feedback recovery identity fence
+
+- Hardened startup recovery to reject custom Request mappings and require exact built-in Request-store key, embedded Request ID and lifecycle status values before snapshot/copy and live compare-and-persist.
+- Specialized feedback-dispatch interruption classification now requires exact built-in claim-state, Operation ID and digest strings; malformed metadata receives generic recovery, not the specialized claim classification.
+- Source: `070a1e1c564a7b9aef3e1bb7285c8e56c0c71ca3`; regression: `6d959ea24ef38298f298f5948b2510920959f2a2`.
+- Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
