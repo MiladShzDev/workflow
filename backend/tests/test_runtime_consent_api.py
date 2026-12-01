@@ -8,15 +8,15 @@ from unittest.mock import AsyncMock, patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from agent.inference.diffusers_offline_bundle_candidate import (
+    DiffusersOfflineRuntimeCandidate,
+)
 from agent.inference.diffusers_pypi_acquisition import (
     DiffusersPyPiReleaseSet,
     DiffusersPyPiWheel,
 )
 from agent.inference.diffusers_runtime_candidate import (
     DiffusersDirectUpstreamCandidate,
-)
-from agent.inference.diffusers_offline_bundle_candidate import (
-    DiffusersOfflineRuntimeCandidate,
 )
 from agent.inference.diffusers_wheelhouse_contract import (
     DiffusersWheelhouseContract,
