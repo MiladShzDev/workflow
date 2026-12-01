@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from types import SimpleNamespace
 from pathlib import Path
 
 from agent.actions.create_file import CreateFileAction
@@ -66,6 +67,7 @@ class ProviderActionValidationE2ETests(unittest.IsolatedAsyncioTestCase):
                 task="create a provider file",
                 request_id="provider-validation-e2e-1",
                 provider_name="mock_validation_provider",
+                semantic_intent=SimpleNamespace(requires_execution=True, operations=[]),
             )
 
             self.assertEqual(result["status"], "failed")
