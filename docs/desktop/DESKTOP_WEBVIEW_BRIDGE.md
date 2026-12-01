@@ -1,3 +1,11 @@
+## 2026-11-30 — Current generic Provider turn contract
+
+The current Backend no longer emits semantic_admission for generic user requests and no longer sends chat/question labels from ProviderBridge.respond. Generic requests are submitted once with the shared output-only prompt contract and the normal execution transport lifecycle. The legacy semantic extraction/fresh-conversation helpers documented below are historical compatibility code and are not the active generic request path. Explicit project planning remains a separate internal planning interaction.
+
+The bridge's generic response result is currently text-oriented. Prompting a cloud Provider to create an image does not by itself transfer the generated binary/media artifact into MYAGENT's response renderer. Media capture, persistence and display require a typed media transport and live WebView E2E; they are not accepted by the output-only prompt change.
+
+---
+
 ## Completed SSE without a semantic payload
 
 A terminal marker only proves that a captured stream reached a terminal state; it does not prove that the stream contains the classifier's framed semantic JSON. If a completed stream contains only metadata/content-type/status patches, the semantic extractor must return no candidate and admission must fail closed. Do not convert those patches or unrelated visible text into a classification, and do not add keyword-based fallback that can silently bypass the provider contract. The regression fixture for this condition is in `desktop/test/services/webview_bridge_service_test.dart`. Runtime cause and local validation remain pending until the full request-scoped capture and Flutter tests are available.
