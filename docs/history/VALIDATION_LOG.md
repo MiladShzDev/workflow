@@ -1397,3 +1397,14 @@ The developer supplied `ruff check --diff api/providers.py api/task.py` output. 
 **Observed result:** command completed with empty output after the whitespace-only corrections. Ruff proposed no further changes for either file. This verifies only that these two files have no remaining Ruff diff under this command; it is not evidence that the broader 14-file Ruff check passes.
 
 **Next validation:** run the previously supplied full 14-file `ruff check` command against the updated `main` checkout. CPC-001 Batch 5 remains ACTIVE; no full Ruff PASS or CPC-001 closure is claimed.
+
+
+## 2026-12-01 — CPC-001 Batch 5 targeted Backend Ruff validation (PASS)
+
+**Developer-reported commands:**
+- `ruff check --diff api/providers.py api/task.py` — completed with empty output.
+- The focused 14-file `ruff check` selection covering the listed Backend inference, execution, provider, API and regression-test modules — **All checks passed!**
+
+**Result:** PASS for the exact 14 files in the supplied command on the updated local `main) checkout. This does not claim a full-repository Ruff pass, full Backend test-suite pass, or CPC-001 Batch 5 closure.
+
+**Status:** The previously recorded 121-test focused Backend regression selection remains PASS. CPC-001 Batch 5 remains ACTIVE; full Backend/Desktop regression, local-model non-regression and live macOS WebView/image-rendering acceptance remain outstanding.
