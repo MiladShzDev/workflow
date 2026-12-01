@@ -2,7 +2,7 @@
 
 **Contract ID:** `myagent.diffusers-offline-release.v1`  
 **Format version:** `1`  
-**Status:** Batch 1 contract validated locally; Batch 2 builder source/tests committed; developer-local validation pending  
+**Status:** Batch 1 contract and Batch 2 focused builder validation PASS; actual target-host bundle build pending  
 **Initial target:** macOS 15.0+ / Apple Silicon arm64 / CPython 3.14 / ABI `cp314` / Metal intent
 
 ## 1. Purpose and boundary
@@ -154,7 +154,7 @@ Current v1 ceilings: 128 wheels, 256 MiB per wheel, 1 GiB aggregate wheel bytes,
 
 Manifest SHA-256 values bind declared bytes when the archive consumer independently recomputes them; they do not prove who published those bytes. Provenance, publisher identity, signature status, human review, structural review and installability remain separate evidence fields.
 
-The current implementation status is **source/tests committed; local validation not run**. No release bundle was built or installed by this Batch 1 change. Archive member validation, byte verification, bundle creation and managed installation remain later batch responsibilities.
+The Batch 1 contract and Batch 2 focused source validation are **PASS** based on developer-reported local evidence (31 focused tests, Ruff clean, compileall and diff-check clean). The actual target-host bundle build has not yet run. No release bundle was built or installed by this Batch 1 change. Archive member validation, byte verification, bundle creation and managed installation remain later batch responsibilities.
 
 
 ## 8. Builder output and verification
