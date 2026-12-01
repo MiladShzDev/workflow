@@ -5108,3 +5108,4 @@ Added a transferred-bundle entry point to the existing managed Runtime installer
 - Source: `126bc9cd90dff72598240031e67e5ae01c8a595e`, `cda291fef6abb073bc651c6c1239d94556512cd8`; tests: `61bda8a6e7bb5011857ce422255d066d2562dc9a`, `7feb7dbe264fccdf351abe86b0311afd5c049394`.
 - Local retest is pending; live Provider UI compatibility remains deferred.
 
+Implementation commit anchors: installer `fd7d9f6b9ca249a4c761de122cf6fe73491644b2`; sandbox runner `35508307cd50e4b6974a4c8476bf2b2481efb719`; Registry provenance `e3cf0a08afd33aa75ea899b9589c0934f65ab850`; focused installer tests `67f8966a2796e956d483a6cc40ea9788c873616b` and `01118c2b86ae6cd9125734a79c3ec49060ed4652`. Follow-up hardening and test corrections are listed in `docs/history/VALIDATION_LOG.md`.
