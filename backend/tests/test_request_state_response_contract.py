@@ -180,13 +180,12 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
             operation_id=operation_id,
             feedback_digest=feedback_digest,
         ))
-        manager.requests[request_id]["computer_use_feedback_digest"] = "0" * 64
         admission = Mock(return_value=None)
 
         result = manager.run_computer_use_feedback_dispatch_admission(
             request_id,
             operation_id=operation_id,
-            feedback_digest=feedback_digest,
+            feedback_digest="0" * 64,
             admission=admission,
             terminalize_on_rejection=True,
         )
