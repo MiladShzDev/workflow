@@ -1101,6 +1101,10 @@ class RuntimeConsentDecisionStore:
                 installed_version=reviewed.installed_version,
             )
         if action == "approve" and not reviewed.approval_ready:
+            if reviewed.identity.source_kind == "offline_bundle":
+                raise RuntimeConsentWorkflowError(
+                    "diffusers_offline_security_review_required"
+                )
             raise RuntimeConsentWorkflowError("runtime_candidate_review_metadata_incomplete")
         if action != "approve" and explicit_update_approval is not False:
             raise RuntimeConsentWorkflowError("unexpected_update_approval_flag")
