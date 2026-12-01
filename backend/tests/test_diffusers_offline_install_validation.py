@@ -14,6 +14,7 @@ from agent.inference.diffusers_offline_install_validation import (
     DiffusersOfflineInstallValidator,
     _extract_verified_wheels,
     _validate_audit_document,
+    _subprocess_exit_detail,
 )
 from agent.inference.diffusers_offline_install_validation import main as validator_main
 
@@ -155,6 +156,28 @@ class DiffusersOfflineInstallValidationTests(unittest.TestCase):
             self.assertIn(f'(subpath "{root.resolve()}")', profile)
             self.assertNotIn("(allow network*)", profile)
 
+
+    def test_subprocess_abort_diagnostic_identifies_stage_and_signal(self):
+        detail = _subprocess_exit_detail(
+            stage="wheel_install:torch-2.15.0.whl",
+            executable="python",
+            return_code=-6,
+            output="",
+        )
+        self.assertIn("stage=wheel_install:torch-2.15.0.whl", detail)
+        self.assertIn("executable=python", detail)
+        self.assertIn("exit_status=-6", detail)
+        self.assertIn("signal=SIGABRT", detail)
+        self.assertIn("output=<empty>", detail)
+
+    def test_subprocess_diagnostic_bounds_output(self):
+        detail = _subprocess_exit_detail(
+            stage="pip_check",
+            executable="python",
+            return_code=1,
+            output="x" * 2000,
+        )
+        self.assertLessEqual(len(detail.split("output=", 1)[1]), 1200)
 
     def test_cli_preserves_sanitized_subprocess_diagnostic(self):
         stderr = StringIO()
