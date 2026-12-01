@@ -1,3 +1,12 @@
+## 2026-12-01 — ADR-080 CU-E exact-digest feedback-claim refusal cleanup (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+A refused pre-queued Worker submission may release only the exact durable feedback claim whose Operation ID and feedback digest were submitted. A stale refusal carrying the same Operation ID but a different digest can no longer clear a newer claim. RequestStateManager validates the supplied SHA-256 digest and compares it under the admission lock; TaskRunner passes the digest from the validated feedback projection. Regression source verifies that a mismatched digest preserves the queued claim and the exact digest clears it after a known refusal.
+
+Source: `backend/agent/core/request_state.py`, `backend/agent/task_runner.py`. Regression: `backend/tests/test_request_state_persistence.py`.
+Validation: NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation, macOS/TCC or E2E were executed. No PASS is claimed; CU-E remains PARTIAL.
+
+---
+
 ## 2026-11-30 — ADR-080 CU-E pre-approval success-condition compatibility
 
 OperationCoordinator now rejects Task-level proposals before durable persistence unless the success-condition set exactly matches the postconditions of the declared trusted Action types and every condition is supported by the independent terminal verifier. Idempotent retries are rechecked against their persisted envelope. OperationTerminalVerificationUseCase and MacOSComputerAdapter share one immutable mapping for the currently supported application_running and application_focused conditions. This prevents a syntactically valid but semantically unsupported condition from surviving approval and Action execution only to fail during terminal verification. Regression source is committed; tests and static validation NOT RUN. CU-E remains PARTIAL.
