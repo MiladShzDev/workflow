@@ -151,6 +151,14 @@ def _bounded_output(value: str) -> str:
 
 def _classify_failure(stdout: str, stderr: str) -> str:
     diagnostic = (stdout + "\n" + stderr).casefold()
+    # GitHub's attestation endpoint returns 404 when no bundle is published
+    # for the requested subject digest. Scope this classification to that
+    # endpoint; unrelated HTTP 404s remain verifier/API failures.
+    if (
+        "http 404: not found" in diagnostic
+        and "/attestations/sha256:" in diagnostic
+    ):
+        return "external_attestation_not_found"
     if any(token in diagnostic for token in (
         "no attestations found",
         "no attestations were found",
@@ -222,10 +230,11 @@ def _verify_wheel(
             "--format", "json",
         ]
         workflow = policy["signer_workflow"]
-        if policy["policy_status"] == "approved":
-            command.extend(["--signer-repo", str(policy["signer_repository"])])
-            if workflow:
-                command.extend(["--signer-workflow", str(workflow)])
+        if policy["policy_status"] == "approved" and workflow:
+            # gh treats --signer-repo and --signer-workflow as mutually
+            # exclusive selectors. The workflow selector already carries
+            # owner/repository/path identity.
+            command.extend(["--signer-workflow", str(workflow)])
         try:
             completed = subprocess.run(
                 command,
