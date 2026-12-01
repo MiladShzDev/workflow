@@ -1,3 +1,9 @@
+## 2026-12-01 — CPC-001 Batch 4 stable DOM completion provenance gate (SOURCE + REGRESSION; LOCAL RETEST PENDING)
+
+Desktop generated-image capture now requires a stable request-correlated DOM completion probe, hidden Stop control, enabled Send control, connected fresh assistant node and positive completion timestamp. Final capture metadata is bound to the probe Request ID and generation and is rejected if any completion fact is stale or incomplete. Source: `126bc9cd90dff72598240031e67e5ae01c8a595e`; regression: `61bda8a6e7bb5011857ce422255d066d2562dc9a`. Local focused retest is pending; live Provider UI validation remains deferred. Batch 4 remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E fail closed on unreadable durable feedback event entries (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner now normalizes ordinary exceptions raised while reading event/payload fields during feedback-event selection. An unreadable event proof returns `feedback_event_ledger_unavailable` and cannot reach feedback validation, claim mutation, terminalization, Worker registration or Provider continuation. Added regression coverage.
