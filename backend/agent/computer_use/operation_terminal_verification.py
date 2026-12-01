@@ -422,8 +422,30 @@ class OperationTerminalVerificationUseCase:
                     parameters, ensure_ascii=False, sort_keys=True,
                     separators=(",", ":"), allow_nan=False,
                 ).encode("utf-8")).hexdigest()
-                if type(metadata) is not dict or (
-                    metadata.get("scope") != "action"
+                if type(metadata) is not dict:
+                    raise OperationEvidenceConflict("Action evidence metadata is invalid")
+                metadata_string_fields = (
+                    metadata.get("scope"),
+                    metadata.get("operation_digest"),
+                    metadata.get("request_id"),
+                    metadata.get("conversation_id"),
+                    metadata.get("action_id"),
+                    metadata.get("action_digest"),
+                    metadata.get("action"),
+                    metadata.get("parameters_sha256"),
+                    metadata.get("target_kind"),
+                    metadata.get("target_id"),
+                    metadata.get("capability_id"),
+                    metadata.get("capability_operation"),
+                    metadata.get("source_adapter_id"),
+                    metadata.get("postcondition_id"),
+                    metadata.get("completeness"),
+                    metadata.get("trust_class"),
+                )
+                if (
+                    any(type(value) is not str for value in metadata_string_fields)
+                    or type(metadata.get("postcondition_matched")) is not bool
+                    or metadata.get("scope") != "action"
                     or metadata.get("operation_digest") != request.expected_operation_digest
                     or metadata.get("request_id") != request.request_id
                     or metadata.get("conversation_id") != request.conversation_id
@@ -756,42 +778,48 @@ class OperationTerminalVerificationUseCase:
         ):
             try:
                 session = self._session_store.find_by_request(request.request_id)
-                if type(session) is dict:
-                    assert_request_session_binding(state, session)
-                    if (
-                        session.get("status") == "feedback"
-                        and session.get("cancellation_state") == "not_cancelled"
-                        and all(
-                            session.get(field) is None
-                            for field in (
-                                "active_operation_id",
-                                "active_iteration_id",
-                                "active_provider_interaction_id",
-                                "active_tool_call_id",
-                            )
-                        )
-                    ):
-                        session_id = session.get("session_id")
-                        if type(session_id) is not str:
-                            return False
-                        events = self._session_store.list_events(session_id)
-                        if (
-                            type(events) is list
-                            and all(
-                                type(event) is dict
-                                and type(event.get("event_type")) is str
-                                and type(event.get("payload")) is dict
-                                for event in events
-                            )
-                            and any(
-                                event["event_type"] in {"OperationVerified", "Reconciled"}
-                                and type(event["payload"].get("operation_id")) is str
-                                and event["payload"]["operation_id"] == request.operation_id
-                                and type(event["payload"].get("feedback")) is dict
-                                for event in reversed(events)
-                            )
-                        ):
-                            return True
+                if type(session) is not dict:
+                    return False
+                assert_request_session_binding(state, session)
+                session_status = session.get("status")
+                cancellation_state = session.get("cancellation_state")
+                session_id = session.get("session_id")
+                active_fields = (
+                    session.get("active_operation_id"),
+                    session.get("active_iteration_id"),
+                    session.get("active_provider_interaction_id"),
+                    session.get("active_tool_call_id"),
+                )
+                if (
+                    type(session_status) is not str
+                    or type(cancellation_state) is not str
+                    or type(session_id) is not str
+                    or any(value is not None and type(value) is not str for value in active_fields)
+                ):
+                    return False
+                if (
+                    session_status != "feedback"
+                    or cancellation_state != "not_cancelled"
+                    or any(value is not None for value in active_fields)
+                ):
+                    return False
+                events = self._session_store.list_events(session_id)
+                if type(events) is not list or any(
+                    type(event) is not dict
+                    or type(event.get("event_type")) is not str
+                    or type(event.get("payload")) is not dict
+                    for event in events
+                ):
+                    return False
+                if not any(
+                    event["event_type"] in {"OperationVerified", "Reconciled"}
+                    and type(event["payload"].get("operation_id")) is str
+                    and event["payload"]["operation_id"] == request.operation_id
+                    and type(event["payload"].get("feedback")) is dict
+                    for event in reversed(events)
+                ):
+                    return False
+                return True
             except Exception:
                 # Do not release a live Request scope when the durable feedback
                 # handoff cannot be inspected. Recovery can retry this boundary.
