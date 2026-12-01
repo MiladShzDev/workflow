@@ -658,6 +658,17 @@ void main() {
         WebViewBridgeService.isChatGPTRequestBodyForPrompt(body, 'different'),
         isFalse,
       );
+      final sameLengthMutation = prompt.replaceFirst('سلام', 'درود');
+      expect(sameLengthMutation.length, prompt.length);
+      expect(
+        WebViewBridgeService.isChatGPTRequestBodyForPrompt(
+          jsonEncode({'messages': [
+            {'content': {'parts': [sameLengthMutation]}},
+          ]}),
+          prompt,
+        ),
+        isFalse,
+      );
       expect(
         WebViewBridgeService.isChatGPTRequestBodyForPrompt('{broken', prompt),
         isFalse,
