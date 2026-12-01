@@ -135,7 +135,7 @@ class ChatAssetManager:
         self, request_id: str, conversation_id: str | None = None,
         *, purpose: str | None = None, capture_generation: int | None = None,
     ) -> int:
-        """Release selected transient assets for one terminal request."""
+        """Release selected transient assets for a request or capture generation."""
         identities = (request_id,) if conversation_id is None else (request_id, conversation_id)
         if purpose is not None and (
             not isinstance(purpose, str) or purpose not in {"input", "generated"}
