@@ -44,6 +44,17 @@ from agent.inference.runtime_registry import (
 class RuntimeV2InstallError(RuntimeError):
     """A trusted runtime dependency closure could not be installed safely."""
 
+    def __init__(
+        self,
+        message: str,
+        *,
+        isolation_returncode: int | None = None,
+        isolation_signal: str | None = None,
+    ) -> None:
+        super().__init__(message)
+        self.isolation_returncode = isolation_returncode
+        self.isolation_signal = isolation_signal
+
 
 _STAGING_OWNER_SUFFIX = ".owner"
 _STAGING_OWNER_CONTENT = b"myagent-runtime-staging-v1\n"
@@ -1014,7 +1025,11 @@ class RuntimeManifestV2Installer:
             try:
                 DiffusersOfflineSandboxRunner.preflight(stage)
             except DiffusersOfflineIsolationError as exc:
-                raise RuntimeV2InstallError(str(exc)) from exc
+                raise RuntimeV2InstallError(
+                    str(exc),
+                    isolation_returncode=exc.returncode,
+                    isolation_signal=exc.signal_name,
+                ) from exc
 
             wheel_root = stage / "wheels"
             wheel_root.mkdir(mode=0o700)
@@ -1149,7 +1164,11 @@ class RuntimeManifestV2Installer:
                         raise RuntimeV2InstallError(
                             "runtime_cancellation_check_failed"
                         ) from exc
-                    raise RuntimeV2InstallError(reason) from exc
+                    raise RuntimeV2InstallError(
+                        reason,
+                        isolation_returncode=exc.returncode,
+                        isolation_signal=exc.signal_name,
+                    ) from exc
 
             run_sandboxed(
                 [sys.executable, "-I", "-m", "venv", "--copies", str(venv_root)],

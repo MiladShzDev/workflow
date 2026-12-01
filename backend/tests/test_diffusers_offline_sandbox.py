@@ -1,3 +1,4 @@
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -75,7 +76,7 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
 
         command = run.call_args.args[0]
         self.assertIn("(subpath", command[2])
-        self.assertIn(str(Path(__import__("sys").prefix).resolve()), command[2])
+        self.assertIn(str(Path(sys.prefix).resolve()), command[2])
 
     def test_run_does_not_start_payload_when_preflight_fails(self):
         with (

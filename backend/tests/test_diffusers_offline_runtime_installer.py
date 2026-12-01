@@ -95,7 +95,8 @@ class DiffusersOfflineRuntimeInstallerTests(unittest.TestCase):
             patch(
                 "agent.inference.diffusers_offline_sandbox.DiffusersOfflineSandboxRunner.preflight",
                 side_effect=DiffusersOfflineIsolationError(
-                    "diffusers_offline_isolation_preflight_failed"
+                    "diffusers_offline_isolation_preflight_failed",
+                    returncode=-6,
                 ),
             ),
             patch(
@@ -104,7 +105,7 @@ class DiffusersOfflineRuntimeInstallerTests(unittest.TestCase):
             self.assertRaisesRegex(
                 RuntimeV2InstallError,
                 "diffusers_offline_isolation_preflight_failed",
-            ),
+            ) as raised,
         ):
             self.installer.install_diffusers_offline_bundle(
                 candidate=self.candidate,
@@ -112,6 +113,8 @@ class DiffusersOfflineRuntimeInstallerTests(unittest.TestCase):
             )
 
         payload_process.assert_not_called()
+        self.assertEqual(raised.exception.isolation_returncode, -6)
+        self.assertEqual(raised.exception.isolation_signal, "SIGABRT")
         self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
         self.assertFalse(
             any(
