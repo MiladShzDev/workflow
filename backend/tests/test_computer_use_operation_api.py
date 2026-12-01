@@ -391,7 +391,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         self.assertEqual(event_payload["decision"], "rejected")
         self.assertEqual(event_payload["feedback"]["outcome"], "approval_rejected")
         self.assertEqual(event_payload["feedback"]["operation_id"], self.operation_id)
-        release_scope.assert_called_once_with(self.request_id, self.operation_id)
+        release_scope.assert_not_called()
         resume_feedback.assert_awaited_once_with(self.request_id, self.operation_id)
 
     def test_rejected_feedback_retry_requires_existing_session_decision_event(self):
