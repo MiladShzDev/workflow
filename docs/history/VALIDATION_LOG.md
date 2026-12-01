@@ -1,3 +1,18 @@
+## 2026-12-01 — ADR-080 CU-E Request/Session binding and lifecycle snapshot isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+**Scope:** `backend/agent/task_runner.py::TaskRunner.resume_computer_use_feedback` and `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+
+**Implementation evidence:** Request/Session binding, deadline and idle-lifecycle field reads now share an ordinary-Exception boundary. Accessor failures return `feedback_binding_or_lifecycle_unavailable`, log only Request ID and exception type, and stop before event-ledger inspection or any downstream mutation/admission. Existing TypeError/ValueError validation and readable mismatch statuses are preserved.
+
+**Regression authored:** `test_unreadable_session_lifecycle_fields_fail_closed_before_ledger_reads` supplies a Session mapping whose active-operation accessor raises and asserts the stable unavailable result, metadata-only diagnostic redaction, and absence of ledger/claim/terminalization/Worker work.
+
+**Validation:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation or E2E were executed. No PASS is claimed. CU-E remains PARTIAL.
+
+Source commit: `049b558e021025cf6bc488f0efbfdcdaf96ec6db`.
+Regression commit: `b98b5f9ef54705a2771b41a857f7b993520c323f`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E unreadable Request feedback-proof field isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 **Scope:** `backend/agent/task_runner.py::TaskRunner.resume_computer_use_feedback` and `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
