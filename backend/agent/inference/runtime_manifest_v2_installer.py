@@ -1294,9 +1294,7 @@ class RuntimeManifestV2Installer:
                 "diffusers_offline_runtime_install_failed"
             ) from exc
         finally:
-            if stage.exists() and not stage.is_symlink():
-                with suppress(Exception):
-                    shutil.rmtree(stage)
+            self._cleanup_owned_staging(stage)
 
     def install_diffusers_wheelhouse(
         self,
