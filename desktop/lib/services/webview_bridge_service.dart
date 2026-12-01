@@ -727,6 +727,15 @@ class WebViewBridgeService {
         s.visibility !== "hidden" && !n.disabled && n.getAttribute("aria-disabled") !== "true";
     }); } catch (_) { return false; }
   });
+  try {
+    const previousProbe = window.__myagentDomCompletionProbe;
+    if (previousProbe && previousProbe.stable_timer) {
+      clearTimeout(previousProbe.stable_timer);
+    }
+    if (window.__myagentDomCompletionObserver) {
+      window.__myagentDomCompletionObserver.disconnect();
+    }
+  } catch (_) {}
   const previousCaptureGeneration = Number(
     window.__myagentDomCompletionProbe &&
     window.__myagentDomCompletionProbe.capture_generation || 0
