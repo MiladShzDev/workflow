@@ -581,3 +581,25 @@ class ChatAssetManager:
             if directory.resolve(strict=True).parent != root:
                 raise ChatAssetError("unsafe_asset_storage_entry")
             shutil.rmtree(directory)
+
+
+_SHARED_MANAGER_LOCK = threading.Lock()
+
+
+def get_shared_chat_asset_manager() -> ChatAssetManager:
+    """Return the single process-owned ChatAssetManager shared by all ingress paths."""
+    from core.agent_container import container
+
+    manager = getattr(container, "chat_asset_manager", None)
+    if isinstance(manager, ChatAssetManager):
+        return manager
+    with _SHARED_MANAGER_LOCK:
+        manager = getattr(container, "chat_asset_manager", None)
+        if isinstance(manager, ChatAssetManager):
+            return manager
+        from agent.inference.managed_storage import ManagedInferenceStorage
+
+        storage = ManagedInferenceStorage.from_environment()
+        manager = ChatAssetManager(storage.app_state_root)
+        container.chat_asset_manager = manager
+        return manager
