@@ -236,7 +236,7 @@ class OperationFeedbackTests(unittest.TestCase):
             )
 
         feedback = build_operation_feedback(session, _operation())
-        feedback["action_outcomes"] = [[None] * 4070]
+        feedback["action_outcomes"] = [[None] * 4080]
         with self.assertRaises(OperationFeedbackError):
             validate_operation_feedback(
                 feedback, session=session, operation_id="3" * 32, operation_status="succeeded"
