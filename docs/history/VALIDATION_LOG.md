@@ -1,3 +1,37 @@
+## 2026-12-01 — Diffusers Batch 3 offline installer regression validation (FOCUSED SOURCE/TEST PASS; INSTALLATION BLOCKED)
+
+**Scope:** Batch 3 regression suite covering offline bundle candidate/verifier/sandbox/installer/store, Runtime Registry and manifest-v2 installer, Consent workflow/provider/API; sandbox executable allowlist hardening.
+
+**Local command (developer-reported):**
+```bash
+python -m pytest \
+  tests/test_diffusers_offline_bundle_candidate.py \
+  tests/test_diffusers_offline_bundle_verifier.py \
+  tests/test_diffusers_offline_sandbox.py \
+  tests/test_diffusers_offline_runtime_installer.py \
+  tests/test_runtime_registry.py \
+  tests/test_runtime_manifest_v2_installer.py \
+  tests/test_diffusers_offline_bundle_store.py \
+  tests/test_runtime_consent_workflow.py \
+  tests/test_runtime_consent_provider.py \
+  tests/test_runtime_consent_api.py -q
+```
+**Result:** 181 passed, 2 warnings, 19 subtests passed in 1.43s. Warnings: AnyIO's pytest CallSpec2 deprecation and the intentional duplicate ZIP member warning emitted by the duplicate-member rejection test.
+
+**Static commands (developer-reported):**
+```bash
+ruff check agent/inference/diffusers_offline_sandbox.py tests/test_diffusers_offline_sandbox.py agent/inference/runtime_manifest_v2_installer.py
+python -m compileall -q agent/inference/diffusers_offline_sandbox.py agent/inference/runtime_manifest_v2_installer.py tests/test_diffusers_offline_sandbox.py
+git diff --check
+```
+**Result:** All checks passed; compileall and diff-check completed without reported diagnostics.
+
+**Source/test commits:** sandbox executable hardening `a6a3344fa05c65b73d1f4d643220b0f511482e1e`; regression tests `bb67c5b88a6bef6a672e354abcb137d1b6714530`.
+
+**Status:** FOCUSED LOCAL SOURCE/TEST VALIDATION PASS. Batch 3 remains PARTIAL/BLOCKED: target-host macOS Seatbelt preflight previously failed with SIGABRT (-6); no unsandboxed fallback is permitted. Human wheel-by-wheel security review and publisher identity/signature approval remain absent. Real offline installation, Registry publication/activation and MPS inference are not demonstrated. Desktop bundle-selection remains Batch 4.
+
+---
+
 
 ## 2026-12-01 — ADR-080 CU-E exact feedback-ledger proof fence (NOT RUN)
 
