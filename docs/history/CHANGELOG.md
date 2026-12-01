@@ -20,7 +20,7 @@
 - Desktop WebView now captures bounded raster bytes from the fresh assistant response node for the four image-generation-capable Provider hosts (ChatGPT, Gemini, Copilot and Perplexity; Claude excluded), correlated to the active bridge Request ID and capture generation.
 - Added authenticated `POST /api/v1/chat-assets/provider-output`. Backend derives the owning conversation from active Request state and stores fully validated JPEG/PNG/WebP outputs as transient generated assets.
 - Capture generation is bound into asset metadata; ProviderBridge verifies returned opaque IDs before adding image asset markers to the response.
-- Added transcript result extraction for nested response envelopes and Backend/Flutter regression source.
+- Added image-only response admission, nested terminal response extraction, multi-image rendering in one assistant turn, and Backend/Flutter regression source.
 - No local tests, Ruff, compileall, Dart format/analyzer, full Desktop suite or live WebView-to-Chat E2E have run on this revision. Feature remains PARTIAL; no PASS is claimed.
 ---
 
