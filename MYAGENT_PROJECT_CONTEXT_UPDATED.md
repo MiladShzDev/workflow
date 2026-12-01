@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E approval-rejection consent boundary in Provider continuation (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+The CU-E continuation prompt now distinguishes durable user approval rejection from execution failure and prohibits repeating, paraphrasing, splitting, or automatically re-proposing the rejected Operation or an equivalent effect. Any later UI mutation still requires a new bounded Operation and separate explicit approval. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL. See docs/00_PROJECT_CONTEXT.md, docs/03_ARCHITECTURE_DECISIONS.md, docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/history/VALIDATION_LOG.md.
+
+Source: 8425da6e6146f4d5b0f3011b61f6accce6a6b147; regression: d1e4e178934627daef999bed77123d21565115f2.
+
+---
+
 ## 2026-12-01 — Cloud WebView Provider output-only flow (SOURCE COMMITTED; VALIDATION NOT RUN)
 
 ADR-126 now defines fixed code-owned Capability Profiles for the five built-in cloud WebView Providers and retires cloud request-type classification. Generic user requests go directly through the local request gate and one shared output-only Provider prompt; non-executable requests use ProviderBridge.respond without chat/question/project labels. Explicit mission:/project: prefixes remain local compatibility commands.
