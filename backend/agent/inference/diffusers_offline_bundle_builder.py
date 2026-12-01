@@ -16,12 +16,12 @@ from zipfile import ZIP_STORED, BadZipFile, ZipFile, ZipInfo
 from packaging.utils import canonicalize_name, parse_wheel_filename
 
 from .diffusers_offline_bundle_contract import (
-    DiffusersOfflineBundleContractError,
-    DiffusersOfflineReleaseManifest,
     MAX_OFFLINE_BUNDLE_TOTAL_BYTES,
     MAX_OFFLINE_BUNDLE_WHEEL_BYTES,
     MAX_OFFLINE_BUNDLE_WHEELS,
     MAX_OFFLINE_LOCK_BYTES,
+    DiffusersOfflineBundleContractError,
+    DiffusersOfflineReleaseManifest,
 )
 
 MAX_MANIFEST_BYTES = 2 * 1024 * 1024
