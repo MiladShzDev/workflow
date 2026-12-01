@@ -4871,7 +4871,7 @@ The developer-reported focused Flutter test run completed successfully (`All tes
 - When save raises, read back the Request and confirm exact Request ID, target status, update timestamp and recovery reason before accepting a post-replace transition.
 - Leave unconfirmed candidates unchanged in memory and skip terminal cleanup; continue independent candidates.
 - Prevent an uncertain durable-completion save from falling through into a contradictory interrupted-failure transition.
-- Added regressions for a pre-write save failure and a save exception after successful file replacement.
+- Added regressions for a pre-write save failure, a save exception after successful file replacement, and uncertain completion persistence that must not be downgraded to failure.
 - Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
 
 Source commit: ba172a672e94eaa42a502cd7c862413a1d31275d. Regression commits: f7ff7548648aff0b1137ad2260216ef21c637260, 44d3df65c69baf15dd77eda369a6d326e3238c18.
