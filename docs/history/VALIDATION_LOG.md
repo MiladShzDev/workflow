@@ -1,3 +1,18 @@
+## 2026-12-01 — Diffusers offline validator diagnostic follow-up (VALIDATION PENDING)
+
+Developer-local evidence on the current main revision before this correction:
+
+- Focused tests: 8 passed, 1 unrelated AnyIO/Pytest deprecation warning.
+- Targeted Ruff: All checks passed.
+- Targeted compileall and git diff --check emitted no diagnostics.
+- Actual 49-wheel validation still printed only `offline_install_command_failed`; no subprocess cause was visible.
+
+Correction on main: an empty subprocess log now reports the sandbox process exit status. The CLI now retains bounded, sanitized diagnostics for both typed validator errors and unexpected ordinary exceptions, redacting user paths and URLs. Added a regression for unexpected exception sanitization.
+
+Status: source/test correction committed; developer-local pytest, Ruff, compileall, diff-check and real wheelhouse retry are pending. No install PASS, MPS PASS, CogVideoX import PASS, video-export PASS, security approval, installability or Runtime activation is claimed.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E validate Request ID before feedback proof reads (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner.resume_computer_use_feedback now rejects a missing, non-string, whitespace-only or over-256-character Request ID before RequestStateManager or SessionStore access. This prevents malformed/unhashable identifiers from reaching dictionary-backed Request lookup or adapter calls. The accepted bound matches the existing Task-level Computer Use Request registration contract. Regression source verifies invalid inputs produce invalid_request_id with no Request/Session reads, claim mutation or Worker submission.
