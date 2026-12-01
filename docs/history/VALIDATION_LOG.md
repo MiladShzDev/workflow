@@ -480,7 +480,7 @@ Source changes committed:
 - `desktop/test/chat_image_asset_service_test.dart`: `01487cb8104a9a740eb7403972ab017c46394aa2`.
 - `backend/tests/test_chat_asset_api.py`: `7d49376a6e35cf8f3273adfa0eb66a3509f9bfaf`.
 
-Regression source covers exact Provider host mapping and suffix rejection, Request ID/capture-generation/image-count metadata validation, all four image-capable Providers' short and canonical IDs, and Backend response correlation mismatches. Developer-local Flutter/Backend tests, Dart analysis, and live WebView E2E have not been run for this change. Live testing remains deferred until all CPC batches are implemented; Batch 4 remains PARTIAL and no PASS is claimed.
+Regression source covers exact Provider host mapping and suffix rejection, Request ID/capture-generation/image-count metadata validation, all four image-capable Providers' short and canonical IDs, and Backend response correlation mismatches. Developer reported the first focused Flutter run failed at compile time: nullable `metadata` was dereferenced after a custom boolean validator, so Dart could not promote the nullable local (three diagnostics at former lines 400, 402 and 461). Fixed by introducing a checked non-null local `captureMetadata` and using it for subsequent reads; source fix commit `9e283f2da7dd3a87be2eff5f07308acc4438de66`. Focused Flutter rerun, Backend tests, Dart analysis, and live WebView E2E remain pending. Live testing remains deferred until all CPC batches are implemented; Batch 4 remains PARTIAL and no PASS is claimed.
 
 ---
 
