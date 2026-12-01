@@ -1364,6 +1364,107 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         admission.assert_not_called()
         self.assertEqual(manager.get(request_id)["status"], "queued")
 
+    def test_feedback_claim_and_dispatch_require_builtin_lifecycle_state(self):
+        class StringSubclass(str):
+            def __eq__(self, other):
+                raise AssertionError("untrusted lifecycle comparison executed")
+
+            __hash__ = str.__hash__
+
+        class DictSubclass(dict):
+            def get(self, key, default=None):
+                raise AssertionError("untrusted Request mapping accessed")
+
+        request_id = "request-feedback-lifecycle-types"
+        operation_id = "a" * 32
+        feedback_digest = "d" * 64
+
+        def create_scoped_request():
+            manager = RequestStateManager()
+            manager.create(
+                request_id,
+                "provider-a",
+                "Open Calculator",
+                computer_use_enabled=True,
+                conversation_id="conversation-a",
+                computer_use_provider_id="provider-a",
+                computer_use_model_id="model-a",
+                computer_use_provider_fingerprint="f" * 64,
+            )
+            self.assertTrue(manager.update_status(request_id, "queued"))
+            self.assertTrue(manager.update_status(request_id, "running"))
+            self.assertTrue(manager.update_status(request_id, "awaiting_computer_use"))
+            self.assertTrue(manager.bind_computer_use_operation(
+                request_id,
+                operation_id,
+                provider_id="provider-a",
+                model_id="model-a",
+            ))
+            return manager
+
+        for field in ("status",):
+            with self.subTest(boundary="claim", field=field):
+                manager = create_scoped_request()
+                manager.requests[request_id][field] = StringSubclass("awaiting_computer_use")
+                with patch.object(manager.store, "save", wraps=manager.store.save) as save:
+                    self.assertFalse(manager.release_operation_scope_and_prepare_computer_use_feedback(
+                        request_id,
+                        operation_id=operation_id,
+                        feedback_digest=feedback_digest,
+                    ))
+                    save.assert_not_called()
+
+        manager = create_scoped_request()
+        manager.requests[request_id] = DictSubclass(manager.requests[request_id])
+        self.assertFalse(manager.release_operation_scope_and_prepare_computer_use_feedback(
+            request_id,
+            operation_id=operation_id,
+            feedback_digest=feedback_digest,
+        ))
+
+        manager = create_scoped_request()
+        manager.requests[request_id]["computer_use_execution_admitted"] = True
+        self.assertFalse(manager.release_operation_scope_and_prepare_computer_use_feedback(
+            request_id,
+            operation_id=operation_id,
+            feedback_digest=feedback_digest,
+        ))
+
+        manager = create_scoped_request()
+        self.assertTrue(manager.release_operation_scope_and_prepare_computer_use_feedback(
+            request_id,
+            operation_id=operation_id,
+            feedback_digest=feedback_digest,
+        ))
+        admission = Mock(return_value="task-registered")
+        for field, value in (
+            ("status", StringSubclass("queued")),
+            ("computer_use_feedback_state", StringSubclass("queued")),
+            ("computer_use_execution_admitted", True),
+        ):
+            with self.subTest(boundary="worker-admission", field=field):
+                manager.requests[request_id][field] = value
+                self.assertIsNone(manager.run_computer_use_feedback_dispatch_admission(
+                    request_id,
+                    operation_id=operation_id,
+                    feedback_digest=feedback_digest,
+                    admission=admission,
+                ))
+                admission.assert_not_called()
+                manager.requests[request_id][field] = (
+                    False if field == "computer_use_execution_admitted"
+                    else "queued"
+                )
+
+        manager.requests[request_id] = DictSubclass(manager.requests[request_id])
+        self.assertIsNone(manager.run_computer_use_feedback_dispatch_admission(
+            request_id,
+            operation_id=operation_id,
+            feedback_digest=feedback_digest,
+            admission=admission,
+        ))
+        admission.assert_not_called()
+
     def test_feedback_claim_transition_rejects_untrusted_identity_values_without_comparison(self):
         class EqualityBomb:
             compared = False
