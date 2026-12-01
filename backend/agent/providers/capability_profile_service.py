@@ -69,7 +69,7 @@ class CapabilityProfileService:
                     if "image_understanding" in static_capabilities
                     else ("text",)
                 ),
-                evidence_count=0,
+                evidence_count=len(self._registry.evidence_for(provider_id)),
             )
         return self._registry.profile_for(provider_id)
 
