@@ -1,3 +1,18 @@
+## ADR-080 amendment — exact identity at the feedback-resume entry boundary (2026-12-01)
+
+**Decision:** `TaskRunner.resume_computer_use_feedback` MUST accept only exact built-in `str` Request and Operation identifiers. The initial stored Request snapshot MUST expose exact built-in string Request ID and lifecycle status, and its optional Operation-scope identifier MUST be either `None` or an exact built-in string before any equality comparison.
+
+**Context:** Durable claim and Worker admission boundaries already rejected string subclasses and type-checked stored claims, but the public feedback-resume entry and its first Request snapshot still used `isinstance`/direct equality. This left an earlier recovery boundary inconsistent with the exact-identity invariant.
+
+**Rationale:** Identity validation must begin before Request lookup and remain intact across the complete feedback proof path; later atomic claim fences cannot retroactively make an untrusted entry identifier safe.
+
+**Consequences:** String-subclass API inputs are rejected before Request/Session reads. Malformed stored Request/Operation identity fields fail closed as `request_not_resumable` without custom equality, ledger reads, claim mutation or Worker admission.
+
+**Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `e682f228a37ff629c7e212368669f6be5974c487`.
+Regression commit: `550bd78ef5665e0ce05e997d905b3e3592b94124`.
+
 
 
 ## ADR-080 amendment — exact built-in identity at feedback-claim and Worker admission boundaries (2026-12-01)
