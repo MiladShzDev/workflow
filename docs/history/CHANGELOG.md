@@ -5099,3 +5099,12 @@ The developer reran `flutter test test/services/webview_bridge_service_test.dart
 ## 2026-12-01 — Diffusers Batch 3 Managed Offline Runtime Installer integration
 
 Added a transferred-bundle entry point to the existing managed Runtime installer, with archive/candidate revalidation, streamed wheel extraction and digest checks, sandbox-only venv/pip/probe execution, inactive atomic Registry publication and distinct `offline_bundle` provenance. Added focused regressions for candidate drift, sandbox fail-closed behavior and Registry serialization. Local validation is pending; target-host sandbox startup failure remains unresolved.
+
+## 2026-12-01 — CPC-001 Batch 4 capture completion provenance hardening
+
+- Hardened image capture admission to require a stable, request-correlated DOM completion probe, no visible Stop control, an enabled Send control, a connected fresh assistant node and a positive completion timestamp.
+- Bound the final media metadata to the exact probe Request ID and capture generation; Desktop rejects stale or incomplete DOM completion evidence before transferring image bytes.
+- Added focused negative regression cases for stale identity/generation, unstable response, active generation, disabled Send, detached response node and missing completion timestamp.
+- Source: `126bc9cd90dff72598240031e67e5ae01c8a595e`; tests: `61bda8a6e7bb5011857ce422255d066d2562dc9a`.
+- Local retest is pending; live Provider UI compatibility remains deferred.
+
