@@ -1,3 +1,8 @@
+## 2026-12-01 — ADR-080 CU-E complete feedback event-ledger validation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The central feedback-resume path now validates the complete durable Session event ledger before selecting a matching feedback event. A valid matching tail event cannot hide malformed earlier history; the whole ledger fails closed before Request/Operation mutation or Provider submission. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL. See docs/00_PROJECT_CONTEXT.md, ADR-080, docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/history/VALIDATION_LOG.md.
+---
+
 ## 2026-12-01 — ADR-080 CU-E feedback admission outcome after Task registration (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 RequestWorker now distinguishes pre-registration failure from an exception after the local feedback Task is registered. The latter is treated as accepted; the Task-owned coroutine and durable at-most-once feedback claim are preserved, and no false Request terminalization is performed. Regression source added. Tests/static validation NOT RUN; CU-E remains PARTIAL. See docs/00_PROJECT_CONTEXT.md, ADR-080, docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/history/VALIDATION_LOG.md.
