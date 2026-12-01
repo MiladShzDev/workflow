@@ -1,8 +1,8 @@
 import asyncio
 import base64
+from pathlib import Path
 import tempfile
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 
 from agent.execution.provider_bridge import ProviderBridge
