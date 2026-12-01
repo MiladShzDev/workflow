@@ -516,9 +516,9 @@ class WebViewBridgeService {
 
       final encodedPrompt = jsonEncode(prompt);
 
-      Object? result;
+      Object? submissionResult;
       try {
-        result = await controller
+        submissionResult = await controller
             .runJavaScriptReturningResult('''
 (() => {
   const text = $encodedPrompt;
@@ -1183,9 +1183,9 @@ class WebViewBridgeService {
 
       debugPrint('E2E REQUEST_SENT provider=$provider request=$requestId kind=$interactionKind');
 
-      if (result.toString() == 'NO_INPUT' ||
-          result.toString().startsWith('NO_INPUT:')) {
-        final diagnostic = result.toString();
+      if (submissionResult.toString() == 'NO_INPUT' ||
+          submissionResult.toString().startsWith('NO_INPUT:')) {
+        final diagnostic = submissionResult.toString();
         debugPrint(
           'PROVIDER INPUT NOT FOUND provider=$provider request=$requestId '
           'diagnostics=${diagnostic.length > 2400 ? diagnostic.substring(0, 2400) : diagnostic}',
@@ -1193,7 +1193,7 @@ class WebViewBridgeService {
         return fail('input_not_found');
       }
 
-      if (!result.toString().contains('"success":true')) {
+      if (!submissionResult.toString().contains('"success":true')) {
         return fail('prompt_injection_failed');
       }
 
