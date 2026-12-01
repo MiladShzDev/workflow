@@ -1046,4 +1046,4 @@ The shared Request/Session binding assertion now rejects mapping subclasses and 
 
 The offline sandbox runner now supports explicit opt-in bounded stderr capture (8 KiB) and reports subprocess exit/signal metadata on failure; default production execution continues to discard child output. Added a macOS-only integration regression for creating a copied staging venv and executing its interpreter under the exact production Seatbelt policy. This is diagnostic/test infrastructure only. Local validation of these latest commits is pending; Batch 3 remains PARTIAL/BLOCKED and no actual installation, Registry activation or MPS inference is claimed.
 
-Source: `5aeac291be7db54ed54708d8e9b259825ab1d252`. Tests: `5cb8833ffd7da3b4f18b1aed8ef0cec0ce3cd5b1`, `aea465f5f4f2b4f46aff43330dc3fddcb90c10dc`, `7015abe5bd91a527e613a8ea5e034f8a25f22911`, `3d461a7029f9dcaf252270a71d7dda4fcdce1cb5`.
+Source: `5aeac291be7db54ed54708d8e9b259825ab1d252`, `154fdce63e2e0a319dbc302044a31059fcdf2eda`. Tests: `5cb8833ffd7da3b4f18b1aed8ef0cec0ce3cd5b1`, `aea465f5f4f2b4f46aff43330dc3fddcb90c10dc`, `7015abe5bd91a527e613a8ea5e034f8a25f22911`, `3d461a7029f9dcaf252270a71d7dda4fcdce1cb5`.
