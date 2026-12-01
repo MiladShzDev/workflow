@@ -422,11 +422,20 @@ class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedA
         self.assertFalse(worker.is_running(request_id))
         worker.process.assert_not_awaited()
 
+        missing_session_guard = await worker.submit(
+            request_id, "default", "text-generation", "continuation", manager,
+            already_queued=True,
+            computer_use_feedback_operation_id=operation_id,
+            computer_use_feedback_digest=feedback_digest,
+        )
+        self.assertFalse(missing_session_guard)
+
         submitted = await worker.submit(
             request_id, "default", "text-generation", "continuation", manager,
             already_queued=True,
             computer_use_feedback_operation_id=operation_id,
             computer_use_feedback_digest=feedback_digest,
+            computer_use_feedback_session_guard=lambda _state: True,
         )
         self.assertTrue(submitted)
         await worker._tasks[request_id]
@@ -496,6 +505,7 @@ class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedA
             already_queued=True,
             computer_use_feedback_operation_id=operation_id,
             computer_use_feedback_digest=feedback_digest,
+            computer_use_feedback_session_guard=lambda _state: True,
         )
         self.assertTrue(submitted)
         task = worker._tasks[request_id]
@@ -540,6 +550,7 @@ class RequestWorkerLifecycleTests(RequestStoreIsolationMixin, unittest.IsolatedA
             already_queued=True,
             computer_use_feedback_operation_id=operation_id,
             computer_use_feedback_digest=feedback_digest,
+            computer_use_feedback_session_guard=lambda _state: True,
         )
 
         self.assertTrue(submitted)
