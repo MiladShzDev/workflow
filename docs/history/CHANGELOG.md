@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E complete feedback event-ledger validation
+
+- Central feedback resume now validates the entire durable event ledger before selecting a matching feedback event.
+- Malformed earlier entries reject the full ledger even when a valid matching event appears later.
+- Added regression source proving no Request/Operation mutation or Provider submission occurs for partially malformed history.
+- Validation: NOT RUN by explicit request; no PASS claimed. CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E feedback admission outcome hardening
 
 - Distinguished exceptions raised before local feedback Task creation from exceptions raised after the admission callback registered the Task.
