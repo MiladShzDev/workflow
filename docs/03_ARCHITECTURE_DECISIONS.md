@@ -1,3 +1,20 @@
+## ADR-080 amendment — isolate malformed Request snapshots during feedback recovery (2026-12-01)
+
+**Decision:** `RequestStateManager.snapshot_requests` MUST filter and deep-copy candidate Request records independently while holding the existing admission/cancellation lock. A non-dictionary state or an ordinary exception while copying one candidate MUST be logged with metadata-only diagnostics and skipped; it MUST NOT abort enumeration of other independent Requests. A skipped record remains unchanged and is not eligible for recovery in that pass. Process-control BaseExceptions are not caught.
+
+**Context:** The previous implementation deep-copied the entire filtered Request list in one operation. One uncopyable value in a single in-memory Request could therefore abort the complete CU-E startup feedback scan before independent valid Requests were examined.
+
+**Rationale:** Recovery isolation must hold at the snapshot boundary as well as at the per-Request Session/event-ledger boundary. Skipping one unreadable record is safer than allowing it to block unrelated Requests or weakening the durable proof required for continuation.
+
+**Consequences:** Valid Request snapshots remain lock-consistent and independently isolated. A malformed record is not mutated, claimed, terminalized, or replayed by this change; it is reported through metadata-only logging and requires later repair/recovery. The central TaskRunner resume path remains the only authorization path for feedback claim and Worker admission.
+
+**Status:** Source and regression code committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `d7af1f734465c1515b1d250ad6492b2d09dbacf9`.
+Regression commit: `7d2ffdd317e4029687a7b236b8b27323d4e35ef4`.
+
+---
+
 ## ADR-080 amendment — fail closed on post-Worker refusal proof and claim cleanup failures (2026-12-01)
 
 **Decision:** TaskRunner MUST verify the exact durable Request before claiming that a Session-guard rejection terminalized it. If the post-rejection Request read fails, return `feedback_request_state_unavailable_after_worker_rejection`, report `request_terminalized=false`, and log only Request ID and exception type. A terminalization match MUST include the exact Request ID. For a known pre-registration Worker refusal, TaskRunner MUST check the exact Operation ID + feedback digest claim-clear result; false and exceptional outcomes return distinct stable failure statuses and MUST NOT be reported as a successful claim clear.
