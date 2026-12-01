@@ -176,6 +176,29 @@ class DiffusersOfflineInstallValidationTests(unittest.TestCase):
             stderr.getvalue(),
         )
 
+
+    def test_cli_reports_sanitized_unexpected_exception_details(self):
+        stderr = StringIO()
+        with patch(
+            "agent.inference.diffusers_offline_install_validation.DiffusersOfflineInstallValidator.validate",
+            side_effect=OSError(
+                "cannot access /Users/milad/private-data at https://example.invalid/secret"
+            ),
+        ), redirect_stderr(stderr):
+            result = validator_main([
+                "--archive", "/tmp/wheelhouse.zip",
+                "--wheelhouse-audit", "/tmp/audit.json",
+                "--output", "/tmp/report.json",
+                "--acknowledge-unreviewed-wheel-execution",
+            ])
+        output = stderr.getvalue()
+        self.assertEqual(result, 2)
+        self.assertIn("OSError:", output)
+        self.assertIn("<redacted-path>", output)
+        self.assertIn("<redacted-url>", output)
+        self.assertNotIn("/Users/milad", output)
+        self.assertNotIn("https://example.invalid", output)
+
     def test_rejects_output_overwrite(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
