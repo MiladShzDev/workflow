@@ -349,7 +349,7 @@ class TaskRunner:
         # This prevents a terminal/cancellation transition from landing between
         # the earlier durable feedback validation and dispatch admission.
         def admit_feedback_claim(current_request_state):
-            current_session = store.find_by_request(request_id)
+            current_session = store.get(session["session_id"])
             if (
                 not isinstance(current_session, dict)
                 or current_session.get("session_id") != session.get("session_id")
