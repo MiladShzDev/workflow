@@ -281,7 +281,16 @@ def audit(
     if output_path.exists() or output_path.is_symlink() or output_path.parent.is_symlink():
         raise ExternalAttestationAuditError("external_audit_output_path_unsafe")
 
-    packages = _inventory(_read_json(wheelhouse_audit_path))
+    wheelhouse_doc = _read_json(wheelhouse_audit_path)
+    packages = _inventory(wheelhouse_doc)
+    expected_archive = wheelhouse_doc.get("archive")
+    if (
+        not isinstance(expected_archive, dict)
+        or expected_archive.get("filename") != archive_path.name
+        or expected_archive.get("sha256") != _sha256_file(archive_path)
+        or expected_archive.get("size_bytes") != archive_path.stat().st_size
+    ):
+        raise ExternalAttestationAuditError("external_audit_archive_digest_mismatch")
     by_project = {str(row["project"]): row for row in packages}
     if len(by_project) != len(packages):
         raise ExternalAttestationAuditError("external_audit_duplicate_inventory")
