@@ -360,8 +360,8 @@ void main() {
             messages: [
               {
                 'role': 'assistant',
-                'content': 'Here are the images.\\n\\n'
-                    '[MYAGENT_IMAGE_ASSET:$firstAssetId]\\n'
+                'content': 'Here are the images.\n\n'
+                    '[MYAGENT_IMAGE_ASSET:$firstAssetId]\n'
                     '[MYAGENT_IMAGE_ASSET:$secondAssetId]',
                 'request_id': 'request-1',
                 'image_bytes': imageBytes,
