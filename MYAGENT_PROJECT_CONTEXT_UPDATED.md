@@ -1,3 +1,10 @@
+## 2026-12-01 — ADR-127 Provider WebView image-output transfer (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+Implemented the first connected source path for cloud WebView image output on `main`: fresh assistant-node capture with request/capture-generation correlation; bounded JPEG/PNG/WebP extraction; authenticated Desktop upload to `POST /api/v1/chat-assets/provider-output`; Backend Request/conversation/Provider verification and full raster validation; transient generated asset metadata bound to capture generation; ProviderBridge opaque asset-ID verification; and transcript marker extraction for the existing Chat image renderer. The Desktop bridge response contains only opaque asset IDs, never image Base64. Backend rejects stale/terminal/Computer Use requests, unsupported Providers, malformed media and mismatched asset references.
+
+This remains PARTIAL. Provider-specific DOM selector compatibility, focused Backend tests/Ruff/compileall, Dart format/analyzer/Flutter tests, and live macOS proof that the actual image renders in the same Chat conversation are pending. Do not claim PASS or completion until those gates pass. See ADR-127 and the updated Chat Asset / Desktop WebView contracts.
+---
+
 ## 2026-12-01 — ADR-080 CU-E unexpected feedback-ledger read failure hardening (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 The central feedback-resume path normalizes all ordinary Session event-ledger read exceptions to feedback_event_ledger_unavailable. It logs only Request ID and exception type and performs no Operation-scope release, Request terminalization, feedback claim preparation or Worker submission. Regression source added; tests/static validation NOT RUN by explicit request. CU-E remains PARTIAL. See docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/history/VALIDATION_LOG.md.
