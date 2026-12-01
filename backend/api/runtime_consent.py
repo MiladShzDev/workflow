@@ -172,10 +172,7 @@ class RuntimeConsentSessionManager:
                     "installed_version": review.installed_version,
                     "expires_at": expires.isoformat(),
                     "approval_ready": review.approval_ready,
-                    "installable": (
-                        review.approval_ready
-                        and identity.source_kind != "offline_bundle"
-                    ),
+                    "installable": review.approval_ready,
                     "download_started": False,
                     "activation_started": False,
                 })
