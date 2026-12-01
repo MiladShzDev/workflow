@@ -1,3 +1,16 @@
+## 2026-12-01 — Provider output contract local retest evidence
+
+Developer-local results received after the ProviderBridge fixture correction:
+
+- `pytest -q tests/test_provider_bridge.py`: 30 passed.
+- `pytest -q tests/test_provider_output_contract.py`: 14 passed.
+- Targeted Ruff check: one remaining `I001` import-spacing finding in `backend/agent/execution/provider_output_contract.py`; ProviderBridge and the test file produced no findings.
+- Follow-up source-only formatting correction committed to `main` as `89394f452e8e9280d00d3b7dc43c0b9f284059b9`.
+
+Validation status: the two reported pytest suites are PASS on the developer's local checkout before the formatting-only follow-up. Ruff after the follow-up is PENDING. No full Backend suite, Flutter/Desktop suite, or live Provider E2E is claimed.
+
+---
+
 ## 2026-12-01 — Provider strict-format execution regression follow-up
 
 Developer-local evidence received before the fixture correction:
