@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E startup feedback snapshot enumeration failure isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner now handles an ordinary exception from the initial Request snapshot enumeration as one aggregate rejected recovery result and exits before Session/Worker/Provider side effects. Added regression coverage for result counters, redacted diagnostics and no downstream calls.
+
+Source: `11a60204ee48542f00a6707710e41e9578b0d920`; regression: `44d38b6a93a2f59a4aa84c398537eb073249e4b3`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E live startup recovery snapshot isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Isolated per-candidate live Request snapshot failures in both generic interrupted recovery and durable Computer Use completion recovery. Unreadable Requests remain unchanged and independent candidates continue. Added two focused regression cases.
