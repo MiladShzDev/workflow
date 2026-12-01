@@ -4436,3 +4436,9 @@ Added a source-level Flutter matrix for all five cloud WebView Providers (short 
 ### CPC-001 Batch 4 updated Flutter validation — PASS
 
 The updated command `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart` completed with `00:01 +55: All tests passed!`, including the all-five-provider short/canonical ID contract matrix. This validates the two focused test files only and does not claim live WebView E2E or full Desktop/Backend integration. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-12-01 — Diffusers Batch 3 Managed Offline Runtime Installer source integration
+
+Added `RuntimeManifestV2Installer.install_diffusers_offline_bundle()`, which accepts only the offline-specific candidate and transferred archive. It revalidates the archive, extracts only declared wheels into owned staging with size/SHA-256 checks, runs venv/pip/check/import/MPS commands exclusively through the network-denying macOS Seatbelt runner, and uses the existing managed Runtime publication/recovery/Registry lifecycle. The new Registry `offline_bundle` source kind records bundle fingerprint and archive digest/size without fabricating PyPI provenance. Regression tests cover candidate drift, fail-closed sandbox preflight and Registry provenance round-trip. Local validation is pending; the known host `sandbox-exec` SIGABRT still blocks real installation. No security approval, publisher identity, Runtime activation or inference is claimed.
+
+---
