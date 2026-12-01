@@ -193,11 +193,18 @@ void main() {
     );
   });
 
-  test('generated media metadata must match the active request and bounded image count', () {
+  test('generated media metadata must prove a stable correlated DOM response', () {
     const valid = {
       'status': 'complete',
       'request_id': 'request-42',
       'capture_generation': 3,
+      'probe_request_id': 'request-42',
+      'probe_capture_generation': 3,
+      'probe_stable': true,
+      'probe_stop_visible': false,
+      'probe_send_enabled': true,
+      'probe_node_connected': true,
+      'probe_completed_at': 1730000000000,
       'images': [
         {'media_type': 'image/png', 'length': 12},
       ],
@@ -247,6 +254,24 @@ void main() {
       ),
       isFalse,
     );
+    for (final invalidProbe in const [
+      {'probe_request_id': 'stale-request'},
+      {'probe_capture_generation': 2},
+      {'probe_stable': false},
+      {'probe_stop_visible': true},
+      {'probe_send_enabled': false},
+      {'probe_node_connected': false},
+      {'probe_completed_at': 0},
+    ]) {
+      expect(
+        WebViewBridgeService.isGeneratedMediaCaptureMetadataValid(
+          'request-42',
+          {...valid, ...invalidProbe},
+        ),
+        isFalse,
+        reason: 'capture must reject invalid DOM completion provenance: $invalidProbe',
+      );
+    }
   });
 
   test('image generation capture requires an explicit creation request', () {
