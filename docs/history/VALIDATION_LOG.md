@@ -1270,3 +1270,17 @@ These are developer-supplied local results; they were not re-executed in this au
 **Commands:** No pytest/unittest, Ruff, formatter, compileall, type/static checks or runtime/Provider/Tool/Action operations were executed, by explicit user instruction.
 
 **Result:** NOT RUN. No PASS is claimed. Source commit `b8f1d643bafb81b9c70a97e2add0ea058e9099d4`; regression commit `1b09016f6eed4abeb97445d98ed611fd9a235139`. CU-E remains PARTIAL.
+
+## 2026-12-01 — Diffusers standalone review routing regression (LOCAL FOCUSED TESTS PASS)
+
+**Scope:** `desktop/test/bundled_inference_engines_section_test.dart`, specifically the standalone Diffusers Install route.
+
+**Fix:** Commit `c634346c97d61753854af6581983437bf2e2a91e` moved `standaloneReviewRuntimeIds: const {'diffusers'}` from the llama.cpp test setup to the Diffusers test setup. The test title now says “standalone PyPI package review” rather than “signed package review”, matching the implementation's actual trust boundary: PyPI release metadata and artifact SHA-256 checks do not independently verify publisher identity or a package signature.
+
+**Developer-reported local validation:**
+- `flutter test test/bundled_inference_engines_section_test.dart --plain-name "routes Diffusers Install to its standalone PyPI package review"` — **1 test passed**.
+- `flutter test test/bundled_inference_engines_section_test.dart` — **18 tests passed**.
+
+Both commands were run by the developer on the local macOS Desktop checkout and reported `All tests passed!`. Dependency resolution noted 22 newer package versions incompatible with current constraints; no dependency upgrades were made.
+
+**Result:** PASS for this focused widget-test file and the Diffusers route regression only. This is not a full Desktop suite, full-project analysis, package signature/provenance verification, or live macOS installation acceptance.
