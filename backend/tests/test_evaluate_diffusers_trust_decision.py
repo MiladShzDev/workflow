@@ -77,18 +77,18 @@ class DiffusersTrustDecisionTests(unittest.TestCase):
                       "signer_repository": "pytorch/pytorch", "signer_workflow": None,
                       "source_ref": "refs/tags/v2.15.0",
                       "predicate_type": "https://slsa.dev/provenance/v1",
-                      "policy_status": "discovery_only"},
+                      "policy_status": "discovery_only", "policy_evidence": "https://github.com/pytorch/pytorch/tree/v2.15.0/.github/workflows"},
             "accelerate": {"version": "1.16.0", "repository": "huggingface/accelerate",
                            "signer_repository": "huggingface/accelerate", "signer_workflow": None,
                            "source_ref": "refs/tags/v1.16.0",
                            "predicate_type": "https://slsa.dev/provenance/v1",
-                           "policy_status": "discovery_only"},
+                           "policy_status": "discovery_only", "policy_evidence": "https://github.com/huggingface/accelerate/blob/v1.16.0/setup.py"},
             "safetensors": {"version": "0.8.0", "repository": "safetensors/safetensors",
                             "signer_repository": "safetensors/safetensors",
                             "signer_workflow": "safetensors/safetensors/.github/workflows/python-release.yml",
                             "source_ref": "refs/tags/v0.8.0",
                             "predicate_type": "https://slsa.dev/provenance/v1",
-                            "policy_status": "approved"},
+                            "policy_status": "approved", "policy_evidence": "https://github.com/safetensors/safetensors/blob/v0.8.0/RELEASE.md"},
         }
         policy_path = root / "policy.json"
         policy_path.write_text(json.dumps({
@@ -101,6 +101,8 @@ class DiffusersTrustDecisionTests(unittest.TestCase):
             package = next(row for row in packages if row["project"] == project)
             external_rows.append({
                 **package, **policy_rows[project],
+                "verifier_exit_code": 0 if project == "safetensors" else 1,
+                "verification_output_sha256": "a" * 64,
                 "status": (
                     "external_attestation_verified" if project == "safetensors"
                     else "external_attestation_not_found"
@@ -186,6 +188,7 @@ class DiffusersTrustDecisionTests(unittest.TestCase):
             value = json.loads(external.read_text())
             torch = next(item for item in value["packages"] if item["project"] == "torch")
             torch["status"] = "external_attestation_verified"
+            torch["verifier_exit_code"] = 0
             external.write_text(json.dumps(value), encoding="utf-8")
             report = evaluate(archive, audit, pypi, external, policy, allowlist, root / "decision.json")
             decisions = {row["project"]: row["decision"] for row in report["packages"]}
