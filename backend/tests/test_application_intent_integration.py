@@ -10,16 +10,9 @@ from agent.runtime.application_intent_integration import (
 
 class ApplicationIntentIntegrationBoundaryTests(unittest.TestCase):
     def test_generic_request_is_forwarded_without_provider_classification(self) -> None:
-        class ForbiddenResolver:
-            async def classify_async(self, text, request_id):
-                raise AssertionError("Provider must not classify the user request")
-
-            async def resolve_async(self, text, request_id):
-                raise AssertionError("Provider must not build a request-intent graph")
-
-        boundary = ApplicationIntentIntegrationBoundary(
-            semantic_resolver=ForbiddenResolver()
-        )
+        boundary = ApplicationIntentIntegrationBoundary()
+        import inspect
+        self.assertNotIn("semantic_resolver", inspect.signature(ApplicationIntentIntegrationBoundary).parameters)
         result = asyncio.run(
             boundary.evaluate_async(
                 request_id="request-no-provider-classification",
