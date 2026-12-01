@@ -191,8 +191,7 @@ class WebViewBridgeService {
   }
   const existing = window.__myagentGeneratedMediaCapture;
   if (existing && existing.request_id === requestId &&
-      existing.capture_generation === probe.capture_generation &&
-      (existing.status === 'pending' || existing.status === 'complete')) {
+      existing.capture_generation === probe.capture_generation) {
     return JSON.stringify({status:existing.status});
   }
   const capture = {
@@ -308,11 +307,16 @@ class WebViewBridgeService {
       final decoded = _decodeJavaScriptResult(result);
       if (decoded is Map<String, dynamic>) {
         state = decoded;
-        if (state['status'] == 'pending' ||
-            state['status'] == 'complete') {
+        if ({
+          'pending', 'complete', 'empty', 'unavailable', 'rejected',
+        }.contains(state['status'])) {
           break;
         }
-        if (state['status'] == 'rejected') return null;
+        if (state['status'] == 'rejected' ||
+            state['status'] == 'empty' ||
+            state['status'] == 'unavailable') {
+          return null;
+        }
       }
       await Future<void>.delayed(const Duration(milliseconds: 200));
     }
