@@ -153,6 +153,35 @@ class RequestStatePersistenceTests(unittest.TestCase):
                 True,
             )
 
+    def test_unreadable_recovery_candidate_fields_do_not_abort_independent_requests(self):
+        manager = RequestStateManager()
+        broken_id = "unreadable-recovery-candidate"
+        valid_id = "independent-after-unreadable-candidate"
+        for request_id in (broken_id, valid_id):
+            manager.create(request_id, "provider-api", "Continue work")
+            self.assertTrue(manager.update_status(request_id, "queued"))
+            self.assertTrue(manager.update_status(request_id, "running"))
+
+        class UnreadableStatusSnapshot(dict):
+            def get(self, key, default=None):
+                if key == "status":
+                    raise RuntimeError("private recovery snapshot detail")
+                return super().get(key, default)
+
+        manager.requests[broken_id] = UnreadableStatusSnapshot(
+            manager.requests[broken_id]
+        )
+        with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
+            self.assertEqual(manager.recover_interrupted_requests(), 1)
+
+        self.assertEqual(manager.requests[broken_id]["status"], "running")
+        self.assertEqual(manager.get(valid_id)["status"], "failed")
+        output = "\\n".join(captured.output)
+        self.assertIn("REQUEST_RECOVERY_CANDIDATE_FAILED", output)
+        self.assertIn(broken_id, output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private recovery snapshot detail", output)
+
     def test_uncertain_task_completion_recovery_preserves_request_and_continues(self):
         manager = RequestStateManager()
         manager.create(
