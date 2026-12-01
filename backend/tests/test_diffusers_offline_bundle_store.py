@@ -60,7 +60,9 @@ class DiffusersOfflineBundleStoreTests(unittest.TestCase):
                 self.source,
                 expected_archive_sha256="a" * 64,
             )
-        self.assertFalse((self.app_state / "diffusers-offline-bundles").exists())
+        bundle_root = self.app_state / "diffusers-offline-bundles"
+        self.assertTrue(bundle_root.is_dir())
+        self.assertEqual(list(bundle_root.iterdir()), [])
 
     def test_import_rejects_symlink_source(self):
         link = self.root / "bundle-link.zip"
