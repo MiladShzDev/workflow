@@ -1450,3 +1450,19 @@ The developer supplied `ruff check --diff api/providers.py api/task.py` output. 
 **Safety/evidence boundary:** This is a test-plan/documentation update only. No local test command was executed by the assistant, and no PASS is claimed. The opt-in real-model E2E remains disabled unless its immutable model coordinates and executable are explicitly configured; it must not trigger an unintended large model download. A skipped opt-in E2E is not real-inference evidence.
 
 **Next action:** developer runs the exact commands now recorded in the CPC contract on the current `main` checkout and supplies the complete terminal output. Record that output separately before advancing to live macOS Provider acceptance. CPC-001 Batch 5 remains ACTIVE.
+
+
+## 2026-12-01 — ADR-080 CU-E bounded canonical feedback JSON tree (VALIDATION NOT RUN)
+
+**Scope:** backend/agent/computer_use/operation_feedback.py, backend/tests/test_operation_feedback.py and backend/tests/test_computer_use_operation_feedback.py.
+
+**Implementation evidence:** Both persisted feedback validators now validate the complete digest-bound value before field inspection. Only exact built-in JSON containers/scalars and exact built-in string object keys are accepted; cyclic, custom, non-JSON, over-depth and over-size structures fail closed. Canonical serialization still rejects non-finite numbers. The top-level projection must be an exact built-in dictionary.
+
+**Regression source added:** Nested custom Mapping, custom list, string subclass, invalid nested value, cyclic structure, excessive nesting and custom approval-feedback mapping cases.
+
+**Commands:** No pytest/unittest, Ruff, formatter, compileall, type/static check, Provider call, Tool dispatch, Computer Use operation, macOS/TCC or E2E command was executed, by explicit user instruction.
+
+**Result:** NOT RUN. No PASS/FAIL claim. CU-E remains PARTIAL; local validation evidence is still required before acceptance.
+
+Source commit: 1feeae643c3ef8b8dd78a396a26b36c1d7fb4b9b.
+Regression commits: 2c69c084fd3638c22b43c0bb84ad26ada310c213, 05ed42b2f0014b77626c048f2717a658697a8570, 4f244932888b89fc660e3f251900099682efbb00.
