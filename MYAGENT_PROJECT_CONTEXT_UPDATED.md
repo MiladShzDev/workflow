@@ -1,6 +1,6 @@
 ## 2026-12-01 — ADR-080 CU-E atomic Operation-scope release + feedback claim (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
-The validated CU-E feedback admission transition now clears the matching Request Operation scope and persists the exact digest-bound queued feedback claim in one Request-store save. This replaces two independently persisted mutations that could leave scope released without a durable claim if the second save failed. Regression source covers the single-save success case and confirms a failed save leaves Request state unchanged. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+The validated CU-E feedback admission transition now clears the matching Request Operation scope and persists the exact digest-bound queued feedback claim in one Request-store save. This replaces two independently persisted mutations that could leave scope released without a durable claim if the second save failed. Regression source covers the single-save success case and confirms a reported save failure leaves the in-memory Request unchanged; the durable file is an atomic old-or-new snapshot, never a partial scope/claim combination. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
 
 Implementation:
 - RequestStateManager: `3f2b2a5997cca24a0460dc2142f0333f0e5e3b61`
