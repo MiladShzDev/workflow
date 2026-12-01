@@ -5333,3 +5333,8 @@ CU-E traversal-budget correction: the bounded walker now accounts for both alrea
 
 
 Regression fixture refinement: the nested-breadth case now exceeds the aggregate 4096-node bound after accounting for the enclosing feedback object and sibling values. Regression source commit: 20464e09fe160a76030249d2c506127d2a97e30d. Validation remains NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+## 2026-12-01 — ADR-080 CU-E approval-rejection retry proof hardening
+
+Hardened the already-rejected Operation retry evidence boundary: exact built-in Request/Session and ledger container types are required, all event entries are validated before a match is accepted, and untrusted identity values are type-checked before equality. Added regression source for custom containers and equality-raising values. Validation was not run by explicit user instruction; CU-E remains PARTIAL.
