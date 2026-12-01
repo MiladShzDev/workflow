@@ -5,156 +5,46 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/services/webview_bridge_service.dart';
 
 void main() {
-  test('fresh ChatGPT reset requires observable conversation state change', () {
-    expect(
-      WebViewBridgeService.shouldAcceptChatGPTFreshConversationReset(
-        previousConversationId: 'old-conversation',
-        currentConversationId: 'old-conversation',
-        previousMessageCount: 4,
-        currentMessageCount: 4,
-        composerVisible: true,
-      ),
-      isFalse,
-    );
-    expect(
-      WebViewBridgeService.shouldAcceptChatGPTFreshConversationReset(
-        previousConversationId: 'old-conversation',
-        currentConversationId: null,
-        previousMessageCount: 4,
-        currentMessageCount: 0,
-        composerVisible: true,
-      ),
-      isTrue,
-    );
-    expect(
-      WebViewBridgeService.shouldAcceptChatGPTFreshConversationReset(
-        previousConversationId: null,
-        currentConversationId: null,
-        previousMessageCount: 0,
-        currentMessageCount: 0,
-        composerVisible: false,
-      ),
-      isFalse,
-    );
-    expect(
-      WebViewBridgeService.shouldAcceptChatGPTFreshConversationReset(
-        previousConversationId: null,
-        currentConversationId: null,
-        previousMessageCount: 0,
-        currentMessageCount: 2,
-        composerVisible: true,
-      ),
-      isFalse,
-    );
-  });
-
-  test('isolates ChatGPT semantic admission from prior conversation context', () {
-    expect(
-      WebViewBridgeService.shouldStartFreshChatGPTConversationBeforeSemanticAdmission(
-        'chatgpt',
-        'semantic_admission',
-      ),
-      isTrue,
-    );
-    expect(
-      WebViewBridgeService.shouldStartFreshChatGPTConversationBeforeSemanticAdmission(
-        'chatgpt',
-        'chat',
-      ),
-      isFalse,
-    );
-    expect(
-      WebViewBridgeService.shouldStartFreshChatGPTConversationBeforeSemanticAdmission(
-        'gemini',
-        'semantic_admission',
-      ),
-      isFalse,
-    );
-  });
-
-  test('starts a fresh ChatGPT conversation before every post-classification stage', () {
-    for (final kind in ['chat', 'question', 'planning', 'execution']) {
+  test('CPC-001 restricts only the five cloud WebView providers', () {
+    const cloudProviders = [
+      'chatgpt_web',
+      'claude_web',
+      'gemini_web',
+      'copilot_web',
+      'perplexity_web',
+      'chatgpt',
+      'claude',
+      'gemini',
+      'copilot',
+      'perplexity',
+    ];
+    for (final provider in cloudProviders) {
       expect(
-        WebViewBridgeService.shouldStartFreshChatGPTConversationAfterClassification(
-          'chatgpt',
-          kind,
-          true,
-        ),
+        WebViewBridgeService.isSupportedInteractionKindForProvider(provider, 'execution'),
         isTrue,
-        reason: 'expected a reset before $kind',
+      );
+      expect(
+        WebViewBridgeService.isSupportedInteractionKindForProvider(provider, 'planning'),
+        isTrue,
+      );
+      for (final retiredKind in ['semantic_admission', 'chat', 'question']) {
+        expect(
+          WebViewBridgeService.isSupportedInteractionKindForProvider(provider, retiredKind),
+          isFalse,
+          reason: '$provider must reject $retiredKind',
+        );
+      }
+    }
+
+    // Non-target bridge consumers keep the existing mode vocabulary.
+    for (final legacyKind in ['semantic_admission', 'chat', 'question']) {
+      expect(
+        WebViewBridgeService.isSupportedInteractionKindForProvider('mistral-le-chat', legacyKind),
+        isTrue,
       );
     }
-    expect(
-      WebViewBridgeService.shouldStartFreshChatGPTConversationAfterClassification(
-        'chatgpt',
-        'semantic_admission',
-        true,
-      ),
-      isFalse,
-    );
-    expect(
-      WebViewBridgeService.shouldStartFreshChatGPTConversationAfterClassification(
-        'chatgpt',
-        'planning',
-        false,
-      ),
-      isFalse,
-    );
-    expect(
-      WebViewBridgeService.shouldStartFreshChatGPTConversationAfterClassification(
-        'gemini',
-        'planning',
-        true,
-      ),
-      isFalse,
-    );
-  });
-
-  test('only declared provider interaction kinds are accepted', () {
-    expect(
-      WebViewBridgeService.isSupportedInteractionKind('semantic_admission'),
-      isTrue,
-    );
-    expect(
-      WebViewBridgeService.isSupportedInteractionKind('planning'),
-      isTrue,
-    );
-    expect(
-      WebViewBridgeService.isSupportedInteractionKind('execution'),
-      isTrue,
-    );
-    expect(
-      WebViewBridgeService.isSupportedInteractionKind('chat'),
-      isTrue,
-    );
-    expect(
-      WebViewBridgeService.isSupportedInteractionKind('question'),
-      isTrue,
-    );
-    expect(
-      WebViewBridgeService.emitsExecutionCompletion('chat'),
-      isFalse,
-    );
-    expect(
-      WebViewBridgeService.emitsExecutionCompletion('question'),
-      isFalse,
-    );
-    expect(
-      WebViewBridgeService.isSupportedInteractionKind('unknown'),
-      isFalse,
-    );
-    expect(
-      WebViewBridgeService.emitsExecutionCompletion('semantic_admission'),
-      isFalse,
-    );
-    expect(
-      WebViewBridgeService.emitsExecutionCompletion('planning'),
-      isFalse,
-    );
-    expect(
-      WebViewBridgeService.emitsExecutionCompletion('execution'),
-      isTrue,
-    );
+    expect(WebViewBridgeService.emitsExecutionCompletion('planning'), isFalse);
+    expect(WebViewBridgeService.emitsExecutionCompletion('execution'), isTrue);
   });
 
   test('rejects punctuation-only captures as CHAT/QUESTION answers', () {
