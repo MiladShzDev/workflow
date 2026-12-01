@@ -6078,4 +6078,4 @@ Regression commit: `5d214adf05e8e6f05ae7a2bb5d69494bea94e703`.
 **Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
 
 Source commit: `070a1e1c564a7b9aef3e1bb7285c8e56c0c71ca3`.
-Regression commit: `6d959ea24ef38298f298f5948b2510920959f2a2`.
+Regression commit: `2cce58020086d7ad67fdb40ac7f46ff50f607b60`.
