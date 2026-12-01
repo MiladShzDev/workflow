@@ -1,5 +1,12 @@
 
 
+### CU-E clarification — exact built-in identity for durable feedback claims and Worker admission (2026-12-01)
+
+The atomic Request transition that releases an Operation scope and persists a feedback claim MUST accept only exact built-in `str` values for Request ID, Operation ID and feedback digest. Before equality, it MUST require the stored embedded Request ID to be an exact built-in string; an existing Operation-scope identifier and any pre-existing feedback Operation identifier MUST be either `None` or exact built-in strings. The Worker dispatch-admission fence MUST independently require exact built-in Request ID, feedback Operation ID and digest values in both its inputs and the stored Request snapshot before comparing them or invoking the admission callback. The pre-queued `RequestWorker.submit` path MUST reject string subclasses for these identifiers before task lookup/registration. Invalid values fail closed without custom equality, claim mutation, callback invocation or task creation. This does not alter the at-most-once/uncertain-submission policy.
+
+Regression sources: `backend/tests/test_request_state_response_contract.py` and `backend/tests/test_request_worker.py`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
 ### CU-E clarification — exact built-in Request identity during terminal cleanup (2026-12-01)
 
 Startup terminal reconciliation and in-process terminal cleanup retry MUST require the live embedded Request ID to be an exact built-in `str` before comparing it with the Request-store key. The cleanup retry set must likewise contain only exact built-in string keys that satisfy the bounded Request-ID shape. These boundaries MUST NOT invoke custom equality or string-subclass behavior on corrupted identity values. A non-string live identity is rejected for that candidate; terminal cleanup retry leaves it pending, while independent candidates continue. Diagnostics remain metadata-only. Process-control `BaseException` subclasses are not normalized.
