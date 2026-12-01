@@ -326,3 +326,6 @@ Validation:
 - No PASS is claimed. Existing structural review success is not installation evidence; human source-code/malware review remains pending.
 
 Source commits: module bf53c62d054f47e597ed0cc9fdbbe5b6dd0a0103, script 70fa3941f7c504c1dbd25a62c447809c747440fc; hardening commits 0c99ab8b0dfc7609f6b1ae76567e149eff2cc015, b8a7feaa30634b73205689cc9680f04a051f73d0, 35fd0e77ef0f63777d25defd231d5bbd721cba6d, a9effb99e3c4fde897f0d4db503b060abf922bf5; CLI/test commits 2061ccc54a98e3711118fa419c70a80f44b70949, 8c2ebfc0b6d6e9b8f65c84b6501baa8d250b3a2e, dd2b7224fac18f4f4df06fbb9cbff69864571fe7, de6c65c5601e8993f6c442765beb73e311c4c248, f7fc9722920fe9e3f5b4dc988fec470f1bd6be96, 890d4b5f1ca9ff0e6fcc5a00ca39910988dc2bb5.
+
+
+Implementation follow-up commit references: sandbox filesystem allowlist `890d4b5f1ca9ff0e6fcc5a00ca39910988dc2bb5`; process-group timeout cleanup and final source revision `5170881fe2184ac6a40299068610fea2e5205195`. These commits do not change the validation status above: local execution remains NOT RUN.
