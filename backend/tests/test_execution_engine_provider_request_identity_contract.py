@@ -1,4 +1,5 @@
 import unittest
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
 from agent.execution.execution_engine import ExecutionEngine
@@ -69,6 +70,7 @@ class ExecutionEngineProviderRequestIdentityContractTests(
                 task="create blocked.txt",
                 request_id="request-001",
                 provider_name="provider_a",
+                semantic_intent=SimpleNamespace(requires_execution=True, operations=[]),
             )
 
         self.assertEqual(result["status"], "failed")
