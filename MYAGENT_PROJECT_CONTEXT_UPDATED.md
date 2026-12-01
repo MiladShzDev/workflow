@@ -14,7 +14,7 @@ The developer-reported cross-domain regression run found 15 failures, 169 passes
 
 Implementation/test commits: `a82fb05b20c7535fda999b864503f3e1a84810df`, `28543577d8709765091da937143b5b6aa7e8ded8`, `62f7d55e961bea8652fd067c309c0fe7695e89ef`, `4bf17a711831f0a6da990f2cc70c843c828bc7f4`, `502bab5e9faed8459be2e65aced06198703ef432`, `0269957a74c7a202652eb61eb9b097324288e0cb`, `d5a3d1c117ce3f51e325d730ec52c8999a254288`, `136f185b2431062c82bdaf221581a4c67c06d91c`.
 
-See `docs/history/VALIDATION_LOG.md` for the developer-reported command/result and pending retest. Unrelated Ruff findings in other test modules remain outside this bounded batch.
+See `docs/history/VALIDATION_LOG.md` for the developer-reported command/result and pending retest. The related RequestState response-contract test's Ruff findings were subsequently corrected in commit `a1c67c51b4d539fe7cd673893120d64199281a63`. Unrelated Ruff findings in other test modules remain outside this bounded batch.
 
 ---
 
