@@ -52,7 +52,7 @@ class SemanticAnalyzer:
                 explanation=text,
             )
 
-        resolved = NaturalLanguageIntentResolver().resolve(text)
+        resolved = self._resolver.resolve(text)
         if resolved is not None and resolved.operations:
             operations = []
             for item in resolved.operations:
@@ -81,7 +81,7 @@ class SemanticAnalyzer:
                     explanation=text,
                     metadata={
                         "language": resolved.language,
-                        "intent_resolution": "local_llm" if resolved.confidence < 1.0 else "natural_language",
+                        "intent_resolution": "local_literal",
                         "intent_graph": resolved.operations,
                         "confidence": resolved.confidence,
                     },
