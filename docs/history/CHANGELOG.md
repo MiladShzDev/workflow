@@ -5116,7 +5116,7 @@ Implementation commit anchors: installer `fd7d9f6b9ca249a4c761de122cf6fe73491644
 - The Desktop send boundary now validates the active WebView hostname before any composer mutation or prompt submission.
 - Exact hosts and true subdomains are accepted; cross-Provider origins, lookalike suffixes and non-target IDs fail closed with `provider_host_mismatch`.
 - Added regression coverage for all five Provider hosts, aliases, true subdomains, cross-Provider origins and lookalike suffixes.
-- Local retest is pending; live Provider UI validation remains deferred.
+- Developer-reported focused Flutter validation passed: `flutter test test/services/webview_bridge_service_test.dart test/chat_image_asset_service_test.dart` — 56 tests passed. Live Provider UI validation remains deferred.
 
 Source: `4085cecae5e85e3d3b9f45655c4ffc9330b820d4`; tests: `33bef7113b8de6234632f3c2ef3adc76d343a209`; protocol: `7ff172e252787088d6c115854db98554e1b61c81`; ADR note: `9a9f5492c51031f76891d6ce9ec336c2938cecca`.
 
