@@ -593,7 +593,7 @@ class DiffusersOfflineConsentWorkflowTests(unittest.TestCase):
         )
         self.assertEqual(decision.action, "review_required")
 
-    def test_offline_identity_rejects_py_pi_and_release_cross_source_fields(self):
+    def test_direct_pypi_identity_rejects_offline_bundle_fields(self):
         with self.assertRaises(RuntimeConsentWorkflowError):
             RuntimeConsentIdentity(
                 manifest_sequence=None,
