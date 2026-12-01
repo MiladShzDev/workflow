@@ -210,6 +210,7 @@ class RequestStateManager:
             )
             interrupted_task_admission = (
                 current == "created"
+                and snapshot.get("request_id") == request_id
                 and snapshot.get("computer_use_enabled") is True
                 and isinstance(snapshot.get("conversation_id"), str)
                 and bool(snapshot["conversation_id"].strip())
@@ -249,6 +250,7 @@ class RequestStateManager:
                     continue
                 live_task_admission = (
                     current == "created"
+                    and state.get("request_id") == request_id
                     and state.get("computer_use_enabled") is True
                     and isinstance(state.get("conversation_id"), str)
                     and bool(state["conversation_id"].strip())
