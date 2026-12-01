@@ -1,3 +1,13 @@
+## 2026-12-01 — Isolate Diffusers offline-install sandbox aborts
+
+- Added a sandboxed Python/pip startup preflight before any wheel installation.
+- Split the offline pip install into one invocation per wheel so a failure identifies the exact package stage.
+- Enabled Python faulthandler and unbuffered subprocess output.
+- Added bounded diagnostics for stage, executable, exit status and signal name, plus regression tests.
+- This is diagnostic hardening only; local retest and actual wheelhouse validation remain pending.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E validate identity before clearing a refused feedback claim (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 RequestStateManager.clear_computer_use_feedback_preparation now validates Request ID as a non-empty string and Operation ID as exactly 32 lowercase hexadecimal characters before entering the admission lock or performing dictionary lookup. It also confirms the stored Request ID matches the lookup key. Invalid identities return False without mutating or persisting Request state. This closes the lower-level cleanup API boundary independently of TaskRunner's earlier input validation and keeps stale/refused-dispatch cleanup bound to the exact Operation ID + feedback digest tuple.
