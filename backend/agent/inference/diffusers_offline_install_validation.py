@@ -352,7 +352,7 @@ class DiffusersOfflineInstallValidator:
                 detail = log_stream.read(8192).decode("utf-8", errors="replace")
             detail = detail.replace(str(temporary_root), "<sandbox>")
             detail = detail.replace(str(Path.home()), "<home>")
-            detail = re.sub(r"https?://[^\\s]+", "<redacted-url>", detail)
+            detail = re.sub(r"https?://[^\s]+", "<redacted-url>", detail)
             detail = " ".join(detail.split())[-2000:]
             suffix = f": {detail}" if detail else ""
             raise DiffusersOfflineInstallValidationError(
