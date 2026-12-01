@@ -603,7 +603,7 @@ class TaskRunner:
                 computer_use_feedback_digest=feedback["feedback_digest"],
                 computer_use_feedback_session_guard=guard_feedback_session_before_worker_admission,
             )
-        except Exception as exc:  # noqa: BLE001 - normalize adapter failures at durable feedback boundaries.
+        except Exception as exc:
             # Submission may have crossed the queue-acceptance boundary before
             # raising. Keep the durable claim: clearing it here could replay the
             # same feedback into a second Provider turn after an ambiguous outcome.
@@ -879,7 +879,7 @@ class TaskRunner:
         if computer_use_enabled and not _deferred:
             try:
                 self._create_task_computer_use_session(request_id)
-            except Exception as exc:  # noqa: BLE001 - normalize adapter failures at durable feedback boundaries.
+            except Exception as exc:
                 self._logger.exception(
                     "Computer Use Session admission failed request_id=%s", request_id,
                 )
