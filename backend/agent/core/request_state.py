@@ -196,11 +196,17 @@ class RequestStateManager:
     def recover_interrupted_requests(self) -> int:
         """Recover durable Task completions before failing interrupted Requests."""
         recovered = 0
-        for request_id, state in list(self.requests.items()):
-            current = state.get("status")
+        with self._computer_use_admission_lock:
+            candidates = [
+                (request_id, deepcopy(state))
+                for request_id, state in self.requests.items()
+            ]
+
+        for request_id, snapshot in candidates:
+            current = snapshot.get("status")
             admitted_computer_use = (
                 current == "awaiting_computer_use"
-                and state.get("computer_use_execution_admitted") is True
+                and snapshot.get("computer_use_execution_admitted") is True
             )
             if (
                 current not in self.RECOVERABLE_INTERRUPTED_STATUSES
@@ -209,7 +215,7 @@ class RequestStateManager:
                 continue
 
             if (
-                state.get("computer_use_enabled") is True
+                snapshot.get("computer_use_enabled") is True
                 and current in {"running", "awaiting_computer_use"}
                 and not admitted_computer_use
                 and self._recover_durable_computer_use_completion(request_id, current)
@@ -217,38 +223,56 @@ class RequestStateManager:
                 recovered += 1
                 continue
 
-            if "failed" not in self.ALLOWED_TRANSITIONS.get(current, frozenset()):
-                continue
+            terminal_state = None
+            with self._computer_use_admission_lock:
+                # The initial snapshot is enumeration evidence only. Re-read the
+                # live Request and refuse to overwrite any transition made since it.
+                state = self.requests.get(request_id)
+                if not isinstance(state, dict) or state.get("status") != current:
+                    continue
+                if (
+                    current not in self.RECOVERABLE_INTERRUPTED_STATUSES
+                    and not (
+                        current == "awaiting_computer_use"
+                        and state.get("computer_use_execution_admitted") is True
+                    )
+                ):
+                    continue
+                if "failed" not in self.ALLOWED_TRANSITIONS.get(current, frozenset()):
+                    continue
 
-            feedback_claim_interrupted = (
-                current == "queued"
-                and state.get("computer_use_enabled") is True
-                and state.get("computer_use_feedback_state") == "queued"
-                and isinstance(state.get("computer_use_feedback_operation_id"), str)
-                and len(state["computer_use_feedback_operation_id"]) == 32
-                and all(char in "0123456789abcdef" for char in state["computer_use_feedback_operation_id"])
-                and isinstance(state.get("computer_use_feedback_digest"), str)
-                and len(state["computer_use_feedback_digest"]) == 64
-                and all(char in "0123456789abcdef" for char in state["computer_use_feedback_digest"])
-            )
-            updated_state = deepcopy(state)
-            updated_state["response"] = {
-                "success": False,
-                "status": "failed",
-                "reason": (
-                    "computer_use_feedback_dispatch_interrupted"
-                    if feedback_claim_interrupted
-                    else "Execution interrupted by process restart"
-                ),
-            }
-            updated_state["progress"] = []
-            updated_state["status"] = "failed"
-            updated_state["updated_at"] = self._now()
-            self.store.save(request_id, updated_state)
-            self.requests[request_id] = updated_state
-            request_metrics.status_changed(request_id, current, "failed")
-            self._notify_terminal(request_id, updated_state)
-            recovered += 1
+                feedback_claim_interrupted = (
+                    current == "queued"
+                    and state.get("computer_use_enabled") is True
+                    and state.get("computer_use_feedback_state") == "queued"
+                    and isinstance(state.get("computer_use_feedback_operation_id"), str)
+                    and len(state["computer_use_feedback_operation_id"]) == 32
+                    and all(char in "0123456789abcdef" for char in state["computer_use_feedback_operation_id"])
+                    and isinstance(state.get("computer_use_feedback_digest"), str)
+                    and len(state["computer_use_feedback_digest"]) == 64
+                    and all(char in "0123456789abcdef" for char in state["computer_use_feedback_digest"])
+                )
+                updated_state = deepcopy(state)
+                updated_state["response"] = {
+                    "success": False,
+                    "status": "failed",
+                    "reason": (
+                        "computer_use_feedback_dispatch_interrupted"
+                        if feedback_claim_interrupted
+                        else "Execution interrupted by process restart"
+                    ),
+                }
+                updated_state["progress"] = []
+                updated_state["status"] = "failed"
+                updated_state["updated_at"] = self._now()
+                self.store.save(request_id, updated_state)
+                self.requests[request_id] = updated_state
+                request_metrics.status_changed(request_id, current, "failed")
+                terminal_state = updated_state
+
+            if terminal_state is not None:
+                self._notify_terminal(request_id, terminal_state)
+                recovered += 1
 
         return recovered
 
