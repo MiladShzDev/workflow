@@ -1,6 +1,6 @@
 # Diffusers macOS Offline Installation — Implementation Contract
 
-**Status:** BATCH 1 CONTRACT + FOCUSED LOCAL VALIDATION PASS / BATCH 2 FOCUSED SOURCE VALIDATION PASS / TARGET-HOST BUNDLE BUILD PENDING  
+**Status:** BATCH 1 CONTRACT + FOCUSED LOCAL VALIDATION PASS / BATCH 2 FOCUSED SOURCE VALIDATION PASS / BATCH 3 MANAGED INSTALLER SOURCE + REGRESSION COMMITTED; LATEST LOCAL RETEST PENDING / MACOS ISOLATION BLOCKED  
 **Target:** macOS Apple Silicon (arm64), initial bundle target CPython 3.14  
 **Branch:** `main`
 
@@ -196,3 +196,10 @@ Developer-reported local validation: 76 focused pytest tests passed (15 subtests
 ## Batch 3 status update — 2026-12-01
 
 **Source/test validation: PASS.** Developer-reported local focused suite: 77 passed, 2 warnings, 15 subtests; targeted Ruff passed; targeted compileall and `git diff --check` passed. The real macOS Seatbelt preflight remains **BLOCKED** with return code `-6` / `SIGABRT`. Consequently, managed offline installation, package execution, Registry publication/activation and MPS inference have not been demonstrated. Continue only with a supported isolation mechanism that preserves deny-by-default and network denial; do not add an unsandboxed fallback.
+
+
+### Batch 3 regression hardening — cancellation cleanup and active Runtime preservation
+
+Added `test_cancellation_before_preflight_cleans_staging_and_preserves_active_runtime` to `backend/tests/test_diffusers_offline_runtime_installer.py`. The test seeds an existing active `offline_bundle` Diffusers Runtime record, requests cancellation at the first staging checkpoint, and asserts that sandbox preflight and package-controlled subprocess creation are never reached, the existing Registry record remains byte-for-byte equivalent, and installer-owned staging is empty afterward. Source/test commit: `224e6440e2b0b933e6d907d4e4d693ba125d16ee`.
+
+**Validation:** NOT RUN locally after this test addition. The previous developer-reported 77-test PASS predates this regression and must not be applied to it. Target-host Seatbelt preflight remains blocked with `SIGABRT (-6)`; no real installation or package execution is claimed.
