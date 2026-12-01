@@ -1,3 +1,11 @@
+## 2026-12-01 — Diffusers Batch 3 focused validation recorded; installation remains BLOCKED
+
+Focused developer-local regression suite: **181 passed, 2 warnings, 19 subtests passed**. Targeted Ruff passed; compileall and `git diff --check` completed without diagnostics. Validation evidence is recorded in `docs/history/VALIDATION_LOG.md`. This is a focused source/test PASS only. Batch 3 remains PARTIAL/BLOCKED by target-host Seatbelt SIGABRT (-6) and outstanding human wheel security/publisher review; no real install, Registry activation or MPS inference is claimed.
+
+Source/test commits: `a6a3344fa05c65b73d1f4d643220b0f511482e1e`, `bb67c5b88a6bef6a672e354abcb137d1b6714530`. Documentation commits: Validation Log `cd116c879ba2352a661d8d5c47e38fae7db75257`, Changelog `6789f65b7095d3ad55bf1524b61a3b70ee474b69`, Roadmap `349f376e26e3bc597cf648b05c2b9e74c3c43a2e`, Project Context `1b1b7ec00a0d8a54a09df0a92fbc106477fabae1`.
+
+---
+
 
 ## 2026-12-01 — ADR-080 CU-E exact feedback-ledger proof fence
 
