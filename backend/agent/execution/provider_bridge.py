@@ -3,8 +3,8 @@ import inspect
 import time
 from agent.inference.provider_output_ingress import (
     PROVIDER_PROFILE_IDS,
-    ingest_provider_generated_media,
     is_explicit_image_generation_request,
+    verify_provider_generated_assets,
 )
 from typing import Any
 
@@ -57,7 +57,7 @@ class ProviderBridge:
         try:
             from core.agent_container import container
 
-            return ingest_provider_generated_media(
+            return verify_provider_generated_assets(
                 provider_id=provider_name,
                 request_id=request_id,
                 raw_result=raw_result,
@@ -79,20 +79,27 @@ class ProviderBridge:
     ) -> Any:
         if not isinstance(raw_result, dict):
             return raw_result
+        sensitive_media_fields = {
+            "generated_media", "generated_asset_ids", "capture_generation",
+        }
         if raw_result.get("success") is not True:
             return {
                 key: value for key, value in raw_result.items()
-                if key != "generated_media"
+                if key not in sensitive_media_fields
             }
         eligible = provider_name in PROVIDER_PROFILE_IDS
         if not eligible or not is_explicit_image_generation_request(prompt):
-            # Never allow unrequested or non-allowlisted WebView media to cross
-            # the Provider boundary, even if a runtime returns extra fields.
-            if isinstance(raw_result, dict) and "generated_media" in raw_result:
-                return {key: value for key, value in raw_result.items() if key != "generated_media"}
-            return raw_result
+            # Never allow unrequested or non-allowlisted WebView media references
+            # or bytes to cross the Provider boundary.
+            return {
+                key: value for key, value in raw_result.items()
+                if key not in sensitive_media_fields
+            }
 
-        result = {key: value for key, value in raw_result.items() if key != "generated_media"}
+        result = {
+            key: value for key, value in raw_result.items()
+            if key not in sensitive_media_fields
+        }
         asset_ids = ingestion.get("asset_ids", [])
         if ingestion.get("attempted") is True and isinstance(asset_ids, list) and asset_ids:
             markers = "\n\n".join(
