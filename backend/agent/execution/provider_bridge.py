@@ -5,17 +5,16 @@ from typing import Any
 
 import httpx
 
-from agent.inference.provider_output_ingress import (
-    PROVIDER_PROFILE_IDS,
-    is_explicit_image_generation_request,
-    verify_provider_generated_assets,
-)
-
 from agent.computer_use.provider_tool_turn import (
     ProviderToolTurnContext,
     ProviderToolTurnError,
 )
 from agent.events.event_manager import event_manager
+from agent.inference.provider_output_ingress import (
+    PROVIDER_PROFILE_IDS,
+    is_explicit_image_generation_request,
+    verify_provider_generated_assets,
+)
 from agent.providers.capability_profile_service import (
     default_capability_profile_service,
 )
