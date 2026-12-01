@@ -54,6 +54,12 @@ Source: `6135c41665c2e9fa3644a44be4139b5f29a3f8de`; regression: `1a67c046afcbf69
 
 ---
 
+## 2026-12-01 — CPC-001 Batch 4 source-level WebView capture preflight (LOCAL VALIDATION PENDING)
+
+Centralized image-capable Provider host mapping and host validation, added exact Request ID correlation to capture metadata, and added bounded generation/image-count checks. Desktop regression source now covers the four image-capable Providers across short/canonical IDs and mismatched Backend correlation. This is source-level preflight only; live provider DOM selectors, all-five-provider smoke paths and actual same-conversation image rendering remain pending. Local validation is not run; live testing remains deferred until all CPC batches are implemented.
+
+---
+
 ## 2026-12-01 — CPC-001 Batch 3 Image-only Artifact Enforcement (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 Implemented image-only output enforcement for the four cloud WebView profiles whose fixed capability metadata declares image generation: ChatGPT, Gemini, Copilot and Perplexity. Claude is excluded. Explicit image-only requests receive a dedicated Provider prompt instruction; verified outputs return opaque image markers only plus typed image artifact metadata. Missing/unverified media fails closed with an empty result. Explicit text-companion requests retain text-plus-image behavior. Execution and response-only paths share the enforcement helper. Existing authenticated asset ingress and Desktop marker rendering are reused. No local-model inference, routing, runtime, adapter or output path was changed.
