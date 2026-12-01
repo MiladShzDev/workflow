@@ -178,7 +178,7 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         state = manager.get(request_id)
         self.assertEqual(state["status"], "awaiting_computer_use")
         self.assertEqual(state["computer_use_operation_id"], operation_id)
-        self.assertNotIn("response", state)
+        self.assertIsNone(state["response"])
         terminal_callback.assert_not_called()
 
     def test_feedback_dispatch_guard_rejection_terminalizes_atomically_and_preserves_claim(self):
