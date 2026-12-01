@@ -100,7 +100,7 @@ def has_capability(
     provider_name: str,
     capability: str,
 ) -> bool:
-    return capability in PROVIDER_CAPABILITIES.get(
+    return canonical_capability(capability) in PROVIDER_CAPABILITIES.get(
         provider_name,
         frozenset(),
     )
@@ -109,10 +109,11 @@ def has_capability(
 def providers_for_capability(
     capability: str,
 ) -> list[str]:
+    canonical_required = canonical_capability(capability)
     return [
         provider_name
         for provider_name, capabilities in PROVIDER_CAPABILITIES.items()
-        if capability in capabilities
+        if canonical_required in capabilities
     ]
 
 
