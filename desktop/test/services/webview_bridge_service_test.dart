@@ -153,13 +153,23 @@ void main() {
       );
       expect(selectors, isNotEmpty, reason: entry.key);
       expect(selectors.first, entry.value, reason: entry.key);
-      expect(
-        WebViewBridgeService.cloudProviderAssistantContentSelectorsForProvider(
-          entry.key,
-        ),
-        isNotEmpty,
-        reason: '${entry.key} must define a content boundary',
+      final contentSelectors =
+          WebViewBridgeService.cloudProviderAssistantContentSelectorsForProvider(
+        entry.key,
       );
+      if (entry.key == 'copilot') {
+        expect(
+          contentSelectors,
+          isEmpty,
+          reason: 'Copilot content must retain the complete assistant turn',
+        );
+      } else {
+        expect(
+          contentSelectors,
+          isNotEmpty,
+          reason: '${entry.key} must define a content boundary',
+        );
+      }
       final canonical = '${entry.key}_web';
       expect(
         WebViewBridgeService.cloudProviderAssistantSelectorsForProvider(
