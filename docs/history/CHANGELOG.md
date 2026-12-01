@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E atomic Operation-scope release and feedback claim
+
+- Added `RequestStateManager.release_operation_scope_and_prepare_computer_use_feedback()` as a single-save transition for the exact Operation scope and digest-bound feedback claim.
+- Updated `TaskRunner.resume_computer_use_feedback()` to use that atomic transition after the Session revision fence; the prior pair of independently persisted mutators is no longer used for this admission.
+- Added regression source for exactly one Request-store save on success and unchanged Request state when the save fails.
+- Tests/static validation were NOT RUN by explicit request. CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-127 cloud WebView image-output transfer (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 - Desktop WebView now captures bounded raster bytes from the fresh assistant response node for the five eligible Provider hosts, correlated to the active bridge Request ID and capture generation.
