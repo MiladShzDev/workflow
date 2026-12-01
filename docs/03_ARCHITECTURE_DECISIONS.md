@@ -1,3 +1,20 @@
+## ADR-080 amendment — fail closed on unreadable Request feedback-proof fields (2026-12-01)
+
+**Decision:** `TaskRunner.resume_computer_use_feedback` MUST isolate ordinary exceptions raised while reading the copied Request's identity, lifecycle status or Computer Use enablement fields. Such a failure MUST return `request_state_unavailable`, emit only the requested Request ID and exception type, and stop before any Session lookup, event-ledger read, claim mutation, terminalization, Worker registration or Provider continuation. A non-dictionary or readable-but-nonresumable Request retains the existing `request_not_resumable` result. Process-control `BaseException` subclasses MUST propagate.
+
+**Context:** The `RequestStateManager.get` call was guarded, but field access on its returned mapping occurred after that guard. A malformed mapping accessor could therefore escape the public feedback-resume API despite the durable Request proof being unreadable.
+
+**Rationale:** A successful storage lookup is not sufficient proof when the returned snapshot cannot be safely inspected. CU-E must fail closed at the first unreadable Request proof boundary.
+
+**Consequences:** No Session proof or downstream side effect follows an ordinary Request field-access failure. Existing Request/Session identity, event-ledger, feedback digest and at-most-once claim validation remain unchanged.
+
+**Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `92c554fe441f3fb39852f76286739256f5f22f3e`.
+Regression commit: `dc6a0b547f8c015d0127eaa35fc32df73c37d197`.
+
+---
+
 ## ADR-080 amendment — isolate startup feedback candidate extraction failures (2026-12-01)
 
 **Decision:** `TaskRunner.recover_pending_computer_use_feedback` MUST include per-candidate Request ID and Computer Use eligibility extraction inside the candidate's ordinary-`Exception` isolation boundary. If a candidate mapping raises while reading either field, the scanner MUST reject only that candidate, log only the bounded Request ID when already established (otherwise `unavailable`) and exception type, then continue with independent candidates. Process-control `BaseException` subclasses MUST propagate.
