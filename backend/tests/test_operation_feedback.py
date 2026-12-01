@@ -168,10 +168,51 @@ class OperationFeedbackTests(unittest.TestCase):
         with self.assertRaises(OperationFeedbackError):
             build_operation_feedback(_session(), operation)
 
-    def test_tampered_persisted_feedback_is_rejected(self):
+    def test_persisted_feedback_rejects_nested_custom_mapping_before_access(self):
+        class UntrustedOutcome(dict):
+            def items(self):
+                raise AssertionError("custom nested mapping accessor executed")
+
         session = _session()
         feedback = build_operation_feedback(session, _operation())
-        feedback["verified_conditions"] = []
+        feedback["action_outcomes"] = [UntrustedOutcome({
+            "action_id": "7" * 32,
+            "status": "succeeded",
+            "evidence_id": "8" * 32,
+        })]
+        with self.assertRaises(OperationFeedbackError):
+            validate_operation_feedback(
+                feedback, session=session, operation_id="3" * 32, operation_status="succeeded"
+            )
+
+    def test_persisted_feedback_rejects_custom_list_and_string_subclasses(self):
+        class UntrustedList(list):
+            pass
+
+        class UntrustedString(str):
+            pass
+
+        session = _session()
+        feedback = build_operation_feedback(session, _operation())
+        feedback["evidence_refs"] = UntrustedList(feedback["evidence_refs"])
+        with self.assertRaises(OperationFeedbackError):
+            validate_operation_feedback(
+                feedback, session=session, operation_id="3" * 32, operation_status="succeeded"
+            )
+
+        feedback = build_operation_feedback(session, _operation())
+        feedback["verified_conditions"] = [UntrustedString("application_running")]
+        with self.assertRaises(OperationFeedbackError):
+            validate_operation_feedback(
+                feedback, session=session, operation_id="3" * 32, operation_status="succeeded"
+            )
+
+    def test_canonical_json_rejects_cycles_and_unbounded_nesting(self):
+        session = _session()
+        feedback = build_operation_feedback(session, _operation())
+        cycle = []
+        cycle.append(cycle)
+        feedback["action_outcomes"] = cycle
         with self.assertRaises(OperationFeedbackError):
             validate_operation_feedback(
                 feedback, session=session, operation_id="3" * 32, operation_status="succeeded"
