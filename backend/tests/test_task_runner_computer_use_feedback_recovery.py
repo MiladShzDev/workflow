@@ -48,6 +48,9 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             request_manager=self.request_manager,
             computer_use_session_store=self.session_store,
         )
+        self.runner.resume_computer_use_feedback = AsyncMock(
+            wraps=self.runner.resume_computer_use_feedback,
+        )
 
     def _expired_feedback_context(
         self, *, active_operation_id=None, session_status="feedback", iteration_number=20,
@@ -584,7 +587,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("The user explicitly rejected the previous Operation proposal", continuation_prompt)
         self.assertIn("Do not repeat, paraphrase, split, or automatically re-propose", continuation_prompt)
         self.assertIn("separate explicit user approval", continuation_prompt)
-        self.assertIn('"outcome": "approval_rejected"', continuation_prompt)
+        self.assertIn('"outcome":"approval_rejected"', continuation_prompt)
         self.request_worker.submit.assert_awaited_once()
         self.request_manager.set_response.assert_not_called()
 
@@ -724,6 +727,9 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             "feedback_digest": "d" * 64,
         }
         self.request_manager.get.return_value = state
+        self.request_manager.run_computer_use_session_transition.side_effect = (
+            lambda _request_id, *, session_binding, transition: transition(state)
+        )
         self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.return_value = True
         self.session_store.find_by_request.return_value = session
         self.session_store.list_events.return_value = [{
@@ -766,6 +772,10 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.request_manager.clear_computer_use_feedback_preparation.assert_not_called()
 
     async def test_recovers_durable_unclaimed_rejection_feedback(self):
+        self.runner.resume_computer_use_feedback.return_value = {
+            "success": True,
+            "status": "queued",
+        }
         result = await self.runner.recover_pending_computer_use_feedback()
 
         self.request_manager.snapshot_requests.assert_called_once_with(
