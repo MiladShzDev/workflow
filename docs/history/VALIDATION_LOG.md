@@ -1,3 +1,18 @@
+## 2026-12-01 — ADR-080 CU-E unreadable Request feedback-proof field isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+**Scope:** `backend/agent/task_runner.py::TaskRunner.resume_computer_use_feedback` and `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+
+**Implementation evidence:** Request ID, lifecycle status and Computer Use enablement reads from the returned Request mapping are now guarded independently of the storage lookup. An ordinary accessor exception returns `request_state_unavailable`, logs only Request ID and exception type, and stops before Session/event-ledger reads or any claim, terminalization, Worker or Provider work.
+
+**Regression authored:** `test_unreadable_request_snapshot_fields_fail_closed_before_session_reads` supplies a Request mapping whose status accessor raises and asserts the stable failure status, metadata-only diagnostic redaction, and absence of all downstream reads and mutations.
+
+**Validation:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Tool dispatch, Computer Use operation or E2E were executed. No PASS is claimed. CU-E remains PARTIAL.
+
+Source commit: `92c554fe441f3fb39852f76286739256f5f22f3e`.
+Regression commit: `dc6a0b547f8c015d0127eaa35fc32df73c37d197`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E startup feedback candidate extraction isolation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 **Scope:** `backend/agent/task_runner.py::TaskRunner.recover_pending_computer_use_feedback` and `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
