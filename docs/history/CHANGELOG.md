@@ -1,3 +1,16 @@
+## 2026-12-01 — Strict Provider output-format enforcement
+
+- Added a conservative local output-contract resolver for explicit JSON-only and Python-source requests.
+- Extended the shared ProviderBridge output-only prompt with the resolved typed format instruction.
+- Validated final untrusted Provider output in both ordinary execution and response-only paths; malformed JSON, invalid Python syntax and surrounding prose fail closed.
+- Matching outer JSON/Python Markdown fences are removed before validation and return.
+- Added regression source in `backend/tests/test_provider_output_contract.py`.
+- Other text formats remain prompt-enforced only; image generation remains on the separate ADR-127 typed media path.
+- Tests and static validation NOT RUN by explicit user instruction; no PASS is claimed.
+- Source commits: `64dfbf537a09da966607c28b7079129fdc139886`, `e6d1f3afc64410b0186c3554fa1a74686607a81a`; regression source: `80ed0a637d6ad08f356535e71991adac8b528f50`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E startup recovery ownership validation
 
 - Validate immutable Request/Session binding before startup recovery reads the Session event ledger.
