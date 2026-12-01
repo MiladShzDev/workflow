@@ -305,3 +305,24 @@ Validation evidence (developer-reported local execution, 2026-12-01):
 Result: STRUCTURAL REVIEW PASS for all 49 wheel archives. security_approved=false, installable=false, and runtime_activation_eligible=false. Source-code review, malware analysis, offline installation, import smoke, MPS validation and inference remain NOT RUN.
 
 Implementation commits: source 827d75ce80fbe8b0b6fd1fddde2aa9fe2578efbd; regression 1ce3d84918fc05e5784a212bff0a57ec01632181.
+
+
+## 2026-12-01 — Diffusers disposable offline-install validator (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+Scope:
+- Added a separate validation-only command for the exact macOS ARM64 CPython 3.14 builder archive. It is separate from the managed installer and does not write the Runtime root or Registry.
+- Validates builder audit schema/target, archive filename/size/SHA-256, exact wheel inventory, pinned roots, each wheel's filename/project/version/size/SHA-256 and exact stored ZIP member set before extraction.
+- Creates a disposable copied-interpreter venv, installs direct wheel paths with pip index access disabled, then checks pip consistency, exact versions, core imports, CogVideoXPipeline, MPS built/available, and a synthetic MP4 export.
+- Runs installation/import subprocesses through macOS sandbox-exec with deny-default and deny-network rules; restricts writes to the temporary validation root and deletes that root after completion. Missing sandbox support fails closed.
+- Requires explicit --acknowledge-unreviewed-wheel-execution. This is operator acknowledgement to execute unreviewed package code in the sandbox, not a security approval.
+- Report explicitly keeps Registry modified=false, Runtime activated=false, publisher_identity_verified=false, signed=false, security_approved=false, installable=false and runtime_activation_eligible=false.
+
+Validation:
+- Focused pytest: NOT RUN by developer.
+- Ruff: NOT RUN by developer.
+- compileall: NOT RUN by developer.
+- git diff --check: NOT RUN by developer.
+- Real 49-wheel offline installation validation: NOT RUN.
+- No PASS is claimed. Existing structural review success is not installation evidence; human source-code/malware review remains pending.
+
+Source commits: module bf53c62d054f47e597ed0cc9fdbbe5b6dd0a0103, script 70fa3941f7c504c1dbd25a62c447809c747440fc; hardening commits 0c99ab8b0dfc7609f6b1ae76567e149eff2cc015, b8a7feaa30634b73205689cc9680f04a051f73d0, 35fd0e77ef0f63777d25defd231d5bbd721cba6d, a9effb99e3c4fde897f0d4db503b060abf922bf5; CLI/test commits 2061ccc54a98e3711118fa419c70a80f44b70949, 8c2ebfc0b6d6e9b8f65c84b6501baa8d250b3a2e, dd2b7224fac18f4f4df06fbb9cbff69864571fe7, de6c65c5601e8993f6c442765beb73e311c4c248, f7fc9722920fe9e3f5b4dc988fec470f1bd6be96, 890d4b5f1ca9ff0e6fcc5a00ca39910988dc2bb5.
