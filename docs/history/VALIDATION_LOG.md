@@ -472,6 +472,17 @@ Validation status: **FOLLOW-UP RETEST PENDING**. The pre-fix failure remains rec
 
 ---
 
+## 2026-12-01 — CPC-001 Batch 4 source-level WebView capture preflight
+
+Source changes committed:
+- `desktop/lib/services/webview_bridge_service.dart`: `45f1affa45900d1e3d719e392138d6f1f132a35d`.
+- `desktop/test/services/webview_bridge_service_test.dart`: `86d8aad29d879f1bae5202e2933173ca45a0ed8a`.
+- `desktop/test/chat_image_asset_service_test.dart`: `01487cb8104a9a740eb7403972ab017c46394aa2`.
+
+Regression source covers exact Provider host mapping and suffix rejection, Request ID/capture-generation/image-count metadata validation, all four image-capable Providers' short and canonical IDs, and Backend response correlation mismatches. Developer-local Flutter/Backend tests, Dart analysis, and live WebView E2E have not been run for this change. Live testing remains deferred until all CPC batches are implemented; Batch 4 remains PARTIAL and no PASS is claimed.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E exact-digest feedback-claim refusal cleanup
 
 A refused pre-queued Worker submission may release only the exact durable feedback claim whose Operation ID and feedback digest were submitted. A stale refusal carrying the same Operation ID but a different digest can no longer clear a newer claim. RequestStateManager validates the supplied SHA-256 digest and compares it under the admission lock; TaskRunner passes the digest from the validated feedback projection. Regression source verifies that a mismatched digest preserves the queued claim and the exact digest clears it after a known refusal.
