@@ -161,6 +161,36 @@ class DiffusersTrustDecisionTests(unittest.TestCase):
             with self.assertRaisesRegex(TrustDecisionError, "external_report_unbound"):
                 evaluate(archive, audit, pypi, external, policy, root / "decision.json")
 
+    def test_rejects_pypi_report_publisher_identity_drift(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive, audit, pypi, external, policy, allowlist = self._fixture(root)
+            value = json.loads(pypi.read_text())
+            row = next(item for item in value["packages"] if item["project"] == "testpkg")
+            row["expected_repository"] = "https://github.com/unreviewed/fork"
+            pypi.write_text(json.dumps(value), encoding="utf-8")
+            external_value = json.loads(external.read_text())
+            external_value["pypi_provenance_report_sha256"] = hashlib.sha256(
+                pypi.read_bytes()
+            ).hexdigest()
+            external.write_text(json.dumps(external_value), encoding="utf-8")
+            with self.assertRaisesRegex(
+                TrustDecisionError, "pypi_report_publisher_binding_mismatch"
+            ):
+                evaluate(archive, audit, pypi, external, policy, allowlist, root / "decision.json")
+
+    def test_discovery_only_external_attestation_never_promotes_to_verified(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive, audit, pypi, external, policy, allowlist = self._fixture(root)
+            value = json.loads(external.read_text())
+            torch = next(item for item in value["packages"] if item["project"] == "torch")
+            torch["status"] = "external_attestation_verified"
+            external.write_text(json.dumps(value), encoding="utf-8")
+            report = evaluate(archive, audit, pypi, external, policy, allowlist, root / "decision.json")
+            decisions = {row["project"]: row["decision"] for row in report["packages"]}
+            self.assertEqual(decisions["torch"], "manual_review_required")
+
     def test_rehashes_exact_wheel_bytes_before_decision(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
