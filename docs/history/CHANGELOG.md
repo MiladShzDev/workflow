@@ -1,3 +1,16 @@
+## 2026-12-01 — ADR-080 CU-E startup feedback candidate extraction isolation
+
+- Moved Request ID and Computer Use eligibility extraction inside the per-candidate recovery exception boundary.
+- A malformed snapshot mapping now rejects only its own candidate and does not abort independent startup recovery candidates.
+- Diagnostics contain only the validated Request ID (or `unavailable`) and exception type.
+- Added regression coverage for candidate field-access failure, continuation of a valid candidate and absence of downstream Worker submission for the failed candidate.
+- Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source commit: `11ca47a5df6bd88a5e25372cad92592f787e23b0`.
+Regression commits: `2a0221e2520711b9214e6724962f93a9c7e843e0`, `0a8454c832d9394defb8df252fa1dfbe8edcbfd8`.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E startup feedback snapshot enumeration failure isolation
 
 - Wrapped the initial Request snapshot enumeration in a dedicated ordinary-Exception boundary.
