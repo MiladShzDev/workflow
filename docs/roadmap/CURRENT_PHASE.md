@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E Request snapshot and claim reread proof fences (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Startup Request snapshot enumeration now accepts only exact built-in dictionaries and rejects non-built-in status values before status comparison. The post-rejection durable feedback-claim reread now validates the exact Request container, Request identity, lifecycle status and optional claim fields before duplicate-dispatch classification. Invalid proof cannot invoke custom equality, submit Worker work or clear a claim. Regression source added. No tests or static checks were run; CU-E remains PARTIAL.
+
+Source commits: db1de0331808454ddb5c61b3355bee68aa029554, 2190f1c5239de301f781cd1503651a6fe4b78fc4.
+Regression commits: 3feec899bc3f4442278ab057a4d49e3141d3b709, 6909dd0ecdf1e7b3ca58d0412aefb7cb34aecf4a.
+
+---
 
 ## 2026-12-01 — ADR-080 CU-E exact feedback-ledger proof fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
