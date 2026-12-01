@@ -342,7 +342,7 @@ def _scan_wheel(path: Path, expected: dict, policy: dict) -> dict:
             record_name = record_paths[0]
             if record_name not in record_rows or record_rows[record_name] != ("", ""):
                 raise SecurityReviewError("wheel_record_self_entry_invalid")
-            for name in files:
+            for name, info in files.items():
                 if name in {record_name, record_name + ".jws", record_name + ".p7s"}:
                     continue
                 row = record_rows.get(name)
