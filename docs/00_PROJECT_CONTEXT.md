@@ -1,6 +1,6 @@
 ## 2026-12-01 — ADR-080 CU-E atomic feedback claim persistence (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
-The CU-E feedback admission path now uses one Request-store save to clear the matching Operation scope and persist the digest-bound at-most-once feedback claim. The previous pair of separate Request-store writes is removed from this path, eliminating the partial state where scope release could persist while claim preparation failed. A failed combined save leaves Request state unchanged. Regression source covers single-save success and failed-save non-mutation. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+The CU-E feedback admission path now uses one Request-store save to clear the matching Operation scope and persist the digest-bound at-most-once feedback claim. The previous pair of separate Request-store writes is removed from this path, eliminating the partial state where scope release could persist while claim preparation failed. A reported save failure prevents Worker submission and leaves the in-memory Request snapshot unchanged. RequestStore commits by atomic file replacement, so a post-replacement durability error may leave the complete new snapshot on disk; it cannot leave a partially combined scope/claim state. Regression source covers single-save success and failed-save non-mutation. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
 
 Relevant implementation:
 - `backend/agent/core/request_state.py`
