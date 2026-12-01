@@ -215,6 +215,7 @@ class DiffusersOfflineBundleStore:
                     | getattr(os, "O_NOFOLLOW", 0),
                     0o600,
                 )
+                os.fchmod(target_fd, 0o600)
                 digest = hashlib.sha256()
                 received = 0
                 with os.fdopen(source_fd, "rb") as source_stream:
