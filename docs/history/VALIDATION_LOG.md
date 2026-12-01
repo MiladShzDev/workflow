@@ -9,7 +9,7 @@
 **Tests:** Regression source added; not executed.
 **Static validation:** Ruff, formatter, compileall, type checks and other static checks NOT RUN.
 **Operational validation:** Provider, Tool Dispatch, Computer Use, macOS/TCC and E2E NOT RUN.
-**Evidence:** Source commit `d7af1f734465c1515b1d250ad6492b2d09dbacf9`; regression commit `7d2ffdd317e4029687a7b236b8b27323d4e35ef4`.
+**Evidence:** Source commits `d7af1f734465c1515b1d250ad6492b2d09dbacf9` and `70f7f2f90e5706ce980dd046baea2582b897f016` (bounded diagnostic identity); regression commit `7d2ffdd317e4029687a7b236b8b27323d4e35ef4`.
 **Status:** NOT RUN — no PASS is claimed. ADR-080 CU-E remains PARTIAL.
 
 ---
