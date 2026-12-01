@@ -801,6 +801,52 @@ class OperationTerminalVerificationTests(unittest.TestCase):
         self.assertEqual(result.status, OperationTerminalVerificationStatus.CONFLICT)
         self.assertEqual(self.verifier.calls, 0)
 
+    def test_terminal_request_rejects_string_subclass_identity_at_construction(self):
+        class UntrustedString(str):
+            pass
+
+        with self.assertRaisesRegex(ValueError, "exact non-empty built-in string"):
+            OperationTerminalVerificationRequest(
+                operation_id=UntrustedString(self.operation.operation_id),
+                expected_operation_digest=self.operation.operation_digest,
+                request_id="request-1",
+                conversation_id="conversation-1",
+            )
+        self.assertEqual(self.verifier.calls, 0)
+
+    def test_terminal_verifier_rejects_custom_operation_mapping_before_field_access(self):
+        class UntrustedOperation(dict):
+            def get(self, key, default=None):
+                raise AssertionError("custom Operation accessor must not execute")
+
+        self.approval_store.get_operation = lambda operation_id: UntrustedOperation()
+        result = self._use_case().verify_and_finalize(self._request())
+
+        self.assertEqual(result.status, OperationTerminalVerificationStatus.CONFLICT)
+        self.assertEqual(result.result_code, "operation_record_invalid")
+        self.assertEqual(self.verifier.calls, 0)
+        self.assertEqual(
+            self.request_state["computer_use_operation_id"],
+            self.operation.operation_id,
+        )
+
+    def test_terminal_verifier_rejects_custom_action_ledger_container(self):
+        class UntrustedLedger(list):
+            pass
+
+        operation = self.approval_store.get_operation(self.operation.operation_id)
+        operation["action_ledger"] = UntrustedLedger(operation["action_ledger"])
+        self.approval_store.get_operation = lambda operation_id: operation
+        result = self._use_case().verify_and_finalize(self._request())
+
+        self.assertEqual(result.status, OperationTerminalVerificationStatus.CONFLICT)
+        self.assertEqual(result.result_code, "operation_has_no_admitted_actions")
+        self.assertEqual(self.verifier.calls, 0)
+        self.assertEqual(
+            self.request_state["computer_use_operation_id"],
+            self.operation.operation_id,
+        )
+
     def test_verifying_transition_closes_further_action_admission(self):
         self.approval_store.begin_operation_verification(
             self.operation.operation_id,
