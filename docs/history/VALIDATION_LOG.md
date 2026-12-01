@@ -1,3 +1,16 @@
+## 2026-12-01 — ADR-080 CU-E Request snapshot and claim reread proof fences (NOT RUN)
+
+**Scope:** backend/agent/core/request_state.py::RequestStateManager.snapshot_requests, backend/agent/task_runner.py::TaskRunner.resume_computer_use_feedback, and their focused regression modules.
+
+**Implementation:** Snapshot enumeration now requires exact built-in Request dictionaries and exact built-in lifecycle status strings before filtering. The post-rejection claim reread validates the exact Request snapshot and Request/claim identity field types before duplicate-dispatch classification. Malformed values fail closed without Worker submission or claim cleanup.
+
+**Regression source added:** Coverage for a Request status value with hostile equality behavior and a feedback claim Operation identity with hostile equality behavior. Existing unreadable mapping-subclass coverage now asserts that the custom mapping is rejected at the container boundary.
+
+**Validation:** NOT RUN by explicit user instruction. No pytest/unittest, Ruff, formatter, compileall, type/static checks, runtime execution, Worker task execution, Provider calls, Computer Use operation or E2E was performed. No PASS is claimed. CU-E remains PARTIAL.
+
+**Commits:** Source db1de0331808454ddb5c61b3355bee68aa029554, 2190f1c5239de301f781cd1503651a6fe4b78fc4; regression 3feec899bc3f4442278ab057a4d49e3141d3b709, 6909dd0ecdf1e7b3ca58d0412aefb7cb34aecf4a.
+
+---
 ## 2026-12-01 — Diffusers Batch 3 offline installer regression validation (FOCUSED SOURCE/TEST PASS; INSTALLATION BLOCKED)
 
 **Scope:** Batch 3 regression suite covering offline bundle candidate/verifier/sandbox/installer/store, Runtime Registry and manifest-v2 installer, Consent workflow/provider/API; sandbox executable allowlist hardening.
