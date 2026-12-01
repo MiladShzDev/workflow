@@ -1,3 +1,8 @@
+## 2026-12-01 — ADR-080 CU-E initial Session snapshot lookup fail-closed (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner.resume_computer_use_feedback now catches every ordinary exception from the initial SessionStore.find_by_request read, emits only Request ID and exception type, and returns feedback_session_unavailable. The event ledger is not read and no scope release, Request terminalization, feedback claim, Worker task or Provider continuation can occur. A missing/non-dictionary snapshot retains session_unavailable. Source commit: fe07f309dd440fcd217d890d66891439f436e08a; regression commit: 6dc07681876aeab771a83f9620a43f51e38eb9c1. Tests/static validation NOT RUN by explicit request; CU-E remains PARTIAL.
+---
+
 ## 2026-12-01 — ADR-080 CU-E metadata-only feedback API diagnostics (SOURCE COMMITTED; VALIDATION NOT RUN)
 
 The approval-rejection and terminal Operation feedback API wrappers no longer re-emit ambiguous TaskRunner submission exceptions with traceback/exception text. Both now log only Request ID, Operation ID and exception type. Source commit: 03886aa44a11a64d02a4d6d98eec3bfe89d69cff. Tests/static validation NOT RUN by explicit request.
