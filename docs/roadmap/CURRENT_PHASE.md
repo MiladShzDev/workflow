@@ -824,3 +824,9 @@ Tests, Ruff, formatting, compileall and static checks NOT RUN by explicit user i
 Added opt-in bounded subprocess stderr diagnostics and a macOS-only regression that exercises both the host Python venv bootstrap and the copied staging interpreter under the production no-network Seatbelt profile. Next acceptance evidence must come from the developer's local macOS run of this regression. Batch 3 remains PARTIAL/BLOCKED until it passes and the separate human wheel security/publisher review, real installation, Registry activation and MPS inference gates are addressed.
 
 Source: `5aeac291be7db54ed54708d8e9b259825ab1d252`, `154fdce63e2e0a319dbc302044a31059fcdf2eda`. Tests: `5cb8833ffd7da3b4f18b1aed8ef0cec0ce3cd5b1`, `aea465f5f4f2b4f46aff43330dc3fddcb90c10dc`, `7015abe5bd91a527e613a8ea5e034f8a25f22911`, `3d461a7029f9dcaf252270a71d7dda4fcdce1cb5`.
+
+## 2026-12-01 — macOS Seatbelt host/staging executable mapping fix (IMPLEMENTED; VALIDATION PENDING)
+
+The local integration test exposed a denied `execvp` for the host venv Python (exit 71). The profile now narrowly grants executable mapping for the exact host interpreter paths and for staging descendants only, with lexical launcher traversal reads. Next gate: local rerun of the macOS sandbox regression. Batch 3 remains PARTIAL/BLOCKED pending local validation and the remaining manual security, installation, Registry and MPS acceptance gates.
+
+Commits: `8570b8e5717af2d0e1a8a238a9245c3ea90911f5`, `5e84305777b338e2d35337508f5bbf14e5f83b5b`, `665607e08eca450f3b975814b4a486b74465c2b0`.
