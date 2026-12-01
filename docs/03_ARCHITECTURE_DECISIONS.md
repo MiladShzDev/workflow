@@ -1,3 +1,20 @@
+## ADR-080 amendment — isolate startup feedback candidate extraction failures (2026-12-01)
+
+**Decision:** `TaskRunner.recover_pending_computer_use_feedback` MUST include per-candidate Request ID and Computer Use eligibility extraction inside the candidate's ordinary-`Exception` isolation boundary. If a candidate mapping raises while reading either field, the scanner MUST reject only that candidate, log only the bounded Request ID when already established (otherwise `unavailable`) and exception type, then continue with independent candidates. Process-control `BaseException` subclasses MUST propagate.
+
+**Context:** The startup scanner isolated Session lookup, owner-binding validation, event-ledger access and feedback resume, but read `request_id` and `computer_use_enabled` before entering its per-candidate `try` block. A malformed `dict` subclass or corrupted snapshot could therefore abort the complete recovery sweep before later valid Requests were examined.
+
+**Rationale:** Candidate-local data access is part of candidate processing and must have the same failure-isolation guarantee as downstream durable reads. The fix does not weaken central Request/Session/event-ledger/digest/lifecycle proof or authorize replay.
+
+**Consequences:** A candidate extraction exception increments `rejected` once and does not prevent independent candidates from being scanned. If the Request ID was already validated, diagnostics retain that bounded identity; otherwise they use `unavailable`. No claim, Worker or Provider side effect is performed for the failed candidate.
+
+**Status:** Source and regression committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `11ca47a5df6bd88a5e25372cad92592f787e23b0`.
+Regression commits: `2a0221e2520711b9214e6724962f93a9c7e843e0`, `0a8454c832d9394defb8df252fa1dfbe8edcbfd8`.
+
+---
+
 ## ADR-080 amendment — fail closed on startup feedback snapshot enumeration failure (2026-12-01)
 
 **Decision:** `TaskRunner.recover_pending_computer_use_feedback` MUST isolate the initial `RequestStateManager.snapshot_requests(status="awaiting_computer_use")` call from the candidate loop. If enumeration raises an ordinary Exception, the scanner MUST emit a stable metadata-only diagnostic with `request_id=unavailable` and exception type, increment the aggregate rejected count once, and return the normal recovery result shape without reading Session state, validating feedback, releasing Request scope, claiming feedback, registering Worker work or submitting Provider continuation. Process-control BaseExceptions are not normalized.
