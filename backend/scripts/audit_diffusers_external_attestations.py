@@ -280,7 +280,7 @@ def audit(
         not isinstance(verifier_policy, dict)
         or verifier_policy.get("name") != "gh"
         or not isinstance(verifier_policy.get("version"), str)
-        or not re.fullmatch(r"[0-9]+\\.[0-9]+\\.[0-9]+", verifier_policy["version"])
+        or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", verifier_policy["version"])
     ):
         raise ExternalAttestationAuditError("external_policy_verifier_pin_invalid")
     expected_gh_version = verifier_policy["version"]
@@ -317,7 +317,7 @@ def audit(
             )
             if version_result.returncode == 0:
                 gh_version = _bounded_output(version_result.stdout)
-                match = re.search(r"\\bgh version ([0-9]+\\.[0-9]+\\.[0-9]+)\\b", gh_version)
+                match = re.search(r"\bgh version ([0-9]+\.[0-9]+\.[0-9]+)\b", gh_version)
                 if match is None or match.group(1) != expected_gh_version:
                     gh_version_error = "gh_version_pin_mismatch"
                     gh = None
