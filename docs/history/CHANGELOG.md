@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E feedback admission outcome hardening
+
+- Distinguished exceptions raised before local feedback Task creation from exceptions raised after the admission callback registered the Task.
+- A registered Task is retained and reported as accepted; its coroutine and durable at-most-once feedback claim are not closed or cleared, and the Request is not falsely terminalized.
+- Added regression source for an admission wrapper that raises after task registration.
+- Validation: NOT RUN by explicit request; no PASS claimed. CU-E remains PARTIAL.
+---
+
 ## 2026-11-30 — ADR-080 CU-E startup recovery ledger validation and safe diagnostics
 
 - Startup recovery rejects malformed event-ledger containers/entries before selecting a continuation candidate.
