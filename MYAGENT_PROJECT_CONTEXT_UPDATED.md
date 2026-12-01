@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E feedback-resume entry identity fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The central feedback-resume API now rejects string-subclass Request/Operation identifiers and type-checks the initial stored Request ID, lifecycle status and optional Operation-scope ID before equality. Malformed identities fail closed before Session/ledger reads or claim/Worker/Provider work. Regression source added. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source: `e682f228a37ff629c7e212368669f6be5974c487`; regression: `550bd78ef5665e0ce05e997d905b3e3592b94124`.
+
+---
+
 ## 2026-12-01 — CPC-001 Batch 5 evidence consolidation (ACTIVE; NOT CLOSED)
 
 Focused developer-reported validation: Desktop WebView bridge and Chat image-asset tests **57 passed**; Backend Provider output ingress and Chat asset API tests **28 passed, 1 non-blocking AnyIO warning**; targeted Ruff and compileall passed. These are focused local suites only. Full Backend/Desktop regression, selected local-model non-regression, all-five-Provider live smoke, and actual image rendering in the same Chat conversation remain pending. Batch 5 is ACTIVE; CPC-001 is not closed. Canonical status and acceptance gates: `docs/protocols/CLOUD_PROVIDER_COMPLETION_CONTRACT.md`; evidence: `docs/history/VALIDATION_LOG.md`.
