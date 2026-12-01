@@ -27,7 +27,7 @@ class FakeContext:
 
 class ExecutionEngineResponseOnlyTests(unittest.IsolatedAsyncioTestCase):
     async def test_chat_and_question_use_response_only_bridge(self):
-        for kind, interaction_kind in (("CHAT", "chat"), ("QUESTION", "question")):
+        for kind in ("CHAT", "QUESTION"):
             with self.subTest(kind=kind):
                 context = FakeContext()
                 bridge = SimpleNamespace(
@@ -40,7 +40,7 @@ class ExecutionEngineResponseOnlyTests(unittest.IsolatedAsyncioTestCase):
                 engine.coding_task_decomposer = SimpleNamespace(decompose=Mock(return_value=None))
                 engine._is_canonical_local_intent = Mock(return_value=False)
                 engine.bridge = bridge
-                intent = SimpleNamespace(phase25_kind=kind)
+                intent = SimpleNamespace(requires_execution=False)
 
                 with patch(
                     "agent.execution.execution_engine.event_manager.publish",
@@ -62,7 +62,6 @@ class ExecutionEngineResponseOnlyTests(unittest.IsolatedAsyncioTestCase):
                     "mock",
                     "answer in text",
                     f"request-{kind.lower()}",
-                    interaction_kind=interaction_kind,
                 )
                 bridge.execute.assert_not_awaited()
                 self.assertEqual(context.updated[-1]["actions"], [])
