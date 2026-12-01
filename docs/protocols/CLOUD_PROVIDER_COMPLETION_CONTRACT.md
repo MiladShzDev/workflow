@@ -74,9 +74,9 @@ Source and regression coverage implemented for the existing strict JSON/Python c
 - CSV: strict CSV parsing, non-empty header/first row, and consistent column counts are required.
 - XML: exactly one well-formed XML document is required; DOCTYPE and ENTITY declarations are rejected.
 - A single matching outer Markdown fence is normalized for the selected format; mismatched language fences and surrounding prose fail validation.
-- Format resolution remains local and conservative. Only explicit CSV/XML output requests are added; ambiguous requests retain the text fallback.
-- Strict artifact execution suppresses parser-derived Action proposals so a requested JSON artifact is not reinterpreted as an Action. Existing ActionProtocol/ActionValidator/ActionExecutor boundaries remain unchanged.
-- Shared output-only prompt instructions now include CSV/XML requirements. No local-model inference, routing, runtime, adapter, or output path was changed.
+- Format resolution remains local and conservative. CSV/XML are recognized only for the five cloud WebView Provider IDs and their short aliases; non-cloud Providers retain their prior text/JSON/Python behavior. Ambiguous requests retain the text fallback.
+- For cloud strict-format execution, parser-derived Action proposals are suppressed so a requested artifact is not reinterpreted as an Action. Existing ActionProtocol/ActionValidator/ActionExecutor boundaries remain unchanged.
+- Provider identity is carried through output-only prompt construction and response validation. No local-model inference, routing, runtime, adapter, or output path was changed.
 
 Source/test authoring is committed on `main`. Developer-local focused tests, Ruff, compileall and regression validation have NOT yet been reported. Batch 2 remains IMPLEMENTED / VALIDATION PENDING; no PASS is claimed.
 
