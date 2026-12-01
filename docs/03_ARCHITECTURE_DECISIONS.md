@@ -5775,3 +5775,16 @@ Regression source adds negative cases for empty, Coding-only and Research-only c
 **Consequences:** Startup recovery now assigns the stable reason `computer_use_session_admission_interrupted`, persists the Request as failed, and invokes the existing terminal callback. The callback reconciles a matching created Session to a terminal Session event; a mismatch or storage failure remains fail-closed and enters the existing terminal-cleanup retry path. This is a recovery protocol, not a cross-store transaction.
 
 **Status:** Source and regression code committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+
+## ADR-080 amendment — isolate each startup Request recovery candidate (2026-12-01)
+
+**Decision:** `RequestStateManager.recover_interrupted_requests` MUST snapshot each Request independently while holding the admission lock. A non-dictionary state, invalid Request-store key, key/state Request-ID mismatch, or ordinary exception during one candidate's deep copy MUST be logged with metadata-only diagnostics and skipped. It MUST NOT abort recovery of independent Requests. Before terminalizing a candidate, the live Request MUST be re-read under the admission lock and its Request ID and status MUST still match the candidate identity.
+
+**Context:** Feedback snapshot enumeration already isolated individual malformed Request records, but the general startup interruption-recovery pass still deep-copied the entire Request mapping in one list comprehension. A single uncopyable in-memory field could therefore abort startup recovery before unrelated valid queued/running or interrupted Task-level admission Requests were considered.
+
+**Rationale:** Every startup recovery pass needs the same per-record fault isolation. The durable state of one malformed Request must not block lifecycle recovery for independent Requests, and a stale or mismatched key must never be terminalized under another Request identity.
+
+**Consequences:** Recoverable candidates are isolated individually; invalid/unreadable records remain unchanged and are skipped for that pass. Live identity/status are revalidated before persistence. Diagnostics include only a bounded Request ID (or the literal invalid marker) and exception/state type. Process-control BaseExceptions are not caught.
+
+**Status:** Source and regression code committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
