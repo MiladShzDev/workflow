@@ -1,3 +1,20 @@
+## ADR-080 amendment — fail closed on post-Worker refusal proof and claim cleanup failures (2026-12-01)
+
+**Decision:** TaskRunner MUST verify the exact durable Request before claiming that a Session-guard rejection terminalized it. If the post-rejection Request read fails, return `feedback_request_state_unavailable_after_worker_rejection`, report `request_terminalized=false`, and log only Request ID and exception type. A terminalization match MUST include the exact Request ID. For a known pre-registration Worker refusal, TaskRunner MUST check the exact Operation ID + feedback digest claim-clear result; false and exceptional outcomes return distinct stable failure statuses and MUST NOT be reported as a successful claim clear.
+
+**Context:** Two post-Worker failure boundaries were not fully normalized: the read used only to report guard-rejection terminalization could escape, and TaskRunner ignored a false result or exception from exact-claim cleanup after a definite pre-registration refusal.
+
+**Rationale:** CU-E must not infer durable Request terminalization or feedback-claim release without positive evidence. Preserving an uncertain claim is safer than replaying the same feedback continuation.
+
+**Consequences:** Post-rejection Request proof failures leave claim state untouched and cannot trigger another Worker submission. Cleanup false/exception outcomes are explicit and fail closed. The successful cleanup path remains restricted to the exact Request/Operation/digest tuple; no exactly-once guarantee is implied.
+
+**Status:** Source and regression code committed on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `f9d803463e76f467323a8f354d9c83c47547dae1`.
+Regression commit: `5ff4335b9e69afe28545627492e9d1e8b7437f77`.
+
+---
+
 ## ADR-080 amendment — fail closed when claim-state disambiguation cannot read Request (2026-12-01)
 
 **Decision:** After a rejected feedback-claim transition, failure to re-read the durable Request MUST return feedback_claim_state_unavailable. The TaskRunner logs only Request ID and exception type.
