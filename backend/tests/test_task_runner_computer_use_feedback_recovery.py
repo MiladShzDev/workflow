@@ -230,7 +230,8 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.session_store.list_events.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
-    async def test_unreadable_feedback_event_fields_fail_closed(self):
+
+    async def test_custom_event_mapping_is_rejected_by_complete_ledger_validation(self):
         class BrokenFeedbackEvent(dict):
             def get(self, key, default=None):
                 if key == "payload":
@@ -253,16 +254,15 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             result,
             {"success": False, "status": "feedback_event_ledger_unavailable"},
         )
-        output = "\n".join(captured.output)
-        self.assertIn("COMPUTER_USE_FEEDBACK_EVENT_LEDGER_ENTRY_READ_FAILED", output)
-        self.assertIn(self.request_id, output)
-        self.assertIn("RuntimeError", output)
+        output = "\\n".join(captured.output)
+        self.assertIn("COMPUTER_USE_FEEDBACK_EVENT_LEDGER_INVALID", output)
         self.assertNotIn("private event ledger field detail", output)
         self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_manager.terminalize_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
-    async def test_unreadable_selected_feedback_payload_fails_closed(self):
+
+    async def test_custom_payload_mapping_is_rejected_before_feedback_selection(self):
         class BrokenFeedbackPayload(dict):
             def __getitem__(self, key):
                 if key == "feedback":
@@ -287,12 +287,10 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(
             result,
-            {"success": False, "status": "resolved_feedback_unavailable"},
+            {"success": False, "status": "feedback_event_ledger_unavailable"},
         )
-        output = "\n".join(captured.output)
-        self.assertIn("COMPUTER_USE_FEEDBACK_VALIDATION_READ_FAILED", output)
-        self.assertIn(self.request_id, output)
-        self.assertIn("RuntimeError", output)
+        output = "\\n".join(captured.output)
+        self.assertIn("COMPUTER_USE_FEEDBACK_EVENT_LEDGER_INVALID", output)
         self.assertNotIn("private feedback payload access detail", output)
         self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_manager.terminalize_computer_use_feedback.assert_not_called()
@@ -450,6 +448,68 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.session_store.list_events.assert_not_called()
         self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_manager.terminalize_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
+    async def test_custom_event_ledger_list_is_rejected_before_iteration(self):
+        class BrokenEventLedger(list):
+            def __iter__(self):
+                raise RuntimeError("private event ledger iterator detail")
+
+        self._expired_feedback_context()
+        self.session_store.list_events.return_value = BrokenEventLedger([{
+            "event_type": "OperationVerified",
+            "payload": {
+                "operation_id": self.operation_id,
+                "feedback": {"outcome": "operation_verified"},
+            },
+        }])
+
+        with self.assertLogs("agent.task_runner", level="ERROR") as captured:
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(result, {
+            "success": False, "status": "feedback_event_ledger_unavailable",
+        })
+        self.assertIn("COMPUTER_USE_FEEDBACK_EVENT_LEDGER_INVALID", "\\n".join(captured.output))
+        self.assertNotIn("private event ledger iterator detail", "\\n".join(captured.output))
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
+    async def test_custom_feedback_mapping_is_rejected_during_event_selection(self):
+        class BrokenFeedback(dict):
+            def get(self, key, default=None):
+                if key == "outcome":
+                    raise RuntimeError("private feedback outcome accessor detail")
+                return super().get(key, default)
+
+        self._expired_feedback_context()
+        self.session_store.list_events.return_value = [{
+            "event_type": "OperationVerified",
+            "payload": {
+                "operation_id": self.operation_id,
+                "operation_status": "succeeded",
+                "feedback": BrokenFeedback({
+                    "outcome": "operation_verified",
+                    "feedback_digest": "d" * 64,
+                }),
+            },
+        }]
+
+        with self.assertLogs("agent.task_runner", level="ERROR") as captured:
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id, self.operation_id,
+            )
+
+        self.assertEqual(result, {
+            "success": False, "status": "feedback_event_ledger_unavailable",
+        })
+        output = "\\n".join(captured.output)
+        self.assertIn("COMPUTER_USE_FEEDBACK_EVENT_LEDGER_ENTRY_READ_FAILED", output)
+        self.assertIn("TypeError", output)
+        self.assertNotIn("private feedback outcome accessor detail", output)
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
     async def test_rejects_malformed_earlier_event_before_selecting_valid_feedback(self):
@@ -1412,6 +1472,27 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         output = "\\n".join(captured.output)
         self.assertIn("RuntimeError", output)
         self.assertNotIn("secret ledger payload", output)
+
+    async def test_startup_rejects_custom_event_ledger_list_without_resuming(self):
+        class BrokenEventLedger(list):
+            def __iter__(self):
+                raise RuntimeError("private startup ledger iterator detail")
+
+        self.session_store.list_events.return_value = BrokenEventLedger([{
+            "event_type": "OperationVerified",
+            "payload": {
+                "operation_id": self.operation_id,
+                "feedback": {"outcome": "operation_verified"},
+            },
+        }])
+
+        with self.assertLogs("agent.task_runner", level="ERROR") as captured:
+            result = await self.runner.recover_pending_computer_use_feedback()
+
+        self.assertEqual(result["rejected"], 1)
+        self.runner.resume_computer_use_feedback.assert_not_awaited()
+        self.assertIn("COMPUTER_USE_FEEDBACK_RECOVERY_EVENT_LEDGER_INVALID", "\\n".join(captured.output))
+        self.assertNotIn("private startup ledger iterator detail", "\\n".join(captured.output))
 
     async def test_startup_rejects_malformed_event_ledger_without_resuming(self):
         self.session_store.list_events.return_value = [None]
