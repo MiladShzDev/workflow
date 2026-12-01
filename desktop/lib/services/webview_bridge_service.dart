@@ -162,6 +162,7 @@ class WebViewBridgeService {
         metadata['probe_request_id'] != requestId ||
         metadata['capture_generation'] is! num ||
         (metadata['capture_generation'] as num) < 1 ||
+        (metadata['capture_generation'] as num) % 1 != 0 ||
         metadata['probe_capture_generation'] is! num ||
         metadata['probe_capture_generation'] != metadata['capture_generation'] ||
         metadata['probe_stable'] != true ||
