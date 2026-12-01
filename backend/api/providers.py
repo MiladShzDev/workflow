@@ -47,7 +47,7 @@ async def flutter_bridge_sender(
     interaction_kind: str = "execution",
 ):
     try:
-        async with httpx.AsyncClient(timeout=90.0) as client:
+        async with httpx.AsyncClient(timeout=180.0) as client:
             response = await client.post(
                 "http://127.0.0.1:9876/send",
                 json={
