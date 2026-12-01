@@ -1,3 +1,11 @@
+## 2026-12-01 — Clarify Diffusers CLI exception boundary
+
+- Documented the intentional broad exception catch at the outer CLI boundary with a narrowly scoped BLE001 suppression.
+- The CLI continues to sanitize and bound unexpected exception diagnostics.
+- Local lint/compile/diff checks and the real wheelhouse retry are pending.
+
+---
+
 ## 2026-12-01 — Improve Diffusers offline validator failure diagnostics
 
 - Added a fallback diagnostic with the sandboxed subprocess exit status when the captured output log is empty.
