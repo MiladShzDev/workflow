@@ -629,12 +629,25 @@ class TaskRunner:
             raise
         if not submitted:
             if session_guard_rejection_status is not None:
-                latest = self.request_manager.get(request_id)
+                try:
+                    latest = self.request_manager.get(request_id)
+                except Exception as exc:  # noqa: BLE001 - normalize post-rejection proof read failures.
+                    self._logger.error(
+                        "COMPUTER_USE_FEEDBACK_WORKER_REJECTION_REQUEST_LOOKUP_FAILED request_id=%s error_type=%s",
+                        request_id,
+                        type(exc).__name__,
+                    )
+                    return {
+                        "success": False,
+                        "status": "feedback_request_state_unavailable_after_worker_rejection",
+                        "request_terminalized": False,
+                    }
                 latest_response = (
                     latest.get("response") if isinstance(latest, dict) else None
                 )
                 terminalized = (
                     isinstance(latest, dict)
+                    and latest.get("request_id") == request_id
                     and latest.get("status") == "failed"
                     and isinstance(latest_response, dict)
                     and latest_response.get("reason")
@@ -645,11 +658,27 @@ class TaskRunner:
                     "status": session_guard_rejection_status,
                     "request_terminalized": terminalized,
                 }
-            self.request_manager.clear_computer_use_feedback_preparation(
-                request_id,
-                operation_id=operation_id,
-                feedback_digest=feedback["feedback_digest"],
-            )
+            try:
+                claim_cleared = self.request_manager.clear_computer_use_feedback_preparation(
+                    request_id,
+                    operation_id=operation_id,
+                    feedback_digest=feedback["feedback_digest"],
+                )
+            except Exception as exc:  # noqa: BLE001 - normalize exact-claim cleanup failures.
+                self._logger.error(
+                    "COMPUTER_USE_FEEDBACK_CLAIM_CLEANUP_FAILED request_id=%s error_type=%s",
+                    request_id,
+                    type(exc).__name__,
+                )
+                return {
+                    "success": False,
+                    "status": "feedback_claim_cleanup_unavailable",
+                }
+            if claim_cleared is not True:
+                return {
+                    "success": False,
+                    "status": "feedback_claim_cleanup_rejected",
+                }
             return {"success": False, "status": "feedback_dispatch_not_queued"}
         return {
             "success": True,
