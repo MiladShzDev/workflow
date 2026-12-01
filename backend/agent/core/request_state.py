@@ -221,160 +221,168 @@ class RequestStateManager:
                     continue
                 try:
                     snapshot = deepcopy(state)
-                except Exception as exc:  # noqa: BLE001 - isolate malformed recovery candidates.
+                    if snapshot.get("request_id") != request_id:
+                        self._logger.error(
+                            "REQUEST_RECOVERY_IDENTITY_MISMATCH request_id=%s",
+                            safe_request_id,
+                        )
+                        continue
+                except Exception as exc:  # noqa: BLE001 - isolate malformed recovery snapshots.
                     self._logger.error(
-                        "REQUEST_RECOVERY_SNAPSHOT_COPY_FAILED request_id=%s error_type=%s",
+                        "REQUEST_RECOVERY_SNAPSHOT_VALIDATION_FAILED request_id=%s error_type=%s",
                         safe_request_id,
                         type(exc).__name__,
-                    )
-                    continue
-                if snapshot.get("request_id") != request_id:
-                    self._logger.error(
-                        "REQUEST_RECOVERY_IDENTITY_MISMATCH request_id=%s",
-                        safe_request_id,
                     )
                     continue
                 candidates.append((request_id, snapshot))
 
         for request_id, snapshot in candidates:
-            current = snapshot.get("status")
-            admitted_computer_use = (
-                current == "awaiting_computer_use"
-                and snapshot.get("computer_use_execution_admitted") is True
-            )
-            interrupted_task_admission = (
-                current == "created"
-                and snapshot.get("request_id") == request_id
-                and snapshot.get("computer_use_enabled") is True
-                and isinstance(snapshot.get("conversation_id"), str)
-                and bool(snapshot["conversation_id"].strip())
-                and isinstance(snapshot.get("computer_use_provider_id"), str)
-                and bool(snapshot["computer_use_provider_id"].strip())
-                and isinstance(snapshot.get("computer_use_model_id"), str)
-                and bool(snapshot["computer_use_model_id"].strip())
-                and isinstance(snapshot.get("computer_use_provider_fingerprint"), str)
-                and len(snapshot["computer_use_provider_fingerprint"]) == 64
-                and all(
-                    char in "0123456789abcdef"
-                    for char in snapshot["computer_use_provider_fingerprint"]
+            try:
+                current = snapshot.get("status")
+                admitted_computer_use = (
+                    current == "awaiting_computer_use"
+                    and snapshot.get("computer_use_execution_admitted") is True
                 )
-            )
-            if (
-                current not in self.RECOVERABLE_INTERRUPTED_STATUSES
-                and not admitted_computer_use
-                and not interrupted_task_admission
-            ):
-                continue
-
-            if (
-                snapshot.get("computer_use_enabled") is True
-                and current in {"running", "awaiting_computer_use"}
-                and not admitted_computer_use
-            ):
-                completion_recovery = self._recover_durable_computer_use_completion(
-                    request_id,
-                    current,
-                )
-                if completion_recovery is True:
-                    recovered += 1
-                    continue
-                if completion_recovery is None:
-                    # Persistence outcome could not be proven. Do not replace
-                    # a potentially durable completion with an interrupted failure.
-                    continue
-
-            terminal_state = None
-            with self._computer_use_admission_lock:
-                # The initial snapshot is enumeration evidence only. Re-read the
-                # live Request and refuse to overwrite any transition made since it.
-                state = self.requests.get(request_id)
-                if (
-                    not isinstance(state, dict)
-                    or state.get("request_id") != request_id
-                    or state.get("status") != current
-                ):
-                    continue
-                live_task_admission = (
+                interrupted_task_admission = (
                     current == "created"
-                    and state.get("request_id") == request_id
-                    and state.get("computer_use_enabled") is True
-                    and isinstance(state.get("conversation_id"), str)
-                    and bool(state["conversation_id"].strip())
-                    and isinstance(state.get("computer_use_provider_id"), str)
-                    and bool(state["computer_use_provider_id"].strip())
-                    and isinstance(state.get("computer_use_model_id"), str)
-                    and bool(state["computer_use_model_id"].strip())
-                    and isinstance(state.get("computer_use_provider_fingerprint"), str)
-                    and len(state["computer_use_provider_fingerprint"]) == 64
+                    and snapshot.get("request_id") == request_id
+                    and snapshot.get("computer_use_enabled") is True
+                    and isinstance(snapshot.get("conversation_id"), str)
+                    and bool(snapshot["conversation_id"].strip())
+                    and isinstance(snapshot.get("computer_use_provider_id"), str)
+                    and bool(snapshot["computer_use_provider_id"].strip())
+                    and isinstance(snapshot.get("computer_use_model_id"), str)
+                    and bool(snapshot["computer_use_model_id"].strip())
+                    and isinstance(snapshot.get("computer_use_provider_fingerprint"), str)
+                    and len(snapshot["computer_use_provider_fingerprint"]) == 64
                     and all(
                         char in "0123456789abcdef"
-                        for char in state["computer_use_provider_fingerprint"]
+                        for char in snapshot["computer_use_provider_fingerprint"]
                     )
                 )
                 if (
                     current not in self.RECOVERABLE_INTERRUPTED_STATUSES
-                    and not (
-                        current == "awaiting_computer_use"
-                        and state.get("computer_use_execution_admitted") is True
-                    )
-                    and not live_task_admission
+                    and not admitted_computer_use
+                    and not interrupted_task_admission
                 ):
                     continue
-                if "failed" not in self.ALLOWED_TRANSITIONS.get(current, frozenset()):
-                    continue
 
-                feedback_claim_interrupted = (
-                    current in {"queued", "running"}
-                    and state.get("computer_use_enabled") is True
-                    and state.get("computer_use_feedback_state") == "queued"
-                    and isinstance(state.get("computer_use_feedback_operation_id"), str)
-                    and len(state["computer_use_feedback_operation_id"]) == 32
-                    and all(char in "0123456789abcdef" for char in state["computer_use_feedback_operation_id"])
-                    and isinstance(state.get("computer_use_feedback_digest"), str)
-                    and len(state["computer_use_feedback_digest"]) == 64
-                    and all(char in "0123456789abcdef" for char in state["computer_use_feedback_digest"])
-                )
-                try:
-                    updated_state = deepcopy(state)
-                except Exception as exc:  # noqa: BLE001 - isolate live recovery candidates.
-                    self._logger.error(
-                        "REQUEST_RECOVERY_LIVE_SNAPSHOT_COPY_FAILED request_id=%s error_type=%s",
+                if (
+                    snapshot.get("computer_use_enabled") is True
+                    and current in {"running", "awaiting_computer_use"}
+                    and not admitted_computer_use
+                ):
+                    completion_recovery = self._recover_durable_computer_use_completion(
                         request_id,
-                        type(exc).__name__,
+                        current,
                     )
-                    continue
-                updated_state["response"] = {
-                    "success": False,
-                    "status": "failed",
-                    "reason": (
-                        "computer_use_feedback_dispatch_interrupted"
-                        if feedback_claim_interrupted
-                        else (
-                            "computer_use_session_admission_interrupted"
-                            if live_task_admission
-                            else "Execution interrupted by process restart"
+                    if completion_recovery is True:
+                        recovered += 1
+                        continue
+                    if completion_recovery is None:
+                        # Persistence outcome could not be proven. Do not replace
+                        # a potentially durable completion with an interrupted failure.
+                        continue
+
+                terminal_state = None
+                with self._computer_use_admission_lock:
+                    # The initial snapshot is enumeration evidence only. Re-read the
+                    # live Request and refuse to overwrite any transition made since it.
+                    state = self.requests.get(request_id)
+                    if (
+                        not isinstance(state, dict)
+                        or state.get("request_id") != request_id
+                        or state.get("status") != current
+                    ):
+                        continue
+                    live_task_admission = (
+                        current == "created"
+                        and state.get("request_id") == request_id
+                        and state.get("computer_use_enabled") is True
+                        and isinstance(state.get("conversation_id"), str)
+                        and bool(state["conversation_id"].strip())
+                        and isinstance(state.get("computer_use_provider_id"), str)
+                        and bool(state["computer_use_provider_id"].strip())
+                        and isinstance(state.get("computer_use_model_id"), str)
+                        and bool(state["computer_use_model_id"].strip())
+                        and isinstance(state.get("computer_use_provider_fingerprint"), str)
+                        and len(state["computer_use_provider_fingerprint"]) == 64
+                        and all(
+                            char in "0123456789abcdef"
+                            for char in state["computer_use_provider_fingerprint"]
                         )
-                    ),
-                }
-                updated_state["progress"] = []
-                updated_state["status"] = "failed"
-                updated_state["updated_at"] = self._now()
-                if not self._persist_recovery_transition(
+                    )
+                    if (
+                        current not in self.RECOVERABLE_INTERRUPTED_STATUSES
+                        and not (
+                            current == "awaiting_computer_use"
+                            and state.get("computer_use_execution_admitted") is True
+                        )
+                        and not live_task_admission
+                    ):
+                        continue
+                    if "failed" not in self.ALLOWED_TRANSITIONS.get(current, frozenset()):
+                        continue
+
+                    feedback_claim_interrupted = (
+                        current in {"queued", "running"}
+                        and state.get("computer_use_enabled") is True
+                        and state.get("computer_use_feedback_state") == "queued"
+                        and isinstance(state.get("computer_use_feedback_operation_id"), str)
+                        and len(state["computer_use_feedback_operation_id"]) == 32
+                        and all(char in "0123456789abcdef" for char in state["computer_use_feedback_operation_id"])
+                        and isinstance(state.get("computer_use_feedback_digest"), str)
+                        and len(state["computer_use_feedback_digest"]) == 64
+                        and all(char in "0123456789abcdef" for char in state["computer_use_feedback_digest"])
+                    )
+                    try:
+                        updated_state = deepcopy(state)
+                    except Exception as exc:  # noqa: BLE001 - isolate live recovery candidates.
+                        self._logger.error(
+                            "REQUEST_RECOVERY_LIVE_SNAPSHOT_COPY_FAILED request_id=%s error_type=%s",
+                            request_id,
+                            type(exc).__name__,
+                        )
+                        continue
+                    updated_state["response"] = {
+                        "success": False,
+                        "status": "failed",
+                        "reason": (
+                            "computer_use_feedback_dispatch_interrupted"
+                            if feedback_claim_interrupted
+                            else (
+                                "computer_use_session_admission_interrupted"
+                                if live_task_admission
+                                else "Execution interrupted by process restart"
+                            )
+                        ),
+                    }
+                    updated_state["progress"] = []
+                    updated_state["status"] = "failed"
+                    updated_state["updated_at"] = self._now()
+                    if not self._persist_recovery_transition(
+                        request_id,
+                        updated_state,
+                        expected_status="failed",
+                    ):
+                        # A failed or ambiguous write must not stop independent
+                        # recovery candidates or be reflected only in memory.
+                        continue
+                    self.requests[request_id] = updated_state
+                    request_metrics.status_changed(request_id, current, "failed")
+                    terminal_state = updated_state
+
+                if terminal_state is not None:
+                    self._notify_terminal(request_id, terminal_state)
+                    recovered += 1
+
+            except Exception as exc:  # noqa: BLE001 - isolate malformed recovery candidates.
+                self._logger.error(
+                    "REQUEST_RECOVERY_CANDIDATE_FAILED request_id=%s error_type=%s",
                     request_id,
-                    updated_state,
-                    expected_status="failed",
-                ):
-                    # A failed or ambiguous write must not stop independent
-                    # recovery candidates or be reflected only in memory.
-                    continue
-                self.requests[request_id] = updated_state
-                request_metrics.status_changed(request_id, current, "failed")
-                terminal_state = updated_state
-
-            if terminal_state is not None:
-                self._notify_terminal(request_id, terminal_state)
-                recovered += 1
-
+                    type(exc).__name__,
+                )
+                continue
         return recovered
 
     def _persist_recovery_transition(
