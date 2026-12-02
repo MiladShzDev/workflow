@@ -123,3 +123,17 @@ Until those items and target-host validation are complete, this service is a cap
 ## Validation status
 
 Source files and Xcode target wiring are committed. Runner Debug/Profile/Release and the service declare the same App Group. The service reports whether the provisioned container exists as a non-symlink directory. Linux `swiftc -frontend -parse` passed for the service/client source-equivalent files, and `plutil -lint` returned OK for the three entitlement files and both Info.plists. These are static checks only. Full macOS type checking, `xcodebuild`, code signing, App Group provisioning, effective-entitlement inspection, live XPC handshake, network-denial and filesystem-confinement tests have not run.
+
+
+## Development profile without paid Apple Developer membership (ADR-131; implementation pending)
+
+The production instructions above remain unchanged and continue to require a Team-signed build plus the provisioned App Group. A separate local-only profile is now the selected next implementation slice:
+
+- It must use ad-hoc signing only for local development and must not claim a Developer Team identity or publisher trust.
+- It must retain App Sandbox on the XPC service and the Worker, with the Worker inheriting the service sandbox. Neither target may receive network-client/server or user-selected-file entitlements.
+- It must not carry the production App Group entitlement. The service will own its staging directory inside its own sandbox container; Runner will interact only through the existing bounded XPC methods.
+- The local XPC peer requirement must bind the exact service/client identifiers and reject unsigned peers. This local identity policy is weaker than Team-bound production verification and MUST NOT be accepted as package-execution authorization.
+- The Worker remains probe-only. CPython, pip, wheel installation and all package-controlled execution remain disabled; capability responses must keep execution_enabled=false.
+- A local probe/build success does not satisfy production signing, App Group, network-denial, filesystem-confinement or installation gates.
+
+Implementation must add explicit profile selection, no-follow service-container validation and profile-specific tests. The behavior of ad-hoc XPC launch and inherited App Sandbox must be confirmed on the developer's macOS host. If it cannot be proven, fail closed; do not remove sandboxing or add an unsandboxed fallback.
