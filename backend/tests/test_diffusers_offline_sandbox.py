@@ -123,7 +123,12 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
         alias = self.stage / "python-alias"
         alias.symlink_to(target)
         nested = alias / "bin" / "python"
-        self.assertEqual(_symlink_components(nested), (alias,))
+        expected = tuple(
+            candidate
+            for candidate in (Path("/var"), alias)
+            if candidate.is_symlink()
+        )
+        self.assertEqual(_symlink_components(nested), expected)
 
     def test_preflight_rejects_non_private_stage(self):
         self.stage.chmod(0o755)
