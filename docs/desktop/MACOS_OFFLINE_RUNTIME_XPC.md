@@ -1,3 +1,14 @@
+## Worker executable scaffold — source committed, execution disabled
+
+The Xcode project now defines a separate `OfflineRuntimeWorker` command-line target and embeds its executable in the XPC service's Executables directory using code-sign-on-copy. The worker target uses a dedicated entitlement file containing only App Sandbox and `com.apple.security.inherit`; it does not declare network or user-file entitlements.
+
+The current worker is deliberately an identity/protocol probe, not an installer. It accepts exactly one invocation, `--protocol-version`, and emits a bounded fixed JSON response with protocol version 1 and `execution_enabled:false`. Every other argument shape exits with status 64. It does not invoke CPython, pip, a shell, or any package-controlled code.
+
+The XPC service does not launch or verify this executable yet. Consequently `worker_ready=false` and `execution_enabled=false` remain unchanged. Worker code-signature/effective-entitlement verification, service-side fixed-path launch, bounded XPC execution protocol, cancellation/resource lifecycle, App Group staging, Backend integration and macOS validation remain pending. The installation/Registry gate remains closed.
+
+
+---
+
 # Managed Offline Runtime — macOS XPC Boundary
 
 ## Scope of the first native slice
