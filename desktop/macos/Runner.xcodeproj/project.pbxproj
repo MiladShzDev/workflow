@@ -349,7 +349,6 @@
 				331C80D4294CF70F00263BE5 /* RunnerTests */,
 				33CC111A2044C6BA0003C045 /* Flutter Assemble */,
 				A09000000000000000000001 /* OfflineRuntimeService */,
-				A09000000000000000000001 /* OfflineRuntimeService */,
 			);
 		};
 /* End PBXProject section */
