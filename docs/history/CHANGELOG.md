@@ -1,3 +1,11 @@
+## 2026-12-02 — CU-F six-module unittest and targeted Ruff PASS
+
+- After pulling the latest `main`, the developer reran the six focused unittest modules: **71 tests, OK**.
+- The three-file targeted Ruff command covering Workspace Operation Store source and its related test modules returned **All checks passed!**.
+- This closes the pending revalidation after the final import-spacing-only correction.
+- Evidence is local and developer-reported; it does not claim full-backend lint, Desktop/Flutter, E2E, or production acceptance. Production Workspace Action execution remains gated.
+- Next CU-F work: partial-effect/UNKNOWN persistence and no-replay regression coverage, syscall boundedness/platform semantics audit, and Desktop approval-surface validation.
+
 ## 2026-12-02 — CU-F final targeted Ruff import-spacing correction
 
 - Developer-local six-module unittest selection passed: 71 tests, `OK`.
