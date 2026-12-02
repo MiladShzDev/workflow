@@ -280,12 +280,14 @@ def _cancel_unconsumed_computer_use_proposals(request_id: str, request_state: di
     from api.computer_use_approvals import (
         approval_store,
         visual_evidence_store,
+        workspace_operation_store,
     )
     try:
         # Stop any request-owned helper process before releasing its evidence.
         container.process_manager.cancel(request_id)
         cancelled = approval_store.cancel_unconsumed_for_request(request_id)
         cancelled += approval_store.cancel_unconsumed_operations_for_request(request_id)
+        cancelled += workspace_operation_store.cancel_unconsumed_for_request(request_id)
         container.computer_use_observation_registry.clear_request(request_id)
         visual_evidence_store.clear_request(request_id)
         return cancelled
