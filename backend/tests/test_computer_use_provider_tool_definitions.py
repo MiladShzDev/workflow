@@ -51,7 +51,7 @@ class ReviewedComputerUseToolDefinitionTests(unittest.TestCase):
     def test_only_the_pending_operation_proposal_tool_is_registered(self):
         self.assertEqual(
             self.registry.names,
-            ("inspect_workspace", "propose_operation", "read_workspace_file"),
+            ("inspect_workspace", "propose_operation", "propose_workspace_changes", "read_workspace_file"),
         )
         self.assertEqual(
             self.registry.resolve("propose_operation").description,
@@ -110,3 +110,11 @@ class ReviewedComputerUseToolDefinitionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WorkspaceProposalToolSchemaTests(unittest.TestCase):
+    def test_workspace_proposal_is_registered_but_execution_tools_are_not(self):
+        registry = build_computer_use_tool_registry()
+        self.assertIn("propose_workspace_changes", registry.names)
+        self.assertNotIn("execute_workspace_action", registry.names)
+        self.assertNotIn("run_workspace_tests", registry.names)
