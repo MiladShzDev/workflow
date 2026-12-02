@@ -1,3 +1,9 @@
+## 2026-12-01 — Seatbelt host-Python path traversal diagnosis
+
+- Added narrowly scoped file-read-metadata access for directory ancestors of the lexical and resolved host Python launcher. This addresses path traversal through a venv launcher/symlink without granting file contents or broad /Users reads.
+- The metadata rule is restricted to directory vnode metadata and exact ancestor paths; staging writes, executable mapping, deny-by-default, and network denial remain unchanged.
+- The local macOS integration test has not yet been rerun against this change. Diffusers offline runtime remains BLOCKED pending local validation.
+
 ## 2026-12-01 — ADR-080 CU-E terminal Operation replay outcome binding
 
 - Session reconciliation replay now binds the durable event's Operation ID and terminal status to the authoritative Operation snapshot.
