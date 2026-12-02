@@ -1468,3 +1468,8 @@ Source and regression tests were added but NOT RUN. Desktop presentation of Work
 ## 2026-12-02 — Diffusers managed CPython installer focused validation PASS
 
 Developer-local validation passed after the frozen `.app/Contents/Resources` fixture correction: compileall passed; `tests.test_diffusers_offline_runtime_installer` passed 8/8; targeted Ruff reported `All checks passed!`. This is focused Python installer/resolver validation only. Native macOS XPC Worker execution, effective sandbox/signing validation, end-to-end wheel installation and Registry activation remain unvalidated. Batch 3 remains PARTIAL/BLOCKED.
+
+
+### Batch 3 local development path (ADR-131; implementation pending)
+
+A development-only, non-executing XPC profile is selected to support local macOS build/IPC/stage testing without paid Apple Developer Team provisioning. It will retain App Sandbox and Worker inheritance, use the XPC service's private container instead of the provisioned production App Group, and use exact-identifier ad-hoc peer checks. This profile cannot execute CPython, pip or package-controlled code and must always report execution_enabled=false. Production Team-bound signing, App Group provisioning and all production confinement validations remain required. No implementation or macOS validation is claimed yet.
