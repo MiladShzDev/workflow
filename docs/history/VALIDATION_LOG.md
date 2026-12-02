@@ -1781,4 +1781,4 @@ Error: [Errno 1] Operation not permitted: '/opt/homebrew/opt/python@3.14/bin/pyt
 
 **Result:** Source and regression code committed; validation NOT RUN. No PASS is claimed. CU-E remains PARTIAL.
 
-**Commits:** source `d9d1ed08c89f248e8f29e1eb4b318d2435f71880` / `d235f6b2f9b371854fcec29dadc22fb68d1ddb1e`; regression `45b8fa93e6dfcce63acfa31a47d01a816b2092b8`.
+**Commits:** source `d9d1ed08c89f248e8f29e1eb4b318d2435f71880` / `d235f6b2f9b371854fcec29dadc22fb68d1ddb1e, `2b4464a40d37b071a85bb27f29d5b92b19409c54``; regression `45b8fa93e6dfcce63acfa31a47d01a816b2092b8`.
