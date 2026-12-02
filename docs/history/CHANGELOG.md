@@ -1,3 +1,12 @@
+## 2026-12-02 — Resolve bundled CPython for frozen Diffusers installer
+
+- Added a frozen-app interpreter resolver for the pinned CPython 3.14.10 install-only runtime.
+- Validates exact runtime provenance and rejects symlinked, non-regular, non-executable or escaped interpreter paths.
+- Venv creation now uses bundled CPython instead of the PyInstaller bootloader; source checkouts retain `sys.executable`.
+- Added source-mode/frozen-layout/provenance-drift/symlink regression cases. Local validation remains pending.
+
+---
+
 ## 2026-12-02 — macOS SDK signing identity and CLI provisioning
 
 - Added an SDK-qualified macOS signing identity at project scope so command-line Worker/Client targets resolve the configured Apple Development certificate instead of the legacy Mac Development default.
