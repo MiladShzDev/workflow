@@ -48,11 +48,42 @@ class ReviewedComputerUseToolDefinitionTests(unittest.TestCase):
     def setUp(self):
         self.registry = build_computer_use_tool_registry()
 
-    def test_only_the_pending_operation_proposal_tool_is_registered(self):
+    def test_workspace_execution_tool_requires_only_approved_operation_identity(self):
         self.assertEqual(
             self.registry.names,
-            ("inspect_workspace", "propose_operation", "propose_workspace_changes", "read_workspace_file"),
+            ("execute_workspace_action", "inspect_workspace", "propose_operation", "propose_workspace_changes", "read_workspace_file"),
         )
+        execution_call = ProviderToolCall.from_untrusted({
+            "schema_version": "1.0",
+            "session_id": "a" * 32,
+            "iteration_id": "b" * 32,
+            "provider_interaction_id": "c" * 32,
+            "tool_call_id": "d" * 32,
+            "tool_name": "execute_workspace_action",
+            "arguments": {
+                "operation_id": "e" * 32,
+                "operation_digest": "f" * 64,
+            },
+            "idempotency_key": "tc:approved-workspace-action",
+        })
+        self.assertIs(self.registry.validate_call(execution_call), execution_call)
+        for arguments in (
+            {"operation_id": "e" * 32, "operation_digest": "f" * 64, "actions": []},
+            {"operation_id": "e" * 32},
+            {"operation_id": "../outside", "operation_digest": "f" * 64},
+        ):
+            invalid_call = ProviderToolCall.from_untrusted({
+                "schema_version": "1.0",
+                "session_id": "a" * 32,
+                "iteration_id": "b" * 32,
+                "provider_interaction_id": "c" * 32,
+                "tool_call_id": "d" * 32,
+                "tool_name": "execute_workspace_action",
+                "arguments": arguments,
+                "idempotency_key": "tc:invalid-workspace-action",
+            })
+            with self.subTest(arguments=arguments), self.assertRaises(ProviderToolContractError):
+                self.registry.validate_call(invalid_call)
         self.assertEqual(
             self.registry.resolve("propose_operation").description,
             "Submit one bounded application launch/focus proposal for explicit user approval. This does not execute the Action.",
@@ -113,8 +144,8 @@ if __name__ == "__main__":
 
 
 class WorkspaceProposalToolSchemaTests(unittest.TestCase):
-    def test_workspace_proposal_is_registered_but_execution_tools_are_not(self):
+    def test_workspace_proposal_and_approved_execution_are_registered_but_tests_are_not(self):
         registry = build_computer_use_tool_registry()
         self.assertIn("propose_workspace_changes", registry.names)
-        self.assertNotIn("execute_workspace_action", registry.names)
+        self.assertIn("execute_workspace_action", registry.names)
         self.assertNotIn("run_workspace_tests", registry.names)
