@@ -1,3 +1,15 @@
+## 2026-12-02 — ADR-080 CU-E Request/Session admission cancellation race fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Task-level Session persistence is now serialized against Request cancellation/terminalization under the Request admission lock. Only an exact Request in its initial `created` state can create the Session. Cancellation-first rejects Session creation; Session-first ensures the later terminal callback can reconcile the durable Session.
+
+Implementation: `backend/agent/core/request_state.py`, `backend/agent/task_runner.py`.
+Regression: `backend/tests/test_task_runner_computer_use_session_admission.py`.
+Source commits: RequestStateManager `e6f0bc047a690ef1ac00ca2a0098bb37b4b01c15`; TaskRunner `620143e4fddb39abd19b8dab45c442904c38e807`, `14701fd54da2fb8826fcc8a4e209856cb57c2d5f`.
+Regression commit: `b9ff975f7a057ede5c01513a94151c56f8af1490` plus import-order follow-up.
+Validation NOT RUN by explicit user instruction. No tests, lint, formatting, compile/static checks or runtime operations were executed. CU-E remains PARTIAL; no PASS is claimed.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-E Task-level Session admission Request proof (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 TaskRunner Session admission now rejects custom Request mappings and non-built-in embedded Request identities before comparison. Immutable Conversation/Provider/Model bindings, Provider fingerprint, timezone-aware timestamps and supplied Task postcondition manifests are type-fenced before Session-store creation.
