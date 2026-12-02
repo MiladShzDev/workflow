@@ -169,7 +169,7 @@ enum OfflineRuntimeWorkerProtocol {
       return false
     }
     if let getTaskAllow = entitlements["com.apple.security.get-task-allow"],
-       !(getTaskAllow is Bool) {
+       (getTaskAllow as? Bool) != false {
       return false
     }
     return true
