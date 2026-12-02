@@ -459,7 +459,7 @@ class WorkspaceToolHandlers:
         if (
             any(part.startswith("-") for part in parts)
             or not name.endswith(".py")
-            or not (name.startswith("test_") or name.endswith("_test.py"))
+            or not name.startswith("test_")
         ):
             raise WorkspaceToolError("workspace_test_target_not_allowed")
         return parts
