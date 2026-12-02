@@ -1,3 +1,11 @@
+## 2026-12-02 — Batch 3 Worker static signature preflight (SOURCE; RUNTIME VALIDATION PENDING)
+
+The XPC service now validates the embedded Worker at one fixed bundle-relative path. It rejects symlink/non-regular/non-executable candidates, performs strict Security.framework code-signature validation against the exact Worker bundle identifier and expected Team ID, and validates the extracted entitlement dictionary through the shared policy helper. The allowlist requires App Sandbox plus sandbox inheritance and rejects network, user-selected-file, automation, temporary-exception and other extra entitlements; get-task-allow must be absent or false. The shared helper is now part of the XPC service target and has RunnerTests regression source.
+
+Linux Swift syntax/type-check and a direct signing-policy harness passed for source-equivalent files. The Security.framework implementation has not been type-checked or run on macOS. Static signature validation is not effective-sandbox validation: worker launch/probe, runtime sandbox confirmation, bounded request dispatch, App Group stage ownership/transfer, process lifecycle, Backend adapter and target-host tests remain pending. Capability flags remain false and installation/Registry activation remain blocked.
+
+---
+
 ## 2026-12-02 — Batch 3 bounded worker protocol v1 source (LINUX STATIC/HARNESS CHECKS PASS; XPC DISPATCH PENDING)
 
 Implemented the shared typed Worker request/response schema in `OfflineRuntimeWorkerProtocol.swift`. The request decoder enforces a 64 KiB bound, exact six-key schema, closed command enum, 32-character lowercase hexadecimal request/stage IDs, a 1–1800 second timeout, and at most 256 sorted unique wheel basenames. Wheel paths, arbitrary executables, shell commands, unknown fields and unknown commands are rejected. The response encoder enforces the fixed worker identity, bounded elapsed time, and stable path-free error-code syntax.
