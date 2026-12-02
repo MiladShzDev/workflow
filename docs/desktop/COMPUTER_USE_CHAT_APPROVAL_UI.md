@@ -284,3 +284,5 @@ WorkspaceOperationService.list now validates every returned record before exposi
 The decision response now passes the same structural/identity validation and must additionally match the exact Operation ID, Request ID, Conversation ID, Approval ID, digest and requested decision. This remains an authenticated approval-ledger transport only; it does not dispatch Workspace Actions or tests.
 
 Regression coverage added for cross-Conversation records, mismatched envelope binding, unknown statuses, accepted cancellation, and mismatched digest/Approval ID in decision responses. Local dart format, Flutter tests and analyzer have NOT RUN in this environment.
+
+Follow-up: immutable envelope validation also requires its Request ID to match the top-level record. A regression now rejects a nested Request mismatch before the record reaches the UI.
