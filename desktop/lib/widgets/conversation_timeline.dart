@@ -1193,6 +1193,10 @@ class _WorkspaceOperationApprovalCard extends StatelessWidget {
     final status = operation['status']?.toString() ?? 'unknown';
     final pending = status == 'awaiting_user_approval';
     final actionList = actions is List ? actions.take(20).toList() : const [];
+    final testPlan = envelope is Map ? envelope['test_plan'] : null;
+    final testTarget = testPlan is Map
+        ? testPlan['target']?.toString() ?? 'unavailable'
+        : 'unavailable';
     final statusLabel = switch (status) {
       'awaiting_user_approval' => 'در انتظار تأیید مستقل Workspace',
       'approved' => 'تأیید شده؛ اجرای آن جداگانه انجام می‌شود',
@@ -1273,7 +1277,7 @@ class _WorkspaceOperationApprovalCard extends StatelessWidget {
           ] else if (operationKind == 'workspace_tests') ...[
             const SizedBox(height: 8),
             SelectableText(
-              'Target: ${envelope is Map ? (envelope['test_plan'] as Map?)?['target'] ?? 'unavailable' : 'unavailable'}',
+              'Target: $testTarget',
             ),
           ],
           if (pending) ...[
