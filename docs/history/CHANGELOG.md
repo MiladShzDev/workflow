@@ -1,3 +1,10 @@
+## 2026-12-02 — CU-F regression contract corrections
+
+- Aligned Workspace Operation Store test-target validation with the trusted handler: only canonical `test_*.py` targets are accepted; `*_test.py` aliases are rejected.
+- Updated the Provider Tool Registry contract test to include the registered fixed-profile `run_workspace_tests` tool.
+- The developer's pre-fix expanded local run was 69/71 (two failures). Both corrections are committed; post-fix validation remains pending.
+- Evidence and exact failure details: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-02 — CU-F current execution and Desktop approval contract clarified
 
 - Reconciled the Workspace Session contract with current source composition: Provider schema includes both Workspace execution tools, while production Action mutation remains disabled by the default-off handler gate and missing production ActionExecutor/ActionValidator injection.
