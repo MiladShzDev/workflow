@@ -1,3 +1,11 @@
+## 2026-12-02 — XPC embed destination path correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Runner's `Embed XPC Services` copy phase now explicitly sets `dstPath = "$(CONTENTS_FOLDER_PATH)/XPCServices"`; the existing destination subfolder spec 16, XPC product type, signing attributes and target dependency remain unchanged. Source commit: `0926ee8fe559566278edcd6a6cd3f0a97d18daa0`.
+
+The previous developer-reported Debug build still omitted the XPC service. This correction is not yet locally validated. Next: one Debug build, final app-bundle service/Worker path verification, pristine nested signature/effective-entitlement checks, and read-only capability handshake. Batch 3 remains PARTIAL/BLOCKED; no execution or Registry activation.
+
+---
+
 ## 2026-12-02 — CU-F bounded writes and atomic platform rename (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Implemented a 1 MiB UTF-8 publication ceiling, 65,536-byte maximum per os.write call, and deadline checkpoints between write calls and before file/directory fsync. Replaced racy check-then-rename fallback with Linux renameat2(RENAME_NOREPLACE) and macOS renameatx_np(RENAME_EXCL); unsupported platforms/native primitives/filesystem semantics now fail closed.
