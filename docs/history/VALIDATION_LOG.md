@@ -1,3 +1,11 @@
+## 2026-12-02 — XPC service product reference correction (NOT YET VALIDATED)
+
+- **Source commit:** `0f2bde872f3e1c1f5329cb85fbfc1c488e7cc4a7`.
+- **Change:** Runner's `OfflineRuntimeService.xpc` product PBXFileReference now uses `explicitFileType = wrapper.xpc-service`, matching the native `com.apple.product-type.xpc-service` target and the developer-observed Xcode-normalized project. The existing target dependency and `Embed XPC Services` phase were not otherwise changed.
+- **Evidence motivating change:** the developer's local Xcode project showed `wrapper.xpc-service`; `main` previously declared `wrapper.xpc`. The service target and Runner copy phase were present, but the service bundle was absent from the built app.
+- **Local validation:** NOT RUN by the agent. A macOS Debug rebuild and final-bundle path check are required. Follow with strict nested signature verification on the pristine bundle, effective entitlement inspection and read-only XPC handshake.
+- **Status:** SOURCE COMMITTED; LOCAL VALIDATION PENDING. This does not claim that embedding or XPC integration now passes. Batch 3 remains PARTIAL/BLOCKED; execution and Registry activation remain disabled.
+
 ## 2026-12-02 — CU-F Partial Effect / durable UNKNOWN regression VALIDATED (USER-RUN)
 
 **Revision:** `dd89048a5374b7f20d160d6d4f5d8d4aa6de894a` (pulled from `origin/main`).
