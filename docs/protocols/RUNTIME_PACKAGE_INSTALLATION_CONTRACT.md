@@ -416,3 +416,8 @@ The macOS Seatbelt profile may grant `file-read-metadata` on the exact lexical a
 ### Diffusers offline installer — exact sysconfig base-interpreter alias
 
 When CPython's `sysconfig.BINDIR / basename(sys._base_executable)` produces an executable path whose strict resolved target exactly equals the verified `sys._base_executable`, the macOS Seatbelt profile may grant literal access to that one configured alias. Its parent directories may receive metadata-only traversal permission. This supports CPython venv bootstrap on layouts such as Homebrew `opt/bin` symlinks without granting read access to a Homebrew subtree. If the alias does not resolve to the verified base executable, it is not admitted. Network remains denied and writes remain confined to private staging.
+
+
+## 2026-12-02 — Bundled CPython packaging source slice (LOCAL BUILD NOT VALIDATED)
+
+`backend/scripts/package_macos_backend.sh` now pins the previously developer-verified PBS 20261124 CPython 3.14.10 ARM64 `install_only` asset by exact asset ID, byte size and SHA-256; downloads only over HTTPS, verifies size/digest before extraction, validates the tar member table and relative symlink targets, rejects duplicate paths/hardlinks/special files/path traversal, extracts into fresh private staging, retains the runtime's license/notice tree, writes immutable asset provenance, and stages the runtime at `Contents/Resources/managed-cpython`. This is a packaging-source implementation slice only. The XPC service/worker, signing, Backend isolation bridge, and actual macOS build/extraction validation are still pending. Do not treat this runtime as executable by the installer until the signed XPC boundary is implemented and verified.
