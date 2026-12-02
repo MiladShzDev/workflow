@@ -1,7 +1,7 @@
 import tempfile
 import unittest
-from unittest.mock import patch
 from datetime import timedelta
+from unittest.mock import patch
 from pathlib import Path
 from typing import ClassVar
 
