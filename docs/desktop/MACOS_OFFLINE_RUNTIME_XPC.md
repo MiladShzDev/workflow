@@ -32,7 +32,7 @@ The only exported method is `getCapabilities`, returning a bounded JSON `Data` p
 - `execution_enabled`: `false`;
 - `status`: `worker_not_configured`.
 
-The Runner decoder rejects payloads larger than 4 KiB, unknown schema versions, missing/wrongly typed fields, overlong status values, and any response that advertises execution without a ready worker.
+The Runner decoder uses typed JSON decoding and rejects payloads larger than 4 KiB, unknown schema versions, missing/wrongly typed fields, overlong status values, and any response that advertises execution without a ready worker. The capability handshake has a fixed five-second timeout.
 
 ## Explicitly incomplete
 
