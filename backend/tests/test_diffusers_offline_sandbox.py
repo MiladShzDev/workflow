@@ -39,6 +39,15 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
         self.assertIn('(subpath "/private/etc")', profile)
         self.assertIn('(subpath "/private/var/db")', profile)
         self.assertIn("(allow file-map-executable", profile)
+        self.assertIn("(allow process-exec", profile)
+        self.assertIn(
+            f'(subpath "{self.stage}")',
+            profile.split("(allow process-exec", 1)[1],
+        )
+        self.assertIn(
+            f'(literal "{Path(sys.executable).resolve()}")',
+            profile.split("(allow process-exec", 1)[1],
+        )
         self.assertIn(
             f'(literal "{Path(sys.executable).resolve()}")',
             profile,
