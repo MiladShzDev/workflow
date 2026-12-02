@@ -5029,3 +5029,10 @@ No ActionExecutor/ProcessManager execution is wired. The current lock is process
 The Workspace Operation store now wraps ledger transactions in a persistent OS-level exclusive lock in addition to the in-process lock. POSIX flock and Windows byte-range locking are supported; unsupported platforms fail closed. The lock descriptor is checked as a regular file and opened without following symlinks where supported. Regression source covers two spawned processes racing to claim one approved Operation.
 
 This is not a worker lease and does not make startup recovery safe while another process may own a live claim. No ActionExecutor/ProcessManager execution is connected; `execute_workspace_action` and `run_workspace_tests` remain unavailable. Validation NOT RUN; no PASS claimed.
+
+## 2026-12-02 — ADR-080 CU-F approved Workspace Action dispatch source slice (VALIDATION NOT RUN)
+
+Added identity-only execute_workspace_action Tool dispatch through the trusted Local Agent and canonical ActionExecutor. The approved immutable Operation is reloaded and digest/scope/policy checked; the complete Action set is prevalidated; the one-time claim is persisted under the Request cancellation fence; execution occurs outside the lock under the Worker Lease and rechecks Request/Session freshness and Workspace identity. Ambiguous outcomes are fenced and never replayed.
+
+run_workspace_tests and Desktop approval UI integration remain pending. No tests, lint, compile or runtime validation were run. CU-F remains in progress; no PASS is claimed.
+
