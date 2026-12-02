@@ -39,6 +39,7 @@
 		33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC11122044BFA00003C045 /* MainFlutterWindow.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		A09000000000000000000013 /* OfflineRuntimeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A09000000000000000000004 /* OfflineRuntimeService.swift */; };
+		A09200000000000000000006 /* OfflineRuntimeWorkerProtocol.swift in Service Sources */ = {isa = PBXBuildFile; fileRef = A09200000000000000000005 /* OfflineRuntimeWorkerProtocol.swift for Service */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -123,6 +124,7 @@
 		A09000000000000000000004 /* OfflineRuntimeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineRuntimeService.swift; sourceTree = "<group>"; };
 		A09000000000000000000005 /* OfflineRuntimeService.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OfflineRuntimeService.entitlements; sourceTree = "<group>"; };
 		A09000000000000000000006 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A09200000000000000000005 /* OfflineRuntimeWorkerProtocol.swift for Service */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OfflineRuntimeWorkerProtocol.swift; path = ../OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -244,6 +246,7 @@
 				A09000000000000000000004 /* OfflineRuntimeService.swift */,
 				A09000000000000000000005 /* OfflineRuntimeService.entitlements */,
 				A09000000000000000000006 /* Info.plist */,
+				A09200000000000000000005 /* OfflineRuntimeWorkerProtocol.swift for Service */,
 			);
 			path = OfflineRuntimeService;
 			sourceTree = "<group>";
@@ -498,7 +501,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A09000000000000000000007 /* OfflineRuntimeService Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A09000000000000000000013 /* OfflineRuntimeService.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+		A09000000000000000000007 /* OfflineRuntimeService Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A09000000000000000000013 /* OfflineRuntimeService.swift in Sources */, A09200000000000000000006 /* OfflineRuntimeWorkerProtocol.swift in Service Sources */,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
