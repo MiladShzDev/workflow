@@ -5447,3 +5447,8 @@ Tests and static validation were NOT RUN by explicit user instruction; CU-E rema
 - Added regression assertions for the host interpreter mapping and staging-only executable mapping. No broad filesystem reads or network permissions were added.
 - Local validation of this change remains pending. The prior local run reported 10 passed / 1 failed against the previous commit; do not treat that run as validation of this fix.
 - Commits: `8570b8e5717af2d0e1a8a238a9245c3ea90911f5`, `5e84305777b338e2d35337508f5bbf14e5f83b5b`, `665607e08eca450f3b975814b4a486b74465c2b0`.
+
+### Seatbelt host Python launch path
+
+- Updated the sandbox runner to execute the resolved host Python target directly when the validated command names the exact host interpreter. This avoids relying on Seatbelt to traverse a venv launcher symlink during `execvp`; the host interpreter remains explicitly allowlisted and no arbitrary executable is permitted.
+- Added a unit regression assertion for the normalized launch path. macOS host/staging Python integration remains unvalidated pending the user's local test result; offline runtime status remains BLOCKED.
