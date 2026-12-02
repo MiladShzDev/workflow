@@ -1,3 +1,11 @@
+## 2026-12-02 — Batch 3 bounded Worker runtime entitlement probe (SOURCE; MACOS VALIDATION PENDING)
+
+The service now launches only the fixed embedded Worker executable after strict static signature and entitlement validation. The probe passes only the fixed --protocol-version argument, a minimal environment and null standard input/error. It is bounded to two seconds and escalates termination to SIGKILL if needed. The Worker reports its own App Sandbox, inheritance and network-client entitlement values through Security.framework; the service accepts only the exact bounded response schema and keeps execution_enabled=false. Capability worker_ready is true only after App Group availability, static signature validation and successful runtime entitlement probe.
+
+Linux Swift parser/type-check and a direct probe harness passed for source-equivalent copies. The actual Security.framework calls, Process launch inside the signed XPC service, timeout behavior, inherited sandbox enforcement and XCTest have not been run on macOS. The probe checks runtime entitlement values but does not prove network denial or filesystem confinement. The service still exposes only getCapabilities; bounded install dispatch, App Group stage ownership/transfer, cancellation/resource lifecycle for install work, Backend adapter and wheel installation remain pending. Do not open installation or Registry activation.
+
+---
+
 ## 2026-12-02 — Batch 3 Worker static signature preflight (SOURCE; RUNTIME VALIDATION PENDING)
 
 The XPC service now validates the embedded Worker at one fixed bundle-relative path. It rejects symlink/non-regular/non-executable candidates, performs strict Security.framework code-signature validation against the exact Worker bundle identifier and expected Team ID, and validates the extracted entitlement dictionary through the shared policy helper. The allowlist requires App Sandbox plus sandbox inheritance and rejects network, user-selected-file, automation, temporary-exception and other extra entitlements; get-task-allow must be absent or false. The shared helper is now part of the XPC service target and has RunnerTests regression source.
