@@ -1,3 +1,11 @@
+## 2026-12-02 — ADR-080 CU-E code implementation complete
+
+The fixed CU-E implementation requirements in ADR-080 and the scope-lock amendments have been implemented and committed on main. Coverage includes digest-bound verified Operation feedback, same-Provider/Model continuation, bounded data-only feedback projection, atomic Request feedback claims and Worker admission, cancellation/deadline/revision fences, ApprovalDecided(rejected) continuation, and startup/terminal lifecycle recovery.
+
+**Implementation status:** COMPLETE for the fixed CU-E code scope. Tests, Ruff, formatting, static checks and runtime validation were NOT RUN; no PASS or correctness claim is made. This is not an end-to-end ADR-080 acceptance claim and does not imply CU-A through CU-H or live macOS/TCC acceptance are complete.
+
+---
+
 
 ## 2026-12-02 — ADR-080 CU-E feedback event domain validation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
