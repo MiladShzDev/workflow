@@ -1,3 +1,9 @@
+## 2026-12-02 — CU-F Partial Effect regression validated locally (72 TESTS + RUFF PASS)
+
+The developer pulled `main` through `dd89048a5374b7f20d160d6d4f5d8d4aa6de894a`. Six focused unittest modules completed **72 tests, OK**, including `test_partial_action_batch_is_durably_unknown_and_never_replayed`. Targeted Ruff over the Store source and three related test modules, including Workspace handlers, returned **All checks passed!**. The Runtime Extension / Managed Runtime messages were logs, not unittest failures.
+
+This supersedes the earlier pending-validation notes for the Partial Effect regression. Evidence is user-run and scoped to the named tests/files. Remaining CU-F work: audit actual filesystem syscall boundedness and platform-specific semantics (deadline checks do not interrupt in-flight syscalls), validate the Desktop Workspace approval surface locally, and review all ADR-080 acceptance criteria. Production `execute_workspace_action` remains disabled.
+
 ## 2026-12-02 — CU-F partial Action-batch effect regression (SOURCE COMMITTED; VALIDATION PENDING)
 
 Added `test_partial_action_batch_is_durably_unknown_and_never_replayed` in `backend/tests/test_computer_use_workspace_tool_handlers.py`. The test exercises a two-Action approved batch where the first Action creates a directory and the second Action fails. It verifies the first filesystem effect remains, the second file is absent, a newly opened Workspace Operation store reads `outcome_unknown`, and a repeated Tool call is rejected without another Action dispatch.
