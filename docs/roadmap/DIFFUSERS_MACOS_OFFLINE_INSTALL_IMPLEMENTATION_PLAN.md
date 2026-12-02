@@ -1,13 +1,13 @@
-## 2026-12-02 — Batch 3 inherited worker executable scaffold (SOURCE COMMITTED; NOT READY)
+## 2026-12-02 — Batch 3 inherited worker executable scaffold (SOURCE + REGRESSION SOURCE; NOT READY)
 
 Added a dedicated `OfflineRuntimeWorker` command-line target to the macOS Xcode project and made it a build dependency of `OfflineRuntimeService`. The XPC service embeds the worker executable in its Executables directory with code-sign-on-copy. The worker has a separate entitlement file containing App Sandbox and `com.apple.security.inherit` only; no network or user-selected-file capability is declared.
 
-The current executable is a fail-closed identity probe only: exactly `--protocol-version` is accepted, the fixed bounded response advertises protocol v1 and `execution_enabled:false`, and all other invocations exit 64. It does not run CPython or install packages. The XPC service has not yet launched or cryptographically/effectively-entitlement-verified the worker, so its capability response remains `worker_ready=false` and `execution_enabled=false`.
+The invocation contract is factored into `OfflineRuntimeWorkerProtocol`, compiled into both the worker and RunnerTests. It accepts exactly `--protocol-version`, emits a fixed JSON protocol-v1 identity response bounded to 512 bytes with `execution_enabled:false`, and rejects all other invocations. Regression source covers the accepted response and malformed/install/path/extra-argument rejection. XCTest has not been run.
+
+The XPC service has not yet launched or cryptographically/effectively-entitlement-verified the worker, so its capability response remains `worker_ready=false` and `execution_enabled=false`.
 
 **Remaining:** verify the nested worker signature and effective inherited sandbox at runtime; launch only the fixed embedded executable from the service; implement bounded request/response, cancellation and resource controls; implement App Group stage ownership/transfer; connect the Backend adapter; complete local macOS build/signing/XPC/network/filesystem tests. App Group provisioning and CPython license/SBOM/dependency review also remain external gates. Do not open installation or Registry activation.
 
-
----
 
 ## 2026-12-02 — Batch 3 native XPC service foundation (SOURCE COMMITTED; EXECUTION DISABLED)
 
