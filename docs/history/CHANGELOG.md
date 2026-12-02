@@ -6071,3 +6071,8 @@ Added the two-phase run_workspace_tests Tool and immutable, separately approved 
 - `tests.test_diffusers_offline_runtime_installer` passed all 8 tests after correcting the frozen app fixture to match `Contents/Resources` in the `.app` bundle.
 - Targeted Ruff reported `All checks passed!`.
 - This closes focused Python installer/resolver validation only. Native macOS XPC/Worker execution, signing, effective sandbox confinement, end-to-end wheel installation and Registry activation remain unvalidated/gated; Batch 3 remains PARTIAL/BLOCKED.
+
+
+## 2026-12-02 — ADR-131 local ad-hoc XPC development profile selected (DESIGN ONLY)
+
+Selected a development-only path for exercising the macOS XPC build/protocol without paid Apple Developer Team provisioning. The profile will use ad-hoc signing, retain App Sandbox and inherited Worker sandbox, replace the App Group dependency with a private XPC-service container, and bind local peers to exact signed identifiers. It is explicitly non-executing: CPython/pip/wheels remain disabled and execution_enabled=false. Production Team-bound signing and App Group requirements remain unchanged. No source implementation or macOS validation was performed in this design update; Batch 3 remains PARTIAL/BLOCKED.
