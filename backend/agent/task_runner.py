@@ -235,7 +235,7 @@ class TaskRunner:
         self._project_resume_pending: set[str] = set()
 
     def _create_task_computer_use_session(self, request_id: str) -> dict[str, Any]:
-        """Create the durable Task-level Session from the persisted Request identity."""
+        """Create the durable Session atomically with respect to Request terminalization."""
         store = self.computer_use_session_store
         if store is None:
             raise RuntimeError("Computer Use Session Store is not configured")
@@ -247,9 +247,27 @@ class TaskRunner:
         ):
             raise RuntimeError("Computer Use Request identity is invalid")
 
-        state = self.request_manager.get(request_id)
-        if type(state) is not dict:
-            raise RuntimeError("Computer Use Request state is unavailable")
+        admission = getattr(
+            self.request_manager,
+            "run_if_computer_use_session_admission_active",
+            None,
+        )
+        if not callable(admission):
+            raise RuntimeError("Computer Use Session admission boundary is unavailable")
+        admitted, result = admission(
+            request_id,
+            lambda state: self._create_task_computer_use_session_from_state(
+                request_id, state, store,
+            ),
+        )
+        if admitted is not True:
+            raise RuntimeError("Computer Use Request is no longer eligible for Session admission")
+        return result
+
+    def _create_task_computer_use_session_from_state(
+        self, request_id: str, state: dict[str, Any], store,
+    ) -> dict[str, Any]:
+        """Validate and persist a Session while the Request admission lock is held."""
         try:
             state_request_id = state.get("request_id")
             computer_use_enabled = state.get("computer_use_enabled")
