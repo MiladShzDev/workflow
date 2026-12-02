@@ -357,20 +357,18 @@ class TaskRunner:
             binding_and_lifecycle_valid = (
                 _is_valid_feedback_session_snapshot(session)
                 and session.get("status") in {"feedback", "active", "expired"}
-                and not (
-                or session.get("active_operation_id") is not None
-                or session.get("active_iteration_id") is not None
-                or session.get("active_provider_interaction_id") is not None
-                or session.get("active_tool_call_id") is not None
-                or session.get("cancellation_state") != "not_cancelled"
-                or state.get("computer_use_execution_admitted") is True
-                or state.get("provider") != session.get("provider_id")
-                or state.get("computer_use_provider_id") != session.get("provider_id")
-                or state.get("computer_use_model_id") != session.get("model_id")
-                or state.get("computer_use_provider_fingerprint") != session.get("provider_fingerprint")
-                or state.get("conversation_id") != session.get("conversation_id")
-                or state.get("computer_use_operation_id") not in (None, operation_id)
-                )
+                and session.get("active_operation_id") is None
+                and session.get("active_iteration_id") is None
+                and session.get("active_provider_interaction_id") is None
+                and session.get("active_tool_call_id") is None
+                and session.get("cancellation_state") == "not_cancelled"
+                and state.get("computer_use_execution_admitted") is not True
+                and state.get("provider") == session.get("provider_id")
+                and state.get("computer_use_provider_id") == session.get("provider_id")
+                and state.get("computer_use_model_id") == session.get("model_id")
+                and state.get("computer_use_provider_fingerprint") == session.get("provider_fingerprint")
+                and state.get("conversation_id") == session.get("conversation_id")
+                and state.get("computer_use_operation_id") in (None, operation_id)
             )
         except (TypeError, ValueError):
             return {"success": False, "status": "request_session_binding_or_deadline_invalid"}
