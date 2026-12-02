@@ -119,15 +119,7 @@ class WorkspaceOperationService {
   }
 
   static void _validateOpaqueId(String value, String name) {
-    if (!RegExp(r'^[0-9a-f]{32}
-
-  static void _validateId(String value, String name) {
-    if (value.trim().isEmpty || value.length > 256) {
-      throw ArgumentError.value(value, name);
-    }
-  }
-}
-).hasMatch(value)) {
+    if (!RegExp(r'^[0-9a-f]{32}$').hasMatch(value)) {
       throw ArgumentError.value(value, name);
     }
   }
