@@ -211,6 +211,21 @@ class WorkspaceAtomicRenamePlatformTests(unittest.TestCase):
         self.assertEqual(context.exception.errno, errno.ENOTSUP)
         rename.assert_not_called()
 
+    def test_filesystem_rejecting_exclusive_flag_fails_closed_without_fallback(self):
+        native = self._native_function(result=-1, error=errno.EOPNOTSUPP)
+        library = SimpleNamespace(renameatx_np=native)
+        with (
+            patch("agent.filesystem.sys.platform", "darwin"),
+            patch("agent.filesystem.ctypes.CDLL", return_value=library),
+            patch("agent.filesystem.ProcessManager.assert_current_mutation_allowed"),
+            patch("agent.filesystem.os.rename") as rename,
+        ):
+            with self.assertRaises(OSError) as context:
+                FileSystemManager._rename_no_replace("source", "target", 10, 11, "target")
+
+        self.assertEqual(context.exception.errno, errno.EOPNOTSUPP)
+        rename.assert_not_called()
+
     def test_native_destination_conflict_is_reported_without_replacement(self):
         native = self._native_function(result=-1, error=errno.EEXIST)
         library = SimpleNamespace(renameatx_np=native)
