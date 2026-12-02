@@ -1,3 +1,13 @@
+## 2026-12-02 — CPC-001 ChatGPT outbound prompt mismatch code-unit diagnostics (SOURCE + REGRESSION; VALIDATION PENDING)
+
+The ChatGPT WebView bridge now records a bounded numeric UTF-16 code-unit window (maximum 12 values) for the expected and captured prompt beginning at the first differing index. Prompt text and request-body content are not logged. The outbound acceptance gate still requires exact full-string equality; no relaxation or provider success is claimed.
+
+Implementation: `desktop/lib/services/webview_bridge_service.dart` — `c22d1396112b5e33396c9ec239d0037ba7a5a014`.
+Regression: `desktop/test/services/webview_bridge_service_test.dart` — `69f79e0e46c1893eb9c014e83597f13805d6a3ab`.
+Local validation pending. CPC-001 Batch 5 remains ACTIVE.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-E Request/Session admission cancellation race fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Task-level Session persistence is now serialized against Request cancellation/terminalization under the Request admission lock. Only an exact Request in its initial `created` state can create the Session. Terminalization-first rejects Session creation; Session-first ensures the later terminal callback can reconcile the durable Session.
