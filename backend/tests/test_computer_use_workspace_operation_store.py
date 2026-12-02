@@ -258,6 +258,54 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
         self.assertIsNone(restored["execution_result_code"])
 
 
+    def test_execution_owner_can_mark_unknown_with_live_lease(self):
+        record = self.store.create(
+            envelope=self.envelope, digest=self.digest, idempotency_key="tool-owner-unknown",
+        )
+        self.store.decide(
+            record["operation_id"], approval_id=record["approval_id"],
+            expected_digest=self.digest, request_id="request-1",
+            conversation_id="c" * 32, decision="approved",
+        )
+        claimed = self.store.claim_for_execution(
+            record["operation_id"], expected_digest=self.digest,
+            request_id="request-1", session_id="b" * 32,
+            conversation_id="c" * 32, workspace_id="d" * 32,
+            policy_fingerprint="a" * 64,
+        )
+        unknown = self.store.mark_execution_outcome_unknown(
+            record["operation_id"], expected_digest=self.digest,
+            execution_lease_id=claimed["execution_lease_id"],
+        )
+        self.assertEqual(unknown["status"], "outcome_unknown")
+        self.assertNotIn("execution_lease_id", unknown)
+
+    def test_legacy_executing_record_without_lease_is_recovered_as_unknown(self):
+        record = self.store.create(
+            envelope=self.envelope, digest=self.digest, idempotency_key="tool-legacy-executing",
+        )
+        self.store.decide(
+            record["operation_id"], approval_id=record["approval_id"],
+            expected_digest=self.digest, request_id="request-1",
+            conversation_id="c" * 32, decision="approved",
+        )
+        self.store.claim_for_execution(
+            record["operation_id"], expected_digest=self.digest,
+            request_id="request-1", session_id="b" * 32,
+            conversation_id="c" * 32, workspace_id="d" * 32,
+            policy_fingerprint="a" * 64,
+        )
+        path = Path(self.temp.name) / f"{record['operation_id']}.json"
+        persisted = json.loads(path.read_text(encoding="utf-8"))
+        persisted.pop("execution_lease_id")
+        persisted.pop("execution_lease_expires_at")
+        path.write_text(json.dumps(persisted), encoding="utf-8")
+        self.assertEqual(self.store.recover_interrupted_executions(), 1)
+        self.assertEqual(
+            self.store.get(record["operation_id"])["status"], "outcome_unknown",
+        )
+
+
     def test_persisted_terminal_state_requires_matching_result_evidence(self):
         record = self.store.create(
             envelope=self.envelope, digest=self.digest, idempotency_key="tool-corrupt-state",
