@@ -1,3 +1,13 @@
+## 2026-12-02 — Batch 3 chunked wheel transfer and verification source
+
+Extended the Worker request to a bounded 128-entry wheel descriptor inventory (`filename`, `size_bytes`, `sha256`), with a 2 GiB per-wheel maximum and 256 KiB XPC chunks. Added streaming SHA-256 (CryptoKit on macOS, tested pure-Swift fallback in Linux harness), sequential offset enforcement, per-wheel final digest verification, exact directory inventory verification, and XPC writeWheelChunk/verifyStage methods plus Runner client wrappers. Package execution remains disabled; output transfer, CPython/Pip dispatch, Backend adapter, App Group provisioning and macOS validation remain pending.
+
+Implementation: desktop/macos/OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift, desktop/macos/OfflineRuntimeService/OfflineRuntimeSHA256.swift, desktop/macos/OfflineRuntimeService/OfflineRuntimeStageStore.swift, desktop/macos/OfflineRuntimeService/OfflineRuntimeService.swift, desktop/macos/Runner/OfflineRuntimeXPCClient.swift.
+Regression: desktop/macos/RunnerTests/RunnerTests.swift.
+Validation: docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-02 — Batch 3 App Group stage ownership and cleanup source
 
 Added a bounded XPC stage API: prepareStage creates an owned stage only after Worker readiness, and discardStage verifies the exact owner marker before cleanup. The stage store uses descriptor-relative no-follow filesystem operations, binds the stage to the exact request including the bundle fingerprint, limits active stages to eight, and performs bounded recursive cleanup without following symlinks. Nine source-equivalent XCTest cases passed in the Linux Swift harness, including retention of the owner marker when bounded recursive cleanup aborts and rejection of symlinked or group/world-writable App Group roots. Xcode/macOS XCTest and App Group provisioning remain pending. Wheel transfer, CPython execution, Backend adapter and Registry activation remain blocked.
