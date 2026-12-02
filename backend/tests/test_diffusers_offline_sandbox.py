@@ -62,6 +62,11 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
             base_path = Path(base_executable)
             self.assertIn(f'(literal "{base_path}")', profile)
             self.assertIn(f'(literal "{base_path.resolve()}")', profile)
+            metadata_rules = profile.split("(allow file-read-metadata", 1)[1].split(
+                '(allow file-read* file-test-existence', 1
+            )[0]
+            self.assertIn(f'(literal "{base_path}")', metadata_rules)
+            self.assertIn(f'(literal "{base_path.resolve()}")', metadata_rules)
             for parent in base_path.parents:
                 self.assertIn(f'(literal "{parent}")', profile)
             self.assertNotIn('(subpath "/opt/homebrew")', profile)
