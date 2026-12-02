@@ -28,6 +28,38 @@ from agent.semantic.analyzer import SemanticAnalyzer
 from agent.semantic.intent_converter import IntentConverter
 
 
+class _TransientProjectContext:
+    """Request-local execution metadata for Conversation-owned Chat turns."""
+
+    def __init__(self):
+        self._data = {
+            "project": {},
+            "tasks": [],
+            "decisions": [],
+            "files_changed": [],
+            "provider_history": [],
+            "updated_at": None,
+        }
+
+    def add_task(self, task: str) -> None:
+        return None
+
+    def update_task(self, task_index, status, message, result, actions) -> None:
+        return None
+
+    def add_decision(self, decision: str) -> None:
+        return None
+
+    def add_file_change(self, file: str, action: str) -> None:
+        return None
+
+    def add_provider_event(self, provider: str, event: str) -> None:
+        return None
+
+    def get_context(self) -> dict:
+        return self._data
+
+
 class ExecutionEngine:
 
     _logger = logging.getLogger(__name__)
@@ -119,8 +151,25 @@ class ExecutionEngine:
         provider_cancelled = await self.bridge.cancel(request_id)
         return process_cancelled or provider_cancelled
 
-    async def execute(self, project_id: str, capability: str, task: str, request_id: str, provider_name: str | None = None, provider_names: list[str] | None = None, semantic_intent=None, computer_use_tool_turn=None) -> dict:
-        context = self._context_for_project(project_id)
+    async def execute(
+        self,
+        project_id: str,
+        capability: str,
+        task: str,
+        request_id: str,
+        provider_name: str | None = None,
+        provider_names: list[str] | None = None,
+        semantic_intent=None,
+        computer_use_tool_turn=None,
+        persist_project_context: bool = True,
+    ) -> dict:
+        if type(persist_project_context) is not bool:
+            raise TypeError("persist_project_context must be a bool")
+        context = (
+            self._context_for_project(project_id)
+            if persist_project_context
+            else _TransientProjectContext()
+        )
         context_tracker = ContextTracker(context)
         response_only = self._is_response_only_intent(semantic_intent)
         if response_only:
