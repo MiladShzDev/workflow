@@ -58,7 +58,9 @@ The install-only archive omits `PYTHON.json` and build metadata. Therefore the p
 
 **Validation:** Developer-provided macOS diagnostic probes: deny-default + narrow `/usr` and `/System` read rules abort; diagnostic `subpath "/"` and global `file-read*` probes exit 0. The broad probes are not production-safe. No source code or production policy was changed in this decision. Native XPC/App Sandbox validation is NOT RUN.
 
-**Status:** Accepted architecture direction; implementation and local macOS validation pending.
+**Implementation progress (2026-12-02):** A first native XPC service target is now embedded in Runner with App Sandbox enabled and no network/user-file entitlements. Its read-only capability handshake uses reciprocal code-signing requirements bound to the exact Runner/service bundle identifiers and the build Team ID. The service reports `worker_ready=false` and `execution_enabled=false`; it cannot execute package code. App Group staging, inherited worker, strict execution protocol, Backend bridge and macOS validation remain pending.
+
+**Status:** Accepted architecture direction; native XPC handshake source committed; isolation implementation and local macOS validation remain pending.
 
 **References:** Apple App Sandbox overview and file-access documentation; Apple guidance on XPC privilege separation and sandbox inheritance; Apple Virtualization documentation. See also the Diffusers offline-install plan and Runtime Package Installation Contract.
 ## ADR-080 amendment — isolate interrupted Session recovery candidates (2026-12-02)
