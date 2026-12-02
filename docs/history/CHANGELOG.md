@@ -1,3 +1,14 @@
+## 2026-12-01 — ADR-080 CU-E terminal Operation replay outcome binding
+
+- Session reconciliation replay now binds the durable event's Operation ID and terminal status to the authoritative Operation snapshot.
+- Malformed/missing event outcome metadata and same-ID outcome drift fail closed with a reconciliation conflict.
+- Added regression source for matching and mismatched terminal outcomes.
+- Validation intentionally NOT RUN; CU-E remains PARTIAL.
+
+Commits: b7b8c9fb7c336a3c4f981a4a81b20b6a382d7ac6, 23d87dd429ab55129930ed8a7334b77b5e02a27c.
+
+---
+
 ## 2026-12-01 — Diffusers Seatbelt explicit process-exec scope
 
 - The macOS integration test still reports Seatbelt `execvp` EPERM for the host Python after executable mapping was narrowed.
