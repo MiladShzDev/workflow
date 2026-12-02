@@ -20,6 +20,19 @@ At that point, report exactly the distinction: **“CU-E code implementation is 
 
 ---
 
+## 2026-12-02 — ADR-080 CU-E feedback event domain validation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The shared live/startup feedback-ledger selector now rejects semantically invalid event-domain values before selecting any candidate: OperationVerified/Reconciled outcomes must be exactly `succeeded` or `failed`, and ApprovalDecided decisions must be exactly `approved` or `rejected`. A malformed older candidate cannot be hidden by a valid later feedback event.
+
+Implementation: `backend/agent/task_runner.py`.
+Regression: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+Source commit: `c2152060251a341126240c9d14488dfc09e5edb3`; regression commit: `fa6fff7b3d1ca73700784995f1bfb830980de670`.
+Tests, Ruff, formatting, compile/static checks and runtime validation NOT RUN. No PASS is claimed; CU-E remains PARTIAL.
+
+---
+
+## 2026-12-02 — ADR-080 CU-E isolated Session startup recovery---
+
 ## 2026-12-02 — ADR-080 CU-E isolated Session startup recovery (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 The SessionStore startup recovery sweep now isolates ordinary load, validation and recovery-transition exceptions to one Session. It increments the aggregate `rejected` count and continues with independent candidates. Process-control BaseExceptions still propagate; directory enumeration remains sweep-level. The rejected Session is not force-terminalized, and no Tool Call or Operation is replayed.
