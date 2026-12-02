@@ -17,6 +17,7 @@ enum OfflineRuntimeXPCClientError: Error {
   case connectionInvalidated
   case invalidResponse
   case unsupportedSchema
+  case signingIdentityUnavailable
 }
 
 final class OfflineRuntimeXPCClient {
@@ -27,6 +28,15 @@ final class OfflineRuntimeXPCClient {
     connection.remoteObjectInterface = NSXPCInterface(
       with: OfflineRuntimeXPCProtocol.self
     )
+    guard
+      let teamIdentifier = Bundle.main.object(
+        forInfoDictionaryKey: "MyAgentExpectedTeamIdentifier"
+      ) as? String,
+      let requirement = Self.codeSigningRequirement(teamIdentifier: teamIdentifier)
+    else {
+      throw OfflineRuntimeXPCClientError.signingIdentityUnavailable
+    }
+    connection.setCodeSigningRequirement(requirement)
 
     return try await withCheckedThrowingContinuation { continuation in
       let completionLock = NSLock()
@@ -70,6 +80,15 @@ final class OfflineRuntimeXPCClient {
         }
       }
     }
+  }
+
+  static func codeSigningRequirement(teamIdentifier: String) -> String? {
+    guard teamIdentifier.range(of: "^[A-Z0-9]{10}$", options: .regularExpression) != nil else {
+      return nil
+    }
+    return """
+    anchor apple generic and identifier "dev.miladshz.myagent.OfflineRuntimeService" and     certificate leaf[subject.OU] = "\(teamIdentifier)"
+    """
   }
 
   static func decodeCapabilities(_ data: Data) throws -> OfflineRuntimeServiceCapabilities {
