@@ -3,7 +3,7 @@
 - Added ProcessManager.run_with_request_mutation_guard to serialize one bounded synchronous mutation callback with Request cancellation latching and to reject expired deadlines before callback entry.
 - Added regression source for cancelled/expired admission and cancellation-vs-mutation serialization.
 - This primitive is not yet wired into ActionExecutor/FileSystemManager and does not interrupt an in-flight syscall; production Workspace mutation dispatch remains disabled.
-- Implementation commits: f6e7a2288620c27a26ab1d130b3b88161f3dcf81, e9ea45836480a59c7b77c2c912d880c7ac3c8b40, import-order follow-up 8c4651223713e888fb138133271c7901f46e7a31.
+- Implementation commits: f6e7a2288620c27a26ab1d130b3b88161f3dcf81, e9ea45836480a59c7b77c2c912d880c7ac3c8b40, import-order follow-up 8c4651223713e888fb138133271c7901f46e7a31, deterministic race-test follow-up f4e9e5770dbd4cb66099a53f3dc34939855cb494.
 - Local unittest, Ruff, compileall and runtime validation NOT RUN.
 
 ## 2026-12-02 — ADR-080 CU-F production Workspace mutation dispatch gate
