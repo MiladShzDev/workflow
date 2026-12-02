@@ -1,3 +1,19 @@
+## ADR-080 amendment — partial Workspace Action batches remain UNKNOWN (2026-12-02)
+
+### Decision
+
+A digest-approved Workspace Operation is a sequential, single-consumption Action batch; it is not a filesystem transaction and does not promise rollback. Once Action dispatch has begun, if a later Action fails, the Local Agent MUST preserve any filesystem effects that have already occurred, persist the Operation as `outcome_unknown` when the live execution Lease permits, and require reconciliation. The same Operation approval MUST NOT be replayed, including after process restart. When terminal UNKNOWN persistence itself fails, the durable `executing` Lease remains fenced and startup recovery converts it to UNKNOWN after expiry; it MUST never be dispatched again.
+
+### Context and consequences
+
+Filesystem Actions can contain multiple syscalls and an Operation can contain multiple Actions. Neither an in-flight syscall nor already completed filesystem effects can be reliably rolled back. Reporting a clean failure or retrying the batch could duplicate or compound those effects. The handler therefore treats exceptions after Action dispatch begins conservatively as UNKNOWN; the durable Workspace Operation ledger is authoritative across process restart. This does not imply filesystem atomicity or hard interruption of a syscall.
+
+### Status
+
+Regression source committed in `backend/tests/test_computer_use_workspace_tool_handlers.py` (commit `72f7168ae3cac45f35f86d71ee61e69ecc322ea2`): the first Action creates a directory, the second fails, the test verifies the partial effect remains, the reopened ledger is UNKNOWN, and a repeated call cannot replay. Local validation of this new regression is pending. Production `execute_workspace_action` remains disabled.
+
+---
+
 ## ADR-080 amendment — Request-scoped Workspace mutation deadline checkpoints (2026-12-02)
 
 ### Decision
