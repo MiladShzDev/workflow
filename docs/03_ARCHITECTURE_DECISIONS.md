@@ -1,3 +1,26 @@
+## ADR-129 — Isolated macOS worker for offline package execution (2026-12-02)
+
+**Decision:** Do not weaken the existing Seatbelt profile to grant filesystem reads over `/`, and do not add an unsandboxed, container, or best-effort fallback. The supported implementation direction for packaged macOS offline installation is a dedicated XPC isolation service with its own App Sandbox entitlement set and no network-client entitlement. The service receives only a bounded installation request and a private staging identifier, then launches a separately signed worker executable carrying exactly the App Sandbox inheritance entitlements required by Apple. The worker inherits the XPC service's restricted sandbox and executes the fixed CPython/pip worker flow. The service and worker share only a dedicated App Group container reserved for offline-install staging; no user-selected-file or network entitlement is granted to them.
+
+**Context:** The current Backend Seatbelt runner uses a deny-default profile, denies network, and restricts writes to a private stage. On the developer's macOS 27.2.1 host, narrow read rules such as `file-read* (subpath "/usr")` and `file-read* (subpath "/System")` abort, while the diagnostic-only `subpath "/"` and unrestricted `file-read*` probes exit successfully. The latter policies are too broad for production. The main Runner currently declares App Sandbox plus `com.apple.security.network.client`; its sandbox must not be reused as the installer isolation boundary. The offline release bundle contains macOS arm64 wheels, so a Linux container is not a compatible replacement. Apple documents App Sandbox as entitlement-based and recommends XPC for privilege separation; child-process inheritance requires an appropriately signed child target.
+
+**Rationale:** A separate no-network XPC service gives package-controlled execution a distinct code-signing and entitlement boundary instead of relying on the developer's broad Desktop app permissions. A dedicated App Group prevents access to unrelated app data. A signed inherited worker allows the Python installation process to remain inside the XPC service's static sandbox. The existing managed installer, consent, candidate verification, inactive Registry publication and recovery lifecycle remain authoritative; this ADR does not create a second installer or Registry.
+
+**Consequences:**
+- Keep `DiffusersOfflineSandboxRunner` fail-closed. No `(subpath "/")` read rule, broad `file-read*`, or unsandboxed fallback may be introduced.
+- Add a native XPC service target with App Sandbox enabled and no network entitlements; add a dedicated App Group used only for temporary offline-install staging.
+- Add a signed worker target with the exact App Sandbox inheritance entitlements and a fixed command protocol. The worker must not accept arbitrary executable paths, shell commands, arbitrary environment keys, or arbitrary filesystem roots.
+- The service must validate request schema, stage ownership/permissions, executable identity, command kind, environment, timeout and cancellation before dispatch. It must enforce network denial through its entitlement boundary and writes only to the dedicated stage.
+- Backend integration must be available only when the signed service/worker pair and effective entitlements are verified. Debug/source-checkout mode remains unavailable unless it can invoke the same signed helper; it must not silently use the broad Runner sandbox.
+- The managed installer copies only validated output from the isolated stage into its existing private Runtime staging lifecycle. Registry publication remains inactive and atomic.
+- Linux containers are not accepted for this macOS wheelhouse. A macOS VM remains a separate future option and cannot be treated as MPS-capable without explicit GPU/Metal evidence.
+- The native target, signing, IPC, worker packaging, lifecycle and security tests are not implemented by this ADR and must be completed and locally validated before the isolation gate can open.
+
+**Validation:** Developer-provided macOS diagnostic probes: deny-default + narrow `/usr` and `/System` read rules abort; diagnostic `subpath "/"` and global `file-read*` probes exit 0. The broad probes are not production-safe. No source code or production policy was changed in this decision. Native XPC/App Sandbox validation is NOT RUN.
+
+**Status:** Accepted architecture direction; implementation and local macOS validation pending.
+
+**References:** Apple App Sandbox overview and file-access documentation; Apple guidance on XPC privilege separation and sandbox inheritance; Apple Virtualization documentation. See also the Diffusers offline-install plan and Runtime Package Installation Contract.
 ## ADR-080 amendment — isolate interrupted Session recovery candidates (2026-12-02)
 
 **Decision:** The startup `ComputerUseSessionStore.recover_interrupted()` sweep isolates ordinary load, validation, classification and persistence failures to one Session candidate. It reports a bounded `rejected` count, logs only Session ID and exception type, and continues with independent Sessions. Process-control BaseExceptions propagate. Directory enumeration/root identity failures remain sweep-level because the candidate set cannot be trusted.
