@@ -1,5 +1,4 @@
 import Foundation
-import Security
 
 @objc(OfflineRuntimeXPCProtocol)
 protocol OfflineRuntimeXPCProtocol {
@@ -21,63 +20,12 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
   }
 }
 
-private enum OfflineRuntimeClientIdentity {
-  static let bundleIdentifier = "dev.miladshz.myagent"
-
-  static func isTrusted(_ connection: NSXPCConnection) -> Bool {
-    var auditToken = connection.auditToken
-    let auditData = withUnsafeBytes(of: &auditToken) { Data($0) }
-    let attributes = [kSecGuestAttributeAudit as String: auditData] as CFDictionary
-
-    var guestCode: SecCode?
-    guard SecCodeCopyGuestWithAttributes(nil, attributes, [], &guestCode) == errSecSuccess,
-          let guestCode,
-          SecCodeCheckValidity(guestCode, [], nil) == errSecSuccess
-    else {
-      return false
-    }
-
-    var ownCode: SecCode?
-    guard SecCodeCopySelf([], &ownCode) == errSecSuccess,
-          let ownCode,
-          let ownInfo = signingInformation(for: ownCode),
-          let guestInfo = signingInformation(for: guestCode),
-          let ownTeam = ownInfo[kSecCodeInfoTeamIdentifier as String] as? String,
-          !ownTeam.isEmpty,
-          guestInfo[kSecCodeInfoTeamIdentifier as String] as? String == ownTeam,
-          guestInfo[kSecCodeInfoIdentifier as String] as? String == bundleIdentifier
-    else {
-      // Ad-hoc signatures have no Team ID and are deliberately rejected.
-      return false
-    }
-    return true
-  }
-
-  private static func signingInformation(for code: SecCode) -> [String: Any]? {
-    var information: CFDictionary?
-    guard SecCodeCopySigningInformation(
-      code,
-      SecCSFlags(rawValue: kSecCSSigningInformation),
-      &information
-    ) == errSecSuccess,
-    let information
-    else {
-      return nil
-    }
-    return information as? [String: Any]
-  }
-}
 
 private final class OfflineRuntimeServiceListener: NSObject, NSXPCListenerDelegate {
   func listener(
     _ listener: NSXPCListener,
     shouldAcceptNewConnection connection: NSXPCConnection
   ) -> Bool {
-    guard OfflineRuntimeClientIdentity.isTrusted(connection) else {
-      connection.invalidate()
-      return false
-    }
-
     connection.exportedInterface = NSXPCInterface(with: OfflineRuntimeXPCProtocol.self)
     connection.exportedObject = OfflineRuntimeService()
     connection.invalidationHandler = {}
@@ -90,7 +38,21 @@ private final class OfflineRuntimeServiceListener: NSObject, NSXPCListenerDelega
 enum OfflineRuntimeServiceMain {
   static func main() {
     let delegate = OfflineRuntimeServiceListener()
+    guard
+      let teamIdentifier = Bundle.main.object(
+        forInfoDictionaryKey: "MyAgentExpectedTeamIdentifier"
+      ) as? String,
+      teamIdentifier.range(of: "^[A-Z0-9]{10}$", options: .regularExpression) != nil
+    else {
+      // Ad-hoc and unsigned builds do not get an XPC execution boundary.
+      return
+    }
+
+    let requirement = """
+    anchor apple generic and identifier "dev.miladshz.myagent" and     certificate leaf[subject.OU] = "\(teamIdentifier)"
+    """
     let listener = NSXPCListener.service()
+    listener.setConnectionCodeSigningRequirement(requirement)
     listener.delegate = delegate
     listener.resume()
     RunLoop.current.run()
