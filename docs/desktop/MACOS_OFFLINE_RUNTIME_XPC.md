@@ -26,9 +26,9 @@ This is static signature/entitlement preflight only. It does not establish the w
 
 ## 2026-12-02 — Worker request/response protocol v1 source contract (dispatch disabled)
 
-The shared worker protocol helper now defines a typed v1 request and response model. Requests are bounded to 64 KiB and require the exact six-field schema: `schema_version`, `request_id`, `command`, `stage_id`, `timeout_seconds`, and `wheel_filenames`. Request and stage identifiers are fixed 32-character lowercase hexadecimal tokens; timeout is 1–1800 seconds; the wheel inventory is limited to 256 sorted, unique, safe basename-only `.whl` filenames. The command enum is closed to `probe`, `create_environment`, `install_wheels`, and `validate_environment`; only `install_wheels` may carry a non-empty wheel inventory. Responses have a bounded typed model and stable, path-free error codes.
+The shared worker protocol helper now defines a typed v1 request and response model. Requests are bounded to 64 KiB and require the exact seven-field schema: `schema_version`, `request_id`, `command`, `stage_id`, `bundle_fingerprint`, `timeout_seconds`, and `wheel_filenames`. Request and stage identifiers are fixed 32-character lowercase hexadecimal tokens; the bundle fingerprint is 64 lowercase hexadecimal characters; timeout is 1–1800 seconds; the wheel inventory is limited to 256 sorted, unique, safe basename-only `.whl` filenames. The command enum is closed to `probe`, `create_environment`, `install_wheels`, and `validate_environment`; only `install_wheels` may carry a non-empty wheel inventory. Responses have a bounded typed model and stable, path-free error codes.
 
-This is protocol/schema implementation only. The worker executable still accepts only the read-only `--protocol-version` probe. The XPC service does not yet serialize or dispatch requests, verify the worker signature/effective entitlements, create/own stages, or enable package execution. Capability flags remain `worker_ready=false` and `execution_enabled=false`; installation and Registry activation remain blocked.
+The Worker executable still accepts only the read-only `--protocol-version` probe. The XPC service now exposes `prepareStage` and `discardStage` in addition to `getCapabilities`; it validates the install request before preparing a private App Group stage. The stage store creates the fixed `offline-runtime-staging/<stage_id>` directory through descriptor-relative `openat`/`mkdirat` calls with no-follow semantics, writes the exact bounded request as a private owner marker, limits active stages to eight, and verifies owner identity before cleanup. Recursive cleanup does not follow symlinks and is bounded by depth and entry-count limits. Wheel transfer and package execution are still disabled; `execution_enabled=false` and installation/Registry activation remain blocked.
 
 Regression source covers valid install requests, unknown fields/commands, unsafe stage and wheel paths, invalid bounds, duplicate/missing wheel inventory, oversized requests and unsafe response error codes. Linux Swift type-check and protocol harness evidence is recorded in the Validation Log; XCTest and macOS/Xcode validation remain pending.
 
@@ -47,7 +47,7 @@ At the original scaffold milestone the service did not launch or verify the work
 
 ## Scope of the first native slice
 
-The first native slice establishes the signed XPC service boundary and a read-only capability handshake. It does not execute Python, install wheels, create a venv, write to the App Group, or publish a Runtime.
+The initial native slice established the signed XPC service boundary and a read-only capability handshake. The current source additionally supports owned App Group stage creation and cleanup, but does not transfer wheel bytes, execute Python, install wheels, create a venv, or publish a Runtime.
 
 ### Bundle and target
 
@@ -75,7 +75,7 @@ The only exported method is `getCapabilities`, returning a bounded JSON `Data` p
 - `service`: `managed-offline-runtime`;
 - `staging_available`: whether the service can resolve the configured App Group container and verify its root is a real directory using `lstat` (symlink roots fail closed);
 - `worker_ready`: true only when the App Group is available, the fixed embedded Worker passes strict static signature/entitlement validation, and its bounded runtime entitlement probe succeeds;
-- `execution_enabled`: always `false` until stage ownership, install-command dispatch, CPython execution and confinement validation are complete;
+- `execution_enabled`: always `false` until exact wheel transfer, install-command dispatch, CPython execution and confinement validation are complete;
 - `status`: `app_group_unavailable`, `worker_signature_invalid`, `worker_runtime_probe_failed`, or `worker_verified_execution_disabled` according to the failed/passed preflight boundary.
 
 The Runner decoder uses typed JSON decoding and rejects payloads larger than 4 KiB, unknown schema versions, missing/wrongly typed fields, overlong status values, and any response that advertises execution without a ready worker. The capability handshake has a fixed five-second timeout.
