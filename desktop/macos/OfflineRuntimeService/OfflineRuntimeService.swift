@@ -5,24 +5,30 @@ import Security
 @objc(OfflineRuntimeXPCProtocol)
 protocol OfflineRuntimeXPCProtocol {
   func getCapabilities(reply: @escaping (Data?) -> Void)
+  func prepareStage(requestData: Data, reply: @escaping (Data?) -> Void)
 }
 
 private enum OfflineRuntimeStagingContainer {
   static let appGroupIdentifier = "group.dev.miladshz.myagent.offline-runtime"
 
-  static func isAvailable(fileManager: FileManager = .default) -> Bool {
+  static func containerURL(fileManager: FileManager = .default) -> URL? {
     guard let container = fileManager.containerURL(
       forSecurityApplicationGroupIdentifier: appGroupIdentifier
     ) else {
-      return false
+      return nil
     }
-
     var metadata = stat()
     let result = container.path.withCString { path in
       Darwin.lstat(path, &metadata)
     }
-    guard result == 0 else { return false }
-    return (metadata.st_mode & S_IFMT) == S_IFDIR
+    guard result == 0, (metadata.st_mode & S_IFMT) == S_IFDIR else {
+      return nil
+    }
+    return container
+  }
+
+  static func isAvailable(fileManager: FileManager = .default) -> Bool {
+    containerURL(fileManager: fileManager) != nil
   }
 }
 
@@ -184,27 +190,35 @@ private enum OfflineRuntimeWorkerRuntimeProbe {
 }
 
 private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
+  private func workerIsReady(stagingContainer: URL?) -> Bool {
+    guard stagingContainer != nil,
+          let teamIdentifier = Bundle.main.object(
+            forInfoDictionaryKey: "MyAgentExpectedTeamIdentifier"
+          ) as? String,
+          OfflineRuntimeWorkerCodeVerifier.isValid(
+            serviceBundleURL: Bundle.main.bundleURL,
+            expectedTeamIdentifier: teamIdentifier
+          ) else {
+      return false
+    }
+    return OfflineRuntimeWorkerRuntimeProbe.run(serviceBundleURL: Bundle.main.bundleURL)
+  }
+
   func getCapabilities(reply: @escaping (Data?) -> Void) {
-    let stagingAvailable = OfflineRuntimeStagingContainer.isAvailable()
+    let stagingContainer = OfflineRuntimeStagingContainer.containerURL()
+    let stagingAvailable = stagingContainer != nil
     let teamIdentifier = Bundle.main.object(
       forInfoDictionaryKey: "MyAgentExpectedTeamIdentifier"
     ) as? String
-    let workerSignatureValid: Bool
-    if let teamIdentifier {
-      workerSignatureValid = OfflineRuntimeWorkerCodeVerifier.isValid(
+    let workerSignatureValid = teamIdentifier.map {
+      OfflineRuntimeWorkerCodeVerifier.isValid(
         serviceBundleURL: Bundle.main.bundleURL,
-        expectedTeamIdentifier: teamIdentifier
+        expectedTeamIdentifier: $0
       )
-    } else {
-      workerSignatureValid = false
-    }
-
-    // Worker readiness requires both strict static signature validation and
-    // a bounded launch of the fixed executable that reports its own sandbox
-    // entitlements. Package execution remains disabled until the XPC command,
-    // staging ownership and confinement lifecycle are implemented and tested.
+    } ?? false
     let workerRuntimeProbePassed = stagingAvailable && workerSignatureValid
       && OfflineRuntimeWorkerRuntimeProbe.run(serviceBundleURL: Bundle.main.bundleURL)
+
     let status: String
     if !stagingAvailable {
       status = "app_group_unavailable"
@@ -225,6 +239,23 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
       "status": status,
     ]
     reply(try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys]))
+  }
+
+  func prepareStage(requestData: Data, reply: @escaping (Data?) -> Void) {
+    guard requestData.count <= OfflineRuntimeWorkerProtocol.maximumRequestBytes,
+          let stagingContainer = OfflineRuntimeStagingContainer.containerURL(),
+          workerIsReady(stagingContainer: stagingContainer) else {
+      reply(nil)
+      return
+    }
+    do {
+      let response = try OfflineRuntimeStageStore(
+        containerURL: stagingContainer
+      ).prepare(requestData: requestData)
+      reply(response)
+    } catch {
+      reply(nil)
+    }
   }
 }
 
