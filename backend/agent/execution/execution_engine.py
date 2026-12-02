@@ -28,7 +28,7 @@ from agent.semantic.analyzer import SemanticAnalyzer
 from agent.semantic.intent_converter import IntentConverter
 
 
-class _TransientProjectContext:
+class _TransientExecutionContext:
     """Request-local execution metadata for Conversation-owned Chat turns."""
 
     def __init__(self):
@@ -168,7 +168,7 @@ class ExecutionEngine:
         context = (
             self._context_for_project(project_id)
             if persist_project_context
-            else _TransientProjectContext()
+            else _TransientExecutionContext()
         )
         context_tracker = ContextTracker(context)
         response_only = self._is_response_only_intent(semantic_intent)
