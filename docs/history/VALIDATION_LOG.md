@@ -1,3 +1,17 @@
+## 2026-12-02 — Standalone CPython artifact pin review (SOURCE PINNED; PACKAGE VALIDATION PENDING)
+
+**Scope:** identify an immutable CPython 3.14 ARM64 runtime candidate for the macOS offline XPC worker.
+
+**Upstream evidence:** official GitHub Release API for `astral-sh/python-build-standalone` release `20261026` reports the release as immutable and the release target commit as `fa506e0858ac9f2cc5b289c137b888a2aa24d1ee` with GitHub-verified signature. Its asset metadata identifies `cpython-3.14.10+20261026-aarch64-apple-darwin-install_only.tar.gz`, asset ID `678579973`, size `26891793` bytes, and publisher-declared SHA-256 `30a18bcb9ab75e485b4bf4e5d783dde165571e7e42c56dff47a2d2c5345183a4`.
+
+**Result:** immutable source identity and expected digest are now pinned in ADR-130 and the Runtime Package Installation Contract. The archive has not been downloaded or locally hashed; extraction safety, license/SBOM, runtime dependency closure, interpreter/stdlib/pip layout, code signing and minimum/current macOS compatibility have not been validated.
+
+**Commands/tests:** no local commands, tests, Ruff, compileall, Xcode build, signing or runtime execution were performed. GitHub release metadata inspection is source evidence only, not local validation.
+
+**Status:** PARTIAL/BLOCKED. No packaging script, XPC service/worker or Backend bridge is implemented. Diffusers installation remains BLOCKED; no install, Registry activation or MPS inference is claimed.
+
+---
+
 ## 2026-12-02 — PyInstaller interpreter boundary review (BLOCKED; NO CODE CHANGE)
 
 **Scope:** packaged macOS Backend and Diffusers offline installer execution model.
