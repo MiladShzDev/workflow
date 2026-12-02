@@ -1586,3 +1586,8 @@ Applied import-order-only corrections directly on `main` (no behavior changes): 
 
 
 Import-order follow-up: final inspection of Ruff's suggested grouping showed the test's `agent.filesystem` import belongs after `agent.core.request_state`; this ordering was corrected in `ff04da3fa057a6a48a49e3fc22e8835710bbaaee`. Ruff has not yet been rerun on the final tree.
+
+
+## 2026-12-02 — CU-F Desktop Workspace approval response binding
+
+The authenticated Desktop Workspace Operation service now rejects list/decision records whose immutable Operation, Approval, Request, Conversation, digest, envelope identity or lifecycle status is invalid. Regression source covers cross-Conversation and malformed response cases. Local Flutter formatting/tests/analyzer remain pending; CU-F remains in progress and production Workspace mutation remains gated. Implementation details: docs/desktop/COMPUTER_USE_CHAT_APPROVAL_UI.md. Validation evidence/status: docs/history/VALIDATION_LOG.md. Current phase: docs/roadmap/CURRENT_PHASE.md.
