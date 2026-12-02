@@ -1,4 +1,4 @@
-## 2026-12-02 — Batch 3 inherited worker executable scaffold (SOURCE + REGRESSION SOURCE; NOT READY)
+## 2026-12-02 — Batch 3 inherited worker executable scaffold (SOURCE + REGRESSION SOURCE; STATIC CHECKS PASS; XCODE/XCTEST PENDING)
 
 Added a dedicated `OfflineRuntimeWorker` command-line target to the macOS Xcode project and made it a build dependency of `OfflineRuntimeService`. The XPC service embeds the worker executable in its Executables directory with code-sign-on-copy. The worker has a separate entitlement file containing App Sandbox and `com.apple.security.inherit` only; no network or user-selected-file capability is declared.
 
