@@ -1,4 +1,14 @@
 
+## 2026-12-02 — ADR-080 CU-E feedback event domain validation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The common feedback-ledger selector now validates the semantic domains as well as exact field types: OperationVerified/Reconciled candidates require `operation_status` in `succeeded|failed`; ApprovalDecided candidates require `decision` in `approved|rejected`. Invalid older candidates fail the complete ledger and cannot be masked by a valid tail event in live resume or startup recovery.
+
+Implementation: `backend/agent/task_runner.py`; regression: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+Source commit: `c2152060251a341126240c9d14488dfc09e5edb3`; regression commit: `fa6fff7b3d1ca73700784995f1bfb830980de670`.
+Validation NOT RUN; no PASS is claimed. CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E exact built-in feedback-ledger proof boundary (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Central feedback resume now requires an exact built-in event-ledger list; each event must be an exact built-in dictionary with a built-in string event type and built-in dictionary payload. Candidate Operation identity, Operation status, approval decision and Operation digest are type-checked before equality. A matching feedback projection must be an exact built-in dictionary, and its outcome is type-checked before consent-branch selection.
