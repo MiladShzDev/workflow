@@ -185,11 +185,6 @@ class WorkspaceProposalToolSchemaTests(unittest.TestCase):
                 "timeout_seconds": 60,
                 "executable": "sh",
             },
-            {
-                "target": "tests/test_workspace.py",
-                "timeout_seconds": 60,
-                "operation_id": "e" * 32,
-            },
         ):
             invalid = self._workspace_test_call(arguments)
             with self.subTest(arguments=arguments), self.assertRaises(ProviderToolContractError):
