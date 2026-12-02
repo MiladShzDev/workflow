@@ -1,3 +1,11 @@
+## 2026-12-02 — Worker signing no longer injects Debug base entitlements (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Worker Debug and Release target configurations now set `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO`. The developer's signed Worker contained `com.apple.security.get-task-allow = true`, while the source entitlement file declares only App Sandbox and inheritance and the existing signing-metadata policy permits `get-task-allow` only when absent or false. Xcode's effective Worker build setting showed `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = YES`; this targeted change prevents Xcode from adding that base entitlement without weakening the sandbox or changing Team signing. Source commit: `45e67c8f958cf707a45e2a50df9929c36c9bfde4`.
+
+Next local validation: rebuild once, inspect Worker effective build settings and signed entitlements, verify strict nested signatures, then run the read-only capability handshake only if the Worker metadata passes. The previous user-reported bundle had valid nested signatures and correct XPC embedding, but its Worker entitlement was rejected by the source policy. No post-change validation is claimed. `execution_enabled=false`; Batch 3 remains PARTIAL/BLOCKED.
+
+---
+
 ## 2026-12-02 — XPC embed destination path made explicit (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Runner `Embed XPC Services` PBXCopyFilesBuildPhase previously selected destination subfolder 16 (XPC Services) but left `dstPath` empty. It now explicitly sets `$(CONTENTS_FOLDER_PATH)/XPCServices`, matching a known macOS XPC embedding project configuration. The earlier product file-type correction (`wrapper.xpc-service`) remains in place. Source commit: `0926ee8fe559566278edcd6a6cd3f0a97d18daa0`.
