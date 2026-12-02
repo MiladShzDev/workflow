@@ -1,8 +1,6 @@
 """Separate immutable approval ledger for ADR-080 CU-F Workspace mutations and tests."""
 from __future__ import annotations
 
-from contextlib import contextmanager
-
 import hashlib
 import json
 import os
@@ -12,10 +10,12 @@ import stat
 import tempfile
 import threading
 import uuid
+from collections.abc import Mapping
+from contextlib import contextmanager
 from copy import deepcopy
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path, PurePosixPath
-from typing import Any, Mapping
+from typing import Any
 
 from agent.actions.protocol import ActionProtocol
 
@@ -266,7 +266,7 @@ class WorkspaceOperationStore:
         operation_id = envelope.get("operation_id")
         if type(operation_id) is not str or not self._ID.fullmatch(operation_id):
             raise WorkspaceOperationError("workspace_operation_id_invalid")
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         with self._exclusive_lock():
             for path in sorted(self.base_path.glob("*.json")):
                 old = self._read_path(path)
@@ -349,7 +349,7 @@ class WorkspaceOperationStore:
             if record["status"] != "awaiting_user_approval":
                 raise WorkspaceOperationError("workspace_operation_not_pending")
             record["status"] = decision
-            record["decision_at"] = datetime.now(timezone.utc).isoformat()
+            record["decision_at"] = datetime.now(UTC).isoformat()
             self._write(record)
             return self._public(record)
 
@@ -399,12 +399,12 @@ class WorkspaceOperationStore:
                     raise ValueError("naive expiry")
             except (TypeError, ValueError) as exc:
                 raise WorkspaceOperationError("workspace_operation_expiry_invalid") from exc
-            if expires_at.astimezone(timezone.utc) <= datetime.now(timezone.utc):
+            if expires_at.astimezone(UTC) <= datetime.now(UTC):
                 record["status"] = "expired"
-                record["decision_at"] = datetime.now(timezone.utc).isoformat()
+                record["decision_at"] = datetime.now(UTC).isoformat()
                 self._write(record)
                 raise WorkspaceOperationError("workspace_operation_expired")
-            claimed_at = datetime.now(timezone.utc)
+            claimed_at = datetime.now(UTC)
             try:
                 operation_expiry = datetime.fromisoformat(record["expires_at"])
                 if operation_expiry.tzinfo is None or operation_expiry.utcoffset() is None:
@@ -415,7 +415,7 @@ class WorkspaceOperationStore:
                 claimed_at + timedelta(seconds=min(
                     envelope["deadline_seconds"], self.MAX_EXECUTION_LEASE_SECONDS,
                 )),
-                operation_expiry.astimezone(timezone.utc),
+                operation_expiry.astimezone(UTC),
             )
             if lease_deadline <= claimed_at:
                 raise WorkspaceOperationError("workspace_operation_execution_deadline_elapsed")
@@ -469,7 +469,7 @@ class WorkspaceOperationStore:
                 } else "failed"
             )
             record["execution_result_code"] = result_code
-            record["execution_finished_at"] = datetime.now(timezone.utc).isoformat()
+            record["execution_finished_at"] = datetime.now(UTC).isoformat()
             record["execution_lease_id"] = None
             record["execution_lease_expires_at"] = None
             self._write(record)
@@ -509,7 +509,7 @@ class WorkspaceOperationStore:
                 raise WorkspaceOperationError("workspace_operation_execution_lease_expired")
             record["status"] = "outcome_unknown"
             record["execution_result_code"] = result_code
-            record["execution_finished_at"] = datetime.now(timezone.utc).isoformat()
+            record["execution_finished_at"] = datetime.now(UTC).isoformat()
             record["execution_lease_id"] = None
             record["execution_lease_expires_at"] = None
             self._write(record)
@@ -529,7 +529,7 @@ class WorkspaceOperationStore:
                     if record["envelope"].get("operation_kind") == "workspace_tests"
                     else "workspace_action_outcome_unknown"
                 )
-                record["execution_finished_at"] = datetime.now(timezone.utc).isoformat()
+                record["execution_finished_at"] = datetime.now(UTC).isoformat()
                 record["execution_lease_id"] = None
                 record["execution_lease_expires_at"] = None
                 self._write(record)
@@ -545,7 +545,7 @@ class WorkspaceOperationStore:
             for record in records:
                 if record["request_id"] == request_id and record["status"] in {"awaiting_user_approval", "approved"}:
                     record["status"] = "cancelled"
-                    record["decision_at"] = datetime.now(timezone.utc).isoformat()
+                    record["decision_at"] = datetime.now(UTC).isoformat()
                     self._write(record)
                     changed += 1
             return changed
@@ -597,7 +597,7 @@ class WorkspaceOperationStore:
             deadline = datetime.fromisoformat(value)
             if deadline.tzinfo is None or deadline.utcoffset() is None:
                 return True
-            return deadline.astimezone(timezone.utc) <= datetime.now(timezone.utc)
+            return deadline.astimezone(UTC) <= datetime.now(UTC)
         except (TypeError, ValueError):
             return True
 
@@ -623,12 +623,12 @@ class WorkspaceOperationStore:
         if record["status"] != "awaiting_user_approval":
             return False
         try:
-            expired = datetime.fromisoformat(record["expires_at"]) <= datetime.now(timezone.utc)
+            expired = datetime.fromisoformat(record["expires_at"]) <= datetime.now(UTC)
         except (TypeError, ValueError):
             expired = True
         if expired:
             record["status"] = "expired"
-            record["decision_at"] = datetime.now(timezone.utc).isoformat()
+            record["decision_at"] = datetime.now(UTC).isoformat()
             return True
         return False
 
