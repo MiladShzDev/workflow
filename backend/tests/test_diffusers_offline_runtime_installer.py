@@ -33,11 +33,11 @@ class DiffusersManagedPythonResolverTests(unittest.TestCase):
         interpreter.chmod(0o700)
         provenance = runtime / "PROVENANCE.json"
         provenance.write_text(
-            __import__("json").dumps({
+            json.dumps({
                 "schema_version": 1,
                 "upstream": "astral-sh/python-build-standalone",
                 "release": "20261124",
-                "asset": "cpython-3.14.10+20261124-aarch64-apple-darwin-install_only.tar.gz",
+                "asset": (\n                    "cpython-3.14.10+20261124-aarch64-apple-darwin-install_only.tar.gz"\n                ),
                 "asset_id": "788331023",
                 "asset_size_bytes": 27090882,
                 "asset_sha256": "4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420",
@@ -72,7 +72,7 @@ class DiffusersManagedPythonResolverTests(unittest.TestCase):
     def test_frozen_app_rejects_provenance_drift(self):
         with tempfile.TemporaryDirectory() as temporary:
             extraction, runtime, _interpreter = self._runtime(Path(temporary))
-            payload = __import__("json").loads(
+            payload = json.loads(
                 (runtime / "PROVENANCE.json").read_text(encoding="utf-8")
             )
             payload["asset_sha256"] = "0" * 64
