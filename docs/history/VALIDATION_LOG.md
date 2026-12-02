@@ -2773,3 +2773,12 @@ Developer-local validation after the frozen app bundle fixture correction:
 - `ruff check agent/inference/runtime_manifest_v2_installer.py tests/test_diffusers_offline_runtime_installer.py` — `All checks passed!`.
 
 This closes focused Python source/test/lint validation for the managed CPython resolver and installer regression module. It does not validate the macOS XPC Worker execution lifecycle, effective Seatbelt/App Sandbox confinement, signing/provisioning, end-to-end wheel installation, Registry activation or MPS inference. Batch 3 remains PARTIAL/BLOCKED; execution and Registry gates remain closed.
+
+
+## 2026-12-02 — ADR-131 local XPC development profile design
+
+**Scope:** architecture/documentation decision only. No Swift/Xcode source, signing configuration, entitlements or runtime behavior changed.
+
+**Validation:** NOT RUN. No build, signature, entitlement, XPC, App Sandbox inheritance or filesystem-confinement result is claimed. The proposed ad-hoc profile is not yet implemented or proven on macOS.
+
+**Status:** design accepted; implementation pending. execution_enabled=false; package execution and Registry activation remain blocked.
