@@ -6277,3 +6277,18 @@ Regression commit: `45b8fa93e6dfcce63acfa31a47d01a816b2092b8`.
 **Consequences:** ExecutionEngine resolves ProjectContext by Project ID and records project execution metadata in that scope. Response-only Chat/Question requests do not write Project task history or return unrelated Project context; their history is assembled only from the explicit Conversation ID. The global event listener that wrote into the default Project context is no longer subscribed in production; execution metadata is recorded at the project-scoped execution boundary. ConversationStore remains responsible for per-Conversation transcript persistence and deletion.
 
 **Status:** Source and regression tests committed on main; local validation pending. Existing persisted default-project history is not migrated or deleted by this change.
+
+## ADR-080 amendment — preserve terminal cleanup after initial Request snapshot-copy failure (2026-12-02)
+
+**Decision:** Startup Request snapshot enumeration MUST isolate a failed candidate copy and retain an eligible terminal Computer Use Request in the in-process terminal cleanup retry set. Eligibility requires an exact built-in Request dictionary, `computer_use_enabled is True`, and an exact built-in terminal status string.
+
+**Context:** `reconcile_terminal_requests()` receives the output of `snapshot_requests()`. The latter already deep-copies and isolates each Request. If that first copy fails, the candidate never reaches the later live-state copy guard that previously populated `_terminal_cleanup_pending`, so a terminal cleanup callback could be omitted without a retry marker.
+
+**Rationale:** Per-candidate isolation must not silently convert a transient/unreadable snapshot into permanent omission of terminal cross-store cleanup. The Request remains unchanged and no callback runs from the failed snapshot pass; the existing retry sweep owns later attempts.
+
+**Consequences:** `snapshot_requests()` records only eligible terminal Computer Use Request IDs in the existing process-local retry set when its per-candidate copy fails. Independent candidates continue. The retry sweep still copies state under the admission lock and runs cross-store callbacks outside it. This does not add durable retry state, cross-store atomicity, Provider continuation, or action replay.
+
+**Status:** Source and regression committed directly on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `25eb26babdac6914b2835c7f2027faa3cd911c48`.
+Regression commit: `e5164c8470d681207573a4f331b2c4d5a6edf7ec`.
