@@ -1,3 +1,14 @@
+## 2026-12-02 — Batch 3 dedicated App Group staging boundary
+
+- Added `group.dev.miladshz.myagent.offline-runtime` to Runner Debug/Profile/Release and the no-network OfflineRuntimeService entitlements.
+- Extended the read-only XPC capability response with `staging_available`; the service resolves the App Group container and verifies its root with `lstat`, rejecting symlink/non-directory roots.
+- Updated the Runner v1 decoder to require the new typed field and added regression source for missing-field rejection.
+- Removed the duplicate OfflineRuntimeService target reference from the Xcode project target list.
+- No App Group writes, worker launch, package execution, Backend integration or Registry activation were added. Tests/build/signing were not run. The App Group must be registered for the signing Team before provisioning/build validation.
+- Batch 3 remains PARTIAL/BLOCKED; Diffusers installation remains disabled.
+
+---
+
 ## 2026-12-02 — Batch 3 native offline runtime XPC service foundation
 
 - Added `desktop/macos/OfflineRuntimeService` with an XPC service Info.plist, App-Sandbox-only entitlements and a read-only capability handshake.
