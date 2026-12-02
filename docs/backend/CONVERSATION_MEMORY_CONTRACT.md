@@ -40,4 +40,14 @@ Local Python tests, API contract tests, Flutter formatter/analyzer/widget tests,
 
 After `ApplicationIntentIntegrationBoundary` definitively classifies a request as CHAT/QUESTION, `TaskRunner` may prepend bounded transcript context (12,000 characters) to the response-only provider prompt. TASK and PROJECT do not receive transcript history and retain the existing task/project execution path. The current Desktop UI creates conversations, sends their ID with task requests, and offers a history picker with transcript viewing.
 
-Validation status: code and focused regression test were updated, but local Python tests, Flutter formatting/analyzer/widget tests, and live desktop E2E have not been run in this environment. This integration is therefore not accepted as fully validated.
+Validation status: code and focused regression test were updated, but local Python tests, Flutter formatting/analyzer/widget tests, and live desktop E2E have not been run in this environment. This integration is therefore not accepted as fully validated. 
+
+## Ownership correction — Project and Conversation context isolation
+
+**Decision:** A Provider is an execution endpoint and MUST NOT own or persist conversation/project memory. Main-screen Chat history is owned by the exact Conversation ID and stored in `data/conversations/{conversation_id}.json`. Deleting a Conversation deletes its transcript and therefore its future context. Project execution history is owned by the exact Project ID and stored through `ProjectContext` under `data/projects/{project_id}.json`.
+
+The ExecutionEngine now resolves its durable context by the incoming `project_id`, rather than using one process-wide default ProjectContext for every project. CHAT/QUESTION response-only requests do not create or update Project task-history entries and do not return unrelated Project context in their response envelope; their prior-turn context is assembled only from the supplied Conversation ID. Project/task execution continues to update the owning Project context. Provider selection does not select a memory namespace.
+
+The production-wide ContextEventListener subscription was removed because it previously wrote Provider/action events from every request into the single default Project context. ExecutionEngine now records the corresponding project-scoped provider/action metadata through the context selected for that execution.
+
+**Validation:** Regression source added for cross-project isolation and response-only Chat exclusion. Local Backend tests have NOT been run for this change. Conversation deletion cascade remains bounded to the Conversation transcript store; no Provider-owned memory store is introduced.
