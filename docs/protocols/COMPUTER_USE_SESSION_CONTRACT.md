@@ -6,7 +6,7 @@ The admission callback MUST be synchronous and limited to bounded local Session 
 
 A rejected admission MUST preserve the already-terminal Request and MUST NOT attempt to reopen or downgrade it. This rule closes the Request-terminal-callback-before-Session-create race; it does not alter Operation execution, unknown-outcome reconciliation, feedback claims or at-most-once Worker submission.
 
-Regression source: `backend/tests/test_task_runner_computer_use_session_admission.py`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+Regression source: `backend/tests/test_task_runner_computer_use_session_admission.py`. Source commits: RequestStateManager `e6f0bc047a690ef1ac00ca2a0098bb37b4b01c15`, typing `3ec73e2880e2256636fe49c79a34fe6cdb9c25b7`; TaskRunner `620143e4fddb39abd19b8dab45c442904c38e807`, `14701fd54da2fb8826fcc8a4e209856cb57c2d5f`; regression `483d4cf54df371f806ed8fe0e333e91458a308b7`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
 
 ---
 
