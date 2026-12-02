@@ -1,3 +1,10 @@
+## 2026-12-02 — Diffusers Batch 3 CPython artifact pin consistency correction
+
+- Reconciled ADR-130, the Runtime Package Installation Contract and the Diffusers offline-install roadmap with the already selected and packaged PBS 20261124 CPython 3.14.10 ARM64 `install_only` asset (asset ID `788331023`, 27,090,882 bytes, publisher SHA-256 `4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420`).
+- Explicitly marked the full `pgo+lto-full.tar.zst` asset as not selected. Provenance for the install-only archive is bound to the immutable release and exact asset metadata because `PYTHON.json` is absent.
+- Supersedes the earlier changelog note that incorrectly described the full archive as selected. No source/runtime behavior changed.
+- No local tests, shell validation, Xcode build, signing or XPC validation were run. Batch 3 remains PARTIAL/BLOCKED; installation and Registry activation remain disabled.
+
 ## 2026-12-02 — Validate relocatable CPython install-only runtime candidate
 
 - Selected the smaller immutable Python Build Standalone 20261124 CPython 3.14.10 ARM64 install-only asset after developer-local digest verification and runtime probes.
