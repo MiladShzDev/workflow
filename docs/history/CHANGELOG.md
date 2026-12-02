@@ -5469,3 +5469,12 @@ Tests and static validation were NOT RUN by explicit user instruction; CU-E rema
 
 - Added exact directory-vnode metadata permissions for the ancestor chain of the private staging root. This permits filesystem path traversal to the staging directory without granting directory-content reads or write access outside staging.
 - Regression assertions cover the staging ancestors. The local macOS venv integration still requires rerun; runtime remains BLOCKED until it passes.
+
+
+## 2026-12-01 — Diffusers Seatbelt canonical staging-path normalization (LOCAL VALIDATION PENDING)
+
+- Normalize absolute command arguments and HOME/TMPDIR/VIRTUAL_ENV values only when their resolved targets remain inside the private staging root. This removes macOS temporary-directory aliases such as /var/folders when the canonical Seatbelt profile is rooted at /private/var/folders.
+- Paths outside staging remain unchanged; deny-by-default, network denial and staging-only writes are unchanged.
+- Added regression coverage for in-stage canonicalization and preservation of external paths.
+- Local macOS Seatbelt integration rerun is pending; no installation, Registry activation or inference is claimed.
+- Source: 3319a92f44172df4623fbe1911b8408d58c8697b; regression: 473da80c3c1d24d3ac88e212d1db276d00e3ba73.
