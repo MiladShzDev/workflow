@@ -5195,3 +5195,6 @@ run_workspace_tests and Desktop approval UI integration remain pending. No tests
 
 Added the two-phase run_workspace_tests Tool, a digest-bound workspace_tests Operation, fixed Backend-owned Python/pytest argv, no-follow target validation and SHA-256 recheck, Request-scoped ProcessManager cancellation, bounded output and non-replay UNKNOWN handling. Worker Lease expiry is now bounded by the persisted Operation expiry. Regression source was added but no tests or static checks were executed. Desktop Workspace approval UI remains outstanding. See docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/roadmap/CURRENT_PHASE.md.
 
+## 2026-12-02 — Diffusers managed CPython installer focused validation PASS (USER-RUN)
+
+The developer reran compileall for the installer and focused test module, the unittest module passed 8/8, and targeted Ruff reported `All checks passed!` after the frozen `.app/Contents/Resources` fixture correction. Focused Python resolver/installer validation is closed. Native XPC Worker execution, macOS signing/effective sandbox, end-to-end wheel installation and Registry activation remain unvalidated; Batch 3 remains PARTIAL/BLOCKED and execution/publication gates remain closed.
