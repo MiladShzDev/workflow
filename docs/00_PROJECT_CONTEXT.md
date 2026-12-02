@@ -1,3 +1,13 @@
+## 2026-12-02 — Embedded XPC transfer helper and Backend staging adapter source
+
+Added a separately signed OfflineRuntimeClient command-line target embedded at Contents/MacOS. It inherits the Runner sandbox, accepts only fixed transfer-wheelhouse/discard-stage commands, validates the App Group wheel source inventory, streams 256 KiB chunks through the signed XPC service and returns bounded status JSON. AppDelegate passes the helper path, App Group path and Team ID to the Backend. Added a Python staging adapter that hashes and copies wheel inputs into a private App Group transfer directory before invoking the helper. The adapter is not yet wired into the installer transaction; Worker execution remains disabled.
+
+Implementation: desktop/macos/OfflineRuntimeClient/OfflineRuntimeClient.swift, desktop/macos/OfflineRuntimeClient/OfflineRuntimeClient.entitlements, desktop/macos/Runner.xcodeproj/project.pbxproj, desktop/macos/Runner/AppDelegate.swift, desktop/macos/Runner/OfflineRuntimeXPCClient.swift, desktop/macos/OfflineRuntimeService/OfflineRuntimeService.swift, backend/agent/inference/diffusers_offline_xpc_stage.py.
+Regression: backend/agent/inference/diffusers_offline_xpc_stage_tests.py.
+Validation: macOS helper target/XPC and Python adapter tests NOT RUN in this environment.
+
+---
+
 ## 2026-12-02 — Batch 3 wheel transfer and SHA-256 verification source
 
 The Worker request now carries up to 128 sorted wheel descriptors with exact filename, size and SHA-256; each wheel is capped at 2 GiB and XPC chunks at 256 KiB. Added sequential chunk writes, exact size/offset checks, streaming SHA-256 (CryptoKit on macOS, portable pure-Swift fallback), no-follow file creation, exact 0600 file modes, full stage inventory verification and XPC writeWheelChunk/verifyStage APIs. Linux Swift harness passed 14 StageStore cases plus 3 protocol descriptor cases (17 total). Package execution remains disabled; validated output transfer, CPython/Pip dispatch, Backend adapter, App Group provisioning and macOS validation remain pending.
