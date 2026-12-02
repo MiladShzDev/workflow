@@ -6,6 +6,7 @@ Implementation: `backend/agent/execution/request_worker.py`, `backend/agent/exec
 Regression: `backend/tests/test_request_worker_context_scope.py`, `backend/tests/test_execution_engine_context.py`.
 Source commits: ExecutionEngine `bd9520edc55f92ba93860575042517cbad82092a`, naming follow-up `46fa7d25bb812caad842d161bf8ced5b7659ef9a`; RequestWorker `29bf0f3a1042ceedb8c79444fd8daaac52fdc768`.
 Test commits: RequestWorker `902419ae0655c399e0a8ad8a7c65fa4c95e3d104`; Engine context regression `63b5298be428c1d2bc1bc187d5fb08384c0868f5`, import cleanup `1466da49a0d7286d931acb9e934717497111d9e4`, execution-path assertion `691ca990a0ed4431e69c9e0a4a2fcad58e526bcf`.
+Ruff follow-ups: RequestWorker cleanup `a866af9f5193a12bdf3d6c3f9fc6db317b6bcd72`; test ClassVar fix `f7b1005034dbb5c90005ab37e3492a6d9a2d3876`.
 Local validation pending; no PASS claimed.
 
 ---
