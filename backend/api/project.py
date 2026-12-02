@@ -5,7 +5,6 @@ from fastapi import APIRouter
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
 from core.agent_container import container
 
-
 _logger = logging.getLogger(__name__)
 
 
