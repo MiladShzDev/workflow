@@ -154,14 +154,24 @@ struct OfflineRuntimeStageStore {
       throw StoreError.stageUnavailable
     }
     var removedEntries = 0
-    try removeDirectoryContents(fd: stageFD, depth: 0, removedEntries: &removedEntries)
-    guard matchesDirectoryAt(
-      parentFD: stagingFD,
-      name: request.stageID,
-      directoryFD: stageFD
-    ) else {
-      throw StoreError.stageUnavailable
+    try removeDirectoryContents(
+      fd: stageFD,
+      depth: 0,
+      removedEntries: &removedEntries,
+      skipName: Self.ownerMarkerName
+    )
+    guard markerMatches(stageFD: stageFD, requestData: requestData),
+          matchesDirectoryAt(
+            parentFD: stagingFD,
+            name: request.stageID,
+            directoryFD: stageFD
+          ) else {
+      throw StoreError.ownerMarkerInvalid
     }
+    let markerRemoved = Self.ownerMarkerName.withCString {
+      unlinkat(stageFD, $0, 0)
+    }
+    guard markerRemoved == 0 else { throw StoreError.ioFailure }
     let removed = request.stageID.withCString {
       unlinkat(stagingFD, $0, AT_REMOVEDIR)
     }
@@ -261,7 +271,8 @@ struct OfflineRuntimeStageStore {
   private func removeDirectoryContents(
     fd: Int32,
     depth: Int,
-    removedEntries: inout Int
+    removedEntries: inout Int,
+    skipName: String? = nil
   ) throws {
     guard depth <= Self.maximumRemovalDepth else { throw StoreError.stageLimitReached }
     let scanFD = dup(fd)
@@ -278,7 +289,7 @@ struct OfflineRuntimeStageStore {
         break
       }
       let name = Self.directoryEntryName(entry)
-      if name == "." || name == ".." { continue }
+      if name == "." || name == ".." || name == skipName { continue }
       removedEntries += 1
       guard removedEntries <= Self.maximumRemovalEntries else {
         throw StoreError.stageLimitReached
@@ -305,7 +316,8 @@ struct OfflineRuntimeStageStore {
           try removeDirectoryContents(
             fd: childFD,
             depth: depth + 1,
-            removedEntries: &removedEntries
+            removedEntries: &removedEntries,
+            skipName: nil
           )
         } catch {
           _ = close(childFD)
