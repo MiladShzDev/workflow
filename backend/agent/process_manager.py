@@ -10,6 +10,7 @@ import time
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+from collections.abc import Callable
 
 
 @dataclass(frozen=True)
@@ -92,6 +93,44 @@ class ProcessManager:
     @classmethod
     def current_request_id(cls) -> str | None:
         return cls._request_id.get()
+
+    def run_with_request_mutation_guard(
+        self,
+        request_id: str,
+        deadline_epoch: float,
+        mutation: Callable[[], object],
+    ) -> object:
+        """Serialize one bounded filesystem mutation with Request cancellation.
+
+        The callback runs under the same lock used to latch cancellation and
+        must perform exactly one bounded mutation boundary. It must not call
+        back into ProcessManager. A cancellation that acquires the lock first,
+        or an elapsed deadline, prevents the callback from starting.
+        """
+        if (
+            type(request_id) is not str
+            or not request_id
+            or request_id != request_id.strip()
+            or len(request_id) > 256
+        ):
+            raise ValueError("A normalized request identity is required")
+        if (
+            isinstance(deadline_epoch, bool)
+            or not isinstance(deadline_epoch, (int, float))
+            or not math.isfinite(float(deadline_epoch))
+            or deadline_epoch <= 0
+        ):
+            raise ValueError("A finite positive Request deadline is required")
+        if not callable(mutation):
+            raise TypeError("A mutation callback is required")
+
+        with self._lock:
+            self._purge_cancelled_requests_locked()
+            if request_id in self._cancelled_requests:
+                raise RuntimeError("Request mutation cancelled before side effect")
+            if time.time() >= deadline_epoch:
+                raise TimeoutError("Request mutation deadline elapsed before side effect")
+            return mutation()
 
     def run_with_terminal_evidence(
         self,
