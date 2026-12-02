@@ -170,6 +170,9 @@ class WorkspaceOperationStore:
                     ))
                 ).isoformat(),
                 "decision_at": None,
+                "execution_claimed_at": None,
+                "execution_finished_at": None,
+                "execution_result_code": None,
             }
             self._write(record)
             return self._public(record)
@@ -226,6 +229,132 @@ class WorkspaceOperationStore:
             record["decision_at"] = datetime.now(timezone.utc).isoformat()
             self._write(record)
             return self._public(record)
+
+
+    def claim_for_execution(
+        self, operation_id: str, *, expected_digest: str, request_id: str,
+        session_id: str, conversation_id: str, workspace_id: str,
+        policy_fingerprint: str,
+    ) -> dict[str, Any]:
+        """Durably consume one approved Operation before any Action side effect.
+
+        An executing record is never claimable again. Startup recovery must turn
+        abandoned executing records into outcome_unknown, not replay them.
+        """
+        expected = {
+            "operation_digest": expected_digest,
+            "request_id": request_id,
+            "session_id": session_id,
+            "conversation_id": conversation_id,
+            "workspace_id": workspace_id,
+        }
+        if (
+            type(operation_id) is not str or not self._ID.fullmatch(operation_id)
+            or any(type(value) is not str or not value for value in expected.values())
+            or type(policy_fingerprint) is not str
+            or not self._SHA256.fullmatch(policy_fingerprint)
+        ):
+            raise WorkspaceOperationError("workspace_operation_claim_identity_invalid")
+        with self._lock:
+            path = self.base_path / f"{operation_id}.json"
+            if not path.exists():
+                raise KeyError("workspace_operation_not_found")
+            record = self._read_path(path)
+            if any(record.get(key) != value for key, value in expected.items()):
+                raise WorkspaceOperationError("workspace_operation_claim_binding_mismatch")
+            envelope = record["envelope"]
+            if (
+                envelope.get("policy_fingerprint") != policy_fingerprint
+                or not self.verify_digest(envelope, expected_digest)
+            ):
+                raise WorkspaceOperationError("workspace_operation_claim_policy_or_digest_stale")
+            if record["status"] != "approved":
+                raise WorkspaceOperationError("workspace_operation_not_approved_or_already_consumed")
+            try:
+                expires_at = datetime.fromisoformat(record["expires_at"])
+                if expires_at.tzinfo is None or expires_at.utcoffset() is None:
+                    raise ValueError("naive expiry")
+            except (TypeError, ValueError) as exc:
+                raise WorkspaceOperationError("workspace_operation_expiry_invalid") from exc
+            if expires_at.astimezone(timezone.utc) <= datetime.now(timezone.utc):
+                record["status"] = "expired"
+                record["decision_at"] = datetime.now(timezone.utc).isoformat()
+                self._write(record)
+                raise WorkspaceOperationError("workspace_operation_expired")
+            record["status"] = "executing"
+            record["execution_claimed_at"] = datetime.now(timezone.utc).isoformat()
+            self._write(record)
+            return self._public(record)
+
+    def finish_execution(
+        self, operation_id: str, *, expected_digest: str, result_code: str,
+    ) -> dict[str, Any]:
+        """Persist a known terminal result; never retries an executing Operation."""
+        allowed_codes = {
+            "workspace_action_succeeded", "workspace_action_rejected",
+            "workspace_action_failed_before_effect",
+        }
+        if (
+            type(operation_id) is not str or not self._ID.fullmatch(operation_id)
+            or type(expected_digest) is not str or not self._SHA256.fullmatch(expected_digest)
+            or type(result_code) is not str or result_code not in allowed_codes
+        ):
+            raise WorkspaceOperationError("workspace_operation_result_invalid")
+        with self._lock:
+            path = self.base_path / f"{operation_id}.json"
+            if not path.exists():
+                raise KeyError("workspace_operation_not_found")
+            record = self._read_path(path)
+            if record["operation_digest"] != expected_digest:
+                raise WorkspaceOperationError("workspace_operation_result_digest_mismatch")
+            if record["status"] != "executing":
+                raise WorkspaceOperationError("workspace_operation_not_executing")
+            record["status"] = (
+                "succeeded" if result_code == "workspace_action_succeeded" else "failed"
+            )
+            record["execution_result_code"] = result_code
+            record["execution_finished_at"] = datetime.now(timezone.utc).isoformat()
+            self._write(record)
+            return self._public(record)
+
+    def mark_execution_outcome_unknown(
+        self, operation_id: str, *, expected_digest: str,
+    ) -> dict[str, Any]:
+        """Fence an ambiguous side effect permanently; it is never replayed."""
+        if (
+            type(operation_id) is not str or not self._ID.fullmatch(operation_id)
+            or type(expected_digest) is not str or not self._SHA256.fullmatch(expected_digest)
+        ):
+            raise WorkspaceOperationError("workspace_operation_unknown_identity_invalid")
+        with self._lock:
+            path = self.base_path / f"{operation_id}.json"
+            if not path.exists():
+                raise KeyError("workspace_operation_not_found")
+            record = self._read_path(path)
+            if record["operation_digest"] != expected_digest:
+                raise WorkspaceOperationError("workspace_operation_unknown_digest_mismatch")
+            if record["status"] != "executing":
+                raise WorkspaceOperationError("workspace_operation_not_executing")
+            record["status"] = "outcome_unknown"
+            record["execution_result_code"] = "workspace_action_outcome_unknown"
+            record["execution_finished_at"] = datetime.now(timezone.utc).isoformat()
+            self._write(record)
+            return self._public(record)
+
+    def recover_interrupted_executions(self) -> int:
+        """Convert abandoned claims to UNKNOWN without attempting Action replay."""
+        with self._lock:
+            records = [self._read_path(path) for path in sorted(self.base_path.glob("*.json"))]
+            recovered = 0
+            for record in records:
+                if record["status"] != "executing":
+                    continue
+                record["status"] = "outcome_unknown"
+                record["execution_result_code"] = "workspace_action_outcome_unknown"
+                record["execution_finished_at"] = datetime.now(timezone.utc).isoformat()
+                self._write(record)
+                recovered += 1
+            return recovered
 
     def cancel_unconsumed_for_request(self, request_id: str) -> int:
         if type(request_id) is not str or not request_id.strip():
@@ -288,12 +417,13 @@ class WorkspaceOperationStore:
             "schema_version", "operation_id", "approval_id", "request_id", "session_id",
             "conversation_id", "provider_id", "model_id", "workspace_id", "operation_digest",
             "envelope", "status", "idempotency_key", "created_at", "expires_at", "decision_at",
+            "execution_claimed_at", "execution_finished_at", "execution_result_code",
         }
         if type(record) is not dict or set(record) != fields:
             raise WorkspaceOperationError("workspace_operation_record_fields_invalid")
         if (record["schema_version"] != cls.SCHEMA_VERSION or record["operation_id"] != expected_id
             or not cls._ID.fullmatch(expected_id) or not cls._ID.fullmatch(record["approval_id"])
-            or record["status"] not in {"awaiting_user_approval", "approved", "rejected", "expired", "cancelled"}
+            or record["status"] not in {"awaiting_user_approval", "approved", "rejected", "expired", "cancelled", "executing", "succeeded", "failed", "outcome_unknown"}
             or not cls.verify_digest(record["envelope"], record["operation_digest"])):
             raise WorkspaceOperationError("workspace_operation_record_integrity_invalid")
         envelope = record["envelope"]
@@ -303,6 +433,19 @@ class WorkspaceOperationStore:
         for key in ("idempotency_key", "created_at", "expires_at"):
             if type(record[key]) is not str or not record[key].strip():
                 raise WorkspaceOperationError("workspace_operation_record_metadata_invalid")
+        for key in ("execution_claimed_at", "execution_finished_at"):
+            if record[key] is not None and (type(record[key]) is not str or not record[key].strip()):
+                raise WorkspaceOperationError("workspace_operation_execution_metadata_invalid")
+        result_code = record["execution_result_code"]
+        if result_code is not None and result_code not in {
+            "workspace_action_succeeded", "workspace_action_rejected",
+            "workspace_action_failed_before_effect", "workspace_action_outcome_unknown",
+        }:
+            raise WorkspaceOperationError("workspace_operation_execution_result_invalid")
+        if record["status"] in {"executing", "succeeded", "failed", "outcome_unknown"} and record["execution_claimed_at"] is None:
+            raise WorkspaceOperationError("workspace_operation_execution_claim_missing")
+        if record["status"] in {"succeeded", "failed", "outcome_unknown"} and record["execution_finished_at"] is None:
+            raise WorkspaceOperationError("workspace_operation_execution_finish_missing")
 
     @staticmethod
     def _public(record: dict[str, Any]) -> dict[str, Any]:
