@@ -136,13 +136,14 @@ final class OfflineRuntimeXPCClient {
     guard payload.schema_version == 1 else {
       throw OfflineRuntimeXPCClientError.unsupportedSchema
     }
-    // Execution cannot be advertised without a separately provisioned worker.
-    guard payload.worker_ready || !payload.execution_enabled else {
+    // A worker cannot be ready or execute without the dedicated staging root.
+    guard payload.staging_available || (!payload.worker_ready && !payload.execution_enabled),
+          payload.worker_ready || !payload.execution_enabled
+    else {
       throw OfflineRuntimeXPCClientError.invalidResponse
     }
     return OfflineRuntimeServiceCapabilities(
       schemaVersion: payload.schema_version,
-      stagingAvailable: payload.staging_available,
       stagingAvailable: payload.staging_available,
       workerReady: payload.worker_ready,
       executionEnabled: payload.execution_enabled,
