@@ -1,3 +1,10 @@
+## 2026-12-02 — CPython install-only archive directory-entry compatibility fix (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The developer's Xcode build completed PyInstaller packaging and produced the pinned CPython 3.14.10 ARM64 archive. Direct inspection with `tar -tzf` showed the interpreter, shared library and standard-library payload files (including `LICENSE.txt` and `__future__.py`), but no explicit `python/lib/python3.14/` directory member. The packaging validator incorrectly required that directory metadata entry. It now validates the required regular-file payload and retains the post-extraction directory/license checks. This does not relax path, symlink, member-type, size or digest validation.
+
+Source commit: `86d351c05d04c5d88d9962f8d4fdb5e0c31c292e`.
+Local archive extraction, Xcode rebuild, signed-bundle inspection and XPC validation remain pending. Batch 3 remains PARTIAL/BLOCKED; Worker execution and Registry activation remain disabled.
+
 ## 2026-12-02 — ADR-080 CU-F Request-scoped mutation checkpoints (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Wired trusted ActionMutationContext from the validated Workspace Operation execution lease and Session deadline into the five allowed filesystem Actions. ActionExecutor dispatches them through ProcessManager.run_with_request_mutation_guard. FileSystemManager now checks the active deadline before each filesystem mutation boundary (parent mkdir, temp file create/write, publication link, delete unlink, mkdir and rename). The guard serializes the complete bounded Action callback with ProcessManager cancellation latching; a prior cancellation prevents callback entry and cancellation cannot be acknowledged by ProcessManager during the callback. If a deadline expires mid-operation, later filesystem side effects are rejected. Ambiguous outcomes after Action dispatch remain UNKNOWN and non-replayable.
