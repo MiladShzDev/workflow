@@ -7,6 +7,8 @@ protocol OfflineRuntimeXPCProtocol {
   func getCapabilities(reply: @escaping (Data?) -> Void)
   func prepareStage(requestData: Data, reply: @escaping (Data?) -> Void)
   func discardStage(requestData: Data, reply: @escaping (Data?) -> Void)
+  func writeWheelChunk(requestData: Data, filename: String, offset: UInt64, chunk: Data, isFinalChunk: Bool, reply: @escaping (Data?) -> Void)
+  func verifyStage(requestData: Data, reply: @escaping (Data?) -> Void)
 }
 
 private enum OfflineRuntimeStagingContainer {
@@ -279,6 +281,50 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
       reply(nil)
     }
   }
+
+
+  func writeWheelChunk(
+    requestData: Data,
+    filename: String,
+    offset: UInt64,
+    chunk: Data,
+    isFinalChunk: Bool,
+    reply: @escaping (Data?) -> Void
+  ) {
+    guard requestData.count <= OfflineRuntimeWorkerProtocol.maximumRequestBytes,
+          chunk.count <= OfflineRuntimeWorkerProtocol.maximumChunkBytes,
+          let stagingContainer = OfflineRuntimeStagingContainer.containerURL() else {
+      reply(nil)
+      return
+    }
+    do {
+      let response = try OfflineRuntimeStageStore(
+        containerURL: stagingContainer
+      ).writeWheelChunk(
+        requestData: requestData,
+        filename: filename,
+        offset: offset,
+        chunk: chunk,
+        isFinalChunk: isFinalChunk
+      )
+      reply(response)
+    } catch {
+      reply(nil)
+    }
+  }
+
+  func verifyStage(requestData: Data, reply: @escaping (Data?) -> Void) {
+    guard requestData.count <= OfflineRuntimeWorkerProtocol.maximumRequestBytes,
+          let stagingContainer = OfflineRuntimeStagingContainer.containerURL(),
+          workerIsReady(stagingContainer: stagingContainer) else {
+      reply(nil)
+      return
+    }
+    reply(OfflineRuntimeStageStore(
+      containerURL: stagingContainer
+    ).verifyComplete(requestData: requestData))
+  }
+
 }
 
 private final class OfflineRuntimeServiceListener: NSObject, NSXPCListenerDelegate {
