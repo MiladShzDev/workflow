@@ -1,3 +1,14 @@
+## 2026-12-02 — Inherited worker executable scaffold (NOT AN EXECUTION CAPABILITY)
+
+The Xcode project now builds a separate `OfflineRuntimeWorker` command-line executable as a dependency of `OfflineRuntimeService` and embeds it in the XPC service Executables directory with code-sign-on-copy. Its dedicated entitlement file declares App Sandbox and `com.apple.security.inherit` only.
+
+The worker accepts exactly `--protocol-version` and returns a fixed bounded protocol-v1 identity response with `execution_enabled:false`; all other argument shapes fail with exit status 64. It does not invoke CPython, pip, a shell, or package code. The service does not yet launch or verify the worker. Therefore the service capability contract remains `worker_ready=false`, `execution_enabled=false`; no install command or staging write is authorized by this source slice.
+
+Worker signature/effective-entitlement verification, fixed-path launch, bounded XPC command schema, timeout/cancellation/resource controls, App Group staging transfer, Backend adapter and macOS integration validation remain required. The existing managed Runtime installer, consent, inactive Registry publication and recovery remain the sole lifecycle authority.
+
+
+---
+
 ## 2026-12-02 — Native XPC service foundation (EXECUTION NOT ENABLED)
 
 The macOS Runner project now defines and embeds `OfflineRuntimeService.xpc` as a dedicated XPC service target. The service has App Sandbox plus the dedicated `group.dev.miladshz.myagent.offline-runtime` App Group entitlement; it has no network-client/server, user-selected-file or automation entitlement. Runner Debug/Profile/Release declare the same App Group. Runner and service use reciprocal Apple-rooted code-signing requirements bound to their exact bundle identifiers and the same ten-character Team ID; absent/invalid Team ID rejects the handshake (ad-hoc builds remain unavailable).
