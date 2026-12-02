@@ -93,6 +93,7 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
     ]
     host_executable_paths: list[Path] = []
     host_executable_files: list[Path] = []
+    host_executable_read_files: list[Path] = []
     host_executable_metadata_paths: set[Path] = set()
     # Seatbelt must permit directory metadata traversal to the private stage;
     # this grants no reads of directory contents and no writes outside stage.
@@ -118,6 +119,26 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
                 "diffusers_offline_isolation_python_path_unavailable"
             ) from exc
 
+        # venv copies sys._base_executable, which may be a Homebrew opt
+        # symlink distinct from sys.executable. Allow only that exact file
+        # and its resolved target, not the surrounding Homebrew tree.
+        base_executable_value = getattr(sys, "_base_executable", None)
+        if isinstance(base_executable_value, str) and base_executable_value:
+            base_executable = Path(os.path.abspath(base_executable_value))
+            try:
+                resolved_base_executable = base_executable.resolve(strict=True)
+            except (OSError, RuntimeError) as exc:
+                raise DiffusersOfflineIsolationError(
+                    "diffusers_offline_isolation_python_path_unavailable"
+                ) from exc
+            for exact_file in (base_executable, resolved_base_executable):
+                if exact_file not in host_executable_files:
+                    host_executable_files.append(exact_file)
+                if exact_file not in host_executable_read_files:
+                    host_executable_read_files.append(exact_file)
+            host_executable_metadata_paths.update(base_executable.parents)
+            host_executable_metadata_paths.update(resolved_base_executable.parents)
+
         for candidate in (Path(sys.prefix), Path(sys.base_prefix), *host_executable_paths):
             try:
                 resolved = candidate.resolve(strict=True)
@@ -130,6 +151,10 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
             if resolved not in read_roots:
                 read_roots.append(resolved)
     read_rules = ['(literal "/dev/null")']
+    read_rules.extend(
+        '(literal "' + str(path).replace("\\\\", "\\\\\\\\").replace('"', '\\"') + '")'
+        for path in host_executable_read_files
+    )
     for root in read_roots:
         escaped_root = str(root).replace("\\", "\\\\").replace('"', '\\"')
         read_rules.append(f'(subpath "{escaped_root}")')
