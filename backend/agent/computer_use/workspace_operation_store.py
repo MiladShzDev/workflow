@@ -187,6 +187,55 @@ class WorkspaceOperationStore:
         return envelope, cls._digest(envelope)
 
     @classmethod
+    def build_test_envelope(
+        cls, *, target: str, target_sha256: str, deadline_seconds: int,
+        request_id: str, session_id: str, conversation_id: str,
+        provider_id: str, model_id: str, workspace_id: str,
+        policy_fingerprint: str,
+    ) -> tuple[dict[str, Any], str]:
+        """Build a separately approved, fixed-profile Python test Operation."""
+        identities = {
+            "request_id": request_id, "session_id": session_id,
+            "conversation_id": conversation_id, "provider_id": provider_id,
+            "model_id": model_id, "workspace_id": workspace_id,
+        }
+        if any(type(value) is not str or not value.strip() or len(value) > 256
+               for value in identities.values()):
+            raise WorkspaceOperationError("workspace_test_identity_invalid")
+        if not cls._ID.fullmatch(workspace_id):
+            raise WorkspaceOperationError("workspace_test_workspace_id_invalid")
+        if type(policy_fingerprint) is not str or not cls._SHA256.fullmatch(policy_fingerprint):
+            raise WorkspaceOperationError("workspace_test_policy_fingerprint_invalid")
+        target = cls._path(target)
+        name = target.rsplit("/", 1)[-1]
+        if not (name.startswith("test_") or name.endswith("_test.py")) or not name.endswith(".py"):
+            raise WorkspaceOperationError("workspace_test_target_not_allowed")
+        if type(target_sha256) is not str or not cls._SHA256.fullmatch(target_sha256):
+            raise WorkspaceOperationError("workspace_test_target_digest_invalid")
+        if type(deadline_seconds) is not int or not 1 <= deadline_seconds <= 300:
+            raise WorkspaceOperationError("workspace_test_deadline_invalid")
+        envelope = {
+            "schema_version": cls.SCHEMA_VERSION,
+            "operation_id": uuid.uuid4().hex,
+            **identities,
+            "policy_version": cls.POLICY_VERSION,
+            "policy_fingerprint": policy_fingerprint,
+            "operation_kind": "workspace_tests",
+            "intent": f"Run the approved Python pytest target {target}",
+            "actions": [],
+            "allowed_paths": [target],
+            "test_plan": {
+                "profile": "python_pytest",
+                "target": target,
+                "target_sha256": target_sha256,
+            },
+            "deadline_seconds": deadline_seconds,
+        }
+        if len(cls._canonical(envelope)) > cls.MAX_ENVELOPE_BYTES:
+            raise WorkspaceOperationError("workspace_test_operation_too_large")
+        return envelope, cls._digest(envelope)
+
+    @classmethod
     def _digest(cls, envelope: Mapping[str, Any]) -> str:
         return hashlib.sha256(cls._canonical({
             "schema_version": cls.SCHEMA_VERSION,
@@ -350,15 +399,24 @@ class WorkspaceOperationStore:
                 self._write(record)
                 raise WorkspaceOperationError("workspace_operation_expired")
             claimed_at = datetime.now(timezone.utc)
-            lease_seconds = min(
-                envelope["deadline_seconds"], self.MAX_EXECUTION_LEASE_SECONDS,
+            try:
+                operation_expiry = datetime.fromisoformat(record["expires_at"])
+                if operation_expiry.tzinfo is None or operation_expiry.utcoffset() is None:
+                    raise ValueError("naive operation expiry")
+            except (TypeError, ValueError) as exc:
+                raise WorkspaceOperationError("workspace_operation_expiry_invalid") from exc
+            lease_deadline = min(
+                claimed_at + timedelta(seconds=min(
+                    envelope["deadline_seconds"], self.MAX_EXECUTION_LEASE_SECONDS,
+                )),
+                operation_expiry.astimezone(timezone.utc),
             )
+            if lease_deadline <= claimed_at:
+                raise WorkspaceOperationError("workspace_operation_execution_deadline_elapsed")
             record["status"] = "executing"
             record["execution_claimed_at"] = claimed_at.isoformat()
             record["execution_lease_id"] = secrets.token_hex(32)
-            record["execution_lease_expires_at"] = (
-                claimed_at + timedelta(seconds=lease_seconds)
-            ).isoformat()
+            record["execution_lease_expires_at"] = lease_deadline.isoformat()
             self._write(record)
             # The lease token is returned only to the trusted execution caller;
             # ordinary get/list projections must never disclose it to Desktop/API.
@@ -371,7 +429,8 @@ class WorkspaceOperationStore:
         """Persist a known terminal result; never retries an executing Operation."""
         allowed_codes = {
             "workspace_action_succeeded", "workspace_action_rejected",
-            "workspace_action_failed_before_effect",
+            "workspace_action_failed_before_effect", "workspace_tests_succeeded",
+            "workspace_tests_failed", "workspace_tests_failed_before_start",
         }
         if (
             type(operation_id) is not str or not self._ID.fullmatch(operation_id)
@@ -395,7 +454,9 @@ class WorkspaceOperationStore:
             if self._lease_expired(record):
                 raise WorkspaceOperationError("workspace_operation_execution_lease_expired")
             record["status"] = (
-                "succeeded" if result_code == "workspace_action_succeeded" else "failed"
+                "succeeded" if result_code in {
+                    "workspace_action_succeeded", "workspace_tests_succeeded",
+                } else "failed"
             )
             record["execution_result_code"] = result_code
             record["execution_finished_at"] = datetime.now(timezone.utc).isoformat()
@@ -406,6 +467,7 @@ class WorkspaceOperationStore:
 
     def mark_execution_outcome_unknown(
         self, operation_id: str, *, expected_digest: str, execution_lease_id: str,
+        result_code: str = "workspace_action_outcome_unknown",
     ) -> dict[str, Any]:
         """Fence an ambiguous side effect permanently; it is never replayed."""
         if (
@@ -413,6 +475,10 @@ class WorkspaceOperationStore:
             or type(expected_digest) is not str or not self._SHA256.fullmatch(expected_digest)
             or type(execution_lease_id) is not str
             or not self._SHA256.fullmatch(execution_lease_id)
+            or type(result_code) is not str
+            or result_code not in {
+                "workspace_action_outcome_unknown", "workspace_tests_outcome_unknown",
+            }
         ):
             raise WorkspaceOperationError("workspace_operation_unknown_identity_invalid")
         with self._exclusive_lock():
@@ -429,7 +495,7 @@ class WorkspaceOperationStore:
             if self._lease_expired(record):
                 raise WorkspaceOperationError("workspace_operation_execution_lease_expired")
             record["status"] = "outcome_unknown"
-            record["execution_result_code"] = "workspace_action_outcome_unknown"
+            record["execution_result_code"] = result_code
             record["execution_finished_at"] = datetime.now(timezone.utc).isoformat()
             record["execution_lease_id"] = None
             record["execution_lease_expires_at"] = None
@@ -445,7 +511,11 @@ class WorkspaceOperationStore:
                 if record["status"] != "executing" or not self._lease_expired(record):
                     continue
                 record["status"] = "outcome_unknown"
-                record["execution_result_code"] = "workspace_action_outcome_unknown"
+                record["execution_result_code"] = (
+                    "workspace_tests_outcome_unknown"
+                    if record["envelope"].get("operation_kind") == "workspace_tests"
+                    else "workspace_action_outcome_unknown"
+                )
                 record["execution_finished_at"] = datetime.now(timezone.utc).isoformat()
                 record["execution_lease_id"] = None
                 record["execution_lease_expires_at"] = None
@@ -597,6 +667,8 @@ class WorkspaceOperationStore:
         if result_code is not None and (type(result_code) is not str or result_code not in {
             "workspace_action_succeeded", "workspace_action_rejected",
             "workspace_action_failed_before_effect", "workspace_action_outcome_unknown",
+            "workspace_tests_succeeded", "workspace_tests_failed",
+            "workspace_tests_failed_before_start", "workspace_tests_outcome_unknown",
         }):
             raise WorkspaceOperationError("workspace_operation_execution_result_invalid")
         status = record["status"]
@@ -621,11 +693,16 @@ class WorkspaceOperationStore:
         ):
             raise WorkspaceOperationError("workspace_operation_unclaimed_state_invalid")
         if (
-            (status == "succeeded" and result_code != "workspace_action_succeeded")
+            (status == "succeeded" and result_code not in {
+                "workspace_action_succeeded", "workspace_tests_succeeded",
+            })
             or (status == "failed" and result_code not in {
                 "workspace_action_rejected", "workspace_action_failed_before_effect",
+                "workspace_tests_failed", "workspace_tests_failed_before_start",
             })
-            or (status == "outcome_unknown" and result_code != "workspace_action_outcome_unknown")
+            or (status == "outcome_unknown" and result_code not in {
+                "workspace_action_outcome_unknown", "workspace_tests_outcome_unknown",
+            })
         ):
             raise WorkspaceOperationError("workspace_operation_terminal_state_invalid")
 
