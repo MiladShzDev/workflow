@@ -284,7 +284,9 @@ def _cancel_unconsumed_computer_use_proposals(request_id: str, request_state: di
     )
     try:
         # Stop any request-owned helper process before releasing its evidence.
-        container.process_manager.cancel(request_id)
+        # Latch cancellation even when no child is currently registered so
+        # a concurrent Workspace test cannot spawn after Request cancellation.
+        container.process_manager.cancel_request(request_id)
         cancelled = approval_store.cancel_unconsumed_for_request(request_id)
         cancelled += approval_store.cancel_unconsumed_operations_for_request(request_id)
         cancelled += workspace_operation_store.cancel_unconsumed_for_request(request_id)
