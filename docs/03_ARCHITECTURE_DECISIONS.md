@@ -6457,4 +6457,11 @@ Regression commit: `e5164c8470d681207573a4f331b2c4d5a6edf7ec`.
 
 **Consequences:** CU-F may reuse the existing ActionProtocol, ActionValidator, ActionExecutor, WorkspaceManager and ProcessManager, but MUST NOT create a parallel filesystem/process execution path. Tool schemas alone do not enable dispatch. The trusted consumer must verify the exact durable approval and Operation binding before dispatch.
 
-**Status:** Product Owner decision confirmed in conversation; source implementation and validation remain pending. This amendment defines CU-F authority and does not claim that CU-F is implemented.
+**Status:** Product Owner decision confirmed. Partial source implementation now exists for bounded read-only Workspace inspection/reading and the separate immutable Workspace proposal/approval boundary. Workspace Action execution, test/process execution, full recovery and validation remain pending; CU-F is not complete.
+
+
+## ADR-080 CU-F implementation progress — independent Workspace proposal approval (2026-12-02)
+
+The source now implements the side-effect-free `propose_workspace_changes` Tool, a separate durable Workspace Operation namespace, ActionProtocol canonicalization and Workspace-relative path derivation, exact-digest authenticated Desktop approval/rejection endpoints, and terminal Request cancellation of pending/approved proposals. The Workspace Operation record is distinct from the Computer Use UI Operation record, so one approval cannot authorize the other.
+
+This is only the proposal/approval source slice. No Workspace mutation or test process is dispatched yet; `execute_workspace_action` and `run_workspace_tests` remain unavailable until trusted at-most-once admission, ActionValidator/ActionExecutor and ProcessManager paths plus unknown-outcome recovery are implemented. Tests and static validation NOT RUN by explicit instruction.
