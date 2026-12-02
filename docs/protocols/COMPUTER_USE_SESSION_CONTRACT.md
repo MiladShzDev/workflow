@@ -1105,6 +1105,16 @@ Eventها append-only هستند. Event تکراری با identity یکسان id
 
 خطای transient فقط وقتی retryable است که Backend با شواهد قطعی بداند هیچ side effect رخ نداده است.
 
+## 15.1 CU-F Workspace mutation approval boundary
+
+- هر Workspace mutation باید پیش از هر اثر جانبی، در قالب یک Operation immutable و محدود ثبت و با تأیید صریح جداگانه کاربر مجاز شود. درخواست Task، Tool Call، diff پیشنهادی یا تأیید Computer Use UI این مجوز را ایجاد نمی‌کند.
+- `inspect_workspace` و `read_workspace_file` فقط read-only هستند و همچنان به Request/Session identity، Workspace binding، path containment، output bounds، cancellation و deadline fence نیاز دارند.
+- `propose_workspace_changes` فقط پیشنهاد تولید می‌کند و هیچ فایل یا processی را تغییر نمی‌دهد.
+- Operation باید به Request، Session، Conversation، Provider/Model، Workspace identity، ActionProtocol payload canonical، مسیرها/effects مجاز، policy fingerprint، deadline و digest محتوای دقیق bind شود.
+- تنها همان Operation digest که کاربر صریحاً تأیید کرده می‌تواند از مسیر Local Agent → ActionProtocol → ActionValidator → ActionExecutor عبور کند. تغییر path، content، Action، effect یا Workspace نیازمند Operation و تأیید جدید است.
+- `run_workspace_tests` اجرای process محسوب می‌شود، نه مشاهده؛ فقط از طریق ProcessManager و یک Operation جداگانه با تأیید صریح و محدودیت executable/arguments/cwd/timeout مجاز است.
+- Computer Use UI Operation و Workspace Action دو مرز مستقل‌اند و تأیید یکی جایگزین دیگری نیست. هیچ مسیر مستقیم Provider به filesystem، shell یا process مجاز نیست.
+
 ## 16. Implementation Batches
 
 1. **CU-A — Session Domain:** مدل، state machine، durable store، identity و event ledger.
