@@ -67,9 +67,9 @@ The Runner client applies the reciprocal requirement to the service identifier `
 
 The implementation uses the public `NSXPCListener.setConnectionCodeSigningRequirement(_:)` and `NSXPCConnection.setCodeSigningRequirement(_:)` APIs. See [Apple NSXPCListener signing requirements](https://developer.apple.com/documentation/foundation/nsxpclistener/setconnectioncodesigningrequirement(_:)) and [Apple NSXPCConnection signing requirements](https://developer.apple.com/documentation/foundation/nsxpcconnection/setcodesigningrequirement(_:)).
 
-### Capability response v1
+### XPC methods and capability response v1
 
-The only exported method is `getCapabilities`, returning a bounded JSON `Data` payload:
+The service exports three bounded methods: `getCapabilities`, `prepareStage(requestData:)`, and `discardStage(requestData:)`. `getCapabilities` returns a bounded JSON `Data` payload. `prepareStage` accepts only a validated `install_wheels` request and requires Worker readiness before creating a private owned stage. `discardStage` requires an exact owner-marker match and can clean a stage even if Worker readiness is unavailable.
 
 - `schema_version`: exactly `1`;
 - `service`: `managed-offline-runtime`;
@@ -84,7 +84,7 @@ The Runner decoder uses typed JSON decoding and rejects payloads larger than 4 K
 
 The remaining native slice must add:
 1. register/provision the dedicated App Group `group.dev.miladshz.myagent.offline-runtime` for the signing Team;
-2. implement App Group stage ownership, exact wheel staging and validated output transfer back to the existing managed Runtime staging directory;
+2. transfer the exact verified wheel inventory into the owned App Group stage and transfer the validated Runtime output back to the existing managed Runtime staging directory;
 3. connect the already-defined bounded request/response schema to fixed CPython/pip commands and implement cancellation/resource lifecycle for install work;
 4. add the bundled signed XPC client/Backend adapter and preserve fail-closed error/progress mapping;
 5. validate actual inherited sandbox enforcement, network denial, filesystem confinement, Xcode signing, live XPC and wheelhouse installation on supported macOS.
