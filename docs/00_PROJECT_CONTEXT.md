@@ -115,11 +115,11 @@ The packaged Backend uses PyInstaller `--onedir`; its frozen `sys.executable` is
 
 See ADR-130 in `docs/03_ARCHITECTURE_DECISIONS.md`, the Runtime Package Installation Contract, the Diffusers offline-install roadmap and Validation Log.
 
-## 2026-12-02 — Diffusers macOS offline isolation redesign (ADR-129; IMPLEMENTATION PENDING)
+## 2026-12-02 — Diffusers macOS offline isolation redesign (ADR-129; SOURCE PARTIAL / EXECUTION BLOCKED)
 
-macOS 27.2.1 developer diagnostics show narrow Seatbelt filesystem read rules abort, while root-wide diagnostic read policies succeed but are too permissive for production. The current sandbox remains fail-closed; no broad-read or unsandboxed fallback was added.
+macOS 27.2.1 developer diagnostics show narrow Seatbelt filesystem read rules abort, while root-wide diagnostic read policies succeed but are too permissive for production. The Seatbelt path remains fail-closed; no broad-read or unsandboxed fallback was added.
 
-The selected next design is a dedicated no-network App Sandbox XPC service, a dedicated App Group containing only offline-install staging, and a signed worker that inherits the service sandbox. The service must expose a bounded command protocol and verify worker identity/effective entitlements. This native helper, Backend integration, signing and local integration validation are pending. Diffusers offline installation remains BLOCKED. See ADR-129, the Runtime Package Installation Contract, the Diffusers offline-install roadmap and Validation Log.
+A dedicated no-network App Sandbox XPC service, App Group entitlement and signed sandbox-inheriting Worker target are now present. The service statically verifies the fixed Worker executable and launches a bounded runtime entitlement probe; the bounded Worker request schema and regression source are also implemented. The service still exposes only capability discovery: no App Group stage ownership/transfer, install-command dispatch, CPython execution or Backend adapter exists. `execution_enabled=false` remains mandatory. macOS signing, effective sandbox enforcement, network denial, filesystem confinement and local Xcode/XCTest validation remain pending. Diffusers offline installation remains BLOCKED. See ADR-129, the Runtime Package Installation Contract, the Diffusers offline-install roadmap and Validation Log.
 
 ## 2026-12-02 — Project/Conversation context deletion lifecycle fix (SOURCE + REGRESSION; VALIDATION PENDING)
 
