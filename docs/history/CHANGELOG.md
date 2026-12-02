@@ -1,3 +1,15 @@
+## 2026-12-02 — Batch 3 bounded macOS Worker protocol v1 source
+
+- Added typed Worker request/response models with a closed command enum and strict bounded request validation.
+- Enforced exact request keys, opaque request/stage identifiers, timeout bounds, sorted unique wheel inventory, safe basename-only wheel names and stable path-free error codes.
+- Added RunnerTests regression source for accepted and rejected request/response shapes.
+- Linux Swift syntax/type-check and a compiled protocol harness passed; XCTest and macOS/Xcode validation were not run.
+- Worker remains identity-probe-only; XPC dispatch, signature/effective-entitlement verification, stage transfer and Backend integration remain pending. Execution and Registry activation remain disabled.
+
+Commits: `988b307014c3bf94ab3f53a2e1f88e9ef74e1364`, `9753062e0859f6bf80a692853358721a3782e8a6`.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-F Workspace Operation lock recursion correction
 
 - Fixed `_exclusive_lock` to acquire the existing per-instance thread `RLock` before taking the persistent OS-level lock; removed accidental recursive context-manager entry.
