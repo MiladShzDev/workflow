@@ -13,8 +13,8 @@ Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS i
 
 The ChatGPT WebView bridge now records a bounded numeric UTF-16 code-unit window (maximum 12 values) for the expected and captured prompt beginning at the first differing index. Prompt text and request-body content are not logged. The outbound acceptance gate still requires exact full-string equality; no relaxation or provider success is claimed.
 
-Implementation: `desktop/lib/services/webview_bridge_service.dart` — `c22d1396112b5e33396c9ec239d0037ba7a5a014`.
-Regression: `desktop/test/services/webview_bridge_service_test.dart` — `69f79e0e46c1893eb9c014e83597f13805d6a3ab`.
+Implementation: `desktop/lib/services/webview_bridge_service.dart` — `eed05fc7a9927c7b1122dd6b2b82d751364b5fa1`.
+Regression: `desktop/test/services/webview_bridge_service_test.dart` — `c7ea13fcdb87ac3ab73e2b2ea640e9ec58aae8a9`.
 Local validation pending. CPC-001 Batch 5 remains ACTIVE.
 
 ---
