@@ -1,3 +1,13 @@
+## 2026-12-02 — CU-F bounded Workspace writes and atomic platform rename
+
+- Added a 1 MiB UTF-8 publication ceiling and limited each file-write syscall to 65,536 bytes, with Request mutation deadline checkpoints between calls and before file/directory fsync.
+- Replaced racy check-then-rename fallback with Linux renameat2(RENAME_NOREPLACE) and macOS renameatx_np(RENAME_EXCL); unsupported environments fail closed.
+- Added regression coverage for payload limits, bounded writes, native exclusive flags and unsupported-platform behavior.
+- Source commit: e5d2b7e38b95e6cf171009281997a0c06b07b069; test commits: 9dc22b49e80882aca0b69058600ad84aedc6f7a5, 2cb2884c2d88e43358f01a4a1af069a7fe672b79.
+- Local validation remains pending. In-flight syscalls/fsync are not forcibly interrupted; production Workspace mutation remains disabled.
+
+---
+
 ## 2026-12-02 — macOS XPC service product reference correction
 
 - Changed Runner's `OfflineRuntimeService.xpc` product reference from `wrapper.xpc` to `wrapper.xpc-service`, matching the XPC-service target product type and the Xcode-normalized local project.
