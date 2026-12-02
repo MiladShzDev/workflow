@@ -1,3 +1,10 @@
+## 2026-12-02 — Advance CPython runtime pin to immutable release 20261124
+
+- Superseded the earlier `20261026` candidate with the newer immutable Python Build Standalone release `20261124`.
+- Pinned the GitHub-verified release commit and full CPython 3.14.10 ARM64 PGO+LTO asset ID `788331076`, size `63,956,835` bytes and publisher-declared SHA-256 `78d8599bafd4d505618dfe170f86d2acf4e0f3619de6280e9112ca0d7f705733`.
+- Full archive remains required for `PYTHON.json` and license metadata; install-only is not used as the acquisition artifact.
+- No archive download, local digest, license/SBOM review, packaging or runtime validation has occurred. Diffusers installation remains BLOCKED.
+
 ## 2026-12-02 — ADR-080 CU-E feedback event domain validation
 
 - Tightened the shared live/startup durable feedback selector to accept only `succeeded`/`failed` Operation outcomes and `approved`/`rejected` Approval decisions.
