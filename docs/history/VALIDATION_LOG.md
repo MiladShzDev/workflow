@@ -2054,3 +2054,23 @@ flutter test test/services/webview_bridge_service_test.dart
 **Evidence boundary:** This is developer-supplied local test output; the assistant did not execute the command. It validates the focused Flutter WebView bridge test suite, including the bounded numeric UTF-16 code-unit mismatch-diagnostic formatter coverage. It does NOT establish that the live ChatGPT `outbound_prompt_mismatch` is fixed. A repeated live macOS ChatGPT smoke and inspection of the new `expected_code_units` / `actual_code_units` metadata are still required.
 
 **Status:** Focused WebView bridge Flutter regression PASS (47 tests). CPC-001 Batch 5 remains ACTIVE; no root-cause resolution or closure is claimed.
+
+## 2026-12-02 — Project/Conversation context deletion lifecycle Ruff revalidation (PASS; developer-local)
+
+**Scope:** Targeted Ruff validation after the follow-up fixes to `agent/context/project_context.py` and `api/project.py`.
+
+**Developer-reported command (run from `backend/`):**
+```bash
+.venv/bin/ruff check \
+  agent/context/project_context.py \
+  agent/execution/execution_engine.py \
+  api/project.py \
+  tests/test_execution_engine_context.py \
+  tests/test_conversation_store.py
+```
+
+**Observed result:** `All checks passed!` — zero Ruff findings across all five files. This rerun supersedes the earlier I001 import-order finding reported for `api/project.py`.
+
+**Evidence boundary:** Developer-supplied local terminal output; the assistant did not execute Ruff. This confirms lint only. The previously reported 15 unittest and 2 pytest passes were run before the Ruff follow-up source commits and have not yet been rerun against the latest `main` revision.
+
+**Status:** Targeted Ruff PASS. Behavioral regression revalidation after the latest source changes remains pending. No legacy `default` project history was purged, and the separate ChatGPT `outbound_prompt_mismatch` issue is not addressed by this validation.
