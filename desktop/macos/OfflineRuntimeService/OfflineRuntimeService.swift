@@ -6,6 +6,7 @@ import Security
 protocol OfflineRuntimeXPCProtocol {
   func getCapabilities(reply: @escaping (Data?) -> Void)
   func prepareStage(requestData: Data, reply: @escaping (Data?) -> Void)
+  func discardStage(requestData: Data, reply: @escaping (Data?) -> Void)
 }
 
 private enum OfflineRuntimeStagingContainer {
@@ -254,6 +255,23 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
       let response = try OfflineRuntimeStageStore(
         containerURL: stagingContainer
       ).prepare(requestData: requestData)
+      reply(response)
+    } catch {
+      reply(nil)
+    }
+  }
+
+
+  func discardStage(requestData: Data, reply: @escaping (Data?) -> Void) {
+    guard requestData.count <= OfflineRuntimeWorkerProtocol.maximumRequestBytes,
+          let stagingContainer = OfflineRuntimeStagingContainer.containerURL() else {
+      reply(nil)
+      return
+    }
+    do {
+      let response = try OfflineRuntimeStageStore(
+        containerURL: stagingContainer
+      ).discard(requestData: requestData)
       reply(response)
     } catch {
       reply(nil)
