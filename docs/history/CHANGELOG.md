@@ -1,3 +1,15 @@
+## 2026-12-01 — ADR-080 CU-E terminal Operation evidence proof fence
+
+- Terminal Session reconciliation now validates the canonical digest-bound Operation feedback proof before replay return or lifecycle transition.
+- Validation covers terminal success/failure attestation, verification digest, success conditions, and the complete verified Action outcome/evidence ledger.
+- Empty or forged terminal attestation dictionaries fail closed without Session mutation.
+- Added regression source for malformed success and failure attestations.
+- Validation intentionally NOT RUN; CU-E remains PARTIAL.
+
+Commits: 1e8347b9fece0e7ff5ed4c2037fcbfc6c9e20cd0, bb09bd260e9491d6fe39907da44fa08cf53137fc.
+
+---
+
 ## 2026-12-01 — Seatbelt host-Python path traversal diagnosis
 
 - Added narrowly scoped file-read-metadata access for directory ancestors of the lexical and resolved host Python launcher. This addresses path traversal through a venv launcher/symlink without granting file contents or broad /Users reads.
