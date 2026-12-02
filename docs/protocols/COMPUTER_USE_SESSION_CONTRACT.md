@@ -1589,6 +1589,12 @@ Workspace Operation ledger transactions now take a persistent OS-level exclusive
 
 This strengthens ledger state serialization only. It does not provide Action execution, a worker lease, or safe startup recovery of a live `executing` claim. Startup recovery remains unwired and must not run indiscriminately while another process may still own an active execution.
 
+### CU-F cross-process lock acquisition correction (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The persistent OS-lock implementation now enters the per-instance `threading.RLock` directly before acquiring the lock-file descriptor and OS-level exclusive lock. It MUST NOT recursively invoke its own context manager. Regression source checks that a ledger transaction creates a regular, non-symlink lock file. This is source-level correction only; no local validation is claimed. The lock still does not establish a worker lease or make indiscriminate startup recovery safe. Action execution and ProcessManager dispatch remain disabled.
+
+Source: `backend/agent/computer_use/workspace_operation_store.py`; regression: `backend/tests/test_computer_use_workspace_operation_store.py`.
+
 ### CU-F clarification — closed Workspace Action parameter contracts (2026-12-02)
 
 The trusted `propose_workspace_changes` Tool schema MUST define `actions[].parameters` as a bounded closed object with explicit `properties`, an explicit `required` list and `additionalProperties=false`. The schema exposes only the union of fields needed by the five Workspace mutation Actions.
