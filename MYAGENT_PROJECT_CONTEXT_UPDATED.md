@@ -1,3 +1,10 @@
+## 2026-12-02 — Diffusers Seatbelt symlink regression test correction (SOURCE + TEST; INTEGRATION BLOCKED)
+
+Latest developer-local validation after pulling `8bc785873`: 2 failed, 11 passed, 1 warning. The macOS venv bootstrap still reports EPERM for `/opt/homebrew/opt/python@3.14/bin/python3.14`. A separate unit test incorrectly omitted the macOS `/var` symlink from expected path components; corrected to include it when present. This correction only fixes the test expectation and does not resolve the Seatbelt denial. Ruff passed; compileall and git diff check emitted no diagnostics. Revalidation pending. Diffusers Batch 3 remains PARTIAL/BLOCKED; no install, Registry activation or MPS inference is claimed.
+
+Test correction: `backend/tests/test_diffusers_offline_sandbox.py`.
+Commit: `df24e649a717a08f0e84ecaeb1b1722b9d039502`.
+
 ## 2026-12-02 — ADR-080 CU-E terminal cleanup exact Request state/status fences (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Terminal cleanup retry now rejects Request mapping subclasses and non-built-in lifecycle status values before field-driven comparisons or terminal membership checks. Startup terminal reconciliation requires exact built-in live Request dictionaries and exact built-in snapshot/live status strings before comparison. Malformed candidates cannot trigger custom mapping accessors/equality or terminal callbacks; pending candidates remain pending and independent valid Requests continue.
