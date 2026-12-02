@@ -1,5 +1,12 @@
+import tempfile
 import unittest
+from pathlib import Path
 
+from agent.computer_use.session_store import ComputerUseSessionStore
+from agent.computer_use.workspace_operation_store import WorkspaceOperationStore
+from agent.core.request_state import RequestStateManager
+from agent.process_manager import ProcessManager
+from agent.workspace import WorkspaceManager
 from agent.computer_use.workspace_tool_handlers import (
     WorkspaceToolError,
     WorkspaceToolHandlers,
@@ -34,6 +41,27 @@ class WorkspaceToolPathContractTests(unittest.TestCase):
 
 
 class WorkspaceTestToolContractTests(unittest.TestCase):
+    def test_process_manager_is_required_before_test_tool_is_registered(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            workspace = WorkspaceManager()
+            workspace.set_workspace(root)
+            requests = RequestStateManager()
+            sessions = ComputerUseSessionStore(root / "sessions")
+            operations = WorkspaceOperationStore(root / "operations")
+            common = {
+                "workspace_manager": workspace,
+                "request_state_manager": requests,
+                "session_store": sessions,
+                "workspace_operation_store": operations,
+            }
+            read_only = WorkspaceToolHandlers(**common)
+            with_process_manager = WorkspaceToolHandlers(
+                **common, process_manager=ProcessManager(),
+            )
+        self.assertNotIn("run_workspace_tests", read_only.handlers)
+        self.assertIn("run_workspace_tests", with_process_manager.handlers)
+
     def test_only_canonical_python_test_files_are_accepted(self):
         self.assertEqual(
             WorkspaceToolHandlers._test_target_parts("tests/test_workspace.py"),
