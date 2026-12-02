@@ -12,6 +12,7 @@ from agent.inference.diffusers_offline_sandbox import (
     DiffusersOfflineIsolationError,
     DiffusersOfflineSandboxRunner,
     _profile,
+    _symlink_components,
 )
 
 
@@ -82,6 +83,11 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
                         f'(literal "{configured_base}")',
                         metadata_rules,
                     )
+                    for symlink_component in _symlink_components(configured_base):
+                        self.assertIn(
+                            f'(literal "{symlink_component}")',
+                            metadata_rules,
+                        )
             self.assertNotIn('(subpath "/opt/homebrew")', profile)
         for parent in self.stage.parents:
             self.assertIn(f'(literal "{parent}")', profile)
@@ -110,6 +116,14 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
         self.assertNotIn('(subpath "/")', profile)
         self.assertIn("(deny network*)", profile)
         self.assertIn(f'(allow file-write* (subpath "{self.stage}")', profile)
+
+    def test_symlink_components_returns_only_exact_symlink_vnodes(self):
+        target = self.stage / "python-target"
+        target.write_text("python")
+        alias = self.stage / "python-alias"
+        alias.symlink_to(target)
+        nested = alias / "bin" / "python"
+        self.assertEqual(_symlink_components(nested), (alias,))
 
     def test_preflight_rejects_non_private_stage(self):
         self.stage.chmod(0o755)
