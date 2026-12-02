@@ -1,3 +1,14 @@
+## 2026-12-02 — CU-F expanded regression PASS; targeted Ruff cleanup committed (REVALIDATION PENDING)
+
+Developer-local six-module unittest run after the two contract corrections: **71 tests, OK**. This supersedes the earlier 69/71 failure evidence for the corrected tree. Runtime Extension state-store and Managed Runtime release-composition messages appeared as logs; unittest reported no failures or errors.
+
+The subsequent targeted Ruff command over the Workspace Operation Store source and its two related test modules reported 24 findings: import ordering, typing.Mapping modernization, datetime.UTC modernization, one nested context-manager simplification and one unused local assignment. Corrected these directly on main without unsafe autofixes:
+- b05ed098837ed2f3bdd9a87881e6e60cabdc4124 — Store import grouping, collections.abc.Mapping, and consistent datetime.UTC use.
+- 991a993e4abcb19e671d765fe1e641ffb7542b20 — test import/UTC cleanup, combined context managers, and unused assignment removal.
+- 1d8e7c6aa5ba5f5ebe72d365f5f0d4256563873a — Provider Tool test import formatting.
+
+The 71/71 result is developer-reported local evidence on the tree before these Ruff-only cleanups. Ruff and tests have NOT been rerun after the latest commits; no post-cleanup PASS is claimed. Next step: pull main, rerun the six-module unittest command and the three-file Ruff command. Production Workspace Action execution remains gated.
+
 ## 2026-12-02 — CU-F expanded regression run and corrections
 
 The developer ran six focused unittest modules: 71 tests, 2 failures (69 passed). One failure showed Workspace Operation Store accepted `*_test.py` although the handler's canonical contract is `test_*.py`; Store validation was aligned. The second was a stale Registry expected-name tuple missing the registered `run_workspace_tests` tool; its test expectation was updated. Source commit: `7253767754927c4dd145f23c165d4a8eb6ff4664`; test commit: `9459e363c9c796a08bffb03e3d05b8f05a33a22e`. Post-fix local validation is pending; do not treat 69/71 as PASS. Production Workspace Action dispatch remains gated. See `docs/history/VALIDATION_LOG.md`.
