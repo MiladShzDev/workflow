@@ -1,3 +1,11 @@
+## 2026-12-02 — Managed CPython resolver test fixture syntax correction (SOURCE FIX; VALIDATION PENDING)
+
+Corrected a malformed test fixture in `backend/tests/test_diffusers_offline_runtime_installer.py`: literal escaped newline sequences inside the `asset` string expression were replaced with actual Python line breaks. Commit: `c9865b97723436e91213297ca84171035712e2de`.
+
+This is a regression-source correction only. Local compile/unittest/Ruff and target macOS Xcode/XPC validation were not run; Batch 3 remains PARTIAL/BLOCKED, Worker execution remains disabled, and Registry activation remains closed.
+
+---
+
 ## 2026-12-02 — macOS conditional signing-key correction reapplied (LOCAL VALIDATION PENDING)
 
 The current `main` project file was re-inspected after the developer's Debug build failed during Xcode project loading. Three `CODE_SIGN_IDENTITY[sdk=macosx*]` keys were still unquoted and have now been quoted in OpenStep syntax. No app bundle was produced; rerun Xcode scheme discovery before the Debug build. See `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md` and `docs/history/VALIDATION_LOG.md`.
