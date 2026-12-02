@@ -7,6 +7,7 @@ from agent.actions.models import ActionExecutionResult, ActionRequest, ActionRes
 from agent.actions.protocol import ActionProtocol
 from agent.context.context_tracker import ContextTracker
 from agent.context.project_context import ProjectContext
+from agent.project.project_manager import ProjectManager
 from agent.core.decision_aggregator import DecisionAggregator
 from agent.events.event_manager import event_manager
 from agent.execution.coding_task_decomposer import CodingTaskDecomposer
@@ -57,13 +58,13 @@ class ExecutionEngine:
         self.orchestrator = orchestrator
         self.process_manager = process_manager
         self.context = context
-        self.context_tracker = ContextTracker(context)
         self._project_contexts = {getattr(context, "project_id", "default"): context}
         self._project_contexts_lock = threading.RLock()
         self.workspace_visibility_verifier = workspace_visibility_verifier
 
     def _context_for_project(self, project_id: str):
         """Resolve durable execution history by owning Project, never by Provider."""
+        project_id = ProjectManager._validate_project_id(project_id)
         if not isinstance(self.context, ProjectContext):
             # Preserve lightweight injected test/integration contexts.
             return self.context
