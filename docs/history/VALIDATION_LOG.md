@@ -2314,3 +2314,16 @@ flutter test test/services/webview_bridge_service_test.dart
 **Commands:** None. No unit/integration/E2E tests, Ruff, formatter, compile/static checks or runtime Workspace operations were executed, per explicit instruction.
 
 **Result:** NOT RUN. No PASS is claimed. This is a partial CU-F implementation only; `propose_workspace_changes`, `execute_workspace_action` and `run_workspace_tests` remain unregistered.
+
+
+## 2026-12-02 — ADR-080 CU-F Workspace proposal/approval source slice (NOT RUN)
+
+**Scope:** Independent Workspace Operation proposal and approval only; no Action or process execution.
+
+**Changed source:** `backend/agent/computer_use/workspace_operation_store.py`, `backend/agent/computer_use/provider_tool_definitions.py`, `backend/agent/computer_use/workspace_tool_handlers.py`, `backend/core/agent_container.py`, `backend/api/computer_use_approvals.py`, `backend/api/task.py`.
+
+**Regression source:** `backend/tests/test_computer_use_workspace_operation_store.py`; updated `backend/tests/test_computer_use_provider_tool_definitions.py`.
+
+**Commands:** None. Unit/integration/E2E tests, Ruff, formatting, compile/static checks and runtime Workspace operations were not run, per explicit instruction.
+
+**Result:** NOT RUN. No PASS is claimed. `execute_workspace_action` and `run_workspace_tests` remain unregistered and unavailable.
