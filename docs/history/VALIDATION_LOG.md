@@ -2153,3 +2153,32 @@ flutter test test/services/webview_bridge_service_test.dart
 **Evidence boundary:** All command output was supplied by the developer; the assistant did not execute local tests. No full backend suite, Desktop E2E, live Provider request, or production runtime validation is implied.
 
 **Status:** Focused Project/Conversation context lifecycle validation PASS. Legacy `default` project history was not purged. The separate ChatGPT `outbound_prompt_mismatch` issue remains unresolved and is outside this batch.
+
+
+## 2026-12-02 — Conversation-owned context routing focused revalidation (TEST PASS; Ruff pending)
+
+**Scope:** `backend/agent/execution/request_worker.py`, `backend/agent/execution/execution_engine.py`, and the focused RequestWorker/ExecutionEngine context-scope regressions.
+
+**Developer-reported command (run from `backend/`):**
+```bash
+.venv/bin/python -m unittest \
+  tests.test_request_worker_context_scope \
+  tests.test_execution_engine_context -v
+```
+
+**Observed result:** **8 tests passed** (`Ran 8 tests ... OK`). This includes Conversation requests disabling ProjectContext persistence, unscoped requests retaining the default ProjectContext behavior, Conversation-scoped execution avoiding ProjectContext reads/writes while preserving execution, Project isolation/deletion fencing, and response-only Chat exclusion.
+
+**Developer-reported Ruff command:**
+```bash
+.venv/bin/ruff check \
+  agent/execution/execution_engine.py \
+  agent/execution/request_worker.py \
+  tests/test_execution_engine_context.py \
+  tests/test_request_worker_context_scope.py
+```
+
+**Observed result:** 2 findings remain: `I001` import formatting and `UP041` for one remaining `asyncio.TimeoutError` handler in `request_worker.py`. A follow-up source commit `a6f822995509fc2c6dfa183e45d20e753effe117` fixes these exact findings. Ruff has **not yet been rerun** against that commit.
+
+**Evidence boundary:** All test and Ruff output above was supplied by the developer; the assistant did not execute local validation. The 8 behavioral tests are PASS for the reported local revision. The post-fix Ruff result and behavioral rerun remain pending. No full backend, Desktop E2E, live Provider, or production-runtime acceptance is implied.
+
+**Status:** Focused behavioral tests PASS; lint revalidation PENDING. Conversation/Project context ownership batch remains PARTIAL until the developer reruns Ruff and confirms the current source.
