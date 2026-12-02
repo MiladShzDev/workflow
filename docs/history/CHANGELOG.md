@@ -13,7 +13,7 @@
 - Capability worker_ready now depends on App Group availability, static signature/entitlement validation and successful runtime entitlement probe. execution_enabled remains false.
 - Linux parser/type-check and direct probe harness passed on source-equivalent copies; macOS Security.framework, Xcode, XCTest, live XPC, sandbox policy enforcement and filesystem/network tests remain pending.
 
-Commits: 73d05260220403708381f3f3612a6f584926a314, 113ac444b36ecfd04a7269cf9937436d3b0e4f69, 1ab34ab59923121ba95dabdb915697faeba060b6, 6ce23138176152b37f8c602b38e4168d3847e02e.
+Implementation commits: request schema `988b307014c3bf94ab3f53a2e1f88e9ef74e1364`; request regressions `9753062e0859f6bf80a692853358721a3782e8a6`; signing policy `f3a91fa9f94e87088609e908fdc4b07152767380`; static verifier `601c01df0b7cad892f7604edc4351e219f3a48bc`; signing regressions `d4e6dd2a211d6f202d22f5bd9c0d52c2e9525771`; reject attachable signatures `958de7a26c687e191c2093970e4c70b75841b5a7`; runtime probe response `73d05260220403708381f3f3612a6f584926a314`; Worker entitlement probe `113ac444b36ecfd04a7269cf9937436d3b0e4f69`; bounded service launch `1ab34ab59923121ba95dabdb915697faeba060b6`; symlinked bundle-path rejection `7ef4cef612fe2e8e6a4caf95203b0bc222f5612d`; bounded stdout `fd67df4e891aec0c41cf129f1f5c076e69b6287e`. Related regression/docs commits: `82058edc83c23bc4a9e609296bc0bdfbe561569a`, `3a1ef5402324623a3a5a8f4ac4fe35b887960087`, `f1220779e08e82288d897439fe5e0653f1706ece`, `df199a711d1791a8aeec2e3a7aa76573f0acc8cf`, `fcf4c354350d5d8d261ed9319d2cd32108a2a057`, `64179ec47c434ee67b60f04dcf17bfdf710a9fcb`, `f333b7211ca402295592a99b2a7e7d2a8901f5d9`.
 
 ---
 
