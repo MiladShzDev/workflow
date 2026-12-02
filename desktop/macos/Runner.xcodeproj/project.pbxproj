@@ -21,6 +21,8 @@
 /* End PBXAggregateTarget section */
 
 /* Begin PBXBuildFile section */
+		A09200000000000000000001 /* OfflineRuntimeWorkerProtocol.swift in Worker Sources */ = {isa = PBXBuildFile; fileRef = A09200000000000000000003 /* OfflineRuntimeWorkerProtocol.swift */; };
+		A09200000000000000000002 /* OfflineRuntimeWorkerProtocol.swift in RunnerTests Sources */ = {isa = PBXBuildFile; fileRef = A09200000000000000000003 /* OfflineRuntimeWorkerProtocol.swift */; };
 		A09100000000000000000003 /* OfflineRuntimeWorker in Embed Worker */ = {isa = PBXBuildFile; fileRef = A09100000000000000000002 /* OfflineRuntimeWorker */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		A09100000000000000000004 /* OfflineRuntimeWorker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A09100000000000000000005 /* OfflineRuntimeWorker.swift */; };
 		331C80D8294CF71000263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C80D7294CF71000263BE5 /* RunnerTests.swift */; };
@@ -89,6 +91,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A09200000000000000000003 /* OfflineRuntimeWorkerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineRuntimeWorkerProtocol.swift; sourceTree = "<group>"; };
 		A09100000000000000000002 /* OfflineRuntimeWorker */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = OfflineRuntimeWorker; sourceTree = BUILT_PRODUCTS_DIR; };
 		A09100000000000000000005 /* OfflineRuntimeWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineRuntimeWorker.swift; sourceTree = "<group>"; };
 		A09100000000000000000006 /* OfflineRuntimeWorker.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OfflineRuntimeWorker.entitlements; sourceTree = "<group>"; };
@@ -142,7 +145,8 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		A09100000000000000000007 /* OfflineRuntimeWorker */ = {isa = PBXGroup; children = (A09100000000000000000005 /* OfflineRuntimeWorker.swift */, A09100000000000000000006 /* OfflineRuntimeWorker.entitlements */, ); path = OfflineRuntimeWorker; sourceTree = "<group>"; };
+		A09100000000000000000007 /* OfflineRuntimeWorker */ = {isa = PBXGroup; children = (A09100000000000000000005 /* OfflineRuntimeWorker.swift */,
+				A09200000000000000000003 /* OfflineRuntimeWorkerProtocol.swift */, A09100000000000000000006 /* OfflineRuntimeWorker.entitlements */, ); path = OfflineRuntimeWorker; sourceTree = "<group>"; };
 		331C80D6294CF71000263BE5 /* RunnerTests */ = {
 			isa = PBXGroup;
 			children = (
@@ -470,12 +474,14 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		A0910000000000000000000A /* OfflineRuntimeWorker Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A09100000000000000000004 /* OfflineRuntimeWorker.swift in Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
+		A0910000000000000000000A /* OfflineRuntimeWorker Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A09100000000000000000004 /* OfflineRuntimeWorker.swift in Sources */,
+				A09200000000000000000001 /* OfflineRuntimeWorkerProtocol.swift in Worker Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
 		331C80D1294CF70F00263BE5 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				331C80D8294CF71000263BE5 /* RunnerTests.swift in Sources */,
+				A09200000000000000000002 /* OfflineRuntimeWorkerProtocol.swift in RunnerTests Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
