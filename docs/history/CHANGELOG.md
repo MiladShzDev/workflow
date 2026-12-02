@@ -4,7 +4,8 @@
 - Rejected Session creation when the Request is no longer in its exact initial `created` admission state; terminal Requests are preserved.
 - Added threaded terminalization-race and already-terminal admission regression sources.
 - Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
-- Commits: `e6f0bc0`, `620143e`, `14701fd`, `b9ff975`.
+- Source: RequestStateManager `e6f0bc047a690ef1ac00ca2a0098bb37b4b01c15`, typing `3ec73e2880e2256636fe49c79a34fe6cdb9c25b7`; TaskRunner `620143e4fddb39abd19b8dab45c442904c38e807`, `14701fd54da2fb8826fcc8a4e209856cb57c2d5f`.
+- Regression: `483d4cf54df371f806ed8fe0e333e91458a308b7`.
 
 ---
 
