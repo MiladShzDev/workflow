@@ -39,6 +39,17 @@ enum OfflineRuntimeWorkerProtocol {
     }
   }
 
+  struct ProbeResponse: Decodable {
+    let schema_version: Int
+    let worker: String
+    let protocol_version: Int
+    let worker_ready: Bool
+    let sandbox_enabled: Bool
+    let sandbox_inherited: Bool
+    let network_client_enabled: Bool
+    let execution_enabled: Bool
+  }
+
   struct Response: Codable, Equatable {
     let schemaVersion: Int
     let requestID: String
@@ -61,15 +72,25 @@ enum OfflineRuntimeWorkerProtocol {
 
   // This read-only probe remains the only worker invocation accepted by the
   // executable until the XPC service can verify the nested code and sandbox.
-  static func response(arguments: [String]) -> Data? {
+  static func response(
+    arguments: [String],
+    sandboxEnabled: Bool = false,
+    sandboxInherited: Bool = false,
+    networkClientEnabled: Bool = false
+  ) -> Data? {
     guard arguments.count == 2, arguments[1] == "--protocol-version" else {
       return nil
     }
 
+    let workerReady = sandboxEnabled && sandboxInherited && !networkClientEnabled
     let payload: [String: Any] = [
       "schema_version": protocolVersion,
       "worker": identity,
       "protocol_version": protocolVersion,
+      "worker_ready": workerReady,
+      "sandbox_enabled": sandboxEnabled,
+      "sandbox_inherited": sandboxInherited,
+      "network_client_enabled": networkClientEnabled,
       "execution_enabled": false,
     ]
     guard
@@ -80,6 +101,29 @@ enum OfflineRuntimeWorkerProtocol {
       return nil
     }
     return data
+  }
+
+  static func decodeProbeResponse(_ data: Data) -> Bool {
+    guard !data.isEmpty, data.count <= 512,
+          let object = try? JSONSerialization.jsonObject(with: data),
+          let dictionary = object as? [String: Any],
+          Set(dictionary.keys) == Set([
+            "schema_version", "worker", "protocol_version", "worker_ready",
+            "sandbox_enabled", "sandbox_inherited", "network_client_enabled",
+            "execution_enabled",
+          ]),
+          let response = try? JSONDecoder().decode(ProbeResponse.self, from: data)
+    else {
+      return false
+    }
+    return response.schema_version == protocolVersion
+      && response.protocol_version == protocolVersion
+      && response.worker == identity
+      && response.worker_ready
+      && response.sandbox_enabled
+      && response.sandbox_inherited
+      && !response.network_client_enabled
+      && !response.execution_enabled
   }
 
   static func decodeRequest(_ data: Data) -> Request? {
