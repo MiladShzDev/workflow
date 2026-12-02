@@ -882,4 +882,23 @@ class RunnerTests: XCTestCase {
     XCTAssertTrue(store.verifiesOwnership(requestData: request))
   }
 
+
+  func testOfflineRuntimeStageStoreContainerValidationRejectsSymlinkAndWritableRoot() throws {
+    let root = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: root) }
+    XCTAssertTrue(OfflineRuntimeStageStore.isSafeContainer(root))
+
+    let link = root.deletingLastPathComponent()
+      .appendingPathComponent("offline-runtime-root-link-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: link) }
+    try FileManager.default.createSymbolicLink(at: link, withDestinationURL: root)
+    XCTAssertFalse(OfflineRuntimeStageStore.isSafeContainer(link))
+
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o777],
+      ofItemAtPath: root.path
+    )
+    XCTAssertFalse(OfflineRuntimeStageStore.isSafeContainer(root))
+  }
+
 }
