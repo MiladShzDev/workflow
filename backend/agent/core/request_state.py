@@ -528,7 +528,11 @@ class RequestStateManager:
         self._notify_terminal(request_id, updated_state)
         return True
 
-    def run_if_computer_use_session_admission_active(self, request_id: str, operation):
+    def run_if_computer_use_session_admission_active(
+        self,
+        request_id: str,
+        operation: Callable[[dict[str, Any]], Any],
+    ) -> tuple[bool, Any]:
         """Serialize initial durable Session creation against Request terminalization.
 
         The callback must be synchronous, bounded local persistence only, and
