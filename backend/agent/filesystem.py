@@ -7,6 +7,7 @@ import sys
 import uuid
 from pathlib import Path
 
+from agent.process_manager import ProcessManager
 from agent.workspace import WorkspaceManager
 
 
@@ -81,6 +82,7 @@ class FileSystemManager:
                 except FileNotFoundError:
                     if not create_missing:
                         raise
+                    ProcessManager.assert_current_mutation_allowed()
                     os.mkdir(component, mode=0o755, dir_fd=descriptor)
                     next_descriptor = os.open(component, flags, dir_fd=descriptor)
                 os.close(descriptor)
@@ -330,6 +332,7 @@ class FileSystemManager:
                 )
 
             flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
+            ProcessManager.assert_current_mutation_allowed()
             descriptor = os.open(
                 temporary_name,
                 flags,
@@ -339,6 +342,7 @@ class FileSystemManager:
             with os.fdopen(descriptor, "wb") as handle:
                 descriptor = -1
                 payload = content.encode("utf-8")
+                ProcessManager.assert_current_mutation_allowed()
                 handle.write(payload)
                 handle.flush()
                 os.fsync(handle.fileno())
@@ -346,6 +350,7 @@ class FileSystemManager:
             # Atomic no-replace publication: link fails if any writer created
             # the target after our initial observation.
             try:
+                ProcessManager.assert_current_mutation_allowed()
                 os.link(
                     temporary_name,
                     name,
@@ -402,6 +407,7 @@ class FileSystemManager:
         path = self._resolve_safe_path(relative_path)
         parent_fd, name = self._open_parent_directory(path)
         try:
+            ProcessManager.assert_current_mutation_allowed()
             os.unlink(name, dir_fd=parent_fd)
         finally:
             os.close(parent_fd)
@@ -435,6 +441,7 @@ class FileSystemManager:
                     ctypes.c_uint,
                 ]
                 renameat2.restype = ctypes.c_int
+                ProcessManager.assert_current_mutation_allowed()
                 result = renameat2(
                     source_parent_fd,
                     os.fsencode(source_name),
@@ -465,6 +472,7 @@ class FileSystemManager:
             pass
         else:
             raise FileExistsError(f"Destination already exists: {destination}")
+        ProcessManager.assert_current_mutation_allowed()
         os.rename(source_name, destination_name, src_dir_fd=source_parent_fd, dst_dir_fd=destination_parent_fd)
 
     def move_file(self, source: str, destination: str) -> None:
@@ -495,6 +503,7 @@ class FileSystemManager:
         parent_fd = self._open_directory_chain(workspace, relative.parts[:-1], create_missing=True)
         try:
             try:
+                ProcessManager.assert_current_mutation_allowed()
                 os.mkdir(relative.parts[-1], mode=0o755, dir_fd=parent_fd)
             except FileExistsError:
                 descriptor = os.open(relative.parts[-1], os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0), dir_fd=parent_fd)
