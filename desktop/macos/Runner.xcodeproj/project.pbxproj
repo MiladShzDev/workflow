@@ -301,7 +301,6 @@
 				A09000000000000000000008 /* OfflineRuntimeService Frameworks */,
 				A09000000000000000000012 /* OfflineRuntimeService Resources */,
 				A09100000000000000000009 /* Embed Offline Runtime Worker */,
-				A09100000000000000000009 /* Embed Offline Runtime Worker */,
 			);
 			buildRules = ();
 			dependencies = (A0910000000000000000000B /* PBXTargetDependency */, );
