@@ -1,4 +1,5 @@
 import logging
+
 from agent.actions.models import (
     ActionExecutionOutcomeUnknown,
     ActionMutationContext,
@@ -52,7 +53,7 @@ class ActionExecutor:
             request_id = parameters.get("request_id") if isinstance(parameters, dict) else None
             action_name = getattr(request, "name", None)
             self._logger.info("E2E ACTION_VALIDATOR request=%s success=%s action=%s", request_id, validation.success, action_name)
-        except Exception:
+        except Exception:  # noqa: BLE001 - validation failures must fail closed at this boundary
             return ActionResult(
                 success=False,
                 message="Action validation failed",
@@ -87,7 +88,7 @@ class ActionExecutor:
         except ActionExecutionOutcomeUnknown:
             # The caller owns durable UNKNOWN recording and must retain its fence.
             raise
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - convert action failures while preserving UNKNOWN above
             return ActionResult(
                 success=False,
                 message=f"Action execution failed: {exc}",
