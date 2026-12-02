@@ -15,10 +15,10 @@ from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any, Mapping
 
-from agent.computer_use.provider_tool_contract import ProviderToolCall
 from agent.actions.executor import ActionExecutor
 from agent.actions.models import ActionExecutionOutcomeUnknown, ActionRequest
 from agent.actions.validator import ActionValidator
+from agent.computer_use.provider_tool_contract import ProviderToolCall
 from agent.process_manager import ProcessManager
 from agent.computer_use.workspace_operation_store import WorkspaceOperationStore
 from agent.computer_use.session_store import ComputerUseSessionStore
@@ -28,7 +28,7 @@ from agent.workspace import WorkspaceManager
 
 
 class WorkspaceToolError(ValueError):
-    """A read-only Workspace Tool cannot prove its complete admission scope."""
+    """A Workspace Tool cannot prove its complete admission or execution scope."""
 
 
 class WorkspaceToolHandlers:
