@@ -50,7 +50,7 @@ Validation: docs/history/VALIDATION_LOG.md.
 
 ## 2026-12-02 — Batch 3 bounded Worker protocol v1 source (LINUX STATIC/HARNESS PASS; EXECUTION DISABLED)
 
-Added typed, bounded Worker request/response models and strict request validation: closed command enum, exact six-field schema, fixed opaque identifiers, timeout bounds, and sorted unique basename-only wheel inventory. Added RunnerTests regression source. Linux Swift syntax/type-check and direct protocol harness passed; XCTest and macOS/Xcode integration remain unrun. The executable remains identity-probe-only; XPC dispatch, worker signature/effective-entitlement verification, App Group stage ownership/transfer and Backend integration remain pending. Execution and Registry activation remain blocked.
+At that initial protocol milestone, added typed bounded Worker request/response models with a six-field schema. The current v1 request has since been expanded to seven exact fields by adding a 64-hex bundle_fingerprint for stage ownership; validation retains the closed command enum, fixed opaque identifiers, timeout bounds, and sorted unique basename-only wheel inventory. Added RunnerTests regression source. Linux Swift syntax/type-check and direct protocol harness passed; XCTest and macOS/Xcode integration remain unrun. The executable remains identity-probe-only; XPC dispatch, worker signature/effective-entitlement verification, App Group stage ownership/transfer and Backend integration remain pending. Execution and Registry activation remain blocked.
 
 Implementation: `desktop/macos/OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift`.
 Regression: `desktop/macos/RunnerTests/RunnerTests.swift`.
