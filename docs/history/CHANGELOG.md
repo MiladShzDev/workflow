@@ -1,3 +1,13 @@
+## 2026-12-02 — Batch 3 native offline runtime XPC service foundation
+
+- Added `desktop/macos/OfflineRuntimeService` with an XPC service Info.plist, App-Sandbox-only entitlements and a read-only capability handshake.
+- Added the XPC service product target to `Runner.xcodeproj`, embedded under `Contents/XPCServices`, and added the Runner-side XPC client.
+- Enforced reciprocal Apple-rooted code-signing requirements for the exact Runner and service bundle identifiers and the build Team ID. Ad-hoc/missing-Team-ID builds fail closed.
+- Added native decoder/signing-requirement regression tests. Tests were added but not executed.
+- This is a handshake only: `worker_ready=false`, `execution_enabled=false`. App Group, inherited worker, command protocol, Backend integration, macOS build/signing and integration validation remain pending. Batch 3 remains PARTIAL/BLOCKED.
+
+---
+
 ## 2026-12-02 — Diffusers Batch 3 CPython artifact pin consistency correction
 
 - Reconciled ADR-130, the Runtime Package Installation Contract and the Diffusers offline-install roadmap with the already selected and packaged PBS 20261124 CPython 3.14.10 ARM64 `install_only` asset (asset ID `788331023`, 27,090,882 bytes, publisher SHA-256 `4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420`).
