@@ -86,9 +86,10 @@ final class OfflineRuntimeXPCClient {
     guard teamIdentifier.range(of: "^[A-Z0-9]{10}$", options: .regularExpression) != nil else {
       return nil
     }
-    return """
-    anchor apple generic and identifier "dev.miladshz.myagent.OfflineRuntimeService" and     certificate leaf[subject.OU] = "\(teamIdentifier)"
-    """
+    return [
+      "anchor apple generic and identifier \"dev.miladshz.myagent.OfflineRuntimeService\" and",
+      "certificate leaf[subject.OU] = \"\(teamIdentifier)\"",
+    ].joined(separator: " ")
   }
 
   static func decodeCapabilities(_ data: Data) throws -> OfflineRuntimeServiceCapabilities {
