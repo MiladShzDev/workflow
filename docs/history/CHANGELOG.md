@@ -5524,5 +5524,5 @@ Validation NOT RUN by explicit user instruction. No tests, lint, formatting, com
 - ExecutionEngine now resolves durable ProjectContext by the request's Project ID instead of reusing one global default context for every project.
 - Response-only CHAT/QUESTION requests no longer create/update Project task-history records or return unrelated Project context; transcript context remains bound to the explicit Conversation ID.
 - Removed the production global ContextEventListener subscription that previously appended events from all requests into the default Project context. Provider/action metadata is now written through the owning project's execution context.
-- Added regression source for per-project isolation and Chat exclusion. Local validation is pending; no test PASS is claimed.
+- Added regression source for per-project isolation and single-/multi-Provider Chat exclusion. Local validation is pending; no test PASS is claimed.
 - Existing default-project data is preserved; no automatic migration or deletion was performed.
