@@ -5583,3 +5583,12 @@ Validation NOT RUN by explicit user instruction. No tests, lint, formatting, com
 The offline sandbox profile now recognizes CPython's configured base-interpreter path from `sysconfig.BINDIR` when (and only when) that exact executable resolves to the already verified `sys._base_executable`. The exact alias receives literal read, metadata and executable-mapping grants required by venv bootstrap; its ancestor directories receive metadata-only traversal grants. No Homebrew subtree read grant is added. A regression assertion covers the configured alias when present.
 
 Source commit: `4e27bac85f32f71daa94dd298e9a11a7ed090d0f`. Test commit: `e2ecdb1342860006b6037a95c5a4c743925e62cd`. Local validation after this change is pending; the prior developer run remains 1 failed / 11 passed with EPERM on the configured Homebrew alias. No installation or isolation PASS is claimed.
+
+
+## 2026-12-02 — Seatbelt Homebrew opt/bin alias identified and narrowly allowlisted
+
+- Developer diagnostics confirmed that `/opt/homebrew/opt/python@3.14/bin/python3.14` is a symlink resolving exactly to the verified `sys._base_executable` in the Homebrew Cellar. Both `/opt/homebrew/opt/python@3.14` and the executable path itself are symlink components.
+- The runner now derives this one Homebrew formula-prefix `bin` alias from the validated CPython framework prefix, requires the executable itself to be a symlink, and admits it only when strict resolution equals the verified base executable. Exact file read, metadata, executable mapping and ancestor metadata permissions are emitted; no Homebrew subtree permission is added.
+- Regression coverage asserts the exact alias and its symlink vnode metadata rules when the current interpreter layout exposes the verified alias.
+- Source: `be863e241a462134df68a88c8da4563826ac487d`; test: `aef1bb7784745a3ea4ffb81a24fe036978a2c53b`.
+- Local validation of this follow-up is pending. The previous run remains 1 failed / 12 passed; no PASS, package install, Registry activation or MPS inference is claimed.
