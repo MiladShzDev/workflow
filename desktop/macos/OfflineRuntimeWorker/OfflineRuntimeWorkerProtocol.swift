@@ -107,7 +107,8 @@ enum OfflineRuntimeWorkerProtocol {
   }
 
   // The read-only probe remains the only worker invocation. Package execution
-  // stays disabled until XPC dispatch, stage ownership and confinement exist.
+  // stays disabled until fixed CPython command dispatch, output transfer and
+  // target-host confinement validation are implemented.
   static func response(
     arguments: [String],
     sandboxEnabled: Bool = false,
