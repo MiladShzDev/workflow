@@ -1,3 +1,11 @@
+## 2026-12-02 — XPC embed destination path made explicit (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Runner's `Embed XPC Services` copy phase now explicitly sets `dstPath = "$(CONTENTS_FOLDER_PATH)/XPCServices"` while retaining `dstSubfolderSpec = 16`, `CodeSignOnCopy`, the existing XPC target dependency, and the `wrapper.xpc-service` product reference. Source commit: `0926ee8fe559566278edcd6a6cd3f0a97d18daa0`.
+
+The developer's latest Debug build succeeded but the final app still lacked `Contents/XPCServices/OfflineRuntimeService.xpc`; the supplied build-log grep contained no XPC copy-phase command. This source correction is based on the empty destination path found in Repository inspection and a known macOS XPC embedding project configuration. Local macOS validation is pending; no embedding or XPC integration PASS is claimed. Batch 3 remains PARTIAL/BLOCKED and execution/Registry gates remain closed.
+
+---
+
 ## 2026-12-02 — CU-F filesystem publication bounds and atomic rename (VALIDATION PENDING)
 
 Workspace publication now rejects UTF-8 payloads over 1 MiB before creating filesystem artifacts and writes in chunks no larger than 65,536 bytes, with Request mutation deadline checkpoints between write calls and before file/directory fsync. Move operations use Linux renameat2(RENAME_NOREPLACE) or macOS renameatx_np(RENAME_EXCL); the racy check-then-rename fallback has been removed and unsupported environments fail closed.
