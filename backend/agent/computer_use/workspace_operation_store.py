@@ -52,7 +52,7 @@ class WorkspaceOperationStore:
         records. Unsupported platforms fail closed rather than silently
         reverting to process-local synchronization.
         """
-        with self._exclusive_lock():
+        with self._lock:
             flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
             descriptor = os.open(self._lock_path, flags, 0o600)
             try:
