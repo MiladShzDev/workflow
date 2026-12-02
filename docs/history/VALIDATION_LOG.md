@@ -1,3 +1,16 @@
+## 2026-12-02 — Batch 3 worker target wiring final source recheck (SOURCE INSPECTION ONLY)
+
+The latest `main` source recheck confirms:
+- `OfflineRuntimeWorker` is a command-line tool target with a separate entitlement file and is a dependency of `OfflineRuntimeService`.
+- The service embeds the worker exactly once in its Executables copy-files phase with `CodeSignOnCopy`.
+- `OfflineRuntimeWorkerProtocol.swift` is compiled by both the worker and RunnerTests targets.
+- RunnerTests contains one `RunnerTests` class and 27 uniquely named test methods, including the two new worker-protocol regressions.
+- The service still hard-codes `worker_ready=false` and `execution_enabled=false`; no launch or execution path was enabled.
+
+This is repository source inspection only. No local shell command, `swiftc`, `plutil`, `xcodebuild`, XCTest, codesign or runtime command was executed. No build, signing, entitlement or test PASS is claimed.
+
+---
+
 ## 2026-12-02 — Batch 3 inherited worker target source inspection (NO LOCAL VALIDATION)
 
 **Scope:** New `OfflineRuntimeWorker` command-line target, worker source/entitlements, shared protocol helper, RunnerTests regression source, Xcode dependency and embedding references.
