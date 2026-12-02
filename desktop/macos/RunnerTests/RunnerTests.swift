@@ -286,6 +286,25 @@ class RunnerTests: XCTestCase {
     XCTAssertEqual(capabilities.status, "worker_not_configured")
   }
 
+  func testOfflineRuntimeXPCCapabilitiesAllowVerifiedWorkerWithoutExecution() throws {
+    let payload = Data("""
+    {
+      "schema_version": 1,
+      "service": "managed-offline-runtime",
+      "staging_available": true,
+      "worker_ready": true,
+      "execution_enabled": false,
+      "status": "worker_verified_execution_disabled"
+    }
+    """.utf8)
+
+    let capabilities = try OfflineRuntimeXPCClient.decodeCapabilities(payload)
+    XCTAssertTrue(capabilities.stagingAvailable)
+    XCTAssertTrue(capabilities.workerReady)
+    XCTAssertFalse(capabilities.executionEnabled)
+    XCTAssertEqual(capabilities.status, "worker_verified_execution_disabled")
+  }
+
   func testOfflineRuntimeXPCCapabilitiesRequireStagingAvailabilityField() {
     let payload = Data("""
     {
