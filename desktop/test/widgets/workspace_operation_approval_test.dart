@@ -48,7 +48,7 @@ void main() {
     expect(find.text('Approve action'), findsNothing);
 
     await tester.tap(find.byKey(
-      const ValueKey<String>('workspace-operation-approve-$operationId'),
+      ValueKey<String>('workspace-operation-approve-$operationId'),
     ));
     await tester.pumpAndSettle();
     expect(selectedDecision, 'approved');
@@ -94,7 +94,7 @@ void main() {
     expect(find.text('Target: backend/tests/test_example.py'), findsOneWidget);
     expect(find.text('Approve Workspace operation'), findsOneWidget);
     await tester.tap(find.byKey(
-      const ValueKey<String>('workspace-operation-reject-$operationId'),
+      ValueKey<String>('workspace-operation-reject-$operationId'),
     ));
     await tester.pumpAndSettle();
     expect(selectedDecision, 'rejected');
