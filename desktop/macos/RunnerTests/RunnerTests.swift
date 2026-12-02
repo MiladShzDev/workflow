@@ -377,4 +377,33 @@ class RunnerTests: XCTestCase {
     XCTAssertThrowsError(try OfflineRuntimeXPCClient.decodeCapabilities(payload))
   }
 
+  func testOfflineRuntimeWorkerProtocolAcceptsOnlyBoundedIdentityProbe() throws {
+    let response = try XCTUnwrap(
+      OfflineRuntimeWorkerProtocol.response(
+        arguments: ["OfflineRuntimeWorker", "--protocol-version"]
+      )
+    )
+    XCTAssertLessThanOrEqual(response.count, OfflineRuntimeWorkerProtocol.maximumResponseBytes)
+
+    let payload = try XCTUnwrap(
+      try JSONSerialization.jsonObject(with: response) as? [String: Any]
+    )
+    XCTAssertEqual(payload["schema_version"] as? Int, 1)
+    XCTAssertEqual(payload["worker"] as? String, "managed-offline-runtime-worker")
+    XCTAssertEqual(payload["protocol_version"] as? Int, 1)
+    XCTAssertEqual(payload["execution_enabled"] as? Bool, false)
+  }
+
+  func testOfflineRuntimeWorkerProtocolRejectsUnexpectedArguments() {
+    let invalidInvocations = [
+      ["OfflineRuntimeWorker"],
+      ["OfflineRuntimeWorker", "--install"],
+      ["OfflineRuntimeWorker", "--protocol-version", "/tmp/stage"],
+      ["OfflineRuntimeWorker", "--protocol-version", "--install"],
+    ]
+    for arguments in invalidInvocations {
+      XCTAssertNil(OfflineRuntimeWorkerProtocol.response(arguments: arguments))
+    }
+  }
+
 }
