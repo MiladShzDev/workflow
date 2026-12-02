@@ -21,10 +21,10 @@ from agent.actions.models import ActionExecutionOutcomeUnknown, ActionMutationCo
 from agent.actions.validator import ActionValidator
 from agent.computer_use.provider_tool_contract import ProviderToolCall
 from agent.computer_use.session_store import ComputerUseSessionStore
-from agent.computer_use.workspace_operation_store import WorkspaceOperationStore
-from agent.process_manager import ProcessManager
 from agent.computer_use.trusted_tool_consumer import TrustedToolHandlerResult
+from agent.computer_use.workspace_operation_store import WorkspaceOperationStore
 from agent.core.request_state import RequestStateManager
+from agent.process_manager import ProcessManager
 from agent.workspace import WorkspaceManager
 
 
