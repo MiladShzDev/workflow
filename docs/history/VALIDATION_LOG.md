@@ -2182,3 +2182,29 @@ flutter test test/services/webview_bridge_service_test.dart
 **Evidence boundary:** All test and Ruff output above was supplied by the developer; the assistant did not execute local validation. The 8 behavioral tests are PASS for the reported local revision. The post-fix Ruff result and behavioral rerun remain pending. No full backend, Desktop E2E, live Provider, or production-runtime acceptance is implied.
 
 **Status:** Focused behavioral tests PASS; lint revalidation PENDING. Conversation/Project context ownership batch remains PARTIAL until the developer reruns Ruff and confirms the current source.
+
+
+## 2026-12-02 — Conversation-owned context routing focused validation (PASS; developer-local)
+
+**Scope:** Conversation-scoped RequestWorker routing and ExecutionEngine ProjectContext isolation, including the unscoped default behavior, Project isolation/deletion fencing, and response-only Chat exclusion. Targeted files: `backend/agent/execution/request_worker.py`, `backend/agent/execution/execution_engine.py`, `backend/tests/test_request_worker_context_scope.py`, and `backend/tests/test_execution_engine_context.py`.
+
+**Developer-reported commands (run from `backend/`):**
+```bash
+.venv/bin/python -m unittest \
+  tests.test_request_worker_context_scope \
+  tests.test_execution_engine_context -v
+
+.venv/bin/ruff check \
+  agent/execution/execution_engine.py \
+  agent/execution/request_worker.py \
+  tests/test_execution_engine_context.py \
+  tests/test_request_worker_context_scope.py
+```
+
+**Observed results:** unittest reported **8 tests passed** (`Ran 8 tests ... OK`). Ruff reported **`All checks passed!`** with no findings. This rerun is against the source follow-up that fixed the previously reported I001 and UP041 findings.
+
+**Evidence boundary:** Exact command output was supplied by the developer; the assistant did not execute local validation. This is focused regression and lint evidence only. Full backend suite, Desktop E2E, live Provider calls, and production runtime behavior were not tested or inferred.
+
+**Commits:** source fix `a6f822995509fc2c6dfa183e45d20e753effe117`; this validation record is committed separately.
+
+**Status:** Focused Conversation/Project context ownership routing validation PASS. Wider backend/E2E acceptance is not claimed.
