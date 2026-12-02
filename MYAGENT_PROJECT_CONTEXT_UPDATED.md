@@ -4915,3 +4915,8 @@ The developer reran the focused RequestWorker/ExecutionEngine context unittest s
 ## 2026-12-02 — Conversation-owned context routing focused validation PASS
 
 Developer reran the focused RequestWorker/ExecutionEngine context regression selection after the Ruff follow-up. Result: 8/8 unittests passed and targeted Ruff reported `All checks passed!`. This closes the focused test/lint validation for Conversation-scoped ProjectContext suppression while preserving normal execution, plus Project-context isolation/deletion and response-only exclusion. It does not claim full backend or Desktop E2E acceptance. Exact commands and evidence boundary are recorded in [Validation Log](docs/history/VALIDATION_LOG.md).
+
+
+## 2026-12-02 — Batch 3 CPython packaging source slice (VALIDATION NOT RUN)
+
+`backend/scripts/package_macos_backend.sh` now includes source logic to acquire the pinned PBS 20261124 CPython 3.14.10 ARM64 install-only asset, verify exact size and SHA-256, reject unsafe tar paths/types/links, extract to fresh staging, preserve runtime notices and write provenance. Source commit: `b5874714e1b3dfc4618864ff1ca23d48954b6fa4`. No local shell/archive/Xcode/signing validation has been run for this change. XPC service/worker and Backend bridge are not implemented; Batch 3 remains PARTIAL/BLOCKED, and installation/Registry activation/MPS inference remain unclaimed.
