@@ -1,3 +1,11 @@
+## 2026-12-02 — CU-F cancellation-serialized mutation admission primitive
+
+ProcessManager.run_with_request_mutation_guard now serializes a single bounded mutation callback with the ProcessManager cancellation tombstone lock. It rejects invalid Request identities, invalid deadlines, already-cancelled Requests and expired deadlines before callback entry. The callback executes under the same lock used by cancellation latching, so cancellation cannot be acknowledged between the guard check and that one mutation boundary.
+
+This is a foundational primitive only. It is not yet connected to ActionExecutor or FileSystemManager; all five approved filesystem Action implementations still require per-side-effect integration and exact deadline propagation. It cannot forcibly interrupt an already-running OS syscall. Ambiguous in-flight effects remain UNKNOWN, and production execute_workspace_action MUST remain unavailable until the complete integration is implemented and validated.
+
+Regression source: backend/tests/test_process_manager.py (two new mutation-guard tests). Validation NOT RUN.
+
 ## 2026-12-02 — CU-F production Workspace mutation gate (2026-12-02)
 
 Although Request identity is propagated through the ActionExecutor dispatch context, production MUST keep `execute_workspace_action` unregistered until hard deadline and cancellation enforcement cover every synchronous filesystem mutation boundary. `WorkspaceToolHandlers` defaults this capability off and requires an explicit internal-only flag to expose it; the production AgentContainer does not inject ActionExecutor/ActionValidator into this handler. Regression harnesses may opt in solely to exercise the otherwise-closed path. The fixed-profile `run_workspace_tests` remains a separate ProcessManager path with its exact Worker Lease deadline. This gate preserves the existing fail-closed requirement and grants no new Provider or Action authority.
