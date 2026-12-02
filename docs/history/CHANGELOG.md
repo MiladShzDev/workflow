@@ -1,3 +1,10 @@
+## 2026-12-02 — Project and Conversation context deletion lifecycle hardening
+
+- Project deletion now invalidates the ExecutionEngine's cached ProjectContext under the same lock used for context resolution, before deleting the durable Project record.
+- Invalidated stale ProjectContext references cannot write the deleted record back to disk; workspace files remain preserved.
+- Added regression source for stale ProjectContext write fencing and Conversation transcript/context unavailability after deletion.
+- Local validation pending; no PASS is claimed.
+
 ## 2026-12-02 — ADR-080 CU-E isolated interrupted Session recovery
 
 - Isolated ordinary load/validation/recovery failures to individual Session candidates during startup recovery.
