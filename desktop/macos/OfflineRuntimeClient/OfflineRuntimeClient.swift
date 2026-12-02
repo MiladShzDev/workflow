@@ -157,7 +157,11 @@ private enum OfflineRuntimeClientSource {
     var openedRoot = stat()
     guard fstat(containerFD, &openedRoot) == 0,
           openedRoot.st_dev == rootMetadata.st_dev,
-          openedRoot.st_ino == rootMetadata.st_ino else {
+          openedRoot.st_ino == rootMetadata.st_ino,
+          (openedRoot.st_mode & S_IFMT) == S_IFDIR,
+          openedRoot.st_uid == geteuid(),
+          (openedRoot.st_mode & 0o700) == 0o700,
+          (openedRoot.st_mode & 0o022) == 0 else {
       _ = close(containerFD)
       throw OfflineRuntimeClientError.appGroupUnavailable
     }
