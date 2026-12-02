@@ -4,8 +4,8 @@ The live Task Request Operation-scope handoff now requires more than a matching 
 
 Implementation: `backend/agent/computer_use/operation_terminal_verification.py`.
 Regression source: `backend/tests/test_computer_use_operation_terminal_verification.py`.
-Source commits: `5f82dfa698838c6fbb158391e71d72441b2adc19`, `4bf3239df5c4494594a1f5c75af3cfd7ef8a0923`.
-Regression commit: `c71603c3b00a75d499342c21d7a6cb6d96274814`.
+Source commits: `5f82dfa698838c6fbb158391e71d72441b2adc19`, `4bf3239df5c4494594a1f5c75af3cfd7ef8a0923`, `042d45604921dd27e94905eeab87c4720b112805`.
+Regression commit: `c71603c3b00a75d499342c21d7a6cb6d96274814`, `5b7d4b13ee7b86cc3a38189103b8fe57c1208214`.
 Validation NOT RUN by explicit user instruction. No tests, lint, formatting, compile/static checks or runtime operations were executed. CU-E remains PARTIAL; no PASS is claimed.
 
 ---
