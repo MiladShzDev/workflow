@@ -465,67 +465,56 @@ class DiffusersOfflineXPCStageClient:
             )
         except OSError:
             return
+
+        entries_seen = 0
+
+        def clear_directory(directory_fd: int, depth: int) -> None:
+            nonlocal entries_seen
+            if depth > 8:
+                raise OSError("transfer cleanup depth limit")
+            for name in os.listdir(directory_fd):
+                if name in (".", ".."):
+                    continue
+                entries_seen += 1
+                if entries_seen > 4096:
+                    raise OSError("transfer cleanup entry limit")
+                metadata = os.stat(name, dir_fd=directory_fd, follow_symlinks=False)
+                if stat.S_ISDIR(metadata.st_mode):
+                    child_fd = os.open(
+                        name,
+                        os.O_RDONLY
+                        | getattr(os, "O_DIRECTORY", 0)
+                        | getattr(os, "O_NOFOLLOW", 0),
+                        dir_fd=directory_fd,
+                    )
+                    try:
+                        opened = os.fstat(child_fd)
+                        if (
+                            opened.st_dev != metadata.st_dev
+                            or opened.st_ino != metadata.st_ino
+                            or opened.st_uid != os.geteuid()
+                        ):
+                            raise OSError("transfer cleanup directory changed")
+                        clear_directory(child_fd, depth + 1)
+                    finally:
+                        os.close(child_fd)
+                    os.rmdir(name, dir_fd=directory_fd)
+                else:
+                    os.unlink(name, dir_fd=directory_fd)
+
         try:
             metadata = os.fstat(stage_fd)
             if (
-                not stat.S_ISDIR(metadata.st_mode)
-                or metadata.st_uid != os.geteuid()
-                or stat.S_IMODE(metadata.st_mode) != 0o700
+                stat.S_ISDIR(metadata.st_mode)
+                and metadata.st_uid == os.geteuid()
+                and stat.S_IMODE(metadata.st_mode) == 0o700
             ):
-                return
-            pending = [(stage_fd, 0, False)]
-            owned_descriptors: list[int] = []
-            entries_seen = 0
-            try:
-                while pending:
-                    directory_fd, depth, is_owned = pending.pop()
-                    if depth > 8:
-                        continue
-                    for name in os.listdir(directory_fd):
-                        if name in (".", ".."):
-                            continue
-                        entries_seen += 1
-                        if entries_seen > 4096:
-                            break
-                        try:
-                            entry = os.stat(name, dir_fd=directory_fd, follow_symlinks=False)
-                            if stat.S_ISDIR(entry.st_mode):
-                                child_fd = os.open(
-                                    name,
-                                    os.O_RDONLY
-                                    | getattr(os, "O_DIRECTORY", 0)
-                                    | getattr(os, "O_NOFOLLOW", 0),
-                                    dir_fd=directory_fd,
-                                )
-                                opened = os.fstat(child_fd)
-                                if (
-                                    opened.st_dev != entry.st_dev
-                                    or opened.st_ino != entry.st_ino
-                                    or opened.st_uid != os.geteuid()
-                                ):
-                                    os.close(child_fd)
-                                    continue
-                                owned_descriptors.append(child_fd)
-                                pending.append((child_fd, depth + 1, True))
-                                os.rmdir(name, dir_fd=directory_fd) if not os.listdir(child_fd) else None
-                            else:
-                                os.unlink(name, dir_fd=directory_fd)
-                        except OSError:
-                            continue
-                    if is_owned:
-                        os.close(directory_fd)
                 try:
+                    clear_directory(stage_fd, 0)
                     os.rmdir(stage_id, dir_fd=transfer_fd)
                 except OSError:
                     pass
-            finally:
-                for descriptor in owned_descriptors:
-                    try:
-                        os.close(descriptor)
-                    except OSError:
-                        pass
         finally:
-            try:
-                os.close(stage_fd)
-            except OSError:
+            os.close(stage_fd)
+
                 pass
