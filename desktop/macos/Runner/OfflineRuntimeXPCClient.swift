@@ -3,6 +3,7 @@ import Foundation
 @objc(OfflineRuntimeXPCProtocol)
 protocol OfflineRuntimeXPCProtocol {
   func getCapabilities(reply: @escaping (Data?) -> Void)
+  func prepareStage(requestData: Data, reply: @escaping (Data?) -> Void)
 }
 
 struct OfflineRuntimeServiceCapabilities: Equatable {
@@ -94,6 +95,85 @@ final class OfflineRuntimeXPCClient {
         } catch {
           finish(.failure(error))
         }
+      }
+    }
+  }
+
+  func prepareStage(requestData: Data) async throws -> Data {
+    guard requestData.count <= OfflineRuntimeWorkerProtocol.maximumRequestBytes,
+          let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
+          request.command == .installWheels else {
+      throw OfflineRuntimeXPCClientError.invalidResponse
+    }
+
+    let connection = NSXPCConnection(serviceName: Self.serviceName)
+    connection.remoteObjectInterface = NSXPCInterface(
+      with: OfflineRuntimeXPCProtocol.self
+    )
+    guard
+      let teamIdentifier = Bundle.main.object(
+        forInfoDictionaryKey: "MyAgentExpectedTeamIdentifier"
+      ) as? String,
+      let requirement = Self.codeSigningRequirement(teamIdentifier: teamIdentifier)
+    else {
+      throw OfflineRuntimeXPCClientError.signingIdentityUnavailable
+    }
+    connection.setCodeSigningRequirement(requirement)
+
+    return try await withCheckedThrowingContinuation { continuation in
+      let completionLock = NSLock()
+      var completed = false
+      var timeoutWorkItem: DispatchWorkItem?
+
+      func finish(_ result: Result<Data, Error>) {
+        let shouldComplete = completionLock.withLock {
+          guard !completed else { return false }
+          completed = true
+          return true
+        }
+        guard shouldComplete else { return }
+        timeoutWorkItem?.cancel()
+        connection.invalidationHandler = nil
+        connection.interruptionHandler = nil
+        connection.invalidate()
+        continuation.resume(with: result)
+      }
+
+      timeoutWorkItem = DispatchWorkItem {
+        finish(.failure(OfflineRuntimeXPCClientError.connectionTimedOut))
+      }
+      if let timeoutWorkItem {
+        DispatchQueue.global(qos: .utility).asyncAfter(
+          deadline: .now() + 5,
+          execute: timeoutWorkItem
+        )
+      }
+
+      connection.interruptionHandler = {
+        finish(.failure(OfflineRuntimeXPCClientError.connectionInterrupted))
+      }
+      connection.invalidationHandler = {
+        finish(.failure(OfflineRuntimeXPCClientError.connectionInvalidated))
+      }
+      connection.resume()
+
+      guard let proxy = connection.remoteObjectProxyWithErrorHandler({ _ in
+        finish(.failure(OfflineRuntimeXPCClientError.connectionInvalidated))
+      }) as? OfflineRuntimeXPCProtocol else {
+        finish(.failure(OfflineRuntimeXPCClientError.invalidResponse))
+        return
+      }
+
+      proxy.prepareStage(requestData: requestData) { data in
+        guard let data,
+              OfflineRuntimeWorkerProtocol.decodePreparedStageResponse(
+                data,
+                expectedStageID: request.stageID
+              ) else {
+          finish(.failure(OfflineRuntimeXPCClientError.invalidResponse))
+          return
+        }
+        finish(.success(data))
       }
     }
   }
