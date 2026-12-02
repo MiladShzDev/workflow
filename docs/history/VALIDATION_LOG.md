@@ -3000,3 +3000,5 @@ Import-order follow-up: final inspection of Ruff's suggested grouping showed the
 - cd desktop && flutter analyze lib/services/workspace_operation_service.dart test/workspace_operation_service_test.dart
 
 **Result:** Source and regression committed; local validation PENDING. No PASS claimed. This does not enable Workspace mutation or test execution.
+
+**Follow-up source/regression:** Nested envelope Request ID must now match the top-level record Request ID. Added a negative regression for a mismatched nested Request binding. Commits: 9727a57da3f55d2f8d84f54d21dba20822b1d823 and 8954e66a5ff5b1ed83a0fa31f1849268387e993d. Local Dart/Flutter commands above remain NOT RUN.
