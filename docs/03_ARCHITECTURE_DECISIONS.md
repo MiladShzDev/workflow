@@ -18,7 +18,7 @@ Source and regression source committed; local tests, Ruff and compileall NOT RUN
 
 ### Decision
 
-ProcessManager.run_with_request_mutation_guard provides a narrow admission primitive for one bounded synchronous mutation boundary. It validates the normalized Request ID and finite absolute deadline, then checks the cancellation tombstone and deadline while holding the same ProcessManager lock used to latch Request cancellation. The callback executes under that lock and MUST contain exactly one bounded mutation boundary; it MUST NOT re-enter ProcessManager.
+ProcessManager.run_with_request_mutation_guard provides a narrow admission primitive for one bounded synchronous mutation boundary. It validates the normalized Request ID and finite absolute deadline, then checks the cancellation tombstone and deadline while holding the same ProcessManager lock used to latch Request cancellation. The callback executes under that lock for one bounded logical Workspace Action; FileSystemManager MUST call the lock-free active-deadline checkpoint before each mutation syscall. The callback MUST NOT re-enter ProcessManager except through that checkpoint.
 
 ### Context and consequences
 
