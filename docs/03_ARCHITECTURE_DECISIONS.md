@@ -6465,3 +6465,9 @@ Regression commit: `e5164c8470d681207573a4f331b2c4d5a6edf7ec`.
 The source now implements the side-effect-free `propose_workspace_changes` Tool, a separate durable Workspace Operation namespace, ActionProtocol canonicalization and Workspace-relative path derivation, exact-digest authenticated Desktop approval/rejection endpoints, and terminal Request cancellation of pending/approved proposals. The Workspace Operation record is distinct from the Computer Use UI Operation record, so one approval cannot authorize the other.
 
 This is only the proposal/approval source slice. No Workspace mutation or test process is dispatched yet; `execute_workspace_action` and `run_workspace_tests` remain unavailable until trusted at-most-once admission, ActionValidator/ActionExecutor and ProcessManager paths plus unknown-outcome recovery are implemented. Tests and static validation NOT RUN by explicit instruction.
+
+## ADR-080 CU-F implementation progress — durable single-consumption claim (2026-12-02)
+
+The separate Workspace Operation store now contains source-level claim/result transitions: only an exact approved digest and matching Request/Session/Conversation/Workspace/policy binding can move to `executing`; repeat claims fail closed; a known result is persisted only for the active exact-digest claim; interrupted claims may be converted to `outcome_unknown` and are never replayed. Regression source covers one-time claim, stale policy rejection, unknown-outcome recovery and exact-digest terminalization.
+
+This does not enable Action execution. The store lock is process-local, so cross-process/multi-worker exclusion and startup recovery wiring remain open before the execution handler can be registered. `execute_workspace_action` and `run_workspace_tests` remain unavailable. Validation NOT RUN by explicit instruction.
