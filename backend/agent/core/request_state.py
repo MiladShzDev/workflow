@@ -1790,7 +1790,7 @@ class RequestStateManager:
                     if state is None:
                         self._terminal_cleanup_pending.discard(request_id)
                         continue
-                    if not isinstance(state, dict):
+                    if type(state) is not dict:
                         self._logger.error(
                             "REQUEST_TERMINAL_CLEANUP_STATE_INVALID request_id=%s state_type=%s",
                             safe_request_id,
@@ -1809,6 +1809,13 @@ class RequestStateManager:
                         self._logger.error(
                             "REQUEST_TERMINAL_CLEANUP_IDENTITY_MISMATCH request_id=%s",
                             safe_request_id,
+                        )
+                        continue
+                    if type(terminal_status) is not str:
+                        self._logger.error(
+                            "REQUEST_TERMINAL_CLEANUP_STATUS_INVALID request_id=%s status_type=%s",
+                            safe_request_id,
+                            type(terminal_status).__name__,
                         )
                         continue
                     if (
@@ -1872,7 +1879,7 @@ class RequestStateManager:
             with self._computer_use_admission_lock:
                 try:
                     state = self.requests.get(request_id)
-                    if not isinstance(state, dict):
+                    if type(state) is not dict:
                         identity_or_state_mismatch = True
                     else:
                         live_request_id = state.get("request_id")
@@ -1881,6 +1888,8 @@ class RequestStateManager:
                         identity_or_state_mismatch = (
                             type(live_request_id) is not str
                             or live_request_id != request_id
+                            or type(snapshot_status) is not str
+                            or type(live_status) is not str
                             or live_status != snapshot_status
                             or computer_use_enabled is not True
                             or live_status not in self.TERMINAL_STATUSES
