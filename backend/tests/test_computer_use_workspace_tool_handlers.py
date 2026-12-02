@@ -3,7 +3,7 @@ import sys
 import tempfile
 import time
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -395,7 +395,7 @@ class WorkspaceActionExecutionCancellationTests(unittest.TestCase):
                 "revision": 1,
                 "workspace_id": workspace_id,
                 "deadline_at": (
-                    datetime.now(timezone.utc) + timedelta(minutes=5)
+                    datetime.now(UTC) + timedelta(minutes=5)
                 ).isoformat(),
             }
             requests = RequestStateManager()
