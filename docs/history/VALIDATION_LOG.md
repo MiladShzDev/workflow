@@ -1,3 +1,15 @@
+## 2026-12-02 — RequestStateManager lint remediation (LOCAL REVALIDATION PENDING)
+
+**Developer evidence before this source-only lint cleanup:**
+- `python -m unittest tests.test_request_state_recovery -v`: 8 tests, all passed.
+- `ruff check agent/core/request_state.py tests/test_request_state_recovery.py`: failed with 28 findings (import order, Callable import location, ClassVar annotation, broad exception lint, SIM114, FURB162, and UP017).
+
+**Changes:** Import ordering/type annotations/timezone alias/status-branch cleanup; BLE001 is locally justified at persistence and injected-callback boundaries. The FURB162 rewrite was intentionally not applied because the explicit trailing-Z normalization preserves Python 3.10 compatibility.
+
+**Not run after this commit:** Ruff, RequestStateRecovery unittest, broader backend tests, macOS Xcode build, code-signing/provisioning verification or live XPC.
+
+**Status:** Source remediation committed; local revalidation required. The earlier 8/8 result predates these edits and is not post-change validation evidence.
+
 ## 2026-12-02 — macOS signing inheritance and terminal reconciliation regression (SOURCE; LOCAL VALIDATION PENDING)
 
 **Changes:** Project-level Xcode signing resolves one developer-configured Team ID and Apple Development identity for Runner, OfflineRuntimeService, OfflineRuntimeWorker and OfflineRuntimeClient. The local Team override is ignored by Git. Request terminal reconciliation skips well-formed ordinary Requests and nonterminal Computer Use Requests instead of logging expected states as identity mismatches.

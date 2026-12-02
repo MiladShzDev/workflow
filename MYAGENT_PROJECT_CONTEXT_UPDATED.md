@@ -1,3 +1,12 @@
+## 2026-12-02 — RequestStateManager Ruff remediation (SOURCE; LOCAL REVALIDATION PENDING)
+
+RequestStateManager lint findings were addressed by standard-library import cleanup, ClassVar annotation, datetime.UTC usage, equivalent conditional simplification and explicit BLE001 rationale at fail-closed persistence/injected-callback boundaries. The trailing-Z parser normalization remains explicit to preserve Python 3.10 compatibility. Developer ran the focused recovery suite before this cleanup (8/8 passed), while Ruff reported 28 findings. No post-cleanup validation has been run; local Ruff and unittest revalidation is pending.
+
+Implementation: `backend/agent/core/request_state.py`.
+Validation: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-02 — macOS XPC signing inheritance and reconciliation diagnostics (SOURCE; LOCAL VALIDATION PENDING)
 
 The Xcode project now resolves one Apple Development identity and developer-selected Team ID at project scope so Runner, OfflineRuntimeService, OfflineRuntimeWorker and OfflineRuntimeClient inherit the same signing team. Per-developer Team ID is supplied through ignored `desktop/macos/Runner/Configs/LocalSigning.xcconfig`; no personal Team ID is stored in the repository. The developer reports the dedicated App Groups capability is enabled in Xcode. Actual provisioning, signed embedded products and live XPC still require local macOS validation. Request terminal reconciliation now ignores ordinary Requests and valid nonterminal Computer Use Requests without noisy mismatch diagnostics, with regression source added. Validation remains pending; execution_enabled=false and installation/Registry activation remain blocked.

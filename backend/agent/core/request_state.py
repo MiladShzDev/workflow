@@ -1,9 +1,10 @@
-from copy import deepcopy
-from datetime import datetime, timedelta, timezone
-import math
 import logging
+import math
 import threading
-from typing import Any, Callable
+from collections.abc import Callable
+from copy import deepcopy
+from datetime import UTC, datetime, timedelta
+from typing import Any, ClassVar
 
 from agent.core.request_metrics import request_metrics
 from agent.storage.request_store import RequestStore
@@ -28,7 +29,7 @@ class RequestStateManager:
         "running",
     })
 
-    ALLOWED_TRANSITIONS = {
+    ALLOWED_TRANSITIONS: ClassVar[dict[str, frozenset[str]]] = {
         "created": frozenset({"queued", "failed", "intelligence_proposed", "planning_review_required", "clarify", "rejected"}),
         "queued": frozenset({"running", "failed", "cancelled", "intelligence_proposed", "planning_review_required", "clarify", "rejected"}),
         "running": frozenset({"completed", "failed", "cancelled", "planning_review_required", "awaiting_computer_use", "rejected"}),
@@ -167,7 +168,7 @@ class RequestStateManager:
                     updated_state["updated_at"] = self._now()
                     try:
                         self.store.save(request_id, updated_state)
-                    except Exception:
+                    except Exception:  # noqa: BLE001 - persistence boundary must fail closed.
                         return False
                     self.requests[request_id] = updated_state
                     request_metrics.status_changed(
@@ -437,7 +438,7 @@ class RequestStateManager:
         try:
             self.store.save(request_id, state)
             return True
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - filesystem/serialization failure requires durable read-back resolution.
             self._logger.error(
                 "REQUEST_RECOVERY_PERSIST_FAILED request_id=%s error_type=%s",
                 request_id,
@@ -449,7 +450,7 @@ class RequestStateManager:
         # committed; never infer failure solely from the save exception.
         try:
             persisted = self.store.load(request_id)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - read-back boundary must distinguish unavailable persistence from absence.
             self._logger.error(
                 "REQUEST_RECOVERY_READBACK_FAILED request_id=%s error_type=%s",
                 request_id,
@@ -488,7 +489,7 @@ class RequestStateManager:
             try:
                 if self._before_complete(request_id) is not True:
                     return False
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - injected completion callback must fail closed when commit outcome is uncertain.
                 self._logger.error(
                     "COMPUTER_USE_TASK_COMPLETION_RECOVERY_FAILED request_id=%s error_type=%s",
                     request_id,
@@ -612,7 +613,7 @@ class RequestStateManager:
             if should_prepare:
                 try:
                     completion_prepared = self._prepare_complete(request_id) is True
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001 - injected completion-preparation callback must fail closed.
                     self._logger.error(
                         "COMPUTER_USE_TASK_COMPLETION_PREPARATION_FAILED request_id=%s error_type=%s",
                         request_id,
@@ -707,10 +708,13 @@ class RequestStateManager:
                     response = self._invalid_execution_response(response)
                     target_status = "failed"
             elif execution_status in {"intelligence_proposed", "planning_review_required", "clarify", "rejected"}:
-                if execution_status in {"intelligence_proposed", "planning_review_required"} and success is not True:
-                    response = self._invalid_execution_response(response)
-                    target_status = "failed"
-                elif execution_status in {"clarify", "rejected"} and success is not False:
+                if (
+                    execution_status in {"intelligence_proposed", "planning_review_required"}
+                    and success is not True
+                ) or (
+                    execution_status in {"clarify", "rejected"}
+                    and success is not False
+                ):
                     response = self._invalid_execution_response(response)
                     target_status = "failed"
                 else:
@@ -740,7 +744,7 @@ class RequestStateManager:
             if completion_verified:
                 try:
                     completion_verified = self._before_complete(request_id) is True
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001 - injected completion callback must fail closed.
                     self._logger.error(
                         "COMPUTER_USE_TASK_COMPLETION_FINALIZATION_FAILED request_id=%s error_type=%s",
                         request_id,
@@ -836,7 +840,7 @@ class RequestStateManager:
             updated_state["updated_at"] = self._now()
             try:
                 self.store.save(request_id, updated_state)
-            except Exception:
+            except Exception:  # noqa: BLE001 - durable admission write failure must fence execution.
                 # The approval claim already exists. Return its opaque claim
                 # internally so the caller can fence it as unknown, never run it.
                 return False, {"admission_persistence_failed": True, "claim": result}
@@ -894,7 +898,7 @@ class RequestStateManager:
             updated["updated_at"] = self._now()
             try:
                 self.store.save(request_id, updated)
-            except Exception:
+            except Exception:  # noqa: BLE001 - durable admission write failure must fence execution.
                 return False, {"admission_persistence_failed": True, "claim": result}
             self.requests[request_id] = updated
             return True, result
@@ -939,7 +943,7 @@ class RequestStateManager:
             updated["updated_at"] = self._now()
             try:
                 self.store.save(request_id, updated)
-            except Exception:
+            except Exception:  # noqa: BLE001 - Request persistence failure must reject the state transition.
                 return False
             self.requests[request_id] = updated
             request_metrics.status_changed(request_id, previous_status, "awaiting_computer_use")
@@ -973,7 +977,7 @@ class RequestStateManager:
             updated["updated_at"] = self._now()
             try:
                 self.store.save(request_id, updated)
-            except Exception:
+            except Exception:  # noqa: BLE001 - Request persistence failure must reject the state transition.
                 return False
             self.requests[request_id] = updated
             request_metrics.status_changed(request_id, "awaiting_computer_use", "running")
@@ -1033,7 +1037,7 @@ class RequestStateManager:
             updated["updated_at"] = self._now()
             try:
                 self.store.save(request_id, updated)
-            except Exception:
+            except Exception:  # noqa: BLE001 - Request persistence failure must reject the state transition.
                 return False
             self.requests[request_id] = updated
             request_metrics.status_changed(request_id, "awaiting_computer_use", "queued")
@@ -1100,7 +1104,7 @@ class RequestStateManager:
                 # One durable Request-store write is the commit point for both
                 # scope release and the at-most-once feedback dispatch claim.
                 self.store.save(request_id, updated)
-            except Exception:
+            except Exception:  # noqa: BLE001 - atomic Request persistence failure must reject dispatch admission.
                 return False
             self.requests[request_id] = updated
             request_metrics.status_changed(request_id, "awaiting_computer_use", "queued")
@@ -1234,7 +1238,7 @@ class RequestStateManager:
             updated["updated_at"] = self._now()
             try:
                 self.store.save(request_id, updated)
-            except Exception:
+            except Exception:  # noqa: BLE001 - Request persistence failure must reject the state transition.
                 return False
             self.requests[request_id] = updated
             request_metrics.status_changed(request_id, "queued", "awaiting_computer_use")
@@ -1279,7 +1283,7 @@ class RequestStateManager:
             updated["updated_at"] = self._now()
             try:
                 self.store.save(request_id, updated)
-            except Exception:
+            except Exception:  # noqa: BLE001 - Request persistence failure must reject the state transition.
                 return False
             self.requests[request_id] = updated
             return True
@@ -1296,7 +1300,7 @@ class RequestStateManager:
             updated["updated_at"] = self._now()
             try:
                 self.store.save(request_id, updated)
-            except Exception:
+            except Exception:  # noqa: BLE001 - Request persistence failure must reject the state transition.
                 return False
             self.requests[request_id] = updated
             return True
@@ -1417,7 +1421,7 @@ class RequestStateManager:
             try:
                 if session_guard(deepcopy(state)) is not True:
                     return False
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - injected Session guard failure must fail closed.
                 self._logger.error(
                     "COMPUTER_USE_FEEDBACK_TERMINAL_SESSION_GUARD_FAILED request_id=%s error_type=%s",
                     request_id,
@@ -1455,7 +1459,7 @@ class RequestStateManager:
             updated["updated_at"] = self._now()
             try:
                 self.store.save(request_id, updated)
-            except Exception:
+            except Exception:  # noqa: BLE001 - Request persistence failure must reject the state transition.
                 return False
             self.requests[request_id] = updated
             return True
@@ -1483,7 +1487,7 @@ class RequestStateManager:
             updated_state["updated_at"] = self._now()
             try:
                 self.store.save(request_id, updated_state)
-            except Exception:
+            except Exception:  # noqa: BLE001 - Request persistence failure must reject the state transition.
                 return False
             self.requests[request_id] = updated_state
             request_metrics.status_changed(request_id, current, "completed")
@@ -1510,7 +1514,7 @@ class RequestStateManager:
             updated_state["updated_at"] = self._now()
             try:
                 self.store.save(request_id, updated_state)
-            except Exception:
+            except Exception:  # noqa: BLE001 - Request persistence failure must reject the state transition.
                 return False
             self.requests[request_id] = updated_state
             return True
@@ -1547,7 +1551,7 @@ class RequestStateManager:
                 try:
                     if on_cancel() is not True:
                         return False
-                except Exception:
+                except Exception:  # noqa: BLE001 - cancellation latch callback failure must reject cancellation.
                     self._logger.exception(
                         "REQUEST_CANCELLATION_LATCH_FAILED request_id=%s",
                         request_id,
@@ -1651,14 +1655,14 @@ class RequestStateManager:
             if not isinstance(deadline, str) or not deadline.strip():
                 raise RuntimeError("Computer Use Request deadline is unavailable")
             try:
-                parsed_deadline = datetime.fromisoformat(deadline.replace("Z", "+00:00"))
+                parsed_deadline = datetime.fromisoformat(deadline.replace("Z", "+00:00"))  # noqa: FURB162 - retain Python 3.10 trailing-Z compatibility.
             except ValueError as exc:
                 raise RuntimeError("Computer Use Request deadline is invalid") from exc
-            now = datetime.now(timezone.utc)
+            now = datetime.now(UTC)
             if (
                 parsed_deadline.tzinfo is None
                 or parsed_deadline.utcoffset() is None
-                or parsed_deadline.astimezone(timezone.utc) <= now
+                or parsed_deadline.astimezone(UTC) <= now
             ):
                 raise RuntimeError("Computer Use Request deadline has elapsed")
             return transition(deepcopy(state))
@@ -1989,7 +1993,7 @@ class RequestStateManager:
             return
         try:
             self._on_terminal(request_id)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - durable terminal state must survive best-effort cleanup callback failure.
             # The terminal state is already durable. Cleanup failure must not
             # roll back or mask that lifecycle result; the bounded expiry sweep retries.
             # Cleanup exceptions can expose storage paths or payload metadata, so
