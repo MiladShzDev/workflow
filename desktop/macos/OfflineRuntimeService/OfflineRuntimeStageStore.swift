@@ -80,6 +80,11 @@ struct OfflineRuntimeStageStore {
       throw StoreError.ioFailure
     }
     defer { _ = close(markerFD) }
+    guard fchmod(markerFD, mode_t(0o600)) == 0 else {
+      _ = Self.ownerMarkerName.withCString { unlinkat(stageFD, $0, 0) }
+      _ = request.stageID.withCString { unlinkat(stagingFD, $0, AT_REMOVEDIR) }
+      throw StoreError.ioFailure
+    }
 
     do {
       try writeAll(requestData, to: markerFD)
