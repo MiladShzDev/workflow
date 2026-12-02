@@ -503,8 +503,8 @@ class WorkspaceActionExecutionCancellationTests(unittest.TestCase):
                 self.assertTrue((root / "partial").is_dir())
                 self.assertFalse((root / "partial" / "not-created.txt").exists())
 
-                # Reopening the ledger models process restart: UNKNOWN is durable,
-                # and the same approved digest cannot be claimed or dispatched again.
+                # A fresh store instance must observe the persisted UNKNOWN state,
+                # and the same approved digest cannot be dispatched again.
                 recovered_store = WorkspaceOperationStore(root / "operations")
                 recovered = recovered_store.get(approved["operation_id"])
                 self.assertEqual(recovered["status"], "outcome_unknown")
