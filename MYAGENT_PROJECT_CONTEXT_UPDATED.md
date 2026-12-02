@@ -4920,3 +4920,10 @@ Developer reran the focused RequestWorker/ExecutionEngine context regression sel
 ## 2026-12-02 — Batch 3 CPython packaging source slice (VALIDATION NOT RUN)
 
 `backend/scripts/package_macos_backend.sh` now includes source logic to acquire the pinned PBS 20261124 CPython 3.14.10 ARM64 install-only asset, verify exact size and SHA-256, reject unsafe tar paths/types/links, extract to fresh staging, preserve runtime notices and write provenance. Source commit: `b5874714e1b3dfc4618864ff1ca23d48954b6fa4; link-target hardening 2494d268aaefeda5de793be9455952ca6f19d493; bounded tar-reader 7eec7b8a8cb5a3459086dae4fb2b47aa35e68366; executable-mode correction a6ed4140c6f2aef01de37acba59d8c1fccbbaea3`. No local shell/archive/Xcode/signing validation has been run for this change. XPC service/worker and Backend bridge are not implemented; Batch 3 remains PARTIAL/BLOCKED, and installation/Registry activation/MPS inference remain unclaimed.
+
+
+## 2026-12-02 — ADR-080 CU-F read-only Workspace Tool source slice
+
+Added the first bounded CU-F implementation slice on `main`: `inspect_workspace` and `read_workspace_file` are registered and routed through trusted Local Agent handlers. New Task-level Computer Use Sessions bind the active Workspace identity outside the Request admission lock. The handlers enforce exact Session/Request/Provider/Model correlation, deadline/cancellation checks before and after observation, no-follow path containment, regular-file validation, strict UTF-8 and bounded outputs.
+
+This is not CU-F completion. `propose_workspace_changes`, `execute_workspace_action` and `run_workspace_tests` remain unregistered until the separate immutable digest-bound Workspace Operation, explicit approval and existing ActionProtocol/ActionValidator/ActionExecutor/ProcessManager execution path are implemented. Tests and validation NOT RUN by explicit instruction; no PASS is claimed.

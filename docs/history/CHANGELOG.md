@@ -5737,3 +5737,12 @@ Source commit: `4e27bac85f32f71daa94dd298e9a11a7ed090d0f`. Test commit: `e2ecdb1
 ## 2026-12-02 — Batch 3 pinned CPython packaging source
 
 Added a macOS packaging-script source slice to stage the exact PBS 20261124 CPython 3.14.10 ARM64 install-only runtime. It pins asset ID/size/SHA-256, verifies download bytes, validates archive path/type/link constraints including dangling-link rejection before extraction, preserves upstream runtime notices, and records provenance. Commit: `b5874714e1b3dfc4618864ff1ca23d48954b6fa4; link-target hardening 2494d268aaefeda5de793be9455952ca6f19d493; bounded tar-reader 7eec7b8a8cb5a3459086dae4fb2b47aa35e68366; executable-mode correction a6ed4140c6f2aef01de37acba59d8c1fccbbaea3`. Local validation and Xcode packaging are pending; the Batch 3 install gate remains closed.
+
+
+## 2026-12-02 — ADR-080 CU-F read-only Workspace Tool source
+
+- Added Backend-owned `inspect_workspace` and `read_workspace_file` Provider Tools through a trusted Local Agent handler.
+- Bound new Computer Use Sessions to the active Workspace identity without performing Workspace I/O inside the Request admission lock.
+- Enforced exact active Session/Tool correlation, Request and deadline fences, post-read rechecks, descriptor-relative no-follow path access, strict UTF-8 and bounded directory/file output.
+- Workspace proposal, mutation and test/process Tools remain unregistered pending their separate digest-bound Workspace Operation approval and Action execution boundary.
+- Regression source added. Tests, lint, formatting, static checks and runtime validation NOT RUN by explicit user instruction. CU-F remains in progress.

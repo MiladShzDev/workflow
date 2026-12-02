@@ -2216,3 +2216,16 @@ flutter test test/services/webview_bridge_service_test.dart
 - Source commit: `b5874714e1b3dfc4618864ff1ca23d48954b6fa4; link-target hardening 2494d268aaefeda5de793be9455952ca6f19d493; bounded tar-reader 7eec7b8a8cb5a3459086dae4fb2b47aa35e68366; executable-mode correction a6ed4140c6f2aef01de37acba59d8c1fccbbaea3`.
 - Local command/evidence: none supplied or executed for this revision. Shell syntax, archive extraction, Xcode packaging, code signing and runtime smoke are NOT RUN.
 - Result: source change committed; validation status NOT RUN. Batch 3 remains PARTIAL/BLOCKED. No installation, Registry activation or MPS inference is claimed.
+
+
+## 2026-12-02 — ADR-080 CU-F read-only Workspace Tool source slice (NOT RUN)
+
+**Scope:** Backend registration and trusted dispatch for `inspect_workspace` and `read_workspace_file`; Session Workspace identity binding; bounded no-follow filesystem observation.
+
+**Changed source:** `backend/agent/computer_use/workspace_tool_handlers.py`, `backend/agent/computer_use/provider_tool_definitions.py`, `backend/agent/task_runner.py`, `backend/core/agent_container.py`.
+
+**Regression source:** `backend/tests/test_computer_use_workspace_tool_handlers.py`; updated `backend/tests/test_computer_use_provider_tool_definitions.py`.
+
+**Commands:** None. No unit/integration/E2E tests, Ruff, formatter, compile/static checks or runtime Workspace operations were executed, per explicit instruction.
+
+**Result:** NOT RUN. No PASS is claimed. This is a partial CU-F implementation only; `propose_workspace_changes`, `execute_workspace_action` and `run_workspace_tests` remain unregistered.

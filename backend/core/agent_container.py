@@ -76,6 +76,7 @@ from agent.computer_use.task_postcondition_verifier import TaskPostconditionVeri
 from agent.computer_use.trusted_tool_consumer import TrustedProviderToolConsumer
 from agent.computer_use.visual_evidence_store import VisualEvidenceStore
 from agent.computer_use.workspace_evidence_adapter import WorkspaceEvidenceAdapter
+from agent.computer_use.workspace_tool_handlers import WorkspaceToolHandlers
 from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
 from agent.domain.autonomous_product_e2e_acceptance import AutonomousProductE2EAcceptanceBoundary
@@ -429,9 +430,9 @@ class AgentContainer:
             request_state_manager=self.request_manager,
             session_store=self.computer_use_session_store,
         )
-        # Closed reviewed allowlist: only the bounded propose_operation Tool is
-        # registered. Its sole consumer path creates a pending approval record;
-        # no Provider-authored Action is dispatched or executed here.
+        # The closed Registry includes the pending application Operation
+        # proposal and bounded read-only Workspace inspection/reading. Workspace
+        # mutation and process execution remain unavailable pending separate approval.
         self.provider_tool_schema_registry = build_computer_use_tool_registry()
         self.provider_tool_adapter_registry = ProviderToolAdapterRegistry()
         self.provider_tool_discovery_adapter_registry = ProviderToolDiscoveryAdapterRegistry(
@@ -727,7 +728,11 @@ class AgentContainer:
             request_state_manager=self.request_manager,
             session_store=self.computer_use_session_store,
             schema_registry=self.provider_tool_schema_registry,
-            handlers=None,
+            handlers=WorkspaceToolHandlers(
+                workspace_manager=self.workspace_manager,
+                request_state_manager=self.request_manager,
+                session_store=self.computer_use_session_store,
+            ).handlers,
             operation_coordinator=operation_coordinator,
         )
         self.request_worker.configure_computer_use_tool_consumer(consumer)

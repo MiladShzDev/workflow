@@ -49,9 +49,12 @@ class ReviewedComputerUseToolDefinitionTests(unittest.TestCase):
         self.registry = build_computer_use_tool_registry()
 
     def test_only_the_pending_operation_proposal_tool_is_registered(self):
-        self.assertEqual(self.registry.names, ("propose_operation",))
         self.assertEqual(
-            self.registry.advertised_tools()[0]["description"],
+            self.registry.names,
+            ("inspect_workspace", "propose_operation", "read_workspace_file"),
+        )
+        self.assertEqual(
+            self.registry.resolve("propose_operation").description,
             "Submit one bounded application launch/focus proposal for explicit user approval. This does not execute the Action.",
         )
 

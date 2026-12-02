@@ -986,3 +986,12 @@ CU-F is one official implementation Batch in ADR-080: Workspace Agent Integratio
 ## Completion rule
 
 CU-F code implementation is complete when all applicable code items in this fixed scope are implemented and committed. Test/validation status must be reported separately and honestly; no PASS may be inferred when checks are not run. CU-F remains one Batch and must not be split or silently expanded. Any scope change requires a separate explicit project-owner decision.
+
+
+## 2026-12-02 — CU-F read-only Workspace Tools (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Implemented the first bounded CU-F source slice: `inspect_workspace` and `read_workspace_file` are registered and dispatched only through trusted Local Agent handlers. Session admission binds the active Workspace identity outside the Request lock; handlers enforce exact Session/Request identity, deadline/cancellation fences, no-follow path traversal protection and bounded output. The three mutation/proposal/process tools remain unregistered pending the separate Workspace Operation approval/execution boundary. CU-F remains IMPLEMENTATION IN PROGRESS.
+
+Implementation: `backend/agent/computer_use/workspace_tool_handlers.py`, `backend/agent/computer_use/provider_tool_definitions.py`, `backend/agent/task_runner.py`, `backend/core/agent_container.py`.
+Regression source: `backend/tests/test_computer_use_workspace_tool_handlers.py`; provider-tool Registry expectation updated.
+Validation NOT RUN by explicit user instruction. No PASS or correctness claim is made.

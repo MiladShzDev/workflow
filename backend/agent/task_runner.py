@@ -252,6 +252,16 @@ class TaskRunner:
         ):
             raise RuntimeError("Computer Use Request identity is invalid")
 
+        # Resolve Workspace identity before the Request admission lock. The
+        # callback remains limited to bounded Session persistence.
+        workspace_id = None
+        identity_resolver = getattr(self._workspace_manager, "get_workspace_identity", None)
+        if callable(identity_resolver):
+            try:
+                workspace_id = identity_resolver()
+            except Exception:  # noqa: BLE001 - Workspace Tools fail closed without identity proof.
+                workspace_id = None
+
         admission = getattr(
             self.request_manager,
             "run_if_computer_use_session_admission_active",
@@ -262,7 +272,7 @@ class TaskRunner:
         admitted, result = admission(
             request_id,
             lambda state: self._create_task_computer_use_session_from_state(
-                request_id, state, store,
+                request_id, state, store, workspace_id,
             ),
         )
         if admitted is not True:
@@ -270,7 +280,7 @@ class TaskRunner:
         return result
 
     def _create_task_computer_use_session_from_state(
-        self, request_id: str, state: dict[str, Any], store,
+        self, request_id: str, state: dict[str, Any], store, workspace_id: str | None,
     ) -> dict[str, Any]:
         """Validate and persist a Session while the Request admission lock is held."""
         try:
@@ -371,7 +381,7 @@ class TaskRunner:
             policy_fingerprint=build_policy_fingerprint(),
             created_at=created_at,
             deadline_at=session_deadline,
-            workspace_id=None,
+            workspace_id=workspace_id,
             task_postcondition_manifest=task_postcondition_manifest,
         )
         return store.create(

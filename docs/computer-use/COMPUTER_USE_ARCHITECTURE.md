@@ -645,3 +645,8 @@ The central feedback-resume entry now rejects custom Request and initial Session
 Source: `backend/agent/task_runner.py`; regression: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
 Source commits: `581907f7b26f6380aeb5eead0e77a95ba5e1deef`, `5ee2221c4b7e4354fe03a2cc593b9e4593e100ca`; regression commit: `466296c85d382005837bc7ae7619732647bdf456`.
 Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+
+## 2026-12-02 — CU-F read-only Workspace Tool source slice (VALIDATION NOT RUN)
+
+The current Provider Tool Registry adds bounded `inspect_workspace` and `read_workspace_file` handlers behind the trusted Local Agent. The handlers bind the Session to the active Workspace identity, enforce Request/Session/deadline rechecks, reject traversal/symlinks/special files, and cap directory/file output. Workspace mutation and process/test execution remain unavailable pending a separate digest-bound Workspace Operation approval and existing Action execution integration. CU-F is not complete. Tests and validation were not run by explicit instruction.

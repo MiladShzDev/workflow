@@ -1552,3 +1552,17 @@ When `RequestStateManager.snapshot_requests()` cannot deep-copy an individual li
 This closes the earlier-snapshot failure case that occurs before `reconcile_terminal_requests()` can perform its own live-state copy and enqueue a failed candidate. It does not provide durable cross-process retry state or authorize feedback replay, Provider continuation, or Tool/Action replay.
 
 Regression source: `backend/tests/test_request_state_response_contract.py`. Source commit: `25eb26babdac6914b2835c7f2027faa3cd911c48`. Regression commit: `e5164c8470d681207573a4f331b2c4d5a6edf7ec`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+
+## 2026-12-02 — CU-F bounded read-only Workspace Tool source slice (IMPLEMENTATION IN PROGRESS; VALIDATION NOT RUN)
+
+The current Backend-authored Registry contains `propose_operation`, `inspect_workspace`, and `read_workspace_file`. The two CU-F Workspace Tools are read-only and dispatched only through explicitly injected trusted Local Agent handlers. Workspace proposal, mutation and test/process Tools remain unregistered until their separate durable Operation approval and Action admission path is complete.
+
+- Session snapshots created by TaskRunner now bind the active Workspace identity when it is available; identity resolution occurs before the Request admission callback, which remains limited to bounded Session persistence.
+- Each read-only call requires the exact active Session Tool slot, unchanged Request/Conversation/Provider/Model fingerprint binding, a live timezone-aware deadline, and a Workspace identity matching the Session snapshot. Request/Session fences are rechecked after filesystem observation.
+- Directory inspection is limited to 128 entries and a 24 KiB result. File reads require a regular no-follow file, strict UTF-8, stable descriptor metadata and a 32 KiB maximum.
+- Relative paths reject absolute paths, traversal, alternate separators, control characters and non-canonical forms. Symlinks and special files fail closed.
+- `propose_workspace_changes`, `execute_workspace_action` and `run_workspace_tests` remain intentionally unregistered. They require the separate immutable Workspace Operation, explicit user decision, digest/scope revalidation and existing ActionProtocol/ActionValidator/ActionExecutor or ProcessManager path; this slice does not claim CU-F completion.
+
+Source: `backend/agent/computer_use/workspace_tool_handlers.py`, `backend/agent/computer_use/provider_tool_definitions.py`, `backend/agent/task_runner.py`, `backend/core/agent_container.py`.
+Regression source: `backend/tests/test_computer_use_workspace_tool_handlers.py` and updated `backend/tests/test_computer_use_provider_tool_definitions.py`.

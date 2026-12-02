@@ -1,0 +1,360 @@
+"""Trusted, read-only CU-F Workspace Tools for ADR-080.
+
+This module exposes only bounded inspection and UTF-8 file reading. It never
+constructs Actions, mutates Workspace state, launches processes, or interprets
+Provider output as execution authority.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import stat
+from datetime import datetime, timezone
+from pathlib import Path, PurePosixPath
+from typing import Any, Mapping
+
+from agent.computer_use.provider_tool_contract import ProviderToolCall
+from agent.computer_use.session_store import ComputerUseSessionStore
+from agent.computer_use.trusted_tool_consumer import TrustedToolHandlerResult
+from agent.core.request_state import RequestStateManager
+from agent.workspace import WorkspaceManager
+
+
+class WorkspaceToolError(ValueError):
+    """A read-only Workspace Tool cannot prove its complete admission scope."""
+
+
+class WorkspaceToolHandlers:
+    """Bounded read-only Workspace handlers behind the trusted Local Agent."""
+
+    MAX_PATH_LENGTH = 512
+    MAX_DIRECTORY_ENTRIES = 128
+    MAX_DIRECTORY_RESULT_BYTES = 24 * 1024
+    MAX_FILE_BYTES = 32 * 1024
+    _DIRECTORY_FLAGS = (
+        os.O_RDONLY
+        | getattr(os, "O_DIRECTORY", 0)
+        | getattr(os, "O_NOFOLLOW", 0)
+    )
+    _FILE_FLAGS = (
+        os.O_RDONLY
+        | getattr(os, "O_NOFOLLOW", 0)
+        | getattr(os, "O_NONBLOCK", 0)
+    )
+
+    def __init__(
+        self,
+        *,
+        workspace_manager: WorkspaceManager,
+        request_state_manager: RequestStateManager,
+        session_store: ComputerUseSessionStore,
+    ) -> None:
+        if not isinstance(workspace_manager, WorkspaceManager):
+            raise TypeError("workspace_manager must be a WorkspaceManager")
+        if not isinstance(request_state_manager, RequestStateManager):
+            raise TypeError("request_state_manager must be a RequestStateManager")
+        if not isinstance(session_store, ComputerUseSessionStore):
+            raise TypeError("session_store must be a ComputerUseSessionStore")
+        self._workspace = workspace_manager
+        self._requests = request_state_manager
+        self._sessions = session_store
+
+    @property
+    def handlers(self) -> dict[str, Any]:
+        return {
+            "inspect_workspace": self.inspect_workspace,
+            "read_workspace_file": self.read_workspace_file,
+        }
+
+    @classmethod
+    def _relative_parts(cls, value: Any, *, allow_root: bool) -> tuple[str, ...]:
+        if (
+            type(value) is not str
+            or not value
+            or value != value.strip()
+            or len(value) > cls.MAX_PATH_LENGTH
+            or "\\" in value
+            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in value)
+            or "\x00" in value
+        ):
+            raise WorkspaceToolError("workspace_path_invalid")
+        candidate = PurePosixPath(value)
+        if candidate.is_absolute():
+            raise WorkspaceToolError("workspace_path_outside_root")
+        if value != "." and str(candidate) != value:
+            raise WorkspaceToolError("workspace_path_not_canonical")
+        parts = candidate.parts
+        if any(part in {"", ".", ".."} for part in parts):
+            if value != "." or not allow_root:
+                raise WorkspaceToolError("workspace_path_outside_root")
+        normalized = tuple(part for part in parts if part != ".")
+        if not normalized and not allow_root:
+            raise WorkspaceToolError("workspace_file_path_required")
+        return normalized
+
+    @staticmethod
+    def _session_binding(
+        call: ProviderToolCall,
+        session: Any,
+    ) -> tuple[dict[str, str], int, str]:
+        if type(session) is not dict:
+            raise WorkspaceToolError("workspace_session_snapshot_invalid")
+        required = {
+            "session_id": call.session_id,
+            "status": "active",
+            "cancellation_state": "not_cancelled",
+            "active_iteration_id": call.iteration_id,
+            "active_provider_interaction_id": call.provider_interaction_id,
+            "active_tool_call_id": call.tool_call_id,
+        }
+        for field, expected in required.items():
+            value = session.get(field)
+            if type(value) is not str or value != expected:
+                raise WorkspaceToolError("workspace_session_binding_invalid")
+        revision = session.get("revision")
+        workspace_id = session.get("workspace_id")
+        if (
+            type(revision) is not int
+            or revision < 0
+            or type(workspace_id) is not str
+            or len(workspace_id) != 32
+            or any(char not in "0123456789abcdef" for char in workspace_id)
+        ):
+            raise WorkspaceToolError("workspace_identity_or_revision_invalid")
+        binding = {
+            "request_id": session.get("request_id"),
+            "conversation_id": session.get("conversation_id"),
+            "provider_id": session.get("provider_id"),
+            "model_id": session.get("model_id"),
+            "provider_fingerprint": session.get("provider_fingerprint"),
+        }
+        if any(type(value) is not str or not value.strip() for value in binding.values()):
+            raise WorkspaceToolError("workspace_session_identity_incomplete")
+        return binding, revision, workspace_id
+
+    @staticmethod
+    def _assert_deadline(session: Mapping[str, Any]) -> None:
+        value = session.get("deadline_at")
+        if type(value) is not str or not value:
+            raise WorkspaceToolError("workspace_session_deadline_missing")
+        try:
+            deadline = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise WorkspaceToolError("workspace_session_deadline_invalid") from exc
+        if deadline.tzinfo is None or deadline.utcoffset() is None:
+            raise WorkspaceToolError("workspace_session_deadline_invalid")
+        if deadline.astimezone(timezone.utc) <= datetime.now(timezone.utc):
+            raise WorkspaceToolError("workspace_session_deadline_elapsed")
+
+    def _request_fence(self, binding: dict[str, str]) -> None:
+        try:
+            self._requests.run_computer_use_session_transition(
+                binding["request_id"],
+                session_binding=binding,
+                transition=lambda _state: None,
+            )
+        except (RuntimeError, ValueError, TypeError) as exc:
+            raise WorkspaceToolError("workspace_request_not_active") from exc
+
+    def _workspace_root(self, expected_workspace_id: str) -> tuple[Path, int]:
+        try:
+            workspace_id = self._workspace.get_workspace_identity()
+            configured = self._workspace.get_workspace()
+            if (
+                type(workspace_id) is not str
+                or workspace_id != expected_workspace_id
+                or not isinstance(configured, Path)
+                or configured.is_symlink()
+            ):
+                raise WorkspaceToolError("workspace_identity_mismatch")
+            root = configured.resolve(strict=True)
+            if not root.is_dir():
+                raise WorkspaceToolError("workspace_root_invalid")
+            if self._workspace.get_workspace_identity() != expected_workspace_id:
+                raise WorkspaceToolError("workspace_identity_changed")
+            if not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "O_DIRECTORY"):
+                raise WorkspaceToolError("workspace_no_follow_unavailable")
+            descriptor = os.open(root.anchor, self._DIRECTORY_FLAGS)
+            try:
+                for component in root.parts[1:]:
+                    next_descriptor = os.open(
+                        component, self._DIRECTORY_FLAGS, dir_fd=descriptor
+                    )
+                    os.close(descriptor)
+                    descriptor = next_descriptor
+                return root, descriptor
+            except Exception:
+                os.close(descriptor)
+                raise
+        except WorkspaceToolError:
+            raise
+        except (OSError, RuntimeError, ValueError, TypeError) as exc:
+            raise WorkspaceToolError("workspace_root_unavailable") from exc
+
+    @classmethod
+    def _open_directory_chain(
+        cls,
+        root_fd: int,
+        parts: tuple[str, ...],
+    ) -> int:
+        descriptor = os.dup(root_fd)
+        try:
+            for component in parts:
+                next_descriptor = os.open(
+                    component, cls._DIRECTORY_FLAGS, dir_fd=descriptor
+                )
+                os.close(descriptor)
+                descriptor = next_descriptor
+            return descriptor
+        except Exception:
+            os.close(descriptor)
+            raise
+
+    def _assert_fresh(
+        self,
+        call: ProviderToolCall,
+        binding: dict[str, str],
+        revision: int,
+        workspace_id: str,
+    ) -> None:
+        self._request_fence(binding)
+        try:
+            current = self._sessions.get(call.session_id)
+        except Exception as exc:
+            raise WorkspaceToolError("workspace_session_reread_unavailable") from exc
+        current_binding, current_revision, current_workspace_id = self._session_binding(
+            call, current
+        )
+        self._assert_deadline(current)
+        if (
+            current_binding != binding
+            or current_revision != revision
+            or current_workspace_id != workspace_id
+            or self._workspace.get_workspace_identity() != workspace_id
+        ):
+            raise WorkspaceToolError("workspace_scope_changed_during_read")
+
+    def inspect_workspace(
+        self,
+        call: ProviderToolCall,
+        session: Mapping[str, Any],
+    ) -> TrustedToolHandlerResult:
+        if not isinstance(call, ProviderToolCall) or call.tool_name != "inspect_workspace":
+            raise TypeError("inspect_workspace requires its validated Tool Call")
+        arguments = call.to_dict()["arguments"]
+        parts = self._relative_parts(arguments.get("path"), allow_root=True)
+        binding, revision, workspace_id = self._session_binding(call, session)
+        self._assert_deadline(session)
+        self._request_fence(binding)
+        _root, root_fd = self._workspace_root(workspace_id)
+        directory_fd = -1
+        try:
+            directory_fd = self._open_directory_chain(root_fd, parts)
+            entries: list[dict[str, str]] = []
+            with os.scandir(directory_fd) as iterator:
+                for entry in iterator:
+                    if len(entries) >= self.MAX_DIRECTORY_ENTRIES:
+                        raise WorkspaceToolError("workspace_directory_entry_limit")
+                    if entry.is_symlink():
+                        raise WorkspaceToolError("workspace_directory_contains_symlink")
+                    if entry.is_dir(follow_symlinks=False):
+                        kind = "directory"
+                    elif entry.is_file(follow_symlinks=False):
+                        kind = "file"
+                    else:
+                        raise WorkspaceToolError("workspace_directory_contains_special_entry")
+                    if (
+                        not entry.name
+                        or len(entry.name) > 255
+                        or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in entry.name)
+                    ):
+                        raise WorkspaceToolError("workspace_directory_entry_name_invalid")
+                    entries.append({"name": entry.name, "type": kind})
+            entries.sort(key=lambda item: (item["type"] != "directory", item["name"].casefold()))
+            payload = {
+                "workspace_id": workspace_id,
+                "path": "/".join(parts) if parts else ".",
+                "entries": entries,
+            }
+            encoded = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            if len(encoded) > self.MAX_DIRECTORY_RESULT_BYTES:
+                raise WorkspaceToolError("workspace_directory_result_limit")
+        except WorkspaceToolError:
+            raise
+        except OSError as exc:
+            raise WorkspaceToolError("workspace_inspection_failed") from exc
+        finally:
+            if directory_fd >= 0:
+                os.close(directory_fd)
+            os.close(root_fd)
+        self._assert_fresh(call, binding, revision, workspace_id)
+        return TrustedToolHandlerResult(result=payload)
+
+    def read_workspace_file(
+        self,
+        call: ProviderToolCall,
+        session: Mapping[str, Any],
+    ) -> TrustedToolHandlerResult:
+        if not isinstance(call, ProviderToolCall) or call.tool_name != "read_workspace_file":
+            raise TypeError("read_workspace_file requires its validated Tool Call")
+        arguments = call.to_dict()["arguments"]
+        parts = self._relative_parts(arguments.get("path"), allow_root=False)
+        binding, revision, workspace_id = self._session_binding(call, session)
+        self._assert_deadline(session)
+        self._request_fence(binding)
+        _root, root_fd = self._workspace_root(workspace_id)
+        parent_fd = -1
+        file_fd = -1
+        try:
+            parent_fd = self._open_directory_chain(root_fd, parts[:-1])
+            file_fd = os.open(parts[-1], self._FILE_FLAGS, dir_fd=parent_fd)
+            before = os.fstat(file_fd)
+            if not stat.S_ISREG(before.st_mode):
+                raise WorkspaceToolError("workspace_target_not_regular_file")
+            if before.st_size < 0 or before.st_size > self.MAX_FILE_BYTES:
+                raise WorkspaceToolError("workspace_file_size_limit")
+            chunks: list[bytes] = []
+            total = 0
+            while True:
+                chunk = os.read(file_fd, min(8192, self.MAX_FILE_BYTES + 1 - total))
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > self.MAX_FILE_BYTES:
+                    raise WorkspaceToolError("workspace_file_size_limit")
+                chunks.append(chunk)
+            after = os.fstat(file_fd)
+            raw = b"".join(chunks)
+            if (
+                not stat.S_ISREG(after.st_mode)
+                or before.st_dev != after.st_dev
+                or before.st_ino != after.st_ino
+                or before.st_size != after.st_size
+                or before.st_mtime_ns != after.st_mtime_ns
+                or len(raw) != after.st_size
+            ):
+                raise WorkspaceToolError("workspace_file_changed_during_read")
+            try:
+                content = raw.decode("utf-8", errors="strict")
+            except UnicodeDecodeError as exc:
+                raise WorkspaceToolError("workspace_file_not_utf8") from exc
+            payload = {
+                "workspace_id": workspace_id,
+                "path": "/".join(parts),
+                "content": content,
+                "byte_length": len(raw),
+                "sha256": hashlib.sha256(raw).hexdigest(),
+            }
+        except WorkspaceToolError:
+            raise
+        except OSError as exc:
+            raise WorkspaceToolError("workspace_file_read_failed") from exc
+        finally:
+            if file_fd >= 0:
+                os.close(file_fd)
+            if parent_fd >= 0:
+                os.close(parent_fd)
+            os.close(root_fd)
+        self._assert_fresh(call, binding, revision, workspace_id)
+        return TrustedToolHandlerResult(result=payload)

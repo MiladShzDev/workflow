@@ -1,9 +1,9 @@
-"""Reviewed, closed ADR-080 Provider Tool schemas for the first dispatch slice.
+"""Reviewed ADR-080 Provider Tool schemas for the current trusted dispatch slice.
 
-Only propose_operation is advertised. Its schema deliberately limits proposals
-to one application and launch/focus Actions; it excludes Workspace paths,
-content bindings, visual capture, interactive controls and arbitrary Actions.
-The explicit approval flow remains mandatory before any Action execution.
+The Registry exposes the pending application Operation proposal plus two bounded,
+read-only Workspace Tools. Workspace mutation/proposal execution Tools remain
+unregistered until their independent durable approval and Action admission path
+is implemented. Provider arguments never carry execution authority.
 """
 from __future__ import annotations
 
@@ -129,7 +129,28 @@ def build_computer_use_tool_registry() -> ProviderToolSchemaRegistry:
             "properties": {"proposal": proposal_schema},
         },
     )
-    return ProviderToolSchemaRegistry((definition,))
+    path_schema = {"type": "string", "minLength": 1, "maxLength": 512}
+    inspect_definition = ProviderToolDefinition.from_trusted(
+        name="inspect_workspace",
+        description="Inspect one bounded Workspace directory through the trusted Local Agent; read-only.",
+        input_schema={
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["path"],
+            "properties": {"path": path_schema},
+        },
+    )
+    read_definition = ProviderToolDefinition.from_trusted(
+        name="read_workspace_file",
+        description="Read one bounded UTF-8 Workspace file through the trusted Local Agent; read-only.",
+        input_schema={
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["path"],
+            "properties": {"path": path_schema},
+        },
+    )
+    return ProviderToolSchemaRegistry((definition, inspect_definition, read_definition))
 
 
 def validate_reviewed_operation_proposal(proposal: Mapping[str, Any]) -> None:

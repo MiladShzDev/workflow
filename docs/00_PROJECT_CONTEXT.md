@@ -1215,3 +1215,10 @@ When initial per-Request deep-copy fails during `snapshot_requests()`, eligible 
 ## 2026-12-02 — Batch 3 CPython packaging source slice
 
 The macOS packaging script now has source implementation for acquiring and staging the pinned PBS 20261124 CPython 3.14.10 ARM64 install-only runtime with pre-extraction size/SHA-256 checks, archive path/type/symlink validation, provenance and preserved notices. Commit `b5874714e1b3dfc4618864ff1ca23d48954b6fa4; link-target hardening 2494d268aaefeda5de793be9455952ca6f19d493; bounded tar-reader 7eec7b8a8cb5a3459086dae4fb2b47aa35e68366; executable-mode correction a6ed4140c6f2aef01de37acba59d8c1fccbbaea3`. This source slice has NOT been locally validated or run in an Xcode build. XPC isolation, signing and Backend bridge remain pending; Batch 3 stays PARTIAL/BLOCKED and no package install/Registry activation is claimed.
+
+
+## 2026-12-02 — ADR-080 CU-F read-only Workspace Tool source slice
+
+The production Registry and trusted consumer now support two bounded read-only CU-F Tools: `inspect_workspace` and `read_workspace_file`. Workspace identity is persisted into new Computer Use Session snapshots before the Request admission callback, preserving the callback's no-Workspace-I/O constraint. Handlers enforce Request/Session identity, deadline and cancellation fences, no-follow path containment, regular-file checks, strict UTF-8 and output bounds.
+
+This is a partial CU-F implementation only. `propose_workspace_changes`, `execute_workspace_action` and `run_workspace_tests` remain unregistered until the independent immutable Workspace Operation, explicit user approval, digest binding and existing ActionProtocol/ActionValidator/ActionExecutor/ProcessManager execution path are implemented. Validation NOT RUN; no PASS is claimed.
