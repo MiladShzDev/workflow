@@ -1,3 +1,11 @@
+## 2026-12-02 — XPC embed destination path made explicit (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Runner `Embed XPC Services` PBXCopyFilesBuildPhase previously selected destination subfolder 16 (XPC Services) but left `dstPath` empty. It now explicitly sets `$(CONTENTS_FOLDER_PATH)/XPCServices`, matching a known macOS XPC embedding project configuration. The earlier product file-type correction (`wrapper.xpc-service`) remains in place. Source commit: `0926ee8fe559566278edcd6a6cd3f0a97d18daa0`.
+
+Developer-reported Debug build still omitted the XPC service; the supplied grep over its build log found no XPC copy-phase command. The new destination correction has NOT been built or validated locally. Next: pull main, perform one Debug build, verify the service and Worker at their final bundle paths, then inspect nested signatures/effective entitlements and perform the read-only capability handshake. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false` and Registry activation gates remain closed.
+
+---
+
 ## 2026-12-02 — CU-F filesystem syscall boundedness increment (SOURCE COMMITTED; VALIDATION PENDING)
 
 The Workspace filesystem boundary now enforces a 1 MiB UTF-8 publication ceiling and limits each os.write call to 65,536 bytes, with Request deadline checkpoints between writes and before file/directory fsync. move_file now requires atomic no-replace rename semantics through Linux renameat2(RENAME_NOREPLACE) or macOS renameatx_np(RENAME_EXCL); no check-then-rename fallback remains. Unsupported platforms, missing native symbols and filesystems rejecting the exclusive primitive fail closed.
