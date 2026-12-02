@@ -1008,3 +1008,9 @@ Validation NOT RUN by explicit instruction; no PASS is claimed. CU-F remains IMP
 The separate Workspace Operation ledger now includes exact-digest single-consumption claim and terminal-result transitions, plus recovery of abandoned executing claims to `outcome_unknown` without replay. The claim rechecks Request/Session/Conversation/Workspace/policy binding. Regression source is committed.
 
 This is not the execution Tool. Process-local locking is not yet accepted as cross-process/multi-worker exclusion; startup recovery is not wired; ActionExecutor and ProcessManager dispatch remain unconnected. `execute_workspace_action` and `run_workspace_tests` remain unavailable. Validation NOT RUN.
+
+## 2026-12-02 — CU-F cross-process ledger lock (IMPLEMENTATION IN PROGRESS)
+
+Workspace Operation ledger transactions now serialize across processes using a persistent OS lock file (POSIX flock / Windows byte-range lock), in addition to the thread lock. Regression source covers two processes racing for one approved claim.
+
+Execution remains disabled. This lock does not represent a worker lease, and unconditional startup recovery is unsafe while another process may be actively executing; lease/ownership-aware recovery remains pending. ActionExecutor/ProcessManager dispatch and the Desktop approval surface remain outstanding. Validation NOT RUN.
