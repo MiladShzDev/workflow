@@ -1,3 +1,12 @@
+## 2026-12-02 — ADR-080 CU-E terminal cleanup exact Request state/status fences (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Terminal cleanup retry now accepts only exact built-in Request dictionaries and exact built-in lifecycle status strings. Startup terminal reconciliation validates both snapshot and live lifecycle status types before equality/membership checks. Custom mappings and hostile status values fail closed without callback; independent terminal Requests continue.
+
+Implementation: `backend/agent/core/request_state.py`.
+Regression source: `backend/tests/test_request_state_response_contract.py`.
+Source commit: `0fc95e9fd15daf8d7eaa025e25bc83f5fa069ac5`. Regression commit: `ba95b107662247b52916aa81c36e52ca0c64f88d`.
+Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
 ## 2026-12-02 — ADR-080 CU-E canonical terminal feedback handoff proof (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 The live Task Request Operation-scope handoff now requires more than a matching Operation ID and a dictionary-shaped feedback field. Every terminal Operation release path passes the authoritative terminal Operation snapshot into the guard. For a live `awaiting_computer_use` Request, release authorization requires the complete Session event ledger to prove the same Operation ID and succeeded/failed outcome, and the persisted feedback must validate against the Session and exactly equal the canonical digest-bound projection rebuilt from the authoritative terminal Operation. Missing Operation proof, empty/forged feedback, mismatched outcome, malformed ledger or unreadable evidence fails closed and preserves the Request Operation scope for the atomic TaskRunner feedback claim.
