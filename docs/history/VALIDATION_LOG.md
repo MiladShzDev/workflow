@@ -4,7 +4,7 @@
 
 **Regression source:** backend/tests/test_process_manager.py adds tests that cancelled and expired admission must not invoke the callback, and cancellation cannot latch between an admitted callback's guard check and completion; later callbacks are rejected.
 
-**Implementation commits:** f6e7a2288620c27a26ab1d130b3b88161f3dcf81, e9ea45836480a59c7b77c2c912d880c7ac3c8b40, 8c4651223713e888fb138133271c7901f46e7a31.
+**Implementation commits:** f6e7a2288620c27a26ab1d130b3b88161f3dcf81, e9ea45836480a59c7b77c2c912d880c7ac3c8b40, 8c4651223713e888fb138133271c7901f46e7a31, deterministic race-test follow-up f4e9e5770dbd4cb66099a53f3dc34939855cb494.
 
 **Commands:** No local unittest, Ruff, compileall, static checks or runtime Workspace mutation was executed. GitHub Actions is not local validation evidence.
 
