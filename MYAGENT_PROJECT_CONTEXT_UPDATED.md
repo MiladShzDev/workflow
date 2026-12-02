@@ -4,7 +4,7 @@ Requests carrying a `conversation_id` now use a request-local transient executio
 
 Implementation: `backend/agent/execution/request_worker.py`, `backend/agent/execution/execution_engine.py`.
 Regression: `backend/tests/test_request_worker_context_scope.py`, `backend/tests/test_execution_engine_context.py`.
-Source commits: `bd9520edc55f92ba93860575042517cbad82092a`, `29bf0f3a1042ceedb8c79444fd8daaac52fdc768`.
+Source commits: ExecutionEngine `bd9520edc55f92ba93860575042517cbad82092a`, naming follow-up `46fa7d25bb812caad842d161bf8ced5b7659ef9a`; RequestWorker `29bf0f3a1042ceedb8c79444fd8daaac52fdc768`.
 Test commits: `902419ae0655c399e0a8ad8a7c65fa4c95e3d104`, `63b5298be428c1d2bc1bc187d5fb08384c0868f5`, `1466da49a0d7286d931acb9e934717497111d9e4`.
 Local validation pending; no PASS claimed.
 
