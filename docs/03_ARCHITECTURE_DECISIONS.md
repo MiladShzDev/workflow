@@ -1,3 +1,19 @@
+## ADR-080 amendment — Request-scoped Workspace mutation deadline checkpoints (2026-12-02)
+
+### Decision
+
+For the five approved filesystem Actions (create_file, write_file, delete_file, move_file, create_directory), CU-F now carries a trusted in-process ActionMutationContext containing the owning Request ID and the earlier of the Session deadline and execution-lease expiry. ActionExecutor dispatches these Actions through ProcessManager.run_with_request_mutation_guard. While that callback owns the ProcessManager cancellation lock, FileSystemManager checks the active mutation deadline immediately before each Workspace mutation syscall boundary (parent-directory creation, temporary-file creation/write, publication link, unlink, mkdir and rename).
+
+### Context and consequences
+
+A cancellation tombstone cannot be acknowledged by ProcessManager while the guarded Action callback is running. If cancellation wins admission, the Action callback is not entered. If the deadline elapses during a multi-step filesystem operation, the next guarded filesystem side effect is rejected; temporary publication artifacts are cleaned up where possible. A syscall already entered before the deadline cannot be forcibly interrupted. If an effect may have occurred or the deadline/cancellation is observed after Action dispatch begins, the Workspace Operation remains conservatively UNKNOWN and is never replayed.
+
+The production execute_workspace_action Provider Tool remains unregistered. This source increment does not establish hard interruption of in-flight syscalls and does not authorize production enablement; platform-specific bounded-syscall evidence and full local regression validation remain required.
+
+### Status
+
+Source and regression source committed; local tests, Ruff and compileall NOT RUN.
+
 ## ADR-080 amendment — cancellation-serialized mutation admission primitive (2026-12-02)
 
 ### Decision
