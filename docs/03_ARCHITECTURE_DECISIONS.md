@@ -6248,3 +6248,15 @@ Regression commit: 20793cae1a0f61c94a6cab95d616b16f3d5933e2.
 
 Source commits: `d9d1ed08c89f248e8f29e1eb4b318d2435f71880`, `d235f6b2f9b371854fcec29dadc22fb68d1ddb1e, `2b4464a40d37b071a85bb27f29d5b92b19409c54``.
 Regression commit: `45b8fa93e6dfcce63acfa31a47d01a816b2092b8`.
+
+## ADR — Project- and Conversation-owned context; Provider statelessness (2026-12-01)
+
+**Decision:** Context ownership is determined by the user-facing scope, never by the selected Provider. Main-screen Chat uses one durable transcript/context per Conversation ID. Project execution history uses one durable ProjectContext per Project ID. Providers are stateless execution adapters with respect to MYAGENT memory and must not own or share application context across Conversations or Projects.
+
+**Context:** The global ExecutionEngine previously reused one default ProjectContext for every project execution, while a global ContextEventListener appended Provider/action events from all requests into that same default context. This allowed cross-project history contamination. Response-only CHAT/QUESTION requests also created Project task-history entries even though their prior-turn context was separately assembled from the ConversationStore.
+
+**Rationale:** Memory boundaries must follow the user's Chat/Project lifecycle. A Conversation can be deleted independently, and its transcript must no longer contribute to future turns. Project history must remain attached to its owning Project. Provider identity, switching, and routing must not change memory ownership.
+
+**Consequences:** ExecutionEngine resolves ProjectContext by Project ID and records project execution metadata in that scope. Response-only Chat/Question requests do not write Project task history or return unrelated Project context; their history is assembled only from the explicit Conversation ID. The global event listener that wrote into the default Project context is no longer subscribed in production; execution metadata is recorded at the project-scoped execution boundary. ConversationStore remains responsible for per-Conversation transcript persistence and deletion.
+
+**Status:** Source and regression tests committed on main; local validation pending. Existing persisted default-project history is not migrated or deleted by this change.
