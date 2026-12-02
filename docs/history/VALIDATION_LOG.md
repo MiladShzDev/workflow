@@ -1,3 +1,14 @@
+## 2026-12-02 — XPC client final source recheck after capability schema reconciliation
+
+The Runner decoder now requires the service's typed `staging_available` field and rejects worker/execution readiness when the App Group staging root is unavailable. The final source recheck also confirmed the XPC client type is syntactically complete.
+
+- `swiftc -frontend -parse /tmp/OfflineRuntimeService.swift /tmp/OfflineRuntimeXPCClient.swift`: exit 0.
+- `plutil -lint` for Runner Release, Runner Debug/Profile, OfflineRuntimeService entitlements, Runner Info.plist and service Info.plist: all returned `OK`.
+
+These checks are parser/serialization checks only. XCTest, macOS type checking/build, signing, App Group provisioning, effective entitlements, live XPC, worker execution and Backend integration remain NOT RUN.
+
+---
+
 ## 2026-12-02 — Batch 3 XPC/App Group capability decoder consistency (LINUX STATIC CHECKS ONLY)
 
 **Scope:** Current XPC service App Group capability response, Runner typed decoder, and App Sandbox/App Group entitlement and Info.plist structure.
