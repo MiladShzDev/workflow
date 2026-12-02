@@ -27,6 +27,7 @@ class WorkspaceOperationError(ValueError):
 class WorkspaceOperationStore:
     SCHEMA_VERSION = 1
     POLICY_VERSION = "adr080-workspace-actions-v1"
+    TEST_POLICY_VERSION = "adr080-workspace-tests-v1"
     MAX_TTL_SECONDS = 900
     MAX_ACTIONS = 8
     MAX_ENVELOPE_BYTES = 128 * 1024
@@ -218,7 +219,7 @@ class WorkspaceOperationStore:
             "schema_version": cls.SCHEMA_VERSION,
             "operation_id": uuid.uuid4().hex,
             **identities,
-            "policy_version": cls.POLICY_VERSION,
+            "policy_version": cls.TEST_POLICY_VERSION,
             "policy_fingerprint": policy_fingerprint,
             "operation_kind": "workspace_tests",
             "intent": f"Run the approved Python pytest target {target}",
@@ -445,6 +446,10 @@ class WorkspaceOperationStore:
             if not path.exists():
                 raise KeyError("workspace_operation_not_found")
             record = self._read_path(path)
+            is_test_operation = record["envelope"].get("operation_kind") == "workspace_tests"
+            is_test_result = result_code.startswith("workspace_tests_")
+            if is_test_operation != is_test_result:
+                raise WorkspaceOperationError("workspace_operation_result_kind_mismatch")
             if record["operation_digest"] != expected_digest:
                 raise WorkspaceOperationError("workspace_operation_result_digest_mismatch")
             if record["status"] != "executing":
@@ -486,6 +491,9 @@ class WorkspaceOperationStore:
             if not path.exists():
                 raise KeyError("workspace_operation_not_found")
             record = self._read_path(path)
+            is_test_operation = record["envelope"].get("operation_kind") == "workspace_tests"
+            if is_test_operation != (result_code == "workspace_tests_outcome_unknown"):
+                raise WorkspaceOperationError("workspace_operation_unknown_kind_mismatch")
             if record["operation_digest"] != expected_digest:
                 raise WorkspaceOperationError("workspace_operation_unknown_digest_mismatch")
             if record["status"] != "executing":
@@ -672,6 +680,11 @@ class WorkspaceOperationStore:
         }):
             raise WorkspaceOperationError("workspace_operation_execution_result_invalid")
         status = record["status"]
+        is_test_operation = envelope.get("operation_kind") == "workspace_tests"
+        if result_code is not None and (
+            result_code.startswith("workspace_tests_") != is_test_operation
+        ):
+            raise WorkspaceOperationError("workspace_operation_result_kind_invalid")
         claimed_at = record["execution_claimed_at"]
         finished_at = record["execution_finished_at"]
         if status in {"executing", "succeeded", "failed", "outcome_unknown"} and claimed_at is None:
