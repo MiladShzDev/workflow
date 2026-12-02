@@ -655,3 +655,10 @@ The current Provider Tool Registry adds bounded `inspect_workspace` and `read_wo
 ## 2026-12-02 — CU-F separate Workspace Operation approval source slice
 
 Workspace change proposals now use a separate durable Workspace Operation namespace and dedicated approval endpoint, rather than reusing Computer Use UI Operation approval. The proposal handler canonicalizes Actions through ActionProtocol and persists a digest-bound envelope; it does not execute or mutate Workspace. Workspace execution and test Tools remain unavailable pending their trusted execution paths. Validation NOT RUN; CU-F remains in progress.
+
+## 2026-12-02 — ADR-080 CU-F approved Workspace Action dispatch source slice (IN PROGRESS; VALIDATION NOT RUN)
+
+The Backend Tool Registry and trusted Local Agent now expose execute_workspace_action as an identity-only dispatch for a previously approved, immutable Workspace Operation. The handler validates the complete stored Action set, claims the Operation under the Request cancellation fence, and dispatches through the canonical ActionExecutor outside the Request lock. Lease and scope checks prevent replay and fence ambiguous outcomes.
+
+This does not complete CU-F. run_workspace_tests and the Desktop Workspace approval UI remain pending. No tests or static validation were run; no PASS is claimed.
+
