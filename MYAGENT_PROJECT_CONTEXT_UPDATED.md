@@ -1,3 +1,13 @@
+## 2026-12-02 — ADR-080 CU-E feedback event domain validation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The shared live/startup feedback-ledger selector now accepts only terminal Operation outcomes `succeeded`/`failed` and ApprovalDecided decisions `approved`/`rejected`. Invalid older candidates fail closed instead of being hidden by a later valid event.
+
+Implementation: `backend/agent/task_runner.py`; regression: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+Source commit: `c2152060251a341126240c9d14488dfc09e5edb3`; regression commit: `fa6fff7b3d1ca73700784995f1bfb830980de670`.
+Validation NOT RUN; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-02 — ADR-130 bundled CPython prerequisite for XPC worker (IMPLEMENTATION BLOCKED)
 
 Repository inspection found that the packaged Backend is a PyInstaller `--onedir` frozen executable; `sys.executable` is its bootloader, not a Python CLI. The required runtime candidate is now pinned to Python Build Standalone immutable release `20261026`, GIL-enabled CPython 3.14.10 asset `cpython-3.14.10+20261026-aarch64-apple-darwin-install_only.tar.gz`, asset ID `678579973`, size `26891793` bytes, publisher-declared SHA-256 `30a18bcb9ab75e485b4bf4e5d783dde165571e7e42c56dff47a2d2c5345183a4`. The build must recompute the digest before extraction. Archive download/local verification, license/SBOM and dependency review, runtime validation and packaging remain pending; only after those gates can XPC service/worker and Backend bridge proceed. Seatbelt stays fail-closed and Diffusers installation remains BLOCKED.
