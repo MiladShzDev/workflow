@@ -55,6 +55,20 @@ enum OfflineRuntimeWorkerProtocol {
     }
   }
 
+  struct WheelChunkResponse: Decodable {
+    let schema_version: Int
+    let stage_id: String
+    let filename: String
+    let next_offset: UInt64
+    let complete: Bool
+  }
+
+  struct StageVerifyResponse: Decodable {
+    let schema_version: Int
+    let stage_id: String
+    let status: String
+  }
+
   struct StagePrepareResponse: Decodable {
     let schema_version: Int
     let stage_id: String
@@ -123,6 +137,47 @@ enum OfflineRuntimeWorkerProtocol {
       return nil
     }
     return data
+  }
+
+  static func decodeWheelChunkResponse(
+    _ data: Data,
+    expectedStageID: String,
+    expectedFilename: String,
+    expectedNextOffset: UInt64,
+    expectedComplete: Bool
+  ) -> Bool {
+    guard !data.isEmpty, data.count <= 1024,
+          isIdentifier(expectedStageID),
+          isSafeWheelFilename(expectedFilename),
+          let object = try? JSONSerialization.jsonObject(with: data),
+          let dictionary = object as? [String: Any],
+          Set(dictionary.keys) == Set([
+            "schema_version", "stage_id", "filename", "next_offset", "complete",
+          ]),
+          let response = try? JSONDecoder().decode(WheelChunkResponse.self, from: data)
+    else {
+      return false
+    }
+    return response.schema_version == protocolVersion
+      && response.stage_id == expectedStageID
+      && response.filename == expectedFilename
+      && response.next_offset == expectedNextOffset
+      && response.complete == expectedComplete
+  }
+
+  static func decodeVerifiedStageResponse(_ data: Data, expectedStageID: String) -> Bool {
+    guard !data.isEmpty, data.count <= 512,
+          isIdentifier(expectedStageID),
+          let object = try? JSONSerialization.jsonObject(with: data),
+          let dictionary = object as? [String: Any],
+          Set(dictionary.keys) == Set(["schema_version", "stage_id", "status"]),
+          let response = try? JSONDecoder().decode(StageVerifyResponse.self, from: data)
+    else {
+      return false
+    }
+    return response.schema_version == protocolVersion
+      && response.stage_id == expectedStageID
+      && response.status == "verified"
   }
 
   static func decodeDiscardedStageResponse(_ data: Data, expectedStageID: String) -> Bool {
