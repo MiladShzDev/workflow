@@ -91,7 +91,7 @@
 		A0900000000000000000000E /* Embed XPC Services */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
-			dstPath = "";
+			dstPath = "$(CONTENTS_FOLDER_PATH)/XPCServices";
 			dstSubfolderSpec = 16;
 			files = (
 				A09000000000000000000003 /* OfflineRuntimeService.xpc in Embed XPC Services */,
