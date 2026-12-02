@@ -1,3 +1,21 @@
+## 2026-12-02 — ADR-080 CU-E Request/Session admission cancellation race fence (NOT RUN)
+
+**Scope:** `backend/agent/core/request_state.py` — atomic initial Session admission boundary; `backend/agent/task_runner.py` — Task-level Session creation; `backend/tests/test_task_runner_computer_use_session_admission.py`.
+
+**Implementation:** Session-store creation now executes through a RequestStateManager callback while the Request admission/cancellation lock is held. The callback requires an exact built-in Request dictionary, exact matching embedded Request ID, exact `created` lifecycle status and Computer Use enablement. If terminalization wins, Session creation is rejected; if Session persistence wins, the later terminal callback observes and reconciles it. TaskRunner reports terminal admission rejection without reopening or downgrading the terminal Request.
+
+**Regression source added:** A deterministic threaded regression blocks Session persistence while cancellation attempts to enter, then asserts that cancellation waits and the terminal callback reconciles the persisted Session to `cancelled`. A second regression verifies that a Request cancelled before admission cannot create a Session.
+
+**Commands:** None. No pytest/unittest, Ruff, formatter, compileall, type/static checks, runtime operations, Provider calls, Worker submissions or Computer Use operations were run, per explicit user instruction.
+
+**Result:** NOT RUN. Test source was added but not executed. No PASS is claimed.
+
+**Commits:** RequestStateManager `e6f0bc047a690ef1ac00ca2a0098bb37b4b01c15`; TaskRunner `620143e4fddb39abd19b8dab45c442904c38e807`, `14701fd54da2fb8826fcc8a4e209856cb57c2d5f`; regression `b9ff975f7a057ede5c01513a94151c56f8af1490` plus import-order follow-up.
+
+**Status:** CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-E exact Task-level Session admission Request proof (NOT RUN)
 
 **Scope:** `backend/agent/task_runner.py` — `TaskRunner._create_task_computer_use_session`; `backend/tests/test_task_runner_computer_use_session_admission.py`.
