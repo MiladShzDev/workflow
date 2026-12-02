@@ -564,6 +564,21 @@ class RunnerTests: XCTestCase {
     ))
   }
 
+  func testOfflineRuntimeWorkerSigningMetadataRejectsDebugAttachEntitlement() {
+    let entitlements: [String: Any] = [
+      "com.apple.security.app-sandbox": true,
+      "com.apple.security.inherit": true,
+      "com.apple.security.get-task-allow": true,
+    ]
+    XCTAssertFalse(OfflineRuntimeWorkerProtocol.validatesSigningMetadata(
+      identifier: "dev.miladshz.myagent.OfflineRuntimeWorker",
+      teamIdentifier: "ABCDE12345",
+      entitlements: entitlements,
+      expectedTeamIdentifier: "ABCDE12345"
+    ))
+  }
+
+
   func testOfflineRuntimeWorkerSigningMetadataRejectsNetworkAndExtraEntitlements() {
     let networkEntitlement: [String: Any] = [
       "com.apple.security.app-sandbox": true,
