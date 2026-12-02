@@ -5,7 +5,9 @@ enum OfflineRuntimeWorkerProtocol {
   static let identity = "managed-offline-runtime-worker"
   static let maximumRequestBytes = 64 * 1024
   static let maximumResponseBytes = 4 * 1024
-  static let maximumWheelCount = 256
+  static let maximumWheelCount = 128
+  static let maximumWheelSizeBytes: UInt64 = 2 * 1024 * 1024 * 1024
+  static let maximumChunkBytes = 256 * 1024
   static let maximumTimeoutSeconds = 30 * 60
 
   enum Command: String, Codable {
@@ -21,6 +23,18 @@ enum OfflineRuntimeWorkerProtocol {
     case cancelled
   }
 
+  struct WheelDescriptor: Codable, Equatable {
+    let filename: String
+    let sizeBytes: UInt64
+    let sha256: String
+
+    enum CodingKeys: String, CodingKey {
+      case filename
+      case sizeBytes = "size_bytes"
+      case sha256
+    }
+  }
+
   struct Request: Codable, Equatable {
     let schemaVersion: Int
     let requestID: String
@@ -28,7 +42,7 @@ enum OfflineRuntimeWorkerProtocol {
     let stageID: String
     let bundleFingerprint: String
     let timeoutSeconds: Int
-    let wheelFilenames: [String]
+    let wheels: [WheelDescriptor]
 
     enum CodingKeys: String, CodingKey {
       case schemaVersion = "schema_version"
@@ -37,7 +51,7 @@ enum OfflineRuntimeWorkerProtocol {
       case stageID = "stage_id"
       case bundleFingerprint = "bundle_fingerprint"
       case timeoutSeconds = "timeout_seconds"
-      case wheelFilenames = "wheel_filenames"
+      case wheels
     }
   }
 
@@ -171,7 +185,7 @@ enum OfflineRuntimeWorkerProtocol {
       let dictionary = object as? [String: Any],
       Set(dictionary.keys) == Set([
         "schema_version", "request_id", "command", "stage_id",
-        "bundle_fingerprint", "timeout_seconds", "wheel_filenames",
+        "bundle_fingerprint", "timeout_seconds", "wheels",
       ])
     else {
       return nil
@@ -185,17 +199,22 @@ enum OfflineRuntimeWorkerProtocol {
           isIdentifier(request.stageID),
           isFingerprint(request.bundleFingerprint),
           (1...maximumTimeoutSeconds).contains(request.timeoutSeconds),
-          request.wheelFilenames.count <= maximumWheelCount,
-          request.wheelFilenames.allSatisfy(isSafeWheelFilename),
-          Set(request.wheelFilenames).count == request.wheelFilenames.count,
-          request.wheelFilenames == request.wheelFilenames.sorted()
+          request.wheels.count <= maximumWheelCount,
+          request.wheels.allSatisfy({
+            isSafeWheelFilename($0.filename)
+              && $0.sizeBytes > 0
+              && $0.sizeBytes <= maximumWheelSizeBytes
+              && isFingerprint($0.sha256)
+          }),
+          Set(request.wheels.map(\.filename)).count == request.wheels.count,
+          request.wheels.map(\.filename) == request.wheels.map(\.filename).sorted()
     else {
       return nil
     }
 
     if request.command == .installWheels {
-      guard !request.wheelFilenames.isEmpty else { return nil }
-    } else if !request.wheelFilenames.isEmpty {
+      guard !request.wheels.isEmpty else { return nil }
+    } else if !request.wheels.isEmpty {
       return nil
     }
     return request
