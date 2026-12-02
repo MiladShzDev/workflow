@@ -2,7 +2,7 @@ import asyncio
 import tempfile
 import unittest
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, patch
 
 from agent.context.context_tracker import ContextTracker
 from agent.context.project_context import ProjectContext
@@ -181,8 +181,6 @@ class ExecutionEngineContextTests(unittest.TestCase):
                     "result": "",
                     "actions": [],
                 })
-
-                from unittest.mock import patch
 
                 with patch.object(
                     engine,
