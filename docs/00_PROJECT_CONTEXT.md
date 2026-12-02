@@ -1453,3 +1453,6 @@ run_workspace_tests is now registered as a two-phase Tool. Its first phase creat
 
 Source and regression tests were added but NOT RUN. Desktop presentation of Workspace approval remains incomplete; CU-F is still in progress.
 
+## 2026-12-02 — Diffusers managed CPython installer focused validation PASS
+
+Developer-local validation passed after the frozen `.app/Contents/Resources` fixture correction: compileall passed; `tests.test_diffusers_offline_runtime_installer` passed 8/8; targeted Ruff reported `All checks passed!`. This is focused Python installer/resolver validation only. Native macOS XPC Worker execution, effective sandbox/signing validation, end-to-end wheel installation and Registry activation remain unvalidated. Batch 3 remains PARTIAL/BLOCKED.
