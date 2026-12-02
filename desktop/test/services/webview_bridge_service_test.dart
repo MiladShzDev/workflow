@@ -694,8 +694,8 @@ void main() {
         WebViewBridgeService.formatChatGPTPromptCodeUnitWindow(
           [32, 10, 0xd83d, 0xde80],
         ),
-      '[32,10,55357,56960]',
-    );
+        '[32,10,55357,56960]',
+      );
       expect(
         WebViewBridgeService.formatChatGPTPromptCodeUnitWindow(
           [65, 'private text', -1, 70000, 66, 67, 68, 69, 70, 71, 72, 73, 74],
