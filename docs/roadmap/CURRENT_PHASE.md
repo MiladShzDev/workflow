@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E terminal evidence validation before Session lifecycle transitions (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Terminal Operation reconciliation now validates the canonical digest-bound feedback proof against the bound Session before replay return, event append, Operation-fence release or Session lifecycle transition. This rejects empty/forged terminal attestation dictionaries and malformed Action outcome evidence without mutating Session state. Regression source committed. No tests/static/runtime checks were run; CU-E remains PARTIAL.
+
+Source: 1e8347b9fece0e7ff5ed4c2037fcbfc6c9e20cd0. Regression: bb09bd260e9491d6fe39907da44fa08cf53137fc.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E terminal Operation replay outcome binding (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Session replay now requires a durable OperationVerified/Reconciled event to prove both the exact Operation ID and the same terminal status as the authoritative Operation snapshot. Same-ID outcome drift and malformed/missing status evidence fail closed. Regression source committed. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
