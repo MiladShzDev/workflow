@@ -161,6 +161,7 @@ class WorkspaceOperationService {
         !_operationStatuses.contains(status) ||
         envelope is! Map<String, dynamic> ||
         envelope['operation_id'] != operationId ||
+        envelope['request_id'] != requestId ||
         envelope['conversation_id'] != expectedConversationId) {
       throw const FormatException(
         'Workspace Operation record identity or schema is invalid.',
