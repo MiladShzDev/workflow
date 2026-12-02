@@ -1,3 +1,13 @@
+## 2026-12-01 — Diffusers Seatbelt explicit process-exec scope
+
+- The macOS integration test still reports Seatbelt `execvp` EPERM for the host Python after executable mapping was narrowed.
+- Added an explicit `process-exec` rule limited to the private staging subtree, the exact host Python launcher/target, and `/usr/bin/true` for preflight; network remains denied and writes remain staging-only.
+- Added profile regression assertions. Local macOS validation is pending; no isolation success or installation is claimed.
+
+Commits: 278438498cdb652e82889635d71516172bbb6519, 6dfd93d8f7b91bc5e8d812dfe13b74ac01c771c1.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E terminal Operation proof hardening
 
 - Added exact identity and container fences to terminal Operation verification and post-claim verifier-envelope handling.
