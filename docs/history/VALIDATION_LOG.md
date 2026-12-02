@@ -1,3 +1,13 @@
+## 2026-12-02 — ADR-080 CU-F production Workspace mutation dispatch gate (NOT RUN)
+
+**Source changes:** `workspace_tool_handlers.py`, `agent_container.py`; regression: `test_computer_use_workspace_tool_handlers.py`.
+
+**Commands:** No local unittest, Ruff, compileall, static checks or runtime Workspace mutation was executed in this session. GitHub Actions, if triggered automatically, is not local validation evidence.
+
+**Result:** Source and regression committed. Validation NOT RUN; no PASS is claimed. Production `execute_workspace_action` remains unregistered until synchronous filesystem mutation deadline/cancellation enforcement is implemented and validated.
+
+---
+
 ## 2026-12-02 — Frozen app resolver fixture layout correction (USER TEST REPORT; RE-RUN PENDING)
 
 **User-run validation before this correction:** `compileall` succeeded for the installer and its test module; Ruff reported `All checks passed!`; unittest ran 8 tests with 1 failure and 1 error. Both failures traced to the frozen-app fixture building `Resources/backend/_internal` without the required `.app` bundle parent `Contents/Resources`. Consequently the resolver correctly returned `diffusers_offline_managed_cpython_unavailable`, including before the provenance-drift assertion could be reached.
