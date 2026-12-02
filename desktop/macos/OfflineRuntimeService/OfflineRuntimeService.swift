@@ -170,8 +170,16 @@ private enum OfflineRuntimeWorkerRuntimeProbe {
       return false
     }
 
-    let response = output.fileHandleForReading.readDataToEndOfFile()
-    return OfflineRuntimeWorkerProtocol.decodeProbeResponse(response)
+    do {
+      guard let response = try output.fileHandleForReading.read(upToCount: 513),
+            !response.isEmpty,
+            response.count <= 512 else {
+        return false
+      }
+      return OfflineRuntimeWorkerProtocol.decodeProbeResponse(response)
+    } catch {
+      return false
+    }
   }
 }
 
