@@ -61,6 +61,7 @@ class WorkspaceToolHandlers:
         action_executor: ActionExecutor | None = None,
         action_validator: ActionValidator | None = None,
         process_manager: ProcessManager | None = None,
+        workspace_action_execution_enabled: bool = False,
     ) -> None:
         if not isinstance(workspace_manager, WorkspaceManager):
             raise TypeError("workspace_manager must be a WorkspaceManager")
@@ -80,8 +81,13 @@ class WorkspaceToolHandlers:
         if action_validator is not None and not isinstance(action_validator, ActionValidator):
             raise TypeError("action_validator must be an ActionValidator")
         self._workspace_operations = workspace_operation_store
+        if type(workspace_action_execution_enabled) is not bool:
+            raise TypeError("workspace_action_execution_enabled must be a boolean")
+        if workspace_action_execution_enabled and action_executor is None:
+            raise ValueError("Workspace Action execution requires an ActionExecutor and ActionValidator")
         self._action_executor = action_executor
         self._action_validator = action_validator
+        self._workspace_action_execution_enabled = workspace_action_execution_enabled
         if process_manager is not None and not isinstance(process_manager, ProcessManager):
             raise TypeError("process_manager must be a ProcessManager")
         self._process_manager = process_manager
@@ -93,7 +99,7 @@ class WorkspaceToolHandlers:
             "read_workspace_file": self.read_workspace_file,
             "propose_workspace_changes": self.propose_workspace_changes,
         }
-        if self._action_executor is not None:
+        if self._workspace_action_execution_enabled:
             handlers["execute_workspace_action"] = self.execute_workspace_action
         if self._process_manager is not None:
             handlers["run_workspace_tests"] = self.run_workspace_tests
@@ -841,7 +847,8 @@ class WorkspaceToolHandlers:
     ) -> TrustedToolHandlerResult:
         """Execute only the exact Actions captured by a separately approved Operation."""
         if (
-            not isinstance(call, ProviderToolCall)
+            not self._workspace_action_execution_enabled
+            or not isinstance(call, ProviderToolCall)
             or call.tool_name != "execute_workspace_action"
             or self._action_executor is None
             or self._action_validator is None
