@@ -1210,3 +1210,8 @@ ExecutionEngine now resolves durable ProjectContext by Project ID rather than re
 ## 2026-12-02 — ADR-080 CU-E startup terminal snapshot retry retention (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 When initial per-Request deep-copy fails during `snapshot_requests()`, eligible terminal Computer Use Requests are now retained in the process-local terminal cleanup retry set instead of being silently omitted from startup reconciliation. The candidate remains unchanged; independent Requests continue; retry callbacks remain outside the Request lock. Regression source added. Tests/static/runtime validation NOT RUN by explicit user instruction; CU-E remains PARTIAL. See `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`, `docs/03_ARCHITECTURE_DECISIONS.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-02 — Batch 3 CPython packaging source slice
+
+The macOS packaging script now has source implementation for acquiring and staging the pinned PBS 20261124 CPython 3.14.10 ARM64 install-only runtime with pre-extraction size/SHA-256 checks, archive path/type/symlink validation, provenance and preserved notices. Commit `b5874714e1b3dfc4618864ff1ca23d48954b6fa4`. This source slice has NOT been locally validated or run in an Xcode build. XPC isolation, signing and Backend bridge remain pending; Batch 3 stays PARTIAL/BLOCKED and no package install/Registry activation is claimed.
