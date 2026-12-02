@@ -56,6 +56,11 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
             f'(subpath "{Path(sys.executable).parent}")',
             profile,
         )
+        self.assertIn("(allow file-read-metadata (vnode-type DIRECTORY)", profile)
+        for parent in Path(sys.executable).resolve().parents:
+            self.assertIn(f'(literal "{parent}")', profile.split(
+                "(allow file-read-metadata", 1
+            )[1].split(")\\n", 1)[0])
         self.assertIn(
             f'(subpath "{self.stage}")',
             profile,
