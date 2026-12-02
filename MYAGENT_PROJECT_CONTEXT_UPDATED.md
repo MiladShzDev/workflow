@@ -1,3 +1,7 @@
+## 2026-12-02 — CU-F Partial Effect regression validated (USER-RUN)
+
+The developer pulled `origin/main` through `dd89048a5374b7f20d160d6d4f5d8d4aa6de894a` and ran the six focused unittest modules: **72 tests, OK**. This includes the new two-Action Partial Effect / durable UNKNOWN / no-replay regression. Targeted Ruff over four files, including the modified Workspace handler test, returned **All checks passed!**. Runtime Extension and Managed Runtime messages were logs; unittest had no failures/errors. This closes the pending local-validation item for this regression only. Evidence does not establish full-backend lint, Desktop/Flutter, E2E, or production acceptance. Next CU-F work: platform syscall boundedness/semantics and Desktop approval-surface validation. Production Workspace mutation remains closed.
+
 ## 2026-12-02 — CU-F partial Action-batch effect regression added (VALIDATION PENDING)
 
 Added a handler-level regression for an approved two-Action Workspace batch: the first Action creates a directory; the second Action fails. The test asserts the partial filesystem effect remains, the second file is absent, the durable Workspace Operation is still `outcome_unknown` after reopening the store, and the same Tool call cannot replay the batch. Commit: `72f7168ae3cac45f35f86d71ee61e69ecc322ea2`.
