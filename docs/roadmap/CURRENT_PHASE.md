@@ -5,7 +5,7 @@ Initial Task-level Session persistence is now serialized with Request cancellati
 Implementation: `backend/agent/core/request_state.py`, `backend/agent/task_runner.py`.
 Regression: `backend/tests/test_task_runner_computer_use_session_admission.py`.
 Source commits: `e6f0bc047a690ef1ac00ca2a0098bb37b4b01c15`, `620143e4fddb39abd19b8dab45c442904c38e807`, `14701fd54da2fb8826fcc8a4e209856cb57c2d5f`.
-Regression commit: `b9ff975f7a057ede5c01513a94151c56f8af1490` plus import-order follow-up.
+Regression commit: `9331f1442ec57b714f50b06805beae620b4878cc`.
 Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS is claimed.
 
 ---
