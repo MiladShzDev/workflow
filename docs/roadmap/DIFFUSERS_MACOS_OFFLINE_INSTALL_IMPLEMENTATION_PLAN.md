@@ -1,3 +1,19 @@
+## 2026-12-02 — Batch 3 isolation redesign: native App Sandbox XPC worker (IMPLEMENTATION PENDING)
+
+The latest macOS 27.2.1 diagnostics confirm that the narrow Seatbelt read profile aborts, while diagnostic-only root-wide read policies succeed. Root-wide reads are not acceptable in production. Keep the existing runner fail-closed and keep the installation/Consent gate closed.
+
+**Selected direction (ADR-129):** implement a dedicated XPC service with App Sandbox enabled and no network-client entitlement, a dedicated App Group used only for private offline-install staging, and a separately signed worker executable that inherits the XPC service sandbox. The service must accept a strict command protocol and launch only the fixed bundled CPython worker; no arbitrary executable, shell, environment, stage path or output path is accepted. The existing managed installer remains responsible for bundle verification, staging, publication and Registry lifecycle.
+
+**Implementation sequence:**
+1. Add the XPC service target, no-network entitlements, dedicated staging App Group and signed worker target with the required sandbox-inheritance entitlements.
+2. Implement a versioned, bounded XPC request/response contract. Validate caller identity, command kind, worker identity, staging ownership, environment allowlist, timeout and cancellation.
+3. Package a dedicated CPython worker and route venv creation, offline pip install, pip check and package probes through the XPC service. Ensure the worker and all package-controlled execution remain inside the service sandbox.
+4. Integrate the Backend runner behind a capability/signature/entitlement preflight. Keep source-checkout Debug blocked unless it uses the same signed service.
+5. Copy only validated staged output into the existing managed Runtime staging directory; retain atomic inactive Registry publication and recovery.
+6. Add native and Backend regressions for network denial, filesystem confinement, executable/argument rejection, cancellation, timeout, helper absence, signature mismatch and cleanup.
+7. Run local macOS integration against the actual signed app bundle and effective entitlements before reopening the install gate.
+
+**Explicit exclusions:** no root-wide read policy, no unrestricted file-read policy, no unsandboxed fallback, no Linux container for macOS wheels, and no MPS/Metal capability claim from a VM without host-specific evidence. Native implementation and local validation have not started; Batch 3 remains PARTIAL/BLOCKED.
 ### 2026-12-02 — Symlink regression test correction (INTEGRATION STILL BLOCKED)
 
 The developer's latest run reported 2 failures / 11 passes. One failure is the unchanged Seatbelt denial for Homebrew's configured BINDIR executable. The other was a test expectation that omitted macOS `/var` symlink traversal; the expectation has been corrected to include it when present. This correction does not change sandbox permissions and does not resolve the integration failure. Local revalidation is pending; Batch 3 remains PARTIAL/BLOCKED.
