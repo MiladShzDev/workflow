@@ -1,4 +1,4 @@
-"""Separate immutable approval ledger for ADR-080 CU-F Workspace mutations."""
+"""Separate immutable approval ledger for ADR-080 CU-F Workspace mutations and tests."""
 from __future__ import annotations
 
 from contextlib import contextmanager
@@ -511,7 +511,7 @@ class WorkspaceOperationStore:
             return self._public(record)
 
     def recover_interrupted_executions(self) -> int:
-        """Convert abandoned claims to UNKNOWN without attempting Action replay."""
+        """Convert abandoned claims to UNKNOWN without replaying Actions or processes."""
         with self._exclusive_lock():
             records = [self._read_path(path) for path in sorted(self.base_path.glob("*.json"))]
             recovered = 0
