@@ -1,3 +1,25 @@
+# CU-E Scope Lock — ADR-080 (2026-12-02)
+
+**Status: FIXED SCOPE — ONE BATCH ONLY**
+
+CU-E is one implementation batch/slice within ADR-080. It is not a parent project that may be split into additional CU-E batches. Any labels such as Lifecycle, Admission, Cleanup, Feedback, or Recovery are internal work categories only; they do not create separate batches or milestones.
+
+## Fixed implementation boundary
+
+1. The implementation scope is limited to the CU-E code requirements explicitly established by ADR-080 and the ADR-080 amendments already present in `docs/03_ARCHITECTURE_DECISIONS.md` at the commit that records this scope lock.
+2. The existing ADR-080 decision text and those amendments are the fixed source of requirements. The work is to implement the applicable CU-E requirements in that fixed set; it is not permission to invent additional hardening, refactoring, adjacent architecture work, or speculative edge cases.
+3. No newly noticed gap, follow-up idea, code-style preference, or newly proposed amendment may silently expand this CU-E scope. Anything outside the fixed requirement set is deferred and must not be attached to CU-E. A later scope change requires an explicit, separate decision by the project owner; it is not part of this batch by default.
+4. Existing implementation is retained where it already satisfies a fixed requirement. Do not rewrite or rework completed code merely to reorganize it.
+5. Internal checklists or work groupings are tracking aids only. They must not be represented as additional batches.
+
+## Completion rule
+
+CU-E implementation is complete when every applicable **code implementation item** in the fixed ADR-080 requirement set above has been implemented and the repository changes for those items have been committed. Tests, regression execution, lint, formatting, static checks, and runtime validation are **not prerequisites for the specific declaration that code implementation is complete**, in accordance with the project owner's explicit instruction. Their actual status must still be reported accurately; unrun validation must never be described as PASS, and no correctness or validation PASS may be inferred from implementation completion.
+
+At that point, report exactly the distinction: **“CU-E code implementation is complete; tests and validation [were/were not] run.”** Do not reopen CU-E or add another CU-E batch after that declaration. Any genuinely new requirement belongs to a separately authorized future scope.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-E isolated Session startup recovery (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 The SessionStore startup recovery sweep now isolates ordinary load, validation and recovery-transition exceptions to one Session. It increments the aggregate `rejected` count and continues with independent candidates. Process-control BaseExceptions still propagate; directory enumeration remains sweep-level. The rejected Session is not force-terminalized, and no Tool Call or Operation is replayed.
