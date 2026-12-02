@@ -346,4 +346,20 @@ class RunnerTests: XCTestCase {
     }
   }
 
+  func testOfflineRuntimeXPCCapabilitiesRejectWrongFieldTypesAndOversizedPayload() {
+    let wrongType = Data("""
+    {
+      "schema_version": true,
+      "service": "managed-offline-runtime",
+      "worker_ready": false,
+      "execution_enabled": false,
+      "status": "worker_not_configured"
+    }
+    """.utf8)
+    XCTAssertThrowsError(try OfflineRuntimeXPCClient.decodeCapabilities(wrongType))
+
+    let oversized = Data(repeating: 0x20, count: 4 * 1024 + 1)
+    XCTAssertThrowsError(try OfflineRuntimeXPCClient.decodeCapabilities(oversized))
+  }
+
 }
