@@ -360,7 +360,9 @@ class WorkspaceOperationStore:
                 claimed_at + timedelta(seconds=lease_seconds)
             ).isoformat()
             self._write(record)
-            return self._public(record)
+            # The lease token is returned only to the trusted execution caller;
+            # ordinary get/list projections must never disclose it to Desktop/API.
+            return self._public(record, include_execution_lease=True)
 
     def finish_execution(
         self, operation_id: str, *, expected_digest: str, execution_lease_id: str,
@@ -626,5 +628,14 @@ class WorkspaceOperationStore:
             raise WorkspaceOperationError("workspace_operation_terminal_state_invalid")
 
     @staticmethod
-    def _public(record: dict[str, Any]) -> dict[str, Any]:
-        return {key: deepcopy(value) for key, value in record.items() if key != "idempotency_key"}
+    def _public(
+        record: dict[str, Any], *, include_execution_lease: bool = False,
+    ) -> dict[str, Any]:
+        hidden = {"idempotency_key"}
+        if not include_execution_lease:
+            hidden.add("execution_lease_id")
+        return {
+            key: deepcopy(value)
+            for key, value in record.items()
+            if key not in hidden
+        }
