@@ -2563,3 +2563,15 @@ Result: Source/regression committed; validation NOT RUN, no PASS claimed. CU-F r
 
 **Source commits:** 77429e7ff9872b17fe0081ef64e1534c369d2ce4, ce6904e1340fe177081d5616f95dc6ce8bbeabc9, 84450e9106ead03c1057d36ae9b7f2fd9877d90c. **Regression source commit:** 86645c044e6a7a14750194d960aaf678838d1453. Follow-ups: b462328995d0b3bf8eb0496a21634f8df247a1ee, 9373a90911f772fe56dd836aebc96893742d503e, 08397e03a5f6963032a3c26d43f2e36a39959d6b, e88b4d82ce8acd10ffd279017c6825e49ea35327.
 
+## 2026-12-02 — ADR-080 CU-F Workspace test execution source inspection (VALIDATION NOT RUN)
+
+**Scope:** Two-phase run_workspace_tests Tool, immutable test Operation envelope, fixed ProcessManager invocation, Request cancellation fence, Worker Lease deadline and Tool Result UNKNOWN propagation.
+
+**Changed source:** backend/agent/computer_use/workspace_operation_store.py, backend/agent/computer_use/workspace_tool_handlers.py, backend/agent/computer_use/provider_tool_definitions.py, backend/agent/computer_use/trusted_tool_consumer.py, backend/core/agent_container.py, backend/api/task.py.
+
+**Regression source:** backend/tests/test_computer_use_workspace_operation_store.py, backend/tests/test_computer_use_workspace_tool_handlers.py, backend/tests/test_computer_use_provider_tool_definitions.py.
+
+**Commands:** None. No pytest/unittest, Ruff, formatter, compile/static checks, build, runtime, test process or E2E execution was run, per explicit instruction.
+
+**Result:** NOT RUN. No PASS or runtime correctness claim is made. Desktop Workspace Operation approval UI remains incomplete; CU-F remains in progress.
+
