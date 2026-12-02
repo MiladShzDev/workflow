@@ -1,3 +1,12 @@
+## 2026-12-02 — Conversation-owned execution metadata routing
+
+- Conversation-bound Requests now use a request-local transient execution context; they do not resolve or persist `ProjectContext` metadata.
+- The normal Provider `execution` transport and validated Action lifecycle remain unchanged.
+- Requests without a Conversation ID retain ProjectContext persistence.
+- Added RequestWorker propagation and ExecutionEngine non-persistence regression sources. Local validation pending.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-E code implementation complete
 
 - Completed the fixed single-batch CU-E code scope on main, covering all eight normative feedback-routing/continuation requirements and applicable locked lifecycle/recovery amendments.
