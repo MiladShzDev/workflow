@@ -118,8 +118,6 @@ from agent.computer_use.macos_native_input import MacOSNativeInputAdapter
 from agent.computer_use.visual_evidence_store import VisualEvidenceStore
 from agent.computer_use.payload_store import ComputerUsePayloadStore
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy
-from agent.context.context_event_listener import ContextEventListener
-from agent.context.context_tracker import ContextTracker
 from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
 from agent.computer_use.session_lifecycle import reconcile_terminal_request_session
@@ -268,9 +266,6 @@ class AgentContainer:
         self._payload_resources_closed = False
         self.git_sandbox = GitSandbox(self.workspace_manager)
         self.project_context = ProjectContext("default")
-        self.context_tracker = ContextTracker(self.project_context)
-        self.context_listener = ContextEventListener(self.context_tracker)
-        event_manager.subscribe_global(self.context_listener)
 
         # Runtime providers are created exclusively from user-managed definitions.
         # A fresh installation therefore has no implicit vendor providers.
