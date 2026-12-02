@@ -4714,3 +4714,8 @@ Commits: `8570b8e5717af2d0e1a8a238a9245c3ea90911f5`, `5e84305777b338e2d35337508f
 
 The CU-E feedback Session admission boundaries now require exact built-in lifecycle scalar types before comparison. Details and contract amendment: [Session Contract](docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md), [Validation Log](docs/history/VALIDATION_LOG.md). Implementation: `backend/agent/task_runner.py`; regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Source commits: `d9d1ed08c89f248e8f29e1eb4b318d2435f71880`, `d235f6b2f9b371854fcec29dadc22fb68d1ddb1e, `2b4464a40d37b071a85bb27f29d5b92b19409c54``; regression: `45b8fa93e6dfcce63acfa31a47d01a816b2092b8`. Validation NOT RUN; CU-E remains PARTIAL.
 
+
+
+## 2026-12-01 — Project/Conversation context ownership isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+ExecutionEngine now resolves durable ProjectContext by Project ID rather than reusing the default ProjectContext across projects. Response-only CHAT/QUESTION requests do not create or update Project task-history entries and do not return unrelated Project context; prior-turn context remains bound to the explicit Conversation ID. The production global ContextEventListener subscription was removed to prevent Provider/action events from unrelated requests being written into the default Project context. Provider/action metadata is recorded at the project-scoped execution boundary. Added regression source for cross-project context isolation and Chat exclusion. Local Backend validation has not been run; no PASS is claimed. Existing default-project data is preserved without migration or deletion. See ADR in docs/03_ARCHITECTURE_DECISIONS.md and docs/backend/CONVERSATION_MEMORY_CONTRACT.md.
