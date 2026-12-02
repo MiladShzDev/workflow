@@ -964,8 +964,7 @@ class WorkspaceToolHandlers:
             deadline_epoch=min(lease_expiry.timestamp(), session_deadline_epoch),
         )
         for request in requests:
-            if request.name in ActionExecutor._REQUEST_MUTATION_ACTIONS:
-                request.trusted_context = mutation_context
+            request.trusted_context = mutation_context
 
         started = False
         try:
