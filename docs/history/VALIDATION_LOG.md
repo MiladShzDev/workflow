@@ -1,3 +1,20 @@
+## 2026-12-02 — Project/Conversation context deletion lifecycle validation (PARTIAL PASS; developer-local)
+
+**Scope:** project-context cache invalidation on deletion, stale-write fencing, Conversation deletion isolation, and focused Project API regression coverage.
+
+**Developer-supplied command results:**
+- `.venv/bin/python -m unittest tests.test_execution_engine_context tests.test_conversation_store -v`: **PASS**, 15 tests.
+- `.venv/bin/python -m pytest tests/test_project_api_mutations.py -q`: **PASS**, 2 tests.
+- Ruff on the five changed Python files: **FAIL**, 4 findings — UP017 in `agent/context/project_context.py`, I001 and two TRY004 findings in `api/project.py`.
+
+**Source follow-up on main:** fixed the Ruff findings by using `datetime.UTC`, sorting the imports, and raising `TypeError` for invalid object types. Source commits: `c0a1d7380bc7fe0823a538977b69db1a2c3ace4a` and `9bd8deb75627f5fe03b5345ffe914e41f6dbfb5e`.
+
+**Validation boundary:** the successful 15 unittest and 2 pytest results are user-supplied local output from before the Ruff-only source follow-up. Ruff has **not yet been rerun** after those fixes, and the tests have not been rerun against the latest main commits. No assistant-side test execution is claimed.
+
+**Status:** focused behavioral tests PASS on the developer's preceding local tree; lint follow-up committed, final lint/test revalidation pending. This does not establish that the generic-chat task classification issue or the separate ChatGPT `outbound_prompt_mismatch` issue is fixed. Legacy `default` project history was not purged.
+
+---
+
 ## 2026-12-02 — Standalone CPython artifact pin review (SOURCE PINNED; PACKAGE VALIDATION PENDING)
 
 **Scope:** identify an immutable CPython 3.14 ARM64 runtime candidate for the macOS offline XPC worker.
