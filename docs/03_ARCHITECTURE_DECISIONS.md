@@ -1,3 +1,19 @@
+## ADR-080 amendment — validate terminal Operation evidence before Session replay (2026-12-01)
+
+**Decision:** Cross-store terminal Operation reconciliation MUST validate the complete terminal feedback proof against the bound Session before returning an already-terminal Session, appending replay events, releasing the active Operation fence, or transitioning the Session lifecycle. The validator MUST verify the digest-bound success/failure attestation and the complete verified Action outcome ledger using the canonical Operation feedback contract. A present-but-empty or malformed terminal attestation is not proof.
+
+**Context:** The Session lifecycle reconciler previously accepted any dictionary as a success or failure attestation, and its Action Ledger fallback used permissive mapping checks. This was weaker than the digest and outcome validation already enforced when constructing Provider feedback.
+
+**Rationale:** Reconciliation is a security-sensitive cross-store boundary. A corrupted terminal Operation snapshot must not be sufficient to advance or release the durable Session, even when its top-level status says succeeded or failed.
+
+**Consequences:** The reconciler now builds and validates the canonical terminal feedback projection before any Session lifecycle transition or terminal replay return. Invalid proof raises SessionConflict and leaves the Session unchanged. Validation was intentionally NOT RUN; CU-E remains PARTIAL.
+
+**Status:** Implemented on main; validation NOT RUN.
+
+Source: 1e8347b9fece0e7ff5ed4c2037fcbfc6c9e20cd0. Regression: bb09bd260e9491d6fe39907da44fa08cf53137fc.
+
+---
+
 ## ADR-080 amendment — bind Session replay to the terminal Operation outcome (2026-12-01)
 
 **Decision:** Session replay after Operation-scope release MUST validate the complete durable event ledger and require both the exact Operation ID and the same terminal outcome as the authoritative Operation snapshot. OperationVerified and Reconciled events MUST carry exact built-in string Operation IDs and statuses limited to succeeded/failed. A same-ID/different-outcome event is a conflict, not proof.
