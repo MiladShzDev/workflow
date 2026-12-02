@@ -1,3 +1,13 @@
+## 2026-12-02 — CU-F targeted Ruff validation PASS (USER-RUN)
+
+**Command:** `ruff check agent/actions/executor.py agent/actions/models.py agent/computer_use/workspace_tool_handlers.py agent/filesystem.py agent/process_manager.py tests/test_computer_use_workspace_tool_handlers.py tests/test_process_manager.py` (run from `backend/` after `git pull origin main`).
+
+**Result:** `All checks passed!` — all seven targeted CU-F files passed Ruff on the pulled `main` revision `ffea0a2779494604b3db2a1bece28281c5733bdf`. This closes the targeted Ruff recheck only; it is not a full-backend lint claim.
+
+**Related behavioral evidence:** the developer previously reported 16/16 Workspace handler tests and 21/21 ProcessManager tests (37/37 total) on the UTC-corrected revision before the final import-order-only edits. Those unittest suites were not rerun in the latest command, so the 37/37 evidence remains scoped to that earlier revision.
+
+**Status:** targeted Ruff PASS (user-run); focused unittest PASS remains previously user-reported; no broader backend, Desktop Flutter, E2E or production Workspace mutation acceptance is claimed. Production mutation dispatch remains gated pending the remaining CU-F acceptance work.
+
 ## 2026-12-02 — CU-F targeted test evidence and Ruff remediation (SOURCE COMMITTED; RUFF REVALIDATION PENDING)
 
 The developer supplied local backend validation output from the current CU-F workspace. The focused unittest suite `test_computer_use_workspace_tool_handlers.py` passed all 16 tests, and `test_process_manager.py` passed all 21 tests (37 tests total). The same run reported 29 Ruff findings across the seven targeted files. The findings were reviewed and remediated in source: import ordering and safe modernization, explicit type errors for invalid input types, and simplification of equivalent nested conditions. Broad exception handling that deliberately preserves fail-closed validation, partial-effect handling and durable UNKNOWN recovery remains explicit and documented with targeted Ruff suppressions; UTC-Z parsing retains compatibility rather than applying Ruff's unsafe FURB162 suggestion. No unsafe autofix was applied.
