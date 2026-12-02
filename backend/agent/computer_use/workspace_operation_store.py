@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 import re
+import secrets
 import stat
 import tempfile
 import threading
@@ -34,6 +35,7 @@ class WorkspaceOperationStore:
     })
     _SHA256 = re.compile(r"^[0-9a-f]{64}$")
     _ID = re.compile(r"^[0-9a-f]{32}$")
+    MAX_EXECUTION_LEASE_SECONDS = 300
 
     def __init__(self, storage_path: str | Path, *, ttl_seconds: int = 300) -> None:
         if type(ttl_seconds) is not int or not 1 <= ttl_seconds <= self.MAX_TTL_SECONDS:
@@ -237,6 +239,8 @@ class WorkspaceOperationStore:
                 "execution_claimed_at": None,
                 "execution_finished_at": None,
                 "execution_result_code": None,
+                "execution_lease_id": None,
+                "execution_lease_expires_at": None,
             }
             self._write(record)
             return self._public(record)
@@ -345,13 +349,22 @@ class WorkspaceOperationStore:
                 record["decision_at"] = datetime.now(timezone.utc).isoformat()
                 self._write(record)
                 raise WorkspaceOperationError("workspace_operation_expired")
+            claimed_at = datetime.now(timezone.utc)
+            lease_seconds = min(
+                envelope["deadline_seconds"], self.MAX_EXECUTION_LEASE_SECONDS,
+            )
             record["status"] = "executing"
-            record["execution_claimed_at"] = datetime.now(timezone.utc).isoformat()
+            record["execution_claimed_at"] = claimed_at.isoformat()
+            record["execution_lease_id"] = secrets.token_hex(32)
+            record["execution_lease_expires_at"] = (
+                claimed_at + timedelta(seconds=lease_seconds)
+            ).isoformat()
             self._write(record)
             return self._public(record)
 
     def finish_execution(
-        self, operation_id: str, *, expected_digest: str, result_code: str,
+        self, operation_id: str, *, expected_digest: str, execution_lease_id: str,
+        result_code: str,
     ) -> dict[str, Any]:
         """Persist a known terminal result; never retries an executing Operation."""
         allowed_codes = {
@@ -361,6 +374,8 @@ class WorkspaceOperationStore:
         if (
             type(operation_id) is not str or not self._ID.fullmatch(operation_id)
             or type(expected_digest) is not str or not self._SHA256.fullmatch(expected_digest)
+            or type(execution_lease_id) is not str
+            or not self._SHA256.fullmatch(execution_lease_id)
             or type(result_code) is not str or result_code not in allowed_codes
         ):
             raise WorkspaceOperationError("workspace_operation_result_invalid")
@@ -373,21 +388,29 @@ class WorkspaceOperationStore:
                 raise WorkspaceOperationError("workspace_operation_result_digest_mismatch")
             if record["status"] != "executing":
                 raise WorkspaceOperationError("workspace_operation_not_executing")
+            if record["execution_lease_id"] != execution_lease_id:
+                raise WorkspaceOperationError("workspace_operation_execution_lease_mismatch")
+            if self._lease_expired(record):
+                raise WorkspaceOperationError("workspace_operation_execution_lease_expired")
             record["status"] = (
                 "succeeded" if result_code == "workspace_action_succeeded" else "failed"
             )
             record["execution_result_code"] = result_code
             record["execution_finished_at"] = datetime.now(timezone.utc).isoformat()
+            record["execution_lease_id"] = None
+            record["execution_lease_expires_at"] = None
             self._write(record)
             return self._public(record)
 
     def mark_execution_outcome_unknown(
-        self, operation_id: str, *, expected_digest: str,
+        self, operation_id: str, *, expected_digest: str, execution_lease_id: str,
     ) -> dict[str, Any]:
         """Fence an ambiguous side effect permanently; it is never replayed."""
         if (
             type(operation_id) is not str or not self._ID.fullmatch(operation_id)
             or type(expected_digest) is not str or not self._SHA256.fullmatch(expected_digest)
+            or type(execution_lease_id) is not str
+            or not self._SHA256.fullmatch(execution_lease_id)
         ):
             raise WorkspaceOperationError("workspace_operation_unknown_identity_invalid")
         with self._exclusive_lock():
@@ -399,9 +422,13 @@ class WorkspaceOperationStore:
                 raise WorkspaceOperationError("workspace_operation_unknown_digest_mismatch")
             if record["status"] != "executing":
                 raise WorkspaceOperationError("workspace_operation_not_executing")
+            if record["execution_lease_id"] != execution_lease_id:
+                raise WorkspaceOperationError("workspace_operation_execution_lease_mismatch")
             record["status"] = "outcome_unknown"
             record["execution_result_code"] = "workspace_action_outcome_unknown"
             record["execution_finished_at"] = datetime.now(timezone.utc).isoformat()
+            record["execution_lease_id"] = None
+            record["execution_lease_expires_at"] = None
             self._write(record)
             return self._public(record)
 
@@ -411,11 +438,13 @@ class WorkspaceOperationStore:
             records = [self._read_path(path) for path in sorted(self.base_path.glob("*.json"))]
             recovered = 0
             for record in records:
-                if record["status"] != "executing":
+                if record["status"] != "executing" or not self._lease_expired(record):
                     continue
                 record["status"] = "outcome_unknown"
                 record["execution_result_code"] = "workspace_action_outcome_unknown"
                 record["execution_finished_at"] = datetime.now(timezone.utc).isoformat()
+                record["execution_lease_id"] = None
+                record["execution_lease_expires_at"] = None
                 self._write(record)
                 recovered += 1
             return recovered
@@ -453,11 +482,37 @@ class WorkspaceOperationStore:
                         "execution_claimed_at": None,
                         "execution_finished_at": None,
                         "execution_result_code": None,
+                        "execution_lease_id": None,
+                        "execution_lease_expires_at": None,
                     })
+                elif type(record) is dict and set(record) == {
+                    "schema_version", "operation_id", "approval_id", "request_id", "session_id",
+                    "conversation_id", "provider_id", "model_id", "workspace_id", "operation_digest",
+                    "envelope", "status", "idempotency_key", "created_at", "expires_at", "decision_at",
+                    "execution_claimed_at", "execution_finished_at", "execution_result_code",
+                }:
+                    # Executions created before lease ownership cannot be completed
+                    # by a worker after this schema upgrade; recovery fences them.
+                    record["execution_lease_id"] = None
+                    record["execution_lease_expires_at"] = None
             self._validate_record(record, path.stem)
             return record
         except (OSError, UnicodeError, json.JSONDecodeError, TypeError, KeyError) as exc:
             raise WorkspaceOperationError("workspace_operation_record_unreadable") from exc
+
+    @staticmethod
+    def _lease_expired(record: Mapping[str, Any]) -> bool:
+        value = record.get("execution_lease_expires_at")
+        if value is None:
+            # Legacy executing records have no provable owner and are recoverable.
+            return True
+        try:
+            deadline = datetime.fromisoformat(value)
+            if deadline.tzinfo is None or deadline.utcoffset() is None:
+                return True
+            return deadline.astimezone(timezone.utc) <= datetime.now(timezone.utc)
+        except (TypeError, ValueError):
+            return True
 
     def _write(self, record: dict[str, Any]) -> None:
         self._validate_record(record, record["operation_id"])
@@ -497,6 +552,7 @@ class WorkspaceOperationStore:
             "conversation_id", "provider_id", "model_id", "workspace_id", "operation_digest",
             "envelope", "status", "idempotency_key", "created_at", "expires_at", "decision_at",
             "execution_claimed_at", "execution_finished_at", "execution_result_code",
+            "execution_lease_id", "execution_lease_expires_at",
         }
         if type(record) is not dict or set(record) != fields:
             raise WorkspaceOperationError("workspace_operation_record_fields_invalid")
@@ -516,6 +572,23 @@ class WorkspaceOperationStore:
         for key in ("execution_claimed_at", "execution_finished_at"):
             if record[key] is not None and (type(record[key]) is not str or not record[key].strip()):
                 raise WorkspaceOperationError("workspace_operation_execution_metadata_invalid")
+        lease_id = record["execution_lease_id"]
+        lease_expires_at = record["execution_lease_expires_at"]
+        if lease_id is not None and (
+            type(lease_id) is not str or not cls._SHA256.fullmatch(lease_id)
+        ):
+            raise WorkspaceOperationError("workspace_operation_execution_lease_invalid")
+        if lease_expires_at is not None:
+            if type(lease_expires_at) is not str or not lease_expires_at.strip():
+                raise WorkspaceOperationError("workspace_operation_execution_lease_expiry_invalid")
+            try:
+                parsed_lease_expiry = datetime.fromisoformat(lease_expires_at)
+                if parsed_lease_expiry.tzinfo is None or parsed_lease_expiry.utcoffset() is None:
+                    raise ValueError("naive lease expiry")
+            except ValueError as exc:
+                raise WorkspaceOperationError("workspace_operation_execution_lease_expiry_invalid") from exc
+        if (lease_id is None) != (lease_expires_at is None):
+            raise WorkspaceOperationError("workspace_operation_execution_lease_incomplete")
         result_code = record["execution_result_code"]
         if result_code is not None and (type(result_code) is not str or result_code not in {
             "workspace_action_succeeded", "workspace_action_rejected",
@@ -533,6 +606,12 @@ class WorkspaceOperationStore:
             raise WorkspaceOperationError("workspace_operation_execution_finish_missing")
         if status == "executing" and (finished_at is not None or result_code is not None):
             raise WorkspaceOperationError("workspace_operation_executing_state_invalid")
+        if status == "executing" and claimed_at is not None and lease_id is None:
+            # Lease-less executing records are accepted only as legacy state and
+            # become immediately recoverable to outcome_unknown.
+            pass
+        if status != "executing" and lease_id is not None:
+            raise WorkspaceOperationError("workspace_operation_terminal_lease_not_cleared")
         if status in {"awaiting_user_approval", "approved", "rejected", "expired", "cancelled"} and (
             claimed_at is not None or finished_at is not None or result_code is not None
         ):
