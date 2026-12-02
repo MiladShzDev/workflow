@@ -65,6 +65,9 @@ class ConversationTimeline extends StatelessWidget {
     this.imageGenerationProgressPercent,
     this.proposals = const [],
     this.operations = const [],
+    this.workspaceOperations = const [],
+    this.onWorkspaceOperationDecision,
+    this.decidingWorkspaceOperationIds = const {},
     this.onOperationDecision,
     this.localOllamaProviderIds = const {},
     this.apiVisionProviderModels = const {},
@@ -95,6 +98,9 @@ class ConversationTimeline extends StatelessWidget {
   final int? imageGenerationProgressPercent;
   final List<Map<String, dynamic>> proposals;
   final List<Map<String, dynamic>> operations;
+  final List<Map<String, dynamic>> workspaceOperations;
+  final Future<void> Function(Map<String, dynamic>, String)? onWorkspaceOperationDecision;
+  final Set<String> decidingWorkspaceOperationIds;
   final Future<void> Function(Map<String, dynamic>, String, bool, bool, bool)?
   onOperationDecision;
   final Set<String> localOllamaProviderIds;
@@ -158,6 +164,7 @@ class ConversationTimeline extends StatelessWidget {
     if (messages.isEmpty &&
         proposals.isEmpty &&
         operations.isEmpty &&
+        workspaceOperations.isEmpty &&
         !isAssistantLoading) {
       if (!showEmptyState) return const SizedBox.expand();
       return Column(
@@ -216,15 +223,30 @@ class ConversationTimeline extends StatelessWidget {
         shrinkWrap: !expand,
         itemCount:
             messages.length +
+            workspaceOperations.length +
             operations.length +
             proposals.length +
             (showImageGenerationPlaceholder ? 1 : 0) +
             (showGenericLoading ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: 12),
         itemBuilder: (context, index) {
-          if (index >= messages.length &&
-              index < messages.length + operations.length) {
-            final operation = operations[index - messages.length];
+          final workspaceStart = messages.length;
+          if (index >= workspaceStart &&
+              index < workspaceStart + workspaceOperations.length) {
+            final operation = workspaceOperations[index - workspaceStart];
+            final operationId = operation['operation_id']?.toString() ?? '';
+            return _WorkspaceOperationApprovalCard(
+              operation: operation,
+              isDeciding: decidingWorkspaceOperationIds.contains(operationId),
+              onDecision: onWorkspaceOperationDecision == null
+                  ? null
+                  : (decision) => onWorkspaceOperationDecision!(operation, decision),
+            );
+          }
+          final operationStart = workspaceStart + workspaceOperations.length;
+          if (index >= operationStart &&
+              index < operationStart + operations.length) {
+            final operation = operations[index - operationStart];
             final operationId = operation['operation_id']?.toString() ?? '';
             return _ComputerUseOperationCard(
               operation: operation,
@@ -251,7 +273,8 @@ class ConversationTimeline extends StatelessWidget {
               isExecuting: executingOperationIds.contains(operationId),
             );
           }
-          final proposalStart = messages.length + operations.length;
+          final proposalStart =
+              messages.length + workspaceOperations.length + operations.length;
           if (index >= proposalStart &&
               index < proposalStart + proposals.length) {
             final proposal = proposals[index - proposalStart];
@@ -1144,6 +1167,155 @@ class _ConversationImageAssetCardState
           },
         );
       },
+    );
+  }
+}
+
+class _WorkspaceOperationApprovalCard extends StatelessWidget {
+  const _WorkspaceOperationApprovalCard({
+    required this.operation,
+    required this.isDeciding,
+    required this.onDecision,
+  });
+
+  final Map<String, dynamic> operation;
+  final bool isDeciding;
+  final ValueChanged<String>? onDecision;
+
+  @override
+  Widget build(BuildContext context) {
+    final envelope = operation['envelope'];
+    final actions = envelope is Map ? envelope['actions'] : null;
+    final intent = envelope is Map ? envelope['intent'] : null;
+    final operationKind = envelope is Map
+        ? envelope['operation_kind']?.toString()
+        : null;
+    final status = operation['status']?.toString() ?? 'unknown';
+    final pending = status == 'awaiting_user_approval';
+    final actionList = actions is List ? actions.take(20).toList() : const [];
+    final statusLabel = switch (status) {
+      'awaiting_user_approval' => 'در انتظار تأیید مستقل Workspace',
+      'approved' => 'تأیید شده؛ اجرای آن جداگانه انجام می‌شود',
+      'rejected' => 'رد شده',
+      'executing' => 'در حال اجرا',
+      'succeeded' => 'با موفقیت پایان یافت',
+      'failed' => 'اجرا ناموفق بود',
+      'outcome_unknown' => 'نتیجه نامشخص؛ اجرای مجدد خودکار ممنوع است',
+      'expired' => 'منقضی شده',
+      _ => status,
+    };
+
+    return Container(
+      key: ValueKey<String>(
+        'workspace-operation-approval-${operation['operation_id']}',
+      ),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: MyAgentTokens.surface,
+        border: Border.all(color: MyAgentTokens.border),
+        borderRadius: BorderRadius.circular(MyAgentTokens.radiusLarge),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.folder_copy_outlined, size: 19),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Workspace change approval',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+              ),
+              Text(
+                statusLabel,
+                style: Theme.of(context).textTheme.labelSmall,
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            intent is String ? intent : 'Workspace operation details unavailable',
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          if (operationKind == 'workspace_tests') ...[
+            const SizedBox(height: 8),
+            const Text('Execution profile: fixed Python / pytest'),
+          ],
+          if (envelope is Map && envelope['deadline_seconds'] is int) ...[
+            const SizedBox(height: 4),
+            Text('Deadline: ${envelope['deadline_seconds']} seconds'),
+          ],
+          if (actionList.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              'Proposed actions (${actionList.length})',
+              style: Theme.of(context).textTheme.labelLarge,
+            ),
+            const SizedBox(height: 6),
+            for (var index = 0; index < actionList.length; index++)
+              if (actionList[index] is Map)
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 6),
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: MyAgentTokens.surfaceRaised,
+                    borderRadius: BorderRadius.circular(MyAgentTokens.radiusMedium),
+                  ),
+                  child: SelectableText(
+                    '${index + 1}. ${(actionList[index] as Map)['action_type'] ?? 'unknown'}\n'
+                    '${(actionList[index] as Map)['parameters'] ?? const {}}',
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ),
+          ] else if (operationKind == 'workspace_tests') ...[
+            const SizedBox(height: 8),
+            SelectableText(
+              'Target: ${envelope is Map ? envelope['target'] ?? 'unavailable' : 'unavailable'}',
+            ),
+          ],
+          if (pending) ...[
+            const SizedBox(height: 12),
+            const Text(
+              'This decision authorizes only this immutable Workspace Operation. '
+              'It does not reuse Computer Use approval and does not itself run the operation.',
+            ),
+            const SizedBox(height: 10),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                OutlinedButton(
+                  key: ValueKey<String>(
+                    'workspace-operation-reject-${operation['operation_id']}',
+                  ),
+                  onPressed: isDeciding || onDecision == null
+                      ? null
+                      : () => onDecision!('rejected'),
+                  child: const Text('Reject'),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  key: ValueKey<String>(
+                    'workspace-operation-approve-${operation['operation_id']}',
+                  ),
+                  onPressed: isDeciding || onDecision == null
+                      ? null
+                      : () => onDecision!('approved'),
+                  child: isDeciding
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Approve Workspace operation'),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
