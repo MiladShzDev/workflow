@@ -959,4 +959,174 @@ class RunnerTests: XCTestCase {
     XCTAssertFalse(OfflineRuntimeStageStore.isSafeContainer(root))
   }
 
+
+  private func makeOfflineRuntimeWheelTransferRequest(
+    stageID: String = String(repeating: "a", count: 32),
+    bytes: Data = Data("abc".utf8),
+    sha256: String = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  ) throws -> Data {
+    let payload: [String: Any] = [
+      "schema_version": 1,
+      "request_id": String(repeating: "b", count: 32),
+      "command": "install_wheels",
+      "stage_id": stageID,
+      "bundle_fingerprint": String(repeating: "c", count: 64),
+      "timeout_seconds": 300,
+      "wheels": [[
+        "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
+        "size_bytes": bytes.count,
+        "sha256": sha256,
+      ]],
+    ]
+    return try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+  }
+
+  func testOfflineRuntimeStageStoreWritesSequentialWheelChunksAndVerifiesDigest() throws {
+    let root = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let request = try makeOfflineRuntimeWheelTransferRequest()
+    let store = OfflineRuntimeStageStore(containerURL: root)
+    _ = try store.prepare(requestData: request)
+    let filename = "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl"
+
+    let first = try store.writeWheelChunk(
+      requestData: request,
+      filename: filename,
+      offset: 0,
+      chunk: Data("a".utf8),
+      isFinalChunk: false
+    )
+    XCTAssertTrue(OfflineRuntimeWorkerProtocol.decodeWheelChunkResponse(
+      first,
+      expectedStageID: String(repeating: "a", count: 32),
+      expectedFilename: filename,
+      expectedNextOffset: 1,
+      expectedComplete: false
+    ))
+
+    let final = try store.writeWheelChunk(
+      requestData: request,
+      filename: filename,
+      offset: 1,
+      chunk: Data("bc".utf8),
+      isFinalChunk: true
+    )
+    XCTAssertTrue(OfflineRuntimeWorkerProtocol.decodeWheelChunkResponse(
+      final,
+      expectedStageID: String(repeating: "a", count: 32),
+      expectedFilename: filename,
+      expectedNextOffset: 3,
+      expectedComplete: true
+    ))
+    let verified = try XCTUnwrap(store.verifyComplete(requestData: request))
+    XCTAssertTrue(OfflineRuntimeWorkerProtocol.decodeVerifiedStageResponse(
+      verified,
+      expectedStageID: String(repeating: "a", count: 32)
+    ))
+  }
+
+  func testOfflineRuntimeStageStoreRejectsOutOfOrderAndWrongDigestWheelChunks() throws {
+    let root = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let request = try makeOfflineRuntimeWheelTransferRequest()
+    let store = OfflineRuntimeStageStore(containerURL: root)
+    _ = try store.prepare(requestData: request)
+    let filename = "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl"
+
+    XCTAssertThrowsError(try store.writeWheelChunk(
+      requestData: request,
+      filename: filename,
+      offset: 1,
+      chunk: Data("bc".utf8),
+      isFinalChunk: true
+    ))
+    XCTAssertThrowsError(try store.writeWheelChunk(
+      requestData: request,
+      filename: filename,
+      offset: 0,
+      chunk: Data("abd".utf8),
+      isFinalChunk: true
+    ))
+    XCTAssertNil(store.verifyComplete(requestData: request))
+  }
+
+  func testOfflineRuntimeStageStoreRejectsUnexpectedFilesAndWheelSymlinks() throws {
+    let root = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let request = try makeOfflineRuntimeWheelTransferRequest()
+    let store = OfflineRuntimeStageStore(containerURL: root)
+    _ = try store.prepare(requestData: request)
+    let stage = root
+      .appendingPathComponent(OfflineRuntimeStageStore.stagingDirectoryName, isDirectory: true)
+      .appendingPathComponent(String(repeating: "a", count: 32), isDirectory: true)
+    let filename = "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl"
+    let outside = root.appendingPathComponent("outside.whl")
+    try Data("abc".utf8).write(to: outside)
+    try FileManager.default.createSymbolicLink(
+      at: stage.appendingPathComponent(filename),
+      withDestinationURL: outside
+    )
+    XCTAssertThrowsError(try store.writeWheelChunk(
+      requestData: request,
+      filename: filename,
+      offset: 0,
+      chunk: Data("abc".utf8),
+      isFinalChunk: true
+    ))
+    XCTAssertNil(store.verifyComplete(requestData: request))
+
+    let cleanRequest = try makeOfflineRuntimeWheelTransferRequest(
+      stageID: String(repeating: "d", count: 32)
+    )
+    _ = try store.prepare(requestData: cleanRequest)
+    _ = try store.writeWheelChunk(
+      requestData: cleanRequest,
+      filename: filename,
+      offset: 0,
+      chunk: Data("abc".utf8),
+      isFinalChunk: true
+    )
+    let cleanStage = root
+      .appendingPathComponent(OfflineRuntimeStageStore.stagingDirectoryName, isDirectory: true)
+      .appendingPathComponent(String(repeating: "d", count: 32), isDirectory: true)
+    try Data("extra".utf8).write(to: cleanStage.appendingPathComponent("extra.bin"))
+    XCTAssertNil(store.verifyComplete(requestData: cleanRequest))
+  }
+
+  func testOfflineRuntimeStageStoreRejectsOversizedWheelChunk() throws {
+    let root = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let request = try makeOfflineRuntimeWheelTransferRequest()
+    let store = OfflineRuntimeStageStore(containerURL: root)
+    _ = try store.prepare(requestData: request)
+    XCTAssertThrowsError(try store.writeWheelChunk(
+      requestData: request,
+      filename: "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
+      offset: 0,
+      chunk: Data(repeating: 0, count: OfflineRuntimeWorkerProtocol.maximumChunkBytes + 1),
+      isFinalChunk: true
+    ))
+  }
+
+  func testOfflineRuntimeSHA256KnownVectorsAndStreamingUpdates() {
+    var empty = OfflineRuntimeSHA256()
+    XCTAssertEqual(
+      empty.finalize(),
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    )
+    var oneShot = OfflineRuntimeSHA256()
+    oneShot.update(Data("abc".utf8))
+    XCTAssertEqual(
+      oneShot.finalize(),
+      "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    )
+    var streamed = OfflineRuntimeSHA256()
+    streamed.update(Data("a".utf8))
+    streamed.update(Data("bc".utf8))
+    XCTAssertEqual(
+      streamed.finalize(),
+      "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+    )
+  }
+
 }
