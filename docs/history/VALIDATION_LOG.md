@@ -1,3 +1,13 @@
+## 2026-12-02 — CU-F partial Action-batch UNKNOWN regression added (NOT RUN)
+
+**Source commit:** `72f7168ae3cac45f35f86d71ee61e69ecc322ea2`.
+
+**Regression:** `tests/test_computer_use_workspace_tool_handlers.py::WorkspaceActionExecutionCancellationTests.test_partial_action_batch_is_durably_unknown_and_never_replayed`.
+
+**Coverage intent:** an approved two-Action batch completes its first directory-creation effect, then encounters a failure on the second Action. The test checks that the partial directory remains, the second file is not published, reopening the durable Workspace Operation store yields `outcome_unknown`, and retrying the same Tool call is rejected without redispatch.
+
+**Validation status:** NOT RUN locally. The previous user-reported six-module unittest PASS (71 tests) and three-file targeted Ruff PASS predate this test addition and do not validate it. Required local recheck from `backend/`: rerun the established six-module unittest command and run targeted Ruff over `agent/computer_use/workspace_operation_store.py`, `tests/test_computer_use_workspace_operation_store.py`, `tests/test_computer_use_provider_tool_definitions.py`, and `tests/test_computer_use_workspace_tool_handlers.py`. No PASS is claimed for this regression. Production Workspace Action execution remains gated.
+
 ## 2026-12-02 — CU-F six-module unittest and targeted Ruff PASS on latest main (USER-RUN)
 
 **Revision:** developer pulled `origin/main` through formatting-only commit `5f7cf057a25ea842a5a391f9abb325a2d04bfa5f` and the documentation follow-up commits, then ran validation locally from `backend/`.
