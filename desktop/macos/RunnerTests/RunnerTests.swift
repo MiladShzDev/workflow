@@ -519,4 +519,75 @@ class RunnerTests: XCTestCase {
     XCTAssertNil(OfflineRuntimeWorkerProtocol.encodeResponse(response))
   }
 
+
+  func testOfflineRuntimeWorkerSigningMetadataAcceptsExactSandboxIdentity() {
+    let entitlements: [String: Any] = [
+      "com.apple.security.app-sandbox": true,
+      "com.apple.security.inherit": true,
+    ]
+    XCTAssertTrue(OfflineRuntimeWorkerProtocol.validatesSigningMetadata(
+      identifier: "dev.miladshz.myagent.OfflineRuntimeWorker",
+      teamIdentifier: "ABCDE12345",
+      entitlements: entitlements,
+      expectedTeamIdentifier: "ABCDE12345"
+    ))
+  }
+
+  func testOfflineRuntimeWorkerSigningMetadataRejectsIdentityAndTeamMismatch() {
+    let entitlements: [String: Any] = [
+      "com.apple.security.app-sandbox": true,
+      "com.apple.security.inherit": true,
+    ]
+    XCTAssertFalse(OfflineRuntimeWorkerProtocol.validatesSigningMetadata(
+      identifier: "dev.miladshz.myagent.OtherTool",
+      teamIdentifier: "ABCDE12345",
+      entitlements: entitlements,
+      expectedTeamIdentifier: "ABCDE12345"
+    ))
+    XCTAssertFalse(OfflineRuntimeWorkerProtocol.validatesSigningMetadata(
+      identifier: "dev.miladshz.myagent.OfflineRuntimeWorker",
+      teamIdentifier: "ZZZZZ12345",
+      entitlements: entitlements,
+      expectedTeamIdentifier: "ABCDE12345"
+    ))
+  }
+
+  func testOfflineRuntimeWorkerSigningMetadataRejectsMissingSandboxInheritance() {
+    let entitlements: [String: Any] = [
+      "com.apple.security.app-sandbox": true,
+    ]
+    XCTAssertFalse(OfflineRuntimeWorkerProtocol.validatesSigningMetadata(
+      identifier: "dev.miladshz.myagent.OfflineRuntimeWorker",
+      teamIdentifier: "ABCDE12345",
+      entitlements: entitlements,
+      expectedTeamIdentifier: "ABCDE12345"
+    ))
+  }
+
+  func testOfflineRuntimeWorkerSigningMetadataRejectsNetworkAndExtraEntitlements() {
+    let networkEntitlement: [String: Any] = [
+      "com.apple.security.app-sandbox": true,
+      "com.apple.security.inherit": true,
+      "com.apple.security.network.client": true,
+    ]
+    XCTAssertFalse(OfflineRuntimeWorkerProtocol.validatesSigningMetadata(
+      identifier: "dev.miladshz.myagent.OfflineRuntimeWorker",
+      teamIdentifier: "ABCDE12345",
+      entitlements: networkEntitlement,
+      expectedTeamIdentifier: "ABCDE12345"
+    ))
+
+    let unknownEntitlement: [String: Any] = [
+      "com.apple.security.app-sandbox": true,
+      "com.apple.security.inherit": true,
+      "com.apple.security.temporary-exception.files.absolute-path.read-only": ["/"],
+    ]
+    XCTAssertFalse(OfflineRuntimeWorkerProtocol.validatesSigningMetadata(
+      identifier: "dev.miladshz.myagent.OfflineRuntimeWorker",
+      teamIdentifier: "ABCDE12345",
+      entitlements: unknownEntitlement,
+      expectedTeamIdentifier: "ABCDE12345"
+    ))
+  }
+
 }
