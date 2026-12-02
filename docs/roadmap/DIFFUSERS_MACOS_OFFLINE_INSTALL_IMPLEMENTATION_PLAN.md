@@ -440,4 +440,4 @@ The next bounded slice is a local-only, non-executing XPC profile so native buil
 5. Keep Worker probe-only and execution_enabled=false. No CPython, pip, wheel execution, Backend install bridge or Registry publication is enabled by this local profile.
 6. Run local macOS build, signature/entitlement inspection, live XPC and service-container confinement tests. Report only observed results.
 
-Production App Group provisioning and Team-bound signing remain separate acceptance gates. If ad-hoc XPC or inherited sandbox cannot be verified on the target host, the local profile remains unavailable; no unsandboxed fallback is allowed.
+Team-bound signing and effective team-prefixed App Group entitlement/container validation remain acceptance gates. If ad-hoc XPC or inherited sandbox cannot be verified on the target host, the separate ADR-131 local profile remains unavailable; no unsandboxed fallback is allowed.
