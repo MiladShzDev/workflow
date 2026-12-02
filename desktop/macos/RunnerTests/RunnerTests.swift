@@ -271,6 +271,7 @@ class RunnerTests: XCTestCase {
     {
       "schema_version": 1,
       "service": "managed-offline-runtime",
+      "staging_available": true,
       "worker_ready": false,
       "execution_enabled": false,
       "status": "worker_not_configured"
@@ -279,9 +280,24 @@ class RunnerTests: XCTestCase {
 
     let capabilities = try OfflineRuntimeXPCClient.decodeCapabilities(payload)
     XCTAssertEqual(capabilities.schemaVersion, 1)
+    XCTAssertTrue(capabilities.stagingAvailable)
     XCTAssertFalse(capabilities.workerReady)
     XCTAssertFalse(capabilities.executionEnabled)
     XCTAssertEqual(capabilities.status, "worker_not_configured")
+  }
+
+  func testOfflineRuntimeXPCCapabilitiesRequireStagingAvailabilityField() {
+    let payload = Data("""
+    {
+      "schema_version": 1,
+      "service": "managed-offline-runtime",
+      "worker_ready": false,
+      "execution_enabled": false,
+      "status": "worker_not_configured"
+    }
+    """.utf8)
+
+    XCTAssertThrowsError(try OfflineRuntimeXPCClient.decodeCapabilities(payload))
   }
 
   func testOfflineRuntimeXPCCapabilitiesRejectExecutionWithoutWorker() {
@@ -289,6 +305,7 @@ class RunnerTests: XCTestCase {
     {
       "schema_version": 1,
       "service": "managed-offline-runtime",
+      "staging_available": true,
       "worker_ready": false,
       "execution_enabled": true,
       "status": "ready"
@@ -303,6 +320,7 @@ class RunnerTests: XCTestCase {
     {
       "schema_version": 2,
       "service": "managed-offline-runtime",
+      "staging_available": true,
       "worker_ready": false,
       "execution_enabled": false,
       "status": "worker_not_configured"
