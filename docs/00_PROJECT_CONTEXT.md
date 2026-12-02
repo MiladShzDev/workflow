@@ -1246,3 +1246,9 @@ This is a partial CU-F implementation only. `propose_workspace_changes`, `execut
 The CU-F Registry now exposes `propose_workspace_changes` alongside the two bounded read-only Workspace Tools. A separate durable Workspace Operation store binds canonical ActionProtocol Actions, derived relative paths, Request/Session/Conversation/Provider/Model, Workspace identity and policy fingerprint into one immutable SHA-256 envelope. A distinct authenticated Desktop endpoint records exact-digest approval/rejection; terminal Request cancellation invalidates pending/approved proposals.
 
 No Workspace mutation or test/process execution is enabled yet. `execute_workspace_action` and `run_workspace_tests` remain unregistered pending trusted ActionExecutor/ProcessManager admission, at-most-once claim and recovery paths. Validation NOT RUN; no PASS claimed.
+
+## 2026-12-02 — ADR-080 CU-F durable Workspace Operation claim source
+
+Added durable source transitions for exact-digest Workspace Operation consumption: approved → executing → succeeded/failed, or executing → outcome_unknown on ambiguous/interrupted completion. Claim admission binds Request, Session, Conversation, Workspace and current policy fingerprint; repeat claims and stale bindings fail closed. Regression source added.
+
+No Action execution is wired or enabled. Cross-process claim exclusion and startup recovery integration remain pending; `execute_workspace_action` and `run_workspace_tests` remain unavailable. Validation NOT RUN; no PASS is claimed.
