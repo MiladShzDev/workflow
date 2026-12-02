@@ -1,3 +1,10 @@
+## 2026-12-02 — CPython install-only archive directory-entry compatibility fix (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The developer's Xcode build completed PyInstaller packaging and produced the pinned CPython 3.14.10 ARM64 archive. Direct inspection with `tar -tzf` showed the interpreter, shared library and standard-library payload files (including `LICENSE.txt` and `__future__.py`), but no explicit `python/lib/python3.14/` directory member. The packaging validator incorrectly required that directory metadata entry. It now validates the required regular-file payload and retains the post-extraction directory/license checks. This does not relax path, symlink, member-type, size or digest validation.
+
+Source commit: `86d351c05d04c5d88d9962f8d4fdb5e0c31c292e`.
+Local archive extraction, Xcode rebuild, signed-bundle inspection and XPC validation remain pending. Batch 3 remains PARTIAL/BLOCKED; Worker execution and Registry activation remain disabled.
+
 ## 2026-12-02 — ADR-080 CU-F Request-scoped Workspace mutation checkpoints
 
 - Added trusted ActionMutationContext carrying Request ID and the earlier Session/execution-lease deadline.
