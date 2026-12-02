@@ -17,6 +17,11 @@ class MainLifespanRecoveryTests(unittest.TestCase):
                 side_effect=lambda: events.append("legacy_executions"),
             ),
             patch.object(
+                main.workspace_operation_store,
+                "recover_interrupted_executions",
+                side_effect=lambda: events.append("workspace_operations"),
+            ),
+            patch.object(
                 main.approval_store,
                 "recover_interrupted_operations",
                 side_effect=lambda: events.append("operations"),
@@ -38,8 +43,10 @@ class MainLifespanRecoveryTests(unittest.TestCase):
                 pass
 
         self.assertIn("operations", events)
+        self.assertIn("workspace_operations", events)
         self.assertIn("requests", events)
         self.assertLess(events.index("operations"), events.index("requests"))
+        self.assertLess(events.index("workspace_operations"), events.index("requests"))
 
 
 if __name__ == "__main__":
