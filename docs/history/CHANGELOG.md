@@ -1,3 +1,11 @@
+## 2026-12-02 — CU-F Partial Effect regression local validation PASS
+
+- Developer pulled `main` through `dd89048a5374b7f20d160d6d4f5d8d4aa6de894a` and ran all six focused unittest modules: **72 tests, OK**.
+- The new Partial Effect / durable UNKNOWN / no-replay regression is included in that run.
+- Four-file targeted Ruff check, including the modified Workspace handler test, returned **All checks passed!**
+- Runtime Extension and Managed Runtime diagnostics were log output; unittest reported no failures/errors.
+- This is scoped local evidence only. Production Workspace Action execution remains gated pending remaining CU-F acceptance work.
+
 ## 2026-12-02 — CU-F partial Action-batch effect regression
 
 - Added a handler-level regression for a two-Action approved batch where the first filesystem effect succeeds and the second Action fails.
