@@ -1,3 +1,17 @@
+## ADR-080 amendment — cancellation-serialized mutation admission primitive (2026-12-02)
+
+### Decision
+
+ProcessManager.run_with_request_mutation_guard provides a narrow admission primitive for one bounded synchronous mutation boundary. It validates the normalized Request ID and finite absolute deadline, then checks the cancellation tombstone and deadline while holding the same ProcessManager lock used to latch Request cancellation. The callback executes under that lock and MUST contain exactly one bounded mutation boundary; it MUST NOT re-enter ProcessManager.
+
+### Context and consequences
+
+This is a foundation only. It is not yet wired through ActionExecutor, ActionRequest or FileSystemManager, and does not forcibly interrupt a syscall that has already started. Callers must still place each actual filesystem side effect behind this guard, propagate the exact Operation deadline, and classify an interrupted/ambiguous in-flight effect as UNKNOWN. The production execute_workspace_action gate remains closed. This primitive alone does not satisfy CU-F deadline acceptance.
+
+### Status
+
+Source and regression source committed; local tests and lint NOT RUN.
+
 
 
 ## ADR-080 amendment — keep Workspace mutation dispatch closed until hard deadline enforcement (2026-12-02)
