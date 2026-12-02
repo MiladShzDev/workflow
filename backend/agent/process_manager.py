@@ -9,7 +9,7 @@ import threading
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, UTC
 from pathlib import Path
 
 
@@ -267,7 +267,7 @@ class ProcessManager:
                     executable_name = "unknown"
                 self._process_metadata.setdefault(request_id, {})[process] = (
                     executable_name,
-                    datetime.now(timezone.utc).isoformat(),
+                    datetime.now(UTC).isoformat(),
                 )
 
             effective_timeout = float(timeout)
