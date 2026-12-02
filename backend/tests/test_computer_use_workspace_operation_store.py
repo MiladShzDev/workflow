@@ -1,4 +1,5 @@
 import json
+import multiprocessing
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,6 +8,21 @@ from agent.computer_use.workspace_operation_store import (
     WorkspaceOperationError,
     WorkspaceOperationStore,
 )
+
+
+
+def _claim_workspace_operation_in_process(storage_path, operation_id, digest, barrier, results):
+    store = WorkspaceOperationStore(Path(storage_path))
+    barrier.wait(timeout=10)
+    try:
+        store.claim_for_execution(
+            operation_id, expected_digest=digest, request_id="request-1",
+            session_id="b" * 32, conversation_id="c" * 32,
+            workspace_id="d" * 32, policy_fingerprint="a" * 64,
+        )
+        results.put("claimed")
+    except WorkspaceOperationError:
+        results.put("rejected")
 
 
 class WorkspaceOperationStoreContractTests(unittest.TestCase):
@@ -204,6 +220,37 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
         path.write_text(json.dumps(persisted), encoding="utf-8")
         with self.assertRaises(WorkspaceOperationError):
             self.store.get(record["operation_id"])
+
+
+    def test_concurrent_processes_cannot_claim_the_same_approved_operation(self):
+        record = self.store.create(
+            envelope=self.envelope, digest=self.digest, idempotency_key="tool-multiprocess",
+        )
+        self.store.decide(
+            record["operation_id"], approval_id=record["approval_id"],
+            expected_digest=self.digest, request_id="request-1",
+            conversation_id="c" * 32, decision="approved",
+        )
+        context = multiprocessing.get_context("spawn")
+        barrier = context.Barrier(2)
+        results = context.Queue()
+        workers = [
+            context.Process(
+                target=_claim_workspace_operation_in_process,
+                args=(
+                    self.temp.name, record["operation_id"], self.digest,
+                    barrier, results,
+                ),
+            )
+            for _ in range(2)
+        ]
+        for worker in workers:
+            worker.start()
+        outcomes = [results.get(timeout=15) for _ in workers]
+        for worker in workers:
+            worker.join(timeout=15)
+        self.assertTrue(all(worker.exitcode == 0 for worker in workers))
+        self.assertEqual(sorted(outcomes), ["claimed", "rejected"])
 
 
 if __name__ == "__main__":
