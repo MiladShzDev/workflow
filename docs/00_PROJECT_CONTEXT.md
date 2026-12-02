@@ -9,6 +9,12 @@ Roadmap: `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
 
 ---
 
+## 2026-12-02 — ADR-080 CU-F Workspace Operation lock recursion correction (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Corrected `WorkspaceOperationStore._exclusive_lock`: it now acquires the per-instance reentrant thread lock before taking the persistent OS lock instead of recursively calling the context manager. Added regression source verifying transaction lock-file creation and rejecting symlink lock files. No tests, lint, compile or runtime validation were executed; no PASS is claimed. Worker-lease recovery and ActionExecutor/ProcessManager dispatch remain pending.
+
+Source: `backend/agent/computer_use/workspace_operation_store.py` (`588aea42ea11261abaf0dedf62c5fd450d54439c`). Regression: `backend/tests/test_computer_use_workspace_operation_store.py` (`a4382319e0e5902bda4919e162fd480a3bf3ff76`).
+
 ## 2026-12-02 — ADR-080 CU-F closed Workspace proposal parameter contract (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
 The nested `actions[].parameters` schema is bounded and closed. The trusted Store enforces exact per-Action required/allowed fields for create, write, delete, move and directory creation, including bounded string content and lowercase SHA-256 validation. Regression source covers supported shapes and malformed/missing/extra parameters. Workspace mutation execution remains disabled. Local validation is pending developer-run tests; no PASS is claimed.
