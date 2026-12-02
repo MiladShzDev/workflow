@@ -1,3 +1,19 @@
+## ADR-080 amendment — serialize initial Task Session persistence with Request terminalization (2026-12-02)
+
+**Decision:** Initial Task-level Computer Use Session creation is an atomic admission operation relative to Request cancellation and terminal status transitions. TaskRunner MUST invoke the bounded Session-store create callback through RequestStateManager while its admission/cancellation lock is held. Only an exact live Request in the initial `created` state with exact Request identity and Computer Use enabled may enter this callback.
+
+**Context:** Previously, TaskRunner read a Request snapshot and created the Session after the read returned. Request cancellation could interleave after that read; its terminal callback could run while no Session existed, then Session creation could proceed afterward and leave an orphaned active Session.
+
+**Rationale:** Reusing the existing Request admission/cancellation lock establishes a single ordering: either Session persistence completes before cancellation and the terminal callback then reconciles it, or cancellation/terminalization wins and Session creation is rejected. The callback is synchronous, bounded local persistence only, and performs no Worker/Provider/Tool/native dispatch.
+
+**Consequences:** Session-store creation now occurs while the Request admission lock is held. Terminal callbacks remain outside the lock. A Request already terminal or no longer in the exact initial admission state cannot create a Session. No Operation replay, cancellation-latch, unknown-outcome or feedback-claim semantics change.
+
+**Status:** Source and regression committed directly on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commits: RequestStateManager `e6f0bc047a690ef1ac00ca2a0098bb37b4b01c15`; TaskRunner `620143e4fddb39abd19b8dab45c442904c38e807`, `14701fd54da2fb8826fcc8a4e209856cb57c2d5f`. Regression `b9ff975f7a057ede5c01513a94151c56f8af1490` (import-order follow-up recorded separately).
+
+---
+
 ## ADR-080 amendment — exact Request proof at Task-level Session admission (2026-12-02)
 
 **Decision:** TaskRunner's Task-level Session admission MUST accept only an exact built-in Request dictionary and exact built-in Request ID. The embedded Request ID MUST be an exact built-in string before equality. Conversation/Provider/Model bindings and timestamps MUST be exact built-in strings with their bounded formats; the Provider fingerprint MUST be a lowercase 64-character SHA-256 string. A present Task postcondition manifest MUST use exact built-in container/scalar types and the canonical field shape before digest/schema validation. Invalid proof MUST fail closed before Session-store creation.
