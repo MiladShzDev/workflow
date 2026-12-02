@@ -1,3 +1,11 @@
+## 2026-12-02 — CU-F six-module unittest and targeted Ruff PASS; implementation remains in progress
+
+The developer pulled the latest `main` and reran the six focused unittest modules: **71 tests, OK**. The targeted Ruff command over `agent/computer_use/workspace_operation_store.py`, `tests/test_computer_use_workspace_operation_store.py`, and `tests/test_computer_use_provider_tool_definitions.py` returned **All checks passed!**. This closes the pending revalidation after the final import-spacing-only correction. The Runtime Extension and Managed Runtime messages were log output; unittest reported no failures/errors.
+
+**Validation scope:** user-reported local evidence for the six named unittest modules and three named Ruff files only. No full-backend lint, Desktop/Flutter, E2E, or production acceptance is implied. Production `execute_workspace_action` remains disabled.
+
+**Next CU-F work:** inspect and add/verify regression coverage for partial filesystem effects and persisted `outcome_unknown` transitions (including restart/recovery and no-replay behavior); audit filesystem syscall boundedness and platform-specific semantics, recognizing that a deadline checkpoint cannot interrupt an in-flight OS syscall; then complete local validation of the Desktop Workspace approval surface. Keep the production mutation gate closed until all ADR-080 acceptance criteria and required validation evidence are complete.
+
 ## 2026-12-02 — CU-F six-module regression PASS; targeted Ruff recheck pending
 
 The developer-local six-module unittest suite passed **71/71**. The three-file targeted Ruff command then reported one I001 in `tests/test_computer_use_workspace_operation_store.py`; the extra blank line at the module boundary was removed in formatting-only commit `5f7cf057a25ea842a5a391f9abb325a2d04bfa5f`. Both unittest and Ruff must be rerun on this latest revision before recording final validation. Production Workspace Action execution remains gated.
