@@ -1,3 +1,15 @@
+## 2026-12-02 — ADR-080 CU-F separate Desktop Workspace approval surface
+
+- Added authenticated Flutter transport for Workspace Operation list and exact-digest approve/reject endpoints.
+- Added a dedicated Workspace approval card in ConversationTimeline; Computer Use application Operation approval remains separate.
+- Displayed immutable intent, proposed Workspace Action parameters or fixed pytest target, deadline and status. Non-pending and unknown-outcome records do not expose decision controls.
+- Checked the decision response against Operation/Request/Conversation/digest and selected decision. Approval records the decision only; it does not trigger Workspace execution.
+- Added transport and widget regression source. Flutter formatting, tests, analyzer and Desktop runtime validation were NOT RUN; no PASS is claimed.
+
+Implementation: desktop/lib/services/workspace_operation_service.dart, desktop/lib/main.dart, desktop/lib/widgets/conversation_timeline.dart.
+Regression source: desktop/test/workspace_operation_service_test.dart, desktop/test/widgets/workspace_operation_approval_test.dart.
+Source commits: 8fa1ad2c59c7685eb531582da7ddc8463ea81951, 0e73dc3c5e544efdbc0e6d18a5e5607c039b908b, 40c109cef27ca266419626f1de8287c64d8e8670, 59474645ca32bdd69087a5d782f51ab04959329f, 9ff5d4fb0cffdb92315f8a5243a475b6b6d82795, aafe6dadbd86c474245a0e088d2bffa9c3400e95, 83fbf07b8ecb25c0eaa02a087fc87362cd9748db.
+
 ## 2026-12-02 — Resolve bundled CPython for frozen Diffusers installer
 
 - Added a frozen-app interpreter resolver for the pinned CPython 3.14.10 install-only runtime.
