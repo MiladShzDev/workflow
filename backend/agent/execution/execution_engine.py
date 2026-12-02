@@ -78,6 +78,19 @@ class ExecutionEngine:
                 self._project_contexts[project_id] = context
             return context
 
+    def delete_project_context(self, project_id: str, project_manager: ProjectManager) -> bool:
+        """Delete a Project record while fencing cached and in-flight context writers."""
+        project_id = ProjectManager._validate_project_id(project_id)
+        if not isinstance(project_manager, ProjectManager):
+            raise TypeError("project_manager must be a ProjectManager")
+        with self._project_contexts_lock:
+            context = self._project_contexts.pop(project_id, None)
+            if isinstance(context, ProjectContext):
+                context.invalidate()
+            # Keep lookup/creation behind the same lock until the durable record
+            # is gone, so a concurrent request cannot reload the record mid-delete.
+            return project_manager.delete_project(project_id)
+
     @staticmethod
     def _is_response_only_intent(semantic_intent) -> bool:
         if isinstance(semantic_intent, dict):
