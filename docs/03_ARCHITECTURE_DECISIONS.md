@@ -1,3 +1,17 @@
+## ADR-080 amendment — bind Session replay to the terminal Operation outcome (2026-12-01)
+
+**Decision:** Session replay after Operation-scope release MUST validate the complete durable event ledger and require both the exact Operation ID and the same terminal outcome as the authoritative Operation snapshot. OperationVerified and Reconciled events MUST carry exact built-in string Operation IDs and statuses limited to succeeded/failed. A same-ID/different-outcome event is a conflict, not proof.
+
+**Context:** The Session reconciliation replay fence previously established only that an OperationVerified or Reconciled event mentioned the target Operation ID. It did not compare the event's operation_status with the terminal Operation record supplied to reconciliation.
+
+**Rationale:** Cross-store replay must preserve the outcome established by the authoritative terminal Operation. Identity-only evidence could otherwise permit a stale or inconsistent event to authorize Session scope release or terminalization.
+
+**Consequences:** Missing/malformed outcome metadata and same-Operation outcome drift fail closed with SessionConflict; no Session event is appended and no further reconciliation is authorized by that proof. Regression source added. Validation NOT RUN by explicit user instruction.
+
+**Status:** Source and regression committed directly on main; CU-E remains PARTIAL.
+
+---
+
 ## ADR-080 amendment — exact terminal Operation proof and fail-closed feedback handoff release (2026-12-01)
 
 **Decision:** Operation terminal verification MUST validate the exact request object and exact built-in string identities at entry. Durable Operation, Request, Session and Action Ledger snapshots MUST be exact built-in containers, and identity/status/outcome fields MUST be type-checked before comparison. The post-claim Operation envelope, Action parameters/postconditions and evidence metadata MUST be validated before digesting or invoking the independent read-only verifier. When a live Task Request retains its Operation scope for feedback dispatch, a malformed or unreadable Session/event-ledger handoff MUST NOT authorize scope release.
