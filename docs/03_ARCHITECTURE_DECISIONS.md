@@ -1,3 +1,26 @@
+
+
+## ADR-080 amendment — keep Workspace mutation dispatch closed until hard deadline enforcement (2026-12-02)
+
+### Decision
+
+Production composition MUST NOT register or expose the `execute_workspace_action` Provider Tool until the exact Workspace Operation deadline is enforced across every synchronous filesystem mutation boundary and cancellation cannot authorize a late side effect. The handler's default runtime gate is disabled. Explicit enablement is reserved for isolated regression harnesses and is not a production capability declaration. The fixed-profile `run_workspace_tests` Tool remains a separate ProcessManager execution path and must continue to pass the exact Worker Lease deadline to ProcessManager.
+
+### Context
+
+The approved Action batch currently performs synchronous filesystem calls. Request identity propagation to ProcessManager covers child processes dispatched through that manager, but it does not forcibly interrupt or hard-bound an in-flight filesystem syscall. A Worker Lease and checks immediately before/after ActionExecutor dispatch do not establish hard deadline enforcement inside that synchronous call.
+
+### Rationale
+
+A digest-bound approval and single-consumption claim authorize only the immutable proposed effects; they do not waive the independent cancellation/deadline fence. Keeping the mutation Tool absent is safer than exposing a partially enforced execution path.
+
+### Consequences
+
+The production AgentContainer no longer injects ActionExecutor/ActionValidator into WorkspaceToolHandlers. The handler exposes `execute_workspace_action` only when explicitly enabled by an internal test harness. Proposal creation, separate approval, durable claim/recovery, read-only Workspace Tools and the independent fixed-profile test process path are unchanged. No new Action type or Provider authority is introduced.
+
+### Status
+
+Source and regression committed on `main`; local validation NOT RUN. Workspace mutation dispatch remains unavailable in production until the hard-deadline boundary is implemented and validated.
 ## ADR-130 — Bundle a dedicated CPython runtime for macOS offline installation (2026-12-02)
 
 ### ADR-130 artifact-selection revision (2026-12-02; supersedes the full-archive selection below)
