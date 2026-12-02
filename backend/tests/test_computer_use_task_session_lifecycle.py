@@ -306,7 +306,27 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
         for ledger in malformed_ledgers:
             with self.subTest(ledger_type=type(ledger).__name__):
                 with self.assertRaises(SessionConflict):
-                    _has_durable_terminal_operation_event(ledger, "2" * 32)
+                    _has_durable_terminal_operation_event(ledger, "2" * 32, "succeeded")
+
+    def test_terminal_operation_reconciliation_rejects_mismatched_durable_outcome(self):
+        operation_id = "2" * 32
+        self.assertTrue(_has_durable_terminal_operation_event(
+            [{"event_type": "Reconciled", "payload": {
+                "operation_id": operation_id,
+                "operation_status": "succeeded",
+            }}],
+            operation_id,
+            "succeeded",
+        ))
+        with self.assertRaises(SessionConflict):
+            _has_durable_terminal_operation_event(
+                [{"event_type": "Reconciled", "payload": {
+                    "operation_id": operation_id,
+                    "operation_status": "failed",
+                }}],
+                operation_id,
+                "succeeded",
+            )
 
     def test_completed_request_without_completion_evidence_fails_session_closed(self):
         result = reconcile_terminal_request_session(
