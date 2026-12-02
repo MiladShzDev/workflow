@@ -193,6 +193,14 @@ with tarfile.open(archive, mode="r:gz") as tar:
                 raise SystemExit("ERROR: CPython symlink escapes runtime root")
         members.append(member)
 
+for member in members:
+    if not member.issym():
+        continue
+    normalized = member.name.rstrip("/")
+    resolved = posixpath.normpath(posixpath.join(posixpath.dirname(normalized), member.linkname))
+    if resolved not in seen and not any(name.startswith(resolved.rstrip("/") + "/") for name in seen):
+        raise SystemExit("ERROR: CPython symlink target is absent from archive")
+
 if not any(m.name.rstrip("/") == "python/bin/python3.14" and m.isfile() for m in members):
     raise SystemExit("ERROR: bundled CPython executable is missing")
 if not any(m.name.rstrip("/") == "python/lib/python3.14" and m.isdir() for m in members):
