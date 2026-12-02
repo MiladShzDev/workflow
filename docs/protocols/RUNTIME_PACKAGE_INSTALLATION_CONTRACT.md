@@ -382,3 +382,7 @@ The executable-boundary source and regression tests are committed; local validat
 A target-host diagnostic on macOS 27.2.1 / CPython 3.14.6 showed that /usr/bin/true aborts under the previous restricted-read profile but succeeds under a diagnostic profile with explicit system read roots and file-map-executable access. The production runner now incorporates the tested narrow system read roots and executable-mapping paths. It intentionally does not include the diagnostic's blanket (allow file-read* (subpath "/")) rule.
 
 The policy continues to deny by default, deny all network operations, and permit writes only under the private staging root (plus /dev/null). The source/test change is committed, but local regression/static validation and the production preflight rerun are pending. A successful /usr/bin/true diagnostic is not evidence that host Python, the staging interpreter, pip, package imports or the real managed installation work.
+
+### Diffusers offline installer — exact host Python metadata access
+
+The macOS Seatbelt profile may grant `file-read-metadata` on the exact lexical and resolved host/base Python executable files needed by the trusted venv bootstrap. This is separate from directory-vnode metadata traversal for ancestor directories. It MUST NOT be broadened to a Homebrew installation subtree. Network access remains denied and writes remain confined to private staging. The target-host integration test must pass before this isolation boundary is considered available.
