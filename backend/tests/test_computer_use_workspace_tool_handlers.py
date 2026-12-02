@@ -5,6 +5,7 @@ import time
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest.mock import patch
 
 from agent.actions.executor import ActionExecutor
 from agent.actions.models import ActionMutationContext, ActionRequest, ActionResult
@@ -124,6 +125,44 @@ class WorkspaceTestToolContractTests(unittest.TestCase):
                     action_validator=validator,
                     workspace_action_execution_enabled=True,
                 )
+
+
+    def test_deadline_expiring_inside_workspace_action_blocks_next_filesystem_effect(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            workspace = WorkspaceManager()
+            workspace.set_workspace(root)
+            filesystem = FileSystemManager(workspace)
+            registry = ActionRegistry()
+            registry.register(CreateFileAction(filesystem))
+            executor = ActionExecutor(registry, workspace_manager=workspace)
+            process_manager = ProcessManager()
+            request_id = "request-cu-f-deadline-checkpoint"
+            original_open_parent = filesystem._open_parent_directory
+
+            def delayed_parent_open(path, create_missing=False):
+                result = original_open_parent(path, create_missing=create_missing)
+                time.sleep(0.03)
+                return result
+
+            request = ActionRequest(
+                name="create_file",
+                parameters={"path": "deadline-blocked.txt", "content": "blocked"},
+                request_id=request_id,
+                trusted_context=ActionMutationContext(
+                    process_manager=process_manager,
+                    request_id=request_id,
+                    deadline_epoch=time.time() + 0.01,
+                ),
+            )
+            with patch.object(
+                filesystem, "_open_parent_directory", side_effect=delayed_parent_open,
+            ):
+                result = executor.execute(request)
+
+            self.assertFalse(result.success)
+            self.assertFalse((root / "deadline-blocked.txt").exists())
+            self.assertFalse(any(path.name.startswith(".myagent-publish-") for path in root.iterdir()))
 
     def test_cancelled_request_cannot_enter_workspace_file_mutation(self):
         with tempfile.TemporaryDirectory() as directory:
