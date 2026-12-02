@@ -1,3 +1,13 @@
+## 2026-12-02 — macOS signing identity and provisioning follow-up (LOCAL REVALIDATION PENDING)
+
+**Developer command:** `flutter clean`, `flutter pub get`, `flutter build macos --debug`.
+
+**Observed:** Flutter clean and dependency resolution completed. Xcode failed because OfflineRuntimeWorker and OfflineRuntimeClient requested a `Mac Development` certificate although the developer's keychain contains an `Apple Development` certificate for Team `UL76FDY7R2`. Runner and OfflineRuntimeService provisioning profiles were also unavailable; the Flutter-driven xcodebuild invocation did not pass `-allowProvisioningUpdates`.
+
+**Source correction:** Added a macOS-SDK-qualified `CODE_SIGN_IDENTITY` at project scope, retaining the configured Apple Development identity. Documented direct xcodebuild invocation with automatic provisioning permission. No entitlements, App Group identifiers, peer-signature checks or execution gates were weakened.
+
+**Not run after change:** macOS Xcode build, codesign verification, provisioning/profile inspection, nested entitlement inspection, XCTest or live XPC. No PASS is claimed; developer-local revalidation is required.
+
 ## 2026-12-02 — RequestStateManager lint remediation (LOCAL REVALIDATION PENDING)
 
 **Developer evidence before this source-only lint cleanup:**

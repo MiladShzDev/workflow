@@ -1,3 +1,13 @@
+## 2026-12-02 — macOS signing identity/provisioning follow-up (SOURCE; LOCAL VALIDATION PENDING)
+
+The developer's Flutter build resolved dependencies but failed during Xcode signing: Worker and Client requested a legacy `Mac Development` identity while the keychain contains an Apple Development identity for the configured Team; Runner and XPC service provisioning profiles were not available to the Flutter build invocation. Project-level macOS-SDK-qualified signing identity now explicitly selects the configured Apple Development identity. The Xcode CLI build procedure documents `-allowProvisioningUpdates` so automatic signing can create/download profiles. Team-bound XPC checks and App Group entitlements remain unchanged. Local macOS build and signed-bundle validation are pending.
+
+Implementation: `desktop/macos/Runner.xcodeproj/project.pbxproj`.
+Contract/build procedure: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
+Validation: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-02 — Persistence regression assertion alignment (SOURCE; LOCAL REVALIDATION PENDING)
 
 Developer run confirms recovery tests 8/8 passed and Ruff passed. Four persistence test errors/failures were due to stale expectations: two tests invoked a deepcopy getter on intentionally uncopyable state; an exact-dict validation rejects a dict subclass before reading overridden fields; and one assertion expected an obsolete diagnostic event name. Regression assertions were aligned with current defensive-copy and strict snapshot behavior. Revalidation remains pending.

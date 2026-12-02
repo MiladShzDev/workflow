@@ -1,3 +1,13 @@
+## 2026-12-02 — macOS signing identity/provisioning follow-up (SOURCE; LOCAL VALIDATION PENDING)
+
+The developer's Flutter build resolved dependencies but failed during Xcode signing: Worker and Client requested a legacy `Mac Development` identity while the keychain contains an Apple Development identity for the configured Team; Runner and XPC service provisioning profiles were not available to the Flutter build invocation. Project-level macOS-SDK-qualified signing identity now explicitly selects the configured Apple Development identity. The Xcode CLI build procedure documents `-allowProvisioningUpdates` so automatic signing can create/download profiles. Team-bound XPC checks and App Group entitlements remain unchanged. Local macOS build and signed-bundle validation are pending.
+
+Implementation: `desktop/macos/Runner.xcodeproj/project.pbxproj`.
+Contract/build procedure: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
+Validation: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-02 — Embedded XPC transfer helper and Backend staging adapter source
 
 Added a separately signed OfflineRuntimeClient command-line target embedded at Contents/MacOS. It inherits the Runner sandbox, accepts only fixed transfer-wheelhouse/discard-stage commands, validates the App Group wheel source inventory, streams 256 KiB chunks through the signed XPC service and returns bounded status JSON. AppDelegate passes the helper path, App Group path and Team ID to the Backend. Added a Python staging adapter that hashes and copies wheel inputs into a private App Group transfer directory before invoking the helper. The adapter is not yet wired into the installer transaction; Worker execution remains disabled.

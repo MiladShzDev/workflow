@@ -1,3 +1,10 @@
+## 2026-12-02 — macOS SDK signing identity and CLI provisioning
+
+- Added an SDK-qualified macOS signing identity at project scope so command-line Worker/Client targets resolve the configured Apple Development certificate instead of the legacy Mac Development default.
+- Documented the Xcode command-line build invocation with `-allowProvisioningUpdates`; Runner and XPC service already use automatic signing, but provisioning cannot be generated/downloaded without this command-line permission.
+- Preserved the shared Team ID, App Group, XPC peer-signature checks and all entitlements. No ad-hoc signing fallback was introduced.
+- Developer build evidence: Flutter dependency resolution succeeded; Xcode build failed because Worker/Client requested a missing Mac Development certificate and Runner/XPC service provisioning profiles were unavailable. The source correction is pending local macOS revalidation.
+
 ## 2026-12-02 — RequestStateManager Ruff cleanup
 
 - Corrected standard-library import ordering and moved `Callable` to `collections.abc`.

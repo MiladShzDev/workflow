@@ -1,3 +1,22 @@
+## 2026-12-02 — macOS command-line target signing and automatic provisioning
+
+The Worker and Client are command-line products, for which Xcode may otherwise resolve the macOS SDK's legacy `Mac Development` identity. The project now sets the macOS-SDK-qualified signing identity to the developer-selected `Apple Development` identity at project scope, so the Worker and Client use the same certificate family as Runner and the XPC service. This does not weaken the Team-ID-bound XPC checks or entitlements.
+
+Automatic signing is already selected for Runner, OfflineRuntimeService, OfflineRuntimeWorker and OfflineRuntimeClient. When building from the command line, Xcode also needs permission to create/download the corresponding Mac App Development provisioning profiles. After `flutter pub get`, run from `desktop/`:
+
+```bash
+xcodebuild \
+  -workspace macos/Runner.xcworkspace \
+  -scheme Runner \
+  -configuration Debug \
+  -destination 'platform=macOS' \
+  -derivedDataPath build/macos \
+  -allowProvisioningUpdates \
+  build
+```
+
+The Apple Developer account for Team ID must be signed in under Xcode > Settings > Accounts. The App Group `group.dev.miladshz.myagent.offline-runtime` must be registered for that Team and present in the generated profiles. If Xcode cannot provision the Runner or XPC service bundle identifiers, inspect the account's team access and App ID capability/profile state; do not switch to ad-hoc signing or remove the App Group. A successful build must still be followed by nested signature and entitlement inspection and a live XPC test.
+
 ## 2026-12-02 — Local macOS signing configuration
 
 Runner, OfflineRuntimeService, OfflineRuntimeWorker and OfflineRuntimeClient must be signed by the same Apple Development Team because the XPC boundary validates peer Team identity and the service/worker use the dedicated App Group entitlement. Project-level signing settings are shared by all native targets. Each developer may create the ignored `Runner/Configs/LocalSigning.xcconfig` from `LocalSigning.xcconfig.example` and set `MYAGENT_DEVELOPMENT_TEAM` to their own ten-character Team ID. The file is deliberately excluded from Git. The default signing identity is `Apple Development`; ad-hoc signing is not suitable for this App Group/XPC configuration. A visible App Groups capability in Xcode is not, by itself, proof that provisioning and the signed embedded products are valid; verify with a local Xcode build and signed-bundle inspection.
