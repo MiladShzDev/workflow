@@ -2,6 +2,7 @@ import ctypes
 import errno
 import hashlib
 import os
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -198,6 +199,38 @@ class WorkspaceAtomicRenamePlatformTests(unittest.TestCase):
         ):
             with self.assertRaises(FileExistsError):
                 FileSystemManager._rename_no_replace("source", "target", 10, 11, "target")
+
+    def test_move_file_uses_native_atomic_rename_on_supported_platforms(self):
+        if sys.platform not in {"linux", "darwin"}:
+            self.skipTest("native atomic no-replace rename is supported only on Linux/macOS")
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            source = root / "source.txt"
+            destination = root / "destination.txt"
+            source.write_text("source", encoding="utf-8")
+            filesystem = WorkspacePublicationTests()._filesystem(root)
+
+            filesystem.move_file("source.txt", "destination.txt")
+
+            self.assertFalse(source.exists())
+            self.assertEqual(destination.read_text(encoding="utf-8"), "source")
+
+    def test_move_file_preserves_existing_destination_on_supported_platforms(self):
+        if sys.platform not in {"linux", "darwin"}:
+            self.skipTest("native atomic no-replace rename is supported only on Linux/macOS")
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            source = root / "source.txt"
+            destination = root / "destination.txt"
+            source.write_text("source", encoding="utf-8")
+            destination.write_text("user", encoding="utf-8")
+            filesystem = WorkspacePublicationTests()._filesystem(root)
+
+            with self.assertRaises(FileExistsError):
+                filesystem.move_file("source.txt", "destination.txt")
+
+            self.assertEqual(source.read_text(encoding="utf-8"), "source")
+            self.assertEqual(destination.read_text(encoding="utf-8"), "user")
 
 
 if __name__ == "__main__":
