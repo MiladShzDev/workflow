@@ -1,3 +1,10 @@
+## 2026-12-02 — CU-F partial Action-batch effect regression
+
+- Added a handler-level regression for a two-Action approved batch where the first filesystem effect succeeds and the second Action fails.
+- The test verifies partial effects are not rolled back or misreported as a clean failure: the Operation becomes durable `outcome_unknown`, survives reopening the ledger, and cannot be replayed by repeating the Tool call.
+- Source/test commit: `72f7168ae3cac45f35f86d71ee61e69ecc322ea2`.
+- Local validation of this new test is pending. Production Workspace mutation execution remains gated.
+
 ## 2026-12-02 — CU-F six-module unittest and targeted Ruff PASS
 
 - After pulling the latest `main`, the developer reran the six focused unittest modules: **71 tests, OK**.
