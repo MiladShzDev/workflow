@@ -1,3 +1,12 @@
+## 2026-12-02 — Computer Use Request deadline guard regression source (LOCAL VALIDATION PENDING)
+
+Two RequestStateManager regressions now cover the Session transition deadline guard: active deadlines permit a correctly bound transition, and expired deadlines are rejected. This protects the restored UTC comparison against future accidental comment/formatting changes. Developer-local test and Ruff validation remain pending.
+
+Regression: `backend/tests/test_request_state_persistence.py`.
+Validation: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-02 — Request recovery follow-up corrections (SOURCE; LOCAL REVALIDATION PENDING)
 
 The terminal-reconciliation regression now uses a temporary RequestStore to avoid collisions with persistent developer-local state. The Computer Use deadline guard's UTC comparison was restored as executable code; a Ruff inline comment had accidentally commented out the comparison and caused all deadlines to be treated as elapsed. Python 3.10-compatible `timezone.utc` remains with targeted UP017 suppressions. Local unittest and Ruff revalidation are pending.

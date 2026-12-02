@@ -5952,3 +5952,9 @@ Added the two-phase run_workspace_tests Tool and immutable, separately approved 
 - Corrected the Computer Use deadline guard: the UTC comparison against the current time is now executable code rather than text accidentally swallowed by an inline Ruff comment. This restores the intended expired-deadline check and avoids rejecting every otherwise-valid deadline.
 - Removed an unused BLE001 suppression and retained Python 3.10-compatible `timezone.utc` usage with a targeted UP017 suppression.
 - Developer-reported validation on the prior revision: the focused recovery suite had one setup error (persistent request ID collision) and Ruff had three findings. Re-run both locally against this commit; no post-fix PASS is claimed.
+
+## 2026-12-02 — Computer Use Request deadline guard regression coverage
+
+- Added focused RequestStateManager regressions proving that a correctly bound active Computer Use Request can pass the Session transition deadline guard and that an expired Request is rejected.
+- These tests specifically protect the UTC comparison restored in the preceding fix.
+- Developer-local execution of the new tests and targeted Ruff remains pending; no validation PASS is claimed.

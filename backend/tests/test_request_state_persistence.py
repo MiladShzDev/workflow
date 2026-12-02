@@ -1,6 +1,7 @@
 import tempfile
 import threading
 import unittest
+from datetime import datetime, timedelta, timezone
 from unittest.mock import Mock
 from pathlib import Path
 
@@ -67,6 +68,70 @@ class RequestStatePersistenceTests(unittest.TestCase):
             self.assertEqual(state["computer_use_provider_id"], "provider-api")
             self.assertEqual(state["computer_use_model_id"], "gpt-4o-mini")
             self.assertEqual(state["computer_use_provider_fingerprint"], "b" * 64)
+
+    def test_computer_use_session_transition_accepts_unexpired_request_deadline(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            manager.create(
+                "request-cu-active-deadline",
+                "provider-api",
+                "inspect screen",
+                computer_use_enabled=True,
+                conversation_id="a" * 32,
+                computer_use_provider_id="provider-api",
+                computer_use_model_id="model-local",
+                computer_use_provider_fingerprint="b" * 64,
+            )
+            self.assertTrue(manager.update_status("request-cu-active-deadline", "queued"))
+            self.assertTrue(manager.update_status("request-cu-active-deadline", "running"))
+
+            binding = {
+                "request_id": "request-cu-active-deadline",
+                "conversation_id": "a" * 32,
+                "provider_id": "provider-api",
+                "model_id": "model-local",
+                "provider_fingerprint": "b" * 64,
+            }
+            result = manager.run_computer_use_session_transition(
+                "request-cu-active-deadline",
+                session_binding=binding,
+                transition=lambda state: state["status"],
+            )
+
+            self.assertEqual(result, "running")
+
+    def test_computer_use_session_transition_rejects_expired_request_deadline(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            manager.create(
+                "request-cu-expired-deadline",
+                "provider-api",
+                "inspect screen",
+                computer_use_enabled=True,
+                conversation_id="c" * 32,
+                computer_use_provider_id="provider-api",
+                computer_use_model_id="model-local",
+                computer_use_provider_fingerprint="d" * 64,
+            )
+            self.assertTrue(manager.update_status("request-cu-expired-deadline", "queued"))
+            self.assertTrue(manager.update_status("request-cu-expired-deadline", "running"))
+            manager.requests["request-cu-expired-deadline"]["deadline_at"] = (
+                datetime.now(timezone.utc) - timedelta(seconds=1)
+            ).isoformat()
+
+            binding = {
+                "request_id": "request-cu-expired-deadline",
+                "conversation_id": "c" * 32,
+                "provider_id": "provider-api",
+                "model_id": "model-local",
+                "provider_fingerprint": "d" * 64,
+            }
+            with self.assertRaisesRegex(RuntimeError, "deadline has elapsed"):
+                manager.run_computer_use_session_transition(
+                    "request-cu-expired-deadline",
+                    session_binding=binding,
+                    transition=lambda state: state["status"],
+                )
 
     def test_task_computer_use_deadline_is_persisted_from_admission(self):
         with tempfile.TemporaryDirectory() as directory:

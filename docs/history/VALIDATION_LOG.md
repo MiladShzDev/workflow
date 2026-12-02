@@ -2614,3 +2614,9 @@ Result: Source/regression committed; validation NOT RUN, no PASS claimed. CU-F r
 **Not run after this change:** local unittest, Ruff, broader backend tests, macOS Xcode build, signing/provisioning or live XPC.
 
 **Status:** Source and regression corrections committed; local revalidation pending. No PASS is claimed.
+
+## 2026-12-02 — Computer Use Request deadline guard regression source (LOCAL VALIDATION PENDING)
+
+Added two focused tests in `backend/tests/test_request_state_persistence.py`: a future deadline is accepted for an identity-matched Session transition, while an elapsed deadline raises the expected RuntimeError. These tests cover the comparison restored in the preceding source correction.
+
+No local tests or Ruff were run after adding this regression source. Revalidation is required; no PASS is claimed.
