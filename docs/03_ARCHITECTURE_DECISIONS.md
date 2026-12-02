@@ -6233,3 +6233,18 @@ Regression commits: 777031c18511cb22d1ed5aee1f165ca89b4950cd, 1c6b610385d6b8fbad
 
 Source commit: cca24399e93ded3a0425716a2a0d51cefce36b62.
 Regression commit: 20793cae1a0f61c94a6cab95d616b16f3d5933e2.
+
+## ADR-080 amendment — exact Session lifecycle scalar proof at feedback boundaries (2026-12-01)
+
+**Decision:** CU-E MUST validate exact built-in Session lifecycle scalar representations before equality at every feedback authorization boundary. Session ID, lifecycle status and cancellation state MUST be exact built-in strings; revision MUST be an exact positive built-in integer; active Operation/Iteration/Provider-interaction/Tool-call IDs MUST be `None` or exact built-in strings. The initial Session snapshot and every fresh snapshot used by terminalization, atomic claim preparation and final Worker admission MUST satisfy this rule.
+
+**Context:** Exact built-in dictionary checks prevent custom mapping accessors, but a built-in dictionary can still contain arbitrary scalar objects. Comparing a custom revision/status/identity value before checking its type can execute caller-defined equality at the last durable admission boundaries.
+
+**Rationale:** Session revision and lifecycle comparison is authorization evidence. It must remain deterministic and side-effect-free, including when persisted or adapter-returned values are malformed.
+
+**Consequences:** Malformed scalar values fail closed before Request scope release, feedback claim persistence or Worker registration. Existing immutable binding, revision compare-and-claim, atomic Request-store save and at-most-once/uncertain-submission semantics are unchanged. No exactly-once Provider guarantee is introduced.
+
+**Status:** Source and regression committed directly on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commits: `d9d1ed08c89f248e8f29e1eb4b318d2435f71880`, `d235f6b2f9b371854fcec29dadc22fb68d1ddb1e`.
+Regression commit: `45b8fa93e6dfcce63acfa31a47d01a816b2092b8`.
