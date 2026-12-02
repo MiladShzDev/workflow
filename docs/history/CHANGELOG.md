@@ -4,6 +4,8 @@
 - Invalidated stale ProjectContext references cannot write the deleted record back to disk; workspace files remain preserved.
 - Added regression source for stale ProjectContext write fencing and Conversation transcript/context unavailability after deletion.
 - Local validation pending; no PASS is claimed.
+Source commits: ProjectContext `b993916239332fbf27018abfcd728cdcbc365fb5`; ExecutionEngine `f6507791373516cd8639142e9f30aae29391c026`; Project API `a0f32a4f1ddeeaa7010baa7864d599d56ea3f2e5`.
+Regression commits: execution-context tests `6745ca56bb360ab3eb8ba80ef6ba0f019e50d9dd`; conversation-store tests `3b118f34a6522d49ba463c576e8b550b2577a63c`.
 
 ## 2026-12-02 — ADR-080 CU-E isolated interrupted Session recovery
 
