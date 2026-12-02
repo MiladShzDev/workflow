@@ -2,6 +2,7 @@ import json
 import multiprocessing
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from agent.computer_use.workspace_operation_store import (
@@ -185,12 +186,18 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
             expected_digest=self.digest, request_id="request-1",
             conversation_id="c" * 32, decision="approved",
         )
-        self.store.claim_for_execution(
+        claimed = self.store.claim_for_execution(
             record["operation_id"], expected_digest=self.digest,
             request_id="request-1", session_id="b" * 32,
             conversation_id="c" * 32, workspace_id="d" * 32,
             policy_fingerprint="a" * 64,
         )
+        persisted_path = Path(self.temp.name) / f"{record['operation_id']}.json"
+        persisted = json.loads(persisted_path.read_text(encoding="utf-8"))
+        persisted["execution_lease_expires_at"] = (
+            datetime.now(timezone.utc) - timedelta(seconds=1)
+        ).isoformat()
+        persisted_path.write_text(json.dumps(persisted), encoding="utf-8")
         recovered = self.store.recover_interrupted_executions()
         self.assertEqual(recovered, 1)
         current = self.store.get(record["operation_id"])
@@ -225,6 +232,7 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
             )
         finished = self.store.finish_execution(
             record["operation_id"], expected_digest=self.digest,
+            execution_lease_id=self.store.get(record["operation_id"])["execution_lease_id"],
             result_code="workspace_action_succeeded",
         )
         self.assertEqual(finished["status"], "succeeded")
@@ -239,6 +247,8 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
         persisted.pop("execution_claimed_at")
         persisted.pop("execution_finished_at")
         persisted.pop("execution_result_code")
+        persisted.pop("execution_lease_id")
+        persisted.pop("execution_lease_expires_at")
         path.write_text(json.dumps(persisted), encoding="utf-8")
         restored = self.store.get(record["operation_id"])
         self.assertEqual(restored["status"], "awaiting_user_approval")
@@ -291,6 +301,55 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
             worker.join(timeout=15)
         self.assertTrue(all(worker.exitcode == 0 for worker in workers))
         self.assertEqual(sorted(outcomes), ["claimed", "rejected"])
+
+
+    def test_active_execution_lease_is_not_recovered(self):
+        record = self.store.create(
+            envelope=self.envelope, digest=self.digest, idempotency_key="tool-active-lease",
+        )
+        self.store.decide(
+            record["operation_id"], approval_id=record["approval_id"],
+            expected_digest=self.digest, request_id="request-1",
+            conversation_id="c" * 32, decision="approved",
+        )
+        claimed = self.store.claim_for_execution(
+            record["operation_id"], expected_digest=self.digest,
+            request_id="request-1", session_id="b" * 32,
+            conversation_id="c" * 32, workspace_id="d" * 32,
+            policy_fingerprint="a" * 64,
+        )
+        self.assertEqual(len(claimed["execution_lease_id"]), 64)
+        self.assertEqual(self.store.recover_interrupted_executions(), 0)
+        self.assertEqual(self.store.get(record["operation_id"])["status"], "executing")
+
+    def test_expired_lease_is_recovered_and_stale_worker_cannot_finish(self):
+        record = self.store.create(
+            envelope=self.envelope, digest=self.digest, idempotency_key="tool-expired-lease",
+        )
+        self.store.decide(
+            record["operation_id"], approval_id=record["approval_id"],
+            expected_digest=self.digest, request_id="request-1",
+            conversation_id="c" * 32, decision="approved",
+        )
+        claimed = self.store.claim_for_execution(
+            record["operation_id"], expected_digest=self.digest,
+            request_id="request-1", session_id="b" * 32,
+            conversation_id="c" * 32, workspace_id="d" * 32,
+            policy_fingerprint="a" * 64,
+        )
+        path = Path(self.temp.name) / f"{record['operation_id']}.json"
+        persisted = json.loads(path.read_text(encoding="utf-8"))
+        persisted["execution_lease_expires_at"] = (
+            datetime.now(timezone.utc) - timedelta(seconds=1)
+        ).isoformat()
+        path.write_text(json.dumps(persisted), encoding="utf-8")
+        self.assertEqual(self.store.recover_interrupted_executions(), 1)
+        with self.assertRaises(WorkspaceOperationError):
+            self.store.finish_execution(
+                record["operation_id"], expected_digest=self.digest,
+                execution_lease_id=claimed["execution_lease_id"],
+                result_code="workspace_action_succeeded",
+            )
 
 
     def test_ledger_transactions_create_a_regular_cross_process_lock_file(self):
