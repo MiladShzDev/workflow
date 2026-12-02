@@ -3,6 +3,7 @@
 from typing import Any
 
 from agent.computer_use.operation_feedback import (
+    OperationFeedbackError,
     _validate_source_snapshot,
     build_operation_feedback,
 )
@@ -283,6 +284,10 @@ def reconcile_terminal_operation_session(
             or session.get("model_id") != operation.get("model_id")
         ):
             raise SessionConflict("Session and Operation immutable bindings do not match")
+        try:
+            terminal_feedback = build_operation_feedback(session, operation)
+        except OperationFeedbackError as exc:
+            raise SessionConflict("Terminal Operation evidence is invalid") from exc
         if session.get("status") in TERMINAL_SESSION_STATUSES:
             return session
 
@@ -300,7 +305,7 @@ def reconcile_terminal_operation_session(
             and cancellation_state == "not_cancelled"
             and request_state.get("status") not in terminal_request_statuses
         ):
-            feedback_payload["feedback"] = build_operation_feedback(session, operation)
+            feedback_payload["feedback"] = terminal_feedback
 
         if session.get("active_operation_id") == operation_id:
             if session_status == "executing":
