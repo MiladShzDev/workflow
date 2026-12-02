@@ -1,3 +1,21 @@
+## 2026-12-02 — ADR-080 CU-E terminal cleanup exact Request state/status fences (NOT RUN)
+
+**Scope:** `backend/agent/core/request_state.py` terminal cleanup retry and startup terminal reconciliation; `backend/tests/test_request_state_response_contract.py`.
+
+**Implementation:** Terminal cleanup retry now rejects Request mapping subclasses and non-built-in lifecycle status values before field-driven comparisons or terminal membership checks. Startup reconciliation similarly requires exact built-in live Request dictionaries and exact built-in snapshot/live status strings before comparison. Invalid candidates do not reach the terminal callback; independent candidates continue and pending cleanup candidates remain pending.
+
+**Regression source added:** Coverage for custom Request mapping accessors, equality-raising status values in cleanup retry, and equality-raising live status values during startup reconciliation.
+
+**Commands:** None. No pytest/unittest, Ruff, formatter, compileall, type/static checks, runtime operations, Worker/Provider calls, Session cleanup or E2E validation were run, per explicit user instruction.
+
+**Result:** NOT RUN. No PASS is claimed.
+
+**Commits:** Source `0fc95e9fd15daf8d7eaa025e25bc83f5fa069ac5`; regression `ba95b107662247b52916aa81c36e52ca0c64f88d`.
+
+**Status:** CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-02 — Diffusers Seatbelt Homebrew symlink metadata failure (FAIL)
 
 **Scope:** Developer-local macOS run after fast-forwarding `main` to the revision containing the exact Homebrew BINDIR executable metadata grant.
