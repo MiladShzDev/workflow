@@ -1,5 +1,5 @@
 import logging
-from agent.actions.models import ActionExecutionOutcomeUnknown, ActionRequest, ActionResult
+from agent.actions.models import ActionExecutionOutcomeUnknown, ActionMutationContext, ActionRequest, ActionResult
 from agent.actions.registry import ActionRegistry
 from agent.actions.validator import ActionValidator
 from agent.command_executor import CommandExecutor
@@ -7,6 +7,10 @@ from agent.workspace import WorkspaceManager
 
 
 class ActionExecutor:
+
+    _REQUEST_MUTATION_ACTIONS = frozenset({
+        "create_file", "write_file", "delete_file", "move_file", "create_directory",
+    })
 
     _logger = logging.getLogger(__name__)
 
@@ -64,7 +68,16 @@ class ActionExecutor:
 
         try:
             self._logger.info("E2E ACTION_EXECUTOR START action=%s", request.name)
-            result = action.execute(request)
+            mutation_context = request.trusted_context
+            if request.name in self._REQUEST_MUTATION_ACTIONS and mutation_context is not None:
+                if not isinstance(mutation_context, ActionMutationContext):
+                    return ActionResult(
+                        success=False,
+                        message="Invalid trusted mutation execution context",
+                    )
+                result = mutation_context.run(lambda: action.execute(request))
+            else:
+                result = action.execute(request)
             self._logger.info("E2E ACTION_EXECUTOR RESULT action=%s success=%s", request.name, getattr(result, "success", None))
         except ActionExecutionOutcomeUnknown:
             # The caller owns durable UNKNOWN recording and must retain its fence.
