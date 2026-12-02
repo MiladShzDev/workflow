@@ -4910,3 +4910,8 @@ CU-F is the next single implementation Batch: Workspace Agent Integration throug
 ## 2026-12-02 — Conversation-owned context routing Ruff follow-up
 
 The developer reran the focused RequestWorker/ExecutionEngine context unittest selection: 8 tests passed. The same run's targeted Ruff check found two remaining findings in `backend/agent/execution/request_worker.py` (I001 import formatting and UP041 timeout alias). Both were fixed in source commit `a6f822995509fc2c6dfa183e45d20e753effe117`. The post-fix Ruff and behavioral reruns are still pending; see [Validation Log](docs/history/VALIDATION_LOG.md). Do not mark the wider backend or E2E scope complete.
+
+
+## 2026-12-02 — Conversation-owned context routing focused validation PASS
+
+Developer reran the focused RequestWorker/ExecutionEngine context regression selection after the Ruff follow-up. Result: 8/8 unittests passed and targeted Ruff reported `All checks passed!`. This closes the focused test/lint validation for Conversation-scoped ProjectContext suppression while preserving normal execution, plus Project-context isolation/deletion and response-only exclusion. It does not claim full backend or Desktop E2E acceptance. Exact commands and evidence boundary are recorded in [Validation Log](docs/history/VALIDATION_LOG.md).
