@@ -426,6 +426,8 @@ class WorkspaceOperationStore:
                 raise WorkspaceOperationError("workspace_operation_not_executing")
             if record["execution_lease_id"] != execution_lease_id:
                 raise WorkspaceOperationError("workspace_operation_execution_lease_mismatch")
+            if self._lease_expired(record):
+                raise WorkspaceOperationError("workspace_operation_execution_lease_expired")
             record["status"] = "outcome_unknown"
             record["execution_result_code"] = "workspace_action_outcome_unknown"
             record["execution_finished_at"] = datetime.now(timezone.utc).isoformat()
