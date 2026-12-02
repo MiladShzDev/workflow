@@ -13,6 +13,17 @@
 
 ---
 
+## 2026-12-02 — ADR-080 CU-F Workspace Operation lock recursion correction (SOURCE INSPECTION; VALIDATION NOT RUN)
+
+**Scope:** `WorkspaceOperationStore._exclusive_lock` and its lock-file regression source.
+
+**Source change:** The context manager now enters the existing per-instance `threading.RLock` before acquiring the persistent OS lock. The previous implementation recursively invoked `_exclusive_lock` and could not reach the OS-lock acquisition block. Regression source checks creation of a regular, non-symlink lock file after a ledger transaction.
+
+**Commands/tests:** NOT RUN by explicit user instruction. No unit tests, lint, formatting, compile/static checks, build, runtime operation or integration test was executed.
+
+**Result:** SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN. No PASS or runtime correctness claim is made. Workspace mutation and ProcessManager execution remain unavailable.
+
+
 ## 2026-12-02 — Batch 3 worker target wiring and protocol validation (LOCAL STATIC CHECKS PASS; XCODE/XCTEST NOT RUN)
 
 **Scope:** `OfflineRuntimeWorker` command-line target, worker entrypoint, shared protocol helper, inherited-sandbox entitlements, Xcode dependency/embed wiring and RunnerTests regression source.
