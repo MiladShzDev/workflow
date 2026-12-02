@@ -5488,3 +5488,12 @@ Tests and static validation were NOT RUN by explicit user instruction; CU-E rema
 - Recorded separate unresolved Request reconciliation/resource cleanup and runtime configuration diagnostics without attributing them to the ChatGPT mismatch.
 - Evidence: developer-supplied macOS transcript for Request `35fcae80-0aa3-4e47-a48f-d327ff0af511`; Validation Log entry dated 2026-12-01.
 - CPC-001 Batch 5 remains ACTIVE.
+
+
+## 2026-12-01 — Diffusers Seatbelt exact Python base executable access (LOCAL VALIDATION PENDING)
+
+- The macOS venv bootstrap may copy `sys._base_executable`, which can be a Homebrew `opt` symlink distinct from `sys.executable`. The Seatbelt profile now permits read and executable mapping of only that exact path and its resolved target, with exact ancestor-directory metadata traversal.
+- No broad `/opt/homebrew` read rule, network access or writes outside staging are added.
+- Regression assertions cover the lexical and resolved base executable and reject a broad Homebrew subtree rule.
+- Developer-local macOS integration validation is pending. No package installation, Registry activation or inference is claimed.
+- Source: 88809e61f084dd1cf895f597ae355813073df353; regression: b14c5a3b731d037d8046ad088ee333f617f36270.
