@@ -1,3 +1,19 @@
+## 2026-12-02 — ADR-130 prerequisite: ship a relocatable CPython runtime (IMPLEMENTATION BLOCKED)
+
+Repository inspection found that the packaged Backend is a PyInstaller `--onedir` executable. In a frozen app, `sys.executable` is the PyInstaller bootloader, not a Python interpreter. The current offline installer calls `sys.executable -m venv`, so its source-checkout assumptions do not hold for the packaged Backend. The XPC service must also not depend on the developer's Homebrew Python.
+
+**Required prerequisite:** bundle a dedicated GIL-enabled CPython 3.14 arm64 runtime inside the signed app. Python Build Standalone's `aarch64-apple-darwin` install-only distribution is the candidate source. Pin the immutable release tag, exact asset filename and independently verified SHA-256 before adding any download/build step. Verify the archive before extraction, validate the full runtime layout and pip bootstrap, and sign nested executable code.
+
+**Revised implementation order:**
+1. Pin and review the standalone CPython artifact (source, immutable release, SHA-256, license/SBOM, runtime dependency closure).
+2. Add a deterministic packaging script and Xcode build phase to stage the runtime in the app bundle; verify version, architecture, standard library, pip and executable identity.
+3. Add XPC service target and no-network App Sandbox entitlements; add a dedicated App Group to Runner and service; add a worker with exactly the sandbox inheritance entitlements required for a child process.
+4. Implement a versioned bounded XPC request protocol. The service validates caller identity, fixed interpreter identity, stage ownership, command kind, arguments, environment allowlist, timeout and cancellation.
+5. Copy only the exact verified wheel files from the Managed Installer stage into the App Group stage; run venv/pip/probes only there; copy the resulting validated environment back into the existing managed stage.
+6. Add a Backend client adapter that invokes only the bundled signed XPC client and preserves progress/cancellation/error mapping. Never fall back to Seatbelt broad-read or unsandboxed execution.
+7. Add native and Backend regressions; validate Xcode build, nested signatures/effective entitlements, XPC lifecycle, network denial, filesystem confinement and real wheelhouse installation locally.
+
+The existing Seatbelt runner remains fail-closed and the installation gate remains closed. The XPC service/worker/backend bridge must not be added as a nonfunctional shell around an unavailable interpreter. No code change or local validation was performed for this prerequisite review; Batch 3 remains PARTIAL/BLOCKED.
 ## 2026-12-02 — Batch 3 isolation redesign: native App Sandbox XPC worker (IMPLEMENTATION PENDING)
 
 The latest macOS 27.2.1 diagnostics confirm that the narrow Seatbelt read profile aborts, while diagnostic-only root-wide read policies succeed. Root-wide reads are not acceptable in production. Keep the existing runner fail-closed and keep the installation/Consent gate closed.
