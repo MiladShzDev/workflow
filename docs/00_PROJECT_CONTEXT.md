@@ -1090,3 +1090,8 @@ Source commits: `d9d1ed08c89f248e8f29e1eb4b318d2435f71880`, `d235f6b2f9b371854fc
 Regression commit: `45b8fa93e6dfcce63acfa31a47d01a816b2092b8`.
 Validation NOT RUN by explicit user instruction. No tests, lint, formatting, compile/static checks or runtime operations were executed. CU-E remains PARTIAL; no PASS is claimed.
 
+
+
+## 2026-12-01 — Project/Conversation context ownership isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+ExecutionEngine now resolves durable ProjectContext by Project ID rather than reusing the default ProjectContext across projects. Response-only CHAT/QUESTION requests do not create or update Project task-history entries and do not return unrelated Project context; prior-turn context remains bound to the explicit Conversation ID. The production global ContextEventListener subscription was removed to prevent Provider/action events from unrelated requests being written into the default Project context. Provider/action metadata is recorded at the project-scoped execution boundary. Added regression source for cross-project context isolation and Chat exclusion. Local Backend validation has not been run; no PASS is claimed. Existing default-project data is preserved without migration or deletion. See ADR in docs/03_ARCHITECTURE_DECISIONS.md and docs/backend/CONVERSATION_MEMORY_CONTRACT.md.
