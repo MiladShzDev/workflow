@@ -1,3 +1,14 @@
+## 2026-12-02 — ADR-080 CU-E Task-level Session admission Request proof (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+TaskRunner Session admission now rejects custom Request mappings and non-built-in embedded Request identities before comparison. Immutable Conversation/Provider/Model bindings, Provider fingerprint, timezone-aware timestamps and supplied Task postcondition manifests are type-fenced before Session-store creation.
+
+Implementation: `backend/agent/task_runner.py`.
+Regression source: `backend/tests/test_task_runner_computer_use_session_admission.py`.
+Source commit: `2bee45fd2e97c1219f8197b2651f7547c9ded002`; regression commit: `d0eb3b75b1fb02efeacaa9f8118c020706bc1eb`.
+Validation NOT RUN by explicit user instruction. No tests, lint, formatting, compile/static checks or runtime operations were executed. CU-E remains PARTIAL; no PASS is claimed.
+
+---
+
 ## 2026-12-02 — Diffusers Seatbelt symlink regression test correction (SOURCE + TEST; INTEGRATION BLOCKED)
 
 Latest developer-local validation after pulling `8bc785873`: 2 failed, 11 passed, 1 warning. The macOS venv bootstrap still reports EPERM for `/opt/homebrew/opt/python@3.14/bin/python3.14`. A separate unit test incorrectly omitted the macOS `/var` symlink from expected path components; corrected to include it when present. This correction only fixes the test expectation and does not resolve the Seatbelt denial. Ruff passed; compileall and git diff check emitted no diagnostics. Revalidation pending. Diffusers Batch 3 remains PARTIAL/BLOCKED; no install, Registry activation or MPS inference is claimed.
