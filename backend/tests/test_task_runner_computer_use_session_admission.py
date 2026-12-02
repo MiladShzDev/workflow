@@ -169,7 +169,7 @@ class TaskRunnerComputerUseSessionAdmissionTests(unittest.IsolatedAsyncioTestCas
         create_session.assert_not_called()
         self.assertIsNone(self.session_store.find_by_request(request_id))
 
-    def test_session_creation_is_serialized_with_request_cancellation(self):
+    def test_session_creation_is_serialized_with_request_terminalization(self):
         request_id = "request-session-admission-cancel-race"
         self.request_manager.create(
             request_id,
@@ -192,9 +192,9 @@ class TaskRunnerComputerUseSessionAdmissionTests(unittest.IsolatedAsyncioTestCas
         self.request_manager._on_terminal = reconcile_terminal
         create_entered = Event()
         release_create = Event()
-        cancel_started = Event()
-        cancel_finished = Event()
-        cancel_results = []
+        terminalization_started = Event()
+        terminalization_finished = Event()
+        terminalization_results = []
         thread_errors = []
         original_create = self.session_store.create
 
@@ -210,43 +210,45 @@ class TaskRunnerComputerUseSessionAdmissionTests(unittest.IsolatedAsyncioTestCas
             except Exception as exc:  # noqa: BLE001 - collect thread failures for assertion.
                 thread_errors.append(exc)
 
-        def cancel_request():
-            cancel_started.set()
+        def terminalize_request():
+            terminalization_started.set()
             try:
-                cancel_results.append(self.request_manager.cancel(request_id))
+                terminalization_results.append(
+                    self.request_manager.update_status(request_id, "failed")
+                )
             except Exception as exc:  # noqa: BLE001 - collect thread failures for assertion.
                 thread_errors.append(exc)
             finally:
-                cancel_finished.set()
+                terminalization_finished.set()
 
         with patch.object(self.session_store, "create", side_effect=blocked_create):
             create_thread = Thread(target=create_session)
             create_thread.start()
             self.assertTrue(create_entered.wait(2))
 
-            cancel_thread = Thread(target=cancel_request)
-            cancel_thread.start()
-            self.assertTrue(cancel_started.wait(2))
-            # Cancellation must wait for the in-lock durable Session creation.
-            self.assertFalse(cancel_finished.wait(0.05))
+            terminalization_thread = Thread(target=terminalize_request)
+            terminalization_thread.start()
+            self.assertTrue(terminalization_started.wait(2))
+            # Terminalization must wait for the in-lock durable Session creation.
+            self.assertFalse(terminalization_finished.wait(0.05))
             release_create.set()
 
             create_thread.join(2)
-            cancel_thread.join(2)
+            terminalization_thread.join(2)
 
         self.assertFalse(create_thread.is_alive())
-        self.assertFalse(cancel_thread.is_alive())
+        self.assertFalse(terminalization_thread.is_alive())
         self.assertEqual(thread_errors, [])
-        self.assertEqual(cancel_results, [True])
+        self.assertEqual(terminalization_results, [True])
         self.assertEqual(len(terminal_sessions), 1)
         self.assertIsNotNone(terminal_sessions[0])
-        self.assertEqual(terminal_sessions[0]["status"], "cancelled")
+        self.assertEqual(terminal_sessions[0]["status"], "failed")
         self.assertEqual(
             self.request_manager.get(request_id)["status"],
-            "cancelled",
+            "failed",
         )
 
-    def test_session_admission_rejects_request_cancelled_before_session_creation(self):
+    def test_session_admission_rejects_terminal_request_before_session_creation(self):
         request_id = "request-session-admission-already-cancelled"
         self.request_manager.create(
             request_id,
@@ -258,7 +260,7 @@ class TaskRunnerComputerUseSessionAdmissionTests(unittest.IsolatedAsyncioTestCas
             computer_use_model_id="model-local",
             computer_use_provider_fingerprint="a" * 64,
         )
-        self.assertTrue(self.request_manager.cancel(request_id))
+        self.assertTrue(self.request_manager.update_status(request_id, "failed"))
 
         with (
             patch.object(self.session_store, "create") as create_session,
@@ -271,7 +273,7 @@ class TaskRunnerComputerUseSessionAdmissionTests(unittest.IsolatedAsyncioTestCas
 
         create_session.assert_not_called()
         self.assertIsNone(self.session_store.find_by_request(request_id))
-        self.assertEqual(self.request_manager.get(request_id)["status"], "cancelled")
+        self.assertEqual(self.request_manager.get(request_id)["status"], "failed")
 
     async def test_unsupported_task_postcondition_is_rejected_before_request_creation(self):
         result = await self.runner.run(
