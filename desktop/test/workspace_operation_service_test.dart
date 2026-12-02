@@ -26,6 +26,7 @@ void main() {
   Map<String, dynamic> operationRecord({
     String? recordConversationId,
     String? envelopeConversationId,
+    String? envelopeRequestId,
     String status = 'awaiting_user_approval',
   }) {
     final boundConversationId = recordConversationId ?? conversationId;
@@ -38,6 +39,7 @@ void main() {
       'status': status,
       'envelope': {
         'operation_id': operationId,
+        'request_id': envelopeRequestId ?? requestId,
         'conversation_id': envelopeConversationId ?? boundConversationId,
         'intent': 'Create a bounded source file',
         'actions': [],
@@ -97,6 +99,25 @@ void main() {
             'operations': [
               operationRecord(envelopeConversationId: 'd' * 32),
             ],
+          }),
+          200,
+        ));
+
+    await expectLater(
+      WorkspaceOperationService.list(
+        conversationId: conversationId,
+        client: client,
+      ),
+      throwsFormatException,
+    );
+  });
+
+  test('rejects an envelope whose immutable request binding differs',
+      () async {
+    final client = MockClient((_) async => http.Response(
+          jsonEncode({
+            'success': true,
+            'operations': [operationRecord(envelopeRequestId: 'other-request')],
           }),
           200,
         ));
