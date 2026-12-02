@@ -1,6 +1,7 @@
 import io
 import subprocess
 import sys
+import sysconfig
 import tempfile
 import unittest
 from pathlib import Path
@@ -69,6 +70,18 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
             self.assertIn(f'(literal "{base_path.resolve()}")', metadata_rules)
             for parent in base_path.parents:
                 self.assertIn(f'(literal "{parent}")', profile)
+            bindir_value = sysconfig.get_config_var("BINDIR")
+            if isinstance(bindir_value, str) and bindir_value:
+                configured_base = Path(bindir_value) / base_path.name
+                if (
+                    configured_base.is_absolute()
+                    and configured_base.resolve(strict=True) == base_path.resolve()
+                ):
+                    self.assertIn(f'(literal "{configured_base}")', profile)
+                    self.assertIn(
+                        f'(literal "{configured_base}")',
+                        metadata_rules,
+                    )
             self.assertNotIn('(subpath "/opt/homebrew")', profile)
         for parent in self.stage.parents:
             self.assertIn(f'(literal "{parent}")', profile)
