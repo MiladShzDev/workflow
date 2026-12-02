@@ -6396,6 +6396,26 @@ Regression commit: `45b8fa93e6dfcce63acfa31a47d01a816b2092b8`.
 
 **Status:** Source and regression tests committed on main; local validation pending. Existing persisted default-project history is not migrated or deleted by this change.
 
+## ADR — Conversation ID gates ProjectContext persistence for Chat requests (2026-12-02)
+
+**Decision:** A Request with a non-null `conversation_id` MUST NOT read from or persist execution metadata to `ProjectContext`. `RequestWorker` propagates this ownership fact to `ExecutionEngine`, which uses a request-local transient context. The Request continues through its existing Provider and validated Action lifecycle; context ownership must not be used as an execution-authority or semantic-intent signal.
+
+**Context:** Generic Provider requests now pass through local admission unchanged and use the normal `execution` transport contract. The previous response-only ProjectContext exclusion depended on `semantic_intent.requires_execution is False`, but the current generic admission boundary intentionally returns no semantic intent. Consequently, a Conversation-bound Chat request could be treated as an ordinary Project task for context persistence even though its transcript is owned by `ConversationStore`.
+
+**Rationale:** Context namespace is selected by the user-facing lifecycle, not by Provider, transport label, or inferred request semantics. A Conversation ID is the explicit ownership key already validated and persisted in Request state. Suppressing ProjectContext reads/writes for those requests closes the memory-boundary gap without reintroducing retired Provider classification or disabling legitimate Actions requested from Chat.
+
+**Consequences:**
+- Conversation-bound Requests do not resolve a durable ProjectContext and cannot append task, decision, file-change or Provider-history metadata to a Project.
+- The normal Provider `execution` interaction and ActionProtocol → ActionValidator → ActionExecutor path remain unchanged.
+- Requests without a Conversation ID retain ProjectContext behavior.
+- The transient context is request-local and non-persistent; it supplies the existing execution interfaces without exposing unrelated Project history.
+- Local regression validation is required before acceptance.
+
+**Status:** Source and regression tests committed on `main`; developer-local validation pending.
+
+---
+
+
 ## ADR-080 amendment — preserve terminal cleanup after initial Request snapshot-copy failure (2026-12-02)
 
 **Decision:** Startup Request snapshot enumeration MUST isolate a failed candidate copy and retain an eligible terminal Computer Use Request in the in-process terminal cleanup retry set. Eligibility requires an exact built-in Request dictionary, `computer_use_enabled is True`, and an exact built-in terminal status string.
