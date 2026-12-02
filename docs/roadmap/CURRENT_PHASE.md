@@ -1,3 +1,9 @@
+## 2026-12-02 — CU-F partial Action-batch effect regression (SOURCE COMMITTED; VALIDATION PENDING)
+
+Added `test_partial_action_batch_is_durably_unknown_and_never_replayed` in `backend/tests/test_computer_use_workspace_tool_handlers.py`. The test exercises a two-Action approved batch where the first Action creates a directory and the second Action fails. It verifies the first filesystem effect remains, the second file is absent, a newly opened Workspace Operation store reads `outcome_unknown`, and a repeated Tool call is rejected without another Action dispatch.
+
+Source commit: `72f7168ae3cac45f35f86d71ee61e69ecc322ea2`. The previously reported six-module suite (71 tests) and three-file Ruff check passed before this new test was added; validation of the new source is pending. Next: rerun the six-module unittest selection and targeted Ruff including the modified handler test. Then continue the cross-platform syscall boundedness/semantics audit and Desktop approval-surface validation. Production `execute_workspace_action` remains disabled.
+
 ## 2026-12-02 — CU-F six-module unittest and targeted Ruff PASS; implementation remains in progress
 
 The developer pulled the latest `main` and reran the six focused unittest modules: **71 tests, OK**. The targeted Ruff command over `agent/computer_use/workspace_operation_store.py`, `tests/test_computer_use_workspace_operation_store.py`, and `tests/test_computer_use_provider_tool_definitions.py` returned **All checks passed!**. This closes the pending revalidation after the final import-spacing-only correction. The Runtime Extension and Managed Runtime messages were log output; unittest reported no failures/errors.
