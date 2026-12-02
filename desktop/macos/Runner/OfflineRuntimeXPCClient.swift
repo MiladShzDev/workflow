@@ -145,4 +145,4 @@ final class OfflineRuntimeXPCClient {
       executionEnabled: payload.execution_enabled,
       status: payload.status
     )
-  }}
+}
