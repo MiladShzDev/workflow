@@ -212,19 +212,18 @@ for member in members:
     if member.isdir():
         path = root.joinpath(*PurePosixPath(member.name.rstrip("/")).parts)
         path.mkdir(mode=0o700, parents=True, exist_ok=True)
-for member in members:
-    if not member.isfile():
-        continue
-    path = root.joinpath(*PurePosixPath(member.name).parts)
-    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-    source = None
-    with tarfile.open(archive, mode="r:gz") as tar:
+with tarfile.open(archive, mode="r:gz") as tar:
+    for member in members:
+        if not member.isfile():
+            continue
+        path = root.joinpath(*PurePosixPath(member.name).parts)
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         source = tar.extractfile(member)
         if source is None:
             raise SystemExit("ERROR: CPython archive member stream unavailable")
         flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
         fd = os.open(path, flags, 0o600)
-        with os.fdopen(fd, "wb") as output:
+        with source, os.fdopen(fd, "wb") as output:
             shutil.copyfileobj(source, output, length=1024 * 1024)
     os.chmod(path, member.mode & 0o755)
 for member in members:
