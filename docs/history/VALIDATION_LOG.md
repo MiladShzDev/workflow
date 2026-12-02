@@ -2528,3 +2528,5 @@ Result: Source/regression committed; validation NOT RUN, no PASS claimed. CU-F r
 
 **Result:** NOT RUN. No PASS or correctness claim is made. run_workspace_tests and Desktop approval UI integration remain incomplete; CU-F remains in progress.
 
+**Source commits:** 77429e7ff9872b17fe0081ef64e1534c369d2ce4, ce6904e1340fe177081d5616f95dc6ce8bbeabc9, 84450e9106ead03c1057d36ae9b7f2fd9877d90c. **Regression source commit:** 86645c044e6a7a14750194d960aaf678838d1453. Follow-ups: b462328995d0b3bf8eb0496a21634f8df247a1ee, 9373a90911f772fe56dd836aebc96893742d503e, 08397e03a5f6963032a3c26d43f2e36a39959d6b, e88b4d82ce8acd10ffd279017c6825e49ea35327.
+
