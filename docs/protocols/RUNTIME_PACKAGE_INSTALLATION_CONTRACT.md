@@ -1,3 +1,10 @@
+## 2026-12-02 — Dedicated CPython runtime prerequisite (ADR-130)
+
+The macOS offline installer MUST use a dedicated CPython 3.14 arm64 runtime bundled inside the signed MyAgent app. It MUST NOT use PyInstaller's frozen `sys.executable` as a Python CLI and MUST NOT depend on a developer's Homebrew/system Python path.
+
+The candidate runtime source is an upstream Python Build Standalone GIL-enabled `aarch64-apple-darwin` install-only archive. Before implementation is enabled, pin the immutable upstream release tag, exact asset name and independently verified SHA-256. Verify the digest before extraction; validate the interpreter, standard library, pip bootstrap and runtime dependency layout; then sign nested executable code with the app.
+
+The XPC service may execute only this bundled interpreter. All package-controlled execution remains inside the no-network XPC sandbox, and all mutable installation state remains inside the dedicated App Group staging area. No unpinned download, host Python fallback, PyInstaller bootloader invocation, root-wide read permission or unsandboxed fallback is permitted.
 ## 2026-12-02 — Required macOS offline execution boundary (ADR-129)
 
 The current Seatbelt implementation remains fail-closed. A broad root read rule (`subpath "/"`) or unrestricted `file-read*` is diagnostic-only and MUST NOT be used for production package execution. No unsandboxed fallback or Linux-container substitution is permitted for the macOS arm64 wheel bundle.
