@@ -5335,3 +5335,8 @@ The developer reran compileall for the installer and focused test module, the un
 ADR-131 defines a development-only, non-executing macOS XPC profile for contributors without paid Apple Developer Team provisioning. The planned profile retains App Sandbox and inherited Worker sandbox, uses a private XPC-service container instead of the production App Group, and binds ad-hoc signed peers to exact identifiers. It does not authorize CPython/pip/wheel execution; execution_enabled=false remains mandatory. Production Team signing, App Group provisioning and confinement validation remain unchanged. Implementation and target-host macOS validation are pending.
 
 Details: docs/03_ARCHITECTURE_DECISIONS.md (ADR-131), docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md, and the Diffusers offline-install implementation plan. Validation: docs/history/VALIDATION_LOG.md.
+
+
+## 2026-12-02 — CU-F Desktop Workspace approval response binding
+
+Latest source batch hardens the Desktop Workspace Operation service against malformed or cross-Conversation list/decision responses and adds focused regression coverage. Local Dart/Flutter validation is pending; CU-F remains in progress and Workspace production execution remains gated. See docs/desktop/COMPUTER_USE_CHAT_APPROVAL_UI.md, docs/roadmap/CURRENT_PHASE.md and docs/history/VALIDATION_LOG.md.
