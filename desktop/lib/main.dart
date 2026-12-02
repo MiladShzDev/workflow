@@ -778,6 +778,7 @@ class _AgentShellState extends State<AgentShell> {
       }
       setState(() {
         activeConversationId = id;
+        workspaceOperations = const [];
         conversations = [
           conversation,
           ...conversations.where((item) => item['conversation_id'] != id),
@@ -942,6 +943,7 @@ class _AgentShellState extends State<AgentShell> {
     final generation = ++_conversationLoadGeneration;
     setState(() {
       activeConversationId = id;
+      workspaceOperations = const [];
       selectedChatProviderByTask.clear();
 
       conversationStarted = true;
