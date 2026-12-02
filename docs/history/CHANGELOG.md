@@ -5803,3 +5803,11 @@ Added a macOS packaging-script source slice to stage the exact PBS 20261124 CPyt
 - Added interrupted-claim recovery to `outcome_unknown`; unknown outcomes are never replayed.
 - Added regression source for one-time claim, stale policy, interrupted recovery, exact-digest result recording, legacy approval-record compatibility and terminal-state consistency.
 - No Action or ProcessManager execution is connected. Cross-process exclusion and startup recovery wiring remain pending. Tests/static validation NOT RUN by explicit instruction.
+
+## 2026-12-02 — ADR-080 CU-F cross-process ledger serialization
+
+- Added a persistent OS-level exclusive lock around Workspace Operation ledger transactions, supplementing the in-process lock.
+- POSIX flock and Windows byte-range locking are supported; unsupported platforms fail closed.
+- Added lock-descriptor regular-file validation and no-follow opening where supported.
+- Added regression source for two spawned processes racing to claim the same approved Operation.
+- No Action/ProcessManager execution was enabled. Tests and static validation NOT RUN.
