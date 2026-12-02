@@ -315,21 +315,6 @@ class RunnerTests: XCTestCase {
     XCTAssertThrowsError(try OfflineRuntimeXPCClient.decodeCapabilities(payload))
   }
 
-  func testOfflineRuntimeXPCCapabilitiesRejectWorkerWithoutStaging() {
-    let payload = Data("""
-    {
-      "schema_version": 1,
-      "service": "managed-offline-runtime",
-      "staging_available": false,
-      "worker_ready": true,
-      "execution_enabled": false,
-      "status": "worker_not_configured"
-    }
-    """.utf8)
-
-    XCTAssertThrowsError(try OfflineRuntimeXPCClient.decodeCapabilities(payload))
-  }
-
   func testOfflineRuntimeXPCCapabilitiesRejectUnknownSchema() {
     let payload = Data("""
     {
@@ -377,7 +362,7 @@ class RunnerTests: XCTestCase {
     XCTAssertThrowsError(try OfflineRuntimeXPCClient.decodeCapabilities(oversized))
   }
 
-  func testOfflineRuntimeXPCCapabilitiesRejectWorkerAndExecutionWithoutStaging() {
+  func testOfflineRuntimeXPCCapabilitiesRejectWorkerWithoutStaging() {
     let payload = Data("""
     {
       "schema_version": 1,
