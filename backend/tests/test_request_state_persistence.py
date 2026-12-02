@@ -2,8 +2,8 @@ import tempfile
 import threading
 import unittest
 from datetime import datetime, timedelta, timezone
-from unittest.mock import Mock
 from pathlib import Path
+from unittest.mock import Mock
 
 from agent.core.request_state import RequestStateManager
 from agent.storage.request_store import RequestStore
@@ -116,7 +116,7 @@ class RequestStatePersistenceTests(unittest.TestCase):
             self.assertTrue(manager.update_status("request-cu-expired-deadline", "queued"))
             self.assertTrue(manager.update_status("request-cu-expired-deadline", "running"))
             manager.requests["request-cu-expired-deadline"]["deadline_at"] = (
-                datetime.now(timezone.utc) - timedelta(seconds=1)
+                datetime.now(timezone.utc) - timedelta(seconds=1)  # noqa: UP017 - preserve Python 3.10 support
             ).isoformat()
 
             binding = {
