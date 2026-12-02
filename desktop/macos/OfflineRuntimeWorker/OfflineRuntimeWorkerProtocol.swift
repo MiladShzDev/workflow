@@ -70,8 +70,8 @@ enum OfflineRuntimeWorkerProtocol {
     }
   }
 
-  // This read-only probe remains the only worker invocation accepted by the
-  // executable until the XPC service can verify the nested code and sandbox.
+  // The read-only probe remains the only worker invocation. Package execution
+  // stays disabled until XPC dispatch, stage ownership and confinement exist.
   static func response(
     arguments: [String],
     sandboxEnabled: Bool = false,
@@ -201,8 +201,8 @@ enum OfflineRuntimeWorkerProtocol {
       return false
     }
 
-    // Permit only the two required sandbox entitlements and Xcode's
-    // non-release debugging entitlement. Network, file-picker and automation
+    // Permit only the two required sandbox entitlements and an optional
+    // false get-task-allow value. Network, file-picker and automation
     // capabilities are never accepted for this worker.
     let allowedKeys: Set<String> = [
       "com.apple.security.app-sandbox",
