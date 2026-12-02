@@ -40,7 +40,7 @@ The Xcode project now defines a separate `OfflineRuntimeWorker` command-line tar
 
 The worker's invocation contract is factored into `OfflineRuntimeWorkerProtocol`, shared by the executable and RunnerTests. It accepts exactly `--protocol-version`, emits a bounded (512-byte maximum) fixed JSON response identifying protocol v1 with `execution_enabled:false`, and rejects every other argument shape. Regression source covers the accepted probe, response fields/size and rejected install/path/extra-argument invocations.
 
-The XPC service does not launch or verify this executable yet. Consequently `worker_ready=false` and `execution_enabled=false` remain unchanged. Worker code-signature/effective-entitlement verification, service-side fixed-path launch, bounded XPC execution protocol, cancellation/resource lifecycle, App Group staging, Backend integration and macOS validation remain pending. The installation/Registry gate remains closed.
+At the original scaffold milestone the service did not launch or verify the worker. That historical state is superseded by the dated static-signature and runtime-entitlement probe updates above. Current source validates the fixed embedded worker's strict code signature and entitlement allowlist, then launches only its bounded `--protocol-version` probe. The service may report `worker_ready=true` after that probe, but `execution_enabled` remains false. App Group stage ownership/transfer, install-command dispatch, CPython execution, Backend integration and macOS validation remain pending. The installation/Registry gate remains closed.
 
 
 # Managed Offline Runtime — macOS XPC Boundary
@@ -74,24 +74,24 @@ The only exported method is `getCapabilities`, returning a bounded JSON `Data` p
 - `schema_version`: exactly `1`;
 - `service`: `managed-offline-runtime`;
 - `staging_available`: whether the service can resolve the configured App Group container and verify its root is a real directory using `lstat` (symlink roots fail closed);
-- `worker_ready`: `false`;
-- `execution_enabled`: `false`;
-- `status`: `worker_not_configured` when the App Group is available, otherwise `app_group_unavailable`.
+- `worker_ready`: true only when the App Group is available, the fixed embedded Worker passes strict static signature/entitlement validation, and its bounded runtime entitlement probe succeeds;
+- `execution_enabled`: always `false` until stage ownership, install-command dispatch, CPython execution and confinement validation are complete;
+- `status`: `app_group_unavailable`, `worker_signature_invalid`, `worker_runtime_probe_failed`, or `worker_verified_execution_disabled` according to the failed/passed preflight boundary.
 
 The Runner decoder uses typed JSON decoding and rejects payloads larger than 4 KiB, unknown schema versions, missing/wrongly typed fields, overlong status values, and any response that advertises execution without a ready worker. The capability handshake has a fixed five-second timeout.
 
 ## Explicitly incomplete
 
-The next native slice must add:
-1. provision the dedicated App Group `group.dev.miladshz.myagent.offline-runtime` for the signing Team; Runner Debug/Profile/Release and the XPC service now carry matching entitlements;
-2. a separately signed worker target with only the required App Sandbox inheritance entitlement;
-3. a fixed command enum and strict versioned request/response payloads;
-4. caller, worker signature/effective-entitlement, stage ownership and bundle/runtime identity checks;
-5. bounded timeout/cancellation and process lifecycle management;
-6. exact wheel staging into the App Group and validated output transfer back to the existing managed Runtime staging directory;
-7. Backend adapter integration and fail-closed regression coverage.
+The remaining native slice must add:
+1. register/provision the dedicated App Group `group.dev.miladshz.myagent.offline-runtime` for the signing Team;
+2. implement App Group stage ownership, exact wheel staging and validated output transfer back to the existing managed Runtime staging directory;
+3. connect the already-defined bounded request/response schema to fixed CPython/pip commands and implement cancellation/resource lifecycle for install work;
+4. add the bundled signed XPC client/Backend adapter and preserve fail-closed error/progress mapping;
+5. validate actual inherited sandbox enforcement, network denial, filesystem confinement, Xcode signing, live XPC and wheelhouse installation on supported macOS.
 
-Until those items and target-host validation are complete, this service is a handshake only. The existing managed Diffusers installer must not treat it as an execution boundary. No package-controlled code may run, and the install/Registry activation gate remains closed.
+The Worker target, strict static signature check, runtime entitlement probe and protocol schema source now exist. The probe is not proof of network/filesystem policy enforcement and does not authorize package execution.
+
+Until those items and target-host validation are complete, this service is a capability probe only. The existing managed Diffusers installer must not treat it as an execution boundary. No package-controlled code may run, and the install/Registry activation gate remains closed.
 
 ## Validation status
 
