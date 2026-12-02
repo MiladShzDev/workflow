@@ -6,6 +6,14 @@
 
 Conversation transcripts are separate from ProjectContext, task history, provider connection sessions, and the existing mission/task/provider memory store. This contract does not create a parallel agent execution path. Existing task execution remains on FastAPI → Agent Core / TaskRunner → Provider Router.
 
+## Deletion lifecycle hardening (2026-12-02)
+
+Deleting a Conversation removes its single Conversation-ID transcript file; context assembly, transcript reads and subsequent message appends then return not-found rather than reusing prior messages. No Provider-owned memory is involved.
+
+Deleting a Project now runs through the ExecutionEngine's project-context lifecycle lock. The cached ProjectContext is invalidated before the durable Project record is removed, and new context resolution cannot reload the record until deletion completes. A stale in-flight reference may finish its computation but cannot persist or recreate the deleted Project context. Workspace files remain outside this deletion boundary and are preserved.
+
+Focused regression source covers Conversation context becoming unavailable after deletion and stale cached ProjectContext writes being fenced. Local validation is pending; this change is not yet accepted as validated.
+
 ## API
 
 - POST /api/v1/conversations — create a conversation with stable ID.
