@@ -1,3 +1,14 @@
+## 2026-12-02 — Batch 3 inherited worker executable scaffold (SOURCE COMMITTED; NOT READY)
+
+Added a dedicated `OfflineRuntimeWorker` command-line target to the macOS Xcode project and made it a build dependency of `OfflineRuntimeService`. The XPC service embeds the worker executable in its Executables directory with code-sign-on-copy. The worker has a separate entitlement file containing App Sandbox and `com.apple.security.inherit` only; no network or user-selected-file capability is declared.
+
+The current executable is a fail-closed identity probe only: exactly `--protocol-version` is accepted, the fixed bounded response advertises protocol v1 and `execution_enabled:false`, and all other invocations exit 64. It does not run CPython or install packages. The XPC service has not yet launched or cryptographically/effectively-entitlement-verified the worker, so its capability response remains `worker_ready=false` and `execution_enabled=false`.
+
+**Remaining:** verify the nested worker signature and effective inherited sandbox at runtime; launch only the fixed embedded executable from the service; implement bounded request/response, cancellation and resource controls; implement App Group stage ownership/transfer; connect the Backend adapter; complete local macOS build/signing/XPC/network/filesystem tests. App Group provisioning and CPython license/SBOM/dependency review also remain external gates. Do not open installation or Registry activation.
+
+
+---
+
 ## 2026-12-02 — Batch 3 native XPC service foundation (SOURCE COMMITTED; EXECUTION DISABLED)
 
 Implemented the first native isolation slice:
