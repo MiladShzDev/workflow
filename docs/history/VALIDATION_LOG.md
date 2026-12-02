@@ -1,3 +1,19 @@
+## 2026-12-02 — Batch 3 Worker probe hardening follow-up (LINUX SOURCE CHECKS PASS; MACOS VALIDATION NOT RUN)
+
+**Scope:** Reject symlinked service bundle subdirectories, bound probe stdout to 513 bytes, and verify capability decoding allows worker readiness without execution authorization.
+
+**Commands executed:**
+- swiftc -frontend -parse /tmp/OfflineRuntimeService.swift /tmp/OfflineRuntimeWorker.swift /tmp/OfflineRuntimeWorkerProtocol.swift — exit 0 for source-equivalent files.
+- swiftc -typecheck /tmp/OfflineRuntimeWorkerProtocol.swift /tmp/WorkerProtocolTests.swift — exit 0.
+- swiftc /tmp/OfflineRuntimeWorkerProtocol.swift /tmp/main.swift -o /tmp/worker-batch3-check && /tmp/worker-batch3-check — exit 0; output: worker protocol, probe and signing policy checks passed.
+- Repository source inspection counted 41 RunnerTests test methods with no duplicate method names.
+
+**NOT RUN:** macOS Security.framework type-check/link, Xcode build, XCTest, live signed XPC, actual inherited sandbox enforcement, network denial, filesystem confinement, App Group provisioning, Backend integration or wheel installation.
+
+**Result:** Linux parser/type-check and direct harness PASS for source-equivalent copies. macOS integration and package execution remain BLOCKED.
+
+---
+
 ## 2026-12-02 — Batch 3 bounded Worker runtime entitlement probe (LINUX SOURCE CHECKS PASS; MACOS RUNTIME NOT RUN)
 
 **Scope:** Worker runtime entitlement self-probe, strict XPC-side probe-response decoder, fixed-path child launch and RunnerTests regression source.
