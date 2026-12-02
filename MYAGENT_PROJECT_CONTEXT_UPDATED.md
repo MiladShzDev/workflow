@@ -2,7 +2,7 @@
 
 The Workspace filesystem boundary now enforces a 1 MiB UTF-8 publication ceiling and limits each os.write call to 65,536 bytes, with Request deadline checkpoints between writes and before file/directory fsync. move_file now requires atomic no-replace rename semantics through Linux renameat2(RENAME_NOREPLACE) or macOS renameatx_np(RENAME_EXCL); no check-then-rename fallback remains. Unsupported platforms, missing native symbols and filesystems rejecting the exclusive primitive fail closed.
 
-Source commit: e5d2b7e38b95e6cf171009281997a0c06b07b069, dc68c609cd165fd8da1b317fbbb9f7e76caa03ed. Regression commits: 9dc22b49e80882aca0b69058600ad84aedc6f7a5, 2cb2884c2d88e43358f01a4a1af069a7fe672b79.
+Source commit: e5d2b7e38b95e6cf171009281997a0c06b07b069, dc68c609cd165fd8da1b317fbbb9f7e76caa03ed. Regression commits: 9dc22b49e80882aca0b69058600ad84aedc6f7a5, 2cb2884c2d88e43358f01a4a1af069a7fe672b79, 9da8081a077b6e1317e572bf1bc2f5dd018b047b, d4d326f655ae1ca1ab1bfb6cbe773f478f7a8dd9.
 
 Local unittest/Ruff and native macOS/Linux validation have NOT RUN; no PASS is claimed. In-flight syscalls including fsync are not forcibly interrupted. Production execute_workspace_action remains disabled. Detailed contract and limitations are recorded in ADR-080 and docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md.
 
