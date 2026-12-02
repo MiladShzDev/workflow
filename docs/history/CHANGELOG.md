@@ -1,3 +1,15 @@
+## 2026-12-02 — Batch 3 inherited worker executable scaffold
+
+- Added a separate `OfflineRuntimeWorker` command-line target and made the XPC service depend on it.
+- Embedded the worker in the XPC service Executables directory with code-sign-on-copy.
+- Added worker entitlements limited to App Sandbox plus `com.apple.security.inherit`.
+- Worker currently exposes only a fixed protocol-version identity probe; it rejects all other arguments and advertises execution disabled.
+- The XPC service does not launch or verify it. Capability remains `worker_ready=false`, `execution_enabled=false`; no installation, Registry activation or Backend integration is enabled.
+- Local build, signing, effective-entitlement inspection, XCTest and XPC integration were not run.
+
+
+---
+
 ## 2026-12-02 — Batch 3 Runner XPC regression source integrity
 
 - Restored `RunnerTests.swift` to a single `RunnerTests` class declaration and retained unique XPC staging negative-case test names.
