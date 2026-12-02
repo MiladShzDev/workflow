@@ -1,12 +1,15 @@
 import hashlib
 import sys
 import tempfile
+import time
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from agent.actions.executor import ActionExecutor
-from agent.actions.models import ActionResult
+from agent.actions.models import ActionMutationContext, ActionRequest, ActionResult
+from agent.actions.create_file import CreateFileAction
+from agent.filesystem import FileSystemManager
 from agent.actions.registry import ActionRegistry
 from agent.actions.validator import ActionValidator
 from agent.computer_use.provider_tool_contract import ProviderToolCall
@@ -92,6 +95,7 @@ class WorkspaceTestToolContractTests(unittest.TestCase):
                 **common,
                 action_executor=executor,
                 action_validator=validator,
+                process_manager=ProcessManager(),
                 workspace_action_execution_enabled=True,
             )
 
@@ -99,6 +103,52 @@ class WorkspaceTestToolContractTests(unittest.TestCase):
         self.assertIn("execute_workspace_action", test_enabled_handlers.handlers)
         with self.assertRaises(WorkspaceToolError):
             default_handlers.execute_workspace_action(None, {})
+
+    def test_explicit_workspace_action_gate_requires_process_manager(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            workspace = WorkspaceManager()
+            workspace.set_workspace(root)
+            common = {
+                "workspace_manager": workspace,
+                "request_state_manager": RequestStateManager(),
+                "session_store": ComputerUseSessionStore(root / "sessions"),
+                "workspace_operation_store": WorkspaceOperationStore(root / "operations"),
+            }
+            executor = ActionExecutor(ActionRegistry(), workspace_manager=workspace)
+            validator = ActionValidator(ActionRegistry(), workspace_manager=workspace)
+            with self.assertRaises(ValueError):
+                WorkspaceToolHandlers(
+                    **common,
+                    action_executor=executor,
+                    action_validator=validator,
+                    workspace_action_execution_enabled=True,
+                )
+
+    def test_cancelled_request_cannot_enter_workspace_file_mutation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            workspace = WorkspaceManager()
+            workspace.set_workspace(root)
+            registry = ActionRegistry()
+            registry.register(CreateFileAction(FileSystemManager(workspace)))
+            executor = ActionExecutor(registry, workspace_manager=workspace)
+            process_manager = ProcessManager()
+            request_id = "request-cu-f-cancelled-mutation"
+            self.assertTrue(process_manager.cancel_request(request_id))
+            request = ActionRequest(
+                name="create_file",
+                parameters={"path": "must-not-exist.txt", "content": "blocked"},
+                request_id=request_id,
+                trusted_context=ActionMutationContext(
+                    process_manager=process_manager,
+                    request_id=request_id,
+                    deadline_epoch=time.time() + 30,
+                ),
+            )
+            result = executor.execute(request)
+            self.assertFalse(result.success)
+            self.assertFalse((root / "must-not-exist.txt").exists())
 
 
     def test_only_canonical_python_test_files_are_accepted(self):
