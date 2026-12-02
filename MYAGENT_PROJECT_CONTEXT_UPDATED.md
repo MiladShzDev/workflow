@@ -1,3 +1,13 @@
+## 2026-12-02 — Batch 3 bounded Worker protocol v1 source (LINUX STATIC/HARNESS PASS; EXECUTION DISABLED)
+
+Added typed, bounded Worker request/response models and strict request validation: closed command enum, exact six-field schema, fixed opaque identifiers, timeout bounds, and sorted unique basename-only wheel inventory. Added RunnerTests regression source. Linux Swift syntax/type-check and direct protocol harness passed; XCTest and macOS/Xcode integration remain unrun. The executable remains identity-probe-only; XPC dispatch, worker signature/effective-entitlement verification, App Group stage ownership/transfer and Backend integration remain pending. Execution and Registry activation remain blocked.
+
+Implementation: `desktop/macos/OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift`.
+Regression: `desktop/macos/RunnerTests/RunnerTests.swift`.
+Validation: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-F closed Workspace proposal parameter contract (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
 The nested `actions[].parameters` schema is bounded and closed. The trusted Store enforces exact per-Action required/allowed fields for create, write, delete, move and directory creation, including bounded string content and lowercase SHA-256 validation. Regression source covers supported shapes and malformed/missing/extra parameters. Workspace mutation execution remains disabled. Local validation is pending developer-run tests; no PASS is claimed.
