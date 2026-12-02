@@ -1,3 +1,13 @@
+## 2026-12-02 — CU-F Partial Effect / durable UNKNOWN regression VALIDATED (USER-RUN)
+
+**Revision:** `dd89048a5374b7f20d160d6d4f5d8d4aa6de894a` (pulled from `origin/main`).
+
+**Unittest:** the six focused modules covering Workspace handlers, ProcessManager, Workspace Operation Store, Provider Tool definitions and both lifespan modules completed **72 tests, OK**. This includes `WorkspaceActionExecutionCancellationTests.test_partial_action_batch_is_durably_unknown_and_never_replayed`.
+
+**Ruff:** targeted check over `agent/computer_use/workspace_operation_store.py`, `tests/test_computer_use_workspace_operation_store.py`, `tests/test_computer_use_provider_tool_definitions.py`, and `tests/test_computer_use_workspace_tool_handlers.py` returned **All checks passed!**
+
+The Runtime Extension state-store and Managed Runtime release-composition messages were emitted as logs; unittest ended with zero failures/errors. This is developer-supplied local evidence for the named modules/files only; it is not full-backend lint, Desktop/Flutter, E2E, syscall interruption, or production acceptance. Production `execute_workspace_action` remains disabled.
+
 ## 2026-12-02 — CU-F partial Action-batch UNKNOWN regression added (NOT RUN)
 
 **Source commit:** `72f7168ae3cac45f35f86d71ee61e69ecc322ea2`.
