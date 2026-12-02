@@ -1,3 +1,12 @@
+## 2026-12-01 — ADR-080 CU-E terminal Operation replay outcome binding (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Session replay now requires a durable OperationVerified/Reconciled event to prove both the exact Operation ID and the same terminal status as the authoritative Operation snapshot. Same-ID outcome drift and malformed/missing status evidence fail closed. Regression source committed. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source: b7b8c9fb7c336a3c4f981a4a81b20b6a382d7ac6.
+Regression: 23d87dd429ab55129930ed8a7334b77b5e02a27c.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E terminal Operation proof and feedback handoff release fences (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Operation terminal verification now requires exact request/Operation/Request/Session snapshots and type-fenced Action Ledger, evidence metadata and post-claim envelope fields before comparisons or verifier continuation. The live feedback handoff release guard now preserves the Request Operation scope when Session/event-ledger proof is missing, malformed or unreadable; it no longer falls through to generic scope release. Regression source added. No tests or static checks were run; CU-E remains PARTIAL.
