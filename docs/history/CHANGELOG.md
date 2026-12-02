@@ -3,8 +3,8 @@
 - Added a bundle-fingerprint-bound seven-field Worker request schema.
 - Added XPC prepareStage/discardStage operations and async Runner client methods with bounded response validation.
 - Added a no-follow App Group stage store using descriptor-relative openat/mkdirat operations, private owner markers, an eight-stage cap, ownership verification and bounded recursive cleanup that unlinks symlinks rather than following them.
-- Added RunnerTests regression source for valid stage creation, duplicate/mismatched owner, symlinked roots, tampered markers, invalid requests, symlink-safe cleanup and stage-count limits.
-- Linux Swift type-check and seven-case XCTest harness passed; macOS Xcode/XCTest, App Group provisioning, live XPC, wheel transfer and CPython execution remain pending.
+- Added RunnerTests regression source for valid stage creation, duplicate/mismatched owner, symlinked roots, tampered markers, invalid requests, symlink-safe cleanup stage-count limits, and owner-marker retention after a bounded cleanup failure.
+- Linux Swift type-check and eight-case XCTest harness passed; macOS Xcode/XCTest, App Group provisioning, live XPC, wheel transfer and CPython execution remain pending.
 
 Implementation commits: StageStore source e46717f1e53bff4fe0ed36d789fa2078e3044eaf; shared Runner protocol source 4d433f5e17a440c99157ec50f74065ee996c0124; Xcode membership 78e3a751e81cb96ac7f52f18bf4909277fbb2599; request-bound stage API 6f620b86d8899dc6441968924e3a96c9a67ee845; Runner prepare client 43ff42013c90fe971a2f307e23beef76d89099b2; service cleanup 7f103f9a8a0be76d1ff2170963c78e38c4f28f1e; discard response validation da72d37ab58c36686da05f6f8494a92d8380c498; Runner discard client 264f9c3a82bccf7bd800df65719cf6ba927d621c; stage regressions 41837ebb20f5ccfb216d286683275461166e7355; inode-bound cleanup 1ffe2b7b78e289ecb14464a5539d3ffe59a6d672; serialized mutations 0d8fa454e79d4e43aa603ea2c55cc8e660619822; mismatch-safe cleanup regression d026c47b571ab8985c7066013ff4c1f32d16be0c0.
 
