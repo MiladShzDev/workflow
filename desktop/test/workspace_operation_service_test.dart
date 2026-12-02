@@ -110,6 +110,22 @@ void main() {
     );
   });
 
+  test('accepts a terminal cancelled Workspace Operation', () async {
+    final client = MockClient((_) async => http.Response(
+          jsonEncode({
+            'success': true,
+            'operations': [operationRecord(status: 'cancelled')],
+          }),
+          200,
+        ));
+
+    final records = await WorkspaceOperationService.list(
+      conversationId: conversationId,
+      client: client,
+    );
+    expect(records.single['status'], 'cancelled');
+  });
+
   test('rejects an unknown Workspace Operation status', () async {
     final client = MockClient((_) async => http.Response(
           jsonEncode({
