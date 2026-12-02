@@ -7,11 +7,10 @@ import re
 import shutil
 import stat
 import subprocess
-import tempfile
 import secrets
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Iterable, Mapping, Sequence
+from typing import Any, Callable, Sequence
 
 
 _APP_GROUP_ENV = "MYAGENT_OFFLINE_RUNTIME_APP_GROUP_PATH"
@@ -78,7 +77,7 @@ class DiffusersOfflineXPCStageClient:
         app_group_path = os.environ.get(_APP_GROUP_ENV)
         team_identifier = os.environ.get(_TEAM_ID_ENV)
         app_bundle_path = os.environ.get(_APP_BUNDLE_ENV)
-        if not helper_path or not app_group_path or not team_identifier:
+        if not helper_path or not app_group_path or not team_identifier or not app_bundle_path:
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_environment_unavailable")
         return cls(
             helper_path=helper_path,
@@ -199,7 +198,11 @@ class DiffusersOfflineXPCStageClient:
         self._validate_helper_response(result, stage_id, "discarded")
 
     def _validate_helper(self) -> None:
-        if not self._helper_path.is_absolute() or not self._app_group_path.is_absolute():
+        if (
+            not self._helper_path.is_absolute()
+            or not self._app_group_path.is_absolute()
+            or (self._app_bundle_path is not None and not self._app_bundle_path.is_absolute())
+        ):
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_path")
         if not _TEAM_ID_RE.fullmatch(self._expected_team_identifier):
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_team_identifier")
@@ -214,6 +217,8 @@ class DiffusersOfflineXPCStageClient:
         if (
             not stat.S_ISREG(metadata.st_mode)
             or metadata.st_uid != os.geteuid()
+            or metadata.st_nlink != 1
+            or (metadata.st_mode & 0o022)
             or not os.access(self._helper_path, os.X_OK)
         ):
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_untrusted")
@@ -280,6 +285,8 @@ class DiffusersOfflineXPCStageClient:
         seen: set[str] = set()
         for raw_path in wheel_paths:
             path = Path(raw_path)
+            if not path.is_absolute():
+                raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_wheel_path")
             filename = path.name
             if (
                 not _WHEEL_NAME_RE.fullmatch(filename)
