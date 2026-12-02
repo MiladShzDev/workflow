@@ -13,6 +13,10 @@ struct OfflineRuntimeStageStore {
     case stageUnavailable
     case ownerMarkerInvalid
     case stageLimitReached
+    case invalidWheelChunk
+    case wheelDigestMismatch
+    case wheelIncomplete
+    case unexpectedStageEntry
     case ioFailure
   }
 
@@ -113,6 +117,211 @@ struct OfflineRuntimeStageStore {
       throw StoreError.ioFailure
     }
     return data
+  }
+
+  func writeWheelChunk(
+    requestData: Data,
+    filename: String,
+    offset: UInt64,
+    chunk: Data,
+    isFinalChunk: Bool
+  ) throws -> Data {
+    Self.mutationLock.lock()
+    defer { Self.mutationLock.unlock() }
+    guard let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
+          request.command == .installWheels,
+          let wheel = request.wheels.first(where: { $0.filename == filename }),
+          !chunk.isEmpty,
+          chunk.count <= OfflineRuntimeWorkerProtocol.maximumChunkBytes else {
+      throw StoreError.invalidWheelChunk
+    }
+    let (endOffset, overflow) = offset.addingReportingOverflow(UInt64(chunk.count))
+    guard !overflow,
+          endOffset <= wheel.sizeBytes,
+          isFinalChunk == (endOffset == wheel.sizeBytes) else {
+      throw StoreError.invalidWheelChunk
+    }
+
+    let containerFD = try openContainer()
+    defer { _ = close(containerFD) }
+    let stagingFD = try openDirectory(parentFD: containerFD, name: Self.stagingDirectoryName)
+    defer { _ = close(stagingFD) }
+    let stageFD = try openDirectory(parentFD: stagingFD, name: request.stageID)
+    defer { _ = close(stageFD) }
+    guard markerMatches(stageFD: stageFD, requestData: requestData) else {
+      throw StoreError.ownerMarkerInvalid
+    }
+
+    let openFlags = O_RDWR | O_NOFOLLOW | O_CLOEXEC
+      | (offset == 0 ? O_CREAT | O_EXCL : 0)
+    let wheelFD = filename.withCString { name in
+      openat(stageFD, name, openFlags, mode_t(0o600))
+    }
+    guard wheelFD >= 0 else { throw StoreError.invalidWheelChunk }
+    defer { _ = close(wheelFD) }
+    if offset == 0 && fchmod(wheelFD, mode_t(0o600)) != 0 {
+      _ = filename.withCString { unlinkat(stageFD, $0, 0) }
+      throw StoreError.ioFailure
+    }
+
+    var metadata = stat()
+    guard fstat(wheelFD, &metadata) == 0,
+          (metadata.st_mode & S_IFMT) == S_IFREG,
+          metadata.st_uid == geteuid(),
+          metadata.st_nlink == 1,
+          (metadata.st_mode & 0o600) == 0o600,
+          (metadata.st_mode & 0o077) == 0,
+          metadata.st_size >= 0,
+          UInt64(metadata.st_size) == offset else {
+      throw StoreError.invalidWheelChunk
+    }
+    try pwriteAll(chunk, to: wheelFD, offset: offset)
+
+    if isFinalChunk {
+      guard fsync(wheelFD) == 0, fsync(stageFD) == 0 else {
+        throw StoreError.ioFailure
+      }
+      let digest = try digestFile(wheelFD, expectedSize: wheel.sizeBytes)
+      guard digest == wheel.sha256 else {
+        _ = filename.withCString { unlinkat(stageFD, $0, 0) }
+        _ = fsync(stageFD)
+        throw StoreError.wheelDigestMismatch
+      }
+    }
+
+    let response: [String: Any] = [
+      "schema_version": OfflineRuntimeWorkerProtocol.protocolVersion,
+      "stage_id": request.stageID,
+      "filename": filename,
+      "next_offset": endOffset,
+      "complete": isFinalChunk,
+    ]
+    guard let data = try? JSONSerialization.data(withJSONObject: response, options: [.sortedKeys]),
+          !data.isEmpty,
+          data.count <= 1024 else {
+      throw StoreError.ioFailure
+    }
+    return data
+  }
+
+  func verifyComplete(requestData: Data) -> Data? {
+    Self.mutationLock.lock()
+    defer { Self.mutationLock.unlock() }
+    guard let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
+          request.command == .installWheels,
+          let containerFD = try? openContainer() else {
+      return nil
+    }
+    defer { _ = close(containerFD) }
+    guard let stagingFD = try? openDirectory(parentFD: containerFD, name: Self.stagingDirectoryName) else {
+      return nil
+    }
+    defer { _ = close(stagingFD) }
+    guard let stageFD = try? openDirectory(parentFD: stagingFD, name: request.stageID) else {
+      return nil
+    }
+    defer { _ = close(stageFD) }
+    guard markerMatches(stageFD: stageFD, requestData: requestData),
+          stageContainsExactInventory(stageFD: stageFD, request: request) else {
+      return nil
+    }
+
+    for wheel in request.wheels {
+      let fd = wheel.filename.withCString { name in
+        openat(stageFD, name, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+      }
+      guard fd >= 0 else { return nil }
+      defer { _ = close(fd) }
+      var metadata = stat()
+      guard fstat(fd, &metadata) == 0,
+            (metadata.st_mode & S_IFMT) == S_IFREG,
+            metadata.st_uid == geteuid(),
+            metadata.st_nlink == 1,
+            (metadata.st_mode & 0o600) == 0o600,
+            (metadata.st_mode & 0o077) == 0,
+            metadata.st_size >= 0,
+            UInt64(metadata.st_size) == wheel.sizeBytes,
+            let digest = try? digestFile(fd, expectedSize: wheel.sizeBytes),
+            digest == wheel.sha256 else {
+        return nil
+      }
+    }
+
+    let response: [String: Any] = [
+      "schema_version": OfflineRuntimeWorkerProtocol.protocolVersion,
+      "stage_id": request.stageID,
+      "status": "verified",
+    ]
+    guard let data = try? JSONSerialization.data(withJSONObject: response, options: [.sortedKeys]),
+          !data.isEmpty,
+          data.count <= 512 else {
+      return nil
+    }
+    return data
+  }
+
+  private func stageContainsExactInventory(
+    stageFD: Int32,
+    request: OfflineRuntimeWorkerProtocol.Request
+  ) -> Bool {
+    let expected = Set(request.wheels.map(\.filename) + [Self.ownerMarkerName])
+    let scanFD = dup(stageFD)
+    guard scanFD >= 0, let directory = fdopendir(scanFD) else {
+      if scanFD >= 0 { _ = close(scanFD) }
+      return false
+    }
+    defer { _ = closedir(directory) }
+    var actual = Set<String>()
+    while true {
+      errno = 0
+      guard let entry = readdir(directory) else {
+        if errno != 0 { return false }
+        break
+      }
+      let name = Self.directoryEntryName(entry)
+      if name == "." || name == ".." { continue }
+      guard actual.insert(name).inserted, actual.count <= expected.count else {
+        return false
+      }
+    }
+    return actual == expected
+  }
+
+  private func pwriteAll(_ data: Data, to fd: Int32, offset: UInt64) throws {
+    try data.withUnsafeBytes { buffer in
+      guard let baseAddress = buffer.baseAddress else { throw StoreError.ioFailure }
+      var writtenTotal = 0
+      while writtenTotal < buffer.count {
+        let position = offset + UInt64(writtenTotal)
+        let written = pwrite(
+          fd,
+          baseAddress.advanced(by: writtenTotal),
+          buffer.count - writtenTotal,
+          off_t(position)
+        )
+        if written < 0 && errno == EINTR { continue }
+        guard written > 0 else { throw StoreError.ioFailure }
+        writtenTotal += written
+      }
+    }
+  }
+
+  private func digestFile(_ fd: Int32, expectedSize: UInt64) throws -> String {
+    var hasher = OfflineRuntimeSHA256()
+    var offset: UInt64 = 0
+    var buffer = [UInt8](repeating: 0, count: 64 * 1024)
+    while offset < expectedSize {
+      let remaining = expectedSize - offset
+      let requested = Int(min(UInt64(buffer.count), remaining))
+      let count = buffer.withUnsafeMutableBytes { rawBuffer in
+        pread(fd, rawBuffer.baseAddress!, requested, off_t(offset))
+      }
+      if count < 0 && errno == EINTR { continue }
+      guard count > 0 else { throw StoreError.wheelIncomplete }
+      hasher.update(Data(buffer.prefix(count)))
+      offset += UInt64(count)
+    }
+    return hasher.finalize()
   }
 
   func verifiesOwnership(requestData: Data) -> Bool {
