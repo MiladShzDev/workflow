@@ -1,3 +1,18 @@
+## 2026-12-02 — Diffusers macOS 27 Seatbelt policy diagnostics and ADR-129 (BLOCKED)
+
+**Scope:** `backend/agent/inference/diffusers_offline_sandbox.py`, macOS offline installer isolation boundary.
+
+**Developer-provided diagnostic evidence (macOS 27.2.1 / Apple Silicon / CPython 3.14.6):**
+- Deny-default profile with narrow `file-read* (subpath "/usr") (subpath "/System")`: aborts (shell reports exit 134; earlier subprocess evidence reported SIGABRT / -6).
+- Diagnostic-only `file-read* (subpath "/")`: exit 0.
+- Diagnostic-only unrestricted `file-read*`: exit 0.
+- The narrow profile remains unusable on this host. The two broad-read probes are not acceptable production policies and were not added to source.
+
+**Decision:** Keep the existing Seatbelt runner fail-closed. Do not relax filesystem reads or bypass network isolation. ADR-129 selects a dedicated no-network App Sandbox XPC service and inherited worker as the next implementation direction.
+
+**Commands/tests for this architecture decision:** No repository tests, Ruff, compileall, signing, Xcode build, XPC launch or package execution were run by the assistant. The user-provided shell probes above are the only new validation evidence.
+
+**Result:** Diagnostics reproduced the policy incompatibility; native replacement NOT IMPLEMENTED / NOT VALIDATED. Diffusers offline installation remains BLOCKED. No package install, Registry publication/activation or MPS inference is claimed.
 ## 2026-12-02 — ADR-080 CU-E isolated interrupted Session recovery (NOT RUN)
 
 **Scope:** `backend/agent/computer_use/session_store.py`; `backend/tests/test_computer_use_session_store.py`.
