@@ -1,3 +1,12 @@
+## 2026-12-02 — ADR-132 Team-prefixed macOS App Group for Personal Team signing
+
+- Replaced the registered `group.*` identifier with the macOS team-prefixed identifier `<DEVELOPMENT_TEAM>.dev.miladshz.myagent.offline-runtime` in Runner and XPC service entitlements.
+- Added matching build-expanded Info.plist identifiers and one shared Swift helper that validates the exact ten-character Team ID before Runner, service or helper resolves the App Group container.
+- Added RunnerTests for valid team-prefix derivation and malformed Team ID rejection.
+- Kept reciprocal Team-bound XPC signing requirements, App Sandbox, Worker inheritance and the invariant `execution_enabled=false`.
+- This macOS-only identifier form does not require Developer Portal App Group registration or a provisioning profile. Ad-hoc signing is not supported by this Team-bound profile.
+- Xcode build, signed entitlement inspection, container resolution and live XPC validation must still be run locally on macOS.
+
 ## 2026-12-02 — ADR-080 CU-F cancellation-serialized mutation guard foundation
 
 - Added ProcessManager.run_with_request_mutation_guard to serialize one bounded synchronous mutation callback with Request cancellation latching and to reject expired deadlines before callback entry.

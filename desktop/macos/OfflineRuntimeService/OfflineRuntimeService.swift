@@ -12,12 +12,19 @@ protocol OfflineRuntimeXPCProtocol {
 }
 
 private enum OfflineRuntimeStagingContainer {
-  static let appGroupIdentifier = "group.dev.miladshz.myagent.offline-runtime"
-
   static func containerURL(fileManager: FileManager = .default) -> URL? {
-    guard let container = fileManager.containerURL(
-      forSecurityApplicationGroupIdentifier: appGroupIdentifier
-    ) else {
+    guard let teamIdentifier = Bundle.main.object(
+      forInfoDictionaryKey: "MyAgentExpectedTeamIdentifier"
+    ) as? String,
+          let expectedAppGroupIdentifier =
+            OfflineRuntimeWorkerProtocol.macOSAppGroupIdentifier(forTeamIdentifier: teamIdentifier),
+          let configuredAppGroupIdentifier = Bundle.main.object(
+            forInfoDictionaryKey: "MyAgentOfflineRuntimeAppGroupIdentifier"
+          ) as? String,
+          configuredAppGroupIdentifier == expectedAppGroupIdentifier,
+          let container = fileManager.containerURL(
+            forSecurityApplicationGroupIdentifier: expectedAppGroupIdentifier
+          ) else {
       return nil
     }
     var metadata = stat()

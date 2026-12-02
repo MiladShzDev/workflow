@@ -34,5 +34,7 @@
 	<string>NSApplication</string>
   <key>MyAgentExpectedTeamIdentifier</key>
   <string>$(DEVELOPMENT_TEAM)</string>
+  <key>MyAgentOfflineRuntimeAppGroupIdentifier</key>
+  <string>$(DEVELOPMENT_TEAM).dev.miladshz.myagent.offline-runtime</string>
 </dict>
 </plist>

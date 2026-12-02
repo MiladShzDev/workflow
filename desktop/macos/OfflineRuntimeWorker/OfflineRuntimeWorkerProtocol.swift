@@ -3,6 +3,15 @@ import Foundation
 enum OfflineRuntimeWorkerProtocol {
   static let protocolVersion = 1
   static let identity = "managed-offline-runtime-worker"
+  static let macOSAppGroupSuffix = "dev.miladshz.myagent.offline-runtime"
+
+  static func macOSAppGroupIdentifier(forTeamIdentifier teamIdentifier: String?) -> String? {
+    guard let teamIdentifier,
+          teamIdentifier.range(of: "^[A-Z0-9]{10}$", options: .regularExpression) != nil else {
+      return nil
+    }
+    return "\(teamIdentifier).\(macOSAppGroupSuffix)"
+  }
   static let maximumRequestBytes = 64 * 1024
   static let maximumResponseBytes = 4 * 1024
   static let maximumWheelCount = 128

@@ -19,7 +19,7 @@ xcodebuild \
   build
 ```
 
-The Apple Developer account for Team ID must be signed in under Xcode > Settings > Accounts. The App Group `group.dev.miladshz.myagent.offline-runtime` must be registered for that Team and present in the generated profiles. If Xcode cannot provision the Runner or XPC service bundle identifiers, inspect the account's team access and App ID capability/profile state; do not switch to ad-hoc signing or remove the App Group. A successful build must still be followed by nested signature and entitlement inspection and a live XPC test.
+All four native targets must resolve to the same ten-character `DEVELOPMENT_TEAM` and Apple Development identity. The macOS App Group identifier is the team-prefixed form `<Team ID>.dev.miladshz.myagent.offline-runtime`; macOS does not require this form to be registered in the Developer Portal or included in a provisioning profile. The entitlement and Info.plist value are derived from `DEVELOPMENT_TEAM`, and runtime code verifies that they match the signed Team ID. Do not use an ad-hoc signature for this Team-bound profile. A successful build must still be followed by nested signature and entitlement inspection and a live XPC test. See [Apple's macOS App Group container guidance](https://developer.apple.com/documentation/xcode/accessing-app-group-containers).
 
 ## 2026-12-02 — Local macOS signing configuration
 
@@ -81,7 +81,7 @@ The initial native slice established the signed XPC service boundary and a read-
 - Xcode target: `OfflineRuntimeService`, product type `com.apple.product-type.xpc-service`.
 - Embedded product: `Contents/XPCServices/OfflineRuntimeService.xpc`.
 - Service bundle identifier: `dev.miladshz.myagent.OfflineRuntimeService`.
-- Service entitlements: App Sandbox plus the dedicated App Group `group.dev.miladshz.myagent.offline-runtime`. It intentionally has no network-client/server, user-selected-file, or automation entitlement. The App Group identifier must be registered and enabled for the signing Team in the Apple Developer account/provisioning profile before a signed macOS build can succeed.
+- Service entitlements: App Sandbox plus the macOS team-prefixed App Group `<Team ID>.dev.miladshz.myagent.offline-runtime`. It intentionally has no network-client/server, user-selected-file, or automation entitlement. This macOS-specific identifier form is validated against the signing Team ID and does not require App Group registration or a provisioning profile.
 - Runner target embeds the XPC product with code-sign-on-copy and depends on the service target.
 
 ### Peer identity
@@ -110,7 +110,7 @@ The Runner decoder uses typed JSON decoding and rejects payloads larger than 4 K
 ## Explicitly incomplete
 
 The remaining native slice must add:
-1. register/provision the dedicated App Group `group.dev.miladshz.myagent.offline-runtime` for the signing Team;
+1. validate that Runner and OfflineRuntimeService resolve the same team-prefixed macOS App Group identifier from `DEVELOPMENT_TEAM` and that the signed entitlements contain that exact identifier;
 2. transfer the validated Runtime output back to the existing managed Runtime staging directory with no-follow path validation and atomic publication;
 3. connect the already-defined bounded request/response schema to fixed CPython/pip commands and implement cancellation/resource lifecycle for install work;
 4. add the bundled signed XPC client/Backend adapter and preserve fail-closed error/progress mapping;
@@ -122,12 +122,12 @@ Until those items and target-host validation are complete, this service is a cap
 
 ## Validation status
 
-Source files and Xcode target wiring are committed. Runner Debug/Profile/Release and the service declare the same App Group. The service reports whether the provisioned container exists as a non-symlink directory. Linux `swiftc -frontend -parse` passed for the service/client source-equivalent files, and `plutil -lint` returned OK for the three entitlement files and both Info.plists. These are static checks only. Full macOS type checking, `xcodebuild`, code signing, App Group provisioning, effective-entitlement inspection, live XPC handshake, network-denial and filesystem-confinement tests have not run.
+Source files and Xcode target wiring are committed. Runner Debug/Profile/Release and the service declare the same team-prefixed macOS App Group. The service reports whether its container exists as a non-symlink directory. The current source uses the team-prefixed identifier form; macOS provisioning-profile registration is not required for that form. Earlier Linux parser and plist checks were static checks only. Full macOS type checking, `xcodebuild`, code signing, effective-entitlement inspection, live XPC handshake, network-denial and filesystem-confinement tests have not run.
 
 
 ## Development profile without paid Apple Developer membership (ADR-131; implementation pending)
 
-The production instructions above remain unchanged and continue to require a Team-signed build plus the provisioned App Group. A separate local-only profile is now the selected next implementation slice:
+The production profile remains Team-signed and uses the team-prefixed macOS App Group described above, without App Group provisioning. ADR-131 remains a separate optional ad-hoc local profile design; it is not used by the Team-bound Personal Team configuration:
 
 - It must use ad-hoc signing only for local development and must not claim a Developer Team identity or publisher trust.
 - It must retain App Sandbox on the XPC service and the Worker, with the Worker inheriting the service sandbox. Neither target may receive network-client/server or user-selected-file entitlements.

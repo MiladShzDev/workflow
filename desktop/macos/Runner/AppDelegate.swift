@@ -415,9 +415,18 @@ class AppDelegate: FlutterAppDelegate {
       ) as? String {
         childEnvironment["MYAGENT_EXPECTED_TEAM_IDENTIFIER"] = teamIdentifier
       }
-      if let appGroupURL = FileManager.default.containerURL(
-        forSecurityApplicationGroupIdentifier: "group.dev.miladshz.myagent.offline-runtime"
-      ) {
+      if let teamIdentifier = Bundle.main.object(
+        forInfoDictionaryKey: "MyAgentExpectedTeamIdentifier"
+      ) as? String,
+         let expectedAppGroupIdentifier =
+          OfflineRuntimeWorkerProtocol.macOSAppGroupIdentifier(forTeamIdentifier: teamIdentifier),
+         let configuredAppGroupIdentifier = Bundle.main.object(
+          forInfoDictionaryKey: "MyAgentOfflineRuntimeAppGroupIdentifier"
+         ) as? String,
+         configuredAppGroupIdentifier == expectedAppGroupIdentifier,
+         let appGroupURL = FileManager.default.containerURL(
+          forSecurityApplicationGroupIdentifier: expectedAppGroupIdentifier
+         ) {
         childEnvironment["MYAGENT_OFFLINE_RUNTIME_APP_GROUP_PATH"] = appGroupURL.path
       }
       let offlineRuntimeClient = Bundle.main.bundleURL

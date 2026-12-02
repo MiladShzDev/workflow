@@ -266,6 +266,21 @@ class RunnerTests: XCTestCase {
     XCTAssertNil(RuntimeExtensionTrustConfigResource.read(from: file))
   }
 
+  func testMacOSAppGroupIdentifierUsesSigningTeamPrefix() {
+    XCTAssertEqual(
+      OfflineRuntimeWorkerProtocol.macOSAppGroupIdentifier(forTeamIdentifier: "ABCDE12345"),
+      "ABCDE12345.dev.miladshz.myagent.offline-runtime"
+    )
+  }
+
+  func testMacOSAppGroupIdentifierRejectsInvalidTeamIdentifiers() {
+    for teamIdentifier in [nil, "", "ABCDE1234", "ABCDE123456", "abcde12345", "ABCDE1234!"] as [String?] {
+      XCTAssertNil(
+        OfflineRuntimeWorkerProtocol.macOSAppGroupIdentifier(forTeamIdentifier: teamIdentifier)
+      )
+    }
+  }
+
   func testOfflineRuntimeXPCCapabilitiesDecodeAsUnavailableUntilWorkerExists() throws {
     let payload = Data("""
     {

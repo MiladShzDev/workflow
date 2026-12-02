@@ -1,3 +1,17 @@
+## 2026-12-02 — ADR-132 Team-prefixed macOS App Group source validation (LOCAL MACOS VALIDATION PENDING)
+
+**Scope:** Personal Team compatibility for the native XPC staging container.
+
+**Source changes:** Runner Debug/Profile/Release and OfflineRuntimeService entitlements now use `$(DEVELOPMENT_TEAM).dev.miladshz.myagent.offline-runtime`. Runner and service Info.plists expose the expanded identifier. A shared Swift helper derives the macOS team-prefixed identifier only from a valid ten-character Team ID; Runner, service and helper use that helper before resolving the container. RunnerTests adds positive and negative identifier regressions.
+
+**External basis:** Apple documents that macOS App Group identifiers in the form `<Developer team identifier>.<group name>` do not require a provisioning profile or Developer Portal registration: https://developer.apple.com/documentation/xcode/accessing-app-group-containers. This form is macOS-specific.
+
+**Commands:** No local Xcode build, XCTest, code-signing, effective-entitlement inspection, App Group container lookup or live XPC test was run in this session. GitHub Actions is not local validation evidence.
+
+**Result:** Source and regression committed; local macOS validation PENDING. Team-bound XPC verification and App Sandbox remain unchanged; `execution_enabled=false` remains invariant. No build/signing/runtime PASS is claimed.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-F mutation guard foundation (NOT RUN)
 
 **Source:** backend/agent/process_manager.py adds run_with_request_mutation_guard, validating Request identity/deadline and serializing one bounded callback under the cancellation-latch lock.

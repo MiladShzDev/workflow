@@ -13,7 +13,6 @@ private enum OfflineRuntimeClientError: Error {
 }
 
 private enum OfflineRuntimeClientSource {
-  static let appGroupIdentifier = "group.dev.miladshz.myagent.offline-runtime"
   static let transferDirectoryName = "offline-runtime-transfer"
   static let maximumRequestBytes = OfflineRuntimeWorkerProtocol.maximumRequestBytes
   static let maximumChunkBytes = OfflineRuntimeWorkerProtocol.maximumChunkBytes
@@ -139,9 +138,14 @@ private enum OfflineRuntimeClientSource {
     transferFD: Int32,
     stageFD: Int32
   ) {
-    guard let containerURL = FileManager.default.containerURL(
-      forSecurityApplicationGroupIdentifier: appGroupIdentifier
-    ) else {
+    guard let teamIdentifier = ProcessInfo.processInfo.environment[
+      "MYAGENT_EXPECTED_TEAM_IDENTIFIER"
+    ],
+          let appGroupIdentifier =
+            OfflineRuntimeWorkerProtocol.macOSAppGroupIdentifier(forTeamIdentifier: teamIdentifier),
+          let containerURL = FileManager.default.containerURL(
+            forSecurityApplicationGroupIdentifier: appGroupIdentifier
+          ) else {
       throw OfflineRuntimeClientError.appGroupUnavailable
     }
 

@@ -95,7 +95,7 @@ The install-only archive omits `PYTHON.json` and build metadata. Therefore the p
 
 **Validation:** Developer-provided macOS diagnostic probes: deny-default + narrow `/usr` and `/System` read rules abort; diagnostic `subpath "/"` and global `file-read*` probes exit 0. The broad probes are not production-safe. No source code or production policy was changed in this decision. Native XPC/App Sandbox validation is NOT RUN.
 
-**Implementation progress (2026-12-02):** A native XPC service target is embedded in Runner with App Sandbox enabled and no network/user-file entitlements. Its read-only capability handshake uses reciprocal code-signing requirements bound to the exact Runner/service bundle identifiers and build Team ID. Runner Debug/Profile/Release and the service carry the dedicated `group.dev.miladshz.myagent.offline-runtime` App Group entitlement. The service checks the App Group root and fixed nested Worker path without following symlinks, validates the Worker code signature against its exact bundle identifier and build Team ID, and applies a strict static entitlement allowlist. It then launches the Worker with only `--protocol-version`; the Worker reports its runtime App Sandbox, inheritance and network-client entitlement values in a bounded response. The service may report `worker_ready=true` after those checks, but `execution_enabled=false` remains invariant. The bounded request schema is now used for XPC stage creation, chunked wheel transfer and digest verification; it is not yet dispatched to the Worker for package execution. The App Group must still be registered/provisioned for the signing Team. App Group stage creation/ownership and no-follow cleanup are implemented with bounded owner markers and active-stage limits. Chunked wheel transfer is bound to declared sizes and SHA-256 digests, and verifyStage checks the exact inventory before execution. Validated Runtime output transfer, fixed CPython/pip execution, Backend bridge, actual network/filesystem confinement tests and local macOS validation remain incomplete.
+**Implementation progress (2026-12-02):** A native XPC service target is embedded in Runner with App Sandbox enabled and no network/user-file entitlements. Its read-only capability handshake uses reciprocal code-signing requirements bound to the exact Runner/service bundle identifiers and build Team ID. Runner Debug/Profile/Release and the service carry the macOS team-prefixed App Group entitlement `<Team ID>.dev.miladshz.myagent.offline-runtime`. The service checks the App Group root and fixed nested Worker path without following symlinks, validates the Worker code signature against its exact bundle identifier and build Team ID, and applies a strict static entitlement allowlist. It then launches the Worker with only `--protocol-version`; the Worker reports its runtime App Sandbox, inheritance and network-client entitlement values in a bounded response. The service may report `worker_ready=true` after those checks, but `execution_enabled=false` remains invariant. The bounded request schema is now used for XPC stage creation, chunked wheel transfer and digest verification; it is not yet dispatched to the Worker for package execution. The team-prefixed macOS App Group identifier does not require Developer Portal registration or a provisioning profile; runtime code verifies the identifier against the signed Team ID. App Group stage creation/ownership and no-follow cleanup are implemented with bounded owner markers and active-stage limits. Chunked wheel transfer is bound to declared sizes and SHA-256 digests, and verifyStage checks the exact inventory before execution. Validated Runtime output transfer, fixed CPython/pip execution, Backend bridge, actual network/filesystem confinement tests and local macOS validation remain incomplete.
 
 **Status:** Accepted architecture direction; XPC handshake and App Group entitlement source committed; worker/execution integration and local macOS validation remain pending.
 
@@ -6558,3 +6558,32 @@ The service's own sandbox container is sufficient for a development-only stage b
 ### Status
 
 Accepted design; implementation and macOS validation pending. ADR-129 remains authoritative for production isolation. Batch 3 remains PARTIAL/BLOCKED; Worker package execution and Registry activation remain disabled.
+
+
+## ADR-132 — Team-prefixed macOS App Group for Personal Team compatibility (2026-12-02)
+
+### Decision
+
+Use the macOS team-prefixed App Group identifier `<DEVELOPMENT_TEAM>.dev.miladshz.myagent.offline-runtime` for Runner, OfflineRuntimeService and the inherited Worker/client staging boundary. Derive the value from the effective Xcode `DEVELOPMENT_TEAM` build setting in both entitlements and Info.plists. Runtime code MUST validate that the configured identifier exactly matches the ten-character signed Team ID before resolving the shared container.
+
+### Context
+
+The previous `group.dev.miladshz.myagent.offline-runtime` identifier required Developer Portal registration and a provisioned App Group entitlement, which blocked the developer's free Personal Team setup. Apple's macOS-specific team-prefixed App Group form uses the developer Team identifier as the prefix and does not require registration or a provisioning profile. This exception is macOS-only; it is not portable to iOS-family platforms. See [Apple's macOS App Group container guidance](https://developer.apple.com/documentation/xcode/accessing-app-group-containers).
+
+### Rationale
+
+This keeps the existing shared staging container and XPC architecture while removing the App Group provisioning dependency. It does not weaken the security boundary: Runner, service, Worker and helper remain Team-signed; reciprocal XPC requirements continue to require exact bundle identifiers and the same Team ID; App Sandbox and the Worker inheritance policy remain unchanged.
+
+### Consequences
+
+- The identifier is `<Team ID>.dev.miladshz.myagent.offline-runtime`, without a `group.` prefix.
+- Runner Debug/Profile/Release and OfflineRuntimeService entitlements MUST use the same build-setting-expanded identifier.
+- Runner and service Info.plists expose the expanded identifier; runtime code compares it with the identifier derived from `MyAgentExpectedTeamIdentifier` before resolving a container.
+- OfflineRuntimeClient derives the same identifier from the Team ID passed by the trusted Runner and fails closed if the Team ID is absent or malformed.
+- The identifier form is macOS-specific. Other Apple platforms must continue to use their supported registered App Group identifier form.
+- Ad-hoc signing does not provide a Team identity and MUST NOT use this profile. ADR-131 remains a separate optional non-executing local profile design.
+- `execution_enabled=false` remains invariant. This decision does not authorize CPython, pip, wheel or package-controlled execution.
+
+### Status
+
+Accepted; source and regression changes committed. Xcode signing, effective entitlement expansion, App Group container resolution and live XPC validation require execution on the developer's macOS host.

@@ -1,3 +1,9 @@
+## 2026-12-02 — ADR-132 Team-prefixed macOS App Group for Personal Team signing (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+The macOS XPC staging group now uses `<DEVELOPMENT_TEAM>.dev.miladshz.myagent.offline-runtime`, derived from the effective Team ID. Runner, service and helper validate the same ten-character Team identity before resolving the container. macOS does not require registration/provisioning for this team-prefixed App Group form. Team-bound XPC checks and App Sandbox remain enabled; ad-hoc signing remains excluded from this profile. Local Xcode signing, entitlement expansion, container resolution and live XPC validation are pending. `execution_enabled=false` remains invariant. See ADR-132 and `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-F cancellation-serialized mutation guard foundation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Added ProcessManager.run_with_request_mutation_guard to serialize one bounded mutation callback with cancellation latching and reject expired deadlines before callback entry. Added regression source for cancelled/expired admission and cancellation races.
