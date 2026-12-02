@@ -1078,3 +1078,15 @@ Source: `5aeac291be7db54ed54708d8e9b259825ab1d252`, `154fdce63e2e0a319dbc302044a
 The first target-host integration run reached production sandbox execution but `sandbox-exec` rejected the host venv Python launcher with exit 71 (`Operation not permitted`). The profile now allows file mapping only for the exact lexical/resolved host Python executable and for executable files under the private staging root; the lexical launcher and parent are included in narrowly scoped read roots for symlink traversal. Regression assertions cover both allowances. No broad root read or network access was introduced. This fix is not locally validated yet.
 
 Commits: `8570b8e5717af2d0e1a8a238a9245c3ea90911f5`, `5e84305777b338e2d35337508f5bbf14e5f83b5b`, `665607e08eca450f3b975814b4a486b74465c2b0`.
+
+
+
+## 2026-12-01 — ADR-080 CU-E exact Session lifecycle scalar fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Feedback resume now type-fences the initial Session ID, positive revision, lifecycle status, cancellation state and active-slot identifiers before comparison. The same shared predicate validates fresh Session snapshots at terminalization, atomic scope-release/feedback-claim and final Worker admission boundaries. Custom scalar values (including equality-overriding revision objects), malformed lifecycle fields and non-string active identifiers fail closed before equality, scope release or Worker submission. Existing Session revision matching, Request admission-lock atomicity and at-most-once feedback semantics are preserved.
+
+Implementation: `backend/agent/task_runner.py`; regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+Source commits: `d9d1ed08c89f248e8f29e1eb4b318d2435f71880`, `d235f6b2f9b371854fcec29dadc22fb68d1ddb1e`.
+Regression commit: `45b8fa93e6dfcce63acfa31a47d01a816b2092b8`.
+Validation NOT RUN by explicit user instruction. No tests, lint, formatting, compile/static checks or runtime operations were executed. CU-E remains PARTIAL; no PASS is claimed.
+
