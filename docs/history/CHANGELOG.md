@@ -1,3 +1,15 @@
+## 2026-12-02 — Batch 3 embedded Worker static signature preflight
+
+- Added fixed-path executable metadata checks and strict Security.framework code-signature validation bound to the Worker bundle identifier and build Team ID.
+- Added a shared signing-metadata allowlist requiring App Sandbox and sandbox inheritance; network, user-selected-file, automation, temporary-exception, unknown and attachable-debug entitlements are rejected.
+- Compiled the shared protocol/policy helper into the XPC service target and added RunnerTests regression source.
+- Linux syntax/type-check and direct signing-policy harness passed on source-equivalent copies. macOS Security.framework validation, XCTest and signed-bundle verification remain pending.
+- The service still does not launch the Worker or prove effective inherited sandbox. Execution and Registry activation remain disabled.
+
+Commits: f3a91fa9f94e87088609e908fdc4b07152767380, ae0a54aad70a9823ed996b550162efb74c35bfdd, 601c01df0b7cad892f7604edc4351e219f3a48bc, d4e6dd2a211d6f202d22f5bd9c0d52c2e9525771, 958de7a26c687e191c2093970e4c70b75841b5a7, a84c63abc42c6aa6ef3846a91316cb913dde3d1d.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-F focused Workspace Operation regression validation PASS
 
 - Developer-local unittest run passed all 20 tests across `test_computer_use_provider_tool_definitions` and `test_computer_use_workspace_operation_store`.
