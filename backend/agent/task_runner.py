@@ -83,16 +83,21 @@ def _find_latest_durable_feedback_event(
             raise TypeError("Feedback candidate Operation identity is missing")
 
         if event_type in {"OperationVerified", "Reconciled"}:
+            operation_status = payload.get("operation_status")
             feedback = payload.get("feedback")
             if (
-                type(payload.get("operation_status")) is not str
+                type(operation_status) is not str
+                or operation_status not in {"succeeded", "failed"}
                 or type(feedback) is not dict
             ):
                 raise TypeError("Verified feedback candidate is malformed")
         else:
             decision = payload.get("decision")
-            if type(decision) is not str:
-                raise TypeError("Approval decision must be a built-in string")
+            if (
+                type(decision) is not str
+                or decision not in {"approved", "rejected"}
+            ):
+                raise TypeError("Approval decision is malformed")
             if decision == "rejected":
                 feedback = payload.get("feedback")
                 if (
