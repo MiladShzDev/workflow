@@ -1,3 +1,11 @@
+## 2026-12-02 — Worker signing entitlement injection correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Worker Debug and Release target configurations now set `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO`, addressing the developer-observed `get-task-allow=true` injected by Xcode while the Worker entitlement file itself declares only App Sandbox and inheritance. The existing signing-metadata policy rejects true and permits only absent/false. Source commit: `45e67c8f958cf707a45e2a50df9929c36c9bfde4`.
+
+Next local acceptance: rebuild once; verify the effective setting is `NO`, inspect the signed Worker entitlements for no `get-task-allow=true`, verify nested signatures, and run the read-only XPC capability handshake. Batch 3 remains PARTIAL/BLOCKED; execution and Registry activation remain disabled.
+
+---
+
 ## 2026-12-02 — XPC embed destination path correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Runner's `Embed XPC Services` copy phase now explicitly sets `dstPath = "$(CONTENTS_FOLDER_PATH)/XPCServices"`; the existing destination subfolder spec 16, XPC product type, signing attributes and target dependency remain unchanged. Source commit: `0926ee8fe559566278edcd6a6cd3f0a97d18daa0`.
