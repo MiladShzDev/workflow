@@ -2378,3 +2378,15 @@ flutter test test/services/webview_bridge_service_test.dart
 **Commands:** None. No tests, Ruff, formatter, compile/static checks, runtime Workspace mutation, or process execution were run, per explicit instruction.
 
 **Result:** NOT RUN. No PASS is claimed. The source-level claim uses an in-process lock; cross-process/multi-worker exclusion and startup recovery wiring remain pending. Both execution Tools remain unavailable.
+
+## 2026-12-02 — ADR-080 CU-F cross-process ledger lock (NOT RUN)
+
+**Scope:** Cross-process serialization of Workspace Operation store transactions. No Action/ProcessManager dispatch.
+
+**Implementation:** `backend/agent/computer_use/workspace_operation_store.py` adds persistent lock-file exclusion (POSIX flock / Windows msvcrt byte lock) and fail-closed handling for unsupported platforms.
+
+**Regression source:** `backend/tests/test_computer_use_workspace_operation_store.py` adds a two-spawned-process concurrent claim test; exactly one process is expected to claim the approved Operation.
+
+**Commands:** None. Tests, lint, formatting, compile/static analysis and runtime Workspace/Process execution were not run, per explicit instruction.
+
+**Result:** NOT RUN. This does not establish a worker lease or startup-recovery safety. No PASS is claimed.
