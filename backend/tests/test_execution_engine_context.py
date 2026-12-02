@@ -2,7 +2,7 @@ import asyncio
 import tempfile
 import unittest
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 from agent.context.project_context import ProjectContext
 from agent.context.context_tracker import ContextTracker
@@ -91,6 +91,40 @@ class ExecutionEngineContextTests(unittest.TestCase):
                     "hello",
                     "chat-request",
                     provider_name="chatgpt",
+                    semantic_intent=SimpleNamespace(requires_execution=False),
+                )
+
+                project_context = engine._context_for_project("chat-project")
+                self.assertTrue(result["success"])
+                self.assertNotIn("context", result)
+                self.assertEqual(project_context.get_context()["tasks"], [])
+                self.assertEqual(project_context.get_context()["provider_history"], [])
+
+        asyncio.run(run())
+
+
+    def test_response_only_multi_provider_does_not_enter_project_memory(self):
+        async def run():
+            with tempfile.TemporaryDirectory() as directory:
+                context = ProjectContext("default", storage_path=directory)
+                engine = ExecutionEngine(object(), context)
+                engine.multi_provider_executor.execute = AsyncMock(return_value={})
+                engine.decision_aggregator.aggregate = Mock(return_value={
+                    "success": True,
+                    "selected_provider": "chatgpt",
+                    "actions": [],
+                    "result": "Hello from the selected provider",
+                    "metadata": {},
+                    "raw": None,
+                    "semantic": None,
+                })
+
+                result = await engine.execute(
+                    "chat-project",
+                    "chat",
+                    "hello",
+                    "multi-chat-request",
+                    provider_names=["chatgpt", "copilot"],
                     semantic_intent=SimpleNamespace(requires_execution=False),
                 )
 
