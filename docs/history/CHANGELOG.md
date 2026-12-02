@@ -1,3 +1,13 @@
+## 2026-12-02 — ADR-080 CU-E atomic Request/Session admission against cancellation
+
+- Serialized Task-level Session-store creation with Request cancellation/terminalization under the Request admission lock.
+- Rejected Session creation when the Request is no longer in its exact initial `created` admission state; terminal Requests are preserved.
+- Added threaded race and already-cancelled admission regression sources.
+- Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+- Commits: `e6f0bc0`, `620143e`, `14701fd`, `b9ff975` plus import-order follow-up.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-E exact Task-level Session admission Request proof
 
 - TaskRunner Session admission now requires an exact built-in Request dictionary and exact Request identity before comparison.
