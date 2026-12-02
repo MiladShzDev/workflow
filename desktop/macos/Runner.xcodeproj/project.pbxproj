@@ -43,6 +43,8 @@
 		A09200000000000000000006 /* OfflineRuntimeWorkerProtocol.swift in Service Sources */ = {isa = PBXBuildFile; fileRef = A09200000000000000000005 /* OfflineRuntimeWorkerProtocol.swift for Service */; };
 		A09400000000000000000003 /* OfflineRuntimeStageStore.swift in Service Sources */ = {isa = PBXBuildFile; fileRef = A09400000000000000000001 /* OfflineRuntimeStageStore.swift */; };
 		A09400000000000000000004 /* OfflineRuntimeStageStore.swift in RunnerTests Sources */ = {isa = PBXBuildFile; fileRef = A09400000000000000000002 /* OfflineRuntimeStageStore.swift for RunnerTests */; };
+		A09600000000000000000003 /* OfflineRuntimeSHA256.swift in Service Sources */ = {isa = PBXBuildFile; fileRef = A09600000000000000000001 /* OfflineRuntimeSHA256.swift */; };
+		A09600000000000000000004 /* OfflineRuntimeSHA256.swift in RunnerTests Sources */ = {isa = PBXBuildFile; fileRef = A09600000000000000000002 /* OfflineRuntimeSHA256.swift for RunnerTests */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -131,6 +133,8 @@
 		A09200000000000000000005 /* OfflineRuntimeWorkerProtocol.swift for Service */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OfflineRuntimeWorkerProtocol.swift; path = ../OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift; sourceTree = "<group>"; };
 		A09400000000000000000001 /* OfflineRuntimeStageStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineRuntimeStageStore.swift; sourceTree = "<group>"; };
 		A09400000000000000000002 /* OfflineRuntimeStageStore.swift for RunnerTests */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OfflineRuntimeStageStore.swift; path = ../OfflineRuntimeService/OfflineRuntimeStageStore.swift; sourceTree = "<group>"; };
+		A09600000000000000000001 /* OfflineRuntimeSHA256.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineRuntimeSHA256.swift; sourceTree = "<group>"; };
+		A09600000000000000000002 /* OfflineRuntimeSHA256.swift for RunnerTests */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OfflineRuntimeSHA256.swift; path = ../OfflineRuntimeService/OfflineRuntimeSHA256.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -160,6 +164,7 @@
 			children = (
 				331C80D7294CF71000263BE5 /* RunnerTests.swift */,
 				A09400000000000000000002 /* OfflineRuntimeStageStore.swift for RunnerTests */,
+				A09600000000000000000002 /* OfflineRuntimeSHA256.swift for RunnerTests */,
 			);
 			path = RunnerTests;
 			sourceTree = "<group>";
@@ -256,6 +261,7 @@
 				A09000000000000000000006 /* Info.plist */,
 				A09200000000000000000005 /* OfflineRuntimeWorkerProtocol.swift for Service */,
 				A09400000000000000000001 /* OfflineRuntimeStageStore.swift */,
+				A09600000000000000000001 /* OfflineRuntimeSHA256.swift */,
 			);
 			path = OfflineRuntimeService;
 			sourceTree = "<group>";
@@ -495,6 +501,7 @@
 				331C80D8294CF71000263BE5 /* RunnerTests.swift in Sources */,
 				A09200000000000000000002 /* OfflineRuntimeWorkerProtocol.swift in RunnerTests Sources */,
 				A09400000000000000000004 /* OfflineRuntimeStageStore.swift in RunnerTests Sources */,
+				A09600000000000000000004 /* OfflineRuntimeSHA256.swift in RunnerTests Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -512,7 +519,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A09000000000000000000007 /* OfflineRuntimeService Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A09000000000000000000013 /* OfflineRuntimeService.swift in Sources */, A09200000000000000000006 /* OfflineRuntimeWorkerProtocol.swift in Service Sources */, A09400000000000000000003 /* OfflineRuntimeStageStore.swift in Service Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+		A09000000000000000000007 /* OfflineRuntimeService Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A09000000000000000000013 /* OfflineRuntimeService.swift in Sources */, A09200000000000000000006 /* OfflineRuntimeWorkerProtocol.swift in Service Sources */, A09400000000000000000003 /* OfflineRuntimeStageStore.swift in Service Sources */, A09600000000000000000003 /* OfflineRuntimeSHA256.swift in Service Sources */,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
