@@ -4,9 +4,9 @@
 
 **Commands executed in the Linux container:**
 - swiftc -typecheck /tmp/OfflineRuntimeWorkerProtocol.swift /tmp/OfflineRuntimeStageStore.swift /tmp/StageStoreTests.swift — exit 0.
-- swiftc /tmp/OfflineRuntimeWorkerProtocol.swift /tmp/OfflineRuntimeStageStore.swift /tmp/StageStoreTests.swift /tmp/main.swift -o /tmp/stage-store-tests && /tmp/stage-store-tests — exit 0; XCTest harness executed 8 cases with 0 failures. Cases cover private stage creation/owner verification, duplicate rejection, symlinked container/staging-root rejection, tampered marker rejection, invalid request rejection before writes, mismatch-safe discard, recursive cleanup without following symlinks, active-stage limit, and retention of the owner marker when bounded cleanup aborts.
+- swiftc /tmp/OfflineRuntimeWorkerProtocol.swift /tmp/OfflineRuntimeStageStore.swift /tmp/StageStoreTests.swift /tmp/main.swift -o /tmp/stage-store-tests && /tmp/stage-store-tests — exit 0; XCTest harness executed 9 cases with 0 failures. Cases cover private stage creation/owner verification, duplicate rejection, symlinked container/staging-root rejection, tampered marker rejection, invalid request rejection before writes, mismatch-safe discard, recursive cleanup without following symlinks, active-stage limit, retention of the owner marker when bounded cleanup aborts, and rejection of symlinked or group/world-writable App Group roots.
 - swiftc -frontend -parse /tmp/RunnerClient.swift /tmp/OfflineRuntimeService.swift /tmp/OfflineRuntimeStageStore.swift /tmp/OfflineRuntimeWorkerProtocol.swift — exit 0 for source-equivalent Swift files.
-- Repository source inspection: RunnerTests contains 49 uniquely named test methods; Xcode project source membership includes StageStore in the service and test targets and the shared protocol in Runner.
+- Repository source inspection: RunnerTests contains 50 uniquely named test methods; Xcode project source membership includes StageStore in the service and test targets and the shared protocol in Runner.
 
 **NOT RUN:** macOS Xcode build, XCTest on macOS, Security.framework type-check/link, App Group provisioning, signed service/worker bundle verification, live XPC prepare/discard, wheel transfer, CPython execution, network denial, filesystem confinement or Backend integration.
 
