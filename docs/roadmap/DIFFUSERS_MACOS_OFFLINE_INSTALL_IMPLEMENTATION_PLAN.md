@@ -1,3 +1,7 @@
+### 2026-12-02 — Symlink regression test correction (INTEGRATION STILL BLOCKED)
+
+The developer's latest run reported 2 failures / 11 passes. One failure is the unchanged Seatbelt denial for Homebrew's configured BINDIR executable. The other was a test expectation that omitted macOS `/var` symlink traversal; the expectation has been corrected to include it when present. This correction does not change sandbox permissions and does not resolve the integration failure. Local revalidation is pending; Batch 3 remains PARTIAL/BLOCKED.
+
 ### 2026-12-02 — Homebrew BINDIR symlink metadata follow-up (LOCAL VALIDATION PENDING)
 
 The developer-reported integration failure now identifies the configured `/opt/homebrew/opt/python@3.14/bin/python3.14` path. Its path traversal includes symlink vnodes, which are not covered by the existing directory-vnode-only metadata rule. The sandbox profile follow-up grants metadata on only the exact symlink components found via `lstat` on verified Python executable paths and adds a focused regression. This change is committed to `main`; local macOS pytest validation is pending. No broader Homebrew read rule or unsandboxed fallback is introduced. Batch 3 remains PARTIAL/BLOCKED.
