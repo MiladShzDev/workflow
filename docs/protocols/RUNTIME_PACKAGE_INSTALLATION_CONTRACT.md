@@ -1,3 +1,10 @@
+## 2026-12-02 — Required macOS offline execution boundary (ADR-129)
+
+The current Seatbelt implementation remains fail-closed. A broad root read rule (`subpath "/"`) or unrestricted `file-read*` is diagnostic-only and MUST NOT be used for production package execution. No unsandboxed fallback or Linux-container substitution is permitted for the macOS arm64 wheel bundle.
+
+The target packaged implementation is a dedicated XPC isolation service with App Sandbox enabled and no network-client entitlement, a dedicated App Group containing only offline-install staging, and a separately signed worker that inherits the service's sandbox. The service/worker protocol MUST be bounded and command-allowlisted; it must reject arbitrary executables, shell commands, environment variables, staging roots and output paths. The Backend may dispatch package execution only after the installed helper's code signature and effective entitlements are verified. Debug/source-checkout mode remains blocked unless it can use the same isolation boundary.
+
+This is an architecture direction, not an implemented or validated capability. The existing installer must continue to reject package execution until the native helper, signing, IPC, stage transfer, timeout/cancellation, network denial, and filesystem-boundary tests pass on a supported macOS host.
 ## 2026-12-02 — Seatbelt exact Python symlink metadata scope
 
 The macOS offline package sandbox may grant `file-read-metadata` on exact symlink vnode components traversed by the verified host Python executable, including the configured CPython BINDIR alias, when required by interpreter bootstrap. Symlink components are discovered with no-follow metadata inspection (`lstat`) and are emitted as exact literal paths. This does not grant file contents, a Homebrew subtree, additional executable paths, network access or writes outside the private staging root. The change remains subject to developer-local macOS integration validation; the installer stays fail-closed until that validation and the remaining wheel-review gates pass.
