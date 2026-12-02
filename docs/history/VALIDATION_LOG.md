@@ -4,13 +4,13 @@
 
 **Implementation:** Session-store creation now executes through a RequestStateManager callback while the Request admission/cancellation lock is held. The callback requires an exact built-in Request dictionary, exact matching embedded Request ID, exact `created` lifecycle status and Computer Use enablement. If terminalization wins, Session creation is rejected; if Session persistence wins, the later terminal callback observes and reconciles it. TaskRunner reports terminal admission rejection without reopening or downgrading the terminal Request.
 
-**Regression source added:** A deterministic threaded regression blocks Session persistence while cancellation attempts to enter, then asserts that cancellation waits and the terminal callback reconciles the persisted Session to `cancelled`. A second regression verifies that a Request terminalized before admission cannot create a Session.
+**Regression source added:** A deterministic threaded regression blocks Session persistence while terminalization attempts to enter, then asserts that terminalization waits and the terminal callback reconciles the persisted Session to `cancelled`. A second regression verifies that a Request terminalized before admission cannot create a Session.
 
 **Commands:** None. No pytest/unittest, Ruff, formatter, compileall, type/static checks, runtime operations, Provider calls, Worker submissions or Computer Use operations were run, per explicit user instruction.
 
 **Result:** NOT RUN. Test source was added but not executed. No PASS is claimed.
 
-**Commits:** RequestStateManager `e6f0bc047a690ef1ac00ca2a0098bb37b4b01c15`; TaskRunner `620143e4fddb39abd19b8dab45c442904c38e807`, `14701fd54da2fb8826fcc8a4e209856cb57c2d5f`; regression `9331f1442ec57b714f50b06805beae620b4878cc`.
+**Commits:** RequestStateManager `e6f0bc047a690ef1ac00ca2a0098bb37b4b01c15`; TaskRunner `620143e4fddb39abd19b8dab45c442904c38e807`, `14701fd54da2fb8826fcc8a4e209856cb57c2d5f`; regression `483d4cf54df371f806ed8fe0e333e91458a308b7`.
 
 **Status:** CU-E remains PARTIAL.
 
