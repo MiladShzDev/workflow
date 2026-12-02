@@ -1,3 +1,20 @@
+## 2026-12-02 — Batch 3 bounded Worker runtime entitlement probe (LINUX SOURCE CHECKS PASS; MACOS RUNTIME NOT RUN)
+
+**Scope:** Worker runtime entitlement self-probe, strict XPC-side probe-response decoder, fixed-path child launch and RunnerTests regression source.
+
+**Commands executed in the Linux container:**
+- swiftc -frontend -parse /tmp/OfflineRuntimeService.swift /tmp/OfflineRuntimeWorker.swift /tmp/OfflineRuntimeWorkerProtocol.swift — exit 0 for source-equivalent files.
+- swiftc -typecheck /tmp/OfflineRuntimeWorkerProtocol.swift /tmp/WorkerProtocolTests.swift — exit 0 for representative request and signing/probe XCTest source.
+- swiftc /tmp/OfflineRuntimeWorkerProtocol.swift /tmp/main.swift -o /tmp/worker-probe-check && /tmp/worker-probe-check — exit 0; output: worker runtime probe checks passed. The harness accepted the expected sandbox/inheritance/no-network response and rejected missing sandbox, network-enabled and oversized probe payloads.
+
+**Repository source inspection:** The service invokes only the embedded executable at the fixed Executables path, with one fixed probe argument and a minimal environment. Static signature verification precedes launch. Probe response is bounded and exact-key validated. The service still reports execution_enabled=false and exposes no installation command.
+
+**NOT RUN:** macOS Security.framework type-check/link, Xcode build, XCTest, signed nested bundle verification, live XPC, actual child launch, inherited sandbox policy enforcement, network denial, filesystem confinement, App Group provisioning, Backend integration or wheel installation.
+
+**Result:** Linux source-equivalent parser/type-check and direct probe harness PASS. No macOS runtime or isolation PASS is claimed. Installation/Registry activation remain BLOCKED.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-F Worker Lease source change (VALIDATION NOT RUN)
 
 **Scope:** Workspace Operation claim ownership, lease-bounded terminal transitions, lease-aware recovery, public projection privacy and Backend lifespan recovery wiring.
