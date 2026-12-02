@@ -1566,3 +1566,12 @@ The current Backend-authored Registry contains `propose_operation`, `inspect_wor
 
 Source: `backend/agent/computer_use/workspace_tool_handlers.py`, `backend/agent/computer_use/provider_tool_definitions.py`, `backend/agent/task_runner.py`, `backend/core/agent_container.py`.
 Regression source: `backend/tests/test_computer_use_workspace_tool_handlers.py` and updated `backend/tests/test_computer_use_provider_tool_definitions.py`.
+
+
+## 15.2 CU-F independent Workspace Operation proposal and approval (SOURCE IN PROGRESS; VALIDATION NOT RUN)
+
+`propose_workspace_changes` accepts only a bounded list of canonical ActionProtocol Actions from the Workspace mutation allowlist (`create_file`, `write_file`, `delete_file`, `move_file`, `create_directory`). The Backend canonicalizes the complete Action list and derives the Workspace-relative path set; Provider-supplied paths are never treated as execution authority.
+
+A dedicated Workspace Operation record is stored in a separate namespace from Computer Use UI Operations. Its immutable envelope binds Request, Session, Conversation, Provider/Model, Workspace identity, fixed Workspace policy version/fingerprint, exact canonical Action parameters, paths and deadline. The SHA-256 digest covers the canonical envelope and policy fingerprint. A separate authenticated Desktop decision endpoint binds approval ID, Request, Conversation and exact digest. Terminal Request cancellation invalidates pending and approved Workspace proposals.
+
+This source slice creates and approves Workspace Operations only. It does not expose mutation execution or test/process execution Tools; those remain unavailable until exact digest revalidation, at-most-once claim, ActionValidator/ActionExecutor dispatch, ProcessManager policy and unknown-outcome recovery are composed.
