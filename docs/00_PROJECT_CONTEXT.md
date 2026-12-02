@@ -1,3 +1,11 @@
+## 2026-12-02 — Batch 3 native XPC service foundation (SOURCE COMMITTED; EXECUTION DISABLED)
+
+Runner now embeds a dedicated no-network App Sandbox XPC service with reciprocal Team-ID-bound code-signing requirements and a bounded read-only capability handshake. It explicitly reports no worker and no execution capability. App Group, inherited worker, execution protocol, Backend adapter, macOS signing/build and XPC integration validation remain pending. Diffusers installation remains BLOCKED.
+
+Details: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`; architecture: ADR-129; contract: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`; implementation plan: `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
+
+---
+
 ## 2026-12-02 — ADR-130 CPython runtime candidate validated locally (PACKAGING PENDING)
 
 Developer-supplied macOS evidence validates the immutable Python Build Standalone 20261124 CPython 3.14.10 ARM64 install-only asset at a basic runtime level: publisher SHA-256 matched locally; archive link scan reported no escaping/missing targets; arm64 Mach-O/minimum macOS 11.0; core imports, venv/pip and relocation passed. This supersedes the full archive as the acquisition candidate. The install-only asset omits PYTHON.json; preserve pinned release/asset provenance and applicable license notices. License/SBOM completeness, dependency closure, app signing, runtime packaging and XPC implementation remain pending. Diffusers installation remains BLOCKED.
