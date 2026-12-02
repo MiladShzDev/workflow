@@ -8,13 +8,13 @@
 - `desktop/macos/OfflineRuntimeService/OfflineRuntimeService.entitlements`
 - `desktop/macos/OfflineRuntimeService/OfflineRuntimeService.swift`
 - `desktop/macos/Runner/OfflineRuntimeXPCClient.swift`
-- `desktop/macos/RunnerTests/RunnerTests.swift`
+- `desktop/macos/RunnerTests/RunnerTests.swift` (including missing-stage and worker-without-stage regression cases)
 - `desktop/macos/Runner.xcodeproj/project.pbxproj`
 
 **Repository source inspection:**
 - Confirmed Runner Debug/Profile and Release entitlement files both declare the same App Group as the XPC service.
 - Confirmed the XPC service entitlement file contains App Sandbox and the App Group only; it does not declare network-client/server or user-selected-file entitlements.
-- Confirmed the capability payload includes a typed `staging_available` field and the Runner decoder requires it.
+- Confirmed the capability payload includes a typed `staging_available` field and the Runner decoder requires it; the decoder also rejects a ready worker when staging is unavailable.
 - Confirmed the Xcode project target array contains one OfflineRuntimeService entry after correction.
 
 **Commands/tests:** No local shell command, Swift compiler, XCTest, Ruff, compileall, Xcode build, signing, entitlement inspection or live XPC test was executed for this slice. These are source-inspection findings only, not a validation PASS.
