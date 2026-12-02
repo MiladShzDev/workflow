@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from unittest.mock import patch
 from datetime import timedelta
 from pathlib import Path
 from typing import ClassVar
@@ -657,6 +658,56 @@ class ComputerUseSessionStoreTests(unittest.TestCase):
         )["session"]
         self.assertEqual(cancelled["status"], SessionStatus.CANCELLED.value)
         self.assertEqual(cancelled["cancellation_state"], "cancelled")
+
+    def test_interrupted_recovery_rejects_one_unreadable_session_and_continues(self):
+        sessions = []
+        for suffix in ("recovery-corrupt", "recovery-valid"):
+            snapshot = self.make_snapshot(
+                session_id=new_session_id(),
+                request_id=f"request-{suffix}",
+            )
+            session = self.store.create(
+                snapshot,
+                idempotency_key=f"create-{suffix}",
+            )
+            active = self.store.record_event(
+                session["session_id"],
+                expected_revision=session["revision"],
+                event_type="SessionActivated",
+                payload={},
+                idempotency_key=f"activate-{suffix}",
+            )["session"]
+            self.store.record_event(
+                session["session_id"],
+                expected_revision=active["revision"],
+                event_type="IterationStarted",
+                payload={"iteration_id": "1" * 32},
+                idempotency_key=f"iteration-started-{suffix}",
+            )
+            sessions.append(session["session_id"])
+
+        session_ids = sorted(sessions)
+        rejected_session_id, recoverable_session_id = session_ids
+        original_get = self.store.get
+
+        def get_with_one_unreadable_candidate(session_id):
+            if session_id == rejected_session_id:
+                raise ValueError("corrupt Session recovery candidate")
+            return original_get(session_id)
+
+        with patch.object(self.store, "get", side_effect=get_with_one_unreadable_candidate):
+            result = self.store.recover_interrupted()
+
+        self.assertEqual(result["rejected"], 1)
+        self.assertEqual(result["failed"], 1)
+        self.assertEqual(
+            original_get(rejected_session_id)["status"],
+            SessionStatus.ACTIVE.value,
+        )
+        self.assertEqual(
+            original_get(recoverable_session_id)["status"],
+            SessionStatus.FAILED.value,
+        )
 
     def test_restart_finishes_cancellation_for_idle_session(self):
         session = self.create()
