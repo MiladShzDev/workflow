@@ -1,3 +1,10 @@
+## 2026-12-02 — ADR-080 CU-F focused Workspace Operation regression validation PASS
+
+- Developer-local unittest run passed all 20 tests across `test_computer_use_provider_tool_definitions` and `test_computer_use_workspace_operation_store`.
+- Coverage includes closed Provider Tool schemas, canonical Action parameters, digest-bound Workspace Operation state transitions, cross-process claim exclusion and regular non-symlink lock-file creation.
+- Evidence is developer-supplied terminal output; Ruff, compileall, wider Backend, Desktop/Xcode and end-to-end validation were not run or claimed. CU-F remains partial; Workspace execution Tools remain unavailable.
+- Exact command and evidence boundary: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-02 — Batch 3 bounded macOS Worker protocol v1 source
 
 - Added typed Worker request/response models with a closed command enum and strict bounded request validation.

@@ -1,3 +1,22 @@
+## 2026-12-02 — ADR-080 CU-F Workspace Operation focused regression validation (PASS; developer-local)
+
+**Scope:** Provider Tool schema and Workspace Operation Store contract/locking regressions.
+
+**Developer-reported command (run from `backend/`):**
+```bash
+../.venv/bin/python -m unittest \
+  tests.test_computer_use_provider_tool_definitions \
+  tests.test_computer_use_workspace_operation_store -v
+```
+
+**Observed result:** **20 tests passed** (`Ran 20 tests in 0.166s — OK`). This includes closed Provider Tool schema checks, canonical per-Action parameter validation, digest-bound proposal/approval/claim behavior, interrupted-claim handling, cross-process claim exclusion, and creation of a regular non-symlink lock file.
+
+**Evidence boundary:** Exact terminal output was supplied by the developer; the assistant did not execute local tests. This confirms only the two named unittest modules on the developer's checked-out source. Ruff, compileall, broader Backend tests, Desktop/Xcode tests, live Provider calls, Workspace mutation and ProcessManager execution were not run or implied.
+
+**Status:** Focused CU-F Provider schema and Workspace Operation Store unittest validation PASS. Wider CU-F completion and end-to-end acceptance are not claimed; Workspace execution Tools remain unavailable.
+
+---
+
 ## 2026-12-02 — Batch 3 bounded Worker protocol v1 source validation (LINUX STATIC/HARNESS PASS; XCODE/XCTEST NOT RUN)
 
 **Scope:** `desktop/macos/OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift` and the corresponding RunnerTests regression source.
