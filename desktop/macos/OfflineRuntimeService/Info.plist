@@ -20,6 +20,8 @@
   <dict>
     <key>ServiceType</key>
     <string>Application</string>
-  </dict>
+    <key>MyAgentExpectedTeamIdentifier</key>
+  <string>$(DEVELOPMENT_TEAM)</string>
+</dict>
 </dict>
 </plist>
