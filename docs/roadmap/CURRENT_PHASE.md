@@ -1009,6 +1009,8 @@ The separate Workspace Operation ledger now includes exact-digest single-consump
 
 This is not the execution Tool. Process-local locking is not yet accepted as cross-process/multi-worker exclusion; startup recovery is not wired; ActionExecutor and ProcessManager dispatch remain unconnected. `execute_workspace_action` and `run_workspace_tests` remain unavailable. Validation NOT RUN.
 
+## 2026-12-02 — CU-F cross-process ledger lock acquisition correction (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
 The Workspace Operation store's cross-process lock context manager previously re-entered itself recursively before acquiring the thread/OS lock. It now acquires the existing per-instance `RLock` before opening the persistent lock file, allowing the POSIX `flock` / Windows byte-range lock path to execute. A focused regression source asserts that a transaction creates a regular, non-symlink lock file.
 
 Source commit: `588aea42ea11261abaf0dedf62c5fd450d54439c`; regression commit: `a4382319e0e5902bda4919e162fd480a3bf3ff76`.
