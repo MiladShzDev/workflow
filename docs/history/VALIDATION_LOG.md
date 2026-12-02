@@ -1770,3 +1770,15 @@ Error: [Errno 1] Operation not permitted: '/opt/homebrew/opt/python@3.14/bin/pyt
 **Commits:** failed revision `0cd6d4cd47e96e0cda957fe8ede5d00c75249d54`; follow-up source `4a7609124a38c96768a3385f5d6e12fd7e81c11e`; regression `5900a9ffbd5a9c7a8a64e0701d3376ebda78a7a1`.
 
 **Status:** Diffusers Batch 3 remains PARTIAL/BLOCKED.
+
+## 2026-12-01 — ADR-080 CU-E exact Session lifecycle scalar fence (NOT RUN)
+
+**Scope:** `backend/agent/task_runner.py` initial Session proof, terminalization guard, atomic feedback-claim guard and final Worker Session guard; `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+
+**Implementation:** Added a shared exact-type predicate for Session ID, positive revision, lifecycle status, cancellation state and active-slot identifiers. Fresh Session snapshots are validated before comparing them with the initially validated snapshot, preventing custom scalar equality from executing at feedback authorization boundaries. A regression source case uses an equality-raising revision value and asserts that scope release and Worker submission are not reached.
+
+**Commands:** None. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Worker dispatch, Tool/Action execution or E2E validation was run, per explicit user instruction.
+
+**Result:** Source and regression code committed; validation NOT RUN. No PASS is claimed. CU-E remains PARTIAL.
+
+**Commits:** source `d9d1ed08c89f248e8f29e1eb4b318d2435f71880` / `d235f6b2f9b371854fcec29dadc22fb68d1ddb1e`; regression `45b8fa93e6dfcce63acfa31a47d01a816b2092b8`.
