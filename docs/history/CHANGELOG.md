@@ -1,3 +1,10 @@
+## 2026-12-02 — Batch 3 Worker probe path/output hardening
+
+- Reject symlinked XPC Contents and Executables directories before static Worker signature verification.
+- Bound Worker probe stdout reads to 513 bytes and reject empty/oversized responses.
+- Added regression coverage for verified worker readiness while execution remains disabled.
+- Linux source-equivalent parser/type-check and direct protocol/signing/probe harnesses passed; macOS Security.framework, Xcode, XCTest and isolation validation remain pending.
+
 ## 2026-12-02 — Batch 3 bounded Worker runtime entitlement probe
 
 - Added a fixed-path child launch after strict static signature validation; only the --protocol-version probe is accepted.
