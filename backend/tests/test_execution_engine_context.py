@@ -4,8 +4,8 @@ import unittest
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
-from agent.context.project_context import ProjectContext
 from agent.context.context_tracker import ContextTracker
+from agent.context.project_context import ProjectContext
 from agent.execution.execution_engine import ExecutionEngine
 
 
@@ -67,8 +67,14 @@ class ExecutionEngineContextTests(unittest.TestCase):
             alpha.add_task("alpha task")
             beta.add_task("beta task")
 
-            self.assertEqual([item["task"] for item in alpha.get_context()["tasks"]], ["alpha task"])
-            self.assertEqual([item["task"] for item in beta.get_context()["tasks"]], ["beta task"])
+            self.assertEqual(
+                [item["task"] for item in alpha.get_context()["tasks"]],
+                ["alpha task"],
+            )
+            self.assertEqual(
+                [item["task"] for item in beta.get_context()["tasks"]],
+                ["beta task"],
+            )
             self.assertEqual(default_context.get_context()["tasks"], [])
             self.assertIs(alpha, engine._context_for_project("alpha"))
 
