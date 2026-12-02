@@ -2,6 +2,17 @@
 
 **Decision:** The XPC isolation implementation MUST NOT use the PyInstaller backend executable as a Python interpreter and MUST NOT depend on the developer's Homebrew/system Python. Package a dedicated, relocatable CPython 3.14 arm64 runtime inside the signed MyAgent app bundle and use that runtime as the only interpreter for offline venv creation, pip installation, pip checks and import/MPS probes. The initial candidate is an upstream Python Build Standalone (PBS) GIL-enabled `aarch64-apple-darwin` install-only distribution. Pin an immutable release tag, exact asset filename and independently verified SHA-256 in the repository before any download is enabled. Verify the archive digest before extraction, validate the extracted interpreter/framework layout and code-sign nested executable code as part of the final app signing process.
 
+**Pinned candidate artifact:**
+- Publisher: `astral-sh/python-build-standalone`.
+- Immutable release tag: `20261026` (release marked immutable; target commit `fa506e0858ac9f2cc5b289c137b888a2aa24d1ee`, GitHub verified signature).
+- Exact asset: `cpython-3.14.10+20261026-aarch64-apple-darwin-install_only.tar.gz` (GIL-enabled; install-only; macOS ARM64).
+- Publisher-reported asset SHA-256 from the official GitHub Release Assets API: `30a18bcb9ab75e485b4bf4e5d783dde165571e7e42c56dff47a2d2c5345183a4`.
+- Asset size: `26,891,793` bytes; release asset ID: `678579973`.
+- Canonical release: `https://github.com/astral-sh/python-build-standalone/releases/tag/20261026`.
+- Canonical asset: `https://github.com/astral-sh/python-build-standalone/releases/download/20261026/cpython-3.14.10%2B20261026-aarch64-apple-darwin-install_only.tar.gz`.
+
+This pins the publisher's immutable asset identity and declared digest; the packaging step MUST recompute SHA-256 over the downloaded bytes and reject any mismatch before extraction. It does not claim that the archive has already been downloaded, locally hashed, licensed/SBOM-reviewed or runtime-tested.
+
 **Context:** `backend/scripts/package_macos_backend.sh` uses PyInstaller `--onedir` and places the frozen bootloader at `Contents/Resources/backend/myagent-backend`. PyInstaller explicitly documents that, in a frozen app, `sys.executable` is the bootloader, not a Python interpreter. The current installer uses `sys.executable -m venv` and later invokes the staged venv's `python -m pip`; that is valid in a source-checkout CPython process but is not a valid assumption for the packaged PyInstaller backend. A separate XPC service also cannot safely depend on a developer's `/opt/homebrew` Python path. Python Build Standalone documents self-contained, relocatable distributions and publishes macOS Apple Silicon artifacts.
 
 **Rationale:** A bundled runtime provides a stable executable path readable by the XPC service without granting access to Homebrew or arbitrary host directories. A pinned digest prevents mutable-release or mirror substitution. Keeping the runtime inside the app bundle makes its code-signing identity and version part of the shipped artifact.
@@ -16,7 +27,7 @@
 
 **External evidence:** PyInstaller runtime documentation states that `sys.executable` in a frozen app is the executable bootloader, not Python. Python Build Standalone documents self-contained portable CPython distributions, including macOS ARM64 and install-only archives.
 
-**Status:** Accepted prerequisite to ADR-129 implementation; runtime artifact pinning and implementation pending.
+**Status:** Accepted prerequisite to ADR-129 implementation; upstream artifact identity and publisher-declared SHA-256 are pinned. Local archive verification, license/SBOM and dependency-closure review, runtime validation and packaging implementation remain pending.
 ## ADR-129 — Isolated macOS worker for offline package execution (2026-12-02)
 
 **Decision:** Do not weaken the existing Seatbelt profile to grant filesystem reads over `/`, and do not add an unsandboxed, container, or best-effort fallback. The supported implementation direction for packaged macOS offline installation is a dedicated XPC isolation service with its own App Sandbox entitlement set and no network-client entitlement. The service receives only a bounded installation request and a private staging identifier, then launches a separately signed worker executable carrying exactly the App Sandbox inheritance entitlements required by Apple. The worker inherits the XPC service's restricted sandbox and executes the fixed CPython/pip worker flow. The service and worker share only a dedicated App Group container reserved for offline-install staging; no user-selected-file or network entitlement is granted to them.
