@@ -1,3 +1,11 @@
+## 2026-12-02 — ADR-130 CPython runtime candidate validated locally (PACKAGING PENDING)
+
+Developer-supplied macOS evidence validates the immutable Python Build Standalone 20261124 CPython 3.14.10 ARM64 install-only asset at a basic runtime level: publisher SHA-256 matched locally; archive link scan reported no escaping/missing targets; arm64 Mach-O/minimum macOS 11.0; core imports, venv/pip and relocation passed. This supersedes the full archive as the acquisition candidate. The install-only asset omits PYTHON.json; preserve pinned release/asset provenance and applicable license notices. License/SBOM completeness, dependency closure, app signing, runtime packaging and XPC implementation remain pending. Diffusers installation remains BLOCKED.
+
+See ADR-130, Runtime Package Installation Contract, Diffusers macOS offline-install roadmap and Validation Log.
+
+---
+
 ## 2026-12-02 — Conversation-owned execution metadata routing (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
 Requests carrying a `conversation_id` now suppress ProjectContext reads/writes through RequestWorker → ExecutionEngine. They use a request-local transient execution context while preserving normal Provider execution and validated Action handling. Requests without a Conversation ID retain ProjectContext persistence. This closes the gap caused by generic local admission returning no semantic intent after Provider-first classification was retired. Regression sources: `backend/tests/test_request_worker_context_scope.py` and `backend/tests/test_execution_engine_context.py`. Local validation pending; no PASS claimed.
