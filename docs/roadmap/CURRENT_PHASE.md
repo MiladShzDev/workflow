@@ -1027,3 +1027,12 @@ Regression source: `backend/tests/test_computer_use_workspace_operation_store.py
 Execution remains disabled: ActionExecutor/ProcessManager dispatch and Desktop approval surface integration are not complete. The future execution caller MUST enforce the same envelope deadline; this fixed lease is not a substitute for process cancellation. Tests, lint, compile and runtime validation were NOT RUN by explicit instruction. No PASS is claimed.Workspace Operation ledger transactions now serialize across processes using a persistent OS lock file (POSIX flock / Windows byte-range lock), in addition to the thread lock. Regression source covers two processes racing for one approved claim.
 
 Execution remains disabled. This lock does not represent a worker lease, and unconditional startup recovery is unsafe while another process may be actively executing; lease/ownership-aware recovery remains pending. ActionExecutor/ProcessManager dispatch and the Desktop approval surface remain outstanding. Validation NOT RUN.
+
+## 2026-12-02 — CU-F approved Workspace Action dispatch source slice (SOURCE + REGRESSION SOURCE; VALIDATION NOT RUN)
+
+Registered execute_workspace_action with a closed identity-only schema (operation_id, operation_digest). The trusted Local Agent reloads the immutable approved Operation, verifies its digest and Request/Session/Conversation/Provider/Model/Workspace/policy bindings, validates the complete Action set before claim, consumes the approval under the Request cancellation lock, and dispatches only through the existing ActionExecutor outside that lock. The execution Worker Lease bounds the batch; freshness and Workspace identity are rechecked around Actions. Ambiguous outcomes are fenced as outcome_unknown and never replayed.
+
+Implementation: backend/agent/computer_use/workspace_tool_handlers.py, backend/agent/computer_use/provider_tool_definitions.py, backend/core/agent_container.py.
+Regression source: backend/tests/test_computer_use_provider_tool_definitions.py.
+Validation NOT RUN by explicit instruction. run_workspace_tests and Desktop approval UI integration remain outstanding; CU-F remains IMPLEMENTATION IN PROGRESS.
+
