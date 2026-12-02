@@ -32,5 +32,7 @@
 	<string>MainMenu</string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
+  <key>MyAgentExpectedTeamIdentifier</key>
+  <string>$(DEVELOPMENT_TEAM)</string>
 </dict>
 </plist>
