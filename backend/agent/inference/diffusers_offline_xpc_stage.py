@@ -108,7 +108,7 @@ class DiffusersOfflineXPCStageClient:
         transfer_fd = -1
         stage_fd = -1
         request_data = b""
-        prepared = False
+        source_stage_created = False
         try:
             sources = self._inspect_wheels(wheel_paths)
             request = {
@@ -135,6 +135,7 @@ class DiffusersOfflineXPCStageClient:
 
             transfer_fd = self._open_or_create_private_directory(root_fd, _TRANSFER_DIRECTORY)
             os.mkdir(stage_id, mode=0o700, dir_fd=transfer_fd)
+            source_stage_created = True
             stage_fd = os.open(
                 stage_id,
                 os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0),
@@ -154,7 +155,6 @@ class DiffusersOfflineXPCStageClient:
                 timeout_seconds=self._timeout_seconds,
             )
             self._validate_helper_response(result, stage_id, "verified")
-            prepared = True
             return OfflineRuntimeXPCStageResult(
                 request_id=request_id,
                 stage_id=stage_id,
@@ -163,7 +163,7 @@ class DiffusersOfflineXPCStageClient:
                 request_data=request_data,
             )
         except Exception as exc:
-            if request_data and not prepared:
+            if request_data and source_stage_created:
                 try:
                     self._invoke_helper(
                         "--discard-stage",
@@ -180,7 +180,8 @@ class DiffusersOfflineXPCStageClient:
             if stage_fd >= 0:
                 os.close(stage_fd)
             if transfer_fd >= 0:
-                self._remove_source_stage_at(transfer_fd, stage_id)
+                if source_stage_created:
+                    self._remove_source_stage_at(transfer_fd, stage_id)
                 os.close(transfer_fd)
             os.close(root_fd)
 
