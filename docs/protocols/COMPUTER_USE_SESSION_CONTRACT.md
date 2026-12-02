@@ -1562,7 +1562,7 @@ The current Backend-authored Registry contains `propose_operation`, `inspect_wor
 - Each read-only call requires the exact active Session Tool slot, unchanged Request/Conversation/Provider/Model fingerprint binding, a live timezone-aware deadline, and a Workspace identity matching the Session snapshot. Request/Session fences are rechecked after filesystem observation.
 - Directory inspection is limited to 128 entries and a 24 KiB result. File reads require a regular no-follow file, strict UTF-8, stable descriptor metadata and a 32 KiB maximum.
 - Relative paths reject absolute paths, traversal, alternate separators, control characters and non-canonical forms. Symlinks and special files fail closed.
-- `propose_workspace_changes`, `execute_workspace_action` and `run_workspace_tests` remain intentionally unregistered. They require the separate immutable Workspace Operation, explicit user decision, digest/scope revalidation and existing ActionProtocol/ActionValidator/ActionExecutor or ProcessManager path; this slice does not claim CU-F completion.
+- `propose_workspace_changes` is registered as a proposal-only Tool. `execute_workspace_action` and `run_workspace_tests` remain intentionally unregistered until separate immutable Workspace Operation approval, exact-digest/scope revalidation, at-most-once admission and the existing ActionProtocol/ActionValidator/ActionExecutor or ProcessManager path are fully composed; the current source slices do not claim CU-F completion.
 
 Source: `backend/agent/computer_use/workspace_tool_handlers.py`, `backend/agent/computer_use/provider_tool_definitions.py`, `backend/agent/task_runner.py`, `backend/core/agent_container.py`.
 Regression source: `backend/tests/test_computer_use_workspace_tool_handlers.py` and updated `backend/tests/test_computer_use_provider_tool_definitions.py`.
@@ -1575,3 +1575,10 @@ Regression source: `backend/tests/test_computer_use_workspace_tool_handlers.py` 
 A dedicated Workspace Operation record is stored in a separate namespace from Computer Use UI Operations. Its immutable envelope binds Request, Session, Conversation, Provider/Model, Workspace identity, fixed Workspace policy version/fingerprint, exact canonical Action parameters, paths and deadline. The SHA-256 digest covers the canonical envelope and policy fingerprint. A separate authenticated Desktop decision endpoint binds approval ID, Request, Conversation and exact digest. Terminal Request cancellation invalidates pending and approved Workspace proposals.
 
 This source slice creates and approves Workspace Operations only. It does not expose mutation execution or test/process execution Tools; those remain unavailable until exact digest revalidation, at-most-once claim, ActionValidator/ActionExecutor dispatch, ProcessManager policy and unknown-outcome recovery are composed.
+
+
+## 15.3 CU-F Workspace Operation single-consumption claim and interruption fence (SOURCE IN PROGRESS; VALIDATION NOT RUN)
+
+The Workspace Operation ledger now has source-level transitions for an approved Operation to `executing`, then to a known terminal result or `outcome_unknown`. Claim admission rechecks the exact Operation digest, Request, Session, Conversation, Workspace identity and current policy fingerprint. A second claim is rejected. An interrupted `executing` record can be reconciled to `outcome_unknown`; it MUST NOT be replayed. Known-result persistence is restricted to a fixed result-code allowlist and the exact digest.
+
+This is a persistence primitive only. No `execute_workspace_action` handler is registered and no Action is dispatched. The claim currently serializes through the store's in-process lock; cross-process/multi-worker exclusion and startup wiring remain acceptance requirements before execution can be enabled. `run_workspace_tests` remains unavailable.
