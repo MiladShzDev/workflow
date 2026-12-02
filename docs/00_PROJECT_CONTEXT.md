@@ -1,3 +1,13 @@
+## 2026-12-02 — Batch 3 wheel transfer and SHA-256 verification source
+
+The Worker request now carries up to 128 sorted wheel descriptors with exact filename, size and SHA-256; each wheel is capped at 2 GiB and XPC chunks at 256 KiB. Added sequential chunk writes, exact size/offset checks, streaming SHA-256 (CryptoKit on macOS, portable pure-Swift fallback), no-follow file creation, exact 0600 file modes, full stage inventory verification and XPC writeWheelChunk/verifyStage APIs. Linux Swift harness passed 14 XCTest cases. Package execution remains disabled; validated output transfer, CPython/Pip dispatch, Backend adapter, App Group provisioning and macOS validation remain pending.
+
+Implementation: desktop/macos/OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift, desktop/macos/OfflineRuntimeService/OfflineRuntimeSHA256.swift, desktop/macos/OfflineRuntimeService/OfflineRuntimeStageStore.swift, desktop/macos/OfflineRuntimeService/OfflineRuntimeService.swift, desktop/macos/Runner/OfflineRuntimeXPCClient.swift.
+Regression: desktop/macos/RunnerTests/RunnerTests.swift.
+Validation: docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-02 — Batch 3 chunked wheel transfer and verification source
 
 Extended the Worker request to a bounded 128-entry wheel descriptor inventory (`filename`, `size_bytes`, `sha256`), with a 2 GiB per-wheel maximum and 256 KiB XPC chunks. Added streaming SHA-256 (CryptoKit on macOS, tested pure-Swift fallback in Linux harness), sequential offset enforcement, per-wheel final digest verification, exact directory inventory verification, and XPC writeWheelChunk/verifyStage methods plus Runner client wrappers. Package execution remains disabled; output transfer, CPython/Pip dispatch, Backend adapter, App Group provisioning and macOS validation remain pending.
