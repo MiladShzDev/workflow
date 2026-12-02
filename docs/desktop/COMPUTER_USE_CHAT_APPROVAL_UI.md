@@ -268,3 +268,8 @@ The three analyzer findings were compared against the implementation baseline; t
 - Supplied terminal result: `00:00 +49: All tests passed!`
 - This closes the previously noted post-format focused Flutter-test rerun. The formatter's three local file changes are preserved. No exact checkout SHA was supplied, and this remains focused unit/regression evidence rather than Desktop/macOS E2E or live VS Code AX-content acceptance.
 - CU-A remains PARTIAL; CU-B remains BLOCKED.
+
+## ADR-080 CU-F Workspace Operation approval remains a separate UI integration
+
+Workspace mutation and test Operations use the separate Backend Workspace Operation store and authenticated list/decision endpoints. They are not Computer Use UI Operations and MUST NOT be rendered or approved by reusing the application-operation approval card. The Desktop Workspace approval presentation/decision flow is not implemented by the current UI slice. Until it is added, the Backend endpoints are the available approval boundary; CU-F remains in progress.
+
