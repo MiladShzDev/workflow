@@ -60,6 +60,19 @@ def _validated_stage_root(value: str | os.PathLike[str]) -> Path:
     return resolved
 
 
+def _normalize_staging_path(value: str, stage_root: Path) -> str:
+    """Use the canonical staging path for absolute paths contained by staging."""
+    candidate = Path(value)
+    if not candidate.is_absolute():
+        return value
+    try:
+        resolved = candidate.resolve(strict=False)
+        resolved.relative_to(stage_root)
+    except (OSError, RuntimeError, ValueError):
+        return value
+    return str(resolved)
+
+
 def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
     """Deny by default; permit system/runtime reads and writes only under staging."""
     read_roots = [
@@ -282,13 +295,24 @@ class DiffusersOfflineSandboxRunner:
             raise DiffusersOfflineIsolationError("diffusers_offline_isolation_command_invalid")
         stage = _validated_stage_root(stage_root)
         _validate_command_executable(command, stage)
-        command_to_execute = list(command)
+        # Normalize only absolute paths that resolve inside the private stage.
+        # macOS commonly exposes temporary directories through /var -> /private/var;
+        # passing the alias to Python makes it traverse a path not covered by the
+        # canonical Seatbelt vnode metadata rules.
+        command_to_execute = [
+            _normalize_staging_path(item, stage) for item in command
+        ]
         host_executable = Path(os.path.abspath(sys.executable))
         if Path(os.path.abspath(command[0])) == host_executable:
             # Execute the resolved target directly. Seatbelt's execvp path
             # traversal through a venv launcher symlink can be denied even
             # when the launcher and target are individually allowlisted.
             command_to_execute[0] = str(host_executable.resolve(strict=True))
+        env_to_execute = dict(env)
+        for key in ("HOME", "TMPDIR", "VIRTUAL_ENV"):
+            value = env_to_execute.get(key)
+            if value is not None:
+                env_to_execute[key] = _normalize_staging_path(value, stage)
         cls.preflight(stage)
         stderr_pipe = subprocess.PIPE if capture_stderr else subprocess.DEVNULL
         try:
@@ -302,7 +326,7 @@ class DiffusersOfflineSandboxRunner:
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
                 stderr=stderr_pipe,
-                env=env,
+                env=env_to_execute,
                 shell=False,
                 start_new_session=True,
                 cwd=stage,
