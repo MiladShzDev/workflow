@@ -1,3 +1,9 @@
+## 2026-12-02 — ADR-130 CPython runtime prerequisite for XPC isolation (IMPLEMENTATION BLOCKED)
+
+The packaged Backend uses PyInstaller `--onedir`; its frozen `sys.executable` is a bootloader, not a Python interpreter. The managed offline installer currently uses `sys.executable -m venv`, so packaged installation requires a separate bundled CPython 3.14 arm64 runtime. ADR-130 records this prerequisite: pin an immutable upstream standalone runtime asset and SHA-256, verify and bundle it, then implement the no-network XPC service/worker and Backend bridge. No host Homebrew dependency or broad-read/unsandboxed fallback is allowed. No code changed in this review; Diffusers installation remains BLOCKED.
+
+See ADR-130 in `docs/03_ARCHITECTURE_DECISIONS.md`, the Runtime Package Installation Contract, the Diffusers offline-install roadmap and Validation Log.
+
 ## 2026-12-02 — Diffusers macOS offline isolation redesign (ADR-129; IMPLEMENTATION PENDING)
 
 macOS 27.2.1 developer diagnostics show narrow Seatbelt filesystem read rules abort, while root-wide diagnostic read policies succeed but are too permissive for production. The current sandbox remains fail-closed; no broad-read or unsandboxed fallback was added.
