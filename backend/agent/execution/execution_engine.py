@@ -128,7 +128,10 @@ class ExecutionEngine:
             }
 
         if provider_names is not None:
-            return await self._execute_multi_provider(project_id, capability, task, request_id, provider_names, task_index, context)
+            return await self._execute_multi_provider(
+                project_id, capability, task, request_id, provider_names,
+                task_index, context, response_only=response_only,
+            )
 
         # Identify coding artifacts before local semantic resolution. These
         # requests have a canonical provider-to-artifact path and must not be
@@ -523,12 +526,13 @@ class ExecutionEngine:
             return "Request identity mismatch"
         return "Invalid provider result"
 
-    async def _execute_multi_provider(self, project_id: str, capability: str, task: str, request_id: str, provider_names: list[str], task_index: int, context) -> dict:
+    async def _execute_multi_provider(self, project_id: str, capability: str, task: str, request_id: str, provider_names: list[str], task_index: int, context, *, response_only: bool = False) -> dict:
         unique_providers = list(dict.fromkeys(provider_names))
         route = {"strategy": "multi_provider", "capability": capability, "task": task, "providers": unique_providers}
 
         for provider in unique_providers:
-            ContextTracker(context).provider_used(provider, "execution_started")
+            if not response_only:
+                ContextTracker(context).provider_used(provider, "execution_started")
             await event_manager.publish({"type": "execution_started", "request_id": request_id, "provider": provider, "task": task, "strategy": "multi_provider"})
 
         execution = await self.multi_provider_executor.execute(unique_providers, task, request_id)
@@ -536,9 +540,13 @@ class ExecutionEngine:
 
         if not decision.get("success", False):
             failure = {"success": False, "provider": None, "result": "", "actions": [], "metadata": {}, "candidate_results": decision.get("candidate_results", []), "reason": decision.get("reason", "Multi-provider decision failed")}
-            context.update_task(task_index, "failed", "multi-provider decision failed", failure, [])
+            if not response_only:
+                context.update_task(task_index, "failed", "multi-provider decision failed", failure, [])
             await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": None, "result": failure})
-            return {"success": False, "project": project_id, "task": task, "provider": None, "status": "failed", "route": route, "execution": failure, "decision": decision, "context": context.get_context()}
+            result = {"success": False, "project": project_id, "task": task, "provider": None, "status": "failed", "route": route, "execution": failure, "decision": decision}
+            if not response_only:
+                result["context"] = context.get_context()
+            return result
 
         selected_provider = decision.get("selected_provider")
         try:
