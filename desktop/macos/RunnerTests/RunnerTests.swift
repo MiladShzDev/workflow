@@ -1018,6 +1018,12 @@ class RunnerTests: XCTestCase {
       expectedNextOffset: 3,
       expectedComplete: true
     ))
+    let wheelURL = root
+      .appendingPathComponent(OfflineRuntimeStageStore.stagingDirectoryName, isDirectory: true)
+      .appendingPathComponent(String(repeating: "a", count: 32), isDirectory: true)
+      .appendingPathComponent(filename)
+    let wheelAttributes = try FileManager.default.attributesOfItem(atPath: wheelURL.path)
+    XCTAssertEqual((wheelAttributes[.posixPermissions] as? NSNumber)?.intValue, 0o600)
     let verified = try XCTUnwrap(store.verifyComplete(requestData: request))
     XCTAssertTrue(OfflineRuntimeWorkerProtocol.decodeVerifiedStageResponse(
       verified,
