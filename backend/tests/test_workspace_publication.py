@@ -1,6 +1,7 @@
 import ctypes
 import errno
 import hashlib
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -46,7 +47,7 @@ class WorkspacePublicationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             filesystem = self._filesystem(root)
-            real_write = __import__("os").write
+            real_write = os.write
             observed_sizes = []
 
             def recording_write(descriptor, payload):
