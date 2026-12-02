@@ -14,7 +14,7 @@ enum OfflineRuntimeWorker {
     }
 
     let response = """
-    {"schema_version":1,"worker":"managed-offline-runtime-worker","protocol_version":1,"execution_enabled":false}
+    {"schema_version":1,"worker":"\(identity)","protocol_version":\(protocolVersion),"execution_enabled":false}
     """
     FileHandle.standardOutput.write(Data(response.utf8))
     exit(EXIT_SUCCESS)
