@@ -1,20 +1,19 @@
 ## 2026-12-02 — Batch 3 inherited worker target source inspection (NO LOCAL VALIDATION)
 
-**Scope:** New `OfflineRuntimeWorker` command-line target, worker source/entitlements, Xcode dependency and embedding references.
+**Scope:** New `OfflineRuntimeWorker` command-line target, worker source/entitlements, shared protocol helper, RunnerTests regression source, Xcode dependency and embedding references.
 
 **Repository source inspection:**
 - Worker target is declared as `com.apple.product-type.tool` and is a build dependency of `OfflineRuntimeService`.
 - The service has one worker copy-files phase targeting the Executables directory; the embedded product is configured with `CodeSignOnCopy`.
 - Worker entitlement source contains App Sandbox and `com.apple.security.inherit` only; no network-client/server or user-selected-file entitlement is declared.
-- Worker source accepts exactly `--protocol-version`, returns a fixed protocol-v1 JSON identity response with `execution_enabled:false`, and rejects other argument shapes with exit status 64.
+- `OfflineRuntimeWorkerProtocol` accepts exactly `--protocol-version`, emits a fixed protocol-v1 JSON identity response bounded to 512 bytes with `execution_enabled:false`, and rejects other argument shapes.
+- RunnerTests now contains regression source for the accepted probe/response and rejected install/path/extra-argument forms.
 - Service source remains unchanged: it does not launch or verify the worker and continues to advertise `worker_ready=false`, `execution_enabled=false`.
 
 **Commands/tests:** No local command was executed for this slice. `xcodebuild`, Swift compilation/type checking, XCTest, code-sign verification, effective-entitlement inspection, nested-code verification, App Group provisioning, live XPC, network denial, filesystem confinement, worker launch and Backend tests were NOT RUN.
 
-**Result:** SOURCE INSPECTION ONLY; no validation PASS is claimed. Worker execution and Diffusers installation remain BLOCKED.
+**Result:** SOURCE INSPECTION ONLY; regression source exists but is NOT RUN. No validation PASS is claimed. Worker execution and Diffusers installation remain BLOCKED.
 
-
----
 
 ## 2026-12-02 — XPC regression source integrity review (SOURCE INSPECTION ONLY)
 
