@@ -202,6 +202,11 @@ class RequestWorker:
                 execute_kwargs = {
                     "provider_name": provider_name,
                 }
+                # Conversation ID is the authoritative owner for main-screen Chat
+                # turns. Keep their execution metadata out of ProjectContext while
+                # preserving the normal Provider/Action execution lifecycle.
+                if state.get("conversation_id") is not None:
+                    execute_kwargs["persist_project_context"] = False
                 if provider_names is not None:
                     execute_kwargs["provider_names"] = provider_names
                 if semantic_intent is not None:
