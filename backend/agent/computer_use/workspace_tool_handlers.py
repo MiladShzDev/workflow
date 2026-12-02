@@ -809,9 +809,17 @@ class WorkspaceToolHandlers:
                     result_code="workspace_tests_failed_before_start",
                 )
             except Exception:
-                # Leave an unpersisted terminal transition executing; startup
-                # Lease recovery fences it as UNKNOWN and never replays it.
-                pass
+                # The durable record may remain executing until startup recovery;
+                # report UNKNOWN rather than contradicting that ledger state.
+                return TrustedToolHandlerResult(
+                    result={
+                        "workspace_operation_id": operation_id,
+                        "error_code": "workspace_test_terminal_persistence_unavailable",
+                    },
+                    operation_id=operation_id,
+                    status="unknown",
+                    requires_reconciliation=True,
+                )
             return TrustedToolHandlerResult(
                 result={
                     "workspace_operation_id": operation_id,
@@ -950,9 +958,13 @@ class WorkspaceToolHandlers:
                 result_code="workspace_action_succeeded",
             )
         except ActionExecutionOutcomeUnknown:
-            self._workspace_operations.mark_execution_outcome_unknown(
-                operation_id, expected_digest=digest, execution_lease_id=lease_id,
-            )
+            try:
+                self._workspace_operations.mark_execution_outcome_unknown(
+                    operation_id, expected_digest=digest, execution_lease_id=lease_id,
+                )
+            except Exception:
+                # Expired/unavailable terminal persistence is reconciled by startup.
+                pass
             return TrustedToolHandlerResult(
                 result={"workspace_operation_id": operation_id,
                         "error_code": "workspace_action_outcome_unknown"},
