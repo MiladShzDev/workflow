@@ -207,9 +207,12 @@ async def update_project(project_id: str, payload: dict):
 async def delete_project(project_id: str):
     """Delete the canonical JSON record only; never recursively delete workspace files."""
     try:
-        if not project_manager.exists(project_id):
+        deleted = container.execution_engine.delete_project_context(
+            project_id,
+            project_manager,
+        )
+        if not deleted:
             return {"success": False, "status": "not_found", "project_id": project_id, "message": "Project not found"}
-        deleted = project_manager.delete_project(project_id)
     except ValueError as exc:
         return {"success": False, "status": "invalid_request", "project_id": project_id, "message": str(exc)}
     return {
