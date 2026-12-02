@@ -1,3 +1,7 @@
+## 2026-12-02 — CU-F expanded regression run and corrections
+
+The developer ran six focused unittest modules: 71 tests, 2 failures (69 passed). One failure showed Workspace Operation Store accepted `*_test.py` although the handler's canonical contract is `test_*.py`; Store validation was aligned. The second was a stale Registry expected-name tuple missing the registered `run_workspace_tests` tool; its test expectation was updated. Source commit: `7253767754927c4dd145f23c165d4a8eb6ff4664`; test commit: `9459e363c9c796a08bffb03e3d05b8f05a33a22e`. Post-fix local validation is pending; do not treat 69/71 as PASS. Production Workspace Action dispatch remains gated. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-02 — CU-F focused Ruff validation PASS (USER-RUN)
 
 Developer-local targeted Ruff recheck after pulling `main` through `ffea0a2779494604b3db2a1bece28281c5733bdf`: all seven CU-F source/test files passed with `All checks passed!`. This closes the targeted lint recheck only. The 37/37 focused unittest result (16 Workspace handler + 21 ProcessManager) was previously reported on the pre-final-import-order revision and was not rerun in this latest command. Full backend lint, Flutter/Desktop validation and E2E are not claimed. Production Workspace mutation remains gated pending remaining CU-F acceptance work. Exact command and evidence boundary: `docs/history/VALIDATION_LOG.md`.
