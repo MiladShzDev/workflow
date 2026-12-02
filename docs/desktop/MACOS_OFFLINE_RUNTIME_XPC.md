@@ -1,3 +1,13 @@
+## 2026-12-02 — Worker request/response protocol v1 source contract (dispatch disabled)
+
+The shared worker protocol helper now defines a typed v1 request and response model. Requests are bounded to 64 KiB and require the exact six-field schema: `schema_version`, `request_id`, `command`, `stage_id`, `timeout_seconds`, and `wheel_filenames`. Request and stage identifiers are fixed 32-character lowercase hexadecimal tokens; timeout is 1–1800 seconds; the wheel inventory is limited to 256 sorted, unique, safe basename-only `.whl` filenames. The command enum is closed to `probe`, `create_environment`, `install_wheels`, and `validate_environment`; only `install_wheels` may carry a non-empty wheel inventory. Responses have a bounded typed model and stable, path-free error codes.
+
+This is protocol/schema implementation only. The worker executable still accepts only the read-only `--protocol-version` probe. The XPC service does not yet serialize or dispatch requests, verify the worker signature/effective entitlements, create/own stages, or enable package execution. Capability flags remain `worker_ready=false` and `execution_enabled=false`; installation and Registry activation remain blocked.
+
+Regression source covers valid install requests, unknown fields/commands, unsafe stage and wheel paths, invalid bounds, duplicate/missing wheel inventory, oversized requests and unsafe response error codes. Linux Swift type-check and protocol harness evidence is recorded in the Validation Log; XCTest and macOS/Xcode validation remain pending.
+
+---
+
 ## Worker executable scaffold — source and regression committed, execution disabled
 
 The Xcode project now defines a separate `OfflineRuntimeWorker` command-line target and embeds its executable in the XPC service's Executables directory using code-sign-on-copy. The worker target uses a dedicated entitlement file containing only App Sandbox and `com.apple.security.inherit`; it does not declare network or user-file entitlements.
