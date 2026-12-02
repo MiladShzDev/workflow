@@ -605,4 +605,63 @@ class RunnerTests: XCTestCase {
     ))
   }
 
+
+  func testOfflineRuntimeWorkerProbeRequiresSandboxInheritanceAndNoNetwork() throws {
+    let valid = try XCTUnwrap(OfflineRuntimeWorkerProtocol.response(
+      arguments: ["OfflineRuntimeWorker", "--protocol-version"],
+      sandboxEnabled: true,
+      sandboxInherited: true,
+      networkClientEnabled: false
+    ))
+    XCTAssertLessThanOrEqual(valid.count, 512)
+    XCTAssertTrue(OfflineRuntimeWorkerProtocol.decodeProbeResponse(valid))
+
+    let noSandbox = try XCTUnwrap(OfflineRuntimeWorkerProtocol.response(
+      arguments: ["OfflineRuntimeWorker", "--protocol-version"],
+      sandboxEnabled: false,
+      sandboxInherited: true,
+      networkClientEnabled: false
+    ))
+    XCTAssertFalse(OfflineRuntimeWorkerProtocol.decodeProbeResponse(noSandbox))
+
+    let networkEnabled = try XCTUnwrap(OfflineRuntimeWorkerProtocol.response(
+      arguments: ["OfflineRuntimeWorker", "--protocol-version"],
+      sandboxEnabled: true,
+      sandboxInherited: true,
+      networkClientEnabled: true
+    ))
+    XCTAssertFalse(OfflineRuntimeWorkerProtocol.decodeProbeResponse(networkEnabled))
+  }
+
+  func testOfflineRuntimeWorkerProbeRejectsExecutionAndUnexpectedFields() throws {
+    let executablePayload = Data("""
+    {
+      "schema_version": 1,
+      "worker": "managed-offline-runtime-worker",
+      "protocol_version": 1,
+      "worker_ready": true,
+      "sandbox_enabled": true,
+      "sandbox_inherited": true,
+      "network_client_enabled": false,
+      "execution_enabled": true
+    }
+    """.utf8)
+    XCTAssertFalse(OfflineRuntimeWorkerProtocol.decodeProbeResponse(executablePayload))
+
+    let extraFieldPayload = Data("""
+    {
+      "schema_version": 1,
+      "worker": "managed-offline-runtime-worker",
+      "protocol_version": 1,
+      "worker_ready": true,
+      "sandbox_enabled": true,
+      "sandbox_inherited": true,
+      "network_client_enabled": false,
+      "execution_enabled": false,
+      "executable": "/bin/sh"
+    }
+    """.utf8)
+    XCTAssertFalse(OfflineRuntimeWorkerProtocol.decodeProbeResponse(extraFieldPayload))
+  }
+
 }
