@@ -1964,14 +1964,31 @@ async def decide_workspace_operation(operation_id: str, payload: WorkspaceOperat
     ):
         return {"success": False, "status": "request_not_active"}
     session = container.computer_use_session_store.get(existing["session_id"])
+    deadline_value = session.get("deadline_at") if type(session) is dict else None
+    try:
+        session_deadline = datetime.fromisoformat(
+            deadline_value.replace("Z", "+00:00")
+        )
+        session_deadline_live = (
+            session_deadline.tzinfo is not None
+            and session_deadline.utcoffset() is not None
+            and session_deadline.astimezone(timezone.utc) > datetime.now(timezone.utc)
+        )
+    except (AttributeError, TypeError, ValueError):
+        session_deadline_live = False
     if (
         type(session) is not dict
         or session.get("session_id") != existing["session_id"]
         or session.get("request_id") != payload.request_id
         or session.get("conversation_id") != payload.conversation_id
+        or session.get("provider_id") != existing.get("provider_id")
+        or session.get("model_id") != existing.get("model_id")
+        or request_state.get("provider") != existing.get("provider_id")
+        or request_state.get("computer_use_model_id") != existing.get("model_id")
         or session.get("workspace_id") != existing.get("workspace_id")
         or session.get("status") != "active"
         or session.get("cancellation_state") != "not_cancelled"
+        or not session_deadline_live
         or container.workspace_manager.get_workspace_identity() != existing.get("workspace_id")
     ):
         return {"success": False, "status": "workspace_session_scope_stale"}
