@@ -1,3 +1,7 @@
+### 2026-12-02 — Homebrew BINDIR symlink metadata follow-up (LOCAL VALIDATION PENDING)
+
+The developer-reported integration failure now identifies the configured `/opt/homebrew/opt/python@3.14/bin/python3.14` path. Its path traversal includes symlink vnodes, which are not covered by the existing directory-vnode-only metadata rule. The sandbox profile follow-up grants metadata on only the exact symlink components found via `lstat` on verified Python executable paths and adds a focused regression. This change is committed to `main`; local macOS pytest validation is pending. No broader Homebrew read rule or unsandboxed fallback is introduced. Batch 3 remains PARTIAL/BLOCKED.
+
 
 
 ### Batch 3 sandbox executable allowlist — focused regression validation result (2026-12-01)
@@ -265,7 +269,3 @@ A developer-local macOS rerun reached venv creation but failed with `Operation n
 CPython's `venv` bootstrap can address the base interpreter through the executable path derived from `sysconfig.BINDIR`, which may be a Homebrew `opt/bin` symlink even though `sys._base_executable` resolves into `Cellar`. The Seatbelt profile now admits that exact configured path only if its strict resolved target equals the already verified base executable. It adds exact-file read/metadata/mapping permissions and metadata-only ancestor traversal; it does not allow a Homebrew subtree. A focused profile regression asserts the exact alias when applicable.
 
 Commits: source `4e27bac85f32f71daa94dd298e9a11a7ed090d0f`; test `e2ecdb1342860006b6037a95c5a4c743925e62cd`. Local validation pending. The previously reported EPERM failure is not considered resolved until the target-host integration test passes.
-
-### 2026-12-02 — Homebrew BINDIR symlink metadata follow-up (LOCAL VALIDATION PENDING)
-
-The developer-reported integration failure now identifies the configured `/opt/homebrew/opt/python@3.14/bin/python3.14` path. Its path traversal includes symlink vnodes, which are not covered by the existing directory-vnode-only metadata rule. The sandbox profile follow-up grants metadata on only the exact symlink components found via `lstat` on verified Python executable paths and adds a focused regression. This change is committed to `main`; local macOS pytest validation is pending. No broader Homebrew read rule or unsandboxed fallback is introduced. Batch 3 remains PARTIAL/BLOCKED.
