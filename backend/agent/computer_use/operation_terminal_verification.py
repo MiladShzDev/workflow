@@ -25,8 +25,13 @@ from agent.computer_use.operation_evidence_store import (
     OperationEvidenceNotFound,
     OperationEvidenceStore,
 )
+from agent.computer_use.operation_feedback import (
+    build_operation_feedback,
+    validate_operation_feedback,
+)
 from agent.computer_use.session_domain import SessionConflict, build_policy_fingerprint
 from agent.computer_use.session_lifecycle import (
+    _has_durable_terminal_operation_event,
     assert_request_session_binding,
     reconcile_terminal_operation_session,
 )
@@ -278,7 +283,7 @@ class OperationTerminalVerificationUseCase:
         if operation["status"] in terminal and not recovery:
             status = terminal[operation["status"]]
             session_reconciled = self._reconcile_session(request, operation)
-            released = self._release_terminal_scope(request)
+            released = self._release_terminal_scope(request, operation)
             if not session_reconciled:
                 code = "terminal_operation_session_reconciliation_pending"
             else:
@@ -764,7 +769,11 @@ class OperationTerminalVerificationUseCase:
             reason if released else "operation_scope_release_failed",
         )
 
-    def _release_terminal_scope(self, request: OperationTerminalVerificationRequest) -> bool:
+    def _release_terminal_scope(
+        self,
+        request: OperationTerminalVerificationRequest,
+        operation: dict[str, Any] | None = None,
+    ) -> bool:
         try:
             state = self._request_state_getter(request.request_id)
         except Exception:
@@ -823,6 +832,20 @@ class OperationTerminalVerificationUseCase:
                     or any(value is not None for value in active_fields)
                 ):
                     return False
+                if type(operation) is not dict:
+                    return False
+                operation_status = operation.get("status")
+                if (
+                    type(operation_status) is not str
+                    or operation_status not in {"succeeded", "failed"}
+                    or type(operation.get("operation_id")) is not str
+                    or operation.get("operation_id") != request.operation_id
+                    or type(operation.get("request_id")) is not str
+                    or operation.get("request_id") != request.request_id
+                    or type(operation.get("conversation_id")) is not str
+                    or operation.get("conversation_id") != request.conversation_id
+                ):
+                    return False
                 events = self._session_store.list_events(session_id)
                 if type(events) is not list or any(
                     type(event) is not dict
@@ -831,14 +854,33 @@ class OperationTerminalVerificationUseCase:
                     for event in events
                 ):
                     return False
-                if not any(
-                    event["event_type"] in {"OperationVerified", "Reconciled"}
-                    and type(event["payload"].get("operation_id")) is str
-                    and event["payload"]["operation_id"] == request.operation_id
-                    and type(event["payload"].get("feedback")) is dict
-                    for event in reversed(events)
+                if not _has_durable_terminal_operation_event(
+                    events,
+                    request.operation_id,
+                    operation_status,
                 ):
                     return False
+                expected_feedback = build_operation_feedback(session, operation)
+                matching_feedback = [
+                    event["payload"].get("feedback")
+                    for event in events
+                    if event["event_type"] in {"OperationVerified", "Reconciled"}
+                    and event["payload"].get("operation_id") == request.operation_id
+                    and event["payload"].get("operation_status") == operation_status
+                ]
+                if not matching_feedback:
+                    return False
+                for persisted_feedback in matching_feedback:
+                    if type(persisted_feedback) is not dict:
+                        return False
+                    validate_operation_feedback(
+                        persisted_feedback,
+                        session=session,
+                        operation_id=request.operation_id,
+                        operation_status=operation_status,
+                    )
+                    if persisted_feedback != expected_feedback:
+                        return False
                 return True
             except Exception:
                 # Do not release a live Request scope when the durable feedback
