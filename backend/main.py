@@ -32,7 +32,7 @@ from agent.inference.runtime_inference_adapters import (
 )
 from agent.inference.runtime_packages import PlatformTarget
 from api.chat_assets import router as chat_assets_router
-from api.computer_use_approvals import approval_store
+from api.computer_use_approvals import approval_store, workspace_operation_store
 from api.computer_use_approvals import router as computer_use_approvals_router
 from api.computer_use_diagnostics import router as computer_use_diagnostics_router
 from api.computer_use_disclosures import router as computer_use_disclosures_router
@@ -125,6 +125,12 @@ async def lifespan(_app: FastAPI):
     cleanup_task = None
     try:
         approval_store.recover_interrupted_executions()
+        recovered_workspace_operations = workspace_operation_store.recover_interrupted_executions()
+        if recovered_workspace_operations:
+            logger.info(
+                "Workspace Operation lease recovery marked %s expired execution(s) unknown",
+                recovered_workspace_operations,
+            )
         approval_store.recover_interrupted_operations()
         container.computer_use_session_store.recover_interrupted()
         # Close request lifecycles whose Computer Use Action was in flight at restart.
