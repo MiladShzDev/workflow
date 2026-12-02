@@ -81,6 +81,9 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
     host_executable_paths: list[Path] = []
     host_executable_files: list[Path] = []
     host_executable_metadata_paths: set[Path] = set()
+    # Seatbelt must permit directory metadata traversal to the private stage;
+    # this grants no reads of directory contents and no writes outside stage.
+    host_executable_metadata_paths.update(stage_root.parents)
     if include_host_python:
         # Keep both the lexical launcher path (which execvp traverses, and
         # which may be a venv symlink) and its resolved target readable.
