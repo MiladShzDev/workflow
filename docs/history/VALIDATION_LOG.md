@@ -2351,7 +2351,7 @@ flutter test test/services/webview_bridge_service_test.dart
 
 **Changed source:** `backend/agent/computer_use/workspace_operation_store.py`.
 
-**Regression source:** `backend/tests/test_computer_use_workspace_operation_store.py` (one-time claim, policy/identity drift, interrupted-claim recovery to UNKNOWN, exact-digest terminal result).
+**Regression source:** `backend/tests/test_computer_use_workspace_operation_store.py` (one-time claim, policy/identity drift, interrupted-claim recovery to UNKNOWN, exact-digest terminal result, legacy record compatibility and inconsistent terminal-state rejection).
 
 **Commands:** None. No tests, Ruff, formatter, compile/static checks, runtime Workspace mutation, or process execution were run, per explicit instruction.
 
