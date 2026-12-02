@@ -1,3 +1,13 @@
+## 2026-12-02 — Batch 3 Worker static signature preflight source (LINUX SOURCE CHECKS PASS; RUNTIME GATE CLOSED)
+
+Added fixed-path embedded Worker file checks and strict Security.framework signature validation against the expected Worker identifier and Team ID. Shared signing-metadata policy requires App Sandbox and sandbox inheritance and rejects network/extra entitlements (including debug attach). The helper is compiled into the service target and RunnerTests. Linux parser/type-check and direct policy harness passed on source-equivalent copies; macOS Security.framework, XCTest and signed-bundle validation remain pending. This is not effective sandbox verification. The service continues to advertise worker_ready=false and execution_enabled=false; Worker launch, stage ownership/transfer, Backend bridge and installation remain blocked.
+
+Implementation: desktop/macos/OfflineRuntimeService/OfflineRuntimeService.swift, desktop/macos/OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift.
+Regression: desktop/macos/RunnerTests/RunnerTests.swift.
+Validation: docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-02 — Batch 3 bounded Worker protocol v1 source (LINUX STATIC/HARNESS PASS; EXECUTION DISABLED)
 
 Added typed, bounded Worker request/response models and strict request validation: closed command enum, exact six-field schema, fixed opaque identifiers, timeout bounds, and sorted unique basename-only wheel inventory. Added RunnerTests regression source. Linux Swift syntax/type-check and direct protocol harness passed; XCTest and macOS/Xcode integration remain unrun. The executable remains identity-probe-only; XPC dispatch, worker signature/effective-entitlement verification, App Group stage ownership/transfer and Backend integration remain pending. Execution and Registry activation remain blocked.
