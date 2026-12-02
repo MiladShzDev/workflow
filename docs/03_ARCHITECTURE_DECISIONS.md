@@ -5,13 +5,14 @@
 **Pinned candidate artifact:**
 - Publisher: `astral-sh/python-build-standalone`.
 - Immutable release tag: `20261026` (release marked immutable; target commit `fa506e0858ac9f2cc5b289c137b888a2aa24d1ee`, GitHub verified signature).
-- Exact asset: `cpython-3.14.10+20261026-aarch64-apple-darwin-install_only.tar.gz` (GIL-enabled; install-only; macOS ARM64).
-- Publisher-reported asset SHA-256 from the official GitHub Release Assets API: `30a18bcb9ab75e485b4bf4e5d783dde165571e7e42c56dff47a2d2c5345183a4`.
-- Asset size: `26,891,793` bytes; release asset ID: `678579973`.
+- Selected source archive: `cpython-3.14.10+20261026-aarch64-apple-darwin-pgo+lto-full.tar.zst` (GIL-enabled; full archive; macOS ARM64).
+- Publisher-reported asset SHA-256 from the official GitHub Release Assets API: `137db511241f7693ddc57586af1744c7b6375982ab4c31c4a82d10115657d462`.
+- Asset size: `63,780,424` bytes; release asset ID: `678580063`.
 - Canonical release: `https://github.com/astral-sh/python-build-standalone/releases/tag/20261026`.
-- Canonical asset: `https://github.com/astral-sh/python-build-standalone/releases/download/20261026/cpython-3.14.10%2B20261026-aarch64-apple-darwin-install_only.tar.gz`.
+- Canonical asset: `https://github.com/astral-sh/python-build-standalone/releases/download/20261026/cpython-3.14.10%2B20261026-aarch64-apple-darwin-pgo%2Blto-full.tar.zst`.
+- The smaller `install_only` variant (asset ID `678579973`, SHA-256 `30a18bcb9ab75e485b4bf4e5d783dde165571e7e42c56dff47a2d2c5345183a4`) is NOT the selected acquisition artifact: upstream documents that it removes `PYTHON.json` and build metadata.
 
-This pins the publisher's immutable asset identity and declared digest; the packaging step MUST recompute SHA-256 over the downloaded bytes and reject any mismatch before extraction. It does not claim that the archive has already been downloaded, locally hashed, licensed/SBOM-reviewed or runtime-tested.
+Upstream's distribution format documents `python/PYTHON.json`, `python/install/`, and a `license_path` plus SPDX license identifiers in the metadata. The packaging process MUST verify the full archive digest before extraction, validate `PYTHON.json`, extract only the runtime installation subtree, and preserve the metadata and required license notices as compliance resources. The final app must not include build artifacts. This pins publisher metadata only; no local archive download/hash, license/SBOM review or runtime test has occurred.
 
 **Context:** `backend/scripts/package_macos_backend.sh` uses PyInstaller `--onedir` and places the frozen bootloader at `Contents/Resources/backend/myagent-backend`. PyInstaller explicitly documents that, in a frozen app, `sys.executable` is the bootloader, not a Python interpreter. The current installer uses `sys.executable -m venv` and later invokes the staged venv's `python -m pip`; that is valid in a source-checkout CPython process but is not a valid assumption for the packaged PyInstaller backend. A separate XPC service also cannot safely depend on a developer's `/opt/homebrew` Python path. Python Build Standalone documents self-contained, relocatable distributions and publishes macOS Apple Silicon artifacts.
 
