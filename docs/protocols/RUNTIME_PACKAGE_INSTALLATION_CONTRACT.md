@@ -1,10 +1,10 @@
 ## 2026-12-02 — Native XPC service foundation (EXECUTION NOT ENABLED)
 
-The macOS Runner project now defines and embeds `OfflineRuntimeService.xpc` as a dedicated XPC service target. The service has App Sandbox enabled and no network-client/server, user-selected-file, automation or App Group entitlement. Runner and service use reciprocal Apple-rooted code-signing requirements bound to their exact bundle identifiers and the same ten-character Team ID; absent/invalid Team ID rejects the handshake (ad-hoc builds remain unavailable).
+The macOS Runner project now defines and embeds `OfflineRuntimeService.xpc` as a dedicated XPC service target. The service has App Sandbox plus the dedicated `group.dev.miladshz.myagent.offline-runtime` App Group entitlement; it has no network-client/server, user-selected-file or automation entitlement. Runner Debug/Profile/Release declare the same App Group. Runner and service use reciprocal Apple-rooted code-signing requirements bound to their exact bundle identifiers and the same ten-character Team ID; absent/invalid Team ID rejects the handshake (ad-hoc builds remain unavailable).
 
-The only exported method is a read-only capability handshake. Its v1 response explicitly reports `worker_ready=false`, `execution_enabled=false`, `status=worker_not_configured`. No package command, filesystem stage access, worker launch or Backend install integration is implemented in this slice. The XPC client must not be interpreted as install readiness.
+The only exported method is a read-only capability handshake. It resolves the App Group container and uses `lstat` to require a real non-symlink directory, then reports `staging_available`; `worker_ready=false` and `execution_enabled=false` remain invariant. It does not write to the stage, accept package commands, launch a worker or integrate with the Backend installer. The XPC client must not be interpreted as install readiness.
 
-See `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`. The App Group, signed inherited worker, bounded execution protocol, Backend adapter and macOS build/signing/effective-entitlement/XPC integration validation remain pending. Diffusers installation remains BLOCKED.
+See `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`. App Group registration/provisioning for the signing Team, signed inherited worker, bounded execution protocol, stage ownership/transfer, Backend adapter and macOS build/signing/effective-entitlement/XPC integration validation remain pending. Diffusers installation remains BLOCKED.
 
 ---
 
