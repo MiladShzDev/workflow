@@ -1,3 +1,20 @@
+## 2026-12-02 — Batch 3 chunked wheel transfer and digest verification (LINUX HARNESS PASS; MACOS XPC NOT RUN)
+
+**Scope:** Seven-field Worker request with bounded wheel descriptors, streaming SHA-256, sequential chunk writes, exact stage inventory verification, no-follow file creation and XPC Runner client validation.
+
+**Commands executed in the Linux container:**
+- swiftc -typecheck /tmp/OfflineRuntimeWorkerProtocol.swift /tmp/OfflineRuntimeSHA256.swift /tmp/OfflineRuntimeStageStore.swift /tmp/StageStoreTests.swift — exit 0.
+- swiftc /tmp/OfflineRuntimeWorkerProtocol.swift /tmp/OfflineRuntimeSHA256.swift /tmp/OfflineRuntimeStageStore.swift /tmp/StageStoreTests.swift /tmp/main.swift -o /tmp/stage-wheel-tests && /tmp/stage-wheel-tests — exit 0; 14 XCTest cases, 0 failures. Coverage includes SHA-256 known vectors/streaming updates, exact wheel chunk offsets, final digest verification, invalid offsets, digest mismatch, symlink rejection, unexpected stage entries, oversized chunks, ownership markers, cleanup and stage limits.
+- swiftc -typecheck with local NSXPC stubs for Runner XPC client source-equivalent — exit 0.
+- swiftc -frontend -parse for service, Worker, StageStore, SHA and Runner client source-equivalent files — exit 0.
+- Repository source inspection: RunnerTests contains 55 uniquely named test methods; Xcode project membership includes StageStore and SHA in Service/RunnerTests and shared WorkerProtocol in Runner.
+
+**NOT RUN:** macOS Xcode build, XCTest on macOS, CryptoKit/NSXPC/Security.framework target type-check/link, App Group provisioning, signed service/worker bundle verification, live XPC wheel transfer, CPython execution, network denial, filesystem confinement or Backend integration.
+
+**Result:** Stage creation, wheel chunking, SHA-256 and inventory checks PASS in the Linux Swift harness. This does not establish macOS XPC behavior or production sandbox enforcement. Package execution remains BLOCKED.
+
+---
+
 ## 2026-12-02 — Batch 3 App Group stage ownership/cleanup validation (LINUX HARNESS PASS; MACOS XPC NOT RUN)
 
 **Scope:** Bundle-fingerprint-bound request schema, App Group stage creation, exact owner marker, no-follow directory/file operations, bounded recursive cleanup, and XPC Runner request/response source.
