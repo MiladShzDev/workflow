@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import Security
 
 @objc(OfflineRuntimeXPCProtocol)
 protocol OfflineRuntimeXPCProtocol {
@@ -25,18 +26,127 @@ private enum OfflineRuntimeStagingContainer {
   }
 }
 
+private enum OfflineRuntimeWorkerCodeVerifier {
+  static let executableName = "OfflineRuntimeWorker"
+  static let bundleIdentifier = "dev.miladshz.myagent.OfflineRuntimeWorker"
+
+  static func isValid(
+    serviceBundleURL: URL,
+    expectedTeamIdentifier: String
+  ) -> Bool {
+    guard expectedTeamIdentifier.range(
+      of: "^[A-Z0-9]{10}$",
+      options: .regularExpression
+    ) != nil else {
+      return false
+    }
+
+    // The worker path is fixed by the signed XPC bundle layout. No path or
+    // executable name is accepted from an XPC caller or a request payload.
+    let workerURL = serviceBundleURL
+      .appendingPathComponent("Contents", isDirectory: true)
+      .appendingPathComponent("Executables", isDirectory: true)
+      .appendingPathComponent(executableName, isDirectory: false)
+
+    var metadata = stat()
+    let pathResult = workerURL.path.withCString { path in
+      Darwin.lstat(path, &metadata)
+    }
+    guard pathResult == 0,
+          (metadata.st_mode & S_IFMT) == S_IFREG,
+          (metadata.st_mode & 0o111) != 0
+    else {
+      return false
+    }
+
+    let requirementText = [
+      "anchor apple generic and identifier \"\(bundleIdentifier)\" and",
+      "certificate leaf[subject.OU] = \"\(expectedTeamIdentifier)\"",
+    ].joined(separator: " ")
+
+    var requirement: SecRequirement?
+    guard SecRequirementCreateWithString(
+      requirementText as CFString,
+      SecCSFlags(),
+      &requirement
+    ) == errSecSuccess,
+    let requirement else {
+      return false
+    }
+
+    var staticCode: SecStaticCode?
+    guard SecStaticCodeCreateWithPath(
+      workerURL as CFURL,
+      SecCSFlags(),
+      &staticCode
+    ) == errSecSuccess,
+    let staticCode else {
+      return false
+    }
+
+    guard SecStaticCodeCheckValidity(
+      staticCode,
+      SecCSFlags(rawValue: kSecCSStrictValidate),
+      requirement
+    ) == errSecSuccess else {
+      return false
+    }
+
+    var signingInformation: CFDictionary?
+    guard SecStaticCodeCopySigningInformation(
+      staticCode,
+      SecCSFlags(rawValue: kSecCSSigningInformation),
+      &signingInformation
+    ) == errSecSuccess,
+    let information = signingInformation as? [String: Any] else {
+      return false
+    }
+
+    let entitlements = information["entitlements-dict"] as? [String: Any] ?? [:]
+    return OfflineRuntimeWorkerProtocol.validatesSigningMetadata(
+      identifier: information["identifier"] as? String,
+      teamIdentifier: information["teamid"] as? String,
+      entitlements: entitlements,
+      expectedTeamIdentifier: expectedTeamIdentifier
+    )
+  }
+}
+
 private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
   func getCapabilities(reply: @escaping (Data?) -> Void) {
     let stagingAvailable = OfflineRuntimeStagingContainer.isAvailable()
-    // Capability discovery is deliberately non-executing. The App Group is
-    // only a staging boundary; no worker or install operation is exposed yet.
+    let teamIdentifier = Bundle.main.object(
+      forInfoDictionaryKey: "MyAgentExpectedTeamIdentifier"
+    ) as? String
+    let workerSignatureValid: Bool
+    if let teamIdentifier {
+      workerSignatureValid = OfflineRuntimeWorkerCodeVerifier.isValid(
+        serviceBundleURL: Bundle.main.bundleURL,
+        expectedTeamIdentifier: teamIdentifier
+      )
+    } else {
+      workerSignatureValid = false
+    }
+
+    // A valid nested signature and static entitlement allowlist are necessary
+    // but not sufficient for readiness. Runtime inherited-sandbox verification,
+    // bounded worker dispatch and stage ownership are still deliberately absent.
+    let status: String
+    if !stagingAvailable {
+      status = "app_group_unavailable"
+    } else if !workerSignatureValid {
+      status = "worker_signature_invalid"
+    } else {
+      status = "worker_runtime_probe_required"
+    }
+
     let payload: [String: Any] = [
       "schema_version": 1,
       "service": "managed-offline-runtime",
       "staging_available": stagingAvailable,
       "worker_ready": false,
       "execution_enabled": false,
-      "status": stagingAvailable ? "worker_not_configured" : "app_group_unavailable",
+      "status": status,
     ]
     reply(try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys]))
   }
