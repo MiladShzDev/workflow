@@ -1782,3 +1782,12 @@ Error: [Errno 1] Operation not permitted: '/opt/homebrew/opt/python@3.14/bin/pyt
 **Result:** Source and regression code committed; validation NOT RUN. No PASS is claimed. CU-E remains PARTIAL.
 
 **Commits:** source `d9d1ed08c89f248e8f29e1eb4b318d2435f71880` / `d235f6b2f9b371854fcec29dadc22fb68d1ddb1e, `2b4464a40d37b071a85bb27f29d5b92b19409c54``; regression `45b8fa93e6dfcce63acfa31a47d01a816b2092b8`.
+
+
+## 2026-12-01 — Project/Conversation context ownership isolation (SOURCE + REGRESSION; VALIDATION PENDING)
+
+**Scope:** ExecutionEngine resolves ProjectContext by Project ID, excludes response-only CHAT/QUESTION requests from Project task history and omits unrelated Project context from their response envelope. Removed the production global ContextEventListener subscription that previously persisted cross-request Provider/action events into the default Project. Provider/action metadata is now written through the context selected for the owning Project. Added regression source in `backend/tests/test_execution_engine_context.py` for two-project isolation and response-only Chat exclusion.
+
+**Validation:** NOT RUN by assistant. Required developer-local command from `backend/`: `python -m unittest tests.test_execution_engine_context tests.test_context_event_listener -v`. Then run the focused execution-engine/provider regression selection that covers single-provider, multi-provider and action execution paths. No test PASS is claimed. Check `git diff --check` and targeted Ruff for changed Python files.
+
+**Boundary:** Conversation transcripts remain stored by Conversation ID in `data/conversations`; Project context remains stored by Project ID in `data/projects`. Existing default-project records are preserved; no migration/deletion was performed. Provider identity does not select or own memory. Conversation deletion still deletes the Conversation transcript through the existing ConversationStore API.
