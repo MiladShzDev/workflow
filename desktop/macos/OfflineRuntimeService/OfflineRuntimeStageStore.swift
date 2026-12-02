@@ -139,8 +139,22 @@ struct OfflineRuntimeStageStore {
       throw StoreError.ownerMarkerInvalid
     }
 
+    guard matchesDirectoryAt(
+      parentFD: stagingFD,
+      name: request.stageID,
+      directoryFD: stageFD
+    ) else {
+      throw StoreError.stageUnavailable
+    }
     var removedEntries = 0
     try removeDirectoryContents(fd: stageFD, depth: 0, removedEntries: &removedEntries)
+    guard matchesDirectoryAt(
+      parentFD: stagingFD,
+      name: request.stageID,
+      directoryFD: stageFD
+    ) else {
+      throw StoreError.stageUnavailable
+    }
     let removed = request.stageID.withCString {
       unlinkat(stagingFD, $0, AT_REMOVEDIR)
     }
@@ -182,6 +196,26 @@ struct OfflineRuntimeStageStore {
       return false
     }
     return markerData == requestData
+  }
+
+  private func matchesDirectoryAt(
+    parentFD: Int32,
+    name: String,
+    directoryFD: Int32
+  ) -> Bool {
+    var pathMetadata = stat()
+    var descriptorMetadata = stat()
+    let result = name.withCString {
+      fstatat(parentFD, $0, &pathMetadata, AT_SYMLINK_NOFOLLOW)
+    }
+    guard result == 0,
+          fstat(directoryFD, &descriptorMetadata) == 0,
+          (pathMetadata.st_mode & S_IFMT) == S_IFDIR,
+          (descriptorMetadata.st_mode & S_IFMT) == S_IFDIR else {
+      return false
+    }
+    return pathMetadata.st_dev == descriptorMetadata.st_dev
+      && pathMetadata.st_ino == descriptorMetadata.st_ino
   }
 
   private func ensureStageCapacity(_ stagingFD: Int32) throws {
@@ -253,6 +287,13 @@ struct OfflineRuntimeStageStore {
           openat(fd, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
         }
         guard childFD >= 0 else { throw StoreError.stageUnavailable }
+        var openedChildMetadata = stat()
+        guard fstat(childFD, &openedChildMetadata) == 0,
+              openedChildMetadata.st_dev == metadata.st_dev,
+              openedChildMetadata.st_ino == metadata.st_ino else {
+          _ = close(childFD)
+          throw StoreError.stageUnavailable
+        }
         do {
           try removeDirectoryContents(
             fd: childFD,
