@@ -258,7 +258,13 @@ class TaskRunner:
         identity_resolver = getattr(self._workspace_manager, "get_workspace_identity", None)
         if callable(identity_resolver):
             try:
-                workspace_id = identity_resolver()
+                candidate_workspace_id = identity_resolver()
+                if (
+                    type(candidate_workspace_id) is str
+                    and len(candidate_workspace_id) == 32
+                    and all(char in "0123456789abcdef" for char in candidate_workspace_id)
+                ):
+                    workspace_id = candidate_workspace_id
             except Exception:  # noqa: BLE001 - Workspace Tools fail closed without identity proof.
                 workspace_id = None
 
