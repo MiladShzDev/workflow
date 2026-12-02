@@ -1,3 +1,9 @@
+## 2026-12-02 — CU-F partial Action-batch effect regression added (VALIDATION PENDING)
+
+Added a handler-level regression for an approved two-Action Workspace batch: the first Action creates a directory; the second Action fails. The test asserts the partial filesystem effect remains, the second file is absent, the durable Workspace Operation is still `outcome_unknown` after reopening the store, and the same Tool call cannot replay the batch. Commit: `72f7168ae3cac45f35f86d71ee61e69ecc322ea2`.
+
+The prior developer-local six-module unittest PASS (71 tests) and targeted three-file Ruff PASS were run before this regression was added. Re-run the six-module suite and expand targeted Ruff to include the modified Workspace handler test. No PASS is claimed for the new regression yet. Production Workspace mutation dispatch remains closed. Next CU-F work: platform-specific filesystem syscall boundedness/semantics audit and Desktop approval-surface validation.
+
 ## 2026-12-02 — CU-F six-module unittest and targeted Ruff PASS on latest main
 
 Developer-local validation was rerun after pulling the latest `main` (including formatting-only commit `5f7cf057a25ea842a5a391f9abb325a2d04bfa5f`). The six-module unittest command covering Workspace handlers, ProcessManager, Workspace Operation Store, Provider Tool definitions, and both lifespan modules completed **71 tests: OK**. The targeted Ruff command over `agent/computer_use/workspace_operation_store.py`, `tests/test_computer_use_workspace_operation_store.py`, and `tests/test_computer_use_provider_tool_definitions.py` returned **All checks passed!**. Runtime Extension state-store and Managed Runtime release-composition messages appeared as logs; unittest reported no failures or errors.
