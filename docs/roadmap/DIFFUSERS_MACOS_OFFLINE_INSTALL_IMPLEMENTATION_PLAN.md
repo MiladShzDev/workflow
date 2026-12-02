@@ -1,3 +1,18 @@
+## 2026-12-02 — Batch 3 native XPC service foundation (SOURCE COMMITTED; EXECUTION DISABLED)
+
+Implemented the first native isolation slice:
+- Added the `OfflineRuntimeService` Xcode XPC-service target and embedded it under Runner's XPC Services bundle phase.
+- Added a dedicated service entitlement file containing only App Sandbox; no network or user-selected-file capability is granted.
+- Added a Runner-side XPC capability client and bounded v1 response decoder.
+- Bound both peers with reciprocal Apple-rooted code-signing requirements and the exact Runner/service bundle identifiers plus build Team ID. Missing or malformed Team ID fails closed; ad-hoc builds cannot use the service.
+- The service currently exposes only `getCapabilities` and always reports `worker_ready=false`, `execution_enabled=false`. No package execution is exposed.
+
+**Remaining Batch 3 work:** App Group staging, separately signed sandbox-inheriting worker, bounded command request/response protocol, executable/effective-entitlement validation, stage ownership and exact wheel transfer, cancellation/timeout/process lifecycle, Backend adapter and local macOS integration tests. The managed installer is not connected to this handshake. Do not open the installation gate.
+
+Detailed native contract: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
+
+---
+
 ## 2026-12-02 — ADR-130 prerequisite: ship a relocatable CPython runtime (IMPLEMENTATION BLOCKED)
 
 ### Runtime artifact selection update (2026-12-02)
