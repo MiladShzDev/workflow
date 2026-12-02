@@ -1,3 +1,9 @@
+## 2026-12-02 — CU-F partial Action-batch effect regression added (VALIDATION PENDING)
+
+Added a focused integration regression in `backend/tests/test_computer_use_workspace_tool_handlers.py`: a two-Action approved batch creates its first directory, then the second Action fails. The test asserts the partial effect remains, the Operation is durably `outcome_unknown` after reopening the Workspace Operation store, and a repeated call cannot replay the batch. Source commit: `72f7168ae3cac45f35f86d71ee61e69ecc322ea2`.
+
+The existing six-module local suite (71 tests) and three-file targeted Ruff check passed on the preceding revision, but this newly added regression has not yet been run. Revalidate the six-module suite and extend targeted Ruff to include `tests/test_computer_use_workspace_tool_handlers.py`. Production Workspace mutation dispatch remains gated. Remaining work includes platform-specific syscall boundedness/semantics and Desktop approval-surface local validation.
+
 ## 2026-12-02 — CU-F six-module unittest and targeted Ruff PASS on latest main
 
 After pulling the latest `main`, the developer reran the six-module unittest selection (Workspace handlers, ProcessManager, Workspace Operation Store, Provider Tool definitions, and both lifespan modules): **71 tests, OK**. The three-file targeted Ruff command for Workspace Operation Store source and its two related test modules returned **All checks passed!**. Runtime Extension state-store and Managed Runtime release-composition messages were logs only; no unittest failures/errors were reported.
