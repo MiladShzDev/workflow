@@ -131,6 +131,69 @@ def _find_latest_durable_feedback_event(
     return None
 
 
+def _is_valid_feedback_session_snapshot(session: object) -> bool:
+    """Type-fence Session lifecycle fields before any equality comparison."""
+    if type(session) is not dict:
+        return False
+    try:
+        session_id = session.get("session_id")
+        revision = session.get("revision")
+        status = session.get("status")
+        cancellation_state = session.get("cancellation_state")
+        active_values = tuple(
+            session.get(field)
+            for field in (
+                "active_operation_id",
+                "active_iteration_id",
+                "active_provider_interaction_id",
+                "active_tool_call_id",
+            )
+        )
+    except Exception:
+        return False
+    return (
+        type(session_id) is str
+        and bool(session_id)
+        and type(revision) is int
+        and revision > 0
+        and type(status) is str
+        and type(cancellation_state) is str
+        and all(value is None or type(value) is str for value in active_values)
+    )
+
+
+def _feedback_session_matches_snapshot(
+    current: object,
+    expected: object,
+    *,
+    allowed_statuses: set[str],
+) -> bool:
+    """Require a fresh, exact Session lifecycle snapshot before admission."""
+    if (
+        not _is_valid_feedback_session_snapshot(current)
+        or not _is_valid_feedback_session_snapshot(expected)
+    ):
+        return False
+    # Both sides are now exact built-in scalar values; these comparisons cannot
+    # invoke caller-defined equality or ordering methods.
+    return (
+        current["session_id"] == expected["session_id"]
+        and current["revision"] == expected["revision"]
+        and current["status"] == expected["status"]
+        and current["status"] in allowed_statuses
+        and current["cancellation_state"] == "not_cancelled"
+        and all(
+            current.get(field) is None
+            for field in (
+                "active_operation_id",
+                "active_iteration_id",
+                "active_provider_interaction_id",
+                "active_tool_call_id",
+            )
+        )
+    )
+
+
 class TaskRunner:
 
     _logger = logging.getLogger(__name__)
@@ -291,8 +354,10 @@ class TaskRunner:
             assert_request_session_binding(state, session)
             request_deadline = parse_utc(state.get("deadline_at"), "request_deadline_at")
             session_deadline = parse_utc(session.get("deadline_at"), "deadline_at")
-            binding_and_lifecycle_valid = not (
-                session.get("status") not in {"feedback", "active", "expired"}
+            binding_and_lifecycle_valid = (
+                _is_valid_feedback_session_snapshot(session)
+                and session.get("status") in {"feedback", "active", "expired"}
+                and not (
                 or session.get("active_operation_id") is not None
                 or session.get("active_iteration_id") is not None
                 or session.get("active_provider_interaction_id") is not None
@@ -305,6 +370,7 @@ class TaskRunner:
                 or state.get("computer_use_provider_fingerprint") != session.get("provider_fingerprint")
                 or state.get("conversation_id") != session.get("conversation_id")
                 or state.get("computer_use_operation_id") not in (None, operation_id)
+                )
             )
         except (TypeError, ValueError):
             return {"success": False, "status": "request_session_binding_or_deadline_invalid"}
@@ -397,22 +463,10 @@ class TaskRunner:
             def guard_terminal_session(current_request_state: dict[str, Any]) -> bool:
                 try:
                     current_session = store.get(session["session_id"])
-                    if (
-                        type(current_session) is not dict
-                        or current_session.get("session_id") != session.get("session_id")
-                        or current_session.get("revision") != session.get("revision")
-                        or current_session.get("status") != session.get("status")
-                        or current_session.get("status") not in {"feedback", "active", "expired"}
-                        or current_session.get("cancellation_state") != "not_cancelled"
-                        or any(
-                            current_session.get(field) is not None
-                            for field in (
-                                "active_operation_id",
-                                "active_iteration_id",
-                                "active_provider_interaction_id",
-                                "active_tool_call_id",
-                            )
-                        )
+                    if not _feedback_session_matches_snapshot(
+                        current_session,
+                        session,
+                        allowed_statuses={"feedback", "active", "expired"},
                     ):
                         return False
                     assert_request_session_binding(current_request_state, current_session)
@@ -609,21 +663,10 @@ class TaskRunner:
         # the earlier durable feedback validation and dispatch admission.
         def admit_feedback_claim(current_request_state):
             current_session = store.get(session["session_id"])
-            if (
-                type(current_session) is not dict
-                or current_session.get("session_id") != session.get("session_id")
-                or current_session.get("revision") != session.get("revision")
-                or current_session.get("status") != session.get("status")
-                or current_session.get("cancellation_state") != "not_cancelled"
-                or any(
-                    current_session.get(field) is not None
-                    for field in (
-                        "active_operation_id",
-                        "active_iteration_id",
-                        "active_provider_interaction_id",
-                        "active_tool_call_id",
-                    )
-                )
+            if not _feedback_session_matches_snapshot(
+                current_session,
+                session,
+                allowed_statuses={"feedback", "active", "expired"},
             ):
                 return {"accepted": False, "status": "feedback_session_changed_before_claim"}
             if (
@@ -764,20 +807,10 @@ class TaskRunner:
                 if type(current_session) is not dict:
                     raise TypeError("Session snapshot must be a built-in dictionary")
                 if (
-                    type(current_session) is not dict
-                    or current_session.get("session_id") != session.get("session_id")
-                    or current_session.get("revision") != session.get("revision")
-                    or current_session.get("status") != session.get("status")
-                    or current_session.get("status") not in {"feedback", "active"}
-                    or current_session.get("cancellation_state") != "not_cancelled"
-                    or any(
-                        current_session.get(field) is not None
-                        for field in (
-                            "active_operation_id",
-                            "active_iteration_id",
-                            "active_provider_interaction_id",
-                            "active_tool_call_id",
-                        )
+                    not _feedback_session_matches_snapshot(
+                        current_session,
+                        session,
+                        allowed_statuses={"feedback", "active"},
                     )
                     or current_request_state.get("status") != "queued"
                     or current_request_state.get("computer_use_enabled") is not True
