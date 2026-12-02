@@ -207,6 +207,8 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
         self.assertIsNone(raised.exception.signal_name)
         self.assertEqual(raised.exception.stderr_excerpt, "wheel bootstrap failed")
         self.assertIs(popen.call_args.kwargs["stderr"], subprocess.PIPE)
+        launched = popen.call_args.args[0]
+        self.assertEqual(launched[-3], str(Path(sys.executable).resolve()))
 
     def test_run_stderr_capture_is_bounded(self):
         process = Mock()
