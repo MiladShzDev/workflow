@@ -1002,3 +1002,9 @@ Validation NOT RUN by explicit user instruction. No PASS or correctness claim is
 Added the side-effect-free `propose_workspace_changes` Tool, a separate durable Workspace Operation namespace, canonical ActionProtocol normalization, path derivation/containment checks, digest binding to exact Request/Session/Conversation/Provider/Model/Workspace/policy scope, and a distinct authenticated Desktop approval/rejection endpoint. Pending/approved Workspace proposals are cancelled with their owning terminal Request. This does not activate Workspace mutation or test execution; `execute_workspace_action` and `run_workspace_tests` remain unavailable until the trusted execution/ProcessManager boundary is implemented.
 
 Validation NOT RUN by explicit instruction; no PASS is claimed. CU-F remains IMPLEMENTATION IN PROGRESS.
+
+## 2026-12-02 — CU-F durable Workspace Operation claim source (IMPLEMENTATION IN PROGRESS)
+
+The separate Workspace Operation ledger now includes exact-digest single-consumption claim and terminal-result transitions, plus recovery of abandoned executing claims to `outcome_unknown` without replay. The claim rechecks Request/Session/Conversation/Workspace/policy binding. Regression source is committed.
+
+This is not the execution Tool. Process-local locking is not yet accepted as cross-process/multi-worker exclusion; startup recovery is not wired; ActionExecutor and ProcessManager dispatch remain unconnected. `execute_workspace_action` and `run_workspace_tests` remain unavailable. Validation NOT RUN.
