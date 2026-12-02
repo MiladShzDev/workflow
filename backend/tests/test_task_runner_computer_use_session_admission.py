@@ -170,7 +170,7 @@ class TaskRunnerComputerUseSessionAdmissionTests(unittest.IsolatedAsyncioTestCas
         self.assertIsNone(self.session_store.find_by_request(request_id))
 
     def test_session_creation_is_serialized_with_request_terminalization(self):
-        request_id = "request-session-admission-cancel-race"
+        request_id = "request-session-admission-terminal-race"
         self.request_manager.create(
             request_id,
             "provider-local",
@@ -249,7 +249,7 @@ class TaskRunnerComputerUseSessionAdmissionTests(unittest.IsolatedAsyncioTestCas
         )
 
     def test_session_admission_rejects_terminal_request_before_session_creation(self):
-        request_id = "request-session-admission-already-cancelled"
+        request_id = "request-session-admission-already-terminal"
         self.request_manager.create(
             request_id,
             "provider-local",
