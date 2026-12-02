@@ -5920,3 +5920,7 @@ Registered the identity-only execute_workspace_action Tool and connected it to t
 
 Source commits: handler 77429e7ff9872b17fe0081ef64e1534c369d2ce4; Registry schema ce6904e1340fe177081d5616f95dc6ce8bbeabc9; AgentContainer composition 84450e9106ead03c1057d36ae9b7f2fd9877d90c; schema regression 86645c044e6a7a14750194d960aaf678838d1453. Follow-up source/documentation commits: handler boundary wording b462328995d0b3bf8eb0496a21634f8df247a1ee; Registry documentation 9373a90911f772fe56dd836aebc96893742d503e; composition comments 08397e03a5f6963032a3c26d43f2e36a39959d6b; architecture note e88b4d82ce8acd10ffd279017c6825e49ea35327.
 
+## 2026-12-02 — ADR-080 CU-F fixed-profile Workspace test execution source
+
+Added the two-phase run_workspace_tests Tool and immutable, separately approved test Operation. The Backend binds one Python test-file path and SHA-256, fixed python_pytest profile, timeout/deadline and complete Request/Session/Provider/Model/Workspace/policy scope. After approval, execution uses only the Backend's Python interpreter and fixed pytest argv via ProcessManager (shell=False), with request-scoped cancellation, lease deadline, no-follow target checks and bounded output. Unknown outcomes are non-retryable and never replayed. Worker Lease expiry is capped by original Operation expiry. Request cancellation now latches before process registration. Validation NOT RUN.
+
