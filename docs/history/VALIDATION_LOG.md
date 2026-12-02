@@ -1733,3 +1733,20 @@ Without those bounded metadata values, it is not yet possible to distinguish a p
 - pytest / unittest, Ruff, formatting, compileall and static checks: NOT RUN.
 - Provider, Tool, real Computer Use, macOS/TCC and E2E: NOT RUN.
 - No PASS is claimed. CU-E remains PARTIAL.
+
+
+## 2026-12-01 — CPC-001 Batch 5 repeated ChatGPT macOS WebView smoke (FAIL-CLOSED; prompt mismatch localized)
+
+**Developer-reported local command/session:** Backend was started with `backend/scripts/run_local_backend.sh` and Desktop with `flutter run -d macos`. Backend health returned HTTP 200; Flutter built and launched the macOS app; ChatGPT WebView loaded; controller/register and `POST /api/v1/providers/chatgpt/send` returned HTTP 200. This is runtime startup/transport evidence, not request acceptance.
+
+**Request evidence:** Request ID `35fcae80-0aa3-4e47-a48f-d327ff0af511`, Provider `chatgpt`, ordinary execution, expected prompt length 1497. The WebView bridge logged JS bridge smoke, WebKit preflight and network probe installation PASS, then entered sending/streaming. The exact outbound diagnostic was:
+
+```text
+CHATGPT OUTBOUND PROMPT REJECTED request=35fcae80-0aa3-4e47-a48f-d327ff0af511 status=mismatch body_length=2523 source=init_string parse=parsed expected_chars=1497 strings=21 longest_string_chars=1497 same_length_strings=1 best_prefix_chars=37 best_suffix_chars=15 first_difference_index=37
+```
+
+**Interpretation:** The POST body was obtained from `init.body` and parsed successfully. Exactly one JSON string had the expected 1497-character length, but it was not byte-/character-for-character equal to the expected prompt: the closest same-length candidate shared 37 leading and 15 trailing UTF-16 code units, with its first difference at index 37. The request therefore correctly terminated as `outbound_prompt_mismatch`; no response was accepted. This localizes the mismatch to prompt content/serialization between the expected Bridge prompt and the string captured in the outgoing conversation body. The metadata does not identify the differing character or prove whether the transformation occurred in composer insertion, Provider editor state, or request serialization. Do not weaken exact matching.
+
+**Separate runtime signals:** Startup also emitted many `REQUEST_TERMINAL_RECONCILIATION_IDENTITY_OR_STATE_MISMATCH` records, three distinct `REQUEST_TERMINAL_RESOURCE_CLEANUP_FAILED` Request IDs with `RuntimeError`, `RuntimeExtensionStateError`, `RuntimeConsentCandidateProviderError`, and `COMPUTER_USE_FEEDBACK_RECOVERY_SESSION_BINDING_INVALID`. Their emitting Requests/tests and causal relationship are not established; keep them unresolved and do not attribute them to the ChatGPT prompt mismatch. The image-generation providers endpoint returned HTTP 503 twice; this is separate from the ordinary ChatGPT text request and is not image-capture evidence. Development Runtime acquisition was disabled because no Debug trust config path was supplied.
+
+**Validation boundary:** Developer-supplied macOS runtime transcript only; no assistant-side local execution. This is a repeat live ChatGPT smoke FAIL at outbound-prompt verification, despite successful app startup and WebView/HTTP preflight. It is not a PASS for ordinary-response acceptance. CPC-001 Batch 5 remains ACTIVE. No source fix or relaxation of the fail-closed check is claimed.
