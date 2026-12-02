@@ -1,3 +1,7 @@
+## 2026-12-02 — CU-F six-module regression PASS; final Ruff import spacing fix committed (REVALIDATION PENDING)
+
+Developer-local six-module unittest run passed: **71 tests, OK**. Targeted Ruff then reported one remaining I001 in the Workspace Operation Store test module; an excess blank line between imports and the first module-level function was removed in formatting-only commit `5f7cf057a25ea842a5a391f9abb325a2d04bfa5f`. The 71-test evidence predates this whitespace-only commit. Post-fix Ruff and unittest reruns are pending; no post-fix lint PASS is claimed. Production Workspace mutation dispatch remains gated. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-02 — CU-F expanded regression PASS; targeted Ruff cleanup committed (REVALIDATION PENDING)
 
 Developer-local six-module unittest run after the two contract corrections: **71 tests, OK**. This supersedes the earlier 69/71 failure evidence for the corrected tree. Runtime Extension state-store and Managed Runtime release-composition messages appeared as logs; unittest reported no failures or errors.
