@@ -138,6 +138,43 @@ enum OfflineRuntimeWorkerProtocol {
     return data
   }
 
+  static func validatesSigningMetadata(
+    identifier: String?,
+    teamIdentifier: String?,
+    entitlements: [String: Any],
+    expectedTeamIdentifier: String
+  ) -> Bool {
+    guard identifier == "dev.miladshz.myagent.OfflineRuntimeWorker",
+          let teamIdentifier,
+          teamIdentifier == expectedTeamIdentifier,
+          teamIdentifier.range(
+            of: "^[A-Z0-9]{10}$",
+            options: .regularExpression
+          ) != nil,
+          entitlements["com.apple.security.app-sandbox"] as? Bool == true,
+          entitlements["com.apple.security.inherit"] as? Bool == true
+    else {
+      return false
+    }
+
+    // Permit only the two required sandbox entitlements and Xcode's
+    // non-release debugging entitlement. Network, file-picker and automation
+    // capabilities are never accepted for this worker.
+    let allowedKeys: Set<String> = [
+      "com.apple.security.app-sandbox",
+      "com.apple.security.inherit",
+      "com.apple.security.get-task-allow",
+    ]
+    guard Set(entitlements.keys).isSubset(of: allowedKeys) else {
+      return false
+    }
+    if let getTaskAllow = entitlements["com.apple.security.get-task-allow"],
+       !(getTaskAllow is Bool) {
+      return false
+    }
+    return true
+  }
+
   private static func isIdentifier(_ value: String) -> Bool {
     value.utf8.count == 32 && value.utf8.allSatisfy { byte in
       (48...57).contains(byte) || (97...102).contains(byte)
