@@ -1,3 +1,21 @@
+## 2026-12-02 — ADR-080 CU-E exact Task-level Session admission Request proof (NOT RUN)
+
+**Scope:** `backend/agent/task_runner.py` — `TaskRunner._create_task_computer_use_session`; `backend/tests/test_task_runner_computer_use_session_admission.py`.
+
+**Implementation:** Task-level Session admission now rejects non-exact Request dictionaries and Request IDs before identity comparison. It type-fences the embedded Request ID, Computer Use enablement, Conversation/Provider/Model bindings, Provider fingerprint, timezone-aware timestamp strings and the complete built-in Task postcondition manifest structure before constructing or persisting a Session. Request/Session deadlines remain bounded by the existing maximum Session lifetime.
+
+**Regression source added:** Coverage for a custom Request mapping accessor, an equality-raising embedded Request identity, and a malformed Provider binding. Each case asserts that Session-store creation is not invoked.
+
+**Commands:** None. No pytest/unittest, Ruff, formatter, compileall, type/static checks, runtime operations, Provider calls, Worker submissions or Computer Use operations were run, per explicit user instruction.
+
+**Result:** NOT RUN. No PASS is claimed.
+
+**Commits:** Source `2bee45fd2e97c1219f8197b2651f7547c9ded002`; regression `d0eb3b75b1fb02efeacaa9f8118c020706bc1eb`.
+
+**Status:** CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-02 — Diffusers Seatbelt symlink follow-up validation (FAIL)
 
 **Scope:** Developer-local macOS validation after commit `8bc785873`.
