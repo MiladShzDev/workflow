@@ -6230,3 +6230,8 @@ Applied import-order-only corrections directly on `main` (no behavior changes): 
 
 
 Import-order follow-up: final inspection of Ruff's suggested grouping showed the test's `agent.filesystem` import belongs after `agent.core.request_state`; this ordering was corrected in `ff04da3fa057a6a48a49e3fc22e8835710bbaaee`. Ruff has not yet been rerun on the final tree.
+
+
+## 2026-12-02 — CU-F Desktop Workspace Operation response binding
+
+Hardened the authenticated Desktop Workspace Operation service: list and decision responses are now checked against canonical immutable Operation/Approval/Conversation/digest bindings, nested envelope identity, Request ID and the known lifecycle status set. Added regression tests for cross-Conversation leakage, nested identity mismatch, unknown statuses, cancellation compatibility and decision-response identity mismatch. Local Flutter formatting/tests/analyzer remain pending; no validation PASS or production execution enablement is claimed.
