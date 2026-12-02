@@ -269,7 +269,9 @@ The three analyzer findings were compared against the implementation baseline; t
 - This closes the previously noted post-format focused Flutter-test rerun. The formatter's three local file changes are preserved. No exact checkout SHA was supplied, and this remains focused unit/regression evidence rather than Desktop/macOS E2E or live VS Code AX-content acceptance.
 - CU-A remains PARTIAL; CU-B remains BLOCKED.
 
-## ADR-080 CU-F Workspace Operation approval remains a separate UI integration
+## ADR-080 CU-F Workspace Operation approval UI (SOURCE COMMITTED; VALIDATION NOT RUN)
 
-Workspace mutation and test Operations use the separate Backend Workspace Operation store and authenticated list/decision endpoints. They are not Computer Use UI Operations and MUST NOT be rendered or approved by reusing the application-operation approval card. The Desktop Workspace approval presentation/decision flow is not implemented by the current UI slice. Until it is added, the Backend endpoints are the available approval boundary; CU-F remains in progress.
+Desktop now has a dedicated `WorkspaceOperationService` for the authenticated `POST /api/v1/computer-use/workspace-operations/list` and exact-digest `/decision` endpoints. `ConversationTimeline` renders Workspace Operation records in a separate approval card, distinct from Computer Use application Operations. The card presents the immutable intent, bounded Action descriptions or fixed Python/pytest target, deadline and status; only `awaiting_user_approval` records expose Approve/Reject. The decision response is checked against the exact Operation, Request, Conversation, digest and requested terminal decision. Approval records consent only: the UI does not dispatch an Action or launch a test process.
+
+Regression source: `desktop/test/workspace_operation_service_test.dart` and `desktop/test/widgets/workspace_operation_approval_test.dart`. Formatting, Flutter tests, analyzer and Desktop runtime validation were NOT RUN. CU-F remains in progress; no PASS is claimed.
 
