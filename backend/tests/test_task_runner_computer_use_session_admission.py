@@ -1,8 +1,8 @@
 import asyncio
 import tempfile
 import unittest
-from threading import Event, Thread
 from pathlib import Path
+from threading import Event, Thread
 from unittest.mock import Mock, patch
 
 from agent.computer_use.session_store import ComputerUseSessionStore
