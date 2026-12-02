@@ -3,7 +3,6 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-import stat
 import tempfile
 import unittest
 from pathlib import Path
@@ -67,7 +66,6 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         self.assertFalse((self.app_group / "offline-runtime-transfer" / ("b" * 32)).exists())
 
     def test_helper_failure_attempts_stage_discard_and_cleans_source(self) -> None:
-        marker = self.root / "discard-called"
         self._write_helper(
             'if [ "$1" = "--transfer-wheelhouse" ]; then exit 67; fi\n'
             'if [ "$1" = "--discard-stage" ]; then '
