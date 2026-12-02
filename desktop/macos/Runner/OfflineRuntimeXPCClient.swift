@@ -7,6 +7,7 @@ protocol OfflineRuntimeXPCProtocol {
 
 struct OfflineRuntimeServiceCapabilities: Equatable {
   let schemaVersion: Int
+  let stagingAvailable: Bool
   let workerReady: Bool
   let executionEnabled: Bool
   let status: String
@@ -99,6 +100,7 @@ final class OfflineRuntimeXPCClient {
     guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any],
           object["service"] as? String == "managed-offline-runtime",
           let schemaVersion = object["schema_version"] as? Int,
+          let stagingAvailable = object["staging_available"] as? Bool,
           let workerReady = object["worker_ready"] as? Bool,
           let executionEnabled = object["execution_enabled"] as? Bool,
           let status = object["status"] as? String,
@@ -116,6 +118,7 @@ final class OfflineRuntimeXPCClient {
     }
     return OfflineRuntimeServiceCapabilities(
       schemaVersion: schemaVersion,
+      stagingAvailable: stagingAvailable,
       workerReady: workerReady,
       executionEnabled: executionEnabled,
       status: status
