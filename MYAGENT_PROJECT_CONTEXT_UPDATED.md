@@ -1,3 +1,13 @@
+## 2026-12-02 — Batch 3 chunked wheel transfer implemented (EXECUTION GATE CLOSED)
+
+Added the exact wheel descriptor inventory (filename, size_bytes, sha256), 256 KiB sequential XPC chunk writes, final SHA-256 verification, exact directory inventory checks and Runner XPC client APIs. macOS uses CryptoKit SHA-256; the pure-Swift fallback passed the Linux harness. StageStore and XPC source now support prepare, chunk transfer, verification and discard. Fourteen Linux XCTest harness cases passed; the repository RunnerTests source contains 55 uniquely named tests. CPython/pip command dispatch, validated Runtime output transfer, Backend adapter, App Group provisioning and macOS signing/XPC tests remain pending. execution_enabled=false and Registry activation remain blocked.
+
+Implementation: desktop/macos/OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift, desktop/macos/OfflineRuntimeService/OfflineRuntimeSHA256.swift, desktop/macos/OfflineRuntimeService/OfflineRuntimeStageStore.swift, desktop/macos/OfflineRuntimeService/OfflineRuntimeService.swift, desktop/macos/Runner/OfflineRuntimeXPCClient.swift.
+Regression: desktop/macos/RunnerTests/RunnerTests.swift.
+Validation: docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-02 — Batch 3 App Group stage ownership/cleanup source (LINUX HARNESS PASS; INSTALL EXECUTION DISABLED)
 
 Added bounded XPC prepareStage/discardStage operations and a descriptor-relative stage store. Stage requests bind request ID, stage ID and 64-hex bundle fingerprint; stage creation writes the exact bounded request as a private owner marker. App Group paths are opened with O_NOFOLLOW, stage directories are private, active stages are capped at eight, and recursive discard is bounded and never follows symlinks. The XPC Runner client validates stage prepare/discard responses. Nine source-equivalent XCTest cases passed in the Linux Swift harness, including owner-marker retention on cleanup failure and symlink/permission validation of the App Group root. macOS Xcode/XCTest, App Group provisioning and live XPC remain pending. Wheel transfer, CPython execution, Backend adapter and Registry activation remain blocked.
