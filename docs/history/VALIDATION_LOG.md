@@ -1,3 +1,9 @@
+## 2026-12-02 — XPC regression source integrity review (SOURCE INSPECTION ONLY)
+
+`desktop/macos/RunnerTests/RunnerTests.swift` was restored to one `RunnerTests` declaration after a malformed duplicate insertion, and the two distinct worker/staging negative cases now have unique method names. Source inspection confirms one test class and unique test method identifiers. XCTest was NOT run; this is not a test PASS.
+
+---
+
 ## 2026-12-02 — XPC client final source recheck after capability schema reconciliation
 
 The Runner decoder now requires the service's typed `staging_available` field and rejects worker/execution readiness when the App Group staging root is unavailable. The final source recheck also confirmed the XPC client type is syntactically complete.
