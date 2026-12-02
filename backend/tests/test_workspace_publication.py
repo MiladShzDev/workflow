@@ -130,6 +130,12 @@ class WorkspacePublicationTests(unittest.TestCase):
 
 class WorkspaceAtomicRenamePlatformTests(unittest.TestCase):
     @staticmethod
+    def _filesystem(root: Path) -> FileSystemManager:
+        workspace = WorkspaceManager()
+        workspace.set_workspace(str(root))
+        return FileSystemManager(workspace)
+
+    @staticmethod
     def _native_function(result=0, error=0):
         class NativeFunction:
             argtypes = None
@@ -208,7 +214,7 @@ class WorkspaceAtomicRenamePlatformTests(unittest.TestCase):
             source = root / "source.txt"
             destination = root / "destination.txt"
             source.write_text("source", encoding="utf-8")
-            filesystem = WorkspacePublicationTests()._filesystem(root)
+            filesystem = self._filesystem(root)
 
             filesystem.move_file("source.txt", "destination.txt")
 
