@@ -1,3 +1,32 @@
+## 2026-12-02 — Conversation-owned execution metadata routing initial validation (PARTIAL; developer-local)
+
+**Scope:** RequestWorker propagation of Conversation ownership to ExecutionEngine, transient execution context isolation, and preservation of ProjectContext behavior for requests without a Conversation ID.
+
+**Developer-reported commands (run from `backend/`):**
+```bash
+.venv/bin/python -m unittest \
+  tests.test_request_worker_context_scope \
+  tests.test_execution_engine_context -v
+
+.venv/bin/ruff check \
+  agent/execution/execution_engine.py \
+  agent/execution/request_worker.py \
+  tests/test_execution_engine_context.py \
+  tests/test_request_worker_context_scope.py
+```
+
+**Observed results:**
+- unittest: **8 tests passed** (including the two new RequestWorker ownership-routing tests, the Engine no-ProjectContext-access regression, and existing ProjectContext isolation/deletion/response-only tests).
+- Ruff: **FAILED with 13 findings**. Findings included import sorting (I001), datetime.UTC modernization (UP017), built-in TimeoutError (UP041), broad exception catches (BLE001), and mutable test class attribute (RUF012).
+
+**Follow-up source commits:** RequestWorker Ruff cleanup `a866af9f5193a12bdf3d6c3f9fc6db317b6bcd72`; test fixture ClassVar annotation `f7b1005034dbb5c90005ab37e3492a6d9a2d3876`. The broad exception boundaries are intentionally retained for fail-closed admission, terminalization, and best-effort cancellation cleanup, with explicit BLE001 rationale annotations.
+
+**Evidence boundary:** Developer-supplied terminal output; the assistant did not run local tests or Ruff. The 8 behavioral tests passed on the pre-lint-cleanup source. Re-run both commands against the latest `main` source before acceptance.
+
+**Status:** Behavioral tests PASS on prior source snapshot; overall validation PARTIAL. Ruff revalidation and behavioral rerun after lint-only follow-ups are pending. No end-to-end/live Provider validation is claimed.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-E implementation completion review (NOT RUN)
 
 **Scope:** Fixed CU-E requirements in ADR-080 and the amendments frozen by docs/roadmap/CURRENT_PHASE.md.
