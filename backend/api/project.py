@@ -1,8 +1,9 @@
 import logging
 
 from fastapi import APIRouter
-from core.agent_container import container
+
 from agent.project.project_execution_state_persistence import ProjectExecutionStateStore
+from core.agent_container import container
 
 
 _logger = logging.getLogger(__name__)
@@ -21,10 +22,10 @@ async def list_projects():
         try:
             project = project_manager.get_project(project_id)
             if not isinstance(project, dict):
-                raise ValueError("project record must be a JSON object")
+                raise TypeError("project record must be a JSON object")
             metadata = project.get("project", {})
             if not isinstance(metadata, dict):
-                raise ValueError("project metadata must be an object")
+                raise TypeError("project metadata must be an object")
             control_plane = metadata.get("control_plane")
             if not isinstance(control_plane, dict):
                 control_plane = {}
