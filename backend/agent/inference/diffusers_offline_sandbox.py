@@ -12,6 +12,7 @@ import signal
 import stat
 import subprocess
 import sys
+import sysconfig
 import threading
 import time
 from collections.abc import Callable
@@ -142,6 +143,32 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
                     host_executable_read_files.append(exact_file)
             host_executable_metadata_paths.update(base_executable.parents)
             host_executable_metadata_paths.update(resolved_base_executable.parents)
+
+            # CPython's venv bootstrap may resolve the base interpreter through
+            # sysconfig's BINDIR alias (e.g. Homebrew opt/bin), even when
+            # sys._base_executable already points into the resolved Cellar.
+            # Admit that one exact alias only when it resolves to the same
+            # verified base executable; never grant a Homebrew subtree.
+            bindir_value = sysconfig.get_config_var("BINDIR")
+            if isinstance(bindir_value, str) and bindir_value:
+                bindir = Path(bindir_value)
+                if bindir.is_absolute():
+                    configured_base_executable = bindir / base_executable.name
+                    try:
+                        resolved_configured_base = configured_base_executable.resolve(
+                            strict=True
+                        )
+                    except (OSError, RuntimeError):
+                        resolved_configured_base = None
+                    if resolved_configured_base == resolved_base_executable:
+                        host_executable_files.append(configured_base_executable)
+                        host_executable_read_files.append(configured_base_executable)
+                        host_executable_file_metadata_paths.add(
+                            configured_base_executable
+                        )
+                        host_executable_metadata_paths.update(
+                            configured_base_executable.parents
+                        )
 
         for candidate in (Path(sys.prefix), Path(sys.base_prefix), *host_executable_paths):
             try:
