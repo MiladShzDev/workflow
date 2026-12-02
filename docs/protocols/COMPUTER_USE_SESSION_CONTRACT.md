@@ -1,3 +1,15 @@
+### CU-E clarification — atomic Task-level Session admission against Request terminalization (2026-12-02)
+
+Initial Task-level Session admission MUST be serialized with Request cancellation and every terminal Request transition. TaskRunner MUST create the durable Session through the RequestStateManager admission boundary while the Request admission/cancellation lock is held. Admission is permitted only for the exact live built-in Request dictionary whose embedded Request ID is an exact matching built-in string, whose status is exactly `created`, and whose Computer Use enablement flag is exactly `True`.
+
+The admission callback MUST be synchronous and limited to bounded local Session persistence. It MUST NOT mutate Request state or dispatch Worker, Provider, Tool or native Computer Use work. The lock MUST remain held until Session-store creation returns. Terminal callbacks continue to execute after the lock is released; therefore, if cancellation/terminalization wins first, Session admission MUST be rejected without creating a Session, and if Session creation wins first, the subsequent terminal callback MUST observe the durable Session and reconcile it.
+
+A rejected admission MUST preserve the already-terminal Request and MUST NOT attempt to reopen or downgrade it. This rule closes the Request-terminal-callback-before-Session-create race; it does not alter Operation execution, unknown-outcome reconciliation, feedback claims or at-most-once Worker submission.
+
+Regression source: `backend/tests/test_task_runner_computer_use_session_admission.py`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ### CU-E clarification — exact Request proof at Task-level Session admission (2026-12-02)
 
 Before creating a durable Task-level Session, TaskRunner MUST accept only an exact built-in Request dictionary and an exact built-in Request ID. The embedded Request ID MUST be an exact built-in string matching the bounded input ID before equality. The Computer Use enablement flag MUST be exactly `True`; Conversation, Provider and Model bindings MUST be bounded exact built-in strings; the Provider fingerprint MUST be an exact lowercase 64-character SHA-256 string; and creation/deadline timestamps MUST be exact built-in ISO-8601 strings with timezone information.
