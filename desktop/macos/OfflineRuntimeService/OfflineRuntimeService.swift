@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 @objc(OfflineRuntimeXPCProtocol)
@@ -5,21 +6,41 @@ protocol OfflineRuntimeXPCProtocol {
   func getCapabilities(reply: @escaping (Data?) -> Void)
 }
 
+private enum OfflineRuntimeStagingContainer {
+  static let appGroupIdentifier = "group.dev.miladshz.myagent.offline-runtime"
+
+  static func isAvailable(fileManager: FileManager = .default) -> Bool {
+    guard let container = fileManager.containerURL(
+      forSecurityApplicationGroupIdentifier: appGroupIdentifier
+    ) else {
+      return false
+    }
+
+    var metadata = stat()
+    let result = container.path.withCString { path in
+      Darwin.lstat(path, &metadata)
+    }
+    guard result == 0 else { return false }
+    return (metadata.st_mode & S_IFMT) == S_IFDIR
+  }
+}
+
 private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
   func getCapabilities(reply: @escaping (Data?) -> Void) {
-    // The service is intentionally non-executing until the separately signed
-    // inherited worker and App Group stage-transfer contract are installed.
+    let stagingAvailable = OfflineRuntimeStagingContainer.isAvailable()
+    // Capability discovery is deliberately non-executing. The App Group is
+    // only a staging boundary; no worker or install operation is exposed yet.
     let payload: [String: Any] = [
       "schema_version": 1,
       "service": "managed-offline-runtime",
+      "staging_available": stagingAvailable,
       "worker_ready": false,
       "execution_enabled": false,
-      "status": "worker_not_configured",
+      "status": stagingAvailable ? "worker_not_configured" : "app_group_unavailable",
     ]
     reply(try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys]))
   }
 }
-
 
 private final class OfflineRuntimeServiceListener: NSObject, NSXPCListenerDelegate {
   func listener(
