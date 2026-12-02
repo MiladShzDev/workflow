@@ -1,3 +1,21 @@
+## 2026-12-01 — ADR-080 CU-E terminal Operation evidence proof fence (NOT RUN)
+
+**Scope:** `backend/agent/computer_use/session_lifecycle.py` terminal Operation reconciliation and `backend/tests/test_computer_use_task_session_lifecycle.py`.
+
+**Implementation:** Reconciliation now builds the canonical Operation feedback projection against the bound Session before returning an already-terminal Session, appending/replaying lifecycle events or releasing the Operation fence. This validates terminal attestation fields/digest, declared success conditions and all verified Action outcomes/evidence references. Empty success/failure attestation dictionaries are rejected with SessionConflict before Session mutation.
+
+**Regression source added:** A success/failure parameterized regression supplies a present-but-empty terminal attestation and asserts reconciliation rejects it while Session revision/status remain unchanged.
+
+**Commands:** None. No pytest/unittest, Ruff, formatter, compileall, type/static checks, runtime execution, Worker/Provider calls, Computer Use operation or E2E validation was run, per explicit user instruction.
+
+**Result:** NOT RUN. No PASS is claimed.
+
+**Commits:** Source 1e8347b9fece0e7ff5ed4c2037fcbfc6c9e20cd0; regression bb09bd260e9491d6fe39907da44fa08cf53137fc.
+
+**Status:** CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E terminal Operation replay outcome binding (NOT RUN)
 
 **Scope:** backend/agent/computer_use/session_lifecycle.py::_has_durable_terminal_operation_event, its terminal Operation reconciliation caller, and backend/tests/test_computer_use_task_session_lifecycle.py.
