@@ -8,6 +8,12 @@ Validation: `docs/history/VALIDATION_LOG.md`.
 
 ---
 
+## 2026-12-02 — ADR-080 CU-F Workspace Operation lock recursion correction (SOURCE + REGRESSION; LOCAL VALIDATION NOT RUN)
+
+Corrected `WorkspaceOperationStore._exclusive_lock`: the context manager now acquires the existing per-instance reentrant thread lock before opening and taking the persistent OS lock, instead of recursively invoking itself. Added regression source asserting that a transaction creates a regular, non-symlink lock file. No tests, lint, compile, static checks or runtime validation were executed; no PASS is claimed. Workspace mutation and process/test execution remain disabled. Worker-lease-aware recovery and ActionExecutor/ProcessManager dispatch remain pending.
+
+Source commit: `588aea42ea11261abaf0dedf62c5fd450d54439c`. Regression commit: `a4382319e0e5902bda4919e162fd480a3bf3ff76`.
+
 ## 2026-12-02 — ADR-080 CU-F closed Workspace proposal parameter contract (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
 The nested `actions[].parameters` schema is bounded and closed. The trusted Store enforces exact per-Action required/allowed fields for create, write, delete, move and directory creation, including bounded string content and lowercase SHA-256 validation. Regression source covers supported shapes and malformed/missing/extra parameters. Workspace mutation execution remains disabled. Local validation is pending developer-run tests; no PASS is claimed.
