@@ -29,6 +29,7 @@
 		335BBD1B22A9A15E00E9071D /* GeneratedPluginRegistrant.swift in Sources */ = {isa = PBXBuildFile; fileRef = 335BBD1A22A9A15E00E9071D /* GeneratedPluginRegistrant.swift */; };
 		33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC10F02044A3C60003C045 /* AppDelegate.swift */; };
 		A0900000000000000000000F /* OfflineRuntimeXPCClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A09000000000000000000010 /* OfflineRuntimeXPCClient.swift */; };
+		A09500000000000000000002 /* OfflineRuntimeWorkerProtocol.swift in Runner Sources */ = {isa = PBXBuildFile; fileRef = A09500000000000000000001 /* OfflineRuntimeWorkerProtocol.swift for Runner */; };
 		A09000000000000000000003 /* OfflineRuntimeService.xpc in Embed XPC Services */ = {isa = PBXBuildFile; fileRef = A09000000000000000000002 /* OfflineRuntimeService.xpc */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		A06000000000000000000003 /* RuntimeAcquisitionConfigResource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A06000000000000000000004 /* RuntimeAcquisitionConfigResource.swift */; };
 		A06100000000000000000001 /* RuntimeExtensionTrustConfigResource.swift in Sources */ = {isa = PBXBuildFile; fileRef = A06100000000000000000003 /* RuntimeExtensionTrustConfigResource.swift */; };
@@ -105,6 +106,7 @@
 		33CC10ED2044A3C60003C045 /* desktop.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "desktop.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A09000000000000000000002 /* OfflineRuntimeService.xpc */ = {isa = PBXFileReference; explicitFileType = wrapper.xpc; includeInIndex = 0; path = OfflineRuntimeService.xpc; sourceTree = BUILT_PRODUCTS_DIR; };
 		A09000000000000000000010 /* OfflineRuntimeXPCClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineRuntimeXPCClient.swift; sourceTree = "<group>"; };
+		A09500000000000000000001 /* OfflineRuntimeWorkerProtocol.swift for Runner */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OfflineRuntimeWorkerProtocol.swift; path = ../OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift; sourceTree = "<group>"; };
 		33CC10F02044A3C60003C045 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		A06000000000000000000004 /* RuntimeAcquisitionConfigResource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeAcquisitionConfigResource.swift; sourceTree = "<group>"; };
 		A06100000000000000000003 /* RuntimeExtensionTrustConfigResource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeExtensionTrustConfigResource.swift; sourceTree = "<group>"; };
@@ -227,6 +229,7 @@
 			children = (
 				33CC10F02044A3C60003C045 /* AppDelegate.swift */,
 				A09000000000000000000010 /* OfflineRuntimeXPCClient.swift */,
+				A09500000000000000000001 /* OfflineRuntimeWorkerProtocol.swift for Runner */,
 				A06000000000000000000004 /* RuntimeAcquisitionConfigResource.swift */,
 				A06100000000000000000003 /* RuntimeExtensionTrustConfigResource.swift */,
 				33CC11122044BFA00003C045 /* MainFlutterWindow.swift */,
@@ -501,6 +504,7 @@
 			files = (
 				33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */,
 				A0900000000000000000000F /* OfflineRuntimeXPCClient.swift in Sources */,
+				A09500000000000000000002 /* OfflineRuntimeWorkerProtocol.swift in Runner Sources */,
 				33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */,
 				A06100000000000000000001 /* RuntimeExtensionTrustConfigResource.swift in Sources */,
 				A06000000000000000000003 /* RuntimeAcquisitionConfigResource.swift in Sources */,
