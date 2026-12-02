@@ -704,10 +704,11 @@ class AgentContainer:
         handlers=None,
         workspace_operation_store: WorkspaceOperationStore | None = None,
     ) -> TrustedProviderToolConsumer:
-        """Compose the trusted CU-D consumer for the reviewed pending-Operation Tool.
+        """Compose the trusted CU-D/CU-F consumer and Workspace execution handlers.
 
-        The immutable Registry contains Backend-authored schemas. CU-F proposal
-        handlers receive a separate Workspace Operation store and no Action execution authority.
+        The immutable Registry contains Backend-authored schemas. CU-F handlers
+        receive a separate Workspace Operation store plus canonical ActionExecutor
+        and ProcessManager dependencies; Provider arguments never receive execution authority.
         """
         if handlers:
             raise ValueError("Provider Tool handlers must be composed from trusted Backend dependencies")
