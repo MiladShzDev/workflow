@@ -429,6 +429,7 @@ class RunnerTests: XCTestCase {
   func testOfflineRuntimeWorkerRequestAcceptsBoundedInstallCommand() throws {
     let payload: [String: Any] = [
       "schema_version": 1,
+      "bundle_fingerprint": String(repeating: "c", count: 64),
       "request_id": String(repeating: "a", count: 32),
       "command": "install_wheels",
       "stage_id": String(repeating: "b", count: 32),
@@ -448,6 +449,7 @@ class RunnerTests: XCTestCase {
   func testOfflineRuntimeWorkerRequestRejectsUnknownFieldsAndCommands() throws {
     let base: [String: Any] = [
       "schema_version": 1,
+      "bundle_fingerprint": String(repeating: "c", count: 64),
       "request_id": String(repeating: "a", count: 32),
       "command": "probe",
       "stage_id": String(repeating: "b", count: 32),
@@ -470,6 +472,7 @@ class RunnerTests: XCTestCase {
   func testOfflineRuntimeWorkerRequestRejectsUnsafeStageAndWheelPaths() throws {
     let base: [String: Any] = [
       "schema_version": 1,
+      "bundle_fingerprint": String(repeating: "c", count: 64),
       "request_id": String(repeating: "a", count: 32),
       "command": "install_wheels",
       "stage_id": String(repeating: "b", count: 32),
@@ -492,6 +495,7 @@ class RunnerTests: XCTestCase {
   func testOfflineRuntimeWorkerRequestRejectsInvalidBoundsAndInventory() throws {
     let base: [String: Any] = [
       "schema_version": 1,
+      "bundle_fingerprint": String(repeating: "c", count: 64),
       "request_id": String(repeating: "a", count: 32),
       "command": "install_wheels",
       "stage_id": String(repeating: "b", count: 32),
