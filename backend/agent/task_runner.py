@@ -239,30 +239,117 @@ class TaskRunner:
         store = self.computer_use_session_store
         if store is None:
             raise RuntimeError("Computer Use Session Store is not configured")
-        state = self.request_manager.get(request_id)
-        if not isinstance(state, dict) or state.get("request_id") != request_id:
-            raise RuntimeError("Computer Use Request state is unavailable")
-        if state.get("computer_use_enabled") is not True:
-            raise RuntimeError("Request is not admitted for Computer Use")
+        if (
+            type(request_id) is not str
+            or not request_id.strip()
+            or len(request_id) > 256
+            or any(ord(character) < 32 for character in request_id)
+        ):
+            raise RuntimeError("Computer Use Request identity is invalid")
 
-        created_at = datetime.fromisoformat(state["created_at"])
-        request_deadline = datetime.fromisoformat(state["deadline_at"])
-        session_deadline = min(request_deadline, created_at + timedelta(seconds=SESSION_MAX_LIFETIME_SECONDS))
+        state = self.request_manager.get(request_id)
+        if type(state) is not dict:
+            raise RuntimeError("Computer Use Request state is unavailable")
+        try:
+            state_request_id = state.get("request_id")
+            computer_use_enabled = state.get("computer_use_enabled")
+            conversation_id = state.get("conversation_id")
+            provider_id = state.get("computer_use_provider_id")
+            model_id = state.get("computer_use_model_id")
+            provider_fingerprint = state.get("computer_use_provider_fingerprint")
+            created_at_value = state.get("created_at")
+            deadline_at_value = state.get("deadline_at")
+            task_postcondition_manifest = state.get(
+                "computer_use_task_postcondition_manifest"
+            )
+        except Exception:
+            raise RuntimeError("Computer Use Request state is unavailable") from None
+
+        # Type-check every identity before equality, normalization or parsing.
+        if type(state_request_id) is not str or state_request_id != request_id:
+            raise RuntimeError("Computer Use Request state is unavailable")
+        if computer_use_enabled is not True:
+            raise RuntimeError("Request is not admitted for Computer Use")
+        for value, maximum in (
+            (conversation_id, 128),
+            (provider_id, 256),
+            (model_id, 256),
+        ):
+            if (
+                type(value) is not str
+                or not value.strip()
+                or len(value) > maximum
+                or any(ord(character) < 32 for character in value)
+            ):
+                raise RuntimeError("Computer Use Request binding is invalid")
+        if (
+            type(provider_fingerprint) is not str
+            or len(provider_fingerprint) != 64
+            or any(character not in "0123456789abcdef" for character in provider_fingerprint)
+        ):
+            raise RuntimeError("Computer Use Request fingerprint is invalid")
+        if type(created_at_value) is not str or type(deadline_at_value) is not str:
+            raise RuntimeError("Computer Use Request deadline is invalid")
+
+        if task_postcondition_manifest is not None:
+            if (
+                type(task_postcondition_manifest) is not dict
+                or any(type(key) is not str for key in task_postcondition_manifest)
+                or set(task_postcondition_manifest) != {
+                    "schema_version",
+                    "source",
+                    "task_sha256",
+                    "postconditions",
+                    "verification_status",
+                    "manifest_sha256",
+                }
+            ):
+                raise RuntimeError("Computer Use Task postcondition manifest is invalid")
+            if type(task_postcondition_manifest.get("schema_version")) is not int:
+                raise RuntimeError("Computer Use Task postcondition manifest is invalid")
+            for key in ("source", "task_sha256", "verification_status", "manifest_sha256"):
+                if type(task_postcondition_manifest.get(key)) is not str:
+                    raise RuntimeError("Computer Use Task postcondition manifest is invalid")
+            conditions = task_postcondition_manifest.get("postconditions")
+            if type(conditions) is not list:
+                raise RuntimeError("Computer Use Task postcondition manifest is invalid")
+            for item in conditions:
+                if (
+                    type(item) is not dict
+                    or any(type(key) is not str for key in item)
+                    or set(item) != {
+                        "condition", "application_id", "verifier_id", "evidence_source",
+                    }
+                    or any(type(item.get(key)) is not str for key in (
+                        "condition", "application_id", "verifier_id", "evidence_source",
+                    ))
+                ):
+                    raise RuntimeError("Computer Use Task postcondition manifest is invalid")
+
+        try:
+            created_at = parse_utc(created_at_value, "created_at")
+            request_deadline = parse_utc(deadline_at_value, "deadline_at")
+        except (TypeError, ValueError):
+            raise RuntimeError("Computer Use Request deadline is invalid") from None
+        session_deadline = min(
+            request_deadline,
+            created_at + timedelta(seconds=SESSION_MAX_LIFETIME_SECONDS),
+        )
         if session_deadline <= created_at:
             raise RuntimeError("Computer Use Request deadline has already elapsed")
 
         snapshot = create_session_snapshot(
             session_id=new_session_id(),
             request_id=request_id,
-            conversation_id=state["conversation_id"],
-            provider_id=state["computer_use_provider_id"],
-            model_id=state["computer_use_model_id"],
-            provider_fingerprint=state["computer_use_provider_fingerprint"],
+            conversation_id=conversation_id,
+            provider_id=provider_id,
+            model_id=model_id,
+            provider_fingerprint=provider_fingerprint,
             policy_fingerprint=build_policy_fingerprint(),
             created_at=created_at,
             deadline_at=session_deadline,
             workspace_id=None,
-            task_postcondition_manifest=state.get("computer_use_task_postcondition_manifest"),
+            task_postcondition_manifest=task_postcondition_manifest,
         )
         return store.create(
             snapshot,
