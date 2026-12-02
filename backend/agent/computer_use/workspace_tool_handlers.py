@@ -11,17 +11,18 @@ import os
 import stat
 import sys
 import time
-from datetime import datetime, timezone
+from collections.abc import Mapping
+from datetime import datetime, UTC
 from pathlib import Path, PurePosixPath
-from typing import Any, Mapping
+from typing import Any
 
 from agent.actions.executor import ActionExecutor
 from agent.actions.models import ActionExecutionOutcomeUnknown, ActionMutationContext, ActionRequest
 from agent.actions.validator import ActionValidator
 from agent.computer_use.provider_tool_contract import ProviderToolCall
-from agent.process_manager import ProcessManager
-from agent.computer_use.workspace_operation_store import WorkspaceOperationStore
 from agent.computer_use.session_store import ComputerUseSessionStore
+from agent.computer_use.workspace_operation_store import WorkspaceOperationStore
+from agent.process_manager import ProcessManager
 from agent.computer_use.trusted_tool_consumer import TrustedToolHandlerResult
 from agent.core.request_state import RequestStateManager
 from agent.workspace import WorkspaceManager
@@ -127,9 +128,10 @@ class WorkspaceToolHandlers:
         if value != "." and str(candidate) != value:
             raise WorkspaceToolError("workspace_path_not_canonical")
         parts = candidate.parts
-        if any(part in {"", ".", ".."} for part in parts):
-            if value != "." or not allow_root:
-                raise WorkspaceToolError("workspace_path_outside_root")
+        if any(part in {"", ".", ".."} for part in parts) and (
+            value != "." or not allow_root
+        ):
+            raise WorkspaceToolError("workspace_path_outside_root")
         normalized = tuple(part for part in parts if part != ".")
         if not normalized and not allow_root:
             raise WorkspaceToolError("workspace_file_path_required")
@@ -181,13 +183,13 @@ class WorkspaceToolHandlers:
         if type(value) is not str or not value:
             raise WorkspaceToolError("workspace_session_deadline_missing")
         try:
-            deadline = datetime.fromisoformat(value.replace("Z", "+00:00"))
+            deadline = datetime.fromisoformat(value.replace("Z", "+00:00"))  # noqa: FURB162 - retain Python 3.10 UTC-Z compatibility
         except ValueError as exc:
             raise WorkspaceToolError("workspace_session_deadline_invalid") from exc
         if deadline.tzinfo is None or deadline.utcoffset() is None:
             raise WorkspaceToolError("workspace_session_deadline_invalid")
-        normalized_deadline = deadline.astimezone(timezone.utc)
-        if normalized_deadline <= datetime.now(timezone.utc):
+        normalized_deadline = deadline.astimezone(UTC)
+        if normalized_deadline <= datetime.now(UTC):
             raise WorkspaceToolError("workspace_session_deadline_elapsed")
         return normalized_deadline.timestamp()
 
@@ -672,7 +674,7 @@ class WorkspaceToolHandlers:
             lease_expiry = datetime.fromisoformat(claim["execution_lease_expires_at"])
             if lease_expiry.tzinfo is None or lease_expiry.utcoffset() is None:
                 raise ValueError("naive lease expiry")
-            lease_expiry = lease_expiry.astimezone(timezone.utc)
+            lease_expiry = lease_expiry.astimezone(UTC)
         except (KeyError, TypeError, ValueError):
             self._workspace_operations.mark_execution_outcome_unknown(
                 operation_id,
@@ -800,7 +802,7 @@ class WorkspaceToolHandlers:
                 operation_id=operation_id,
                 status="failed",
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - execution may have partial effects; persist UNKNOWN
             try:
                 if process_invoked:
                     self._workspace_operations.mark_execution_outcome_unknown(
@@ -824,7 +826,7 @@ class WorkspaceToolHandlers:
                     execution_lease_id=lease_id,
                     result_code="workspace_tests_failed_before_start",
                 )
-            except Exception:
+            except Exception:  # noqa: BLE001 - preserve executing lease for startup UNKNOWN recovery
                 # The durable record may remain executing until startup recovery;
                 # report UNKNOWN rather than contradicting that ledger state.
                 return TrustedToolHandlerResult(
@@ -999,7 +1001,7 @@ class WorkspaceToolHandlers:
                 self._workspace_operations.mark_execution_outcome_unknown(
                     operation_id, expected_digest=digest, execution_lease_id=lease_id,
                 )
-            except Exception:
+            except Exception:  # noqa: BLE001, S110 - startup reconciles the durable execution lease
                 # Expired/unavailable terminal persistence is reconciled by startup.
                 pass
             return TrustedToolHandlerResult(
@@ -1022,7 +1024,7 @@ class WorkspaceToolHandlers:
                         execution_lease_id=lease_id,
                         result_code="workspace_action_failed_before_effect",
                     )
-            except Exception:
+            except Exception:  # noqa: BLE001, S110 - startup reconciles the durable execution lease
                 # A failed terminal write is intentionally left executing; startup
                 # lease recovery will fence it as UNKNOWN and will never replay it.
                 pass
