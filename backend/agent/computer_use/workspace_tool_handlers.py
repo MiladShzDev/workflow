@@ -176,7 +176,7 @@ class WorkspaceToolHandlers:
         return binding, revision, workspace_id
 
     @staticmethod
-    def _assert_deadline(session: Mapping[str, Any]) -> None:
+    def _assert_deadline(session: Mapping[str, Any]) -> float:
         value = session.get("deadline_at")
         if type(value) is not str or not value:
             raise WorkspaceToolError("workspace_session_deadline_missing")
@@ -186,8 +186,10 @@ class WorkspaceToolHandlers:
             raise WorkspaceToolError("workspace_session_deadline_invalid") from exc
         if deadline.tzinfo is None or deadline.utcoffset() is None:
             raise WorkspaceToolError("workspace_session_deadline_invalid")
-        if deadline.astimezone(timezone.utc) <= datetime.now(timezone.utc):
+        normalized_deadline = deadline.astimezone(timezone.utc)
+        if normalized_deadline <= datetime.now(timezone.utc):
             raise WorkspaceToolError("workspace_session_deadline_elapsed")
+        return normalized_deadline.timestamp()
 
     def _request_fence(self, binding: dict[str, str]) -> None:
         try:
@@ -872,7 +874,7 @@ class WorkspaceToolHandlers:
             raise WorkspaceToolError("workspace_action_identity_invalid")
 
         binding, revision, workspace_id = self._session_binding(call, session)
-        self._assert_deadline(session)
+        session_deadline_epoch = self._assert_deadline(session)
         self._request_fence(binding)
         if self._workspace.get_workspace_identity() != workspace_id:
             raise WorkspaceToolError("workspace_identity_mismatch")
@@ -959,7 +961,7 @@ class WorkspaceToolHandlers:
         mutation_context = ActionMutationContext(
             process_manager=self._process_manager,
             request_id=binding["request_id"],
-            deadline_epoch=lease_expiry.timestamp(),
+            deadline_epoch=min(lease_expiry.timestamp(), session_deadline_epoch),
         )
         for request in requests:
             if request.name in ActionExecutor._REQUEST_MUTATION_ACTIONS:
