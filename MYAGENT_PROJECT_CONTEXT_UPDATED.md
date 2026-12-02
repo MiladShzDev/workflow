@@ -1,3 +1,13 @@
+## 2026-12-02 — Batch 3 App Group stage ownership/cleanup source (LINUX HARNESS PASS; INSTALL EXECUTION DISABLED)
+
+Added bounded XPC prepareStage/discardStage operations and a descriptor-relative stage store. Stage requests bind request ID, stage ID and 64-hex bundle fingerprint; stage creation writes the exact bounded request as a private owner marker. App Group paths are opened with O_NOFOLLOW, stage directories are private, active stages are capped at eight, and recursive discard is bounded and never follows symlinks. The XPC Runner client validates stage prepare/discard responses. Seven source-equivalent XCTest cases passed in the Linux Swift harness. macOS Xcode/XCTest, App Group provisioning and live XPC remain pending. Wheel transfer, CPython execution, Backend adapter and Registry activation remain blocked.
+
+Implementation: desktop/macos/OfflineRuntimeService/OfflineRuntimeStageStore.swift, desktop/macos/OfflineRuntimeService/OfflineRuntimeService.swift, desktop/macos/Runner/OfflineRuntimeXPCClient.swift, desktop/macos/OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift.
+Regression: desktop/macos/RunnerTests/RunnerTests.swift.
+Validation: docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-02 — Batch 3 Worker probe hardening source (LINUX SOURCE CHECKS PASS; EXECUTION DISABLED)
 
 Hardened the fixed Worker path check against symlinked Contents/Executables directories and capped probe stdout at 513 bytes. Added capability regression coverage for worker_ready=true while execution_enabled=false. RunnerTests contains 41 uniquely named test methods. Linux parser/type-check and direct protocol/signing/probe harnesses passed on source-equivalent copies; macOS Security.framework, Xcode, XCTest, live XPC, effective sandbox enforcement and network/filesystem confinement remain pending. Package execution and Registry activation remain disabled.
