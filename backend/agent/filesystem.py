@@ -356,8 +356,9 @@ class FileSystemManager:
                 offset += written
             ProcessManager.assert_current_mutation_allowed()
             os.fsync(descriptor)
-            os.close(descriptor)
+            completed_descriptor = descriptor
             descriptor = -1
+            os.close(completed_descriptor)
 
             # Atomic no-replace publication: link fails if any writer created
             # the target after our initial observation.
