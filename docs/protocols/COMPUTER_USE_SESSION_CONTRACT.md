@@ -1,3 +1,11 @@
+### CU-E clarification — validate complete terminal Operation evidence before Session reconciliation (2026-12-01)
+
+Before terminal Operation reconciliation may return a terminal Session, append or replay a Session event, release an active Operation fence, or transition Session lifecycle state, it MUST validate the canonical digest-bound terminal feedback projection against the bound Session. This validation MUST cover the terminal success/failure attestation, its verification digest, declared success conditions, and every Action Ledger outcome/evidence reference. A non-empty status label or a present-but-empty attestation dictionary is not independent proof. Invalid or corrupted evidence MUST fail closed with SessionConflict and MUST NOT mutate the Session.
+
+Regression source: backend/tests/test_computer_use_task_session_lifecycle.py. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ### CU-E clarification — terminal Operation replay outcome binding (2026-12-01)
 
 When Session reconciliation resumes after the active Operation scope has already been released, the complete durable Session event ledger MUST prove both the exact Operation ID and the exact terminal outcome. For each OperationVerified or Reconciled event inspected, payload.operation_id and payload.operation_status MUST be exact built-in strings, and the status MUST be succeeded or failed. A matching Operation ID whose recorded outcome differs from the durable terminal Operation snapshot MUST raise a reconciliation conflict; it MUST NOT release or terminalize the Session based on mismatched proof. The caller MUST pass the verified Operation status into the ledger proof check.
