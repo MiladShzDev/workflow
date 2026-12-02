@@ -144,8 +144,53 @@ if __name__ == "__main__":
 
 
 class WorkspaceProposalToolSchemaTests(unittest.TestCase):
-    def test_workspace_proposal_and_approved_execution_are_registered_but_tests_are_not(self):
+    @staticmethod
+    def _workspace_test_call(arguments):
+        return ProviderToolCall.from_untrusted({
+            "schema_version": "1.0",
+            "session_id": "a" * 32,
+            "iteration_id": "b" * 32,
+            "provider_interaction_id": "c" * 32,
+            "tool_call_id": "d" * 32,
+            "tool_name": "run_workspace_tests",
+            "arguments": arguments,
+            "idempotency_key": "workspace-test-tool:case",
+        })
+
+    def test_all_five_workspace_tools_are_registered(self):
         registry = build_computer_use_tool_registry()
-        self.assertIn("propose_workspace_changes", registry.names)
-        self.assertIn("execute_workspace_action", registry.names)
-        self.assertNotIn("run_workspace_tests", registry.names)
+        for name in (
+            "inspect_workspace", "read_workspace_file", "propose_workspace_changes",
+            "execute_workspace_action", "run_workspace_tests",
+        ):
+            self.assertIn(name, registry.names)
+
+    def test_workspace_test_tool_accepts_only_target_timeout_and_operation_identity(self):
+        registry = build_computer_use_tool_registry()
+        proposal = self._workspace_test_call({
+            "target": "tests/test_workspace.py",
+            "timeout_seconds": 60,
+        })
+        self.assertIs(registry.validate_call(proposal), proposal)
+        execution = self._workspace_test_call({
+            "target": "tests/test_workspace.py",
+            "timeout_seconds": 60,
+            "operation_id": "e" * 32,
+            "operation_digest": "f" * 64,
+        })
+        self.assertIs(registry.validate_call(execution), execution)
+        for arguments in (
+            {
+                "target": "tests/test_workspace.py",
+                "timeout_seconds": 60,
+                "executable": "sh",
+            },
+            {
+                "target": "tests/test_workspace.py",
+                "timeout_seconds": 60,
+                "operation_id": "e" * 32,
+            },
+        ):
+            invalid = self._workspace_test_call(arguments)
+            with self.subTest(arguments=arguments), self.assertRaises(ProviderToolContractError):
+                registry.validate_call(invalid)
