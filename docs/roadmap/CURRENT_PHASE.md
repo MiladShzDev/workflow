@@ -1,6 +1,6 @@
 # CU-E Scope Lock — ADR-080 (2026-12-02)
 
-**Status: FIXED SCOPE — ONE BATCH ONLY**
+**Status: FIXED SCOPE — ONE BATCH ONLY; CU-E CODE IMPLEMENTATION COMPLETE**
 
 CU-E is one implementation batch/slice within ADR-080. It is not a parent project that may be split into additional CU-E batches. Any labels such as Lifecycle, Admission, Cleanup, Feedback, or Recovery are internal work categories only; they do not create separate batches or milestones.
 
@@ -947,3 +947,21 @@ Closed a startup cleanup omission: `snapshot_requests()` now adds an exact, enab
 
 Source commit: `25eb26babdac6914b2835c7f2027faa3cd911c48`.
 Regression commit: `e5164c8470d681207573a4f331b2c4d5a6edf7ec`.
+
+
+## 2026-12-02 — CU-E code implementation complete
+
+The fixed CU-E code requirements have been implemented and committed on main. The completion review covered all eight normative CU-E items in the canonical Session Contract:
+
+1. Durable, versioned Operation feedback projection and complete digest/identity revalidation.
+2. Request/Session lifecycle, cancellation, active-slot and deadline fences before continuation.
+3. Continuation through the same RequestWorker path with the exact Session-bound Provider/Model destination and current trusted capability preparation.
+4. Bounded canonical feedback JSON containing only the validated projection and opaque Evidence references, with the original Task kept separately.
+5. Atomic Request-fenced Operation-scope release and feedback-digest claim before Worker registration, including duplicate/ambiguous-submission handling.
+6. Normal Provider final-response/Tool-call continuation; any later UI mutation still requires a new Operation and separate approval.
+7. Fail-closed behavior for terminal/cancelled/expired Requests, unresolved Operations, stale Session revisions and identity mismatch.
+8. Request-fenced, revision/CAS-protected ApprovalDecided(rejected) persistence and its distinct bounded feedback/retry path.
+
+The fixed-scope lifecycle and recovery amendments were also reviewed against their committed implementations, including Request/Session admission, startup Request and Session recovery, terminal reconciliation and cleanup retry isolation.
+
+**Status:** Code implementation complete. Tests, regression execution, Ruff, formatting, static checks and runtime validation were NOT RUN. No PASS or correctness claim is made. This is the final completion declaration for the single CU-E batch; CU-E is not to be reopened or split absent a separately authorized project-owner scope decision.
