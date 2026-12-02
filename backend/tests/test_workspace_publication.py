@@ -63,6 +63,22 @@ class WorkspacePublicationTests(unittest.TestCase):
             self.assertTrue(observed_sizes)
             self.assertLessEqual(max(observed_sizes), filesystem.WRITE_CHUNK_BYTES)
 
+    def test_deadline_expiry_between_write_chunks_cleans_temporary_file(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            filesystem = self._filesystem(root)
+            content = "x" * (filesystem.WRITE_CHUNK_BYTES * 2)
+
+            with patch(
+                "agent.filesystem.ProcessManager.assert_current_mutation_allowed",
+                side_effect=[None, None, TimeoutError("deadline elapsed")],
+            ):
+                with self.assertRaisesRegex(TimeoutError, "deadline elapsed"):
+                    filesystem.publish_text("result.txt", content)
+
+            self.assertFalse((root / "result.txt").exists())
+            self.assertEqual(list(root.glob(".myagent-publish-*.tmp")), [])
+
     def test_existing_target_without_expected_prior_state_is_not_overwritten(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
