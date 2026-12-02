@@ -112,10 +112,18 @@ private enum OfflineRuntimeClientSource {
   }
 
   private static func readRequest() throws -> Data {
-    let data = try FileHandle.standardInput.read(upToCount: maximumRequestBytes + 1) ?? Data()
-    guard !data.isEmpty, data.count <= maximumRequestBytes else {
-      throw OfflineRuntimeClientError.invalidRequest
+    var data = Data()
+    while true {
+      let remaining = maximumRequestBytes + 1 - data.count
+      guard remaining > 0 else { throw OfflineRuntimeClientError.invalidRequest }
+      let chunk = try FileHandle.standardInput.read(upToCount: min(4096, remaining)) ?? Data()
+      if chunk.isEmpty { break }
+      data.append(chunk)
+      guard data.count <= maximumRequestBytes else {
+        throw OfflineRuntimeClientError.invalidRequest
+      }
     }
+    guard !data.isEmpty else { throw OfflineRuntimeClientError.invalidRequest }
     return data
   }
 
@@ -157,7 +165,12 @@ private enum OfflineRuntimeClientSource {
     let transferFD = transferDirectoryName.withCString {
       openat(containerFD, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
     }
-    guard transferFD >= 0, validatePrivateDirectory(transferFD) else {
+    guard transferFD >= 0 else {
+      _ = close(containerFD)
+      throw OfflineRuntimeClientError.sourceStageUnavailable
+    }
+    guard validatePrivateDirectory(transferFD) else {
+      _ = close(transferFD)
       _ = close(containerFD)
       throw OfflineRuntimeClientError.sourceStageUnavailable
     }
@@ -165,7 +178,13 @@ private enum OfflineRuntimeClientSource {
     let stageFD = stageID.withCString {
       openat(transferFD, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
     }
-    guard stageFD >= 0, validatePrivateDirectory(stageFD) else {
+    guard stageFD >= 0 else {
+      _ = close(transferFD)
+      _ = close(containerFD)
+      throw OfflineRuntimeClientError.sourceStageUnavailable
+    }
+    guard validatePrivateDirectory(stageFD) else {
+      _ = close(stageFD)
       _ = close(transferFD)
       _ = close(containerFD)
       throw OfflineRuntimeClientError.sourceStageUnavailable
