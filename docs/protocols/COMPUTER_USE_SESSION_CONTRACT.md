@@ -1616,3 +1616,17 @@ A known successful batch is recorded as succeeded. Once an Action may have start
 
 This source slice does not implement run_workspace_tests, does not grant arbitrary process or shell execution, and does not complete the Desktop approval UI. run_workspace_tests remains absent from the Registry. Tests and validation were NOT RUN by explicit instruction; no PASS is claimed.
 
+## 15.4 CU-F — Approved Workspace Action dispatch (SOURCE IMPLEMENTED; VALIDATION NOT RUN)
+
+execute_workspace_action is registered with a closed identity-only input (operation_id, operation_digest). The trusted Local Agent reloads the exact approved immutable Workspace Operation, verifies Request/Session/Conversation/Provider/Model/Workspace and policy bindings, validates the complete canonical Action set, claims it under the Request cancellation fence, then dispatches only through the existing ActionExecutor outside that lock. Worker Lease expiry, Session freshness and Workspace identity are rechecked. Ambiguous Action outcomes are returned as unknown, non-retryable and requiring reconciliation; no replay is permitted.
+
+## 15.5 CU-F — Separately approved Workspace test execution (SOURCE IN PROGRESS; VALIDATION NOT RUN)
+
+run_workspace_tests uses a two-phase call contract. The first call accepts only a canonical relative Python test-file target and a timeout (1–300 seconds); it hashes the exact bounded regular file and creates a separate immutable Workspace Operation with operation_kind=workspace_tests, fixed python_pytest profile, target digest, Request/Session/Conversation/Provider/Model/Workspace/policy binding and deadline. It performs no process execution and returns approval_required=true. After explicit approval through the independent Workspace Operation decision boundary, the Provider must resubmit the same target/timeout with the exact Operation ID and digest.
+
+The execution phase accepts no executable or arbitrary command arguments. The Backend resolves its own sys.executable and supplies a fixed -B -m pytest -q -p no:cacheprovider --disable-warnings --maxfail=1 <target> argument list, shell=False through the existing ProcessManager, with Workspace root as cwd, Request-scoped cancellation and the exact Worker Lease deadline. The target must remain a no-follow regular Python test file and its SHA-256 must still match the approved digest immediately before process admission. Stdout/stderr are each bounded to 4 KiB in the Tool Result.
+
+A process that exits with a known non-zero result is recorded as failed. Timeout, cancellation, a lost process result or any exception after process admission is recorded/returned as outcome_unknown where the live Lease permits; startup Lease recovery is the fallback and never replays the process. The Worker Lease is capped by the original Operation expiry, not renewed from the later claim time.
+
+This does not create a sandbox for arbitrary test code: explicit user approval authorizes execution of the selected test file under the existing local ProcessManager policy. Desktop presentation of Workspace Operation approval remains a separate integration gap. No tests, lint, compile or runtime validation were run; no PASS is claimed.
+
