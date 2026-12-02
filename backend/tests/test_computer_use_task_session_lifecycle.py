@@ -328,6 +328,39 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
                 "succeeded",
             )
 
+    def test_terminal_operation_reconciliation_rejects_forged_terminal_attestations(self):
+        for status, verification_field in (
+            ("succeeded", "terminal_verification"),
+            ("failed", "terminal_failure_verification"),
+        ):
+            with self.subTest(status=status):
+                operation = {
+                    "operation_id": "2" * 32,
+                    "operation_digest": "d" * 64,
+                    "request_id": self.request_id,
+                    "conversation_id": "c" * 32,
+                    "provider_id": "provider-local",
+                    "model_id": "model-local",
+                    "status": status,
+                    "envelope": {
+                        "intent": {"success_conditions": ["application_running"]},
+                    },
+                    "action_ledger": [{
+                        "action_id": "3" * 32,
+                        "status": "succeeded",
+                        "outcome_verified": True,
+                        "evidence_id": "4" * 32,
+                    }],
+                    verification_field: {},
+                }
+                with self.assertRaises(SessionConflict):
+                    reconcile_terminal_operation_session(
+                        self.store, self._request_state("running"), operation,
+                    )
+                unchanged = self.store.get(self.session["session_id"])
+                self.assertEqual(unchanged["revision"], self.session["revision"])
+                self.assertEqual(unchanged["status"], SessionStatus.CREATED.value)
+
     def test_completed_request_without_completion_evidence_fails_session_closed(self):
         result = reconcile_terminal_request_session(
             self.store, self._request_state("completed"),
