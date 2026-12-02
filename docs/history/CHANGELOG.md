@@ -1,3 +1,9 @@
+## 2026-12-02 — ADR-130 dedicated CPython runtime prerequisite
+
+- Identified that the packaged Backend is a PyInstaller onedir frozen executable and its `sys.executable` is a bootloader, not a Python CLI.
+- Added a prerequisite to bundle a digest-pinned, relocatable CPython 3.14 arm64 runtime before implementing the no-network XPC service and Worker.
+- Kept the Seatbelt runner fail-closed; no Homebrew access, broad filesystem read or unsandboxed fallback was introduced.
+- Documentation/architecture only. No source code or local validation was changed/performed. Diffusers installation remains BLOCKED.
 ## 2026-12-02 — ADR-129 macOS offline installer isolation redesign
 
 - Recorded a native App Sandbox XPC isolation service with a no-network entitlement boundary, dedicated offline staging App Group and signed inherited worker as the next supported macOS execution design.
