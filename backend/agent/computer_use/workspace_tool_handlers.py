@@ -1,8 +1,7 @@
-"""Trusted, read-only CU-F Workspace Tools for ADR-080.
+"""Trusted CU-F Workspace observation and proposal handlers.
 
-This module exposes only bounded inspection and UTF-8 file reading. It never
-constructs Actions, mutates Workspace state, launches processes, or interprets
-Provider output as execution authority.
+Workspace proposals are persisted for independent approval; this module never
+executes Provider-authored Actions or processes.
 """
 from __future__ import annotations
 
@@ -15,6 +14,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Mapping
 
 from agent.computer_use.provider_tool_contract import ProviderToolCall
+from agent.computer_use.workspace_operation_store import WorkspaceOperationStore
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.computer_use.trusted_tool_consumer import TrustedToolHandlerResult
 from agent.core.request_state import RequestStateManager
@@ -49,6 +49,7 @@ class WorkspaceToolHandlers:
         workspace_manager: WorkspaceManager,
         request_state_manager: RequestStateManager,
         session_store: ComputerUseSessionStore,
+        workspace_operation_store: WorkspaceOperationStore,
     ) -> None:
         if not isinstance(workspace_manager, WorkspaceManager):
             raise TypeError("workspace_manager must be a WorkspaceManager")
@@ -56,15 +57,19 @@ class WorkspaceToolHandlers:
             raise TypeError("request_state_manager must be a RequestStateManager")
         if not isinstance(session_store, ComputerUseSessionStore):
             raise TypeError("session_store must be a ComputerUseSessionStore")
+        if not isinstance(workspace_operation_store, WorkspaceOperationStore):
+            raise TypeError("workspace_operation_store must be a WorkspaceOperationStore")
         self._workspace = workspace_manager
         self._requests = request_state_manager
         self._sessions = session_store
+        self._workspace_operations = workspace_operation_store
 
     @property
     def handlers(self) -> dict[str, Any]:
         return {
             "inspect_workspace": self.inspect_workspace,
             "read_workspace_file": self.read_workspace_file,
+            "propose_workspace_changes": self.propose_workspace_changes,
         }
 
     @classmethod
@@ -358,3 +363,51 @@ class WorkspaceToolHandlers:
             os.close(root_fd)
         self._assert_fresh(call, binding, revision, workspace_id)
         return TrustedToolHandlerResult(result=payload)
+
+
+    def propose_workspace_changes(
+        self, call: ProviderToolCall, session: Mapping[str, Any],
+    ) -> TrustedToolHandlerResult:
+        """Create an immutable pending proposal; no filesystem side effect occurs."""
+        if not isinstance(call, ProviderToolCall) or call.tool_name != "propose_workspace_changes":
+            raise TypeError("propose_workspace_changes requires its validated Tool Call")
+        binding, revision, workspace_id = self._session_binding(call, session)
+        self._assert_deadline(session)
+        self._request_fence(binding)
+        if self._workspace.get_workspace_identity() != workspace_id:
+            raise WorkspaceToolError("workspace_identity_mismatch")
+        policy_fingerprint = hashlib.sha256(
+            b"myagent-adr080-workspace-action-policy-v1"
+        ).hexdigest()
+        envelope, digest = WorkspaceOperationStore.build_envelope(
+            proposal=call.to_dict()["arguments"],
+            request_id=binding["request_id"],
+            session_id=call.session_id,
+            conversation_id=binding["conversation_id"],
+            provider_id=binding["provider_id"],
+            model_id=binding["model_id"],
+            workspace_id=workspace_id,
+            policy_fingerprint=policy_fingerprint,
+        )
+        idempotency_key = "workspace-tool:" + hashlib.sha256(
+            json.dumps(
+                [call.session_id, call.iteration_id, call.provider_interaction_id, call.tool_call_id],
+                separators=(",", ":"), ensure_ascii=False,
+            ).encode("utf-8")
+        ).hexdigest()
+        record = self._workspace_operations.create(
+            envelope=envelope, digest=digest, idempotency_key=idempotency_key,
+        )
+        try:
+            self._assert_fresh(call, binding, revision, workspace_id)
+        except WorkspaceToolError:
+            self._workspace_operations.cancel_unconsumed_for_request(binding["request_id"])
+            raise
+        return TrustedToolHandlerResult(
+            result={
+                "workspace_operation": record,
+                "approval_required": True,
+                "computer_use_approval_is_not_sufficient": True,
+            },
+            operation_id=record["operation_id"],
+        )
