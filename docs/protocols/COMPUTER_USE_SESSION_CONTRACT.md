@@ -1605,3 +1605,14 @@ The trusted `propose_workspace_changes` Tool schema MUST define `actions[].param
 Before an immutable Workspace Operation is created, the trusted Store MUST enforce exact Action-specific contracts: `create_file` requires only `path, content`; `write_file` requires `path, content` and optionally `expected_prior_sha256`; `delete_file` requires only `path`; `move_file` requires only `source, destination`; `create_directory` requires only `path`. Content is a bounded built-in string and an optional prior digest is lowercase SHA-256. Invalid/missing/extra fields fail closed before digest creation. Workspace execution remains disabled.
 
 Regression: `backend/tests/test_computer_use_workspace_operation_store.py`. Local validation remains developer-run.
+
+### CU-F — Approved Workspace Action dispatch through the canonical Action boundary (2026-12-02)
+
+The Backend-owned Tool Registry now exposes execute_workspace_action with exactly two arguments: operation_id and operation_digest. It does not accept Action names, parameters, paths or command strings from the Provider. The trusted Local Agent reloads the immutable Workspace Operation and requires its approved state, digest, Request/Session/Conversation/Provider/Model/Workspace bindings and current policy fingerprint to match the active Session.
+
+Before consuming the approval, the Local Agent validates the complete stored Action set with the existing ActionValidator. It then claims the Operation under the Request cancellation lock; the claim callback performs only local durable ledger persistence. Actual Action dispatch occurs outside that lock and only through the existing ActionExecutor, which preserves the ActionProtocol → ActionValidator → ActionExecutor → Workspace boundary. The Worker Lease bounds execution to the approved deadline. Request/Session freshness and Workspace identity are rechecked around each Action.
+
+A known successful batch is recorded as succeeded. Once an Action may have started, any failure, cancellation, deadline expiry or ambiguous result is recorded as outcome_unknown where the live Lease permits; startup Lease recovery remains the fallback if terminal persistence is unavailable. Such Operations are never replayed. The Tool returns only bounded Operation status metadata.
+
+This source slice does not implement run_workspace_tests, does not grant arbitrary process or shell execution, and does not complete the Desktop approval UI. run_workspace_tests remains absent from the Registry. Tests and validation were NOT RUN by explicit instruction; no PASS is claimed.
+
