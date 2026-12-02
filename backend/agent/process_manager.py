@@ -101,12 +101,13 @@ class ProcessManager:
         deadline_epoch: float,
         mutation: Callable[[], object],
     ) -> object:
-        """Serialize one bounded filesystem mutation with Request cancellation.
+        """Serialize one bounded Workspace Action with Request cancellation.
 
-        The callback runs under the same lock used to latch cancellation and
-        must perform exactly one bounded mutation boundary. It must not call
-        back into ProcessManager. A cancellation that acquires the lock first,
-        or an elapsed deadline, prevents the callback from starting.
+        The callback runs under the same lock used to latch cancellation. Its
+        filesystem layer must call assert_current_mutation_allowed() before
+        each mutation syscall. It must not call back into ProcessManager except
+        for that lock-free deadline checkpoint. A prior cancellation or elapsed
+        deadline prevents callback entry.
         """
         if (
             type(request_id) is not str
