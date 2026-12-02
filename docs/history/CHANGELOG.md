@@ -4,7 +4,7 @@
 - Rejected Session creation when the Request is no longer in its exact initial `created` admission state; terminal Requests are preserved.
 - Added threaded race and already-cancelled admission regression sources.
 - Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
-- Commits: `e6f0bc0`, `620143e`, `14701fd`, `b9ff975` plus import-order follow-up.
+- Commits: `e6f0bc0`, `620143e`, `14701fd`, `b9ff975`.
 
 ---
 
