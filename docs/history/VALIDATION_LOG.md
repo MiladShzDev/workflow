@@ -2208,3 +2208,11 @@ flutter test test/services/webview_bridge_service_test.dart
 **Commits:** source fix `a6f822995509fc2c6dfa183e45d20e753effe117`; this validation record is committed separately.
 
 **Status:** Focused Conversation/Project context ownership routing validation PASS. Wider backend/E2E acceptance is not claimed.
+
+
+## 2026-12-02 — Batch 3 CPython packaging source slice (NOT LOCALLY VALIDATED)
+
+- Scope: `backend/scripts/package_macos_backend.sh` adds pinned CPython 3.14.10 ARM64 install-only asset acquisition, size/SHA-256 verification, tar member/symlink validation, private staging extraction, provenance and app Resources staging.
+- Source commit: `b5874714e1b3dfc4618864ff1ca23d48954b6fa4`.
+- Local command/evidence: none supplied or executed for this revision. Shell syntax, archive extraction, Xcode packaging, code signing and runtime smoke are NOT RUN.
+- Result: source change committed; validation status NOT RUN. Batch 3 remains PARTIAL/BLOCKED. No installation, Registry activation or MPS inference is claimed.
