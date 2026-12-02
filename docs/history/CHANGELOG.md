@@ -1,3 +1,10 @@
+## 2026-12-02 — ADR-080 CU-E feedback event domain validation
+
+- Tightened the shared live/startup durable feedback selector to accept only `succeeded`/`failed` Operation outcomes and `approved`/`rejected` Approval decisions.
+- Added regression coverage proving malformed older event candidates cannot be hidden by a valid later feedback event in either live resume or startup recovery.
+- Source: `c2152060251a341126240c9d14488dfc09e5edb3`; regression: `fa6fff7b3d1ca73700784995f1bfb830980de670`.
+- Tests and static validation NOT RUN; no PASS is claimed.
+
 ## 2026-12-02 — Pin immutable CPython 3.14 macOS ARM64 runtime candidate
 
 - Pinned Python Build Standalone immutable release `20261026` and its GIL-enabled CPython 3.14.10 `aarch64-apple-darwin` install-only asset.
