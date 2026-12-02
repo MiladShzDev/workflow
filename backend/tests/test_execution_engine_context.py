@@ -200,6 +200,7 @@ class ExecutionEngineContextTests(unittest.TestCase):
                     )
 
                 self.assertFalse(result["success"])
+                engine.bridge.execute.assert_awaited_once()
                 self.assertEqual(context.get_context(), before)
 
         asyncio.run(run())
