@@ -1,3 +1,11 @@
+### CU-E clarification — terminal Operation replay outcome binding (2026-12-01)
+
+When Session reconciliation resumes after the active Operation scope has already been released, the complete durable Session event ledger MUST prove both the exact Operation ID and the exact terminal outcome. For each OperationVerified or Reconciled event inspected, payload.operation_id and payload.operation_status MUST be exact built-in strings, and the status MUST be succeeded or failed. A matching Operation ID whose recorded outcome differs from the durable terminal Operation snapshot MUST raise a reconciliation conflict; it MUST NOT release or terminalize the Session based on mismatched proof. The caller MUST pass the verified Operation status into the ledger proof check.
+
+Regression source: backend/tests/test_computer_use_task_session_lifecycle.py. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ### CU-E clarification — exact Operation terminal proof and fail-closed feedback handoff release (2026-12-01)
 
 The Operation terminal-verification entry MUST accept only an exact OperationTerminalVerificationRequest whose Operation ID, expected digest, Request ID and Conversation ID are exact non-empty built-in strings. The durable Operation snapshot MUST be an exact built-in dictionary; its identity, status, provider/model and optional recovery-code fields MUST be type-checked before comparison or lifecycle branching. The live Request and recovery Session snapshots MUST likewise have exact built-in containers and exact string identity/lifecycle fields before comparison. The complete Action Ledger MUST be an exact list of exact dictionaries with exact string statuses and exact boolean outcome-verification flags. Action parameters, postconditions and evidence metadata MUST be type-fenced before digesting or comparing them. The Operation envelope returned after the verification claim MUST be revalidated before constructing the read-only verifier request.
