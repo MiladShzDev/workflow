@@ -1,3 +1,11 @@
+## Batch 3 — Native Worker request protocol source contract (execution disabled)
+
+The shared Worker protocol source defines a versioned, bounded request envelope with exact fields, a closed command enum, opaque request/stage identifiers, a bounded timeout, and a sorted, unique wheel-filename inventory. Wheel entries are basename-only `.whl` names; arbitrary paths, executables, shell commands, unknown fields and unknown commands are rejected. The protocol helper is not yet connected to XPC dispatch or package execution. The service must continue to fail closed until caller/worker identity, signature and effective sandbox checks, stage ownership/transfer, process cancellation/timeout, and target-host confinement tests are implemented and accepted.
+
+Detailed schema and current implementation boundary: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
+
+---
+
 ## 2026-12-02 — Inherited worker executable scaffold (NOT AN EXECUTION CAPABILITY)
 
 The Xcode project builds a separate `OfflineRuntimeWorker` command-line executable as a dependency of `OfflineRuntimeService` and embeds it in the XPC service Executables directory with code-sign-on-copy. Its dedicated entitlement file declares App Sandbox and `com.apple.security.inherit` only.
