@@ -165,5 +165,47 @@ class ExecutionEngineContextTests(unittest.TestCase):
         asyncio.run(run())
 
 
+
+    def test_conversation_scoped_execution_never_reads_or_writes_project_context(self):
+        async def run():
+            with tempfile.TemporaryDirectory() as directory:
+                context = ProjectContext("default", storage_path=directory)
+                context.add_task("existing project task")
+                before = context.get_context().copy()
+                engine = ExecutionEngine(object(), context)
+                engine.bridge.execute = AsyncMock(return_value={
+                    "success": False,
+                    "provider": "chatgpt",
+                    "request_id": "conversation-request",
+                    "reason": "provider unavailable",
+                    "result": "",
+                    "actions": [],
+                })
+
+                from unittest.mock import patch
+
+                with patch.object(
+                    engine,
+                    "_context_for_project",
+                    side_effect=AssertionError(
+                        "Conversation-owned execution must not resolve ProjectContext"
+                    ),
+                ):
+                    result = await engine.execute(
+                        "default",
+                        "text-generation",
+                        "hello",
+                        "conversation-request",
+                        provider_name="chatgpt",
+                        semantic_intent=SimpleNamespace(requires_execution=True),
+                        persist_project_context=False,
+                    )
+
+                self.assertFalse(result["success"])
+                self.assertEqual(context.get_context(), before)
+
+        asyncio.run(run())
+
+
 if __name__ == "__main__":
     unittest.main()
