@@ -20,8 +20,8 @@ private enum OfflineRuntimeClientSource {
 
   static func run(arguments: [String]) async -> Int32 {
     guard arguments.count == 3,
-          arguments[1] == "--transfer-wheelhouse",
-          OfflineRuntimeWorkerProtocol.isIdentifier(arguments[2]) else {
+          OfflineRuntimeWorkerProtocol.isIdentifier(arguments[2]),
+          arguments[1] == "--transfer-wheelhouse" || arguments[1] == "--discard-stage" else {
       return fail("invalid_invocation", code: 64)
     }
 
@@ -31,6 +31,13 @@ private enum OfflineRuntimeClientSource {
             request.command == .installWheels,
             request.stageID == arguments[2] else {
         throw OfflineRuntimeClientError.invalidRequest
+      }
+
+      if arguments[1] == "--discard-stage" {
+        let response = try await OfflineRuntimeXPCClient().discardStage(requestData: requestData)
+        FileHandle.standardOutput.write(response)
+        FileHandle.standardOutput.write(Data([0x0a]))
+        return 0
       }
 
       let source = try openSourceStage(stageID: request.stageID)
