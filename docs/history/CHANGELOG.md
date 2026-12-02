@@ -5725,3 +5725,8 @@ Source commit: `4e27bac85f32f71daa94dd298e9a11a7ed090d0f`. Test commit: `e2ecdb1
 - Targeted Ruff check passed with `All checks passed!` across the four changed Python source/test files.
 - This confirms only the focused regression/lint scope; full backend and Desktop E2E acceptance are not implied.
 - Exact commands and evidence boundary: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-02 — Batch 3 pinned CPython packaging source
+
+Added a macOS packaging-script source slice to stage the exact PBS 20261124 CPython 3.14.10 ARM64 install-only runtime. It pins asset ID/size/SHA-256, verifies download bytes, validates archive path/type/link constraints before extraction, preserves upstream runtime notices, and records provenance. Commit: `b5874714e1b3dfc4618864ff1ca23d48954b6fa4`. Local validation and Xcode packaging are pending; the Batch 3 install gate remains closed.
