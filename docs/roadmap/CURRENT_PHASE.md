@@ -1,3 +1,13 @@
+## 2026-12-02 — ADR-080 CU-F production Workspace mutation dispatch gate (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The production AgentContainer no longer injects ActionExecutor/ActionValidator into WorkspaceToolHandlers. The handler defaults to a closed mutation execution gate and only exposes `execute_workspace_action` when explicitly enabled by an isolated regression harness. Direct handler invocation also checks the gate. This prevents a digest-approved Workspace mutation from becoming a production Tool while synchronous filesystem operations still lack hard deadline enforcement. The fixed-profile `run_workspace_tests` path remains separate and retains ProcessManager deadline enforcement.
+
+Regression source: `backend/tests/test_computer_use_workspace_tool_handlers.py::WorkspaceTestToolContractTests.test_workspace_action_execution_is_closed_without_explicit_runtime_gate` and `WorkspaceActionExecutionCancellationTests`.
+
+No local unittest, Ruff, compileall, static checks or runtime Workspace mutation was executed in this session. No PASS is claimed. CU-F remains in progress; production Workspace mutation dispatch remains unavailable.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-F ActionExecutor Request cancellation binding (SOURCE; VALIDATION NOT RUN)
 
 The approved Workspace ActionExecutor batch now runs with the owning Request ID installed in ProcessManager's request-local context and always restores the prior context. Request cancellation can therefore terminate child process groups dispatched by an Action and the ProcessManager cancellation tombstone prevents a spawn when cancellation wins before process registration. A regression test covers the cancellation-before-spawn race and confirms the already-consumed Operation becomes `outcome_unknown`.
