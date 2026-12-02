@@ -272,7 +272,7 @@ class WorkspaceTestToolExecutionTests(unittest.TestCase):
                 "active_tool_call_id": "d" * 32,
                 "revision": 1,
                 "workspace_id": workspace_id,
-                "deadline_at": (datetime.now(timezone.utc) + timedelta(minutes=5)).isoformat(),
+                "deadline_at": (datetime.now(UTC) + timedelta(minutes=5)).isoformat(),
             }
             sessions.get = lambda _session_id: dict(session)
             requests.run_computer_use_session_transition = (
