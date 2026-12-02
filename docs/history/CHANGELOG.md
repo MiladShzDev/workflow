@@ -5717,3 +5717,11 @@ Source commit: `4e27bac85f32f71daa94dd298e9a11a7ed090d0f`. Test commit: `e2ecdb1
 - Developer-local focused unittest output reports 8 passing RequestWorker/ExecutionEngine context-scope tests.
 - The developer's Ruff rerun identified two remaining findings in `request_worker.py`: import formatting (I001) and one `asyncio.TimeoutError` alias (UP041). Both were corrected in source commit `a6f822995509fc2c6dfa183e45d20e753effe117`.
 - Post-fix Ruff and behavioral revalidation are pending; see `docs/history/VALIDATION_LOG.md`. This is not a full backend or E2E acceptance claim.
+
+
+## 2026-12-02 — Conversation-owned context routing focused validation PASS
+
+- Developer-local focused unittest selection passed: 8 tests across RequestWorker Conversation scoping and ExecutionEngine ProjectContext isolation/deletion/response-only behavior.
+- Targeted Ruff check passed with `All checks passed!` across the four changed Python source/test files.
+- This confirms only the focused regression/lint scope; full backend and Desktop E2E acceptance are not implied.
+- Exact commands and evidence boundary: `docs/history/VALIDATION_LOG.md`.
