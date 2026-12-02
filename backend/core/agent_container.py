@@ -433,9 +433,8 @@ class AgentContainer:
         )
         # The closed Registry includes the pending application Operation,
         # bounded read-only Workspace Tools, proposal-only Workspace changes,
-        # and identity-only dispatch of separately approved Workspace Actions.
-        # Workspace test/process execution remains unavailable pending its
-        # dedicated ProcessManager admission path.
+        # and identity-only dispatch of separately approved Workspace Actions/tests.
+        # Test processes use the fixed ProcessManager profile and exact Worker Lease.
         self.provider_tool_schema_registry = build_computer_use_tool_registry()
         self.provider_tool_adapter_registry = ProviderToolAdapterRegistry()
         self.provider_tool_discovery_adapter_registry = ProviderToolDiscoveryAdapterRegistry(
