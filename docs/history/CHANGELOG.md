@@ -1,3 +1,6 @@
+## 2026-12-02
+- Disabled Xcode base-entitlement injection for OfflineRuntimeWorker Debug and Release. This prevents the automatically injected `get-task-allow=true` value that violated the existing Worker signing-metadata allowlist. App Sandbox, sandbox inheritance, Team signing and execution-disabled policy are unchanged. Commit: `45e67c8f958cf707a45e2a50df9929c36c9bfde4`.
+
 ## 2026-12-02 — macOS XPC embed destination path correction
 
 - Set Runner's `Embed XPC Services` copy phase destination path explicitly to `$(CONTENTS_FOLDER_PATH)/XPCServices`; retained destination subfolder spec 16, signing attributes, target dependency, and XPC product reference.
