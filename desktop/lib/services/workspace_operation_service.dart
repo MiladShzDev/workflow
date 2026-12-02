@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
 import 'local_backend_auth.dart';
@@ -10,6 +11,18 @@ class WorkspaceOperationService {
 
   static const String _base =
       'http://127.0.0.1:8765/api/v1/computer-use/workspace-operations';
+  static final RegExp _opaqueIdPattern = RegExp(r'^[0-9a-f]{32}$');
+  static final RegExp _digestPattern = RegExp(r'^[0-9a-f]{64}$');
+  static const Set<String> _operationStatuses = {
+    'awaiting_user_approval',
+    'approved',
+    'rejected',
+    'executing',
+    'succeeded',
+    'failed',
+    'outcome_unknown',
+    'expired',
+  };
 
   static Future<List<Map<String, dynamic>>> list({
     required String conversationId,
@@ -40,9 +53,15 @@ class WorkspaceOperationService {
           'Workspace Operation list violates its authenticated contract.',
         );
       }
-      return (decoded['operations'] as List)
-          .cast<Map<String, dynamic>>()
-          .toList(growable: false);
+      final operations = (decoded['operations'] as List)
+          .cast<Map<String, dynamic>>();
+      for (final operation in operations) {
+        _validateOperationRecord(
+          operation,
+          expectedConversationId: conversationId,
+        );
+      }
+      return operations.toList(growable: false);
     } finally {
       if (ownsClient) requestClient.close();
     }
@@ -61,7 +80,7 @@ class WorkspaceOperationService {
     _validateId(requestId, 'requestId');
     _validateConversationId(conversationId);
     _validateOpaqueId(approvalId, 'approvalId');
-    if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(operationDigest)) {
+    if (!_digestPattern.hasMatch(operationDigest)) {
       throw ArgumentError.value(operationDigest, 'operationDigest');
     }
     if (decision != 'approved' && decision != 'rejected') {
@@ -97,10 +116,14 @@ class WorkspaceOperationService {
         );
       }
       final operation = decoded['operation'] as Map<String, dynamic>;
+      _validateOperationRecord(
+        operation,
+        expectedConversationId: conversationId,
+      );
       if (operation['operation_id'] != operationId ||
           operation['operation_digest'] != operationDigest ||
           operation['request_id'] != requestId ||
-          operation['conversation_id'] != conversationId ||
+          operation['approval_id'] != approvalId ||
           operation['status'] != decision) {
         throw const FormatException(
           'Workspace Operation decision response binding mismatch.',
@@ -112,14 +135,46 @@ class WorkspaceOperationService {
     }
   }
 
+  static void _validateOperationRecord(
+    Map<String, dynamic> operation, {
+    required String expectedConversationId,
+  }) {
+    final operationId = operation['operation_id'];
+    final requestId = operation['request_id'];
+    final conversationId = operation['conversation_id'];
+    final approvalId = operation['approval_id'];
+    final digest = operation['operation_digest'];
+    final status = operation['status'];
+    final envelope = operation['envelope'];
+    if (operationId is! String ||
+        !_opaqueIdPattern.hasMatch(operationId) ||
+        requestId is! String ||
+        requestId.trim().isEmpty ||
+        requestId.length > 256 ||
+        conversationId != expectedConversationId ||
+        approvalId is! String ||
+        !_opaqueIdPattern.hasMatch(approvalId) ||
+        digest is! String ||
+        !_digestPattern.hasMatch(digest) ||
+        status is! String ||
+        !_operationStatuses.contains(status) ||
+        envelope is! Map<String, dynamic> ||
+        envelope['operation_id'] != operationId ||
+        envelope['conversation_id'] != expectedConversationId) {
+      throw const FormatException(
+        'Workspace Operation record identity or schema is invalid.',
+      );
+    }
+  }
+
   static void _validateConversationId(String value) {
-    if (!RegExp(r'^[0-9a-f]{32}$').hasMatch(value)) {
+    if (!_opaqueIdPattern.hasMatch(value)) {
       throw ArgumentError.value(value, 'conversationId');
     }
   }
 
   static void _validateOpaqueId(String value, String name) {
-    if (!RegExp(r'^[0-9a-f]{32}$').hasMatch(value)) {
+    if (!_opaqueIdPattern.hasMatch(value)) {
       throw ArgumentError.value(value, name);
     }
   }
