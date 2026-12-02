@@ -275,3 +275,12 @@ Desktop now has a dedicated `WorkspaceOperationService` for the authenticated `P
 
 Regression source: `desktop/test/workspace_operation_service_test.dart` and `desktop/test/widgets/workspace_operation_approval_test.dart`. Formatting, Flutter tests, analyzer and Desktop runtime validation were NOT RUN. CU-F remains in progress; no PASS is claimed.
 
+
+
+## 2026-12-02 — CU-F Desktop Workspace Operation response identity validation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+WorkspaceOperationService.list now validates every returned record before exposing it to the conversation UI. The record's Operation ID, Approval ID and digest must have their canonical formats; Request ID and status must be valid; the top-level Conversation ID must equal the requested Conversation; and the immutable envelope must repeat the exact Operation and Conversation identities. The status allowlist includes the persisted terminal cancelled state and rejects unknown future values until the Desktop contract is deliberately updated.
+
+The decision response now passes the same structural/identity validation and must additionally match the exact Operation ID, Request ID, Conversation ID, Approval ID, digest and requested decision. This remains an authenticated approval-ledger transport only; it does not dispatch Workspace Actions or tests.
+
+Regression coverage added for cross-Conversation records, mismatched envelope binding, unknown statuses, accepted cancellation, and mismatched digest/Approval ID in decision responses. Local dart format, Flutter tests and analyzer have NOT RUN in this environment.
