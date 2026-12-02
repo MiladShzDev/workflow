@@ -366,6 +366,7 @@ class ProcessManagerTests(unittest.TestCase):
         manager = ProcessManager()
         entered = threading.Event()
         release = threading.Event()
+        cancellation_started = threading.Event()
         cancellation_finished = threading.Event()
         calls = []
 
@@ -376,6 +377,7 @@ class ProcessManagerTests(unittest.TestCase):
             return "ok"
 
         def cancel_request():
+            cancellation_started.set()
             manager.latch_cancel_request("request-mutation-race")
             cancellation_finished.set()
 
@@ -388,6 +390,7 @@ class ProcessManagerTests(unittest.TestCase):
         self.assertTrue(entered.wait(timeout=5))
         canceller = threading.Thread(target=cancel_request)
         canceller.start()
+        self.assertTrue(cancellation_started.wait(timeout=5))
         self.assertFalse(cancellation_finished.wait(timeout=0.05))
         release.set()
         worker.join(timeout=5)
