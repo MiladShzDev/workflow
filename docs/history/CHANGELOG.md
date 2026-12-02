@@ -12,7 +12,7 @@
 - Added a 1 MiB UTF-8 publication ceiling and limited each file-write syscall to 65,536 bytes, with Request mutation deadline checkpoints between calls and before file/directory fsync.
 - Replaced racy check-then-rename fallback with Linux renameat2(RENAME_NOREPLACE) and macOS renameatx_np(RENAME_EXCL); unsupported environments fail closed.
 - Added regression coverage for payload limits, bounded writes, deadline-expiry cleanup, native exclusive flags and unsupported-platform behavior.
-- Source commit: e5d2b7e38b95e6cf171009281997a0c06b07b069, dc68c609cd165fd8da1b317fbbb9f7e76caa03ed; test commits: 9dc22b49e80882aca0b69058600ad84aedc6f7a5, 2cb2884c2d88e43358f01a4a1af069a7fe672b79, 9da8081a077b6e1317e572bf1bc2f5dd018b047b, d4d326f655ae1ca1ab1bfb6cbe773f478f7a8dd9, c71df4fd68fe39c65e245730d93209e2d8f49bc1.
+- Source commit: e5d2b7e38b95e6cf171009281997a0c06b07b069, dc68c609cd165fd8da1b317fbbb9f7e76caa03ed; test commits: 9dc22b49e80882aca0b69058600ad84aedc6f7a5, 2cb2884c2d88e43358f01a4a1af069a7fe672b79, 9da8081a077b6e1317e572bf1bc2f5dd018b047b, d4d326f655ae1ca1ab1bfb6cbe773f478f7a8dd9, c71df4fd68fe39c65e245730d93209e2d8f49bc1, 802f938b68efe7b17321a2bf9642ad0503e957aa.
 - Local validation remains pending. In-flight syscalls/fsync are not forcibly interrupted; production Workspace mutation remains disabled.
 
 ---
