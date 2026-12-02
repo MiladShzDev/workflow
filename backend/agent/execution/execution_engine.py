@@ -1,10 +1,12 @@
 import asyncio
 import logging
+import threading
 from dataclasses import fields, is_dataclass
 
 from agent.actions.models import ActionExecutionResult, ActionRequest, ActionResult
 from agent.actions.protocol import ActionProtocol
 from agent.context.context_tracker import ContextTracker
+from agent.context.project_context import ProjectContext
 from agent.core.decision_aggregator import DecisionAggregator
 from agent.events.event_manager import event_manager
 from agent.execution.coding_task_decomposer import CodingTaskDecomposer
@@ -56,7 +58,30 @@ class ExecutionEngine:
         self.process_manager = process_manager
         self.context = context
         self.context_tracker = ContextTracker(context)
+        self._project_contexts = {getattr(context, "project_id", "default"): context}
+        self._project_contexts_lock = threading.RLock()
         self.workspace_visibility_verifier = workspace_visibility_verifier
+
+    def _context_for_project(self, project_id: str):
+        """Resolve durable execution history by owning Project, never by Provider."""
+        if not isinstance(self.context, ProjectContext):
+            # Preserve lightweight injected test/integration contexts.
+            return self.context
+        with self._project_contexts_lock:
+            context = self._project_contexts.get(project_id)
+            if context is None:
+                context = ProjectContext(
+                    project_id,
+                    storage_path=str(self.context.store.base_path),
+                )
+                self._project_contexts[project_id] = context
+            return context
+
+    @staticmethod
+    def _is_response_only_intent(semantic_intent) -> bool:
+        if isinstance(semantic_intent, dict):
+            return semantic_intent.get("requires_execution") is False
+        return getattr(semantic_intent, "requires_execution", None) is False
 
     def latch_cancellation(self, request_id: str) -> bool:
         """Synchronously fence new helpers and stop any active request-owned child."""
@@ -81,9 +106,15 @@ class ExecutionEngine:
         return process_cancelled or provider_cancelled
 
     async def execute(self, project_id: str, capability: str, task: str, request_id: str, provider_name: str | None = None, provider_names: list[str] | None = None, semantic_intent=None, computer_use_tool_turn=None) -> dict:
-        context = self.context
-        self.context_tracker.task_started(task)
-        task_index = len(context.get_context()["tasks"]) - 1
+        context = self._context_for_project(project_id)
+        context_tracker = ContextTracker(context)
+        response_only = self._is_response_only_intent(semantic_intent)
+        if response_only:
+            # CHAT/QUESTION history is owned exclusively by ConversationStore.
+            task_index = -1
+        else:
+            context_tracker.task_started(task)
+            task_index = len(context.get_context()["tasks"]) - 1
 
         if computer_use_tool_turn is not None and provider_names is not None:
             return {
@@ -244,13 +275,15 @@ class ExecutionEngine:
                 request_id,
             )
             status = "response_completed" if response_result.get("success") is True else "failed"
-            context.update_task(
-                task_index,
-                "completed" if status == "response_completed" else "failed",
-                "provider response completed" if status == "response_completed" else "provider response failed",
-                response_result,
-                [],
-            )
+            if not response_only:
+                context.update_task(
+                    task_index,
+                    "completed" if status == "response_completed" else "failed",
+                    "provider response completed" if status == "response_completed" else "provider response failed",
+                    response_result,
+                    [],
+                )
+            context_tracker.provider_used(provider, "completed" if response_result.get("success") is True else "failed")
             await event_manager.publish({
                 "type": "response_result_ready",
                 "request_id": request_id,
@@ -265,7 +298,6 @@ class ExecutionEngine:
                 "status": status,
                 "route": route,
                 "response": response_result,
-                "context": context.get_context(),
             }
 
         self._logger.info(
@@ -273,7 +305,7 @@ class ExecutionEngine:
             request_id,
             provider,
         )
-        self.context_tracker.provider_used(provider, "execution_started")
+        context_tracker.provider_used(provider, "execution_started")
         await event_manager.publish({"type": "execution_started", "request_id": request_id, "provider": provider, "task": task})
         bridge_result = await self.bridge.execute(
             provider,
@@ -684,9 +716,11 @@ class ExecutionEngine:
             if result.success:
                 file_path = result.data.get("path")
                 if file_path:
-                    self.context_tracker.file_changed(file_path, request.name)
+                    ContextTracker(context).file_changed(file_path, request.name)
             action_result = {"name": request.name, "success": result.success, "message": result.message, "data": self._json_safe(result.data)}
             action_results.append(action_result)
+            if result.success:
+                ContextTracker(context).decision(f"action executed: {request.name}")
             await event_manager.publish({"type": event_type, "request_id": request_id, "action": request.name, "success": result.success, "message": result.message})
 
         execution_success = all(executed.result.success for executed in action_results_raw)
@@ -762,6 +796,7 @@ class ExecutionEngine:
                     )
             if verification_reason is None and any(not item["success"] for item in content_checks.values()):
                 verification_reason = "At least one file read-back did not exactly match the expected content."
+        ContextTracker(context).provider_used(provider, "completed" if execution_success else "failed")
         execution = {"success": execution_success, "provider": provider, "result": self._json_safe(execution_result.get("result", "")), "actions": action_results, "metadata": self._json_safe(execution_result.get("metadata", {})), "raw": self._json_safe(execution_result.get("raw")), "semantic": self._json_safe(execution_result.get("semantic"))}
         if verification is not None:
             execution["verification"] = verification
