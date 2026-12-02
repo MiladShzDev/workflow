@@ -21,6 +21,8 @@
 /* End PBXAggregateTarget section */
 
 /* Begin PBXBuildFile section */
+		A09100000000000000000003 /* OfflineRuntimeWorker in Embed Worker */ = {isa = PBXBuildFile; fileRef = A09100000000000000000002 /* OfflineRuntimeWorker */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		A09100000000000000000004 /* OfflineRuntimeWorker.swift in Sources */ = {isa = PBXBuildFile; fileRef = A09100000000000000000005 /* OfflineRuntimeWorker.swift */; };
 		331C80D8294CF71000263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C80D7294CF71000263BE5 /* RunnerTests.swift */; };
 		335BBD1B22A9A15E00E9071D /* GeneratedPluginRegistrant.swift in Sources */ = {isa = PBXBuildFile; fileRef = 335BBD1A22A9A15E00E9071D /* GeneratedPluginRegistrant.swift */; };
 		33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC10F02044A3C60003C045 /* AppDelegate.swift */; };
@@ -62,6 +64,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		A09100000000000000000009 /* Embed Offline Runtime Worker */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 6; files = (A09100000000000000000003 /* OfflineRuntimeWorker in Embed Worker */, ); name = "Embed Offline Runtime Worker"; runOnlyForDeploymentPostprocessing = 0; };
 		33CC110E2044A8840003C045 /* Bundle Framework */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -86,6 +89,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A09100000000000000000002 /* OfflineRuntimeWorker */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = OfflineRuntimeWorker; sourceTree = BUILT_PRODUCTS_DIR; };
+		A09100000000000000000005 /* OfflineRuntimeWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineRuntimeWorker.swift; sourceTree = "<group>"; };
+		A09100000000000000000006 /* OfflineRuntimeWorker.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OfflineRuntimeWorker.entitlements; sourceTree = "<group>"; };
 		331C80D5294CF71000263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		331C80D7294CF71000263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		333000ED22D3DE5D00554162 /* Warnings.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Warnings.xcconfig; sourceTree = "<group>"; };
@@ -136,6 +142,7 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		A09100000000000000000007 /* OfflineRuntimeWorker */ = {isa = PBXGroup; children = (A09100000000000000000005 /* OfflineRuntimeWorker.swift */, A09100000000000000000006 /* OfflineRuntimeWorker.entitlements */, ); path = OfflineRuntimeWorker; sourceTree = "<group>"; };
 		331C80D6294CF71000263BE5 /* RunnerTests */ = {
 			isa = PBXGroup;
 			children = (
@@ -160,6 +167,7 @@
 			children = (
 				33FAB671232836740065AC1E /* Runner */,
 				A09000000000000000000011 /* OfflineRuntimeService */,
+				A09100000000000000000007 /* OfflineRuntimeWorker */,
 				33CEB47122A05771004F2AC0 /* Flutter */,
 				331C80D6294CF71000263BE5 /* RunnerTests */,
 				33CC10EE2044A3C60003C045 /* Products */,
@@ -172,6 +180,7 @@
 			children = (
 				33CC10ED2044A3C60003C045 /* desktop.app */,
 				A09000000000000000000002 /* OfflineRuntimeService.xpc */,
+				A09100000000000000000002 /* OfflineRuntimeWorker */,
 				331C80D5294CF71000263BE5 /* RunnerTests.xctest */,
 			);
 			name = Products;
@@ -238,6 +247,7 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		A09100000000000000000001 /* OfflineRuntimeWorker */ = {isa = PBXNativeTarget; buildConfigurationList = A0910000000000000000000C /* Build configuration list for PBXNativeTarget "OfflineRuntimeWorker" */; buildPhases = (A0910000000000000000000A /* OfflineRuntimeWorker Sources */, ); buildRules = (); dependencies = (); name = OfflineRuntimeWorker; productName = OfflineRuntimeWorker; productReference = A09100000000000000000002 /* OfflineRuntimeWorker */; productType = "com.apple.product-type.tool"; };
 		331C80D4294CF70F00263BE5 /* RunnerTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 331C80DE294CF71000263BE5 /* Build configuration list for PBXNativeTarget "RunnerTests" */;
@@ -290,9 +300,11 @@
 				A09000000000000000000007 /* OfflineRuntimeService Sources */,
 				A09000000000000000000008 /* OfflineRuntimeService Frameworks */,
 				A09000000000000000000012 /* OfflineRuntimeService Resources */,
+				A09100000000000000000009 /* Embed Offline Runtime Worker */,
+				A09100000000000000000009 /* Embed Offline Runtime Worker */,
 			);
 			buildRules = ();
-			dependencies = ();
+			dependencies = (A0910000000000000000000B /* PBXTargetDependency */, );
 			name = OfflineRuntimeService;
 			productName = OfflineRuntimeService;
 			productReference = A09000000000000000000002 /* OfflineRuntimeService.xpc */;
@@ -350,6 +362,7 @@
 				331C80D4294CF70F00263BE5 /* RunnerTests */,
 				33CC111A2044C6BA0003C045 /* Flutter Assemble */,
 				A09000000000000000000001 /* OfflineRuntimeService */,
+				A09100000000000000000001 /* OfflineRuntimeWorker */,
 			);
 		};
 /* End PBXProject section */
@@ -458,6 +471,7 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		A0910000000000000000000A /* OfflineRuntimeWorker Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A09100000000000000000004 /* OfflineRuntimeWorker.swift in Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
 		331C80D1294CF70F00263BE5 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -483,6 +497,8 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		A09100000000000000000008 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = 33CC10E52044A3C60003C045; proxyType = 1; remoteGlobalIDString = A09100000000000000000001; remoteInfo = OfflineRuntimeWorker; };
+		A0910000000000000000000B /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A09100000000000000000001 /* OfflineRuntimeWorker */; targetProxy = A09100000000000000000008 /* PBXContainerItemProxy */; };
 		331C80DA294CF71000263BE5 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 33CC10EC2044A3C60003C045 /* Runner */;
@@ -509,6 +525,8 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		A0910000000000000000000D /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = OfflineRuntimeWorker/OfflineRuntimeWorker.entitlements; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = dev.miladshz.myagent.OfflineRuntimeWorker; PRODUCT_NAME = OfflineRuntimeWorker; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; MACOSX_DEPLOYMENT_TARGET = 15.0; }; name = Debug; };
+		A0910000000000000000000E /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = OfflineRuntimeWorker/OfflineRuntimeWorker.entitlements; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = dev.miladshz.myagent.OfflineRuntimeWorker; PRODUCT_NAME = OfflineRuntimeWorker; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; MACOSX_DEPLOYMENT_TARGET = 15.0; }; name = Release; };
 		331C80DB294CF71000263BE5 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -801,6 +819,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		A0910000000000000000000C /* Build configuration list for PBXNativeTarget "OfflineRuntimeWorker" */ = {isa = XCConfigurationList; buildConfigurations = (A0910000000000000000000D /* Debug */, A0910000000000000000000E /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		331C80DE294CF71000263BE5 /* Build configuration list for PBXNativeTarget "RunnerTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
