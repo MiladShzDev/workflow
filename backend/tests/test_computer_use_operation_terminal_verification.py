@@ -883,6 +883,99 @@ class OperationTerminalVerificationTests(unittest.TestCase):
             self.operation.operation_id,
         )
 
+    def _terminal_operation_for_handoff_release(self):
+        result = self._use_case().verify_and_finalize(self._request())
+        self.assertEqual(result.status, OperationTerminalVerificationStatus.SUCCEEDED)
+        operation = self.approval_store.get_operation(self.operation.operation_id)
+        self.request_state["computer_use_operation_id"] = self.operation.operation_id
+        self.release_calls = 0
+        return operation
+
+    def _feedback_handoff_session(self):
+        return {
+            "session_id": "c" * 32,
+            "request_id": "request-1",
+            "conversation_id": "conversation-1",
+            "provider_id": "provider-local",
+            "model_id": "model-local",
+            "provider_fingerprint": "a" * 64,
+            "policy_fingerprint": build_policy_fingerprint(),
+            "status": "feedback",
+            "cancellation_state": "not_cancelled",
+            "active_operation_id": None,
+            "active_iteration_id": None,
+            "active_provider_interaction_id": None,
+            "active_tool_call_id": None,
+        }
+
+    def test_feedback_handoff_release_requires_canonical_operation_feedback(self):
+        from agent.computer_use.operation_feedback import build_operation_feedback
+
+        operation = self._terminal_operation_for_handoff_release()
+        session = self._feedback_handoff_session()
+        feedback = build_operation_feedback(session, operation)
+
+        class SessionStore:
+            def find_by_request(inner_self, request_id):
+                return session
+
+            def list_events(inner_self, session_id):
+                return [{
+                    "event_type": "OperationVerified",
+                    "payload": {
+                        "operation_id": operation["operation_id"],
+                        "operation_status": operation["status"],
+                        "feedback": feedback,
+                    },
+                }]
+
+        use_case = self._use_case(session_store=SessionStore())
+        self.assertTrue(use_case._release_terminal_scope(self._request(), operation))
+        self.assertEqual(self.release_calls, 0)
+        self.assertEqual(
+            self.request_state["computer_use_operation_id"],
+            self.operation.operation_id,
+        )
+
+    def test_feedback_handoff_release_rejects_empty_or_wrong_outcome_proof(self):
+        operation = self._terminal_operation_for_handoff_release()
+        session = self._feedback_handoff_session()
+
+        class SessionStore:
+            def __init__(inner_self, payload):
+                inner_self.payload = payload
+
+            def find_by_request(inner_self, request_id):
+                return session
+
+            def list_events(inner_self, session_id):
+                return [{
+                    "event_type": "OperationVerified",
+                    "payload": inner_self.payload,
+                }]
+
+        forged_payloads = (
+            {
+                "operation_id": operation["operation_id"],
+                "operation_status": operation["status"],
+                "feedback": {},
+            },
+            {
+                "operation_id": operation["operation_id"],
+                "operation_status": "failed",
+                "feedback": {},
+            },
+        )
+        for payload in forged_payloads:
+            with self.subTest(operation_status=payload["operation_status"]):
+                use_case = self._use_case(session_store=SessionStore(payload))
+                self.assertFalse(use_case._release_terminal_scope(self._request(), operation))
+                self.assertEqual(self.release_calls, 0)
+                self.assertEqual(
+                    self.request_state["computer_use_operation_id"],
+                    self.operation.operation_id,
+                )
+
     def test_verifying_transition_closes_further_action_admission(self):
         self.approval_store.begin_operation_verification(
             self.operation.operation_id,
