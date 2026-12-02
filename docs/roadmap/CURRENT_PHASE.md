@@ -1,3 +1,9 @@
+## 2026-12-02 — XPC service product reference correction (VALIDATION PENDING)
+
+Updated Runner's `OfflineRuntimeService.xpc` PBXFileReference to `wrapper.xpc-service`, matching its native XPC-service target product type and the Xcode-normalized local project reference. Existing Runner dependency and Embed XPC Services phase were retained. Source commit: `0f2bde872f3e1c1f5329cb85fbfc1c488e7cc4a7`.
+
+Next local acceptance: rebuild Debug once; verify the XPC bundle and embedded Worker at their final app-bundle paths; inspect nested signatures/effective entitlements; run the read-only XPC capability handshake. No local validation is claimed yet. Batch 3 remains PARTIAL/BLOCKED and execution remains disabled.
+
 ## 2026-12-02 — CU-F Partial Effect regression validated locally (72 TESTS + RUFF PASS)
 
 The developer pulled `main` through `dd89048a5374b7f20d160d6d4f5d8d4aa6de894a`. Six focused unittest modules completed **72 tests, OK**, including `test_partial_action_batch_is_durably_unknown_and_never_replayed`. Targeted Ruff over the Store source and three related test modules, including Workspace handlers, returned **All checks passed!**. The Runtime Extension / Managed Runtime messages were logs, not unittest failures.
