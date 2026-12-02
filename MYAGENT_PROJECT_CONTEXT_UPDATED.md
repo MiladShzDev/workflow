@@ -4743,3 +4743,10 @@ Startup Request snapshot enumeration now retains eligible terminal Computer Use 
 The target-host diagnostics showed that `sys._base_executable` resolves into Homebrew Cellar while CPython's configured executable alias under `sysconfig.BINDIR` resolves through Homebrew `opt` to that same binary. The sandbox now grants only the exact configured alias when strict resolution proves identity with the verified base executable; metadata traversal remains metadata-only and no Homebrew subtree read is allowed.
 
 Source: `4e27bac85f32f71daa94dd298e9a11a7ed090d0f`. Regression: `e2ecdb1342860006b6037a95c5a4c743925e62cd`. Local validation pending; prior test result remains 1 failed / 11 passed. No PASS or install claim.
+
+## 2026-12-02 — Diffusers Seatbelt Homebrew symlink metadata follow-up (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+The macOS offline sandbox now identifies exact symlink vnode components along verified host Python executable paths and grants metadata-only access to those exact components. This addresses the observed BINDIR traversal through Homebrew's `opt/python@3.14` and `bin/python3.14` symlinks without granting a Homebrew subtree. Regression coverage was added. The preceding local run on the prior revision failed 1/12 integration tests (11 passed); Ruff passed and compileall/diff-check emitted no diagnostics. This follow-up has not yet been locally validated. Diffusers Batch 3 remains PARTIAL/BLOCKED; no install, Registry activation or MPS inference is claimed.
+
+Implementation: `backend/agent/inference/diffusers_offline_sandbox.py`.
+Regression: `backend/tests/test_diffusers_offline_sandbox.py`.
