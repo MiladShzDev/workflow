@@ -2982,3 +2982,21 @@ Applied import-order-only corrections directly on `main` (no behavior changes): 
 
 
 Import-order follow-up: final inspection of Ruff's suggested grouping showed the test's `agent.filesystem` import belongs after `agent.core.request_state`; this ordering was corrected in `ff04da3fa057a6a48a49e3fc22e8835710bbaaee`. Ruff has not yet been rerun on the final tree.
+
+
+## 2026-12-02 — CU-F Desktop Workspace Operation response identity validation (SOURCE + REGRESSION COMMITTED; NOT RUN)
+
+**Scope:** Validate the independent Workspace Operation list and decision responses at the Desktop service boundary before records reach the approval UI.
+
+**Changes:** The list path now rejects malformed Operation/Approval IDs, malformed digest, invalid Request ID, unknown lifecycle states, top-level Conversation mismatch and nested envelope Operation/Conversation mismatch. Decision responses receive the same checks and must match the exact requested Operation, Request, Conversation, Approval, digest and decision. The persisted cancelled lifecycle state is explicitly supported.
+
+**Regression source:** desktop/test/workspace_operation_service_test.dart covers valid listing, cross-Conversation rejection, nested immutable-binding rejection, unknown-status rejection, accepted cancellation and mismatched decision digest/Approval identity.
+
+**Commits:** 173af08ce2f5c2134d897ab62f751bb7f19c6e8f, 67c8e46e873ec9feb86f72ed04f15d5e7c805273, c2ba70062d6b0b3d41f97879313b3aec6733be6d, bbba7da13fadfa536c8809e36436ab2661390668.
+
+**Commands:** NOT RUN in this environment. Required local checks:
+- cd desktop && dart format --output=none --set-exit-if-changed lib/services/workspace_operation_service.dart test/workspace_operation_service_test.dart
+- cd desktop && flutter test test/workspace_operation_service_test.dart
+- cd desktop && flutter analyze lib/services/workspace_operation_service.dart test/workspace_operation_service_test.dart
+
+**Result:** Source and regression committed; local validation PENDING. No PASS claimed. This does not enable Workspace mutation or test execution.
