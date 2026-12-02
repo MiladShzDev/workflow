@@ -4,6 +4,7 @@ from __future__ import annotations
 import errno
 import fcntl
 import json
+import logging
 import os
 import stat
 import threading
@@ -62,6 +63,9 @@ def _validate_json_nesting_depth(raw: bytes, *, max_depth: int) -> None:
                 raise ValueError("JSON nesting exceeds its limit")
         elif byte in (0x7D, 0x5D):
             depth = max(0, depth - 1)
+
+
+logger = logging.getLogger(__name__)
 
 
 class ComputerUseSessionStore:
@@ -1013,88 +1017,108 @@ class ComputerUseSessionStore:
         return expired
 
     def recover_interrupted(self) -> dict[str, int]:
-        """Fence interrupted work; never replay a Tool Call or Operation."""
         recovered = {
             "reconciliation_required": 0,
             "expired": 0,
             "cancelled": 0,
             "failed": 0,
             "deferred_provider_interactions": 0,
+            "rejected": 0,
         }
         with self._locked():
             session_ids = self._list_session_ids(self.events_path, suffix=".jsonl")
         for session_id in session_ids:
-            snapshot = self.get(session_id)
-            if snapshot is None or snapshot["status"] in TERMINAL_SESSION_STATUSES:
-                continue
-            now = utc_now()
-            if snapshot["status"] == "executing":
-                operation_id = snapshot["active_operation_id"]
-                if operation_id is None:
-                    raise ValueError("Executing Session has no bound Operation to reconcile")
-                self.record_event(
-                    session_id,
-                    expected_revision=snapshot["revision"],
-                    event_type="ReconciliationRequired",
-                    payload={
-                        "operation_id": operation_id,
-                        "reason": "backend_restart_during_execution",
-                    },
-                    idempotency_key=f"recovery-unknown-{snapshot['revision']}",
-                )
-                recovered["reconciliation_required"] += 1
-            elif snapshot["status"] == "reconciliation_required":
-                # Keep unknown side effects fenced for the independent reconciler.
-                continue
-            elif now >= parse_utc(snapshot["deadline_at"], "deadline_at"):
-                self.record_event(
-                    session_id,
-                    expected_revision=snapshot["revision"],
-                    event_type="SessionExpired",
-                    payload={"reason": "deadline_elapsed_during_recovery"},
-                    idempotency_key=f"recovery-expired-{snapshot['revision']}",
-                )
-                recovered["expired"] += 1
-            elif snapshot["cancellation_state"] == "cancel_requested":
-                self.record_event(
-                    session_id,
-                    expected_revision=snapshot["revision"],
-                    event_type="SessionCancelled",
-                    payload={"reason": "cancellation_completed_during_recovery"},
-                    idempotency_key=f"recovery-cancelled-{snapshot['revision']}",
-                )
-                recovered["cancelled"] += 1
-            elif snapshot["active_iteration_id"] is not None and (
-                snapshot["status"] in {"active", "waiting_approval"}
-                and snapshot["active_operation_id"] is not None
-                and snapshot["active_tool_call_id"] is None
-            ):
-                # An Operation proposal can be durable before its enclosing
-                # Provider interaction has completed. IterationCompleted rejects
-                # that state; do not fabricate Provider completion or fail startup.
-                if snapshot.get("active_provider_interaction_id") is not None:
-                    recovered["deferred_provider_interactions"] += 1
+            try:
+            """Fence interrupted work; never replay a Tool Call or Operation."""
+            recovered = {
+                "reconciliation_required": 0,
+                "expired": 0,
+                "cancelled": 0,
+                "failed": 0,
+                "deferred_provider_interactions": 0,
+            }
+            with self._locked():
+                session_ids = self._list_session_ids(self.events_path, suffix=".jsonl")
+            for session_id in session_ids:
+                snapshot = self.get(session_id)
+                if snapshot is None or snapshot["status"] in TERMINAL_SESSION_STATUSES:
                     continue
-                self.record_event(
+                now = utc_now()
+                if snapshot["status"] == "executing":
+                    operation_id = snapshot["active_operation_id"]
+                    if operation_id is None:
+                        raise ValueError("Executing Session has no bound Operation to reconcile")
+                    self.record_event(
+                        session_id,
+                        expected_revision=snapshot["revision"],
+                        event_type="ReconciliationRequired",
+                        payload={
+                            "operation_id": operation_id,
+                            "reason": "backend_restart_during_execution",
+                        },
+                        idempotency_key=f"recovery-unknown-{snapshot['revision']}",
+                    )
+                    recovered["reconciliation_required"] += 1
+                elif snapshot["status"] == "reconciliation_required":
+                    # Keep unknown side effects fenced for the independent reconciler.
+                    continue
+                elif now >= parse_utc(snapshot["deadline_at"], "deadline_at"):
+                    self.record_event(
+                        session_id,
+                        expected_revision=snapshot["revision"],
+                        event_type="SessionExpired",
+                        payload={"reason": "deadline_elapsed_during_recovery"},
+                        idempotency_key=f"recovery-expired-{snapshot['revision']}",
+                    )
+                    recovered["expired"] += 1
+                elif snapshot["cancellation_state"] == "cancel_requested":
+                    self.record_event(
+                        session_id,
+                        expected_revision=snapshot["revision"],
+                        event_type="SessionCancelled",
+                        payload={"reason": "cancellation_completed_during_recovery"},
+                        idempotency_key=f"recovery-cancelled-{snapshot['revision']}",
+                    )
+                    recovered["cancelled"] += 1
+                elif snapshot["active_iteration_id"] is not None and (
+                    snapshot["status"] in {"active", "waiting_approval"}
+                    and snapshot["active_operation_id"] is not None
+                    and snapshot["active_tool_call_id"] is None
+                ):
+                    # An Operation proposal can be durable before its enclosing
+                    # Provider interaction has completed. IterationCompleted rejects
+                    # that state; do not fabricate Provider completion or fail startup.
+                    if snapshot.get("active_provider_interaction_id") is not None:
+                        recovered["deferred_provider_interactions"] += 1
+                        continue
+                    self.record_event(
+                        session_id,
+                        expected_revision=snapshot["revision"],
+                        event_type="IterationCompleted",
+                        payload={
+                            "iteration_id": snapshot["active_iteration_id"],
+                            "reason": "backend_restart_after_operation_proposal",
+                        },
+                        idempotency_key=f"recovery-iteration-completed-{snapshot['revision']}",
+                    )
+                elif (
+                    snapshot["active_iteration_id"] is not None
+                    or snapshot["active_tool_call_id"] is not None
+                ):
+                    self.record_event(
+                        session_id,
+                        expected_revision=snapshot["revision"],
+                        event_type="SessionFailed",
+                        payload={"reason": "backend_restart_during_iteration"},
+                        idempotency_key=f"recovery-interrupted-{snapshot['revision']}",
+                    )
+                    recovered["failed"] += 1
+            except Exception as exc:  # noqa: BLE001 - isolate corrupt/rejected recovery candidates.
+                logger.error(
+                    "COMPUTER_USE_SESSION_RECOVERY_CANDIDATE_FAILED session_id=%s error_type=%s",
                     session_id,
-                    expected_revision=snapshot["revision"],
-                    event_type="IterationCompleted",
-                    payload={
-                        "iteration_id": snapshot["active_iteration_id"],
-                        "reason": "backend_restart_after_operation_proposal",
-                    },
-                    idempotency_key=f"recovery-iteration-completed-{snapshot['revision']}",
+                    type(exc).__name__,
                 )
-            elif (
-                snapshot["active_iteration_id"] is not None
-                or snapshot["active_tool_call_id"] is not None
-            ):
-                self.record_event(
-                    session_id,
-                    expected_revision=snapshot["revision"],
-                    event_type="SessionFailed",
-                    payload={"reason": "backend_restart_during_iteration"},
-                    idempotency_key=f"recovery-interrupted-{snapshot['revision']}",
-                )
-                recovered["failed"] += 1
+                recovered["rejected"] += 1
+                continue
         return recovered
