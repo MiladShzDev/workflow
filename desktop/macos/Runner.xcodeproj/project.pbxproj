@@ -45,6 +45,11 @@
 		A09400000000000000000004 /* OfflineRuntimeStageStore.swift in RunnerTests Sources */ = {isa = PBXBuildFile; fileRef = A09400000000000000000002 /* OfflineRuntimeStageStore.swift for RunnerTests */; };
 		A09600000000000000000003 /* OfflineRuntimeSHA256.swift in Service Sources */ = {isa = PBXBuildFile; fileRef = A09600000000000000000001 /* OfflineRuntimeSHA256.swift */; };
 		A09600000000000000000004 /* OfflineRuntimeSHA256.swift in RunnerTests Sources */ = {isa = PBXBuildFile; fileRef = A09600000000000000000002 /* OfflineRuntimeSHA256.swift for RunnerTests */; };
+		A09700000000000000000005 /* OfflineRuntimeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A09700000000000000000002 /* OfflineRuntimeClient.swift */; };
+		A09700000000000000000006 /* OfflineRuntimeXPCClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = A09000000000000000000010 /* OfflineRuntimeXPCClient.swift */; };
+		A09700000000000000000007 /* OfflineRuntimeWorkerProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = A09500000000000000000001 /* OfflineRuntimeWorkerProtocol.swift for Runner */; };
+		A09700000000000000000008 /* OfflineRuntimeSHA256.swift in Sources */ = {isa = PBXBuildFile; fileRef = A09600000000000000000001 /* OfflineRuntimeSHA256.swift */; };
+		A09700000000000000000009 /* OfflineRuntimeClient in Embed Helper */ = {isa = PBXBuildFile; fileRef = A09700000000000000000004 /* OfflineRuntimeClient */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -94,6 +99,15 @@
 			name = "Embed XPC Services";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A09700000000000000000012 /* Embed Offline Runtime Client */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 6;
+			files = (A09700000000000000000009 /* OfflineRuntimeClient in Embed Helper */, );
+			name = "Embed Offline Runtime Client";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -135,6 +149,9 @@
 		A09400000000000000000002 /* OfflineRuntimeStageStore.swift for RunnerTests */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OfflineRuntimeStageStore.swift; path = ../OfflineRuntimeService/OfflineRuntimeStageStore.swift; sourceTree = "<group>"; };
 		A09600000000000000000001 /* OfflineRuntimeSHA256.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineRuntimeSHA256.swift; sourceTree = "<group>"; };
 		A09600000000000000000002 /* OfflineRuntimeSHA256.swift for RunnerTests */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OfflineRuntimeSHA256.swift; path = ../OfflineRuntimeService/OfflineRuntimeSHA256.swift; sourceTree = "<group>"; };
+		A09700000000000000000002 /* OfflineRuntimeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineRuntimeClient.swift; sourceTree = "<group>"; };
+		A09700000000000000000003 /* OfflineRuntimeClient.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = OfflineRuntimeClient.entitlements; sourceTree = "<group>"; };
+		A09700000000000000000004 /* OfflineRuntimeClient */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = OfflineRuntimeClient; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -146,6 +163,7 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A09000000000000000000008 /* OfflineRuntimeService Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		A0970000000000000000000B /* OfflineRuntimeClient Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 		33CC10EA2044A3C60003C045 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -186,6 +204,7 @@
 				33FAB671232836740065AC1E /* Runner */,
 				A09000000000000000000011 /* OfflineRuntimeService */,
 				A09100000000000000000007 /* OfflineRuntimeWorker */,
+				A09700000000000000000001 /* OfflineRuntimeClient */,
 				33CEB47122A05771004F2AC0 /* Flutter */,
 				331C80D6294CF71000263BE5 /* RunnerTests */,
 				33CC10EE2044A3C60003C045 /* Products */,
@@ -199,6 +218,7 @@
 				33CC10ED2044A3C60003C045 /* desktop.app */,
 				A09000000000000000000002 /* OfflineRuntimeService.xpc */,
 				A09100000000000000000002 /* OfflineRuntimeWorker */,
+				A09700000000000000000004 /* OfflineRuntimeClient */,
 				331C80D5294CF71000263BE5 /* RunnerTests.xctest */,
 			);
 			name = Products;
@@ -266,10 +286,33 @@
 			path = OfflineRuntimeService;
 			sourceTree = "<group>";
 		};
+		A09700000000000000000001 /* OfflineRuntimeClient */ = {
+			isa = PBXGroup;
+			children = (
+				A09700000000000000000002 /* OfflineRuntimeClient.swift */,
+				A09700000000000000000003 /* OfflineRuntimeClient.entitlements */,
+			);
+			path = OfflineRuntimeClient;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
 		A09100000000000000000001 /* OfflineRuntimeWorker */ = {isa = PBXNativeTarget; buildConfigurationList = A0910000000000000000000C /* Build configuration list for PBXNativeTarget "OfflineRuntimeWorker" */; buildPhases = (A0910000000000000000000A /* OfflineRuntimeWorker Sources */, ); buildRules = (); dependencies = (); name = OfflineRuntimeWorker; productName = OfflineRuntimeWorker; productReference = A09100000000000000000002 /* OfflineRuntimeWorker */; productType = "com.apple.product-type.tool"; };
+		A0970000000000000000000C /* OfflineRuntimeClient */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A0970000000000000000000D /* Build configuration list for PBXNativeTarget "OfflineRuntimeClient" */;
+			buildPhases = (
+				A0970000000000000000000A /* OfflineRuntimeClient Sources */,
+				A0970000000000000000000B /* OfflineRuntimeClient Frameworks */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = OfflineRuntimeClient;
+			productName = OfflineRuntimeClient;
+			productReference = A09700000000000000000004 /* OfflineRuntimeClient */;
+			productType = "com.apple.product-type.tool";
+		};
 		331C80D4294CF70F00263BE5 /* RunnerTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 331C80DE294CF71000263BE5 /* Build configuration list for PBXNativeTarget "RunnerTests" */;
@@ -297,6 +340,7 @@
 				33CC10EB2044A3C60003C045 /* Resources */,
 				33CC110E2044A8840003C045 /* Bundle Framework */,
 				A0900000000000000000000E /* Embed XPC Services */,
+				A09700000000000000000012 /* Embed Offline Runtime Client */,
 				3399D490228B24CF009A79C7 /* ShellScript */,
 				A08000000000000000000001 /* Package Python Backend */,
 				A07000000000000000000001 /* Stage Inference Engine Candidates */,
@@ -306,6 +350,7 @@
 			dependencies = (
 				33CC11202044C79F0003C045 /* PBXTargetDependency */,
 				A0900000000000000000000D /* PBXTargetDependency */,
+				A09700000000000000000011 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -384,6 +429,7 @@
 				33CC111A2044C6BA0003C045 /* Flutter Assemble */,
 				A09000000000000000000001 /* OfflineRuntimeService */,
 				A09100000000000000000001 /* OfflineRuntimeWorker */,
+				A0970000000000000000000C /* OfflineRuntimeClient */,
 			);
 		};
 /* End PBXProject section */
@@ -520,6 +566,7 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A09000000000000000000007 /* OfflineRuntimeService Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A09000000000000000000013 /* OfflineRuntimeService.swift in Sources */, A09200000000000000000006 /* OfflineRuntimeWorkerProtocol.swift in Service Sources */, A09400000000000000000003 /* OfflineRuntimeStageStore.swift in Service Sources */, A09600000000000000000003 /* OfflineRuntimeSHA256.swift in Service Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+		A0970000000000000000000A /* OfflineRuntimeClient Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A09700000000000000000005 /* OfflineRuntimeClient.swift in Sources */, A09700000000000000000006 /* OfflineRuntimeXPCClient.swift in Sources */, A09700000000000000000007 /* OfflineRuntimeWorkerProtocol.swift in Sources */, A09700000000000000000008 /* OfflineRuntimeSHA256.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -536,6 +583,8 @@
 			targetProxy = 33CC111F2044C79F0003C045 /* PBXContainerItemProxy */;
 		};
 		A0900000000000000000000D /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A09000000000000000000001 /* OfflineRuntimeService */; targetProxy = A0900000000000000000000C /* PBXContainerItemProxy */; };
+		A09700000000000000000010 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = 33CC10E52044A3C60003C045; proxyType = 1; remoteGlobalIDString = A0970000000000000000000C; remoteInfo = OfflineRuntimeClient; };
+		A09700000000000000000011 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A0970000000000000000000C /* OfflineRuntimeClient */; targetProxy = A09700000000000000000010 /* PBXContainerItemProxy */; };
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
@@ -553,6 +602,8 @@
 /* Begin XCBuildConfiguration section */
 		A0910000000000000000000D /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = OfflineRuntimeWorker/OfflineRuntimeWorker.entitlements; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = dev.miladshz.myagent.OfflineRuntimeWorker; PRODUCT_NAME = OfflineRuntimeWorker; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; MACOSX_DEPLOYMENT_TARGET = 15.0; }; name = Debug; };
 		A0910000000000000000000E /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = OfflineRuntimeWorker/OfflineRuntimeWorker.entitlements; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = dev.miladshz.myagent.OfflineRuntimeWorker; PRODUCT_NAME = OfflineRuntimeWorker; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; MACOSX_DEPLOYMENT_TARGET = 15.0; }; name = Release; };
+		A0970000000000000000000E /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = OfflineRuntimeClient/OfflineRuntimeClient.entitlements; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = dev.miladshz.myagent.OfflineRuntimeClient; PRODUCT_NAME = OfflineRuntimeClient; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; MACOSX_DEPLOYMENT_TARGET = 15.0; }; name = Debug; };
+		A0970000000000000000000F /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = OfflineRuntimeClient/OfflineRuntimeClient.entitlements; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = dev.miladshz.myagent.OfflineRuntimeClient; PRODUCT_NAME = OfflineRuntimeClient; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; MACOSX_DEPLOYMENT_TARGET = 15.0; }; name = Release; };
 		331C80DB294CF71000263BE5 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -887,6 +938,7 @@
 			defaultConfigurationName = Release;
 		};
 		A09000000000000000000009 /* Build configuration list for PBXNativeTarget "OfflineRuntimeService" */ = {isa = XCConfigurationList; buildConfigurations = (A0900000000000000000000A /* Debug */, A0900000000000000000000B /* Release */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A0970000000000000000000D /* Build configuration list for PBXNativeTarget "OfflineRuntimeClient" */ = {isa = XCConfigurationList; buildConfigurations = (A0970000000000000000000E /* Debug */, A0970000000000000000000F /* Release */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
