@@ -318,3 +318,10 @@ Commits: source `4e27bac85f32f71daa94dd298e9a11a7ed090d0f`; test `e2ecdb13428600
 Developer diagnostics confirmed that the reported EPERM path `/opt/homebrew/opt/python@3.14/bin/python3.14` is an exact symlink to the already verified Cellar `sys._base_executable`. The profile builder now derives this alias only from the expected CPython framework-prefix layout, requires the candidate to be a symlink and verifies strict target equality before adding exact-file permissions and metadata-only ancestor/symlink traversal. A regression asserts these rules. No Homebrew subtree read permission or unsandboxed fallback is added.
 
 Source commit: `be863e241a462134df68a88c8da4563826ac487d`; test commit: `aef1bb7784745a3ea4ffb81a24fe036978a2c53b`. Local validation is pending. Batch 3 remains PARTIAL/BLOCKED.
+
+
+### Batch 3 implementation checkpoint — pinned CPython packaging source (2026-12-02)
+
+The macOS backend packaging script now contains a source implementation to acquire and stage the exact PBS `install_only` runtime candidate: release `20261124`, asset ID `788331023`, expected size `27090882`, SHA-256 `4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420`. It verifies bytes before extraction, validates member paths/types and symlink containment, extracts into a clean staging directory, preserves upstream runtime notices and records release/asset provenance. Source commit: `b5874714e1b3dfc4618864ff1ca23d48954b6fa4`.
+
+**Validation:** no local shell syntax, archive extraction, Xcode build, signature or runtime test has been executed for this commit. This does not resolve the Seatbelt preflight blocker and does not implement XPC. Batch 3 remains PARTIAL/BLOCKED; package execution and Registry publication remain gated.
