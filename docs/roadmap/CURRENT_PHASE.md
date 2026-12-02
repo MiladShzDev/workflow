@@ -871,3 +871,9 @@ Source commits: `d9d1ed08c89f248e8f29e1eb4b318d2435f71880`, `d235f6b2f9b371854fc
 Regression commit: `45b8fa93e6dfcce63acfa31a47d01a816b2092b8`.
 Validation NOT RUN by explicit user instruction. No tests, lint, formatting, compile/static checks or runtime operations were executed. CU-E remains PARTIAL; no PASS is claimed.
 
+## 2026-12-02 — ADR-080 CU-E retain terminal Requests omitted by initial snapshot copy (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Closed a startup cleanup omission: `snapshot_requests()` now adds an exact, enabled Computer Use Request with an exact terminal status to `_terminal_cleanup_pending` when its per-candidate initial deep-copy fails. The current snapshot pass still omits that Request and continues independent candidates; the existing retry sweep can later retry the copy and callback outside the admission lock. Regression source added. No tests or static/runtime validation were run by explicit user instruction. CU-E remains PARTIAL.
+
+Source commit: `25eb26babdac6914b2835c7f2027faa3cd911c48`.
+Regression commit: `e5164c8470d681207573a4f331b2c4d5a6edf7ec`.
