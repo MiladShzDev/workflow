@@ -1,3 +1,20 @@
+## 2026-12-02 — ADR-080 CU-E feedback event domain validation (NOT RUN)
+
+**Scope:** `TaskRunner._find_latest_durable_feedback_event` and its shared live-resume/startup-recovery callers.
+
+**Change:** Candidate event fields are now checked against their canonical semantic domains before selection. `OperationVerified`/`Reconciled` require `operation_status` to be exactly `succeeded` or `failed`; `ApprovalDecided` requires `decision` to be exactly `approved` or `rejected`. This prevents invalid older candidates from being masked by a valid later event.
+
+**Regression source added:** `backend/tests/test_task_runner_computer_use_feedback_recovery.py` covers both malformed event domains in live feedback resume and an invalid startup candidate preceding a valid tail event.
+
+**Commands/tests:** No local pytest/unittest, Ruff, formatter, compileall, type/static checks or runtime operations were executed in this session. No PASS is claimed.
+
+**Status:** Source and regression committed on `main`; validation NOT RUN. CU-E remains PARTIAL.
+
+Source commit: `c2152060251a341126240c9d14488dfc09e5edb3`.
+Regression commit: `fa6fff7b3d1ca73700784995f1bfb830980de670`.
+
+---
+
 ## 2026-12-02 — Project/Conversation context deletion lifecycle validation (PARTIAL PASS; developer-local)
 
 **Scope:** project-context cache invalidation on deletion, stale-write fencing, Conversation deletion isolation, and focused Project API regression coverage.
