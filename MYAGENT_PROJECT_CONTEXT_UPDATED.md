@@ -4888,3 +4888,8 @@ Implementation: `backend/agent/inference/diffusers_offline_sandbox.py`; source c
 Regression: `backend/tests/test_diffusers_offline_sandbox.py`; test commit `aef1bb7784745a3ea4ffb81a24fe036978a2c53b`.
 
 Validation after these commits: NOT RUN. The previous developer-local run remains 1 failed, 12 passed, 1 warning. Diffusers Batch 3 remains PARTIAL/BLOCKED; no offline installation, Registry activation or MPS inference is claimed.
+
+
+## 2026-12-02 — ADR-080 CU-F scope and approval decision
+
+CU-F is the next single implementation Batch: Workspace Agent Integration through the independent Local Agent boundary. Its fixed Tool surface is inspect_workspace, read_workspace_file, propose_workspace_changes, execute_workspace_action and run_workspace_tests. Every Workspace mutation and every test/process execution requires a separate explicit, immutable Operation approval; Computer Use UI approval does not grant Workspace authority. All execution must reuse ActionProtocol → ActionValidator → ActionExecutor and the existing ProcessManager policy. Direct Provider filesystem/shell/process access is prohibited. See docs/roadmap/CURRENT_PHASE.md and docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md.
