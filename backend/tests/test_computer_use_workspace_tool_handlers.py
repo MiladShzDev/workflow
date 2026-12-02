@@ -142,7 +142,7 @@ class WorkspaceTestToolContractTests(unittest.TestCase):
 
             def delayed_parent_open(path, create_missing=False):
                 result = original_open_parent(path, create_missing=create_missing)
-                time.sleep(0.03)
+                time.sleep(0.25)
                 return result
 
             request = ActionRequest(
@@ -152,7 +152,7 @@ class WorkspaceTestToolContractTests(unittest.TestCase):
                 trusted_context=ActionMutationContext(
                     process_manager=process_manager,
                     request_id=request_id,
-                    deadline_epoch=time.time() + 0.01,
+                    deadline_epoch=time.time() + 0.2,
                 ),
             )
             with patch.object(
