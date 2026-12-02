@@ -1,6 +1,8 @@
 """Separate immutable approval ledger for ADR-080 CU-F Workspace mutations."""
 from __future__ import annotations
 
+from contextlib import contextmanager
+
 import hashlib
 import json
 import os
@@ -8,7 +10,6 @@ import re
 import stat
 import tempfile
 import threading
-from contextlib import contextmanager
 import uuid
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
