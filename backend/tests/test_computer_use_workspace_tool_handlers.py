@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
+from agent.actions.create_directory import CreateDirectoryAction
 from agent.actions.create_file import CreateFileAction
 from agent.actions.executor import ActionExecutor
 from agent.actions.models import ActionMutationContext, ActionRequest, ActionResult
@@ -373,6 +374,145 @@ class WorkspaceTestToolExecutionTests(unittest.TestCase):
 
 
 class WorkspaceActionExecutionCancellationTests(unittest.TestCase):
+    def test_partial_action_batch_is_durably_unknown_and_never_replayed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            workspace = WorkspaceManager()
+            workspace.set_workspace(root)
+            workspace_id = workspace.get_workspace_identity()
+            request_id = "request-workspace-action-partial-effect"
+            session = {
+                "session_id": "a" * 32,
+                "request_id": request_id,
+                "conversation_id": "conversation-workspace-action-partial",
+                "provider_id": "provider",
+                "model_id": "model",
+                "provider_fingerprint": "f" * 64,
+                "status": "active",
+                "cancellation_state": "not_cancelled",
+                "active_iteration_id": "b" * 32,
+                "active_provider_interaction_id": "c" * 32,
+                "active_tool_call_id": "d" * 32,
+                "revision": 1,
+                "workspace_id": workspace_id,
+                "deadline_at": (
+                    datetime.now(UTC) + timedelta(minutes=5)
+                ).isoformat(),
+            }
+            requests = RequestStateManager()
+            requests.run_computer_use_session_transition = (
+                lambda _request_id, *, session_binding, transition: transition({})
+            )
+            sessions = ComputerUseSessionStore(root / "sessions")
+            sessions.get = lambda _session_id: dict(session)
+            operations = WorkspaceOperationStore(root / "operations")
+            process_manager = ProcessManager()
+
+            registry = ActionRegistry()
+            filesystem = FileSystemManager(workspace)
+            registry.register(CreateDirectoryAction(filesystem))
+            registry.register(CreateFileAction(filesystem))
+            executor = ActionExecutor(registry, workspace_manager=workspace)
+            validator = ActionValidator(registry, workspace_manager=workspace)
+            handlers = WorkspaceToolHandlers(
+                workspace_manager=workspace,
+                request_state_manager=requests,
+                session_store=sessions,
+                workspace_operation_store=operations,
+                action_executor=executor,
+                action_validator=validator,
+                process_manager=process_manager,
+                workspace_action_execution_enabled=True,
+            )
+
+            policy_fingerprint = hashlib.sha256(
+                b"myagent-adr080-workspace-action-policy-v1"
+            ).hexdigest()
+            envelope, digest = WorkspaceOperationStore.build_envelope(
+                proposal={
+                    "intent": "Create a directory and then a file inside it",
+                    "actions": [
+                        {
+                            "name": "create_directory",
+                            "parameters": {"path": "partial"},
+                        },
+                        {
+                            "name": "create_file",
+                            "parameters": {
+                                "path": "partial/not-created.txt",
+                                "content": "must not be published",
+                            },
+                        },
+                    ],
+                    "deadline_seconds": 60,
+                },
+                request_id=request_id,
+                session_id=session["session_id"],
+                conversation_id=session["conversation_id"],
+                provider_id=session["provider_id"],
+                model_id=session["model_id"],
+                workspace_id=workspace_id,
+                policy_fingerprint=policy_fingerprint,
+            )
+            pending = operations.create(
+                envelope=envelope,
+                digest=digest,
+                idempotency_key="action-partial-effect-test",
+            )
+            approved = operations.decide(
+                pending["operation_id"],
+                approval_id=pending["approval_id"],
+                expected_digest=digest,
+                request_id=request_id,
+                conversation_id=session["conversation_id"],
+                decision="approved",
+            )
+            call = ProviderToolCall.from_untrusted({
+                "schema_version": "1.0",
+                "session_id": session["session_id"],
+                "iteration_id": session["active_iteration_id"],
+                "provider_interaction_id": session["active_provider_interaction_id"],
+                "tool_call_id": session["active_tool_call_id"],
+                "tool_name": "execute_workspace_action",
+                "arguments": {
+                    "operation_id": approved["operation_id"],
+                    "operation_digest": digest,
+                },
+                "idempotency_key": "workspace-action-partial-effect-test",
+            })
+
+            original_execute = executor.execute
+            execution_calls = 0
+
+            def execute_first_action_then_fail(request):
+                nonlocal execution_calls
+                execution_calls += 1
+                if execution_calls == 1:
+                    return original_execute(request)
+                return ActionResult(False, "simulated failure after prior filesystem effect")
+
+            with patch.object(
+                executor, "execute", side_effect=execute_first_action_then_fail,
+            ):
+                result = handlers.execute_workspace_action(call, session)
+                self.assertEqual(result.status, "unknown")
+                self.assertTrue(result.requires_reconciliation)
+
+                # The first Action's effect remains, while the second Action never
+                # publishes its file. The whole approved batch is therefore UNKNOWN.
+                self.assertTrue((root / "partial").is_dir())
+                self.assertFalse((root / "partial" / "not-created.txt").exists())
+
+                # Reopening the ledger models process restart: UNKNOWN is durable,
+                # and the same approved digest cannot be claimed or dispatched again.
+                recovered_store = WorkspaceOperationStore(root / "operations")
+                recovered = recovered_store.get(approved["operation_id"])
+                self.assertEqual(recovered["status"], "outcome_unknown")
+                with self.assertRaises(WorkspaceToolError):
+                    handlers.execute_workspace_action(call, session)
+                self.assertEqual(execution_calls, 2)
+
+
     def test_action_executor_processes_inherit_request_cancellation_identity(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
