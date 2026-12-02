@@ -5710,3 +5710,10 @@ Source commit: `4e27bac85f32f71daa94dd298e9a11a7ed090d0f`. Test commit: `e2ecdb1
 - Regression coverage asserts the exact alias and its symlink vnode metadata rules when the current interpreter layout exposes the verified alias.
 - Source: `be863e241a462134df68a88c8da4563826ac487d`; test: `aef1bb7784745a3ea4ffb81a24fe036978a2c53b`.
 - Local validation of this follow-up is pending. The previous run remains 1 failed / 12 passed; no PASS, package install, Registry activation or MPS inference is claimed.
+
+
+## 2026-12-02 — Conversation-owned context routing Ruff follow-up
+
+- Developer-local focused unittest output reports 8 passing RequestWorker/ExecutionEngine context-scope tests.
+- The developer's Ruff rerun identified two remaining findings in `request_worker.py`: import formatting (I001) and one `asyncio.TimeoutError` alias (UP041). Both were corrected in source commit `a6f822995509fc2c6dfa183e45d20e753effe117`.
+- Post-fix Ruff and behavioral revalidation are pending; see `docs/history/VALIDATION_LOG.md`. This is not a full backend or E2E acceptance claim.
