@@ -68,7 +68,7 @@ final class OfflineRuntimeXPCClient {
       }
       if let timeoutWorkItem {
         DispatchQueue.global(qos: .utility).asyncAfter(
-          deadline: .now() + 5,
+          deadline: .now() + timeoutSeconds,
           execute: timeoutWorkItem
         )
       }
@@ -128,7 +128,8 @@ final class OfflineRuntimeXPCClient {
           data,
           expectedStageID: request.stageID
         )
-      }
+      },
+      timeoutSeconds: 60
     )
   }
 
@@ -172,7 +173,8 @@ final class OfflineRuntimeXPCClient {
           expectedNextOffset: nextOffset,
           expectedComplete: isFinalChunk
         )
-      }
+      },
+      timeoutSeconds: 30
     )
   }
 
@@ -187,7 +189,8 @@ final class OfflineRuntimeXPCClient {
           data,
           expectedStageID: request.stageID
         )
-      }
+      },
+      timeoutSeconds: 120
     )
   }
 
@@ -197,7 +200,8 @@ final class OfflineRuntimeXPCClient {
       OfflineRuntimeXPCProtocol,
       @escaping (Data?) -> Void
     ) -> Void,
-    validate: @escaping (Data, OfflineRuntimeWorkerProtocol.Request) -> Bool
+    validate: @escaping (Data, OfflineRuntimeWorkerProtocol.Request) -> Bool,
+    timeoutSeconds: TimeInterval = 5
   ) async throws -> Data {
     guard requestData.count <= OfflineRuntimeWorkerProtocol.maximumRequestBytes,
           let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
