@@ -1,3 +1,15 @@
+## 2026-12-02 — CU-F bounded Workspace writes and platform atomic rename
+
+The five approved Workspace mutation Actions are bounded at the FileSystemManager boundary: UTF-8 publication payloads are limited to 1 MiB, and file content is sent through individual os.write calls of at most 65,536 bytes. The active Request mutation deadline is checked before each write syscall, before file fsync, before publication, and before parent-directory fsync. Oversized content is rejected before Workspace parent directories or temporary files are created.
+
+move_file uses Linux renameat2(RENAME_NOREPLACE) or macOS renameatx_np(RENAME_EXCL). The racy stat + ordinary rename fallback is removed. Unsupported platforms, unavailable native symbols and filesystems that reject the exclusive rename flag fail closed; no weaker rename is attempted.
+
+These controls bound payload size and each write request, but they do not hard-interrupt a syscall already entered. In particular, fsync and metadata syscalls may still block in the kernel. A deadline checkpoint rejects the next syscall after expiry; an ambiguous or partial effect remains UNKNOWN and is never replayed. File replacement remains unsupported. Production execute_workspace_action remains unavailable pending local regression and platform validation.
+
+Source: backend/agent/filesystem.py commit e5d2b7e38b95e6cf171009281997a0c06b07b069. Regression: backend/tests/test_workspace_publication.py commits 9dc22b49e80882aca0b69058600ad84aedc6f7a5 and 2cb2884c2d88e43358f01a4a1af069a7fe672b79. Validation NOT RUN.
+
+---
+
 ## 2026-12-02 — CU-F Request-scoped mutation deadline checkpoints
 
 The approved five filesystem Actions now receive a trusted in-process ActionMutationContext derived only from the validated Workspace Operation execution lease and active Session. Its deadline is the earlier of execution-lease expiry and Session deadline. ActionExecutor dispatches the five mutation Actions through ProcessManager.run_with_request_mutation_guard. FileSystemManager consults the active guard immediately before each Workspace mutation boundary, including parent mkdir, temporary file create/write, publication link, delete unlink, directory mkdir and rename.
