@@ -1,3 +1,19 @@
+## ADR-080 amendment — isolate interrupted Session recovery candidates (2026-12-02)
+
+**Decision:** The startup `ComputerUseSessionStore.recover_interrupted()` sweep isolates ordinary load, validation, classification and persistence failures to one Session candidate. It reports a bounded `rejected` count, logs only Session ID and exception type, and continues with independent Sessions. Process-control BaseExceptions propagate. Directory enumeration/root identity failures remain sweep-level because the candidate set cannot be trusted.
+
+**Context:** The recovery loop previously performed each Session read and transition without a per-candidate ordinary-Exception boundary. A malformed event ledger, missing recovery field or candidate-specific persistence failure could abort the sweep and prevent later independent Sessions from being fenced.
+
+**Rationale:** Startup recovery must make progress on independent durable Sessions without weakening the evidence boundary for a rejected candidate.
+
+**Consequences:** Rejected Sessions remain unchanged unless the event ledger itself proves a durable transition on later read; no uncertain Operation is replayed, no unknown-outcome fence is cleared, and no failed write is assumed committed. Existing revision CAS and event-ledger authority remain intact.
+
+**Status:** Source and regression committed directly on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source: `2596c6d0f18427cf462d42f1bf0135d664791ffb`. Regression: `bc93a025d06fd19d4837a2a03ac6e66cd6663e7b`, import-order follow-up `fc500514e3b4d8cf4ed264eae28dfe88a35badb9`.
+
+---
+
 ## ADR-080 amendment — serialize initial Task Session persistence with Request terminalization (2026-12-02)
 
 **Decision:** Initial Task-level Computer Use Session creation is an atomic admission operation relative to Request cancellation and terminal status transitions. TaskRunner MUST invoke the bounded Session-store create callback through RequestStateManager while its admission/cancellation lock is held. Only an exact live Request in the initial `created` state with exact Request identity and Computer Use enabled may enter this callback.
