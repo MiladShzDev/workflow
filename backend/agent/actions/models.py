@@ -1,5 +1,21 @@
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Callable
+
+
+
+@dataclass(frozen=True)
+class ActionMutationContext:
+    """Trusted Request-scoped admission context for a bounded Workspace mutation."""
+
+    process_manager: object = field(repr=False, compare=False)
+    request_id: str
+    deadline_epoch: float
+
+    def run(self, mutation: Callable[[], object]) -> object:
+        runner = getattr(self.process_manager, "run_with_request_mutation_guard", None)
+        if not callable(runner):
+            raise RuntimeError("Request mutation guard is unavailable")
+        return runner(self.request_id, self.deadline_epoch, mutation)
 
 
 class ActionExecutionOutcomeUnknown(RuntimeError):
