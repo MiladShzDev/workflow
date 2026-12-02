@@ -3,12 +3,11 @@
 - Added a separate `OfflineRuntimeWorker` command-line target and made the XPC service depend on it.
 - Embedded the worker in the XPC service Executables directory with code-sign-on-copy.
 - Added worker entitlements limited to App Sandbox plus `com.apple.security.inherit`.
-- Worker currently exposes only a fixed protocol-version identity probe; it rejects all other arguments and advertises execution disabled.
-- The XPC service does not launch or verify it. Capability remains `worker_ready=false`, `execution_enabled=false`; no installation, Registry activation or Backend integration is enabled.
+- Factored a bounded protocol-v1 identity probe into a shared helper compiled by the worker and RunnerTests; it rejects all invocations except `--protocol-version` and always advertises execution disabled.
+- Added RunnerTests regression source for the accepted identity response and rejected install/path/extra-argument invocations. XCTest was not run.
+- The XPC service does not launch or verify the worker. Capability remains `worker_ready=false`, `execution_enabled=false`; no installation, Registry activation or Backend integration is enabled.
 - Local build, signing, effective-entitlement inspection, XCTest and XPC integration were not run.
 
-
----
 
 ## 2026-12-02 — Batch 3 Runner XPC regression source integrity
 
