@@ -1205,3 +1205,5 @@ Regression source: desktop/test/workspace_operation_service_test.dart now covers
 Source commits: 173af08ce2f5c2134d897ab62f751bb7f19c6e8f, 67c8e46e873ec9feb86f72ed04f15d5e7c805273. Regression commits: c2ba70062d6b0b3d41f97879313b3aec6733be6d, bbba7da13fadfa536c8809e36436ab2661390668.
 
 Local Dart formatting, Flutter tests and analyzer are pending developer execution. CU-F remains in progress; Workspace production execution remains gated pending the independent syscall/deadline acceptance work.
+
+Follow-up to the Desktop binding batch: the nested immutable envelope Request ID is now checked against the top-level Request ID as well as Operation and Conversation identity. Regression coverage rejects a nested Request mismatch. Commits: 9727a57da3f55d2f8d84f54d21dba20822b1d823 and 8954e66a5ff5b1ed83a0fa31f1849268387e993d. Local validation remains pending.
