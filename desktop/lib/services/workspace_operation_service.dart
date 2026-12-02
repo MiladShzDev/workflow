@@ -22,6 +22,7 @@ class WorkspaceOperationService {
     'failed',
     'outcome_unknown',
     'expired',
+    'cancelled',
   };
 
   static Future<List<Map<String, dynamic>>> list({
