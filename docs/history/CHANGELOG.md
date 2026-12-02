@@ -5478,3 +5478,13 @@ Tests and static validation were NOT RUN by explicit user instruction; CU-E rema
 - Added regression coverage for in-stage canonicalization and preservation of external paths.
 - Local macOS Seatbelt integration rerun is pending; no installation, Registry activation or inference is claimed.
 - Source: 3319a92f44172df4623fbe1911b8408d58c8697b; regression: 473da80c3c1d24d3ac88e212d1db276d00e3ba73.
+
+
+## 2026-12-01 — CPC-001 Batch 5 ChatGPT outbound mismatch diagnostics
+
+- Recorded a repeated developer-local macOS ChatGPT WebView smoke: Backend health, app launch, WebView preflight and provider send transport succeeded, but the Request failed closed at exact outbound prompt verification.
+- Captured body was parsed from `init.body`; one same-length 1497-character candidate differed from the expected prompt at UTF-16 index 37 (common prefix 37, suffix 15). This narrows the mismatch to prompt/editor/request serialization but does not yet identify the transformation stage or character.
+- Kept exact prompt equality enforcement unchanged. No source fix or live-response acceptance is claimed.
+- Recorded separate unresolved Request reconciliation/resource cleanup and runtime configuration diagnostics without attributing them to the ChatGPT mismatch.
+- Evidence: developer-supplied macOS transcript for Request `35fcae80-0aa3-4e47-a48f-d327ff0af511`; Validation Log entry dated 2026-12-01.
+- CPC-001 Batch 5 remains ACTIVE.
