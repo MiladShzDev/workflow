@@ -461,6 +461,35 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
         operation_expiry = datetime.fromisoformat(approved["expires_at"])
         self.assertLessEqual(lease_expiry, operation_expiry)
 
+    def test_test_operation_accepts_only_test_terminal_result_codes(self):
+        envelope, digest = self._build_test_operation()
+        record = self.store.create(
+            envelope=envelope, digest=digest, idempotency_key="test-operation-result",
+        )
+        self.store.decide(
+            record["operation_id"], approval_id=record["approval_id"],
+            expected_digest=digest, request_id="request-1",
+            conversation_id="c" * 32, decision="approved",
+        )
+        claimed = self.store.claim_for_execution(
+            record["operation_id"], expected_digest=digest,
+            request_id="request-1", session_id="b" * 32,
+            conversation_id="c" * 32, workspace_id="d" * 32,
+            policy_fingerprint="e" * 64,
+        )
+        with self.assertRaises(WorkspaceOperationError):
+            self.store.finish_execution(
+                record["operation_id"], expected_digest=digest,
+                execution_lease_id=claimed["execution_lease_id"],
+                result_code="workspace_action_succeeded",
+            )
+        finished = self.store.finish_execution(
+            record["operation_id"], expected_digest=digest,
+            execution_lease_id=claimed["execution_lease_id"],
+            result_code="workspace_tests_succeeded",
+        )
+        self.assertEqual(finished["status"], "succeeded")
+
     def test_interrupted_test_operation_recovers_with_test_unknown_result_code(self):
         envelope, digest = self._build_test_operation()
         record = self.store.create(
