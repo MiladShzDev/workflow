@@ -1,3 +1,14 @@
+## 2026-12-02 — ADR-129 macOS offline installer isolation redesign (DESIGN ACCEPTED; IMPLEMENTATION PENDING)
+
+The developer's macOS 27.2.1 probes confirm narrow Seatbelt read rules abort; root-wide read policies work diagnostically but are not production-safe. The current runner remains fail-closed. The next implementation direction is a dedicated no-network App Sandbox XPC service, a dedicated offline-staging App Group and a separately signed inherited worker. Native helper, signing, Backend integration and local macOS validation remain pending. Diffusers offline installation remains BLOCKED; no install, Registry activation or MPS inference is claimed.
+
+Architecture: `docs/03_ARCHITECTURE_DECISIONS.md` (ADR-129).
+Contract: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`.
+Roadmap: `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
+Validation: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-02 — Project/Conversation context deletion lifecycle fix (SOURCE + REGRESSION; VALIDATION PENDING)
 
 Project deletion now invalidates the ExecutionEngine's cached ProjectContext under the context-resolution lock before deleting the durable Project record. Stale in-flight references cannot recreate the deleted context. Conversation deletion continues to remove only the exact Conversation transcript/context record. Workspace files are preserved. Regression sources cover stale ProjectContext writes and post-deletion Conversation context access.
