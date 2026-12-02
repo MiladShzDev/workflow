@@ -38,7 +38,7 @@ Added a dedicated `OfflineRuntimeWorker` command-line target to the macOS Xcode 
 
 The invocation contract is factored into `OfflineRuntimeWorkerProtocol`, compiled into both the worker and RunnerTests. It accepts exactly `--protocol-version`, emits a fixed JSON protocol-v1 identity response bounded to 512 bytes with `execution_enabled:false`, and rejects all other invocations. Regression source covers the accepted response and malformed/install/path/extra-argument rejection. XCTest has not been run.
 
-The XPC service has not yet launched or cryptographically/effectively-entitlement-verified the worker, so its capability response remains `worker_ready=false` and `execution_enabled=false`.
+The XPC service now performs strict static Worker signature/entitlement validation and launches the fixed embedded executable for a bounded runtime entitlement probe. `worker_ready` reflects App Group availability plus successful static and runtime entitlement checks; `execution_enabled=false` remains invariant because install-command dispatch and stage ownership/transfer are not implemented.
 
 **Remaining:** verify the nested worker signature and effective inherited sandbox at runtime; launch only the fixed embedded executable from the service; implement bounded request/response, cancellation and resource controls; implement App Group stage ownership/transfer; connect the Backend adapter; complete local macOS build/signing/XPC/network/filesystem tests. App Group provisioning and CPython license/SBOM/dependency review also remain external gates. Do not open installation or Registry activation.
 
@@ -50,9 +50,9 @@ Implemented the first native isolation slice:
 - Added a dedicated service entitlement file containing App Sandbox plus `group.dev.miladshz.myagent.offline-runtime`; no network-client/server or user-selected-file capability is granted. Runner Debug/Profile/Release carry the same App Group entitlement.
 - Added a Runner-side XPC capability client with a five-second timeout and typed, bounded v1 response decoder.
 - Bound both peers with reciprocal Apple-rooted code-signing requirements and the exact Runner/service bundle identifiers plus build Team ID. Missing or malformed Team ID fails closed; ad-hoc builds cannot use the service.
-- The service currently exposes only `getCapabilities`, resolves the App Group container and verifies its root with `lstat` (symlink/non-directory roots fail closed). It reports `staging_available`; `worker_ready=false` and `execution_enabled=false` remain invariant. No stage writes or package execution are exposed.
+- The service currently exposes only `getCapabilities`, resolves the App Group container with no-follow checks, validates the fixed nested Worker signature/entitlements, and runs a bounded `--protocol-version` runtime entitlement probe. `worker_ready` is conditional on those checks; `execution_enabled=false` remains invariant. No stage writes or package execution are exposed.
 
-**Remaining Batch 3 work:** register/provision the App Group for the signing Team, stage ownership and exact wheel transfer, separately signed sandbox-inheriting worker, bounded command request/response protocol, executable/effective-entitlement validation, cancellation/timeout/process lifecycle, Backend adapter and local macOS integration tests. The managed installer is not connected to this handshake. Do not open the installation gate.
+**Remaining Batch 3 work:** register/provision the App Group for the signing Team; implement stage ownership and exact wheel transfer; connect the bounded request/response schema to the fixed CPython/pip execution lifecycle; add bounded install cancellation/resource management; implement the bundled signed XPC client/Backend adapter; and complete macOS signing, network-denial, filesystem-confinement and wheelhouse integration tests. The managed installer is not connected to the capability probe. Do not open the installation gate.
 
 Detailed native contract: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
 
