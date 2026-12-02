@@ -1,3 +1,28 @@
+## 2026-12-02 — Batch 3 native XPC service foundation (PARTIAL SOURCE CHECKS)
+
+**Scope:** Xcode XPC service target/embedding, App-Sandbox-only service entitlements, reciprocal code-signing requirement construction, Runner capability client and v1 response decoder.
+
+**Changed files:**
+- `desktop/macos/OfflineRuntimeService/OfflineRuntimeService.swift`
+- `desktop/macos/OfflineRuntimeService/Info.plist`
+- `desktop/macos/OfflineRuntimeService/OfflineRuntimeService.entitlements`
+- `desktop/macos/Runner/OfflineRuntimeXPCClient.swift`
+- `desktop/macos/Runner/Info.plist`
+- `desktop/macos/Runner.xcodeproj/project.pbxproj`
+- `desktop/macos/RunnerTests/RunnerTests.swift`
+
+**Source checks executed in Linux container:**
+- Command: `swiftc -frontend -parse /tmp/OfflineRuntimeService.swift /tmp/OfflineRuntimeXPCClient.swift`
+- Result: exit 0; Swift syntax parse succeeded. This is parse-only and does not type-check macOS frameworks or validate XPC APIs at link/runtime.
+- Command: `plutil -lint /tmp/OfflineRuntimeService-Info.plist`
+- Result: `OK`.
+
+**NOT RUN:** Xcode/macOS type-check and build, XCTest, effective entitlement inspection, code-sign verification, live XPC handshake, network denial, App Group confinement, inherited worker launch, Backend integration, real wheelhouse install. No installation/Registry activation/MPS inference is claimed.
+
+**Result:** source foundation committed; validation PARTIAL. Batch 3 remains PARTIAL/BLOCKED because the service has no worker and explicitly disables execution.
+
+---
+
 ## 2026-12-02 — CPython install-only runtime candidate: developer-local validation evidence (USER-SUPPLIED; PACKAGING PENDING)
 
 **Artifact:** Python Build Standalone immutable release `20261124`, GIL-enabled CPython 3.14.10 ARM64 `cpython-3.14.10+20261124-aarch64-apple-darwin-install_only.tar.gz`, asset ID `788331023`, size `27,090,882` bytes. Local SHA-256 reported by the developer: `4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420`, matching the publisher digest.
