@@ -1,3 +1,12 @@
+## 2026-12-02 — Batch 3 inherited worker executable scaffold (SOURCE ONLY)
+
+The macOS Xcode project now includes a separately signed-at-build worker executable target with App Sandbox inheritance entitlements, embedded in the no-network XPC service. Its only accepted invocation is a fixed protocol-version identity probe; it cannot run CPython or package commands. The service does not yet launch or verify it and continues to advertise worker/execution unavailable. Local Xcode, signing, entitlement, XCTest and XPC validation were not run. Diffusers installation and Registry activation remain BLOCKED.
+
+Details: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`; plan: `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`; contract: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`; evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+---
+
 ## 2026-12-02 — Batch 3 native XPC service foundation (SOURCE COMMITTED; EXECUTION DISABLED)
 
 Runner embeds a dedicated no-network App Sandbox XPC service with reciprocal Team-ID-bound code-signing requirements. Runner Debug/Profile/Release and the service now declare the dedicated `group.dev.miladshz.myagent.offline-runtime` App Group. The read-only capability handshake reports whether its container root exists as a real directory; worker and execution remain disabled. App Group provisioning, stage ownership/transfer, inherited worker, execution protocol, Backend adapter, macOS signing/build and XPC integration validation remain pending. Diffusers installation remains BLOCKED.
