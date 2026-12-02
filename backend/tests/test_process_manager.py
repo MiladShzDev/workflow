@@ -343,3 +343,65 @@ class ProcessManagerTests(unittest.TestCase):
         self.assertTrue(results[0].cancelled)
         self.assertFalse(results[0].timed_out)
         self.assertEqual(manager.active_count(), 0)
+
+    def test_request_mutation_guard_rejects_cancelled_and_expired_admission(self):
+        manager = ProcessManager()
+        calls = []
+        self.assertTrue(manager.cancel_request("request-mutation-cancelled"))
+        with self.assertRaises(RuntimeError):
+            manager.run_with_request_mutation_guard(
+                "request-mutation-cancelled",
+                time.time() + 30,
+                lambda: calls.append("cancelled"),
+            )
+        with self.assertRaises(TimeoutError):
+            manager.run_with_request_mutation_guard(
+                "request-mutation-expired",
+                time.time() - 1,
+                lambda: calls.append("expired"),
+            )
+        self.assertEqual(calls, [])
+
+    def test_request_mutation_guard_serializes_cancellation_with_side_effect(self):
+        manager = ProcessManager()
+        entered = threading.Event()
+        release = threading.Event()
+        cancellation_finished = threading.Event()
+        calls = []
+
+        def mutation():
+            entered.set()
+            self.assertTrue(release.wait(timeout=5))
+            calls.append("committed")
+            return "ok"
+
+        def cancel_request():
+            manager.latch_cancel_request("request-mutation-race")
+            cancellation_finished.set()
+
+        worker = threading.Thread(
+            target=lambda: manager.run_with_request_mutation_guard(
+                "request-mutation-race", time.time() + 30, mutation,
+            )
+        )
+        worker.start()
+        self.assertTrue(entered.wait(timeout=5))
+        canceller = threading.Thread(target=cancel_request)
+        canceller.start()
+        self.assertFalse(cancellation_finished.wait(timeout=0.05))
+        release.set()
+        worker.join(timeout=5)
+        canceller.join(timeout=5)
+
+        self.assertFalse(worker.is_alive())
+        self.assertFalse(canceller.is_alive())
+        self.assertTrue(cancellation_finished.is_set())
+        self.assertEqual(calls, ["committed"])
+        with self.assertRaises(RuntimeError):
+            manager.run_with_request_mutation_guard(
+                "request-mutation-race",
+                time.time() + 30,
+                lambda: calls.append("late"),
+            )
+        self.assertEqual(calls, ["committed"])
+
