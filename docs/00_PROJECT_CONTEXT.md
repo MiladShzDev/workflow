@@ -1,3 +1,13 @@
+## 2026-12-02 — ADR-080 CU-F Desktop Workspace approval UI (SOURCE + REGRESSION SOURCE; VALIDATION NOT RUN)
+
+Desktop now loads Workspace Operations independently from Computer Use UI Operations and renders them in a dedicated approval card. Authenticated list/decision transport binds exact Operation, Request, Conversation, approval ID and digest; the card exposes Approve/Reject only while pending and makes clear that approval does not itself execute. Workspace Actions and fixed Python/pytest test proposals are displayed separately from Computer Use application Operation cards.
+
+Implementation: desktop/lib/services/workspace_operation_service.dart, desktop/lib/main.dart, desktop/lib/widgets/conversation_timeline.dart.
+Regression source: desktop/test/workspace_operation_service_test.dart, desktop/test/widgets/workspace_operation_approval_test.dart.
+Validation NOT RUN. CU-F remains in progress; ActionExecutor hard-interruption remains an outstanding reliability gap.
+
+---
+
 ## 2026-12-02 — Frozen Backend resolves pinned managed CPython (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Diffusers managed installer now resolves the bundled CPython 3.14.10 executable from the enclosing app `Contents/Resources/managed-cpython` directory using a bounded ancestor walk from PyInstaller `_MEIPASS` when running frozen. It validates the exact pinned `PROVENANCE.json`, rejects symlinked/non-regular/non-executable interpreter files and prevents the resolved interpreter from escaping the managed runtime root. Source-checkout execution continues to use the current Python interpreter. Venv creation now uses the resolved base CPython rather than the PyInstaller bootloader.
