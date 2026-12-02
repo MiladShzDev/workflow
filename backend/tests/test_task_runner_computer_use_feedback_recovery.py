@@ -718,6 +718,56 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(comparisons, [])
 
+    async def test_unknown_feedback_event_domains_are_not_hidden_by_valid_tail(self):
+        self._prepare_dispatchable_feedback_context()
+        valid_feedback_event = {
+            "event_type": "OperationVerified",
+            "payload": {
+                "operation_id": self.operation_id,
+                "operation_status": "succeeded",
+                "feedback": {
+                    "outcome": "operation_verified",
+                    "feedback_digest": "d" * 64,
+                },
+            },
+        }
+        malformed_candidates = (
+            {
+                "event_type": "OperationVerified",
+                "payload": {
+                    "operation_id": "a" * 32,
+                    "operation_status": "unknown",
+                    "feedback": {"outcome": "operation_verified"},
+                },
+            },
+            {
+                "event_type": "ApprovalDecided",
+                "payload": {
+                    "operation_id": "b" * 32,
+                    "decision": "pending",
+                },
+            },
+        )
+
+        for candidate in malformed_candidates:
+            with self.subTest(event_type=candidate["event_type"]):
+                self.session_store.list_events.return_value = [
+                    candidate,
+                    valid_feedback_event,
+                ]
+                with self.assertLogs("agent.task_runner", level="ERROR"):
+                    result = await self.runner.resume_computer_use_feedback(
+                        self.request_id,
+                        self.operation_id,
+                    )
+
+                self.assertEqual(
+                    result,
+                    {"success": False, "status": "feedback_event_ledger_unavailable"},
+                )
+                self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
+                self.request_worker.submit.assert_not_called()
+
     async def test_terminal_session_guard_storage_exception_fails_closed(self):
         self._expired_feedback_context()
         self.session_store.get.side_effect = RuntimeError(
@@ -1618,6 +1668,39 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.runner.resume_computer_use_feedback.assert_awaited_once_with(
             self.request_id, self.operation_id,
         )
+
+    async def test_startup_rejects_unknown_feedback_event_domain_before_resume(self):
+        self.session_store.list_events.return_value = [
+            {
+                "event_type": "Reconciled",
+                "payload": {
+                    "operation_id": "a" * 32,
+                    "operation_status": "unknown",
+                    "feedback": {"outcome": "operation_verified"},
+                },
+            },
+            {
+                "event_type": "Reconciled",
+                "payload": {
+                    "operation_id": self.operation_id,
+                    "operation_status": "succeeded",
+                    "feedback": {
+                        "outcome": "operation_verified",
+                        "feedback_digest": "d" * 64,
+                    },
+                },
+            },
+        ]
+
+        with self.assertLogs("agent.task_runner", level="ERROR"):
+            result = await self.runner.recover_pending_computer_use_feedback()
+
+        self.assertEqual(
+            result,
+            {"scanned": 1, "queued": 0, "already_dispatched": 0, "rejected": 1},
+        )
+        self.runner.resume_computer_use_feedback.assert_not_awaited()
+        self.request_worker.submit.assert_not_called()
 
     async def test_startup_revalidates_preexisting_claim_in_resume_path(self):
         self.request_state["computer_use_feedback_operation_id"] = self.operation_id
