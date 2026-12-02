@@ -1490,3 +1490,11 @@ The central feedback-resume path MUST validate the initial Session snapshot's `s
 The same validation MUST be applied to every fresh Session snapshot used by the terminalization guard, atomic Operation-scope-release/feedback-claim transition and final Worker admission guard. Invalid values MUST fail closed before equality comparison, Request scope release, claim persistence or Worker registration. This supplements (and does not replace) the existing exact built-in dictionary, immutable Request/Session binding, revision compare-and-claim and at-most-once submission requirements.
 
 Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+### CU-E clarification — retain terminal cleanup candidates omitted by initial Request snapshot copy (2026-12-02)
+
+When `RequestStateManager.snapshot_requests()` cannot deep-copy an individual live Request, it MUST continue isolating that candidate and MUST NOT abort enumeration of independent Requests. If the original live value is an exact built-in dictionary, `computer_use_enabled` is exactly `True`, and `status` is an exact built-in string in the terminal status set, the Request ID MUST also be added to the in-process `_terminal_cleanup_pending` set while the admission lock is held. The failed candidate remains unchanged and is omitted from the current snapshot; it MUST NOT invoke the cross-store callback in that pass. `retry_terminal_cleanup()` may later retry an isolated snapshot and invoke the callback outside the admission lock. Non-Computer-Use and non-terminal Requests MUST NOT be added by this rule. Process-control `BaseException` values are not normalized.
+
+This closes the earlier-snapshot failure case that occurs before `reconcile_terminal_requests()` can perform its own live-state copy and enqueue a failed candidate. It does not provide durable cross-process retry state or authorize feedback replay, Provider continuation, or Tool/Action replay.
+
+Regression source: `backend/tests/test_request_state_response_contract.py`. Source commit: `25eb26babdac6914b2835c7f2027faa3cd911c48`. Regression commit: `e5164c8470d681207573a4f331b2c4d5a6edf7ec`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
