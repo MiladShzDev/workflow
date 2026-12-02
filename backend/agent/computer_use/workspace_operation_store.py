@@ -164,7 +164,11 @@ class WorkspaceOperationStore:
                 "workspace_id": envelope["workspace_id"], "operation_digest": digest,
                 "envelope": deepcopy(envelope), "status": "awaiting_user_approval",
                 "idempotency_key": idempotency_key, "created_at": now.isoformat(),
-                "expires_at": (now + timedelta(seconds=self.ttl_seconds)).isoformat(),
+                "expires_at": (
+                    now + timedelta(seconds=min(
+                        self.ttl_seconds, envelope["deadline_seconds"],
+                    ))
+                ).isoformat(),
                 "decision_at": None,
             }
             self._write(record)
