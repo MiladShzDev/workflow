@@ -1,3 +1,19 @@
+## ADR-080 amendment — exact Request state/status proof at terminal cleanup boundaries (2026-12-02)
+
+**Decision:** In-process terminal cleanup retry and startup terminal reconciliation MUST accept only exact built-in Request dictionaries. Embedded Request IDs, snapshot lifecycle status and live lifecycle status MUST be exact built-in strings before equality or terminal-status membership checks. Malformed mappings/status values fail closed per candidate, remain eligible for retry where already pending, and cannot authorize terminal callbacks.
+
+**Context:** The cleanup retry path previously accepted dictionary subclasses, while both cleanup/reconciliation paths could compare a corrupted non-string status value against terminal status strings. This allowed custom mapping accessors or equality methods to run inside a lifecycle/security boundary.
+
+**Rationale:** The Request-side cleanup boundary must treat durable in-memory state as untrusted evidence. Exact container/scalar checks prevent custom Python behavior from participating in identity or lifecycle decisions and preserve independent candidate progress.
+
+**Consequences:** Invalid candidates remain pending or are skipped without callback; independent valid terminal Requests continue. Cross-store callbacks remain outside the Request lock. No Provider continuation, Tool/Action replay, durable cross-process retry, or exactly-once guarantee is introduced.
+
+**Status:** Source and regression committed directly on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source: `0fc95e9fd15daf8d7eaa025e25bc83f5fa069ac5`. Regression: `ba95b107662247b52916aa81c36e52ca0c64f88d`.
+
+---
+
 ## ADR-080 amendment — bind Request Operation-scope handoff to canonical terminal feedback (2026-12-02)
 
 **Decision:** For a live Task Request awaiting Computer Use feedback, terminal Operation verification MUST preserve the Request Operation scope until TaskRunner's atomic scope-release/feedback-claim transition. The terminal verifier's handoff guard MUST receive the authoritative terminal Operation snapshot, validate the complete durable Session ledger's matching Operation ID and terminal outcome, rebuild canonical digest-bound feedback from the bound Session and Operation, validate the persisted feedback, and require exact projection equality before reporting a valid handoff. This applies to first-time terminal finalization and replay/recovery paths.
