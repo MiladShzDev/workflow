@@ -678,7 +678,7 @@ class WorkspaceToolHandlers:
             current_target_digest = self._workspace_test_target_digest(target, workspace_id)
             if current_target_digest != test_plan["target_sha256"]:
                 raise WorkspaceToolError("workspace_test_target_changed_after_approval")
-            _root, root_fd = self._workspace_root(workspace_id)
+            root_path, root_fd = self._workspace_root(workspace_id)
             os.close(root_fd)
             deadline_epoch = lease_expiry.timestamp()
             remaining = deadline_epoch - time.time()
@@ -691,7 +691,7 @@ class WorkspaceToolHandlers:
                 result = self._process_manager.run_with_deadline(
                     str(executable),
                     self._test_command_arguments("/".join(parts)),
-                    self._workspace.get_workspace().resolve(strict=True),
+                    root_path,
                     effective_timeout,
                     deadline_epoch=deadline_epoch,
                 )
@@ -951,7 +951,13 @@ class WorkspaceToolHandlers:
             self._workspace_operations.mark_execution_outcome_unknown(
                 operation_id, expected_digest=digest, execution_lease_id=lease_id,
             )
-            raise WorkspaceToolError("workspace_action_outcome_unknown")
+            return TrustedToolHandlerResult(
+                result={"workspace_operation_id": operation_id,
+                        "error_code": "workspace_action_outcome_unknown"},
+                operation_id=operation_id,
+                status="unknown",
+                requires_reconciliation=True,
+            )
         except Exception as exc:
             try:
                 if started:
@@ -969,6 +975,14 @@ class WorkspaceToolHandlers:
                 # A failed terminal write is intentionally left executing; startup
                 # lease recovery will fence it as UNKNOWN and will never replay it.
                 pass
+            if started:
+                return TrustedToolHandlerResult(
+                    result={"workspace_operation_id": operation_id,
+                            "error_code": "workspace_action_outcome_unknown"},
+                    operation_id=operation_id,
+                    status="unknown",
+                    requires_reconciliation=True,
+                )
             if isinstance(exc, WorkspaceToolError):
                 raise
             raise WorkspaceToolError("workspace_action_execution_unavailable") from exc
