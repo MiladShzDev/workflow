@@ -386,3 +386,9 @@ The policy continues to deny by default, deny all network operations, and permit
 ### Diffusers offline installer — exact host Python metadata access
 
 The macOS Seatbelt profile may grant `file-read-metadata` on the exact lexical and resolved host/base Python executable files needed by the trusted venv bootstrap. This is separate from directory-vnode metadata traversal for ancestor directories. It MUST NOT be broadened to a Homebrew installation subtree. Network access remains denied and writes remain confined to private staging. The target-host integration test must pass before this isolation boundary is considered available.
+
+
+
+### Diffusers offline installer — exact sysconfig base-interpreter alias
+
+When CPython's `sysconfig.BINDIR / basename(sys._base_executable)` produces an executable path whose strict resolved target exactly equals the verified `sys._base_executable`, the macOS Seatbelt profile may grant literal access to that one configured alias. Its parent directories may receive metadata-only traversal permission. This supports CPython venv bootstrap on layouts such as Homebrew `opt/bin` symlinks without granting read access to a Homebrew subtree. If the alias does not resolve to the verified base executable, it is not admitted. Network remains denied and writes remain confined to private staging.
