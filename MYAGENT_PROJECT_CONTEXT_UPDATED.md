@@ -1,3 +1,13 @@
+## 2026-12-02 — Batch 3 Worker runtime entitlement probe source (LINUX SOURCE CHECKS PASS; EXECUTION DISABLED)
+
+Added a bounded runtime probe that launches only the fixed embedded Worker executable with --protocol-version after strict static signature validation. The Worker reports its App Sandbox, inheritance and network-client entitlement values; the service accepts only an exact bounded response and may report worker_ready after the probe passes. execution_enabled remains false. Linux parser/type-check and direct probe harness passed on source-equivalent copies. macOS Security.framework, Xcode, XCTest, actual inherited sandbox enforcement, network denial and filesystem confinement remain unvalidated. No install command, stage transfer, Backend bridge or Registry activation is enabled.
+
+Implementation: desktop/macos/OfflineRuntimeService/OfflineRuntimeService.swift, desktop/macos/OfflineRuntimeWorker/OfflineRuntimeWorker.swift, desktop/macos/OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift.
+Regression: desktop/macos/RunnerTests/RunnerTests.swift.
+Validation: docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-F Worker Lease ownership and startup recovery (SOURCE; VALIDATION NOT RUN)
 
 Workspace Operation execution claims now carry a non-renewable opaque Lease bounded by the approved Operation deadline (maximum 300 seconds). Only the holder may record terminal results before expiry; public get/list responses do not expose the token. Backend startup recovers expired and legacy lease-less executing records to `outcome_unknown` without replay. Regression source covers lease ownership, expiry, public projection privacy and startup ordering.
