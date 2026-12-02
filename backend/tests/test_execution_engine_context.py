@@ -98,10 +98,7 @@ class ExecutionEngineContextTests(unittest.TestCase):
                 self.assertTrue(result["success"])
                 self.assertNotIn("context", result)
                 self.assertEqual(project_context.get_context()["tasks"], [])
-                self.assertEqual(
-                    [item["event"] for item in project_context.get_context()["provider_history"]],
-                    ["execution_started", "completed"],
-                )
+                self.assertEqual(project_context.get_context()["provider_history"], [])
 
         asyncio.run(run())
 
