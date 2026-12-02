@@ -68,7 +68,7 @@ final class OfflineRuntimeXPCClient {
       }
       if let timeoutWorkItem {
         DispatchQueue.global(qos: .utility).asyncAfter(
-          deadline: .now() + timeoutSeconds,
+          deadline: .now() + 5,
           execute: timeoutWorkItem
         )
       }
@@ -247,7 +247,7 @@ final class OfflineRuntimeXPCClient {
       }
       if let timeoutWorkItem {
         DispatchQueue.global(qos: .utility).asyncAfter(
-          deadline: .now() + 5,
+          deadline: .now() + timeoutSeconds,
           execute: timeoutWorkItem
         )
       }
