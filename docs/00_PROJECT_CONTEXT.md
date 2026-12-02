@@ -1,3 +1,7 @@
+## 2026-12-02 — CU-F Partial Effect regression validated locally
+
+The developer pulled `main` through `dd89048a5374b7f20d160d6d4f5d8d4aa6de894a`. The six focused backend unittest modules completed **72 tests, OK**, including the new approved two-Action partial-effect test that verifies durable `outcome_unknown` and no replay after reopening the Store. Four-file targeted Ruff, now including `tests/test_computer_use_workspace_tool_handlers.py`, returned **All checks passed!**. This supersedes the prior pending-validation note for this regression. The evidence is user-run and limited to the named test/lint scope. Production Workspace mutation remains gated; syscall boundedness/platform semantics and Desktop approval-surface validation remain open.
+
 ## 2026-12-02 — CU-F partial Action-batch effect regression added (VALIDATION PENDING)
 
 Added a focused integration regression in `backend/tests/test_computer_use_workspace_tool_handlers.py`: a two-Action approved batch creates its first directory, then the second Action fails. The test asserts the partial effect remains, the Operation is durably `outcome_unknown` after reopening the Workspace Operation store, and a repeated call cannot replay the batch. Source commit: `72f7168ae3cac45f35f86d71ee61e69ecc322ea2`.
