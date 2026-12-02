@@ -2345,3 +2345,15 @@ flutter test test/services/webview_bridge_service_test.dart
 **Commands:** None. Unit/integration/E2E tests, Ruff, formatting, compile/static checks and runtime Workspace operations were not run, per explicit instruction.
 
 **Result:** NOT RUN. No PASS is claimed. `execute_workspace_action` and `run_workspace_tests` remain unregistered and unavailable.
+
+## 2026-12-02 — ADR-080 CU-F Workspace Operation claim/recovery source (NOT RUN)
+
+**Scope:** Durable single-consumption state transitions only. No ActionExecutor or ProcessManager dispatch.
+
+**Changed source:** `backend/agent/computer_use/workspace_operation_store.py`.
+
+**Regression source:** `backend/tests/test_computer_use_workspace_operation_store.py` (one-time claim, policy/identity drift, interrupted-claim recovery to UNKNOWN, exact-digest terminal result).
+
+**Commands:** None. No tests, Ruff, formatter, compile/static checks, runtime Workspace mutation, or process execution were run, per explicit instruction.
+
+**Result:** NOT RUN. No PASS is claimed. The source-level claim uses an in-process lock; cross-process/multi-worker exclusion and startup recovery wiring remain pending. Both execution Tools remain unavailable.
