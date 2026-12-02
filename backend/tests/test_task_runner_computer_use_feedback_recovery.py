@@ -1831,6 +1831,36 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
 
 
 
+    async def test_feedback_claim_rejects_untrusted_session_revision_before_comparison(self):
+        comparisons = []
+
+        class EqualityBomb:
+            def __eq__(self, _other):
+                comparisons.append("eq")
+                raise AssertionError("untrusted Session revision comparison executed")
+
+        _state, session = self._prepare_dispatchable_feedback_context()
+        current_session = dict(session)
+        current_session["revision"] = EqualityBomb()
+        self.session_store.get.return_value = current_session
+
+        with (
+            patch("agent.task_runner.assert_request_session_binding"),
+            patch("agent.task_runner.validate_operation_feedback"),
+        ):
+            result = await self.runner.resume_computer_use_feedback(
+                self.request_id,
+                self.operation_id,
+            )
+
+        self.assertEqual(
+            result,
+            {"success": False, "status": "feedback_session_changed_before_claim"},
+        )
+        self.assertEqual(comparisons, [])
+        self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
+        self.request_worker.submit.assert_not_called()
+
     async def test_worker_capability_failure_occurs_before_durable_feedback_claim(self):
         self._prepare_dispatchable_feedback_context()
         self.runner._coding_task_decomposer.decompose.side_effect = RuntimeError(
