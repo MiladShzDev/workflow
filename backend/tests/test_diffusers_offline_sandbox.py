@@ -13,6 +13,7 @@ from agent.inference.diffusers_offline_sandbox import (
     DiffusersOfflineSandboxRunner,
     _profile,
     _symlink_components,
+    _verified_homebrew_opt_bin_executable,
 )
 
 
@@ -88,6 +89,23 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
                             f'(literal "{symlink_component}")',
                             metadata_rules,
                         )
+            homebrew_opt_bin = _verified_homebrew_opt_bin_executable(
+                Path(sys.base_prefix),
+                base_path,
+                base_path.resolve(),
+            )
+            if homebrew_opt_bin is not None:
+                self.assertIn(f'(literal "{homebrew_opt_bin}")', profile)
+                self.assertIn(f'(literal "{homebrew_opt_bin}")', metadata_rules)
+                self.assertIn(
+                    f'(literal "{homebrew_opt_bin}")',
+                    profile.split("(allow file-map-executable", 1)[1],
+                )
+                for symlink_component in _symlink_components(homebrew_opt_bin):
+                    self.assertIn(
+                        f'(literal "{symlink_component}")',
+                        metadata_rules,
+                    )
             self.assertNotIn('(subpath "/opt/homebrew")', profile)
         for parent in self.stage.parents:
             self.assertIn(f'(literal "{parent}")', profile)
