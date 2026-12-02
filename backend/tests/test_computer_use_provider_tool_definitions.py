@@ -51,7 +51,14 @@ class ReviewedComputerUseToolDefinitionTests(unittest.TestCase):
     def test_workspace_execution_tool_requires_only_approved_operation_identity(self):
         self.assertEqual(
             self.registry.names,
-            ("execute_workspace_action", "inspect_workspace", "propose_operation", "propose_workspace_changes", "read_workspace_file"),
+            (
+                "execute_workspace_action",
+                "inspect_workspace",
+                "propose_operation",
+                "propose_workspace_changes",
+                "read_workspace_file",
+                "run_workspace_tests",
+            ),
         )
         execution_call = ProviderToolCall.from_untrusted({
             "schema_version": "1.0",
