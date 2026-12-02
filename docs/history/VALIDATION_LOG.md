@@ -1,3 +1,19 @@
+## 2026-12-02 — Batch 3 XPC/App Group capability decoder consistency (LINUX STATIC CHECKS ONLY)
+
+**Scope:** Current XPC service App Group capability response, Runner typed decoder, and App Sandbox/App Group entitlement and Info.plist structure.
+
+**Commands executed against source-equivalent files copied to the Linux validation container:**
+- `swiftc -frontend -parse /tmp/OfflineRuntimeService.swift /tmp/OfflineRuntimeXPCClient.swift`
+  - Result: exit 0. Swift syntax parsing passed for the service and Runner client. This is parser-only; macOS frameworks were not type-checked or linked.
+- `plutil -lint /tmp/Runner-Release.entitlements /tmp/Runner-DebugProfile.entitlements /tmp/OfflineRuntimeService.entitlements /tmp/OfflineRuntimeService-Info.plist /tmp/Runner-Info.plist`
+  - Result: all five plist/entitlement files returned `OK`.
+
+**NOT RUN:** XCTest, macOS `xcodebuild`, code-sign verification, App Group provisioning, effective entitlement inspection, live XPC handshake, network-denial/filesystem-confinement tests, worker launch, Backend integration or wheel installation.
+
+**Result:** static syntax/plist checks PASS only. Native integration remains NOT VALIDATED; the service advertises no worker and no execution. Batch 3 remains PARTIAL/BLOCKED.
+
+---
+
 ## 2026-12-02 — Batch 3 App Group capability source update (NOT LOCALLY VALIDATED)
 
 **Scope:** Dedicated App Group entitlements for Runner Debug/Profile/Release and OfflineRuntimeService; XPC capability schema extension; project target-list correction; native decoder regression source.
