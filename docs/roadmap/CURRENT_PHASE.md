@@ -1,3 +1,13 @@
+## 2026-12-02 — CU-F bounded writes and atomic platform rename (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Implemented a 1 MiB UTF-8 publication ceiling, 65,536-byte maximum per os.write call, and deadline checkpoints between write calls and before file/directory fsync. Replaced racy check-then-rename fallback with Linux renameat2(RENAME_NOREPLACE) and macOS renameatx_np(RENAME_EXCL); unsupported platforms/native primitives/filesystem semantics now fail closed.
+
+Source commit: e5d2b7e38b95e6cf171009281997a0c06b07b069. Tests: 9dc22b49e80882aca0b69058600ad84aedc6f7a5, 2cb2884c2d88e43358f01a4a1af069a7fe672b79.
+
+Next local validation: run the Workspace publication tests and the focused CU-F handler/operation/ProcessManager regression suite, then targeted Ruff. macOS must exercise the native renameatx_np path; Linux should exercise renameat2. This does not hard-interrupt in-flight syscalls or fsync; production execute_workspace_action remains disabled. No local PASS is claimed.
+
+---
+
 ## 2026-12-02 — XPC service product reference correction (VALIDATION PENDING)
 
 Updated Runner's `OfflineRuntimeService.xpc` PBXFileReference to `wrapper.xpc-service`, matching its native XPC-service target product type and the Xcode-normalized local project reference. Existing Runner dependency and Embed XPC Services phase were retained. Source commit: `0f2bde872f3e1c1f5329cb85fbfc1c488e7cc4a7`.
