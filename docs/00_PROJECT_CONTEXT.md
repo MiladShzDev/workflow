@@ -1,3 +1,13 @@
+## 2026-12-02 — ADR-080 CU-F Worker Lease ownership and startup recovery (SOURCE; VALIDATION NOT RUN)
+
+Workspace Operation claims now carry a non-renewable opaque execution Lease bounded by the approved envelope deadline (maximum 300 seconds). Only the Lease holder may record a known result or UNKNOWN before expiry; public get/list projections hide the Lease token. Backend startup now recovers only expired Workspace Operation leases and legacy lease-less executing records to `outcome_unknown`, never replaying an Action. Regression source covers lease expiry/ownership/privacy and startup recovery ordering.
+
+Implementation: `backend/agent/computer_use/workspace_operation_store.py`, `backend/main.py`.
+Regression source: `backend/tests/test_computer_use_workspace_operation_store.py`, `backend/tests/test_main_lifespan_recovery.py`, `backend/tests/test_main_lifespan.py`.
+Validation NOT RUN. Workspace Action and ProcessManager execution remain disabled; CU-F is still in progress.
+
+---
+
 ## 2026-12-02 — Batch 3 Worker static signature preflight source
 
 The XPC service now checks the fixed embedded Worker executable path, file type/mode, strict code signature, exact bundle identifier and Team ID, then applies a strict entitlement allowlist requiring App Sandbox and sandbox inheritance while rejecting network and other extra capabilities. The shared policy helper is compiled into the service target and has regression source. Linux Swift parser/type-check and direct policy harness passed on source-equivalent copies; macOS Security.framework validation and XCTest remain pending. Static signature validation is not effective-sandbox validation. Worker launch/dispatch, stage ownership/transfer and Backend integration remain incomplete; worker_ready=false and execution_enabled=false remain invariant.
