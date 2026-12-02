@@ -1,7 +1,7 @@
 ## 2026-12-02 — RequestStateManager Ruff cleanup
 
 - Corrected standard-library import ordering and moved `Callable` to `collections.abc`.
-- Marked the transition map as a `ClassVar`, adopted `datetime.UTC`, and simplified equivalent status-validation branches.
+- Marked the transition map as a `ClassVar`, retained `timezone.utc` with documented UP017 suppressions to preserve Python 3.10 compatibility, and simplified equivalent status-validation branches.
 - Kept broad exception handling only at explicit persistence and injected-callback boundaries, with local BLE001 rationale; these paths intentionally fail closed or preserve durable terminal state.
 - Preserved explicit trailing-`Z` parsing compatibility for Python 3.10 rather than applying Ruff's unsafe FURB162 rewrite.
 - Developer-local evidence: the focused RequestStateRecovery unittest suite passed 8/8 before this lint-only cleanup. Ruff reported 28 findings; this commit addresses the reported source findings. Re-run Ruff and the focused suite locally to establish post-change validation; no post-change PASS is claimed.

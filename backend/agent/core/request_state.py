@@ -3,7 +3,7 @@ import math
 import threading
 from collections.abc import Callable
 from copy import deepcopy
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, ClassVar
 
 from agent.core.request_metrics import request_metrics
@@ -1655,14 +1655,16 @@ class RequestStateManager:
             if not isinstance(deadline, str) or not deadline.strip():
                 raise RuntimeError("Computer Use Request deadline is unavailable")
             try:
-                parsed_deadline = datetime.fromisoformat(deadline.replace("Z", "+00:00"))  # noqa: FURB162 - retain Python 3.10 trailing-Z compatibility.
+                parsed_deadline = datetime.fromisoformat(
+                    deadline.replace("Z", "+00:00")  # noqa: FURB162 - retain Python 3.10 trailing-Z compatibility.
+                )
             except ValueError as exc:
                 raise RuntimeError("Computer Use Request deadline is invalid") from exc
-            now = datetime.now(UTC)
+            now = datetime.now(timezone.utc)  # noqa: UP017 - preserve Python 3.10 support
             if (
                 parsed_deadline.tzinfo is None
                 or parsed_deadline.utcoffset() is None
-                or parsed_deadline.astimezone(UTC) <= now
+                or parsed_deadline.astimezone(timezone.utc)  # noqa: UP017 - preserve Python 3.10 support <= now
             ):
                 raise RuntimeError("Computer Use Request deadline has elapsed")
             return transition(deepcopy(state))

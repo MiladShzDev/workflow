@@ -4,7 +4,7 @@
 - `python -m unittest tests.test_request_state_recovery -v`: 8 tests, all passed.
 - `ruff check agent/core/request_state.py tests/test_request_state_recovery.py`: failed with 28 findings (import order, Callable import location, ClassVar annotation, broad exception lint, SIM114, FURB162, and UP017).
 
-**Changes:** Import ordering/type annotations/timezone alias/status-branch cleanup; BLE001 is locally justified at persistence and injected-callback boundaries. The FURB162 rewrite was intentionally not applied because the explicit trailing-Z normalization preserves Python 3.10 compatibility.
+**Changes:** Import ordering/type annotations/status-branch cleanup; UTC alias suggestions are locally suppressed to retain Python 3.10 compatibility; BLE001 is locally justified at persistence and injected-callback boundaries. The FURB162 rewrite was intentionally not applied because the explicit trailing-Z normalization preserves Python 3.10 compatibility.
 
 **Not run after this commit:** Ruff, RequestStateRecovery unittest, broader backend tests, macOS Xcode build, code-signing/provisioning verification or live XPC.
 
