@@ -997,7 +997,6 @@ class _AgentShellState extends State<AgentShell> {
     });
     await _loadComputerUseProposals(id);
     await _loadComputerUseOperations(id);
-    await _loadWorkspaceOperations(id);
   }
 
   Future<void> _loadWorkspaceOperations(String conversationId) async {
@@ -1749,6 +1748,7 @@ class _AgentShellState extends State<AgentShell> {
       );
       if (!mounted || activeConversationId != conversationId) return;
       setState(() => computerUseProposals = loaded);
+      await _loadWorkspaceOperations(conversationId);
     } catch (error) {
       debugPrint('COMPUTER USE PROPOSAL LOAD ERROR: $error');
     }
