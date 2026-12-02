@@ -90,6 +90,33 @@ def _symlink_components(value: str | os.PathLike[str]) -> tuple[Path, ...]:
     return tuple(symlinks)
 
 
+def _verified_homebrew_opt_bin_executable(
+    base_prefix: Path,
+    base_executable: Path,
+    resolved_base_executable: Path,
+) -> Path | None:
+    """Return Homebrew's exact opt/bin alias only when it targets base Python."""
+    prefix_parts = base_prefix.parents
+    if (
+        len(prefix_parts) < 4
+        or prefix_parts[0].name != "Versions"
+        or not prefix_parts[1].name.endswith(".framework")
+        or prefix_parts[2].name != "Frameworks"
+        or prefix_parts[3].parent.name != "opt"
+    ):
+        return None
+
+    candidate = prefix_parts[3] / "bin" / base_executable.name
+    if not candidate.is_absolute() or not candidate.is_symlink():
+        return None
+    try:
+        if candidate.resolve(strict=True) != resolved_base_executable:
+            return None
+    except (OSError, RuntimeError):
+        return None
+    return candidate
+
+
 def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
     """Deny by default; permit system/runtime reads and writes only under staging."""
     read_roots = [
@@ -169,38 +196,40 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
             host_executable_metadata_paths.update(base_executable.parents)
             host_executable_metadata_paths.update(resolved_base_executable.parents)
 
-            # CPython's venv bootstrap may resolve the base interpreter through
-            # sysconfig's BINDIR alias (e.g. Homebrew opt/bin), even when
-            # sys._base_executable already points into the resolved Cellar.
-            # Admit that one exact alias only when it resolves to the same
-            # verified base executable; never grant a Homebrew subtree.
+            # CPython's venv bootstrap may use either sysconfig's BINDIR
+            # executable or Homebrew's formula-prefix/bin alias. Admit only
+            # exact paths that resolve to this already verified base binary.
+            configured_executables: list[Path] = []
             bindir_value = sysconfig.get_config_var("BINDIR")
             if isinstance(bindir_value, str) and bindir_value:
                 bindir = Path(bindir_value)
                 if bindir.is_absolute():
-                    configured_base_executable = bindir / base_executable.name
-                    try:
-                        resolved_configured_base = configured_base_executable.resolve(
-                            strict=True
-                        )
-                    except (OSError, RuntimeError):
-                        resolved_configured_base = None
-                    if resolved_configured_base == resolved_base_executable:
-                        host_executable_files.append(configured_base_executable)
-                        host_executable_read_files.append(configured_base_executable)
-                        host_executable_file_metadata_paths.add(
-                            configured_base_executable
-                        )
-                        # The configured BINDIR can traverse Homebrew opt
-                        # symlinks (both the formula alias and the bin executable).
-                        # Permit metadata on those exact symlink vnodes; the
-                        # directory-only ancestor rule does not match symlinks.
-                        host_executable_file_metadata_paths.update(
-                            _symlink_components(configured_base_executable)
-                        )
-                        host_executable_metadata_paths.update(
-                            configured_base_executable.parents
-                        )
+                    configured_executables.append(bindir / base_executable.name)
+
+            homebrew_opt_bin = _verified_homebrew_opt_bin_executable(
+                Path(sys.base_prefix),
+                base_executable,
+                resolved_base_executable,
+            )
+            if homebrew_opt_bin is not None:
+                configured_executables.append(homebrew_opt_bin)
+
+            for configured_executable in dict.fromkeys(configured_executables):
+                try:
+                    resolved_configured = configured_executable.resolve(strict=True)
+                except (OSError, RuntimeError):
+                    continue
+                if resolved_configured != resolved_base_executable:
+                    continue
+                host_executable_files.append(configured_executable)
+                host_executable_read_files.append(configured_executable)
+                host_executable_file_metadata_paths.add(configured_executable)
+                # Exact symlink vnodes need metadata grants in addition to
+                # directory-only ancestor traversal. Never grant their subtrees.
+                host_executable_file_metadata_paths.update(
+                    _symlink_components(configured_executable)
+                )
+                host_executable_metadata_paths.update(configured_executable.parents)
 
         for candidate in (Path(sys.prefix), Path(sys.base_prefix), *host_executable_paths):
             try:
