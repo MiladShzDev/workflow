@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -171,6 +172,23 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
             result_code="workspace_action_succeeded",
         )
         self.assertEqual(finished["status"], "succeeded")
+
+
+    def test_legacy_approval_record_remains_readable_after_execution_metadata_extension(self):
+        record = self.store.create(
+            envelope=self.envelope, digest=self.digest, idempotency_key="tool-legacy",
+        )
+        path = Path(self.temp.name) / f"{record['operation_id']}.json"
+        persisted = json.loads(path.read_text(encoding="utf-8"))
+        persisted.pop("execution_claimed_at")
+        persisted.pop("execution_finished_at")
+        persisted.pop("execution_result_code")
+        path.write_text(json.dumps(persisted), encoding="utf-8")
+        restored = self.store.get(record["operation_id"])
+        self.assertEqual(restored["status"], "awaiting_user_approval")
+        self.assertIsNone(restored["execution_claimed_at"])
+        self.assertIsNone(restored["execution_finished_at"])
+        self.assertIsNone(restored["execution_result_code"])
 
 
 if __name__ == "__main__":
