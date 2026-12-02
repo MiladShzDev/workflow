@@ -1,3 +1,13 @@
+## 2026-12-02 — Batch 3 Worker static signature preflight source
+
+The XPC service now checks the fixed embedded Worker executable path, file type/mode, strict code signature, exact bundle identifier and Team ID, then applies a strict entitlement allowlist requiring App Sandbox and sandbox inheritance while rejecting network and other extra capabilities. The shared policy helper is compiled into the service target and has regression source. Linux Swift parser/type-check and direct policy harness passed on source-equivalent copies; macOS Security.framework validation and XCTest remain pending. Static signature validation is not effective-sandbox validation. Worker launch/dispatch, stage ownership/transfer and Backend integration remain incomplete; worker_ready=false and execution_enabled=false remain invariant.
+
+Implementation: desktop/macos/OfflineRuntimeService/OfflineRuntimeService.swift, desktop/macos/OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift, desktop/macos/Runner.xcodeproj/project.pbxproj.
+Regression: desktop/macos/RunnerTests/RunnerTests.swift.
+Validation: docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-02 — Batch 3 bounded Worker protocol v1 source
 
 The shared macOS Worker protocol now defines typed, bounded v1 request/response structures, a closed command enum, exact request-key validation, opaque request/stage identifiers, timeout bounds, and sorted/unique basename-only wheel inventory validation. RunnerTests regression source covers valid and rejected protocol shapes. Linux Swift syntax/type-check and a direct protocol harness passed; XCTest and macOS/Xcode integration were not run. The Worker executable remains probe-only, the XPC service does not dispatch install requests, and `worker_ready=false` / `execution_enabled=false` remain mandatory. Diffusers installation remains BLOCKED.
