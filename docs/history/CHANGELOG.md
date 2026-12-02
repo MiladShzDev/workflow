@@ -5,12 +5,12 @@
 - Source: `c2152060251a341126240c9d14488dfc09e5edb3`; regression: `fa6fff7b3d1ca73700784995f1bfb830980de670`.
 - Tests and static validation NOT RUN; no PASS is claimed.
 
-## 2026-12-02 — Pin immutable CPython 3.14 macOS ARM64 runtime candidate
+## 2026-12-02 — Select full CPython archive for auditable macOS ARM64 packaging
 
-- Pinned Python Build Standalone immutable release `20261026` and its GIL-enabled CPython 3.14.10 `aarch64-apple-darwin` install-only asset.
-- Recorded official GitHub asset ID, byte size and publisher-declared SHA-256 in ADR-130 and the Runtime Package Installation Contract.
-- Required the future packaging step to recompute the archive digest before extraction; no archive download, extraction, packaging or runtime validation has occurred.
-- License/SBOM, dependency closure, code signing and macOS compatibility review remain pending. Diffusers installation remains BLOCKED.
+- Replaced the install-only acquisition candidate with the full immutable Python Build Standalone `20261026` CPython 3.14.10 ARM64 PGO+LTO archive.
+- Pinned official asset ID, byte size and publisher-declared SHA-256; upstream documents that full archives include `PYTHON.json` and `python/install/`, while install-only archives omit the manifest and build metadata.
+- Required digest verification before extraction, manifest/license review, staging only the install subtree, and retaining required compliance metadata without shipping build artifacts.
+- Archive download/local verification, license/SBOM, dependency closure, code signing and macOS compatibility remain pending. Diffusers installation remains BLOCKED.
 
 ## 2026-12-02 — ADR-130 dedicated CPython runtime prerequisite
 
