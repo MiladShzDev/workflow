@@ -1,3 +1,10 @@
+## 2026-12-02 — Pin immutable CPython 3.14 macOS ARM64 runtime candidate
+
+- Pinned Python Build Standalone immutable release `20261026` and its GIL-enabled CPython 3.14.10 `aarch64-apple-darwin` install-only asset.
+- Recorded official GitHub asset ID, byte size and publisher-declared SHA-256 in ADR-130 and the Runtime Package Installation Contract.
+- Required the future packaging step to recompute the archive digest before extraction; no archive download, extraction, packaging or runtime validation has occurred.
+- License/SBOM, dependency closure, code signing and macOS compatibility review remain pending. Diffusers installation remains BLOCKED.
+
 ## 2026-12-02 — ADR-130 dedicated CPython runtime prerequisite
 
 - Identified that the packaged Backend is a PyInstaller onedir frozen executable and its `sys.executable` is a bootloader, not a Python CLI.
