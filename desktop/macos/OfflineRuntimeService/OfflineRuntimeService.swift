@@ -37,6 +37,14 @@ private enum OfflineRuntimeWorkerCodeVerifier {
       .appendingPathComponent(executableName, isDirectory: false)
   }
 
+  private static func isRealDirectory(_ url: URL) -> Bool {
+    var metadata = stat()
+    let result = url.path.withCString { path in
+      Darwin.lstat(path, &metadata)
+    }
+    return result == 0 && (metadata.st_mode & S_IFMT) == S_IFDIR
+  }
+
   static func isValid(
     serviceBundleURL: URL,
     expectedTeamIdentifier: String
@@ -50,8 +58,19 @@ private enum OfflineRuntimeWorkerCodeVerifier {
 
     // The worker path is fixed by the signed XPC bundle layout. No path or
     // executable name is accepted from an XPC caller or a request payload.
-    let workerURL = executableURL(serviceBundleURL: serviceBundleURL)
+    let contentsURL = serviceBundleURL.appendingPathComponent(
+      "Contents",
+      isDirectory: true
+    )
+    let executablesURL = contentsURL.appendingPathComponent(
+      "Executables",
+      isDirectory: true
+    )
+    guard isRealDirectory(contentsURL), isRealDirectory(executablesURL) else {
+      return false
+    }
 
+    let workerURL = executableURL(serviceBundleURL: serviceBundleURL)
     var metadata = stat()
     let pathResult = workerURL.path.withCString { path in
       Darwin.lstat(path, &metadata)
