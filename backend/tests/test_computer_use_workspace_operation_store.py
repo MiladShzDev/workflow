@@ -191,5 +191,20 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
         self.assertIsNone(restored["execution_result_code"])
 
 
+    def test_persisted_terminal_state_requires_matching_result_evidence(self):
+        record = self.store.create(
+            envelope=self.envelope, digest=self.digest, idempotency_key="tool-corrupt-state",
+        )
+        path = Path(self.temp.name) / f"{record['operation_id']}.json"
+        persisted = json.loads(path.read_text(encoding="utf-8"))
+        persisted["status"] = "succeeded"
+        persisted["execution_claimed_at"] = "2026-12-02T00:00:00+00:00"
+        persisted["execution_finished_at"] = "2026-12-02T00:00:01+00:00"
+        persisted["execution_result_code"] = "workspace_action_outcome_unknown"
+        path.write_text(json.dumps(persisted), encoding="utf-8")
+        with self.assertRaises(WorkspaceOperationError):
+            self.store.get(record["operation_id"])
+
+
 if __name__ == "__main__":
     unittest.main()
