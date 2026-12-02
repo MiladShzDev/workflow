@@ -1916,3 +1916,18 @@ git diff --check
 **Evidence boundary:** This is developer-supplied local output; the assistant did not execute these commands. The Ruff auto-fix modified the developer's local working tree; this log entry does not claim that resulting `core/agent_container.py` change has been committed to `main` or that the exact local tree is identical to the repository head. The five tests validate the listed Project-context and event-listener behaviors only.
 
 **Remaining acceptance gaps:** Per-Conversation context isolation for the main chat UI and deletion of a Conversation's associated context on chat deletion are not established by these tests. Project/Conversation context ownership work remains PARTIAL until those lifecycle paths and regressions are implemented and validated.
+
+
+## 2026-12-02 — Seatbelt Homebrew opt/bin alias diagnosis and follow-up (VALIDATION PENDING)
+
+**Developer-provided diagnostic:** `sys._base_executable` resolves to `/opt/homebrew/Cellar/python@3.14/3.14.6/Frameworks/Python.framework/Versions/3.14/bin/python3.14`. The exact EPERM path `/opt/homebrew/opt/python@3.14/bin/python3.14` exists as a symlink and strict-resolves to that same executable. Its symlink components are `/opt/homebrew/opt/python@3.14` and `/opt/homebrew/opt/python@3.14/bin/python3.14`.
+
+**Implementation follow-up:** The runner derives the Homebrew formula-prefix `bin` alias only for the expected CPython framework layout, requires an exact symlink, and verifies its strict target equals the already validated base executable. It adds exact-file read/metadata/executable-mapping grants, metadata-only ancestor traversal and metadata grants for exact symlink components. No broad Homebrew subtree permission or unsandboxed fallback is introduced.
+
+**Regression source:** `backend/tests/test_diffusers_offline_sandbox.py` now asserts this exact alias policy when available.
+
+**Commits:** source `be863e241a462134df68a88c8da4563826ac487d`; regression `aef1bb7784745a3ea4ffb81a24fe036978a2c53b`.
+
+**Commands after this follow-up:** NOT RUN. The preceding developer-local run remains **1 failed, 12 passed, 1 warning**. Re-run focused pytest, Ruff, compileall and `git diff --check` after pulling these commits.
+
+**Status:** Validation pending; macOS Seatbelt integration remains BLOCKED. No installation, Registry activation or MPS inference is claimed.
