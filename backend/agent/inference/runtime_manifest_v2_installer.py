@@ -1957,7 +1957,20 @@ class RuntimeManifestV2Installer:
                 "diffusers_offline_managed_cpython_unavailable"
             )
 
-        managed_root = extraction_root.parent / "managed-cpython"
+        resources_root = next(
+            (
+                ancestor
+                for ancestor in (extraction_root, *list(extraction_root.parents)[:4])
+                if ancestor.name == "Resources"
+                and ancestor.parent.name == "Contents"
+            ),
+            None,
+        )
+        if resources_root is None or resources_root.is_symlink():
+            raise RuntimeV2InstallError(
+                "diffusers_offline_managed_cpython_unavailable"
+            )
+        managed_root = resources_root / "managed-cpython"
         provenance_path = managed_root / "PROVENANCE.json"
         interpreter_path = managed_root / "python" / "bin" / "python3.14"
         try:
