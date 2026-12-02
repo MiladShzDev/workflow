@@ -431,9 +431,11 @@ class AgentContainer:
             request_state_manager=self.request_manager,
             session_store=self.computer_use_session_store,
         )
-        # The closed Registry includes the pending application Operation
-        # proposal and bounded read-only Workspace inspection/reading. Workspace
-        # mutation and process execution remain unavailable pending separate approval.
+        # The closed Registry includes the pending application Operation,
+        # bounded read-only Workspace Tools, proposal-only Workspace changes,
+        # and identity-only dispatch of separately approved Workspace Actions.
+        # Workspace test/process execution remains unavailable pending its
+        # dedicated ProcessManager admission path.
         self.provider_tool_schema_registry = build_computer_use_tool_registry()
         self.provider_tool_adapter_registry = ProviderToolAdapterRegistry()
         self.provider_tool_discovery_adapter_registry = ProviderToolDiscoveryAdapterRegistry(
