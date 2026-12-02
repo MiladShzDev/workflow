@@ -1,3 +1,13 @@
+## 2026-12-02 — Batch 3 App Group stage ownership and cleanup source
+
+Added a bounded XPC stage API: prepareStage creates an owned stage only after Worker readiness, and discardStage verifies the exact owner marker before cleanup. The stage store uses descriptor-relative no-follow filesystem operations, binds the stage to the exact request including the bundle fingerprint, limits active stages to eight, and performs bounded recursive cleanup without following symlinks. Seven source-equivalent XCTest cases passed in the Linux Swift harness. Xcode/macOS XCTest and App Group provisioning remain pending. Wheel transfer, CPython execution, Backend adapter and Registry activation remain blocked.
+
+Implementation: desktop/macos/OfflineRuntimeService/OfflineRuntimeStageStore.swift, desktop/macos/OfflineRuntimeService/OfflineRuntimeService.swift, desktop/macos/Runner/OfflineRuntimeXPCClient.swift.
+Regression: desktop/macos/RunnerTests/RunnerTests.swift.
+Validation: docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-02 — Batch 3 Worker probe hardening source
 
 The fixed Worker path verifier now rejects symlinked Contents/Executables directories, and the child probe stdout read is capped at 513 bytes. RunnerTests covers verified worker readiness while execution remains disabled; source inspection finds 41 uniquely named tests. Linux parser/type-check and direct protocol/signing/probe harnesses passed on source-equivalent copies. macOS Security.framework, Xcode, XCTest, live XPC, effective sandbox enforcement and network/filesystem confinement remain unvalidated. No package execution or Registry activation is enabled.
