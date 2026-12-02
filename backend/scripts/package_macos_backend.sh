@@ -86,3 +86,184 @@ if [[ ! -x "$DESTINATION/myagent-backend" || ! -d "$DESTINATION/_internal" ]]; t
 fi
 
 echo "Packaged MYAGENT backend: $DESTINATION/myagent-backend"
+
+
+# Bundle a dedicated, pinned CPython runtime for the future no-network XPC
+# installer worker. This is not the Backend's PyInstaller bootloader.
+PBS_RELEASE="20261124"
+PBS_ASSET="cpython-3.14.10+20261124-aarch64-apple-darwin-install_only.tar.gz"
+PBS_ASSET_ID="788331023"
+PBS_ASSET_SIZE="27090882"
+PBS_ASSET_SHA256="4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420"
+PBS_URL="https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.14.10%2B20261124-aarch64-apple-darwin-install_only.tar.gz"
+PBS_CACHE="$PACKAGE_ROOT/$PBS_ASSET"
+PBS_DOWNLOAD="$PACKAGE_ROOT/$PBS_ASSET.download"
+PBS_STAGE="$PACKAGE_ROOT/managed-cpython"
+PBS_DESTINATION="$RESOURCES_PATH/managed-cpython"
+EXPECTED_PBS_DESTINATION="$APP_PATH/Contents/Resources/managed-cpython"
+
+if [[ "$PBS_DESTINATION" != "$EXPECTED_PBS_DESTINATION" || "$PBS_DESTINATION" == "/" ]]; then
+  echo "ERROR: refusing unexpected managed CPython destination: $PBS_DESTINATION" >&2
+  exit 1
+fi
+if [[ -L "$PBS_DESTINATION" ]]; then
+  echo "ERROR: refusing symlinked managed CPython destination: $PBS_DESTINATION" >&2
+  exit 1
+fi
+
+mkdir -p "$PACKAGE_ROOT"
+if [[ ! -f "$PBS_CACHE" || -L "$PBS_CACHE" || "$(stat -f %z "$PBS_CACHE" 2>/dev/null || echo 0)" != "$PBS_ASSET_SIZE" || "$(/usr/bin/shasum -a 256 "$PBS_CACHE" 2>/dev/null | /usr/bin/awk '{print $1}')" != "$PBS_ASSET_SHA256" ]]; then
+  rm -f "$PBS_DOWNLOAD"
+  /usr/bin/curl --fail --location --silent --show-error --proto '=https' --tlsv1.2 \
+    --output "$PBS_DOWNLOAD" "$PBS_URL"
+  if [[ -L "$PBS_DOWNLOAD" || ! -f "$PBS_DOWNLOAD" || "$(stat -f %z "$PBS_DOWNLOAD")" != "$PBS_ASSET_SIZE" ]]; then
+    echo "ERROR: downloaded CPython asset size/type mismatch" >&2
+    rm -f "$PBS_DOWNLOAD"
+    exit 1
+  fi
+  if [[ "$(/usr/bin/shasum -a 256 "$PBS_DOWNLOAD" | /usr/bin/awk '{print $1}')" != "$PBS_ASSET_SHA256" ]]; then
+    echo "ERROR: downloaded CPython asset SHA-256 mismatch" >&2
+    rm -f "$PBS_DOWNLOAD"
+    exit 1
+  fi
+  /bin/mv "$PBS_DOWNLOAD" "$PBS_CACHE"
+fi
+
+# Validate the complete tar member table before writing any member. Extraction
+# is manual: reject traversal, duplicate paths, hardlinks and special files;
+# create symlinks only after regular files so they cannot redirect extraction.
+rm -rf "$PBS_STAGE"
+mkdir -m 700 "$PBS_STAGE"
+"$PYTHON" - "$PBS_CACHE" "$PBS_STAGE" "$PBS_RELEASE" "$PBS_ASSET" "$PBS_ASSET_ID" "$PBS_ASSET_SIZE" "$PBS_ASSET_SHA256" <<'PY'
+import hashlib
+import json
+import os
+import posixpath
+import shutil
+import stat
+import sys
+import tarfile
+from pathlib import Path, PurePosixPath
+
+archive_path, destination, release, asset, asset_id, expected_size, expected_digest = sys.argv[1:]
+archive = Path(archive_path)
+root = Path(destination)
+if archive.is_symlink() or not archive.is_file():
+    raise SystemExit("ERROR: CPython archive is not a regular file")
+if archive.stat().st_size != int(expected_size):
+    raise SystemExit("ERROR: CPython archive size changed after verification")
+digest = hashlib.sha256()
+with archive.open("rb") as stream:
+    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        digest.update(chunk)
+if digest.hexdigest() != expected_digest:
+    raise SystemExit("ERROR: CPython archive digest changed after verification")
+
+members = []
+seen = set()
+total_size = 0
+with tarfile.open(archive, mode="r:gz") as tar:
+    for member in tar:
+        raw = member.name
+        normalized = raw[:-1] if raw.endswith("/") else raw
+        parts = normalized.split("/")
+        if (not normalized or normalized.startswith("/") or "\\" in normalized
+                or any(part in ("", ".", "..") for part in parts)
+                or parts[0] != "python"):
+            raise SystemExit("ERROR: unsafe CPython archive member path")
+        if normalized in seen:
+            raise SystemExit("ERROR: duplicate CPython archive member")
+        seen.add(normalized)
+        if len(seen) > 20000:
+            raise SystemExit("ERROR: CPython archive member limit exceeded")
+        if not (member.isdir() or member.isfile() or member.issym()):
+            raise SystemExit("ERROR: unsupported CPython archive member type")
+        if member.isfile():
+            if member.size < 0:
+                raise SystemExit("ERROR: invalid CPython archive member size")
+            total_size += member.size
+            if total_size > 256 * 1024 * 1024:
+                raise SystemExit("ERROR: CPython expanded-size limit exceeded")
+        if member.issym():
+            target = member.linkname
+            if not target or target.startswith("/") or "\\" in target:
+                raise SystemExit("ERROR: unsafe CPython symlink target")
+            resolved = posixpath.normpath(posixpath.join(posixpath.dirname(normalized), target))
+            if resolved == ".." or resolved.startswith("../") or not resolved.startswith("python/"):
+                raise SystemExit("ERROR: CPython symlink escapes runtime root")
+        members.append(member)
+
+if not any(m.name.rstrip("/") == "python/bin/python3.14" and m.isfile() for m in members):
+    raise SystemExit("ERROR: bundled CPython executable is missing")
+if not any(m.name.rstrip("/") == "python/lib/python3.14" and m.isdir() for m in members):
+    raise SystemExit("ERROR: bundled CPython standard library is missing")
+if not any(m.name.rstrip("/") == "python/lib/libpython3.14.dylib" and m.isfile() for m in members):
+    raise SystemExit("ERROR: bundled CPython shared library is missing")
+
+for member in members:
+    if member.isdir():
+        path = root.joinpath(*PurePosixPath(member.name.rstrip("/")).parts)
+        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+for member in members:
+    if not member.isfile():
+        continue
+    path = root.joinpath(*PurePosixPath(member.name).parts)
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    source = None
+    with tarfile.open(archive, mode="r:gz") as tar:
+        source = tar.extractfile(member)
+        if source is None:
+            raise SystemExit("ERROR: CPython archive member stream unavailable")
+        flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+        fd = os.open(path, flags, 0o600)
+        with os.fdopen(fd, "wb") as output:
+            shutil.copyfileobj(source, output, length=1024 * 1024)
+    os.chmod(path, member.mode & 0o755)
+for member in members:
+    if not member.issym():
+        continue
+    path = root.joinpath(*PurePosixPath(member.name).parts)
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if path.exists() or path.is_symlink():
+        raise SystemExit("ERROR: CPython symlink collides with extracted path")
+    os.symlink(member.linkname, path)
+
+runtime = root / "python"
+interpreter = runtime / "bin/python3.14"
+if not interpreter.is_file() or interpreter.is_symlink() or not os.access(interpreter, os.X_OK):
+    raise SystemExit("ERROR: extracted CPython executable failed layout checks")
+if not (runtime / "lib/python3.14").is_dir():
+    raise SystemExit("ERROR: extracted CPython standard library failed layout checks")
+license_file = runtime / "lib/python3.14/LICENSE.txt"
+if not license_file.is_file():
+    raise SystemExit("ERROR: CPython license notice missing from archive")
+provenance = {
+    "schema_version": 1,
+    "upstream": "astral-sh/python-build-standalone",
+    "release": release,
+    "asset": asset,
+    "asset_id": asset_id,
+    "asset_size_bytes": int(expected_size),
+    "asset_sha256": expected_digest,
+    "python_version": "3.14.10",
+    "target": "macos-arm64",
+    "gil_enabled": True,
+    "verification": "sha256_verified_before_extraction",
+}
+(root / "PROVENANCE.json").write_text(
+    json.dumps(provenance, sort_keys=True, indent=2) + "\n", encoding="utf-8"
+)
+PY
+
+if [[ ! -x "$PBS_STAGE/python/bin/python3.14" || ! -f "$PBS_STAGE/PROVENANCE.json" ]]; then
+  echo "ERROR: managed CPython staging layout is incomplete" >&2
+  exit 1
+fi
+rm -rf "$PBS_DESTINATION"
+mkdir -p "$PBS_DESTINATION"
+ /usr/bin/ditto "$PBS_STAGE" "$PBS_DESTINATION"
+if [[ ! -x "$PBS_DESTINATION/python/bin/python3.14" || ! -f "$PBS_DESTINATION/PROVENANCE.json" ]]; then
+  echo "ERROR: managed CPython runtime copy failed layout verification" >&2
+  exit 1
+fi
+echo "Packaged pinned managed CPython runtime: $PBS_DESTINATION/python/bin/python3.14"
