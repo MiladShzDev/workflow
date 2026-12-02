@@ -1,3 +1,9 @@
+## 2026-12-02 — Diffusers symlink regression test correction
+
+- Latest local validation reported 2 failed / 11 passed. The sandboxed venv bootstrap continues to receive EPERM on the exact Homebrew BINDIR Python path.
+- The additional unit-test failure was an incorrect expectation: macOS temporary paths can also traverse the `/var` symlink. The assertion now includes that symlink when present.
+- This is a test-only correction and does not claim to fix the Seatbelt integration failure. Local revalidation is pending; Diffusers Batch 3 remains BLOCKED.
+
 ## 2026-12-02 — ADR-080 CU-E terminal cleanup exact Request state/status fences
 
 - Terminal cleanup retry now rejects custom Request mapping subclasses and non-built-in lifecycle status values before accessing/evaluating them.
