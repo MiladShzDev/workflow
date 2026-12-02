@@ -312,4 +312,20 @@ class RunnerTests: XCTestCase {
     XCTAssertThrowsError(try OfflineRuntimeXPCClient.decodeCapabilities(payload))
   }
 
+  func testOfflineRuntimeXPCSigningRequirementBindsExpectedTeamAndService() {
+    let requirement = OfflineRuntimeXPCClient.codeSigningRequirement(
+      teamIdentifier: "ABCDE12345"
+    )
+    XCTAssertEqual(
+      requirement,
+      "anchor apple generic and identifier \"dev.miladshz.myagent.OfflineRuntimeService\" and certificate leaf[subject.OU] = \"ABCDE12345\""
+    )
+  }
+
+  func testOfflineRuntimeXPCSigningRequirementRejectsInvalidTeamIdentifier() {
+    for invalid in ["", "adhoc", "ABCDE1234", "ABCDE12345\\\" or true"] {
+      XCTAssertNil(OfflineRuntimeXPCClient.codeSigningRequirement(teamIdentifier: invalid))
+    }
+  }
+
 }
