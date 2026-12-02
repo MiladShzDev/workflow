@@ -503,6 +503,55 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         self.assertIn("RuntimeError", output)
         self.assertNotIn("private terminal Request payload", output)
 
+    def test_terminal_reconciliation_retries_request_omitted_by_initial_snapshot_copy(self):
+        broken_id = "request-terminal-reconcile-initial-copy-failure"
+        manager = RequestStateManager()
+        manager.create(
+            broken_id,
+            "provider-a",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="conversation-a",
+            computer_use_provider_id="provider-a",
+            computer_use_model_id="model-a",
+            computer_use_provider_fingerprint="f" * 64,
+        )
+        self.assertTrue(manager.update_status(broken_id, "queued"))
+        self.assertTrue(manager.update_status(broken_id, "running"))
+        self.assertTrue(manager.set_response(
+            broken_id,
+            {"success": False, "reason": "interrupted"},
+        ))
+
+        class FailsFirstCopy:
+            def __init__(self):
+                self.copy_attempts = 0
+
+            def __deepcopy__(self, memo):
+                self.copy_attempts += 1
+                if self.copy_attempts == 1:
+                    raise RuntimeError("private initial snapshot payload")
+                return self
+
+        manager.requests[broken_id]["unavailable_payload"] = FailsFirstCopy()
+        callback = Mock()
+        manager._on_terminal = callback
+
+        with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
+            self.assertEqual(manager.reconcile_terminal_requests(), 0)
+
+        callback.assert_not_called()
+        self.assertIn(broken_id, manager._terminal_cleanup_pending)
+        output = "\\n".join(captured.output)
+        self.assertIn("REQUEST_SNAPSHOT_COPY_FAILED", output)
+        self.assertIn(broken_id, output)
+        self.assertIn("RuntimeError", output)
+        self.assertNotIn("private initial snapshot payload", output)
+
+        self.assertEqual(manager.retry_terminal_cleanup(), 1)
+        callback.assert_called_once_with(broken_id)
+        self.assertNotIn(broken_id, manager._terminal_cleanup_pending)
+
     def test_terminal_cleanup_retry_passes_an_isolated_state_snapshot(self):
         manager = RequestStateManager()
         request_id = "request-terminal-cleanup-retry-snapshot"
