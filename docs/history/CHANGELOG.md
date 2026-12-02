@@ -1,3 +1,13 @@
+## 2026-12-02 — ADR-080 CU-E code implementation complete
+
+- Completed the fixed single-batch CU-E code scope on main, covering all eight normative feedback-routing/continuation requirements and applicable locked lifecycle/recovery amendments.
+- Reviewed the durable feedback projection, exact Request/Session/Provider/Model binding, deadline/cancellation/revision fences, atomic at-most-once claim, Worker admission, approval-rejection feedback and startup recovery paths.
+- No further in-scope code gap was identified; no speculative or adjacent changes were added.
+- Tests, Ruff, formatting, static checks and runtime validation were NOT RUN. No PASS or correctness claim is made.
+- This is CU-E code implementation completion only, not full ADR-080 E2E acceptance. CU-E remains one batch and is not to be reopened without a separate explicit owner decision.
+
+---
+
 ## 2026-12-02 — ADR-130 acquisition wording consistency correction
 
 - Corrected ADR-130 so its decision paragraph consistently selects the pinned PBS `full` archive, rather than describing `install-only` as the initial candidate.
