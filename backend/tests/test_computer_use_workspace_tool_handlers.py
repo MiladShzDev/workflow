@@ -97,6 +97,8 @@ class WorkspaceTestToolContractTests(unittest.TestCase):
 
         self.assertNotIn("execute_workspace_action", default_handlers.handlers)
         self.assertIn("execute_workspace_action", test_enabled_handlers.handlers)
+        with self.assertRaises(WorkspaceToolError):
+            default_handlers.execute_workspace_action(None, {})
 
 
     def test_only_canonical_python_test_files_are_accepted(self):
