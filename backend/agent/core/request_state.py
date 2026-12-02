@@ -528,6 +528,39 @@ class RequestStateManager:
         self._notify_terminal(request_id, updated_state)
         return True
 
+    def run_if_computer_use_session_admission_active(self, request_id: str, operation):
+        """Serialize initial durable Session creation against Request terminalization.
+
+        The callback must be synchronous, bounded local persistence only, and
+        must not mutate Request state or dispatch Worker/Provider/Tool work.
+        Holding the admission lock until Session persistence completes ensures
+        a terminal callback cannot run before the Session exists.
+        """
+        if (
+            type(request_id) is not str
+            or not request_id.strip()
+            or len(request_id) > 256
+            or any(ord(character) < 32 for character in request_id)
+            or not callable(operation)
+        ):
+            return False, {"admission_rejected": "invalid_session_admission"}
+
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if type(state) is not dict:
+                return False, {"admission_rejected": "request_state_unavailable"}
+            stored_request_id = state.get("request_id")
+            status = state.get("status")
+            if (
+                type(stored_request_id) is not str
+                or stored_request_id != request_id
+                or type(status) is not str
+                or status != "created"
+                or state.get("computer_use_enabled") is not True
+            ):
+                return False, {"admission_rejected": "request_not_in_session_admission_state"}
+            return True, operation(state)
+
     def update_status(self, request_id: str, status: str) -> bool:
         terminal_state = None
         with self._computer_use_admission_lock:
