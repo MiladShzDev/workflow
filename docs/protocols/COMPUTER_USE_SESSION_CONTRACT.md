@@ -1,3 +1,15 @@
+### CU-E clarification — exact Request proof at Task-level Session admission (2026-12-02)
+
+Before creating a durable Task-level Session, TaskRunner MUST accept only an exact built-in Request dictionary and an exact built-in Request ID. The embedded Request ID MUST be an exact built-in string matching the bounded input ID before equality. The Computer Use enablement flag MUST be exactly `True`; Conversation, Provider and Model bindings MUST be bounded exact built-in strings; the Provider fingerprint MUST be an exact lowercase 64-character SHA-256 string; and creation/deadline timestamps MUST be exact built-in ISO-8601 strings with timezone information.
+
+If a Task postcondition manifest is present, its container, key strings, schema version, postcondition list, entry dictionaries and entry values MUST use the exact built-in types and canonical field shape before manifest validation. Malformed or unreadable Request proof MUST fail closed before Session-store creation. No Session may be created from a custom mapping, custom identity comparison, malformed binding, fingerprint, timestamp or manifest.
+
+The Session deadline remains bounded by both the persisted Request deadline and the canonical maximum Session lifetime. This is an admission proof fence only; it does not change Provider authority, Operation approval, Action execution, feedback claim atomicity or at-most-once Worker submission.
+
+Regression source: `backend/tests/test_task_runner_computer_use_session_admission.py`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ### CU-E clarification — exact Request state/status proof at terminal cleanup boundaries (2026-12-02)
 
 The in-process terminal cleanup retry MUST accept only an exact built-in Request dictionary. Its embedded Request ID MUST be an exact built-in string matching the bounded pending key, and its lifecycle status MUST be an exact built-in string before terminal-status membership checks. A custom Request mapping or non-string status MUST be rejected without invoking custom accessors or equality; the candidate remains pending and independent candidates continue.
