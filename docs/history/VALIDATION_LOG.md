@@ -2582,3 +2582,5 @@ Result: Source/regression committed; validation NOT RUN, no PASS claimed. CU-F r
 
 **Final source follow-ups:** test target policy/result freshness: handler commit a4a953405bbb6f43bc4e2e06039533e6fd4b6239; regression commit 95c4d6fd0040448e23bb96b841b25b05d2f991b3. Desktop approval UI gap recorded in c3bcf5c33db93bdca69e46aa133adbd745dc2a67.
 
+**Final interpreter/freshness regression:** Backend source commit 9dc32c58f709b99a0797543e35219ac9d7c64c7b preserves the active virtualenv interpreter path; regression source commit d1275430bc3d6a198ed4dea7b4568da32993c388 verifies that exact path. These remain unexecuted source tests.
+
