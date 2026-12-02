@@ -1,3 +1,14 @@
+## 2026-12-02 — ADR-130 CPython install-only runtime candidate validated locally (PACKAGING PENDING)
+
+Developer-supplied macOS evidence reports matching publisher/local SHA-256 for immutable PBS release 20261124 CPython 3.14.10 ARM64 install-only asset `cpython-3.14.10+20261124-aarch64-apple-darwin-install_only.tar.gz` (asset ID 788331023; 27,090,882 bytes; SHA-256 `4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420`). Archive-link scan, arm64/macOS 11.0 Mach-O review, core imports, venv/pip and relocation were reported successful. This supersedes the full archive as acquisition choice. Because install-only omits PYTHON.json, record pinned release/asset provenance and preserve applicable license notices. Compliance/dependency review, packaging, signing and XPC integration remain pending; Diffusers installation remains BLOCKED. This is user-supplied local evidence, not assistant-run validation.
+
+Architecture: ADR-130 in `docs/03_ARCHITECTURE_DECISIONS.md`.
+Contract: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`.
+Roadmap: `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
+Validation: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-02 — Conversation-owned execution metadata routing (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
 Requests carrying a `conversation_id` now use a request-local transient execution context and do not read/write ProjectContext. The normal Provider execution and validated Action lifecycle remains unchanged. Requests without a Conversation ID retain ProjectContext persistence.
