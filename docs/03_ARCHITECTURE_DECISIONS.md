@@ -6471,3 +6471,9 @@ This is only the proposal/approval source slice. No Workspace mutation or test p
 The separate Workspace Operation store now contains source-level claim/result transitions: only an exact approved digest and matching Request/Session/Conversation/Workspace/policy binding can move to `executing`; repeat claims fail closed; a known result is persisted only for the active exact-digest claim; interrupted claims may be converted to `outcome_unknown` and are never replayed. Regression source covers one-time claim, stale policy rejection, unknown-outcome recovery and exact-digest terminalization.
 
 This does not enable Action execution. The store lock is process-local, so cross-process/multi-worker exclusion and startup recovery wiring remain open before the execution handler can be registered. `execute_workspace_action` and `run_workspace_tests` remain unavailable. Validation NOT RUN by explicit instruction.
+
+## ADR-080 CU-F progress — cross-process Workspace Operation ledger lock (2026-12-02)
+
+The Workspace Operation store now serializes all ledger transactions with a persistent OS-level lock file in addition to its process-local lock. POSIX uses `flock`; Windows uses a one-byte `msvcrt` lock. The opened lock descriptor is checked as a regular file, symlink following is disabled where supported, and unsupported OS locking fails closed. Regression source exercises simultaneous claim attempts from two spawned processes and expects one winner.
+
+This does not yet establish execution-worker leases or startup recovery safety. Recovery cannot be wired as an unconditional startup sweep because another process may own a live `executing` record. ActionExecutor/ProcessManager dispatch remains unconnected; execution Tools remain unavailable. Validation NOT RUN.
