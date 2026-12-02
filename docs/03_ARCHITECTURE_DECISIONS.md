@@ -15,7 +15,7 @@ This does NOT provide a hard wall-clock bound for an individual write, fsync, li
 ### Status
 
 Source: backend/agent/filesystem.py, commit e5d2b7e38b95e6cf171009281997a0c06b07b069, dc68c609cd165fd8da1b317fbbb9f7e76caa03ed.
-Regression source: backend/tests/test_workspace_publication.py, commits 9dc22b49e80882aca0b69058600ad84aedc6f7a5 and 2cb2884c2d88e43358f01a4a1af069a7fe672b79.
+Regression source: backend/tests/test_workspace_publication.py, commits 9dc22b49e80882aca0b69058600ad84aedc6f7a5 and 2cb2884c2d88e43358f01a4a1af069a7fe672b79, 9da8081a077b6e1317e572bf1bc2f5dd018b047b, d4d326f655ae1ca1ab1bfb6cbe773f478f7a8dd9.
 Local unittest, Ruff and macOS/Linux runtime validation are NOT RUN. Production execute_workspace_action remains disabled.
 
 ---
