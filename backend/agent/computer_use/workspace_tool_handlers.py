@@ -627,13 +627,13 @@ class WorkspaceToolHandlers:
         ):
             raise WorkspaceToolError("workspace_test_operation_not_approved_or_scope_stale")
 
-        executable_path = Path(sys.executable)
+        executable = Path(sys.executable)
         try:
-            executable = executable_path.resolve(strict=True)
+            # Preserve the exact interpreter path: resolving a venv symlink can
+            # silently switch from the app's environment to the base interpreter.
             if (
                 not executable.is_absolute()
                 or not executable.is_file()
-                or executable.is_symlink()
                 or not os.access(executable, os.X_OK)
             ):
                 raise OSError("trusted Python executable unavailable")
