@@ -240,7 +240,7 @@ class WorkspaceOperationStore:
     def _digest(cls, envelope: Mapping[str, Any]) -> str:
         return hashlib.sha256(cls._canonical({
             "schema_version": cls.SCHEMA_VERSION,
-            "policy_version": cls.POLICY_VERSION,
+            "policy_version": envelope.get("policy_version", cls.POLICY_VERSION),
             "policy_fingerprint": envelope["policy_fingerprint"],
             "envelope": dict(envelope),
         })).hexdigest()
