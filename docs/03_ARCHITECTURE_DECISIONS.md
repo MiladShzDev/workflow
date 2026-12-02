@@ -1,5 +1,15 @@
 ## ADR-130 — Bundle a dedicated CPython runtime for macOS offline installation (2026-12-02)
 
+### ADR-130 artifact-selection revision (2026-12-02; supersedes the full-archive selection below)
+
+**Selected runtime acquisition artifact:** Python Build Standalone immutable release `20261124`, GIL-enabled CPython 3.14.10 ARM64 `install_only` archive `cpython-3.14.10+20261124-aarch64-apple-darwin-install_only.tar.gz`, asset ID `788331023`, size `27,090,882` bytes, publisher SHA-256 `4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420`. The developer downloaded the exact asset and reported a local SHA-256 match with the official Release Assets API digest.
+
+The full archive is no longer the selected acquisition artifact. The install-only archive omits `PYTHON.json` and build metadata; pin the immutable release, exact asset name, asset ID, byte size and publisher digest in the packaging source instead. The local archive inventory reported 1,736 entries, 69,952,055 expanded bytes, 9 symlinks, no hardlinks, and no escaping/missing symlink targets in the provided scan. The CPython license and pip license files were present.
+
+Developer-local macOS evidence (user supplied): all reported Mach-O binaries were arm64 with minimum macOS 11.0; the interpreter and core libraries showed no Homebrew or temporary build-path dependencies in `otool -L`; standard-library/native imports, `venv`, pip and relocation to a different directory succeeded. This establishes a viable runtime candidate, not final XPC/App Sandbox compatibility or code-signing acceptance.
+
+Packaging MUST independently recompute the pinned archive digest before extraction, safely validate/extract the runtime tree, retain CPython/pip and bundled dependency license notices, and record the pinned upstream release metadata as provenance because `PYTHON.json` is absent. License/SBOM completeness, native dependency closure, packaging, nested signing and XPC integration remain pending.
+
 **Decision:** The XPC isolation implementation MUST NOT use the PyInstaller backend executable as a Python interpreter and MUST NOT depend on the developer's Homebrew/system Python. Package a dedicated, relocatable CPython 3.14 arm64 runtime inside the signed MyAgent app bundle and use that runtime as the only interpreter for offline venv creation, pip installation, pip checks and import/MPS probes. The selected candidate is an upstream Python Build Standalone (PBS) GIL-enabled `aarch64-apple-darwin` full distribution. Pin an immutable release tag, exact asset filename and publisher-declared SHA-256 in the repository; the packaging step MUST independently recompute the digest from the downloaded bytes and reject any mismatch before extraction. Validate the extracted interpreter/framework layout and code-sign nested executable code as part of the final app signing process.
 
 **Pinned candidate artifact:**
