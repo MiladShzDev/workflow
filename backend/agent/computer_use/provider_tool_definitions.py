@@ -1,9 +1,9 @@
-"""Reviewed ADR-080 Provider Tool schemas for the current trusted dispatch slice.
+"""Reviewed ADR-080 Provider Tool schemas for the trusted dispatch slice.
 
-The Registry exposes the pending application Operation proposal, bounded read-only
-Workspace Tools, and a side-effect-free Workspace change proposal. Workspace
-execution and test Tools remain unavailable until their independent trusted
-approval and Action/ProcessManager admission paths are implemented.
+The Registry exposes the pending application Operation proposal, bounded
+read-only Workspace Tools, a side-effect-free Workspace proposal, and execution
+of an exact separately approved Workspace Operation through ActionExecutor.
+Test/process execution remains unavailable pending its dedicated admission path.
 """
 from __future__ import annotations
 
