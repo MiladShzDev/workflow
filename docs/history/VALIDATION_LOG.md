@@ -1,3 +1,15 @@
+## 2026-12-02 — Diffusers Seatbelt symlink follow-up validation (FAIL)
+
+**Scope:** Developer-local macOS validation after commit `8bc785873`.
+
+**Commands reported:** `python -m pytest tests/test_diffusers_offline_sandbox.py -q`; Ruff; compileall; `git diff --check`.
+
+**Result:** Pytest **FAIL** — 2 failed, 11 passed, 1 warning. The macOS venv bootstrap still fails with `[Errno 1] Operation not permitted: '/opt/homebrew/opt/python@3.14/bin/python3.14'`. The new symlink-component unit test also failed because it did not account for macOS `/var` being a symlink to `/private/var`. Ruff reported `All checks passed!`; compileall and diff-check emitted no diagnostics in the supplied output.
+
+**Remediation:** Updated the unit test to include the platform's `/var` symlink when present. This fixes the test expectation only; it does not resolve the Seatbelt venv bootstrap denial. No broader filesystem permissions or fallback were added.
+
+**Status:** FAIL / remediation commit `df24e649a717a08f0e84ecaeb1b1722b9d039502`; macOS integration remains BLOCKED.
+
 ## 2026-12-02 — ADR-080 CU-E terminal cleanup exact Request state/status fences (NOT RUN)
 
 **Scope:** `backend/agent/core/request_state.py` terminal cleanup retry and startup terminal reconciliation; `backend/tests/test_request_state_response_contract.py`.
