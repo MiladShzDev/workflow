@@ -4,7 +4,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import stat
 import subprocess
 import secrets
@@ -101,14 +100,13 @@ class DiffusersOfflineXPCStageClient:
         stage_id = stage_id or secrets.token_hex(16)
         if not _IDENTIFIER_RE.fullmatch(request_id) or not _IDENTIFIER_RE.fullmatch(stage_id):
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_identifier")
-        if not isinstance(timeout_seconds, int) or not 1 <= timeout_seconds <= 1800:
+        if type(timeout_seconds) is not int or not 1 <= timeout_seconds <= 1800:
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_timeout")
 
         self._validate_helper()
         root_fd = self._open_app_group_root()
         transfer_fd = -1
         stage_fd = -1
-        source_stage_path = self._app_group_path / _TRANSFER_DIRECTORY / stage_id
         request_data = b""
         prepared = False
         try:
@@ -182,9 +180,9 @@ class DiffusersOfflineXPCStageClient:
             if stage_fd >= 0:
                 os.close(stage_fd)
             if transfer_fd >= 0:
+                self._remove_source_stage_at(transfer_fd, stage_id)
                 os.close(transfer_fd)
             os.close(root_fd)
-            self._remove_source_stage(source_stage_path)
 
     def discard_stage(self, request_data: bytes, stage_id: str) -> None:
         if not _IDENTIFIER_RE.fullmatch(stage_id):
@@ -218,6 +216,7 @@ class DiffusersOfflineXPCStageClient:
             not stat.S_ISREG(metadata.st_mode)
             or metadata.st_uid != os.geteuid()
             or metadata.st_nlink != 1
+            or (metadata.st_mode & 0o022)
             or (metadata.st_mode & 0o022)
             or not os.access(self._helper_path, os.X_OK)
         ):
@@ -449,6 +448,7 @@ class DiffusersOfflineXPCStageClient:
         if (
             not isinstance(payload, dict)
             or set(payload) != {"schema_version", "stage_id", "status"}
+            or type(payload.get("schema_version")) is not int
             or payload.get("schema_version") != 1
             or payload.get("stage_id") != stage_id
             or payload.get("status") != expected_status
@@ -456,15 +456,76 @@ class DiffusersOfflineXPCStageClient:
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_invalid_response")
 
     @staticmethod
-    def _remove_source_stage(stage_path: Path) -> None:
+    def _remove_source_stage_at(transfer_fd: int, stage_id: str) -> None:
         try:
-            metadata = os.lstat(stage_path)
-        except FileNotFoundError:
-            return
+            stage_fd = os.open(
+                stage_id,
+                os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0),
+                dir_fd=transfer_fd,
+            )
         except OSError:
             return
-        if stat.S_ISDIR(metadata.st_mode) and metadata.st_uid == os.geteuid():
+        try:
+            metadata = os.fstat(stage_fd)
+            if (
+                not stat.S_ISDIR(metadata.st_mode)
+                or metadata.st_uid != os.geteuid()
+                or stat.S_IMODE(metadata.st_mode) != 0o700
+            ):
+                return
+            pending = [(stage_fd, 0, False)]
+            owned_descriptors: list[int] = []
+            entries_seen = 0
             try:
-                shutil.rmtree(stage_path)
+                while pending:
+                    directory_fd, depth, is_owned = pending.pop()
+                    if depth > 8:
+                        continue
+                    for name in os.listdir(directory_fd):
+                        if name in (".", ".."):
+                            continue
+                        entries_seen += 1
+                        if entries_seen > 4096:
+                            break
+                        try:
+                            entry = os.stat(name, dir_fd=directory_fd, follow_symlinks=False)
+                            if stat.S_ISDIR(entry.st_mode):
+                                child_fd = os.open(
+                                    name,
+                                    os.O_RDONLY
+                                    | getattr(os, "O_DIRECTORY", 0)
+                                    | getattr(os, "O_NOFOLLOW", 0),
+                                    dir_fd=directory_fd,
+                                )
+                                opened = os.fstat(child_fd)
+                                if (
+                                    opened.st_dev != entry.st_dev
+                                    or opened.st_ino != entry.st_ino
+                                    or opened.st_uid != os.geteuid()
+                                ):
+                                    os.close(child_fd)
+                                    continue
+                                owned_descriptors.append(child_fd)
+                                pending.append((child_fd, depth + 1, True))
+                                os.rmdir(name, dir_fd=directory_fd) if not os.listdir(child_fd) else None
+                            else:
+                                os.unlink(name, dir_fd=directory_fd)
+                        except OSError:
+                            continue
+                    if is_owned:
+                        os.close(directory_fd)
+                try:
+                    os.rmdir(stage_id, dir_fd=transfer_fd)
+                except OSError:
+                    pass
+            finally:
+                for descriptor in owned_descriptors:
+                    try:
+                        os.close(descriptor)
+                    except OSError:
+                        pass
+        finally:
+            try:
+                os.close(stage_fd)
             except OSError:
                 pass
