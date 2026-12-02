@@ -1472,3 +1472,11 @@ Regression sources: backend/tests/test_operation_feedback.py, backend/tests/test
 The shared Request/Session immutable-binding assertion MUST reject mapping subclasses and require exact built-in strings for every Request and Session binding field before equality. Terminal Request-to-Session reconciliation MUST validate the complete Request and freshly loaded Session snapshots as bounded built-in JSON trees before reading lifecycle state or appending terminal/cancellation events. An executing Session's active Operation ID MUST be an exact built-in string before it can authorize a ReconciliationRequired event. These checks apply to rejected, failed, cancelled and completed parent-Request terminalization paths; malformed proof fails closed without Session mutation.
 
 Regression source: backend/tests/test_computer_use_task_session_lifecycle.py. Source commit: cca24399e93ded3a0425716a2a0d51cefce36b62; regression commit: 20793cae1a0f61c94a6cab95d616b16f3d5933e2. Tests and static validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+### CU-E clarification — exact Session lifecycle scalar types at feedback admission fences (2026-12-01)
+
+The central feedback-resume path MUST validate the initial Session snapshot's `session_id`, positive `revision`, `status`, `cancellation_state` and active-slot identifiers as exact built-in scalar types before comparison. Session ID/status/cancellation state MUST be exact built-in strings; revision MUST be an exact positive built-in integer (not bool); each active Operation/Iteration/Provider-interaction/Tool-call identifier MUST be `None` or an exact built-in string.
+
+The same validation MUST be applied to every fresh Session snapshot used by the terminalization guard, atomic Operation-scope-release/feedback-claim transition and final Worker admission guard. Invalid values MUST fail closed before equality comparison, Request scope release, claim persistence or Worker registration. This supplements (and does not replace) the existing exact built-in dictionary, immutable Request/Session binding, revision compare-and-claim and at-most-once submission requirements.
+
+Regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
