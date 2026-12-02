@@ -111,6 +111,7 @@ final class OfflineRuntimeXPCClient {
   private struct CapabilityPayload: Decodable {
     let schema_version: Int
     let service: String
+    let staging_available: Bool
     let worker_ready: Bool
     let execution_enabled: Bool
     let status: String
@@ -141,6 +142,7 @@ final class OfflineRuntimeXPCClient {
     }
     return OfflineRuntimeServiceCapabilities(
       schemaVersion: payload.schema_version,
+      stagingAvailable: payload.staging_available,
       workerReady: payload.worker_ready,
       executionEnabled: payload.execution_enabled,
       status: payload.status
