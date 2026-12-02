@@ -269,6 +269,7 @@ struct OfflineRuntimeStageStore {
       guard result == 0,
             (metadata.st_mode & S_IFMT) == S_IFDIR,
             metadata.st_uid == geteuid(),
+            (metadata.st_mode & 0o700) == 0o700,
             (metadata.st_mode & 0o077) == 0 else {
         throw StoreError.stageUnavailable
       }
@@ -403,9 +404,10 @@ struct OfflineRuntimeStageStore {
           metadata.st_uid == geteuid() else {
       return false
     }
+    let ownerAccess = (metadata.st_mode & 0o700) == 0o700
     return requirePrivate
-      ? (metadata.st_mode & 0o077) == 0
-      : (metadata.st_mode & 0o022) == 0
+      ? ownerAccess && (metadata.st_mode & 0o077) == 0
+      : ownerAccess && (metadata.st_mode & 0o022) == 0
   }
 
   private func writeAll(_ data: Data, to fd: Int32) throws {
