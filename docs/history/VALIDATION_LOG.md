@@ -1,3 +1,15 @@
+## 2026-12-02 — ADR-080 CU-F Worker Lease source change (VALIDATION NOT RUN)
+
+**Scope:** Workspace Operation claim ownership, lease-bounded terminal transitions, lease-aware recovery, public projection privacy and Backend lifespan recovery wiring.
+
+**Source changes:** Claims mint an opaque fixed-duration Lease bounded by the envelope deadline and 300 seconds. Only the matching unexpired Lease can finish or explicitly mark UNKNOWN. Public get/list projections omit the token. Startup recovery converts expired leases and legacy lease-less executing records to UNKNOWN without replay. Regression source was added for active lease retention, expiry, stale owner rejection, token privacy and startup ordering.
+
+**Commands/tests:** NOT RUN by explicit user instruction. No unittest, lint, formatting, compile/static check, build, runtime or integration command was executed.
+
+**Result:** SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN. No PASS is claimed. ActionExecutor/ProcessManager dispatch and Desktop approval integration remain incomplete; Workspace execution remains disabled.
+
+---
+
 ## 2026-12-02 — Batch 3 Worker static signature policy validation (LINUX SOURCE CHECKS PASS; SECURITY FRAMEWORK NOT TYPE-CHECKED)
 
 **Scope:** Shared Worker signing-metadata allowlist, XPC service fixed-path static signature verifier, Xcode source membership, and RunnerTests regression source.
