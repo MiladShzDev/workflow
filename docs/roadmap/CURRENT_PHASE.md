@@ -1,3 +1,15 @@
+## 2026-12-02 — ADR-080 CU-E isolated Session startup recovery (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The SessionStore startup recovery sweep now isolates ordinary load, validation and recovery-transition exceptions to one Session. It increments the aggregate `rejected` count and continues with independent candidates. Process-control BaseExceptions still propagate; directory enumeration remains sweep-level. The rejected Session is not force-terminalized, and no Tool Call or Operation is replayed.
+
+Implementation: `backend/agent/computer_use/session_store.py`.
+Regression: `backend/tests/test_computer_use_session_store.py`.
+Source: `2596c6d0f18427cf462d42f1bf0135d664791ffb`.
+Regression: `bc93a025d06fd19d4837a2a03ac6e66cd6663e7b`; import-order follow-up `fc500514e3b4d8cf4ed264eae28dfe88a35badb9`.
+Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS is claimed.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-E Request/Session admission cancellation race fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Initial Task-level Session persistence is now serialized with Request cancellation and terminalization. The RequestStateManager callback requires an exact live Request in the initial `created` state and holds the admission lock through bounded local Session persistence. If terminalization wins first, Session creation is rejected; if Session creation wins, terminal reconciliation observes the durable Session. Regression source covers both interleavings.
