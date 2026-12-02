@@ -32,19 +32,22 @@ Regression commit: `fa6fff7b3d1ca73700784995f1bfb830980de670`.
 
 ---
 
-## 2026-12-02 — Standalone CPython artifact pin review (SOURCE PINNED; PACKAGE VALIDATION PENDING)
+## 2026-12-02 — CPython full-archive selection and metadata audit (SOURCE REVIEW; LOCAL VALIDATION BLOCKED)
 
-**Scope:** identify an immutable CPython 3.14 ARM64 runtime candidate for the macOS offline XPC worker.
+**Scope:** review the pinned standalone CPython artifact format, license metadata and packaging implications.
 
-**Upstream evidence:** official GitHub Release API for `astral-sh/python-build-standalone` release `20261026` reports the release as immutable and the release target commit as `fa506e0858ac9f2cc5b289c137b888a2aa24d1ee` with GitHub-verified signature. Its asset metadata identifies `cpython-3.14.10+20261026-aarch64-apple-darwin-install_only.tar.gz`, asset ID `678579973`, size `26891793` bytes, and publisher-declared SHA-256 `30a18bcb9ab75e485b4bf4e5d783dde165571e7e42c56dff47a2d2c5345183a4`.
+**Upstream evidence:** official GitHub Release API confirms immutable release `20261026`, verified commit `fa506e0858ac9f2cc5b289c137b888a2aa24d1ee`, and full GIL-enabled asset `cpython-3.14.10+20261026-aarch64-apple-darwin-pgo+lto-full.tar.zst` (asset ID `678580063`, 63,780,424 bytes, publisher-declared SHA-256 `137db511241f7693ddc57586af1744c7b6375982ab4c31c4a82d10115657d462`). The upstream distribution documentation states that full archives contain `python/PYTHON.json` and `python/install/`; the `PYTHON.json` schema includes distribution license identifiers and a license path. It also states that `install_only` archives are created by rewriting `python/install/*` to `python/*` and omit all other files, including `PYTHON.json` and build metadata.
 
-**Result:** immutable source identity and expected digest are now pinned in ADR-130 and the Runtime Package Installation Contract. The archive has not been downloaded or locally hashed; extraction safety, license/SBOM, runtime dependency closure, interpreter/stdlib/pip layout, code signing and minimum/current macOS compatibility have not been validated.
+**Decision update:** use the full archive as the acquisition/audit input. Verify the archive digest before extraction, validate the manifest and license metadata, stage only the runtime install subtree, and retain required compliance metadata/notices. Do not ship build artifacts. The earlier install-only artifact remains recorded only as a rejected smaller alternative.
 
-**Commands/tests:** no local commands, tests, Ruff, compileall, Xcode build, signing or runtime execution were performed. GitHub release metadata inspection is source evidence only, not local validation.
+**Limitations:** the archive could not be downloaded in this execution environment (outbound DNS/network unavailable). No local SHA-256, archive listing, manifest content, license text, SBOM, native dependency closure, code signature or runtime compatibility was verified. The upstream repository's MPL-2.0 LICENSE describes that repository; it is not treated as proof of the complete binary distribution's license inventory.
+
+**Commands/tests:** GitHub release/asset API and pinned upstream documentation inspected. Local download attempt failed before transfer due unavailable DNS; no tests, Ruff, compileall, Xcode build or runtime execution occurred.
 
 **Status:** PARTIAL/BLOCKED. No packaging script, XPC service/worker or Backend bridge is implemented. Diffusers installation remains BLOCKED; no install, Registry activation or MPS inference is claimed.
 
 ---
+
 
 ## 2026-12-02 — PyInstaller interpreter boundary review (BLOCKED; NO CODE CHANGE)
 
