@@ -273,3 +273,10 @@ A developer-local macOS rerun reached venv creation but failed with `Operation n
 CPython's `venv` bootstrap can address the base interpreter through the executable path derived from `sysconfig.BINDIR`, which may be a Homebrew `opt/bin` symlink even though `sys._base_executable` resolves into `Cellar`. The Seatbelt profile now admits that exact configured path only if its strict resolved target equals the already verified base executable. It adds exact-file read/metadata/mapping permissions and metadata-only ancestor traversal; it does not allow a Homebrew subtree. A focused profile regression asserts the exact alias when applicable.
 
 Commits: source `4e27bac85f32f71daa94dd298e9a11a7ed090d0f`; test `e2ecdb1342860006b6037a95c5a4c743925e62cd`. Local validation pending. The previously reported EPERM failure is not considered resolved until the target-host integration test passes.
+
+
+### 2026-12-02 — Exact Homebrew opt/bin interpreter alias follow-up (VALIDATION PENDING)
+
+Developer diagnostics confirmed that the reported EPERM path `/opt/homebrew/opt/python@3.14/bin/python3.14` is an exact symlink to the already verified Cellar `sys._base_executable`. The profile builder now derives this alias only from the expected CPython framework-prefix layout, requires the candidate to be a symlink and verifies strict target equality before adding exact-file permissions and metadata-only ancestor/symlink traversal. A regression asserts these rules. No Homebrew subtree read permission or unsandboxed fallback is added.
+
+Source commit: `be863e241a462134df68a88c8da4563826ac487d`; test commit: `aef1bb7784745a3ea4ffb81a24fe036978a2c53b`. Local validation is pending. Batch 3 remains PARTIAL/BLOCKED.
