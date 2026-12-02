@@ -1,3 +1,13 @@
+## 2026-12-02 — Project/Conversation context deletion lifecycle fix (SOURCE + REGRESSION; VALIDATION PENDING)
+
+Project deletion now invalidates the ExecutionEngine's cached ProjectContext under the context-resolution lock before deleting the durable Project record. Stale in-flight references cannot recreate the deleted context. Conversation deletion continues to remove only the exact Conversation transcript/context record. Workspace files are preserved. Regression sources cover stale ProjectContext writes and post-deletion Conversation context access.
+
+Implementation: `backend/agent/context/project_context.py`, `backend/agent/execution/execution_engine.py`, `backend/api/project.py`.
+Regression: `backend/tests/test_execution_engine_context.py`, `backend/tests/test_conversation_store.py`.
+Local validation pending. Existing legacy `default` Project history has not been purged; no user data was reset. The generic-chat-to-project-history classification issue remains separately unverified and is not claimed fixed by this deletion-lifecycle change.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-E isolated Session startup recovery (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 SessionStore startup recovery now isolates ordinary per-Session load, validation and transition failures, increments `rejected`, logs only Session ID and exception type, and continues independent candidates. BaseExceptions propagate; no unknown Operation is replayed or force-terminalized.
