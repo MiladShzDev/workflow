@@ -985,6 +985,7 @@ class _AgentShellState extends State<AgentShell> {
         : <Map<String, dynamic>>[];
     setState(() {
       activeConversationId = id;
+      workspaceOperations = const [];
       conversationMessages = messages;
       conversationStarted = messages.isNotEmpty;
       conversationLoading = false;
@@ -1748,9 +1749,11 @@ class _AgentShellState extends State<AgentShell> {
       );
       if (!mounted || activeConversationId != conversationId) return;
       setState(() => computerUseProposals = loaded);
-      await _loadWorkspaceOperations(conversationId);
     } catch (error) {
       debugPrint('COMPUTER USE PROPOSAL LOAD ERROR: $error');
+    }
+    if (mounted && activeConversationId == conversationId) {
+      await _loadWorkspaceOperations(conversationId);
     }
   }
 
