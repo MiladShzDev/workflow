@@ -247,8 +247,7 @@ python -m pytest \
 ```
 **Result:** 181 passed, 2 warnings, 19 subtests passed in 1.43s. Warnings: AnyIO's pytest CallSpec2 deprecation and the intentional duplicate ZIP member warning emitted by the duplicate-member rejection test.
 
-**Static commands (developer-reported):**
-```bash
+**Static commands (developer-reported):**```bash
 ruff check agent/inference/diffusers_offline_sandbox.py tests/test_diffusers_offline_sandbox.py agent/inference/runtime_manifest_v2_installer.py
 python -m compileall -q agent/inference/diffusers_offline_sandbox.py agent/inference/runtime_manifest_v2_installer.py tests/test_diffusers_offline_sandbox.py
 git diff --check
@@ -497,8 +496,7 @@ Validation: NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS 
 **Developer-reported local results (macOS Apple Silicon, CPython 3.14.6):**
 - Focused pytest: **31 passed, 1 AnyIO/PytestRemovedIn10Warning, 4 subtests passed**.
 - Ruff initially found four import/unused-import issues; `ruff check --fix` fixed all four. Follow-up `ruff check`: **All checks passed!**
-- Targeted `compileall` completed without diagnostics.
-- Repository-root `git diff --check` completed without diagnostics in the preceding correctly located run.
+- Targeted `compileall` completed without diagnostics.- Repository-root `git diff --check` completed without diagnostics in the preceding correctly located run.
 
 The four Ruff cleanups (two import orderings and two unused-import/pragma removals) are synchronized in source. The AnyIO warning is a dependency deprecation warning and did not fail the tests.
 
@@ -747,7 +745,6 @@ Status: source/test correction committed; developer-local pytest, Ruff, compilea
 ---
 
 ## 2026-12-01 — ADR-080 CU-E validate Request ID before feedback proof reads (SOURCE + REGRESSION; VALIDATION NOT RUN)
-
 TaskRunner.resume_computer_use_feedback now rejects a missing, non-string, whitespace-only or over-256-character Request ID before RequestStateManager or SessionStore access. This prevents malformed/unhashable identifiers from reaching dictionary-backed Request lookup or adapter calls. The accepted bound matches the existing Task-level Computer Use Request registration contract. Regression source verifies invalid inputs produce invalid_request_id with no Request/Session reads, claim mutation or Worker submission.
 
 Source commit: 2f8624cc695686176f3e9748acbcca2e95622d49.
@@ -997,7 +994,6 @@ Regression source added/extended:
 - `desktop/test/widgets/conversation_timeline_test.dart`
 
 Implementation commits include Backend ingress/asset/ProviderBridge changes and Desktop capture/upload changes on `main`; docs/contracts updated under ADR-127, Chat Asset Management and Desktop WebView Bridge.
-
 Developer-reported Backend validation on 2026-12-01: the seven-module `python -m unittest` command completed twice, each time with **87 tests passing** (latest run: 1.196s). The output also contained three `REQUEST_TERMINAL_RESOURCE_CLEANUP_FAILED` RuntimeError diagnostics; they did not fail the test run and remain a follow-up diagnostic. Ruff then reported 10 findings (import ordering plus unused exception binding and nested conditional); the corresponding source corrections were committed to `main` in follow-up commits `45b9c192`, `6e8a69a5`, `3193b6ae`, `fa565579`, `7e6c9608`, `52f8b22a`, `78d3fff0`, and `341a6f25`. The developer's command sequence showed no output from `compileall` or `git diff --check`, consistent with successful completion, but those are recorded as developer-reported rather than independently executed.
 
 **Latest developer rerun:** the focused seven-module unittest command again reports **87 tests passing**. Ruff still reports three `I001` import-order findings in `backend/api/providers.py`, `backend/api/task.py`, and `backend/tests/test_provider_output_ingress.py`; the prior attempted import cleanup did not resolve them. These remain open and require applying Ruff's exact formatter diff before claiming lint-clean. Dart formatter, Flutter analyzer, focused Flutter tests and live macOS Provider WebView-to-Chat image acceptance remain pending. No PASS is claimed for Ruff or live E2E. Provider-specific DOM selector compatibility also remains a review gate. Feature status: SOURCE IMPLEMENTED / BACKEND TESTS REPORTED PASS / RUFF RE-RUN PENDING / E2E NOT ACCEPTED.
@@ -1247,8 +1243,7 @@ flutter test \
   test/services/bridge_server_test.dart \
   test/services/webview_bridge_service_test.dart \
   test/webviews/webview_bridge_service_lifecycle_test.dart \
-  test/webviews/webview_bridge_service_semantic_extraction_test.dart
-```
+  test/webviews/webview_bridge_service_semantic_extraction_test.dart```
 
 **Observed result:** `All tests passed!` (final progress: `+143`). The earlier Dart compile failure caused by the duplicate local name was resolved by commit `f93fe0859635eaad4898c553797b2d5d0653bdde`.
 
@@ -1497,7 +1492,6 @@ The Desktop byte reader now rechecks the exact Request ID/generation, complete c
 **Source/test commit:** `224e6440e2b0b933e6d907d4e4d693ba125d16ee`.
 
 **Validation:** NOT RUN locally after this addition. The previously reported 77 passed tests predate this test and do not cover it. No PASS is claimed. The actual target-host Seatbelt preflight remains blocked with `SIGABRT` (return code `-6`); no real package installation, Runtime publication or inference is claimed.
-
 ---
 
 ## 2026-12-01 — CPC-001 Batch 5 evidence consolidation (IN PROGRESS; NOT CLOSED)
@@ -1747,7 +1741,6 @@ Regression fixture refinement: the nested-breadth case now exceeds the aggregate
 **Backend diagnostic signals retained:** The same output contains repeated `REQUEST_TERMINAL_RECONCILIATION_IDENTITY_OR_STATE_MISMATCH` records across both UUID-like and named test request IDs, plus three `REQUEST_TERMINAL_RESOURCE_CLEANUP_FAILED` records with `error_type=RuntimeError`. These messages appeared alongside a successful unittest exit, but their semantics/expectedness are not established by the transcript. They remain unresolved diagnostics and are not classified as harmless or as test failures without correlation to their emitting tests and lifecycle state.
 
 **Developer-reported Desktop output:** The prescribed command did not complete successfully. Flutter reported that `test/discovery_runtime_section_test.dart` does not exist and ended at `+156 -1`. Repository inspection on current `main` confirmed that path returns 404. The other three paths in the command exist, but this invocation is not accepted as a passing Desktop selection. The CPC contract was corrected in commit `df1fc8f6e2694280d9124dad9e5c1843e377c907` to use the existing `test/managed_runtime_inference_section_test.dart`; this replacement does not establish direct `DiscoveryRuntimeSection` widget coverage, which remains a documented gap.
-
 **Next actions:** (1) provide the complete output of the first Backend command; (2) rerun the corrected Desktop command from `desktop/` using the current `main` contract; (3) correlate the reconciliation and cleanup diagnostics with their originating tests and Request lifecycle records before treating them as resolved. No assistant-side local tests were run.
 
 **Status:** Backend Batch 5 local-model selection is PARTIAL (226-test second group PASS; first group output missing; opt-in real-model E2E skipped). Desktop selection is NOT PASS due to a stale test path. CPC-001 Batch 5 remains ACTIVE; no live macOS Provider/image/cancellation acceptance is claimed.
@@ -1967,3 +1960,18 @@ git diff --check
 **Commands after this follow-up:** NOT RUN. The preceding developer-local run remains **1 failed, 12 passed, 1 warning**. Re-run focused pytest, Ruff, compileall and `git diff --check` after pulling these commits.
 
 **Status:** Validation pending; macOS Seatbelt integration remains BLOCKED. No installation, Registry activation or MPS inference is claimed.
+
+## 2026-12-02 — CPC-001 Batch 5 focused WebView bridge Flutter regression (PASS; developer-local)
+
+**Developer-reported command (run from `desktop/`):**
+```bash
+flutter test test/services/webview_bridge_service_test.dart
+```
+
+**Observed result:** Dependency resolution succeeded. Flutter reported 22 packages with newer versions incompatible with the current dependency constraints; no package upgrades were performed. The focused test suite completed with `00:01 +47: All tests passed!` (47 tests passed, zero failures).
+
+**Output diagnostics:** The run printed negative-path messages for retired interaction modes, missing test controllers, and a semantic marker-token mismatch case. Despite those expected test-path diagnostics, the test process completed successfully. These lines are recorded as test output and are not independently classified as runtime defects.
+
+**Evidence boundary:** This is developer-supplied local test output; the assistant did not execute the command. It validates the focused Flutter WebView bridge test suite, including the bounded numeric UTF-16 code-unit mismatch-diagnostic formatter coverage. It does NOT establish that the live ChatGPT `outbound_prompt_mismatch` is fixed. A repeated live macOS ChatGPT smoke and inspection of the new `expected_code_units` / `actual_code_units` metadata are still required.
+
+**Status:** Focused WebView bridge Flutter regression PASS (47 tests). CPC-001 Batch 5 remains ACTIVE; no root-cause resolution or closure is claimed.
