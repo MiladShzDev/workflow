@@ -1,3 +1,21 @@
+## 2026-12-02 — ADR-080 CU-E isolated interrupted Session recovery (NOT RUN)
+
+**Scope:** `backend/agent/computer_use/session_store.py`; `backend/tests/test_computer_use_session_store.py`.
+
+**Implementation:** `recover_interrupted()` now wraps each enumerated Session's load, classification and recovery transition in an ordinary-Exception boundary. Failed candidates increment `rejected`, emit metadata-only Session ID/exception-type diagnostics, and do not prevent independent Sessions from recovering. BaseException remains uncaught. Directory enumeration remains a sweep-level boundary. No Tool Call or Operation replay is introduced.
+
+**Regression source added:** one Session candidate is made unreadable while an independent interrupted Session remains recoverable; assertions cover the rejection count and both resulting states.
+
+**Commands:** None. No pytest/unittest, Ruff, formatter, compileall, type/static checks, runtime operations, Provider calls, Worker submissions or Computer Use operations were run, per explicit user instruction.
+
+**Result:** NOT RUN. Test source was added but not executed. No PASS is claimed.
+
+**Commits:** Source `2596c6d0f18427cf462d42f1bf0135d664791ffb`; regression `bc93a025d06fd19d4837a2a03ac6e66cd6663e7b`; import-order follow-up `fc500514e3b4d8cf4ed264eae28dfe88a35badb9`.
+
+**Status:** CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-E Request/Session admission cancellation race fence (NOT RUN)
 
 **Scope:** `backend/agent/core/request_state.py` — atomic initial Session admission boundary; `backend/agent/task_runner.py` — Task-level Session creation; `backend/tests/test_task_runner_computer_use_session_admission.py`.
