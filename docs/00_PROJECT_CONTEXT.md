@@ -1509,3 +1509,8 @@ Developer-local validation passed after the frozen `.app/Contents/Resources` fix
 ### Batch 3 local development path (ADR-131; implementation pending)
 
 A development-only, non-executing XPC profile is selected to support local macOS build/IPC/stage testing without paid Apple Developer Team provisioning. It will retain App Sandbox and Worker inheritance, use the XPC service's private container instead of the provisioned production App Group, and use exact-identifier ad-hoc peer checks. This profile cannot execute CPython, pip or package-controlled code and must always report execution_enabled=false. Production Team-bound signing, App Group provisioning and all production confinement validations remain required. No implementation or macOS validation is claimed yet.
+
+
+## 2026-12-02 — CU-F UTC regression follow-up
+
+Latest local user-reported validation failed before assertions: 4 NameErrors in the 16-test Workspace handler module and 3 NameErrors in the 21-test ProcessManager module, caused by inconsistent `UTC`/ `timezone.utc` references after lint cleanup. Corrective source commits are `2c8ca9bdeae397e30459b9c92f868cf566447c4d`, `b3fb8b3375c7cf2eb7f43b519bb775b416e9d603`, and `a2ee15e48f1448870d88b9cf1e4258b54acc9920`. Post-fix local tests and targeted Ruff are pending; CU-F remains in progress and production mutation execution remains gated.
