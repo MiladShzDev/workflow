@@ -523,7 +523,7 @@ class ExecutionEngine:
         route = {"strategy": "multi_provider", "capability": capability, "task": task, "providers": unique_providers}
 
         for provider in unique_providers:
-            self.context_tracker.provider_used(provider, "execution_started")
+            ContextTracker(context).provider_used(provider, "execution_started")
             await event_manager.publish({"type": "execution_started", "request_id": request_id, "provider": provider, "task": task, "strategy": "multi_provider"})
 
         execution = await self.multi_provider_executor.execute(unique_providers, task, request_id)
