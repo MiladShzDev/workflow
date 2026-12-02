@@ -2,7 +2,7 @@
 
 Production AgentContainer no longer injects ActionExecutor/ActionValidator into WorkspaceToolHandlers. The handler defaults to a closed mutation execution gate and only exposes `execute_workspace_action` when explicitly enabled by an isolated regression harness. Direct handler invocation also checks the gate. This prevents a digest-approved Workspace mutation from becoming a production Tool while synchronous filesystem operations still lack hard deadline enforcement. The fixed-profile `run_workspace_tests` path remains separate and retains ProcessManager deadline enforcement.
 
-Regression: `backend/tests/test_computer_use_workspace_tool_handlers.py`. Local tests, Ruff, compileall and static/runtime validation were not run; no PASS is claimed. CU-F remains in progress and production Workspace mutation dispatch remains unavailable.
+Regression: `backend/tests/test_computer_use_workspace_tool_handlers.py`. Implementation commits: `88c812bd06fd1fe1d27fc9f3e62eba9ce974c77a`, `c754865daf6644fbbf960a0baf124af16198a372`, `16e9731bd448ac44f2fa269aae1b16de4f2fa124`, `d375f44aed54bb3d859095d8a7bd0ed19f1345b8`. Local tests, Ruff, compileall and static/runtime validation were not run; no PASS is claimed. CU-F remains in progress and production Workspace mutation dispatch remains unavailable.
 
 ---
 

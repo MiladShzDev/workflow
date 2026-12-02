@@ -4,6 +4,7 @@
 - Added a default-off internal handler gate and a regression proving that the Provider Tool is absent without explicit test-harness opt-in.
 - Removed ActionExecutor/ActionValidator injection from the production AgentContainer Workspace Tool composition.
 - Proposal, approval, durable Operation ledger and fixed-profile ProcessManager test execution paths are unchanged.
+- Implementation commits: `88c812bd06fd1fe1d27fc9f3e62eba9ce974c77a`, `c754865daf6644fbbf960a0baf124af16198a372`, `16e9731bd448ac44f2fa269aae1b16de4f2fa124`, `d375f44aed54bb3d859095d8a7bd0ed19f1345b8`.
 - Local validation was not run; production Workspace mutation dispatch remains unavailable.
 
 ## 2026-12-02 — Frozen app resolver fixture layout correction (USER TEST REPORT; RE-RUN PENDING)

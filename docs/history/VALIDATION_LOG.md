@@ -2,6 +2,8 @@
 
 **Source changes:** `workspace_tool_handlers.py`, `agent_container.py`; regression: `test_computer_use_workspace_tool_handlers.py`.
 
+**Implementation commits:** handler gate `88c812bd06fd1fe1d27fc9f3e62eba9ce974c77a`; regression `c754865daf6644fbbf960a0baf124af16198a372`; production composition `16e9731bd448ac44f2fa269aae1b16de4f2fa124`; direct-call regression `d375f44aed54bb3d859095d8a7bd0ed19f1345b8`.
+
 **Commands:** No local unittest, Ruff, compileall, static checks or runtime Workspace mutation was executed in this session. GitHub Actions, if triggered automatically, is not local validation evidence.
 
 **Result:** Source and regression committed. Validation NOT RUN; no PASS is claimed. Production `execute_workspace_action` remains unregistered until synchronous filesystem mutation deadline/cancellation enforcement is implemented and validated.
