@@ -16,7 +16,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Mapping
 
 from agent.actions.executor import ActionExecutor
-from agent.actions.models import ActionExecutionOutcomeUnknown, ActionRequest
+from agent.actions.models import ActionExecutionOutcomeUnknown, ActionMutationContext, ActionRequest
 from agent.actions.validator import ActionValidator
 from agent.computer_use.provider_tool_contract import ProviderToolCall
 from agent.process_manager import ProcessManager
@@ -83,8 +83,12 @@ class WorkspaceToolHandlers:
         self._workspace_operations = workspace_operation_store
         if type(workspace_action_execution_enabled) is not bool:
             raise TypeError("workspace_action_execution_enabled must be a boolean")
-        if workspace_action_execution_enabled and action_executor is None:
-            raise ValueError("Workspace Action execution requires an ActionExecutor and ActionValidator")
+        if workspace_action_execution_enabled and (
+            action_executor is None or process_manager is None
+        ):
+            raise ValueError(
+                "Workspace Action execution requires ActionExecutor, ActionValidator and ProcessManager"
+            )
         self._action_executor = action_executor
         self._action_validator = action_validator
         self._workspace_action_execution_enabled = workspace_action_execution_enabled
@@ -946,6 +950,20 @@ class WorkspaceToolHandlers:
                 operation_id, expected_digest=digest, execution_lease_id=lease_id,
             )
             raise WorkspaceToolError("workspace_operation_execution_lease_invalid")
+
+        if self._process_manager is None:
+            self._workspace_operations.mark_execution_outcome_unknown(
+                operation_id, expected_digest=digest, execution_lease_id=lease_id,
+            )
+            raise WorkspaceToolError("workspace_action_mutation_guard_unavailable")
+        mutation_context = ActionMutationContext(
+            process_manager=self._process_manager,
+            request_id=binding["request_id"],
+            deadline_epoch=lease_expiry.timestamp(),
+        )
+        for request in requests:
+            if request.name in ActionExecutor._REQUEST_MUTATION_ACTIONS:
+                request.trusted_context = mutation_context
 
         started = False
         try:
