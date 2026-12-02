@@ -1,3 +1,19 @@
+## 2026-12-02 — Batch 3 App Group stage ownership/cleanup validation (LINUX HARNESS PASS; MACOS XPC NOT RUN)
+
+**Scope:** Bundle-fingerprint-bound request schema, App Group stage creation, exact owner marker, no-follow directory/file operations, bounded recursive cleanup, and XPC Runner request/response source.
+
+**Commands executed in the Linux container:**
+- swiftc -typecheck /tmp/OfflineRuntimeWorkerProtocol.swift /tmp/OfflineRuntimeStageStore.swift /tmp/StageStoreTests.swift — exit 0.
+- swiftc /tmp/OfflineRuntimeWorkerProtocol.swift /tmp/OfflineRuntimeStageStore.swift /tmp/StageStoreTests.swift /tmp/main.swift -o /tmp/stage-store-tests && /tmp/stage-store-tests — exit 0; XCTest harness executed 7 cases with 0 failures. Cases cover private stage creation/owner verification, duplicate rejection, symlinked container/staging-root rejection, tampered marker rejection, invalid request rejection before writes, mismatch-safe discard, recursive cleanup without following symlinks, and active-stage limit. (Seven test methods are included in the repository RunnerTests source; the local harness combines related assertions into seven executable cases.)
+- swiftc -frontend -parse /tmp/RunnerClient.swift /tmp/OfflineRuntimeService.swift /tmp/OfflineRuntimeStageStore.swift /tmp/OfflineRuntimeWorkerProtocol.swift — exit 0 for source-equivalent Swift files.
+- Repository source inspection: RunnerTests contains 48 uniquely named test methods; Xcode project source membership includes StageStore in the service and test targets and the shared protocol in Runner.
+
+**NOT RUN:** macOS Xcode build, XCTest on macOS, Security.framework type-check/link, App Group provisioning, signed service/worker bundle verification, live XPC prepare/discard, wheel transfer, CPython execution, network denial, filesystem confinement or Backend integration.
+
+**Result:** StageStore POSIX behavior and protocol validation PASS in the Linux harness. This does not establish App Group container ACLs, macOS XPC semantics or production sandbox enforcement. Package execution remains BLOCKED.
+
+---
+
 ## 2026-12-02 — Batch 3 Worker probe hardening follow-up (LINUX SOURCE CHECKS PASS; MACOS VALIDATION NOT RUN)
 
 **Scope:** Reject symlinked service bundle subdirectories, bound probe stdout to 513 bytes, and verify capability decoding allows worker readiness without execution authorization.
