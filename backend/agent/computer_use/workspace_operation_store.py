@@ -208,8 +208,13 @@ class WorkspaceOperationStore:
         if type(policy_fingerprint) is not str or not cls._SHA256.fullmatch(policy_fingerprint):
             raise WorkspaceOperationError("workspace_test_policy_fingerprint_invalid")
         target = cls._path(target)
-        name = target.rsplit("/", 1)[-1]
-        if not (name.startswith("test_") or name.endswith("_test.py")) or not name.endswith(".py"):
+        target_parts = target.split("/")
+        name = target_parts[-1]
+        if (
+            any(part.startswith("-") for part in target_parts)
+            or not (name.startswith("test_") or name.endswith("_test.py"))
+            or not name.endswith(".py")
+        ):
             raise WorkspaceOperationError("workspace_test_target_not_allowed")
         if type(target_sha256) is not str or not cls._SHA256.fullmatch(target_sha256):
             raise WorkspaceOperationError("workspace_test_target_digest_invalid")
