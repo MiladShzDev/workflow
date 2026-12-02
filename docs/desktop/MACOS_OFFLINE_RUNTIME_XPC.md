@@ -1,3 +1,13 @@
+## 2026-12-02 — Bounded Worker runtime entitlement probe (SOURCE; package execution disabled)
+
+After static signature validation, the XPC service now launches only the fixed embedded Worker executable with the single argument --protocol-version. The child receives a minimal fixed environment, null stdin/stderr, and a two-second execution deadline with terminate/SIGKILL escalation. The Worker uses Security.framework SecTask APIs to report its own App Sandbox, sandbox-inheritance and network-client entitlement state. The service accepts only an exact bounded JSON probe response with the expected Worker identity/version, sandbox and inheritance enabled, network-client disabled, and execution_enabled=false.
+
+The service may now report worker_ready=true only when the App Group is available, the nested Worker signature/entitlement allowlist passes, and the bounded child probe exits successfully with the expected runtime entitlement response. The status is worker_verified_execution_disabled. This is a runtime entitlement probe, not proof of network/filesystem policy enforcement. The XPC service still exposes only getCapabilities; it does not accept install commands, stage wheels, create environments or publish Runtime records. execution_enabled remains false and the install/Registry gate remains closed.
+
+Regression source covers valid sandboxed probe output and rejection of missing sandbox, network-enabled, execution-enabled, unexpected-field and oversized responses. Linux parser/type-check and direct protocol harness passed on source-equivalent files; macOS Security.framework, Process/XPC behavior and XCTest remain pending.
+
+---
+
 ## 2026-12-02 — Embedded Worker static signature preflight (SOURCE; runtime gate closed)
 
 The XPC service now resolves only the fixed Contents/Executables/OfflineRuntimeWorker path, rejects a missing, symlinked, non-regular or non-executable file, and validates its nested code signature with strict validation against the exact Worker bundle identifier and the build Team ID. The extracted signing metadata is checked by the shared protocol policy: App Sandbox and sandbox inheritance must both be true; only those entitlements plus an optional false get-task-allow are accepted. Network, user-selected-file, automation, temporary-exception and other extra entitlements are rejected. The shared policy helper is compiled into the XPC service and RunnerTests.
