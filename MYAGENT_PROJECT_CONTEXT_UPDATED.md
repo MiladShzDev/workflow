@@ -1,3 +1,11 @@
+## 2026-12-02 — ADR-080 CU-E code implementation complete
+
+The single, fixed CU-E implementation scope is complete on main. All eight normative CU-E feedback-routing/continuation items and the applicable fixed-scope lifecycle/recovery amendments have committed source implementations. The completion review found no remaining code item within the locked CU-E scope.
+
+Tests and validation were NOT RUN. No PASS or correctness claim is made. CU-E is not reopened or split into another batch; any new requirement needs a separate explicit project-owner decision. This status is limited to CU-E code implementation and is not full ADR-080 end-to-end acceptance.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-E feedback event domain validation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 The shared live/startup feedback-ledger selector now accepts only terminal Operation outcomes `succeeded`/`failed` and ApprovalDecided decisions `approved`/`rejected`. Invalid older candidates fail closed instead of being hidden by a later valid event.
