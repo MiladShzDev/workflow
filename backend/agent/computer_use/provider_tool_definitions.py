@@ -184,8 +184,22 @@ def build_computer_use_tool_registry() -> ProviderToolSchemaRegistry:
             },
         },
     )
+    execute_workspace_action = ProviderToolDefinition.from_trusted(
+        name="execute_workspace_action",
+        description="Execute only the exact previously approved Workspace Operation; no Action payload is accepted.",
+        input_schema={
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["operation_id", "operation_digest"],
+            "properties": {
+                "operation_id": {"type": "string", "minLength": 32, "maxLength": 32},
+                "operation_digest": {"type": "string", "minLength": 64, "maxLength": 64},
+            },
+        },
+    )
     return ProviderToolSchemaRegistry((
         definition, inspect_definition, read_definition, workspace_proposal,
+        execute_workspace_action,
     ))
 
 
