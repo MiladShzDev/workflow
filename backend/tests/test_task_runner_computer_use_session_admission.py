@@ -72,6 +72,101 @@ class TaskRunnerComputerUseSessionAdmissionTests(unittest.IsolatedAsyncioTestCas
         if self.runner._background_runs:
             await asyncio.gather(*tuple(self.runner._background_runs), return_exceptions=True)
 
+    def test_session_admission_rejects_custom_request_mapping_before_field_access(self):
+        request_id = "request-session-admission-custom-mapping"
+        self.request_manager.create(
+            request_id,
+            "provider-local",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="c" * 32,
+            computer_use_provider_id="provider-local",
+            computer_use_model_id="model-local",
+            computer_use_provider_fingerprint="a" * 64,
+        )
+        state = self.request_manager.get(request_id)
+
+        class CustomRequest(dict):
+            def get(self, key, default=None):
+                raise AssertionError("custom Request mapping accessor executed")
+
+        with (
+            patch.object(
+                self.request_manager,
+                "get",
+                return_value=CustomRequest(state),
+            ),
+            patch.object(self.session_store, "create") as create_session,
+            self.assertRaisesRegex(RuntimeError, "Request state is unavailable"),
+        ):
+            self.runner._create_task_computer_use_session(request_id)
+
+        create_session.assert_not_called()
+        self.assertIsNone(self.session_store.find_by_request(request_id))
+
+    def test_session_admission_rejects_untrusted_embedded_request_identity_before_comparison(self):
+        request_id = "request-session-admission-exact-identity"
+        self.request_manager.create(
+            request_id,
+            "provider-local",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="c" * 32,
+            computer_use_provider_id="provider-local",
+            computer_use_model_id="model-local",
+            computer_use_provider_fingerprint="a" * 64,
+        )
+        state = self.request_manager.get(request_id)
+
+        class EqualityBomb:
+            compared = False
+
+            def __eq__(self, other):
+                self.compared = True
+                raise RuntimeError("custom Request identity comparison executed")
+
+            def __ne__(self, other):
+                self.compared = True
+                raise RuntimeError("custom Request identity comparison executed")
+
+        bomb = EqualityBomb()
+        state["request_id"] = bomb
+        with (
+            patch.object(self.request_manager, "get", return_value=state),
+            patch.object(self.session_store, "create") as create_session,
+            self.assertRaisesRegex(RuntimeError, "Request state is unavailable"),
+        ):
+            self.runner._create_task_computer_use_session(request_id)
+
+        self.assertFalse(bomb.compared)
+        create_session.assert_not_called()
+        self.assertIsNone(self.session_store.find_by_request(request_id))
+
+    def test_session_admission_rejects_malformed_provider_binding_before_session_creation(self):
+        request_id = "request-session-admission-provider-type"
+        self.request_manager.create(
+            request_id,
+            "provider-local",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="c" * 32,
+            computer_use_provider_id="provider-local",
+            computer_use_model_id="model-local",
+            computer_use_provider_fingerprint="a" * 64,
+        )
+        state = self.request_manager.get(request_id)
+        state["computer_use_provider_id"] = object()
+
+        with (
+            patch.object(self.request_manager, "get", return_value=state),
+            patch.object(self.session_store, "create") as create_session,
+            self.assertRaisesRegex(RuntimeError, "Request binding is invalid"),
+        ):
+            self.runner._create_task_computer_use_session(request_id)
+
+        create_session.assert_not_called()
+        self.assertIsNone(self.session_store.find_by_request(request_id))
+
     async def test_unsupported_task_postcondition_is_rejected_before_request_creation(self):
         result = await self.runner.run(
             "Open the target application",
