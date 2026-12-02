@@ -433,6 +433,7 @@ class WorkspaceActionExecutionCancellationTests(unittest.TestCase):
                 workspace_operation_store=operations,
                 action_executor=executor,
                 action_validator=validator,
+                process_manager=process_manager,
                 workspace_action_execution_enabled=True,
             )
 
