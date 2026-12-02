@@ -5945,3 +5945,10 @@ Added the two-phase run_workspace_tests Tool and immutable, separately approved 
 
 **Final source follow-ups:** test target policy/result freshness: handler commit a4a953405bbb6f43bc4e2e06039533e6fd4b6239; regression commit 95c4d6fd0040448e23bb96b841b25b05d2f991b3. Desktop approval UI gap recorded in c3bcf5c33db93bdca69e46aa133adbd745dc2a67.
 
+
+## 2026-12-02 — Request recovery regression isolation and deadline comparison correction
+
+- Isolated the terminal-reconciliation regression test in a temporary RequestStore so it does not collide with persistent developer-local request IDs.
+- Corrected the Computer Use deadline guard: the UTC comparison against the current time is now executable code rather than text accidentally swallowed by an inline Ruff comment. This restores the intended expired-deadline check and avoids rejecting every otherwise-valid deadline.
+- Removed an unused BLE001 suppression and retained Python 3.10-compatible `timezone.utc` usage with a targeted UP017 suppression.
+- Developer-reported validation on the prior revision: the focused recovery suite had one setup error (persistent request ID collision) and Ruff had three findings. Re-run both locally against this commit; no post-fix PASS is claimed.

@@ -2604,3 +2604,13 @@ Result: Source/regression committed; validation NOT RUN, no PASS claimed. CU-F r
 
 **Final source follow-ups:** test target policy/result freshness: handler commit a4a953405bbb6f43bc4e2e06039533e6fd4b6239; regression commit 95c4d6fd0040448e23bb96b841b25b05d2f991b3. Desktop approval UI gap recorded in c3bcf5c33db93bdca69e46aa133adbd745dc2a67.
 
+
+## 2026-12-02 — Request recovery follow-up fixes (LOCAL REVALIDATION PENDING)
+
+**Developer-reported findings:** The focused unittest suite had 7 passes and one setup error because the terminal-reconciliation test used the default persistent RequestStore and collided with an existing local request ID. Ruff reported an unused BLE001 suppression, an unused `now` variable, and an UP017 finding in `_now()`.
+
+**Source corrections:** The regression test now uses a temporary RequestStore. The Computer Use deadline comparison was also repaired: an inline Ruff comment had swallowed the intended `<= now` expression, which made the guard reject every deadline as elapsed. Python 3.10-compatible `timezone.utc` usage is retained with targeted UP017 suppressions; the unused suppression was removed.
+
+**Not run after this change:** local unittest, Ruff, broader backend tests, macOS Xcode build, signing/provisioning or live XPC.
+
+**Status:** Source and regression corrections committed; local revalidation pending. No PASS is claimed.

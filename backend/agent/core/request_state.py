@@ -1551,7 +1551,7 @@ class RequestStateManager:
                 try:
                     if on_cancel() is not True:
                         return False
-                except Exception:  # noqa: BLE001 - cancellation latch callback failure must reject cancellation.
+                except Exception:
                     self._logger.exception(
                         "REQUEST_CANCELLATION_LATCH_FAILED request_id=%s",
                         request_id,
@@ -1664,7 +1664,7 @@ class RequestStateManager:
             if (
                 parsed_deadline.tzinfo is None
                 or parsed_deadline.utcoffset() is None
-                or parsed_deadline.astimezone(timezone.utc)  # noqa: UP017 - preserve Python 3.10 support <= now
+                or parsed_deadline.astimezone(timezone.utc) <= now  # noqa: UP017 - preserve Python 3.10 support
             ):
                 raise RuntimeError("Computer Use Request deadline has elapsed")
             return transition(deepcopy(state))
@@ -2013,4 +2013,4 @@ class RequestStateManager:
                 self._terminal_cleanup_pending.discard(request_id)
 
     def _now(self) -> str:
-        return datetime.now(timezone.utc).isoformat()
+        return datetime.now(timezone.utc).isoformat()  # noqa: UP017 - preserve Python 3.10 support

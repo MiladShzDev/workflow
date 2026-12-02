@@ -9,30 +9,31 @@ from agent.storage.request_store import RequestStore
 
 class RequestStateRecoveryTests(unittest.TestCase):
     def test_terminal_reconciliation_skips_ordinary_and_nonterminal_requests(self):
-        manager = RequestStateManager()
-        manager.create("ordinary-terminal-request", "provider-a", "ordinary request")
-        self.assertTrue(manager.update_status("ordinary-terminal-request", "queued"))
-        self.assertTrue(manager.update_status("ordinary-terminal-request", "running"))
-        self.assertTrue(manager.set_response(
-            "ordinary-terminal-request",
-            {"success": True, "status": "completed"},
-        ))
+        with tempfile.TemporaryDirectory() as directory:
+            manager = RequestStateManager(RequestStore(directory))
+            manager.create("ordinary-terminal-request", "provider-a", "ordinary request")
+            self.assertTrue(manager.update_status("ordinary-terminal-request", "queued"))
+            self.assertTrue(manager.update_status("ordinary-terminal-request", "running"))
+            self.assertTrue(manager.set_response(
+                "ordinary-terminal-request",
+                {"success": True, "status": "completed"},
+            ))
 
-        manager.create(
-            "computer-use-active-request",
-            "provider-a",
-            "Open Calculator",
-            computer_use_enabled=True,
-        )
-        self.assertTrue(manager.update_status("computer-use-active-request", "queued"))
+            manager.create(
+                "computer-use-active-request",
+                "provider-a",
+                "Open Calculator",
+                computer_use_enabled=True,
+            )
+            self.assertTrue(manager.update_status("computer-use-active-request", "queued"))
 
-        callback = Mock()
-        manager._on_terminal = callback
-        with patch.object(manager._logger, "error") as log_error:
-            self.assertEqual(manager.reconcile_terminal_requests(), 0)
+            callback = Mock()
+            manager._on_terminal = callback
+            with patch.object(manager._logger, "error") as log_error:
+                self.assertEqual(manager.reconcile_terminal_requests(), 0)
 
-        log_error.assert_not_called()
-        callback.assert_not_called()
+            log_error.assert_not_called()
+            callback.assert_not_called()
 
     def test_running_request_is_failed_after_explicit_recovery(self):
         with tempfile.TemporaryDirectory() as directory:

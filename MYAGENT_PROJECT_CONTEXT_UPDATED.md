@@ -1,3 +1,13 @@
+## 2026-12-02 — Request recovery follow-up corrections (SOURCE; LOCAL REVALIDATION PENDING)
+
+The terminal-reconciliation regression now uses a temporary RequestStore to avoid collisions with persistent developer-local state. The Computer Use deadline guard's UTC comparison was restored as executable code; a Ruff inline comment had accidentally commented out the comparison and caused all deadlines to be treated as elapsed. Python 3.10-compatible `timezone.utc` remains with targeted UP017 suppressions. Local unittest and Ruff revalidation are pending.
+
+Implementation: `backend/agent/core/request_state.py`.
+Regression: `backend/tests/test_request_state_recovery.py`.
+Validation: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-02 — RequestStateManager Ruff remediation (SOURCE; LOCAL REVALIDATION PENDING)
 
 RequestStateManager lint findings were addressed by standard-library import cleanup, ClassVar annotation, equivalent conditional simplification, and explicit Python 3.10-compatible UTC handling and explicit BLE001 rationale at fail-closed persistence/injected-callback boundaries. The trailing-Z parser normalization remains explicit to preserve Python 3.10 compatibility. Developer ran the focused recovery suite before this cleanup (8/8 passed), while Ruff reported 28 findings. No post-cleanup validation has been run; local Ruff and unittest revalidation is pending.
