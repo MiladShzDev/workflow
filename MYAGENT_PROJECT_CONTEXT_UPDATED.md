@@ -1,3 +1,13 @@
+## 2026-12-02 — Batch 3 Worker probe hardening source (LINUX SOURCE CHECKS PASS; EXECUTION DISABLED)
+
+Hardened the fixed Worker path check against symlinked Contents/Executables directories and capped probe stdout at 513 bytes. Added capability regression coverage for worker_ready=true while execution_enabled=false. RunnerTests contains 41 uniquely named test methods. Linux parser/type-check and direct protocol/signing/probe harnesses passed on source-equivalent copies; macOS Security.framework, Xcode, XCTest, live XPC, effective sandbox enforcement and network/filesystem confinement remain pending. Package execution and Registry activation remain disabled.
+
+Implementation: desktop/macos/OfflineRuntimeService/OfflineRuntimeService.swift, desktop/macos/OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift.
+Regression: desktop/macos/RunnerTests/RunnerTests.swift.
+Validation: docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-02 — Batch 3 Worker runtime entitlement probe source (LINUX SOURCE CHECKS PASS; EXECUTION DISABLED)
 
 Added a bounded runtime probe that launches only the fixed embedded Worker executable with --protocol-version after strict static signature validation. The Worker reports its App Sandbox, inheritance and network-client entitlement values; the service accepts only an exact bounded response and may report worker_ready after the probe passes. execution_enabled remains false. Linux parser/type-check and direct probe harness passed on source-equivalent copies. macOS Security.framework, Xcode, XCTest, actual inherited sandbox enforcement, network denial and filesystem confinement remain unvalidated. No install command, stage transfer, Backend bridge or Registry activation is enabled.
