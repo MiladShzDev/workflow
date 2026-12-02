@@ -687,26 +687,31 @@ void main() {
     },
   );
 
-  test('ChatGPT prompt mismatch diagnostics expose bounded numeric code units only', () {
-    expect(
-      WebViewBridgeService.formatChatGPTPromptCodeUnitWindow([32, 10, 0xd83d, 0xde80]),
+  test(
+    'ChatGPT prompt mismatch diagnostics expose bounded numeric code units only',
+    () {
+      expect(
+        WebViewBridgeService.formatChatGPTPromptCodeUnitWindow(
+          [32, 10, 0xd83d, 0xde80],
+        ),
       '[32,10,55357,56960]',
     );
-    expect(
-      WebViewBridgeService.formatChatGPTPromptCodeUnitWindow(
-        [65, 'private text', -1, 70000, 66, 67, 68, 69, 70, 71, 72, 73, 74],
-      ),
-      '[65,0,65535,66,67,68,69,70,71,72,73,74]',
-    );
-    expect(
-      WebViewBridgeService.formatChatGPTPromptCodeUnitWindow('not-a-list'),
-      '[]',
-    );
-    expect(
-      WebViewBridgeService.formatChatGPTPromptCodeUnitWindow(null),
-      '[]',
-    );
-  });
+      expect(
+        WebViewBridgeService.formatChatGPTPromptCodeUnitWindow(
+          [65, 'private text', -1, 70000, 66, 67, 68, 69, 70, 71, 72, 73, 74],
+        ),
+        '[65,0,65535,66,67,68,69,70,71,72,73,74]',
+      );
+      expect(
+        WebViewBridgeService.formatChatGPTPromptCodeUnitWindow('not-a-list'),
+        '[]',
+      );
+      expect(
+        WebViewBridgeService.formatChatGPTPromptCodeUnitWindow(null),
+        '[]',
+      );
+    },
+  );
 
   test(
     'network capture ignores results from an earlier interaction generation',
