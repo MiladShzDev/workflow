@@ -1,3 +1,11 @@
+## 2026-12-02 — CU-F expanded regression correction; local revalidation pending
+
+The developer's six-module local unittest run executed 71 tests and reported 2 failures (69 passed). One failure exposed a contract mismatch: the Workspace Operation Store accepted legacy `*_test.py` filenames although the trusted handler accepts only canonical `test_*.py`; Store validation is now aligned with the handler. The other failure was a stale Provider Tool Registry expected-name tuple that omitted the already-registered fixed-profile `run_workspace_tests`; the test expectation is updated.
+
+Source commit: `7253767754927c4dd145f23c165d4a8eb6ff4664`.
+Test expectation commit: `9459e363c9c796a08bffb03e3d05b8f05a33a22e`.
+The original user run is FAIL (69/71); post-fix local unittest and lint validation are pending. See `docs/history/VALIDATION_LOG.md`. Production Workspace Action execution remains gated.
+
 ## 2026-12-02 — CU-F targeted Ruff revalidation PASS; behavioral evidence boundary retained
 
 The developer pulled `origin/main` through `ffea0a2779494604b3db2a1bece28281c5733bdf` and reran the targeted Ruff command over the seven CU-F files from `backend/`. Result: `All checks passed!`. Targeted Ruff revalidation is now PASS; it does not represent full-backend lint or Desktop validation.
