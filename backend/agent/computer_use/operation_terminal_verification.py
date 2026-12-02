@@ -511,7 +511,7 @@ class OperationTerminalVerificationUseCase:
                 latest_status = latest.get("status")
                 if type(latest_status) is str and latest_status in {"failed", "unknown", "expired", "cancelled"}:
                     status = terminal.get(latest_status, OperationTerminalVerificationStatus.CONFLICT)
-                    released = self._release_terminal_scope(request)
+                    released = self._release_terminal_scope(request, latest)
                     return self._result(request, status, "operation_terminal_during_verification" if released else "operation_scope_release_failed")
             return self._result(request, OperationTerminalVerificationStatus.CONFLICT, "operation_verification_claim_rejected")
 
@@ -627,7 +627,7 @@ class OperationTerminalVerificationUseCase:
                 return self._result(request, OperationTerminalVerificationStatus.UNKNOWN, "operation_failure_persistence_uncertain")
             finalized = self._approval_store.get_operation(request.operation_id)
             session_reconciled = self._reconcile_session(request, finalized)
-            released = self._release_terminal_scope(request)
+            released = self._release_terminal_scope(request, finalized)
             code = "operation_success_condition_not_met" if released else "operation_scope_release_failed"
             if not session_reconciled:
                 code = "operation_terminal_session_reconciliation_pending"
@@ -669,7 +669,7 @@ class OperationTerminalVerificationUseCase:
             return self._result(request, OperationTerminalVerificationStatus.UNKNOWN, "operation_finalization_persistence_uncertain")
         finalized = self._approval_store.get_operation(request.operation_id)
         session_reconciled = self._reconcile_session(request, finalized)
-        released = self._release_terminal_scope(request)
+        released = self._release_terminal_scope(request, finalized)
         code = "operation_terminal_verified" if released else "operation_scope_release_failed"
         if not session_reconciled:
             code = "operation_terminal_session_reconciliation_pending"
