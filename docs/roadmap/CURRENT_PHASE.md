@@ -965,3 +965,24 @@ The fixed CU-E code requirements have been implemented and committed on main. Th
 The fixed-scope lifecycle and recovery amendments were also reviewed against their committed implementations, including Request/Session admission, startup Request and Session recovery, terminal reconciliation and cleanup retry isolation.
 
 **Status:** Code implementation complete. Tests, regression execution, Ruff, formatting, static checks and runtime validation were NOT RUN. No PASS or correctness claim is made. This is the final completion declaration for the single CU-E batch; CU-E is not to be reopened or split absent a separately authorized project-owner scope decision.
+
+
+# CU-F Scope Lock — ADR-080 (2026-12-02)
+
+**Status: FIXED SCOPE — ONE BATCH; IMPLEMENTATION IN PROGRESS**
+
+CU-F is one official implementation Batch in ADR-080: Workspace Agent Integration through an independent Local Agent boundary. Internal work groupings are tracking aids only and do not create sub-batches.
+
+## Fixed CU-F implementation boundary
+
+1. Implement the five normative Workspace Tools in the canonical Session Contract: `inspect_workspace`, `read_workspace_file`, `propose_workspace_changes`, `execute_workspace_action`, and `run_workspace_tests`.
+2. All Workspace access is mediated by the trusted Local Agent. Provider code and Provider-authored arguments never receive direct filesystem, shell, or process authority.
+3. Read-only inspection/reading remain bounded, identity-bound, path-contained, cancellation/deadline-fenced and output-limited.
+4. A proposal Tool is side-effect-free. Every Workspace mutation and every test/process execution MUST be represented by an immutable, digest-bound, Request/Session/Workspace/policy-bound Operation and receive a separate explicit user approval before Action admission or execution. A Computer Use UI Operation approval is not Workspace approval.
+5. Approved Workspace Actions MUST use the existing `ActionProtocol → ActionValidator → ActionExecutor → Workspace` boundary and existing trusted ProcessManager policy. No parallel filesystem/process executor or arbitrary shell/executable capability is permitted.
+6. Changed content, path, Action type, effect, Workspace identity or material scope expansion requires a new Operation and a new explicit approval. Rejection, cancellation, expiry, stale revision, unknown outcome or identity mismatch fails closed.
+7. Existing code that already satisfies these fixed requirements is reused; no speculative refactor or unrelated hardening is included.
+
+## Completion rule
+
+CU-F code implementation is complete when all applicable code items in this fixed scope are implemented and committed. Test/validation status must be reported separately and honestly; no PASS may be inferred when checks are not run. CU-F remains one Batch and must not be split or silently expanded. Any scope change requires a separate explicit project-owner decision.
