@@ -14,8 +14,8 @@
 - Extended the existing fail-closed outbound prompt mismatch diagnostics with at most 12 UTF-16 code units from the expected and captured strings, beginning at the first differing index.
 - Only numeric code-unit values are logged; prompt text and captured body content remain unlogged. Exact full-string equality remains mandatory for acceptance.
 - Added focused tests for bounded numeric formatting, malformed diagnostic values and UTF-16 surrogate units.
-- Source: `c22d1396112b5e33396c9ec239d0037ba7a5a014`.
-- Regression: `69f79e0e46c1893eb9c014e83597f13805d6a3ab`.
+- Source: `eed05fc7a9927c7b1122dd6b2b82d751364b5fa1`.
+- Regression: `c7ea13fcdb87ac3ab73e2b2ea640e9ec58aae8a9`.
 - Local validation is pending. CPC-001 Batch 5 remains ACTIVE; no provider success or fix of the underlying prompt mutation is claimed.
 
 ---
