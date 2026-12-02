@@ -1,5 +1,13 @@
 # Conversation Memory Contract
 
+
+## Conversation-owned execution metadata routing (2026-12-02)
+
+A Request carrying a non-null `conversation_id` is a main-screen Chat turn. `RequestWorker` passes `persist_project_context=False` to `ExecutionEngine` for that Request. The Engine uses a request-local, non-persistent execution-metadata context instead of resolving or writing any `ProjectContext`. This applies independently of Provider identity and independently of whether the normal Provider/Action execution lifecycle is used.
+
+This is deliberately not semantic intent classification: it does not convert an execution request into a response-only request, bypass ActionProtocol/ActionValidator/ActionExecutor, or change the cloud Provider's normal `execution` transport contract. Conversation transcript/context remains owned by the exact Conversation ID. Requests without a Conversation ID retain the existing ProjectContext persistence behavior. The focused regression sources are `backend/tests/test_request_worker_context_scope.py` and `backend/tests/test_execution_engine_context.py`; local validation is pending.
+
+
 **Status:** Backend, TaskRunner correlation, response-only context gating, terminal transcript integration, and Desktop conversation UI are implemented in source; local validation pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ## Boundary
