@@ -5,7 +5,7 @@
 - Added bounded 256 KiB XPC chunk transfer with strict sequential offsets, exclusive no-follow file creation, exact 0600 file mode, final digest verification and exact stage inventory verification.
 - Added writeWheelChunk and verifyStage to the XPC service and Runner client, with per-operation timeouts and strict response decoding.
 - Added regression coverage for SHA known vectors, successful multi-chunk writes, invalid offsets, digest mismatch, symlink and extra-file rejection, and oversized chunks.
-- Linux Swift harness: 14 XCTest cases passed; RunnerTests contains 55 unique test methods. macOS Xcode/XCTest, App Group provisioning, live XPC, CPython execution and Backend integration remain pending.
+- Linux Swift harness: 14 StageStore XCTest cases plus 3 protocol descriptor cases passed (17 total); RunnerTests contains 55 unique test methods. macOS Xcode/XCTest, App Group provisioning, live XPC, CPython execution and Backend integration remain pending.
 
 Implementation commits: request wheel descriptors 09c9aa6b1818eca93d0940c76bb0c4011de359e3; streaming SHA source 693144db55001571d0d96717d334ef46ec92044c; service/test SHA membership f30ebc944d292b53109f34e1890e1d883fd4518e; stage chunk write/verify 238c11f2381c9b3ee53b5355a2c3adf55c668dee; response validation 5ee273eb1adc8b602c3ad75cdc9f6d58708d85db; XPC service operations b16e9c1de27ab53d6009e2dd9e7ad5e611f08659; Runner XPC client cdc05d72a395e463a0a1eb4f778e6c1ac3f3c044; wheel regression tests 58b6241e748c50fd3ccb1cb69954ede83a4a460f; CryptoKit acceleration a192627f996c826a4bf407bbba857efab567dc9b; XPC timeout bounds 57c33f4b796355cf344ef83343879d64af5aa7de; exact file modes 3e26718a7260eecdd054aff9f0b3098228740b4c; staged wheel mode regression 9a943bf7bbc2b496a026fc28ebbef3be30bcbcc2.
 
