@@ -1,3 +1,11 @@
+## 2026-12-02 — CU-F filesystem publication bounds and atomic rename (VALIDATION PENDING)
+
+Workspace publication now rejects UTF-8 payloads over 1 MiB before creating filesystem artifacts and writes in chunks no larger than 65,536 bytes, with Request mutation deadline checkpoints between write calls and before file/directory fsync. Move operations use Linux renameat2(RENAME_NOREPLACE) or macOS renameatx_np(RENAME_EXCL); the racy check-then-rename fallback has been removed and unsupported environments fail closed.
+
+Source commit: e5d2b7e38b95e6cf171009281997a0c06b07b069. Regression commits: 9dc22b49e80882aca0b69058600ad84aedc6f7a5, 2cb2884c2d88e43358f01a4a1af069a7fe672b79. Local validation is pending. These controls do not interrupt a syscall already in flight; production execute_workspace_action remains disabled. See ADR-080, the Computer Use Session Contract and Validation Log.
+
+---
+
 ## 2026-12-02 — XPC service product file type aligned (LOCAL VALIDATION PENDING)
 
 The Runner Xcode project now declares the `OfflineRuntimeService.xpc` product reference as `wrapper.xpc-service`, matching the XPC target product type and the developer-observed Xcode-normalized local project. The Runner dependency and `Embed XPC Services` phase were already present. Source commit: `0f2bde872f3e1c1f5329cb85fbfc1c488e7cc4a7`.
