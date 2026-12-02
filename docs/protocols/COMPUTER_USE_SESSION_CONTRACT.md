@@ -1,3 +1,13 @@
+### CU-E clarification — canonical terminal feedback proof before Request Operation-scope handoff (2026-12-02)
+
+When terminal Operation verification or replay handles a live Task Request in `awaiting_computer_use`, the Request's Operation scope MUST remain bound until TaskRunner can atomically release it with the durable feedback-dispatch claim. The terminal verifier's handoff guard MUST receive the authoritative terminal Operation snapshot and MUST NOT authorize handoff from an Operation ID match plus a dictionary-shaped feedback field alone.
+
+The guard MUST require an exact built-in terminal Operation dictionary whose exact built-in Operation ID, Request ID, Conversation ID and succeeded/failed status match the verification request. It MUST validate the complete exact built-in Session event ledger and require OperationVerified/Reconciled proof for both the same Operation ID and the same terminal outcome. It MUST rebuild the canonical digest-bound feedback projection from the bound Session and authoritative Operation, validate the persisted feedback against the Session/Operation identity and outcome, and require exact equality with that rebuilt projection. Empty, forged, malformed, mismatched or unreadable feedback proof MUST fail closed and preserve the Request Operation scope. This rule applies to first-time success/failure finalization and terminal replay/recovery paths; it does not permit Provider replay or direct Request-scope release.
+
+Regression source: `backend/tests/test_computer_use_operation_terminal_verification.py`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ### CU-E clarification — validate complete terminal Operation evidence before Session reconciliation (2026-12-01)
 
 Before terminal Operation reconciliation may return a terminal Session, append or replay a Session event, release an active Operation fence, or transition Session lifecycle state, it MUST validate the canonical digest-bound terminal feedback projection against the bound Session. This validation MUST cover the terminal success/failure attestation, its verification digest, declared success conditions, and every Action Ledger outcome/evidence reference. A non-empty status label or a present-but-empty attestation dictionary is not independent proof. Invalid or corrupted evidence MUST fail closed with SessionConflict and MUST NOT mutate the Session.
