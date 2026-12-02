@@ -1,0 +1,52 @@
+# Managed Offline Runtime — macOS XPC Boundary
+
+## Scope of the first native slice
+
+The first native slice establishes the signed XPC service boundary and a read-only capability handshake. It does not execute Python, install wheels, create a venv, write to the App Group, or publish a Runtime.
+
+### Bundle and target
+
+- Xcode target: `OfflineRuntimeService`, product type `com.apple.product-type.xpc-service`.
+- Embedded product: `Contents/XPCServices/OfflineRuntimeService.xpc`.
+- Service bundle identifier: `dev.miladshz.myagent.OfflineRuntimeService`.
+- Service entitlement: App Sandbox only. It intentionally has no network-client/server, user-selected-file, automation, or App Group entitlement.
+- Runner target embeds the XPC product with code-sign-on-copy and depends on the service target.
+
+### Peer identity
+
+The service listener requires a Developer ID / Apple-rooted code signature with:
+- identifier `dev.miladshz.myagent`;
+- certificate leaf organizational unit equal to the build's `DEVELOPMENT_TEAM`.
+
+The Runner client applies the reciprocal requirement to the service identifier `dev.miladshz.myagent.OfflineRuntimeService` and the same Team ID. Team IDs must be exactly ten uppercase alphanumeric characters. Missing/invalid Team ID fails closed; ad-hoc builds do not gain an XPC execution capability.
+
+The implementation uses the public `NSXPCListener.setConnectionCodeSigningRequirement(_:)` and `NSXPCConnection.setCodeSigningRequirement(_:)` APIs. See [Apple NSXPCListener signing requirements](https://developer.apple.com/documentation/foundation/nsxpclistener/setconnectioncodesigningrequirement(_:)) and [Apple NSXPCConnection signing requirements](https://developer.apple.com/documentation/foundation/nsxpcconnection/setcodesigningrequirement(_:)).
+
+### Capability response v1
+
+The only exported method is `getCapabilities`, returning a bounded JSON `Data` payload:
+
+- `schema_version`: exactly `1`;
+- `service`: `managed-offline-runtime`;
+- `worker_ready`: `false`;
+- `execution_enabled`: `false`;
+- `status`: `worker_not_configured`.
+
+The Runner decoder rejects payloads larger than 4 KiB, unknown schema versions, missing/wrongly typed fields, overlong status values, and any response that advertises execution without a ready worker.
+
+## Explicitly incomplete
+
+The next native slice must add:
+1. the dedicated App Group identifier and matching Runner/service entitlements;
+2. a separately signed worker target with only the required App Sandbox inheritance entitlement;
+3. a fixed command enum and strict versioned request/response payloads;
+4. caller, worker signature/effective-entitlement, stage ownership and bundle/runtime identity checks;
+5. bounded timeout/cancellation and process lifecycle management;
+6. exact wheel staging into the App Group and validated output transfer back to the existing managed Runtime staging directory;
+7. Backend adapter integration and fail-closed regression coverage.
+
+Until those items and target-host validation are complete, this service is a handshake only. The existing managed Diffusers installer must not treat it as an execution boundary. No package-controlled code may run, and the install/Registry activation gate remains closed.
+
+## Validation status
+
+Source files and Xcode target wiring are committed. Linux `swiftc -frontend -parse` syntax parsing and `plutil -lint` of the service Info.plist passed. Full macOS type checking, `xcodebuild`, code signing, effective-entitlement inspection, live XPC handshake, network-denial and filesystem-confinement tests have not run.
