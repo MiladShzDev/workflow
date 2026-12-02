@@ -1,3 +1,9 @@
+## 2026-12-02 — ADR-080 CU-F cancellation-serialized mutation guard foundation (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Added ProcessManager.run_with_request_mutation_guard to serialize one bounded mutation callback with cancellation latching and reject expired deadlines before callback entry. Added regression source for cancelled/expired admission and cancellation races.
+
+This is only the admission primitive: it is not yet wired into ActionExecutor/FileSystemManager, does not interrupt an in-flight syscall, and does not complete CU-F. Production Workspace mutation dispatch remains closed. Local tests, Ruff, compileall and static/runtime validation were not run; no PASS is claimed. See ADR-080 amendment, Workspace Session contract and Validation Log.
+
 ## 2026-12-02 — ADR-080 CU-F production Workspace mutation dispatch gate (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Production AgentContainer no longer injects ActionExecutor/ActionValidator into WorkspaceToolHandlers. The handler defaults to a closed mutation execution gate and only exposes `execute_workspace_action` when explicitly enabled by an isolated regression harness. Direct handler invocation also checks the gate. This prevents a digest-approved Workspace mutation from becoming a production Tool while synchronous filesystem operations still lack hard deadline enforcement. The fixed-profile `run_workspace_tests` path remains separate and retains ProcessManager deadline enforcement.
