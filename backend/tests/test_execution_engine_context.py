@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, Mock
 from agent.context.context_tracker import ContextTracker
 from agent.context.project_context import ProjectContext
 from agent.execution.execution_engine import ExecutionEngine
+from agent.project.project_manager import ProjectManager
 
 
 class ExecutionEngineContextTests(unittest.TestCase):
@@ -77,6 +78,27 @@ class ExecutionEngineContextTests(unittest.TestCase):
             )
             self.assertEqual(default_context.get_context()["tasks"], [])
             self.assertIs(alpha, engine._context_for_project("alpha"))
+
+    def test_project_deletion_invalidates_cached_context_and_fences_stale_writes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            manager = ProjectManager(base_path=directory)
+            manager.create_project("alpha", "Alpha")
+            engine = ExecutionEngine(
+                object(),
+                ProjectContext("default", storage_path=directory),
+            )
+            cached = engine._context_for_project("alpha")
+            cached.add_task("before deletion")
+
+            self.assertTrue(engine.delete_project_context("alpha", manager))
+            self.assertFalse(manager.exists("alpha"))
+
+            # An execution retaining the old object cannot recreate the record.
+            cached.add_task("late stale write")
+            self.assertFalse(manager.exists("alpha"))
+
+            fresh = engine._context_for_project("alpha")
+            self.assertEqual(fresh.get_context()["tasks"], [])
 
     def test_response_only_chat_does_not_enter_project_task_history(self):
         async def run():
