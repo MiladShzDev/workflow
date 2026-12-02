@@ -120,7 +120,7 @@
 		333000ED22D3DE5D00554162 /* Warnings.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Warnings.xcconfig; sourceTree = "<group>"; };
 		335BBD1A22A9A15E00E9071D /* GeneratedPluginRegistrant.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = GeneratedPluginRegistrant.swift; sourceTree = "<group>"; };
 		33CC10ED2044A3C60003C045 /* desktop.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "desktop.app"; sourceTree = BUILT_PRODUCTS_DIR; };
-		A09000000000000000000002 /* OfflineRuntimeService.xpc */ = {isa = PBXFileReference; explicitFileType = wrapper.xpc; includeInIndex = 0; path = OfflineRuntimeService.xpc; sourceTree = BUILT_PRODUCTS_DIR; };
+		A09000000000000000000002 /* OfflineRuntimeService.xpc */ = {isa = PBXFileReference; explicitFileType = wrapper.xpc-service; includeInIndex = 0; path = OfflineRuntimeService.xpc; sourceTree = BUILT_PRODUCTS_DIR; };
 		A09000000000000000000010 /* OfflineRuntimeXPCClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineRuntimeXPCClient.swift; sourceTree = "<group>"; };
 		A09500000000000000000001 /* OfflineRuntimeWorkerProtocol.swift for Runner */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = OfflineRuntimeWorkerProtocol.swift; path = ../OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift; sourceTree = "<group>"; };
 		33CC10F02044A3C60003C045 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
