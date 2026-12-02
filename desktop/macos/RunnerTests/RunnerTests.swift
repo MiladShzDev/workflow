@@ -362,4 +362,19 @@ class RunnerTests: XCTestCase {
     XCTAssertThrowsError(try OfflineRuntimeXPCClient.decodeCapabilities(oversized))
   }
 
+  func testOfflineRuntimeXPCCapabilitiesRejectWorkerWithoutStaging() {
+    let payload = Data("""
+    {
+      "schema_version": 1,
+      "service": "managed-offline-runtime",
+      "staging_available": false,
+      "worker_ready": true,
+      "execution_enabled": true,
+      "status": "ready"
+    }
+    """.utf8)
+
+    XCTAssertThrowsError(try OfflineRuntimeXPCClient.decodeCapabilities(payload))
+  }
+
 }
