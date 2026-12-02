@@ -1,3 +1,13 @@
+## 2026-12-02 — macOS Xcode project conditional-key parser failure and source correction (LOCAL VALIDATION PENDING)
+
+**Developer evidence on the pre-fix main revision:** From `desktop/`, `pl < "$PROJECT"` reported `Expected ';' or '=' after key at line 680`, with the failing key `CODE_SIGN_IDENTITY[sdk=macosx*]`. `plutil -lint` and `xcodebuild -list -project macos/Runner.xcodeproj` consequently could not parse/list the project. The developer confirmed `git rev-parse HEAD:desktop/macos/Runner.xcodeproj/project.pbxproj` and `git hash-object` matched at `88f43dfd4ce2d2305694ab6a6d81a5d9ec82255c`; this was not a local uncommitted project-file divergence.
+
+**Source correction:** Quoted all three occurrences of the macOS-SDK-qualified conditional signing build-setting key as an OpenStep property-list string. Added explicit project syntax and validation guidance to `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
+
+**Not run after correction:** `plutil -lint`, `xcodebuild -list`, Xcode build, signing/provisioning, XCTest or live XPC. The correction is committed source only until developer-local macOS validation is reported.
+
+**Status:** LOCAL VALIDATION PENDING. No PASS is claimed.
+
 ## 2026-12-02 — ADR-080 CU-F Desktop Workspace approval UI (NOT RUN)
 
 **Scope:** Separate Flutter approval surface and authenticated transport for the existing Workspace Operation list/decision API.

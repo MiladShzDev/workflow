@@ -1,3 +1,12 @@
+## 2026-12-02 — macOS Xcode project parser correction (SOURCE; LOCAL VALIDATION PENDING)
+
+The Xcode project parser failure was traced to three unquoted macOS-SDK-qualified conditional signing keys in `project.pbxproj`. All three keys are now quoted as OpenStep property-list strings. The XPC build guide documents the syntax and the required `plutil`/scheme-discovery checks. Developer evidence identified the pre-fix parser location at line 680; post-fix local Xcode validation has not yet been run. No validation PASS is claimed.
+
+Implementation: `desktop/macos/Runner.xcodeproj/project.pbxproj`.
+Documentation: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-F Desktop Workspace approval UI (SOURCE + REGRESSION SOURCE; VALIDATION NOT RUN)
 
 Desktop now loads Workspace Operations independently from Computer Use UI Operations and renders them in a dedicated approval card. Authenticated list/decision transport binds exact Operation, Request, Conversation, approval ID and digest; the card exposes Approve/Reject only while pending and makes clear that approval does not itself execute. Workspace Actions and fixed Python/pytest test proposals are displayed separately from Computer Use application Operation cards.

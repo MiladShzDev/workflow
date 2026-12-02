@@ -1,3 +1,13 @@
+## 2026-12-02 — macOS Xcode project parser correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Runner project was not parseable because three macOS-SDK-qualified `CODE_SIGN_IDENTITY[sdk=macosx*]` keys used unquoted bracket syntax. All occurrences are now quoted as OpenStep property-list keys. The XPC build guide records the parser constraint and verification commands. The developer's pre-fix parser output located the first failure at line 680 and confirmed the local project file exactly matched the GitHub blob. Run local `plutil -lint` and `xcodebuild -list` after pulling; no post-fix PASS is claimed.
+
+Implementation: `desktop/macos/Runner.xcodeproj/project.pbxproj`.
+Documentation: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
+Validation: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-F Desktop Workspace approval UI source slice (VALIDATION NOT RUN)
 
 The Desktop now has an independent authenticated Workspace Operation list/decision client and a dedicated ConversationTimeline approval card. It is deliberately separate from Computer Use application Operation approval. It renders the Workspace intent, bounded Actions or fixed Python/pytest target, deadline and status, and sends only explicit exact-digest approve/reject decisions. The UI does not itself dispatch Workspace Actions or tests.

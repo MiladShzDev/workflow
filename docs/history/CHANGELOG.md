@@ -1,3 +1,14 @@
+## 2026-12-02 — Fix macOS Xcode project conditional signing keys
+
+- Quoted all three macOS-SDK-qualified `CODE_SIGN_IDENTITY[sdk=macosx*]` build-setting keys in `desktop/macos/Runner.xcodeproj/project.pbxproj`. The unquoted bracket suffix caused Apple's OpenStep property-list parser to stop at the first conditional setting (line 680), preventing Xcode from loading the project and discovering the Runner scheme.
+- Added a macOS project-file validation note to the XPC build documentation.
+- Developer-local evidence before the correction: `pl < "$PROJECT"` reported the underlying parse error, `Expected ';' or '=' after key at line 680`; the local project blob SHA matched the repository blob SHA. No post-correction macOS validation has run yet.
+- Xcode project parsing, scheme discovery, build, signing and live XPC validation remain pending; no PASS is claimed.
+
+Implementation: `desktop/macos/Runner.xcodeproj/project.pbxproj`.
+Documentation: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
+Validation: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-02 — ADR-080 CU-F separate Desktop Workspace approval surface
 
 - Added authenticated Flutter transport for Workspace Operation list and exact-digest approve/reject endpoints.

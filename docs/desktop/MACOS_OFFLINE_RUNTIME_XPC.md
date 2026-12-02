@@ -1,3 +1,7 @@
+## Xcode project-file syntax
+
+The macOS-SDK-qualified signing override is an OpenStep property-list key and must be quoted in `project.pbxproj` as `"CODE_SIGN_IDENTITY[sdk=macosx*]"`. Keep every occurrence quoted; the unquoted bracket suffix is rejected by Apple's property-list parser before Xcode can enumerate the Runner scheme. After editing project build settings, verify the project with `plutil -lint macos/Runner.xcodeproj/project.pbxproj` and `xcodebuild -list -project macos/Runner.xcodeproj` from `desktop/` before attempting a build.
+
 ## 2026-12-02 — macOS command-line target signing and automatic provisioning
 
 The Worker and Client are command-line products, for which Xcode may otherwise resolve the macOS SDK's legacy `Mac Development` identity. The project now sets the macOS-SDK-qualified signing identity to the developer-selected `Apple Development` identity at project scope, so the Worker and Client use the same certificate family as Runner and the XPC service. This does not weaken the Team-ID-bound XPC checks or entitlements.
