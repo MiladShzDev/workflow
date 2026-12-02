@@ -1,3 +1,9 @@
+## 2026-12-02 — CU-F focused unittest PASS; final import-order lint cleanup pending recheck
+
+Developer-local evidence on the UTC-corrected `main` revision: `test_computer_use_workspace_tool_handlers.py` passed 16/16 and `test_process_manager.py` passed 21/21 (37/37 total). The targeted Ruff command over the seven CU-F files then reported exactly three fixable `I001` import-order findings: WorkspaceToolHandlers, ProcessManager and its Workspace handler test module. No runtime or behavioral test failures were reported in this run.
+
+Applied import-order-only corrections directly on `main` (no behavior changes): `f6b4f9b00a54bf822b36d7ba3969a5661065bb7f` (Workspace handler), `76ae66067ad204599c95ba5281fd5d4715175df1` (ProcessManager), and `88c3ea68f335f8bbb689a024a396d1d52283a487` (Workspace handler tests). The 37/37 test result is developer-reported evidence on the immediately preceding UTC-corrected revision; tests have not been rerun after these import-only edits. Targeted Ruff recheck is pending, so lint is not yet marked PASS. CU-F remains in progress and production Workspace mutation execution remains gated.
+
 ## 2026-12-02 — CU-F UTC alias regression correction (USER-REPORTED FAIL; SOURCE FIX COMMITTED; REVALIDATION PENDING)
 
 The developer reran the two focused unittest modules after the Ruff cleanup. The Workspace handler module ran 16 tests and failed 4 with NameError: `timezone` remained at three runtime call sites after its import was replaced by `UTC`, and the test module referenced `UTC` without importing it. The ProcessManager module ran 21 tests and failed 3 because terminal evidence timestamping still referenced `timezone.utc` after the import cleanup. These failures are import-alias regressions; no behavior-level assertion failure was reported.
