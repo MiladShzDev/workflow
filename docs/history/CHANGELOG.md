@@ -1,3 +1,10 @@
+## 2026-12-02 — CU-F current execution and Desktop approval contract clarified
+
+- Reconciled the Workspace Session contract with current source composition: Provider schema includes both Workspace execution tools, while production Action mutation remains disabled by the default-off handler gate and missing production ActionExecutor/ActionValidator injection.
+- Recorded that the fixed-profile Workspace test handler is exposed through production ProcessManager composition and that the independent Flutter approval service/card is implemented in source.
+- Explicitly separated source implementation from pending local Flutter/backend regression validation and retained the production mutation gate.
+- Details: `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`.
+
 ## 2026-12-02 — CU-F targeted Ruff validation PASS (USER-RUN)
 
 - Developer pulled `origin/main` through `ffea0a2779494604b3db2a1bece28281c5733bdf` and ran targeted Ruff from `backend/` over the seven CU-F source/test files.
