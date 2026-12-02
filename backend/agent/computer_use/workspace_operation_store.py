@@ -114,12 +114,32 @@ class WorkspaceOperationStore:
         if len(normalized) != len(value):
             raise WorkspaceOperationError("workspace_operation_action_cardinality_changed")
         actions, paths = [], []
+        parameter_contracts = {
+            "create_file": (frozenset({"path", "content"}), frozenset({"path", "content"})),
+            "write_file": (frozenset({"path", "content"}), frozenset({"path", "content", "expected_prior_sha256"})),
+            "delete_file": (frozenset({"path"}), frozenset({"path"})),
+            "move_file": (frozenset({"source", "destination"}), frozenset({"source", "destination"})),
+            "create_directory": (frozenset({"path"}), frozenset({"path"})),
+        }
         for action in normalized:
             if action.name not in cls.ALLOWED_ACTIONS:
                 raise WorkspaceOperationError("workspace_operation_action_not_allowed")
             parameters = deepcopy(action.parameters)
-            candidates = ([parameters.get("source"), parameters.get("destination")]
-                          if action.name == "move_file" else [parameters.get("path")])
+            required, allowed = parameter_contracts[action.name]
+            keys = set(parameters)
+            if not required.issubset(keys) or not keys.issubset(allowed):
+                raise WorkspaceOperationError("workspace_operation_action_parameters_invalid")
+            if "content" in parameters and (
+                type(parameters["content"]) is not str or len(parameters["content"]) > 65536
+            ):
+                raise WorkspaceOperationError("workspace_operation_action_content_invalid")
+            if "expected_prior_sha256" in parameters and (
+                type(parameters["expected_prior_sha256"]) is not str
+                or not cls._SHA256.fullmatch(parameters["expected_prior_sha256"])
+            ):
+                raise WorkspaceOperationError("workspace_operation_prior_digest_invalid")
+            candidates = ([parameters["source"], parameters["destination"]]
+                          if action.name == "move_file" else [parameters["path"]])
             paths.extend(cls._path(candidate) for candidate in candidates)
             actions.append({"name": action.name, "parameters": parameters})
         if len(set(paths)) > 16:

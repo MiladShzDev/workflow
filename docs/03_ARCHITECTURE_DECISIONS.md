@@ -6477,3 +6477,13 @@ This does not enable Action execution. The store lock is process-local, so cross
 The Workspace Operation store now serializes all ledger transactions with a persistent OS-level lock file in addition to its process-local lock. POSIX uses `flock`; Windows uses a one-byte `msvcrt` lock. The opened lock descriptor is checked as a regular file, symlink following is disabled where supported, and unsupported OS locking fails closed. Regression source exercises simultaneous claim attempts from two spawned processes and expects one winner.
 
 This does not yet establish execution-worker leases or startup recovery safety. Recovery cannot be wired as an unconditional startup sweep because another process may own a live `executing` record. ActionExecutor/ProcessManager dispatch remains unconnected; execution Tools remain unavailable. Validation NOT RUN.
+
+## ADR-080 CU-F — closed Workspace Action parameter schema (2026-12-02)
+
+**Decision:** The Provider-facing proposal schema uses a bounded closed `parameters` object with explicit properties, required list and `additionalProperties=false`. Since it represents a union of fields, the trusted Store enforces exact per-Action required/allowed keys before deriving paths or issuing a digest.
+
+**Rationale:** Closed Provider input plus action-specific trusted validation prevents arbitrary keys and cross-Action parameter smuggling while retaining ActionProtocol canonicalization.
+
+**Consequences:** The five Workspace Actions have exact parameter contracts; content is bounded; optional prior digest is lowercase SHA-256. No ActionExecutor/ProcessManager dispatch is enabled.
+
+**Status:** Source and regression committed on main; local validation pending developer execution.

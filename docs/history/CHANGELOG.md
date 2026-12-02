@@ -5811,3 +5811,10 @@ Added a macOS packaging-script source slice to stage the exact PBS 20261124 CPyt
 - Added lock-descriptor regular-file validation and no-follow opening where supported.
 - Added regression source for two spawned processes racing to claim the same approved Operation.
 - No Action/ProcessManager execution was enabled. Tests and static validation NOT RUN.
+
+## 2026-12-02 — ADR-080 CU-F closed Workspace proposal parameter schema
+
+- Replaced unbounded nested Action parameters with bounded closed properties and explicit required/additionalProperties constraints.
+- Added trusted per-Action required/allowed parameter enforcement, bounded content and lowercase prior-digest validation.
+- Added regression coverage for all five Action shapes and malformed/missing/extra parameters.
+- Workspace Action execution remains disabled; local validation pending.

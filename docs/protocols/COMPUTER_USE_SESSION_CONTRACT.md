@@ -1588,3 +1588,11 @@ This is a persistence primitive only. No `execute_workspace_action` handler is r
 Workspace Operation ledger transactions now take a persistent OS-level exclusive lock in addition to the in-process reentrant lock. The lock file is opened without following symlinks where the platform supports `O_NOFOLLOW`, its opened descriptor must be a regular file, and POSIX `flock` / Windows byte-range locking are used. Unsupported operating systems fail closed. A regression source coordinates two spawned processes attempting to claim the same approved digest and expects exactly one claim to succeed.
 
 This strengthens ledger state serialization only. It does not provide Action execution, a worker lease, or safe startup recovery of a live `executing` claim. Startup recovery remains unwired and must not run indiscriminately while another process may still own an active execution.
+
+### CU-F clarification — closed Workspace Action parameter contracts (2026-12-02)
+
+The trusted `propose_workspace_changes` Tool schema MUST define `actions[].parameters` as a bounded closed object with explicit `properties`, an explicit `required` list and `additionalProperties=false`. The schema exposes only the union of fields needed by the five Workspace mutation Actions.
+
+Before an immutable Workspace Operation is created, the trusted Store MUST enforce exact Action-specific contracts: `create_file` requires only `path, content`; `write_file` requires `path, content` and optionally `expected_prior_sha256`; `delete_file` requires only `path`; `move_file` requires only `source, destination`; `create_directory` requires only `path`. Content is a bounded built-in string and an optional prior digest is lowercase SHA-256. Invalid/missing/extra fields fail closed before digest creation. Workspace execution remains disabled.
+
+Regression: `backend/tests/test_computer_use_workspace_operation_store.py`. Local validation remains developer-run.

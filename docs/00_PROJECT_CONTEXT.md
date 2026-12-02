@@ -1,3 +1,10 @@
+## 2026-12-02 — ADR-080 CU-F closed Workspace proposal parameter contract (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+The nested `actions[].parameters` schema is bounded and closed. The trusted Store enforces exact per-Action required/allowed fields for create, write, delete, move and directory creation, including bounded string content and lowercase SHA-256 validation. Regression source covers supported shapes and malformed/missing/extra parameters. Workspace mutation execution remains disabled. Local validation is pending developer-run tests; no PASS is claimed.
+
+Implementation: `backend/agent/computer_use/provider_tool_definitions.py`, `backend/agent/computer_use/workspace_operation_store.py`.
+Regression: `backend/tests/test_computer_use_workspace_operation_store.py`.
+
 ## 2026-12-02 — Batch 3 inherited worker executable scaffold (SOURCE + REGRESSION SOURCE)
 
 The macOS Xcode project now includes a worker executable target configured for separate code signing with App Sandbox inheritance entitlements, embedded in the no-network XPC service. Its shared protocol helper accepts only a bounded `--protocol-version` identity probe and rejects install/path/extra arguments; RunnerTests regression source was added. XCTest and macOS build/signing/XPC validation were not run. The service still advertises worker/execution unavailable. Diffusers installation and Registry activation remain BLOCKED.

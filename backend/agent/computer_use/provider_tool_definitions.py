@@ -169,7 +169,15 @@ def build_computer_use_tool_registry() -> ProviderToolSchemaRegistry:
                             "name": {"type": "string", "enum": [
                                 "create_file", "write_file", "delete_file", "move_file", "create_directory",
                             ]},
-                            "parameters": {"type": "object"},
+                            "parameters": {
+                                "type": "object", "additionalProperties": False, "required": [],
+                                "properties": {
+                                    "path": path_schema,
+                                    "content": {"type": "string", "maxLength": 65536},
+                                    "expected_prior_sha256": {"type": "string", "minLength": 64, "maxLength": 64},
+                                    "source": path_schema, "destination": path_schema,
+                                },
+                            },
                         },
                     },
                 },

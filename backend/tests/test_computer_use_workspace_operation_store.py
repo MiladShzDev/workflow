@@ -57,6 +57,46 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
         self.assertEqual(record["status"], "awaiting_user_approval")
         self.assertTrue(WorkspaceOperationStore.verify_digest(record["envelope"], self.digest))
 
+    def test_each_workspace_action_accepts_only_its_canonical_parameters(self):
+        actions = (
+            ("create_file", {"path": "new.py", "content": "print('ok')"}),
+            ("write_file", {"path": "new.py", "content": "print('ok')", "expected_prior_sha256": "a" * 64}),
+            ("delete_file", {"path": "old.py"}),
+            ("move_file", {"source": "old.py", "destination": "new.py"}),
+            ("create_directory", {"path": "new_dir"}),
+        )
+        for name, parameters in actions:
+            with self.subTest(action=name):
+                envelope, _ = WorkspaceOperationStore.build_envelope(
+                    proposal={"intent": "Apply bounded change", "deadline_seconds": 60,
+                              "actions": [{"name": name, "parameters": parameters}]},
+                    request_id="request-1", session_id="b" * 32, conversation_id="c" * 32,
+                    provider_id="provider", model_id="model", workspace_id="d" * 32,
+                    policy_fingerprint="a" * 64,
+                )
+                self.assertEqual(envelope["actions"][0]["parameters"], parameters)
+
+    def test_action_specific_missing_extra_and_malformed_parameters_are_rejected(self):
+        invalid_actions = (
+            ("create_file", {"path": "new.py"}),
+            ("write_file", {"path": "new.py", "content": "x", "unexpected": True}),
+            ("delete_file", {"path": "old.py", "content": "not allowed"}),
+            ("move_file", {"source": "old.py"}),
+            ("create_directory", {"path": "new_dir", "source": "old.py"}),
+            ("create_file", {"path": "new.py", "content": 123}),
+            ("write_file", {"path": "new.py", "content": "x", "expected_prior_sha256": "A" * 64}),
+        )
+        for name, parameters in invalid_actions:
+            with self.subTest(action=name, parameters=parameters):
+                with self.assertRaises(WorkspaceOperationError):
+                    WorkspaceOperationStore.build_envelope(
+                        proposal={"intent": "Reject malformed parameters", "deadline_seconds": 60,
+                                  "actions": [{"name": name, "parameters": parameters}]},
+                        request_id="request-1", session_id="b" * 32, conversation_id="c" * 32,
+                        provider_id="provider", model_id="model", workspace_id="d" * 32,
+                        policy_fingerprint="a" * 64,
+                    )
+
     def test_shell_action_and_path_traversal_are_rejected(self):
         proposals = (
             {

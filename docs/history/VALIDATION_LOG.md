@@ -2390,3 +2390,20 @@ flutter test test/services/webview_bridge_service_test.dart
 **Commands:** None. Tests, lint, formatting, compile/static analysis and runtime Workspace/Process execution were not run, per explicit instruction.
 
 **Result:** NOT RUN. This does not establish a worker lease or startup-recovery safety. No PASS is claimed.
+
+## 2026-12-02 — ADR-080 CU-F closed Workspace Action parameter contract (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+Scope: Fix nested Provider Tool schema and enforce canonical per-Action parameters before digest creation.
+Implementation: `backend/agent/computer_use/provider_tool_definitions.py`, `backend/agent/computer_use/workspace_operation_store.py`.
+Regression: `backend/tests/test_computer_use_workspace_operation_store.py`.
+
+Developer-run commands (NOT RUN here):
+```bash
+cd backend
+.venv/bin/python -m unittest tests.test_computer_use_provider_tool_definitions tests.test_computer_use_workspace_operation_store -v
+.venv/bin/ruff check agent/computer_use/provider_tool_definitions.py agent/computer_use/workspace_operation_store.py tests/test_computer_use_provider_tool_definitions.py tests/test_computer_use_workspace_operation_store.py
+.venv/bin/python -m compileall -q agent/computer_use
+cd ..
+git diff --check
+```
+Result: Source/regression committed; validation NOT RUN, no PASS claimed. CU-F remains partial; execution Tools remain unavailable.
