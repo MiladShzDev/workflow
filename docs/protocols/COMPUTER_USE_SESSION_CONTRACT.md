@@ -6,7 +6,7 @@ move_file uses Linux renameat2(RENAME_NOREPLACE) or macOS renameatx_np(RENAME_EX
 
 These controls bound payload size and each write request, but they do not hard-interrupt a syscall already entered. In particular, fsync and metadata syscalls may still block in the kernel. A deadline checkpoint rejects the next syscall after expiry; an ambiguous or partial effect remains UNKNOWN and is never replayed. File replacement remains unsupported. Production execute_workspace_action remains unavailable pending local regression and platform validation.
 
-Source: backend/agent/filesystem.py commit e5d2b7e38b95e6cf171009281997a0c06b07b069, dc68c609cd165fd8da1b317fbbb9f7e76caa03ed. Regression: backend/tests/test_workspace_publication.py commits 9dc22b49e80882aca0b69058600ad84aedc6f7a5 and 2cb2884c2d88e43358f01a4a1af069a7fe672b79. Validation NOT RUN.
+Source: backend/agent/filesystem.py commit e5d2b7e38b95e6cf171009281997a0c06b07b069, dc68c609cd165fd8da1b317fbbb9f7e76caa03ed. Regression: backend/tests/test_workspace_publication.py commits 9dc22b49e80882aca0b69058600ad84aedc6f7a5 and 2cb2884c2d88e43358f01a4a1af069a7fe672b79, 9da8081a077b6e1317e572bf1bc2f5dd018b047b, d4d326f655ae1ca1ab1bfb6cbe773f478f7a8dd9. Validation NOT RUN.
 
 ---
 
