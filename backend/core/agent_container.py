@@ -77,6 +77,7 @@ from agent.computer_use.trusted_tool_consumer import TrustedProviderToolConsumer
 from agent.computer_use.visual_evidence_store import VisualEvidenceStore
 from agent.computer_use.workspace_evidence_adapter import WorkspaceEvidenceAdapter
 from agent.computer_use.workspace_tool_handlers import WorkspaceToolHandlers
+from agent.computer_use.workspace_operation_store import WorkspaceOperationStore
 from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
 from agent.domain.autonomous_product_e2e_acceptance import AutonomousProductE2EAcceptanceBoundary
@@ -699,17 +700,17 @@ class AgentContainer:
         approval_store,
         policy_version_resolver,
         handlers=None,
+        workspace_operation_store: WorkspaceOperationStore | None = None,
     ) -> TrustedProviderToolConsumer:
         """Compose the trusted CU-D consumer for the reviewed pending-Operation Tool.
 
-        The immutable Registry contains only the Backend-authored
-        propose_operation schema. This factory binds its OperationCoordinator
-        to the RequestWorker and grants no Action execution authority.
+        The immutable Registry contains Backend-authored schemas. CU-F proposal
+        handlers receive a separate Workspace Operation store and no Action execution authority.
         """
         if handlers:
-            raise ValueError(
-                "This reviewed Tool set exposes only the built-in propose_operation handler"
-            )
+            raise ValueError("Provider Tool handlers must be composed from trusted Backend dependencies")
+        if not isinstance(workspace_operation_store, WorkspaceOperationStore):
+            raise TypeError("workspace_operation_store is required for CU-F proposal admission")
         self._register_computer_use_approval_store(approval_store)
         operation_coordinator = OperationCoordinator(
             request_state_manager=self.request_manager,
@@ -732,6 +733,7 @@ class AgentContainer:
                 workspace_manager=self.workspace_manager,
                 request_state_manager=self.request_manager,
                 session_store=self.computer_use_session_store,
+                workspace_operation_store=workspace_operation_store,
             ).handlers,
             operation_coordinator=operation_coordinator,
         )
