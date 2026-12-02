@@ -1,5 +1,5 @@
 import threading
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 from agent.storage.context_store import ContextStore
@@ -148,5 +148,5 @@ class ProjectContext:
 
     def _now(self):
         return datetime.now(
-            timezone.utc
+            UTC
         ).isoformat()
