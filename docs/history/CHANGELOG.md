@@ -1,3 +1,12 @@
+## 2026-12-02 — Validate relocatable CPython install-only runtime candidate
+
+- Selected the smaller immutable Python Build Standalone 20261124 CPython 3.14.10 ARM64 install-only asset after developer-local digest verification and runtime probes.
+- Recorded reported successful archive-link audit, arm64/macOS 11.0 Mach-O review, standard/native imports, venv/pip and relocation checks.
+- Superseded the full archive as the runtime acquisition choice; the install-only archive omits PYTHON.json, so provenance is pinned by release/asset identity and SHA-256 and license/SBOM review remains open.
+- No repository tests, Xcode packaging, XPC integration, runtime install, Registry activation or MPS inference is claimed.
+
+---
+
 ## 2026-12-02 — RequestWorker lint follow-up
 
 - Sorted imports, adopted `datetime.UTC` and built-in `TimeoutError`, and documented intentional fail-closed broad exception boundaries.
