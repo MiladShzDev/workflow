@@ -1,15 +1,24 @@
-## 2026-12-02 — Batch 3 worker target wiring final source recheck (SOURCE INSPECTION ONLY)
+## 2026-12-02 — Batch 3 worker target wiring and protocol validation (LOCAL STATIC CHECKS PASS; XCODE/XCTEST NOT RUN)
 
-The latest `main` source recheck confirms:
-- `OfflineRuntimeWorker` is a command-line tool target with a separate entitlement file and is a dependency of `OfflineRuntimeService`.
+**Scope:** `OfflineRuntimeWorker` command-line target, worker entrypoint, shared protocol helper, inherited-sandbox entitlements, Xcode dependency/embed wiring and RunnerTests regression source.
+
+**Repository source inspection:**
+- Worker target is a command-line tool and a build dependency of `OfflineRuntimeService`.
 - The service embeds the worker exactly once in its Executables copy-files phase with `CodeSignOnCopy`.
 - `OfflineRuntimeWorkerProtocol.swift` is compiled by both the worker and RunnerTests targets.
-- RunnerTests contains one `RunnerTests` class and 27 uniquely named test methods, including the two new worker-protocol regressions.
-- The service still hard-codes `worker_ready=false` and `execution_enabled=false`; no launch or execution path was enabled.
+- RunnerTests contains one `RunnerTests` class and 27 uniquely named test methods, including two worker-protocol regressions.
+- Worker entitlements declare App Sandbox and `com.apple.security.inherit` only.
+- Service remains fail-closed and advertises `worker_ready=false`, `execution_enabled=false`.
 
-This is repository source inspection only. No local shell command, `swiftc`, `plutil`, `xcodebuild`, XCTest, codesign or runtime command was executed. No build, signing, entitlement or test PASS is claimed.
+**Local commands executed against source-equivalent copies of the fetched repository files:**
+- `swiftc -frontend -parse /tmp/batch3-worker-validation/OfflineRuntimeWorker.swift /tmp/batch3-worker-validation/OfflineRuntimeWorkerProtocol.swift` — exit 0. Swift syntax parsing passed. An initial attempt exposed a top-level expression in a non-`main.swift` file; the entrypoint was corrected to explicit `@main` and the parse was rerun successfully.
+- `swiftc /tmp/batch3-worker-validation/OfflineRuntimeWorkerProtocol.swift /tmp/batch3-worker-validation/ProtocolCheck.swift -o /tmp/batch3-worker-validation/protocol-check && /tmp/batch3-worker-validation/protocol-check` — exit 0; output: `worker protocol checks passed; response bytes=109`. This exercised the accepted identity probe, response fields/size and four rejected invocation forms on Linux.
+- `plutil -lint /tmp/batch3-worker-validation/OfflineRuntimeWorker.entitlements` — `OK`.
 
----
+**NOT RUN:** Xcode `xcodebuild`, macOS Swift framework type-check/link, XCTest, actual target build, nested code-sign verification, effective entitlement inspection, App Group provisioning, live XPC launch, worker execution inside inherited sandbox, network denial, filesystem confinement, Backend integration or wheel installation.
+
+**Result:** local Swift parser/protocol-helper/plist checks PASS for the tested copies only. This is not an Xcode/macOS integration PASS and does not establish that the worker is correctly signed or launched. Worker execution and Diffusers installation remain BLOCKED.
+
 
 ## 2026-12-02 — Batch 3 inherited worker target source inspection (NO LOCAL VALIDATION)
 
