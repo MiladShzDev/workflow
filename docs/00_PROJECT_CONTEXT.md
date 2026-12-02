@@ -4,6 +4,8 @@ Task-level Session creation now runs through a RequestStateManager admission cal
 
 Implementation: `backend/agent/core/request_state.py`, `backend/agent/task_runner.py`.
 Regression: `backend/tests/test_task_runner_computer_use_session_admission.py`.
+Source commits: RequestStateManager `e6f0bc047a690ef1ac00ca2a0098bb37b4b01c15`, typing `3ec73e2880e2256636fe49c79a34fe6cdb9c25b7`; TaskRunner `620143e4fddb39abd19b8dab45c442904c38e807`, `14701fd54da2fb8826fcc8a4e209856cb57c2d5f`.
+Regression commit: `483d4cf54df371f806ed8fe0e333e91458a308b7`.
 Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS is claimed.
 
 ---
