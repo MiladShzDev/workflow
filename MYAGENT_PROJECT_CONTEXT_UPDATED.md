@@ -1,3 +1,13 @@
+## 2026-12-02 — CU-F filesystem syscall boundedness increment (SOURCE COMMITTED; VALIDATION PENDING)
+
+The Workspace filesystem boundary now enforces a 1 MiB UTF-8 publication ceiling and limits each os.write call to 65,536 bytes, with Request deadline checkpoints between writes and before file/directory fsync. move_file now requires atomic no-replace rename semantics through Linux renameat2(RENAME_NOREPLACE) or macOS renameatx_np(RENAME_EXCL); no check-then-rename fallback remains. Unsupported platforms, missing native symbols and filesystems rejecting the exclusive primitive fail closed.
+
+Source commit: e5d2b7e38b95e6cf171009281997a0c06b07b069. Regression commits: 9dc22b49e80882aca0b69058600ad84aedc6f7a5, 2cb2884c2d88e43358f01a4a1af069a7fe672b79.
+
+Local unittest/Ruff and native macOS/Linux validation have NOT RUN; no PASS is claimed. In-flight syscalls including fsync are not forcibly interrupted. Production execute_workspace_action remains disabled. Detailed contract and limitations are recorded in ADR-080 and docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md.
+
+---
+
 ## 2026-12-02 — XPC service product file type aligned (LOCAL VALIDATION PENDING)
 
 Changed the Runner project's `OfflineRuntimeService.xpc` product reference from the generic `wrapper.xpc` file type to the Xcode XPC-service product type `wrapper.xpc-service`. The local Xcode project inspection supplied by the developer showed Xcode's normalized product reference uses `wrapper.xpc-service`, while `main` still declared `wrapper.xpc`. The Runner target dependency and `Embed XPC Services` copy phase were already present; this correction aligns the embedded product reference with the actual `com.apple.product-type.xpc-service` target. Source commit: `0f2bde872f3e1c1f5329cb85fbfc1c488e7cc4a7`.
