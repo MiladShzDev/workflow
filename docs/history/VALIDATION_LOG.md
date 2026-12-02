@@ -1,3 +1,18 @@
+## 2026-12-02 — Batch 3 bounded Worker protocol v1 source validation (LINUX STATIC/HARNESS PASS; XCODE/XCTEST NOT RUN)
+
+**Scope:** `desktop/macos/OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift` and the corresponding RunnerTests regression source.
+
+**Commands executed in the Linux container:**
+- `swiftc -frontend -parse /tmp/OfflineRuntimeWorkerProtocol.swift` — exit 0; protocol source syntax parsed.
+- `swiftc -typecheck /tmp/OfflineRuntimeWorkerProtocol.swift /tmp/WorkerProtocolTests.swift` — exit 0; representative XCTest regression source type-checked against the protocol API.
+- `swiftc /tmp/OfflineRuntimeWorkerProtocol.swift /tmp/main.swift -o /tmp/protocol-check && /tmp/protocol-check` — exit 0; output: `worker protocol checks passed`. The executable harness exercised a valid install request, invalid stage ID, path-bearing wheel name, duplicate wheel, zero timeout, unknown field, unknown command, accepted bounded identity probe and rejected arbitrary invocation.
+
+**NOT RUN:** XCTest, macOS Swift framework type-check/link, `xcodebuild`, code signing, nested worker signature/effective-entitlement verification, App Group provisioning, live XPC dispatch, cancellation/timeout lifecycle, network denial, filesystem confinement, Backend integration or wheel installation.
+
+**Result:** protocol parser/type-check and direct Linux harness PASS for the tested source copies. This does not establish worker dispatch, inherited sandbox behavior or macOS integration. Worker execution and Diffusers installation remain BLOCKED.
+
+---
+
 ## 2026-12-02 — Batch 3 worker target wiring and protocol validation (LOCAL STATIC CHECKS PASS; XCODE/XCTEST NOT RUN)
 
 **Scope:** `OfflineRuntimeWorker` command-line target, worker entrypoint, shared protocol helper, inherited-sandbox entitlements, Xcode dependency/embed wiring and RunnerTests regression source.
