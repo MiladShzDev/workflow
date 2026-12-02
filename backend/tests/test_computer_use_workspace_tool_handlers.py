@@ -107,14 +107,17 @@ class WorkspaceTestToolExecutionTests(unittest.TestCase):
             super().__init__()
             self.result = result
             self.calls = []
+            self.on_run = None
 
         def run_with_deadline(
             self, executable, arguments, cwd, timeout, *, deadline_epoch, input_data=None,
         ):
             self.calls.append((executable, list(arguments), cwd, timeout, deadline_epoch))
+            if self.on_run is not None:
+                self.on_run()
             return self.result
 
-    def _execute_approved_test(self, process_result):
+    def _execute_approved_test(self, process_result, *, stale_after_process=False):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             test_dir = root / "tests"
@@ -148,6 +151,8 @@ class WorkspaceTestToolExecutionTests(unittest.TestCase):
                 lambda _request_id, *, session_binding, transition: transition({})
             )
             process_manager = self.RecordingProcessManager(process_result)
+            if stale_after_process:
+                process_manager.on_run = lambda: session.update({"revision": 2})
             handlers = WorkspaceToolHandlers(
                 workspace_manager=workspace,
                 request_state_manager=requests,
@@ -211,6 +216,18 @@ class WorkspaceTestToolExecutionTests(unittest.TestCase):
         )
         self.assertEqual(cwd, root.resolve())
         self.assertLessEqual(timeout, 60)
+
+    def test_stale_session_after_nonzero_process_result_is_unknown(self):
+        result = ProcessResult(
+            False, "failed", "", "failure", 1, process_started=True,
+        )
+        execution, record, calls, _root = self._execute_approved_test(
+            result, stale_after_process=True,
+        )
+        self.assertEqual(execution.status, "unknown")
+        self.assertTrue(execution.requires_reconciliation)
+        self.assertEqual(record["status"], "outcome_unknown")
+        self.assertEqual(len(calls), 1)
 
     def test_interrupted_process_returns_non_retryable_unknown(self):
         result = ProcessResult(
