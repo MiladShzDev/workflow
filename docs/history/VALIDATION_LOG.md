@@ -1,3 +1,15 @@
+## 2026-12-02 — Bundled CPython resolver source validation status (NOT RUN)
+
+**Change:** Frozen Diffusers installation now resolves the pinned app-bundled CPython 3.14.10 executable and verifies its exact provenance and path/file properties before creating the managed venv. Source checkout retains the current interpreter.
+
+**Regression source:** `backend/tests/test_diffusers_offline_runtime_installer.py` includes four resolver tests outside the CPython-3.14-only integration-test class.
+
+**Not run:** `python -m unittest backend.tests.test_diffusers_offline_runtime_installer`, Ruff, packaged macOS/Xcode validation, runtime provenance verification against an actual built .app, and offline install/XPC execution. The current tool environment does not contain the checked-out repository or the macOS build. No PASS is claimed.
+
+**Status:** Source committed; validation pending. Existing `sandbox-exec` SIGABRT, XPC Worker execution/output transfer and activation/security gates remain unchanged.
+
+---
+
 ## 2026-12-02 — macOS signing identity and provisioning follow-up (LOCAL REVALIDATION PENDING)
 
 **Developer command:** `flutter clean`, `flutter pub get`, `flutter build macos --debug`.
