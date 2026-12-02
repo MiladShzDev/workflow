@@ -134,7 +134,7 @@ private enum OfflineRuntimeWorkerCodeVerifier {
     }
 
     var signingInformation: CFDictionary?
-    guard SecStaticCodeCopySigningInformation(
+    guard SecCodeCopySigningInformation(
       staticCode,
       SecCSFlags(rawValue: kSecCSSigningInformation),
       &signingInformation
