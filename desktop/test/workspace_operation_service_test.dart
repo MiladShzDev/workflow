@@ -17,11 +17,11 @@ Future<void> _auth() async {
 
 void main() {
   setUpAll(_auth);
-  const operationId = 'o' * 32;
-  const approvalId = 'a' * 32;
+  final operationId = 'o' * 32;
+  final approvalId = 'a' * 32;
   const requestId = 'request-workspace-1';
-  const conversationId = 'c' * 32;
-  const digest = 'b' * 64;
+  final conversationId = 'c' * 32;
+  final digest = 'b' * 64;
 
   test('lists Workspace Operations through the independent authenticated API',
       () async {
