@@ -18,7 +18,7 @@ Commits: 73d05260220403708381f3f3612a6f584926a314, 113ac444b36ecfd04a7269cf99374
 - Added regression source for active/expired lease behavior, stale owner rejection, token privacy and startup recovery ordering.
 - Tests, lint, compile and runtime validation were NOT RUN by explicit instruction. No PASS is claimed. Workspace execution remains disabled.
 
-Commits: source `d8cad02e`, startup `250f6d7c`, regression `3cad74a3`, `77f76935`, `a8e1c555`, `730c0d76`, hardening `a389bc68`, `82268834`, `51c8ebb0`.
+Commits: source `d8cad02e`, startup `250f6d7c`, regression `3cad74a3`, `77f76935`, `a8e1c555`, `730c0d76`, hardening `a389bc68`, `82268834`, `51c8ebb0`; additional legacy/explicit-UNKNOWN regression `bec1c0f6`.
 
 ---
 
