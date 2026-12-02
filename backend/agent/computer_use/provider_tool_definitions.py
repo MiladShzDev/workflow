@@ -1,9 +1,9 @@
 """Reviewed ADR-080 Provider Tool schemas for the current trusted dispatch slice.
 
-The Registry exposes the pending application Operation proposal plus two bounded,
-read-only Workspace Tools. Workspace mutation/proposal execution Tools remain
-unregistered until their independent durable approval and Action admission path
-is implemented. Provider arguments never carry execution authority.
+The Registry exposes the pending application Operation proposal, bounded read-only
+Workspace Tools, and a side-effect-free Workspace change proposal. Workspace
+execution and test Tools remain unavailable until their independent trusted
+approval and Action/ProcessManager admission paths are implemented.
 """
 from __future__ import annotations
 
@@ -150,7 +150,35 @@ def build_computer_use_tool_registry() -> ProviderToolSchemaRegistry:
             "properties": {"path": path_schema},
         },
     )
-    return ProviderToolSchemaRegistry((definition, inspect_definition, read_definition))
+    workspace_proposal = ProviderToolDefinition.from_trusted(
+        name="propose_workspace_changes",
+        description="Create a bounded immutable Workspace change proposal for separate explicit user approval; does not change files.",
+        input_schema={
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["intent", "actions", "deadline_seconds"],
+            "properties": {
+                "intent": {"type": "string", "minLength": 1, "maxLength": 1024},
+                "deadline_seconds": {"type": "integer", "minimum": 1, "maximum": 300},
+                "actions": {
+                    "type": "array", "minItems": 1, "maxItems": 8,
+                    "items": {
+                        "type": "object", "additionalProperties": False,
+                        "required": ["name", "parameters"],
+                        "properties": {
+                            "name": {"type": "string", "enum": [
+                                "create_file", "write_file", "delete_file", "move_file", "create_directory",
+                            ]},
+                            "parameters": {"type": "object"},
+                        },
+                    },
+                },
+            },
+        },
+    )
+    return ProviderToolSchemaRegistry((
+        definition, inspect_definition, read_definition, workspace_proposal,
+    ))
 
 
 def validate_reviewed_operation_proposal(proposal: Mapping[str, Any]) -> None:
