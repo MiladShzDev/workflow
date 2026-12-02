@@ -5,6 +5,8 @@ Project deletion now atomically invalidates the ExecutionEngine cache and delete
 Implementation: `backend/agent/context/project_context.py`, `backend/agent/execution/execution_engine.py`, `backend/api/project.py`.
 Regression: `backend/tests/test_execution_engine_context.py`, `backend/tests/test_conversation_store.py`.
 Local validation pending; no PASS is claimed.
+Source commits: ProjectContext `b993916239332fbf27018abfcd728cdcbc365fb5`; ExecutionEngine `f6507791373516cd8639142e9f30aae29391c026`; Project API `a0f32a4f1ddeeaa7010baa7864d599d56ea3f2e5`.
+Regression commits: execution-context tests `6745ca56bb360ab3eb8ba80ef6ba0f019e50d9dd`; conversation-store tests `3b118f34a6522d49ba463c576e8b550b2577a63c`.
 
 ---
 
