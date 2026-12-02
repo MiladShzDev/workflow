@@ -1,4 +1,5 @@
 import hashlib
+import json
 import sys
 import tempfile
 import unittest
@@ -19,6 +20,91 @@ from agent.inference.runtime_manifest_v2_installer import (
     RuntimeV2InstallError,
 )
 from agent.inference.runtime_registry import ManagedRuntimeRegistry
+
+
+class DiffusersManagedPythonResolverTests(unittest.TestCase):
+    def _runtime(self, root: Path) -> tuple[Path, Path, Path]:
+        extraction = root / "Resources" / "backend"
+        extraction.mkdir(parents=True)
+        runtime = root / "Resources" / "managed-cpython"
+        interpreter = runtime / "python" / "bin" / "python3.14"
+        interpreter.parent.mkdir(parents=True)
+        interpreter.write_bytes(b"test interpreter")
+        interpreter.chmod(0o700)
+        provenance = runtime / "PROVENANCE.json"
+        provenance.write_text(
+            __import__("json").dumps({
+                "schema_version": 1,
+                "upstream": "astral-sh/python-build-standalone",
+                "release": "20261124",
+                "asset": "cpython-3.14.10+20261124-aarch64-apple-darwin-install_only.tar.gz",
+                "asset_id": "788331023",
+                "asset_size_bytes": 27090882,
+                "asset_sha256": "4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420",
+                "python_version": "3.14.10",
+                "target": "macos-arm64",
+                "gil_enabled": True,
+                "verification": "sha256_verified_before_extraction",
+            }),
+            encoding="utf-8",
+        )
+        return extraction, runtime, interpreter
+
+    def test_source_checkout_uses_current_python(self):
+        with patch("sys.frozen", False, create=True):
+            self.assertEqual(
+                RuntimeManifestV2Installer._diffusers_base_python(),
+                Path(sys.executable),
+            )
+
+    def test_frozen_app_uses_pinned_bundled_interpreter(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            extraction, _runtime, interpreter = self._runtime(Path(temporary))
+            with (
+                patch("sys.frozen", True, create=True),
+                patch("sys._MEIPASS", str(extraction), create=True),
+            ):
+                self.assertEqual(
+                    RuntimeManifestV2Installer._diffusers_base_python(),
+                    interpreter.resolve(),
+                )
+
+    def test_frozen_app_rejects_provenance_drift(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            extraction, runtime, _interpreter = self._runtime(Path(temporary))
+            payload = __import__("json").loads(
+                (runtime / "PROVENANCE.json").read_text(encoding="utf-8")
+            )
+            payload["asset_sha256"] = "0" * 64
+            (runtime / "PROVENANCE.json").write_text(
+                __import__("json").dumps(payload),
+                encoding="utf-8",
+            )
+            with (
+                patch("sys.frozen", True, create=True),
+                patch("sys._MEIPASS", str(extraction), create=True),
+                self.assertRaisesRegex(
+                    RuntimeV2InstallError,
+                    "diffusers_offline_managed_cpython_provenance_invalid",
+                ),
+            ):
+                RuntimeManifestV2Installer._diffusers_base_python()
+
+    def test_frozen_app_rejects_symlinked_interpreter(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            extraction, runtime, interpreter = self._runtime(Path(temporary))
+            target = runtime / "python" / "bin" / "real-python"
+            interpreter.rename(target)
+            interpreter.symlink_to(target)
+            with (
+                patch("sys.frozen", True, create=True),
+                patch("sys._MEIPASS", str(extraction), create=True),
+                self.assertRaisesRegex(
+                    RuntimeV2InstallError,
+                    "diffusers_offline_managed_cpython_unavailable",
+                ),
+            ):
+                RuntimeManifestV2Installer._diffusers_base_python()
 
 
 @unittest.skipUnless(
