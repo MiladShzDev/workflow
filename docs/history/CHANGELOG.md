@@ -5497,3 +5497,11 @@ Tests and static validation were NOT RUN by explicit user instruction; CU-E rema
 - Regression assertions cover the lexical and resolved base executable and reject a broad Homebrew subtree rule.
 - Developer-local macOS integration validation is pending. No package installation, Registry activation or inference is claimed.
 - Source: 88809e61f084dd1cf895f597ae355813073df353; regression: b14c5a3b731d037d8046ad088ee333f617f36270.
+
+## 2026-12-02 — Diffusers Seatbelt exact executable metadata permissions (LOCAL VALIDATION PENDING)
+
+- The reported macOS integration failure persists at the exact Homebrew `sys._base_executable` path after the prior file-read and executable-map grants.
+- The profile now grants `file-read-metadata` for only the exact lexical and resolved host/base Python executable files, separately from directory-vnode metadata traversal. No Homebrew subtree read, network permission or external write is introduced.
+- Added a regression assertion that both base-executable path forms receive the exact metadata grant.
+- Local macOS integration rerun is pending; this is a targeted diagnostic fix, not a sandbox PASS or installation claim.
+- Source: `4a7609124a38c96768a3385f5d6e12fd7e81c11e`; regression: `5900a9ffbd5a9c7a8a64e0701d3376ebda78a7a1`.
