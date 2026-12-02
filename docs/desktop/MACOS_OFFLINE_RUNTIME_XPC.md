@@ -59,11 +59,11 @@ The initial native slice established the signed XPC service boundary and a read-
 
 ### Peer identity
 
-The service listener requires a Developer ID / Apple-rooted code signature with:
-- identifier `dev.miladshz.myagent`;
-- certificate leaf organizational unit equal to the build's `DEVELOPMENT_TEAM`.
+The service listener requires a Developer ID / Apple-rooted code signature from the build's Team and accepts only these exact client identifiers:
+- Runner: `dev.miladshz.myagent`;
+- bundled offline transfer helper: `dev.miladshz.myagent.OfflineRuntimeClient`.
 
-The Runner client applies the reciprocal requirement to the service identifier `dev.miladshz.myagent.OfflineRuntimeService` and the same Team ID. Team IDs must be exactly ten uppercase alphanumeric characters. Missing/invalid Team ID fails closed; ad-hoc builds do not gain an XPC execution capability.
+The Runner and helper clients apply the reciprocal requirement to the service identifier `dev.miladshz.myagent.OfflineRuntimeService` and the same Team ID. The helper is embedded at `Contents/MacOS/OfflineRuntimeClient`, carries only App Sandbox plus the dedicated App Group entitlement, and receives its Team ID from the signed Runner launch environment. Team IDs must be exactly ten uppercase alphanumeric characters. Missing/invalid Team ID fails closed; ad-hoc builds do not gain an XPC execution capability.
 
 The implementation uses the public `NSXPCListener.setConnectionCodeSigningRequirement(_:)` and `NSXPCConnection.setCodeSigningRequirement(_:)` APIs. See [Apple NSXPCListener signing requirements](https://developer.apple.com/documentation/foundation/nsxpclistener/setconnectioncodesigningrequirement(_:)) and [Apple NSXPCConnection signing requirements](https://developer.apple.com/documentation/foundation/nsxpcconnection/setcodesigningrequirement(_:)).
 
