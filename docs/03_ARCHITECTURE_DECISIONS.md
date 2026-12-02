@@ -1,3 +1,20 @@
+## ADR-080 amendment — bind Request Operation-scope handoff to canonical terminal feedback (2026-12-02)
+
+**Decision:** For a live Task Request awaiting Computer Use feedback, terminal Operation verification MUST preserve the Request Operation scope until TaskRunner's atomic scope-release/feedback-claim transition. The terminal verifier's handoff guard MUST receive the authoritative terminal Operation snapshot, validate the complete durable Session ledger's matching Operation ID and terminal outcome, rebuild canonical digest-bound feedback from the bound Session and Operation, validate the persisted feedback, and require exact projection equality before reporting a valid handoff. This applies to first-time terminal finalization and replay/recovery paths.
+
+**Context:** The previous handoff guard accepted an OperationVerified/Reconciled event with a matching Operation ID and any built-in feedback dictionary. It did not bind the event outcome to the authoritative Operation status or prove that the feedback dictionary was the canonical digest-bound projection. A stale event or empty/forged feedback object could therefore satisfy the handoff predicate even when the stricter Session reconciler had rejected the proof.
+
+**Rationale:** Cross-store Request-scope retention is part of the at-most-once feedback-dispatch protocol. Only the authoritative terminal Operation and a complete, digest-valid Session feedback projection may authorize the handoff; weak evidence must never create a second release path around TaskRunner's atomic claim.
+
+**Consequences:** Missing Operation snapshots, invalid terminal status/identity, malformed event ledgers, mismatched outcomes, invalid feedback digests or non-canonical feedback projections fail closed. The Request Operation scope remains intact for recovery. No exactly-once Provider guarantee is introduced and no Provider replay is authorized.
+
+**Status:** Source and regression committed directly on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source commits: `5f82dfa698838c6fbb158391e71d72441b2adc19`, `4bf3239df5c4494594a1f5c75af3cfd7ef8a0923`.
+Regression: `c71603c3b00a75d499342c21d7a6cb6d96274814`.
+
+---
+
 ## ADR-080 amendment — validate terminal Operation evidence before Session replay (2026-12-01)
 
 **Decision:** Cross-store terminal Operation reconciliation MUST validate the complete terminal feedback proof against the bound Session before returning an already-terminal Session, appending replay events, releasing the active Operation fence, or transitioning the Session lifecycle. The validator MUST verify the digest-bound success/failure attestation and the complete verified Action outcome ledger using the canonical Operation feedback contract. A present-but-empty or malformed terminal attestation is not proof.
