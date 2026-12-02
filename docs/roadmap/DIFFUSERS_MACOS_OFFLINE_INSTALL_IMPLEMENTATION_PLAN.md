@@ -2,7 +2,7 @@
 
 Hardened the static verifier to reject symlinked Contents or Executables directories and hardened the child probe to read no more than 513 bytes of stdout, rejecting empty or over-limit output. Added capability regression coverage for a verified worker that remains execution-disabled. Source inspection confirms 41 uniquely named RunnerTests methods.
 
-Linux parser/type-check and direct protocol/signing/probe harnesses passed on source-equivalent files. Actual macOS Security.framework, Process and XPC behavior remain unvalidated. Worker execution, App Group stage ownership/transfer and Backend adapter remain pending; do not open installation or Registry activation.
+Linux parser/type-check and direct protocol/signing/probe harnesses passed on source-equivalent files. Actual macOS Security.framework, Process and XPC behavior remain unvalidated. Worker command execution, wheel transfer, output transfer and Backend adapter remain pending; do not open installation or Registry activation.
 
 ---
 
@@ -50,9 +50,9 @@ Implemented the first native isolation slice:
 - Added a dedicated service entitlement file containing App Sandbox plus `group.dev.miladshz.myagent.offline-runtime`; no network-client/server or user-selected-file capability is granted. Runner Debug/Profile/Release carry the same App Group entitlement.
 - Added a Runner-side XPC capability client with a five-second timeout and typed, bounded v1 response decoder.
 - Bound both peers with reciprocal Apple-rooted code-signing requirements and the exact Runner/service bundle identifiers plus build Team ID. Missing or malformed Team ID fails closed; ad-hoc builds cannot use the service.
-- The service currently exposes only `getCapabilities`, resolves the App Group container with no-follow checks, validates the fixed nested Worker signature/entitlements, and runs a bounded `--protocol-version` runtime entitlement probe. `worker_ready` is conditional on those checks; `execution_enabled=false` remains invariant. No stage writes or package execution are exposed.
+- The service exposes `getCapabilities`, `prepareStage` and `discardStage`. It validates the fixed nested Worker signature/entitlements and bounded runtime entitlement probe; `worker_ready` is conditional on those checks. `prepareStage` creates a private stage with an exact owner marker using descriptor-relative no-follow filesystem operations, caps active stages at eight, and binds ownership to the request ID, stage ID and bundle fingerprint. `discardStage` verifies ownership and recursively removes stage contents without following symlinks. Wheel transfer and package execution remain disabled; `execution_enabled=false` remains invariant.
 
-**Remaining Batch 3 work:** register/provision the App Group for the signing Team; implement stage ownership and exact wheel transfer; connect the bounded request/response schema to the fixed CPython/pip execution lifecycle; add bounded install cancellation/resource management; implement the bundled signed XPC client/Backend adapter; and complete macOS signing, network-denial, filesystem-confinement and wheelhouse integration tests. The managed installer is not connected to the capability probe. Do not open the installation gate.
+**Remaining Batch 3 work:** register/provision the App Group for the signing Team; implement exact wheel transfer into the owned stage and validated output transfer back to managed Runtime staging; connect the bounded request/response schema to the fixed CPython/pip execution lifecycle; add bounded install cancellation/resource management; implement the bundled signed XPC client/Backend adapter; and complete macOS signing, network-denial, filesystem-confinement and wheelhouse integration tests. The managed installer is not connected to the capability probe. Do not open the installation gate.
 
 Detailed native contract: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
 
