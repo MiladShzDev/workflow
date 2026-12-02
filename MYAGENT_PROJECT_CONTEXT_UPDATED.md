@@ -4960,3 +4960,9 @@ This is a partial source implementation only. `execute_workspace_action` and `ru
 The Workspace Operation store now provides a durable exact-digest single-consumption claim bound to Request, Session, Conversation, Workspace and policy fingerprint. It records known terminal results with a restricted result-code set and converts interrupted executing claims to `outcome_unknown`, never replaying them. Regression source was added for duplicate claim, stale policy, interrupted recovery and digest-bound result recording.
 
 No ActionExecutor/ProcessManager execution is wired. The current lock is process-local; multi-worker exclusion and startup recovery integration remain pending. `execute_workspace_action` and `run_workspace_tests` are still unavailable. Validation NOT RUN; no PASS claimed.
+
+## 2026-12-02 — ADR-080 CU-F cross-process Workspace Operation ledger serialization
+
+The Workspace Operation store now wraps ledger transactions in a persistent OS-level exclusive lock in addition to the in-process lock. POSIX flock and Windows byte-range locking are supported; unsupported platforms fail closed. The lock descriptor is checked as a regular file and opened without following symlinks where supported. Regression source covers two spawned processes racing to claim one approved Operation.
+
+This is not a worker lease and does not make startup recovery safe while another process may own a live claim. No ActionExecutor/ProcessManager execution is connected; `execute_workspace_action` and `run_workspace_tests` remain unavailable. Validation NOT RUN; no PASS claimed.
