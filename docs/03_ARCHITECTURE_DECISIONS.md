@@ -6430,3 +6430,20 @@ Regression commit: `45b8fa93e6dfcce63acfa31a47d01a816b2092b8`.
 
 Source commit: `25eb26babdac6914b2835c7f2027faa3cd911c48`.
 Regression commit: `e5164c8470d681207573a4f331b2c4d5a6edf7ec`.
+
+
+## ADR-080 amendment — CU-F Workspace mutation requires a separate explicit Operation approval (2026-12-02)
+
+**Decision:** Every Workspace mutation initiated through CU-F MUST be represented by a Backend-owned, immutable, bounded Operation and MUST receive a separate explicit user approval before any mutating Action is admitted or executed. The user's Task request, Provider Tool Call, proposed diff, or prior approval for a Computer Use UI Operation MUST NOT imply Workspace mutation consent.
+
+1. Read-only Workspace inspection and file reading may use the independent Local Agent boundary only after Request/Session identity, workspace binding, path containment, output bounds, cancellation and deadline checks.
+2. `propose_workspace_changes` is proposal-only. It MUST NOT write files, create directories, move/delete files, launch processes, or execute tests.
+3. A Workspace mutation proposal MUST bind the exact Request, Session, Conversation, Provider/Model, Workspace identity, canonical ActionProtocol payload, allowed paths/effects, policy fingerprint, deadline and content/diff digest into one immutable Operation envelope.
+4. The Operation MUST remain pending until an explicit user decision is durably recorded. Only the exact approved Operation digest may reach ActionProtocol → ActionValidator → ActionExecutor through the trusted Local Agent. Provider-supplied approval state is never trusted.
+5. Any changed path, content, Action type, effect, Workspace identity or material scope expansion requires a new Operation and a new explicit approval. Rejection, expiry, cancellation, stale revision, or identity mismatch fails closed.
+6. `run_workspace_tests` is execution, not observation: it MUST use a separately approved bounded Operation and the existing Local Agent/ProcessManager policy. No shell, arbitrary executable, or Provider-selected command authority is introduced.
+7. The existing Computer Use Operation approval does not authorize Workspace Actions; the two boundaries remain independently approved and may be consumed sequentially by one Task.
+
+**Consequences:** CU-F may reuse the existing ActionProtocol, ActionValidator, ActionExecutor, WorkspaceManager and ProcessManager, but MUST NOT create a parallel filesystem/process execution path. Tool schemas alone do not enable dispatch. The trusted consumer must verify the exact durable approval and Operation binding before dispatch.
+
+**Status:** Product Owner decision confirmed in conversation; source implementation and validation remain pending. This amendment defines CU-F authority and does not claim that CU-F is implemented.
