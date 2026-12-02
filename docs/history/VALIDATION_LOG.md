@@ -2213,6 +2213,6 @@ flutter test test/services/webview_bridge_service_test.dart
 ## 2026-12-02 — Batch 3 CPython packaging source slice (NOT LOCALLY VALIDATED)
 
 - Scope: `backend/scripts/package_macos_backend.sh` adds pinned CPython 3.14.10 ARM64 install-only asset acquisition, size/SHA-256 verification, tar member/symlink validation, private staging extraction, provenance and app Resources staging.
-- Source commit: `b5874714e1b3dfc4618864ff1ca23d48954b6fa4`.
+- Source commit: `b5874714e1b3dfc4618864ff1ca23d48954b6fa4 (follow-up `2494d268aaefeda5de793be9455952ca6f19d493`)`.
 - Local command/evidence: none supplied or executed for this revision. Shell syntax, archive extraction, Xcode packaging, code signing and runtime smoke are NOT RUN.
 - Result: source change committed; validation status NOT RUN. Batch 3 remains PARTIAL/BLOCKED. No installation, Registry activation or MPS inference is claimed.
