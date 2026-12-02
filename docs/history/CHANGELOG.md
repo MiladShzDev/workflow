@@ -6047,3 +6047,10 @@ Added the two-phase run_workspace_tests Tool and immutable, separately approved 
 - Updated the snapshot-copy diagnostic assertion to the current stable event name, `REQUEST_RECOVERY_SNAPSHOT_READ_OR_COPY_FAILED`.
 - Live snapshot-failure tests now inspect the internal status field directly after deliberately injecting an uncopyable payload; calling the public defensive-copy getter in that state would itself correctly raise the injected deepcopy error and would not test recovery behavior.
 - Latest developer run: recovery tests 8/8 passed; persistence tests had 4 errors/failures due these stale assertions/getter usage; Ruff passed all checked files. Re-run locally after pull; no post-fix test PASS is claimed.
+
+## 2026-12-02 — Diffusers managed CPython installer focused validation
+
+- Developer reran `compileall` for the installer and its focused test module; compilation passed.
+- `tests.test_diffusers_offline_runtime_installer` passed all 8 tests after correcting the frozen app fixture to match `Contents/Resources` in the `.app` bundle.
+- Targeted Ruff reported `All checks passed!`.
+- This closes focused Python installer/resolver validation only. Native macOS XPC/Worker execution, signing, effective sandbox confinement, end-to-end wheel installation and Registry activation remain unvalidated/gated; Batch 3 remains PARTIAL/BLOCKED.
