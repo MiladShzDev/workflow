@@ -1,3 +1,17 @@
+## 2026-12-02 — ADR-080 CU-F Desktop Workspace approval UI (NOT RUN)
+
+**Scope:** Separate Flutter approval surface and authenticated transport for the existing Workspace Operation list/decision API.
+
+**Source changes:** Added WorkspaceOperationService for the POST list and exact-digest decision endpoints. Added a dedicated Workspace approval card and separate ConversationTimeline collection, without reusing the Computer Use application Operation card. The UI displays immutable intent, bounded Action descriptions or fixed pytest target, deadline and status. Decision responses are identity/digest/status checked. Approval does not trigger execution.
+
+**Regression source:** desktop/test/workspace_operation_service_test.dart; desktop/test/widgets/workspace_operation_approval_test.dart.
+
+**Commands:** NOT RUN by explicit user instruction. No flutter test, dart format, flutter analyze, build, runtime, Backend integration or E2E command was executed.
+
+**Result:** SOURCE + REGRESSION SOURCE COMMITTED; VALIDATION NOT RUN. No PASS is claimed. CU-F remains in progress; ActionExecutor hard-interruption remains open.
+
+---
+
 ## 2026-12-02 — Bundled CPython resolver source validation status (NOT RUN)
 
 **Change:** Frozen Diffusers installation now resolves the pinned app-bundled CPython 3.14.10 executable and verifies its exact provenance and path/file properties before creating the managed venv. Source checkout retains the current interpreter.
