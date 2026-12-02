@@ -1,3 +1,13 @@
+## 2026-12-02 — ADR-080 CU-E Request/Session admission cancellation race fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Task-level Session creation now runs through a RequestStateManager admission callback under the Request cancellation/terminalization lock. Exact initial Request state is required. This prevents cancellation cleanup from running before a subsequently created Session; if cancellation wins, no Session is created, and if Session creation wins, terminal reconciliation observes it. Threaded regression sources cover both orderings.
+
+Implementation: `backend/agent/core/request_state.py`, `backend/agent/task_runner.py`.
+Regression: `backend/tests/test_task_runner_computer_use_session_admission.py`.
+Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS is claimed.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-E exact Task-level Session admission proof (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Task-level Session creation now requires an exact built-in Request snapshot and embedded Request identity before comparison. Conversation/Provider/Model bindings, Provider fingerprint, timezone-aware timestamps and any supplied postcondition manifest are type-fenced before Session-store creation. Invalid Request proof fails closed without creating a Session.
