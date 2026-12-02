@@ -131,7 +131,7 @@ def _find_latest_durable_feedback_event(
     return None
 
 
-def _is_valid_feedback_session_snapshot(session: object) -> bool:
+def _is_valid_feedback_session_snapshot(session: Any) -> bool:
     """Type-fence Session lifecycle fields before any equality comparison."""
     if type(session) is not dict:
         return False
@@ -163,8 +163,8 @@ def _is_valid_feedback_session_snapshot(session: object) -> bool:
 
 
 def _feedback_session_matches_snapshot(
-    current: object,
-    expected: object,
+    current: Any,
+    expected: Any,
     *,
     allowed_statuses: set[str],
 ) -> bool:
