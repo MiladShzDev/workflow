@@ -4905,3 +4905,8 @@ Validation after these commits: NOT RUN. The previous developer-local run remain
 ## 2026-12-02 — ADR-080 CU-F scope and approval decision
 
 CU-F is the next single implementation Batch: Workspace Agent Integration through the independent Local Agent boundary. Its fixed Tool surface is inspect_workspace, read_workspace_file, propose_workspace_changes, execute_workspace_action and run_workspace_tests. Every Workspace mutation and every test/process execution requires a separate explicit, immutable Operation approval; Computer Use UI approval does not grant Workspace authority. All execution must reuse ActionProtocol → ActionValidator → ActionExecutor and the existing ProcessManager policy. Direct Provider filesystem/shell/process access is prohibited. See docs/roadmap/CURRENT_PHASE.md and docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md.
+
+
+## 2026-12-02 — Conversation-owned context routing Ruff follow-up
+
+The developer reran the focused RequestWorker/ExecutionEngine context unittest selection: 8 tests passed. The same run's targeted Ruff check found two remaining findings in `backend/agent/execution/request_worker.py` (I001 import formatting and UP041 timeout alias). Both were fixed in source commit `a6f822995509fc2c6dfa183e45d20e753effe117`. The post-fix Ruff and behavioral reruns are still pending; see [Validation Log](docs/history/VALIDATION_LOG.md). Do not mark the wider backend or E2E scope complete.
