@@ -1,7 +1,11 @@
+import ctypes
+import errno
 import hashlib
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from agent.filesystem import FileSystemManager, WorkspacePublicationConflictError
 from agent.workspace import WorkspaceManager
@@ -24,6 +28,38 @@ class WorkspacePublicationTests(unittest.TestCase):
             self.assertEqual((root / "nested" / "result.txt").read_bytes(), expected)
             self.assertEqual(result["size"], len(expected))
             self.assertEqual(result["sha256"], hashlib.sha256(expected).hexdigest())
+
+    def test_publish_text_rejects_payload_over_one_mib_before_workspace_mutation(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            filesystem = self._filesystem(root)
+
+            with self.assertRaisesRegex(ValueError, "1 MiB"):
+                filesystem.publish_text(
+                    "nested/result.txt",
+                    "x" * (filesystem.MAX_PUBLISH_BYTES + 1),
+                )
+
+            self.assertFalse((root / "nested").exists())
+
+    def test_publish_text_uses_bounded_write_syscalls(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            filesystem = self._filesystem(root)
+            real_write = __import__("os").write
+            observed_sizes = []
+
+            def recording_write(descriptor, payload):
+                observed_sizes.append(len(payload))
+                return real_write(descriptor, payload)
+
+            content = "x" * (filesystem.WRITE_CHUNK_BYTES * 2 + 17)
+            with patch("agent.filesystem.os.write", side_effect=recording_write):
+                filesystem.publish_text("result.txt", content)
+
+            self.assertEqual((root / "result.txt").read_text(encoding="utf-8"), content)
+            self.assertTrue(observed_sizes)
+            self.assertLessEqual(max(observed_sizes), filesystem.WRITE_CHUNK_BYTES)
 
     def test_existing_target_without_expected_prior_state_is_not_overwritten(self):
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -88,6 +124,79 @@ class WorkspacePublicationTests(unittest.TestCase):
             self.assertEqual(context.exception.code, "TARGET_MISSING")
 
             self.assertFalse((root / "missing.txt").exists())
+
+
+class WorkspaceAtomicRenamePlatformTests(unittest.TestCase):
+    @staticmethod
+    def _native_function(result=0, error=0):
+        class NativeFunction:
+            argtypes = None
+            restype = None
+
+            def __call__(self, *args):
+                ctypes.set_errno(error)
+                self.args = args
+                return result
+
+        return NativeFunction()
+
+    def test_macos_uses_renameatx_np_exclusive_flag(self):
+        native = self._native_function()
+        library = SimpleNamespace(renameatx_np=native)
+        with (
+            patch("agent.filesystem.sys.platform", "darwin"),
+            patch("agent.filesystem.ctypes.CDLL", return_value=library),
+            patch("agent.filesystem.ProcessManager.assert_current_mutation_allowed"),
+        ):
+            FileSystemManager._rename_no_replace("source", "target", 10, 11, "target")
+
+        self.assertEqual(native.args[-1], 4)
+
+    def test_linux_uses_renameat2_no_replace_flag(self):
+        native = self._native_function()
+        library = SimpleNamespace(renameat2=native)
+        with (
+            patch("agent.filesystem.sys.platform", "linux"),
+            patch("agent.filesystem.ctypes.CDLL", return_value=library),
+            patch("agent.filesystem.ProcessManager.assert_current_mutation_allowed"),
+        ):
+            FileSystemManager._rename_no_replace("source", "target", 10, 11, "target")
+
+        self.assertEqual(native.args[-1], 1)
+
+    def test_unsupported_platform_fails_closed_without_portable_rename_fallback(self):
+        with (
+            patch("agent.filesystem.sys.platform", "win32"),
+            patch("agent.filesystem.os.rename") as rename,
+        ):
+            with self.assertRaises(OSError) as context:
+                FileSystemManager._rename_no_replace("source", "target", 10, 11, "target")
+
+        self.assertEqual(context.exception.errno, errno.ENOTSUP)
+        rename.assert_not_called()
+
+    def test_missing_native_primitive_fails_closed_without_rename_fallback(self):
+        with (
+            patch("agent.filesystem.sys.platform", "darwin"),
+            patch("agent.filesystem.ctypes.CDLL", return_value=SimpleNamespace()),
+            patch("agent.filesystem.os.rename") as rename,
+        ):
+            with self.assertRaises(OSError) as context:
+                FileSystemManager._rename_no_replace("source", "target", 10, 11, "target")
+
+        self.assertEqual(context.exception.errno, errno.ENOTSUP)
+        rename.assert_not_called()
+
+    def test_native_destination_conflict_is_reported_without_replacement(self):
+        native = self._native_function(result=-1, error=errno.EEXIST)
+        library = SimpleNamespace(renameatx_np=native)
+        with (
+            patch("agent.filesystem.sys.platform", "darwin"),
+            patch("agent.filesystem.ctypes.CDLL", return_value=library),
+            patch("agent.filesystem.ProcessManager.assert_current_mutation_allowed"),
+        ):
+            with self.assertRaises(FileExistsError):
+                FileSystemManager._rename_no_replace("source", "target", 10, 11, "target")
 
 
 if __name__ == "__main__":
