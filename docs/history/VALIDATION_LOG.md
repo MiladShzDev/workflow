@@ -1,3 +1,30 @@
+## 2026-12-02 — Batch 3 App Group capability source update (NOT LOCALLY VALIDATED)
+
+**Scope:** Dedicated App Group entitlements for Runner Debug/Profile/Release and OfflineRuntimeService; XPC capability schema extension; project target-list correction; native decoder regression source.
+
+**Changed files:**
+- `desktop/macos/Runner/DebugProfile.entitlements`
+- `desktop/macos/Runner/Release.entitlements`
+- `desktop/macos/OfflineRuntimeService/OfflineRuntimeService.entitlements`
+- `desktop/macos/OfflineRuntimeService/OfflineRuntimeService.swift`
+- `desktop/macos/Runner/OfflineRuntimeXPCClient.swift`
+- `desktop/macos/RunnerTests/RunnerTests.swift`
+- `desktop/macos/Runner.xcodeproj/project.pbxproj`
+
+**Repository source inspection:**
+- Confirmed Runner Debug/Profile and Release entitlement files both declare the same App Group as the XPC service.
+- Confirmed the XPC service entitlement file contains App Sandbox and the App Group only; it does not declare network-client/server or user-selected-file entitlements.
+- Confirmed the capability payload includes a typed `staging_available` field and the Runner decoder requires it.
+- Confirmed the Xcode project target array contains one OfflineRuntimeService entry after correction.
+
+**Commands/tests:** No local shell command, Swift compiler, XCTest, Ruff, compileall, Xcode build, signing, entitlement inspection or live XPC test was executed for this slice. These are source-inspection findings only, not a validation PASS.
+
+**External prerequisite:** The App Group `group.dev.miladshz.myagent.offline-runtime` must be registered and enabled for the signing Team/provisioning profile. This cannot be established from repository source.
+
+**Status:** SOURCE COMMITTED; VALIDATION NOT RUN. Worker execution remains disabled; Batch 3 and Diffusers installation remain PARTIAL/BLOCKED.
+
+---
+
 ## 2026-12-02 — Batch 3 native XPC service foundation (PARTIAL SOURCE CHECKS)
 
 **Scope:** Xcode XPC service target/embedding, App-Sandbox-only service entitlements, reciprocal code-signing requirement construction, Runner capability client and v1 response decoder.
