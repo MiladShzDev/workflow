@@ -1,3 +1,9 @@
+## 2026-12-02 — Fix malformed managed CPython resolver test fixture
+
+- Corrected literal escaped newline sequences in the `asset` value construction in `backend/tests/test_diffusers_offline_runtime_installer.py`; the fixture now uses ordinary Python line breaks.
+- This fixes a test-source syntax defect discovered by direct inspection. Local compile/test/Ruff validation remains pending; no PASS is claimed.
+- Commit: `c9865b97723436e91213297ca84171035712e2de`.
+
 ## 2026-12-02 — Reapply OpenStep conditional signing-key quoting
 
 - Re-inspection of the current `main` blob found all three `CODE_SIGN_IDENTITY[sdk=macosx*]` conditional keys were still unquoted, contradicting the earlier parser-fix record.
