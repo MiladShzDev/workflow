@@ -2074,3 +2074,27 @@ flutter test test/services/webview_bridge_service_test.dart
 **Evidence boundary:** Developer-supplied local terminal output; the assistant did not execute Ruff. This confirms lint only. The previously reported 15 unittest and 2 pytest passes were run before the Ruff follow-up source commits and have not yet been rerun against the latest `main` revision.
 
 **Status:** Targeted Ruff PASS. Behavioral regression revalidation after the latest source changes remains pending. No legacy `default` project history was purged, and the separate ChatGPT `outbound_prompt_mismatch` issue is not addressed by this validation.
+
+## 2026-12-02 — Project/Conversation context deletion lifecycle behavioral revalidation (PASS; developer-local)
+
+**Scope:** Focused execution-engine ProjectContext isolation/deletion lifecycle, ConversationStore isolation/deletion lifecycle, and Project API mutation regressions against the updated source on `main`.
+
+**Developer-reported commands (run from `backend/`):**
+```bash
+.venv/bin/python -m unittest \
+  tests.test_execution_engine_context \
+  tests.test_conversation_store -v
+
+.venv/bin/python -m pytest \
+  tests.test_project_api_mutations.py -q
+```
+
+**Observed results:**
+- unittest: **15 tests passed**, including ProjectContext isolation by Project ID, cached-context invalidation and stale-write fencing on Project deletion, response-only Chat exclusion from Project history, Conversation isolation, Conversation deletion/context cleanup, transcript persistence, and turn/context behavior.
+- pytest: **2 passed** for `tests.test_project_api_mutations.py`.
+
+**Combined validation evidence:** Together with the developer-reported targeted Ruff result recorded immediately above/in the preceding entry (five files; `All checks passed!`), focused lint and behavioral validation are PASS for this lifecycle batch.
+
+**Evidence boundary:** All command output was supplied by the developer; the assistant did not execute local tests. No full backend suite, Desktop E2E, live Provider request, or production runtime validation is implied.
+
+**Status:** Focused Project/Conversation context lifecycle validation PASS. Legacy `default` project history was not purged. The separate ChatGPT `outbound_prompt_mismatch` issue remains unresolved and is outside this batch.
