@@ -1,3 +1,14 @@
+## 2026-12-02 — CU-F expanded local regression run FAIL; two focused corrections committed (REVALIDATION PENDING)
+
+**User-run command:** six unittest modules covering Workspace handlers, ProcessManager, Workspace Operation store, Provider Tool definitions and both startup-lifespan modules.
+
+**Observed result:** 71 tests ran; 2 failures (69 passed). Runtime Extension / managed runtime composition messages were emitted as warnings/log output, not reported as additional unittest failures.
+
+1. `test_test_operation_rejects_non_test_paths_and_unbounded_deadlines`: `tests/not_a_test.py` was accepted by `WorkspaceOperationStore.build_test_envelope` because the store accepted both `test_*.py` and `*_test.py`, while the trusted handler accepts only canonical `test_*.py`. Corrected the Store to require the same canonical `test_*.py` filename contract. Source commit: `7253767754927c4dd145f23c165d4a8eb6ff4664`.
+2. `test_workspace_execution_tool_requires_only_approved_operation_identity`: its expected Registry names omitted the already-registered fixed-profile `run_workspace_tests` Tool. Updated the expected closed Registry name tuple to include it. Test-only commit: `9459e363c9c796a08bffb03e3d05b8f05a33a22e`.
+
+The supplied 69/71 result is FAIL on the pre-fix tree. The two corrections are committed to `main`; no post-fix tests or lint have been run yet. Re-run the same six-module unittest command after pulling `main`; retain the production Workspace Action execution gate closed until required acceptance evidence is complete.
+
 ## 2026-12-02 — CU-F targeted Ruff validation PASS (USER-RUN)
 
 **Command:** `ruff check agent/actions/executor.py agent/actions/models.py agent/computer_use/workspace_tool_handlers.py agent/filesystem.py agent/process_manager.py tests/test_computer_use_workspace_tool_handlers.py tests/test_process_manager.py` (run from `backend/` after `git pull origin main`).
