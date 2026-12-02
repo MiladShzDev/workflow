@@ -1,3 +1,11 @@
+## 2026-12-02 — Batch 3 Worker probe path/output hardening (SOURCE; MACOS VALIDATION PENDING)
+
+Hardened the static verifier to reject symlinked Contents or Executables directories and hardened the child probe to read no more than 513 bytes of stdout, rejecting empty or over-limit output. Added capability regression coverage for a verified worker that remains execution-disabled. Source inspection confirms 41 uniquely named RunnerTests methods.
+
+Linux parser/type-check and direct protocol/signing/probe harnesses passed on source-equivalent files. Actual macOS Security.framework, Process and XPC behavior remain unvalidated. Worker execution, App Group stage ownership/transfer and Backend adapter remain pending; do not open installation or Registry activation.
+
+---
+
 ## 2026-12-02 — Batch 3 bounded Worker runtime entitlement probe (SOURCE; MACOS VALIDATION PENDING)
 
 The service now launches only the fixed embedded Worker executable after strict static signature and entitlement validation. The probe passes only the fixed --protocol-version argument, a minimal environment and null standard input/error. It is bounded to two seconds and escalates termination to SIGKILL if needed. The Worker reports its own App Sandbox, inheritance and network-client entitlement values through Security.framework; the service accepts only the exact bounded response schema and keeps execution_enabled=false. Capability worker_ready is true only after App Group availability, static signature validation and successful runtime entitlement probe.
