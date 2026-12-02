@@ -1,3 +1,11 @@
+## 2026-12-01 — ADR-080 CU-E terminal Operation evidence proof fence
+
+Session reconciliation now validates the canonical digest-bound terminal feedback proof and complete verified Action outcome ledger before replay return, Session lifecycle transition or Operation-fence release. Empty/forged terminal attestations fail closed without Session mutation. Regression source committed. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+Source: 1e8347b9fece0e7ff5ed4c2037fcbfc6c9e20cd0. Regression: bb09bd260e9491d6fe39907da44fa08cf53137fc.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E terminal Operation replay outcome binding
 
 Session reconciliation replay now requires the durable OperationVerified/Reconciled event to match both the exact Operation ID and the authoritative terminal Operation status. Malformed or mismatched outcome proof fails closed. Regression source committed. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
