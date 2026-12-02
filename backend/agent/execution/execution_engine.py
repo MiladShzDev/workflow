@@ -7,7 +7,6 @@ from agent.actions.models import ActionExecutionResult, ActionRequest, ActionRes
 from agent.actions.protocol import ActionProtocol
 from agent.context.context_tracker import ContextTracker
 from agent.context.project_context import ProjectContext
-from agent.project.project_manager import ProjectManager
 from agent.core.decision_aggregator import DecisionAggregator
 from agent.events.event_manager import event_manager
 from agent.execution.coding_task_decomposer import CodingTaskDecomposer
@@ -15,6 +14,7 @@ from agent.execution.multi_provider_executor import MultiProviderExecutor
 from agent.execution.provider_bridge import ProviderBridge
 from agent.orchestrator import Orchestrator
 from agent.process_manager import ProcessManager
+from agent.project.project_manager import ProjectManager
 from agent.providers.capability_profile_service import (
     default_capability_profile_service,
 )
