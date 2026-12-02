@@ -948,7 +948,7 @@ class WorkspaceToolHandlers:
             lease_expiry = datetime.fromisoformat(lease_expiry_value)
             if lease_expiry.tzinfo is None or lease_expiry.utcoffset() is None:
                 raise ValueError("naive lease expiry")
-            lease_expiry = lease_expiry.astimezone(timezone.utc)
+            lease_expiry = lease_expiry.astimezone(UTC)
         except (TypeError, ValueError):
             self._workspace_operations.mark_execution_outcome_unknown(
                 operation_id, expected_digest=digest, execution_lease_id=lease_id,
@@ -977,7 +977,7 @@ class WorkspaceToolHandlers:
             try:
                 for request in requests:
                     self._assert_fresh(call, binding, revision, workspace_id)
-                    if datetime.now(timezone.utc) >= lease_expiry:
+                    if datetime.now(UTC) >= lease_expiry:
                         raise WorkspaceToolError("workspace_operation_execution_deadline_elapsed")
                     if self._workspace.get_workspace_identity() != workspace_id:
                         raise WorkspaceToolError("workspace_identity_changed_before_action")
@@ -986,7 +986,7 @@ class WorkspaceToolHandlers:
                     if not result.success:
                         raise WorkspaceToolError("workspace_action_execution_failed")
                     self._assert_fresh(call, binding, revision, workspace_id)
-                    if datetime.now(timezone.utc) >= lease_expiry:
+                    if datetime.now(UTC) >= lease_expiry:
                         raise WorkspaceToolError("workspace_operation_execution_deadline_elapsed")
             finally:
                 ProcessManager.reset_request_id(request_token)
