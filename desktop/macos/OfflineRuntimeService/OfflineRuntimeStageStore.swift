@@ -22,10 +22,13 @@ struct OfflineRuntimeStageStore {
   static let maximumActiveStages = 8
   static let maximumRemovalEntries = 100_000
   static let maximumRemovalDepth = 32
+  private static let mutationLock = NSLock()
 
   let containerURL: URL
 
   func prepare(requestData: Data) throws -> Data {
+    Self.mutationLock.lock()
+    defer { Self.mutationLock.unlock() }
     guard let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
           request.command == .installWheels else {
       throw StoreError.invalidRequest
@@ -101,6 +104,8 @@ struct OfflineRuntimeStageStore {
   }
 
   func verifiesOwnership(requestData: Data) -> Bool {
+    Self.mutationLock.lock()
+    defer { Self.mutationLock.unlock() }
     guard let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
           request.command == .installWheels,
           let containerFD = try? openContainer() else {
@@ -122,6 +127,8 @@ struct OfflineRuntimeStageStore {
   }
 
   func discard(requestData: Data) throws -> Data {
+    Self.mutationLock.lock()
+    defer { Self.mutationLock.unlock() }
     guard let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
           request.command == .installWheels else {
       throw StoreError.invalidRequest
