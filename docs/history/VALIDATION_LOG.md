@@ -1,3 +1,16 @@
+## 2026-12-02 — PyInstaller interpreter boundary review (BLOCKED; NO CODE CHANGE)
+
+**Scope:** packaged macOS Backend and Diffusers offline installer execution model.
+
+**Repository evidence:** `backend/scripts/package_macos_backend.sh` invokes PyInstaller with `--onedir` and copies `dist/myagent-backend/myagent-backend` into `Contents/Resources/backend`. The current managed installer invokes `sys.executable -I -m venv` and then the venv interpreter for pip and package probes.
+
+**External evidence:** PyInstaller's runtime documentation explicitly states that `sys.executable` in a frozen app is the PyInstaller bootloader, not Python. Python Build Standalone publishes self-contained portable CPython distributions for macOS Apple Silicon, including install-only archives.
+
+**Finding:** the source-checkout CPython assumption cannot be carried into the packaged Backend. An XPC service must not use a developer Homebrew Python path. A dedicated CPython 3.14 arm64 runtime must be bundled and digest-pinned before the XPC Worker can be implemented as an operational installer boundary.
+
+**Commands/tests:** No tests, Ruff, compileall, Xcode build, signing, XPC launch or package execution were run. This is a repository/source and external-documentation review only.
+
+**Result:** BLOCKED — CPython runtime artifact and SHA-256 pin not selected. No native helper or Backend code changed. Diffusers installation remains BLOCKED; no install, Registry activation or MPS inference is claimed.
 ## 2026-12-02 — Diffusers macOS 27 Seatbelt policy diagnostics and ADR-129 (BLOCKED)
 
 **Scope:** `backend/agent/inference/diffusers_offline_sandbox.py`, macOS offline installer isolation boundary.
