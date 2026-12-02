@@ -1750,3 +1750,23 @@ CHATGPT OUTBOUND PROMPT REJECTED request=35fcae80-0aa3-4e47-a48f-d327ff0af511 st
 **Separate runtime signals:** Startup also emitted many `REQUEST_TERMINAL_RECONCILIATION_IDENTITY_OR_STATE_MISMATCH` records, three distinct `REQUEST_TERMINAL_RESOURCE_CLEANUP_FAILED` Request IDs with `RuntimeError`, `RuntimeExtensionStateError`, `RuntimeConsentCandidateProviderError`, and `COMPUTER_USE_FEEDBACK_RECOVERY_SESSION_BINDING_INVALID`. Their emitting Requests/tests and causal relationship are not established; keep them unresolved and do not attribute them to the ChatGPT prompt mismatch. The image-generation providers endpoint returned HTTP 503 twice; this is separate from the ordinary ChatGPT text request and is not image-capture evidence. Development Runtime acquisition was disabled because no Debug trust config path was supplied.
 
 **Validation boundary:** Developer-supplied macOS runtime transcript only; no assistant-side local execution. This is a repeat live ChatGPT smoke FAIL at outbound-prompt verification, despite successful app startup and WebView/HTTP preflight. It is not a PASS for ordinary-response acceptance. CPC-001 Batch 5 remains ACTIVE. No source fix or relaxation of the fail-closed check is claimed.
+
+## 2026-12-02 — Diffusers Seatbelt base-executable access retry (FAIL)
+
+**Command (developer-local, macOS):** `python -m pytest tests/test_diffusers_offline_sandbox.py -q`
+
+**Observed result:** 1 failed, 11 passed, 1 warning. The macOS integration regression failed while creating a copied venv. Process exit code was 1; bounded stderr was:
+
+```text
+Error: [Errno 1] Operation not permitted: '/opt/homebrew/opt/python@3.14/bin/python3.14'
+```
+
+**Interpretation:** The prior exact lexical/resolved file-read and executable-mapping rules did not permit the metadata operation required on the Homebrew base interpreter path. The exact failing Seatbelt operation is not independently identified by this output.
+
+**Follow-up source/test:** Added exact `file-read-metadata` grants for the lexical and resolved host/base interpreter files, preserving directory-only ancestor metadata grants and denying broad Homebrew subtree reads. Regression asserts the exact base-executable metadata literals.
+
+**Follow-up validation:** NOT RUN yet. This entry records the supplied failing run only; it is not a PASS. No package installation, Registry activation or inference is claimed.
+
+**Commits:** failed revision `0cd6d4cd47e96e0cda957fe8ede5d00c75249d54`; follow-up source `4a7609124a38c96768a3385f5d6e12fd7e81c11e`; regression `5900a9ffbd5a9c7a8a64e0701d3376ebda78a7a1`.
+
+**Status:** Diffusers Batch 3 remains PARTIAL/BLOCKED.
