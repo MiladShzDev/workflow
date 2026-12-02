@@ -1,3 +1,9 @@
+## 2026-12-02 — CU-F targeted Ruff revalidation PASS; behavioral evidence boundary retained
+
+The developer pulled `origin/main` through `ffea0a2779494604b3db2a1bece28281c5733bdf` and reran the targeted Ruff command over the seven CU-F files from `backend/`. Result: `All checks passed!`. Targeted Ruff revalidation is now PASS; it does not represent full-backend lint or Desktop validation.
+
+The previously reported focused unittest result remains 16/16 Workspace handler tests plus 21/21 ProcessManager tests (37/37 total) on the UTC-corrected revision before the final import-order-only edits. The latest command did not rerun tests, so do not claim a post-import test rerun. Production Workspace mutation dispatch remains gated. Remaining CU-F work includes validating the full mutation partial-effect/UNKNOWN persistence boundary and completing local Flutter approval-surface validation; no production enablement is implied by this lint result.
+
 ## 2026-12-02 — CU-F targeted test evidence and Ruff remediation (SOURCE COMMITTED; RUFF REVALIDATION PENDING)
 
 The developer supplied local backend validation output from the current CU-F workspace. The focused unittest suite `test_computer_use_workspace_tool_handlers.py` passed all 16 tests, and `test_process_manager.py` passed all 21 tests (37 tests total). The same run reported 29 Ruff findings across the seven targeted files. The findings were reviewed and remediated in source: import ordering and safe modernization, explicit type errors for invalid input types, and simplification of equivalent nested conditions. Broad exception handling that deliberately preserves fail-closed validation, partial-effect handling and durable UNKNOWN recovery remains explicit and documented with targeted Ruff suppressions; UTC-Z parsing retains compatibility rather than applying Ruff's unsafe FURB162 suggestion. No unsafe autofix was applied.
