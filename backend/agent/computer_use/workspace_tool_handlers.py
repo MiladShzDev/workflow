@@ -14,6 +14,9 @@ from pathlib import Path, PurePosixPath
 from typing import Any, Mapping
 
 from agent.computer_use.provider_tool_contract import ProviderToolCall
+from agent.actions.executor import ActionExecutor
+from agent.actions.models import ActionExecutionOutcomeUnknown, ActionRequest
+from agent.actions.validator import ActionValidator
 from agent.computer_use.workspace_operation_store import WorkspaceOperationStore
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.computer_use.trusted_tool_consumer import TrustedToolHandlerResult
@@ -50,6 +53,8 @@ class WorkspaceToolHandlers:
         request_state_manager: RequestStateManager,
         session_store: ComputerUseSessionStore,
         workspace_operation_store: WorkspaceOperationStore,
+        action_executor: ActionExecutor | None = None,
+        action_validator: ActionValidator | None = None,
     ) -> None:
         if not isinstance(workspace_manager, WorkspaceManager):
             raise TypeError("workspace_manager must be a WorkspaceManager")
@@ -62,15 +67,26 @@ class WorkspaceToolHandlers:
         self._workspace = workspace_manager
         self._requests = request_state_manager
         self._sessions = session_store
+        if (action_executor is None) != (action_validator is None):
+            raise TypeError("ActionExecutor and ActionValidator must be configured together")
+        if action_executor is not None and not isinstance(action_executor, ActionExecutor):
+            raise TypeError("action_executor must be an ActionExecutor")
+        if action_validator is not None and not isinstance(action_validator, ActionValidator):
+            raise TypeError("action_validator must be an ActionValidator")
         self._workspace_operations = workspace_operation_store
+        self._action_executor = action_executor
+        self._action_validator = action_validator
 
     @property
     def handlers(self) -> dict[str, Any]:
-        return {
+        handlers = {
             "inspect_workspace": self.inspect_workspace,
             "read_workspace_file": self.read_workspace_file,
             "propose_workspace_changes": self.propose_workspace_changes,
         }
+        if self._action_executor is not None:
+            handlers["execute_workspace_action"] = self.execute_workspace_action
+        return handlers
 
     @classmethod
     def _relative_parts(cls, value: Any, *, allow_root: bool) -> tuple[str, ...]:
@@ -411,3 +427,164 @@ class WorkspaceToolHandlers:
             },
             operation_id=record["operation_id"],
         )
+
+    def execute_workspace_action(
+        self, call: ProviderToolCall, session: Mapping[str, Any],
+    ) -> TrustedToolHandlerResult:
+        """Execute only the exact Actions captured by a separately approved Operation."""
+        if (
+            not isinstance(call, ProviderToolCall)
+            or call.tool_name != "execute_workspace_action"
+            or self._action_executor is None
+            or self._action_validator is None
+        ):
+            raise WorkspaceToolError("workspace_action_executor_unavailable")
+        arguments = call.to_dict().get("arguments")
+        if type(arguments) is not dict or set(arguments) != {"operation_id", "operation_digest"}:
+            raise WorkspaceToolError("workspace_action_arguments_invalid")
+        operation_id = arguments["operation_id"]
+        digest = arguments["operation_digest"]
+        if (
+            type(operation_id) is not str
+            or not WorkspaceOperationStore._ID.fullmatch(operation_id)
+            or type(digest) is not str
+            or not WorkspaceOperationStore._SHA256.fullmatch(digest)
+        ):
+            raise WorkspaceToolError("workspace_action_identity_invalid")
+
+        binding, revision, workspace_id = self._session_binding(call, session)
+        self._assert_deadline(session)
+        self._request_fence(binding)
+        if self._workspace.get_workspace_identity() != workspace_id:
+            raise WorkspaceToolError("workspace_identity_mismatch")
+
+        record = self._workspace_operations.get(operation_id)
+        if (
+            type(record) is not dict
+            or record.get("status") != "approved"
+            or record.get("operation_digest") != digest
+            or record.get("request_id") != binding["request_id"]
+            or record.get("session_id") != call.session_id
+            or record.get("conversation_id") != binding["conversation_id"]
+            or record.get("provider_id") != binding["provider_id"]
+            or record.get("model_id") != binding["model_id"]
+            or record.get("workspace_id") != workspace_id
+        ):
+            raise WorkspaceToolError("workspace_operation_not_approved_or_scope_stale")
+        envelope = record.get("envelope")
+        policy_fingerprint = hashlib.sha256(
+            b"myagent-adr080-workspace-action-policy-v1"
+        ).hexdigest()
+        if (
+            type(envelope) is not dict
+            or envelope.get("policy_fingerprint") != policy_fingerprint
+            or envelope.get("workspace_id") != workspace_id
+            or not WorkspaceOperationStore.verify_digest(envelope, digest)
+        ):
+            raise WorkspaceToolError("workspace_operation_policy_or_digest_invalid")
+        actions = envelope.get("actions")
+        if type(actions) is not list or not actions:
+            raise WorkspaceToolError("workspace_operation_actions_invalid")
+
+        # Validate the complete immutable Action set before consuming approval or
+        # allowing the first side effect. Provider arguments never supply Actions.
+        requests: list[ActionRequest] = []
+        for item in actions:
+            if type(item) is not dict or set(item) != {"name", "parameters"}:
+                raise WorkspaceToolError("workspace_operation_action_shape_invalid")
+            name, parameters = item["name"], item["parameters"]
+            if type(name) is not str or type(parameters) is not dict:
+                raise WorkspaceToolError("workspace_operation_action_shape_invalid")
+            request = ActionRequest(name=name, parameters=dict(parameters), request_id=binding["request_id"])
+            validation = self._action_validator.validate(request)
+            if not validation.success:
+                raise WorkspaceToolError("workspace_operation_action_validation_rejected")
+            requests.append(request)
+
+        # Claim under the Request cancellation lock. The callback performs only
+        # bounded local ledger persistence; Action dispatch always happens outside it.
+        claim = self._requests.run_computer_use_session_transition(
+            binding["request_id"],
+            session_binding=binding,
+            transition=lambda _state: self._workspace_operations.claim_for_execution(
+                operation_id,
+                expected_digest=digest,
+                request_id=binding["request_id"],
+                session_id=call.session_id,
+                conversation_id=binding["conversation_id"],
+                workspace_id=workspace_id,
+                policy_fingerprint=policy_fingerprint,
+            ),
+        )
+        lease_id = claim.get("execution_lease_id") if type(claim) is dict else None
+        if type(lease_id) is not str or not WorkspaceOperationStore._SHA256.fullmatch(lease_id):
+            raise WorkspaceToolError("workspace_operation_execution_lease_missing")
+
+        lease_expiry_value = claim.get("execution_lease_expires_at")
+        try:
+            lease_expiry = datetime.fromisoformat(lease_expiry_value)
+            if lease_expiry.tzinfo is None or lease_expiry.utcoffset() is None:
+                raise ValueError("naive lease expiry")
+            lease_expiry = lease_expiry.astimezone(timezone.utc)
+        except (TypeError, ValueError):
+            self._workspace_operations.mark_execution_outcome_unknown(
+                operation_id, expected_digest=digest, execution_lease_id=lease_id,
+            )
+            raise WorkspaceToolError("workspace_operation_execution_lease_invalid")
+
+        started = False
+        try:
+            for request in requests:
+                self._assert_fresh(call, binding, revision, workspace_id)
+                if datetime.now(timezone.utc) >= lease_expiry:
+                    raise WorkspaceToolError("workspace_operation_execution_deadline_elapsed")
+                if self._workspace.get_workspace_identity() != workspace_id:
+                    raise WorkspaceToolError("workspace_identity_changed_before_action")
+                started = True
+                result = self._action_executor.execute(request)
+                if not result.success:
+                    raise WorkspaceToolError("workspace_action_execution_failed")
+                self._assert_fresh(call, binding, revision, workspace_id)
+                if datetime.now(timezone.utc) >= lease_expiry:
+                    raise WorkspaceToolError("workspace_operation_execution_deadline_elapsed")
+            self._workspace_operations.finish_execution(
+                operation_id,
+                expected_digest=digest,
+                execution_lease_id=lease_id,
+                result_code="workspace_action_succeeded",
+            )
+        except ActionExecutionOutcomeUnknown:
+            self._workspace_operations.mark_execution_outcome_unknown(
+                operation_id, expected_digest=digest, execution_lease_id=lease_id,
+            )
+            raise WorkspaceToolError("workspace_action_outcome_unknown")
+        except Exception as exc:
+            try:
+                if started:
+                    self._workspace_operations.mark_execution_outcome_unknown(
+                        operation_id, expected_digest=digest, execution_lease_id=lease_id,
+                    )
+                else:
+                    self._workspace_operations.finish_execution(
+                        operation_id,
+                        expected_digest=digest,
+                        execution_lease_id=lease_id,
+                        result_code="workspace_action_failed_before_effect",
+                    )
+            except Exception:
+                # A failed terminal write is intentionally left executing; startup
+                # lease recovery will fence it as UNKNOWN and will never replay it.
+                pass
+            if isinstance(exc, WorkspaceToolError):
+                raise
+            raise WorkspaceToolError("workspace_action_execution_unavailable") from exc
+
+        return TrustedToolHandlerResult(
+            result={
+                "workspace_operation_id": operation_id,
+                "status": "succeeded",
+                "executed_action_count": len(requests),
+            },
+            operation_id=operation_id,
+        )
+
