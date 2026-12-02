@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import threading
 from typing import Any
 
 from agent.storage.context_store import ContextStore
@@ -13,6 +14,8 @@ class ProjectContext:
     ):
         self.project_id = project_id
         self.store = ContextStore(storage_path)
+        self._lifecycle_lock = threading.RLock()
+        self._active = True
 
         self.data = self.store.load(
             project_id
@@ -125,13 +128,22 @@ class ProjectContext:
         return self.data
 
 
-    def _save(self):
-        self.data["updated_at"] = self._now()
+    def invalidate(self) -> None:
+        """Fence this cached context after its owning Project is deleted."""
+        with self._lifecycle_lock:
+            self._active = False
 
-        self.store.save(
-            self.project_id,
-            self.data,
-        )
+    def _save(self):
+        with self._lifecycle_lock:
+            # A request may still hold this object after Project deletion. Never
+            # let that stale reference recreate the deleted durable context.
+            if not self._active:
+                return
+            self.data["updated_at"] = self._now()
+            self.store.save(
+                self.project_id,
+                self.data,
+            )
 
 
     def _now(self):
