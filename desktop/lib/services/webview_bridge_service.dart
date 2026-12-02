@@ -4897,7 +4897,7 @@ JSON.stringify({
         .take(12)
         .map((unit) => unit.toInt().clamp(0, 0xffff))
         .toList(growable: false);
-    return '[${units.join(',')}]';
+    return '[${units.join(",")}]';
   }
 
   @visibleForTesting
