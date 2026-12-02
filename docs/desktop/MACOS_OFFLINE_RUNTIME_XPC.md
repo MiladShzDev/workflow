@@ -50,4 +50,4 @@ Until those items and target-host validation are complete, this service is a han
 
 ## Validation status
 
-Source files and Xcode target wiring are committed. The Runner project target list was deduplicated. The service now reports whether the provisioned App Group container exists and is a non-symlink directory. No validation command was executed for this follow-up. Full macOS type checking, `xcodebuild`, code signing, effective-entitlement inspection, live XPC handshake, network-denial and filesystem-confinement tests have not run.
+Source files and Xcode target wiring are committed. Runner Debug/Profile/Release and the service declare the same App Group. The service reports whether the provisioned container exists as a non-symlink directory. Linux `swiftc -frontend -parse` passed for the service/client source-equivalent files, and `plutil -lint` returned OK for the three entitlement files and both Info.plists. These are static checks only. Full macOS type checking, `xcodebuild`, code signing, App Group provisioning, effective-entitlement inspection, live XPC handshake, network-denial and filesystem-confinement tests have not run.
