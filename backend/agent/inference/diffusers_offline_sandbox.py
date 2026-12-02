@@ -95,6 +95,7 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
     host_executable_files: list[Path] = []
     host_executable_read_files: list[Path] = []
     host_executable_metadata_paths: set[Path] = set()
+    host_executable_file_metadata_paths: set[Path] = set()
     # Seatbelt must permit directory metadata traversal to the private stage;
     # this grants no reads of directory contents and no writes outside stage.
     host_executable_metadata_paths.update(stage_root.parents)
@@ -131,6 +132,9 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
                 raise DiffusersOfflineIsolationError(
                     "diffusers_offline_isolation_python_path_unavailable"
                 ) from exc
+            host_executable_file_metadata_paths.update(
+                (lexical_executable, resolved_executable, base_executable, resolved_base_executable)
+            )
             for exact_file in (base_executable, resolved_base_executable):
                 if exact_file not in host_executable_files:
                     host_executable_files.append(exact_file)
@@ -167,6 +171,10 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
         '(literal "' + str(path).replace("\\", "\\\\").replace('"', '\\"') + '")'
         for path in sorted(host_executable_metadata_paths)
     )
+    host_executable_file_metadata_rules = " ".join(
+        '(literal "' + str(path).replace("\\", "\\\\").replace('"', '\\"') + '")'
+        for path in sorted(host_executable_file_metadata_paths)
+    )
     return (
         "(version 1)\n"
         "(deny default)\n"
@@ -180,6 +188,13 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
             "(allow file-read-metadata (vnode-type DIRECTORY) "
             + host_executable_metadata_rules
             + ")\n"
+            + (
+                "(allow file-read-metadata "
+                + host_executable_file_metadata_rules
+                + ")\n"
+                if host_executable_file_metadata_rules
+                else ""
+            )
             if include_host_python
             else ""
         )
