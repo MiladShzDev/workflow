@@ -1574,7 +1574,7 @@ Regression source: `backend/tests/test_computer_use_workspace_tool_handlers.py` 
 
 A dedicated Workspace Operation record is stored in a separate namespace from Computer Use UI Operations. Its immutable envelope binds Request, Session, Conversation, Provider/Model, Workspace identity, fixed Workspace policy version/fingerprint, exact canonical Action parameters, paths and deadline. The SHA-256 digest covers the canonical envelope and policy fingerprint. A separate authenticated Desktop decision endpoint binds approval ID, Request, Conversation and exact digest. Terminal Request cancellation invalidates pending and approved Workspace proposals.
 
-This source slice creates and approves Workspace Operations only. It does not expose mutation execution or test/process execution Tools; those remain unavailable until exact digest revalidation, at-most-once claim, ActionValidator/ActionExecutor dispatch, ProcessManager policy and unknown-outcome recovery are composed.
+This source slice creates and approves Workspace Operations and adds source-level exact-digest claim/result/recovery primitives. It does not expose mutation execution or test/process execution Tools; those remain unavailable until cross-process claim exclusion, startup recovery wiring, complete live Request/Session/deadline revalidation, ActionValidator/ActionExecutor dispatch, ProcessManager policy and unknown-outcome handling are composed.
 
 
 ## 15.3 CU-F Workspace Operation single-consumption claim and interruption fence (SOURCE IN PROGRESS; VALIDATION NOT RUN)
