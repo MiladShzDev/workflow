@@ -1,3 +1,15 @@
+## 2026-12-02 — CU-F six-module unittest PASS; final Ruff import-spacing correction (REVALIDATION PENDING)
+
+**Developer-local unittest command:** the six-module selection covering Workspace handlers, ProcessManager, Workspace Operation Store, Provider Tool definitions and both startup-lifespan modules.
+
+**Observed result:** 71 tests, `OK`. Runtime Extension state-store and Managed Runtime release-composition messages appeared in output, but unittest reported no failures or errors.
+
+**Targeted Ruff command:** `ruff check agent/computer_use/workspace_operation_store.py tests/test_computer_use_workspace_operation_store.py tests/test_computer_use_provider_tool_definitions.py`.
+
+**Observed result:** one remaining `I001` import-formatting finding in `tests/test_computer_use_workspace_operation_store.py`. Inspection found an extra blank line between the import block and the first module-level function. Removed that whitespace in commit `5f7cf057a25ea842a5a391f9abb325a2d04bfa5f`; no behavior or test logic changed.
+
+**Evidence boundary:** the 71-test PASS was run before this formatting-only commit. Ruff has not yet been rerun after the correction, and the unittest suite has not been rerun on the latest commit. Therefore post-fix validation remains pending; no post-fix Ruff PASS is claimed. Production Workspace Action execution remains gated.
+
 ## 2026-12-02 — CU-F expanded regression PASS; targeted Ruff cleanup committed (REVALIDATION PENDING)
 
 Developer-local six-module unittest run after the two contract corrections: **71 tests, OK**. This supersedes the earlier 69/71 failure evidence for the corrected tree. Runtime Extension state-store and Managed Runtime release-composition messages appeared as logs; unittest reported no failures or errors.
