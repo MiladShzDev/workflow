@@ -2,14 +2,21 @@ import tempfile
 import threading
 import unittest
 from datetime import datetime, timedelta, timezone
-from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 from agent.core.request_state import RequestStateManager
 from agent.storage.request_store import RequestStore
 
 
 class RequestStatePersistenceTests(unittest.TestCase):
+
+    def setUp(self):
+        self._temporary_directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self._temporary_directory.cleanup)
+
+    def _new_isolated_manager(self):
+        return RequestStateManager(RequestStore(self._temporary_directory.name))
+
 
     def test_request_state_survives_manager_restart(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -219,7 +226,7 @@ class RequestStatePersistenceTests(unittest.TestCase):
             )
 
     def test_unreadable_recovery_candidate_fields_do_not_abort_independent_requests(self):
-        manager = RequestStateManager()
+        manager = self._new_isolated_manager()
         broken_id = "unreadable-recovery-candidate"
         valid_id = "independent-after-unreadable-candidate"
         for request_id in (broken_id, valid_id):
@@ -248,7 +255,7 @@ class RequestStatePersistenceTests(unittest.TestCase):
         self.assertNotIn("private recovery snapshot detail", output)
 
     def test_uncertain_task_completion_recovery_preserves_request_and_continues(self):
-        manager = RequestStateManager()
+        manager = self._new_isolated_manager()
         manager.create(
             "completion-outcome-unknown",
             "provider-api",
@@ -286,7 +293,7 @@ class RequestStatePersistenceTests(unittest.TestCase):
         self.assertNotIn("private completion persistence detail", output)
 
     def test_live_recovery_snapshot_failure_does_not_abort_independent_requests(self):
-        manager = RequestStateManager()
+        manager = self._new_isolated_manager()
         broken_id = "live-recovery-snapshot-failure"
         valid_id = "independent-recovery-request"
         for request_id in (broken_id, valid_id):
@@ -317,7 +324,7 @@ class RequestStatePersistenceTests(unittest.TestCase):
         self.assertNotIn("private live Request payload", output)
 
     def test_live_completion_recovery_snapshot_failure_preserves_request_and_continues(self):
-        manager = RequestStateManager()
+        manager = self._new_isolated_manager()
         broken_id = "live-completion-snapshot-failure"
         valid_id = "independent-after-completion-snapshot-failure"
         manager.create(
@@ -936,7 +943,7 @@ class RequestStatePersistenceTests(unittest.TestCase):
             self.assertEqual(restored.get("local-chat-created")["status"], "created")
 
     def test_startup_recovery_isolates_unreadable_request_candidates(self):
-        manager = RequestStateManager()
+        manager = self._new_isolated_manager()
         common = {
             "computer_use_enabled": True,
             "conversation_id": "c" * 32,

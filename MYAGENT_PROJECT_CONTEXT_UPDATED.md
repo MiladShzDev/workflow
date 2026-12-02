@@ -1,3 +1,12 @@
+## 2026-12-02 — RequestState persistence test isolation (SOURCE; LOCAL REVALIDATION PENDING)
+
+Developer validation confirmed recovery tests 8/8 passing, but persistence tests were contaminated by files in the shared default `data/requests` store and three test methods lacked the `patch` import. Persistence tests now use a per-test temporary RequestStore fixture whenever they previously used the default store; `patch` is imported and the unused `Path` import removed. No post-change test or Ruff PASS is claimed.
+
+Implementation: `backend/tests/test_request_state_persistence.py`.
+Validation: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-02 — Computer Use Request deadline guard regression source (LOCAL VALIDATION PENDING)
 
 Two RequestStateManager regressions now cover the Session transition deadline guard: active deadlines permit a correctly bound transition, and expired deadlines are rejected. This protects the restored UTC comparison against future accidental comment/formatting changes. Developer-local test and Ruff validation remain pending.

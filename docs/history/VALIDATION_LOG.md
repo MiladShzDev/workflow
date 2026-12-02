@@ -2620,3 +2620,13 @@ Result: Source/regression committed; validation NOT RUN, no PASS claimed. CU-F r
 Added two focused tests in `backend/tests/test_request_state_persistence.py`: a future deadline is accepted for an identity-matched Session transition, while an elapsed deadline raises the expected RuntimeError. These tests cover the comparison restored in the preceding source correction.
 
 No local tests or Ruff were run after adding this regression source. Revalidation is required; no PASS is claimed.
+
+## 2026-12-02 — RequestState persistence test isolation (LOCAL REVALIDATION PENDING)
+
+**Developer evidence:** `tests.test_request_state_recovery` passed all 8 tests. `tests.test_request_state_persistence` ran 35 tests and reported 4 failures plus 4 errors. The errors included three `NameError: patch is not defined` failures and a fixed-ID collision in a test using the default `RequestStore("data/requests")`. Four recovery-count assertions were inflated by unrelated records already present in that shared default store. Ruff reported the missing `patch` import and an unused `Path` import.
+
+**Changes:** Added a per-test temporary RequestStore fixture for every persistence test that previously used the default shared store. The fixture is reused within each test, preserving intended same-test recovery behavior, and cleaned up automatically. Added `patch` to unittest.mock imports and removed unused `Path`.
+
+**Not run after this change:** local persistence/recovery tests, Ruff, broader backend tests, macOS Xcode build or signing.
+
+**Status:** Source correction committed; local revalidation pending. No PASS is claimed.
