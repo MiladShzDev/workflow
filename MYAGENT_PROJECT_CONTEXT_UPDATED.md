@@ -1,3 +1,11 @@
+## 2026-12-02 — macOS project parser and scheme discovery validation PASS
+
+Developer ran `plutil -lint` successfully and `xcodebuild -list` for both `macos/Runner.xcodeproj` and `macos/Runner.xcworkspace`; both commands resolved packages and discovered the `Runner` scheme. The project lists Runner, RunnerTests, Flutter Assemble and OfflineRuntimeService/Worker/Client targets. This is a parser/scheme-discovery PASS only. Debug build, signing, provisioning, effective entitlements and live XPC remain pending.
+
+Validation: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-02 — macOS Xcode project parser correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Runner project was not parseable because three macOS-SDK-qualified `CODE_SIGN_IDENTITY[sdk=macosx*]` keys used unquoted bracket syntax. All occurrences are now quoted as OpenStep property-list keys. The XPC build guide records the parser constraint and verification commands. The developer's pre-fix parser output located the first failure at line 680 and confirmed the local project file exactly matched the GitHub blob. Run local `plutil -lint` and `xcodebuild -list` after pulling; no post-fix PASS is claimed.

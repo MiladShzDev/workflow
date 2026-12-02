@@ -1,3 +1,10 @@
+## 2026-12-02 — macOS project parser and scheme discovery validated
+
+- Developer-local macOS checks now pass: `plutil -lint` reports the Runner project as OK, and `xcodebuild -list` successfully discovers the Runner scheme from both the project and workspace.
+- Xcode lists Runner, OfflineRuntimeService, OfflineRuntimeWorker and OfflineRuntimeClient targets. This confirms project parsing and scheme discovery only; build, signing, provisioning and live XPC validation remain pending.
+
+Validation: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-02 — Fix macOS Xcode project conditional signing keys
 
 - Quoted all three macOS-SDK-qualified `CODE_SIGN_IDENTITY[sdk=macosx*]` build-setting keys in `desktop/macos/Runner.xcodeproj/project.pbxproj`. The unquoted bracket suffix caused Apple's OpenStep property-list parser to stop at the first conditional setting (line 680), preventing Xcode from loading the project and discovering the Runner scheme.

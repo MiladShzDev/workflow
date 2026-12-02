@@ -1,3 +1,15 @@
+## 2026-12-02 — macOS Xcode project parser and scheme discovery (DEVELOPER-LOCAL PASS)
+
+**Developer commands (run from `desktop/` after pulling the project-file correction):**
+
+- `plutil -lint macos/Runner.xcodeproj/project.pbxproj` — PASS (`OK`).
+- `xcodebuild -list -project macos/Runner.xcodeproj` — PASS; Xcode resolved the package graph, listed the Runner project, and discovered the `Runner` scheme plus `OfflineRuntimeService`, `OfflineRuntimeWorker`, and `OfflineRuntimeClient` targets.
+- `xcodebuild -list -workspace macos/Runner.xcworkspace` — PASS; Xcode resolved the workspace package graph and discovered the `Runner` scheme and offline-runtime schemes.
+
+**Result:** The previously malformed OpenStep project file now parses, and both project and workspace scheme discovery succeed on the developer's Mac. This is not a build/signing result. The Debug build, provisioning profile creation, effective entitlement inspection, signed bundle verification and live XPC tests remain pending.
+
+**Next validation:** Run the documented Debug `xcodebuild` command with `-allowProvisioningUpdates` from `desktop/`; capture the complete result before claiming build or signing success.
+
 ## 2026-12-02 — macOS Xcode project conditional-key parser failure and source correction (LOCAL VALIDATION PENDING)
 
 **Developer evidence on the pre-fix main revision:** From `desktop/`, `pl < "$PROJECT"` reported `Expected ';' or '=' after key at line 680`, with the failing key `CODE_SIGN_IDENTITY[sdk=macosx*]`. `plutil -lint` and `xcodebuild -list -project macos/Runner.xcodeproj` consequently could not parse/list the project. The developer confirmed `git rev-parse HEAD:desktop/macos/Runner.xcodeproj/project.pbxproj` and `git hash-object` matched at `88f43dfd4ce2d2305694ab6a6d81a5d9ec82255c`; this was not a local uncommitted project-file divergence.

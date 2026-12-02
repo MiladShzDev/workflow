@@ -1,3 +1,11 @@
+## 2026-12-02 — macOS Xcode project parsing and scheme discovery PASS
+
+Developer-local macOS validation confirms `plutil -lint` passes for the Runner project and `xcodebuild -list` discovers the Runner scheme from both project and workspace. Xcode lists the Runner and three OfflineRuntime targets. This does not establish that the app builds or signs successfully; Debug build, provisioning, effective entitlements, signed bundle and live XPC remain pending.
+
+Validation: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-02 — macOS Xcode project parser correction (SOURCE; LOCAL VALIDATION PENDING)
 
 The Xcode project parser failure was traced to three unquoted macOS-SDK-qualified conditional signing keys in `project.pbxproj`. All three keys are now quoted as OpenStep property-list strings. The XPC build guide documents the syntax and the required `plutil`/scheme-discovery checks. Developer evidence identified the pre-fix parser location at line 680; post-fix local Xcode validation has not yet been run. No validation PASS is claimed.
