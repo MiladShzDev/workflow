@@ -1,3 +1,15 @@
+## 2026-12-02 — ADR-080 CU-F Request-scoped Workspace mutation checkpoints (NOT RUN)
+
+**Source:** ActionMutationContext carries the validated Request ID and minimum of Session deadline/execution-lease expiry. ActionExecutor wraps the five allowed filesystem Actions in ProcessManager.run_with_request_mutation_guard. ProcessManager exposes an in-scope deadline checkpoint. FileSystemManager calls it before mutation syscalls for directory-chain mkdir, temporary publication file creation/write, target link publication, delete unlink, rename and directory mkdir.
+
+**Regression source:** backend/tests/test_computer_use_workspace_tool_handlers.py covers cancelled Request admission, deadline expiry between parent-directory opening and temporary-file creation, and explicit gate requiring ProcessManager.
+
+**Implementation commits:** 701efb414f9def887f86bd391162ab4e58333dba, df05c93e09a70c38c7c188491cf7db127f0d799a, d394f424ee23ca506fda43b7f7e5e891988aa07e, 901b7a2010b23b28e7f591fe1fd915ffc934778b, a2be6d6b257bcf4b98e2973ecd4357fedbfa115f, 21d6a85f230e08476e40e80498dedac19667a586, 00c1d4a9212d71b94b25e5d432883e4502536806, 79d644c31c0b3abddb379721c8c8b68ee74f355b.
+
+**Commands:** No local unittest, Ruff, compileall, static checks or runtime Workspace mutation was executed. GitHub Actions is not local validation evidence.
+
+**Limitations:** an in-flight OS syscall cannot be forcibly interrupted. The handler's post-dispatch UNKNOWN fence remains conservative. Production execute_workspace_action remains closed. Validation NOT RUN; no PASS claimed.
+
 ## 2026-12-02 — ADR-132 Team-prefixed macOS App Group source validation (LOCAL MACOS VALIDATION PENDING)
 
 **Scope:** Personal Team compatibility for the native XPC staging container.
