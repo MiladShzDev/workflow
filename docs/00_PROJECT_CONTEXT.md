@@ -1,3 +1,11 @@
+## 2026-12-02 — Worker base entitlement injection disabled (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The OfflineRuntimeWorker Debug and Release configurations now set `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO`. The developer-reported signed Worker had `get-task-allow=true`, which the existing strict signing-metadata policy rejects; `xcodebuild -showBuildSettings` confirmed the target inherited `CODE_SIGN_INJECT_BASE_ENTITLEMENTS=YES`. This change prevents Xcode's injected base entitlements while retaining the Worker entitlement file's App Sandbox and inheritance requirements and the existing Team-bound signature checks. Source commit: `45e67c8f958cf707a45e2a50df9929c36c9bfde4`.
+
+Local rebuild, effective-entitlement inspection, strict signature verification and read-only capability handshake remain pending. The previously reported valid signatures and embedded XPC bundle predate this change. `execution_enabled=false`; Batch 3 remains PARTIAL/BLOCKED.
+
+---
+
 ## 2026-12-02 — XPC embed destination path made explicit (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Runner's `Embed XPC Services` copy phase now explicitly sets `dstPath = "$(CONTENTS_FOLDER_PATH)/XPCServices"` while retaining `dstSubfolderSpec = 16`, `CodeSignOnCopy`, the existing XPC target dependency, and the `wrapper.xpc-service` product reference. Source commit: `0926ee8fe559566278edcd6a6cd3f0a97d18daa0`.
