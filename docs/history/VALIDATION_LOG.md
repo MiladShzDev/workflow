@@ -2580,3 +2580,5 @@ Result: Source/regression committed; validation NOT RUN, no PASS claimed. CU-F r
 
 **Validation:** NOT RUN. These are source and regression-source commits only; no test or static-validation PASS is claimed.
 
+**Final source follow-ups:** test target policy/result freshness: handler commit a4a953405bbb6f43bc4e2e06039533e6fd4b6239; regression commit 95c4d6fd0040448e23bb96b841b25b05d2f991b3. Desktop approval UI gap recorded in c3bcf5c33db93bdca69e46aa133adbd745dc2a67.
+
