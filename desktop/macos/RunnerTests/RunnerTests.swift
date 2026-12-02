@@ -571,6 +571,25 @@ class RunnerTests: XCTestCase {
     XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(
       try JSONSerialization.data(withJSONObject: missingInventory)
     ))
+
+    var oversizedWheel = base
+    oversizedWheel["wheels"] = [[
+      "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
+      "size_bytes": OfflineRuntimeWorkerProtocol.maximumWheelSizeBytes + 1,
+      "sha256": String(repeating: "e", count: 64),
+    ]]
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(
+      try JSONSerialization.data(withJSONObject: oversizedWheel)
+    ))
+
+    var unsortedInventory = base
+    unsortedInventory["wheels"] = [
+      ["filename": "z.whl", "size_bytes": 1, "sha256": String(repeating: "d", count: 64)],
+      ["filename": "a.whl", "size_bytes": 1, "sha256": String(repeating: "e", count: 64)],
+    ]
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(
+      try JSONSerialization.data(withJSONObject: unsortedInventory)
+    ))
   }
 
   func testOfflineRuntimeWorkerRequestRejectsOversizedPayload() {
