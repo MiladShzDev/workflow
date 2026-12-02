@@ -5801,5 +5801,5 @@ Added a macOS packaging-script source slice to stage the exact PBS 20261124 CPyt
 - Added an exact-digest claim transition for approved Workspace Operations, bound to Request, Session, Conversation, Workspace and policy fingerprint.
 - Added terminal result persistence restricted to stable result codes; repeated claims and stale bindings fail closed.
 - Added interrupted-claim recovery to `outcome_unknown`; unknown outcomes are never replayed.
-- Added regression source for one-time claim, stale policy, interrupted recovery and exact-digest result recording.
+- Added regression source for one-time claim, stale policy, interrupted recovery, exact-digest result recording, legacy approval-record compatibility and terminal-state consistency.
 - No Action or ProcessManager execution is connected. Cross-process exclusion and startup recovery wiring remain pending. Tests/static validation NOT RUN by explicit instruction.
