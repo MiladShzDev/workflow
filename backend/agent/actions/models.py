@@ -2,7 +2,6 @@ from dataclasses import dataclass, field
 from typing import Any, Callable
 
 
-
 @dataclass(frozen=True)
 class ActionMutationContext:
     """Trusted Request-scoped admission context for a bounded Workspace mutation."""
