@@ -1,3 +1,21 @@
+## 2026-12-02 — ADR-080 CU-E canonical terminal feedback handoff proof (NOT RUN)
+
+**Scope:** `backend/agent/computer_use/operation_terminal_verification.py` and `backend/tests/test_computer_use_operation_terminal_verification.py`.
+
+**Implementation:** All terminal Operation release call sites that have an authoritative terminal Operation snapshot now pass it into the Request-scope handoff guard. For a live `awaiting_computer_use` Request, the guard requires exact Operation identity/status, complete Session OperationVerified/Reconciled ledger proof for the same ID and outcome, and a persisted feedback projection that validates against the bound Session and exactly matches the canonical digest-bound projection rebuilt from the authoritative Operation. Missing Operation proof, empty/forged feedback, outcome drift and malformed ledger data fail closed without releasing Request Operation scope.
+
+**Regression source added:** A positive canonical-feedback handoff case and negative empty-feedback / mismatched-outcome cases. Existing custom event-ledger rejection coverage remains.
+
+**Commands:** None. No pytest/unittest, Ruff, formatter, compileall, type/static checks, runtime execution, Worker/Provider calls, read-only verifier calls, Computer Use operations or E2E validation were run, per explicit user instruction.
+
+**Result:** NOT RUN. No PASS is claimed.
+
+**Commits:** Source `5f82dfa698838c6fbb158391e71d72441b2adc19`, `4bf3239df5c4494594a1f5c75af3cfd7ef8a0923`; regression `c71603c3b00a75d499342c21d7a6cb6d96274814`.
+
+**Status:** CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E terminal Operation evidence proof fence (NOT RUN)
 
 **Scope:** `backend/agent/computer_use/session_lifecycle.py` terminal Operation reconciliation and `backend/tests/test_computer_use_task_session_lifecycle.py`.
