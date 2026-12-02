@@ -1,3 +1,15 @@
+## 2026-12-02 — Conversation-owned execution metadata routing (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+Requests carrying a `conversation_id` now use a request-local transient execution context and do not read/write ProjectContext. The normal Provider execution and validated Action lifecycle remains unchanged. Requests without a Conversation ID retain ProjectContext persistence.
+
+Implementation: `backend/agent/execution/request_worker.py`, `backend/agent/execution/execution_engine.py`.
+Regression: `backend/tests/test_request_worker_context_scope.py`, `backend/tests/test_execution_engine_context.py`.
+Source commits: `bd9520edc55f92ba93860575042517cbad82092a`, `29bf0f3a1042ceedb8c79444fd8daaac52fdc768`.
+Test commits: `902419ae0655c399e0a8ad8a7c65fa4c95e3d104`, `63b5298be428c1d2bc1bc187d5fb08384c0868f5`, `1466da49a0d7286d931acb9e934717497111d9e4`.
+Local validation pending; no PASS claimed.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-E code implementation complete
 
 The single, fixed CU-E implementation scope is complete on main. All eight normative CU-E feedback-routing/continuation items and the applicable fixed-scope lifecycle/recovery amendments have committed source implementations. The completion review found no remaining code item within the locked CU-E scope.
