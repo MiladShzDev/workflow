@@ -1,3 +1,17 @@
+## 2026-12-02 — CPython install-only runtime candidate: developer-local validation evidence (USER-SUPPLIED; PACKAGING PENDING)
+
+**Artifact:** Python Build Standalone immutable release `20261124`, GIL-enabled CPython 3.14.10 ARM64 `cpython-3.14.10+20261124-aarch64-apple-darwin-install_only.tar.gz`, asset ID `788331023`, size `27,090,882` bytes. Local SHA-256 reported by the developer: `4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420`, matching the publisher digest.
+
+**Developer-reported commands/evidence:** archive listing/link audit; `file`, `lipo -archs`, `otool -L`, `otool -l`, `codesign`; CPython smoke test with `-I -S`; standard/native module imports; venv/pip bootstrap; copy runtime to a different directory and repeat interpreter/venv/pip tests.
+
+**Results reported:** 1,736 archive entries, 69,952,055 expanded bytes, 9 symlinks, no hardlinks; symlink scan reported no escape or missing target. Mach-O files reported arm64 and minimum macOS 11.0. Core imports, `venv`, pip 26.3 and relocation passed. The executable's upstream signature was ad-hoc, so final app signing remains required. Shell prompt emitted an unrelated `RPROMPT` unset-parameter message after the successful test output.
+
+**Interpretation:** basic relocatable CPython runtime candidate validation PASS based on developer-provided local output. This is not assistant-executed validation and does not prove complete archive safety, full dependency closure, license/SBOM completeness, XPC/App Sandbox behavior, final signing, or package installation. No repository tests, Xcode build, packaging, XPC launch, Registry activation or MPS inference were performed/claimed.
+
+**Decision:** supersede the full archive as acquisition candidate with the exact install-only asset above. Keep compliance audit, packaging and XPC implementation gates open. Diffusers installation remains BLOCKED.
+
+---
+
 ## 2026-12-02 — Conversation-owned execution metadata routing initial validation (PARTIAL; developer-local)
 
 **Scope:** RequestWorker propagation of Conversation ownership to ExecutionEngine, transient execution context isolation, and preservation of ProjectContext behavior for requests without a Conversation ID.
