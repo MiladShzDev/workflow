@@ -20,6 +20,9 @@ class WorkspacePublicationConflictError(FileExistsError):
 
 
 class FileSystemManager:
+    MAX_PUBLISH_BYTES = 1_048_576
+    WRITE_CHUNK_BYTES = 65_536
+
     def __init__(self, workspace_manager: WorkspaceManager):
         self._workspace_manager = workspace_manager
 
@@ -284,6 +287,11 @@ class FileSystemManager:
         """
         if not isinstance(content, str):
             raise TypeError("File content must be a string")
+        if len(content) > self.MAX_PUBLISH_BYTES:
+            raise ValueError("File content exceeds the 1 MiB publication limit")
+        payload = content.encode("utf-8")
+        if len(payload) > self.MAX_PUBLISH_BYTES:
+            raise ValueError("File content exceeds the 1 MiB publication limit")
         if expected_prior_sha256 is not None and (
             not isinstance(expected_prior_sha256, str)
             or len(expected_prior_sha256) != 64
@@ -338,13 +346,18 @@ class FileSystemManager:
                 stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH,
                 dir_fd=parent_fd,
             )
-            with os.fdopen(descriptor, "wb") as handle:
-                descriptor = -1
-                payload = content.encode("utf-8")
+            offset = 0
+            while offset < len(payload):
                 ProcessManager.assert_current_mutation_allowed()
-                handle.write(payload)
-                handle.flush()
-                os.fsync(handle.fileno())
+                chunk = payload[offset:offset + self.WRITE_CHUNK_BYTES]
+                written = os.write(descriptor, chunk)
+                if written <= 0:
+                    raise OSError(errno.EIO, "Workspace file write made no progress")
+                offset += written
+            ProcessManager.assert_current_mutation_allowed()
+            os.fsync(descriptor)
+            os.close(descriptor)
+            descriptor = -1
 
             # Atomic no-replace publication: link fails if any writer created
             # the target after our initial observation.
@@ -363,6 +376,7 @@ class FileSystemManager:
                     "Workspace publication conflict: target appeared during publication",
                 ) from exc
 
+            ProcessManager.assert_current_mutation_allowed()
             os.fsync(parent_fd)
             return {
                 "path": str(path.relative_to(workspace)),
@@ -423,56 +437,64 @@ class FileSystemManager:
             os.close(parent_fd)
 
     @staticmethod
-    def _rename_no_replace(source_name: str, destination_name: str, source_parent_fd: int, destination_parent_fd: int, destination: str) -> None:
-        """Rename without replacing an existing entry when the OS supports it atomically."""
-        if sys.platform == "linux" and hasattr(os, "O_DIRECTORY"):
-            try:
-                renameat2 = ctypes.CDLL(None, use_errno=True).renameat2
-            except (AttributeError, OSError):
-                renameat2 = None
-
-            if renameat2 is not None:
-                renameat2.argtypes = [
-                    ctypes.c_int,
-                    ctypes.c_char_p,
-                    ctypes.c_int,
-                    ctypes.c_char_p,
-                    ctypes.c_uint,
-                ]
-                renameat2.restype = ctypes.c_int
-                ProcessManager.assert_current_mutation_allowed()
-                result = renameat2(
-                    source_parent_fd,
-                    os.fsencode(source_name),
-                    destination_parent_fd,
-                    os.fsencode(destination_name),
-                    1,  # Linux RENAME_NOREPLACE
-                )
-                if result == 0:
-                    return
-
-                error = ctypes.get_errno()
-                unsupported = {
-                    errno.ENOSYS,
-                    errno.EINVAL,
-                    getattr(errno, "EOPNOTSUPP", errno.ENOSYS),
-                    getattr(errno, "ENOTSUP", errno.ENOSYS),
-                }
-                if error == errno.EEXIST:
-                    raise FileExistsError(error, os.strerror(error), destination)
-                if error not in unsupported:
-                    raise OSError(error, os.strerror(error), destination)
-
-        # Portable fallback: preserves non-overwrite behavior for an already
-        # present target, but cannot close a concurrent check/rename race.
-        try:
-            os.stat(destination_name, dir_fd=destination_parent_fd, follow_symlinks=False)
-        except FileNotFoundError:
-            pass
+    def _rename_no_replace(
+        source_name: str,
+        destination_name: str,
+        source_parent_fd: int,
+        destination_parent_fd: int,
+        destination: str,
+    ) -> None:
+        """Atomically rename without replacement on explicitly supported OSes."""
+        if sys.platform == "linux":
+            symbol_name = "renameat2"
+            flags = 1  # Linux RENAME_NOREPLACE
+        elif sys.platform == "darwin":
+            symbol_name = "renameatx_np"
+            flags = 4  # macOS RENAME_EXCL
         else:
-            raise FileExistsError(f"Destination already exists: {destination}")
+            raise OSError(
+                errno.ENOTSUP,
+                "Atomic no-replace rename is unsupported on this platform",
+                destination,
+            )
+
+        try:
+            native_rename = getattr(ctypes.CDLL(None, use_errno=True), symbol_name)
+        except (AttributeError, OSError) as exc:
+            raise OSError(
+                errno.ENOTSUP,
+                "Atomic no-replace rename is unavailable on this platform",
+                destination,
+            ) from exc
+
+        native_rename.argtypes = [
+            ctypes.c_int,
+            ctypes.c_char_p,
+            ctypes.c_int,
+            ctypes.c_char_p,
+            ctypes.c_uint,
+        ]
+        native_rename.restype = ctypes.c_int
         ProcessManager.assert_current_mutation_allowed()
-        os.rename(source_name, destination_name, src_dir_fd=source_parent_fd, dst_dir_fd=destination_parent_fd)
+        ctypes.set_errno(0)
+        result = native_rename(
+            source_parent_fd,
+            os.fsencode(source_name),
+            destination_parent_fd,
+            os.fsencode(destination_name),
+            flags,
+        )
+        if result == 0:
+            return
+
+        error = ctypes.get_errno()
+        if error == errno.EEXIST:
+            raise FileExistsError(error, os.strerror(error), destination)
+        raise OSError(
+            error or errno.EIO,
+            os.strerror(error or errno.EIO),
+            destination,
+        )
 
     def move_file(self, source: str, destination: str) -> None:
         source_path = self._resolve_safe_path(source)
