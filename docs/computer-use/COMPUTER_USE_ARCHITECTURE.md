@@ -662,3 +662,9 @@ The Backend Tool Registry and trusted Local Agent now expose execute_workspace_a
 
 This does not complete CU-F. run_workspace_tests and the Desktop Workspace approval UI remain pending. No tests or static validation were run; no PASS is claimed.
 
+## 2026-12-02 — ADR-080 CU-F Workspace test ProcessManager source slice (IN PROGRESS; VALIDATION NOT RUN)
+
+The five normative Workspace Tools are now represented in the Backend Registry and trusted Local Agent composition. run_workspace_tests creates a separate immutable test Operation on its first call and executes only after explicit approval plus an exact ID/digest resubmission. It permits one canonical Python test file, hashes that target, and uses a fixed Backend-owned Python/pytest command through ProcessManager with Request cancellation and the approved Worker Lease deadline. Provider-supplied executable/command fields are rejected. Ambiguous execution is UNKNOWN and never replayed.
+
+This is not CU-F completion. Desktop Workspace approval presentation/integration remains outstanding. Tests and static validation NOT RUN; no PASS is claimed.
+
