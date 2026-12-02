@@ -1,3 +1,15 @@
+## 2026-12-02 — Batch 3 App Group wheel transfer/verification source (LINUX HARNESS PASS; MACOS VALIDATION PENDING)
+
+The signed XPC service now exposes getCapabilities, prepareStage, writeWheelChunk, verifyStage and discardStage. The exact seven-field Worker request binds a 64-hex bundle fingerprint and up to 128 sorted wheel descriptors (filename, size_bytes, sha256), each capped at 2 GiB. Wheel transfer uses sequential 256 KiB chunks, exclusive no-follow file creation, exact 0600 file modes, per-wheel SHA-256 verification and exact stage inventory checks. The App Group root, stage ownership marker, active-stage limit and bounded symlink-safe cleanup are validated. The Runner XPC client provides bounded operations with per-operation timeouts.
+
+The Worker still accepts only its read-only protocol probe. No Python, pip or package-controlled code is executed; execution_enabled=false and Registry activation remain blocked. The Backend installer is not yet connected to the XPC transfer client.
+
+Linux validation: 14 StageStore XCTest cases plus 3 protocol descriptor cases passed (17 total); RunnerTests contains 55 uniquely named test methods. Source-equivalent Runner client type-check with NSXPC stubs and Swift parser checks passed. Actual macOS Xcode/XCTest, CryptoKit, Security.framework, NSXPC, App Group provisioning, signing, effective sandbox, network denial and filesystem confinement remain unvalidated.
+
+**Remaining Batch 3 work:** register/provision the App Group for the signing Team; implement fixed CPython/pip command dispatch and the bounded Worker execution lifecycle; transfer validated Runtime output back to managed Runtime staging with atomic publication; add cancellation/resource management; implement the Backend adapter/helper; and complete macOS signing, network-denial, filesystem-confinement and wheelhouse integration tests. Do not open the installation or Registry activation gate.
+
+---
+
 ## 2026-12-02 — Batch 3 Worker probe path/output hardening (SOURCE; MACOS VALIDATION PENDING)
 
 Hardened the static verifier to reject symlinked Contents or Executables directories and hardened the child probe to read no more than 513 bytes of stdout, rejecting empty or over-limit output. Added capability regression coverage for a verified worker that remains execution-disabled. Source inspection confirms 41 uniquely named RunnerTests methods.
