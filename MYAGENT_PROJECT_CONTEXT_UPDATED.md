@@ -1,3 +1,14 @@
+## 2026-12-02 — ADR-080 CU-E isolated Session startup recovery (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+SessionStore startup recovery now isolates ordinary per-Session load, validation and transition failures, increments `rejected`, logs only Session ID and exception type, and continues independent candidates. BaseExceptions propagate; no unknown Operation is replayed or force-terminalized.
+
+Implementation: `backend/agent/computer_use/session_store.py`.
+Regression: `backend/tests/test_computer_use_session_store.py`.
+Source: `2596c6d0f18427cf462d42f1bf0135d664791ffb`; regression: `bc93a025d06fd19d4837a2a03ac6e66cd6663e7b`; import-order follow-up: `fc500514e3b4d8cf4ed264eae28dfe88a35badb9`.
+Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL; no PASS is claimed.
+
+---
+
 ## 2026-12-02 — CPC-001 ChatGPT outbound prompt mismatch code-unit diagnostics (SOURCE + REGRESSION; VALIDATION PENDING)
 
 The ChatGPT WebView bridge now records a bounded numeric UTF-16 code-unit window (maximum 12 values) for the expected and captured prompt beginning at the first differing index. Prompt text and request-body content are not logged. The outbound acceptance gate still requires exact full-string equality; no relaxation or provider success is claimed.
