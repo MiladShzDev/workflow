@@ -3,7 +3,7 @@
 Implemented the first native isolation slice:
 - Added the `OfflineRuntimeService` Xcode XPC-service target and embedded it under Runner's XPC Services bundle phase.
 - Added a dedicated service entitlement file containing only App Sandbox; no network or user-selected-file capability is granted.
-- Added a Runner-side XPC capability client and bounded v1 response decoder.
+- Added a Runner-side XPC capability client with a five-second timeout and typed, bounded v1 response decoder.
 - Bound both peers with reciprocal Apple-rooted code-signing requirements and the exact Runner/service bundle identifiers plus build Team ID. Missing or malformed Team ID fails closed; ad-hoc builds cannot use the service.
 - The service currently exposes only `getCapabilities` and always reports `worker_ready=false`, `execution_enabled=false`. No package execution is exposed.
 
