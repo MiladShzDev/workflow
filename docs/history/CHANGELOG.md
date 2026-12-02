@@ -5553,3 +5553,10 @@ Validation NOT RUN by explicit user instruction. No tests, lint, formatting, com
 The offline sandbox profile now recognizes CPython's configured base-interpreter path from `sysconfig.BINDIR` when (and only when) that exact executable resolves to the already verified `sys._base_executable`. The exact alias receives literal read, metadata and executable-mapping grants required by venv bootstrap; its ancestor directories receive metadata-only traversal grants. No Homebrew subtree read grant is added. A regression assertion covers the configured alias when present.
 
 Source commit: `4e27bac85f32f71daa94dd298e9a11a7ed090d0f`. Test commit: `e2ecdb1342860006b6037a95c5a4c743925e62cd`. Local validation after this change is pending; the prior developer run remains 1 failed / 11 passed with EPERM on the configured Homebrew alias. No installation or isolation PASS is claimed.
+
+## 2026-12-02 — Diffusers Seatbelt exact Homebrew symlink vnode metadata
+
+- Developer-local validation on the pulled revision reported 1 failed / 11 passed for the macOS sandbox integration; Ruff passed and compileall/diff-check emitted no diagnostics.
+- The failure path is the configured Homebrew BINDIR Python executable. Its component chain contains exact symlink vnodes, while the existing ancestor metadata rule is restricted to directory vnode type.
+- The sandbox profile now grants file-read-metadata only to symlink components discovered with `lstat` along the already verified exact Python executable paths. It does not grant a Homebrew subtree or file contents.
+- Added regression coverage for exact symlink-component discovery and profile inclusion. Local validation of this follow-up is pending; Diffusers Batch 3 remains BLOCKED.
