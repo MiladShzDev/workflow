@@ -1036,3 +1036,13 @@ Implementation: backend/agent/computer_use/workspace_tool_handlers.py, backend/a
 Regression source: backend/tests/test_computer_use_provider_tool_definitions.py.
 Validation NOT RUN by explicit instruction. run_workspace_tests and Desktop approval UI integration remain outstanding; CU-F remains IMPLEMENTATION IN PROGRESS.
 
+## 2026-12-02 — CU-F fixed-profile Workspace test execution source slice (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Registered run_workspace_tests as a two-phase Tool: proposal-only first call creates a separate immutable workspace_tests Operation bound to one canonical Python test-file target, its SHA-256, timeout/deadline and full Request/Session/Conversation/Provider/Model/Workspace/policy scope. Execution requires a separate explicit approval and exact Operation ID/digest. The Backend chooses the trusted interpreter and fixed pytest argv; no Provider executable, shell or arbitrary command is accepted. Dispatch uses the existing ProcessManager with Request cancellation, hard Worker Lease deadline and bounded output. Target digest is rechecked immediately before process admission. Timeout/cancellation/ambiguous dispatch becomes non-retryable UNKNOWN; known non-zero exit becomes failed. Startup recovery never replays.
+
+The Worker Lease now ends no later than the approved Operation's persisted expiry, preventing late approval from creating a fresh full execution window. Task cancellation latches ProcessManager cancellation even when a child has not yet registered, closing cancel-before-spawn for this path.
+
+Implementation: backend/agent/computer_use/workspace_operation_store.py, backend/agent/computer_use/workspace_tool_handlers.py, backend/agent/computer_use/provider_tool_definitions.py, backend/agent/computer_use/trusted_tool_consumer.py, backend/core/agent_container.py, backend/api/task.py.
+Regression source: backend/tests/test_computer_use_workspace_operation_store.py, backend/tests/test_computer_use_workspace_tool_handlers.py, backend/tests/test_computer_use_provider_tool_definitions.py.
+Validation NOT RUN by explicit instruction. The Desktop Workspace approval surface remains incomplete; CU-F remains IMPLEMENTATION IN PROGRESS.
+
