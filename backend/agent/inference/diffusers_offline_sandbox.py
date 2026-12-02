@@ -279,6 +279,13 @@ class DiffusersOfflineSandboxRunner:
             raise DiffusersOfflineIsolationError("diffusers_offline_isolation_command_invalid")
         stage = _validated_stage_root(stage_root)
         _validate_command_executable(command, stage)
+        command_to_execute = list(command)
+        host_executable = Path(os.path.abspath(sys.executable))
+        if Path(os.path.abspath(command[0])) == host_executable:
+            # Execute the resolved target directly. Seatbelt's execvp path
+            # traversal through a venv launcher symlink can be denied even
+            # when the launcher and target are individually allowlisted.
+            command_to_execute[0] = str(host_executable.resolve(strict=True))
         cls.preflight(stage)
         stderr_pipe = subprocess.PIPE if capture_stderr else subprocess.DEVNULL
         try:
@@ -287,7 +294,7 @@ class DiffusersOfflineSandboxRunner:
                     str(_SANDBOX_EXEC),
                     "-p",
                     _profile(stage, include_host_python=True),
-                    *command,
+                    *command_to_execute,
                 ],
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
