@@ -2,7 +2,8 @@
 
 Provider output is never an executable handler. A call must have a durable
 admission receipt, resolve in the immutable Backend registry, and map to an
-explicitly injected trusted handler. Unknown outcomes are non-retryable.
+explicitly injected trusted handler. Side-effecting handlers must durably fence
+ambiguous outcomes and return them as non-retryable reconciliation results.
 """
 from __future__ import annotations
 
@@ -33,6 +34,9 @@ class TrustedToolHandlerResult:
     result: Mapping[str, Any]
     evidence_refs: tuple[str, ...] = ()
     operation_id: str | None = None
+    status: str = "succeeded"
+    retryable: bool = False
+    requires_reconciliation: bool = False
 
 
 ToolHandler = Callable[[ProviderToolCall, Mapping[str, Any]], TrustedToolHandlerResult]
@@ -126,12 +130,12 @@ class TrustedProviderToolConsumer:
                 "iteration_id": call.iteration_id,
                 "provider_interaction_id": call.provider_interaction_id,
                 "tool_call_id": call.tool_call_id,
-                "status": "succeeded",
+                "status": outcome.status,
                 "result": dict(outcome.result),
                 "evidence_refs": list(outcome.evidence_refs),
                 "operation_id": outcome.operation_id,
-                "retryable": False,
-                "requires_reconciliation": False,
+                "retryable": outcome.retryable,
+                "requires_reconciliation": outcome.requires_reconciliation,
             }
             # Validate the complete result before the durable ToolCallCompleted event.
             result = ProviderToolResult.from_untrusted(result_payload)
@@ -148,9 +152,10 @@ class TrustedProviderToolConsumer:
             self._reject_if_still_active(call)
             return self._result(call, "rejected", {"error_code": "tool_call_rejected"})
         except Exception:
-            # Trusted handlers are observation/proposal-only and cannot dispatch
-            # Actions. Reject the call and clear its exact slot; no Action outcome
-            # is represented as unknown or as independently verified success.
+            # A handler that may have started a side effect must catch its own
+            # failure, durably fence UNKNOWN under its Worker Lease, and return an
+            # explicit reconciliation result. This fallback is for pre-dispatch
+            # rejection only; it never claims that a side effect succeeded.
             self._reject_if_still_active(call)
             return self._result(call, "rejected", {"error_code": "tool_handler_failed"})
 
