@@ -320,8 +320,12 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
             policy_fingerprint="a" * 64,
         )
         self.assertEqual(len(claimed["execution_lease_id"]), 64)
+        public_record = self.store.get(record["operation_id"])
+        self.assertNotIn("execution_lease_id", public_record)
+        listed = self.store.list_for_conversation("c" * 32)
+        self.assertNotIn("execution_lease_id", listed[0])
         self.assertEqual(self.store.recover_interrupted_executions(), 0)
-        self.assertEqual(self.store.get(record["operation_id"])["status"], "executing")
+        self.assertEqual(public_record["status"], "executing")
 
     def test_expired_lease_is_recovered_and_stale_worker_cannot_finish(self):
         record = self.store.create(
