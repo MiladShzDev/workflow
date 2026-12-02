@@ -435,7 +435,7 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
 
     def test_test_operation_rejects_non_test_paths_and_unbounded_deadlines(self):
         for target in ("../test_escape.py", "/tmp/test_escape.py", "tests/conftest.py",
-                       "tests/not_a_test.py", "tests\\test_escape.py"):
+                       "tests/not_a_test.py", "--option/test_escape.py", "tests\\test_escape.py"):
             with self.subTest(target=target), self.assertRaises(WorkspaceOperationError):
                 self._build_test_operation(target=target)
         with self.assertRaises(WorkspaceOperationError):
