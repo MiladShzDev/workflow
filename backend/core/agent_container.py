@@ -736,12 +736,6 @@ class AgentContainer:
                 request_state_manager=self.request_manager,
                 session_store=self.computer_use_session_store,
                 workspace_operation_store=workspace_operation_store,
-                action_executor=self.action_executor,
-                action_validator=ActionValidator(
-                    self.action_registry,
-                    self.workspace_manager,
-                    self.command_executor,
-                ),
                 process_manager=self.process_manager,
             ).handlers,
             operation_coordinator=operation_coordinator,
