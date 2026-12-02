@@ -1,3 +1,14 @@
+## 2026-12-02 — Batch 3 bounded Worker protocol v1 source
+
+The shared macOS Worker protocol now defines typed, bounded v1 request/response structures, a closed command enum, exact request-key validation, opaque request/stage identifiers, timeout bounds, and sorted/unique basename-only wheel inventory validation. RunnerTests regression source covers valid and rejected protocol shapes. Linux Swift syntax/type-check and a direct protocol harness passed; XCTest and macOS/Xcode integration were not run. The Worker executable remains probe-only, the XPC service does not dispatch install requests, and `worker_ready=false` / `execution_enabled=false` remain mandatory. Diffusers installation remains BLOCKED.
+
+Implementation: `desktop/macos/OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift`.
+Regression: `desktop/macos/RunnerTests/RunnerTests.swift`.
+Validation: `docs/history/VALIDATION_LOG.md`.
+Roadmap: `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-F closed Workspace proposal parameter contract (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
 The nested `actions[].parameters` schema is bounded and closed. The trusted Store enforces exact per-Action required/allowed fields for create, write, delete, move and directory creation, including bounded string content and lowercase SHA-256 validation. Regression source covers supported shapes and malformed/missing/extra parameters. Workspace mutation execution remains disabled. Local validation is pending developer-run tests; no PASS is claimed.
