@@ -1017,6 +1017,13 @@ Source commit: `588aea42ea11261abaf0dedf62c5fd450d54439c`; regression commit: `a
 
 This is a source correction only; tests were NOT RUN. It does not provide a worker lease or safe startup recovery. ActionExecutor/ProcessManager dispatch and completion of the Desktop approval surface remain separate CU-F requirements. Validation NOT RUN.
 
-Workspace Operation ledger transactions now serialize across processes using a persistent OS lock file (POSIX flock / Windows byte-range lock), in addition to the thread lock. Regression source covers two processes racing for one approved claim.
+## 2026-12-02 — CU-F Worker Lease ownership and startup recovery (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Added a non-renewable, opaque per-claim Worker Lease to Workspace Operation execution records. Its expiry is bounded by the approved envelope deadline and a 300-second ceiling. The claim token is returned only to the trusted execution caller; public get/list projections omit it. Terminal result and explicit UNKNOWN transitions require the matching unexpired lease. Startup recovery now runs against the Workspace Operation store and converts only expired leases (plus legacy lease-less executing records) to `outcome_unknown`, without replay. Added regression source for active-lease preservation, expired-lease recovery, stale-owner rejection, token projection privacy and lifespan ordering.
+
+Implementation: `backend/agent/computer_use/workspace_operation_store.py`, `backend/main.py`.
+Regression source: `backend/tests/test_computer_use_workspace_operation_store.py`, `backend/tests/test_main_lifespan_recovery.py`, `backend/tests/test_main_lifespan.py`.
+
+Execution remains disabled: ActionExecutor/ProcessManager dispatch and Desktop approval surface integration are not complete. The future execution caller MUST enforce the same envelope deadline; this fixed lease is not a substitute for process cancellation. Tests, lint, compile and runtime validation were NOT RUN by explicit instruction. No PASS is claimed.Workspace Operation ledger transactions now serialize across processes using a persistent OS lock file (POSIX flock / Windows byte-range lock), in addition to the thread lock. Regression source covers two processes racing for one approved claim.
 
 Execution remains disabled. This lock does not represent a worker lease, and unconditional startup recovery is unsafe while another process may be actively executing; lease/ownership-aware recovery remains pending. ActionExecutor/ProcessManager dispatch and the Desktop approval surface remain outstanding. Validation NOT RUN.
