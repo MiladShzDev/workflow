@@ -64,6 +64,7 @@ class ProcessManager:
     TERMINAL_RESULTS_TTL_SECONDS = 120.0
     CANCELLATION_TOMBSTONE_TTL_SECONDS = 900.0
     _request_id = contextvars.ContextVar("myagent_process_request_id", default=None)
+    _mutation_context = contextvars.ContextVar("myagent_request_mutation_context", default=None)
     _capture_terminal_evidence = contextvars.ContextVar(
         "myagent_capture_terminal_evidence", default=False
     )
@@ -130,7 +131,23 @@ class ProcessManager:
                 raise RuntimeError("Request mutation cancelled before side effect")
             if time.time() >= deadline_epoch:
                 raise TimeoutError("Request mutation deadline elapsed before side effect")
-            return mutation()
+            token = self._mutation_context.set((request_id, float(deadline_epoch)))
+            try:
+                return mutation()
+            finally:
+                self._mutation_context.reset(token)
+
+    @classmethod
+    def assert_current_mutation_allowed(cls) -> None:
+        """Re-check the active guarded mutation deadline before each filesystem side effect."""
+        context = cls._mutation_context.get()
+        if context is None:
+            return
+        request_id, deadline_epoch = context
+        if type(request_id) is not str or not request_id:
+            raise RuntimeError("Request mutation context is invalid")
+        if time.time() >= deadline_epoch:
+            raise TimeoutError("Request mutation deadline elapsed before filesystem side effect")
 
     def run_with_terminal_evidence(
         self,
