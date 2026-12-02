@@ -1,3 +1,13 @@
+## 2026-12-02 — Batch 3 bounded worker protocol v1 source (LINUX STATIC/HARNESS CHECKS PASS; XPC DISPATCH PENDING)
+
+Implemented the shared typed Worker request/response schema in `OfflineRuntimeWorkerProtocol.swift`. The request decoder enforces a 64 KiB bound, exact six-key schema, closed command enum, 32-character lowercase hexadecimal request/stage IDs, a 1–1800 second timeout, and at most 256 sorted unique wheel basenames. Wheel paths, arbitrary executables, shell commands, unknown fields and unknown commands are rejected. The response encoder enforces the fixed worker identity, bounded elapsed time, and stable path-free error-code syntax.
+
+Added RunnerTests regression source for valid install requests and malformed/unsafe request and response cases. Linux Swift syntax/type-check and a compiled protocol harness passed. XCTest and macOS/Xcode validation were not run.
+
+**Boundary:** The executable remains identity-probe-only; the service has not yet connected request dispatch, worker signature/effective-entitlement verification, stage ownership/transfer, cancellation or Backend integration. No execution readiness is advertised and the install/Registry gate remains closed.
+
+---
+
 ## 2026-12-02 — Batch 3 inherited worker executable scaffold (SOURCE + REGRESSION SOURCE; STATIC CHECKS PASS; XCODE/XCTEST PENDING)
 
 Added a dedicated `OfflineRuntimeWorker` command-line target to the macOS Xcode project and made it a build dependency of `OfflineRuntimeService`. The XPC service embeds the worker executable in its Executables directory with code-sign-on-copy. The worker has a separate entitlement file containing App Sandbox and `com.apple.security.inherit` only; no network or user-selected-file capability is declared.
