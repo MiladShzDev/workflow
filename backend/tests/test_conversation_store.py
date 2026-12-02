@@ -116,12 +116,17 @@ class ConversationStoreTests(unittest.TestCase):
                     result["appended_message"]["message_id"],
                 )
 
-    def test_delete_removes_conversation(self):
+    def test_delete_removes_conversation_and_its_future_context(self):
         with tempfile.TemporaryDirectory() as directory:
             store = ConversationStore(directory)
             conversation_id = store.create()["conversation_id"]
+            store.append_message(conversation_id, "user", "private context")
+
             self.assertTrue(store.delete(conversation_id))
             self.assertIsNone(store.get(conversation_id))
+            self.assertIsNone(store.get_transcript(conversation_id))
+            self.assertIsNone(store.context(conversation_id))
+            self.assertFalse(store.delete(conversation_id))
 
 
 if __name__ == "__main__":
