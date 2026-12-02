@@ -162,7 +162,9 @@ class WorkspaceTestToolContractTests(unittest.TestCase):
 
             self.assertFalse(result.success)
             self.assertFalse((root / "deadline-blocked.txt").exists())
-            self.assertFalse(any(path.name.startswith(".myagent-publish-") for path in root.iterdir()))
+            self.assertFalse(
+                any(path.name.startswith(".myagent-publish-") for path in root.iterdir())
+            )
 
     def test_cancelled_request_cannot_enter_workspace_file_mutation(self):
         with tempfile.TemporaryDirectory() as directory:
