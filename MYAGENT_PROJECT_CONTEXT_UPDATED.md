@@ -4937,3 +4937,10 @@ Developer reran the focused RequestWorker/ExecutionEngine context regression sel
 Added the first bounded CU-F implementation slice on `main`: `inspect_workspace` and `read_workspace_file` are registered and routed through trusted Local Agent handlers. New Task-level Computer Use Sessions bind the active Workspace identity outside the Request admission lock. The handlers enforce exact Session/Request/Provider/Model correlation, deadline/cancellation checks before and after observation, no-follow path containment, regular-file validation, strict UTF-8 and bounded outputs.
 
 This is not CU-F completion. `propose_workspace_changes`, `execute_workspace_action` and `run_workspace_tests` remain unregistered until the separate immutable digest-bound Workspace Operation, explicit approval and existing ActionProtocol/ActionValidator/ActionExecutor/ProcessManager execution path are implemented. Tests and validation NOT RUN by explicit instruction; no PASS is claimed.
+
+
+## 2026-12-02 — ADR-080 CU-F independent Workspace proposal/approval source slice
+
+The production Provider Tool Registry now includes `propose_workspace_changes`. Its trusted handler canonicalizes bounded Workspace mutation Actions with ActionProtocol and persists a separate immutable Workspace Operation bound to Request/Session/Conversation/Provider/Model, Workspace identity, policy fingerprint, exact Action parameters, paths and deadline. A distinct authenticated Desktop decision endpoint records exact-digest approval/rejection; terminal Request cancellation invalidates pending/approved proposals.
+
+This is a partial source implementation only. `execute_workspace_action` and `run_workspace_tests` remain unregistered; no Workspace mutation or process execution is enabled. Tests and validation NOT RUN by explicit instruction; no PASS is claimed.
