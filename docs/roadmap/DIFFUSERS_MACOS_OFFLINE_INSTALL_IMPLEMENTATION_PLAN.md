@@ -257,3 +257,11 @@ Validation: local pytest/Ruff/compileall/diff-check for this source revision and
 ### 2026-12-02 — Exact Python executable metadata follow-up (LOCAL VALIDATION PENDING)
 
 A developer-local macOS rerun reached venv creation but failed with `Operation not permitted` at the exact Homebrew `sys._base_executable` path (1 failed, 11 passed). The Seatbelt profile now adds exact `file-read-metadata` grants for the lexical and resolved host/base Python executable files, while keeping ancestor metadata traversal directory-only and avoiding a broad Homebrew subtree grant. A regression asserts these exact file metadata permissions. The follow-up has not yet been locally validated; sandbox availability and managed installation remain BLOCKED.
+
+
+
+### 2026-12-02 — Seatbelt configured Python executable alias (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+CPython's `venv` bootstrap can address the base interpreter through the executable path derived from `sysconfig.BINDIR`, which may be a Homebrew `opt/bin` symlink even though `sys._base_executable` resolves into `Cellar`. The Seatbelt profile now admits that exact configured path only if its strict resolved target equals the already verified base executable. It adds exact-file read/metadata/mapping permissions and metadata-only ancestor traversal; it does not allow a Homebrew subtree. A focused profile regression asserts the exact alias when applicable.
+
+Commits: source `4e27bac85f32f71daa94dd298e9a11a7ed090d0f`; test `e2ecdb1342860006b6037a95c5a4c743925e62cd`. Local validation pending. The previously reported EPERM failure is not considered resolved until the target-host integration test passes.
