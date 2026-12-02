@@ -1,3 +1,9 @@
+## 2026-12-02 — ADR-080 CU-F Request-scoped mutation checkpoints (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Wired trusted ActionMutationContext from the validated Workspace Operation execution lease and Session deadline into the five allowed filesystem Actions. ActionExecutor dispatches them through ProcessManager.run_with_request_mutation_guard. FileSystemManager now checks the active deadline before each filesystem mutation boundary (parent mkdir, temp file create/write, publication link, delete unlink, mkdir and rename). The guard serializes the complete bounded Action callback with ProcessManager cancellation latching; a prior cancellation prevents callback entry and cancellation cannot be acknowledged by ProcessManager during the callback. If a deadline expires mid-operation, later filesystem side effects are rejected. Ambiguous outcomes after Action dispatch remain UNKNOWN and non-replayable.
+
+Limitations: an OS syscall already entered cannot be forcibly interrupted; production execute_workspace_action remains unregistered. Local unittest, Ruff and compileall NOT RUN. Next: run full local CU-F regression suite; audit platform-specific filesystem syscall semantics and boundedness; add/verify per-Action partial-effect and UNKNOWN persistence tests before any production enablement.
+
 ## 2026-12-02 — ADR-080 CU-F mutation guard foundation (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Added ProcessManager.run_with_request_mutation_guard: one bounded mutation callback is admitted only after exact Request/deadline validation and while holding the same lock used to latch cancellation. Regression source covers expired/cancelled admission and cancellation racing an admitted callback.
