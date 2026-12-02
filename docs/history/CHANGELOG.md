@@ -6121,3 +6121,12 @@ Added the two-phase run_workspace_tests Tool and immutable, separately approved 
 ## 2026-12-02 — ADR-131 local ad-hoc XPC development profile selected (DESIGN ONLY)
 
 Selected a development-only path for exercising the macOS XPC build/protocol without paid Apple Developer Team provisioning. The profile will use ad-hoc signing, retain App Sandbox and inherited Worker sandbox, replace the App Group dependency with a private XPC-service container, and bind local peers to exact signed identifiers. It is explicitly non-executing: CPython/pip/wheels remain disabled and execution_enabled=false. Production Team-bound signing and App Group requirements remain unchanged. No source implementation or macOS validation was performed in this design update; Batch 3 remains PARTIAL/BLOCKED.
+
+
+## 2026-12-02 — CU-F UTC alias regression correction (USER-REPORTED FAIL; SOURCE FIX COMMITTED; REVALIDATION PENDING)
+
+The developer reran the two focused unittest modules after the Ruff cleanup. The Workspace handler module ran 16 tests and failed 4 with NameError: `timezone` remained at three runtime call sites after its import was replaced by `UTC`, and the test module referenced `UTC` without importing it. The ProcessManager module ran 21 tests and failed 3 because terminal evidence timestamping still referenced `timezone.utc` after the import cleanup. These failures are import-alias regressions; no behavior-level assertion failure was reported.
+
+Corrected all remaining UTC references to use the imported `datetime.UTC` alias consistently, including the Workspace test fixture. Source commits on `main`: `2c8ca9bdeae397e30459b9c92f868cf566447c4d` (Workspace handler), `b3fb8b3375c7cf2eb7f43b519bb775b416e9d603` (ProcessManager), and `a2ee15e48f1448870d88b9cf1e4258b54acc9920` (Workspace tests).
+
+The supplied local evidence is FAIL (16 tests: 4 errors; 21 tests: 3 errors). Post-fix unittest and targeted Ruff validation have NOT RUN; no PASS is claimed. Next step is to pull `main` and rerun both focused unittest modules and targeted Ruff. Production Workspace mutation execution remains gated.
