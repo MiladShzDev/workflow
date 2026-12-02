@@ -1,3 +1,15 @@
+## 2026-12-02 — ADR-080 CU-F mutation guard foundation (NOT RUN)
+
+**Source:** backend/agent/process_manager.py adds run_with_request_mutation_guard, validating Request identity/deadline and serializing one bounded callback under the cancellation-latch lock.
+
+**Regression source:** backend/tests/test_process_manager.py adds tests that cancelled and expired admission must not invoke the callback, and cancellation cannot latch between an admitted callback's guard check and completion; later callbacks are rejected.
+
+**Implementation commits:** f6e7a2288620c27a26ab1d130b3b88161f3dcf81, e9ea45836480a59c7b77c2c912d880c7ac3c8b40, 8c4651223713e888fb138133271c7901f46e7a31.
+
+**Commands:** No local unittest, Ruff, compileall, static checks or runtime Workspace mutation was executed. GitHub Actions is not local validation evidence.
+
+**Result:** Source + regression source committed; validation NOT RUN. The primitive is not yet wired to ActionExecutor/FileSystemManager; production execute_workspace_action remains closed. No PASS is claimed.
+
 ## 2026-12-02 — ADR-080 CU-F production Workspace mutation dispatch gate (NOT RUN)
 
 **Source changes:** `workspace_tool_handlers.py`, `agent_container.py`; regression: `test_computer_use_workspace_tool_handlers.py`.
