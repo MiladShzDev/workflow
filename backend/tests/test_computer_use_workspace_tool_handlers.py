@@ -72,6 +72,7 @@ class WorkspaceTestToolContractTests(unittest.TestCase):
             "/tmp/test_escape.py",
             "tests/conftest.py",
             "tests/not_a_test.py",
+            "--option/test_escape.py",
             "tests\\\\test_escape.py",
         ):
             with self.subTest(target=target), self.assertRaises(WorkspaceToolError):
