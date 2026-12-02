@@ -812,4 +812,52 @@ class RunnerTests: XCTestCase {
     ))
   }
 
+
+  func testOfflineRuntimeStageStoreDiscardsRecursivelyWithoutFollowingSymlinks() throws {
+    let root = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let outside = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: outside) }
+    let request = try makeOfflineRuntimeStageRequest()
+    let store = OfflineRuntimeStageStore(containerURL: root)
+    _ = try store.prepare(requestData: request)
+
+    let stage = root
+      .appendingPathComponent(OfflineRuntimeStageStore.stagingDirectoryName, isDirectory: true)
+      .appendingPathComponent(String(repeating: "a", count: 32), isDirectory: true)
+    let nested = stage.appendingPathComponent("nested", isDirectory: true)
+    try FileManager.default.createDirectory(at: nested, withIntermediateDirectories: true)
+    try Data("inside".utf8).write(to: nested.appendingPathComponent("file.bin"))
+    let outsideFile = outside.appendingPathComponent("preserve.bin")
+    try Data("outside".utf8).write(to: outsideFile)
+    try FileManager.default.createSymbolicLink(
+      at: stage.appendingPathComponent("escape"),
+      withDestinationURL: outside
+    )
+
+    let response = try store.discard(requestData: request)
+    XCTAssertTrue(OfflineRuntimeWorkerProtocol.decodeDiscardedStageResponse(
+      response,
+      expectedStageID: String(repeating: "a", count: 32)
+    ))
+    XCTAssertFalse(FileManager.default.fileExists(atPath: stage.path))
+    XCTAssertTrue(FileManager.default.fileExists(atPath: outsideFile.path))
+  }
+
+  func testOfflineRuntimeStageStoreEnforcesMaximumActiveStages() throws {
+    let root = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let store = OfflineRuntimeStageStore(containerURL: root)
+
+    for index in 0..<OfflineRuntimeStageStore.maximumActiveStages {
+      let stageID = String(format: "%032x", index + 1)
+      _ = try store.prepare(requestData: makeOfflineRuntimeStageRequest(stageID: stageID))
+    }
+
+    let excessRequest = try makeOfflineRuntimeStageRequest(
+      stageID: String(repeating: "f", count: 32)
+    )
+    XCTAssertThrowsError(try store.prepare(requestData: excessRequest))
+  }
+
 }
