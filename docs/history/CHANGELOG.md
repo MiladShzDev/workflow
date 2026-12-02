@@ -1,3 +1,10 @@
+## 2026-12-02 — Batch 3 Runner XPC regression source integrity
+
+- Restored `RunnerTests.swift` to a single `RunnerTests` class declaration and retained unique XPC staging negative-case test names.
+- This is a test-source structure correction only. XCTest was not run; no validation PASS or installer readiness is implied.
+
+---
+
 ## 2026-12-02 — Batch 3 dedicated App Group staging boundary
 
 - Added `group.dev.miladshz.myagent.offline-runtime` to Runner Debug/Profile/Release and the no-network OfflineRuntimeService entitlements.
