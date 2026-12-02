@@ -427,3 +427,17 @@ The macOS backend packaging script now contains a source implementation to acqui
 ### 2026-12-02 — Managed CPython installer focused local validation PASS
 
 Developer-local rerun after the `.app/Contents/Resources` test fixture correction: compileall passed for the installer and its test module; the focused unittest module passed 8/8; targeted Ruff reported `All checks passed!`. This resolves the prior fixture-related test failure and closes focused Python resolver/installer validation. It does not validate native XPC Worker execution, signing/provisioning, effective macOS sandbox confinement, full wheel installation, Registry activation or MPS inference. Batch 3 remains PARTIAL/BLOCKED and execution/publication gates remain closed.
+
+
+## Batch 3 follow-up — local development without paid Team provisioning (ADR-131)
+
+The next bounded slice is a local-only, non-executing XPC profile so native build, IPC, stage transfer and protocol tests can be exercised without a paid Apple Developer Team:
+
+1. Add explicit Debug/local profile selection for ad-hoc signing; keep production Team signing settings intact.
+2. Replace the local profile's App Group staging dependency with a private XPC-service sandbox-container directory, validated without following symlinks. Keep StageStore ownership markers, descriptor-relative I/O, inventory and digest checks.
+3. Add exact-identifier peer requirements for local ad-hoc signed products; reject unsigned peers. Do not treat this local identity as production trust.
+4. Retain App Sandbox and Worker sandbox inheritance; keep network and user-file entitlements absent from service/Worker.
+5. Keep Worker probe-only and execution_enabled=false. No CPython, pip, wheel execution, Backend install bridge or Registry publication is enabled by this local profile.
+6. Run local macOS build, signature/entitlement inspection, live XPC and service-container confinement tests. Report only observed results.
+
+Production App Group provisioning and Team-bound signing remain separate acceptance gates. If ad-hoc XPC or inherited sandbox cannot be verified on the target host, the local profile remains unavailable; no unsandboxed fallback is allowed.
