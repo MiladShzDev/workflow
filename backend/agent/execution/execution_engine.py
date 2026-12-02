@@ -252,7 +252,6 @@ class ExecutionEngine:
                 }
             provider = route["provider"]
 
-        response_only = getattr(semantic_intent, "requires_execution", None) is False
         if response_only:
             if computer_use_tool_turn is not None:
                 return {
