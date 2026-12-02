@@ -687,4 +687,129 @@ class RunnerTests: XCTestCase {
     XCTAssertFalse(OfflineRuntimeWorkerProtocol.decodeProbeResponse(extraFieldPayload))
   }
 
+
+  private func makeOfflineRuntimeStageRequest(
+    stageID: String = String(repeating: "a", count: 32),
+    bundleFingerprint: String = String(repeating: "c", count: 64)
+  ) throws -> Data {
+    let payload: [String: Any] = [
+      "schema_version": 1,
+      "request_id": String(repeating: "b", count: 32),
+      "command": "install_wheels",
+      "stage_id": stageID,
+      "bundle_fingerprint": bundleFingerprint,
+      "timeout_seconds": 300,
+      "wheel_filenames": ["torch-2.0-cp314-cp314-macosx_11_0_arm64.whl"],
+    ]
+    return try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+  }
+
+  private func makePrivateOfflineRuntimeStageRoot() throws -> URL {
+    let root = FileManager.default.temporaryDirectory
+      .appendingPathComponent("offline-runtime-stage-test-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: root.path)
+    return root
+  }
+
+  func testOfflineRuntimeStageStoreCreatesAndVerifiesOwnedStage() throws {
+    let root = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let request = try makeOfflineRuntimeStageRequest()
+    let store = OfflineRuntimeStageStore(containerURL: root)
+
+    let response = try store.prepare(requestData: request)
+    XCTAssertTrue(OfflineRuntimeWorkerProtocol.decodePreparedStageResponse(
+      response,
+      expectedStageID: String(repeating: "a", count: 32)
+    ))
+    XCTAssertTrue(store.verifiesOwnership(requestData: request))
+
+    let stageURL = root
+      .appendingPathComponent(OfflineRuntimeStageStore.stagingDirectoryName, isDirectory: true)
+      .appendingPathComponent(String(repeating: "a", count: 32), isDirectory: true)
+    let attributes = try FileManager.default.attributesOfItem(atPath: stageURL.path)
+    XCTAssertEqual((attributes[.posixPermissions] as? NSNumber)?.intValue, 0o700)
+  }
+
+  func testOfflineRuntimeStageStoreRejectsDuplicateAndMismatchedOwner() throws {
+    let root = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let request = try makeOfflineRuntimeStageRequest()
+    let store = OfflineRuntimeStageStore(containerURL: root)
+    _ = try store.prepare(requestData: request)
+
+    do {
+      _ = try store.prepare(requestData: request)
+      XCTFail("duplicate stage identifier must be rejected")
+    } catch OfflineRuntimeStageStore.StoreError.stageAlreadyExists {
+    }
+
+    let changedRequest = try makeOfflineRuntimeStageRequest(
+      bundleFingerprint: String(repeating: "d", count: 64)
+    )
+    XCTAssertFalse(store.verifiesOwnership(requestData: changedRequest))
+  }
+
+  func testOfflineRuntimeStageStoreRejectsSymlinkedContainerAndStagingRoot() throws {
+    let realRoot = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: realRoot) }
+    let linkRoot = realRoot.deletingLastPathComponent()
+      .appendingPathComponent("offline-runtime-stage-link-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: linkRoot) }
+    try FileManager.default.createSymbolicLink(
+      at: linkRoot,
+      withDestinationURL: realRoot
+    )
+    let request = try makeOfflineRuntimeStageRequest()
+    XCTAssertThrowsError(try OfflineRuntimeStageStore(containerURL: linkRoot).prepare(
+      requestData: request
+    ))
+
+    let anotherRoot = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: anotherRoot) }
+    let outsideRoot = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: outsideRoot) }
+    let stagingLink = anotherRoot.appendingPathComponent(
+      OfflineRuntimeStageStore.stagingDirectoryName,
+      isDirectory: true
+    )
+    try FileManager.default.createSymbolicLink(
+      at: stagingLink,
+      withDestinationURL: outsideRoot
+    )
+    XCTAssertThrowsError(try OfflineRuntimeStageStore(containerURL: anotherRoot).prepare(
+      requestData: request
+    ))
+  }
+
+  func testOfflineRuntimeStageStoreRejectsTamperedOwnerMarker() throws {
+    let root = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let request = try makeOfflineRuntimeStageRequest()
+    let store = OfflineRuntimeStageStore(containerURL: root)
+    _ = try store.prepare(requestData: request)
+
+    let marker = root
+      .appendingPathComponent(OfflineRuntimeStageStore.stagingDirectoryName, isDirectory: true)
+      .appendingPathComponent(String(repeating: "a", count: 32), isDirectory: true)
+      .appendingPathComponent(OfflineRuntimeStageStore.ownerMarkerName, isDirectory: false)
+    try Data("tampered".utf8).write(to: marker, options: .atomic)
+    XCTAssertFalse(store.verifiesOwnership(requestData: request))
+  }
+
+  func testOfflineRuntimeStageStoreRejectsInvalidRequestBeforeCreatingStageRoot() throws {
+    let root = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let invalid = Data("{\"schema_version\":1}".utf8)
+    XCTAssertThrowsError(try OfflineRuntimeStageStore(containerURL: root).prepare(
+      requestData: invalid
+    ))
+    XCTAssertFalse(FileManager.default.fileExists(
+      atPath: root.appendingPathComponent(
+        OfflineRuntimeStageStore.stagingDirectoryName
+      ).path
+    ))
+  }
+
 }
