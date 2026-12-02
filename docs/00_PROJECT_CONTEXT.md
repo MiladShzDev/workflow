@@ -1250,3 +1250,9 @@ No Workspace mutation or test/process execution is enabled yet. Source-level at-
 Added durable source transitions for exact-digest Workspace Operation consumption: approved → executing → succeeded/failed, or executing → outcome_unknown on ambiguous/interrupted completion. Claim admission binds Request, Session, Conversation, Workspace and current policy fingerprint; repeat claims and stale bindings fail closed. Regression source added.
 
 No Action execution is wired or enabled. Cross-process claim exclusion and startup recovery integration remain pending; `execute_workspace_action` and `run_workspace_tests` remain unavailable. Validation NOT RUN; no PASS is claimed.
+
+## 2026-12-02 — ADR-080 CU-F cross-process Workspace Operation serialization
+
+All Workspace Operation ledger transactions now use a persistent OS-level exclusive lock in addition to the in-process lock (POSIX flock / Windows byte-range lock); unsupported platforms fail closed. Lock descriptor regular-file validation and no-follow opening are included. Regression source adds a two-process concurrent-claim scenario.
+
+This is ledger serialization only, not Action execution or worker-lease recovery. Startup recovery remains unwired to avoid incorrectly expiring another process's live claim. `execute_workspace_action` and `run_workspace_tests` remain unavailable. Validation NOT RUN.
