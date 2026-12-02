@@ -447,7 +447,7 @@ class ProcessManager:
             timed_out=result.timed_out,
             cancelled=result.cancelled,
             output_truncated=stdout_truncated or stderr_truncated,
-            completed_at=datetime.now(timezone.utc).isoformat(),
+            completed_at=datetime.now(UTC).isoformat(),
         )
         with self._lock:
             self._purge_terminal_results_locked()
