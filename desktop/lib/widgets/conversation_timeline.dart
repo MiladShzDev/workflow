@@ -1273,7 +1273,7 @@ class _WorkspaceOperationApprovalCard extends StatelessWidget {
           ] else if (operationKind == 'workspace_tests') ...[
             const SizedBox(height: 8),
             SelectableText(
-              'Target: ${envelope is Map ? envelope['target'] ?? 'unavailable' : 'unavailable'}',
+              'Target: ${envelope is Map && envelope['test_plan'] is Map ? (envelope['test_plan'] as Map)['target'] ?? 'unavailable' : 'unavailable'}',
             ),
           ],
           if (pending) ...[
