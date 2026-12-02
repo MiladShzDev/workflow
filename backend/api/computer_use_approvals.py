@@ -17,6 +17,7 @@ from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
 from agent.computer_use.operation_models import ComputerUseOperation, OperationValidationError
+from agent.computer_use.workspace_operation_store import WorkspaceOperationStore, WorkspaceOperationError
 from agent.computer_use.operation_feedback import build_approval_rejection_feedback
 from agent.computer_use.session_lifecycle import assert_request_session_binding
 from agent.computer_use.operation_text_staging import OperationTextStager, OperationTextStagingError
@@ -64,12 +65,14 @@ router = APIRouter(
     dependencies=[Depends(require_local_desktop_client)],
 )
 approval_store = ComputerUseApprovalStore()
+workspace_operation_store = WorkspaceOperationStore(approval_store.base_path / "workspace_operations")
 visual_evidence_store = VisualEvidenceStore()
 # Install the exact reviewed Tool consumer before any Request can advertise
 # or dispatch the immutable propose_operation schema.
 provider_tool_consumer = container.build_computer_use_provider_tool_consumer(
     approval_store=approval_store,
     policy_version_resolver=lambda _session: container.computer_use_engine.policy_version,
+    workspace_operation_store=workspace_operation_store,
 )
 # Computer Use execution is available by default. Each Action still follows
 # the normal proposal, explicit approval, validation and request-admission flow.
@@ -1905,3 +1908,82 @@ async def decide_proposal(proposal_id: str, payload: DecisionRequest):
         return {"success": False, "status": "invalid_request", "message": str(exc)}
     # CU-03 records a review decision only. Approval is not an execution trigger.
     return {"success": True, "proposal": record, "execution_enabled": _execution_enabled()}
+
+
+class WorkspaceOperationDecisionRequest(BaseModel):
+    request_id: str = Field(min_length=1, max_length=256, strict=True)
+    conversation_id: str = Field(min_length=32, max_length=32, strict=True)
+    approval_id: str = Field(min_length=32, max_length=32, strict=True)
+    operation_digest: str = Field(min_length=64, max_length=64, strict=True)
+    decision: str = Field(pattern="^(approved|rejected)$")
+
+
+class WorkspaceOperationListRequest(BaseModel):
+    conversation_id: str = Field(min_length=32, max_length=32, strict=True)
+
+
+@router.post("/workspace-operations/list")
+async def list_workspace_operations(payload: WorkspaceOperationListRequest):
+    """List only Workspace Operations belonging to one Conversation."""
+    try:
+        if conversation_store.get(payload.conversation_id) is None:
+            return {"success": False, "status": "not_found"}
+        records = await run_in_threadpool(
+            workspace_operation_store.list_for_conversation, payload.conversation_id,
+        )
+    except (WorkspaceOperationError, OSError, ValueError):
+        return {"success": False, "status": "workspace_operation_store_unavailable"}
+    return {"success": True, "operations": records}
+
+
+@router.post("/workspace-operations/{operation_id}/decision")
+async def decide_workspace_operation(operation_id: str, payload: WorkspaceOperationDecisionRequest):
+    """Record an independent explicit Workspace approval or rejection."""
+    try:
+        existing = await run_in_threadpool(workspace_operation_store.get, operation_id)
+    except (WorkspaceOperationError, OSError, ValueError):
+        return {"success": False, "status": "workspace_operation_unavailable"}
+    if existing is None:
+        return {"success": False, "status": "not_found"}
+    if (
+        existing.get("request_id") != payload.request_id
+        or existing.get("conversation_id") != payload.conversation_id
+        or existing.get("approval_id") != payload.approval_id
+        or existing.get("operation_digest") != payload.operation_digest
+    ):
+        return {"success": False, "status": "workspace_operation_binding_mismatch"}
+    if conversation_store.find_request_conversation(payload.request_id) != payload.conversation_id:
+        return {"success": False, "status": "request_conversation_mismatch"}
+    request_state = container.request_manager.get(payload.request_id)
+    if (
+        type(request_state) is not dict
+        or request_state.get("request_id") != payload.request_id
+        or request_state.get("conversation_id") != payload.conversation_id
+        or request_state.get("computer_use_enabled") is not True
+        or request_state.get("status") not in {"running", "awaiting_computer_use"}
+    ):
+        return {"success": False, "status": "request_not_active"}
+    session = container.computer_use_session_store.get(existing["session_id"])
+    if (
+        type(session) is not dict
+        or session.get("session_id") != existing["session_id"]
+        or session.get("request_id") != payload.request_id
+        or session.get("conversation_id") != payload.conversation_id
+        or session.get("workspace_id") != existing.get("workspace_id")
+        or session.get("status") != "active"
+        or session.get("cancellation_state") != "not_cancelled"
+        or container.workspace_manager.get_workspace_identity() != existing.get("workspace_id")
+    ):
+        return {"success": False, "status": "workspace_session_scope_stale"}
+    try:
+        record = await run_in_threadpool(
+            workspace_operation_store.decide, operation_id,
+            approval_id=payload.approval_id, expected_digest=payload.operation_digest,
+            request_id=payload.request_id, conversation_id=payload.conversation_id,
+            decision=payload.decision,
+        )
+    except KeyError:
+        return {"success": False, "status": "not_found"}
+    except (WorkspaceOperationError, OSError, ValueError):
+        return {"success": False, "status": "workspace_operation_decision_rejected"}
+    return {"success": True, "operation": record}
