@@ -26,6 +26,7 @@ enum OfflineRuntimeWorkerProtocol {
     let requestID: String
     let command: Command
     let stageID: String
+    let bundleFingerprint: String
     let timeoutSeconds: Int
     let wheelFilenames: [String]
 
@@ -34,6 +35,7 @@ enum OfflineRuntimeWorkerProtocol {
       case requestID = "request_id"
       case command
       case stageID = "stage_id"
+      case bundleFingerprint = "bundle_fingerprint"
       case timeoutSeconds = "timeout_seconds"
       case wheelFilenames = "wheel_filenames"
     }
@@ -133,7 +135,7 @@ enum OfflineRuntimeWorkerProtocol {
       let dictionary = object as? [String: Any],
       Set(dictionary.keys) == Set([
         "schema_version", "request_id", "command", "stage_id",
-        "timeout_seconds", "wheel_filenames",
+        "bundle_fingerprint", "timeout_seconds", "wheel_filenames",
       ])
     else {
       return nil
@@ -145,6 +147,7 @@ enum OfflineRuntimeWorkerProtocol {
     guard request.schemaVersion == protocolVersion,
           isIdentifier(request.requestID),
           isIdentifier(request.stageID),
+          isFingerprint(request.bundleFingerprint),
           (1...maximumTimeoutSeconds).contains(request.timeoutSeconds),
           request.wheelFilenames.count <= maximumWheelCount,
           request.wheelFilenames.allSatisfy(isSafeWheelFilename),
@@ -217,6 +220,12 @@ enum OfflineRuntimeWorkerProtocol {
       return false
     }
     return true
+  }
+
+  private static func isFingerprint(_ value: String) -> Bool {
+    value.utf8.count == 64 && value.utf8.allSatisfy { byte in
+      (48...57).contains(byte) || (97...102).contains(byte)
+    }
   }
 
   private static func isIdentifier(_ value: String) -> Bool {
