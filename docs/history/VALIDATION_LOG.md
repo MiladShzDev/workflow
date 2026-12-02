@@ -1,3 +1,14 @@
+## 2026-12-02 — XPC embed destination path correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- **Source commit:** `0926ee8fe559566278edcd6a6cd3f0a97d18daa0`.
+- **Repository inspection:** Runner's `Embed XPC Services` PBXCopyFilesBuildPhase had `dstSubfolderSpec = 16` but `dstPath = ""`. The phase now explicitly sets `$(CONTENTS_FOLDER_PATH)/XPCServices`. The existing XPC target dependency, `CodeSignOnCopy` / `RemoveHeadersOnCopy`, and `wrapper.xpc-service` product reference are retained.
+- **Developer-reported evidence:** Debug build succeeded after the prior file-type change, but `desktop.app/Contents/XPCServices/OfflineRuntimeService.xpc` and its Worker were still absent. The supplied grep of `/tmp/myagent-runner-build.log` for XPC copy-phase actions returned no matches.
+- **Validation:** No local Xcode build or final-bundle verification has been run against this new correction. No PASS is claimed.
+- **Next:** Pull `main`; run one Debug workspace build; verify the XPC service and Worker paths; inspect nested signatures/effective entitlements on the pristine bundle; perform the read-only XPC capability handshake.
+- **Gate:** Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`; package execution and Registry publication remain disabled.
+
+---
+
 ## 2026-12-02 — CU-F bounded Workspace writes and atomic rename (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Source commit: e5d2b7e38b95e6cf171009281997a0c06b07b069, dc68c609cd165fd8da1b317fbbb9f7e76caa03ed.
