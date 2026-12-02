@@ -1,3 +1,15 @@
+## 2026-12-02 — ADR-080 CU-E implementation completion review (NOT RUN)
+
+**Scope:** Fixed CU-E requirements in ADR-080 and the amendments frozen by docs/roadmap/CURRENT_PHASE.md.
+
+**Review:** Source inspection covered the eight normative CU-E items: durable digest-bound Operation feedback; Request/Session lifecycle and deadline/cancellation fences; same-Provider/Model RequestWorker continuation; bounded canonical data-only feedback; atomic Request-fenced idempotency claim; normal final-response/Tool-call continuation with separate approval for new UI mutations; fail-closed terminal/stale/unresolved states; and Request-fenced, Session-CAS ApprovalDecided(rejected) feedback. The applicable fixed-scope admission, startup recovery, terminal reconciliation and cleanup-retry implementations were also reviewed. No remaining code implementation item within the locked scope was identified.
+
+**Commands/tests:** NOT RUN. No pytest/unittest, Ruff, formatter, compileall, type/static checks, Provider calls, Worker dispatch, Computer Use operations, macOS/TCC or E2E validation were executed in this review.
+
+**Result:** CU-E code implementation is complete for the fixed single-batch scope. Tests and validation were NOT RUN. No PASS or correctness claim is made. This does not establish full ADR-080 end-to-end acceptance.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-E feedback event domain validation (NOT RUN)
 
 **Scope:** `TaskRunner._find_latest_durable_feedback_event` and its shared live-resume/startup-recovery callers.
