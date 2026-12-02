@@ -293,5 +293,14 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
         self.assertEqual(sorted(outcomes), ["claimed", "rejected"])
 
 
+    def test_ledger_transactions_create_a_regular_cross_process_lock_file(self):
+        self.store.create(
+            envelope=self.envelope, digest=self.digest, idempotency_key="tool-lock-file",
+        )
+        lock_path = Path(self.temp.name) / ".workspace-operation-store.lock"
+        self.assertTrue(lock_path.is_file())
+        self.assertFalse(lock_path.is_symlink())
+
+
 if __name__ == "__main__":
     unittest.main()
