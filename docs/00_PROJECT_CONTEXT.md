@@ -1,3 +1,15 @@
+## 2026-12-02 — ADR-080 CU-E canonical terminal feedback handoff proof (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+The live Task Request Operation-scope handoff now requires more than a matching Operation ID and a dictionary-shaped feedback field. Every terminal Operation release path passes the authoritative terminal Operation snapshot into the guard. For a live `awaiting_computer_use` Request, release authorization requires the complete Session event ledger to prove the same Operation ID and succeeded/failed outcome, and the persisted feedback must validate against the Session and exactly equal the canonical digest-bound projection rebuilt from the authoritative terminal Operation. Missing Operation proof, empty/forged feedback, mismatched outcome, malformed ledger or unreadable evidence fails closed and preserves the Request Operation scope for the atomic TaskRunner feedback claim.
+
+Implementation: `backend/agent/computer_use/operation_terminal_verification.py`.
+Regression source: `backend/tests/test_computer_use_operation_terminal_verification.py`.
+Source commits: `5f82dfa698838c6fbb158391e71d72441b2adc19`, `4bf3239df5c4494594a1f5c75af3cfd7ef8a0923`.
+Regression commit: `c71603c3b00a75d499342c21d7a6cb6d96274814`.
+Validation NOT RUN by explicit user instruction. No tests, lint, formatting, compile/static checks or runtime operations were executed. CU-E remains PARTIAL; no PASS is claimed.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E terminal Operation evidence proof fence
 
 Session reconciliation now validates the canonical digest-bound terminal feedback proof and complete verified Action outcome ledger against the bound Session before lifecycle transitions or replay return. Empty/forged terminal attestation dictionaries fail closed without Session mutation. Regression source committed; validation NOT RUN. CU-E remains PARTIAL.
