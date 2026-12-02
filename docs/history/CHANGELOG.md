@@ -1,3 +1,11 @@
+## 2026-12-02 — ADR-080 CU-E terminal cleanup exact Request state/status fences
+
+- Terminal cleanup retry now rejects custom Request mapping subclasses and non-built-in lifecycle status values before accessing/evaluating them.
+- Startup terminal reconciliation now requires an exact built-in live Request dictionary and exact built-in snapshot/live status strings before comparison.
+- Added regression source for hostile mapping accessors and equality-raising status values; invalid candidates fail closed while independent Requests continue.
+- Source: `0fc95e9fd15daf8d7eaa025e25bc83f5fa069ac5`; regression: `ba95b107662247b52916aa81c36e52ca0c64f88d`.
+- Validation was not run by explicit user instruction. CU-E remains PARTIAL.
+
 ## 2026-12-02 — Diffusers Seatbelt exact Homebrew symlink vnode metadata
 
 - Developer-local validation on the pulled revision reported 1 failed / 11 passed for the macOS sandbox integration; Ruff passed and compileall/diff-check emitted no diagnostics.
