@@ -1863,3 +1863,26 @@ Error: [Errno 1] Operation not permitted: '/opt/homebrew/opt/python@3.14/bin/pyt
 Developer-provided command: `python -m pytest tests/test_diffusers_offline_sandbox.py -q`. Result before the current follow-up: **1 failed, 11 passed, 1 warning**. The failing integration test reported `Operation not permitted` for `/opt/homebrew/opt/python@3.14/bin/python3.14`. Path diagnostics established that this configured BINDIR executable is a symlink resolving to the same verified CPython binary recorded by `sys._base_executable`.
 
 The runner now grants access only to that exact configured alias after checking its resolved target equals the verified base executable. Regression coverage was added. Rerun the focused test, targeted Ruff, compileall and `git diff --check` after syncing the new commits. **No PASS is recorded.** Real offline installation, Registry activation and MPS inference remain unverified; Seatbelt remains BLOCKED pending target-host validation.
+
+
+## 2026-12-02 — Project/Conversation context focused validation (PASS; local working tree)
+
+**Developer-reported commands (run from `backend/`):**
+```bash
+.venv/bin/ruff check --fix core/agent_container.py
+.venv/bin/ruff check \
+  core/agent_container.py \
+  agent/execution/execution_engine.py \
+  tests/test_execution_engine_context.py
+
+git diff --check
+.venv/bin/python -m unittest \
+  tests.test_execution_engine_context \
+  tests.test_context_event_listener -v
+```
+
+**Observed results:** Ruff auto-fix reported `All checks passed!`; the subsequent targeted Ruff check also reported `All checks passed!`; `git diff --check` emitted no diagnostics. The focused unittest selection reported **5 tests passed**: Project-context isolation by Project ID, exclusion of response-only Chat and multi-Provider responses from Project memory/task history, task update after execution, and execution-event context updates.
+
+**Evidence boundary:** This is developer-supplied local output; the assistant did not execute these commands. The Ruff auto-fix modified the developer's local working tree; this log entry does not claim that resulting `core/agent_container.py` change has been committed to `main` or that the exact local tree is identical to the repository head. The five tests validate the listed Project-context and event-listener behaviors only.
+
+**Remaining acceptance gaps:** Per-Conversation context isolation for the main chat UI and deletion of a Conversation's associated context on chat deletion are not established by these tests. Project/Conversation context ownership work remains PARTIAL until those lifecycle paths and regressions are implemented and validated.
