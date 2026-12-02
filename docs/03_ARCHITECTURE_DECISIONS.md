@@ -22,7 +22,7 @@ ProcessManager.run_with_request_mutation_guard provides a narrow admission primi
 
 ### Context and consequences
 
-This is a foundation only. It is not yet wired through ActionExecutor, ActionRequest or FileSystemManager, and does not forcibly interrupt a syscall that has already started. Callers must still place each actual filesystem side effect behind this guard, propagate the exact Operation deadline, and classify an interrupted/ambiguous in-flight effect as UNKNOWN. The production execute_workspace_action gate remains closed. This primitive alone does not satisfy CU-F deadline acceptance.
+This amendment introduced the admission primitive; the subsequent ADR-080 amendment wires it through trusted ActionMutationContext, ActionExecutor and FileSystemManager per-syscall deadline checkpoints. It still cannot forcibly interrupt a syscall that has already started. Ambiguous in-flight effects remain UNKNOWN, and production execute_workspace_action remains closed until platform-specific bounded-syscall evidence and full local validation are complete.
 
 ### Status
 
