@@ -2740,3 +2740,12 @@ No local tests or Ruff were run after adding this regression source. Revalidatio
 **Not run after this change:** persistence/recovery unittest modules, Ruff, broader backend tests, macOS Xcode build/signing or live XPC.
 
 **Status:** Test expectations corrected; local revalidation pending. No PASS is claimed.
+
+## 2026-12-02 — Diffusers managed CPython installer focused validation PASS (USER-RUN)
+
+Developer-local validation after the frozen app bundle fixture correction:
+- `python -m compileall agent/inference/runtime_manifest_v2_installer.py tests/test_diffusers_offline_runtime_installer.py` — passed.
+- `python -m unittest tests.test_diffusers_offline_runtime_installer` — 8 tests passed (`OK`).
+- `ruff check agent/inference/runtime_manifest_v2_installer.py tests/test_diffusers_offline_runtime_installer.py` — `All checks passed!`.
+
+This closes focused Python source/test/lint validation for the managed CPython resolver and installer regression module. It does not validate the macOS XPC Worker execution lifecycle, effective Seatbelt/App Sandbox confinement, signing/provisioning, end-to-end wheel installation, Registry activation or MPS inference. Batch 3 remains PARTIAL/BLOCKED; execution and Registry gates remain closed.
