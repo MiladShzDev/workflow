@@ -788,6 +788,123 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         self.assertIn("REQUEST_TERMINAL_CLEANUP_IDENTITY_MISMATCH", output)
         self.assertIn(broken_id, output)
 
+    def test_terminal_cleanup_retry_rejects_custom_state_and_status_without_comparison(self):
+        broken_mapping_id = "request-terminal-cleanup-custom-mapping"
+        broken_status_id = "request-terminal-cleanup-custom-status"
+        valid_id = "request-terminal-cleanup-type-fence-independent"
+        callback = Mock()
+        manager = RequestStateManager(on_terminal=callback)
+        for request_id in (broken_mapping_id, broken_status_id, valid_id):
+            manager.create(
+                request_id,
+                "provider-a",
+                "Open Calculator",
+                computer_use_enabled=True,
+                conversation_id="conversation-a",
+                computer_use_provider_id="provider-a",
+                computer_use_model_id="model-a",
+                computer_use_provider_fingerprint="f" * 64,
+            )
+            self.assertTrue(manager.update_status(request_id, "queued"))
+            self.assertTrue(manager.update_status(request_id, "running"))
+            self.assertTrue(manager.set_response(
+                request_id,
+                {"success": False, "reason": "interrupted"},
+            ))
+
+        class EqualityBomb:
+            compared = False
+
+            def __eq__(self, other):
+                self.compared = True
+                raise RuntimeError("custom status comparison executed")
+
+            def __ne__(self, other):
+                self.compared = True
+                raise RuntimeError("custom status comparison executed")
+
+        class CustomRequest(dict):
+            def get(self, key, default=None):
+                raise RuntimeError("custom mapping accessor executed")
+
+        bomb = EqualityBomb()
+        with manager._computer_use_admission_lock:
+            manager.requests[broken_mapping_id] = CustomRequest(
+                manager.requests[broken_mapping_id]
+            )
+            manager.requests[broken_status_id]["status"] = bomb
+            manager._terminal_cleanup_pending.update(
+                {broken_mapping_id, broken_status_id, valid_id}
+            )
+
+        with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
+            self.assertEqual(manager.retry_terminal_cleanup(), 1)
+
+        self.assertFalse(bomb.compared)
+        callback.assert_called_once_with(valid_id)
+        self.assertIn(broken_mapping_id, manager._terminal_cleanup_pending)
+        self.assertIn(broken_status_id, manager._terminal_cleanup_pending)
+        output = "\\n".join(captured.output)
+        self.assertIn("REQUEST_TERMINAL_CLEANUP_STATE_INVALID", output)
+        self.assertIn("REQUEST_TERMINAL_CLEANUP_STATUS_INVALID", output)
+        self.assertNotIn("custom mapping accessor executed", output)
+        self.assertNotIn("custom status comparison executed", output)
+
+    def test_terminal_reconciliation_rejects_untyped_live_status_before_comparison(self):
+        broken_id = "request-terminal-reconcile-untyped-live-status"
+        valid_id = "request-terminal-reconcile-untyped-live-status-independent"
+        callback = Mock()
+        manager = RequestStateManager(on_terminal=callback)
+        for request_id in (broken_id, valid_id):
+            manager.create(
+                request_id,
+                "provider-a",
+                "Open Calculator",
+                computer_use_enabled=True,
+                conversation_id="conversation-a",
+                computer_use_provider_id="provider-a",
+                computer_use_model_id="model-a",
+                computer_use_provider_fingerprint="f" * 64,
+            )
+            self.assertTrue(manager.update_status(request_id, "queued"))
+            self.assertTrue(manager.update_status(request_id, "running"))
+            self.assertTrue(manager.set_response(
+                request_id,
+                {"success": False, "reason": "interrupted"},
+            ))
+
+        class EqualityBomb:
+            compared = False
+
+            def __eq__(self, other):
+                self.compared = True
+                raise RuntimeError("custom live status comparison executed")
+
+            def __ne__(self, other):
+                self.compared = True
+                raise RuntimeError("custom live status comparison executed")
+
+        bomb = EqualityBomb()
+        snapshot_requests = manager.snapshot_requests
+
+        def corrupt_live_status(*, status=None):
+            snapshots = snapshot_requests(status=status)
+            with manager._computer_use_admission_lock:
+                manager.requests[broken_id]["status"] = bomb
+            return snapshots
+
+        with (
+            patch.object(manager, "snapshot_requests", side_effect=corrupt_live_status),
+            self.assertLogs("agent.core.request_state", level="ERROR") as captured,
+        ):
+            self.assertEqual(manager.reconcile_terminal_requests(), 1)
+
+        self.assertFalse(bomb.compared)
+        callback.assert_called_once_with(valid_id)
+        output = "\\n".join(captured.output)
+        self.assertIn("REQUEST_TERMINAL_RECONCILIATION_IDENTITY_OR_STATE_MISMATCH", output)
+        self.assertNotIn("custom live status comparison executed", output)
+
     def test_restart_marks_queued_feedback_claim_as_interrupted_without_replay(self):
         manager = RequestStateManager()
         request_id = "request-feedback-claim-restart"
