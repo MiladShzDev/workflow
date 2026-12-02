@@ -1,3 +1,9 @@
+## 2026-12-02 — XPC service product file type aligned (LOCAL VALIDATION PENDING)
+
+Changed the Runner project's `OfflineRuntimeService.xpc` product reference from the generic `wrapper.xpc` file type to the Xcode XPC-service product type `wrapper.xpc-service`. The local Xcode project inspection supplied by the developer showed Xcode's normalized product reference uses `wrapper.xpc-service`, while `main` still declared `wrapper.xpc`. The Runner target dependency and `Embed XPC Services` copy phase were already present; this correction aligns the embedded product reference with the actual `com.apple.product-type.xpc-service` target. Source commit: `0f2bde872f3e1c1f5329cb85fbfc1c488e7cc4a7`.
+
+Local Xcode rebuild, confirmation that `desktop.app/Contents/XPCServices/OfflineRuntimeService.xpc` exists, nested signature/entitlement verification and live XPC handshake are pending. This is a targeted source correction, not proof that the embedding issue is resolved. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false` and Registry activation gates remain closed.
+
 ## 2026-12-02 — CU-F Partial Effect regression validated (USER-RUN)
 
 The developer pulled `origin/main` through `dd89048a5374b7f20d160d6d4f5d8d4aa6de894a` and ran the six focused unittest modules: **72 tests, OK**. This includes the new two-Action Partial Effect / durable UNKNOWN / no-replay regression. Targeted Ruff over four files, including the modified Workspace handler test, returned **All checks passed!**. Runtime Extension and Managed Runtime messages were logs; unittest had no failures/errors. This closes the pending local-validation item for this regression only. Evidence does not establish full-backend lint, Desktop/Flutter, E2E, or production acceptance. Next CU-F work: platform syscall boundedness/semantics and Desktop approval-surface validation. Production Workspace mutation remains closed.
