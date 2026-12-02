@@ -1,3 +1,11 @@
+## 2026-12-02 — Embedded Worker static signature preflight (SOURCE; runtime gate closed)
+
+The XPC service now resolves only the fixed Contents/Executables/OfflineRuntimeWorker path, rejects a missing, symlinked, non-regular or non-executable file, and validates its nested code signature with strict validation against the exact Worker bundle identifier and the build Team ID. The extracted signing metadata is checked by the shared protocol policy: App Sandbox and sandbox inheritance must both be true; only those entitlements plus an optional false get-task-allow are accepted. Network, user-selected-file, automation, temporary-exception and other extra entitlements are rejected. The shared policy helper is compiled into the XPC service and RunnerTests.
+
+This is static signature/entitlement preflight only. It does not establish the worker's effective runtime sandbox, does not launch the worker, and does not dispatch any command. The service therefore always returns worker_ready=false and execution_enabled=false; when the App Group is present, status distinguishes invalid worker signature from the remaining runtime-probe requirement. The install/Registry gate remains closed.
+
+---
+
 ## 2026-12-02 — Worker request/response protocol v1 source contract (dispatch disabled)
 
 The shared worker protocol helper now defines a typed v1 request and response model. Requests are bounded to 64 KiB and require the exact six-field schema: `schema_version`, `request_id`, `command`, `stage_id`, `timeout_seconds`, and `wheel_filenames`. Request and stage identifiers are fixed 32-character lowercase hexadecimal tokens; timeout is 1–1800 seconds; the wheel inventory is limited to 256 sorted, unique, safe basename-only `.whl` filenames. The command enum is closed to `probe`, `create_environment`, `install_wheels`, and `validate_environment`; only `install_wheels` may carry a non-empty wheel inventory. Responses have a bounded typed model and stable, path-free error codes.
