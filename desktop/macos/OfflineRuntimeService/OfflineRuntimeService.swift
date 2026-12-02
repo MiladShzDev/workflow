@@ -30,6 +30,13 @@ private enum OfflineRuntimeWorkerCodeVerifier {
   static let executableName = "OfflineRuntimeWorker"
   static let bundleIdentifier = "dev.miladshz.myagent.OfflineRuntimeWorker"
 
+  static func executableURL(serviceBundleURL: URL) -> URL {
+    serviceBundleURL
+      .appendingPathComponent("Contents", isDirectory: true)
+      .appendingPathComponent("Executables", isDirectory: true)
+      .appendingPathComponent(executableName, isDirectory: false)
+  }
+
   static func isValid(
     serviceBundleURL: URL,
     expectedTeamIdentifier: String
@@ -43,10 +50,7 @@ private enum OfflineRuntimeWorkerCodeVerifier {
 
     // The worker path is fixed by the signed XPC bundle layout. No path or
     // executable name is accepted from an XPC caller or a request payload.
-    let workerURL = serviceBundleURL
-      .appendingPathComponent("Contents", isDirectory: true)
-      .appendingPathComponent("Executables", isDirectory: true)
-      .appendingPathComponent(executableName, isDirectory: false)
+    let workerURL = executableURL(serviceBundleURL: serviceBundleURL)
 
     var metadata = stat()
     let pathResult = workerURL.path.withCString { path in
@@ -112,6 +116,46 @@ private enum OfflineRuntimeWorkerCodeVerifier {
   }
 }
 
+private enum OfflineRuntimeWorkerRuntimeProbe {
+  static func run(serviceBundleURL: URL) -> Bool {
+    let process = Process()
+    process.executableURL = OfflineRuntimeWorkerCodeVerifier.executableURL(
+      serviceBundleURL: serviceBundleURL
+    )
+    process.arguments = ["--protocol-version"]
+    process.environment = ["PATH": "/usr/bin:/bin", "LANG": "C"]
+    process.currentDirectoryURL = serviceBundleURL
+
+    let output = Pipe()
+    process.standardOutput = output
+    process.standardError = FileHandle.nullDevice
+    process.standardInput = FileHandle.nullDevice
+
+    let termination = DispatchSemaphore(value: 0)
+    process.terminationHandler = { _ in termination.signal() }
+    do {
+      try process.run()
+    } catch {
+      return false
+    }
+
+    guard termination.wait(timeout: .now() + 2) == .success else {
+      process.terminate()
+      if termination.wait(timeout: .now() + 1) == .timedOut {
+        _ = Darwin.kill(process.processIdentifier, SIGKILL)
+        _ = termination.wait(timeout: .now() + 1)
+      }
+      return false
+    }
+    guard process.terminationReason == .exit, process.terminationStatus == 0 else {
+      return false
+    }
+
+    let response = output.fileHandleForReading.readDataToEndOfFile()
+    return OfflineRuntimeWorkerProtocol.decodeProbeResponse(response)
+  }
+}
+
 private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
   func getCapabilities(reply: @escaping (Data?) -> Void) {
     let stagingAvailable = OfflineRuntimeStagingContainer.isAvailable()
@@ -128,23 +172,28 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
       workerSignatureValid = false
     }
 
-    // A valid nested signature and static entitlement allowlist are necessary
-    // but not sufficient for readiness. Runtime inherited-sandbox verification,
-    // bounded worker dispatch and stage ownership are still deliberately absent.
+    // Worker readiness requires both strict static signature validation and
+    // a bounded launch of the fixed executable that reports its own sandbox
+    // entitlements. Package execution remains disabled until the XPC command,
+    // staging ownership and confinement lifecycle are implemented and tested.
+    let workerRuntimeProbePassed = stagingAvailable && workerSignatureValid
+      && OfflineRuntimeWorkerRuntimeProbe.run(serviceBundleURL: Bundle.main.bundleURL)
     let status: String
     if !stagingAvailable {
       status = "app_group_unavailable"
     } else if !workerSignatureValid {
       status = "worker_signature_invalid"
+    } else if !workerRuntimeProbePassed {
+      status = "worker_runtime_probe_failed"
     } else {
-      status = "worker_runtime_probe_required"
+      status = "worker_verified_execution_disabled"
     }
 
     let payload: [String: Any] = [
       "schema_version": 1,
       "service": "managed-offline-runtime",
       "staging_available": stagingAvailable,
-      "worker_ready": false,
+      "worker_ready": workerRuntimeProbePassed,
       "execution_enabled": false,
       "status": status,
     ]
