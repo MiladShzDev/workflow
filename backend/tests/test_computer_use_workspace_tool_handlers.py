@@ -70,6 +70,35 @@ class WorkspaceTestToolContractTests(unittest.TestCase):
         self.assertNotIn("run_workspace_tests", read_only.handlers)
         self.assertIn("run_workspace_tests", with_process_manager.handlers)
 
+    def test_workspace_action_execution_is_closed_without_explicit_runtime_gate(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            workspace = WorkspaceManager()
+            workspace.set_workspace(root)
+            common = {
+                "workspace_manager": workspace,
+                "request_state_manager": RequestStateManager(),
+                "session_store": ComputerUseSessionStore(root / "sessions"),
+                "workspace_operation_store": WorkspaceOperationStore(root / "operations"),
+            }
+            executor = ActionExecutor(ActionRegistry(), workspace_manager=workspace)
+            validator = ActionValidator(ActionRegistry(), workspace_manager=workspace)
+            default_handlers = WorkspaceToolHandlers(
+                **common,
+                action_executor=executor,
+                action_validator=validator,
+            )
+            test_enabled_handlers = WorkspaceToolHandlers(
+                **common,
+                action_executor=executor,
+                action_validator=validator,
+                workspace_action_execution_enabled=True,
+            )
+
+        self.assertNotIn("execute_workspace_action", default_handlers.handlers)
+        self.assertIn("execute_workspace_action", test_enabled_handlers.handlers)
+
+
     def test_only_canonical_python_test_files_are_accepted(self):
         self.assertEqual(
             WorkspaceToolHandlers._test_target_parts("tests/test_workspace.py"),
@@ -311,6 +340,7 @@ class WorkspaceActionExecutionCancellationTests(unittest.TestCase):
                 workspace_operation_store=operations,
                 action_executor=executor,
                 action_validator=validator,
+                workspace_action_execution_enabled=True,
             )
 
             envelope, digest = WorkspaceOperationStore.build_envelope(
