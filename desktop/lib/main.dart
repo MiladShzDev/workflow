@@ -28,6 +28,7 @@ import 'services/chat_image_asset_service.dart';
 import 'services/computer_use_ingress_service.dart';
 import 'services/computer_use_operation_service.dart';
 import 'services/computer_use_operation_runner.dart';
+import 'services/workspace_operation_service.dart';
 import 'services/computer_use_visual_capture_ledger.dart';
 import 'services/macos_visual_capture_service.dart';
 import 'webviews/ai_webview_manager.dart';
@@ -155,6 +156,8 @@ class _AgentShellState extends State<AgentShell> {
   http.Client? _imageHttpClient;
   List<Map<String, dynamic>> computerUseProposals = const [];
   List<Map<String, dynamic>> computerUseOperations = const [];
+  List<Map<String, dynamic>> workspaceOperations = const [];
+  final Set<String> _workspaceOperationDecidingIds = <String>{};
   final Set<String> _computerUseOperationDecidingIds = {};
   final Set<String> _computerUseOperationExecutingIds = {};
   final Map<String, Map<String, dynamic>> _computerUseExecutionStates = {};
@@ -994,6 +997,69 @@ class _AgentShellState extends State<AgentShell> {
     });
     await _loadComputerUseProposals(id);
     await _loadComputerUseOperations(id);
+    await _loadWorkspaceOperations(id);
+  }
+
+  Future<void> _loadWorkspaceOperations(String conversationId) async {
+    try {
+      final loaded = await WorkspaceOperationService.list(
+        conversationId: conversationId,
+      );
+      if (!mounted || activeConversationId != conversationId) return;
+      setState(() => workspaceOperations = loaded);
+    } catch (error) {
+      debugPrint('WORKSPACE OPERATION LOAD ERROR: $error');
+    }
+  }
+
+  Future<void> _decideWorkspaceOperation(
+    Map<String, dynamic> operation,
+    String decision,
+  ) async {
+    final conversationId = activeConversationId;
+    final operationId = operation['operation_id'];
+    final requestId = operation['request_id'];
+    final approvalId = operation['approval_id'];
+    final digest = operation['operation_digest'];
+    if (conversationId == null ||
+        operationId is! String ||
+        requestId is! String ||
+        approvalId is! String ||
+        digest is! String ||
+        operation['conversation_id'] != conversationId ||
+        operation['status'] != 'awaiting_user_approval' ||
+        _workspaceOperationDecidingIds.contains(operationId)) {
+      return;
+    }
+    setState(() => _workspaceOperationDecidingIds.add(operationId));
+    try {
+      final updated = await WorkspaceOperationService.decide(
+        operationId: operationId,
+        requestId: requestId,
+        conversationId: conversationId,
+        approvalId: approvalId,
+        operationDigest: digest,
+        decision: decision,
+      );
+      if (!mounted || activeConversationId != conversationId) return;
+      setState(() {
+        workspaceOperations = workspaceOperations
+            .map((item) => item['operation_id'] == operationId ? updated : item)
+            .toList(growable: false);
+      });
+      await _loadWorkspaceOperations(conversationId);
+    } catch (error) {
+      if (mounted && activeConversationId == conversationId) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Workspace approval failed: $error')),
+        );
+      }
+      await _loadWorkspaceOperations(conversationId);
+    } finally {
+      if (mounted) {
+        setState(() => _workspaceOperationDecidingIds.remove(operationId));
+      }
+    }
   }
 
   Future<void> _loadComputerUseOperations(String conversationId) async {
@@ -3368,6 +3434,9 @@ class _AgentShellState extends State<AgentShell> {
                       conversationMessages: conversationMessages,
                       computerUseProposals: computerUseProposals,
                       computerUseOperations: computerUseOperations,
+                      workspaceOperations: workspaceOperations,
+                      onWorkspaceOperationDecision: _decideWorkspaceOperation,
+                      decidingWorkspaceOperationIds: _workspaceOperationDecidingIds,
                       onComputerUseOperationDecision:
                           _decideComputerUseOperation,
                       localOllamaProviderIds: _localOllamaProviderIds,
@@ -3464,6 +3533,9 @@ class AgentHome extends StatelessWidget {
   final List<Map<String, dynamic>> conversationMessages;
   final List<Map<String, dynamic>> computerUseProposals;
   final List<Map<String, dynamic>> computerUseOperations;
+  final List<Map<String, dynamic>> workspaceOperations;
+  final Future<void> Function(Map<String, dynamic>, String)? onWorkspaceOperationDecision;
+  final Set<String> decidingWorkspaceOperationIds;
   final Future<void> Function(Map<String, dynamic>, String, bool, bool, bool)?
   onComputerUseOperationDecision;
   final Set<String> localOllamaProviderIds;
@@ -3519,6 +3591,9 @@ class AgentHome extends StatelessWidget {
     required this.conversationMessages,
     this.computerUseProposals = const [],
     this.computerUseOperations = const [],
+    this.workspaceOperations = const [],
+    this.onWorkspaceOperationDecision,
+    this.decidingWorkspaceOperationIds = const <String>{},
     this.onComputerUseOperationDecision,
     this.localOllamaProviderIds = const <String>{},
     this.apiVisionProviderModels = const <String>{},
@@ -4154,6 +4229,9 @@ class AgentHome extends StatelessWidget {
                         .toList(growable: false),
                     proposals: computerUseProposals,
                     operations: computerUseOperations,
+                    workspaceOperations: workspaceOperations,
+                    onWorkspaceOperationDecision: onWorkspaceOperationDecision,
+                    decidingWorkspaceOperationIds: decidingWorkspaceOperationIds,
                     onOperationDecision: onComputerUseOperationDecision,
                     localOllamaProviderIds: localOllamaProviderIds,
                     apiVisionProviderModels: apiVisionProviderModels,
