@@ -5545,3 +5545,11 @@ Validation NOT RUN by explicit user instruction. No tests, lint, formatting, com
 - The failed candidate remains unchanged and is not sent to cross-store cleanup during the failed snapshot pass; unrelated Requests continue. The existing retry sweep performs the later isolated callback outside the Request admission lock.
 - Added regression source for transient initial copy failure and successful retry. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
 - Source: `25eb26babdac6914b2835c7f2027faa3cd911c48`; regression: `e5164c8470d681207573a4f331b2c4d5a6edf7ec`.
+
+
+
+## 2026-12-02 — Diffusers Seatbelt exact sysconfig Python alias
+
+The offline sandbox profile now recognizes CPython's configured base-interpreter path from `sysconfig.BINDIR` when (and only when) that exact executable resolves to the already verified `sys._base_executable`. The exact alias receives literal read, metadata and executable-mapping grants required by venv bootstrap; its ancestor directories receive metadata-only traversal grants. No Homebrew subtree read grant is added. A regression assertion covers the configured alias when present.
+
+Source commit: `4e27bac85f32f71daa94dd298e9a11a7ed090d0f`. Test commit: `e2ecdb1342860006b6037a95c5a4c743925e62cd`. Local validation after this change is pending; the prior developer run remains 1 failed / 11 passed with EPERM on the configured Homebrew alias. No installation or isolation PASS is claimed.
