@@ -1304,6 +1304,11 @@ class TaskRunner:
                         type(state_exc).__name__,
                     )
                     current_state = {}
+                if (
+                    not request_terminalized
+                    and current_state.get("status") in self.request_manager.TERMINAL_STATUSES
+                ):
+                    terminalization_status = "computer_use_session_admission_rejected"
                 return {
                     "success": False,
                     "id": request_id,
