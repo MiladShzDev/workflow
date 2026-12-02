@@ -392,3 +392,7 @@ The macOS Seatbelt profile may grant `file-read-metadata` on the exact lexical a
 ### Diffusers offline installer — exact sysconfig base-interpreter alias
 
 When CPython's `sysconfig.BINDIR / basename(sys._base_executable)` produces an executable path whose strict resolved target exactly equals the verified `sys._base_executable`, the macOS Seatbelt profile may grant literal access to that one configured alias. Its parent directories may receive metadata-only traversal permission. This supports CPython venv bootstrap on layouts such as Homebrew `opt/bin` symlinks without granting read access to a Homebrew subtree. If the alias does not resolve to the verified base executable, it is not admitted. Network remains denied and writes remain confined to private staging.
+
+## 2026-12-02 — Seatbelt exact Python symlink metadata scope
+
+The macOS offline package sandbox may grant `file-read-metadata` on exact symlink vnode components traversed by the verified host Python executable, including the configured CPython BINDIR alias, when required by interpreter bootstrap. Symlink components are discovered with no-follow metadata inspection (`lstat`) and are emitted as exact literal paths. This does not grant file contents, a Homebrew subtree, additional executable paths, network access or writes outside the private staging root. The change remains subject to developer-local macOS integration validation; the installer stays fail-closed until that validation and the remaining wheel-review gates pass.
