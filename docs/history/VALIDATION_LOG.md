@@ -1821,3 +1821,11 @@ Error: [Errno 1] Operation not permitted: '/opt/homebrew/opt/python@3.14/bin/pyt
 **Commits:** source `25eb26babdac6914b2835c7f2027faa3cd911c48`; regression `e5164c8470d681207573a4f331b2c4d5a6edf7ec`.
 
 **Status:** CU-E remains PARTIAL.
+
+
+
+## 2026-12-02 — Diffusers Seatbelt sysconfig alias follow-up (VALIDATION PENDING)
+
+Developer-provided command: `python -m pytest tests/test_diffusers_offline_sandbox.py -q`. Result before the current follow-up: **1 failed, 11 passed, 1 warning**. The failing integration test reported `Operation not permitted` for `/opt/homebrew/opt/python@3.14/bin/python3.14`. Path diagnostics established that this configured BINDIR executable is a symlink resolving to the same verified CPython binary recorded by `sys._base_executable`.
+
+The runner now grants access only to that exact configured alias after checking its resolved target equals the verified base executable. Regression coverage was added. Rerun the focused test, targeted Ruff, compileall and `git diff --check` after syncing the new commits. **No PASS is recorded.** Real offline installation, Registry activation and MPS inference remain unverified; Seatbelt remains BLOCKED pending target-host validation.
