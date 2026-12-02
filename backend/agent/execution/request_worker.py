@@ -7,7 +7,10 @@ from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 
 from agent.computer_use.provider_tool_admission import ProviderToolAdmission
-from agent.computer_use.provider_tool_contract import ProviderToolCall, ProviderToolResult
+from agent.computer_use.provider_tool_contract import (
+    ProviderToolCall,
+    ProviderToolResult,
+)
 from agent.computer_use.provider_tool_interaction_lifecycle import (
     ProviderToolInteractionHandle,
     ProviderToolInteractionLifecycle,
@@ -372,7 +375,7 @@ class RequestWorker:
                     completion_prepared=completion_prepared,
                 )
 
-        except asyncio.TimeoutError:
+        except TimeoutError:
             self._logger.warning("LIFECYCLE execution TIMEOUT request_id=%s", request_id)
             if engine_dispatched:
                 self._schedule_engine_cancel(request_id)
