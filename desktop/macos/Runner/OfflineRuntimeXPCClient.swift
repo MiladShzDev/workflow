@@ -16,6 +16,7 @@ struct OfflineRuntimeServiceCapabilities: Equatable {
 enum OfflineRuntimeXPCClientError: Error {
   case connectionInterrupted
   case connectionInvalidated
+  case connectionTimedOut
   case invalidResponse
   case unsupportedSchema
   case signingIdentityUnavailable
@@ -42,16 +43,30 @@ final class OfflineRuntimeXPCClient {
     return try await withCheckedThrowingContinuation { continuation in
       let completionLock = NSLock()
       var completed = false
+      var timeoutWorkItem: DispatchWorkItem?
 
       func finish(_ result: Result<OfflineRuntimeServiceCapabilities, Error>) {
-        completionLock.lock()
-        defer { completionLock.unlock() }
-        guard !completed else { return }
-        completed = true
+        let shouldComplete = completionLock.withLock {
+          guard !completed else { return false }
+          completed = true
+          return true
+        }
+        guard shouldComplete else { return }
+        timeoutWorkItem?.cancel()
         connection.invalidationHandler = nil
         connection.interruptionHandler = nil
         connection.invalidate()
         continuation.resume(with: result)
+      }
+
+      timeoutWorkItem = DispatchWorkItem {
+        finish(.failure(OfflineRuntimeXPCClientError.connectionTimedOut))
+      }
+      if let timeoutWorkItem {
+        DispatchQueue.global(qos: .utility).asyncAfter(
+          deadline: .now() + 5,
+          execute: timeoutWorkItem
+        )
       }
 
       connection.interruptionHandler = {
