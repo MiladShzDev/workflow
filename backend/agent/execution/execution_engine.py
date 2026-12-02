@@ -553,11 +553,52 @@ class ExecutionEngine:
             selected_actions = ActionProtocol.normalize_many_strict(decision.get("actions", []))
         except (TypeError, ValueError) as exc:
             failure = {"success": False, "provider": selected_provider, "result": decision.get("result", ""), "actions": [], "metadata": decision.get("metadata", {}), "reason": f"Invalid selected provider actions: {exc}"}
-            context.update_task(task_index, "failed", "multi-provider action validation failed", failure, [])
+            if not response_only:
+                context.update_task(task_index, "failed", "multi-provider action validation failed", failure, [])
             await event_manager.publish({"type": "execution_result_ready", "request_id": request_id, "provider": selected_provider, "result": failure})
-            return {"success": False, "project": project_id, "task": task, "provider": selected_provider, "status": "failed", "route": route, "execution": failure, "decision": decision, "context": context.get_context()}
+            result = {"success": False, "project": project_id, "task": task, "provider": selected_provider, "status": "failed", "route": route, "execution": failure, "decision": decision}
+            if not response_only:
+                result["context"] = context.get_context()
+            return result
 
-        return await self._execute_actions(project_id, task, request_id, selected_provider, {**route, "selected_provider": selected_provider, "consensus": decision.get("consensus", False), "support": decision.get("support", 0)}, selected_actions, task_index, context, {"result": decision.get("result", ""), "metadata": decision.get("metadata", {}), "raw": decision.get("raw"), "semantic": decision.get("semantic")}, "response_action_executed", None, "multi-provider execution completed", "multi-provider action execution failed", capability=capability)
+        execution_result = {
+            "result": decision.get("result", ""),
+            "metadata": decision.get("metadata", {}),
+            "raw": decision.get("raw"),
+            "semantic": decision.get("semantic"),
+        }
+        if response_only:
+            if selected_actions:
+                return {
+                    "success": False,
+                    "project": project_id,
+                    "task": task,
+                    "provider": selected_provider,
+                    "status": "response_only_actions_rejected",
+                    "reason": "Response-only multi-provider requests cannot execute actions",
+                    "route": route,
+                }
+            return {
+                "success": True,
+                "project": project_id,
+                "task": task,
+                "provider": selected_provider,
+                "status": "response_completed",
+                "route": route,
+                "response": {
+                    "success": True,
+                    "provider": selected_provider,
+                    "request_id": request_id,
+                    "result": self._json_safe(execution_result["result"]),
+                    "actions": [],
+                    "metadata": self._json_safe(execution_result["metadata"]),
+                    "raw": self._json_safe(execution_result["raw"]),
+                    "semantic": self._json_safe(execution_result["semantic"]),
+                },
+                "decision": decision,
+            }
+
+        return await self._execute_actions(project_id, task, request_id, selected_provider, {**route, "selected_provider": selected_provider, "consensus": decision.get("consensus", False), "support": decision.get("support", 0)}, selected_actions, task_index, context, execution_result, "response_action_executed", None, "multi-provider execution completed", "multi-provider action execution failed", capability=capability)
 
     def _build_local_actions(self, task: str):
         semantic_intent = self.semantic_analyzer.analyze(task)
