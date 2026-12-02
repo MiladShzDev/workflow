@@ -7,6 +7,7 @@ import os
 import re
 import tempfile
 import threading
+from contextlib import contextmanager
 import uuid
 from copy import deepcopy
 from datetime import datetime, timedelta, timezone
@@ -39,6 +40,47 @@ class WorkspaceOperationStore:
         self.base_path.mkdir(parents=True, exist_ok=True)
         self.ttl_seconds = ttl_seconds
         self._lock = threading.RLock()
+        self._lock_path = self.base_path / ".workspace-operation-store.lock"
+
+    @contextmanager
+    def _exclusive_lock(self):
+        """Serialize ledger transactions across threads and OS processes.
+
+        The persistent lock file is deliberately separate from atomic JSON
+        records. Unsupported platforms fail closed rather than silently
+        reverting to process-local synchronization.
+        """
+        with self._lock:
+            flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
+            descriptor = os.open(self._lock_path, flags, 0o600)
+            try:
+                if not os.path.isfile(self._lock_path) or self._lock_path.is_symlink():
+                    raise WorkspaceOperationError("workspace_operation_lock_file_invalid")
+                if os.name == "nt":
+                    import msvcrt
+
+                    if os.fstat(descriptor).st_size == 0:
+                        os.write(descriptor, b"0")
+                        os.fsync(descriptor)
+                    os.lseek(descriptor, 0, os.SEEK_SET)
+                    msvcrt.locking(descriptor, msvcrt.LK_LOCK, 1)
+                    try:
+                        yield
+                    finally:
+                        os.lseek(descriptor, 0, os.SEEK_SET)
+                        msvcrt.locking(descriptor, msvcrt.LK_UNLCK, 1)
+                elif os.name == "posix":
+                    import fcntl
+
+                    fcntl.flock(descriptor, fcntl.LOCK_EX)
+                    try:
+                        yield
+                    finally:
+                        fcntl.flock(descriptor, fcntl.LOCK_UN)
+                else:
+                    raise WorkspaceOperationError("workspace_operation_process_lock_unsupported")
+            finally:
+                os.close(descriptor)
 
     @staticmethod
     def _canonical(value: Any) -> bytes:
@@ -146,7 +188,7 @@ class WorkspaceOperationStore:
         if type(operation_id) is not str or not self._ID.fullmatch(operation_id):
             raise WorkspaceOperationError("workspace_operation_id_invalid")
         now = datetime.now(timezone.utc)
-        with self._lock:
+        with self._exclusive_lock():
             for path in sorted(self.base_path.glob("*.json")):
                 old = self._read_path(path)
                 if old["request_id"] != envelope["request_id"] or old["idempotency_key"] != idempotency_key:
