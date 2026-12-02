@@ -24,7 +24,7 @@ from agent.inference.runtime_registry import ManagedRuntimeRegistry
 
 class DiffusersManagedPythonResolverTests(unittest.TestCase):
     def _runtime(self, root: Path) -> tuple[Path, Path, Path]:
-        extraction = root / "Resources" / "backend"
+        extraction = root / "Resources" / "backend" / "_internal"
         extraction.mkdir(parents=True)
         runtime = root / "Resources" / "managed-cpython"
         interpreter = runtime / "python" / "bin" / "python3.14"
