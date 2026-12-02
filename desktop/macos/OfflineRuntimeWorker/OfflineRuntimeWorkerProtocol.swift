@@ -111,6 +111,21 @@ enum OfflineRuntimeWorkerProtocol {
     return data
   }
 
+  static func decodeDiscardedStageResponse(_ data: Data, expectedStageID: String) -> Bool {
+    guard !data.isEmpty, data.count <= 512,
+          isIdentifier(expectedStageID),
+          let object = try? JSONSerialization.jsonObject(with: data),
+          let dictionary = object as? [String: Any],
+          Set(dictionary.keys) == Set(["schema_version", "stage_id", "status"]),
+          let response = try? JSONDecoder().decode(StagePrepareResponse.self, from: data)
+    else {
+      return false
+    }
+    return response.schema_version == protocolVersion
+      && response.stage_id == expectedStageID
+      && response.status == "discarded"
+  }
+
   static func decodePreparedStageResponse(_ data: Data, expectedStageID: String) -> Bool {
     guard !data.isEmpty, data.count <= 512,
           isIdentifier(expectedStageID),
