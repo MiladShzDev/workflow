@@ -11,7 +11,6 @@ from agent.computer_use.workspace_operation_store import (
 )
 
 
-
 def _claim_workspace_operation_in_process(storage_path, operation_id, digest, barrier, results):
     store = WorkspaceOperationStore(Path(storage_path))
     barrier.wait(timeout=10)
