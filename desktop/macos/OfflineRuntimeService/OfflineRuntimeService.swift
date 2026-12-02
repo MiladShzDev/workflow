@@ -243,6 +243,8 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
 
   func prepareStage(requestData: Data, reply: @escaping (Data?) -> Void) {
     guard requestData.count <= OfflineRuntimeWorkerProtocol.maximumRequestBytes,
+          let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
+          request.command == .installWheels,
           let stagingContainer = OfflineRuntimeStagingContainer.containerURL(),
           workerIsReady(stagingContainer: stagingContainer) else {
       reply(nil)
