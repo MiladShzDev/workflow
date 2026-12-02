@@ -899,6 +899,11 @@ class RunnerTests: XCTestCase {
       ofItemAtPath: root.path
     )
     XCTAssertFalse(OfflineRuntimeStageStore.isSafeContainer(root))
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o500],
+      ofItemAtPath: root.path
+    )
+    XCTAssertFalse(OfflineRuntimeStageStore.isSafeContainer(root))
   }
 
 }
