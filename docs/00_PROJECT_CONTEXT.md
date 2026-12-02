@@ -1320,3 +1320,10 @@ No Action execution is wired or enabled. Cross-process claim exclusion and start
 All Workspace Operation ledger transactions now use a persistent OS-level exclusive lock in addition to the in-process lock (POSIX flock / Windows byte-range lock); unsupported platforms fail closed. Lock descriptor regular-file validation and no-follow opening are included. Regression source adds a two-process concurrent-claim scenario.
 
 This is ledger serialization only, not Action execution or worker-lease recovery. Startup recovery remains unwired to avoid incorrectly expiring another process's live claim. `execute_workspace_action` and `run_workspace_tests` remain unavailable. Validation NOT RUN.
+
+## 2026-12-02 — ADR-080 CU-F approved Workspace Action dispatch source slice
+
+execute_workspace_action is now registered as an identity-only Tool and dispatched by the trusted Local Agent only from a previously approved, digest-bound Workspace Operation. The complete stored Action set is validated before consumption and then routed through the existing ActionExecutor; the durable claim is made under the Request cancellation fence, while side effects occur outside that lock. Worker Lease expiry, Request/Session freshness and Workspace identity are enforced; ambiguous outcomes are never replayed.
+
+This remains partial CU-F implementation. run_workspace_tests and Desktop approval UI integration are not complete. Tests and validation NOT RUN; no PASS is claimed. See docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/roadmap/CURRENT_PHASE.md.
+
