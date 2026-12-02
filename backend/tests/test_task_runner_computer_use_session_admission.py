@@ -1,10 +1,12 @@
 import asyncio
 import tempfile
 import unittest
+from threading import Event, Thread
 from pathlib import Path
 from unittest.mock import Mock, patch
 
 from agent.computer_use.session_store import ComputerUseSessionStore
+from agent.computer_use.session_lifecycle import reconcile_terminal_request_session
 from agent.core.request_state import RequestStateManager
 from agent.storage.request_store import RequestStore
 from agent.task_runner import TaskRunner
@@ -166,6 +168,110 @@ class TaskRunnerComputerUseSessionAdmissionTests(unittest.IsolatedAsyncioTestCas
 
         create_session.assert_not_called()
         self.assertIsNone(self.session_store.find_by_request(request_id))
+
+    def test_session_creation_is_serialized_with_request_cancellation(self):
+        request_id = "request-session-admission-cancel-race"
+        self.request_manager.create(
+            request_id,
+            "provider-local",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="c" * 32,
+            computer_use_provider_id="provider-local",
+            computer_use_model_id="model-local",
+            computer_use_provider_fingerprint="a" * 64,
+        )
+        terminal_sessions = []
+
+        def reconcile_terminal(request_key):
+            terminal_request = self.request_manager.get(request_key)
+            terminal_sessions.append(
+                reconcile_terminal_request_session(self.session_store, terminal_request)
+            )
+
+        self.request_manager._on_terminal = reconcile_terminal
+        create_entered = Event()
+        release_create = Event()
+        cancel_started = Event()
+        cancel_finished = Event()
+        cancel_results = []
+        thread_errors = []
+        original_create = self.session_store.create
+
+        def blocked_create(snapshot, *, idempotency_key):
+            create_entered.set()
+            if not release_create.wait(5):
+                raise TimeoutError("test did not release Session creation")
+            return original_create(snapshot, idempotency_key=idempotency_key)
+
+        def create_session():
+            try:
+                self.runner._create_task_computer_use_session(request_id)
+            except Exception as exc:  # noqa: BLE001 - collect thread failures for assertion.
+                thread_errors.append(exc)
+
+        def cancel_request():
+            cancel_started.set()
+            try:
+                cancel_results.append(self.request_manager.cancel(request_id))
+            except Exception as exc:  # noqa: BLE001 - collect thread failures for assertion.
+                thread_errors.append(exc)
+            finally:
+                cancel_finished.set()
+
+        with patch.object(self.session_store, "create", side_effect=blocked_create):
+            create_thread = Thread(target=create_session)
+            create_thread.start()
+            self.assertTrue(create_entered.wait(2))
+
+            cancel_thread = Thread(target=cancel_request)
+            cancel_thread.start()
+            self.assertTrue(cancel_started.wait(2))
+            # Cancellation must wait for the in-lock durable Session creation.
+            self.assertFalse(cancel_finished.wait(0.05))
+            release_create.set()
+
+            create_thread.join(2)
+            cancel_thread.join(2)
+
+        self.assertFalse(create_thread.is_alive())
+        self.assertFalse(cancel_thread.is_alive())
+        self.assertEqual(thread_errors, [])
+        self.assertEqual(cancel_results, [True])
+        self.assertEqual(len(terminal_sessions), 1)
+        self.assertIsNotNone(terminal_sessions[0])
+        self.assertEqual(terminal_sessions[0]["status"], "cancelled")
+        self.assertEqual(
+            self.request_manager.get(request_id)["status"],
+            "cancelled",
+        )
+
+    def test_session_admission_rejects_request_cancelled_before_session_creation(self):
+        request_id = "request-session-admission-already-cancelled"
+        self.request_manager.create(
+            request_id,
+            "provider-local",
+            "Open Calculator",
+            computer_use_enabled=True,
+            conversation_id="c" * 32,
+            computer_use_provider_id="provider-local",
+            computer_use_model_id="model-local",
+            computer_use_provider_fingerprint="a" * 64,
+        )
+        self.assertTrue(self.request_manager.cancel(request_id))
+
+        with (
+            patch.object(self.session_store, "create") as create_session,
+            self.assertRaisesRegex(
+                RuntimeError,
+                "no longer eligible for Session admission",
+            ),
+        ):
+            self.runner._create_task_computer_use_session(request_id)
+
+        create_session.assert_not_called()
+        self.assertIsNone(self.session_store.find_by_request(request_id))
+        self.assertEqual(self.request_manager.get(request_id)["status"], "cancelled")
 
     async def test_unsupported_task_postcondition_is_rejected_before_request_creation(self):
         result = await self.runner.run(
