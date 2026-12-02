@@ -1105,3 +1105,8 @@ Implementation: backend/agent/computer_use/workspace_operation_store.py, backend
 Regression source: backend/tests/test_computer_use_workspace_operation_store.py, backend/tests/test_computer_use_workspace_tool_handlers.py, backend/tests/test_computer_use_provider_tool_definitions.py.
 Validation NOT RUN by explicit instruction. The Desktop Workspace approval surface remains incomplete; CU-F remains IMPLEMENTATION IN PROGRESS.
 
+
+
+## 2026-12-02 — CU-F UTC regression follow-up
+
+Latest local user-reported validation failed before assertions: 4 NameErrors in the 16-test Workspace handler module and 3 NameErrors in the 21-test ProcessManager module, caused by inconsistent `UTC`/ `timezone.utc` references after lint cleanup. Corrective source commits are `2c8ca9bdeae397e30459b9c92f868cf566447c4d`, `b3fb8b3375c7cf2eb7f43b519bb775b416e9d603`, and `a2ee15e48f1448870d88b9cf1e4258b54acc9920`. Post-fix local tests and targeted Ruff are pending; CU-F remains in progress and production mutation execution remains gated.
