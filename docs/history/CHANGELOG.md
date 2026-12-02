@@ -1,3 +1,9 @@
+## 2026-12-02 — ADR-130 acquisition wording consistency correction
+
+- Corrected ADR-130 so its decision paragraph consistently selects the pinned PBS `full` archive, rather than describing `install-only` as the initial candidate.
+- Clarified that the recorded SHA-256 is publisher-declared metadata; packaging must independently recompute and compare the digest against downloaded bytes before extraction.
+- No source code, packaging, XPC target, or runtime behavior changed. No tests, build, archive download, or local integrity validation were performed.
+
 ## 2026-12-02 — Advance CPython runtime pin to immutable release 20261124
 
 - Superseded the earlier `20261026` candidate with the newer immutable Python Build Standalone release `20261124`.
