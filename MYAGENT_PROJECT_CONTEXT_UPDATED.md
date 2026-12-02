@@ -4779,3 +4779,15 @@ Startup Request snapshot enumeration now retains eligible terminal Computer Use 
 The target-host diagnostics showed that `sys._base_executable` resolves into Homebrew Cellar while CPython's configured executable alias under `sysconfig.BINDIR` resolves through Homebrew `opt` to that same binary. The sandbox now grants only the exact configured alias when strict resolution proves identity with the verified base executable; metadata traversal remains metadata-only and no Homebrew subtree read is allowed.
 
 Source: `4e27bac85f32f71daa94dd298e9a11a7ed090d0f`. Regression: `e2ecdb1342860006b6037a95c5a4c743925e62cd`. Local validation pending; prior test result remains 1 failed / 11 passed. No PASS or install claim.
+
+
+---
+
+## 2026-12-02 — Diffusers Seatbelt exact Homebrew opt/bin alias follow-up (SOURCE + REGRESSION; VALIDATION PENDING)
+
+Developer diagnostics confirmed that the EPERM path `/opt/homebrew/opt/python@3.14/bin/python3.14` is a symlink whose strict target equals the verified Homebrew Cellar `sys._base_executable`. The runner now derives this exact formula-prefix/bin alias only for the expected CPython framework layout, requires a symlink and strict target equality, and adds exact-file read/metadata/executable-mapping plus metadata-only ancestor and symlink-vnode permissions. No broad Homebrew subtree grant or unsandboxed fallback is added.
+
+Implementation: `backend/agent/inference/diffusers_offline_sandbox.py`; source commit `be863e241a462134df68a88c8da4563826ac487d`.
+Regression: `backend/tests/test_diffusers_offline_sandbox.py`; test commit `aef1bb7784745a3ea4ffb81a24fe036978a2c53b`.
+
+Validation after these commits: NOT RUN. The previous developer-local run remains 1 failed, 12 passed, 1 warning. Diffusers Batch 3 remains PARTIAL/BLOCKED; no offline installation, Registry activation or MPS inference is claimed.
