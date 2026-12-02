@@ -359,10 +359,15 @@ enum OfflineRuntimeServiceMain {
       return
     }
 
-    let requirement = [
+    let runnerRequirement = [
       "anchor apple generic and identifier \"dev.miladshz.myagent\" and",
       "certificate leaf[subject.OU] = \"\(teamIdentifier)\"",
     ].joined(separator: " ")
+    let helperRequirement = [
+      "anchor apple generic and identifier \"dev.miladshz.myagent.OfflineRuntimeClient\" and",
+      "certificate leaf[subject.OU] = \"\(teamIdentifier)\"",
+    ].joined(separator: " ")
+    let requirement = "(\(runnerRequirement)) or (\(helperRequirement))"
     let listener = NSXPCListener.service()
     listener.setConnectionCodeSigningRequirement(requirement)
     listener.delegate = delegate
