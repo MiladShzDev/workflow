@@ -1,3 +1,11 @@
+## 2026-12-02 — ADR-080 CU-F Workspace Operation lock recursion correction
+
+- Fixed `_exclusive_lock` to acquire the existing per-instance thread `RLock` before taking the persistent OS-level lock; removed accidental recursive context-manager entry.
+- Added regression source asserting a ledger transaction creates a regular, non-symlink lock file.
+- Source commit: `588aea42ea11261abaf0dedf62c5fd450d54439c`; regression commit: `a4382319e0e5902bda4919e162fd480a3bf3ff76`.
+- Tests and validation were NOT RUN by explicit instruction. No PASS is claimed; Workspace execution remains disabled.
+
+
 ## 2026-12-02 — Batch 3 inherited worker executable scaffold
 
 - Added a separate `OfflineRuntimeWorker` command-line target and made the XPC service depend on it.
