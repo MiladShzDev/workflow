@@ -1,6 +1,6 @@
 ## 2026-12-02 — ADR-080 CU-E Request/Session admission cancellation race fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
-Initial Task-level Session persistence is now serialized with Request cancellation and terminalization. The RequestStateManager callback requires an exact live Request in the initial `created` state and holds the admission lock through bounded local Session persistence. If cancellation wins first, Session creation is rejected; if Session creation wins, terminal reconciliation observes the durable Session. Regression source covers both interleavings.
+Initial Task-level Session persistence is now serialized with Request cancellation and terminalization. The RequestStateManager callback requires an exact live Request in the initial `created` state and holds the admission lock through bounded local Session persistence. If terminalization wins first, Session creation is rejected; if Session creation wins, terminal reconciliation observes the durable Session. Regression source covers both interleavings.
 
 Implementation: `backend/agent/core/request_state.py`, `backend/agent/task_runner.py`.
 Regression: `backend/tests/test_task_runner_computer_use_session_admission.py`.
