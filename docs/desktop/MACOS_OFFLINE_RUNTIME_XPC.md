@@ -1,6 +1,6 @@
 ## 2026-12-02 — Worker probe path and output hardening
 
-The static verifier now lstat-checks both Contents and Contents/Executables as real directories before checking the Worker executable as a regular executable file, preventing symlinked bundle-directory redirection. Probe stdout is read with a 513-byte cap; empty or oversized output fails closed. RunnerTests also covers successful worker_ready with execution_enabled=false, and the current RunnerTests source contains 41 uniquely named test methods.
+The static verifier now lstat-checks both Contents and Contents/Executables as real directories before checking the Worker executable as a regular executable file, preventing symlinked bundle-directory redirection. Probe stdout is read with a 513-byte cap; empty or oversized output fails closed. RunnerTests also covers successful worker_ready with execution_enabled=false, and the current RunnerTests source contains 55 uniquely named test methods.
 
 The worker remains probe-only. No package command is dispatched and no installation/Registry activation is enabled.
 
@@ -10,7 +10,7 @@ The worker remains probe-only. No package command is dispatched and no installat
 
 After static signature validation, the XPC service now launches only the fixed embedded Worker executable with the single argument --protocol-version. The child receives a minimal fixed environment, null stdin/stderr, and a two-second execution deadline with terminate/SIGKILL escalation. The Worker uses Security.framework SecTask APIs to report its own App Sandbox, sandbox-inheritance and network-client entitlement state. The service accepts only an exact bounded JSON probe response with the expected Worker identity/version, sandbox and inheritance enabled, network-client disabled, and execution_enabled=false.
 
-The service may now report worker_ready=true only when the App Group is available, the nested Worker signature/entitlement allowlist passes, and the bounded child probe exits successfully with the expected runtime entitlement response. The status is worker_verified_execution_disabled. This is a runtime entitlement probe, not proof of network/filesystem policy enforcement. The XPC service still exposes only getCapabilities; it does not accept install commands, stage wheels, create environments or publish Runtime records. execution_enabled remains false and the install/Registry gate remains closed.
+The service may now report worker_ready=true only when the App Group is available, the nested Worker signature/entitlement allowlist passes, and the bounded child probe exits successfully with the expected runtime entitlement response. The status is worker_verified_execution_disabled. This is a runtime entitlement probe, not proof of network/filesystem policy enforcement. The XPC service now exposes getCapabilities, prepareStage, writeWheelChunk, verifyStage and discardStage; it can create an owned stage, transfer and verify the exact wheel inventory, and clean up that stage. It still does not dispatch a package command, create a venv or publish Runtime records. execution_enabled remains false and the install/Registry gate remains closed.
 
 Regression source covers valid sandboxed probe output and rejection of missing sandbox, network-enabled, execution-enabled, unexpected-field and oversized responses. Linux parser/type-check and direct protocol harness passed on source-equivalent files; macOS Security.framework, Process/XPC behavior and XCTest remain pending.
 
@@ -20,7 +20,7 @@ Regression source covers valid sandboxed probe output and rejection of missing s
 
 The XPC service now resolves only the fixed Contents/Executables/OfflineRuntimeWorker path, rejects a missing, symlinked, non-regular or non-executable file, and validates its nested code signature with strict validation against the exact Worker bundle identifier and the build Team ID. The extracted signing metadata is checked by the shared protocol policy: App Sandbox and sandbox inheritance must both be true; only those entitlements plus an optional false get-task-allow are accepted. Network, user-selected-file, automation, temporary-exception and other extra entitlements are rejected. The shared policy helper is compiled into the XPC service and RunnerTests.
 
-This is static signature/entitlement preflight only. It does not establish the worker's effective runtime sandbox, does not launch the worker, and does not dispatch any command. The service therefore always returns worker_ready=false and execution_enabled=false; when the App Group is present, status distinguishes invalid worker signature from the remaining runtime-probe requirement. The install/Registry gate remains closed.
+Historical status at the static-preflight milestone: this did not establish the Worker effective runtime sandbox or launch it. The subsequent bounded runtime entitlement probe, documented above, now performs that fixed probe. Package command dispatch and execution remain disabled; execution_enabled=false and the install/Registry gate remains closed.
 
 ---
 
