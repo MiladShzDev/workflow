@@ -2834,3 +2834,12 @@ This closes focused Python source/test/lint validation for the managed CPython r
 **Validation:** NOT RUN. No build, signature, entitlement, XPC, App Sandbox inheritance or filesystem-confinement result is claimed. The proposed ad-hoc profile is not yet implemented or proven on macOS.
 
 **Status:** design accepted; implementation pending. execution_enabled=false; package execution and Registry activation remain blocked.
+
+
+## 2026-12-02 — CU-F UTC alias regression correction (USER-REPORTED FAIL; SOURCE FIX COMMITTED; REVALIDATION PENDING)
+
+The developer reran the two focused unittest modules after the Ruff cleanup. The Workspace handler module ran 16 tests and failed 4 with NameError: `timezone` remained at three runtime call sites after its import was replaced by `UTC`, and the test module referenced `UTC` without importing it. The ProcessManager module ran 21 tests and failed 3 because terminal evidence timestamping still referenced `timezone.utc` after the import cleanup. These failures are import-alias regressions; no behavior-level assertion failure was reported.
+
+Corrected all remaining UTC references to use the imported `datetime.UTC` alias consistently, including the Workspace test fixture. Source commits on `main`: `2c8ca9bdeae397e30459b9c92f868cf566447c4d` (Workspace handler), `b3fb8b3375c7cf2eb7f43b519bb775b416e9d603` (ProcessManager), and `a2ee15e48f1448870d88b9cf1e4258b54acc9920` (Workspace tests).
+
+The supplied local evidence is FAIL (16 tests: 4 errors; 21 tests: 3 errors). Post-fix unittest and targeted Ruff validation have NOT RUN; no PASS is claimed. Next step is to pull `main` and rerun both focused unittest modules and targeted Ruff. Production Workspace mutation execution remains gated.
