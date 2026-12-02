@@ -283,14 +283,13 @@ class FileSystemManager:
         would permit a concurrent or foreign writer to be overwritten.
         """
         if not isinstance(content, str):
-            raise ValueError("File content must be a string")
-        if expected_prior_sha256 is not None:
-            if (
-                not isinstance(expected_prior_sha256, str)
-                or len(expected_prior_sha256) != 64
-                or any(char not in "0123456789abcdef" for char in expected_prior_sha256)
-            ):
-                raise ValueError("expected_prior_sha256 must be a lowercase SHA-256 digest")
+            raise TypeError("File content must be a string")
+        if expected_prior_sha256 is not None and (
+            not isinstance(expected_prior_sha256, str)
+            or len(expected_prior_sha256) != 64
+            or any(char not in "0123456789abcdef" for char in expected_prior_sha256)
+        ):
+            raise ValueError("expected_prior_sha256 must be a lowercase SHA-256 digest")
 
         path = self._resolve_safe_path(relative_path)
         workspace = self._workspace_root()
@@ -428,7 +427,7 @@ class FileSystemManager:
         """Rename without replacing an existing entry when the OS supports it atomically."""
         if sys.platform == "linux" and hasattr(os, "O_DIRECTORY"):
             try:
-                renameat2 = getattr(ctypes.CDLL(None, use_errno=True), "renameat2")
+                renameat2 = ctypes.CDLL(None, use_errno=True).renameat2
             except (AttributeError, OSError):
                 renameat2 = None
 
