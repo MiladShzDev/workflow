@@ -1,3 +1,11 @@
+## 2026-12-02 — Worker signing base-entitlement injection disabled (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Worker target now disables `CODE_SIGN_INJECT_BASE_ENTITLEMENTS` in both Debug and Release. The developer-reported signed Worker had `com.apple.security.get-task-allow=true`, despite the source entitlement file declaring only `app-sandbox=true` and `inherit=true`. `xcodebuild -showBuildSettings` showed the cause: `CODE_SIGN_INJECT_BASE_ENTITLEMENTS=YES`. The shared signing-metadata policy already permits only the two required sandbox entitlements and an optional `get-task-allow=false`; therefore the injected true value causes the service's Worker verification to fail closed. Disabling base-entitlement injection preserves the existing sandbox, inheritance and Team-ID requirements; it does not enable execution.
+
+Source commit: `45e67c8f958cf707a45e2a50df9929c36c9bfde4`. Local rebuild and signed entitlement verification are pending. Run the capability handshake only after confirming the signed Worker no longer has `get-task-allow=true`. Keep `execution_enabled=false`.
+
+---
+
 ## Runner XPC embed destination correction (2026-12-02; LOCAL VALIDATION PENDING)
 
 The Runner `Embed XPC Services` PBXCopyFilesBuildPhase previously had `dstSubfolderSpec = 16` but an empty `dstPath`. It now explicitly targets `$(CONTENTS_FOLDER_PATH)/XPCServices`, retaining the XPC Services destination spec, `CodeSignOnCopy` / `RemoveHeadersOnCopy`, Runner-to-Service dependency, and `wrapper.xpc-service` product reference. Source commit: `0926ee8fe559566278edcd6a6cd3f0a97d18daa0`.
