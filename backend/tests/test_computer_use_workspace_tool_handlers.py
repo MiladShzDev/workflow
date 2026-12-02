@@ -1,3 +1,4 @@
+import sys
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -210,6 +211,7 @@ class WorkspaceTestToolExecutionTests(unittest.TestCase):
         self.assertEqual(len(calls), 1)
         executable, arguments, cwd, timeout, _deadline = calls[0]
         self.assertTrue(Path(executable).is_absolute())
+        self.assertEqual(executable, sys.executable)
         self.assertEqual(
             arguments,
             WorkspaceToolHandlers._test_command_arguments("tests/test_sample.py"),
