@@ -1,3 +1,13 @@
+## 2026-12-02 — CU-F Request-scoped mutation deadline checkpoints
+
+The approved five filesystem Actions now receive a trusted in-process ActionMutationContext derived only from the validated Workspace Operation execution lease and active Session. Its deadline is the earlier of execution-lease expiry and Session deadline. ActionExecutor dispatches the five mutation Actions through ProcessManager.run_with_request_mutation_guard. FileSystemManager consults the active guard immediately before each Workspace mutation boundary, including parent mkdir, temporary file create/write, publication link, delete unlink, directory mkdir and rename.
+
+The guard holds the ProcessManager cancellation lock for the bounded Action callback: a cancellation tombstone that wins admission prevents callback entry; cancellation cannot be latched/acknowledged through ProcessManager during the callback. Deadline checkpoints reject subsequent filesystem side effects after expiry. They do not interrupt a syscall already entered. If an Action has begun and the outcome may be partial or ambiguous, the existing Workspace Operation handler records or retains UNKNOWN and does not replay the Operation.
+
+This is still not permission to enable production execute_workspace_action. Local test/lint/compile validation has not been run, and hard interruption of an in-flight filesystem syscall is not claimed.
+
+Regression source: backend/tests/test_computer_use_workspace_tool_handlers.py (cancelled admission and deadline expiry between filesystem steps). Validation NOT RUN.
+
 ## 2026-12-02 — CU-F cancellation-serialized mutation admission primitive
 
 ProcessManager.run_with_request_mutation_guard now serializes a single bounded mutation callback with the ProcessManager cancellation tombstone lock. It rejects invalid Request identities, invalid deadlines, already-cancelled Requests and expired deadlines before callback entry. The callback executes under the same lock used by cancellation latching, so cancellation cannot be acknowledged between the guard check and that one mutation boundary.
