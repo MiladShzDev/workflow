@@ -444,8 +444,10 @@ class WorkspaceToolHandlers:
     def _test_target_parts(cls, value: Any) -> tuple[str, ...]:
         parts = cls._relative_parts(value, allow_root=False)
         name = parts[-1]
-        if not name.endswith(".py") or not (
-            name.startswith("test_") or name.endswith("_test.py")
+        if (
+            any(part.startswith("-") for part in parts)
+            or not name.endswith(".py")
+            or not (name.startswith("test_") or name.endswith("_test.py"))
         ):
             raise WorkspaceToolError("workspace_test_target_not_allowed")
         return parts
