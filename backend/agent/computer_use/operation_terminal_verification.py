@@ -795,6 +795,8 @@ class OperationTerminalVerificationUseCase:
             return True
         if bound != request.operation_id:
             return False
+        if state_status == "awaiting_computer_use" and state_enabled is not True:
+            return False
 
         # A live Task-level Request must retain its exact Operation scope until
         # TaskRunner can atomically release that scope with the feedback claim.
