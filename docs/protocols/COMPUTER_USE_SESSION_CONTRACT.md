@@ -1,3 +1,13 @@
+### CU-E clarification — isolate interrupted Session recovery candidates (2026-12-02)
+
+The durable `ComputerUseSessionStore.recover_interrupted()` startup sweep MUST isolate ordinary failures to the individual Session candidate. A failure while loading, validating, classifying or persisting recovery for one Session MUST increment the aggregate `rejected` count, emit metadata-only diagnostics containing the validated Session ID and exception type, and continue with independent Session IDs. The Session whose proof or recovery transition failed MUST remain fail-closed; the sweep MUST NOT synthesize a terminal outcome, replay a Tool Call/Operation, clear an unknown-outcome fence, or infer that an uncertain persistence result was committed. Process-control `BaseException` values MUST propagate.
+
+Directory enumeration and verified storage-root failures remain sweep-level failures because no trustworthy candidate set is available. Existing per-Session event-ledger authority, revision CAS, cancellation recovery, deadline handling, deferred Provider-interaction behavior and `reconciliation_required` no-replay semantics remain unchanged.
+
+Regression source: `backend/tests/test_computer_use_session_store.py`. Source: `2596c6d0f18427cf462d42f1bf0135d664791ffb`; regression: `bc93a025d06fd19d4837a2a03ac6e66cd6663e7b`, import-order follow-up `fc500514e3b4d8cf4ed264eae28dfe88a35badb9`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ### CU-E clarification — atomic Task-level Session admission against Request terminalization (2026-12-02)
 
 Initial Task-level Session admission MUST be serialized with Request cancellation and every terminal Request transition. TaskRunner MUST create the durable Session through the RequestStateManager admission boundary while the Request admission/cancellation lock is held. Admission is permitted only for the exact live built-in Request dictionary whose embedded Request ID is an exact matching built-in string, whose status is exactly `created`, and whose Computer Use enablement flag is exactly `True`.
