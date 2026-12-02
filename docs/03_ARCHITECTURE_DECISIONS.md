@@ -1,3 +1,25 @@
+## ADR-080 amendment — bounded Workspace publication and atomic no-replace rename (2026-12-02)
+
+### Decision
+
+The five approved Workspace mutation Actions MUST reject UTF-8 file content larger than 1 MiB before creating parent directories or temporary files. File publication MUST issue payload writes in chunks no larger than 65,536 bytes and MUST check the active Request mutation deadline immediately before each os.write, before file fsync, before atomic publication, and before parent-directory fsync.
+
+move_file MUST use an operating-system atomic no-replace rename primitive: Linux renameat2(..., RENAME_NOREPLACE) or macOS renameatx_np(..., RENAME_EXCL). The implementation MUST NOT fall back to a destination stat followed by ordinary rename, because that check/rename sequence is racy and may overwrite a destination created concurrently. If the native primitive is unavailable, the platform is unsupported, or the filesystem rejects the exclusive flag, the operation MUST fail closed without attempting a weaker rename.
+
+### Context and consequences
+
+The former Linux fallback and default macOS path performed a check-then-rename sequence that could race with another writer. The replacement explicitly uses native atomic no-replace semantics and rejects unsupported environments. Workspace publication now bounds each content write syscall and the total UTF-8 payload to 1 MiB, reducing per-call work and bounding the number of write iterations. The file remains staged under a unique temporary name and is published with the existing atomic hard-link no-replace operation.
+
+This does NOT provide a hard wall-clock bound for an individual write, fsync, link, rename or metadata syscall already entered. A deadline checkpoint prevents a subsequent syscall from starting after the deadline; it cannot forcibly interrupt an in-flight kernel operation. If an effect may have occurred, the existing Operation UNKNOWN/no-replay contract remains authoritative. File replacement remains unsupported; the 1 MiB limit is an upper bound, not a promise of atomic overwrite.
+
+### Status
+
+Source: backend/agent/filesystem.py, commit e5d2b7e38b95e6cf171009281997a0c06b07b069.
+Regression source: backend/tests/test_workspace_publication.py, commits 9dc22b49e80882aca0b69058600ad84aedc6f7a5 and 2cb2884c2d88e43358f01a4a1af069a7fe672b79.
+Local unittest, Ruff and macOS/Linux runtime validation are NOT RUN. Production execute_workspace_action remains disabled.
+
+---
+
 ## ADR-080 amendment — partial Workspace Action batches remain UNKNOWN (2026-12-02)
 
 ### Decision
