@@ -51,7 +51,7 @@ class WorkspaceOperationStore:
         records. Unsupported platforms fail closed rather than silently
         reverting to process-local synchronization.
         """
-        with self._lock:
+        with self._exclusive_lock():
             flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
             descriptor = os.open(self._lock_path, flags, 0o600)
             try:
@@ -223,7 +223,7 @@ class WorkspaceOperationStore:
     def get(self, operation_id: str) -> dict[str, Any] | None:
         if type(operation_id) is not str or not self._ID.fullmatch(operation_id):
             raise ValueError("invalid Workspace Operation id")
-        with self._lock:
+        with self._exclusive_lock():
             path = self.base_path / f"{operation_id}.json"
             if not path.exists():
                 return None
@@ -235,7 +235,7 @@ class WorkspaceOperationStore:
     def list_for_conversation(self, conversation_id: str) -> list[dict[str, Any]]:
         if type(conversation_id) is not str or not conversation_id.strip():
             raise ValueError("conversation_id is required")
-        with self._lock:
+        with self._exclusive_lock():
             result = []
             for path in sorted(self.base_path.glob("*.json")):
                 record = self._read_path(path)
@@ -251,7 +251,7 @@ class WorkspaceOperationStore:
             raise ValueError("invalid Workspace Operation decision")
         if type(operation_id) is not str or not self._ID.fullmatch(operation_id):
             raise ValueError("invalid Workspace Operation id")
-        with self._lock:
+        with self._exclusive_lock():
             path = self.base_path / f"{operation_id}.json"
             if not path.exists():
                 raise KeyError("workspace_operation_not_found")
@@ -298,7 +298,7 @@ class WorkspaceOperationStore:
             or not self._SHA256.fullmatch(policy_fingerprint)
         ):
             raise WorkspaceOperationError("workspace_operation_claim_identity_invalid")
-        with self._lock:
+        with self._exclusive_lock():
             path = self.base_path / f"{operation_id}.json"
             if not path.exists():
                 raise KeyError("workspace_operation_not_found")
@@ -343,7 +343,7 @@ class WorkspaceOperationStore:
             or type(result_code) is not str or result_code not in allowed_codes
         ):
             raise WorkspaceOperationError("workspace_operation_result_invalid")
-        with self._lock:
+        with self._exclusive_lock():
             path = self.base_path / f"{operation_id}.json"
             if not path.exists():
                 raise KeyError("workspace_operation_not_found")
@@ -369,7 +369,7 @@ class WorkspaceOperationStore:
             or type(expected_digest) is not str or not self._SHA256.fullmatch(expected_digest)
         ):
             raise WorkspaceOperationError("workspace_operation_unknown_identity_invalid")
-        with self._lock:
+        with self._exclusive_lock():
             path = self.base_path / f"{operation_id}.json"
             if not path.exists():
                 raise KeyError("workspace_operation_not_found")
@@ -386,7 +386,7 @@ class WorkspaceOperationStore:
 
     def recover_interrupted_executions(self) -> int:
         """Convert abandoned claims to UNKNOWN without attempting Action replay."""
-        with self._lock:
+        with self._exclusive_lock():
             records = [self._read_path(path) for path in sorted(self.base_path.glob("*.json"))]
             recovered = 0
             for record in records:
@@ -402,7 +402,7 @@ class WorkspaceOperationStore:
     def cancel_unconsumed_for_request(self, request_id: str) -> int:
         if type(request_id) is not str or not request_id.strip():
             raise ValueError("request_id is required")
-        with self._lock:
+        with self._exclusive_lock():
             records = [self._read_path(p) for p in sorted(self.base_path.glob("*.json"))]
             changed = 0
             for record in records:
