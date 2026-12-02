@@ -1,3 +1,10 @@
+## 2026-12-02 — ADR-129 macOS offline installer isolation redesign
+
+- Recorded a native App Sandbox XPC isolation service with a no-network entitlement boundary, dedicated offline staging App Group and signed inherited worker as the next supported macOS execution design.
+- Kept the existing Seatbelt runner fail-closed; broad root reads, unrestricted file reads, Linux-container substitution and unsandboxed fallback are explicitly prohibited.
+- Added the required native implementation and local validation sequence to the Diffusers offline-install roadmap and Runtime Package Installation Contract.
+- Documentation/architecture only. The XPC service, worker, signing, Backend bridge and integration tests are not implemented. Diffusers installation remains BLOCKED.
+- Source validation: NOT RUN; no PASS is claimed.
 ## 2026-12-02 — Project and Conversation context deletion lifecycle hardening
 
 - Project deletion now invalidates the ExecutionEngine's cached ProjectContext under the same lock used for context resolution, before deleting the durable Project record.
