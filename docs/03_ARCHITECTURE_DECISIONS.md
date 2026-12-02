@@ -6524,3 +6524,37 @@ This does not yet establish execution-worker leases or startup recovery safety. 
 **Consequences:** The five Workspace Actions have exact parameter contracts; content is bounded; optional prior digest is lowercase SHA-256. No ActionExecutor/ProcessManager dispatch is enabled.
 
 **Status:** Source and regression committed on main; local validation pending developer execution.
+
+
+## ADR-131 — Ad-hoc macOS development profile without App Group provisioning (2026-12-02)
+
+### Decision
+
+Support a development-only, non-executing macOS XPC profile that can be built and exercised locally without a paid Apple Developer Program membership, subject to target-host verification. This profile MUST retain App Sandbox on the XPC service and inherited Worker, MUST NOT grant network or user-file entitlements to either, and MUST keep execution_enabled=false unconditionally. It MUST NOT execute CPython, pip, wheels, or any package-controlled code.
+
+The development profile MUST NOT request the production App Group entitlement. Its staging root is a private directory inside the XPC service's own sandbox container; Runner accesses it only through the bounded XPC API. The service and Worker remain separate signed bundle products. Ad-hoc signing is permitted only for this local non-executing profile. Its peer check must bind the exact expected code-signing identifiers and reject unsigned peers; it is explicitly not equivalent to the production Team-ID trust policy.
+
+The production profile remains unchanged: Team-bound code-signing requirements, provisioned dedicated App Group, strict Worker signature/entitlement verification, inherited App Sandbox and no network-client entitlement. Only that production profile may be considered for future package execution, and only after the existing security and target-host acceptance gates pass.
+
+### Context
+
+ADR-129 selected a dedicated XPC App Sandbox boundary and a provisioned App Group for production staging. The current XPC service resolves staging exclusively through containerURL(forSecurityApplicationGroupIdentifier:), the XPC listener and client require a ten-character Apple Team ID, and the local signing guide requires Apple Development identity plus App Group provisioning. Those requirements prevent the developer from exercising even the native build/protocol path without paid-team provisioning. Removing App Sandbox or falling back to unrestricted in-process/subprocess execution would violate ADR-129 and is not acceptable.
+
+### Rationale
+
+The service's own sandbox container is sufficient for a development-only stage because Runner does not need direct filesystem access: all stage operations already cross the bounded XPC interface. Omitting App Group avoids the production shared-container entitlement in the local profile. Ad-hoc code identity can be used only as a local build/test identity; it is not a production publisher/team identity and cannot authorize package execution.
+
+### Consequences
+
+- Add an explicit build configuration/profile discriminator; never infer development mode from a missing Team ID at runtime in a production build.
+- Use the XPC service's private Application Support container as the development staging root. Validate the container root with no-follow metadata checks and retain StageStore's owner markers, quotas, descriptor-relative operations and symlink protections.
+- Use exact bundle identifiers for local ad-hoc peer authentication, with unsigned peers rejected. Keep production Team-ID requirements unchanged.
+- The Worker runtime probe must still prove App Sandbox enabled, sandbox inheritance enabled, network-client entitlement disabled and execution disabled. A probe pass is not proof of effective filesystem/network policy enforcement.
+- Keep all CPython/pip/package execution disabled in the local profile. No Backend installer adapter may treat local capability readiness as install permission.
+- Add separate tests for profile selection, service-container path safety, local peer requirements and the invariant that both profiles report execution_enabled=false.
+- Verify locally on macOS whether XPC launch, ad-hoc signatures, App Sandbox inheritance and the service container behave as expected. If any requirement cannot be established, the profile remains unavailable; do not remove sandbox entitlements or add an unsandboxed fallback.
+- Production App Group provisioning, Team identity, nested signing, network denial, filesystem confinement and end-to-end install validation remain mandatory before package execution or Registry publication.
+
+### Status
+
+Accepted design; implementation and macOS validation pending. ADR-129 remains authoritative for production isolation. Batch 3 remains PARTIAL/BLOCKED; Worker package execution and Registry activation remain disabled.
