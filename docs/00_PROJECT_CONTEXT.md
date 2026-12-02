@@ -1514,3 +1514,10 @@ A development-only, non-executing XPC profile is selected to support local macOS
 ## 2026-12-02 — CU-F UTC regression follow-up
 
 Latest local user-reported validation failed before assertions: 4 NameErrors in the 16-test Workspace handler module and 3 NameErrors in the 21-test ProcessManager module, caused by inconsistent `UTC`/ `timezone.utc` references after lint cleanup. Corrective source commits are `2c8ca9bdeae397e30459b9c92f868cf566447c4d`, `b3fb8b3375c7cf2eb7f43b519bb775b416e9d603`, and `a2ee15e48f1448870d88b9cf1e4258b54acc9920`. Post-fix local tests and targeted Ruff are pending; CU-F remains in progress and production mutation execution remains gated.
+
+
+## 2026-12-02 — CU-F focused unittest PASS; final import-order lint cleanup pending recheck
+
+Developer-local evidence on the UTC-corrected `main` revision: `test_computer_use_workspace_tool_handlers.py` passed 16/16 and `test_process_manager.py` passed 21/21 (37/37 total). The targeted Ruff command over the seven CU-F files then reported exactly three fixable `I001` import-order findings: WorkspaceToolHandlers, ProcessManager and its Workspace handler test module. No runtime or behavioral test failures were reported in this run.
+
+Applied import-order-only corrections directly on `main` (no behavior changes): `f6b4f9b00a54bf822b36d7ba3969a5661065bb7f` (Workspace handler), `76ae66067ad204599c95ba5281fd5d4715175df1` (ProcessManager), and `88c3ea68f335f8bbb689a024a396d1d52283a487` (Workspace handler tests). The 37/37 test result is developer-reported evidence on the immediately preceding UTC-corrected revision; tests have not been rerun after these import-only edits. Targeted Ruff recheck is pending, so lint is not yet marked PASS. CU-F remains in progress and production Workspace mutation execution remains gated.
