@@ -23,6 +23,28 @@ void main() {
   final conversationId = 'c' * 32;
   final digest = 'b' * 64;
 
+  Map<String, dynamic> operationRecord({
+    String? recordConversationId,
+    String? envelopeConversationId,
+    String status = 'awaiting_user_approval',
+  }) {
+    final boundConversationId = recordConversationId ?? conversationId;
+    return {
+      'operation_id': operationId,
+      'approval_id': approvalId,
+      'request_id': requestId,
+      'conversation_id': boundConversationId,
+      'operation_digest': digest,
+      'status': status,
+      'envelope': {
+        'operation_id': operationId,
+        'conversation_id': envelopeConversationId ?? boundConversationId,
+        'intent': 'Create a bounded source file',
+        'actions': [],
+      },
+    };
+  }
+
   test('lists Workspace Operations through the independent authenticated API',
       () async {
     final client = MockClient((request) async {
@@ -34,9 +56,7 @@ void main() {
       return http.Response(
         jsonEncode({
           'success': true,
-          'operations': [
-            {'operation_id': operationId, 'status': 'awaiting_user_approval'},
-          ],
+          'operations': [operationRecord()],
         }),
         200,
       );
@@ -47,6 +67,65 @@ void main() {
       client: client,
     );
     expect(records.single['operation_id'], operationId);
+  });
+
+  test('rejects a list record bound to a different conversation', () async {
+    final client = MockClient((_) async => http.Response(
+          jsonEncode({
+            'success': true,
+            'operations': [
+              operationRecord(recordConversationId: 'd' * 32),
+            ],
+          }),
+          200,
+        ));
+
+    await expectLater(
+      WorkspaceOperationService.list(
+        conversationId: conversationId,
+        client: client,
+      ),
+      throwsFormatException,
+    );
+  });
+
+  test('rejects an envelope whose immutable conversation binding differs',
+      () async {
+    final client = MockClient((_) async => http.Response(
+          jsonEncode({
+            'success': true,
+            'operations': [
+              operationRecord(envelopeConversationId: 'd' * 32),
+            ],
+          }),
+          200,
+        ));
+
+    await expectLater(
+      WorkspaceOperationService.list(
+        conversationId: conversationId,
+        client: client,
+      ),
+      throwsFormatException,
+    );
+  });
+
+  test('rejects an unknown Workspace Operation status', () async {
+    final client = MockClient((_) async => http.Response(
+          jsonEncode({
+            'success': true,
+            'operations': [operationRecord(status: 'ready_to_execute')],
+          }),
+          200,
+        ));
+
+    await expectLater(
+      WorkspaceOperationService.list(
+        conversationId: conversationId,
+        client: client,
+      ),
+      throwsFormatException,
+    );
   });
 
   test('decides against exact Workspace identity and digest without execution',
@@ -66,13 +145,7 @@ void main() {
       return http.Response(
         jsonEncode({
           'success': true,
-          'operation': {
-            'operation_id': operationId,
-            'request_id': requestId,
-            'conversation_id': conversationId,
-            'operation_digest': digest,
-            'status': 'approved',
-          },
+          'operation': operationRecord(status: 'approved'),
         }),
         200,
       );
@@ -92,16 +165,38 @@ void main() {
 
   test('rejects a decision response with mismatched immutable identity',
       () async {
+    final responseRecord = operationRecord(status: 'approved')
+      ..['operation_digest'] = 'd' * 64;
     final client = MockClient((_) async => http.Response(
           jsonEncode({
             'success': true,
-            'operation': {
-              'operation_id': operationId,
-              'request_id': requestId,
-              'conversation_id': conversationId,
-              'operation_digest': 'd' * 64,
-              'status': 'approved',
-            },
+            'operation': responseRecord,
+          }),
+          200,
+        ));
+
+    await expectLater(
+      WorkspaceOperationService.decide(
+        operationId: operationId,
+        requestId: requestId,
+        conversationId: conversationId,
+        approvalId: approvalId,
+        operationDigest: digest,
+        decision: 'approved',
+        client: client,
+      ),
+      throwsFormatException,
+    );
+  });
+
+  test('rejects a decision response with a different approval identity',
+      () async {
+    final responseRecord = operationRecord(status: 'approved')
+      ..['approval_id'] = 'e' * 32;
+    final client = MockClient((_) async => http.Response(
+          jsonEncode({
+            'success': true,
+            'operation': responseRecord,
           }),
           200,
         ));
