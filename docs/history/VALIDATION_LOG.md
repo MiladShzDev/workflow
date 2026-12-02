@@ -1,3 +1,21 @@
+## 2026-12-01 — ADR-080 CU-E terminal Operation replay outcome binding (NOT RUN)
+
+**Scope:** backend/agent/computer_use/session_lifecycle.py::_has_durable_terminal_operation_event, its terminal Operation reconciliation caller, and backend/tests/test_computer_use_task_session_lifecycle.py.
+
+**Implementation:** Durable Session replay proof now validates exact built-in Operation ID and terminal status fields for every OperationVerified/Reconciled entry. The matching Operation ID must carry the same succeeded/failed outcome as the authoritative terminal Operation snapshot. A mismatched outcome raises SessionConflict before Session replay can continue.
+
+**Regression source added:** A positive matching-outcome case and a same-Operation/different-outcome rejection case; existing malformed-ledger calls now provide the expected outcome argument.
+
+**Commands:** None. No pytest/unittest, Ruff, formatter, compileall, type/static checks, runtime execution, Worker/Provider calls, Computer Use operation or E2E validation was run, per explicit user instruction.
+
+**Result:** NOT RUN. No PASS is claimed.
+
+**Commits:** Source b7b8c9fb7c336a3c4f981a4a81b20b6a382d7ac6; regression 23d87dd429ab55129930ed8a7334b77b5e02a27c.
+
+**Status:** CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-01 — Diffusers Seatbelt host-Python integration retry
 
 - Developer-local command: `python -m pytest tests/test_diffusers_offline_sandbox.py -q`.
