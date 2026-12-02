@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final operationId = 'o' * 32;
+  final operationId = '1' * 32;
 
   testWidgets('renders Workspace approval separately from Computer Use',
       (tester) async {
