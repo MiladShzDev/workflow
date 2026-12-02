@@ -1,3 +1,17 @@
+## 2026-12-02 — CU-F bounded Workspace writes and atomic rename (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Source commit: e5d2b7e38b95e6cf171009281997a0c06b07b069.
+- Regression commits: 9dc22b49e80882aca0b69058600ad84aedc6f7a5, 2cb2884c2d88e43358f01a4a1af069a7fe672b79.
+- Changed: Workspace text publication rejects UTF-8 payloads above 1 MiB before filesystem mutation, writes through individual os.write calls capped at 65,536 bytes, and checks the active mutation deadline before each write and before file/directory fsync. Move uses Linux renameat2(RENAME_NOREPLACE) or macOS renameatx_np(RENAME_EXCL); the racy check-then-rename fallback is removed.
+- Regression coverage added: payload rejection before parent-directory creation; bounded write syscall sizes; Linux/macOS native exclusive flags; unsupported platform/native symbol fail-closed behavior; native destination-conflict handling.
+- Local validation: NOT RUN by the agent. No unittest, Ruff, compileall or native macOS/Linux runtime PASS is claimed. Developer-local execution is required.
+- Known limitation: deadline checkpoints cannot interrupt a syscall already entered, including fsync; unsupported native/filesystem rename semantics fail closed. Production Workspace mutation remains disabled.
+- Suggested local commands:
+  python -m unittest tests.test_workspace_publication tests.test_computer_use_workspace_tool_handlers tests.test_process_manager tests.test_computer_use_workspace_operation_store tests.test_computer_use_provider_tool_definitions
+  ruff check agent/filesystem.py tests/test_workspace_publication.py agent/computer_use/workspace_operation_store.py tests/test_computer_use_workspace_operation_store.py tests/test_computer_use_workspace_tool_handlers.py
+
+---
+
 ## 2026-12-02 — XPC service product reference correction (NOT YET VALIDATED)
 
 - **Source commit:** `0f2bde872f3e1c1f5329cb85fbfc1c488e7cc4a7`.
