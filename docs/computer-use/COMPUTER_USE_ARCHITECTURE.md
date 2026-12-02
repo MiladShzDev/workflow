@@ -421,7 +421,7 @@ Computer Use برای مشاهده/کنترل IDE یا Browser است؛ Local Ag
 | CU-C | Observation Integration | bounded AX + one-shot Visual Evidence در یک correlated Tool Result؛ مستقل‌سازی consent و Request/Session fence به‌صورت source seam پیاده‌سازی شده؛ dispatcher/Tool activation و Vision delivery خارج از این slice |
 | CU-D | Operation Coordinator | Trusted consumer and canonical pending-approval proposal coordination source-implemented; RequestWorker dispatch integration, approved Action admission/execution and verification handoff remain pending |
 | CU-E | Feedback / Replanning | بازگشت نتیجه به همان Provider |
-| CU-F | Workspace Integration | Local Agent boundary |
+| CU-F | Workspace Integration | Local Agent boundary; every mutation/test execution requires a separate explicit digest-bound Operation approval |
 | CU-G | Provider Capability Matrix | Local/API/WebView |
 | CU-H | End-to-End Acceptance | Task کامل و امنیت/بازیابی |
 
