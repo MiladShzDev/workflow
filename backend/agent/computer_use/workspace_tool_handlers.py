@@ -615,6 +615,7 @@ class WorkspaceToolHandlers:
             or record.get("workspace_id") != workspace_id
             or type(envelope) is not dict
             or envelope.get("operation_kind") != "workspace_tests"
+            or envelope.get("policy_version") != WorkspaceOperationStore.TEST_POLICY_VERSION
             or envelope.get("policy_fingerprint") != policy_fingerprint
             or envelope.get("deadline_seconds") != timeout_seconds
             or not WorkspaceOperationStore.verify_digest(envelope, operation_digest)
@@ -700,12 +701,15 @@ class WorkspaceToolHandlers:
             finally:
                 ProcessManager.reset_request_id(request_token)
 
+            # Revalidate scope after every terminal process result, including a
+            # non-zero exit. A stale Request/Session/Workspace makes the outcome
+            # UNKNOWN rather than a reportable test failure.
+            self._assert_fresh(call, binding, revision, workspace_id)
             if (
                 result.success is True
                 and result.process_started is True
                 and result.return_code == 0
             ):
-                self._assert_fresh(call, binding, revision, workspace_id)
                 self._workspace_operations.finish_execution(
                     operation_id,
                     expected_digest=operation_digest,
