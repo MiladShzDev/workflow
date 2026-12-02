@@ -1,3 +1,13 @@
+## 2026-12-01 — Diffusers Seatbelt host-Python integration retry
+
+- Developer-local command: `python -m pytest tests/test_diffusers_offline_sandbox.py -q`.
+- Result: **FAIL** — 1 failed, 10 passed. The macOS integration test reported `returncode=71` and `sandbox-exec: execvp() ... host Python ... Operation not permitted`; this occurred before venv creation.
+- Follow-up change adds explicit scoped `process-exec` authorization alongside the prior executable-mapping rules. This new change is not yet locally validated; Diffusers Batch 3 remains PARTIAL/BLOCKED.
+
+Commits: 278438498cdb652e82889635d71516172bbb6519, 6dfd93d8f7b91bc5e8d812dfe13b74ac01c771c1, 7d56a1e11c6cae2ebd2686274d0c0714eda91eb2.
+
+---
+
 ## 2026-12-01 — ADR-080 CU-E terminal Operation proof and feedback handoff release fences (NOT RUN)
 
 **Scope:** backend/agent/computer_use/operation_terminal_verification.py and backend/tests/test_computer_use_operation_terminal_verification.py.
