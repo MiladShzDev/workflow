@@ -253,3 +253,7 @@ The target-host diagnostic established that a Seatbelt profile with narrowly enu
 A regression asserts the loader permissions and rejects a broad root subpath grant. Source commits: 0cb41e8242103ccffd443849acf505885c7192a1, 2bef3994d62ae12095af64a2322c7dc9670c239c; test commit: 9f466f8be5c4150eb29d00e18bb3fba0bb301aef.
 
 Validation: local pytest/Ruff/compileall/diff-check for this source revision and the actual production preflight have not yet been run. The two successful diagnostic runs execute only /usr/bin/true; they do not prove Python host/staging execution or wheel installation. Batch 3 remains PARTIAL until the updated runner and full focused regression suite pass locally. Human wheel review/publisher identity approval, real installation, Registry activation and MPS inference remain outstanding.
+
+### 2026-12-02 — Exact Python executable metadata follow-up (LOCAL VALIDATION PENDING)
+
+A developer-local macOS rerun reached venv creation but failed with `Operation not permitted` at the exact Homebrew `sys._base_executable` path (1 failed, 11 passed). The Seatbelt profile now adds exact `file-read-metadata` grants for the lexical and resolved host/base Python executable files, while keeping ancestor metadata traversal directory-only and avoiding a broad Homebrew subtree grant. A regression asserts these exact file metadata permissions. The follow-up has not yet been locally validated; sandbox availability and managed installation remain BLOCKED.
