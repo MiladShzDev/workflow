@@ -423,6 +423,7 @@ class WorkspaceOperationStore:
             raise WorkspaceOperationError("workspace_operation_record_fields_invalid")
         if (record["schema_version"] != cls.SCHEMA_VERSION or record["operation_id"] != expected_id
             or not cls._ID.fullmatch(expected_id) or not cls._ID.fullmatch(record["approval_id"])
+            or type(record["status"]) is not str
             or record["status"] not in {"awaiting_user_approval", "approved", "rejected", "expired", "cancelled", "executing", "succeeded", "failed", "outcome_unknown"}
             or not cls.verify_digest(record["envelope"], record["operation_digest"])):
             raise WorkspaceOperationError("workspace_operation_record_integrity_invalid")
@@ -437,10 +438,10 @@ class WorkspaceOperationStore:
             if record[key] is not None and (type(record[key]) is not str or not record[key].strip()):
                 raise WorkspaceOperationError("workspace_operation_execution_metadata_invalid")
         result_code = record["execution_result_code"]
-        if result_code is not None and result_code not in {
+        if result_code is not None and (type(result_code) is not str or result_code not in {
             "workspace_action_succeeded", "workspace_action_rejected",
             "workspace_action_failed_before_effect", "workspace_action_outcome_unknown",
-        }:
+        }):
             raise WorkspaceOperationError("workspace_operation_execution_result_invalid")
         if record["status"] in {"executing", "succeeded", "failed", "outcome_unknown"} and record["execution_claimed_at"] is None:
             raise WorkspaceOperationError("workspace_operation_execution_claim_missing")
