@@ -57,10 +57,10 @@ class WorkspaceOperationService {
     required String decision,
     http.Client? client,
   }) async {
-    _validateId(operationId, 'operationId');
+    _validateOpaqueId(operationId, 'operationId');
     _validateId(requestId, 'requestId');
     _validateConversationId(conversationId);
-    _validateId(approvalId, 'approvalId');
+    _validateOpaqueId(approvalId, 'approvalId');
     if (!RegExp(r'^[0-9a-f]{64}$').hasMatch(operationDigest)) {
       throw ArgumentError.value(operationDigest, 'operationDigest');
     }
@@ -115,6 +115,18 @@ class WorkspaceOperationService {
   static void _validateConversationId(String value) {
     if (!RegExp(r'^[0-9a-f]{32}$').hasMatch(value)) {
       throw ArgumentError.value(value, 'conversationId');
+    }
+  }
+
+  static void _validateOpaqueId(String value, String name) {
+    if (!RegExp(r'^[0-9a-f]{32}
+    if (value.trim().isEmpty || value.length > 256) {
+      throw ArgumentError.value(value, name);
+    }
+  }
+}
+).hasMatch(value)) {
+      throw ArgumentError.value(value, name);
     }
   }
 
