@@ -862,4 +862,24 @@ class RunnerTests: XCTestCase {
     XCTAssertThrowsError(try store.prepare(requestData: excessRequest))
   }
 
+
+  func testOfflineRuntimeStageStoreFailedBoundedCleanupRetainsOwnerMarker() throws {
+    let root = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let request = try makeOfflineRuntimeStageRequest()
+    let store = OfflineRuntimeStageStore(containerURL: root)
+    _ = try store.prepare(requestData: request)
+
+    var current = root
+      .appendingPathComponent(OfflineRuntimeStageStore.stagingDirectoryName, isDirectory: true)
+      .appendingPathComponent(String(repeating: "a", count: 32), isDirectory: true)
+    for index in 0..<(OfflineRuntimeStageStore.maximumRemovalDepth + 2) {
+      current.appendPathComponent("depth-\(index)", isDirectory: true)
+      try FileManager.default.createDirectory(at: current, withIntermediateDirectories: true)
+    }
+
+    XCTAssertThrowsError(try store.discard(requestData: request))
+    XCTAssertTrue(store.verifiesOwnership(requestData: request))
+  }
+
 }
