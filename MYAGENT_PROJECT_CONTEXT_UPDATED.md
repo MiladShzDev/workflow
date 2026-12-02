@@ -1,3 +1,9 @@
+## 2026-12-02 — macOS conditional signing-key correction reapplied (LOCAL VALIDATION PENDING)
+
+The current `main` project file was re-inspected after the developer's Debug build failed during Xcode project loading. Three `CODE_SIGN_IDENTITY[sdk=macosx*]` keys were still unquoted and have now been quoted in OpenStep syntax. No app bundle was produced; rerun Xcode scheme discovery before the Debug build. See `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-02 — macOS project parser and scheme discovery validation PASS
 
 Developer ran `plutil -lint` successfully and `xcodebuild -list` for both `macos/Runner.xcodeproj` and `macos/Runner.xcworkspace`; both commands resolved packages and discovered the `Runner` scheme. The project lists Runner, RunnerTests, Flutter Assemble and OfflineRuntimeService/Worker/Client targets. This is a parser/scheme-discovery PASS only. Debug build, signing, provisioning, effective entitlements and live XPC remain pending.

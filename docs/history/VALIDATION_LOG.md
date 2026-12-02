@@ -1,3 +1,11 @@
+## 2026-12-02 — macOS conditional signing-key correction (SOURCE; LOCAL VALIDATION REQUIRED)
+
+Re-inspection of the current `main` project blob found three unquoted `CODE_SIGN_IDENTITY[sdk=macosx*]` keys, despite the earlier parser-fix note. All three are now quoted as OpenStep property-list keys. The latest developer-local `xcodebuild` attempt failed while loading `Runner.xcodeproj`; no Debug build or app bundle was produced. The reported `plutil -lint` error at the leading OpenStep comment is not, by itself, conclusive evidence about Xcode's project parser. Re-run `xcodebuild -list` for the project and workspace before attempting the Debug build. No local PASS is claimed.
+
+**Source inspection:** exactly three conditional signing keys are quoted in `desktop/macos/Runner.xcodeproj/project.pbxproj`.
+
+**Pending developer-local validation:** project/workspace scheme discovery, then Debug build and signed-bundle inspection.
+
 ## 2026-12-02 — macOS Xcode project parser and scheme discovery (DEVELOPER-LOCAL PASS)
 
 **Developer commands (run from `desktop/` after pulling the project-file correction):**

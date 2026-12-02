@@ -1,3 +1,9 @@
+## 2026-12-02 — Reapply OpenStep conditional signing-key quoting
+
+- Re-inspection of the current `main` blob found all three `CODE_SIGN_IDENTITY[sdk=macosx*]` conditional keys were still unquoted, contradicting the earlier parser-fix record.
+- Quoted all three keys in the Xcode project file.
+- The latest developer-local Xcode build failed while loading the project and did not produce `desktop.app`; local parsing/build validation remains pending.
+
 ## 2026-12-02 — macOS project parser and scheme discovery validated
 
 - Developer-local macOS checks now pass: `plutil -lint` reports the Runner project as OK, and `xcodebuild -list` successfully discovers the Runner scheme from both the project and workspace.

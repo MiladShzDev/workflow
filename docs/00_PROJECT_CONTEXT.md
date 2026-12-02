@@ -1,3 +1,11 @@
+## 2026-12-02 — macOS conditional signing-key correction reapplied (SOURCE; LOCAL VALIDATION PENDING)
+
+The latest developer-local build attempt failed before compilation because Xcode could not load `Runner.xcodeproj`. Re-inspection found three unquoted macOS-SDK-qualified conditional signing keys in the committed project file; all three are now quoted. Build, signing and XPC validation remain pending.
+
+Validation: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-02 — macOS Xcode project parsing and scheme discovery PASS
 
 Developer-local macOS validation confirms `plutil -lint` passes for the Runner project and `xcodebuild -list` discovers the Runner scheme from both project and workspace. Xcode lists the Runner and three OfflineRuntime targets. This does not establish that the app builds or signs successfully; Debug build, provisioning, effective entitlements, signed bundle and live XPC remain pending.

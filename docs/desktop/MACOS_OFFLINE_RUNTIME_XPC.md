@@ -1,3 +1,7 @@
+## 2026-12-02 — Reapplied OpenStep conditional-key quoting
+
+The three macOS SDK-qualified `CODE_SIGN_IDENTITY[sdk=macosx*]` keys must be quoted in OpenStep `project.pbxproj` syntax. Re-inspection of `main` found these keys unquoted despite the earlier correction record; the source has now been corrected again. After pulling, validate project and workspace scheme discovery with `xcodebuild -list` before attempting the Debug build. A `plutil -lint` result alone should not be treated as conclusive for an Xcode OpenStep project file. This source correction does not establish build or signing success.
+
 ## 2026-12-02 — macOS command-line target signing and automatic provisioning
 
 The Worker and Client are command-line products, for which Xcode may otherwise resolve the macOS SDK's legacy `Mac Development` identity. The project now sets the macOS-SDK-qualified signing identity to the developer-selected `Apple Development` identity at project scope, so the Worker and Client use the same certificate family as Runner and the XPC service. This does not weaken the Team-ID-bound XPC checks or entitlements.
