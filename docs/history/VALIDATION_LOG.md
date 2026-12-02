@@ -2515,3 +2515,16 @@ cd ..
 git diff --check
 ```
 Result: Source/regression committed; validation NOT RUN, no PASS claimed. CU-F remains partial; execution Tools remain unavailable.
+
+## 2026-12-02 — ADR-080 CU-F approved Workspace Action dispatch source inspection (VALIDATION NOT RUN)
+
+**Scope:** Identity-only Provider Tool registration and trusted Local Agent dispatch through the canonical ActionExecutor boundary.
+
+**Changed source:** backend/agent/computer_use/workspace_tool_handlers.py, backend/agent/computer_use/provider_tool_definitions.py, backend/core/agent_container.py, backend/tests/test_computer_use_provider_tool_definitions.py.
+
+**Regression source:** Provider Tool schema accepts only Operation identity and rejects Action payload/unknown fields. No tests were executed.
+
+**Commands:** None. No pytest, Ruff, formatter, compile/static checks, build, runtime, filesystem mutation or process execution was run, per explicit instruction.
+
+**Result:** NOT RUN. No PASS or correctness claim is made. run_workspace_tests and Desktop approval UI integration remain incomplete; CU-F remains in progress.
+
