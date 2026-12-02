@@ -5505,3 +5505,15 @@ Tests and static validation were NOT RUN by explicit user instruction; CU-E rema
 - Added a regression assertion that both base-executable path forms receive the exact metadata grant.
 - Local macOS integration rerun is pending; this is a targeted diagnostic fix, not a sandbox PASS or installation claim.
 - Source: `4a7609124a38c96768a3385f5d6e12fd7e81c11e`; regression: `5900a9ffbd5a9c7a8a64e0701d3376ebda78a7a1`.
+
+
+
+## 2026-12-01 — ADR-080 CU-E exact Session lifecycle scalar fence (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Feedback resume now type-fences the initial Session ID, positive revision, lifecycle status, cancellation state and active-slot identifiers before comparison. The same shared predicate validates fresh Session snapshots at terminalization, atomic scope-release/feedback-claim and final Worker admission boundaries. Custom scalar values (including equality-overriding revision objects), malformed lifecycle fields and non-string active identifiers fail closed before equality, scope release or Worker submission. Existing Session revision matching, Request admission-lock atomicity and at-most-once feedback semantics are preserved.
+
+Implementation: `backend/agent/task_runner.py`; regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
+Source commits: `d9d1ed08c89f248e8f29e1eb4b318d2435f71880`, `d235f6b2f9b371854fcec29dadc22fb68d1ddb1e`.
+Regression commit: `45b8fa93e6dfcce63acfa31a47d01a816b2092b8`.
+Validation NOT RUN by explicit user instruction. No tests, lint, formatting, compile/static checks or runtime operations were executed. CU-E remains PARTIAL; no PASS is claimed.
+
