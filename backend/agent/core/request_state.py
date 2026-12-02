@@ -1722,6 +1722,15 @@ class RequestStateManager:
                 try:
                     snapshots.append(deepcopy(request))
                 except Exception as exc:  # noqa: BLE001 - isolate corrupt snapshots during startup recovery.
+                    # A terminal Computer Use Request omitted from the snapshot
+                    # still needs the in-process terminal cleanup retry path.
+                    candidate_status = request.get("status")
+                    if (
+                        request.get("computer_use_enabled") is True
+                        and type(candidate_status) is str
+                        and candidate_status in self.TERMINAL_STATUSES
+                    ):
+                        self._terminal_cleanup_pending.add(request_id)
                     # One malformed in-memory Request must not prevent independent
                     # durable feedback Requests from being enumerated at startup.
                     self._logger.error(
