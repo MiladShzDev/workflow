@@ -1,3 +1,21 @@
+## 2026-12-02 — Batch 3 Worker static signature policy validation (LINUX SOURCE CHECKS PASS; SECURITY FRAMEWORK NOT TYPE-CHECKED)
+
+**Scope:** Shared Worker signing-metadata allowlist, XPC service fixed-path static signature verifier, Xcode source membership, and RunnerTests regression source.
+
+**Commands executed in the Linux container:**
+- swiftc -frontend -parse /tmp/OfflineRuntimeWorkerProtocol.swift — exit 0.
+- swiftc -typecheck /tmp/OfflineRuntimeWorkerProtocol.swift /tmp/WorkerProtocolTests.swift — exit 0; request and signing-policy XCTest source-equivalent cases type-checked.
+- swiftc /tmp/OfflineRuntimeWorkerProtocol.swift /tmp/main.swift -o /tmp/signing-policy-check && /tmp/signing-policy-check — exit 0; output: worker signing policy checks passed. The harness accepted the exact worker identity/team and sandbox/inherit entitlements, and rejected network entitlement, extra filesystem exception entitlement, wrong identifier and missing inheritance.
+- swiftc -frontend -parse /tmp/OfflineRuntimeService.swift — exit 0 for a source-equivalent service file. This checks Swift syntax only.
+
+**Repository source inspection:** The Xcode project now compiles the shared protocol/policy helper into the XPC service target as well as the Worker and RunnerTests targets. The service uses a fixed embedded executable path and strict code-signing requirement; capability flags remain disabled.
+
+**NOT RUN:** macOS Security.framework type-check/link, xcodebuild, XCTest, signed app build, nested signature verification on an actual bundle, App Group provisioning, effective sandbox inspection, live XPC, worker launch, network denial, filesystem confinement, Backend integration or wheel installation.
+
+**Result:** Linux source-equivalent syntax/type-check and direct policy harness PASS. Static policy tests do not validate Security.framework behavior or effective inherited sandbox. Worker execution and Diffusers installation remain BLOCKED.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-F Workspace Operation focused regression validation (PASS; developer-local)
 
 **Scope:** Provider Tool schema and Workspace Operation Store contract/locking regressions.
