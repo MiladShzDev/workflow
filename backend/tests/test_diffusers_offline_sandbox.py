@@ -212,6 +212,36 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
         launched = popen.call_args.args[0]
         self.assertEqual(launched[-3], str(Path(sys.executable).resolve()))
 
+    def test_run_normalizes_only_paths_resolved_inside_staging(self):
+        process = Mock()
+        process.poll.return_value = 0
+        process.returncode = 0
+        stage_alias = str(self.stage / "nested" / ".." / "target")
+        with (
+            patch.object(DiffusersOfflineSandboxRunner, "preflight"),
+            patch(
+                "agent.inference.diffusers_offline_sandbox.subprocess.Popen",
+                return_value=process,
+            ) as popen,
+        ):
+            DiffusersOfflineSandboxRunner.run(
+                [sys.executable, "-c", "pass", stage_alias, "/outside/path"],
+                stage_root=self.stage,
+                env={
+                    "PATH": "/usr/bin",
+                    "HOME": str(self.stage),
+                    "TMPDIR": str(self.stage),
+                },
+                timeout_seconds=5,
+            )
+
+        launched = popen.call_args.args[0]
+        self.assertEqual(launched[-2], str((self.stage / "target").resolve()))
+        self.assertEqual(launched[-1], "/outside/path")
+        launched_env = popen.call_args.kwargs["env"]
+        self.assertEqual(launched_env["HOME"], str(self.stage.resolve()))
+        self.assertEqual(launched_env["TMPDIR"], str(self.stage.resolve()))
+
     def test_run_stderr_capture_is_bounded(self):
         process = Mock()
         process.poll.side_effect = [None, 1]
