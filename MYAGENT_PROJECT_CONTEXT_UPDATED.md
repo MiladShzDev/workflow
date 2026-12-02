@@ -1,3 +1,14 @@
+## 2026-12-02 — ADR-130 bundled CPython prerequisite for XPC worker (IMPLEMENTATION BLOCKED)
+
+Repository inspection found that the packaged Backend is a PyInstaller `--onedir` frozen executable. In a frozen app, `sys.executable` is the bootloader, not a Python CLI. The offline installer therefore needs a separate bundled, relocatable CPython 3.14 arm64 runtime before an XPC worker can run venv/pip. Pin an immutable standalone runtime artifact and verified SHA-256 before packaging. The XPC service/worker and Backend bridge remain pending; Seatbelt stays fail-closed and Diffusers installation remains BLOCKED.
+
+Architecture: `docs/03_ARCHITECTURE_DECISIONS.md` (ADR-130).
+Contract: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`.
+Roadmap: `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
+Validation: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-02 — ADR-129 macOS offline installer isolation redesign (DESIGN ACCEPTED; IMPLEMENTATION PENDING)
 
 The developer's macOS 27.2.1 probes confirm narrow Seatbelt read rules abort; root-wide read policies work diagnostically but are not production-safe. The current runner remains fail-closed. The next implementation direction is a dedicated no-network App Sandbox XPC service, a dedicated offline-staging App Group and a separately signed inherited worker. Native helper, signing, Backend integration and local macOS validation remain pending. Diffusers offline installation remains BLOCKED; no install, Registry activation or MPS inference is claimed.
