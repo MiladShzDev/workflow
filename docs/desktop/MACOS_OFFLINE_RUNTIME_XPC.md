@@ -1,3 +1,11 @@
+## 2026-12-02 — Worker probe path and output hardening
+
+The static verifier now lstat-checks both Contents and Contents/Executables as real directories before checking the Worker executable as a regular executable file, preventing symlinked bundle-directory redirection. Probe stdout is read with a 513-byte cap; empty or oversized output fails closed. RunnerTests also covers successful worker_ready with execution_enabled=false, and the current RunnerTests source contains 41 uniquely named test methods.
+
+The worker remains probe-only. No package command is dispatched and no installation/Registry activation is enabled.
+
+---
+
 ## 2026-12-02 — Bounded Worker runtime entitlement probe (SOURCE; package execution disabled)
 
 After static signature validation, the XPC service now launches only the fixed embedded Worker executable with the single argument --protocol-version. The child receives a minimal fixed environment, null stdin/stderr, and a two-second execution deadline with terminate/SIGKILL escalation. The Worker uses Security.framework SecTask APIs to report its own App Sandbox, sandbox-inheritance and network-client entitlement state. The service accepts only an exact bounded JSON probe response with the expected Worker identity/version, sandbox and inheritance enabled, network-client disabled, and execution_enabled=false.
