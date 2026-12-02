@@ -405,6 +405,91 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
             )
 
 
+    def _build_test_operation(self, *, target="tests/test_workspace.py", deadline=60):
+        return WorkspaceOperationStore.build_test_envelope(
+            target=target,
+            target_sha256="b" * 64,
+            deadline_seconds=deadline,
+            request_id="request-1",
+            session_id="b" * 32,
+            conversation_id="c" * 32,
+            provider_id="provider",
+            model_id="model",
+            workspace_id="d" * 32,
+            policy_fingerprint="e" * 64,
+        )
+
+    def test_test_operation_digest_binds_fixed_profile_target_hash_and_deadline(self):
+        envelope, digest = self._build_test_operation()
+        self.assertEqual(envelope["operation_kind"], "workspace_tests")
+        self.assertEqual(envelope["test_plan"], {
+            "profile": "python_pytest",
+            "target": "tests/test_workspace.py",
+            "target_sha256": "b" * 64,
+        })
+        self.assertEqual(envelope["actions"], [])
+        self.assertTrue(WorkspaceOperationStore.verify_digest(envelope, digest))
+        changed = dict(envelope)
+        changed["test_plan"] = dict(envelope["test_plan"], target_sha256="c" * 64)
+        self.assertFalse(WorkspaceOperationStore.verify_digest(changed, digest))
+
+    def test_test_operation_rejects_non_test_paths_and_unbounded_deadlines(self):
+        for target in ("../test_escape.py", "/tmp/test_escape.py", "tests/conftest.py",
+                       "tests/not_a_test.py", "tests\\test_escape.py"):
+            with self.subTest(target=target), self.assertRaises(WorkspaceOperationError):
+                self._build_test_operation(target=target)
+        with self.assertRaises(WorkspaceOperationError):
+            self._build_test_operation(deadline=301)
+
+    def test_test_execution_lease_never_outlives_approved_operation_expiry(self):
+        envelope, digest = self._build_test_operation(deadline=60)
+        record = self.store.create(
+            envelope=envelope, digest=digest, idempotency_key="test-operation-lease",
+        )
+        approved = self.store.decide(
+            record["operation_id"], approval_id=record["approval_id"],
+            expected_digest=digest, request_id="request-1",
+            conversation_id="c" * 32, decision="approved",
+        )
+        claimed = self.store.claim_for_execution(
+            record["operation_id"], expected_digest=digest,
+            request_id="request-1", session_id="b" * 32,
+            conversation_id="c" * 32, workspace_id="d" * 32,
+            policy_fingerprint="e" * 64,
+        )
+        lease_expiry = datetime.fromisoformat(claimed["execution_lease_expires_at"])
+        operation_expiry = datetime.fromisoformat(approved["expires_at"])
+        self.assertLessEqual(lease_expiry, operation_expiry)
+
+    def test_interrupted_test_operation_recovers_with_test_unknown_result_code(self):
+        envelope, digest = self._build_test_operation()
+        record = self.store.create(
+            envelope=envelope, digest=digest, idempotency_key="test-operation-recovery",
+        )
+        self.store.decide(
+            record["operation_id"], approval_id=record["approval_id"],
+            expected_digest=digest, request_id="request-1",
+            conversation_id="c" * 32, decision="approved",
+        )
+        self.store.claim_for_execution(
+            record["operation_id"], expected_digest=digest,
+            request_id="request-1", session_id="b" * 32,
+            conversation_id="c" * 32, workspace_id="d" * 32,
+            policy_fingerprint="e" * 64,
+        )
+        path = Path(self.temp.name) / f"{record['operation_id']}.json"
+        persisted = json.loads(path.read_text(encoding="utf-8"))
+        persisted["execution_lease_expires_at"] = (
+            datetime.now(timezone.utc) - timedelta(seconds=1)
+        ).isoformat()
+        path.write_text(json.dumps(persisted), encoding="utf-8")
+        self.assertEqual(self.store.recover_interrupted_executions(), 1)
+        recovered = self.store.get(record["operation_id"])
+        self.assertEqual(recovered["status"], "outcome_unknown")
+        self.assertEqual(
+            recovered["execution_result_code"], "workspace_tests_outcome_unknown",
+        )
+
     def test_ledger_transactions_create_a_regular_cross_process_lock_file(self):
         self.store.create(
             envelope=self.envelope, digest=self.digest, idempotency_key="tool-lock-file",
