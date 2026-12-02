@@ -9,7 +9,7 @@ The first native slice establishes the signed XPC service boundary and a read-on
 - Xcode target: `OfflineRuntimeService`, product type `com.apple.product-type.xpc-service`.
 - Embedded product: `Contents/XPCServices/OfflineRuntimeService.xpc`.
 - Service bundle identifier: `dev.miladshz.myagent.OfflineRuntimeService`.
-- Service entitlement: App Sandbox only. It intentionally has no network-client/server, user-selected-file, automation, or App Group entitlement.
+- Service entitlements: App Sandbox plus the dedicated App Group `group.dev.miladshz.myagent.offline-runtime`. It intentionally has no network-client/server, user-selected-file, or automation entitlement. The App Group identifier must be registered and enabled for the signing Team in the Apple Developer account/provisioning profile before a signed macOS build can succeed.
 - Runner target embeds the XPC product with code-sign-on-copy and depends on the service target.
 
 ### Peer identity
@@ -28,16 +28,17 @@ The only exported method is `getCapabilities`, returning a bounded JSON `Data` p
 
 - `schema_version`: exactly `1`;
 - `service`: `managed-offline-runtime`;
+- `staging_available`: whether the service can resolve the configured App Group container and verify its root is a real directory using `lstat` (symlink roots fail closed);
 - `worker_ready`: `false`;
 - `execution_enabled`: `false`;
-- `status`: `worker_not_configured`.
+- `status`: `worker_not_configured` when the App Group is available, otherwise `app_group_unavailable`.
 
 The Runner decoder uses typed JSON decoding and rejects payloads larger than 4 KiB, unknown schema versions, missing/wrongly typed fields, overlong status values, and any response that advertises execution without a ready worker. The capability handshake has a fixed five-second timeout.
 
 ## Explicitly incomplete
 
 The next native slice must add:
-1. the dedicated App Group identifier and matching Runner/service entitlements;
+1. provision the dedicated App Group `group.dev.miladshz.myagent.offline-runtime` for the signing Team; Runner Debug/Profile/Release and the XPC service now carry matching entitlements;
 2. a separately signed worker target with only the required App Sandbox inheritance entitlement;
 3. a fixed command enum and strict versioned request/response payloads;
 4. caller, worker signature/effective-entitlement, stage ownership and bundle/runtime identity checks;
@@ -49,4 +50,4 @@ Until those items and target-host validation are complete, this service is a han
 
 ## Validation status
 
-Source files and Xcode target wiring are committed. Linux `swiftc -frontend -parse` syntax parsing and `plutil -lint` of the service Info.plist passed. Full macOS type checking, `xcodebuild`, code signing, effective-entitlement inspection, live XPC handshake, network-denial and filesystem-confinement tests have not run.
+Source files and Xcode target wiring are committed. The Runner project target list was deduplicated. The service now reports whether the provisioned App Group container exists and is a non-symlink directory. No validation command was executed for this follow-up. Full macOS type checking, `xcodebuild`, code signing, effective-entitlement inspection, live XPC handshake, network-denial and filesystem-confinement tests have not run.
