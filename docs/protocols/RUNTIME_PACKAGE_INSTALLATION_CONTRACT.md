@@ -1,13 +1,11 @@
 ## 2026-12-02 — Inherited worker executable scaffold (NOT AN EXECUTION CAPABILITY)
 
-The Xcode project now builds a separate `OfflineRuntimeWorker` command-line executable as a dependency of `OfflineRuntimeService` and embeds it in the XPC service Executables directory with code-sign-on-copy. Its dedicated entitlement file declares App Sandbox and `com.apple.security.inherit` only.
+The Xcode project builds a separate `OfflineRuntimeWorker` command-line executable as a dependency of `OfflineRuntimeService` and embeds it in the XPC service Executables directory with code-sign-on-copy. Its dedicated entitlement file declares App Sandbox and `com.apple.security.inherit` only.
 
-The worker accepts exactly `--protocol-version` and returns a fixed bounded protocol-v1 identity response with `execution_enabled:false`; all other argument shapes fail with exit status 64. It does not invoke CPython, pip, a shell, or package code. The service does not yet launch or verify the worker. Therefore the service capability contract remains `worker_ready=false`, `execution_enabled=false`; no install command or staging write is authorized by this source slice.
+The invocation contract is factored into `OfflineRuntimeWorkerProtocol`, compiled into both the worker and RunnerTests. It accepts exactly `--protocol-version` and returns a fixed protocol-v1 identity response bounded to 512 bytes with `execution_enabled:false`; all other argument shapes fail closed. Regression source covers the allowed and rejected argument forms; XCTest has not run. The worker does not invoke CPython, pip, a shell, or package code. The service does not yet launch or verify the worker. Therefore the service capability contract remains `worker_ready=false`, `execution_enabled=false`; no install command or staging write is authorized by this source slice.
 
 Worker signature/effective-entitlement verification, fixed-path launch, bounded XPC command schema, timeout/cancellation/resource controls, App Group staging transfer, Backend adapter and macOS integration validation remain required. The existing managed Runtime installer, consent, inactive Registry publication and recovery remain the sole lifecycle authority.
 
-
----
 
 ## 2026-12-02 — Native XPC service foundation (EXECUTION NOT ENABLED)
 
