@@ -1,3 +1,13 @@
+### CU-E clarification — exact Request state/status proof at terminal cleanup boundaries (2026-12-02)
+
+The in-process terminal cleanup retry MUST accept only an exact built-in Request dictionary. Its embedded Request ID MUST be an exact built-in string matching the bounded pending key, and its lifecycle status MUST be an exact built-in string before terminal-status membership checks. A custom Request mapping or non-string status MUST be rejected without invoking custom accessors or equality; the candidate remains pending and independent candidates continue.
+
+Startup terminal reconciliation MUST likewise accept only an exact built-in live Request dictionary and MUST type-check both the enumerated snapshot status and the freshly read live status as exact built-in strings before comparing them or checking terminal membership. Malformed proof is isolated to that candidate; no terminal callback or cross-store cleanup is authorized from it. Existing Request-lock snapshot capture, callback-outside-lock behavior, metadata-only diagnostics, and ordinary-Exception isolation remain mandatory. Process-control BaseException values are not normalized.
+
+Regression source: `backend/tests/test_request_state_response_contract.py`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ### CU-E clarification — canonical terminal feedback proof before Request Operation-scope handoff (2026-12-02)
 
 When terminal Operation verification or replay handles a live Task Request in `awaiting_computer_use`, the Request's Operation scope MUST remain bound until TaskRunner can atomically release it with the durable feedback-dispatch claim. The terminal verifier's handoff guard MUST receive the authoritative terminal Operation snapshot and MUST NOT authorize handoff from an Operation ID match plus a dictionary-shaped feedback field alone.
