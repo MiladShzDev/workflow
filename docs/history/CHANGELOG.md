@@ -1,3 +1,15 @@
+## 2026-12-02 — ADR-080 CU-F Worker Lease ownership and startup recovery
+
+- Added opaque non-renewable execution leases bounded by the approved Operation deadline and a 300-second ceiling.
+- Bound terminal result/UNKNOWN updates to the exact unexpired lease holder; hid lease tokens from public Workspace Operation get/list projections.
+- Wired lease-aware Workspace Operation recovery into Backend startup; only expired or legacy lease-less executing claims become `outcome_unknown`, without Action replay.
+- Added regression source for active/expired lease behavior, stale owner rejection, token privacy and startup recovery ordering.
+- Tests, lint, compile and runtime validation were NOT RUN by explicit instruction. No PASS is claimed. Workspace execution remains disabled.
+
+Commits: source `d8cad02e`, startup `250f6d7c`, regression `3cad74a3`, `77f76935`, `a8e1c555`, `730c0d76`, hardening `a389bc68`, `82268834`, `51c8ebb0`.
+
+---
+
 ## 2026-12-02 — Batch 3 embedded Worker static signature preflight
 
 - Added fixed-path executable metadata checks and strict Security.framework code-signature validation bound to the Worker bundle identifier and build Team ID.
