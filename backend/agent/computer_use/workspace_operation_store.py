@@ -458,10 +458,29 @@ class WorkspaceOperationStore:
             "workspace_action_failed_before_effect", "workspace_action_outcome_unknown",
         }):
             raise WorkspaceOperationError("workspace_operation_execution_result_invalid")
-        if record["status"] in {"executing", "succeeded", "failed", "outcome_unknown"} and record["execution_claimed_at"] is None:
+        status = record["status"]
+        claimed_at = record["execution_claimed_at"]
+        finished_at = record["execution_finished_at"]
+        if status in {"executing", "succeeded", "failed", "outcome_unknown"} and claimed_at is None:
             raise WorkspaceOperationError("workspace_operation_execution_claim_missing")
-        if record["status"] in {"succeeded", "failed", "outcome_unknown"} and record["execution_finished_at"] is None:
+        if status in {"succeeded", "failed", "outcome_unknown"} and (
+            finished_at is None or result_code is None
+        ):
             raise WorkspaceOperationError("workspace_operation_execution_finish_missing")
+        if status == "executing" and (finished_at is not None or result_code is not None):
+            raise WorkspaceOperationError("workspace_operation_executing_state_invalid")
+        if status in {"awaiting_user_approval", "approved", "rejected", "expired", "cancelled"} and (
+            claimed_at is not None or finished_at is not None or result_code is not None
+        ):
+            raise WorkspaceOperationError("workspace_operation_unclaimed_state_invalid")
+        if (
+            (status == "succeeded" and result_code != "workspace_action_succeeded")
+            or (status == "failed" and result_code not in {
+                "workspace_action_rejected", "workspace_action_failed_before_effect",
+            })
+            or (status == "outcome_unknown" and result_code != "workspace_action_outcome_unknown")
+        ):
+            raise WorkspaceOperationError("workspace_operation_terminal_state_invalid")
 
     @staticmethod
     def _public(record: dict[str, Any]) -> dict[str, Any]:
