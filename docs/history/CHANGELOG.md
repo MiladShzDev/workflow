@@ -1,3 +1,15 @@
+## 2026-12-02 — Batch 3 bounded Worker runtime entitlement probe
+
+- Added a fixed-path child launch after strict static signature validation; only the --protocol-version probe is accepted.
+- Applied a minimal child environment, bounded execution deadline and terminate/SIGKILL escalation.
+- Worker reports App Sandbox, sandbox inheritance and network-client entitlement values using Security.framework; the service validates an exact bounded response.
+- Capability worker_ready now depends on App Group availability, static signature/entitlement validation and successful runtime entitlement probe. execution_enabled remains false.
+- Linux parser/type-check and direct probe harness passed on source-equivalent copies; macOS Security.framework, Xcode, XCTest, live XPC, sandbox policy enforcement and filesystem/network tests remain pending.
+
+Commits: 73d05260220403708381f3f3612a6f584926a314, 113ac444b36ecfd04a7269cf9937436d3b0e4f69, 1ab34ab59923121ba95dabdb915697faeba060b6, 6ce23138176152b37f8c602b38e4168d3847e02e.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-F Worker Lease ownership and startup recovery
 
 - Added opaque non-renewable execution leases bounded by the approved Operation deadline and a 300-second ceiling.
