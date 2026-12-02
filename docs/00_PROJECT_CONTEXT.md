@@ -1,6 +1,6 @@
 ## 2026-12-02 — Batch 3 native XPC service foundation (SOURCE COMMITTED; EXECUTION DISABLED)
 
-Runner now embeds a dedicated no-network App Sandbox XPC service with reciprocal Team-ID-bound code-signing requirements and a bounded read-only capability handshake. It explicitly reports no worker and no execution capability. App Group, inherited worker, execution protocol, Backend adapter, macOS signing/build and XPC integration validation remain pending. Diffusers installation remains BLOCKED.
+Runner embeds a dedicated no-network App Sandbox XPC service with reciprocal Team-ID-bound code-signing requirements. Runner Debug/Profile/Release and the service now declare the dedicated `group.dev.miladshz.myagent.offline-runtime` App Group. The read-only capability handshake reports whether its container root exists as a real directory; worker and execution remain disabled. App Group provisioning, stage ownership/transfer, inherited worker, execution protocol, Backend adapter, macOS signing/build and XPC integration validation remain pending. Diffusers installation remains BLOCKED.
 
 Details: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`; architecture: ADR-129; contract: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`; implementation plan: `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
 
