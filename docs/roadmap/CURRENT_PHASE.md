@@ -10,7 +10,7 @@ The previous developer-reported Debug build still omitted the XPC service. This 
 
 Implemented a 1 MiB UTF-8 publication ceiling, 65,536-byte maximum per os.write call, and deadline checkpoints between write calls and before file/directory fsync. Replaced racy check-then-rename fallback with Linux renameat2(RENAME_NOREPLACE) and macOS renameatx_np(RENAME_EXCL); unsupported platforms/native primitives/filesystem semantics now fail closed.
 
-Source commit: e5d2b7e38b95e6cf171009281997a0c06b07b069, dc68c609cd165fd8da1b317fbbb9f7e76caa03ed. Tests: 9dc22b49e80882aca0b69058600ad84aedc6f7a5, 2cb2884c2d88e43358f01a4a1af069a7fe672b79, 9da8081a077b6e1317e572bf1bc2f5dd018b047b, d4d326f655ae1ca1ab1bfb6cbe773f478f7a8dd9, c71df4fd68fe39c65e245730d93209e2d8f49bc1.
+Source commit: e5d2b7e38b95e6cf171009281997a0c06b07b069, dc68c609cd165fd8da1b317fbbb9f7e76caa03ed. Tests: 9dc22b49e80882aca0b69058600ad84aedc6f7a5, 2cb2884c2d88e43358f01a4a1af069a7fe672b79, 9da8081a077b6e1317e572bf1bc2f5dd018b047b, d4d326f655ae1ca1ab1bfb6cbe773f478f7a8dd9, c71df4fd68fe39c65e245730d93209e2d8f49bc1, 802f938b68efe7b17321a2bf9642ad0503e957aa.
 
 Next local validation: run the Workspace publication tests and the focused CU-F handler/operation/ProcessManager regression suite, then targeted Ruff. macOS must exercise the native renameatx_np path; Linux should exercise renameat2. This does not hard-interrupt in-flight syscalls or fsync; production execute_workspace_action remains disabled. No local PASS is claimed.
 
