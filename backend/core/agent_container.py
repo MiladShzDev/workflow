@@ -142,7 +142,6 @@ from agent.computer_use.provider_tool_request_admission import (
 from agent.computer_use.provider_tool_response_adapter import ProviderToolResponseContext
 from agent.computer_use.provider_tool_response_ingress import ProviderToolResponseIngress
 from agent.computer_use.provider_tool_turn import ProviderToolTurnContext
-from agent.events.event_manager import event_manager
 from agent.execution.execution_engine import ExecutionEngine
 from agent.execution.workspace_visibility_verifier import WorkspaceVisibilityVerifier
 from agent.execution.provider_bridge import ProviderBridge, configure_provider_runtime
