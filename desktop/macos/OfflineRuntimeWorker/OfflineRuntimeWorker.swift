@@ -32,7 +32,7 @@ enum OfflineRuntimeWorker {
 
 @main
 enum OfflineRuntimeWorkerMain {
-  static func main() -> Never {
+  static func main() {
     OfflineRuntimeWorker.main(arguments: CommandLine.arguments)
   }
 }
