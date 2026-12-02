@@ -1,3 +1,11 @@
+## 2026-12-02 — Worker signing injection correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+- **Developer evidence:** App, XPC service and Worker passed `codesign --verify` and strict nested verification. The Worker effective entitlements included `app-sandbox=true`, `inherit=true`, and `get-task-allow=true`.
+- **Source diagnosis:** `OfflineRuntimeWorker.entitlements` contains only App Sandbox and inheritance. `xcodebuild -showBuildSettings` reported `CODE_SIGN_INJECT_BASE_ENTITLEMENTS=YES` for Worker Debug. The existing `validatesSigningMetadata` policy permits `get-task-allow` only when absent or false, so the signed Worker metadata is rejected.
+- **Correction:** Set `CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO` for Worker Debug and Release only. Source commit: `45e67c8f958cf707a45e2a50df9929c36c9bfde4`.
+- **Not yet validated:** Pull latest main, rebuild, inspect Worker build setting and effective signed entitlements, rerun strict signature checks on the pristine bundle, then perform the read-only capability handshake if metadata passes. No post-change PASS is claimed. `execution_enabled=false`; package execution and Registry publication remain gated.
+
+---
+
 ## 2026-12-02 — XPC embed destination path correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - **Source commit:** `0926ee8fe559566278edcd6a6cd3f0a97d18daa0`.
