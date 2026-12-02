@@ -278,19 +278,6 @@ class ExecutionEngine:
                 request_id,
             )
             status = "response_completed" if response_result.get("success") is True else "failed"
-            if not response_only:
-                context.update_task(
-                    task_index,
-                    "completed" if status == "response_completed" else "failed",
-                    "provider response completed" if status == "response_completed" else "provider response failed",
-                    response_result,
-                    [],
-                )
-            if not response_only:
-                context_tracker.provider_used(
-                    provider,
-                    "completed" if response_result.get("success") is True else "failed",
-                )
             await event_manager.publish({
                 "type": "response_result_ready",
                 "request_id": request_id,
@@ -312,8 +299,7 @@ class ExecutionEngine:
             request_id,
             provider,
         )
-        if not response_only:
-            context_tracker.provider_used(provider, "execution_started")
+        context_tracker.provider_used(provider, "execution_started")
         await event_manager.publish({"type": "execution_started", "request_id": request_id, "provider": provider, "task": task})
         bridge_result = await self.bridge.execute(
             provider,
