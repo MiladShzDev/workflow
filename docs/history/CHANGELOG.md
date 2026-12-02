@@ -5774,3 +5774,13 @@ Added a macOS packaging-script source slice to stage the exact PBS 20261124 CPyt
 - Enforced exact active Session/Tool correlation, Request and deadline fences, post-read rechecks, descriptor-relative no-follow path access, strict UTF-8 and bounded directory/file output.
 - Workspace proposal, mutation and test/process Tools remain unregistered pending their separate digest-bound Workspace Operation approval and Action execution boundary.
 - Regression source added. Tests, lint, formatting, static checks and runtime validation NOT RUN by explicit user instruction. CU-F remains in progress.
+
+
+## 2026-12-02 — ADR-080 CU-F independent Workspace proposal/approval source
+
+- Added `propose_workspace_changes` as a side-effect-free Provider Tool.
+- Added separate durable Workspace Operation records, distinct from Computer Use UI Operations.
+- Canonicalized proposed Actions with ActionProtocol; restricted mutation Actions to the Workspace allowlist and derived/validated every relative path.
+- Bound the immutable digest to Request, Session, Conversation, Provider/Model, Workspace identity, policy fingerprint, exact Actions, path set and deadline.
+- Added authenticated Desktop list and exact-digest approval/rejection endpoints; terminal Request cancellation invalidates pending/approved Workspace proposals.
+- Regression source added. Tests, Ruff, formatting, static checks and runtime validation NOT RUN by explicit instruction. CU-F remains in progress; no mutation or process Tool is enabled.
