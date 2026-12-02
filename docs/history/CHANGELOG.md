@@ -2,7 +2,7 @@
 
 - Added `group.dev.miladshz.myagent.offline-runtime` to Runner Debug/Profile/Release and the no-network OfflineRuntimeService entitlements.
 - Extended the read-only XPC capability response with `staging_available`; the service resolves the App Group container and verifies its root with `lstat`, rejecting symlink/non-directory roots.
-- Updated the Runner v1 decoder to require the new typed field and added regression source for missing-field rejection.
+- Updated the Runner v1 decoder to require the new typed field, reject worker readiness without staging, and added regression source for missing-field and missing-stage rejection.
 - Removed the duplicate OfflineRuntimeService target reference from the Xcode project target list.
 - No App Group writes, worker launch, package execution, Backend integration or Registry activation were added. Tests/build/signing were not run. The App Group must be registered for the signing Team before provisioning/build validation.
 - Batch 3 remains PARTIAL/BLOCKED; Diffusers installation remains disabled.
@@ -15,7 +15,7 @@
 - Added the XPC service product target to `Runner.xcodeproj`, embedded under `Contents/XPCServices`, and added the Runner-side XPC client.
 - Enforced reciprocal Apple-rooted code-signing requirements for the exact Runner and service bundle identifiers and the build Team ID. Ad-hoc/missing-Team-ID builds fail closed.
 - Added native decoder/signing-requirement regression tests. Tests were added but not executed.
-- This is a handshake only: `worker_ready=false`, `execution_enabled=false`. App Group, inherited worker, command protocol, Backend integration, macOS build/signing and integration validation remain pending. Batch 3 remains PARTIAL/BLOCKED.
+- This is a handshake only: `worker_ready=false`, `execution_enabled=false`. App Group stage creation/transfer, inherited worker, command protocol, Backend integration, macOS build/signing and integration validation remain pending. Batch 3 remains PARTIAL/BLOCKED.
 
 ---
 
