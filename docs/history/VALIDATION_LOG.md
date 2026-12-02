@@ -1,3 +1,19 @@
+## 2026-12-02 — Diffusers Seatbelt Homebrew symlink metadata failure (FAIL)
+
+**Scope:** Developer-local macOS run after fast-forwarding `main` to the revision containing the exact Homebrew BINDIR executable metadata grant.
+
+**Commands reported:**
+- `python -m pytest tests/test_diffusers_offline_sandbox.py -q`
+- `ruff check agent/inference/diffusers_offline_sandbox.py tests/test_diffusers_offline_sandbox.py`
+- `python -m compileall -q agent/inference/diffusers_offline_sandbox.py tests/test_diffusers_offline_sandbox.py`
+- `git diff --check`
+
+**Result:** Pytest **FAIL** — 1 failed, 11 passed, 1 warning. The macOS integration test's venv bootstrap returned 1 with `[Errno 1] Operation not permitted: '/opt/homebrew/opt/python@3.14/bin/python3.14'`. Ruff reported `All checks passed!`; compileall and diff-check emitted no diagnostics in the supplied terminal output.
+
+**Diagnosis:** The exact BINDIR executable path crosses Homebrew symlink vnodes (the `opt/python@3.14` formula alias and `bin/python3.14` executable alias). The previous metadata grant constrained ancestor entries to vnode type DIRECTORY, so it did not authorize metadata lookup on those symlink vnodes. This is a diagnosis from the supplied path topology; the corrective change is pending local validation.
+
+**Status:** FAIL / remediation committed; Diffusers Batch 3 remains PARTIAL/BLOCKED. No install, Registry activation or inference is claimed.
+
 ## 2026-12-02 — ADR-080 CU-E canonical terminal feedback handoff proof (NOT RUN)
 
 **Scope:** `backend/agent/computer_use/operation_terminal_verification.py` and `backend/tests/test_computer_use_operation_terminal_verification.py`.
@@ -1829,19 +1845,3 @@ Error: [Errno 1] Operation not permitted: '/opt/homebrew/opt/python@3.14/bin/pyt
 Developer-provided command: `python -m pytest tests/test_diffusers_offline_sandbox.py -q`. Result before the current follow-up: **1 failed, 11 passed, 1 warning**. The failing integration test reported `Operation not permitted` for `/opt/homebrew/opt/python@3.14/bin/python3.14`. Path diagnostics established that this configured BINDIR executable is a symlink resolving to the same verified CPython binary recorded by `sys._base_executable`.
 
 The runner now grants access only to that exact configured alias after checking its resolved target equals the verified base executable. Regression coverage was added. Rerun the focused test, targeted Ruff, compileall and `git diff --check` after syncing the new commits. **No PASS is recorded.** Real offline installation, Registry activation and MPS inference remain unverified; Seatbelt remains BLOCKED pending target-host validation.
-
-## 2026-12-02 — Diffusers Seatbelt Homebrew symlink metadata failure (FAIL)
-
-**Scope:** Developer-local macOS run after fast-forwarding `main` to the revision containing the exact Homebrew BINDIR executable metadata grant.
-
-**Commands reported:**
-- `python -m pytest tests/test_diffusers_offline_sandbox.py -q`
-- `ruff check agent/inference/diffusers_offline_sandbox.py tests/test_diffusers_offline_sandbox.py`
-- `python -m compileall -q agent/inference/diffusers_offline_sandbox.py tests/test_diffusers_offline_sandbox.py`
-- `git diff --check`
-
-**Result:** Pytest **FAIL** — 1 failed, 11 passed, 1 warning. The macOS integration test's venv bootstrap returned 1 with `[Errno 1] Operation not permitted: '/opt/homebrew/opt/python@3.14/bin/python3.14'`. Ruff reported `All checks passed!`; compileall and diff-check emitted no diagnostics in the supplied terminal output.
-
-**Diagnosis:** The exact BINDIR executable path crosses Homebrew symlink vnodes (the `opt/python@3.14` formula alias and `bin/python3.14` executable alias). The previous metadata grant constrained ancestor entries to vnode type DIRECTORY, so it did not authorize metadata lookup on those symlink vnodes. This is a diagnosis from the supplied path topology; the corrective change is pending local validation.
-
-**Status:** FAIL / remediation committed; Diffusers Batch 3 remains PARTIAL/BLOCKED. No install, Registry activation or inference is claimed.
