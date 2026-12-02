@@ -406,4 +406,117 @@ class RunnerTests: XCTestCase {
     }
   }
 
+
+  func testOfflineRuntimeWorkerRequestAcceptsBoundedInstallCommand() throws {
+    let payload: [String: Any] = [
+      "schema_version": 1,
+      "request_id": String(repeating: "a", count: 32),
+      "command": "install_wheels",
+      "stage_id": String(repeating: "b", count: 32),
+      "timeout_seconds": 300,
+      "wheel_filenames": [
+        "diffusers-0.1-py3-none-any.whl",
+        "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
+      ],
+    ]
+    let data = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+    let request = try XCTUnwrap(OfflineRuntimeWorkerProtocol.decodeRequest(data))
+    XCTAssertEqual(request.command, .installWheels)
+    XCTAssertEqual(request.timeoutSeconds, 300)
+    XCTAssertEqual(request.wheelFilenames.count, 2)
+  }
+
+  func testOfflineRuntimeWorkerRequestRejectsUnknownFieldsAndCommands() throws {
+    let base: [String: Any] = [
+      "schema_version": 1,
+      "request_id": String(repeating: "a", count: 32),
+      "command": "probe",
+      "stage_id": String(repeating: "b", count: 32),
+      "timeout_seconds": 30,
+      "wheel_filenames": [],
+    ]
+    var unknownField = base
+    unknownField["executable"] = "/bin/sh"
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(
+      try JSONSerialization.data(withJSONObject: unknownField)
+    ))
+
+    var unknownCommand = base
+    unknownCommand["command"] = "shell"
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(
+      try JSONSerialization.data(withJSONObject: unknownCommand)
+    ))
+  }
+
+  func testOfflineRuntimeWorkerRequestRejectsUnsafeStageAndWheelPaths() throws {
+    let base: [String: Any] = [
+      "schema_version": 1,
+      "request_id": String(repeating: "a", count: 32),
+      "command": "install_wheels",
+      "stage_id": String(repeating: "b", count: 32),
+      "timeout_seconds": 30,
+      "wheel_filenames": ["torch-2.0-cp314-cp314-macosx_11_0_arm64.whl"],
+    ]
+    var unsafeStage = base
+    unsafeStage["stage_id"] = "../outside"
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(
+      try JSONSerialization.data(withJSONObject: unsafeStage)
+    ))
+
+    var unsafeWheel = base
+    unsafeWheel["wheel_filenames"] = ["../outside.whl"]
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(
+      try JSONSerialization.data(withJSONObject: unsafeWheel)
+    ))
+  }
+
+  func testOfflineRuntimeWorkerRequestRejectsInvalidBoundsAndInventory() throws {
+    let base: [String: Any] = [
+      "schema_version": 1,
+      "request_id": String(repeating: "a", count: 32),
+      "command": "install_wheels",
+      "stage_id": String(repeating: "b", count: 32),
+      "timeout_seconds": 30,
+      "wheel_filenames": ["torch-2.0-cp314-cp314-macosx_11_0_arm64.whl"],
+    ]
+    var invalidTimeout = base
+    invalidTimeout["timeout_seconds"] = 0
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(
+      try JSONSerialization.data(withJSONObject: invalidTimeout)
+    ))
+
+    var duplicateInventory = base
+    duplicateInventory["wheel_filenames"] = [
+      "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
+      "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
+    ]
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(
+      try JSONSerialization.data(withJSONObject: duplicateInventory)
+    ))
+
+    var missingInventory = base
+    missingInventory["wheel_filenames"] = []
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(
+      try JSONSerialization.data(withJSONObject: missingInventory)
+    ))
+  }
+
+  func testOfflineRuntimeWorkerRequestRejectsOversizedPayload() {
+    let oversized = Data(repeating: 0x20, count: OfflineRuntimeWorkerProtocol.maximumRequestBytes + 1)
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(oversized))
+  }
+
+  func testOfflineRuntimeWorkerResponseRejectsUnsafeErrorCode() {
+    let response = OfflineRuntimeWorkerProtocol.Response(
+      schemaVersion: 1,
+      requestID: String(repeating: "a", count: 32),
+      worker: OfflineRuntimeWorkerProtocol.identity,
+      command: .installWheels,
+      status: .failed,
+      errorCode: "../path",
+      elapsedMilliseconds: 1
+    )
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.encodeResponse(response))
+  }
+
 }
