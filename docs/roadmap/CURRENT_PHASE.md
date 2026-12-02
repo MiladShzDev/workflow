@@ -1194,3 +1194,14 @@ Applied import-order-only corrections directly on `main` (no behavior changes): 
 
 
 Import-order follow-up: final inspection of Ruff's suggested grouping showed the test's `agent.filesystem` import belongs after `agent.core.request_state`; this ordering was corrected in `ff04da3fa057a6a48a49e3fc22e8835710bbaaee`. Ruff has not yet been rerun on the final tree.
+
+
+## 2026-12-02 — CU-F Desktop Workspace Operation response binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Closed a Desktop trust-boundary gap in the independent Workspace approval ledger. WorkspaceOperationService.list previously accepted any map-shaped Operation item without verifying that its immutable Conversation binding matched the Conversation requested by the UI. The service now validates canonical Operation/Approval IDs, Request ID, SHA-256 digest, known lifecycle status, top-level Conversation identity and nested immutable envelope identity before returning records. Decision responses use the same validation and additionally require exact Operation, Request, Conversation, Approval, digest and decision matches. The known terminal cancelled status is explicitly accepted; unknown statuses fail closed.
+
+Regression source: desktop/test/workspace_operation_service_test.dart now covers normal listing, cross-Conversation rejection, nested-envelope mismatch, unknown-status rejection, cancellation status compatibility, exact decision binding and digest/Approval ID mismatch.
+
+Source commits: 173af08ce2f5c2134d897ab62f751bb7f19c6e8f, 67c8e46e873ec9feb86f72ed04f15d5e7c805273. Regression commits: c2ba70062d6b0b3d41f97879313b3aec6733be6d, bbba7da13fadfa536c8809e36436ab2661390668.
+
+Local Dart formatting, Flutter tests and analyzer are pending developer execution. CU-F remains in progress; Workspace production execution remains gated pending the independent syscall/deadline acceptance work.
