@@ -219,7 +219,7 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
             expected_digest=self.digest, request_id="request-1",
             conversation_id="c" * 32, decision="approved",
         )
-        self.store.claim_for_execution(
+        claimed = self.store.claim_for_execution(
             record["operation_id"], expected_digest=self.digest,
             request_id="request-1", session_id="b" * 32,
             conversation_id="c" * 32, workspace_id="d" * 32,
@@ -228,11 +228,12 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
         with self.assertRaises(WorkspaceOperationError):
             self.store.finish_execution(
                 record["operation_id"], expected_digest="0" * 64,
+                execution_lease_id=claimed["execution_lease_id"],
                 result_code="workspace_action_succeeded",
             )
         finished = self.store.finish_execution(
             record["operation_id"], expected_digest=self.digest,
-            execution_lease_id=self.store.get(record["operation_id"])["execution_lease_id"],
+            execution_lease_id=claimed["execution_lease_id"],
             result_code="workspace_action_succeeded",
         )
         self.assertEqual(finished["status"], "succeeded")
