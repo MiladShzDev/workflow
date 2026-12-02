@@ -410,6 +410,22 @@ class AppDelegate: FlutterAppDelegate {
         "MYAGENT_APP_BUNDLE_PATH": Bundle.main.bundleURL.path,
         "MYAGENT_LOCAL_CLIENT_TOKEN": try resolveLocalClientToken()
       ]
+      if let teamIdentifier = Bundle.main.object(
+        forInfoDictionaryKey: "MyAgentExpectedTeamIdentifier"
+      ) as? String {
+        childEnvironment["MYAGENT_EXPECTED_TEAM_IDENTIFIER"] = teamIdentifier
+      }
+      if let appGroupURL = FileManager.default.containerURL(
+        forSecurityApplicationGroupIdentifier: "group.dev.miladshz.myagent.offline-runtime"
+      ) {
+        childEnvironment["MYAGENT_OFFLINE_RUNTIME_APP_GROUP_PATH"] = appGroupURL.path
+      }
+      let offlineRuntimeClient = Bundle.main.bundleURL
+        .appendingPathComponent("Contents/MacOS/OfflineRuntimeClient", isDirectory: false)
+      if !isSymbolicLink(offlineRuntimeClient),
+         FileManager.default.isExecutableFile(atPath: offlineRuntimeClient.path) {
+        childEnvironment["MYAGENT_OFFLINE_RUNTIME_CLIENT_PATH"] = offlineRuntimeClient.path
+      }
       if let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
          appVersion.range(of: #"^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$"#, options: .regularExpression) != nil {
         childEnvironment["MYAGENT_APP_VERSION"] = appVersion
