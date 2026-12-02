@@ -1,3 +1,14 @@
+## 2026-12-02 — ADR-080 CU-E exact Task-level Session admission proof (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Task-level Session creation now requires an exact built-in Request snapshot and embedded Request identity before comparison. Conversation/Provider/Model bindings, Provider fingerprint, timezone-aware timestamps and any supplied postcondition manifest are type-fenced before Session-store creation. Invalid Request proof fails closed without creating a Session.
+
+Implementation: `backend/agent/task_runner.py`.
+Regression source: `backend/tests/test_task_runner_computer_use_session_admission.py`.
+Source commit: `2bee45fd2e97c1219f8197b2651f7547c9ded002`; regression commit: `d0eb3b75b1fb02efeacaa9f8118c020706bc1eb`.
+Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+
+---
+
 ## 2026-12-02 — ADR-080 CU-E terminal cleanup exact Request state/status fences (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Terminal cleanup retry now accepts only exact built-in Request dictionaries and exact built-in lifecycle status strings. Startup terminal reconciliation validates both snapshot and live lifecycle status types before equality/membership checks. Custom mappings and hostile status values fail closed without callback; independent terminal Requests continue.
