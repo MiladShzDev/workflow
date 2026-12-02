@@ -1,3 +1,19 @@
+## ADR-080 amendment — exact Request proof at Task-level Session admission (2026-12-02)
+
+**Decision:** TaskRunner's Task-level Session admission MUST accept only an exact built-in Request dictionary and exact built-in Request ID. The embedded Request ID MUST be an exact built-in string before equality. Conversation/Provider/Model bindings and timestamps MUST be exact built-in strings with their bounded formats; the Provider fingerprint MUST be a lowercase 64-character SHA-256 string. A present Task postcondition manifest MUST use exact built-in container/scalar types and the canonical field shape before digest/schema validation. Invalid proof MUST fail closed before Session-store creation.
+
+**Context:** The Session admission path previously accepted dictionary subclasses and compared the embedded Request identity without first requiring an exact built-in string. It also passed Request-derived binding/timestamp/manifest fields into Session construction without an explicit exact-type fence at this admission boundary.
+
+**Rationale:** A durable Session is the authoritative Task-level identity anchor. Session creation must not execute caller-defined mapping accessors or equality methods, nor derive immutable Session bindings from malformed Request state.
+
+**Consequences:** Malformed Request state, binding, fingerprint, timestamp or manifest cannot create a Session. The existing Session deadline remains bounded by the Request deadline and maximum Session lifetime. No additional Provider, Operation, Action or Workspace authority is granted; feedback claim and Worker at-most-once semantics remain unchanged.
+
+**Status:** Source and regression committed directly on `main`; validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
+
+Source: `2bee45fd2e97c1219f8197b2651f7547c9ded002`. Regression: `d0eb3b75b1fb02efeacaa9f8118c020706bc1eb`.
+
+---
+
 ## ADR-080 amendment — exact Request state/status proof at terminal cleanup boundaries (2026-12-02)
 
 **Decision:** In-process terminal cleanup retry and startup terminal reconciliation MUST accept only exact built-in Request dictionaries. Embedded Request IDs, snapshot lifecycle status and live lifecycle status MUST be exact built-in strings before equality or terminal-status membership checks. Malformed mappings/status values fail closed per candidate, remain eligible for retry where already pending, and cannot authorize terminal callbacks.
