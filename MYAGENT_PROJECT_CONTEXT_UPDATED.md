@@ -1,3 +1,15 @@
+## 2026-12-02 — Frozen Backend resolves pinned managed CPython (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Diffusers managed installer now resolves the bundled CPython 3.14.10 executable from the PyInstaller extraction root's sibling `managed-cpython` resource directory when running frozen. It validates the exact pinned `PROVENANCE.json`, rejects symlinked/non-regular/non-executable interpreter files and prevents the resolved interpreter from escaping the managed runtime root. Source-checkout execution continues to use the current Python interpreter. Venv creation now uses the resolved base CPython rather than the PyInstaller bootloader.
+
+Regression source adds non-skipped resolver tests for source mode, the exact frozen bundle layout, provenance drift and symlink rejection. Local unittest/Ruff and packaged macOS validation have not been run; no validation PASS is claimed. This change does not enable package execution, alter the isolation boundary, or open Registry activation.
+
+Implementation: `backend/agent/inference/runtime_manifest_v2_installer.py`.
+Regression: `backend/tests/test_diffusers_offline_runtime_installer.py`.
+Validation: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-02 — macOS signing identity/provisioning follow-up (SOURCE; LOCAL VALIDATION PENDING)
 
 The developer's Flutter build resolved dependencies but failed during Xcode signing: Worker and Client requested a legacy `Mac Development` identity while the keychain contains an Apple Development identity for the configured Team; Runner and XPC service provisioning profiles were not available to the Flutter build invocation. Project-level macOS-SDK-qualified signing identity now explicitly selects the configured Apple Development identity. The Xcode CLI build procedure documents `-allowProvisioningUpdates` so automatic signing can create/download profiles. Team-bound XPC checks and App Group entitlements remain unchanged. Local macOS build and signed-bundle validation are pending.
