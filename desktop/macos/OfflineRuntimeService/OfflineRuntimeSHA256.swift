@@ -1,3 +1,19 @@
+#if canImport(CryptoKit)
+import CryptoKit
+import Foundation
+
+struct OfflineRuntimeSHA256 {
+  private var hasher = CryptoKit.SHA256()
+
+  mutating func update(_ data: Data) {
+    hasher.update(data: data)
+  }
+
+  mutating func finalize() -> String {
+    hasher.finalize().map { String(format: "%02x", $0) }.joined()
+  }
+}
+#else
 import Foundation
 
 struct OfflineRuntimeSHA256 {
@@ -127,3 +143,5 @@ struct OfflineRuntimeSHA256 {
     (value >> amount) | (value << (32 - amount))
   }
 }
+
+#endif
