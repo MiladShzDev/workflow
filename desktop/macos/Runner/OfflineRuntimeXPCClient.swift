@@ -108,35 +108,41 @@ final class OfflineRuntimeXPCClient {
     ].joined(separator: " ")
   }
 
+  private struct CapabilityPayload: Decodable {
+    let schema_version: Int
+    let service: String
+    let worker_ready: Bool
+    let execution_enabled: Bool
+    let status: String
+  }
+
   static func decodeCapabilities(_ data: Data) throws -> OfflineRuntimeServiceCapabilities {
     guard data.count <= 4 * 1024 else {
       throw OfflineRuntimeXPCClientError.invalidResponse
     }
-    guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any],
-          object["service"] as? String == "managed-offline-runtime",
-          let schemaVersion = object["schema_version"] as? Int,
-          let stagingAvailable = object["staging_available"] as? Bool,
-          let workerReady = object["worker_ready"] as? Bool,
-          let executionEnabled = object["execution_enabled"] as? Bool,
-          let status = object["status"] as? String,
-          !status.isEmpty,
-          status.utf8.count <= 64
+    let payload: CapabilityPayload
+    do {
+      payload = try JSONDecoder().decode(CapabilityPayload.self, from: data)
+    } catch {
+      throw OfflineRuntimeXPCClientError.invalidResponse
+    }
+    guard payload.service == "managed-offline-runtime",
+          !payload.status.isEmpty,
+          payload.status.utf8.count <= 64
     else {
       throw OfflineRuntimeXPCClientError.invalidResponse
     }
-    guard schemaVersion == 1 else {
+    guard payload.schema_version == 1 else {
       throw OfflineRuntimeXPCClientError.unsupportedSchema
     }
     // Execution cannot be advertised without a separately provisioned worker.
-    guard workerReady || !executionEnabled else {
+    guard payload.worker_ready || !payload.execution_enabled else {
       throw OfflineRuntimeXPCClientError.invalidResponse
     }
     return OfflineRuntimeServiceCapabilities(
-      schemaVersion: schemaVersion,
-      stagingAvailable: stagingAvailable,
-      workerReady: workerReady,
-      executionEnabled: executionEnabled,
-      status: status
+      schemaVersion: payload.schema_version,
+      workerReady: payload.worker_ready,
+      executionEnabled: payload.execution_enabled,
+      status: payload.status
     )
-  }
-}
+  }}
