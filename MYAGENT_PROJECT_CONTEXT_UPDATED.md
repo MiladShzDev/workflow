@@ -1,3 +1,14 @@
+## 2026-12-02 — ADR-080 CU-E terminal cleanup exact Request state/status fences (SOURCE + REGRESSION; VALIDATION NOT RUN)
+
+Terminal cleanup retry now rejects Request mapping subclasses and non-built-in lifecycle status values before field-driven comparisons or terminal membership checks. Startup terminal reconciliation requires exact built-in live Request dictionaries and exact built-in snapshot/live status strings before comparison. Malformed candidates cannot trigger custom mapping accessors/equality or terminal callbacks; pending candidates remain pending and independent valid Requests continue.
+
+Implementation: `backend/agent/core/request_state.py`.
+Regression source: `backend/tests/test_request_state_response_contract.py`.
+Source commit: `0fc95e9fd15daf8d7eaa025e25bc83f5fa069ac5`. Regression commit: `ba95b107662247b52916aa81c36e52ca0c64f88d`.
+Validation NOT RUN by explicit user instruction. No tests, lint, formatting, compile/static checks or runtime operations were executed. CU-E remains PARTIAL; no PASS is claimed.
+
+---
+
 ## 2026-12-02 — Diffusers Seatbelt Homebrew symlink metadata follow-up (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
 The macOS offline sandbox now identifies exact symlink vnode components along verified host Python executable paths and grants metadata-only access to those exact components. This addresses the observed BINDIR traversal through Homebrew's `opt/python@3.14` and `bin/python3.14` symlinks without granting a Homebrew subtree. Regression coverage was added. The preceding local run on the prior revision failed 1/12 integration tests (11 passed); Ruff passed and compileall/diff-check emitted no diagnostics. This follow-up has not yet been locally validated. Diffusers Batch 3 remains PARTIAL/BLOCKED; no install, Registry activation or MPS inference is claimed.
