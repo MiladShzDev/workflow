@@ -2630,3 +2630,13 @@ No local tests or Ruff were run after adding this regression source. Revalidatio
 **Not run after this change:** local persistence/recovery tests, Ruff, broader backend tests, macOS Xcode build or signing.
 
 **Status:** Source correction committed; local revalidation pending. No PASS is claimed.
+
+## 2026-12-02 — Persistence regression assertion alignment (LOCAL REVALIDATION PENDING)
+
+**Developer evidence:** recovery module passed 8/8 and Ruff passed all checked files. Persistence module ran 43 tests and reported four errors/failures. Two live-snapshot tests called the defensive-copy getter on intentionally uncopyable state, causing the injected deepcopy exception in the assertion itself. The unreadable mapping subclass is rejected by the current exact-dict guard with `REQUEST_RECOVERY_INVALID_STATE`; the test expected an obsolete candidate-failure event. Another test expected the obsolete `REQUEST_RECOVERY_SNAPSHOT_COPY_FAILED` event instead of current `REQUEST_RECOVERY_SNAPSHOT_READ_OR_COPY_FAILED`.
+
+**Changes:** Assertions now inspect the live status directly for intentionally uncopyable state and match the actual strict snapshot validation and current diagnostic event names.
+
+**Not run after this change:** persistence/recovery unittest modules, Ruff, broader backend tests, macOS Xcode build/signing or live XPC.
+
+**Status:** Test expectations corrected; local revalidation pending. No PASS is claimed.

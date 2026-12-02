@@ -5965,3 +5965,10 @@ Added the two-phase run_workspace_tests Tool and immutable, separately approved 
 - This prevents pre-existing local Request JSON files from changing recovery candidate counts or colliding with fixed test request IDs, while retaining shared storage within each individual test where required.
 - Added the missing `patch` mock import and removed the unused `Path` import.
 - Latest developer validation before this change: recovery suite 8/8 passed; persistence suite reported 4 failures and 4 errors, including persistent-store contamination and undefined `patch`; Ruff reported the corresponding unused/undefined imports. Re-run locally after pulling; no post-fix PASS is claimed.
+
+## 2026-12-02 — Align persistence regressions with strict snapshot contracts
+
+- Updated the unreadable-status subclass regression to assert the current fail-closed behavior: non-exact dict snapshots are rejected as invalid state before invoking overridden mapping accessors.
+- Updated the snapshot-copy diagnostic assertion to the current stable event name, `REQUEST_RECOVERY_SNAPSHOT_READ_OR_COPY_FAILED`.
+- Live snapshot-failure tests now inspect the internal status field directly after deliberately injecting an uncopyable payload; calling the public defensive-copy getter in that state would itself correctly raise the injected deepcopy error and would not test recovery behavior.
+- Latest developer run: recovery tests 8/8 passed; persistence tests had 4 errors/failures due these stale assertions/getter usage; Ruff passed all checked files. Re-run locally after pull; no post-fix test PASS is claimed.

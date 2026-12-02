@@ -1,3 +1,12 @@
+## 2026-12-02 — Persistence regression assertion alignment (SOURCE; LOCAL REVALIDATION PENDING)
+
+Developer run confirms recovery tests 8/8 passed and Ruff passed. Four persistence test errors/failures were due to stale expectations: two tests invoked a deepcopy getter on intentionally uncopyable state; an exact-dict validation rejects a dict subclass before reading overridden fields; and one assertion expected an obsolete diagnostic event name. Regression assertions were aligned with current defensive-copy and strict snapshot behavior. Revalidation remains pending.
+
+Regression: `backend/tests/test_request_state_persistence.py`.
+Validation: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-02 — RequestState persistence test isolation (SOURCE; LOCAL REVALIDATION PENDING)
 
 Developer validation confirmed recovery tests 8/8 passing, but persistence tests were contaminated by files in the shared default `data/requests` store and three test methods lacked the `patch` import. Persistence tests now use a per-test temporary RequestStore fixture whenever they previously used the default store; `patch` is imported and the unused `Path` import removed. No post-change test or Ruff PASS is claimed.

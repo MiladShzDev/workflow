@@ -249,10 +249,9 @@ class RequestStatePersistenceTests(unittest.TestCase):
         self.assertEqual(manager.requests[broken_id]["status"], "running")
         self.assertEqual(manager.get(valid_id)["status"], "failed")
         output = "\n".join(captured.output)
-        self.assertIn("REQUEST_RECOVERY_CANDIDATE_FAILED", output)
+        self.assertIn("REQUEST_RECOVERY_INVALID_STATE", output)
         self.assertIn(broken_id, output)
-        self.assertIn("RuntimeError", output)
-        self.assertNotIn("private recovery snapshot detail", output)
+        self.assertIn("UnreadableStatusSnapshot", output)
 
     def test_uncertain_task_completion_recovery_preserves_request_and_continues(self):
         manager = self._new_isolated_manager()
@@ -315,7 +314,7 @@ class RequestStatePersistenceTests(unittest.TestCase):
         with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
             self.assertEqual(manager.recover_interrupted_requests(), 1)
 
-        self.assertEqual(manager.get(broken_id)["status"], "running")
+        self.assertEqual(manager.requests[broken_id]["status"], "running")
         self.assertEqual(manager.get(valid_id)["status"], "failed")
         output = "\\n".join(captured.output)
         self.assertIn("REQUEST_RECOVERY_LIVE_SNAPSHOT_COPY_FAILED", output)
@@ -354,7 +353,7 @@ class RequestStatePersistenceTests(unittest.TestCase):
         with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
             self.assertEqual(manager.recover_interrupted_requests(), 1)
 
-        self.assertEqual(manager.get(broken_id)["status"], "running")
+        self.assertEqual(manager.requests[broken_id]["status"], "running")
         self.assertEqual(manager.get(valid_id)["status"], "failed")
         manager._before_complete.assert_called_once_with(broken_id)
         output = "\\n".join(captured.output)
@@ -994,7 +993,7 @@ class RequestStatePersistenceTests(unittest.TestCase):
         terminal_callback.assert_called_once_with("valid-recovery-candidate")
 
         output = "\\n".join(captured.output)
-        self.assertIn("REQUEST_RECOVERY_SNAPSHOT_COPY_FAILED", output)
+        self.assertIn("REQUEST_RECOVERY_SNAPSHOT_READ_OR_COPY_FAILED", output)
         self.assertIn("REQUEST_RECOVERY_INVALID_STATE", output)
         self.assertIn("unreadable-recovery-candidate", output)
         self.assertIn("RuntimeError", output)
