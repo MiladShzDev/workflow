@@ -89,13 +89,13 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
         )
         for name, parameters in invalid_actions:
             with self.subTest(action=name, parameters=parameters), self.assertRaises(WorkspaceOperationError):
-                    WorkspaceOperationStore.build_envelope(
-                        proposal={"intent": "Reject malformed parameters", "deadline_seconds": 60,
-                                  "actions": [{"name": name, "parameters": parameters}]},
-                        request_id="request-1", session_id="b" * 32, conversation_id="c" * 32,
-                        provider_id="provider", model_id="model", workspace_id="d" * 32,
-                        policy_fingerprint="a" * 64,
-                    )
+                WorkspaceOperationStore.build_envelope(
+                    proposal={"intent": "Reject malformed parameters", "deadline_seconds": 60,
+                              "actions": [{"name": name, "parameters": parameters}]},
+                    request_id="request-1", session_id="b" * 32, conversation_id="c" * 32,
+                    provider_id="provider", model_id="model", workspace_id="d" * 32,
+                    policy_fingerprint="a" * 64,
+                )
 
     def test_shell_action_and_path_traversal_are_rejected(self):
         proposals = (
