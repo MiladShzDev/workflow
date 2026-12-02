@@ -191,9 +191,16 @@ def reconcile_terminal_request_session(
     raise SessionConflict("Request-to-Session terminal reconciliation did not converge")
 
 
-def _has_durable_terminal_operation_event(events: Any, operation_id: str) -> bool:
-    """Require a readable complete Session event ledger before reconciliation replay."""
-    if type(events) is not list or type(operation_id) is not str:
+def _has_durable_terminal_operation_event(
+    events: Any, operation_id: str, operation_status: str,
+) -> bool:
+    """Require matching durable Operation identity and terminal outcome before replay."""
+    if (
+        type(events) is not list
+        or type(operation_id) is not str
+        or type(operation_status) is not str
+        or operation_status not in {"succeeded", "failed"}
+    ):
         raise SessionConflict("Session reconciliation event ledger is invalid")
 
     found = False
@@ -206,9 +213,16 @@ def _has_durable_terminal_operation_event(events: Any, operation_id: str) -> boo
             raise SessionConflict("Session reconciliation event ledger is invalid")
         if event_type in {"OperationVerified", "Reconciled"}:
             candidate_operation_id = payload.get("operation_id")
-            if type(candidate_operation_id) is not str:
-                raise SessionConflict("Session reconciliation event identity is invalid")
+            candidate_status = payload.get("operation_status")
+            if (
+                type(candidate_operation_id) is not str
+                or type(candidate_status) is not str
+                or candidate_status not in {"succeeded", "failed"}
+            ):
+                raise SessionConflict("Session reconciliation event identity or outcome is invalid")
             if candidate_operation_id == operation_id:
+                if candidate_status != operation_status:
+                    raise SessionConflict("Session reconciliation Operation outcome does not match")
                 found = True
     return found
 
@@ -329,7 +343,7 @@ def reconcile_terminal_operation_session(
         if session.get("active_operation_id") is not None:
             raise SessionConflict("Session is bound to a different active Operation")
         prior = session_store.list_events(session_id)
-        if not _has_durable_terminal_operation_event(prior, operation_id):
+        if not _has_durable_terminal_operation_event(prior, operation_id, operation_status):
             raise SessionConflict("Session has no durable reconciliation event for this Operation")
         request_status = request_state.get("status")
         if (
