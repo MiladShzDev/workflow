@@ -74,6 +74,22 @@ def _normalize_staging_path(value: str, stage_root: Path) -> str:
     return str(resolved)
 
 
+def _symlink_components(value: str | os.PathLike[str]) -> tuple[Path, ...]:
+    """Return exact symlink vnode paths in an absolute path's component chain."""
+    path = Path(os.path.abspath(value))
+    current = Path(path.anchor)
+    symlinks: list[Path] = []
+    for component in path.parts[1:]:
+        current = current / component
+        try:
+            metadata = current.lstat()
+        except OSError:
+            continue
+        if stat.S_ISLNK(metadata.st_mode):
+            symlinks.append(current)
+    return tuple(symlinks)
+
+
 def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
     """Deny by default; permit system/runtime reads and writes only under staging."""
     read_roots = [
@@ -136,6 +152,15 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
             host_executable_file_metadata_paths.update(
                 (lexical_executable, resolved_executable, base_executable, resolved_base_executable)
             )
+            for candidate_path in (
+                lexical_executable,
+                resolved_executable,
+                base_executable,
+                resolved_base_executable,
+            ):
+                host_executable_file_metadata_paths.update(
+                    _symlink_components(candidate_path)
+                )
             for exact_file in (base_executable, resolved_base_executable):
                 if exact_file not in host_executable_files:
                     host_executable_files.append(exact_file)
@@ -165,6 +190,13 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
                         host_executable_read_files.append(configured_base_executable)
                         host_executable_file_metadata_paths.add(
                             configured_base_executable
+                        )
+                        # The configured BINDIR can traverse Homebrew opt
+                        # symlinks (both the formula alias and the bin executable).
+                        # Permit metadata on those exact symlink vnodes; the
+                        # directory-only ancestor rule does not match symlinks.
+                        host_executable_file_metadata_paths.update(
+                            _symlink_components(configured_base_executable)
                         )
                         host_executable_metadata_paths.update(
                             configured_base_executable.parents
