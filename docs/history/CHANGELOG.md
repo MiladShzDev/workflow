@@ -1,3 +1,12 @@
+## 2026-12-02 — macOS XPC embed destination path correction
+
+- Set Runner's `Embed XPC Services` copy phase destination path explicitly to `$(CONTENTS_FOLDER_PATH)/XPCServices`; retained destination subfolder spec 16, signing attributes, target dependency, and XPC product reference.
+- This follows developer-reported evidence that the prior Debug build omitted the service and Repository inspection showing an empty `dstPath`.
+- Source commit: `0926ee8fe559566278edcd6a6cd3f0a97d18daa0`.
+- Local macOS validation remains pending; no XPC embedding or handshake PASS is claimed. Execution and Registry gates remain closed.
+
+---
+
 ## 2026-12-02 — CU-F bounded Workspace writes and atomic platform rename
 
 - Added a 1 MiB UTF-8 publication ceiling and limited each file-write syscall to 65,536 bytes, with Request mutation deadline checkpoints between calls and before file/directory fsync.
