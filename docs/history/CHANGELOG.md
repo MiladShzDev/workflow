@@ -1,3 +1,13 @@
+## 2026-12-02 — ADR-080 CU-F Request-scoped Workspace mutation checkpoints
+
+- Added trusted ActionMutationContext carrying Request ID and the earlier Session/execution-lease deadline.
+- ActionExecutor routes the five CU-F filesystem Actions through ProcessManager's cancellation-serialized mutation guard.
+- FileSystemManager checks deadline immediately before Workspace mutation syscalls for parent mkdir, temp file creation/write, atomic publication link, unlink, mkdir and rename.
+- Added regression source for cancelled admission and deadline expiry between filesystem steps.
+- The guard cannot interrupt an in-flight syscall; ambiguous post-dispatch outcomes remain UNKNOWN. Production execute_workspace_action stays disabled.
+- Implementation commits: 701efb414f9def887f86bd391162ab4e58333dba, df05c93e09a70c38c7c188491cf7db127f0d799a, d394f424ee23ca506fda43b7f7e5e891988aa07e, 901b7a2010b23b28e7f591fe1fd915ffc934778b, a2be6d6b257bcf4b98e2973ecd4357fedbfa115f, 21d6a85f230e08476e40e80498dedac19667a586, 00c1d4a9212d71b94b25e5d432883e4502536806, 79d644c31c0b3abddb379721c8c8b68ee74f355b.
+- Local unittest, Ruff, compileall and runtime validation NOT RUN.
+
 ## 2026-12-02 — ADR-132 Team-prefixed macOS App Group for Personal Team signing
 
 - Replaced the registered `group.*` identifier with the macOS team-prefixed identifier `<DEVELOPMENT_TEAM>.dev.miladshz.myagent.offline-runtime` in Runner and XPC service entitlements.
