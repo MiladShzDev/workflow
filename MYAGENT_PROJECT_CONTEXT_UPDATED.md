@@ -4956,3 +4956,9 @@ This is not CU-F completion. `propose_workspace_changes`, `execute_workspace_act
 The production Provider Tool Registry now includes `propose_workspace_changes`. Its trusted handler canonicalizes bounded Workspace mutation Actions with ActionProtocol and persists a separate immutable Workspace Operation bound to Request/Session/Conversation/Provider/Model, Workspace identity, policy fingerprint, exact Action parameters, paths and deadline. A distinct authenticated Desktop decision endpoint records exact-digest approval/rejection; terminal Request cancellation invalidates pending/approved proposals.
 
 This is a partial source implementation only. `execute_workspace_action` and `run_workspace_tests` remain unregistered; no Workspace mutation or process execution is enabled. Tests and validation NOT RUN by explicit instruction; no PASS is claimed.
+
+## 2026-12-02 — ADR-080 CU-F Workspace Operation claim/recovery source slice
+
+The Workspace Operation store now provides a durable exact-digest single-consumption claim bound to Request, Session, Conversation, Workspace and policy fingerprint. It records known terminal results with a restricted result-code set and converts interrupted executing claims to `outcome_unknown`, never replaying them. Regression source was added for duplicate claim, stale policy, interrupted recovery and digest-bound result recording.
+
+No ActionExecutor/ProcessManager execution is wired. The current lock is process-local; multi-worker exclusion and startup recovery integration remain pending. `execute_workspace_action` and `run_workspace_tests` are still unavailable. Validation NOT RUN; no PASS claimed.
