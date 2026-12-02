@@ -1,7 +1,8 @@
-"""Trusted CU-F Workspace observation and proposal handlers.
+"""Trusted CU-F Workspace observation, proposal and approved Action handlers.
 
-Workspace proposals are persisted for independent approval; this module never
-executes Provider-authored Actions or processes.
+Provider-authored Action payloads are never executed directly. Mutations are
+loaded from a separately approved immutable Operation and cross the canonical
+ActionExecutor boundary; process execution remains unavailable here.
 """
 from __future__ import annotations
 
@@ -29,7 +30,7 @@ class WorkspaceToolError(ValueError):
 
 
 class WorkspaceToolHandlers:
-    """Bounded read-only Workspace handlers behind the trusted Local Agent."""
+    """Bounded Workspace Tool handlers behind the trusted Local Agent."""
 
     MAX_PATH_LENGTH = 512
     MAX_DIRECTORY_ENTRIES = 128
