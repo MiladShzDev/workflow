@@ -1,3 +1,10 @@
+## 2026-12-02 — macOS XPC service product reference correction
+
+- Changed Runner's `OfflineRuntimeService.xpc` product reference from `wrapper.xpc` to `wrapper.xpc-service`, matching the XPC-service target product type and the Xcode-normalized local project.
+- Kept the existing Runner target dependency, XPC Services copy phase, signing attributes and sandbox/entitlement configuration unchanged.
+- Source commit: `0f2bde872f3e1c1f5329cb85fbfc1c488e7cc4a7`.
+- Local macOS rebuild, embedded bundle verification, nested signing/entitlement inspection and live XPC handshake remain pending; no integration PASS is claimed.
+
 ## 2026-12-02 — CU-F Partial Effect regression local validation PASS
 
 - Developer pulled `main` through `dd89048a5374b7f20d160d6d4f5d8d4aa6de894a` and ran all six focused unittest modules: **72 tests, OK**.
