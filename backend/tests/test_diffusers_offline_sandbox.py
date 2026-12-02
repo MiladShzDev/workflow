@@ -57,6 +57,14 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
             profile,
         )
         self.assertIn("(allow file-read-metadata (vnode-type DIRECTORY)", profile)
+        base_executable = getattr(sys, "_base_executable", None)
+        if base_executable:
+            base_path = Path(base_executable)
+            self.assertIn(f'(literal "{base_path}")', profile)
+            self.assertIn(f'(literal "{base_path.resolve()}")', profile)
+            for parent in base_path.parents:
+                self.assertIn(f'(literal "{parent}")', profile)
+            self.assertNotIn('(subpath "/opt/homebrew")', profile)
         for parent in self.stage.parents:
             self.assertIn(f'(literal "{parent}")', profile)
         for parent in Path(sys.executable).resolve().parents:
