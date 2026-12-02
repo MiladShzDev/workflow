@@ -1,3 +1,11 @@
+## Runner XPC embed destination correction (2026-12-02; LOCAL VALIDATION PENDING)
+
+The Runner `Embed XPC Services` PBXCopyFilesBuildPhase previously had `dstSubfolderSpec = 16` but an empty `dstPath`. It now explicitly targets `$(CONTENTS_FOLDER_PATH)/XPCServices`, retaining the XPC Services destination spec, `CodeSignOnCopy` / `RemoveHeadersOnCopy`, Runner-to-Service dependency, and `wrapper.xpc-service` product reference. Source commit: `0926ee8fe559566278edcd6a6cd3f0a97d18daa0`.
+
+The developer-reported build after the prior product-file-type correction succeeded but the service was still absent from the app. A grep of the supplied build log found no XPC copy action. This correction addresses the empty destination path; it is not yet locally validated. Next acceptance: one Debug build; confirm `Contents/XPCServices/OfflineRuntimeService.xpc` and `Contents/MacOS/OfflineRuntimeWorker` inside the service; verify the pristine nested signatures and effective entitlements; then run the read-only capability handshake. Do not enable execution or Registry publication.
+
+---
+
 ## Runner XPC product embedding correction (2026-12-02; LOCAL VALIDATION PENDING)
 
 The `OfflineRuntimeService` native target is declared as `com.apple.product-type.xpc-service`. Runner already depends on that target and has an `Embed XPC Services` copy phase targeting the XPC Services bundle directory. The product `PBXFileReference` is now explicitly typed as `wrapper.xpc-service` rather than the generic `wrapper.xpc`, matching the Xcode-normalized local project reference supplied during diagnosis. Source commit: `0f2bde872f3e1c1f5329cb85fbfc1c488e7cc4a7`.
