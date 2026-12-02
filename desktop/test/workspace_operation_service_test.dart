@@ -17,7 +17,7 @@ Future<void> _auth() async {
 
 void main() {
   setUpAll(_auth);
-  final operationId = 'o' * 32;
+  final operationId = '1' * 32;
   final approvalId = 'a' * 32;
   const requestId = 'request-workspace-1';
   final conversationId = 'c' * 32;
