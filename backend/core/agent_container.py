@@ -742,6 +742,7 @@ class AgentContainer:
                     self.workspace_manager,
                     self.command_executor,
                 ),
+                process_manager=self.process_manager,
             ).handlers,
             operation_coordinator=operation_coordinator,
         )
