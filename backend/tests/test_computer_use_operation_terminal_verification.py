@@ -976,6 +976,16 @@ class OperationTerminalVerificationTests(unittest.TestCase):
                     self.operation.operation_id,
                 )
 
+    def test_disabled_computer_use_request_cannot_release_terminal_operation_scope(self):
+        self.request_state["computer_use_enabled"] = False
+        use_case = self._use_case()
+        self.assertFalse(use_case._release_terminal_scope(self._request()))
+        self.assertEqual(self.release_calls, 0)
+        self.assertEqual(
+            self.request_state["computer_use_operation_id"],
+            self.operation.operation_id,
+        )
+
     def test_verifying_transition_closes_further_action_admission(self):
         self.approval_store.begin_operation_verification(
             self.operation.operation_id,
