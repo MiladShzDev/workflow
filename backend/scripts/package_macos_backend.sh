@@ -225,7 +225,7 @@ with tarfile.open(archive, mode="r:gz") as tar:
         fd = os.open(path, flags, 0o600)
         with source, os.fdopen(fd, "wb") as output:
             shutil.copyfileobj(source, output, length=1024 * 1024)
-    os.chmod(path, member.mode & 0o755)
+        os.chmod(path, member.mode & 0o755)
 for member in members:
     if not member.issym():
         continue
