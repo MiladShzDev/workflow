@@ -4,20 +4,20 @@ import math
 import os
 from collections.abc import Callable
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-from agent.core.request_metrics import request_metrics
-from agent.execution.execution_engine import ExecutionEngine
+from agent.computer_use.provider_tool_admission import ProviderToolAdmission
+from agent.computer_use.provider_tool_contract import ProviderToolCall, ProviderToolResult
 from agent.computer_use.provider_tool_interaction_lifecycle import (
     ProviderToolInteractionHandle,
     ProviderToolInteractionLifecycle,
 )
-from agent.computer_use.provider_tool_admission import ProviderToolAdmission
-from agent.computer_use.provider_tool_contract import ProviderToolCall, ProviderToolResult
-from agent.computer_use.trusted_tool_consumer import TrustedProviderToolConsumer
 from agent.computer_use.provider_tool_response_ingress import (
     ProviderToolResponseAdmission,
 )
+from agent.computer_use.trusted_tool_consumer import TrustedProviderToolConsumer
+from agent.core.request_metrics import request_metrics
+from agent.execution.execution_engine import ExecutionEngine
 
 
 class RequestWorker:
@@ -124,9 +124,9 @@ class RequestWorker:
             raise ValueError("Computer Use Request deadline is invalid") from exc
         if deadline.tzinfo is None or deadline.utcoffset() is None:
             raise ValueError("Computer Use Request deadline must be timezone-aware")
-        remaining = (deadline.astimezone(timezone.utc) - datetime.now(timezone.utc)).total_seconds()
+        remaining = (deadline.astimezone(UTC) - datetime.now(UTC)).total_seconds()
         if remaining <= 0:
-            raise asyncio.TimeoutError
+            raise TimeoutError
         return remaining
 
     @asynccontextmanager
@@ -335,7 +335,7 @@ class RequestWorker:
                                 ),
                                 timeout=self._remaining_computer_use_seconds(state),
                             )
-                        except asyncio.TimeoutError:
+                        except TimeoutError:
                             self._schedule_engine_cancel(request_id)
                             result = {
                                 "success": False,
@@ -343,7 +343,7 @@ class RequestWorker:
                                 "reason": "computer_use_task_completion_timed_out",
                             }
                             completion_prepared = False
-                        except Exception as exc:
+                        except Exception as exc:  # noqa: BLE001 - completion preparation must fail closed for any adapter error.
                             self._logger.error(
                                 "COMPUTER_USE_TASK_COMPLETION_PREPARATION_FAILED request_id=%s error_type=%s",
                                 request_id,
@@ -560,7 +560,7 @@ class RequestWorker:
                 if computer_use_feedback_session_guard is not None:
                     try:
                         guard_accepted = computer_use_feedback_session_guard(state)
-                    except Exception as exc:
+                    except Exception as exc:  # noqa: BLE001 - guard failures must reject feedback admission.
                         self._logger.error(
                             "REQUEST_WORKER_FEEDBACK_SESSION_GUARD_FAILED request_id=%s error_type=%s",
                             request_id,
@@ -579,7 +579,7 @@ class RequestWorker:
                     admission=admit_feedback_task,
                     terminalize_on_rejection=True,
                 )
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - admission may fail after durable queue acceptance.
                 if registered_task is not None:
                     # The admission callback crossed the local queue-acceptance
                     # boundary. Do not close its coroutine or report a refusal:
@@ -616,7 +616,7 @@ class RequestWorker:
 
         try:
             register_task()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - task registration failure must terminalize the Request.
             process_coro.close()
             self._record_submission_failure(
                 request_id,
@@ -685,7 +685,7 @@ class RequestWorker:
             if asyncio.iscoroutine(cancellation):
                 try:
                     task = asyncio.create_task(cancellation)
-                except Exception:
+                except Exception:  # noqa: BLE001 - cancellation scheduling is best-effort cleanup.
                     cancellation.close()
                     self._engine_cancellations.discard(request_id)
                     return
@@ -697,7 +697,7 @@ class RequestWorker:
                 )
             else:
                 self._engine_cancellations.discard(request_id)
-        except Exception:
+        except Exception:  # noqa: BLE001 - cancellation is best-effort cleanup.
             self._engine_cancellations.discard(request_id)
 
     def _finish_engine_cancellation(self, request_id: str, task: asyncio.Task):
