@@ -1017,6 +1017,7 @@ class ComputerUseSessionStore:
         return expired
 
     def recover_interrupted(self) -> dict[str, int]:
+        """Fence interrupted work per Session; never replay a Tool Call or Operation."""
         recovered = {
             "reconciliation_required": 0,
             "expired": 0,
@@ -1029,17 +1030,6 @@ class ComputerUseSessionStore:
             session_ids = self._list_session_ids(self.events_path, suffix=".jsonl")
         for session_id in session_ids:
             try:
-            """Fence interrupted work; never replay a Tool Call or Operation."""
-            recovered = {
-                "reconciliation_required": 0,
-                "expired": 0,
-                "cancelled": 0,
-                "failed": 0,
-                "deferred_provider_interactions": 0,
-            }
-            with self._locked():
-                session_ids = self._list_session_ids(self.events_path, suffix=".jsonl")
-            for session_id in session_ids:
                 snapshot = self.get(session_id)
                 if snapshot is None or snapshot["status"] in TERMINAL_SESSION_STATUSES:
                     continue
