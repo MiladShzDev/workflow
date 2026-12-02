@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import unittest
 
-from agent.computer_use.provider_tool_contract import ProviderToolCall, ProviderToolContractError
+from agent.computer_use.provider_tool_contract import (
+    ProviderToolCall,
+    ProviderToolContractError,
+)
 from agent.computer_use.provider_tool_definitions import (
     build_computer_use_tool_registry,
     validate_reviewed_operation_proposal,
