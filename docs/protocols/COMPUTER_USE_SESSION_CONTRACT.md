@@ -1654,3 +1654,16 @@ A process that exits with a known non-zero result is recorded as failed. Timeout
 
 This does not create a sandbox for arbitrary test code: explicit user approval authorizes execution of the selected test file under the existing local ProcessManager policy. Desktop presentation of Workspace Operation approval remains a separate integration gap. No tests, lint, compile or runtime validation were run; no PASS is claimed.
 
+
+
+## 15.6 CU-F current composition and validation boundary (2026-12-02)
+
+This section supersedes earlier forward-looking status statements in sections 15.2–15.5 where they conflict with the current source composition.
+
+- The trusted Provider Tool schema registry defines both `execute_workspace_action` (identity-only: Operation ID and digest) and `run_workspace_tests` (fixed-profile, two-phase approval contract).
+- `WorkspaceToolHandlers` exposes `execute_workspace_action` only when `workspace_action_execution_enabled=True` and both ActionExecutor/ActionValidator plus ProcessManager are configured. The production `AgentContainer` composition currently supplies ProcessManager but does not supply ActionExecutor/ActionValidator or enable the flag; therefore production Workspace mutation execution remains closed.
+- The production composition exposes `run_workspace_tests` through the existing ProcessManager path. Its execution remains limited to the approved canonical Python test target and Backend-owned pytest argv; it is not arbitrary shell or executable access.
+- The independent Workspace Operation Flutter service and ConversationTimeline approval card are implemented in source. The UI displays bounded intent/Action parameters or the fixed pytest target, and only pending Operations expose Approve/Reject. The decision response is checked against the exact immutable Operation/Request/Conversation/digest identity. Regression source is present in `desktop/test/workspace_operation_service_test.dart` and `desktop/test/widgets/workspace_operation_approval_test.dart`.
+- Developer-local targeted Ruff over the seven CU-F backend source/test files passed with `All checks passed!` after pulling `ffea0a2779494604b3db2a1bece28281c5733bdf`. The 37/37 focused backend unittest result (16 Workspace handler + 21 ProcessManager) was reported on the preceding revision before the final import-order-only edits; those suites have not yet been rerun on the latest tree.
+- Flutter tests/format/analyzer and the expanded Workspace Operation store/provider-definition/startup-recovery regression selection have not yet been locally validated. No production mutation enablement, full CU-F acceptance, or Desktop runtime PASS is claimed.
+
