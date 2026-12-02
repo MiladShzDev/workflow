@@ -1,3 +1,11 @@
+## 2026-12-02 — RequestWorker lint follow-up
+
+- Sorted imports, adopted `datetime.UTC` and built-in `TimeoutError`, and documented intentional fail-closed broad exception boundaries.
+- Annotated the test fixture's terminal status set as `ClassVar`.
+- Local Ruff revalidation pending.
+
+---
+
 ## 2026-12-02 — Conversation-owned execution metadata routing
 
 - Conversation-bound Requests now use a request-local transient execution context; they do not resolve or persist `ProjectContext` metadata.
