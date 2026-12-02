@@ -5,8 +5,8 @@ from pathlib import Path
 from threading import Event, Thread
 from unittest.mock import Mock, patch
 
-from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.computer_use.session_lifecycle import reconcile_terminal_request_session
+from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.core.request_state import RequestStateManager
 from agent.storage.request_store import RequestStore
 from agent.task_runner import TaskRunner
