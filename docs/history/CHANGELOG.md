@@ -5452,3 +5452,8 @@ Tests and static validation were NOT RUN by explicit user instruction; CU-E rema
 
 - Updated the sandbox runner to execute the resolved host Python target directly when the validated command names the exact host interpreter. This avoids relying on Seatbelt to traverse a venv launcher symlink during `execvp`; the host interpreter remains explicitly allowlisted and no arbitrary executable is permitted.
 - Added a unit regression assertion for the normalized launch path. macOS host/staging Python integration remains unvalidated pending the user's local test result; offline runtime status remains BLOCKED.
+
+### Seatbelt staging-path metadata traversal
+
+- Added exact directory-vnode metadata permissions for the ancestor chain of the private staging root. This permits filesystem path traversal to the staging directory without granting directory-content reads or write access outside staging.
+- Regression assertions cover the staging ancestors. The local macOS venv integration still requires rerun; runtime remains BLOCKED until it passes.
