@@ -726,6 +726,8 @@ class WebViewBridgeService {
     window.__myagentNetworkRequestProbe.outbound_prompt_best_prefix_chars = 0;
     window.__myagentNetworkRequestProbe.outbound_prompt_best_suffix_chars = 0;
     window.__myagentNetworkRequestProbe.outbound_prompt_first_difference_index = -1;
+    window.__myagentNetworkRequestProbe.outbound_prompt_expected_code_units = [];
+    window.__myagentNetworkRequestProbe.outbound_prompt_actual_code_units = [];
   }
   const isGemini = location.hostname.includes("gemini.google.com");
   const isGrok = location.hostname.includes("grok.com");
@@ -3161,6 +3163,10 @@ class WebViewBridgeService {
     outbound_prompt_best_prefix_chars: probe ? Number(probe.outbound_prompt_best_prefix_chars || 0) : 0,
     outbound_prompt_best_suffix_chars: probe ? Number(probe.outbound_prompt_best_suffix_chars || 0) : 0,
     outbound_prompt_first_difference_index: probe ? Number(probe.outbound_prompt_first_difference_index ?? -1) : -1,
+    outbound_prompt_expected_code_units: probe && Array.isArray(probe.outbound_prompt_expected_code_units)
+        ? probe.outbound_prompt_expected_code_units.slice(0, 12) : [],
+    outbound_prompt_actual_code_units: probe && Array.isArray(probe.outbound_prompt_actual_code_units)
+        ? probe.outbound_prompt_actual_code_units.slice(0, 12) : [],
     semantic_sse: semanticComplete ? semanticText.slice(0, $chatGPTNetworkPayloadChunkSize) : "",
     semantic_sse_length: semanticText.length,
     semantic_buffer_length: semanticBuffer.length,
@@ -3226,6 +3232,12 @@ class WebViewBridgeService {
             (decoded['outbound_prompt_best_suffix_chars'] as num?)?.toInt() ?? 0;
         final outboundFirstDifferenceIndex =
             (decoded['outbound_prompt_first_difference_index'] as num?)?.toInt() ?? -1;
+        final outboundExpectedCodeUnits = formatChatGPTPromptCodeUnitWindow(
+          decoded['outbound_prompt_expected_code_units'],
+        );
+        final outboundActualCodeUnits = formatChatGPTPromptCodeUnitWindow(
+          decoded['outbound_prompt_actual_code_units'],
+        );
         if (outboundPromptStatus == 'pending') {
           return const _ChatGPTSemanticObservation(captured: false);
         }
@@ -3239,7 +3251,9 @@ class WebViewBridgeService {
             'same_length_strings=$outboundSameLengthStringCount '
             'best_prefix_chars=$outboundBestPrefixChars '
             'best_suffix_chars=$outboundBestSuffixChars '
-            'first_difference_index=$outboundFirstDifferenceIndex',
+            'first_difference_index=$outboundFirstDifferenceIndex '
+            'expected_code_units=$outboundExpectedCodeUnits '
+            'actual_code_units=$outboundActualCodeUnits',
           );
           return _ChatGPTSemanticObservation(
             captured: false,
@@ -3623,6 +3637,8 @@ class WebViewBridgeService {
         outbound_prompt_best_prefix_chars: 0,
         outbound_prompt_best_suffix_chars: 0,
         outbound_prompt_first_difference_index: -1,
+        outbound_prompt_expected_code_units: [],
+        outbound_prompt_actual_code_units: [],
         latest_sse: '',
         latest_sse_at: 0,
         latest_sse_complete: false,
@@ -3747,6 +3763,8 @@ class WebViewBridgeService {
                 var bestPrefixChars = 0;
                 var bestSuffixChars = 0;
                 var firstDifferenceIndex = -1;
+                var expectedCodeUnits = [];
+                var actualCodeUnits = [];
                 var bestMatchScore = -1;
                 var bodyLength = typeof bodyText === 'string' ? bodyText.length : 0;
                 var bodyByteLength = typeof bodyText === 'string'
@@ -3784,6 +3802,21 @@ class WebViewBridgeService {
                             bestSuffixChars = suffixChars;
                             firstDifferenceIndex = prefixChars < expectedPrompt.length
                                 ? prefixChars : -1;
+                            expectedCodeUnits = [];
+                            actualCodeUnits = [];
+                            if (firstDifferenceIndex >= 0) {
+                              var windowEnd = Math.min(
+                                expectedPrompt.length,
+                                firstDifferenceIndex + 12
+                              );
+                              for (var codeIndex = firstDifferenceIndex;
+                                  codeIndex < windowEnd; codeIndex++) {
+                                expectedCodeUnits.push(
+                                  expectedPrompt.charCodeAt(codeIndex)
+                                );
+                                actualCodeUnits.push(value.charCodeAt(codeIndex));
+                              }
+                            }
                           }
                         }
                         return value === expectedPrompt;
@@ -3819,6 +3852,8 @@ class WebViewBridgeService {
                   state.outbound_prompt_best_prefix_chars = bestPrefixChars;
                   state.outbound_prompt_best_suffix_chars = bestSuffixChars;
                   state.outbound_prompt_first_difference_index = firstDifferenceIndex;
+                  state.outbound_prompt_expected_code_units = expectedCodeUnits;
+                  state.outbound_prompt_actual_code_units = actualCodeUnits;
                 }
               };
               Promise.resolve().then(inspectOutboundBody).catch(function() {
@@ -4852,6 +4887,17 @@ JSON.stringify({
     int activeGeneration,
   ) {
     return capturedGeneration == activeGeneration;
+  }
+
+  @visibleForTesting
+  static String formatChatGPTPromptCodeUnitWindow(Object? value) {
+    if (value is! List) return '[]';
+    final units = value
+        .whereType<num>()
+        .take(12)
+        .map((unit) => unit.toInt().clamp(0, 0xffff))
+        .toList(growable: false);
+    return '[${units.join(',')}]';
   }
 
   @visibleForTesting
