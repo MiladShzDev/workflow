@@ -1357,3 +1357,9 @@ execute_workspace_action is now registered as an identity-only Tool and dispatch
 
 This remains partial CU-F implementation. run_workspace_tests and Desktop approval UI integration are not complete. Tests and validation NOT RUN; no PASS is claimed. See docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md and docs/roadmap/CURRENT_PHASE.md.
 
+## 2026-12-02 — ADR-080 CU-F fixed-profile Workspace test execution source
+
+run_workspace_tests is now registered as a two-phase Tool. Its first phase creates a separately approved immutable Workspace test Operation bound to a single canonical Python test file, its SHA-256, timeout and full Request/Session/Provider/Model/Workspace/policy identity. The second phase requires the exact approved Operation ID/digest and invokes only Backend-owned Python/pytest arguments through the existing ProcessManager with Request cancellation, Worker Lease deadline enforcement and bounded output. No Provider executable, shell or arbitrary command is accepted. Ambiguous process outcomes are UNKNOWN and never replayed; the Worker Lease cannot outlive the Operation expiry.
+
+Source and regression tests were added but NOT RUN. Desktop presentation of Workspace approval remains incomplete; CU-F is still in progress.
+
