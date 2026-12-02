@@ -1,3 +1,11 @@
+## 2026-12-02 — ADR-080 CU-F production Workspace mutation dispatch gate
+
+- Disabled production registration of `execute_workspace_action` until hard deadline and cancellation enforcement cover synchronous filesystem mutations.
+- Added a default-off internal handler gate and a regression proving that the Provider Tool is absent without explicit test-harness opt-in.
+- Removed ActionExecutor/ActionValidator injection from the production AgentContainer Workspace Tool composition.
+- Proposal, approval, durable Operation ledger and fixed-profile ProcessManager test execution paths are unchanged.
+- Local validation was not run; production Workspace mutation dispatch remains unavailable.
+
 ## 2026-12-02 — Frozen app resolver fixture layout correction (USER TEST REPORT; RE-RUN PENDING)
 
 **User-run validation before this correction:** `compileall` succeeded for the installer and its test module; Ruff reported `All checks passed!`; unittest ran 8 tests with 1 failure and 1 error. Both failures traced to the frozen-app fixture building `Resources/backend/_internal` without the required `.app` bundle parent `Contents/Resources`. Consequently the resolver correctly returned `diffusers_offline_managed_cpython_unavailable`, including before the provenance-drift assertion could be reached.
