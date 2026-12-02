@@ -1,3 +1,15 @@
+## 2026-12-02 — Managed CPython resolver regression fixture syntax correction (SOURCE INSPECTION; LOCAL VALIDATION PENDING)
+
+**Finding:** Direct inspection of the current committed test source found literal `\\n` escape sequences embedded in the Python expression that builds the `asset` string, making the test module syntactically invalid.
+
+**Correction:** Replaced those literal escapes with normal Python line breaks in `backend/tests/test_diffusers_offline_runtime_installer.py` (commit `c9865b97723436e91213297ca84171035712e2de`).
+
+**Validation:** No local Python compile, unittest, Ruff, macOS build or XPC test was run in this environment. This is a source-inspection correction only; validation remains pending.
+
+**Status:** SOURCE FIX COMMITTED; LOCAL VALIDATION PENDING.
+
+---
+
 ## 2026-12-02 — macOS conditional signing-key correction (SOURCE; LOCAL VALIDATION REQUIRED)
 
 Re-inspection of the current `main` project blob found three unquoted `CODE_SIGN_IDENTITY[sdk=macosx*]` keys, despite the earlier parser-fix note. All three are now quoted as OpenStep property-list keys. The latest developer-local `xcodebuild` attempt failed while loading `Runner.xcodeproj`; no Debug build or app bundle was produced. The reported `plutil -lint` error at the leading OpenStep comment is not, by itself, conclusive evidence about Xcode's project parser. Re-run `xcodebuild -list` for the project and workspace before attempting the Debug build. No local PASS is claimed.
