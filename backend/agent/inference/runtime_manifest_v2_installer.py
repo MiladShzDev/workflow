@@ -1170,8 +1170,9 @@ class RuntimeManifestV2Installer:
                         isolation_signal=exc.signal_name,
                     ) from exc
 
+            base_python = self._diffusers_base_python()
             run_sandboxed(
-                [sys.executable, "-I", "-m", "venv", "--copies", str(venv_root)],
+                [str(base_python), "-I", "-m", "venv", "--copies", str(venv_root)],
                 environment=base_env,
                 timeout_seconds=180,
             )
@@ -1934,6 +1935,83 @@ class RuntimeManifestV2Installer:
             raise RuntimeV2InstallError(
                 "mlx_lm_install_command_failed"
             ) from exc
+
+    @staticmethod
+    def _diffusers_base_python() -> Path:
+        """Resolve the dedicated CPython in a frozen macOS app, never PyInstaller."""
+        if not getattr(sys, "frozen", False):
+            return Path(sys.executable)
+
+        extraction_path = getattr(sys, "_MEIPASS", None)
+        if not isinstance(extraction_path, str) or not extraction_path:
+            raise RuntimeV2InstallError(
+                "diffusers_offline_managed_cpython_unavailable"
+            )
+        extraction_root = Path(extraction_path)
+        if (
+            not extraction_root.is_absolute()
+            or extraction_root.is_symlink()
+            or not extraction_root.is_dir()
+        ):
+            raise RuntimeV2InstallError(
+                "diffusers_offline_managed_cpython_unavailable"
+            )
+
+        managed_root = extraction_root.parent / "managed-cpython"
+        provenance_path = managed_root / "PROVENANCE.json"
+        interpreter_path = managed_root / "python" / "bin" / "python3.14"
+        try:
+            if (
+                managed_root.is_symlink()
+                or provenance_path.is_symlink()
+                or interpreter_path.is_symlink()
+            ):
+                raise RuntimeV2InstallError(
+                    "diffusers_offline_managed_cpython_unavailable"
+                )
+            managed_root_resolved = managed_root.resolve(strict=True)
+            interpreter_resolved = interpreter_path.resolve(strict=True)
+            provenance_metadata = provenance_path.lstat()
+            interpreter_metadata = interpreter_path.lstat()
+            if (
+                not interpreter_resolved.is_relative_to(managed_root_resolved)
+                or not stat.S_ISREG(interpreter_metadata.st_mode)
+                or not (interpreter_metadata.st_mode & 0o111)
+                or not stat.S_ISREG(provenance_metadata.st_mode)
+            ):
+                raise RuntimeV2InstallError(
+                    "diffusers_offline_managed_cpython_unavailable"
+                )
+            provenance = json.loads(provenance_path.read_text(encoding="utf-8"))
+        except RuntimeV2InstallError:
+            raise
+        except (OSError, RuntimeError, ValueError, TypeError) as exc:
+            raise RuntimeV2InstallError(
+                "diffusers_offline_managed_cpython_unavailable"
+            ) from exc
+
+        expected_provenance = {
+            "schema_version": 1,
+            "upstream": "astral-sh/python-build-standalone",
+            "release": "20261124",
+            "asset": (
+                "cpython-3.14.10+20261124-aarch64-apple-darwin-install_only.tar.gz"
+            ),
+            "asset_id": "788331023",
+            "asset_size_bytes": 27090882,
+            "asset_sha256": (
+                "4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420"
+            ),
+            "python_version": "3.14.10",
+            "target": "macos-arm64",
+            "gil_enabled": True,
+            "verification": "sha256_verified_before_extraction",
+        }
+        if provenance != expected_provenance:
+            raise RuntimeV2InstallError(
+                "diffusers_offline_managed_cpython_provenance_invalid"
+            )
+        return interpreter_resolved
 
     @staticmethod
     def _run_diffusers_command(
