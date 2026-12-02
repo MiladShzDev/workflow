@@ -12,12 +12,16 @@ import stat
 import sys
 import time
 from collections.abc import Mapping
-from datetime import datetime, UTC
+from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Any
 
 from agent.actions.executor import ActionExecutor
-from agent.actions.models import ActionExecutionOutcomeUnknown, ActionMutationContext, ActionRequest
+from agent.actions.models import (
+    ActionExecutionOutcomeUnknown,
+    ActionMutationContext,
+    ActionRequest,
+)
 from agent.actions.validator import ActionValidator
 from agent.computer_use.provider_tool_contract import ProviderToolCall
 from agent.computer_use.session_store import ComputerUseSessionStore
