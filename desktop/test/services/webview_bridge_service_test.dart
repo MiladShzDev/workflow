@@ -689,8 +689,8 @@ void main() {
 
   test('ChatGPT prompt mismatch diagnostics expose bounded numeric code units only', () {
     expect(
-      WebViewBridgeService.formatChatGPTPromptCodeUnitWindow([32, 10, 0x1f680]),
-      '[32,10,65535]',
+      WebViewBridgeService.formatChatGPTPromptCodeUnitWindow([32, 10, 0xd83d, 0xde80]),
+      '[32,10,55357,56960]',
     );
     expect(
       WebViewBridgeService.formatChatGPTPromptCodeUnitWindow(
