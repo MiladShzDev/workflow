@@ -4735,3 +4735,11 @@ ExecutionEngine now resolves durable ProjectContext by Project ID rather than re
 ## 2026-12-02 — ADR-080 CU-E startup terminal snapshot retry retention (SOURCE + REGRESSION; VALIDATION NOT RUN)
 
 Startup Request snapshot enumeration now retains eligible terminal Computer Use Request IDs for the existing in-process cleanup retry sweep when an individual initial deep-copy fails. The candidate remains unchanged and is not sent to cross-store cleanup during that pass; independent Requests continue. Implementation: `backend/agent/core/request_state.py`; regression source: `backend/tests/test_request_state_response_contract.py`. Source commit: `25eb26babdac6914b2835c7f2027faa3cd911c48`; regression commit: `e5164c8470d681207573a4f331b2c4d5a6edf7ec`. Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL. Details: [Session Contract](docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md), [ADR-080](docs/03_ARCHITECTURE_DECISIONS.md), [Validation Log](docs/history/VALIDATION_LOG.md).
+
+
+
+## 2026-12-02 — Diffusers Seatbelt configured Python alias follow-up
+
+The target-host diagnostics showed that `sys._base_executable` resolves into Homebrew Cellar while CPython's configured executable alias under `sysconfig.BINDIR` resolves through Homebrew `opt` to that same binary. The sandbox now grants only the exact configured alias when strict resolution proves identity with the verified base executable; metadata traversal remains metadata-only and no Homebrew subtree read is allowed.
+
+Source: `4e27bac85f32f71daa94dd298e9a11a7ed090d0f`. Regression: `e2ecdb1342860006b6037a95c5a4c743925e62cd`. Local validation pending; prior test result remains 1 failed / 11 passed. No PASS or install claim.
