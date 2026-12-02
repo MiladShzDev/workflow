@@ -517,4 +517,3 @@ class DiffusersOfflineXPCStageClient:
         finally:
             os.close(stage_fd)
 
-                pass
