@@ -1,14 +1,12 @@
-## 2026-12-02 — Batch 3 inherited worker executable scaffold (SOURCE ONLY; EXECUTION DISABLED)
+## 2026-12-02 — Batch 3 inherited worker executable scaffold (SOURCE + REGRESSION SOURCE; EXECUTION DISABLED)
 
-A dedicated `OfflineRuntimeWorker` command-line target is now a dependency of `OfflineRuntimeService` and is embedded in the XPC service Executables directory with code-sign-on-copy. Its entitlements declare App Sandbox plus `com.apple.security.inherit` only. The worker is an identity probe accepting exactly `--protocol-version`; it does not execute CPython or packages. The service does not launch or verify it, so `worker_ready=false` and `execution_enabled=false` remain invariant. Local build/signing/effective-entitlement/XCTest/XPC validation was not run. Diffusers installation remains BLOCKED.
+A dedicated `OfflineRuntimeWorker` command-line target is now a dependency of `OfflineRuntimeService` and is embedded in the XPC service Executables directory with code-sign-on-copy. Its entitlements declare App Sandbox plus `com.apple.security.inherit` only. A shared bounded protocol helper accepts exactly `--protocol-version`, returns protocol-v1 identity with `execution_enabled:false`, and rejects all other arguments; RunnerTests regression source covers these cases. XCTest/local build/signing/effective-entitlement/XPC validation was not run. The service does not launch or verify the worker, so `worker_ready=false` and `execution_enabled=false` remain invariant. Diffusers installation remains BLOCKED.
 
 Native contract: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
 Project status: `docs/00_PROJECT_CONTEXT.md`.
 Implementation plan: `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
 Validation evidence: `docs/history/VALIDATION_LOG.md`.
 
-
----
 
 ## 2026-12-02 — Batch 3 native XPC service foundation (SOURCE COMMITTED; EXECUTION DISABLED)
 
