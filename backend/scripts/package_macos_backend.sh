@@ -203,8 +203,20 @@ for member in members:
 
 if not any(m.name.rstrip("/") == "python/bin/python3.14" and m.isfile() for m in members):
     raise SystemExit("ERROR: bundled CPython executable is missing")
-if not any(m.name.rstrip("/") == "python/lib/python3.14" and m.isdir() for m in members):
-    raise SystemExit("ERROR: bundled CPython standard library is missing")
+# install_only archives may omit explicit directory entries. Validate actual
+# standard-library payload files here; extraction below creates parent
+# directories from validated file paths, and the post-extraction is_dir()
+# check verifies the resulting runtime layout.
+stdlib_files = {
+    m.name.rstrip("/")
+    for m in members
+    if m.isfile() and m.name.startswith("python/lib/python3.14/")
+}
+if not {
+    "python/lib/python3.14/LICENSE.txt",
+    "python/lib/python3.14/__future__.py",
+}.issubset(stdlib_files):
+    raise SystemExit("ERROR: bundled CPython standard library payload is incomplete")
 if not any(m.name.rstrip("/") == "python/lib/libpython3.14.dylib" and m.isfile() for m in members):
     raise SystemExit("ERROR: bundled CPython shared library is missing")
 
