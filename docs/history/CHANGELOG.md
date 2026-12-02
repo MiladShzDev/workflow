@@ -1,3 +1,12 @@
+## 2026-12-02 — ADR-080 CU-E exact Task-level Session admission Request proof
+
+- TaskRunner Session admission now requires an exact built-in Request dictionary and exact Request identity before comparison.
+- Conversation/Provider/Model bindings, Provider fingerprint and timezone-aware Request timestamps are type/format checked before Session construction.
+- Present Task postcondition manifests are checked for exact built-in containers, keys and scalar types before canonical validation.
+- Added regression source for custom Request mappings, hostile embedded Request identity and malformed Provider binding.
+- Source: `2bee45fd2e97c1219f8197b2651f7547c9ded002`; regression: `d0eb3b75b1fb02efeacaa9f8118c020706bc1eb`.
+- Validation was not run by explicit user instruction. CU-E remains PARTIAL.
+
 ## 2026-12-02 — Diffusers symlink regression test correction
 
 - Latest local validation reported 2 failed / 11 passed. The sandboxed venv bootstrap continues to receive EPERM on the exact Homebrew BINDIR Python path.
