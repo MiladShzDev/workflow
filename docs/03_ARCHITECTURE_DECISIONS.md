@@ -10,7 +10,7 @@ Filesystem Actions can contain multiple syscalls and an Operation can contain mu
 
 ### Status
 
-Regression source committed in `backend/tests/test_computer_use_workspace_tool_handlers.py` (commit `72f7168ae3cac45f35f86d71ee61e69ecc322ea2`): the first Action creates a directory, the second fails, the test verifies the partial effect remains, the reopened ledger is UNKNOWN, and a repeated call cannot replay. Local validation of this new regression is pending. Production `execute_workspace_action` remains disabled.
+Regression committed in `backend/tests/test_computer_use_workspace_tool_handlers.py` (source commit `72f7168ae3cac45f35f86d71ee61e69ecc322ea2`). Developer-local validation on revision `dd89048a5374b7f20d160d6d4f5d8d4aa6de894a` passed: six focused unittest modules, 72 tests / OK, including this regression; four-file targeted Ruff, All checks passed. This is scoped local evidence only. Platform syscall boundedness and Desktop approval-surface validation remain open. Production `execute_workspace_action` remains disabled.
 
 ---
 
