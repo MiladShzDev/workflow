@@ -37,7 +37,9 @@ class DiffusersManagedPythonResolverTests(unittest.TestCase):
                 "schema_version": 1,
                 "upstream": "astral-sh/python-build-standalone",
                 "release": "20261124",
-                "asset": (\n                    "cpython-3.14.10+20261124-aarch64-apple-darwin-install_only.tar.gz"\n                ),
+                "asset": (
+                    "cpython-3.14.10+20261124-aarch64-apple-darwin-install_only.tar.gz"
+                ),
                 "asset_id": "788331023",
                 "asset_size_bytes": 27090882,
                 "asset_sha256": "4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420",
