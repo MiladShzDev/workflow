@@ -1,6 +1,5 @@
 import Foundation
 import Security
-import ServiceManagement
 
 @objc(OfflineRuntimeXPCProtocol)
 protocol OfflineRuntimeXPCProtocol {
