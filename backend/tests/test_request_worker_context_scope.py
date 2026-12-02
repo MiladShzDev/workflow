@@ -1,11 +1,12 @@
 import unittest
+from typing import ClassVar
 from unittest.mock import AsyncMock
 
 from agent.execution.request_worker import RequestWorker
 
 
 class _RequestManager:
-    TERMINAL_STATUSES = {"completed", "failed", "cancelled"}
+    TERMINAL_STATUSES: ClassVar[set[str]] = {"completed", "failed", "cancelled"}
 
     def __init__(self, *, conversation_id=None):
         self.state = {
