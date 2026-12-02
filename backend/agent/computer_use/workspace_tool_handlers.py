@@ -1,8 +1,7 @@
-"""Trusted CU-F Workspace observation, proposal and approved Action handlers.
+"""Trusted CU-F Workspace observation, proposal and approved execution handlers.
 
-Provider-authored Action payloads are never executed directly. Mutations are
-loaded from a separately approved immutable Operation and cross the canonical
-ActionExecutor boundary; process execution remains unavailable here.
+Provider-authored Action payloads and process commands are never executed
+directly. Mutations and test runs require separate immutable approved Operations.
 """
 from __future__ import annotations
 
@@ -10,6 +9,8 @@ import hashlib
 import json
 import os
 import stat
+import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any, Mapping
@@ -18,6 +19,7 @@ from agent.computer_use.provider_tool_contract import ProviderToolCall
 from agent.actions.executor import ActionExecutor
 from agent.actions.models import ActionExecutionOutcomeUnknown, ActionRequest
 from agent.actions.validator import ActionValidator
+from agent.process_manager import ProcessManager
 from agent.computer_use.workspace_operation_store import WorkspaceOperationStore
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.computer_use.trusted_tool_consumer import TrustedToolHandlerResult
@@ -36,6 +38,8 @@ class WorkspaceToolHandlers:
     MAX_DIRECTORY_ENTRIES = 128
     MAX_DIRECTORY_RESULT_BYTES = 24 * 1024
     MAX_FILE_BYTES = 32 * 1024
+    MAX_TEST_FILE_BYTES = 512 * 1024
+    MAX_TEST_OUTPUT_BYTES = 4 * 1024
     _DIRECTORY_FLAGS = (
         os.O_RDONLY
         | getattr(os, "O_DIRECTORY", 0)
@@ -56,6 +60,7 @@ class WorkspaceToolHandlers:
         workspace_operation_store: WorkspaceOperationStore,
         action_executor: ActionExecutor | None = None,
         action_validator: ActionValidator | None = None,
+        process_manager: ProcessManager | None = None,
     ) -> None:
         if not isinstance(workspace_manager, WorkspaceManager):
             raise TypeError("workspace_manager must be a WorkspaceManager")
@@ -77,6 +82,9 @@ class WorkspaceToolHandlers:
         self._workspace_operations = workspace_operation_store
         self._action_executor = action_executor
         self._action_validator = action_validator
+        if process_manager is not None and not isinstance(process_manager, ProcessManager):
+            raise TypeError("process_manager must be a ProcessManager")
+        self._process_manager = process_manager
 
     @property
     def handlers(self) -> dict[str, Any]:
@@ -87,6 +95,8 @@ class WorkspaceToolHandlers:
         }
         if self._action_executor is not None:
             handlers["execute_workspace_action"] = self.execute_workspace_action
+        if self._process_manager is not None:
+            handlers["run_workspace_tests"] = self.run_workspace_tests
         return handlers
 
     @classmethod
@@ -428,6 +438,389 @@ class WorkspaceToolHandlers:
             },
             operation_id=record["operation_id"],
         )
+
+
+    @classmethod
+    def _test_target_parts(cls, value: Any) -> tuple[str, ...]:
+        parts = cls._relative_parts(value, allow_root=False)
+        name = parts[-1]
+        if not name.endswith(".py") or not (
+            name.startswith("test_") or name.endswith("_test.py")
+        ):
+            raise WorkspaceToolError("workspace_test_target_not_allowed")
+        return parts
+
+    @staticmethod
+    def _test_command_arguments(target: str) -> list[str]:
+        """Return the only command shape exposed by the Workspace test profile."""
+        return [
+            "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider",
+            "--disable-warnings", "--maxfail=1", target,
+        ]
+
+    @classmethod
+    def _bounded_test_output(cls, value: Any) -> tuple[str, bool]:
+        if type(value) is not str:
+            return "", False
+        encoded = value.encode("utf-8", errors="replace")
+        truncated = len(encoded) > cls.MAX_TEST_OUTPUT_BYTES
+        return (
+            encoded[:cls.MAX_TEST_OUTPUT_BYTES].decode("utf-8", errors="replace"),
+            truncated,
+        )
+
+    def _workspace_test_target_digest(
+        self, target: str, expected_workspace_id: str,
+    ) -> str:
+        parts = self._test_target_parts(target)
+        root_fd = -1
+        parent_fd = -1
+        file_fd = -1
+        try:
+            _root, root_fd = self._workspace_root(expected_workspace_id)
+            parent_fd = self._open_directory_chain(root_fd, parts[:-1])
+            file_fd = os.open(parts[-1], self._FILE_FLAGS, dir_fd=parent_fd)
+            before = os.fstat(file_fd)
+            if not stat.S_ISREG(before.st_mode) or before.st_size > self.MAX_TEST_FILE_BYTES:
+                raise WorkspaceToolError("workspace_test_target_not_bounded_regular_file")
+            digest = hashlib.sha256()
+            total = 0
+            while True:
+                chunk = os.read(file_fd, min(65536, self.MAX_TEST_FILE_BYTES + 1 - total))
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > self.MAX_TEST_FILE_BYTES:
+                    raise WorkspaceToolError("workspace_test_target_too_large")
+                digest.update(chunk)
+            after = os.fstat(file_fd)
+            before_identity = (
+                before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns,
+            )
+            after_identity = (
+                after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns,
+            )
+            if total != before.st_size or before_identity != after_identity:
+                raise WorkspaceToolError("workspace_test_target_changed_during_read")
+            if self._workspace.get_workspace_identity() != expected_workspace_id:
+                raise WorkspaceToolError("workspace_identity_changed")
+            return digest.hexdigest()
+        except WorkspaceToolError:
+            raise
+        except OSError as exc:
+            raise WorkspaceToolError("workspace_test_target_unavailable") from exc
+        finally:
+            for descriptor in (file_fd, parent_fd, root_fd):
+                if descriptor >= 0:
+                    os.close(descriptor)
+
+    def run_workspace_tests(
+        self, call: ProviderToolCall, session: Mapping[str, Any],
+    ) -> TrustedToolHandlerResult:
+        """Propose first; execute only the exact separately approved test Operation."""
+        if (
+            not isinstance(call, ProviderToolCall)
+            or call.tool_name != "run_workspace_tests"
+            or self._process_manager is None
+        ):
+            raise WorkspaceToolError("workspace_test_runner_unavailable")
+        arguments = call.to_dict().get("arguments")
+        if type(arguments) is not dict or set(arguments) not in (
+            {"target", "timeout_seconds"},
+            {"target", "timeout_seconds", "operation_id", "operation_digest"},
+        ):
+            raise WorkspaceToolError("workspace_test_arguments_invalid")
+        target = arguments.get("target")
+        parts = self._test_target_parts(target)
+        timeout_seconds = arguments.get("timeout_seconds")
+        if type(timeout_seconds) is not int or not 1 <= timeout_seconds <= 300:
+            raise WorkspaceToolError("workspace_test_timeout_invalid")
+        operation_id = arguments.get("operation_id")
+        operation_digest = arguments.get("operation_digest")
+        if (operation_id is None) != (operation_digest is None):
+            raise WorkspaceToolError("workspace_test_operation_identity_incomplete")
+        if operation_id is not None and (
+            type(operation_id) is not str
+            or not WorkspaceOperationStore._ID.fullmatch(operation_id)
+            or type(operation_digest) is not str
+            or not WorkspaceOperationStore._SHA256.fullmatch(operation_digest)
+        ):
+            raise WorkspaceToolError("workspace_test_operation_identity_invalid")
+
+        binding, revision, workspace_id = self._session_binding(call, session)
+        self._assert_deadline(session)
+        self._request_fence(binding)
+        target_sha256 = self._workspace_test_target_digest(target, workspace_id)
+        self._assert_fresh(call, binding, revision, workspace_id)
+        policy_fingerprint = hashlib.sha256(
+            b"myagent-adr080-workspace-tests-policy-v1"
+        ).hexdigest()
+
+        if operation_id is None:
+            envelope, digest = WorkspaceOperationStore.build_test_envelope(
+                target="/".join(parts),
+                target_sha256=target_sha256,
+                deadline_seconds=timeout_seconds,
+                request_id=binding["request_id"],
+                session_id=call.session_id,
+                conversation_id=binding["conversation_id"],
+                provider_id=binding["provider_id"],
+                model_id=binding["model_id"],
+                workspace_id=workspace_id,
+                policy_fingerprint=policy_fingerprint,
+            )
+            idempotency_key = "workspace-test-tool:" + hashlib.sha256(
+                json.dumps(
+                    [
+                        call.session_id, call.iteration_id,
+                        call.provider_interaction_id, call.tool_call_id,
+                    ],
+                    separators=(",", ":"), ensure_ascii=False,
+                ).encode("utf-8")
+            ).hexdigest()
+            record = self._workspace_operations.create(
+                envelope=envelope, digest=digest, idempotency_key=idempotency_key,
+            )
+            try:
+                self._assert_fresh(call, binding, revision, workspace_id)
+            except WorkspaceToolError:
+                self._workspace_operations.cancel_unconsumed_for_request(
+                    binding["request_id"]
+                )
+                raise
+            return TrustedToolHandlerResult(
+                result={
+                    "workspace_operation": record,
+                    "approval_required": True,
+                    "separate_workspace_approval_required": True,
+                    "test_profile": "python_pytest",
+                },
+                operation_id=record["operation_id"],
+            )
+
+        record = self._workspace_operations.get(operation_id)
+        envelope = record.get("envelope") if type(record) is dict else None
+        test_plan = envelope.get("test_plan") if type(envelope) is dict else None
+        if (
+            type(record) is not dict
+            or record.get("status") != "approved"
+            or record.get("operation_digest") != operation_digest
+            or record.get("request_id") != binding["request_id"]
+            or record.get("session_id") != call.session_id
+            or record.get("conversation_id") != binding["conversation_id"]
+            or record.get("provider_id") != binding["provider_id"]
+            or record.get("model_id") != binding["model_id"]
+            or record.get("workspace_id") != workspace_id
+            or type(envelope) is not dict
+            or envelope.get("operation_kind") != "workspace_tests"
+            or envelope.get("policy_fingerprint") != policy_fingerprint
+            or envelope.get("deadline_seconds") != timeout_seconds
+            or not WorkspaceOperationStore.verify_digest(envelope, operation_digest)
+            or type(test_plan) is not dict
+            or set(test_plan) != {"profile", "target", "target_sha256"}
+            or test_plan.get("profile") != "python_pytest"
+            or test_plan.get("target") != "/".join(parts)
+            or test_plan.get("target_sha256") != target_sha256
+        ):
+            raise WorkspaceToolError("workspace_test_operation_not_approved_or_scope_stale")
+
+        executable_path = Path(sys.executable)
+        try:
+            executable = executable_path.resolve(strict=True)
+            if (
+                not executable.is_absolute()
+                or not executable.is_file()
+                or executable.is_symlink()
+                or not os.access(executable, os.X_OK)
+            ):
+                raise OSError("trusted Python executable unavailable")
+        except (OSError, RuntimeError) as exc:
+            raise WorkspaceToolError("workspace_test_runtime_unavailable") from exc
+
+        claim = self._requests.run_computer_use_session_transition(
+            binding["request_id"],
+            session_binding=binding,
+            transition=lambda _state: self._workspace_operations.claim_for_execution(
+                operation_id,
+                expected_digest=operation_digest,
+                request_id=binding["request_id"],
+                session_id=call.session_id,
+                conversation_id=binding["conversation_id"],
+                workspace_id=workspace_id,
+                policy_fingerprint=policy_fingerprint,
+            ),
+        )
+        lease_id = claim.get("execution_lease_id") if type(claim) is dict else None
+        if type(lease_id) is not str or not WorkspaceOperationStore._SHA256.fullmatch(lease_id):
+            raise WorkspaceToolError("workspace_test_execution_lease_missing")
+        try:
+            lease_expiry = datetime.fromisoformat(claim["execution_lease_expires_at"])
+            if lease_expiry.tzinfo is None or lease_expiry.utcoffset() is None:
+                raise ValueError("naive lease expiry")
+            lease_expiry = lease_expiry.astimezone(timezone.utc)
+        except (KeyError, TypeError, ValueError):
+            self._workspace_operations.mark_execution_outcome_unknown(
+                operation_id,
+                expected_digest=operation_digest,
+                execution_lease_id=lease_id,
+                result_code="workspace_tests_outcome_unknown",
+            )
+            return TrustedToolHandlerResult(
+                result={"error_code": "workspace_test_execution_lease_invalid"},
+                operation_id=operation_id,
+                status="unknown",
+                requires_reconciliation=True,
+            )
+
+        process_invoked = False
+        try:
+            self._assert_fresh(call, binding, revision, workspace_id)
+            current_target_digest = self._workspace_test_target_digest(target, workspace_id)
+            if current_target_digest != test_plan["target_sha256"]:
+                raise WorkspaceToolError("workspace_test_target_changed_after_approval")
+            _root, root_fd = self._workspace_root(workspace_id)
+            os.close(root_fd)
+            deadline_epoch = lease_expiry.timestamp()
+            remaining = deadline_epoch - time.time()
+            if remaining < 1:
+                raise WorkspaceToolError("workspace_test_execution_deadline_elapsed")
+            effective_timeout = min(timeout_seconds, int(remaining))
+            request_token = ProcessManager.set_request_id(binding["request_id"])
+            try:
+                process_invoked = True
+                result = self._process_manager.run_with_deadline(
+                    str(executable),
+                    self._test_command_arguments("/".join(parts)),
+                    self._workspace.get_workspace().resolve(strict=True),
+                    effective_timeout,
+                    deadline_epoch=deadline_epoch,
+                )
+            finally:
+                ProcessManager.reset_request_id(request_token)
+
+            if (
+                result.success is True
+                and result.process_started is True
+                and result.return_code == 0
+            ):
+                self._assert_fresh(call, binding, revision, workspace_id)
+                self._workspace_operations.finish_execution(
+                    operation_id,
+                    expected_digest=operation_digest,
+                    execution_lease_id=lease_id,
+                    result_code="workspace_tests_succeeded",
+                )
+                stdout, stdout_truncated = self._bounded_test_output(result.stdout)
+                stderr, stderr_truncated = self._bounded_test_output(result.stderr)
+                return TrustedToolHandlerResult(
+                    result={
+                        "workspace_operation_id": operation_id,
+                        "status": "succeeded",
+                        "return_code": 0,
+                        "stdout": stdout,
+                        "stderr": stderr,
+                        "output_truncated": stdout_truncated or stderr_truncated,
+                    },
+                    operation_id=operation_id,
+                )
+
+            if (
+                result.process_started is True
+                and (
+                    result.timed_out is True
+                    or result.cancelled is True
+                    or result.deadline_expired is True
+                    or result.return_code is None
+                )
+            ):
+                self._workspace_operations.mark_execution_outcome_unknown(
+                    operation_id,
+                    expected_digest=operation_digest,
+                    execution_lease_id=lease_id,
+                    result_code="workspace_tests_outcome_unknown",
+                )
+                return TrustedToolHandlerResult(
+                    result={
+                        "workspace_operation_id": operation_id,
+                        "error_code": "workspace_test_process_interrupted",
+                        "process_started": True,
+                        "timed_out": result.timed_out is True,
+                        "cancelled": result.cancelled is True,
+                        "deadline_expired": result.deadline_expired is True,
+                    },
+                    operation_id=operation_id,
+                    status="unknown",
+                    requires_reconciliation=True,
+                )
+
+            result_code = (
+                "workspace_tests_failed"
+                if result.process_started is True and result.return_code is not None
+                else "workspace_tests_failed_before_start"
+            )
+            self._workspace_operations.finish_execution(
+                operation_id,
+                expected_digest=operation_digest,
+                execution_lease_id=lease_id,
+                result_code=result_code,
+            )
+            stdout, stdout_truncated = self._bounded_test_output(result.stdout)
+            stderr, stderr_truncated = self._bounded_test_output(result.stderr)
+            return TrustedToolHandlerResult(
+                result={
+                    "workspace_operation_id": operation_id,
+                    "status": "failed",
+                    "error_code": "workspace_test_process_failed",
+                    "process_started": result.process_started is True,
+                    "return_code": result.return_code,
+                    "timed_out": result.timed_out is True,
+                    "cancelled": result.cancelled is True,
+                    "stdout": stdout,
+                    "stderr": stderr,
+                    "output_truncated": stdout_truncated or stderr_truncated,
+                },
+                operation_id=operation_id,
+                status="failed",
+            )
+        except Exception as exc:
+            try:
+                if process_invoked:
+                    self._workspace_operations.mark_execution_outcome_unknown(
+                        operation_id,
+                        expected_digest=operation_digest,
+                        execution_lease_id=lease_id,
+                        result_code="workspace_tests_outcome_unknown",
+                    )
+                    return TrustedToolHandlerResult(
+                        result={
+                            "workspace_operation_id": operation_id,
+                            "error_code": "workspace_test_outcome_unknown",
+                        },
+                        operation_id=operation_id,
+                        status="unknown",
+                        requires_reconciliation=True,
+                    )
+                self._workspace_operations.finish_execution(
+                    operation_id,
+                    expected_digest=operation_digest,
+                    execution_lease_id=lease_id,
+                    result_code="workspace_tests_failed_before_start",
+                )
+            except Exception:
+                # Leave an unpersisted terminal transition executing; startup
+                # Lease recovery fences it as UNKNOWN and never replays it.
+                pass
+            return TrustedToolHandlerResult(
+                result={
+                    "workspace_operation_id": operation_id,
+                    "error_code": (
+                        str(exc) if isinstance(exc, WorkspaceToolError)
+                        else "workspace_test_execution_unavailable"
+                    ),
+                },
+                operation_id=operation_id,
+                status="failed",
+            )
 
     def execute_workspace_action(
         self, call: ProviderToolCall, session: Mapping[str, Any],
