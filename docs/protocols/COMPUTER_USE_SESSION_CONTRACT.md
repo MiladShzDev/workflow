@@ -1113,6 +1113,9 @@ Eventها append-only هستند. Event تکراری با identity یکسان id
 - Operation باید به Request، Session، Conversation، Provider/Model، Workspace identity، ActionProtocol payload canonical، مسیرها/effects مجاز، policy fingerprint، deadline و digest محتوای دقیق bind شود.
 - تنها همان Operation digest که کاربر صریحاً تأیید کرده می‌تواند از مسیر Local Agent → ActionProtocol → ActionValidator → ActionExecutor عبور کند. تغییر path، content، Action، effect یا Workspace نیازمند Operation و تأیید جدید است.
 - `run_workspace_tests` اجرای process محسوب می‌شود، نه مشاهده؛ فقط از طریق ProcessManager و یک Operation جداگانه با تأیید صریح و محدودیت executable/arguments/cwd/timeout مجاز است.
+- هر Claim اجرایی باید یک Worker Lease تصادفی و مستقل با مهلت ثابت حداکثر برابر deadline همان Operation (و حداکثر ۳۰۰ ثانیه) ایجاد کند. فقط دارنده همان Lease تا پیش از انقضا مجاز به ثبت نتیجه قطعی یا UNKNOWN است؛ شناسه Lease نباید در projectionهای عمومی Desktop/API یا فهرست Operation افشا شود.
+- Startup Recovery فقط Claimهای دارای Lease منقضی‌شده را به `outcome_unknown` تبدیل می‌کند و هرگز Action را replay نمی‌کند. رکوردهای قدیمی `executing` که Lease قابل اثبات ندارند فوراً UNKNOWN می‌شوند. Lease منقضی‌شده، نتیجه دیررس Worker را نمی‌پذیرد.
+- تا زمانی که ActionExecutor/ProcessManager همان deadline را به‌صورت سخت enforce نکنند، این Lease به‌تنهایی مجوز فعال‌سازی Workspace execution نیست؛ اجرای Mutation و Test همچنان fail-closed باقی می‌ماند.
 - Computer Use UI Operation و Workspace Action دو مرز مستقل‌اند و تأیید یکی جایگزین دیگری نیست. هیچ مسیر مستقیم Provider به filesystem، shell یا process مجاز نیست.
 
 ## 16. Implementation Batches
