@@ -1,3 +1,13 @@
+## 2026-12-02 — Batch 3 native XPC service foundation (SOURCE COMMITTED; EXECUTION DISABLED)
+
+A dedicated no-network App Sandbox XPC service target is embedded in the macOS Runner bundle. Runner and service enforce reciprocal code-signing requirements bound to exact bundle identifiers and the build Team ID. The only method is a read-only capability handshake that explicitly reports no worker and no execution capability. App Group, inherited worker, bounded execution protocol, Backend bridge and macOS integration validation remain pending. Diffusers installation remains BLOCKED.
+
+Native contract: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
+Project status: `docs/00_PROJECT_CONTEXT.md`.
+Implementation plan: `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
+
+---
+
 ## 2026-12-02 — ADR-130 CPython install-only runtime candidate validated locally (PACKAGING PENDING)
 
 Developer-supplied macOS evidence reports matching publisher/local SHA-256 for immutable PBS release 20261124 CPython 3.14.10 ARM64 install-only asset `cpython-3.14.10+20261124-aarch64-apple-darwin-install_only.tar.gz` (asset ID 788331023; 27,090,882 bytes; SHA-256 `4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420`). Archive-link scan, arm64/macOS 11.0 Mach-O review, core imports, venv/pip and relocation were reported successful. This supersedes the full archive as acquisition choice. Because install-only omits PYTHON.json, record pinned release/asset provenance and preserve applicable license notices. Compliance/dependency review, local packaging/build validation, signing and XPC integration remain pending. The pinned install-only runtime acquisition/staging source is committed in `backend/scripts/package_macos_backend.sh`; it has not been validated in a local Xcode build. Diffusers installation remains BLOCKED. This is user-supplied local evidence, not assistant-run validation.
