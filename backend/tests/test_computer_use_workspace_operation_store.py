@@ -77,5 +77,101 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
             )
 
 
+    def test_approved_operation_can_be_claimed_only_once(self):
+        record = self.store.create(
+            envelope=self.envelope, digest=self.digest, idempotency_key="tool-claim",
+        )
+        approved = self.store.decide(
+            record["operation_id"], approval_id=record["approval_id"],
+            expected_digest=self.digest, request_id="request-1",
+            conversation_id="c" * 32, decision="approved",
+        )
+        self.assertEqual(approved["status"], "approved")
+        claimed = self.store.claim_for_execution(
+            record["operation_id"], expected_digest=self.digest,
+            request_id="request-1", session_id="b" * 32,
+            conversation_id="c" * 32, workspace_id="d" * 32,
+            policy_fingerprint="a" * 64,
+        )
+        self.assertEqual(claimed["status"], "executing")
+        with self.assertRaises(WorkspaceOperationError):
+            self.store.claim_for_execution(
+                record["operation_id"], expected_digest=self.digest,
+                request_id="request-1", session_id="b" * 32,
+                conversation_id="c" * 32, workspace_id="d" * 32,
+                policy_fingerprint="a" * 64,
+            )
+
+    def test_policy_or_identity_drift_rejects_claim(self):
+        record = self.store.create(
+            envelope=self.envelope, digest=self.digest, idempotency_key="tool-stale",
+        )
+        self.store.decide(
+            record["operation_id"], approval_id=record["approval_id"],
+            expected_digest=self.digest, request_id="request-1",
+            conversation_id="c" * 32, decision="approved",
+        )
+        with self.assertRaises(WorkspaceOperationError):
+            self.store.claim_for_execution(
+                record["operation_id"], expected_digest=self.digest,
+                request_id="request-1", session_id="b" * 32,
+                conversation_id="c" * 32, workspace_id="d" * 32,
+                policy_fingerprint="f" * 64,
+            )
+
+    def test_interrupted_claim_becomes_unknown_and_is_never_replayed(self):
+        record = self.store.create(
+            envelope=self.envelope, digest=self.digest, idempotency_key="tool-recovery",
+        )
+        self.store.decide(
+            record["operation_id"], approval_id=record["approval_id"],
+            expected_digest=self.digest, request_id="request-1",
+            conversation_id="c" * 32, decision="approved",
+        )
+        self.store.claim_for_execution(
+            record["operation_id"], expected_digest=self.digest,
+            request_id="request-1", session_id="b" * 32,
+            conversation_id="c" * 32, workspace_id="d" * 32,
+            policy_fingerprint="a" * 64,
+        )
+        recovered = self.store.recover_interrupted_executions()
+        self.assertEqual(recovered, 1)
+        current = self.store.get(record["operation_id"])
+        self.assertEqual(current["status"], "outcome_unknown")
+        with self.assertRaises(WorkspaceOperationError):
+            self.store.claim_for_execution(
+                record["operation_id"], expected_digest=self.digest,
+                request_id="request-1", session_id="b" * 32,
+                conversation_id="c" * 32, workspace_id="d" * 32,
+                policy_fingerprint="a" * 64,
+            )
+
+    def test_known_result_requires_exact_active_claim_and_digest(self):
+        record = self.store.create(
+            envelope=self.envelope, digest=self.digest, idempotency_key="tool-result",
+        )
+        self.store.decide(
+            record["operation_id"], approval_id=record["approval_id"],
+            expected_digest=self.digest, request_id="request-1",
+            conversation_id="c" * 32, decision="approved",
+        )
+        self.store.claim_for_execution(
+            record["operation_id"], expected_digest=self.digest,
+            request_id="request-1", session_id="b" * 32,
+            conversation_id="c" * 32, workspace_id="d" * 32,
+            policy_fingerprint="a" * 64,
+        )
+        with self.assertRaises(WorkspaceOperationError):
+            self.store.finish_execution(
+                record["operation_id"], expected_digest="0" * 64,
+                result_code="workspace_action_succeeded",
+            )
+        finished = self.store.finish_execution(
+            record["operation_id"], expected_digest=self.digest,
+            result_code="workspace_action_succeeded",
+        )
+        self.assertEqual(finished["status"], "succeeded")
+
+
 if __name__ == "__main__":
     unittest.main()
