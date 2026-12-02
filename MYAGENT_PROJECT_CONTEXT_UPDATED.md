@@ -1,3 +1,7 @@
+## 2026-12-02 — CU-F targeted Ruff validation PASS (USER-RUN)
+
+The developer pulled `origin/main` through `ffea0a2779494604b3db2a1bece28281c5733bdf` and reran targeted Ruff over the seven CU-F source/test files from `backend/`; result: `All checks passed!`. This is a focused Ruff PASS only. The previously reported 37/37 focused unittest result predates the final import-order-only edits and was not rerun by this command. Full backend lint, Flutter/Desktop validation and E2E are not claimed. Production Workspace mutation dispatch remains gated pending remaining CU-F acceptance work. Evidence: `docs/history/VALIDATION_LOG.md`; current status: `docs/roadmap/CURRENT_PHASE.md`.
+
 Import-order follow-up: final inspection of Ruff's suggested grouping showed the test's `agent.filesystem` import belongs after `agent.core.request_state`; this ordering was corrected in `ff04da3fa057a6a48a49e3fc22e8835710bbaaee`. Ruff has not yet been rerun on the final tree.
 
 ## 2026-12-02 — CU-F focused unittest PASS; final import-order lint cleanup pending recheck
