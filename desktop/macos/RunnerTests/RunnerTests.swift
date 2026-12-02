@@ -266,4 +266,50 @@ class RunnerTests: XCTestCase {
     XCTAssertNil(RuntimeExtensionTrustConfigResource.read(from: file))
   }
 
+  func testOfflineRuntimeXPCCapabilitiesDecodeAsUnavailableUntilWorkerExists() throws {
+    let payload = Data("""
+    {
+      "schema_version": 1,
+      "service": "managed-offline-runtime",
+      "worker_ready": false,
+      "execution_enabled": false,
+      "status": "worker_not_configured"
+    }
+    """.utf8)
+
+    let capabilities = try OfflineRuntimeXPCClient.decodeCapabilities(payload)
+    XCTAssertEqual(capabilities.schemaVersion, 1)
+    XCTAssertFalse(capabilities.workerReady)
+    XCTAssertFalse(capabilities.executionEnabled)
+    XCTAssertEqual(capabilities.status, "worker_not_configured")
+  }
+
+  func testOfflineRuntimeXPCCapabilitiesRejectExecutionWithoutWorker() {
+    let payload = Data("""
+    {
+      "schema_version": 1,
+      "service": "managed-offline-runtime",
+      "worker_ready": false,
+      "execution_enabled": true,
+      "status": "ready"
+    }
+    """.utf8)
+
+    XCTAssertThrowsError(try OfflineRuntimeXPCClient.decodeCapabilities(payload))
+  }
+
+  func testOfflineRuntimeXPCCapabilitiesRejectUnknownSchema() {
+    let payload = Data("""
+    {
+      "schema_version": 2,
+      "service": "managed-offline-runtime",
+      "worker_ready": false,
+      "execution_enabled": false,
+      "status": "worker_not_configured"
+    }
+    """.utf8)
+
+    XCTAssertThrowsError(try OfflineRuntimeXPCClient.decodeCapabilities(payload))
+  }
+
 }
