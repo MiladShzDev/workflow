@@ -123,6 +123,10 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
         "(version 1)\n"
         "(deny default)\n"
         "(allow process*)\n"
+        "(allow process-exec "
+        + f'(subpath "{escaped_stage}") '
+        + (host_executable_map_rules + " " if include_host_python else "")
+        + '(literal "/usr/bin/true"))\n'
         f"(allow file-read* {' '.join(read_rules)})\n"
         '(allow file-read* file-test-existence (literal "/"))\n'
         "(allow file-map-executable "
