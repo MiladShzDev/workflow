@@ -749,6 +749,8 @@ class RunnerTests: XCTestCase {
       bundleFingerprint: String(repeating: "d", count: 64)
     )
     XCTAssertFalse(store.verifiesOwnership(requestData: changedRequest))
+    XCTAssertThrowsError(try store.discard(requestData: changedRequest))
+    XCTAssertTrue(store.verifiesOwnership(requestData: request))
   }
 
   func testOfflineRuntimeStageStoreRejectsSymlinkedContainerAndStagingRoot() throws {
