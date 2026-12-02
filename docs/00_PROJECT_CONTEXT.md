@@ -1086,7 +1086,7 @@ Commits: `8570b8e5717af2d0e1a8a238a9245c3ea90911f5`, `5e84305777b338e2d35337508f
 Feedback resume now type-fences the initial Session ID, positive revision, lifecycle status, cancellation state and active-slot identifiers before comparison. The same shared predicate validates fresh Session snapshots at terminalization, atomic scope-release/feedback-claim and final Worker admission boundaries. Custom scalar values (including equality-overriding revision objects), malformed lifecycle fields and non-string active identifiers fail closed before equality, scope release or Worker submission. Existing Session revision matching, Request admission-lock atomicity and at-most-once feedback semantics are preserved.
 
 Implementation: `backend/agent/task_runner.py`; regression source: `backend/tests/test_task_runner_computer_use_feedback_recovery.py`.
-Source commits: `d9d1ed08c89f248e8f29e1eb4b318d2435f71880`, `d235f6b2f9b371854fcec29dadc22fb68d1ddb1e`.
+Source commits: `d9d1ed08c89f248e8f29e1eb4b318d2435f71880`, `d235f6b2f9b371854fcec29dadc22fb68d1ddb1e, `2b4464a40d37b071a85bb27f29d5b92b19409c54``.
 Regression commit: `45b8fa93e6dfcce63acfa31a47d01a816b2092b8`.
 Validation NOT RUN by explicit user instruction. No tests, lint, formatting, compile/static checks or runtime operations were executed. CU-E remains PARTIAL; no PASS is claimed.
 
