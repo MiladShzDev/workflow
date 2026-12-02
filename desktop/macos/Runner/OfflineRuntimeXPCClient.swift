@@ -212,9 +212,7 @@ final class OfflineRuntimeXPCClient {
       with: OfflineRuntimeXPCProtocol.self
     )
     guard
-      let teamIdentifier = Bundle.main.object(
-        forInfoDictionaryKey: "MyAgentExpectedTeamIdentifier"
-      ) as? String,
+      let teamIdentifier = Self.expectedTeamIdentifier(),
       let requirement = Self.codeSigningRequirement(teamIdentifier: teamIdentifier)
     else {
       throw OfflineRuntimeXPCClientError.signingIdentityUnavailable
