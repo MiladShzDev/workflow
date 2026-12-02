@@ -1,6 +1,6 @@
 ## 2026-12-02 — ADR-130 bundled CPython prerequisite for XPC worker (IMPLEMENTATION BLOCKED)
 
-Repository inspection found that the packaged Backend is a PyInstaller `--onedir` frozen executable. In a frozen app, `sys.executable` is the bootloader, not a Python CLI. The offline installer therefore needs a separate bundled, relocatable CPython 3.14 arm64 runtime before an XPC worker can run venv/pip. Pin an immutable standalone runtime artifact and verified SHA-256 before packaging. The XPC service/worker and Backend bridge remain pending; Seatbelt stays fail-closed and Diffusers installation remains BLOCKED.
+Repository inspection found that the packaged Backend is a PyInstaller `--onedir` frozen executable; `sys.executable` is its bootloader, not a Python CLI. The required runtime candidate is now pinned to Python Build Standalone immutable release `20261026`, GIL-enabled CPython 3.14.10 asset `cpython-3.14.10+20261026-aarch64-apple-darwin-install_only.tar.gz`, asset ID `678579973`, size `26891793` bytes, publisher-declared SHA-256 `30a18bcb9ab75e485b4bf4e5d783dde165571e7e42c56dff47a2d2c5345183a4`. The build must recompute the digest before extraction. Archive download/local verification, license/SBOM and dependency review, runtime validation and packaging remain pending; only after those gates can XPC service/worker and Backend bridge proceed. Seatbelt stays fail-closed and Diffusers installation remains BLOCKED.
 
 Architecture: `docs/03_ARCHITECTURE_DECISIONS.md` (ADR-130).
 Contract: `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`.
