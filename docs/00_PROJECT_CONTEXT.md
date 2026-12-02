@@ -1,3 +1,8 @@
+## 2026-12-02 — ADR-080 CU-F ActionExecutor Request cancellation binding (SOURCE; VALIDATION NOT RUN)
+
+The approved Workspace ActionExecutor batch now runs with the owning Request ID installed in ProcessManager's request-local context and always restores the prior context. Request cancellation can therefore terminate child process groups dispatched by an Action and the ProcessManager cancellation tombstone prevents a spawn when cancellation wins before process registration. A regression test covers the cancellation-before-spawn race and confirms the already-consumed Operation becomes `outcome_unknown`.
+
+This is a cancellation-propagation correction, not proof that an in-flight synchronous filesystem syscall can be forcibly interrupted. Unknown outcomes remain non-replayable. Local validation was not run; see `docs/history/VALIDATION_LOG.md`. CU-F remains in progress.
 ## 2026-12-02 — Managed CPython resolver test fixture syntax correction (SOURCE FIX; VALIDATION PENDING)
 
 Corrected a malformed test fixture in `backend/tests/test_diffusers_offline_runtime_installer.py`: literal escaped newline sequences inside the `asset` string expression were replaced with actual Python line breaks. Commit: `c9865b97723436e91213297ca84171035712e2de`.

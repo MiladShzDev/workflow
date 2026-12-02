@@ -1,3 +1,10 @@
+## 2026-12-02 — ADR-080 CU-F ActionExecutor Request cancellation binding
+
+- Bound the full approved Workspace ActionExecutor batch to its owning Request in ProcessManager's request-local context.
+- Request cancellation now reaches any child process registered by an ActionExecutor-dispatched action; ProcessManager's cancellation tombstone prevents a child from spawning after cancellation wins the admission race.
+- Added a regression test that cancels during ActionExecutor dispatch, verifies no child process starts, and verifies the consumed Workspace Operation is recorded as `outcome_unknown`.
+- Local tests, lint, compile/static checks and runtime validation were not run. In-flight synchronous filesystem syscalls are not forcibly interrupted; the broader hard-interruption/deadline acceptance gap remains open.
+
 ## 2026-12-02 — Fix malformed managed CPython resolver test fixture
 
 - Corrected literal escaped newline sequences in the `asset` value construction in `backend/tests/test_diffusers_offline_runtime_installer.py`; the fixture now uses ordinary Python line breaks.

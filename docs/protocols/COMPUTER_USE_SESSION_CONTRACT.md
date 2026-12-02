@@ -1116,6 +1116,8 @@ Eventها append-only هستند. Event تکراری با identity یکسان id
 - هر Claim اجرایی باید یک Worker Lease تصادفی و مستقل با مهلت ثابت حداکثر برابر deadline همان Operation (و حداکثر ۳۰۰ ثانیه) ایجاد کند. فقط دارنده همان Lease تا پیش از انقضا مجاز به ثبت نتیجه قطعی یا UNKNOWN است؛ شناسه Lease نباید در projectionهای عمومی Desktop/API یا فهرست Operation افشا شود.
 - Startup Recovery فقط Claimهای دارای Lease منقضی‌شده را به `outcome_unknown` تبدیل می‌کند و هرگز Action را replay نمی‌کند. رکوردهای قدیمی `executing` که Lease قابل اثبات ندارند فوراً UNKNOWN می‌شوند. Lease منقضی‌شده، نتیجه دیررس Worker را نمی‌پذیرد.
 - تا زمانی که ActionExecutor/ProcessManager همان deadline را به‌صورت سخت enforce نکنند، این Lease به‌تنهایی مجوز فعال‌سازی Workspace execution نیست؛ اجرای Mutation و Test همچنان fail-closed باقی می‌ماند.
+
+**Implementation note (2026-12-02):** مسیر `execute_workspace_action` شناسه Request مالک را در context داخلی `ProcessManager` نصب می‌کند؛ بنابراین cancellation می‌تواند process groupهای ثبت‌شده در جریان ActionExecutor را متوقف کند و tombstone مانع spawn دیررس می‌شود. این اصلاح، توقف اجباری یک syscall هم‌زمان فایل‌سیستمی یا hard deadline برای چنین syscallای را اثبات نمی‌کند؛ تا تکمیل آن شواهد، شرط سخت‌گیرانه بالا و وضعیت عدم پذیرش runtime پابرجاست.
 - Computer Use UI Operation و Workspace Action دو مرز مستقل‌اند و تأیید یکی جایگزین دیگری نیست. هیچ مسیر مستقیم Provider به filesystem، shell یا process مجاز نیست.
 
 ## 16. Implementation Batches

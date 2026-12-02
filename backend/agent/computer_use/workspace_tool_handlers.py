@@ -942,19 +942,26 @@ class WorkspaceToolHandlers:
 
         started = False
         try:
-            for request in requests:
-                self._assert_fresh(call, binding, revision, workspace_id)
-                if datetime.now(timezone.utc) >= lease_expiry:
-                    raise WorkspaceToolError("workspace_operation_execution_deadline_elapsed")
-                if self._workspace.get_workspace_identity() != workspace_id:
-                    raise WorkspaceToolError("workspace_identity_changed_before_action")
-                started = True
-                result = self._action_executor.execute(request)
-                if not result.success:
-                    raise WorkspaceToolError("workspace_action_execution_failed")
-                self._assert_fresh(call, binding, revision, workspace_id)
-                if datetime.now(timezone.utc) >= lease_expiry:
-                    raise WorkspaceToolError("workspace_operation_execution_deadline_elapsed")
+            # Bind every ActionExecutor-dispatched child process to the owning
+            # Request. Request cancellation can then terminate registered process
+            # groups and the ProcessManager admission lock prevents a late spawn.
+            request_token = ProcessManager.set_request_id(binding["request_id"])
+            try:
+                for request in requests:
+                    self._assert_fresh(call, binding, revision, workspace_id)
+                    if datetime.now(timezone.utc) >= lease_expiry:
+                        raise WorkspaceToolError("workspace_operation_execution_deadline_elapsed")
+                    if self._workspace.get_workspace_identity() != workspace_id:
+                        raise WorkspaceToolError("workspace_identity_changed_before_action")
+                    started = True
+                    result = self._action_executor.execute(request)
+                    if not result.success:
+                        raise WorkspaceToolError("workspace_action_execution_failed")
+                    self._assert_fresh(call, binding, revision, workspace_id)
+                    if datetime.now(timezone.utc) >= lease_expiry:
+                        raise WorkspaceToolError("workspace_operation_execution_deadline_elapsed")
+            finally:
+                ProcessManager.reset_request_id(request_token)
             self._workspace_operations.finish_execution(
                 operation_id,
                 expected_digest=digest,

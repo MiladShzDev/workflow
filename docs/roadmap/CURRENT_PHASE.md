@@ -1,3 +1,8 @@
+## 2026-12-02 — ADR-080 CU-F ActionExecutor Request cancellation binding (SOURCE; VALIDATION NOT RUN)
+
+The approved Workspace ActionExecutor batch now runs with the owning Request ID installed in ProcessManager's request-local context and always restores the prior context. Request cancellation can therefore terminate child process groups dispatched by an Action and the ProcessManager cancellation tombstone prevents a spawn when cancellation wins before process registration. A regression test covers the cancellation-before-spawn race and confirms the already-consumed Operation becomes `outcome_unknown`.
+
+This is a cancellation-propagation correction, not proof that an in-flight synchronous filesystem syscall can be forcibly interrupted. Unknown outcomes remain non-replayable. Local validation was not run; see `docs/history/VALIDATION_LOG.md`. CU-F remains in progress.
 ## 2026-12-02 — ADR-080 CU-F Desktop Workspace approval UI source slice (VALIDATION NOT RUN)
 
 Added an independent authenticated Flutter transport for the existing Workspace Operation list and exact-digest decision endpoints. ConversationTimeline now displays Workspace proposals in a dedicated card, separate from Computer Use application Operations, and presents the bounded intent, Action parameters or fixed pytest target, deadline and lifecycle status. Only pending records expose Approve/Reject. The decision response must echo the exact Operation/Request/Conversation/digest and chosen decision; approval itself does not execute Actions or tests.

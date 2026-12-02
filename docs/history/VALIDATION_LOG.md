@@ -1,3 +1,15 @@
+## 2026-12-02 — ADR-080 CU-F ActionExecutor Request cancellation binding (NOT RUN)
+
+**Scope:** Bind synchronous ActionExecutor dispatch to the owning Request's ProcessManager context so request cancellation can terminate registered child process groups and prevent a post-cancellation spawn.
+
+**Regression source:** `backend/tests/test_computer_use_workspace_tool_handlers.py::WorkspaceActionExecutionCancellationTests.test_action_executor_processes_inherit_request_cancellation_identity`.
+
+**Commands:** NOT RUN in this session. No local unittest, Ruff, compileall, type/static checks or runtime Workspace operation was executed.
+
+**Result:** SOURCE + REGRESSION SOURCE COMMITTED; VALIDATION NOT RUN. No PASS is claimed. This does not forcibly interrupt an already-running synchronous filesystem syscall; ambiguous post-dispatch outcomes remain UNKNOWN. The broader CU-F ActionExecutor hard-interruption/deadline acceptance gap remains open.
+
+---
+
 ## 2026-12-02 — Managed CPython resolver regression fixture syntax correction (SOURCE INSPECTION; LOCAL VALIDATION PENDING)
 
 **Finding:** Direct inspection of the current committed test source found literal `\\n` escape sequences embedded in the Python expression that builds the `asset` string, making the test module syntactically invalid.

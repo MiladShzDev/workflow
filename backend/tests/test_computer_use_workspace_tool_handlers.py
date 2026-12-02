@@ -1,9 +1,14 @@
+import hashlib
 import sys
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from agent.actions.models import ActionResult
+from agent.actions.registry import ActionRegistry
+from agent.actions.executor import ActionExecutor
+from agent.actions.validator import ActionValidator
 from agent.computer_use.provider_tool_contract import ProviderToolCall
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.computer_use.workspace_operation_store import WorkspaceOperationStore
@@ -242,6 +247,129 @@ class WorkspaceTestToolExecutionTests(unittest.TestCase):
         self.assertTrue(execution.requires_reconciliation)
         self.assertEqual(record["status"], "outcome_unknown")
         self.assertEqual(len(calls), 1)
+
+
+
+class WorkspaceActionExecutionCancellationTests(unittest.TestCase):
+    def test_action_executor_processes_inherit_request_cancellation_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            workspace = WorkspaceManager()
+            workspace.set_workspace(root)
+            workspace_id = workspace.get_workspace_identity()
+            request_id = "request-workspace-action-cancel"
+            session = {
+                "session_id": "a" * 32,
+                "request_id": request_id,
+                "conversation_id": "conversation-workspace-action",
+                "provider_id": "provider",
+                "model_id": "model",
+                "provider_fingerprint": "f" * 64,
+                "status": "active",
+                "cancellation_state": "not_cancelled",
+                "active_iteration_id": "b" * 32,
+                "active_provider_interaction_id": "c" * 32,
+                "active_tool_call_id": "d" * 32,
+                "revision": 1,
+                "workspace_id": workspace_id,
+                "deadline_at": (
+                    datetime.now(timezone.utc) + timedelta(minutes=5)
+                ).isoformat(),
+            }
+            requests = RequestStateManager()
+            requests.run_computer_use_session_transition = (
+                lambda _request_id, *, session_binding, transition: transition({})
+            )
+            sessions = ComputerUseSessionStore(root / "sessions")
+            sessions.get = lambda _session_id: dict(session)
+            operations = WorkspaceOperationStore(root / "operations")
+            process_manager = ProcessManager()
+
+            class CancellationProbeExecutor(ActionExecutor):
+                def __init__(self):
+                    super().__init__(ActionRegistry(), workspace_manager=workspace)
+                    self.observed_request_id = None
+                    self.process_result = None
+
+                def execute(self, request):
+                    self.observed_request_id = ProcessManager.current_request_id()
+                    self.assertion = process_manager.cancel_request(
+                        self.observed_request_id
+                    )
+                    self.process_result = process_manager.run(
+                        sys.executable, ["-c", "pass"], root, 5,
+                    )
+                    return ActionResult(False, "request cancelled")
+
+            executor = CancellationProbeExecutor()
+            validator = ActionValidator(ActionRegistry(), workspace_manager=workspace)
+            validator.validate = lambda _request: ActionResult(True, "valid")
+            handlers = WorkspaceToolHandlers(
+                workspace_manager=workspace,
+                request_state_manager=requests,
+                session_store=sessions,
+                workspace_operation_store=operations,
+                action_executor=executor,
+                action_validator=validator,
+            )
+
+            envelope, digest = WorkspaceOperationStore.build_envelope(
+                proposal={
+                    "intent": "Create a directory",
+                    "actions": [{
+                        "name": "create_directory",
+                        "parameters": {"path": "created"},
+                    }],
+                    "deadline_seconds": 60,
+                },
+                request_id=request_id,
+                session_id=session["session_id"],
+                conversation_id=session["conversation_id"],
+                provider_id=session["provider_id"],
+                model_id=session["model_id"],
+                workspace_id=workspace_id,
+                policy_fingerprint=hashlib.sha256(
+                    b"myagent-adr080-workspace-action-policy-v1"
+                ).hexdigest(),
+            )
+            pending = operations.create(
+                envelope=envelope, digest=digest, idempotency_key="action-cancel-test",
+            )
+            approved = operations.decide(
+                pending["operation_id"],
+                approval_id=pending["approval_id"],
+                expected_digest=digest,
+                request_id=request_id,
+                conversation_id=session["conversation_id"],
+                decision="approved",
+            )
+            call = ProviderToolCall.from_untrusted({
+                "schema_version": "1.0",
+                "session_id": session["session_id"],
+                "iteration_id": session["active_iteration_id"],
+                "provider_interaction_id": session["active_provider_interaction_id"],
+                "tool_call_id": session["active_tool_call_id"],
+                "tool_name": "execute_workspace_action",
+                "arguments": {
+                    "operation_id": approved["operation_id"],
+                    "operation_digest": digest,
+                },
+                "idempotency_key": "workspace-action-cancel-test",
+            })
+
+            result = handlers.execute_workspace_action(call, session)
+
+            self.assertEqual(executor.observed_request_id, request_id)
+            self.assertTrue(executor.assertion)
+            self.assertTrue(executor.process_result.cancelled)
+            self.assertFalse(executor.process_result.process_started)
+            self.assertEqual(result.status, "unknown")
+            self.assertTrue(result.requires_reconciliation)
+            self.assertEqual(
+                operations.get(approved["operation_id"])["status"],
+                "outcome_unknown",
+            )
+            self.assertIsNone(ProcessManager.current_request_id())
 
 
 if __name__ == "__main__":
