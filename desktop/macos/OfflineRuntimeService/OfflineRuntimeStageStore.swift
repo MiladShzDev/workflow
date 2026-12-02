@@ -26,6 +26,13 @@ struct OfflineRuntimeStageStore {
 
   let containerURL: URL
 
+  static func isSafeContainer(_ containerURL: URL) -> Bool {
+    let store = OfflineRuntimeStageStore(containerURL: containerURL)
+    guard let descriptor = try? store.openContainer() else { return false }
+    _ = close(descriptor)
+    return true
+  }
+
   func prepare(requestData: Data) throws -> Data {
     Self.mutationLock.lock()
     defer { Self.mutationLock.unlock() }
@@ -356,7 +363,11 @@ struct OfflineRuntimeStageStore {
       open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
     }
     guard fd >= 0 else { throw StoreError.unsafeContainer }
-    guard validateDirectoryFD(fd, requirePrivate: false) else {
+    var openedMetadata = stat()
+    guard fstat(fd, &openedMetadata) == 0,
+          openedMetadata.st_dev == pathMetadata.st_dev,
+          openedMetadata.st_ino == pathMetadata.st_ino,
+          validateDirectoryFD(fd, requirePrivate: false) else {
       _ = close(fd)
       throw StoreError.unsafeContainer
     }
