@@ -1,3 +1,34 @@
+## 2026-12-02 — CU-F six-module unittest and targeted Ruff PASS on latest main (USER-RUN)
+
+**Revision:** developer pulled `origin/main` through formatting-only commit `5f7cf057a25ea842a5a391f9abb325a2d04bfa5f` and the documentation follow-up commits, then ran validation locally from `backend/`.
+
+**Unittest command:**
+
+```bash
+python -m unittest \\
+  tests.test_computer_use_workspace_tool_handlers \\
+  tests.test_process_manager \\
+  tests.test_computer_use_workspace_operation_store \\
+  tests.test_computer_use_provider_tool_definitions \\
+  tests.test_main_lifespan_recovery \\
+  tests.test_main_lifespan
+```
+
+**Observed result:** `Ran 71 tests in 1.770s` / `OK`. Runtime Extension state-store and Managed Runtime release-composition messages appeared in output, but unittest reported no failures or errors.
+
+**Targeted Ruff command:**
+
+```bash
+ruff check \\
+  agent/computer_use/workspace_operation_store.py \\
+  tests/test_computer_use_workspace_operation_store.py \\
+  tests/test_computer_use_provider_tool_definitions.py
+```
+
+**Observed result:** `All checks passed!` — zero findings across the three named files.
+
+**Status/evidence boundary:** this closes the post-formatting six-module regression and targeted Ruff recheck. It is developer-reported local evidence. It does not establish full-backend Ruff, compileall, Desktop/Flutter, E2E, filesystem syscall interruption, or production Workspace mutation acceptance. Production `execute_workspace_action` remains gated. Next: partial-effect and persisted UNKNOWN/no-replay regression audit, syscall boundedness/platform semantics review, and Desktop approval-surface local validation.
+
 ## 2026-12-02 — CU-F six-module unittest PASS; final Ruff import-spacing correction (REVALIDATION PENDING)
 
 **Developer-local unittest command:** the six-module selection covering Workspace handlers, ProcessManager, Workspace Operation Store, Provider Tool definitions and both startup-lifespan modules.
