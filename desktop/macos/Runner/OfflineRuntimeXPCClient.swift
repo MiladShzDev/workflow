@@ -143,6 +143,7 @@ final class OfflineRuntimeXPCClient {
     return OfflineRuntimeServiceCapabilities(
       schemaVersion: payload.schema_version,
       stagingAvailable: payload.staging_available,
+      stagingAvailable: payload.staging_available,
       workerReady: payload.worker_ready,
       executionEnabled: payload.execution_enabled,
       status: payload.status
