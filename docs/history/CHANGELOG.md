@@ -5888,3 +5888,8 @@ Added a macOS packaging-script source slice to stage the exact PBS 20261124 CPyt
 - Added trusted per-Action required/allowed parameter enforcement, bounded content and lowercase prior-digest validation.
 - Added regression coverage for all five Action shapes and malformed/missing/extra parameters.
 - Workspace Action execution remains disabled; local validation pending.
+
+## 2026-12-02 — ADR-080 CU-F approved Workspace Action dispatch source
+
+Registered the identity-only execute_workspace_action Tool and connected it to the trusted Local Agent's canonical ActionExecutor path. Dispatch requires a separately approved digest-bound Workspace Operation; the complete immutable Action set is validated before claim, and the durable claim is serialized against Request cancellation. Side effects run outside the Request lock under the Worker Lease, with freshness and Workspace identity checks and no-replay UNKNOWN handling. run_workspace_tests and Desktop approval UI integration remain pending. Validation NOT RUN.
+
