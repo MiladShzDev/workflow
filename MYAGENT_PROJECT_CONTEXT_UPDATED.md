@@ -5212,3 +5212,10 @@ Added the two-phase run_workspace_tests Tool, a digest-bound workspace_tests Ope
 ## 2026-12-02 — Diffusers managed CPython installer focused validation PASS (USER-RUN)
 
 The developer reran compileall for the installer and focused test module, the unittest module passed 8/8, and targeted Ruff reported `All checks passed!` after the frozen `.app/Contents/Resources` fixture correction. Focused Python resolver/installer validation is closed. Native XPC Worker execution, macOS signing/effective sandbox, end-to-end wheel installation and Registry activation remain unvalidated; Batch 3 remains PARTIAL/BLOCKED and execution/publication gates remain closed.
+
+
+## 2026-12-02 — Batch 3 local ad-hoc XPC development profile selected (DESIGN ONLY)
+
+ADR-131 defines a development-only, non-executing macOS XPC profile for contributors without paid Apple Developer Team provisioning. The planned profile retains App Sandbox and inherited Worker sandbox, uses a private XPC-service container instead of the production App Group, and binds ad-hoc signed peers to exact identifiers. It does not authorize CPython/pip/wheel execution; execution_enabled=false remains mandatory. Production Team signing, App Group provisioning and confinement validation remain unchanged. Implementation and target-host macOS validation are pending.
+
+Details: docs/03_ARCHITECTURE_DECISIONS.md (ADR-131), docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md, and the Diffusers offline-install implementation plan. Validation: docs/history/VALIDATION_LOG.md.
