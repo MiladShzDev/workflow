@@ -1,3 +1,9 @@
+## 2026-12-02 — XPC service product file type aligned (LOCAL VALIDATION PENDING)
+
+The Runner Xcode project now declares the `OfflineRuntimeService.xpc` product reference as `wrapper.xpc-service`, matching the XPC target product type and the developer-observed Xcode-normalized local project. The Runner dependency and `Embed XPC Services` phase were already present. Source commit: `0f2bde872f3e1c1f5329cb85fbfc1c488e7cc4a7`.
+
+This source correction is not yet locally validated. Rebuild on macOS and verify the service is physically embedded at `Contents/XPCServices/OfflineRuntimeService.xpc`, then inspect its nested signature/effective entitlements and perform the live capability handshake. Batch 3 remains PARTIAL/BLOCKED; package execution and Registry publication remain disabled.
+
 ## 2026-12-02 — CU-F Partial Effect regression validated locally
 
 The developer pulled `main` through `dd89048a5374b7f20d160d6d4f5d8d4aa6de894a`. The six focused backend unittest modules completed **72 tests, OK**, including the new approved two-Action partial-effect test that verifies durable `outcome_unknown` and no replay after reopening the Store. Four-file targeted Ruff, now including `tests/test_computer_use_workspace_tool_handlers.py`, returned **All checks passed!**. This supersedes the prior pending-validation note for this regression. The evidence is user-run and limited to the named test/lint scope. Production Workspace mutation remains gated; syscall boundedness/platform semantics and Desktop approval-surface validation remain open.
