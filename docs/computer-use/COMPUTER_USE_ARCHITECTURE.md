@@ -650,3 +650,8 @@ Validation NOT RUN by explicit user instruction. CU-E remains PARTIAL.
 ## 2026-12-02 — CU-F read-only Workspace Tool source slice (VALIDATION NOT RUN)
 
 The current Provider Tool Registry adds bounded `inspect_workspace` and `read_workspace_file` handlers behind the trusted Local Agent. The handlers bind the Session to the active Workspace identity, enforce Request/Session/deadline rechecks, reject traversal/symlinks/special files, and cap directory/file output. Workspace mutation and process/test execution remain unavailable pending a separate digest-bound Workspace Operation approval and existing Action execution integration. CU-F is not complete. Tests and validation were not run by explicit instruction.
+
+
+## 2026-12-02 — CU-F separate Workspace Operation approval source slice
+
+Workspace change proposals now use a separate durable Workspace Operation namespace and dedicated approval endpoint, rather than reusing Computer Use UI Operation approval. The proposal handler canonicalizes Actions through ActionProtocol and persists a digest-bound envelope; it does not execute or mutate Workspace. Workspace execution and test Tools remain unavailable pending their trusted execution paths. Validation NOT RUN; CU-F remains in progress.
