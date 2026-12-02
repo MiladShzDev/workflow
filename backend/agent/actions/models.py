@@ -1,5 +1,6 @@
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -13,7 +14,7 @@ class ActionMutationContext:
     def run(self, mutation: Callable[[], object]) -> object:
         runner = getattr(self.process_manager, "run_with_request_mutation_guard", None)
         if not callable(runner):
-            raise RuntimeError("Request mutation guard is unavailable")
+            raise TypeError("Request mutation guard is unavailable")
         return runner(self.request_id, self.deadline_epoch, mutation)
 
 
