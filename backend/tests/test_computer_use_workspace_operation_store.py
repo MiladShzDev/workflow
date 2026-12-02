@@ -2,7 +2,7 @@ import json
 import multiprocessing
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from agent.computer_use.workspace_operation_store import (
@@ -88,8 +88,7 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
             ("write_file", {"path": "new.py", "content": "x", "expected_prior_sha256": "A" * 64}),
         )
         for name, parameters in invalid_actions:
-            with self.subTest(action=name, parameters=parameters):
-                with self.assertRaises(WorkspaceOperationError):
+            with self.subTest(action=name, parameters=parameters), self.assertRaises(WorkspaceOperationError):
                     WorkspaceOperationStore.build_envelope(
                         proposal={"intent": "Reject malformed parameters", "deadline_seconds": 60,
                                   "actions": [{"name": name, "parameters": parameters}]},
@@ -186,7 +185,7 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
             expected_digest=self.digest, request_id="request-1",
             conversation_id="c" * 32, decision="approved",
         )
-        claimed = self.store.claim_for_execution(
+        self.store.claim_for_execution(
             record["operation_id"], expected_digest=self.digest,
             request_id="request-1", session_id="b" * 32,
             conversation_id="c" * 32, workspace_id="d" * 32,
@@ -195,7 +194,7 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
         persisted_path = Path(self.temp.name) / f"{record['operation_id']}.json"
         persisted = json.loads(persisted_path.read_text(encoding="utf-8"))
         persisted["execution_lease_expires_at"] = (
-            datetime.now(timezone.utc) - timedelta(seconds=1)
+            datetime.now(UTC) - timedelta(seconds=1)
         ).isoformat()
         persisted_path.write_text(json.dumps(persisted), encoding="utf-8")
         recovered = self.store.recover_interrupted_executions()
@@ -393,7 +392,7 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
         path = Path(self.temp.name) / f"{record['operation_id']}.json"
         persisted = json.loads(path.read_text(encoding="utf-8"))
         persisted["execution_lease_expires_at"] = (
-            datetime.now(timezone.utc) - timedelta(seconds=1)
+            datetime.now(UTC) - timedelta(seconds=1)
         ).isoformat()
         path.write_text(json.dumps(persisted), encoding="utf-8")
         self.assertEqual(self.store.recover_interrupted_executions(), 1)
@@ -509,7 +508,7 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
         path = Path(self.temp.name) / f"{record['operation_id']}.json"
         persisted = json.loads(path.read_text(encoding="utf-8"))
         persisted["execution_lease_expires_at"] = (
-            datetime.now(timezone.utc) - timedelta(seconds=1)
+            datetime.now(UTC) - timedelta(seconds=1)
         ).isoformat()
         path.write_text(json.dumps(persisted), encoding="utf-8")
         self.assertEqual(self.store.recover_interrupted_executions(), 1)
