@@ -212,7 +212,7 @@ class WorkspaceOperationStore:
         name = target_parts[-1]
         if (
             any(part.startswith("-") for part in target_parts)
-            or not (name.startswith("test_") or name.endswith("_test.py"))
+            or not name.startswith("test_")
             or not name.endswith(".py")
         ):
             raise WorkspaceOperationError("workspace_test_target_not_allowed")
