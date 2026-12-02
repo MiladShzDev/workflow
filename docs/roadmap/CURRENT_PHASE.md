@@ -1,3 +1,9 @@
+## 2026-12-02 — ADR-080 CU-F Desktop Workspace approval UI source slice (VALIDATION NOT RUN)
+
+Added an independent authenticated Flutter transport for the existing Workspace Operation list and exact-digest decision endpoints. ConversationTimeline now displays Workspace proposals in a dedicated card, separate from Computer Use application Operations, and presents the bounded intent, Action parameters or fixed pytest target, deadline and lifecycle status. Only pending records expose Approve/Reject. The decision response must echo the exact Operation/Request/Conversation/digest and chosen decision; approval itself does not execute Actions or tests.
+
+Regression source: desktop/test/workspace_operation_service_test.dart, desktop/test/widgets/workspace_operation_approval_test.dart. Formatting, Flutter tests, analyzer and Desktop runtime validation NOT RUN. CU-F remains in progress; no PASS is claimed.
+
 # CU-E Scope Lock — ADR-080 (2026-12-02)
 
 **Status: FIXED SCOPE — ONE BATCH ONLY; CU-E CODE IMPLEMENTATION COMPLETE**
