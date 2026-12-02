@@ -1,6 +1,6 @@
 ## Batch 3 — Worker readiness versus execution authorization
 
-The macOS XPC capability worker_ready flag may be true only after the fixed embedded Worker passes strict nested-code signature/Team-ID and static entitlement validation, and a bounded child-process probe reports the expected App Sandbox, sandbox-inheritance and no-network-client entitlement state. This readiness signal is diagnostic capability discovery only. It MUST NOT authorize package execution: execution_enabled remains false until the bounded install command protocol, App Group stage ownership and exact wheel transfer, worker execution lifecycle, network denial and filesystem confinement have been implemented and validated on a supported signed macOS host. The Backend installer must continue to fail closed.
+The macOS XPC capability worker_ready flag may be true only after the fixed embedded Worker passes strict nested-code signature/Team-ID and static entitlement validation, and a bounded child-process probe reports the expected App Sandbox, sandbox-inheritance and no-network-client entitlement state. This readiness signal is diagnostic capability discovery only. It MUST NOT authorize package execution: execution_enabled remains false until the bounded install command protocol, exact wheel transfer/output transfer, worker execution lifecycle, network denial and filesystem confinement have been implemented and validated on a supported signed macOS host. The Backend installer must continue to fail closed.
 
 Detailed native implementation boundary: docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md.
 
@@ -8,7 +8,7 @@ Detailed native implementation boundary: docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.
 
 ## Batch 3 — Native Worker request protocol source contract (execution disabled)
 
-The shared Worker protocol source defines a versioned, bounded request envelope with exact fields, a closed command enum, opaque request/stage identifiers, a bounded timeout, and a sorted, unique wheel-filename inventory. Wheel entries are basename-only `.whl` names; arbitrary paths, executables, shell commands, unknown fields and unknown commands are rejected. The protocol helper is not yet connected to XPC dispatch or package execution. The service must continue to fail closed until caller/worker identity, signature and effective sandbox checks, wheel transfer/output transfer, process cancellation/timeout, and target-host confinement tests are implemented and accepted.
+The shared Worker protocol source defines a versioned, bounded request envelope with exact fields, a closed command enum, opaque request/stage identifiers, a bounded timeout, and a sorted, unique wheel-filename inventory. Wheel entries are basename-only `.whl` names; arbitrary paths, executables, shell commands, unknown fields and unknown commands are rejected. The request schema is now used by the XPC prepareStage/discardStage methods for private stage ownership and cleanup, but it is not yet dispatched to the Worker for package execution. The service must continue to fail closed until exact wheel transfer/output transfer, bounded Worker command dispatch, process cancellation/timeout, and target-host confinement tests are implemented and accepted.
 
 Detailed schema and current implementation boundary: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
 
