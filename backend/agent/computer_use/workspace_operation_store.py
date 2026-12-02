@@ -1,0 +1,305 @@
+"""Separate immutable approval ledger for ADR-080 CU-F Workspace mutations."""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import tempfile
+import threading
+import uuid
+from copy import deepcopy
+from datetime import datetime, timedelta, timezone
+from pathlib import Path, PurePosixPath
+from typing import Any, Mapping
+
+from agent.actions.protocol import ActionProtocol
+
+
+class WorkspaceOperationError(ValueError):
+    """A Workspace Operation cannot be safely canonicalized or admitted."""
+
+
+class WorkspaceOperationStore:
+    SCHEMA_VERSION = 1
+    POLICY_VERSION = "adr080-workspace-actions-v1"
+    MAX_TTL_SECONDS = 900
+    MAX_ACTIONS = 8
+    MAX_ENVELOPE_BYTES = 128 * 1024
+    ALLOWED_ACTIONS = frozenset({
+        "create_file", "write_file", "delete_file", "move_file", "create_directory",
+    })
+    _SHA256 = re.compile(r"^[0-9a-f]{64}$")
+    _ID = re.compile(r"^[0-9a-f]{32}$")
+
+    def __init__(self, storage_path: str | Path, *, ttl_seconds: int = 300) -> None:
+        if type(ttl_seconds) is not int or not 1 <= ttl_seconds <= self.MAX_TTL_SECONDS:
+            raise ValueError("Workspace Operation TTL must be between 1 and 900 seconds")
+        self.base_path = Path(storage_path)
+        self.base_path.mkdir(parents=True, exist_ok=True)
+        self.ttl_seconds = ttl_seconds
+        self._lock = threading.RLock()
+
+    @staticmethod
+    def _canonical(value: Any) -> bytes:
+        try:
+            return json.dumps(value, ensure_ascii=False, sort_keys=True,
+                              separators=(",", ":"), allow_nan=False).encode("utf-8")
+        except (TypeError, ValueError, UnicodeError) as exc:
+            raise WorkspaceOperationError("workspace_operation_not_canonical_json") from exc
+
+    @classmethod
+    def _path(cls, value: Any) -> str:
+        if (type(value) is not str or not value or value != value.strip()
+            or len(value) > 512 or "\\" in value
+            or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in value)):
+            raise WorkspaceOperationError("workspace_operation_path_invalid")
+        path = PurePosixPath(value)
+        if path.is_absolute() or str(path) != value or any(p in {"", ".", ".."} for p in value.split("/")):
+            raise WorkspaceOperationError("workspace_operation_path_not_contained")
+        return value
+
+    @classmethod
+    def _actions(cls, value: Any) -> tuple[list[dict[str, Any]], list[str]]:
+        if type(value) is not list or not 1 <= len(value) <= cls.MAX_ACTIONS:
+            raise WorkspaceOperationError("workspace_operation_action_count_invalid")
+        try:
+            normalized = ActionProtocol.normalize_many_strict(value)
+        except (TypeError, ValueError) as exc:
+            raise WorkspaceOperationError("workspace_operation_action_protocol_rejected") from exc
+        if len(normalized) != len(value):
+            raise WorkspaceOperationError("workspace_operation_action_cardinality_changed")
+        actions, paths = [], []
+        for action in normalized:
+            if action.name not in cls.ALLOWED_ACTIONS:
+                raise WorkspaceOperationError("workspace_operation_action_not_allowed")
+            parameters = deepcopy(action.parameters)
+            candidates = ([parameters.get("source"), parameters.get("destination")]
+                          if action.name == "move_file" else [parameters.get("path")])
+            paths.extend(cls._path(candidate) for candidate in candidates)
+            actions.append({"name": action.name, "parameters": parameters})
+        if len(set(paths)) > 16:
+            raise WorkspaceOperationError("workspace_operation_path_count_invalid")
+        if len(cls._canonical(actions)) > cls.MAX_ENVELOPE_BYTES:
+            raise WorkspaceOperationError("workspace_operation_payload_too_large")
+        return actions, sorted(set(paths))
+
+    @classmethod
+    def build_envelope(
+        cls, *, proposal: Mapping[str, Any], request_id: str, session_id: str,
+        conversation_id: str, provider_id: str, model_id: str, workspace_id: str,
+        policy_fingerprint: str,
+    ) -> tuple[dict[str, Any], str]:
+        if type(proposal) is not dict or set(proposal) != {"intent", "actions", "deadline_seconds"}:
+            raise WorkspaceOperationError("workspace_operation_proposal_fields_invalid")
+        identities = {
+            "request_id": request_id, "session_id": session_id,
+            "conversation_id": conversation_id, "provider_id": provider_id,
+            "model_id": model_id, "workspace_id": workspace_id,
+        }
+        if any(type(v) is not str or not v.strip() or len(v) > 256 for v in identities.values()):
+            raise WorkspaceOperationError("workspace_operation_identity_invalid")
+        if not cls._ID.fullmatch(workspace_id):
+            raise WorkspaceOperationError("workspace_operation_workspace_id_invalid")
+        if type(policy_fingerprint) is not str or not cls._SHA256.fullmatch(policy_fingerprint):
+            raise WorkspaceOperationError("workspace_operation_policy_fingerprint_invalid")
+        intent, deadline = proposal["intent"], proposal["deadline_seconds"]
+        if (type(intent) is not str or not intent.strip() or len(intent) > 1024
+            or any(ord(c) < 32 or 127 <= ord(c) <= 159 for c in intent)):
+            raise WorkspaceOperationError("workspace_operation_intent_invalid")
+        if type(deadline) is not int or not 1 <= deadline <= 300:
+            raise WorkspaceOperationError("workspace_operation_deadline_invalid")
+        actions, paths = cls._actions(proposal["actions"])
+        envelope = {
+            "schema_version": cls.SCHEMA_VERSION, "operation_id": uuid.uuid4().hex,
+            **identities, "policy_version": cls.POLICY_VERSION,
+            "policy_fingerprint": policy_fingerprint, "intent": intent.strip(),
+            "actions": actions, "allowed_paths": paths, "deadline_seconds": deadline,
+        }
+        if len(cls._canonical(envelope)) > cls.MAX_ENVELOPE_BYTES:
+            raise WorkspaceOperationError("workspace_operation_payload_too_large")
+        return envelope, cls._digest(envelope)
+
+    @classmethod
+    def _digest(cls, envelope: Mapping[str, Any]) -> str:
+        return hashlib.sha256(cls._canonical({
+            "schema_version": cls.SCHEMA_VERSION,
+            "policy_version": cls.POLICY_VERSION,
+            "policy_fingerprint": envelope["policy_fingerprint"],
+            "envelope": dict(envelope),
+        })).hexdigest()
+
+    @classmethod
+    def verify_digest(cls, envelope: Mapping[str, Any], digest: str) -> bool:
+        try:
+            return (isinstance(digest, str) and cls._SHA256.fullmatch(digest) is not None
+                    and cls._digest(envelope) == digest)
+        except (KeyError, TypeError, ValueError, WorkspaceOperationError):
+            return False
+
+    def create(self, *, envelope: dict[str, Any], digest: str, idempotency_key: str) -> dict[str, Any]:
+        if not self.verify_digest(envelope, digest):
+            raise WorkspaceOperationError("workspace_operation_digest_invalid")
+        if type(idempotency_key) is not str or not idempotency_key or len(idempotency_key) > 256:
+            raise WorkspaceOperationError("workspace_operation_idempotency_invalid")
+        operation_id = envelope.get("operation_id")
+        if type(operation_id) is not str or not self._ID.fullmatch(operation_id):
+            raise WorkspaceOperationError("workspace_operation_id_invalid")
+        now = datetime.now(timezone.utc)
+        with self._lock:
+            for path in sorted(self.base_path.glob("*.json")):
+                old = self._read_path(path)
+                if old["request_id"] != envelope["request_id"] or old["idempotency_key"] != idempotency_key:
+                    continue
+                candidate = deepcopy(envelope)
+                candidate["operation_id"] = old["operation_id"]
+                if candidate != old["envelope"] or self._digest(candidate) != old["operation_digest"]:
+                    raise WorkspaceOperationError("workspace_operation_idempotency_conflict")
+                return self._public(old)
+            record = {
+                "schema_version": self.SCHEMA_VERSION, "operation_id": operation_id,
+                "approval_id": uuid.uuid4().hex, "request_id": envelope["request_id"],
+                "session_id": envelope["session_id"], "conversation_id": envelope["conversation_id"],
+                "provider_id": envelope["provider_id"], "model_id": envelope["model_id"],
+                "workspace_id": envelope["workspace_id"], "operation_digest": digest,
+                "envelope": deepcopy(envelope), "status": "awaiting_user_approval",
+                "idempotency_key": idempotency_key, "created_at": now.isoformat(),
+                "expires_at": (now + timedelta(seconds=self.ttl_seconds)).isoformat(),
+                "decision_at": None,
+            }
+            self._write(record)
+            return self._public(record)
+
+    def get(self, operation_id: str) -> dict[str, Any] | None:
+        if type(operation_id) is not str or not self._ID.fullmatch(operation_id):
+            raise ValueError("invalid Workspace Operation id")
+        with self._lock:
+            path = self.base_path / f"{operation_id}.json"
+            if not path.exists():
+                return None
+            record = self._read_path(path)
+            if self._expire(record):
+                self._write(record)
+            return self._public(record)
+
+    def list_for_conversation(self, conversation_id: str) -> list[dict[str, Any]]:
+        if type(conversation_id) is not str or not conversation_id.strip():
+            raise ValueError("conversation_id is required")
+        with self._lock:
+            result = []
+            for path in sorted(self.base_path.glob("*.json")):
+                record = self._read_path(path)
+                if self._expire(record):
+                    self._write(record)
+                if record["conversation_id"] == conversation_id:
+                    result.append(self._public(record))
+            return result
+
+    def decide(self, operation_id: str, *, approval_id: str, expected_digest: str,
+               request_id: str, conversation_id: str, decision: str) -> dict[str, Any]:
+        if decision not in {"approved", "rejected"}:
+            raise ValueError("invalid Workspace Operation decision")
+        if type(operation_id) is not str or not self._ID.fullmatch(operation_id):
+            raise ValueError("invalid Workspace Operation id")
+        with self._lock:
+            path = self.base_path / f"{operation_id}.json"
+            if not path.exists():
+                raise KeyError("workspace_operation_not_found")
+            record = self._read_path(path)
+            if (record["approval_id"] != approval_id or record["operation_digest"] != expected_digest
+                or record["request_id"] != request_id or record["conversation_id"] != conversation_id):
+                raise WorkspaceOperationError("workspace_operation_decision_binding_mismatch")
+            if self._expire(record):
+                self._write(record)
+                raise WorkspaceOperationError("workspace_operation_expired")
+            if record["status"] in {"approved", "rejected"}:
+                if record["status"] == decision:
+                    return self._public(record)
+                raise WorkspaceOperationError("workspace_operation_conflicting_decision")
+            if record["status"] != "awaiting_user_approval":
+                raise WorkspaceOperationError("workspace_operation_not_pending")
+            record["status"] = decision
+            record["decision_at"] = datetime.now(timezone.utc).isoformat()
+            self._write(record)
+            return self._public(record)
+
+    def cancel_unconsumed_for_request(self, request_id: str) -> int:
+        if type(request_id) is not str or not request_id.strip():
+            raise ValueError("request_id is required")
+        with self._lock:
+            records = [self._read_path(p) for p in sorted(self.base_path.glob("*.json"))]
+            changed = 0
+            for record in records:
+                if record["request_id"] == request_id and record["status"] in {"awaiting_user_approval", "approved"}:
+                    record["status"] = "cancelled"
+                    record["decision_at"] = datetime.now(timezone.utc).isoformat()
+                    self._write(record)
+                    changed += 1
+            return changed
+
+    def _read_path(self, path: Path) -> dict[str, Any]:
+        if path.is_symlink() or not path.is_file():
+            raise WorkspaceOperationError("workspace_operation_record_not_regular")
+        try:
+            record = json.loads(path.read_text(encoding="utf-8"))
+            self._validate_record(record, path.stem)
+            return record
+        except (OSError, UnicodeError, json.JSONDecodeError, TypeError, KeyError) as exc:
+            raise WorkspaceOperationError("workspace_operation_record_unreadable") from exc
+
+    def _write(self, record: dict[str, Any]) -> None:
+        self._validate_record(record, record["operation_id"])
+        fd, temporary = tempfile.mkstemp(prefix=".workspace-operation-", suffix=".tmp", dir=self.base_path)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                json.dump(record, stream, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, self.base_path / f"{record['operation_id']}.json")
+            directory_fd = os.open(self.base_path, os.O_RDONLY)
+            try:
+                os.fsync(directory_fd)
+            finally:
+                os.close(directory_fd)
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
+
+    def _expire(self, record: dict[str, Any]) -> bool:
+        if record["status"] != "awaiting_user_approval":
+            return False
+        try:
+            expired = datetime.fromisoformat(record["expires_at"]) <= datetime.now(timezone.utc)
+        except (TypeError, ValueError):
+            expired = True
+        if expired:
+            record["status"] = "expired"
+            record["decision_at"] = datetime.now(timezone.utc).isoformat()
+            return True
+        return False
+
+    @classmethod
+    def _validate_record(cls, record: Any, expected_id: str) -> None:
+        fields = {
+            "schema_version", "operation_id", "approval_id", "request_id", "session_id",
+            "conversation_id", "provider_id", "model_id", "workspace_id", "operation_digest",
+            "envelope", "status", "idempotency_key", "created_at", "expires_at", "decision_at",
+        }
+        if type(record) is not dict or set(record) != fields:
+            raise WorkspaceOperationError("workspace_operation_record_fields_invalid")
+        if (record["schema_version"] != cls.SCHEMA_VERSION or record["operation_id"] != expected_id
+            or not cls._ID.fullmatch(expected_id) or not cls._ID.fullmatch(record["approval_id"])
+            or record["status"] not in {"awaiting_user_approval", "approved", "rejected", "expired", "cancelled"}
+            or not cls.verify_digest(record["envelope"], record["operation_digest"])):
+            raise WorkspaceOperationError("workspace_operation_record_integrity_invalid")
+        envelope = record["envelope"]
+        for key in ("request_id", "session_id", "conversation_id", "provider_id", "model_id", "workspace_id"):
+            if type(record[key]) is not str or not record[key].strip() or envelope.get(key) != record[key]:
+                raise WorkspaceOperationError("workspace_operation_record_binding_invalid")
+        for key in ("idempotency_key", "created_at", "expires_at"):
+            if type(record[key]) is not str or not record[key].strip():
+                raise WorkspaceOperationError("workspace_operation_record_metadata_invalid")
+
+    @staticmethod
+    def _public(record: dict[str, Any]) -> dict[str, Any]:
+        return {key: deepcopy(value) for key, value in record.items() if key != "idempotency_key"}
