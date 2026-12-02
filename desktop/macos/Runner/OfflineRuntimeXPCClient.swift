@@ -5,6 +5,8 @@ protocol OfflineRuntimeXPCProtocol {
   func getCapabilities(reply: @escaping (Data?) -> Void)
   func prepareStage(requestData: Data, reply: @escaping (Data?) -> Void)
   func discardStage(requestData: Data, reply: @escaping (Data?) -> Void)
+  func writeWheelChunk(requestData: Data, filename: String, offset: UInt64, chunk: Data, isFinalChunk: Bool, reply: @escaping (Data?) -> Void)
+  func verifyStage(requestData: Data, reply: @escaping (Data?) -> Void)
 }
 
 struct OfflineRuntimeServiceCapabilities: Equatable {
@@ -101,85 +103,102 @@ final class OfflineRuntimeXPCClient {
   }
 
   func prepareStage(requestData: Data) async throws -> Data {
-    guard requestData.count <= OfflineRuntimeWorkerProtocol.maximumRequestBytes,
-          let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
-          request.command == .installWheels else {
-      throw OfflineRuntimeXPCClientError.invalidResponse
-    }
-
-    let connection = NSXPCConnection(serviceName: Self.serviceName)
-    connection.remoteObjectInterface = NSXPCInterface(
-      with: OfflineRuntimeXPCProtocol.self
-    )
-    guard
-      let teamIdentifier = Bundle.main.object(
-        forInfoDictionaryKey: "MyAgentExpectedTeamIdentifier"
-      ) as? String,
-      let requirement = Self.codeSigningRequirement(teamIdentifier: teamIdentifier)
-    else {
-      throw OfflineRuntimeXPCClientError.signingIdentityUnavailable
-    }
-    connection.setCodeSigningRequirement(requirement)
-
-    return try await withCheckedThrowingContinuation { continuation in
-      let completionLock = NSLock()
-      var completed = false
-      var timeoutWorkItem: DispatchWorkItem?
-
-      func finish(_ result: Result<Data, Error>) {
-        let shouldComplete = completionLock.withLock {
-          guard !completed else { return false }
-          completed = true
-          return true
-        }
-        guard shouldComplete else { return }
-        timeoutWorkItem?.cancel()
-        connection.invalidationHandler = nil
-        connection.interruptionHandler = nil
-        connection.invalidate()
-        continuation.resume(with: result)
-      }
-
-      timeoutWorkItem = DispatchWorkItem {
-        finish(.failure(OfflineRuntimeXPCClientError.connectionTimedOut))
-      }
-      if let timeoutWorkItem {
-        DispatchQueue.global(qos: .utility).asyncAfter(
-          deadline: .now() + 5,
-          execute: timeoutWorkItem
+    try await performStageRequest(
+      requestData: requestData,
+      invoke: { proxy, reply in
+        proxy.prepareStage(requestData: requestData, reply: reply)
+      },
+      validate: { data, request in
+        OfflineRuntimeWorkerProtocol.decodePreparedStageResponse(
+          data,
+          expectedStageID: request.stageID
         )
       }
-
-      connection.interruptionHandler = {
-        finish(.failure(OfflineRuntimeXPCClientError.connectionInterrupted))
-      }
-      connection.invalidationHandler = {
-        finish(.failure(OfflineRuntimeXPCClientError.connectionInvalidated))
-      }
-      connection.resume()
-
-      guard let proxy = connection.remoteObjectProxyWithErrorHandler({ _ in
-        finish(.failure(OfflineRuntimeXPCClientError.connectionInvalidated))
-      }) as? OfflineRuntimeXPCProtocol else {
-        finish(.failure(OfflineRuntimeXPCClientError.invalidResponse))
-        return
-      }
-
-      proxy.prepareStage(requestData: requestData) { data in
-        guard let data,
-              OfflineRuntimeWorkerProtocol.decodePreparedStageResponse(
-                data,
-                expectedStageID: request.stageID
-              ) else {
-          finish(.failure(OfflineRuntimeXPCClientError.invalidResponse))
-          return
-        }
-        finish(.success(data))
-      }
-    }
+    )
   }
 
   func discardStage(requestData: Data) async throws -> Data {
+    try await performStageRequest(
+      requestData: requestData,
+      invoke: { proxy, reply in
+        proxy.discardStage(requestData: requestData, reply: reply)
+      },
+      validate: { data, request in
+        OfflineRuntimeWorkerProtocol.decodeDiscardedStageResponse(
+          data,
+          expectedStageID: request.stageID
+        )
+      }
+    )
+  }
+
+  func writeWheelChunk(
+    requestData: Data,
+    filename: String,
+    offset: UInt64,
+    chunk: Data,
+    isFinalChunk: Bool
+  ) async throws -> Data {
+    guard let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
+          request.command == .installWheels,
+          let wheel = request.wheels.first(where: { $0.filename == filename }),
+          !chunk.isEmpty,
+          chunk.count <= OfflineRuntimeWorkerProtocol.maximumChunkBytes else {
+      throw OfflineRuntimeXPCClientError.invalidResponse
+    }
+    let (nextOffset, overflow) = offset.addingReportingOverflow(UInt64(chunk.count))
+    guard !overflow,
+          nextOffset <= wheel.sizeBytes,
+          isFinalChunk == (nextOffset == wheel.sizeBytes) else {
+      throw OfflineRuntimeXPCClientError.invalidResponse
+    }
+    return try await performStageRequest(
+      requestData: requestData,
+      invoke: { proxy, reply in
+        proxy.writeWheelChunk(
+          requestData: requestData,
+          filename: filename,
+          offset: offset,
+          chunk: chunk,
+          isFinalChunk: isFinalChunk,
+          reply: reply
+        )
+      },
+      validate: { data, request in
+        OfflineRuntimeWorkerProtocol.decodeWheelChunkResponse(
+          data,
+          expectedStageID: request.stageID,
+          expectedFilename: filename,
+          expectedNextOffset: nextOffset,
+          expectedComplete: isFinalChunk
+        )
+      }
+    )
+  }
+
+  func verifyStage(requestData: Data) async throws -> Data {
+    try await performStageRequest(
+      requestData: requestData,
+      invoke: { proxy, reply in
+        proxy.verifyStage(requestData: requestData, reply: reply)
+      },
+      validate: { data, request in
+        OfflineRuntimeWorkerProtocol.decodeVerifiedStageResponse(
+          data,
+          expectedStageID: request.stageID
+        )
+      }
+    )
+  }
+
+  private func performStageRequest(
+    requestData: Data,
+    invoke: @escaping (
+      OfflineRuntimeXPCProtocol,
+      @escaping (Data?) -> Void
+    ) -> Void,
+    validate: @escaping (Data, OfflineRuntimeWorkerProtocol.Request) -> Bool
+  ) async throws -> Data {
     guard requestData.count <= OfflineRuntimeWorkerProtocol.maximumRequestBytes,
           let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
           request.command == .installWheels else {
@@ -244,12 +263,8 @@ final class OfflineRuntimeXPCClient {
         return
       }
 
-      proxy.discardStage(requestData: requestData) { data in
-        guard let data,
-              OfflineRuntimeWorkerProtocol.decodeDiscardedStageResponse(
-                data,
-                expectedStageID: request.stageID
-              ) else {
+      invoke(proxy) { data in
+        guard let data, validate(data, request) else {
           finish(.failure(OfflineRuntimeXPCClientError.invalidResponse))
           return
         }
