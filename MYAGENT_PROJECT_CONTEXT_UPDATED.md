@@ -1,3 +1,7 @@
+## 2026-12-02 — CU-F expanded regression failure and correction (REVALIDATION PENDING)
+
+Developer-local six-module unittest run: 71 tests, 2 failures (69 passed). Fixed the Store's permissive `*_test.py` acceptance so it matches the trusted handler's canonical `test_*.py` rule, and refreshed the Provider Tool Registry test's expected names to include the registered fixed-profile `run_workspace_tests`. Commits: `7253767754927c4dd145f23c165d4a8eb6ff4664`, `9459e363c9c796a08bffb03e3d05b8f05a33a22e`. Post-fix local validation pending. Evidence: `docs/history/VALIDATION_LOG.md`; current phase: `docs/roadmap/CURRENT_PHASE.md`. Production Workspace Action execution remains gated.
+
 ## 2026-12-02 — CU-F targeted Ruff validation PASS (USER-RUN)
 
 The developer pulled `origin/main` through `ffea0a2779494604b3db2a1bece28281c5733bdf` and reran targeted Ruff over the seven CU-F source/test files from `backend/`; result: `All checks passed!`. This is a focused Ruff PASS only. The previously reported 37/37 focused unittest result predates the final import-order-only edits and was not rerun by this command. Full backend lint, Flutter/Desktop validation and E2E are not claimed. Production Workspace mutation dispatch remains gated pending remaining CU-F acceptance work. Evidence: `docs/history/VALIDATION_LOG.md`; current status: `docs/roadmap/CURRENT_PHASE.md`.
