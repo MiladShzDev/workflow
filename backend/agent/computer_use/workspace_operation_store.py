@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import re
+import stat
 import tempfile
 import threading
 from contextlib import contextmanager
@@ -54,7 +55,7 @@ class WorkspaceOperationStore:
             flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
             descriptor = os.open(self._lock_path, flags, 0o600)
             try:
-                if not os.path.isfile(self._lock_path) or self._lock_path.is_symlink():
+                if not stat.S_ISREG(os.fstat(descriptor).st_mode) or self._lock_path.is_symlink():
                     raise WorkspaceOperationError("workspace_operation_lock_file_invalid")
                 if os.name == "nt":
                     import msvcrt
