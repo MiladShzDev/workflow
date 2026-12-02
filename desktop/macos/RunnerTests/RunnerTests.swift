@@ -434,16 +434,25 @@ class RunnerTests: XCTestCase {
       "command": "install_wheels",
       "stage_id": String(repeating: "b", count: 32),
       "timeout_seconds": 300,
-      "wheel_filenames": [
-        "diffusers-0.1-py3-none-any.whl",
-        "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
+      "wheels": [
+        [
+          "filename": "diffusers-0.1-py3-none-any.whl",
+          "size_bytes": 1024,
+          "sha256": String(repeating: "d", count: 64),
+        ],
+        [
+          "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
+          "size_bytes": 2048,
+          "sha256": String(repeating: "e", count: 64),
+        ],
       ],
     ]
     let data = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
     let request = try XCTUnwrap(OfflineRuntimeWorkerProtocol.decodeRequest(data))
     XCTAssertEqual(request.command, .installWheels)
     XCTAssertEqual(request.timeoutSeconds, 300)
-    XCTAssertEqual(request.wheelFilenames.count, 2)
+    XCTAssertEqual(request.wheels.count, 2)
+    XCTAssertEqual(request.wheels[0].filename, "diffusers-0.1-py3-none-any.whl")
   }
 
   func testOfflineRuntimeWorkerRequestRejectsUnknownFieldsAndCommands() throws {
@@ -454,7 +463,7 @@ class RunnerTests: XCTestCase {
       "command": "probe",
       "stage_id": String(repeating: "b", count: 32),
       "timeout_seconds": 30,
-      "wheel_filenames": [],
+      "wheels": [],
     ]
     var unknownField = base
     unknownField["executable"] = "/bin/sh"
@@ -477,7 +486,11 @@ class RunnerTests: XCTestCase {
       "command": "install_wheels",
       "stage_id": String(repeating: "b", count: 32),
       "timeout_seconds": 30,
-      "wheel_filenames": ["torch-2.0-cp314-cp314-macosx_11_0_arm64.whl"],
+      "wheels": [[
+        "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
+        "size_bytes": 2048,
+        "sha256": String(repeating: "e", count: 64),
+      ]],
     ]
     var unsafeStage = base
     unsafeStage["stage_id"] = "../outside"
@@ -486,7 +499,11 @@ class RunnerTests: XCTestCase {
     ))
 
     var unsafeWheel = base
-    unsafeWheel["wheel_filenames"] = ["../outside.whl"]
+    unsafeWheel["wheels"] = [[
+      "filename": "../outside.whl",
+      "size_bytes": 1,
+      "sha256": String(repeating: "e", count: 64),
+    ]]
     XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(
       try JSONSerialization.data(withJSONObject: unsafeWheel)
     ))
@@ -500,7 +517,11 @@ class RunnerTests: XCTestCase {
       "command": "install_wheels",
       "stage_id": String(repeating: "b", count: 32),
       "timeout_seconds": 30,
-      "wheel_filenames": ["torch-2.0-cp314-cp314-macosx_11_0_arm64.whl"],
+      "wheels": [[
+        "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
+        "size_bytes": 2048,
+        "sha256": String(repeating: "e", count: 64),
+      ]],
     ]
     var invalidTimeout = base
     invalidTimeout["timeout_seconds"] = 0
@@ -508,17 +529,45 @@ class RunnerTests: XCTestCase {
       try JSONSerialization.data(withJSONObject: invalidTimeout)
     ))
 
+    var invalidSize = base
+    invalidSize["wheels"] = [[
+      "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
+      "size_bytes": 0,
+      "sha256": String(repeating: "e", count: 64),
+    ]]
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(
+      try JSONSerialization.data(withJSONObject: invalidSize)
+    ))
+
+    var invalidDigest = base
+    invalidDigest["wheels"] = [[
+      "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
+      "size_bytes": 2048,
+      "sha256": "invalid",
+    ]]
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(
+      try JSONSerialization.data(withJSONObject: invalidDigest)
+    ))
+
     var duplicateInventory = base
-    duplicateInventory["wheel_filenames"] = [
-      "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
-      "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
+    duplicateInventory["wheels"] = [
+      [
+        "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
+        "size_bytes": 2048,
+        "sha256": String(repeating: "e", count: 64),
+      ],
+      [
+        "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
+        "size_bytes": 2048,
+        "sha256": String(repeating: "e", count: 64),
+      ],
     ]
     XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(
       try JSONSerialization.data(withJSONObject: duplicateInventory)
     ))
 
     var missingInventory = base
-    missingInventory["wheel_filenames"] = []
+    missingInventory["wheels"] = []
     XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(
       try JSONSerialization.data(withJSONObject: missingInventory)
     ))
@@ -699,7 +748,11 @@ class RunnerTests: XCTestCase {
       "stage_id": stageID,
       "bundle_fingerprint": bundleFingerprint,
       "timeout_seconds": 300,
-      "wheel_filenames": ["torch-2.0-cp314-cp314-macosx_11_0_arm64.whl"],
+      "wheels": [[
+        "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
+        "size_bytes": 2048,
+        "sha256": String(repeating: "e", count: 64),
+      ]],
     ]
     return try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
   }
