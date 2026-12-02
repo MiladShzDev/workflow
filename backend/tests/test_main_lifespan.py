@@ -36,6 +36,7 @@ class ApplicationLifespanTests(unittest.TestCase):
             patch("main.configure_release_runtime_activation", side_effect=configure) as compose,
             patch("main.reconcile_terminal_conversation_turns"),
             patch("main.approval_store.recover_interrupted_executions", return_value=0),
+            patch("main.workspace_operation_store.recover_interrupted_executions", return_value=0),
             patch("main.approval_store.recover_interrupted_operations", return_value=0),
             patch("main.container.computer_use_session_store.recover_interrupted"),
             patch("main.container.request_manager.recover_interrupted_requests"),
@@ -74,6 +75,7 @@ class ApplicationLifespanTests(unittest.TestCase):
             ),
             patch("main.reconcile_terminal_conversation_turns"),
             patch("main.approval_store.recover_interrupted_executions", return_value=0),
+            patch("main.workspace_operation_store.recover_interrupted_executions", return_value=0),
             patch("main.approval_store.recover_interrupted_operations", return_value=0),
             patch("main.container.computer_use_session_store.recover_interrupted"),
             patch("main.container.request_manager.recover_interrupted_requests"),
@@ -103,6 +105,7 @@ class ApplicationLifespanTests(unittest.TestCase):
             patch(
                 "main.approval_store.recover_interrupted_executions", return_value=0
             ) as recover,
+            patch("main.workspace_operation_store.recover_interrupted_executions", return_value=0),
             patch("main.recover_runtime_installations_at_startup", new_callable=AsyncMock),
             TestClient(app),
         ):
