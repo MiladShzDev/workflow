@@ -4,6 +4,8 @@ Project deletion now invalidates the ExecutionEngine's cached ProjectContext und
 
 Implementation: `backend/agent/context/project_context.py`, `backend/agent/execution/execution_engine.py`, `backend/api/project.py`.
 Regression: `backend/tests/test_execution_engine_context.py`, `backend/tests/test_conversation_store.py`.
+Source commits: ProjectContext `b993916239332fbf27018abfcd728cdcbc365fb5`; ExecutionEngine `f6507791373516cd8639142e9f30aae29391c026`; Project API `a0f32a4f1ddeeaa7010baa7864d599d56ea3f2e5`.
+Regression commits: execution-context tests `6745ca56bb360ab3eb8ba80ef6ba0f019e50d9dd`; conversation-store tests `3b118f34a6522d49ba463c576e8b550b2577a63c`.
 Local validation pending. Existing legacy `default` Project history has not been purged; no user data was reset. The generic-chat-to-project-history classification issue remains separately unverified and is not claimed fixed by this deletion-lifecycle change.
 
 ---
