@@ -1,9 +1,8 @@
 """Reviewed ADR-080 Provider Tool schemas for the trusted dispatch slice.
 
 The Registry exposes the pending application Operation proposal, bounded
-read-only Workspace Tools, a side-effect-free Workspace proposal, and execution
-of an exact separately approved Workspace Operation through ActionExecutor.
-Test/process execution remains unavailable pending its dedicated admission path.
+read-only Workspace Tools, proposal-only Workspace changes, and exact approved
+Workspace Action/test execution through the canonical ActionExecutor/ProcessManager.
 """
 from __future__ import annotations
 
@@ -197,9 +196,28 @@ def build_computer_use_tool_registry() -> ProviderToolSchemaRegistry:
             },
         },
     )
+    workspace_tests = ProviderToolDefinition.from_trusted(
+        name="run_workspace_tests",
+        description=(
+            "Propose one bounded Python pytest file for separate explicit Workspace approval. "
+            "After approval, resubmit the same target and timeout with the exact operation_id "
+            "and operation_digest; Backend uses only its fixed Python/pytest command profile."
+        ),
+        input_schema={
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["target", "timeout_seconds"],
+            "properties": {
+                "target": path_schema,
+                "timeout_seconds": {"type": "integer", "minimum": 1, "maximum": 300},
+                "operation_id": {"type": "string", "minLength": 32, "maxLength": 32},
+                "operation_digest": {"type": "string", "minLength": 64, "maxLength": 64},
+            },
+        },
+    )
     return ProviderToolSchemaRegistry((
         definition, inspect_definition, read_definition, workspace_proposal,
-        execute_workspace_action,
+        execute_workspace_action, workspace_tests,
     ))
 
 
