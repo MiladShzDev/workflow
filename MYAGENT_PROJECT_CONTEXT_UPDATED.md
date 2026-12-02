@@ -1,3 +1,13 @@
+## 2026-12-02 — macOS XPC signing inheritance and reconciliation diagnostics (SOURCE; LOCAL VALIDATION PENDING)
+
+The Xcode project now resolves one Apple Development identity and developer-selected Team ID at project scope so Runner, OfflineRuntimeService, OfflineRuntimeWorker and OfflineRuntimeClient inherit the same signing team. Per-developer Team ID is supplied through ignored `desktop/macos/Runner/Configs/LocalSigning.xcconfig`; no personal Team ID is stored in the repository. The developer reports the dedicated App Groups capability is enabled in Xcode. Actual provisioning, signed embedded products and live XPC still require local macOS validation. Request terminal reconciliation now ignores ordinary Requests and valid nonterminal Computer Use Requests without noisy mismatch diagnostics, with regression source added. Validation remains pending; execution_enabled=false and installation/Registry activation remain blocked.
+
+Implementation: `desktop/macos/Runner.xcodeproj/project.pbxproj`, `desktop/macos/Runner/Configs/`, `backend/agent/core/request_state.py`.
+Regression: `backend/tests/test_request_state_recovery.py`.
+Validation: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-02 — Batch 3 chunked wheel transfer implemented (EXECUTION GATE CLOSED)
 
 Added the exact wheel descriptor inventory (filename, size_bytes, sha256), 256 KiB sequential XPC chunk writes, final SHA-256 verification, exact directory inventory checks and Runner XPC client APIs. macOS uses CryptoKit SHA-256; the pure-Swift fallback passed the Linux harness. StageStore and XPC source now support prepare, chunk transfer, verification and discard. Seventeen Linux XCTest harness cases passed across StageStore and protocol descriptor suites; the repository RunnerTests source contains 55 uniquely named tests. CPython/pip command dispatch, validated Runtime output transfer, Backend adapter, App Group provisioning and macOS signing/XPC tests remain pending. execution_enabled=false and Registry activation remain blocked.

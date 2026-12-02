@@ -1,2 +1,7 @@
 #include "../../Flutter/Flutter-Release.xcconfig"
 #include "Warnings.xcconfig"
+
+// Shared defaults; optional per-developer values override these last.
+MYAGENT_MACOS_SIGNING_IDENTITY = Apple Development
+MYAGENT_DEVELOPMENT_TEAM =
+#include? "LocalSigning.xcconfig"

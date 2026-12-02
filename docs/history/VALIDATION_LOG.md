@@ -1,3 +1,13 @@
+## 2026-12-02 — macOS signing inheritance and terminal reconciliation regression (SOURCE; LOCAL VALIDATION PENDING)
+
+**Changes:** Project-level Xcode signing resolves one developer-configured Team ID and Apple Development identity for Runner, OfflineRuntimeService, OfflineRuntimeWorker and OfflineRuntimeClient. The local Team override is ignored by Git. Request terminal reconciliation skips well-formed ordinary Requests and nonterminal Computer Use Requests instead of logging expected states as identity mismatches.
+
+**Regression source:** `backend/tests/test_request_state_recovery.py::test_terminal_reconciliation_skips_ordinary_and_nonterminal_requests`.
+
+**Not run:** macOS Xcode/Flutter build, code-signing/provisioning verification, live App Group container access, XPC connection, embedded Worker signature probe, backend unittest, Ruff or compileall. The developer confirmed that the App Groups capability is visible and enabled in Xcode; this is not a signed-build validation result.
+
+**Status:** Source committed; local validation required. Offline Runtime execution remains disabled.
+
 ## 2026-12-02 — Batch 3 chunked wheel transfer and digest verification (LINUX HARNESS PASS; MACOS XPC NOT RUN)
 
 **Scope:** Seven-field Worker request with bounded wheel descriptors, streaming SHA-256, sequential chunk writes, exact stage inventory verification, no-follow file creation and XPC Runner client validation.
@@ -2581,6 +2591,4 @@ Result: Source/regression committed; validation NOT RUN, no PASS claimed. CU-F r
 **Validation:** NOT RUN. These are source and regression-source commits only; no test or static-validation PASS is claimed.
 
 **Final source follow-ups:** test target policy/result freshness: handler commit a4a953405bbb6f43bc4e2e06039533e6fd4b6239; regression commit 95c4d6fd0040448e23bb96b841b25b05d2f991b3. Desktop approval UI gap recorded in c3bcf5c33db93bdca69e46aa133adbd745dc2a67.
-
-**Final interpreter/freshness regression:** Backend source commit 9dc32c58f709b99a0797543e35219ac9d7c64c7b preserves the active virtualenv interpreter path; regression source commit d1275430bc3d6a198ed4dea7b4568da32993c388 verifies that exact path. These remain unexecuted source tests.
 

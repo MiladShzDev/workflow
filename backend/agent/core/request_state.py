@@ -1922,6 +1922,23 @@ class RequestStateManager:
                         live_request_id = state.get("request_id")
                         live_status = state.get("status")
                         computer_use_enabled = state.get("computer_use_enabled")
+                        if (
+                            type(live_request_id) is str
+                            and live_request_id == request_id
+                            and computer_use_enabled is not True
+                        ):
+                            # Ordinary Requests do not participate in Computer Use
+                            # terminal Session reconciliation.
+                            continue
+                        if (
+                            type(live_request_id) is str
+                            and live_request_id == request_id
+                            and type(live_status) is str
+                            and live_status not in self.TERMINAL_STATUSES
+                        ):
+                            # A Request that is no longer terminal is not a cleanup
+                            # candidate; this can also be a normal concurrent transition.
+                            continue
                         identity_or_state_mismatch = (
                             type(live_request_id) is not str
                             or live_request_id != request_id
