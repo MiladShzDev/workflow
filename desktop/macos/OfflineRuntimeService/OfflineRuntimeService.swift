@@ -22,7 +22,9 @@ private enum OfflineRuntimeStagingContainer {
     let result = container.path.withCString { path in
       Darwin.lstat(path, &metadata)
     }
-    guard result == 0, (metadata.st_mode & S_IFMT) == S_IFDIR else {
+    guard result == 0,
+          (metadata.st_mode & S_IFMT) == S_IFDIR,
+          OfflineRuntimeStageStore.isSafeContainer(container) else {
       return nil
     }
     return container
