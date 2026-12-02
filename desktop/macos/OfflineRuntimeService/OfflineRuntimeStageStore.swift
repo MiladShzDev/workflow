@@ -12,12 +12,16 @@ struct OfflineRuntimeStageStore {
     case stageAlreadyExists
     case stageUnavailable
     case ownerMarkerInvalid
+    case stageLimitReached
     case ioFailure
   }
 
   static let stagingDirectoryName = "offline-runtime-staging"
   static let ownerMarkerName = ".myagent-offline-runtime-owner.json"
   static let maximumOwnerMarkerBytes = OfflineRuntimeWorkerProtocol.maximumRequestBytes
+  static let maximumActiveStages = 8
+  static let maximumRemovalEntries = 100_000
+  static let maximumRemovalDepth = 32
 
   let containerURL: URL
 
@@ -34,6 +38,7 @@ struct OfflineRuntimeStageStore {
       name: Self.stagingDirectoryName
     )
     defer { _ = close(stagingFD) }
+    try ensureStageCapacity(stagingFD)
 
     let created = request.stageID.withCString { name in
       mkdirat(stagingFD, name, mode_t(0o700))
@@ -70,7 +75,8 @@ struct OfflineRuntimeStageStore {
       try writeAll(requestData, to: markerFD)
       guard fsync(markerFD) == 0,
             fsync(stageFD) == 0,
-            fsync(stagingFD) == 0 else {
+            fsync(stagingFD) == 0,
+            fsync(containerFD) == 0 else {
         throw StoreError.ioFailure
       }
     } catch {
@@ -112,7 +118,49 @@ struct OfflineRuntimeStageStore {
       return false
     }
     defer { _ = close(stageFD) }
+    return markerMatches(stageFD: stageFD, requestData: requestData)
+  }
 
+  func discard(requestData: Data) throws -> Data {
+    guard let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
+          request.command == .installWheels else {
+      throw StoreError.invalidRequest
+    }
+    let containerFD = try openContainer()
+    defer { _ = close(containerFD) }
+    let stagingFD = try openDirectory(
+      parentFD: containerFD,
+      name: Self.stagingDirectoryName
+    )
+    defer { _ = close(stagingFD) }
+    let stageFD = try openDirectory(parentFD: stagingFD, name: request.stageID)
+    defer { _ = close(stageFD) }
+    guard markerMatches(stageFD: stageFD, requestData: requestData) else {
+      throw StoreError.ownerMarkerInvalid
+    }
+
+    var removedEntries = 0
+    try removeDirectoryContents(fd: stageFD, depth: 0, removedEntries: &removedEntries)
+    let removed = request.stageID.withCString {
+      unlinkat(stagingFD, $0, AT_REMOVEDIR)
+    }
+    guard removed == 0, fsync(stagingFD) == 0 else {
+      throw StoreError.ioFailure
+    }
+    let response: [String: Any] = [
+      "schema_version": OfflineRuntimeWorkerProtocol.protocolVersion,
+      "stage_id": request.stageID,
+      "status": "discarded",
+    ]
+    guard let data = try? JSONSerialization.data(withJSONObject: response, options: [.sortedKeys]),
+          !data.isEmpty,
+          data.count <= 512 else {
+      throw StoreError.ioFailure
+    }
+    return data
+  }
+
+  private func markerMatches(stageFD: Int32, requestData: Data) -> Bool {
     let markerFD = Self.ownerMarkerName.withCString { name in
       openat(stageFD, name, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
     }
@@ -126,17 +174,111 @@ struct OfflineRuntimeStageStore {
           (markerMetadata.st_mode & 0o077) == 0,
           markerMetadata.st_nlink == 1,
           markerMetadata.st_size >= 1,
-          markerMetadata.st_size <= Self.maximumOwnerMarkerBytes else {
-      return false
-    }
-
-    guard let markerData = try? readBounded(
-      markerFD,
-      maximumBytes: Self.maximumOwnerMarkerBytes
-    ) else {
+          markerMetadata.st_size <= Self.maximumOwnerMarkerBytes,
+          let markerData = try? readBounded(
+            markerFD,
+            maximumBytes: Self.maximumOwnerMarkerBytes
+          ) else {
       return false
     }
     return markerData == requestData
+  }
+
+  private func ensureStageCapacity(_ stagingFD: Int32) throws {
+    let scanFD = dup(stagingFD)
+    guard scanFD >= 0, let directory = fdopendir(scanFD) else {
+      if scanFD >= 0 { _ = close(scanFD) }
+      throw StoreError.ioFailure
+    }
+    defer { _ = closedir(directory) }
+    var count = 0
+    while true {
+      errno = 0
+      guard let entry = readdir(directory) else {
+        if errno != 0 { throw StoreError.ioFailure }
+        break
+      }
+      let name = Self.directoryEntryName(entry)
+      if name == "." || name == ".." { continue }
+      count += 1
+      guard count < Self.maximumActiveStages else {
+        throw StoreError.stageLimitReached
+      }
+      var metadata = stat()
+      let result = name.withCString {
+        fstatat(stagingFD, $0, &metadata, AT_SYMLINK_NOFOLLOW)
+      }
+      guard result == 0,
+            (metadata.st_mode & S_IFMT) == S_IFDIR,
+            metadata.st_uid == geteuid(),
+            (metadata.st_mode & 0o077) == 0 else {
+        throw StoreError.stageUnavailable
+      }
+    }
+  }
+
+  private func removeDirectoryContents(
+    fd: Int32,
+    depth: Int,
+    removedEntries: inout Int
+  ) throws {
+    guard depth <= Self.maximumRemovalDepth else { throw StoreError.stageLimitReached }
+    let scanFD = dup(fd)
+    guard scanFD >= 0, let directory = fdopendir(scanFD) else {
+      if scanFD >= 0 { _ = close(scanFD) }
+      throw StoreError.ioFailure
+    }
+    defer { _ = closedir(directory) }
+
+    while true {
+      errno = 0
+      guard let entry = readdir(directory) else {
+        if errno != 0 { throw StoreError.ioFailure }
+        break
+      }
+      let name = Self.directoryEntryName(entry)
+      if name == "." || name == ".." { continue }
+      removedEntries += 1
+      guard removedEntries <= Self.maximumRemovalEntries else {
+        throw StoreError.stageLimitReached
+      }
+      var metadata = stat()
+      let statResult = name.withCString {
+        fstatat(fd, $0, &metadata, AT_SYMLINK_NOFOLLOW)
+      }
+      guard statResult == 0 else { throw StoreError.ioFailure }
+
+      if (metadata.st_mode & S_IFMT) == S_IFDIR {
+        let childFD = name.withCString {
+          openat(fd, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+        }
+        guard childFD >= 0 else { throw StoreError.stageUnavailable }
+        do {
+          try removeDirectoryContents(
+            fd: childFD,
+            depth: depth + 1,
+            removedEntries: &removedEntries
+          )
+        } catch {
+          _ = close(childFD)
+          throw error
+        }
+        _ = close(childFD)
+        let result = name.withCString { unlinkat(fd, $0, AT_REMOVEDIR) }
+        guard result == 0 else { throw StoreError.ioFailure }
+      } else {
+        let result = name.withCString { unlinkat(fd, $0, 0) }
+        guard result == 0 else { throw StoreError.ioFailure }
+      }
+    }
+  }
+
+  private static func directoryEntryName(_ entry: UnsafeMutablePointer<dirent>) -> String {
+    withUnsafePointer(to: &entry.pointee.d_name) { pointer in
+      pointer.withMemoryRebound(to: CChar.self, capacity: Int(NAME_MAX)) {
+        String(cString: $0)
+      }
+    }
   }
 
   private func openContainer() throws -> Int32 {
