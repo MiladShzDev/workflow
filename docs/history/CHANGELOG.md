@@ -1,3 +1,14 @@
+## 2026-12-02 — ADR-080 CU-E isolated interrupted Session recovery
+
+- Isolated ordinary load/validation/recovery failures to individual Session candidates during startup recovery.
+- Added an aggregate `rejected` count and metadata-only diagnostics; independent Sessions continue.
+- Preserved unknown Operation no-replay and Session event-ledger/CAS semantics.
+- Added regression source for one unreadable candidate alongside an independently recoverable Session.
+- Validation NOT RUN by explicit user instruction; CU-E remains PARTIAL.
+- Source: `2596c6d`; regression: `bc93a02`; import-order follow-up: `fc50051`.
+
+---
+
 ## 2026-12-02 — CPC-001 ChatGPT outbound prompt mismatch code-unit diagnostics (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
 - Extended the existing fail-closed outbound prompt mismatch diagnostics with at most 12 UTF-16 code units from the expected and captured strings, beginning at the first differing index.
