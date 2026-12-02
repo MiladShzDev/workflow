@@ -375,6 +375,21 @@ class WorkspaceOperationStore:
             raise WorkspaceOperationError("workspace_operation_record_not_regular")
         try:
             record = json.loads(path.read_text(encoding="utf-8"))
+            if type(record) is dict:
+                legacy_fields = {
+                    "schema_version", "operation_id", "approval_id", "request_id", "session_id",
+                    "conversation_id", "provider_id", "model_id", "workspace_id", "operation_digest",
+                    "envelope", "status", "idempotency_key", "created_at", "expires_at", "decision_at",
+                }
+                if set(record) == legacy_fields:
+                    # Existing proposal/approval records predate execution metadata.
+                    # Preserve their digest and approval state while defaulting the
+                    # newly introduced, non-envelope execution fields.
+                    record.update({
+                        "execution_claimed_at": None,
+                        "execution_finished_at": None,
+                        "execution_result_code": None,
+                    })
             self._validate_record(record, path.stem)
             return record
         except (OSError, UnicodeError, json.JSONDecodeError, TypeError, KeyError) as exc:
