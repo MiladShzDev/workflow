@@ -995,3 +995,10 @@ Implemented the first bounded CU-F source slice: `inspect_workspace` and `read_w
 Implementation: `backend/agent/computer_use/workspace_tool_handlers.py`, `backend/agent/computer_use/provider_tool_definitions.py`, `backend/agent/task_runner.py`, `backend/core/agent_container.py`.
 Regression source: `backend/tests/test_computer_use_workspace_tool_handlers.py`; provider-tool Registry expectation updated.
 Validation NOT RUN by explicit user instruction. No PASS or correctness claim is made.
+
+
+## 2026-12-02 — CU-F independent Workspace proposal/approval source slice (VALIDATION NOT RUN)
+
+Added the side-effect-free `propose_workspace_changes` Tool, a separate durable Workspace Operation namespace, canonical ActionProtocol normalization, path derivation/containment checks, digest binding to exact Request/Session/Conversation/Provider/Model/Workspace/policy scope, and a distinct authenticated Desktop approval/rejection endpoint. Pending/approved Workspace proposals are cancelled with their owning terminal Request. This does not activate Workspace mutation or test execution; `execute_workspace_action` and `run_workspace_tests` remain unavailable until the trusted execution/ProcessManager boundary is implemented.
+
+Validation NOT RUN by explicit instruction; no PASS is claimed. CU-F remains IMPLEMENTATION IN PROGRESS.
