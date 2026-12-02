@@ -1,3 +1,7 @@
+## 2026-12-02 — CU-F six-module regression PASS; targeted Ruff recheck pending
+
+The developer-local six-module unittest suite passed **71/71**. The three-file targeted Ruff command then reported one I001 in `tests/test_computer_use_workspace_operation_store.py`; the extra blank line at the module boundary was removed in formatting-only commit `5f7cf057a25ea842a5a391f9abb325a2d04bfa5f`. Both unittest and Ruff must be rerun on this latest revision before recording final validation. Production Workspace Action execution remains gated.
+
 ## 2026-12-02 — CU-F expanded regression PASS; targeted Ruff cleanup committed (REVALIDATION PENDING)
 
 Developer-local six-module unittest run after the two contract corrections: **71 tests, OK**. This supersedes the earlier 69/71 failure evidence for the corrected tree. Runtime Extension state-store and Managed Runtime release-composition messages appeared as logs; unittest reported no failures or errors.
