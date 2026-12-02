@@ -1230,3 +1230,10 @@ The macOS packaging script now has source implementation for acquiring and stagi
 The production Registry and trusted consumer now support two bounded read-only CU-F Tools: `inspect_workspace` and `read_workspace_file`. Workspace identity is persisted into new Computer Use Session snapshots before the Request admission callback, preserving the callback's no-Workspace-I/O constraint. Handlers enforce Request/Session identity, deadline and cancellation fences, no-follow path containment, regular-file checks, strict UTF-8 and output bounds.
 
 This is a partial CU-F implementation only. `propose_workspace_changes`, `execute_workspace_action` and `run_workspace_tests` remain unregistered until the independent immutable Workspace Operation, explicit user approval, digest binding and existing ActionProtocol/ActionValidator/ActionExecutor/ProcessManager execution path are implemented. Validation NOT RUN; no PASS is claimed.
+
+
+## 2026-12-02 — ADR-080 CU-F Workspace proposal approval source slice
+
+The CU-F Registry now exposes `propose_workspace_changes` alongside the two bounded read-only Workspace Tools. A separate durable Workspace Operation store binds canonical ActionProtocol Actions, derived relative paths, Request/Session/Conversation/Provider/Model, Workspace identity and policy fingerprint into one immutable SHA-256 envelope. A distinct authenticated Desktop endpoint records exact-digest approval/rejection; terminal Request cancellation invalidates pending/approved proposals.
+
+No Workspace mutation or test/process execution is enabled yet. `execute_workspace_action` and `run_workspace_tests` remain unregistered pending trusted ActionExecutor/ProcessManager admission, at-most-once claim and recovery paths. Validation NOT RUN; no PASS claimed.
