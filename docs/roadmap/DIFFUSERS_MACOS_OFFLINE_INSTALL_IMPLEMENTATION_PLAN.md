@@ -7,7 +7,7 @@ Implemented the first native isolation slice:
 - Bound both peers with reciprocal Apple-rooted code-signing requirements and the exact Runner/service bundle identifiers plus build Team ID. Missing or malformed Team ID fails closed; ad-hoc builds cannot use the service.
 - The service currently exposes only `getCapabilities` and always reports `worker_ready=false`, `execution_enabled=false`. No package execution is exposed.
 
-**Remaining Batch 3 work:** App Group staging, separately signed sandbox-inheriting worker, bounded command request/response protocol, executable/effective-entitlement validation, stage ownership and exact wheel transfer, cancellation/timeout/process lifecycle, Backend adapter and local macOS integration tests. The managed installer is not connected to this handshake. Do not open the installation gate.
+**Remaining Batch 3 work:** actual stage creation/ownership and exact wheel transfer, separately signed sandbox-inheriting worker, bounded command request/response protocol, executable/effective-entitlement validation, cancellation/timeout/process lifecycle, Backend adapter and local macOS integration tests. The managed installer is not connected to this handshake. Do not open the installation gate.
 
 Detailed native contract: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
 
