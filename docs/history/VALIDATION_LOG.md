@@ -1809,3 +1809,15 @@ Error: [Errno 1] Operation not permitted: '/opt/homebrew/opt/python@3.14/bin/pyt
 **Validation:** NOT RUN by assistant. Required developer-local command from `backend/`: `python -m unittest tests.test_execution_engine_context tests.test_context_event_listener -v`. Then run the focused execution-engine/provider regression selection that covers single-provider, multi-provider and action execution paths. No test PASS is claimed. Check `git diff --check` and targeted Ruff for changed Python files.
 
 **Boundary:** Conversation transcripts remain stored by Conversation ID in `data/conversations`; Project context remains stored by Project ID in `data/projects`. Existing default-project records are preserved; no migration/deletion was performed. Provider identity does not select or own memory. Conversation deletion still deletes the Conversation transcript through the existing ConversationStore API.
+
+## 2026-12-02 — ADR-080 CU-E retain terminal cleanup after initial Request snapshot-copy failure (SOURCE + REGRESSION; NOT RUN)
+
+**Scope:** `RequestStateManager.snapshot_requests`, terminal cleanup retry eligibility, and `backend/tests/test_request_state_response_contract.py`.
+
+**Implementation:** When an individual Request deep-copy fails during initial snapshot enumeration, an exact built-in Computer Use Request with an exact built-in terminal status is now retained in `_terminal_cleanup_pending`. The candidate remains unchanged and omitted from that pass; independent snapshots continue. A regression source case covers a transient first-copy failure followed by a successful retry and callback.
+
+**Validation:** NOT RUN by explicit user instruction. No tests, lint, formatting, compile/static checks, `git diff --check`, runtime, Worker, Provider, or OS operations were executed. No PASS is claimed.
+
+**Commits:** source `25eb26babdac6914b2835c7f2027faa3cd911c48`; regression `e5164c8470d681207573a4f331b2c4d5a6edf7ec`.
+
+**Status:** CU-E remains PARTIAL.
