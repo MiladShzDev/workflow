@@ -12,7 +12,6 @@ from agent.actions.executor import ActionExecutor
 from agent.actions.models import ActionMutationContext, ActionRequest, ActionResult
 from agent.actions.registry import ActionRegistry
 from agent.actions.validator import ActionValidator
-from agent.filesystem import FileSystemManager
 from agent.computer_use.provider_tool_contract import ProviderToolCall
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.computer_use.workspace_operation_store import WorkspaceOperationStore
@@ -20,6 +19,7 @@ from agent.computer_use.workspace_tool_handlers import (
     WorkspaceToolError,
     WorkspaceToolHandlers,
 )
+from agent.filesystem import FileSystemManager
 from agent.core.request_state import RequestStateManager
 from agent.process_manager import ProcessManager, ProcessResult
 from agent.workspace import WorkspaceManager
