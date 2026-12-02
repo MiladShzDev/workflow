@@ -6235,3 +6235,5 @@ Import-order follow-up: final inspection of Ruff's suggested grouping showed the
 ## 2026-12-02 — CU-F Desktop Workspace Operation response binding
 
 Hardened the authenticated Desktop Workspace Operation service: list and decision responses are now checked against canonical immutable Operation/Approval/Conversation/digest bindings, nested envelope identity, Request ID and the known lifecycle status set. Added regression tests for cross-Conversation leakage, nested identity mismatch, unknown statuses, cancellation compatibility and decision-response identity mismatch. Local Flutter formatting/tests/analyzer remain pending; no validation PASS or production execution enablement is claimed.
+
+Follow-up: require the nested immutable envelope Request ID to match the top-level Request ID and add a negative regression for mismatch.
