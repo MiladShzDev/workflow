@@ -1,5 +1,9 @@
 ## 2026-12-03
 
+- Worker readiness now verifies actual startup of the pinned managed CPython executable using a fixed `--version` probe, strict bounded output and timeout/termination handling. This does not enable package execution or Runtime publication; macOS validation remains pending.
+
+## 2026-12-03
+
 - Hardened managed CPython Worker readiness by checking ARM64 Mach-O headers for the pinned interpreter and shared library without executing either binary. Added regression coverage for wrong-architecture files. Execution and Registry gates remain closed pending macOS validation and the remaining transaction/output-transfer work.
 
 ## 2026-12-03 — ADR-080 CU-F mutation guard focused validation PASS
