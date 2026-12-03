@@ -139,5 +139,38 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
             )
 
 
+    def test_cancellation_terminates_helper_and_cleans_both_stages(self) -> None:
+        self._write_helper(
+            'if [ "$1" = "--transfer-wheelhouse" ]; then sleep 10; exit 0; fi\\n'
+            'if [ "$1" = "--discard-stage" ]; then '
+            'printf \'{"schema_version":1,"stage_id":"%s","status":"discarded"}\\\\n\' "$2"; '
+            'exit 0; fi\\n'
+            'exit 64\\n'
+        )
+        cancellation_checks = 0
+
+        def cancelled() -> bool:
+            nonlocal cancellation_checks
+            cancellation_checks += 1
+            return cancellation_checks >= 2
+
+        with self.assertRaisesRegex(
+            OfflineRuntimeXPCStageError,
+            "offline_runtime_xpc_helper_cancelled",
+        ):
+            self._client().transfer_wheelhouse(
+                [self.wheel],
+                bundle_fingerprint="c" * 64,
+                request_id="a" * 32,
+                stage_id="b" * 32,
+                cancelled=cancelled,
+            )
+
+        self.assertGreaterEqual(cancellation_checks, 2)
+        self.assertFalse(
+            (self.app_group / "offline-runtime-transfer" / ("b" * 32)).exists()
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
