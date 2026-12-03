@@ -99,6 +99,14 @@ Authenticated live checks on macOS are still required for all five Provider rout
 
 Focused Flutter regression validation is PASS (63 tests). Analyzer findings are recorded above; no clean analyzer PASS is claimed. No authenticated route DOM/live macOS result is claimed. T4 source implementation and focused Flutter validation are complete; live acceptance and overall COC-001 acceptance remain OPEN.
 
+## 2026-12-03 — ChatGPT post-send conversation-route binding (SOURCE UPDATE; LOCAL VALIDATION PENDING)
+
+The live ChatGPT retest reached the terminal fresh-thread generation gate and failed with `provider_fresh_thread_generation_mismatch`. Source review found that freshness is established on `https://chatgpt.com/`, but response-time verification incorrectly required the browser URL to remain on `/` after submission. ChatGPT may transition the newly-created conversation to `/c/{conversation-id}` after the first outbound message.
+
+The bridge now permits only the ChatGPT-specific `/c/{bounded-id}` route shape after exact outbound prompt verification, and binds the one-way root-to-conversation transition to the active Request ID and fresh-thread generation. Once a conversation path is bound, any different conversation path or return to an unexpected route remains rejected. Other Providers retain their exact canonical route requirement. No generation check, Request ID check, exact prompt proof, or fail-closed boundary is removed.
+
+Regression source covers the allowed ChatGPT route shape and rejects malformed paths and cross-Provider use. Developer-local Flutter validation and authenticated ChatGPT retest are pending; no PASS is claimed.
+
 ## Live ChatGPT rejection diagnostics — implementation committed; local retest pending
 
 The first authenticated ChatGPT live attempt was rejected at the fresh-thread proof boundary with the existing fail-closed reason `provider_fresh_thread_contaminated`. No evidence showed that the request reached outbound prompt submission; the attempt did not establish whether the page contained prior turns or a selector false positive.

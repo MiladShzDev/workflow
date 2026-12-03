@@ -99,6 +99,16 @@ void main() {
     }
   });
 
+  test('active thread paths allow ChatGPT new-conversation route transition only', () {
+    expect(ProviderFreshThreadAdapter.isAllowedActiveThreadPath('chatgpt', '/'), isTrue);
+    expect(ProviderFreshThreadAdapter.isAllowedActiveThreadPath('chatgpt', '/c/123e4567-e89b-12d3-a456-426614174000'), isTrue);
+    for (final path in ['/c/', '/c/old/thread', '/c/../settings', '/?q=x']) {
+      expect(ProviderFreshThreadAdapter.isAllowedActiveThreadPath('chatgpt', path), isFalse);
+    }
+    expect(ProviderFreshThreadAdapter.isAllowedActiveThreadPath('claude', '/'), isFalse);
+    expect(ProviderFreshThreadAdapter.isAllowedActiveThreadPath('claude', '/new'), isTrue);
+  });
+
   test('fresh-thread rejection diagnostics are sanitized and retain failure reason', () {
     const prompt = 'PRIVATE-PROMPT-DO-NOT-LOG';
     const composerText = 'PRIVATE-COMPOSER-DO-NOT-LOG';

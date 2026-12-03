@@ -1,3 +1,10 @@
+## 2026-12-03 — Fix ChatGPT post-send fresh-thread route binding
+
+- Permit ChatGPT's bounded `/c/{conversation-id}` route only after exact outbound prompt verification.
+- Bind the root-to-conversation transition to the active Request ID and fresh-thread generation; reject subsequent route changes.
+- Keep all other Providers on their exact canonical route and preserve fail-closed correlation checks.
+- Add route-shape regression tests. Local Flutter validation and live ChatGPT retest pending.
+
 ## 2026-12-03 — T4 outbound verification fallback for Provider user-turn evidence
 
 The outbound gate retains exact request-body matching as its primary proof. For Provider transports whose Fetch/XHR body is not readable to the page observer, it can also accept a bounded DOM-backed proof: at least one same-origin POST must be observed and a visible Provider user-turn node on the still-current fresh-thread route must match the exact request prompt. The proof remains bound to Request ID and fresh-thread generation; arbitrary POSTs, approximate text matches, stale turns, hidden nodes and unknown verification sources are rejected. Prompt text is compared in-page only and is never logged or returned. This addresses the observed case where ChatGPT displayed the submitted prompt and response while MyAgent timed out waiting for readable request-body evidence.

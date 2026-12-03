@@ -1,3 +1,9 @@
+## 2026-12-03 — COC-001 T4 ChatGPT conversation-route binding update (VALIDATION PENDING)
+
+The live ChatGPT retest reached the terminal fresh-thread generation gate but failed with `provider_fresh_thread_generation_mismatch`. Source review found a route-lifecycle mismatch: freshness is established on `/`, while ChatGPT can move to `/c/{conversation-id}` after the first message. The response-time proof now permits only that bounded ChatGPT route shape after exact outbound prompt verification and binds the one-way route transition to the active Request ID/generation. Subsequent route changes remain rejected; other Providers retain exact canonical-path enforcement. Regression source was added. Developer-local Flutter validation and authenticated ChatGPT retest are pending; T4 live acceptance remains OPEN.
+
+---
+
 ## 2026-12-03 — COC-001 T4 outbound verification source update (VALIDATION PENDING)
 
 T4 outbound prompt verification now accepts either the existing exact same-origin request-body proof or a narrowly bounded exact visible user-turn proof combined with an observed same-origin POST. Both paths remain bound to the active Request ID and fresh-thread generation. Prompt comparison occurs inside the WebView only; no prompt text or raw payload is logged. Regression source covers the accepted proof-source allowlist. Developer-local Flutter validation and authenticated ChatGPT retest are pending; T4 live acceptance remains OPEN. See `docs/history/COC-001_T4_WEBVIEW_PROVIDER_ISOLATION.md` and `docs/history/VALIDATION_LOG.md`.

@@ -1,3 +1,20 @@
+## 2026-12-03 — COC-001 T4 ChatGPT post-send route binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Trigger:** Developer live run returned `provider_fresh_thread_generation_mismatch` after the outbound verification path.
+
+**Source finding:** ChatGPT fresh-thread establishment is on `/`, but the Provider can create the new conversation route `/c/{conversation-id}` after the first message. The terminal proof previously required the URL to remain exactly `/`, causing a false generation mismatch after a legitimate route transition.
+
+**Change:** Allow only the bounded ChatGPT `/c/{id}` path after exact outbound prompt verification, bind the one-way root-to-conversation route transition to the current Request ID/generation, and reject any subsequent route/ID change. Other Providers retain exact canonical-path enforcement. Added route allowlist regression tests.
+
+**Validation command (developer-local, pending):**
+```bash
+flutter test test/services/provider_fresh_thread_adapter_test.dart test/services/webview_bridge_service_test.dart test/webviews/ai_webview_manager_test.dart
+```
+
+**Result:** NOT RUN in this environment. No Flutter PASS or live acceptance PASS is claimed. Re-run the focused local suite, then one authenticated ChatGPT request; keep the second-request isolation test blocked until the first request succeeds.
+
+---
+
 ## 2026-12-03 — T4 outbound verification fallback source update (LOCAL VALIDATION PENDING)
 
 **Baseline:** `main` HEAD `85b28b1de939ff51f583d89e7e0f0cfdefec98cc`.
