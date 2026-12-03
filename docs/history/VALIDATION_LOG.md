@@ -8,7 +8,7 @@
 - `desktop/macos/OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift`: caps aggregate wheelhouse size at 2 GiB.
 - `desktop/macos/RunnerTests/RunnerTests.swift`: adds regressions for exact copied bytes/modes/owner marker/cleanup, symlinked workspace-root rejection and aggregate-size overflow.
 
-**Commits:** workspace implementation `13b8b505`; Service lifecycle integration `9ba62083`; aggregate request bound `2e4240a5`; tests `4a924455`; subsequent root identity, marker-retention and destination-digest descriptor corrections `6667f635`, `b772f372`, `e681e0c8`.
+**Commits:** workspace implementation `13b8b505`; Service lifecycle integration `9ba62083`; aggregate request bound `2e4240a5`; tests `4a924455`; subsequent root identity, marker-retention, destination-digest and workspace-capacity/source-metadata corrections `6667f635`, `b772f372`, `e681e0c8`, `e7ac7bba`; owner-marker mismatch regression `30430df4`.
 
 **Validation command required on the developer's macOS host after pulling main:**
 ```bash
