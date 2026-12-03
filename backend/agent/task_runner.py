@@ -5,6 +5,7 @@ import uuid
 from datetime import datetime, timedelta
 from typing import Any
 
+from agent.computer_use.application_intent import requested_task_postcondition
 from agent.computer_use.operation_feedback import (
     validate_approval_rejection_feedback,
     validate_operation_feedback,
@@ -1209,8 +1210,13 @@ class TaskRunner:
         task_postcondition_manifest = None
         if computer_use_enabled:
             try:
+                effective_postconditions = computer_use_postconditions
+                if effective_postconditions is None:
+                    inferred_postcondition = requested_task_postcondition(task)
+                    if inferred_postcondition is not None:
+                        effective_postconditions = [inferred_postcondition]
                 task_postcondition_manifest = build_task_postcondition_manifest(
-                    task, computer_use_postconditions,
+                    task, effective_postconditions,
                 )
             except (TypeError, ValueError) as exc:
                 return {
