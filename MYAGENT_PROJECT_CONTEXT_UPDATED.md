@@ -1,3 +1,7 @@
+## 2026-12-03 — CU-F Workspace Operation recovery isolation: focused local validation PASS
+
+Developer-reported local evidence on the latest recovery-isolation source: targeted Ruff check for `agent/computer_use/workspace_operation_store.py` and `tests/test_computer_use_workspace_operation_store.py` returned `All checks passed!`; `python -m unittest tests.test_computer_use_workspace_operation_store` completed 29 tests with `OK`. This validates only the named lint and focused unittest scope. Full backend validation, Desktop/E2E validation and production Workspace mutation/test execution are not implied; CU-F remains in progress and production execution gates remain closed.
+
 ## 2026-12-03 — Apply XPC peer signing policy per accepted connection (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The macOS crash report identified the service's faulting frame as `-[NSXPCListener setConnectionCodeSigningRequirement:]` at `OfflineRuntimeService.swift`. The process faulted inside `xpc_connection_set_peer_code_signing_requirement` before accepting a request. Runner, Service and Worker signatures and expected Team IDs were all confirmed equal to `J2NACNR7GZ`.
