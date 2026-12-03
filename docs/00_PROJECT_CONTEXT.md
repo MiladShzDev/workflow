@@ -10,7 +10,7 @@ The production AgentContainer Tool Registry defaults to application-only and exp
 
 
 
-Focused Task completion now also requires a durable successful `observe_application` Tool event for every `application_focused` postcondition, with exact manifest target and non-empty AX evidence refs. The Backend independently re-captures and verifies the focused state. A Provider cannot complete a focus/observation Task merely by claiming success or by leaving the app focused without an AX Tool call. This gate is implemented but not yet validated.
+Observation Task manifests now explicitly declare `required_tool=observe_application`. Only those Tasks require a durable successful AX Tool event bound to the exact manifest target and non-empty evidence refs; Backend then independently re-captures and verifies focus. Focus-only Tasks do not authorize reading application content. This gate is implemented but not yet validated.
 Focused regressions were added for application intent, target authorization, observation Tool schema/continuation, TaskRunner admission, CU-F exclusion and approval-waiting polling. **None of these new changes has been locally validated yet.** Earlier 1,164 pytest passes and compileall success predate this revision. Do not mark CU-H/ADR-080 PASS.
 
 Next step: pull this exact `main` revision and run only the focused Backend regression modules plus `flutter test test/services/task_service_test.dart` and targeted Dart analysis. After those pass, execute the controlled macOS TextEdit AX observation and Launch/Focus approval scenarios. No broad suite, global Ruff auto-fix, screenshot, click, typing or Workspace mutation is needed for this next step.
