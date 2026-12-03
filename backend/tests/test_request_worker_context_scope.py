@@ -100,7 +100,7 @@ class RequestWorkerContextScopeTests(unittest.IsolatedAsyncioTestCase):
             engine.execute.await_args.kwargs["persist_project_context"],
             False,
         )
-        self.assertEqual(engine.execute.await_args.args[0], "")
+        self.assertEqual(engine.execute.await_args.args[0], None)
 
     async def test_ephemeral_request_never_receives_project_context(self):
         engine = type("Engine", (), {})()
@@ -129,7 +129,7 @@ class RequestWorkerContextScopeTests(unittest.IsolatedAsyncioTestCase):
             engine.execute.await_args.kwargs["persist_project_context"],
             False,
         )
-        self.assertEqual(engine.execute.await_args.args[0], "")
+        self.assertEqual(engine.execute.await_args.args[0], None)
 
     async def test_explicit_project_request_uses_exact_project_context(self):
         engine = type("Engine", (), {})()
