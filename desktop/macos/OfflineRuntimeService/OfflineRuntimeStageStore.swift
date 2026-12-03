@@ -348,6 +348,11 @@ struct OfflineRuntimeStageStore {
               name: request.stageID,
               directoryFD: stageFD
             ),
+            matchesDirectoryAt(
+              parentFD: temporaryFD,
+              name: Self.workerWorkspaceDirectoryName,
+              directoryFD: workspaceRootFD
+            ),
             fsync(wheelsFD) == 0,
             fsync(workspaceFD) == 0,
             fsync(workspaceRootFD) == 0,
@@ -413,7 +418,12 @@ struct OfflineRuntimeStageStore {
       throw StoreError.stageUnavailable
     }
     defer { _ = close(rootFD) }
-    guard validateDirectoryFD(rootFD, requirePrivate: true) else {
+    guard validateDirectoryFD(rootFD, requirePrivate: true),
+          matchesDirectoryAt(
+            parentFD: temporaryFD,
+            name: Self.workerWorkspaceDirectoryName,
+            directoryFD: rootFD
+          ) else {
       throw StoreError.stageUnavailable
     }
 
