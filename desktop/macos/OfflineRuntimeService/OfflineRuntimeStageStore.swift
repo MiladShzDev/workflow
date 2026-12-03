@@ -310,6 +310,7 @@ struct OfflineRuntimeStageStore {
     )
     defer { _ = close(workspaceFD) }
 
+    var ownerMarkerReady = false
     do {
       let markerFD = Self.workerWorkspaceOwnerMarkerName.withCString { name in
         openat(
@@ -326,6 +327,7 @@ struct OfflineRuntimeStageStore {
       }
       try writeAll(requestData, to: markerFD)
       guard fsync(markerFD) == 0 else { throw StoreError.ioFailure }
+      ownerMarkerReady = true
 
       let wheelsFD = try createPrivateDirectory(parentFD: workspaceFD, name: "wheels")
       defer { _ = close(wheelsFD) }
@@ -365,15 +367,33 @@ struct OfflineRuntimeStageStore {
         parentFD: workspaceRootFD,
         name: request.stageID,
         directoryFD: workspaceFD
-      ), (try? removeDirectoryContents(
-        fd: workspaceFD,
-        depth: 0,
-        removedEntries: &removedEntries
-      )) != nil {
-        _ = request.stageID.withCString {
-          unlinkat(workspaceRootFD, $0, AT_REMOVEDIR)
+      ) {
+        do {
+          try removeDirectoryContents(
+            fd: workspaceFD,
+            depth: 0,
+            removedEntries: &removedEntries,
+            skipName: ownerMarkerReady ? Self.workerWorkspaceOwnerMarkerName : nil
+          )
+          if ownerMarkerReady {
+            guard workerWorkspaceMarkerMatches(
+              workspaceFD: workspaceFD,
+              requestData: requestData
+            ) else {
+              throw StoreError.ownerMarkerInvalid
+            }
+            let markerRemoved = Self.workerWorkspaceOwnerMarkerName.withCString {
+              unlinkat(workspaceFD, $0, 0)
+            }
+            guard markerRemoved == 0 else { throw StoreError.ioFailure }
+          }
+          _ = request.stageID.withCString {
+            unlinkat(workspaceRootFD, $0, AT_REMOVEDIR)
+          }
+          _ = fsync(workspaceRootFD)
+        } catch {
+          // Keep the request owner marker whenever bounded cleanup is incomplete.
         }
-        _ = fsync(workspaceRootFD)
       }
       throw error
     }
