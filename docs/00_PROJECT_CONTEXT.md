@@ -1,3 +1,9 @@
+## 2026-12-03 — COC-001 T2 focused validation completed
+
+COC-001 T2 Owner Scope Admission source implementation and its scoped local validation are complete. Developer-reported macOS evidence: six focused Backend unittest modules passed (89/89); targeted Ruff passed; `python -m compileall -q agent api tests` completed without errors. This closes T2's scoped validation gate only; it is not full Backend, Flutter/Desktop, live WebView or overall COC-001 acceptance. T3 — Context Projection Enforcement — is next. Detailed evidence: docs/history/COC-001_T2_OWNER_SCOPE_ADMISSION.md and docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-03 — ADR-080 CU-G focused validation PASS after Ollama pre-authorization regression correction
 
 Developer-reported local macOS validation from the Backend virtual environment: the four-module CU-G pytest selection completed with **31 passed, 1 warning, 22 subtests passed** in 0.26s; targeted Ruff over all eight CU-G source/test files reported **All checks passed!**; targeted compileall over the same eight files completed without errors. The sole warning is AnyIO's non-failing `PytestRemovedIn10Warning` for the deprecated `_pytest.python.CallSpec2` alias.
