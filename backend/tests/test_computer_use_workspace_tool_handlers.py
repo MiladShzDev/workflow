@@ -75,6 +75,25 @@ class WorkspaceTestToolContractTests(unittest.TestCase):
         self.assertNotIn("run_workspace_tests", read_only.handlers)
         self.assertIn("run_workspace_tests", with_process_manager.handlers)
 
+    def test_frozen_backend_does_not_register_pyinstaller_as_python(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            workspace = WorkspaceManager()
+            workspace.set_workspace(root)
+            common = {
+                "workspace_manager": workspace,
+                "request_state_manager": RequestStateManager(),
+                "session_store": ComputerUseSessionStore(root / "sessions"),
+                "workspace_operation_store": WorkspaceOperationStore(root / "operations"),
+            }
+            with patch.object(sys, "frozen", True, create=True):
+                handlers = WorkspaceToolHandlers(
+                    **common, process_manager=ProcessManager(),
+                )
+        self.assertNotIn("run_workspace_tests", handlers.handlers)
+        with self.assertRaises(WorkspaceToolError):
+            handlers.run_workspace_tests(None, {})
+
     def test_workspace_action_execution_is_closed_without_explicit_runtime_gate(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
