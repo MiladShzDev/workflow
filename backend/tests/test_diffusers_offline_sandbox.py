@@ -111,15 +111,27 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
                     / "bin"
                     / base_path.name
                 )
-                if formula_executable.resolve(strict=True) == base_path.resolve():
-                    self.assertIn(f'(literal "{formula_executable}")', profile)
-                    self.assertIn(f'(literal "{formula_executable}")', metadata_rules)
+                if (
+                    formula_executable.resolve(strict=True)
+                    == base_path.resolve()
+                ):
+                    self.assertIn(
+                        f'(literal "{formula_executable}")',
+                        profile,
+                    )
+                    self.assertIn(
+                        f'(literal "{formula_executable}")',
+                        metadata_rules,
+                    )
                     self.assertIn(
                         f'(literal "{formula_executable}")',
                         profile.split("(allow file-map-executable", 1)[0],
                     )
                     for parent in formula_executable.parents:
-                        self.assertIn(f'(literal "{parent}")', profile)
+                        self.assertIn(
+                            f'(literal "{parent}")',
+                            profile,
+                        )
                     for symlink_component in _symlink_components(formula_executable):
                         self.assertIn(
                             f'(literal "{symlink_component}")',
