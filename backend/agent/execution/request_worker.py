@@ -374,13 +374,20 @@ class RequestWorker:
                             raise RuntimeError(
                                 "Computer Use Provider Tool turn preparation is not configured"
                             )
+                        continuation_state = request_manager.get(request_id)
+                        if (
+                            not isinstance(continuation_state, dict)
+                            or continuation_state.get("status") != "running"
+                            or continuation_state.get("computer_use_enabled") is not True
+                        ):
+                            raise RuntimeError(
+                                "Computer Use Request is no longer eligible for Provider continuation"
+                            )
                         computer_use_tool_turn = await asyncio.wait_for(
                             self._prepare_computer_use_tool_turn(
                                 request_id, provider_interaction
                             ),
-                            timeout=self._remaining_computer_use_seconds(
-                                request_manager.get(request_id)
-                            ),
+                            timeout=self._remaining_computer_use_seconds(continuation_state),
                         )
                         result = await asyncio.wait_for(
                             self.engine.continue_computer_use_provider_turn(
@@ -389,9 +396,7 @@ class RequestWorker:
                                 request_id,
                                 computer_use_tool_turn,
                             ),
-                            timeout=self._remaining_computer_use_seconds(
-                                request_manager.get(request_id)
-                            ),
+                            timeout=self._remaining_computer_use_seconds(continuation_state),
                         )
                         state = request_manager.get(request_id)
                         if state is None or state.get("status") == "cancelled":
