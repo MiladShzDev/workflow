@@ -362,49 +362,103 @@ class ProcessManagerTests(unittest.TestCase):
             )
         self.assertEqual(calls, [])
 
-    def test_request_mutation_guard_serializes_cancellation_with_side_effect(self):
+    def test_request_mutation_guard_allows_cancellation_between_syscalls(self):
         manager = ProcessManager()
-        entered = threading.Event()
-        release = threading.Event()
-        cancellation_started = threading.Event()
+        callback_entered = threading.Event()
+        release_callback = threading.Event()
         cancellation_finished = threading.Event()
+        failures = []
         calls = []
 
         def mutation():
-            entered.set()
-            self.assertTrue(release.wait(timeout=5))
-            calls.append("committed")
-            return "ok"
+            callback_entered.set()
+            self.assertTrue(release_callback.wait(timeout=5))
+            ProcessManager.run_current_mutation_step(
+                lambda: calls.append("late-side-effect")
+            )
+
+        def run_mutation():
+            try:
+                manager.run_with_request_mutation_guard(
+                    "request-mutation-between-steps",
+                    time.time() + 30,
+                    mutation,
+                )
+            except Exception as exc:
+                failures.append(exc)
+
+        worker = threading.Thread(target=run_mutation)
+        worker.start()
+        self.assertTrue(callback_entered.wait(timeout=5))
+        canceller = threading.Thread(
+            target=lambda: (
+                manager.latch_cancel_request("request-mutation-between-steps"),
+                cancellation_finished.set(),
+            )
+        )
+        canceller.start()
+        self.assertTrue(cancellation_finished.wait(timeout=5))
+        release_callback.set()
+        worker.join(timeout=5)
+        canceller.join(timeout=5)
+
+        self.assertFalse(worker.is_alive())
+        self.assertFalse(canceller.is_alive())
+        self.assertEqual(calls, [])
+        self.assertEqual(len(failures), 1)
+        self.assertIsInstance(failures[0], RuntimeError)
+
+    def test_request_mutation_step_serializes_cancellation_with_one_syscall(self):
+        manager = ProcessManager()
+        syscall_entered = threading.Event()
+        release_syscall = threading.Event()
+        cancellation_started = threading.Event()
+        cancellation_finished = threading.Event()
+        failures = []
+        calls = []
+
+        def syscall():
+            syscall_entered.set()
+            self.assertTrue(release_syscall.wait(timeout=5))
+            calls.append("first-syscall")
+
+        def mutation():
+            ProcessManager.run_current_mutation_step(syscall)
+            ProcessManager.run_current_mutation_step(
+                lambda: calls.append("second-syscall")
+            )
+
+        def run_mutation():
+            try:
+                manager.run_with_request_mutation_guard(
+                    "request-mutation-step-race",
+                    time.time() + 30,
+                    mutation,
+                )
+            except Exception as exc:
+                failures.append(exc)
+
+        worker = threading.Thread(target=run_mutation)
+        worker.start()
+        self.assertTrue(syscall_entered.wait(timeout=5))
 
         def cancel_request():
             cancellation_started.set()
-            manager.latch_cancel_request("request-mutation-race")
+            manager.latch_cancel_request("request-mutation-step-race")
             cancellation_finished.set()
 
-        worker = threading.Thread(
-            target=lambda: manager.run_with_request_mutation_guard(
-                "request-mutation-race", time.time() + 30, mutation,
-            )
-        )
-        worker.start()
-        self.assertTrue(entered.wait(timeout=5))
         canceller = threading.Thread(target=cancel_request)
         canceller.start()
         self.assertTrue(cancellation_started.wait(timeout=5))
         self.assertFalse(cancellation_finished.wait(timeout=0.05))
-        release.set()
+        release_syscall.set()
         worker.join(timeout=5)
         canceller.join(timeout=5)
 
         self.assertFalse(worker.is_alive())
         self.assertFalse(canceller.is_alive())
         self.assertTrue(cancellation_finished.is_set())
-        self.assertEqual(calls, ["committed"])
-        with self.assertRaises(RuntimeError):
-            manager.run_with_request_mutation_guard(
-                "request-mutation-race",
-                time.time() + 30,
-                lambda: calls.append("late"),
-            )
-        self.assertEqual(calls, ["committed"])
+        self.assertEqual(calls, ["first-syscall"])
+        self.assertEqual(len(failures), 1)
+        self.assertIsInstance(failures[0], RuntimeError)
 
