@@ -6720,3 +6720,8 @@ After developer-reported validation of 89 focused tests with 2 failures, tighten
 Developer-reported macOS Debug Runner workspace test completed with `** TEST SUCCEEDED **`; every RunnerTests case shown passed. Coverage in the supplied output includes exact verified-wheel copying into the private Worker workspace, private file/directory permissions, symlinked-root rejection, owner-marker mismatch retention, bounded cleanup and aggregate wheelhouse bounds. Xcode successfully signed the test bundle and app artifacts. Result bundle: `desktop/build/macos/Logs/Test/Test-Runner-2026.12.03_09-24-59--0800.xcresult`.
 
 This validates the workspace-staging source slice only. XPC execution dispatch, command-sequence enforcement, Runtime output transfer and effective sandbox/network confinement remain outstanding. Batch 3 remains PARTIAL/BLOCKED and `execution_enabled=false`.
+
+
+## 2026-12-03 — Batch 3 gated XPC Worker dispatch and durable sequence source implementation
+
+Added the Service/Runner `executeCommand` XPC contract and bounded Runner client call, fixed-path Worker process dispatch, strict response/request binding, durable descriptor-relative Create → Install → Validate state transitions and active-workspace discard protection. Added RunnerTests source for command order, duplicate/terminal-failure rejection and response binding. Execution remains hard-disabled (`workerExecutionEnabled=false`, `execution_enabled=false`); no package code is executed. macOS build/XCTest for this revision is pending. Runtime output transfer, managed Installer integration and Registry publication/activation remain outstanding.
