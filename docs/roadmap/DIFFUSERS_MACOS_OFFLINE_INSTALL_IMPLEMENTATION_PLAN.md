@@ -1,3 +1,11 @@
+## 2026-12-03 — Worker readiness now requires the pinned managed CPython bundle (SOURCE + REGRESSION COMMITTED; MACOS VALIDATION PENDING)
+
+The embedded Worker probe now verifies the fixed app-bundle layout for `Contents/Resources/managed-cpython`, requires real non-symlink directories and regular executable/runtime files, and reads `PROVENANCE.json` through a bounded no-follow file descriptor. The provenance schema and all pinned Python Build Standalone 20261124 fields (asset ID, size, SHA-256, CPython 3.14.10, macOS arm64, GIL-enabled) must match exactly. `worker_ready` is false unless App Sandbox, sandbox inheritance, no network-client entitlement, and this managed CPython check all pass. This remains a readiness preflight only; the Worker still accepts only `--protocol-version` and executes no package code.
+
+Source commits: protocol `0eb47585511d12ae369bca809700f49bba19133d`, Worker integration `edbb010ed84e077388a1d18137fde2fc5ee57475`, bounded provenance size correction `516c7f63859ac473c2ad844111527d5241f21249`, and app-bundle symlink-root rejection `c7d0539d6f12718e6c3a94407276247a80d07bb9`. Runner regression commits: `a920ca4fb9645804b169a277de620a6f2740daf4`, `0753b13c5882fd34e24d887394bd07a26daff8b2`. A standalone Swift 6.2.1 Linux harness passed valid pinned provenance, digest drift rejection, and interpreter symlink rejection. Full Worker/Runner module type-check, XCTest, Xcode/macOS build, live XPC and effective sandbox validation were not run. Package execution, output transfer and Registry publication remain disabled; Batch 3 remains PARTIAL/BLOCKED.
+
+---
+
 ## 2026-12-03 — Reject unknown nested Worker wheel fields (SOURCE + REGRESSION COMMITTED; XCODE VALIDATION PENDING)
 
 Hardened the v1 Worker request decoder so every wheel descriptor must contain exactly `filename`, `size_bytes`, and `sha256`. Previously, top-level request keys were exact but Swift's Codable decoder could ignore additional nested wheel keys. The decoder now rejects unknown/missing nested fields and non-object wheel entries before model decoding. Added Runner XCTest regressions for all three cases.
