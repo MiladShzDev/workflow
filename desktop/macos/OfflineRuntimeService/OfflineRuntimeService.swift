@@ -389,7 +389,14 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
     let process = Process()
     process.executableURL = workerURL
     process.arguments = ["--execute-request"]
-    process.environment = ["PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C"]
+    process.environment = [
+      "PATH": "/usr/bin:/bin",
+      "LANG": "C",
+      "LC_ALL": "C",
+      // Preserve the XPC Service's sandbox-scoped temp root so the Worker
+      // resolves the same service-owned workspace created by StageStore.
+      "TMPDIR": FileManager.default.temporaryDirectory.path,
+    ]
     process.currentDirectoryURL = workspaceURL
 
     let input = Pipe()
