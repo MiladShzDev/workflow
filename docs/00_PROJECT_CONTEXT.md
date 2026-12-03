@@ -1,3 +1,11 @@
+## 2026-12-03 — Batch 3 private Worker workspace staging source update
+
+The native XPC stage verification now copies the exact verified App Group wheel inventory into a new private XPC Service TMPDIR workspace. Copying is descriptor-relative/no-follow, bounded, and verifies source and destination SHA-256 plus file ownership/type/link-count/mode/size. The workspace includes private `wheels/`, `tmp/`, and `home/` directories and an exact-request owner marker; discard removes only the matching workspace. Aggregate wheelhouse size is capped at 2 GiB. RunnerTests regression source covers copy, cleanup, symlink rejection and aggregate-size rejection.
+
+This is staging only: Worker command dispatch, create → install → validate sequence enforcement, Runtime output transfer, effective sandbox/network-confinement acceptance and managed Installer integration remain open. The previous 63/63 Runner XCTest PASS predates this slice; local macOS build/XCTest revalidation is pending. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`; Worker package execution and Registry publication remain disabled. Details: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`, `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`, `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`, and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-03 — COC-001 T4 focused Flutter validation update
 
 T4's focused developer-local Flutter regression suite now passes: **63 tests** across the fresh-thread adapter, WebView bridge and AI WebView manager tests. The two compile errors from the initial test attempt were corrected. `flutter analyze` reported 141 info-level diagnostics; the supplied output contained no warning/error severity diagnostics, but its process exit code was not supplied, so analyzer is not recorded as a clean PASS. Authenticated live WebView acceptance across the five cloud Providers and overall COC-001 acceptance remain OPEN. Details: `docs/history/COC-001_T4_WEBVIEW_PROVIDER_ISOLATION.md` and `docs/history/VALIDATION_LOG.md`.
