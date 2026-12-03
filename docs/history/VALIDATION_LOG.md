@@ -3886,3 +3886,25 @@ xcodebuild \
 **Result:** PASS for the developer-local macOS build and Runner XCTest scope represented by this run. This validates the verified App Group StageStore → private Worker TMPDIR workspace staging slice on this revision. It does not validate live Worker command dispatch through XPC, durable Create → Install → Validate state enforcement, Runtime output transfer, effective sandbox/network confinement during package execution, offline installation, Registry publication/activation or MPS inference.
 
 **Security/status boundary:** Batch 3 remains PARTIAL/BLOCKED. `execution_enabled=false`; Worker package execution, Runtime activation and Registry publication remain disabled.
+
+## 2026-12-03 — Batch 3 Service dispatch and durable Worker sequence macOS XCTest PASS (DEVELOPER-REPORTED)
+
+**Developer-reported local environment:** macOS, Xcode, Runner workspace/scheme, Debug configuration, destination `platform=macOS`, DerivedData at `build/macos`, run from `desktop/`. The pasted test-session output does not include the command invocation line; it corresponds to the requested Runner workspace test command:
+
+```bash
+xcodebuild \
+  -workspace macos/Runner.xcworkspace \
+  -scheme Runner \
+  -configuration Debug \
+  -destination 'platform=macOS' \
+  -derivedDataPath build/macos \
+  test
+```
+
+**Observed result:** Xcode reported `** TEST SUCCEEDED **`. The supplied output lists **79 RunnerTests cases**, all passing, including the new durable Worker command-sequence, terminal-failure and request-bound execution-response regressions. It also covers private Worker workspace staging, ownership/symlink/cleanup checks, bounded request inventory, command planning, signing metadata and XPC capability behavior.
+
+**Result bundle:** `desktop/build/macos/Logs/Test/Test-Runner-2026.12.03_09-46-59--0800.xcresult`.
+
+**Result:** PASS for the developer-reported local macOS Runner build/XCTest scope represented by this run and the source revision containing Service-side fixed Worker dispatch plus durable Create → Install → Validate sequencing.
+
+**Acceptance boundary:** this XCTest run does not demonstrate a live Worker package command: `workerExecutionEnabled=false` remains in force and `execution_enabled=false` remains advertised. It does not validate effective sandbox/network confinement during package execution, Worker output transfer into Installer-owned staging, managed Installer integration, a real offline installation, Registry publication/activation or MPS inference. Batch 3 remains PARTIAL/BLOCKED; package execution, Runtime activation and Registry publication remain disabled.
