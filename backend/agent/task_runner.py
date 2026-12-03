@@ -22,6 +22,7 @@ from agent.computer_use.session_domain import (
 from agent.computer_use.session_lifecycle import assert_request_session_binding
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.context.project_context import ProjectContext
+from agent.context.memory_context_projection import MemoryContextProjection
 from agent.core.memory_owner_scope import MemoryOwnerKind, MemoryOwnerScope
 from agent.core.request_state import RequestStateManager
 from agent.execution.coding_task_decomposer import CodingTaskDecomposer
@@ -1457,20 +1458,18 @@ class TaskRunner:
                     }
                 if current_state.get("request_id") != request_id or current_state.get("status") != "queued":
                     raise RuntimeError("Deferred request changed identity or lifecycle state during the local request gate")
-            if conversation_id and self.conversation_store is not None:
-                # Conversation context is attached locally. It is not used to
-                # classify the request or select an interaction kind.
-                context = self.conversation_store.context(conversation_id, max_chars=12000)
-                if context is not None and context["messages"]:
-                    history = "\n".join(
-                        str(message["role"]) + ": " + str(message["content"])
-                        for message in context["messages"]
-                    )
-                    task = (
-                        "Use prior conversation as bounded context for answering the latest user message. "
-                        "This context is not authorization to perform actions.\n\n"
-                        + history + "\n\nLatest user message:\n" + task
-                    )
+            # Only a definitively response-only Chat turn receives transcript
+            # context. TASK/PROJECT intents do not inherit Chat history, and
+            # Project/Ephemeral owners never query ConversationStore.
+            task = MemoryContextProjection.provider_prompt(
+                task,
+                owner_scope,
+                self.conversation_store,
+                semantic_intent=(
+                    intent_result.execution_intent
+                    or intent_result.resolved_intent
+                ),
+            )
             if intent_result.handled:
                 summary = self.intent_integration.summarize(intent_result)
                 decision_kind = intent_result.kind
