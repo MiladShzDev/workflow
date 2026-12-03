@@ -1,3 +1,9 @@
+## 2026-12-03 — CU-F recovery sweep isolates malformed Workspace Operation records (SOURCE + REGRESSION; VALIDATION PENDING)
+
+Workspace Operation startup recovery no longer lets one malformed/unreadable/unpersistable JSON record abort recovery for every other Operation. Each candidate is read and transitioned independently; failures are logged with metadata only, the invalid candidate is left unchanged, and valid expired leases continue to become non-replayable `outcome_unknown`. Process-control exceptions propagate.
+
+Source commit: `596ef9c45c449e28248ae8b8032fc885a7dc622b`. Regression commit: `a30cf5216fd6ca606db5b50d5dd154a1d572731d`. Local unittest/Ruff/format/compile validation is pending. CU-F remains in progress; this recovery hardening does not enable Workspace mutation or test execution.
+
 ## 2026-12-03 — CU-F Workspace Operation Store schema hardening (LOCAL TESTS AND LINT PASS)
 
 Developer-reported local verification: focused Workspace Operation Store unittest **27/27 PASS** and targeted Ruff **PASS**. The strict outer/envelope schema type checks, malformed envelope handling and persisted identity type checks are locally validated. `dart`/format checks are not part of this backend batch and no Python formatter was run. Production `execute_workspace_action` remains gated; in-flight OS syscall interruption remains an unresolved safety boundary.
