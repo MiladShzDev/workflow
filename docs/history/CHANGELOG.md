@@ -1,3 +1,10 @@
+## 2026-12-03 — COC-001 T2 feedback recovery regression corrections
+
+- Added a dedicated malformed-ledger exception classification so non-canonical ledger containers fail closed with `COMPUTER_USE_FEEDBACK_EVENT_LEDGER_INVALID`, consistent with the existing regression expectation; no event iteration or feedback claim occurs.
+- Corrected the capability-failure test fixture to replace the real decomposer method with an explicit `Mock` before assigning the failure behavior.
+- Commits: `0fe471118c9f2ebb2ddf3a1f232fd5cd16aca954`, `43de29d6a00d28461497d650332a2efd6d247668`.
+- Local unittest, Ruff and compileall remain pending. No PASS or T2 acceptance is claimed.
+
 ## 2026-12-03 — ADR-080 CU-G API Vision SIM117 cleanup
 
 - Combined the API Vision HTTP client and response stream into one async context-manager statement to resolve Ruff SIM117.
