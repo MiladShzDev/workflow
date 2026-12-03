@@ -173,20 +173,39 @@ def requested_task_postcondition(task: str) -> dict[str, str] | None:
     if not isinstance(task, str) or not task.strip():
         return None
     request_prompt = task if latest_user_turn(task) is not None else f"User: {task}"
+    user_task = latest_user_turn(request_prompt)
+    if user_task is None:
+        return None
+    normalized_task = user_task.strip()
+    if (
+        not normalized_task
+        or "\\n" in normalized_task
+        or ";" in normalized_task
+        or re.search(r"[.!?]\\s+\\S", normalized_task)
+        or re.search(r"\\b(?:then|after that|and then)\\b", normalized_task, re.IGNORECASE)
+    ):
+        return None
 
     focused_target = requested_focus_application(request_prompt)
     if focused_target is not None:
+        if (
+            re.search(r"\\band\\b", normalized_task, re.IGNORECASE)
+            and _COMPOUND_LAUNCH_FOCUS.fullmatch(
+                normalized_task.rstrip(".!?").strip()
+            ) is None
+        ):
+            return None
         condition = "application_focused"
         target = focused_target
     else:
+        # Do not derive a weaker app-only condition from a multi-action Task.
+        if re.search(r"\\band\\b", normalized_task, re.IGNORECASE):
+            return None
         observed_target = requested_observation_application(request_prompt)
         if observed_target is not None:
             condition = "application_focused"
             target = observed_target
         else:
-            # A compound task may contain additional effects (e.g. typing)
-            # that application_running alone cannot prove. Do not derive a
-            # weaker success condition for such a Task.
             if requested_compound_interaction_application(request_prompt) is not None:
                 return None
             launched_target = requested_application(request_prompt)
