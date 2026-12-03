@@ -639,7 +639,7 @@ class ProviderFreshThreadAdapter {
       location.protocol !== 'https:' || proof.host !== host ||
       (path !== profile.new_thread_path &&
        !(profile.host === 'chatgpt.com' &&
-         /^\\/c\\/[A-Za-z0-9_-]{1,128}$/.test(path))) ||
+         /^\/c\/[A-Za-z0-9_-]{1,128}$/.test(path))) ||
       !probe || probe.request_id !== __REQUEST_ID__ ||
       probe.fresh_thread_generation !== __GENERATION__) {
     return null;
@@ -730,7 +730,7 @@ class ProviderFreshThreadAdapter {
     proof.host === host && proof.path === profile.new_thread_path &&
     (path === profile.new_thread_path ||
      (profile.host === 'chatgpt.com' &&
-      /^\\/c\\/[A-Za-z0-9_-]{1,128}$/.test(path) &&
+      /^\/c\/[A-Za-z0-9_-]{1,128}$/.test(path) &&
       probe && probe.status === 'verified' && probe.prompt_verified === true &&
       probe.request_id === __REQUEST_ID__ &&
       probe.fresh_thread_generation === __GENERATION__ &&
@@ -1307,7 +1307,7 @@ class _ProviderFreshThreadProfile {
       location.protocol !== 'https:' || proof.host !== host ||
       (path !== profile.new_thread_path &&
        !(profile.host === 'chatgpt.com' &&
-         /^\\/c\\/[A-Za-z0-9_-]{1,128}$/.test(path))) ||
+         /^\/c\/[A-Za-z0-9_-]{1,128}$/.test(path))) ||
       !probe || probe.request_id !== __REQUEST_ID__ ||
       probe.fresh_thread_generation !== __GENERATION__) {
     return null;
@@ -1398,7 +1398,7 @@ class _ProviderFreshThreadProfile {
     proof.host === host && proof.path === profile.new_thread_path &&
     (path === profile.new_thread_path ||
      (profile.host === 'chatgpt.com' &&
-      /^\\/c\\/[A-Za-z0-9_-]{1,128}$/.test(path) &&
+      /^\/c\/[A-Za-z0-9_-]{1,128}$/.test(path) &&
       probe && probe.status === 'verified' && probe.prompt_verified === true &&
       probe.request_id === __REQUEST_ID__ &&
       probe.fresh_thread_generation === __GENERATION__ &&
