@@ -1,3 +1,9 @@
+## 2026-12-03 — CU-F Workspace Operation Store schema hardening — LOCAL VALIDATION PASS
+
+Developer-reported local validation on the updated `main` source: `python -m unittest tests.test_computer_use_workspace_operation_store` completed **27 tests, OK**; targeted `ruff check agent/computer_use/workspace_operation_store.py tests/test_computer_use_workspace_operation_store.py` returned **All checks passed**. This validates the five new schema/identity regressions together with the existing Store suite. Source commits: `1ed72bd942f233ad3aa1092472c1840df944acfa`, `f4b70fe64f06420dad62162fb8525ef1f373d81b`; test commits: `0a1246627d44d938e07558625cf469f4272c07fc`, `8aa1cd8e36a5c5c3a880c0472fca9504d071da1c`. Ruff formatting/format checks were not included in the reported commands and remain unverified. Production mutation gate remains closed.
+
+---
+
 ## 2026-12-02 — CU-F persisted Operation identifier type regression (NOT RUN)
 
 Follow-up source commit `f4b70fe64f06420dad62162fb8525ef1f373d81b` adds exact string-type checks for persisted `operation_id`, `approval_id` and the expected record key before regular-expression matching. Regression commit `8aa1cd8e36a5c5c3a880c0472fca9504d071da1c` adds a malformed numeric approval-ID case. This extends the schema-hardening batch to five focused regressions. Local unittest/Ruff/format remain NOT RUN.
