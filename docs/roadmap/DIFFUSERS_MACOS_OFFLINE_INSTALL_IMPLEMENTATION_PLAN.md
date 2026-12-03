@@ -588,3 +588,11 @@ The developer's Xcode build exposed five compile diagnostics in `OfflineRuntimeW
 The developer reran the macOS Debug `Runner` workspace test using `xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Debug -destination 'platform=macOS' -derivedDataPath build/macos test`. Xcode reported `** TEST SUCCEEDED **`; all RunnerTests cases shown in the supplied test output passed, including Worker command-plan, signing metadata, bounded protocol/request, StageStore and XPC capability coverage. The `.xcresult` is at `build/macos/Logs/Test/Test-Runner-2026.12.03_09-06-06--0800.xcresult`.
 
 The recurring Run Script phase notes are informational: the phases run every build because dependency analysis is unchecked. This PASS closes the local macOS compile/XCTest gate for this revision only. It does not close XPC execution dispatch, stage transfer, state-machine sequencing, output transfer, effective sandbox/network confinement or real offline installation. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`; Worker package execution and Registry publication remain disabled.
+
+### 2026-12-03 — Verified Worker workspace staging macOS build and XCTest PASS (DEVELOPER-REPORTED)
+
+The developer reran the Debug Runner workspace test on macOS with destination `platform=macOS`; Xcode reported `** TEST SUCCEEDED **` and every RunnerTests case shown passed. The output includes the private Worker workspace copy, symlink rejection, owner-marker mismatch retention, bounded cleanup, StageStore, aggregate wheelhouse, Worker command-plan and XPC capability/signing regressions. Xcode successfully codesigned the test bundle, app dylibs and app bundle and completed app validation.
+
+Result bundle: `desktop/build/macos/Logs/Test/Test-Runner-2026.12.03_09-24-59--0800.xcresult`.
+
+This closes the developer-local macOS build/XCTest gate for the verified StageStore-to-private-Worker-workspace staging slice. It does not validate Worker command dispatch through XPC, Create → Install → Validate sequence enforcement, Runtime output transfer, effective sandbox/network confinement during package execution or a real offline installation. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`, Worker package execution and Registry publication remain disabled.
