@@ -1,3 +1,12 @@
+## 2026-12-03 — Batch 3 staging executable path alias correction
+
+- Updated `DiffusersOfflineSandboxRunner._validate_command_executable()` to compare the strictly resolved staged executable against the canonical stage root, while continuing to reject a symlink at the final executable component.
+- Added regressions for a symlinked parent alias that resolves inside staging and for rejection of a symlinked executable.
+- Commits: `3a364f10ef6667a7706acb65aeecd6264738bae6`, `7fa3ec20e59fe496894b7c4e66981339f39e5f98`.
+- Developer-local post-fix validation is pending. Batch 3 remains PARTIAL/BLOCKED; Worker package execution and Registry publication remain disabled.
+
+---
+
 ## 2026-12-03 — COC-001 T3 Context Projection Enforcement (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Added a canonical MemoryContextProjection policy for bounded response-only Conversation transcript context and exact owner-scoped execution metadata.
