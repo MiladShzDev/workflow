@@ -1,3 +1,7 @@
+## 2026-12-03 — CU-F Desktop approval UI focused tests PASS; analyzer style follow-up committed
+
+Developer-reported Flutter tests for `workspace_operation_service_test.dart` and `workspace_operation_approval_test.dart` passed **12/12**. Targeted `flutter analyze` completed with four informational style findings (one redundant import and three string interpolation suggestions), with no errors/warnings shown. Those four findings were corrected in source commit `974016cb5f9c678a4128364acede36c601bb958d`; post-fix analyzer/test rerun is pending. No formatter was run, as requested. This remains focused Desktop validation, not full Desktop/macOS/E2E acceptance. CU-F remains in progress; production Workspace mutation execution remains gated.
+
 ## 2026-12-03 — Worker signature and live XPC capability discovery gate PASS
 
 Developer-reported local macOS evidence closes the embedded Worker signing-identifier and capability-discovery blocker: clean Debug app build succeeded; embedded Worker and XPC Service both pass strict signature verification under Team ID `J2NACNR7GZ`; Runner-hosted capability probe returns `worker_ready=true` and `status=worker_verified_execution_disabled` with exit 0.
