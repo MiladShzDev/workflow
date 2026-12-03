@@ -1,3 +1,4 @@
+import errno
 import tempfile
 import unittest
 from pathlib import Path
@@ -27,9 +28,11 @@ class FileSystemManagementTests(unittest.TestCase):
             root.mkdir()
             filesystem = self._filesystem(root)
 
-            with patch("agent.filesystem.os.fsync", side_effect=OSError("disk error")):
-                with self.assertRaises(OSError):
-                    filesystem.create_file("partial.txt", "content that must not appear")
+            with (
+                patch("agent.filesystem.os.fsync", side_effect=OSError("disk error")),
+                self.assertRaises(OSError),
+            ):
+                filesystem.create_file("partial.txt", "content that must not appear")
 
             self.assertFalse((root / "partial.txt").exists())
             self.assertEqual(list(root.iterdir()), [])
@@ -40,9 +43,11 @@ class FileSystemManagementTests(unittest.TestCase):
             root.mkdir()
             filesystem = self._filesystem(root)
 
-            with patch("agent.filesystem.os.fsync", side_effect=OSError("disk error")):
-                with self.assertRaises(OSError):
-                    filesystem.write_text("partial.txt", "content that must not appear")
+            with (
+                patch("agent.filesystem.os.fsync", side_effect=OSError("disk error")),
+                self.assertRaises(OSError),
+            ):
+                filesystem.write_text("partial.txt", "content that must not appear")
 
             self.assertFalse((root / "partial.txt").exists())
             self.assertEqual(list(root.iterdir()), [])
@@ -68,9 +73,11 @@ class FileSystemManagementTests(unittest.TestCase):
             root.mkdir()
             filesystem = self._filesystem(root)
 
-            with patch("agent.filesystem.os.link", side_effect=OSError("publish failed")):
-                with self.assertRaises(OSError):
-                    filesystem.create_file("unpublished.txt", "complete content")
+            with (
+                patch("agent.filesystem.os.link", side_effect=OSError("publish failed")),
+                self.assertRaises(OSError),
+            ):
+                filesystem.create_file("unpublished.txt", "complete content")
 
             self.assertFalse((root / "unpublished.txt").exists())
             self.assertEqual(list(root.iterdir()), [])
@@ -150,7 +157,7 @@ class FileSystemManagementTests(unittest.TestCase):
             self.assertEqual(source.read_text(encoding="utf-8"), "source content")
             self.assertEqual(destination.read_text(encoding="utf-8"), "destination content")
 
-    def test_move_fallback_rejects_existing_destination_without_overwriting(self):
+    def test_move_fails_closed_when_native_primitive_is_unavailable(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir) / "workspace"
             root.mkdir()
@@ -160,9 +167,14 @@ class FileSystemManagementTests(unittest.TestCase):
             destination.write_text("destination content", encoding="utf-8")
             filesystem = self._filesystem(root)
 
-            with patch("agent.filesystem.ctypes.CDLL", return_value=object()):
-                with self.assertRaises(FileExistsError):
-                    filesystem.move_file("source.txt", "destination.txt")
+            with (
+                patch("agent.filesystem.sys.platform", "darwin"),
+                patch("agent.filesystem.ctypes.CDLL", return_value=object()),
+                self.assertRaises(OSError) as context,
+            ):
+                filesystem.move_file("source.txt", "destination.txt")
+
+            self.assertEqual(context.exception.errno, errno.ENOTSUP)
 
             self.assertEqual(source.read_text(encoding="utf-8"), "source content")
             self.assertEqual(destination.read_text(encoding="utf-8"), "destination content")
