@@ -727,7 +727,7 @@ class ProviderFreshThreadAdapter {
     location.protocol === 'https:' &&
     proof.request_id === __REQUEST_ID__ &&
     proof.generation === __GENERATION__ &&
-    proof.host === host && proof.path === path &&
+    proof.host === host && proof.path === profile.new_thread_path &&
     (path === profile.new_thread_path ||
      (profile.host === 'chatgpt.com' &&
       /^\\/c\\/[A-Za-z0-9_-]{1,128}$/.test(path) &&
@@ -1395,7 +1395,7 @@ class _ProviderFreshThreadProfile {
     location.protocol === 'https:' &&
     proof.request_id === __REQUEST_ID__ &&
     proof.generation === __GENERATION__ &&
-    proof.host === host && proof.path === path &&
+    proof.host === host && proof.path === profile.new_thread_path &&
     (path === profile.new_thread_path ||
      (profile.host === 'chatgpt.com' &&
       /^\\/c\\/[A-Za-z0-9_-]{1,128}$/.test(path) &&
