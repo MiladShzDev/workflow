@@ -1645,8 +1645,12 @@ class RunnerTests: XCTestCase {
     )
     XCTAssertEqual(workspace, expectedWorkspace)
 
-    for name in ["", "wheels", "tmp", "home"] where !name.isEmpty {
-      let directory = name.isEmpty ? workspace : workspace.appendingPathComponent(name, isDirectory: true)
+    for directory in [
+      workspace,
+      workspace.appendingPathComponent("wheels", isDirectory: true),
+      workspace.appendingPathComponent("tmp", isDirectory: true),
+      workspace.appendingPathComponent("home", isDirectory: true),
+    ] {
       let attributes = try FileManager.default.attributesOfItem(atPath: directory.path)
       XCTAssertEqual((attributes[.posixPermissions] as? NSNumber)?.intValue, 0o700)
     }
