@@ -574,7 +574,7 @@ class ExecutionEngine:
             return "Request identity mismatch"
         return "Invalid provider result"
 
-    async def _execute_multi_provider(self, project_id: str, capability: str, task: str, request_id: str, provider_names: list[str], task_index: int, context, *, response_only: bool = False) -> dict:
+    async def _execute_multi_provider(self, project_id: str | None, capability: str, task: str, request_id: str, provider_names: list[str], task_index: int, context, *, response_only: bool = False) -> dict:
         unique_providers = list(dict.fromkeys(provider_names))
         route = {"strategy": "multi_provider", "capability": capability, "task": task, "providers": unique_providers}
 
@@ -684,7 +684,7 @@ class ExecutionEngine:
             and isinstance(result.result.data, dict)
         )
 
-    async def _execute_actions(self, project_id: str, task: str, request_id: str, provider: str, route: dict, actions: list, task_index: int, context, execution_result: dict, event_type: str, started_event_type: str | None, completion_message: str, failure_message: str, capability: str | None = None) -> dict:
+    async def _execute_actions(self, project_id: str | None, task: str, request_id: str, provider: str, route: dict, actions: list, task_index: int, context, execution_result: dict, event_type: str, started_event_type: str | None, completion_message: str, failure_message: str, capability: str | None = None) -> dict:
         if started_event_type:
             await event_manager.publish({"type": started_event_type, "request_id": request_id, "task": task})
 
