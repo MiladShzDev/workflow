@@ -1,3 +1,7 @@
+## 2026-12-03 — Harden XPC wheel transfer request bounds
+
+Corrected wheel basename matching for literal `.whl` suffixes, aligned helper process timeout with the per-request Worker envelope, and added regression source for partial-copy cancellation and per-request timeout. Commits: `162d05f69582e4d5779c03c9df2bdf0dcf2813ca`, `73d473e0dda277e6e8fb0069269948d61d1a2e32`. Local compile/unittest/Ruff pending.
+
 ## 2026-12-03 — Workspace filesystem focused validation PASS
 
 Developer-reported focused Backend validation passed: 32/32 tests across Workspace publication and filesystem management, Ruff clean on the three targeted files, and compileall completed without errors. This validates the recent directory-deletion deadline guard and macOS fail-closed rename regression correction. Full-suite and production mutation acceptance remain gated. See Validation Log commit `cbf840747727eb143424336dff87b74bf0c76e65`.
