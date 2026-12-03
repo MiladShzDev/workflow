@@ -1,0 +1,91 @@
+# COC-001 / T2 — Canonical Memory Owner Admission
+
+**Contract:** COC-001 — Context Ownership and Provider Isolation  
+**Decision:** ADR-131  
+**Branch:** main  
+**Source status:** IMPLEMENTED IN SOURCE  
+**Local validation:** PENDING — no local commands were executed in this environment  
+**Acceptance:** OPEN
+
+## 1. Scope delivered
+
+T2 establishes one canonical Backend owner identity for every Request:
+
+- `conversation` — exact validated Conversation ID.
+- `project` — exact validated Project ID.
+- `ephemeral` — request-local, with no durable Conversation or Project context.
+
+The canonical value is persisted in Request state as:
+
+```json
+{"kind":"ephemeral","owner_id":null}
+```
+
+Conversation and Project use their exact ID as `owner_id`. Conversation and Project IDs are mutually exclusive.
+
+## 2. Source changes
+
+### Canonical identity and Request persistence
+
+- Added `backend/agent/core/memory_owner_scope.py` with immutable `MemoryOwnerScope` and `MemoryOwnerKind`.
+- Scope decoding is strict; unknown keys/kinds and malformed owner identities are rejected.
+- Project owner IDs are bounded and cannot be path components or contain path separators.
+- `RequestStateManager.create()` resolves and persists the owner scope, mirrors the exact owner ID into the existing Request fields, and rejects conflicting/mismatched owner arguments.
+- Requests created without either owner now persist Ephemeral scope. Legacy in-flight Requests without the new field resolve from their existing Conversation/Project ID; legacy unscoped Requests resolve to Ephemeral.
+- Local Computer Use registration is explicitly Ephemeral; Main Chat Computer Use Requests created through TaskRunner remain Conversation-owned.
+
+### API admission
+
+- `POST /api/v1/task` rejects simultaneous `conversation_id` and `project_id`.
+- Conversation IDs continue to be validated through ConversationStore before dispatch.
+- Project IDs are validated using ProjectManager's existing path-safe validator and must refer to an existing Project before dispatch.
+- Unscoped Task API requests are Ephemeral; explicit Project requests pass their exact Project ID into TaskRunner.
+- Provider Panel cloud `POST /api/v1/providers/{provider}/send` explicitly creates an Ephemeral Request and submits with no Project ID. It no longer supplies `project_id="default"`.
+
+### Worker and Engine handoff
+
+- TaskRunner derives owner scope before Request creation, binds it to deferred identity checks, and submits only the exact Project ID for Project-owned Requests.
+- Project Resume Build Requests are tagged with their exact Project owner.
+- Computer Use feedback continuation no longer supplies the default Project ID.
+- RequestWorker resolves the immutable scope from Request state. Project scope requires an exact matching Project ID; Conversation and Ephemeral scopes call ExecutionEngine with no Project ID and `persist_project_context=False`.
+- ExecutionEngine accepts an ownerless transient execution identity. Its transient branch does not resolve or load ProjectContext.
+
+### Regression source added/updated
+
+- `backend/tests/test_memory_owner_scope.py`: factories, strict serialization, mutually exclusive IDs, invalid IDs, default Ephemeral Request state, explicit Project Request state and mismatched scope rejection.
+- `backend/tests/test_request_worker_context_scope.py`: Conversation, Ephemeral, exact Project and mismatched Project ID behavior.
+- `backend/tests/test_api_task_memory_owner_admission.py`: unscoped Task, conflicting IDs, invalid/missing Project and exact existing Project forwarding.
+- `backend/tests/test_api_provider_queue_saturation.py`: Provider Panel Request is Ephemeral and submits without a Project ID.
+- `backend/tests/test_task_runner_computer_use_feedback_recovery.py`: continuation submission expects no implicit Project ID.
+
+## 3. Safety and compatibility boundaries
+
+- No existing Conversation or Project records were deleted, migrated or rewritten.
+- No default Project data cleanup was performed.
+- Project execution remains available only with an explicit, existing Project ID or through the existing Project Resume Build boundary.
+- Conversation transcript admission and terminal persistence remain unchanged.
+- Provider output, ActionProtocol, ActionValidator, ActionExecutor, cancellation, timeout and request concurrency policies were not redesigned.
+- This is Backend owner admission only. T3 remains responsible for complete context-projection enforcement; T4 remains responsible for fresh remote WebView threads.
+
+## 4. Validation boundary
+
+**Source review performed:** code and regression source were reviewed after commit on `main`.
+
+**Not executed:** Backend unittest/pytest, Ruff, compileall, Flutter tests/analyzer, or live WebView/macOS checks. This environment does not provide the developer's local execution environment, and GitHub Actions is not treated as project validation.
+
+**No PASS is claimed.** Run the focused commands listed below locally after pulling the current `main`:
+
+```bash
+cd backend
+python -m unittest tests.test_memory_owner_scope tests.test_request_worker_context_scope tests.test_api_task_memory_owner_admission tests.test_api_provider_queue_saturation tests.test_api_task_queue_saturation tests.test_task_runner_computer_use_feedback_recovery
+ruff check agent/core/memory_owner_scope.py agent/core/request_state.py agent/task_runner.py agent/execution/request_worker.py agent/execution/execution_engine.py api/task.py api/providers.py tests/test_memory_owner_scope.py tests/test_request_worker_context_scope.py tests/test_api_task_memory_owner_admission.py tests/test_api_provider_queue_saturation.py tests/test_task_runner_computer_use_feedback_recovery.py
+python -m compileall -q agent api tests
+```
+
+If any command fails, T2 remains unaccepted until the failure is diagnosed and the same focused suite is rerun.
+
+## 5. T2 disposition
+
+**Source implementation: COMPLETE. Local validation: PENDING.**  
+**COC-001 acceptance: OPEN.**  
+**Next:** run local validation, then T3 — Context Projection Enforcement.
