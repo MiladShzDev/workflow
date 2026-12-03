@@ -94,7 +94,7 @@ def _find_latest_durable_feedback_event(
             if (
                 type(operation_status) is not str
                 or operation_status not in {"succeeded", "failed"}
-                or not isinstance(feedback, dict)
+                or type(feedback) is not dict
             ):
                 raise TypeError("Verified feedback candidate is malformed")
         else:
@@ -108,7 +108,7 @@ def _find_latest_durable_feedback_event(
                 feedback = payload.get("feedback")
                 if (
                     type(payload.get("operation_digest")) is not str
-                    or not isinstance(feedback, dict)
+                    or type(feedback) is not dict
                 ):
                     raise TypeError("Rejected approval feedback candidate is malformed")
 
@@ -435,7 +435,7 @@ class TaskRunner:
                 type(exc).__name__,
             )
             return {"success": False, "status": "request_state_unavailable"}
-        if not isinstance(state, dict):
+        if type(state) is not dict:
             return {"success": False, "status": "request_not_resumable"}
         try:
             state_request_id = state.get("request_id")
