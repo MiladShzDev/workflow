@@ -1,3 +1,23 @@
+## 2026-12-03 — ADR-080 CU-H H0 repository/source inspection (BLOCKED; NOT A VALIDATION PASS)
+
+**Scope:** Read-only H0 review for the CU-H acceptance batch on `main`.
+
+**Baseline:** `88f2eb775fbb7de4e90a53a92845469615e00ae9`. The CU-H contract was added in scope commit `b388b6741b3eb7d4666b8ccd9e017e8c32aa0ec4`.
+
+**Inspected sources:** `docs/03_ARCHITECTURE_DECISIONS.md` (ADR-080), `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`, `docs/computer-use/COMPUTER_USE_ARCHITECTURE.md`, `docs/computer-use/CU-G_LIVE_RUNTIME_ACCEPTANCE.md`, `docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md`, current Backend/Flutter/Runner test inventories, and the relevant Session, Provider Tool, Operation, Workspace handler, ProcessManager, filesystem and Provider capability source files.
+
+**Findings:** CU-C's `observe_application` Tool is not registered in the current immutable Tool schema definitions; CU-E fixed-scope source is present but its latest local validation is not established; CU-F Workspace execution handler remains disabled (`workspace_action_execution_enabled=False` by default and not overridden by the current AgentContainer composition); CU-G focused 31-test/static evidence is distinct from the still-open live API Vision/Ollama/WebView runtime gate. See the CU-H runbook for the complete H0 readiness matrix and exact source/test inventory.
+
+**Commands:** No local shell command was executed. No `pytest`/`unittest`, Ruff, compileall, Flutter analyze/test, Xcode build/XCTest, Provider request, TCC probe, capture or Computer Use Task was run in this environment.
+
+**Result:** Repository baseline and source/test inventory reviewed. Developer-local clean working tree, Python/Flutter/Xcode/macOS versions, Provider configuration, responsible-process TCC attribution and live runtime evidence remain unavailable.
+
+**Tests:** NOT RUN.
+
+**Status:** **BLOCKED / IN PROGRESS**. This entry records source inspection only; it is not a test PASS, H0 PASS, or ADR-080/CU-H acceptance. H1/H2 are not started; H3/H4 remain locked.
+
+---
+
 ## 2026-12-03 — Batch 3 verified Worker workspace staging (SOURCE + REGRESSION COMMITTED; LOCAL MACOS VALIDATION PENDING)
 
 **Scope:** XPC StageStore handoff from the verified App Group wheel stage into a fresh private XPC Service TMPDIR workspace. No package command is dispatched.
