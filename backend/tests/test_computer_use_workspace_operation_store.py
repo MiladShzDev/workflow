@@ -60,6 +60,17 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
     def test_digest_verification_rejects_non_object_envelopes(self):
         self.assertFalse(WorkspaceOperationStore.verify_digest([], "a" * 64))
 
+    def test_persisted_record_rejects_non_string_approval_id(self):
+        record = self.store.create(
+            envelope=self.envelope, digest=self.digest, idempotency_key="tool-invalid-approval-id",
+        )
+        path = Path(self.temp.name) / f"{record['operation_id']}.json"
+        persisted = json.loads(path.read_text(encoding="utf-8"))
+        persisted["approval_id"] = 123
+        path.write_text(json.dumps(persisted), encoding="utf-8")
+        with self.assertRaises(WorkspaceOperationError):
+            self.store.get(record["operation_id"])
+
     def test_persisted_record_rejects_boolean_outer_schema_version(self):
         record = self.store.create(
             envelope=self.envelope, digest=self.digest, idempotency_key="tool-bool-schema",
