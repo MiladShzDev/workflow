@@ -1,3 +1,18 @@
+## 2026-12-03 — ADR-080 CU-G API Vision SIM117 follow-up (LOCAL VALIDATION PASS)
+
+**Source change:** Commit `4b75ad4c88d446e54ec8382286d2a689a1154bf1` on `main` combines the API Vision `AsyncClient` and streaming response context managers in `backend/agent/inference/api_vision.py`, resolving Ruff SIM117. No API payload, provider/model allowlist, endpoint policy, response-size bound or execution-authority behavior was intentionally changed.
+
+**Developer-reported local validation (Backend virtual environment, macOS):**
+- `ruff check agent/inference/api_vision.py tests/test_api_vision_inference.py` — **All checks passed!**
+- `pytest -q tests/test_provider_capability_matrix.py tests/test_provider_tool_capability_profile_resolver.py tests/test_api_vision_inference.py tests/test_ollama_inference.py` — **30 passed, 1 warning, 22 subtests passed** in 0.20s.
+- `python -m compileall -q agent/inference/api_vision.py tests/test_api_vision_inference.py` — completed successfully with no errors/output.
+
+**Warning:** AnyIO's pytest plugin imports the deprecated `_pytest.python.CallSpec2` alias; Pytest reports `PytestRemovedIn10Warning`. It did not fail this validation and is not part of the API Vision source change.
+
+**Status:** Focused CU-G validation **PASS** for the reported four-module regression selection, targeted Ruff and targeted compileall. This evidence does not establish live API/Ollama/WebView runtime acceptance; those CU-G acceptance items remain open.
+
+---
+
 ## 2026-12-03 — Batch 3 macOS sandbox regression report and corrective source commit (POST-FIX VALIDATION PENDING)
 
 **Developer-reported pre-fix commands and evidence (Backend virtual environment, macOS):**
