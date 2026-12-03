@@ -1,3 +1,11 @@
+## 2026-12-02 — Read-only XPC capability diagnostic entry point (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The embedded, separately signed OfflineRuntimeClient now accepts the fixed `--capabilities` command. It invokes only the existing bounded XPC `getCapabilities()` call and emits a bounded JSON record with schema version, staging availability, Worker readiness, execution flag and status. It does not read stdin, create a stage, transfer wheels, execute package code or mutate Registry state. Unknown diagnostic commands fail closed. Added an XCTest for the exact output keys, size ceiling and `execution_enabled=false`.
+
+Source commits: `894fc2586143124cc8816408863d7d580f93e4f5`, `fcc06209ebbbd13dbab5af41db2881f79082b3af`, `7e0d034a1046107afa11eada472d97713323135c`. Local Debug build/test and live XPC handshake have not yet been run against this increment. Next: one build/test, then execute the bundled helper with `--capabilities` and inspect its JSON/error code. Batch 3 remains PARTIAL/BLOCKED; Worker execution and Registry publication remain disabled.
+
+---
+
 ## 2026-12-02 — Worker base entitlement injection disabled (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The OfflineRuntimeWorker Debug and Release configurations now set `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO`. The developer-reported signed Worker had `get-task-allow=true`, which the existing strict signing-metadata policy rejects; `xcodebuild -showBuildSettings` confirmed the target inherited `CODE_SIGN_INJECT_BASE_ENTITLEMENTS=YES`. This change prevents Xcode's injected base entitlements while retaining the Worker entitlement file's App Sandbox and inheritance requirements and the existing Team-bound signature checks. Source commit: `45e67c8f958cf707a45e2a50df9929c36c9bfde4`.
