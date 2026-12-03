@@ -12,7 +12,7 @@ The Local Ollama adapter now streams both `/api/show` capability-probe and `/api
 
 Hardened `backend/agent/inference/api_vision.py` to stream Provider responses and reject decoded bodies above 8 MiB. Added an oversized-response regression. Provider/model allowlists, endpoint policy and execution authority are unchanged. Local validation is pending; no PASS is claimed. CU-G live API/Ollama/WebView evidence remains open.
 
-## COC-001 — Context Ownership and Provider Isolation (T1 COMPLETE; T2 COMPLETE; T3 NEXT)
+## COC-001 — Context Ownership and Provider Isolation (T1 COMPLETE; T2 COMPLETE; T3 SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 Contract: `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md`  
 Decision: ADR-131  
@@ -24,7 +24,7 @@ T2 implementation: `docs/history/COC-001_T2_OWNER_SCOPE_ADMISSION.md`
 
 - [x] **T1 — Scope audit (source review complete):** inventoried Main Chat, MyAgentWorkspace, Provider Panel, Task API, RequestState/RequestWorker/ExecutionEngine, ContextStore/ConversationStore and WebView Provider thread behavior. Confirmed Provider Panel cloud send default-project fallback, missing owner admission and remote WebView thread reuse.
 - [x] **T2 — Owner-scope admission (source and focused validation complete):** typed Conversation/Project/Ephemeral scope, Request-state persistence, Task API Project ID validation, explicit Provider Panel Ephemeral admission, and RequestWorker fail-closed Project selection. Developer-reported local validation: 89 focused unittests passed; targeted Ruff clean; `python -m compileall -q agent api tests` clean. Scope and evidence: `docs/history/COC-001_T2_OWNER_SCOPE_ADMISSION.md` and `docs/history/VALIDATION_LOG.md`.
-- [ ] **T3 — Context projection:** enforce ConversationStore-only, exact ProjectContext-only or no durable context by scope; cover response-only and multi-Provider paths.
+- [ ] **T3 — Context projection (source implemented; local validation pending):** centralize bounded response-only Conversation transcript projection, exact ProjectContext selection and transient Conversation/Ephemeral execution metadata. Bind the typed persisted owner through RequestWorker → ExecutionEngine, reject owner/persistence mismatches, and keep projected provider prompts separate from durable Request/routing metadata. Regression source covers scope isolation, response-only single/multi-Provider behavior and prompt separation. Evidence/commands: docs/history/COC-001_T3_CONTEXT_PROJECTION.md.
 - [ ] **T4 — WebView isolation:** implement fresh Provider-side thread/generation per request, exact outbound verification and request-bound response capture; fail closed where unsupported.
 - [ ] **T5 — Desktop lifecycle:** verify New Chat, conversation switching, explicit project binding and Ephemeral Provider Panel behavior; surface typed failures.
 - [ ] **T6 — Regression/acceptance:** Backend tests, Flutter tests/analyzer and supported live WebView acceptance, all run locally with evidence.
@@ -32,7 +32,8 @@ T2 implementation: `docs/history/COC-001_T2_OWNER_SCOPE_ADMISSION.md`
 
 **T1 disposition:** COMPLETE — source inventory and evidence recorded.  
 **T2 disposition:** COMPLETE — source implementation and focused local Backend validation PASS.  
-**Current gate:** T3 — Context Projection Enforcement. Flutter/Desktop, live WebView and later COC-001 acceptance remain separate gates. Existing Conversation/Project data remains preserved; no cleanup/migration is authorized by this batch.
+**T3 disposition:** SOURCE IMPLEMENTATION COMPLETE; developer-local validation PENDING.  
+**Current gate:** run the focused T3 Backend unittest, Ruff, compileall and diff-check commands in docs/history/COC-001_T3_CONTEXT_PROJECTION.md. T4 — WebView fresh-thread isolation — starts only after T3 validation is resolved. Flutter/Desktop, live WebView and later COC-001 acceptance remain separate gates. Existing Conversation/Project data remains preserved; no cleanup/migration is authorized by this batch.
 
 ## 2026-12-03 — ADR-080 CU-G Provider Capability Matrix (SOURCE + FOCUSED STATIC/UNIT VALIDATION COMPLETE; LIVE RUNTIME EVIDENCE OPEN)
 
