@@ -4,7 +4,7 @@ After the XPC stage's exact wheel inventory and digest verification, `verifyStag
 
 The existing `discardStage` lifecycle removes the request-owned Worker workspace before removing the matching App Group stage. Cleanup is descriptor-relative and does not follow symlinks; the owner marker is retained when bounded cleanup cannot complete.
 
-This is staging only. The XPC Service still exposes no Worker command-dispatch method, does not enforce create → install → validate state, and does not transfer a completed Runtime output. `execution_enabled=false`; package execution, managed Installer integration, Registry publication and activation remain closed. New RunnerTests source covers exact copy/modes/marker/cleanup, symlink-root rejection and aggregate-size rejection. macOS Xcode/XCTest validation for this source revision is pending.
+This is staging only. The XPC Service still exposes no Worker command-dispatch method, does not enforce create → install → validate state, and does not transfer a completed Runtime output. `execution_enabled=false`; package execution, managed Installer integration, Registry publication and activation remain closed. New RunnerTests source covers exact copy/modes/marker/cleanup, symlink-root rejection, owner-marker mismatch retention and aggregate-size rejection. macOS Xcode/XCTest validation for this source revision is pending.
 
 ---
 
