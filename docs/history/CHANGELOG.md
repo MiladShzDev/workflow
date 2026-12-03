@@ -6762,3 +6762,13 @@ Restored the fresh-thread adapter from the compiling parent after the preceding 
 ## 2026-12-03 — COC-001 T4 ChatGPT route proof follow-up
 
 Corrected JavaScript regex escaping for the ChatGPT `/c/{conversation-id}` route and retained the initial fresh-thread proof's canonical `/` identity. The active conversation route is accepted only with exact outbound prompt verification, same-origin POST observation and matching Request ID/generation. Local Flutter validation is pending; no PASS is claimed.
+
+
+## 2026-12-03 — ADR-080 Computer Use Task runtime source alignment (VALIDATION PENDING)
+
+- Registered a bounded read-only `observe_application` Provider Tool, backed by a Request/Task-manifest-bound target resolver, fresh macOS AX observer and the existing untrusted observation assembler.
+- Added same-Provider continuation in a new bounded Session iteration after successful AX observation.
+- Routed Desktop Computer Use for eligible Local Ollama and API Providers through TaskService/TaskRunner instead of the legacy inference-only proposal path; Desktop now polls `awaiting_computer_use` as a non-terminal status.
+- Added exact supported app-intent TaskPostconditionManifest derivation; compound tasks do not receive a weaker inferred success condition.
+- Narrowed the production Task Provider Tool Registry to `observe_application` and `propose_operation`; CU-F Workspace tools/tests remain excluded.
+- Added focused regression tests. Validation and live macOS acceptance have not been run on this source revision. ADR-080/CU-H remains NOT ACCEPTED.
