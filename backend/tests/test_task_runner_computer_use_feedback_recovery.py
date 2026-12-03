@@ -24,6 +24,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.session_store = Mock()
         self.session_store.find_by_request.return_value = {
             "session_id": "b" * 32,
+            "revision": 7,
             "request_id": self.request_id,
             "conversation_id": "conversation-a",
             "provider_id": "provider-a",
@@ -35,6 +36,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             "payload": {
                 "operation_id": self.operation_id,
                 "decision": "rejected",
+                "operation_digest": "e" * 64,
                 "feedback": {"outcome": "approval_rejected"},
             },
         }]
