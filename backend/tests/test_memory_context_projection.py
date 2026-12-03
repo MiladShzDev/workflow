@@ -12,9 +12,11 @@ class MemoryContextProjectionTests(unittest.TestCase):
         store.context.return_value = {
             "conversation_id": "conversation-a",
             "messages": [
-                {"role": "user", "content": "Earlier question"},
-                {"role": "assistant", "content": "Earlier answer"},
+                {"role": "user", "content": "Earlier question", "status": "complete"},
+                {"role": "assistant", "content": "Earlier answer", "status": "partial"},
             ],
+            "context_chars": 30,
+            "max_chars": 12_000,
         }
 
         projected = MemoryContextProjection.provider_prompt(
@@ -78,7 +80,12 @@ class MemoryContextProjectionTests(unittest.TestCase):
                 semantic_intent={"requires_execution": False},
             )
 
-        store.context.return_value = {"messages": [{"role": "user"}]}
+        store.context.return_value = {
+            "conversation_id": "conversation-a",
+            "messages": [{"role": "user"}],
+            "context_chars": 0,
+            "max_chars": 12_000,
+        }
         with self.assertRaisesRegex(ValueError, "projection is malformed"):
             MemoryContextProjection.provider_prompt(
                 "Hello",
@@ -91,7 +98,9 @@ class MemoryContextProjectionTests(unittest.TestCase):
         store = Mock()
         store.context.return_value = {
             "conversation_id": "conversation-b",
-            "messages": [{"role": "user", "content": "foreign transcript"}],
+            "messages": [{"role": "user", "content": "foreign transcript", "status": "complete"}],
+            "context_chars": 17,
+            "max_chars": 12_000,
         }
         with self.assertRaisesRegex(RuntimeError, "projection is unavailable"):
             MemoryContextProjection.provider_prompt(
@@ -101,6 +110,40 @@ class MemoryContextProjectionTests(unittest.TestCase):
                 semantic_intent={"requires_execution": False},
             )
         store.context.assert_called_once_with("conversation-a", max_chars=12_000)
+
+    def test_conversation_projection_rejects_over_budget_or_ineligible_turns(self):
+        store = Mock()
+        store.context.return_value = {
+            "conversation_id": "conversation-a",
+            "messages": [
+                {"role": "user", "content": "x" * 12_001, "status": "complete"},
+            ],
+            "context_chars": 12_001,
+            "max_chars": 12_000,
+        }
+        with self.assertRaisesRegex(RuntimeError, "projection is unavailable"):
+            MemoryContextProjection.provider_prompt(
+                "Hello",
+                MemoryOwnerScope.conversation("conversation-a"),
+                store,
+                semantic_intent={"requires_execution": False},
+            )
+
+        store.context.return_value = {
+            "conversation_id": "conversation-a",
+            "messages": [
+                {"role": "user", "content": "pending", "status": "pending"},
+            ],
+            "context_chars": 7,
+            "max_chars": 12_000,
+        }
+        with self.assertRaisesRegex(ValueError, "projection is malformed"):
+            MemoryContextProjection.provider_prompt(
+                "Hello",
+                MemoryOwnerScope.conversation("conversation-a"),
+                store,
+                semantic_intent={"requires_execution": False},
+            )
 
     def test_project_execution_resolves_only_exact_project_context(self):
         project = SimpleNamespace(project_id="project-a")
