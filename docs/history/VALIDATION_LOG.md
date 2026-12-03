@@ -1,3 +1,20 @@
+## 2026-12-03 — ADR-080 CU-G focused validation PASS; live Provider acceptance remains OPEN (USER-RUN)
+
+**Environment:** Developer-reported local macOS run from the Backend virtual environment after pulling the current `main` tree.
+
+**Focused tests:** The four CU-G unittest modules (`test_provider_capability_matrix`, `test_provider_tool_capability_profile_resolver`, `test_api_vision_inference`, and `test_ollama_inference)) passed. The reported `pytest -q` result was **29 passed, 1 warning, 22 subtests passed**. The warning was the AnyIO pytest plugin deprecation warning for `CallSpec2`; no test failure was reported.
+
+**Static checks:**
+- Targeted `ruff check` over the eight CU-G source/test files: **All checks passed!**
+- `python -m compileall -q agent tests`: completed with no errors/output.
+- `ruff format --check` reported that eight files would be reformatted. The developer explicitly decided formatting is not required for this work; no formatter rewrite is authorized or included in the CU-G acceptance gate.
+
+**Result:** PASS for the reported focused tests, targeted Ruff lint and Backend `agent`/`tests` compileall scope. This does not claim a full Backend suite or live Provider/runtime acceptance.
+
+**Still open for CU-G runtime evidence:** API Vision allowlist behavior against a real configured API destination; Local Ollama live `/api/show` Vision probe and immediate pre-image-POST authorization recheck; and a runtime/integration confirmation that WebView remains without image injection or hidden Tool transport. Do not infer these from unit tests. No credentials, running Ollama instance or live Provider endpoint evidence was supplied in this validation report.
+
+**Explicit boundary:** CU-G ends at the canonical fail-closed Provider capability policy, its Tool-profile/API-Vision integrations, focused regression coverage, static validation and the three Provider-class runtime checks above. CU-H owns end-to-end Task/session acceptance and is not a CU-G dependency. CU-G does not add WebView/GGUF Vision or Tool support, new adapters, fallback, Operation approval, Action authorization or Workspace execution authority.
+
 ## 2026-12-03 — COC-001 T1 source audit (documentation-only; no test execution)
 
 **Scope:** Read-only inspection of main source and contracts for Main Chat, MyAgentWorkspace, Provider Panel, Task API, RequestStateManager, TaskRunner, RequestWorker, ExecutionEngine, ConversationStore, ProjectContext/ContextStore, Provider SessionManager/SessionStore and Desktop WebView dispatch.

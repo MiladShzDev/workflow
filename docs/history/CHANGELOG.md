@@ -1,3 +1,10 @@
+## 2026-12-03 — ADR-080 CU-G boundary fixed; focused local validation recorded
+
+- Formalized CU-G completion boundary in `COMPUTER_USE_SESSION_CONTRACT.md`: canonical Provider capability matrix, closed Tool adapter eligibility, exact API Vision allowlist, Local Ollama live-probe and pre-send authorization, and explicit GGUF/WebView text-only restrictions.
+- Recorded developer-reported macOS focused pytest result (**29 passed, 1 warning, 22 subtests**), targeted Ruff success on eight files, and `compileall -q agent tests` success.
+- Formatting was explicitly waived by the developer and is not a CU-G acceptance gate; no formatter rewrite was made.
+- Source implementation and focused static/unit validation are complete. Real API/Ollama/WebView runtime evidence remains open and separate from CU-H E2E acceptance. No new Provider capability or execution authority was enabled.
+
 ## 2026-12-03 — COC-001 T1 Scope Audit completed
 
 - Added `docs/history/COC-001_SCOPE_AUDIT.md` with the source call graphs for Main Chat, MyAgentWorkspace, Provider Panel, Task API, RequestWorker/ExecutionEngine, Provider connection state and WebView Provider dispatch.

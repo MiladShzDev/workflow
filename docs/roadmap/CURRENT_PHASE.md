@@ -18,9 +18,15 @@ T1 audit: `docs/history/COC-001_SCOPE_AUDIT.md`
 **T1 disposition:** COMPLETE — source inventory and evidence recorded.  
 **Current gate:** T2 canonical owner-scope admission is next. COC-001 implementation acceptance remains OPEN. Existing Conversation/Project data must be preserved; no cleanup/migration is authorized by this batch.
 
-## 2026-12-03 — ADR-080 CU-G Provider Capability Matrix (FOCUSED UNITTEST PASS; RUFF/COMPILEALL PENDING)
+## 2026-12-03 — ADR-080 CU-G Provider Capability Matrix (SOURCE + FOCUSED STATIC/UNIT VALIDATION COMPLETE; LIVE RUNTIME EVIDENCE OPEN)
 
-CU-G canonical matrix source is implemented on `main`: API exact-model Vision allowlist, Local Ollama live-probe Vision mode, Local GGUF/WebView text-only boundary, and Provider-type-specific closed Tool adapter eligibility. The trusted Tool profile resolver and API Vision eligibility consume the matrix. Developer-reported local macOS validation passed the four focused unittest modules (**29/29**, 0 failures/errors). Targeted Ruff and compileall remain pending. Live API/Ollama/WebView runtime acceptance and CU-H/E2E acceptance are not implied. No automatic fallback or new execution authority is enabled.
+CU-G source implementation is complete on `main`: canonical immutable Provider capability matrix; Provider-type-specific closed Tool adapter eligibility; exact protocol/model API Vision allowlist; Local Ollama live-probe Vision mode with pre-image-send authorization; Local GGUF and WebView text-only boundary; and enforcement by the trusted Tool profile resolver and API Vision service.
+
+Developer-reported macOS validation: focused `pytest -q` selection **29 passed, 1 warning, 22 subtests passed**; targeted `ruff check` over eight CU-G files **All checks passed!**; `python -m compileall -q agent tests` completed without errors. `ruff format --check` reported eight files would be reformatted, but the developer explicitly waived formatting; formatter changes are not part of this batch or its acceptance criteria.
+
+**CU-G source/targeted validation gate: COMPLETE.** **CU-G live runtime gate: OPEN** for (1) exact API Vision allowlist behavior against a configured API destination, (2) Local Ollama `/api/show` Vision probe plus immediate pre-image-POST authorization recheck, and (3) WebView negative confirmation of no image injection/hidden Tool transport. These require real runtime evidence and are not inferred from unit tests.
+
+CU-H end-to-end Task/Session acceptance is separate and is not part of CU-G. No WebView/GGUF Vision or Tool support, new adapters, automatic fallback, Operation approval, Action authorization or Workspace execution authority is added.
 ## 2026-12-03 — CU-F per-syscall mutation guard correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Fixed the missing ProcessManager argument in the Request mutation admission check, which had prevented the callback from being entered. Bound loop-local values in the directory-chain mkdir and chunked-write callbacks and narrowed the related exception types. This is a correctness/lint repair of the existing per-syscall fence, not a change to the ADR-080 execution model. Source/test commits are recorded in the root project context and Validation Log.
