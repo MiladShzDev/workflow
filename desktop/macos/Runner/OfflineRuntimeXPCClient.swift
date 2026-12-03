@@ -24,6 +24,7 @@ enum OfflineRuntimeXPCClientError: Error {
   case invalidResponse
   case unsupportedSchema
   case signingIdentityUnavailable
+  case remoteObjectFailure
 }
 
 final class OfflineRuntimeXPCClient {
@@ -80,7 +81,7 @@ final class OfflineRuntimeXPCClient {
       connection.resume()
 
       guard let proxy = connection.remoteObjectProxyWithErrorHandler({ _ in
-        finish(.failure(OfflineRuntimeXPCClientError.connectionInvalidated))
+        finish(.failure(OfflineRuntimeXPCClientError.remoteObjectFailure))
       }) as? OfflineRuntimeXPCProtocol else {
         finish(.failure(OfflineRuntimeXPCClientError.invalidResponse))
         return
@@ -276,6 +277,21 @@ final class OfflineRuntimeXPCClient {
   private static func expectedTeamIdentifier() -> String? {
     (Bundle.main.object(forInfoDictionaryKey: "MyAgentExpectedTeamIdentifier") as? String)
       ?? ProcessInfo.processInfo.environment["MYAGENT_EXPECTED_TEAM_IDENTIFIER"]
+  }
+
+  static func diagnosticErrorCode(for error: Error) -> String {
+    guard let clientError = error as? OfflineRuntimeXPCClientError else {
+      return "unexpected_error"
+    }
+    switch clientError {
+    case .connectionInterrupted: return "connection_interrupted"
+    case .connectionInvalidated: return "connection_invalidated"
+    case .connectionTimedOut: return "connection_timed_out"
+    case .invalidResponse: return "invalid_response"
+    case .unsupportedSchema: return "unsupported_schema"
+    case .signingIdentityUnavailable: return "signing_identity_unavailable"
+    case .remoteObjectFailure: return "remote_object_failure"
+    }
   }
 
   static func codeSigningRequirement(teamIdentifier: String) -> String? {
