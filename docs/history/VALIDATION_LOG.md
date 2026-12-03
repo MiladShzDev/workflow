@@ -1,3 +1,33 @@
+## 2026-12-03 — Batch 3 verified Worker workspace staging (SOURCE + REGRESSION COMMITTED; LOCAL MACOS VALIDATION PENDING)
+
+**Scope:** XPC StageStore handoff from the verified App Group wheel stage into a fresh private XPC Service TMPDIR workspace. No package command is dispatched.
+
+**Changed source:**
+- `desktop/macos/OfflineRuntimeService/OfflineRuntimeStageStore.swift`: creates the stage-ID-bound private workspace; copies the exact declared wheel inventory through descriptor-relative `openat`/no-follow descriptors; checks source/destination file type, owner, link count, mode and size; verifies SHA-256 for both source and copied destination; uses 64 KiB bounded I/O and fsync; stores the exact install request in a 0600 workspace owner marker; and performs bounded request-owned cleanup.
+- `desktop/macos/OfflineRuntimeService/OfflineRuntimeService.swift`: `verifyStage` now prepares the private workspace after stage verification/readiness checks; `discardStage` removes the matching Worker workspace before discarding the App Group stage.
+- `desktop/macos/OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift`: caps aggregate wheelhouse size at 2 GiB.
+- `desktop/macos/RunnerTests/RunnerTests.swift`: adds regressions for exact copied bytes/modes/owner marker/cleanup, symlinked workspace-root rejection and aggregate-size overflow.
+
+**Commits:** workspace implementation `13b8b505`; Service lifecycle integration `9ba62083`; aggregate request bound `2e4240a5`; tests `4a924455`; subsequent root identity, marker-retention and destination-digest descriptor corrections `6667f635`, `b772f372`, `e681e0c8`.
+
+**Validation command required on the developer's macOS host after pulling main:**
+```bash
+cd desktop
+xcodebuild \
+  -workspace macos/Runner.xcworkspace \
+  -scheme Runner \
+  -configuration Debug \
+  -destination 'platform=macOS' \
+  -derivedDataPath build/macos \
+  test
+```
+
+**Result:** NOT RUN after this source change. The previously supplied 63/63 Runner XCTest PASS predates these new workspace methods/tests and is not evidence for this revision. No PASS is claimed for this slice. Review-only isolated Swift syntax checking of the aggregate-size reduction is not a substitute for Xcode build/XCTest.
+
+**Security/status boundary:** Worker command dispatch, create → install → validate sequence enforcement, Runtime output transfer, effective sandbox/network-confinement validation, and managed Installer/Registry integration remain incomplete. `execution_enabled=false`; package execution and Registry publication remain disabled. Batch 3 remains PARTIAL/BLOCKED.
+
+---
+
 ## 2026-12-03 — T4 first developer-local compile attempt FAILED; source correction committed
 
 The developer ran the focused Flutter test command on macOS. Test loading failed before any test body ran because two Dart compile errors were found: (1) `waitForOutboundPromptVerification` interpolated a Provider profile without receiving/defining it; (2) a JavaScript end-of-string `$` inside the Dart interpolated triple-quoted bridge script was parsed as Dart interpolation. Corrected the method to accept the Provider and resolve its explicit profile, passed the Provider at the bridge call site, and escaped the JavaScript regex anchor for Dart. No Flutter test PASS is claimed; rerun the focused test command and `flutter analyze` after pulling the fix.
