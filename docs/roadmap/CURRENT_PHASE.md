@@ -1,3 +1,9 @@
+## 2026-12-03 — CU-F Workspace Operation Store schema hardening (LOCAL TESTS AND LINT PASS)
+
+Developer-reported local verification: focused Workspace Operation Store unittest **27/27 PASS** and targeted Ruff **PASS**. The strict outer/envelope schema type checks, malformed envelope handling and persisted identity type checks are locally validated. `dart`/format checks are not part of this backend batch and no Python formatter was run. Production `execute_workspace_action` remains gated; in-flight OS syscall interruption remains an unresolved safety boundary.
+
+---
+
 ## 2026-12-02 — CU-F strict Operation identity type validation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Follow-up hardening rejects non-string persisted Operation and Approval identifiers before regex validation, avoiding uncontrolled TypeError on malformed ledger records. Added a fifth regression for a numeric approval ID. Source: `f4b70fe64f06420dad62162fb8525ef1f373d81b`; test: `8aa1cd8e36a5c5c3a880c0472fca9504d071da1c`. Re-run the focused Workspace Operation Store unittest and targeted Ruff locally. Production mutation gate remains closed.
