@@ -1,3 +1,13 @@
+## 2026-12-03 — ADR-080 CU-F mutation guard focused validation PASS
+
+Developer-reported post-pull validation on macOS, after fast-forwarding `main` to `52f1264b2d32c8169f7817de1b6af2028682ee3b`:
+
+- `python -m unittest tests.test_process_manager tests.test_workspace_publication tests.test_filesystem_management tests.test_computer_use_workspace_tool_handlers`: **73 tests, OK** (2.018s).
+- Targeted Ruff over `agent/process_manager.py`, `agent/filesystem.py`, `tests/test_process_manager.py`, and `tests/test_workspace_publication.py`: **All checks passed!**
+- Targeted `python -m compileall -q` over the same four files: completed successfully with no output/errors.
+
+This closes the previously pending focused validation for the CU-F ADR-080 mutation guard regression correction. It confirms the covered cancellation/admission, filesystem publication, and partial Action-batch regressions pass in the developer's local environment. Scope is limited to these four unittest modules and the listed lint/compile targets; it is not a full Backend suite, macOS app/XCTest, E2E, or production Workspace mutation acceptance. Production `execute_workspace_action` remains gated; no in-flight syscall interruption guarantee is added.
+
 ## 2026-12-03
 
 - Tightened macOS Offline Runtime Worker readiness: the probe now requires the exact pinned bundled CPython 3.14.10 runtime layout and bounded no-follow provenance validation; added regression coverage for valid metadata, provenance drift and interpreter symlinks. Standalone Swift helper smoke passed; full macOS XCTest/build/XPC validation pending. Worker package execution remains disabled.
