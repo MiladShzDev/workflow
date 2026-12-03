@@ -296,6 +296,8 @@ class TaskRunner:
         self, request_id: str, state: dict[str, Any], store, workspace_id: str | None,
     ) -> dict[str, Any]:
         """Validate and persist a Session while the Request admission lock is held."""
+        if type(state) is not dict:
+            raise RuntimeError("Computer Use Request state is unavailable")
         try:
             state_request_id = state.get("request_id")
             computer_use_enabled = state.get("computer_use_enabled")
