@@ -1,3 +1,17 @@
+## 2026-12-03 — XPC wheel-transfer deadline and basename hardening (PARTIAL SMOKE CHECK ONLY)
+
+**Source:** `backend/agent/inference/diffusers_offline_xpc_stage.py`  
+**Regression source:** `backend/agent/inference/diffusers_offline_xpc_stage_tests.py`  
+**Commits:** source `162d05f69582e4d5779c03c9df2bdf0dcf2813ca`; tests `73d473e0dda277e6e8fb0069269948d61d1a2e32`.
+
+**Executed:** standalone Python `re.fullmatch` smoke check for a valid macOS wheel basename and rejection of a path-containing name and a non-wheel suffix — PASS.
+
+**NOT RUN:** `compileall`, focused `unittest`, Ruff, full Backend suite, macOS Xcode/XCTest, signed XPC integration, App Group transfer and confinement tests.
+
+**Result:** NOT VALIDATED. The smoke check is not acceptance evidence for the module or regression suite. The adapter remains unconnected to the managed Installer transaction; Worker execution, output transfer and Registry publication remain disabled.
+
+---
+
 ## 2026-12-03 — CU-F Workspace publication/filesystem focused validation PASS (USER-RUN)
 
 **Developer-reported commands from `backend/`:**
