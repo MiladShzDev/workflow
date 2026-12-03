@@ -1,3 +1,17 @@
+## 2026-12-03 — Diffusers offline XPC transfer cancellation (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+**Scope:** cancellation polling and helper process-group termination for the signed OfflineRuntimeClient wheel-transfer subprocess, including remote owned-stage discard attempt and local transfer-stage cleanup.
+
+**Regression source:** `backend/agent/inference/diffusers_offline_xpc_stage_tests.py::test_cancellation_terminates_helper_and_cleans_both_stages`.
+
+**Commits:** source `fab6124a9f40132147ffb01440e23ff10659a666`, `a21a8fce4dff1bb32911a6105d25c236eff0f0f4`; test `a5c9fd9da184dc9a725fa1c9c3552a5bbb07e425`, fixture correction `a20d7da05f4be4b40c1e868a34b452f72c29b892`.
+
+**Commands:** local `compileall`, focused unittest and Ruff were NOT RUN. This environment has no local repository checkout and outbound DNS is unavailable; GitHub source inspection/commit confirmation is not local validation evidence.
+
+**Result:** NOT VALIDATED. Do not infer PASS. The adapter is not yet wired into the managed installer transaction. macOS XPC execution, output transfer, confinement and package execution remain unvalidated; `execution_enabled=false` and Registry publication gates remain closed.
+
+---
+
 ## 2026-12-03 — CU-F Workspace directory deletion deadline checkpoint (SOURCE + REGRESSION COMMITTED; VALIDATION PENDING)
 
 **Gap closed in source:** `FileSystemManager.delete_directory` is used by the Workspace API and previously called `os.rmdir` without consulting the active Request mutation guard. It now calls `ProcessManager.assert_current_mutation_allowed()` immediately before the directory-removal syscall, matching the deadline/cancellation checkpoint used by other filesystem mutation paths. Outside an active guarded Request, the checkpoint remains a no-op.
