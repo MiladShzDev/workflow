@@ -65,9 +65,14 @@ class RequestWorkerContextScopeTests(unittest.IsolatedAsyncioTestCase):
             task="hello",
             request_manager=manager,
             provider_name="chatgpt",
+            provider_prompt="bounded conversation projection",
         )
 
         self.assertTrue(result["success"])
+        self.assertEqual(
+            engine.execute.await_args.kwargs["provider_prompt"],
+            "bounded conversation projection",
+        )
         self.assertIs(
             engine.execute.await_args.kwargs["persist_project_context"],
             False,
