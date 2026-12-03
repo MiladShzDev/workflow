@@ -6,8 +6,10 @@ from dataclasses import fields, is_dataclass
 from agent.actions.models import ActionExecutionResult, ActionRequest, ActionResult
 from agent.actions.protocol import ActionProtocol
 from agent.context.context_tracker import ContextTracker
+from agent.context.memory_context_projection import MemoryContextProjection
 from agent.context.project_context import ProjectContext
 from agent.core.decision_aggregator import DecisionAggregator
+from agent.core.memory_owner_scope import MemoryOwnerScope
 from agent.events.event_manager import event_manager
 from agent.execution.coding_task_decomposer import CodingTaskDecomposer
 from agent.execution.multi_provider_executor import MultiProviderExecutor
@@ -162,13 +164,17 @@ class ExecutionEngine:
         semantic_intent=None,
         computer_use_tool_turn=None,
         persist_project_context: bool = True,
+        memory_owner_scope: MemoryOwnerScope | dict | None = None,
     ) -> dict:
-        if type(persist_project_context) is not bool:
-            raise TypeError("persist_project_context must be a bool")
-        context = (
-            self._context_for_project(project_id)
-            if persist_project_context
-            else _TransientExecutionContext()
+        owner_scope = MemoryContextProjection.execution_owner_scope(
+            project_id,
+            persist_project_context=persist_project_context,
+            memory_owner_scope=memory_owner_scope,
+        )
+        context = MemoryContextProjection.execution_context(
+            owner_scope,
+            project_context_resolver=self._context_for_project,
+            transient_context_factory=_TransientExecutionContext,
         )
         context_tracker = ContextTracker(context)
         response_only = self._is_response_only_intent(semantic_intent)
