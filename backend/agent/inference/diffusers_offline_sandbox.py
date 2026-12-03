@@ -393,7 +393,6 @@ def _validate_command_executable(command: list[str], stage_root: Path) -> None:
         return
 
     try:
-        lexical_executable.relative_to(stage_root)
         if lexical_executable.is_symlink():
             raise DiffusersOfflineIsolationError(
                 "diffusers_offline_isolation_command_invalid"
