@@ -1,3 +1,11 @@
+## 2026-12-03 — XPC Worker embedded-path correction (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The Service verifier and runtime probe now use the actual Xcode embed location `Contents/MacOS/OfflineRuntimeWorker`, through a shared fixed path contract. Added a regression assertion for the path components. The previous `Contents/Executables` lookup was incompatible with the built bundle. Developer evidence confirms the Service process launches and Runner/Service Team IDs match; it does not yet prove successful Worker verification or capability handshake.
+
+Commits: `861be1f0e11ad79a4f6f27682fe4b2abb6fcdc40`, `e94c08442a4d769ddb74cc49a3960ff439e4104a`, `be07ebc67d6ea1d54cce2ce6d6fc9ffecb54cb1e`. Next local gate: pull, run Xcode tests, then repeat the read-only capability probe. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`; Registry activation remains closed.
+
+---
+
 ## 2026-12-03 — Runner XPC diagnostic startup isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Runner now recognizes the exact `--offline-runtime-capabilities` argument before Flutter superclass startup, so the capability-only path does not initialize the Debug backend/authentication flow. Normal app launches are unchanged. Source commit: `cf250ee18aa99d771d9aa1848bdf3f5589d8a12f`. Run the existing macOS Debug XCTest/build and then the read-only capability probe locally; no validation PASS is claimed. Batch 3 remains PARTIAL/BLOCKED, with `execution_enabled=false` and Registry activation closed.
