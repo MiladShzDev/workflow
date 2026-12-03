@@ -2435,6 +2435,19 @@ class _AgentShellState extends State<AgentShell> {
         return;
       }
     }
+    if (computerUseEnabled && selectedProvider['provider_type'] == 'local') {
+      final providerId = selectedProvider['id']?.toString() ?? '';
+      if (!_localOllamaProviderIds.contains(providerId)) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Local Computer Use requires an eligible Ollama Provider with Tool support.',
+            ),
+          ),
+        );
+        return;
+      }
+    }
     submittedConversationId = await _ensureActiveConversation();
     if (submittedConversationId == null) {
       if (mounted) {
@@ -2451,8 +2464,8 @@ class _AgentShellState extends State<AgentShell> {
       _pendingChatAttachment = null;
     });
     if (promptOverride == null) controller.clear();
-    if (computerUseEnabled && selectedProvider['provider_type'] == 'api') {
-      await _sendApiComputerUsePrompt(
+    if (computerUseEnabled) {
+      await _sendComputerUseTaskPrompt(
         selectedProvider,
         prompt,
         submittedConversationId,
@@ -2556,7 +2569,7 @@ class _AgentShellState extends State<AgentShell> {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  Future<void> _sendApiComputerUsePrompt(
+  Future<void> _sendComputerUseTaskPrompt(
     Map<String, dynamic> provider,
     String prompt,
     String? conversationId,
@@ -2581,9 +2594,9 @@ class _AgentShellState extends State<AgentShell> {
       return;
     }
 
-    // API Computer Use must enter the canonical Task/Session/Provider Tool
-    // runtime. Do not create a parallel inference-only Session or manufacture
-    // an Operation in Desktop; Backend admission owns both transitions.
+    // Local and API Computer Use must enter the canonical Task/Session/Provider
+    // Tool runtime. Do not create a parallel inference-only Session or
+    // manufacture an Operation in Desktop; Backend admission owns both transitions.
     final queued = await TaskService.queueTask(
       prompt,
       providerName: providerId,
