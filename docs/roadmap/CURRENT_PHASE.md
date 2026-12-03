@@ -1,3 +1,7 @@
+## 2026-12-03 — CU-F approval UI and trusted test-runtime safeguards focused validation PASS
+
+Developer-reported post-fix validation from `backend/`: targeted Ruff passed with `All checks passed!`; the focused provider-tool-definition, Workspace-tool-handler and Agent-Container-composition unittest selection passed **51/51** (0.341s). This validates only the named files and test modules. Full Backend/Desktop/E2E validation and packaged pytest execution remain outstanding. In frozen builds, `run_workspace_tests` stays omitted until a dedicated trusted Python runtime is integrated; the PyInstaller bootloader is not treated as an interpreter. CU-F remains in progress; production Workspace mutation execution remains gated.
+
 ## 2026-12-03 — Worker signing identifier flag corrected; embedded validation is next (DIRECT TARGET PASS)
 
 A direct Debug Worker build with an explicit `OTHER_CODE_SIGN_FLAGS` override succeeded. The actual `codesign` command included the exact fully-qualified identifier; signature inspection and strict verification passed with Team ID `J2NACNR7GZ`. The proven setting is now persisted in both Worker Debug and Release configurations in commit `79b7b195d25f7b1e0f002d59d4579c225c3ac865`.
