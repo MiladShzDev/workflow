@@ -109,16 +109,49 @@ def _verified_homebrew_opt_bin_executable(
 
     formula_name = parents[cellar_index - 1].name
     formula_root = parents[cellar_index - 2]
-    cellar_root = parents[cellar_index]
-    homebrew_prefix = parents[cellar_index + 1]
-    formula_alias = homebrew_prefix / "opt" / formula_name
+    resolved_formula_root = formula_root.resolve(strict=True)
+
+    # Preserve the caller's lexical Homebrew prefix for the public alias.
+    # macOS may canonicalize /var/... to /private/var/... during resolve();
+    # that must not rewrite the alias path returned to the sandbox profile.
+    base_prefix_parents = base_prefix.parents
+    opt_index = next(
+        (index for index, parent in enumerate(base_prefix_parents) if parent.name == "opt"),
+        None,
+    )
+    if opt_index is not None and opt_index > 0:
+        homebrew_prefix = base_prefix_parents[opt_index].parent
+        prefix_formula = base_prefix_parents[opt_index - 1].name
+        if prefix_formula != formula_name:
+            return None
+        formula_alias = homebrew_prefix / "opt" / formula_name
+    else:
+        lexical_parents = base_executable.parents
+        lexical_cellar_index = next(
+            (
+                index
+                for index, parent in enumerate(lexical_parents)
+                if parent.name == "Cellar"
+            ),
+            None,
+        )
+        if (
+            lexical_cellar_index is None
+            or lexical_cellar_index < 2
+            or lexical_cellar_index + 1 >= len(lexical_parents)
+            or lexical_parents[lexical_cellar_index - 1].name != formula_name
+        ):
+            return None
+        homebrew_prefix = lexical_parents[lexical_cellar_index + 1]
+        formula_alias = homebrew_prefix / "opt" / formula_name
+
     if not formula_alias.is_symlink():
         return None
     try:
         resolved_prefix = base_prefix.resolve(strict=True)
-        resolved_prefix.relative_to(formula_root)
+        resolved_prefix.relative_to(resolved_formula_root)
         resolved_formula = formula_alias.resolve(strict=True)
-        if resolved_formula != formula_root:
+        if resolved_formula != resolved_formula_root:
             return None
         candidate = formula_alias / "bin" / base_executable.name
         if not candidate.is_absolute():
