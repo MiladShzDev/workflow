@@ -1,8 +1,9 @@
 """Reviewed ADR-080 Provider Tool schemas for the trusted dispatch slice.
 
-The Registry exposes the pending application Operation proposal, bounded
-read-only Workspace Tools, proposal-only Workspace changes, and exact approved
-Workspace Action/test execution through the canonical ActionExecutor/ProcessManager.
+The Registry exposes a request-scoped read-only AX observation, the pending
+application Operation proposal, bounded read-only Workspace Tools, proposal-only
+Workspace changes, and exact approved Workspace Action/test execution through
+the canonical ActionExecutor/ProcessManager.
 """
 from __future__ import annotations
 
