@@ -6775,3 +6775,10 @@ Corrected JavaScript regex escaping for the ChatGPT `/c/{conversation-id}` route
 
 
 - Desktop Computer Use selection now requires the exact reviewed API/Local Tool adapter plus exact-model declaration for both application Tools; generic Vision/model-name eligibility and Local GGUF are not treated as Tool Calling support.
+
+
+### 2026-12-03 — Focused Task completion requires durable AX Tool evidence (SOURCE IMPLEMENTED; VALIDATION NOT RUN)
+
+A Task whose manifest includes `application_focused` cannot be finalized from process/focus state alone. `TaskPostconditionEvidenceCapture` now requires a matching successful `ToolCallCompleted` Session event for `observe_application`, bound to the exact manifest application ID and carrying a non-empty evidence-reference list. `TrustedProviderToolConsumer` persists the Tool name, canonical application ID, result status and evidence references in the terminal Session event; non-success Tool Results are recorded as `ToolCallRejected`. The finalizer then independently captures and verifies the current application-focused postcondition as before.
+
+This prevents a Provider from claiming that it observed or focused an application without actually completing the authorized AX Tool Call. The AX Tool description instructs the Provider to use it before declaring an application-focused Task complete. Application-running-only launch Tasks retain their existing independent process-state verification. Validation NOT RUN.
