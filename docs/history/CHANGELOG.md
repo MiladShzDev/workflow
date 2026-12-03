@@ -1,3 +1,9 @@
+## 2026-12-03 — Persist explicit Worker code-sign identifier flag
+
+Added `OTHER_CODE_SIGN_FLAGS = "--identifier $(PRODUCT_BUNDLE_IDENTIFIER)"` to both Debug and Release configurations of the `OfflineRuntimeWorker` target. A developer-local direct-target build using the equivalent explicit command-line override demonstrated that Xcode forwards the flag to `codesign`, producing the required fully-qualified CodeDirectory identifier with the expected Team ID and a valid strict signature.
+
+Source commit: `79b7b195d25f7b1e0f002d59d4579c225c3ac865`. The persisted setting still requires validation through a clean Runner build and inspection of the embedded Worker; no XPC execution capability is enabled.
+
 ## 2026-12-03 — Worker code-sign identifier override did not affect the embedded Mach-O signature (DIAGNOSTIC CONFIRMED; ROOT CAUSE STILL OPEN)
 
 Developer ran `git pull origin main`, `flutter clean`, and `flutter build macos --debug`; the Debug app build succeeded. On the freshly rebuilt embedded Worker, `codesign -dv --verbose=4` still reports `Identifier=OfflineRuntimeWorker`, while `TeamIdentifier=J2NACNR7GZ`. `codesign --verify --strict --verbose=4` succeeds (`valid on disk`, `satisfies its Designated Requirement`, exit 0). The capability probe returns `{"execution_enabled":false,"schema_version":1,"staging_available":true,"status":"worker_signature_invalid","worker_ready":false}` with process exit 0.
