@@ -356,9 +356,9 @@ enum OfflineRuntimeWorkerProtocol {
       && UInt64(metadata.st_size) == wheel.sizeBytes
   }
 
-  // The read-only probe remains the only worker invocation. Package execution
-  // stays disabled until fixed CPython command dispatch, output transfer and
-  // target-host confinement validation are implemented.
+  // The capability probe deliberately continues to report execution disabled.
+  // The fixed command entrypoint is internal to the signed Worker and is not
+  // exposed through XPC until the Service-side stage lifecycle is integrated.
   static func response(
     arguments: [String],
     sandboxEnabled: Bool = false,
