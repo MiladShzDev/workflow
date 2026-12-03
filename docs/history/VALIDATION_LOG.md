@@ -1,3 +1,19 @@
+## 2026-12-03 — Worker nested wheel descriptor exact-key validation
+
+**Scope:** Reject additional or missing fields in each v1 Worker wheel descriptor before Codable decoding; reject non-object wheel entries.
+
+**Source:** `desktop/macos/OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift`, commit `ca92226fd5d89cd0250df4390faf8370715f55ec`.
+
+**Regression source:** `desktop/macos/RunnerTests/RunnerTests.swift`, commit `ee06dd75fbcbdeed07b08910ebf8268a18c44a78`.
+
+**Validation performed:** Standalone Swift 6.2.1 Linux smoke harness exercised a valid descriptor, an extra nested field, a missing required field, and a non-object entry; result PASS.
+
+**Not run:** Full Worker protocol module type-check, Runner XCTest, Xcode/macOS build, signed XPC stage transaction, confinement/network-denial, cancellation/timeout, output transfer, or package execution. The smoke harness validates the new JSON-shape guard only; it is not a substitute for XCTest or target-host validation.
+
+**Result:** Source and regression committed; full validation pending. Worker remains probe-only, `execution_enabled=false`, and Registry publication remains gated. Batch 3 remains PARTIAL/BLOCKED.
+
+---
+
 ## 2026-12-03 — XPC wheel-transfer deadline and basename hardening (PARTIAL SMOKE CHECK ONLY)
 
 **Source:** `backend/agent/inference/diffusers_offline_xpc_stage.py`  
