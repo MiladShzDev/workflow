@@ -16,6 +16,7 @@ from agent.inference.model_sources import (
     validate_ollama_model_name,
 )
 from agent.inference.ollama_discovery import validate_ollama_base_url
+from agent.provider_capability_matrix import vision_mode
 
 
 class OllamaInferenceError(RuntimeError):
@@ -58,6 +59,8 @@ class OllamaInferenceService:
             raise OllamaInferenceError("invalid_visual_evidence")
         if image is not None and not callable(before_image_send):
             raise OllamaInferenceError("image_dispatch_authorization_required")
+        if image is not None and vision_mode("local", "ollama_chat_v1", model) != "live_probe":
+            raise OllamaInferenceError("model_not_vision_capable")
 
         if options is None:
             options = {}
