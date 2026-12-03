@@ -525,7 +525,7 @@ A GitHub Actions result, one unit test, one successful Task, or a Provider compl
 
 | Gate | Final state | Evidence reference | Reviewer |
 |---|---|---|---|
-| H0 | NOT STARTED | — | — |
+| H0 | IN PROGRESS / BLOCKED | H0 refresh addendum + `docs/history/VALIDATION_LOG.md` | — |
 | H1 | NOT STARTED | — | — |
 | H2 | NOT STARTED | — | — |
 | H3 | LOCKED | — | — |
