@@ -6347,3 +6347,8 @@ The developer's local targeted Ruff check passed for `agent/computer_use/workspa
 ## 2026-12-03 — CU-F Workspace approval rendering and frozen-runtime safety
 
 Corrected the Desktop Workspace approval card to display the canonical Action `name` stored in immutable Operation envelopes; updated the widget fixture to match the Backend contract. Also prevented the packaged PyInstaller Backend bootloader from being mistaken for a Python interpreter: frozen builds omit the pytest Tool schema/handler unless a trusted absolute interpreter is explicitly supplied. This deliberately fails closed and does not claim packaged pytest support. Local validation is pending. Production Workspace mutation remains gated.
+
+
+## 2026-12-03 — CU-F provider schema lint follow-up
+
+The developer-reported focused provider/handler/composition unittest selection passed 51/51. The accompanying Ruff run found four lint issues; source fixes on `main` moved Mapping to `collections.abc`, use `TypeError` for invalid object inputs, and normalized the composition import block. Commits: `95e660886e1ea2e19e03a2e74407756cd07da84f`, `7710930370f9ae67defcff128bd4999f5dea2d6f`, `13d90b7fcb806952f7d7cb88836af132e4268fd0`. Post-fix validation is pending; CU-F remains in progress and production Workspace execution gates remain closed.
