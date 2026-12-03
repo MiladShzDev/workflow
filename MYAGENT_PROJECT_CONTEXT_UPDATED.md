@@ -5372,3 +5372,7 @@ CU-F Desktop response validation now checks nested Request ID, Operation ID and 
 ## 2026-12-02 — CU-F Desktop response binding validation
 
 Developer-reported local validation: WorkspaceOperationService Flutter tests passed 9/9 and targeted Flutter analyzer reported no issues. Dart format verification remains pending/not evidenced. No dependency upgrades were applied. CU-F is still in progress and production Workspace mutation/test execution remains gated. See docs/history/VALIDATION_LOG.md.
+
+## 2026-12-03 — XPC capability diagnostic now runs in sandboxed Runner (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The direct Terminal launch of the sandbox-inheriting OfflineRuntimeClient failed at macOS sandbox initialization, before XPC. Added exact opt-in Runner argument `--offline-runtime-capabilities` to call the existing read-only `getCapabilities()` from the sandboxed app process; added argument-matching XCTest coverage. This does not relax helper entitlements or enable staging, package execution or Registry publication. The user's preceding XCTest PASS predates this increment; local validation of this source change is pending. Next: one Debug build/test, then run `"$APP/Contents/MacOS/desktop" --offline-runtime-capabilities`. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`.
