@@ -1,3 +1,9 @@
+## 2026-12-02 — CU-F strict Operation identity type validation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Follow-up hardening rejects non-string persisted Operation and Approval identifiers before regex validation, avoiding uncontrolled TypeError on malformed ledger records. Added a fifth regression for a numeric approval ID. Source: `f4b70fe64f06420dad62162fb8525ef1f373d81b`; test: `8aa1cd8e36a5c5c3a880c0472fca9504d071da1c`. Re-run the focused Workspace Operation Store unittest and targeted Ruff locally. Production mutation gate remains closed.
+
+---
+
 ## 2026-12-02 — CU-F strict persisted Operation schema validation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Workspace Operation Store now validates exact integer types and supported values for both outer record and envelope schema versions. Digest verification rejects non-dictionary envelopes and non-string digests before canonicalization. Four regression tests cover malformed persisted and direct digest inputs. Source: `1ed72bd942f233ad3aa1092472c1840df944acfa`; tests: `0a1246627d44d938e07558625cf469f4272c07fc`. Next local check: run `python -m unittest tests.test_computer_use_workspace_operation_store` and targeted Ruff for the Store and its test module. Production mutation dispatch remains gated; this batch does not address in-flight syscall interruption.
