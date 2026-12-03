@@ -96,23 +96,30 @@ def _verified_homebrew_opt_bin_executable(
     resolved_base_executable: Path,
 ) -> Path | None:
     """Return Homebrew's exact opt/bin alias only when it targets base Python."""
-    parents = base_prefix.parents
+    # Derive the Homebrew formula from the resolved executable, not
+    # base_prefix: CPython may retain the lexical /opt/... prefix even though
+    # the executable itself resolves into Cellar.
+    parents = resolved_base_executable.parents
     cellar_index = next(
         (index for index, parent in enumerate(parents) if parent.name == "Cellar"),
         None,
     )
-    if cellar_index is None or cellar_index < 1 or cellar_index + 1 >= len(parents):
+    if cellar_index is None or cellar_index < 2 or cellar_index + 1 >= len(parents):
         return None
 
     formula_name = parents[cellar_index - 1].name
+    formula_root = parents[cellar_index - 2]
     cellar_root = parents[cellar_index]
     homebrew_prefix = parents[cellar_index + 1]
     formula_alias = homebrew_prefix / "opt" / formula_name
     if not formula_alias.is_symlink():
         return None
     try:
+        resolved_prefix = base_prefix.resolve(strict=True)
+        resolved_prefix.relative_to(formula_root)
         resolved_formula = formula_alias.resolve(strict=True)
-        resolved_formula.relative_to(cellar_root)
+        if resolved_formula != formula_root:
+            return None
         candidate = formula_alias / "bin" / base_executable.name
         if not candidate.is_absolute():
             return None
