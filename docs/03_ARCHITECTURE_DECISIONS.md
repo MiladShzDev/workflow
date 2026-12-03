@@ -43,7 +43,7 @@ A clean Backend context projection cannot prevent a browser Provider UI from car
 
 ### Status
 
-**ACCEPTED FOR IMPLEMENTATION; T2 owner-scope admission implemented in source on `main`; local validation pending.** T2 persists a canonical `MemoryOwnerScope` in Request state, validates Task API Project ownership, admits Provider Panel sends as Ephemeral, and prevents RequestWorker from forwarding default ProjectContext for Conversation/Ephemeral Requests. T3 context projection and T4 fresh WebView thread isolation remain unimplemented; COC-001 is not accepted. Evidence: `docs/history/COC-001_T2_OWNER_SCOPE_ADMISSION.md`. Contract: `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md`.
+**ACCEPTED FOR IMPLEMENTATION; T2 source and focused local validation COMPLETE; T3 source implementation COMPLETE / local validation PENDING.** T2 persists the canonical `MemoryOwnerScope` in Request state and admits Conversation/Project/Ephemeral owners. T3 centralizes bounded response-only Conversation transcript projection, exact ProjectContext resolution and transient Conversation/Ephemeral execution metadata; the projected prompt remains transient and is bound to response-only Conversation scope. T4 fresh WebView thread isolation, Desktop acceptance and full COC-001 acceptance remain OPEN. Evidence: `docs/history/COC-001_T2_OWNER_SCOPE_ADMISSION.md`, `docs/history/COC-001_T3_CONTEXT_PROJECTION.md` and `docs/history/VALIDATION_LOG.md`. Contract: `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md`.
 
 ## ADR-080 CU-F per-syscall mutation guard implementation correction (2026-12-03)
 
