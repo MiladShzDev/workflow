@@ -1,3 +1,11 @@
+## 2026-12-03 — Canonical embedded Worker path
+
+Xcode's current Embed Offline Runtime Worker copy phase places the executable in the XPC bundle at `Contents/MacOS/OfflineRuntimeWorker`. The shared `OfflineRuntimeWorkerProtocol.workerExecutablePathComponents` constant is the single fixed path contract consumed by both static code-signature validation and the bounded runtime identity probe. The Service checks that `Contents` and `Contents/MacOS` are real directories, and that the Worker is a regular executable file before applying the existing exact bundle-identifier, Team ID, strict code-signature and entitlement checks. No caller-supplied path is accepted.
+
+Developer inspection found the previous verifier looked under `Contents/Executables`, a directory not produced by the configured Xcode embed phase. Source commits: `861be1f0e11ad79a4f6f27682fe4b2abb6fcdc40`, `e94c08442a4d769ddb74cc49a3960ff439e4104a`; path regression test: `be07ebc67d6ea1d54cce2ce6d6fc9ffecb54cb1e`. Local validation after this correction is pending. This correction does not enable package execution: `execution_enabled=false` remains invariant, and staging/transfer/dispatch/Registry gates remain closed until their separate validation requirements pass.
+
+---
+
 ## Runner-hosted capability diagnostic startup isolation
 
 The exact `--offline-runtime-capabilities` Runner invocation is handled before calling `FlutterAppDelegate.applicationDidFinishLaunching`. It therefore does not initialize Flutter or the normal Debug backend/authentication path; it runs only the existing bounded `getCapabilities()` XPC call from the sandboxed Runner process. All ordinary launches continue through the Flutter superclass. This diagnostic performs no stage creation, wheel transfer, package execution or Registry mutation, and the capability invariant remains `execution_enabled=false`.
