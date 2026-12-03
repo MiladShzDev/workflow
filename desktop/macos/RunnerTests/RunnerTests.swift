@@ -320,6 +320,25 @@ class RunnerTests: XCTestCase {
     XCTAssertEqual(capabilities.status, "worker_verified_execution_disabled")
   }
 
+  func testOfflineRuntimeCapabilitiesDiagnosticInvocationIsExact() {
+    XCTAssertTrue(AppDelegate.isOfflineRuntimeCapabilitiesDiagnosticInvocation([
+      "/Applications/MyAgent.app/Contents/MacOS/desktop",
+      "--offline-runtime-capabilities",
+    ]))
+    XCTAssertFalse(AppDelegate.isOfflineRuntimeCapabilitiesDiagnosticInvocation([
+      "/Applications/MyAgent.app/Contents/MacOS/desktop",
+    ]))
+    XCTAssertFalse(AppDelegate.isOfflineRuntimeCapabilitiesDiagnosticInvocation([
+      "/Applications/MyAgent.app/Contents/MacOS/desktop",
+      "--offline-runtime-capabilities",
+      "unexpected",
+    ]))
+    XCTAssertFalse(AppDelegate.isOfflineRuntimeCapabilitiesDiagnosticInvocation([
+      "/Applications/MyAgent.app/Contents/MacOS/desktop",
+      "--capabilities",
+    ]))
+  }
+
   func testOfflineRuntimeCapabilitiesDiagnosticJSONIsBoundedAndReadOnly() throws {
     let capabilities = OfflineRuntimeServiceCapabilities(
       schemaVersion: 1,
