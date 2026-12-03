@@ -4,19 +4,20 @@ import hashlib
 import json
 import tempfile
 import unittest
-from unittest.mock import patch
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
+from unittest.mock import patch
 
 from agent.computer_use.approval_store import ApprovalConflict, ComputerUseApprovalStore
+from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.operation_evidence_store import OperationEvidenceStore
+from agent.computer_use.operation_models import ComputerUseOperation
 from agent.computer_use.operation_terminal_verification import (
     OperationStateVerificationAttestation,
     OperationTerminalVerificationRequest,
     OperationTerminalVerificationStatus,
     OperationTerminalVerificationUseCase,
 )
-from agent.computer_use.operation_models import ComputerUseOperation
 from agent.computer_use.outcome_verification import ActionOutcomeAttestation
 from agent.computer_use.session_domain import (
     build_policy_fingerprint,
@@ -25,7 +26,6 @@ from agent.computer_use.session_domain import (
     utc_now,
 )
 from agent.computer_use.session_store import ComputerUseSessionStore
-from agent.computer_use.macos_adapter import MacOSComputerAdapter
 
 
 class _CapabilityRegistry:
@@ -57,7 +57,7 @@ class _Verifier:
 
     def verify_operation_state(self, request):
         self.calls += 1
-        observed_at = datetime.now(timezone.utc).isoformat()
+        observed_at = datetime.now(UTC).isoformat()
         matched = tuple(
             item for item in request.success_conditions
             if item not in self.failed_conditions
