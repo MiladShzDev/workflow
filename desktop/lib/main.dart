@@ -2655,9 +2655,9 @@ class _AgentShellState extends State<AgentShell> {
         lastObservedStatus = currentStatus;
         if (!mounted || activeRequestId != requestId) return;
         setState(() {
-          // Keep the Request cancellable while waiting for approval, but do
-          // not show it as actively executing until Backend resumes it.
-          taskRunning = currentStatus != 'awaiting_computer_use';
+          // The Request remains active while waiting for approval. Keep the
+          // composer locked and cancellation bound to this exact Request.
+          taskRunning = true;
         });
       },
     );
@@ -2673,7 +2673,9 @@ class _AgentShellState extends State<AgentShell> {
           identical(_activeTaskPollingCancellation, pollingCancellation)) {
         _activeTaskPollingCancellation = null;
       }
-      taskRunning = false;
+      // A polling timeout does not terminalize the Backend Request.
+      // Preserve the active/cancellable state until a terminal status is read.
+      taskRunning = pollingTimedOut;
     });
     await _loadComputerUseOperations(conversationId);
     if (activeConversationId == conversationId) {
