@@ -1,3 +1,11 @@
+## 2026-12-03 — CU-F per-record Workspace Operation recovery isolation (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+Workspace Operation startup recovery now processes persisted records independently. A malformed, unreadable, or unpersistable candidate is left untouched, emits a metadata-only warning containing only a canonical filename Operation ID (when valid) and exception type, and does not prevent independent expired leases from transitioning to `outcome_unknown`. The sweep continues for ordinary per-record exceptions; process-control `BaseException` values still propagate. No malformed record is repaired, replayed, or assigned an inferred terminal outcome.
+
+Source: `backend/agent/computer_use/workspace_operation_store.py`; regression: `backend/tests/test_computer_use_workspace_operation_store.py` (`test_recovery_isolates_corrupt_record_and_recovers_other_expired_claims`). Commits: `596ef9c45c449e28248ae8b8032fc885a7dc622b`, `a30cf5216fd6ca606db5b50d5dd154a1d572731d`. Local unittest, Ruff, formatting and compile validation are pending. This does not change Workspace execution availability or production gates.
+
+---
+
 ## 2026-12-02 — CU-F bounded Workspace writes and platform atomic rename
 
 The five approved Workspace mutation Actions are bounded at the FileSystemManager boundary: UTF-8 publication payloads are limited to 1 MiB, and file content is sent through individual os.write calls of at most 65,536 bytes. The active Request mutation deadline is checked before each write syscall, before file fsync, before publication, and before parent-directory fsync. Oversized content is rejected before Workspace parent directories or temporary files are created.
