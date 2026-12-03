@@ -3489,3 +3489,10 @@ Existing RunnerTests regression: `testOfflineRuntimeStageStoreEnforcesMaximumAct
 ## 2026-12-03 — StageStore capacity review correction (SOURCE RESTORED; MACOS VALIDATION PENDING)
 
 Correction to the preceding active-stage boundary entry: the original `count < maximumActiveStages` guard was correct because `count` is incremented while scanning already-existing stages, before the new stage is created. It allows creation when 7 stages exist (making 8) and rejects creation when 8 already exist (preventing a 9th). The prior commit changed this to `<=`, which would have allowed one stage beyond the configured limit. Restored the original guard. The existing `testOfflineRuntimeStageStoreEnforcesMaximumActiveStages` already verifies creation of exactly 8 stages followed by rejection of the 9th; no test change is needed. This correction was made after source-level control-flow review; XCTest has not been run here. The original StageStore limit behavior is preserved.
+
+
+## 2026-12-03 — Diffusers offline installer cancellation checkpoints (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The offline managed Installer now checks its cancellation callback during each bounded 1 MiB archive-hash read and each bounded 1 MiB wheel-extraction read. The checkpoint does not emit progress events, so it avoids high-frequency UI/report callbacks while making large local I/O cancellable. Callback exceptions fail closed as `runtime_cancellation_check_failed`; a true result raises `runtime_install_cancelled`. Added focused tests for no callback, requested cancellation and callback failure. This does not change the sandbox boundary, execute package code, activate a Runtime or enable Registry publication.
+
+**Validation:** source/test changes committed directly to `main`. Local compile, unittest and Ruff were not run in this environment; the macOS CPython 3.14 installer suite remains developer-local validation pending. No PASS is claimed. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false` and package execution/Registry publication gates remain closed.

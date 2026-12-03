@@ -110,6 +110,31 @@ class DiffusersManagedPythonResolverTests(unittest.TestCase):
                 RuntimeManifestV2Installer._diffusers_base_python()
 
 
+class DiffusersInstallCancellationCheckpointTests(unittest.TestCase):
+    def test_no_cancellation_callback_is_a_noop(self):
+        RuntimeManifestV2Installer._check_diffusers_install_cancelled(None)
+
+    def test_cancellation_callback_true_is_rejected(self):
+        with self.assertRaisesRegex(
+            RuntimeV2InstallError, "runtime_install_cancelled"
+        ):
+            RuntimeManifestV2Installer._check_diffusers_install_cancelled(
+                lambda: True
+            )
+
+    def test_cancellation_callback_failure_is_fail_closed(self):
+        def broken_callback():
+            raise OSError("cancellation source unavailable")
+
+        with self.assertRaisesRegex(
+            RuntimeV2InstallError, "runtime_cancellation_check_failed"
+        ) as raised:
+            RuntimeManifestV2Installer._check_diffusers_install_cancelled(
+                broken_callback
+            )
+        self.assertIsInstance(raised.exception.__cause__, OSError)
+
+
 @unittest.skipUnless(
     sys.implementation.name == "cpython" and sys.version_info[:2] == (3, 14),
     "offline Diffusers bundle contract currently targets CPython 3.14",

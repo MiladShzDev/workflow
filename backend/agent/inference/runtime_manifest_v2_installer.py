@@ -861,6 +861,23 @@ class RuntimeManifestV2Installer:
                     shutil.rmtree(stage)
 
 
+    @staticmethod
+    def _check_diffusers_install_cancelled(
+        cancelled: Callable[[], bool] | None,
+    ) -> None:
+        """Check cancellation during long offline archive I/O without emitting progress."""
+        if cancelled is None:
+            return
+        try:
+            if cancelled() is True:
+                raise RuntimeV2InstallError("runtime_install_cancelled")
+        except RuntimeV2InstallError:
+            raise
+        except Exception as exc:
+            raise RuntimeV2InstallError(
+                "runtime_cancellation_check_failed"
+            ) from exc
+
     def install_diffusers_offline_bundle(
         self,
         *,
@@ -960,16 +977,7 @@ class RuntimeManifestV2Installer:
             raise RuntimeV2InstallError("diffusers_offline_bundle_closure_invalid")
 
         def emit(stage_name: str, completed: int, total: int) -> None:
-            if cancelled is not None:
-                try:
-                    if cancelled() is True:
-                        raise RuntimeV2InstallError("runtime_install_cancelled")
-                except RuntimeV2InstallError:
-                    raise
-                except Exception as exc:
-                    raise RuntimeV2InstallError(
-                        "runtime_cancellation_check_failed"
-                    ) from exc
+            self._check_diffusers_install_cancelled(cancelled)
             if checkpoint is not None:
                 checkpoint(
                     {"stage": stage_name, "completed": completed, "total": total}
@@ -1058,6 +1066,7 @@ class RuntimeManifestV2Installer:
                     for chunk in iter(
                         lambda: archive_stream.read(1024 * 1024), b""
                     ):
+                        self._check_diffusers_install_cancelled(cancelled)
                         archive_digest.update(chunk)
                     if archive_digest.hexdigest() != candidate.archive_sha256:
                         raise RuntimeV2InstallError(
@@ -1097,6 +1106,7 @@ class RuntimeManifestV2Installer:
                                             f"wheels/{wheel.filename}", "r"
                                         ) as source:
                                             while chunk := source.read(1024 * 1024):
+                                                self._check_diffusers_install_cancelled(cancelled)
                                                 written += len(chunk)
                                                 if written > wheel.size_bytes:
                                                     raise RuntimeV2InstallError(

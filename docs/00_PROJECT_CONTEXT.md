@@ -1805,3 +1805,10 @@ The direct Terminal invocation of `OfflineRuntimeClient --capabilities` failed a
 ## 2026-12-03 — CU-F Workspace Operation recovery formatting evidence
 
 Developer-reported local Ruff formatting completed for `backend/agent/computer_use/workspace_operation_store.py` and `backend/tests/test_computer_use_workspace_operation_store.py`; the follow-up format check reported `2 files already formatted`. This applies only to the developer's local working tree. Formatter-produced source/test contents are not yet synchronized to `main`; post-format behavioral, lint and compile validation remains pending. CU-F remains partial and production mutation/test execution remains disabled.
+
+
+## 2026-12-03 — Diffusers offline installer cancellation checkpoints (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The offline managed Installer now checks its cancellation callback during each bounded 1 MiB archive-hash read and each bounded 1 MiB wheel-extraction read. The checkpoint does not emit progress events, so it avoids high-frequency UI/report callbacks while making large local I/O cancellable. Callback exceptions fail closed as `runtime_cancellation_check_failed`; a true result raises `runtime_install_cancelled`. Added focused tests for no callback, requested cancellation and callback failure. This does not change the sandbox boundary, execute package code, activate a Runtime or enable Registry publication.
+
+**Validation:** source/test changes committed directly to `main`. Local compile, unittest and Ruff were not run in this environment; the macOS CPython 3.14 installer suite remains developer-local validation pending. No PASS is claimed. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false` and package execution/Registry publication gates remain closed.
