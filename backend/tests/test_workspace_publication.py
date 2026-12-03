@@ -69,10 +69,19 @@ class WorkspacePublicationTests(unittest.TestCase):
             filesystem = self._filesystem(root)
             content = "x" * (filesystem.WRITE_CHUNK_BYTES * 2)
 
+            step_count = 0
+
+            def mutation_step(mutation):
+                nonlocal step_count
+                step_count += 1
+                if step_count == 3:
+                    raise TimeoutError("deadline elapsed")
+                return mutation()
+
             with (
                 patch(
-                    "agent.filesystem.ProcessManager.assert_current_mutation_allowed",
-                    side_effect=[None, None, TimeoutError("deadline elapsed")],
+                    "agent.filesystem.ProcessManager.run_current_mutation_step",
+                    side_effect=mutation_step,
                 ),
                 self.assertRaisesRegex(TimeoutError, "deadline elapsed"),
             ):
@@ -90,14 +99,14 @@ class WorkspacePublicationTests(unittest.TestCase):
 
             with (
                 patch(
-                    "agent.filesystem.ProcessManager.assert_current_mutation_allowed",
+                    "agent.filesystem.ProcessManager.run_current_mutation_step",
                     side_effect=TimeoutError("deadline elapsed"),
                 ) as checkpoint,
                 self.assertRaisesRegex(TimeoutError, "deadline elapsed"),
             ):
                 filesystem.delete_directory("nested")
 
-            checkpoint.assert_called_once_with()
+            checkpoint.assert_called_once()
             self.assertTrue(target.is_dir())
 
     def test_existing_target_without_expected_prior_state_is_not_overwritten(self):
@@ -191,7 +200,7 @@ class WorkspaceAtomicRenamePlatformTests(unittest.TestCase):
         with (
             patch("agent.filesystem.sys.platform", "darwin"),
             patch("agent.filesystem.ctypes.CDLL", return_value=library),
-            patch("agent.filesystem.ProcessManager.assert_current_mutation_allowed"),
+            patch("agent.filesystem.ProcessManager.run_current_mutation_step", side_effect=lambda mutation: mutation()),
         ):
             FileSystemManager._rename_no_replace("source", "target", 10, 11, "target")
 
@@ -203,7 +212,7 @@ class WorkspaceAtomicRenamePlatformTests(unittest.TestCase):
         with (
             patch("agent.filesystem.sys.platform", "linux"),
             patch("agent.filesystem.ctypes.CDLL", return_value=library),
-            patch("agent.filesystem.ProcessManager.assert_current_mutation_allowed"),
+            patch("agent.filesystem.ProcessManager.run_current_mutation_step", side_effect=lambda mutation: mutation()),
         ):
             FileSystemManager._rename_no_replace("source", "target", 10, 11, "target")
 
@@ -238,7 +247,7 @@ class WorkspaceAtomicRenamePlatformTests(unittest.TestCase):
         with (
             patch("agent.filesystem.sys.platform", "darwin"),
             patch("agent.filesystem.ctypes.CDLL", return_value=library),
-            patch("agent.filesystem.ProcessManager.assert_current_mutation_allowed"),
+            patch("agent.filesystem.ProcessManager.run_current_mutation_step", side_effect=lambda mutation: mutation()),
             patch("agent.filesystem.os.rename") as rename,
             self.assertRaises(OSError) as context,
         ):
@@ -253,7 +262,7 @@ class WorkspaceAtomicRenamePlatformTests(unittest.TestCase):
         with (
             patch("agent.filesystem.sys.platform", "darwin"),
             patch("agent.filesystem.ctypes.CDLL", return_value=library),
-            patch("agent.filesystem.ProcessManager.assert_current_mutation_allowed"),
+            patch("agent.filesystem.ProcessManager.run_current_mutation_step", side_effect=lambda mutation: mutation()),
             self.assertRaises(FileExistsError),
         ):
             FileSystemManager._rename_no_replace("source", "target", 10, 11, "target")
