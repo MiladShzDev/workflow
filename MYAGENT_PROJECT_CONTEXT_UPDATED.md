@@ -1,3 +1,11 @@
+## 2026-12-03 — COC-001 T3 Context Projection source implementation
+
+Implemented the Backend context projection boundary on main. MemoryContextProjection now selects context by persisted MemoryOwnerScope: only response-only CHAT/QUESTION turns in Conversation scope receive the bounded transcript from the exact ConversationStore ID; TASK/PROJECT intents do not inherit Chat history; Project scope resolves only the exact ProjectContext; Conversation/Ephemeral execution metadata is transient. RequestWorker forwards the persisted typed owner to ExecutionEngine, which rejects owner/project/persistence mismatches. The projected provider prompt remains transient and separate from the original Request prompt, routing/capability selection, event metadata and response envelope. Response-only single/multi-Provider paths share the same owner scope; Project telemetry cannot fall back to a global default Project.
+
+Source and regression details: docs/history/COC-001_T3_CONTEXT_PROJECTION.md. Developer-local unittest, Ruff, compileall and diff-check are PENDING; no T3 validation PASS is claimed. T2 remains locally validated. Next gate: run the exact T3 commands in docs/history/COC-001_T3_CONTEXT_PROJECTION.md. T4 WebView fresh-thread isolation remains separate.
+
+---
+
 ## 2026-12-03 — Batch 3 Seatbelt Homebrew executable-path follow-up (EXACT-PATH FIX COMMITTED; LOCAL REVALIDATION PENDING)
 
 The developer's latest macOS run passed 33/34 focused unittest cases; the sole failure remains the Seatbelt host/staging Python venv bootstrap. The supplied Seatbelt log identifies metadata denial on Homebrew's intermediate formula-level `bin/python` symlink. A narrowly scoped source/test correction now allows that exact path only after it resolves to the already verified base executable, and the interpreter-only smoke test uses `-S --without-pip` to avoid unrelated ensurepip/global-site initialization. The pre-fix Ruff I001 import-order issue was corrected on main; compileall passed. Source/test commit: `d29a9685de6faf88552b516ba405514a8e512ea8`. Post-fix local unittest, Ruff and compileall are pending. Batch 3 remains PARTIAL/BLOCKED; Worker package execution and Registry publication remain disabled. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
