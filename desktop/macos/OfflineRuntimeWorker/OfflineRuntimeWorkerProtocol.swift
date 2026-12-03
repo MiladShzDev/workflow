@@ -764,6 +764,37 @@ enum OfflineRuntimeWorkerProtocol {
     return request
   }
 
+  static func decodeExecutionResponse(
+    _ data: Data,
+    expectedRequest: Request
+  ) -> Response? {
+    guard !data.isEmpty,
+          data.count <= maximumResponseBytes,
+          let object = try? JSONSerialization.jsonObject(with: data),
+          let dictionary = object as? [String: Any],
+          Set(dictionary.keys) == Set([
+            "schema_version", "request_id", "worker", "command",
+            "status", "error_code", "elapsed_ms",
+          ]),
+          let response = try? JSONDecoder().decode(Response.self, from: data),
+          response.schemaVersion == protocolVersion,
+          response.requestID == expectedRequest.requestID,
+          response.worker == identity,
+          response.command == expectedRequest.command,
+          response.elapsedMilliseconds >= 0 else {
+      return nil
+    }
+    switch response.status {
+    case .succeeded:
+      return response.errorCode == nil ? response : nil
+    case .failed, .cancelled:
+      guard let errorCode = response.errorCode, isSafeErrorCode(errorCode) else {
+        return nil
+      }
+      return response
+    }
+  }
+
   static func encodeResponse(_ response: Response) -> Data? {
     guard response.schemaVersion == protocolVersion,
           isIdentifier(response.requestID),
