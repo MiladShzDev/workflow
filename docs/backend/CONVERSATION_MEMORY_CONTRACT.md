@@ -1,3 +1,20 @@
+## COC-001 / T3 — Backend context projection enforcement (2026-12-03)
+
+The Backend uses the persisted Request MemoryOwnerScope as the single context-selection authority:
+
+- A Conversation-owned response-only CHAT/QUESTION turn may receive a bounded 12,000-character transcript projection from the exact ConversationStore ID. The returned conversation identity and message shape are checked; a missing, malformed or mismatched projection fails closed.
+- TASK/PROJECT execution intents do not receive Chat transcript history. Project and Ephemeral scopes do not query ConversationStore.
+- ExecutionEngine resolves ProjectContext only for the exact Project owner. Conversation and Ephemeral Requests use request-local transient execution metadata and never resolve the process-wide/default ProjectContext.
+- RequestWorker forwards the immutable owner scope to ExecutionEngine. Owner/project/persistence mismatches fail closed.
+- A projected provider prompt is transient and separate from the original Request prompt, routing/capability selection, event metadata and response envelope. It is accepted only for response-only Conversation scope.
+- Multi-Provider aggregation uses the same bounded prompt and owner projection as single-Provider dispatch. Project telemetry remains in the exact ProjectContext; Conversation/Ephemeral telemetry remains transient. Response-only aggregation does not write Project task/provider history or execute returned Action proposals.
+
+Implementation: backend/agent/context/memory_context_projection.py, TaskRunner, RequestWorker and ExecutionEngine. Regression source: backend/tests/test_memory_context_projection.py, test_request_worker_context_scope.py and test_execution_engine_context.py. Detailed scope and commands: docs/history/COC-001_T3_CONTEXT_PROJECTION.md.
+
+**Validation:** source implementation is committed on main; developer-local unittest, Ruff, compileall and diff-check are PENDING. This does not claim Desktop, Flutter or live WebView acceptance.
+
+---
+
 ## COC-001 extension — Provider-side thread isolation (2026-12-03)
 
 This contract remains the canonical Backend definition for ConversationStore and ProjectContext ownership. Its existing rules are extended by ADR-131 and `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md` to cover the third, Ephemeral request scope and remote WebView Provider threads:
@@ -24,7 +41,7 @@ A Request carrying a non-null `conversation_id` is a main-screen Chat turn. `Req
 This is deliberately not semantic intent classification: it does not convert an execution request into a response-only request, bypass ActionProtocol/ActionValidator/ActionExecutor, or change the cloud Provider's normal `execution` transport contract. Conversation transcript/context remains owned by the exact Conversation ID. A request without a Conversation ID is Project-owned only when it carries an explicit validated Project ID; otherwise it is Ephemeral and does not resolve or persist ProjectContext. The focused regression sources are `backend/tests/test_request_worker_context_scope.py` and `backend/tests/test_execution_engine_context.py`; local validation is pending.
 
 
-**Status:** Backend, TaskRunner correlation, Conversation-owned execution metadata routing, terminal transcript integration, and Desktop conversation UI are implemented in source; local validation pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
+**Status:** Backend owner admission (T2) and context projection (T3) are implemented in source; T2 focused local validation is PASS, while T3 developer-local unittest/Ruff/compileall validation remains PENDING. Desktop/Flutter and live WebView acceptance remain separate gates. Phase 25.7 remains OPEN / NOT ACCEPTED.
 
 ## Boundary
 
@@ -57,7 +74,7 @@ Records are stored in data/conversations/{conversation_id}.json. Writes use a te
 
 The task endpoint accepts an optional `conversation_id`, allocates one `request_id` for the user turn and Runner request, and stores the user message as `pending`.
 Task submissions with a supplied Conversation ID validate the ID format and existence before dispatch. A malformed ID returns `invalid_request`; a missing Conversation returns `not_found`. The user-message append result is also checked so a Conversation deleted between lookup and append is not dispatched as if transcript correlation succeeded.
- `TaskRunner` assembles bounded transcript context whenever the Request carries a validated `conversation_id`; this ID defines memory ownership and does not classify the request or choose its Provider/Action execution route. `RequestWorker` uses the same Request state to prevent ProjectContext reads/writes for Conversation-owned turns. Requests without a Conversation ID retain the ProjectContext execution-history path. Desktop creates a new Conversation, passes its ID with submissions, and can list/open saved transcripts.
+ `TaskRunner` assembles bounded transcript context only after the local intent boundary definitively classifies a Conversation-owned request as response-only CHAT/QUESTION; TASK/PROJECT execution intents do not receive Chat transcript history. The exact Conversation ID defines memory ownership and does not classify the request or choose its Provider/Action execution route. `RequestWorker` forwards the persisted owner scope to `ExecutionEngine`, which prevents ProjectContext reads/writes for Conversation/Ephemeral turns and resolves only the exact ProjectContext for Project-owned turns. A request without a Conversation ID is Project-owned only when it carries an explicit validated Project ID; otherwise it is Ephemeral. Desktop creates a new Conversation, passes its ID with submissions, and can list/open saved transcripts.
 
 Terminal transcript persistence is currently triggered by task status polling and cancellation handling. It uses request-ID/role idempotency in `ConversationStore`. Source review identified and corrected an envelope mismatch: `TaskRunner.get_status()` exposes the stored response under `data`, while the persistence helper previously read only `response`; it now accepts both shapes. This correction has a focused regression test, but the test has not been run locally. Exactly-once behavior under concurrent processes, process restart, storage errors, and all terminal lifecycle branches still requires validation.
 
