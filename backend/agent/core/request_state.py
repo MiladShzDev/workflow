@@ -6,6 +6,7 @@ from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 from typing import Any, ClassVar
 
+from agent.core.memory_owner_scope import MemoryOwnerScope
 from agent.core.request_metrics import request_metrics
 from agent.storage.request_store import RequestStore
 
@@ -72,6 +73,8 @@ class RequestStateManager:
         *,
         computer_use_enabled: bool = False,
         conversation_id: str | None = None,
+        project_id: str | None = None,
+        memory_owner_scope: MemoryOwnerScope | dict[str, Any] | None = None,
         computer_use_provider_id: str | None = None,
         computer_use_model_id: str | None = None,
         computer_use_provider_fingerprint: str | None = None,
@@ -85,6 +88,34 @@ class RequestStateManager:
             or computer_use_deadline_seconds <= 0
         ):
             raise ValueError("computer_use_deadline_seconds must be positive")
+        if memory_owner_scope is None:
+            owner_scope = MemoryOwnerScope.from_ids(
+                conversation_id=conversation_id,
+                project_id=project_id,
+            )
+        elif isinstance(memory_owner_scope, MemoryOwnerScope):
+            owner_scope = memory_owner_scope
+        elif type(memory_owner_scope) is dict:
+            owner_scope = MemoryOwnerScope.from_dict(memory_owner_scope)
+        else:
+            raise TypeError("memory_owner_scope must be a MemoryOwnerScope or object")
+        expected_conversation_id = (
+            owner_scope.owner_id
+            if owner_scope.kind.value == "conversation"
+            else None
+        )
+        expected_project_id = (
+            owner_scope.owner_id
+            if owner_scope.kind.value == "project"
+            else None
+        )
+        if (
+            conversation_id not in (None, expected_conversation_id)
+            or project_id not in (None, expected_project_id)
+        ):
+            raise ValueError("memory_owner_scope does not match supplied owner IDs")
+        if conversation_id is not None and project_id is not None:
+            raise ValueError("conversation_id and project_id are mutually exclusive")
         with self._computer_use_admission_lock:
             if request_id in self.requests:
                 raise ValueError("request_id_already_exists")
@@ -104,8 +135,11 @@ class RequestStateManager:
                 state["deadline_at"] = (
                     datetime.fromisoformat(now) + timedelta(seconds=float(computer_use_deadline_seconds))
                 ).isoformat()
-            if conversation_id is not None:
-                state["conversation_id"] = conversation_id
+            state["memory_owner_scope"] = owner_scope.to_dict()
+            if expected_conversation_id is not None:
+                state["conversation_id"] = expected_conversation_id
+            if expected_project_id is not None:
+                state["project_id"] = expected_project_id
             if computer_use_provider_id is not None:
                 state["computer_use_provider_id"] = computer_use_provider_id
             if computer_use_model_id is not None:
@@ -188,6 +222,7 @@ class RequestStateManager:
                 "progress": [],
                 "created_at": now,
                 "updated_at": now,
+                "memory_owner_scope": MemoryOwnerScope.ephemeral().to_dict(),
             }
             self.store.save(request_id, state)
             self.requests[request_id] = state
