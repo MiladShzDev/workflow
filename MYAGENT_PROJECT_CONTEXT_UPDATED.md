@@ -1,3 +1,7 @@
+## 2026-12-03 — ADR-080 CU-G API Vision SIM117 fix and focused validation PASS
+
+On `main`, commit `4b75ad4c88d446e54ec8382286d2a689a1154bf1` combines the API Vision HTTP client and stream context managers, resolving Ruff SIM117 without an intended protocol or execution-authority change. Developer-reported local validation: targeted Ruff passed; the four-module CU-G pytest selection passed (30 tests, 22 subtests, one AnyIO/Pytest deprecation warning); targeted compileall passed. Focused CU-G validation is PASS; live API/Ollama/WebView runtime acceptance remains open. Full evidence is in `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-03 — Batch 3 macOS sandbox regression follow-up (SOURCE FIX COMMITTED; LOCAL REVALIDATION PENDING)
 
 Developer-reported focused validation: 33 unittest cases ran; 32 passed and the macOS Seatbelt venv bootstrap test failed with "Operation not permitted" for Homebrew's /opt/homebrew/opt/python@3.14/bin/python3.14 alias. Ruff reported five findings in the XPC stage adapter; compileall completed successfully. Corrective source/test commit: fce11e9bee21640cf2738e417b7dce6ce3bb4bcd. It corrects Homebrew Cellar-to-opt alias resolution, closes the captured stderr pipe after draining, and fixes the reported Ruff findings with a regression for the alias layout. Post-fix local unittest, Ruff and compileall have NOT yet been run. Batch 3 remains PARTIAL/BLOCKED; no sandbox acceptance or execution enablement is claimed.
