@@ -425,6 +425,28 @@ void main() {
     expect(client.requests, hasLength(2));
   });
 
+  test('approval-waiting Computer Use status remains pollable and non-terminal', () async {
+    final client = _FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'request': {
+          'id': 'computer-use-request',
+          'status': 'awaiting_computer_use',
+        },
+      }),
+    ]);
+    TaskService.setHttpClient(client);
+
+    final status = await TaskService.getTaskStatus('computer-use-request');
+
+    expect(status?['status'], 'awaiting_computer_use');
+    expect(
+      TaskService.isTerminalStatus(status?['status']?.toString()),
+      isFalse,
+    );
+    expect(client.requests, hasLength(1));
+  });
+
   test('malformed status payload does not produce false completion', () async {
     final client = _FakeHttpClient([
       _jsonResponse({
