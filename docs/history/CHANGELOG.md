@@ -6584,3 +6584,10 @@ The developer's pre-fix targeted Ruff run reported 8 findings (2 I001 and 6 SIM1
 ## 2026-12-03 — COC-001 T2 canonical Mapping boundary correction
 
 After developer-reported validation of 89 focused tests with 2 failures, tightened two proof boundaries in `backend/agent/task_runner.py`: Request snapshots must be exact built-in dictionaries before field reads, and feedback candidates must carry exact built-in feedback dictionaries before event selection/projection. This restores the established fail-closed statuses for custom mappings. Source commit: `3fc4bdf78b3a0c6169a9d1349d5ed31a6331f318`. Post-fix local unittest, Ruff and compileall have not been run; no PASS is claimed.
+
+## 2026-12-03 — COC-001 T2 guarded custom Mapping access
+
+- Relaxed exact-dict checks at the Request snapshot and feedback candidate boundaries so hostile `dict` subclasses reach guarded field-read and projection paths; accessor failures remain fail-closed and cannot proceed to Session admission or durable claims.
+- Preserved rejection of malformed outer event/payload mappings and updated the regression to assert feedback accessor failure at the validation boundary.
+- Developer-reported validation on the preceding revision: 89 focused unittest cases with 3 failures; Ruff passed; compileall completed without errors. These results predate this correction. Post-fix validation is pending.
+- Source commit: `2327c153dfacf85091e89c113b3a7b8a25f8dad6`; test commit: `5a4294105ecb49243de8fea751f0e5274cced6ba`.
