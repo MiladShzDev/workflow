@@ -1,3 +1,24 @@
+## 2026-12-03 — Pass the exact Worker identifier to codesign (TARGET VALIDATED; EMBEDDED VALIDATION PENDING)
+
+The Worker target is a Mach-O tool, and its `CODE_SIGNING_IDENTIFIER` build setting was present in effective build settings but did not appear in Xcode's actual `codesign` invocation. Consequently, the CodeDirectory identifier defaulted to the executable name `OfflineRuntimeWorker`, which correctly failed the Service's exact signing-identifier check.
+
+A developer-local diagnostic build passed this explicit override:
+
+```bash
+xcodebuild \
+  -project macos/Runner.xcodeproj \
+  -target OfflineRuntimeWorker \
+  -configuration Debug \
+  OTHER_CODE_SIGN_FLAGS="--identifier dev.miladshz.myagent.OfflineRuntimeWorker" \
+  -verbose build
+```
+
+The verbose log showed `codesign --force --sign ... --identifier dev.miladshz.myagent.OfflineRuntimeWorker ...`. The resulting signature reported the fully-qualified identifier and Team ID `J2NACNR7GZ`; `codesign --verify --strict --verbose=4` reported both `valid on disk` and `satisfies its Designated Requirement`.
+
+The proven flag is now persisted in both Worker Debug and Release build configurations as `OTHER_CODE_SIGN_FLAGS = "--identifier $(PRODUCT_BUNDLE_IDENTIFIER)"`. Source commit: `79b7b195d25f7b1e0f002d59d4579c225c3ac865`. This is a signing invocation correction only: exact verifier policy, Team-bound identity, App Sandbox, inheritance/network restrictions and `execution_enabled=false` remain unchanged.
+
+**Next local acceptance:** pull the commit; clean-build the Debug Runner without a command-line signing override; inspect `Contents/XPCServices/OfflineRuntimeService.xpc/Contents/MacOS/OfflineRuntimeWorker` with `codesign -dv --verbose=4` and `codesign --verify --strict --verbose=4`; then rerun the read-only capability diagnostic. The direct Worker-target override build does not prove that the persisted setting is honored by Runner's dependency/embed build. XCTest and full staging/transfer/confinement validation remain pending. Do not enable execution or Registry publication.
+
 ## 2026-12-03 — Worker code-sign identifier override did not affect the embedded Mach-O signature (DIAGNOSTIC CONFIRMED; ROOT CAUSE STILL OPEN)
 
 Developer ran `git pull origin main`, `flutter clean`, and `flutter build macos --debug`; the Debug app build succeeded. On the freshly rebuilt embedded Worker, `codesign -dv --verbose=4` still reports `Identifier=OfflineRuntimeWorker`, while `TeamIdentifier=J2NACNR7GZ`. `codesign --verify --strict --verbose=4` succeeds (`valid on disk`, `satisfies its Designated Requirement`, exit 0). The capability probe returns `{"execution_enabled":false,"schema_version":1,"staging_available":true,"status":"worker_signature_invalid","worker_ready":false}` with process exit 0.
