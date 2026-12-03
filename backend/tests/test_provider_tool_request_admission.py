@@ -117,9 +117,10 @@ class ProviderToolRequestAdmissionTests(unittest.TestCase):
         self.temp.cleanup()
 
     def _record(self, event_type, payload, key):
+        current = self.session_store.get(self.session["session_id"])
         return self.session_store.record_event(
-            self.session["session_id"],
-            expected_revision=self.session["revision"],
+            current["session_id"],
+            expected_revision=current["revision"],
             event_type=event_type,
             payload=payload,
             idempotency_key=key,
