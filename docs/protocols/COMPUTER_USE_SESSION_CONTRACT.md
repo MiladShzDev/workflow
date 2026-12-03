@@ -1711,3 +1711,37 @@ A Workspace Operation is a single-consumption batch, not a transaction over file
 Regression source in `backend/tests/test_computer_use_workspace_tool_handlers.py` now exercises a two-Action batch in which the first Action creates a directory and the second Action fails. It asserts the partial directory remains, the second file is absent, a reopened Workspace Operation store reads `outcome_unknown`, and a repeated Tool call cannot dispatch the batch again. The production mutation gate remains closed.
 
 This test source was committed in `72f7168ae3cac45f35f86d71ee61e69ecc322ea2`. Developer-local validation on revision `dd89048a5374b7f20d160d6d4f5d8d4aa6de894a` passed: the six focused unittest modules completed 72 tests / OK, including this regression, and targeted Ruff over four files returned `All checks passed!`. This evidence is limited to the named scope. Filesystem syscalls already entered cannot be forcibly interrupted, and cross-platform bounded-syscall evidence remains outstanding.
+
+
+## CU-G — Canonical Provider Capability Matrix
+
+The Backend MUST use `agent.computer_use.provider_capability_matrix` as the canonical Computer Use capability policy. Capability values in general Provider metadata, static product-specialty profiles, WebView page content, Provider/model output or user-managed declarations are not proof of an implemented Computer Use transport.
+
+### Provider matrix
+
+| Provider class / runtime | Vision for Computer Use | Tool transport | Admission rule |
+|---|---|---|---|
+| API — OpenAI Chat Completions | Only exact model IDs in the canonical API Vision allowlist | OpenAI Chat Completions v1 | Exact API Provider/Model/Session fingerprint, closed request/response adapter pair and Backend Tool Registry |
+| API — Anthropic Messages | Only exact model IDs in the canonical API Vision allowlist | Not supported by current Tool adapter registry | Vision only through the typed API adapter; Tool claims are rejected |
+| API — Gemini Generate Content | Only exact model IDs in the canonical API Vision allowlist | Not supported by current Tool adapter registry | Vision only through the typed API adapter; Tool claims are rejected |
+| API — Ollama-compatible endpoint | No API Vision allowlist inferred from endpoint compatibility | Ollama Chat v1, when explicitly configured | Exact closed Ollama request/response pair; Provider declaration can only narrow |
+| Local — Ollama | Runtime-dependent | Ollama Chat v1 | Live `/api/show` must include `vision` for image input; authorization callback is rechecked immediately before image POST |
+| Local — GGUF | Text-only for Computer Use | Not supported | Ordinary-Chat GGUF Vision does not grant Computer Use Vision or Tool support |
+| WebView | Text-only | Not supported | No image injection, hidden Tool channel or WebView-as-Tool fallback |
+| Custom / unknown | Unsupported | Unsupported | Fail closed |
+
+The API Vision allowlist is exact and case-sensitive. Unknown protocol/model pairs are unsupported. Local Ollama Vision is a live runtime probe, not a static model-name inference. GGUF's separate ordinary-Chat Vision service is explicitly outside Computer Use. The WebView's broad product-specialty profile is not a Computer Use capability declaration.
+
+### Invariants
+
+1. Provider type and exact adapter ID MUST be accepted by the canonical matrix before a trusted Tool profile is composed.
+2. Tool request and response adapters MUST remain a matching pair in the immutable adapter registry.
+3. Provider/model Tool declarations are untrusted and may only narrow the trusted profile and closed Tool Schema Registry.
+4. API Vision MUST pass the exact protocol/model allowlist. Local Ollama Vision MUST pass its live capability probe and the existing pre-image-send authorization callback.
+5. Capability discovery is descriptive only. It does not admit a Tool Call, approve an Operation, authorize an Action, or grant Workspace access.
+6. Provider/model substitution and silent fallback are prohibited; a destination change requires a new Session binding and applicable consent.
+7. WebView and Local GGUF remain text-only for Computer Use until a separately reviewed, fully implemented and validated contract changes this decision.
+
+### Implementation status
+
+Source: `backend/agent/computer_use/provider_capability_matrix.py`; integration: `provider_tool_capability_profile_resolver.py` and `agent/inference/api_vision.py`; regression: `backend/tests/test_provider_capability_matrix.py` and `backend/tests/test_provider_tool_capability_profile_resolver.py`. Source committed; local validation pending. This is CU-G source implementation only, not CU-H/E2E acceptance.

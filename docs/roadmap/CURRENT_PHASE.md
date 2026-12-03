@@ -1,3 +1,7 @@
+## 2026-12-03 — ADR-080 CU-G Provider Capability Matrix (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+CU-G canonical matrix source is implemented on `main`: API exact-model Vision allowlist, Local Ollama live-probe Vision mode, Local GGUF/WebView text-only boundary, and Provider-type-specific closed Tool adapter eligibility. The trusted Tool profile resolver and API Vision eligibility now consume the matrix. Regression tests are committed. **Local validation has not been run** (pytest/unittest, Ruff and compileall pending); do not mark CU-G validated or CU-H accepted. No automatic fallback or new execution authority is enabled.
+
 ## 2026-12-03 — CU-F per-syscall mutation guard correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Fixed the missing ProcessManager argument in the Request mutation admission check, which had prevented the callback from being entered. Bound loop-local values in the directory-chain mkdir and chunked-write callbacks and narrowed the related exception types. This is a correctness/lint repair of the existing per-syscall fence, not a change to the ADR-080 execution model. Source/test commits are recorded in the root project context and Validation Log.

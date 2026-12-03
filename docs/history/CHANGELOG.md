@@ -6445,3 +6445,8 @@ The developer reran the focused selection: 51 unittests passed; Ruff reported on
 ## 2026-12-03 — macOS Runner XCTest validation
 
 Recorded developer-reported local Debug XCTest success for the `Runner` scheme: **63 RunnerTests passed, 0 failures, 0 unexpected failures**. This is a validation/documentation milestone; no implementation or security policy changed. Stage/transfer integration, output transfer, confinement, cancellation/timeout and package execution remain unvalidated; Batch 3 remains PARTIAL/BLOCKED.
+
+
+## 2026-12-03 — ADR-080 CU-G Provider Capability Matrix
+
+Added the canonical immutable Computer Use capability policy and wired Tool profile resolution and API Vision model eligibility through it. API Vision remains exact protocol/model allowlisted; Local Ollama Vision requires live runtime probing and pre-send authorization; Local GGUF and WebView remain text-only for Computer Use. Tool adapter eligibility is Provider-type-specific and remains bounded by the closed adapter pair and Tool schema registries. Added positive/negative matrix and resolver regression tests. Local validation pending; no PASS claimed.

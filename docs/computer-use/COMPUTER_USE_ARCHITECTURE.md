@@ -668,3 +668,16 @@ The five normative Workspace Tools are now represented in the Backend Registry a
 
 This is not CU-F completion. Desktop Workspace approval presentation/integration remains outstanding. Tests and static validation NOT RUN; no PASS is claimed.
 
+
+
+## ADR-080 CU-G — Provider Capability Matrix (2026-12-03)
+
+Canonical policy: `backend/agent/computer_use/provider_capability_matrix.py`.
+
+- API Vision uses exact protocol/model allowlists shared with `agent/inference/api_vision.py`.
+- Local Ollama Vision is live-probe-only; the existing inference adapter checks the selected model's live `/api/show` capability and calls the required authorization callback immediately before image dispatch.
+- Local GGUF and WebView are text-only for Computer Use. GGUF ordinary-Chat Vision remains a separate capability.
+- Tool adapter eligibility is constrained by Provider class: API → reviewed OpenAI Chat Completions v1 or Ollama Chat v1; Local → Ollama Chat v1; WebView/Custom → none. The closed request/response pair registry and Backend Tool Schema Registry remain additional independent gates.
+- The trusted profile resolver enforces the matrix before composing Tool schema versions. Provider declarations only narrow; no self-asserted capability, fallback, Action authority or Workspace execution is added.
+
+Regression source: `backend/tests/test_provider_capability_matrix.py` and the expanded `backend/tests/test_provider_tool_capability_profile_resolver.py`. Local validation is pending; no PASS is claimed.

@@ -112,6 +112,37 @@ class ProviderToolCapabilityProfileResolverTests(unittest.TestCase):
             (("observe_application", "1.0"),),
         )
 
+    def test_local_provider_requires_the_local_ollama_tool_adapter(self):
+        local = _provider(
+            provider_type=ProviderType.LOCAL,
+            configuration={
+                "protocol": "ollama_chat_v1",
+                "model_id": "model-v1",
+                "computer_use_tool_adapter": "ollama_chat_v1",
+            },
+        )
+        profile = self._resolver(local).resolve({
+            **self.session,
+            "provider_id": local.id,
+            "provider_fingerprint": build_provider_fingerprint(local, "model-v1"),
+        })
+        self.assertEqual(profile.adapter_id, "ollama_chat_v1")
+
+        mismatched = _provider(
+            provider_type=ProviderType.LOCAL,
+            configuration={
+                "protocol": "openai_chat_completions",
+                "model_id": "model-v1",
+                "computer_use_tool_adapter": "openai_chat_completions_v1",
+            },
+        )
+        with self.assertRaises(ProviderToolCapabilityProfileResolverError):
+            self._resolver(mismatched).resolve({
+                **self.session,
+                "provider_id": mismatched.id,
+                "provider_fingerprint": build_provider_fingerprint(mismatched, "model-v1"),
+            })
+
     def test_provider_without_text_specialty_cannot_resolve_computer_use_profile(self):
         for capabilities in ((), ("code-generation",), ("web-browsing",)):
             with self.subTest(capabilities=capabilities), self.assertRaises(

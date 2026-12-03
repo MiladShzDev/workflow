@@ -17,6 +17,9 @@ from agent.computer_use.provider_tool_capabilities import (
     ProviderToolCapabilityError,
     TrustedProviderToolCapabilityProfile,
 )
+from agent.computer_use.provider_capability_matrix import (
+    supports_tool_adapter,
+)
 from agent.computer_use.provider_tool_registry import (
     ProviderToolDefinition,
     ProviderToolSchemaRegistry,
@@ -159,6 +162,11 @@ class ProviderToolCapabilityProfileResolver:
             raise ProviderToolCapabilityProfileResolverError(
                 "Provider has not explicitly selected a reviewed Tool transport adapter"
             )
+        if not supports_tool_adapter(definition.provider_type, adapter_id):
+            raise ProviderToolCapabilityProfileResolverError(
+                "Provider type and Tool adapter are not supported by the ADR-080 capability matrix"
+            )
+
         try:
             binding = self._adapter_registry.resolve(adapter_id)
         except (TypeError, ValueError) as exc:

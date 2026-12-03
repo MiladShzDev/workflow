@@ -3431,3 +3431,16 @@ xcodebuild \
 **Evidence supplied:** Xcode reported `** TEST SUCCEEDED **`; `RunnerTests` executed **63 tests, 0 failures (0 unexpected)** in 0.063s. The `RunnerTests.xctest` and `All tests` suites also reported 63 tests and zero failures.
 
 **Result:** PASS for this local Runner XCTest scope only. The supplied shell output left the separately printed `XCTest_EXIT` variable empty, so no numeric process exit code is recorded here; the Xcode `TEST SUCCEEDED` marker and complete zero-failure suite summary are the evidence. This does not validate XPC stage/transfer transactions, output transfer, sandbox confinement/network denial, cancellation/timeouts, or package execution. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`; package execution and Registry publication gates remain closed.
+
+
+## 2026-12-03 — ADR-080 CU-G Provider Capability Matrix source checkpoint
+
+**Status: NOT RUN — no validation PASS claimed.**
+
+Source/test changes are committed on `main`. This environment did not execute local Backend validation. Required developer-local focused validation after pulling the commit:
+
+- From `backend/`: `python -m unittest tests.test_provider_capability_matrix tests.test_provider_tool_capability_profile_resolver tests.test_api_vision_inference tests.test_ollama_inference`
+- From `backend/`: targeted Ruff for `agent/computer_use/provider_capability_matrix.py`, `agent/computer_use/provider_tool_capability_profile_resolver.py`, `agent/inference/api_vision.py`, and the two changed test modules.
+- From `backend/`: `python -m compileall -q agent/computer_use/provider_capability_matrix.py agent/computer_use/provider_tool_capability_profile_resolver.py agent/inference/api_vision.py tests/test_provider_capability_matrix.py tests/test_provider_tool_capability_profile_resolver.py`
+
+No local tests, lint, formatting, compile or runtime Provider calls were performed in this environment. This record is a pending-validation checkpoint, not evidence of success. Live Ollama/API/WebView acceptance and CU-H E2E remain open.

@@ -9,32 +9,13 @@ from urllib.parse import urlsplit
 import httpx
 
 
-_VISION_MODELS = {
-    "openai_chat_completions": frozenset({
-        "gpt-4o", "gpt-4o-mini", "gpt-4.1", "gpt-4.1-mini",
-    }),
-    "anthropic_messages": frozenset({
-        "claude-3-5-sonnet-20241022", "claude-3-5-haiku-20241022",
-        "claude-3-7-sonnet-20250219", "claude-sonnet-4-20250514",
-        "claude-opus-4-20250514",
-    }),
-    "gemini_generate_content": frozenset({
-        "gemini-1.5-pro", "gemini-1.5-flash", "gemini-2.0-flash",
-        "gemini-2.5-pro", "gemini-2.5-flash",
-    }),
-}
+from agent.computer_use.provider_capability_matrix import supports_api_vision
+
+__all__ = ["ApiVisionInferenceError", "ApiVisionInferenceService", "supports_api_vision"]
 
 
 class ApiVisionInferenceError(RuntimeError):
     """A typed API image inference request could not be completed safely."""
-
-
-def supports_api_vision(protocol: object, model_id: object) -> bool:
-    return (
-        isinstance(protocol, str)
-        and isinstance(model_id, str)
-        and model_id in _VISION_MODELS.get(protocol, ())
-    )
 
 
 class ApiVisionInferenceService:

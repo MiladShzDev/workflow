@@ -6671,3 +6671,31 @@ This keeps the existing shared staging container and XPC architecture while remo
 ### Status
 
 Accepted; source and regression changes committed. Xcode signing, effective entitlement expansion, App Group container resolution and live XPC validation require execution on the developer's macOS host.
+
+
+## ADR-080 amendment — CU-G canonical Provider capability matrix (2026-12-03)
+
+### Decision
+
+Computer Use Provider capability MUST be resolved from one Backend-owned immutable matrix, not from broad Provider specialty metadata, UI declarations, Provider/model self-description, or a candidate adapter's existence. The matrix MUST distinguish Provider class, exact wire protocol/model and concrete adapter family.
+
+- API Tool support is limited to the closed OpenAI Chat Completions v1 and Ollama Chat v1 request/response pairs. Local Tool support is limited to the Ollama Chat v1 pair. WebView and Custom Providers have no Tool adapter in this matrix.
+- API Vision is limited to the exact protocol/model allowlist in the matrix. Local Ollama Vision is dynamic and requires a live `/api/show` model capability check plus the existing immediate pre-image-send authorization callback. Local GGUF remains text-only for Computer Use; its separate ordinary-Chat Vision adapter does not widen this boundary. WebView remains text-only with no hidden image or Tool channel.
+- A Provider declaration may narrow the trusted Tool profile only. It cannot widen the matrix, the closed adapter registry, or the Backend-owned Tool Schema Registry.
+- No automatic Provider fallback or model substitution is permitted. Capability support does not authorize Tool dispatch, Operation approval, Action execution, or Workspace mutation.
+
+### Context
+
+The repository already had independent API Vision model allowlists, live Ollama Vision probing, GGUF ordinary-Chat Vision, and a closed OpenAI/Ollama Tool adapter registry. These facts were not represented in one CU-specific policy boundary. Broad WebView product-specialty metadata includes image-related labels, but those labels are not Computer Use transport support and must not be interpreted as such.
+
+### Rationale
+
+A canonical matrix makes the distinction between declared specialty, implemented transport and runtime model capability explicit. It prevents provider-type/adapter mismatches and keeps dynamic Local Vision evidence separate from static API allowlists.
+
+### Consequences
+
+The new `provider_capability_matrix.py` is the source of truth for CU Tool adapter eligibility and API Vision model eligibility. The trusted Tool profile resolver rejects unsupported Provider-type/adapter combinations before resolving the closed adapter registry. The API Vision adapter delegates model eligibility to the matrix. Ollama continues to perform its live model probe and re-check image-send authorization immediately before dispatch.
+
+### Status
+
+Source and regression tests committed on `main`; local unittest/pytest, Ruff and compileall validation are pending. WebView remains text-only. No Tool/Action/Workspace execution authority is granted.
