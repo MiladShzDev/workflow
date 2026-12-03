@@ -283,7 +283,10 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
         }
 
         def observe_handler(_call, _session):
-            return TrustedToolHandlerResult(result=observed_projection)
+            return TrustedToolHandlerResult(
+                result=observed_projection,
+                evidence_refs=("accessibility:observation-1",),
+            )
 
         consumer = TrustedProviderToolConsumer(
             request_state_manager=self.requests,
@@ -384,6 +387,21 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
         self.assertEqual(event_types.count("ProviderInteractionStarted"), 2)
         self.assertEqual(event_types.count("ProviderInteractionCompleted"), 2)
         self.assertIn("ToolCallCompleted", event_types)
+        completed_event = next(
+            event
+            for event in self.sessions.list_events("a" * 32)
+            if event["event_type"] == "ToolCallCompleted"
+        )
+        self.assertEqual(completed_event["payload"]["tool_name"], "observe_application")
+        self.assertEqual(
+            completed_event["payload"]["application_id"],
+            "com.apple.TextEdit",
+        )
+        self.assertEqual(completed_event["payload"]["result_status"], "succeeded")
+        self.assertEqual(
+            completed_event["payload"]["evidence_refs"],
+            ["accessibility:observation-1"],
+        )
 
     def test_operation_coordinator_rejects_unverifiable_or_unbound_success_conditions(self):
         with self.assertRaises(OperationCoordinatorError):
