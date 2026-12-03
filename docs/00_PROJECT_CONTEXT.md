@@ -1639,3 +1639,7 @@ Desktop Workspace approval response validation additionally binds the nested env
 ## 2026-12-02 — CU-F Desktop response binding validation update
 
 The developer reports `flutter test test/workspace_operation_service_test.dart` PASS (9/9) and targeted `flutter analyze` PASS (no issues) for the Desktop Workspace Operation response-binding batch. Dart formatting verification remains pending/not evidenced. No dependency upgrades were made. See `docs/history/VALIDATION_LOG.md` for exact commands and evidence. CU-F remains in progress and production Workspace execution gates are unchanged.
+
+## 2026-12-03 — Runner-hosted read-only XPC capability probe (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The direct Terminal invocation of `OfflineRuntimeClient --capabilities` failed at macOS sandbox initialization because the helper requires inherited sandbox context. Runner now accepts the exact opt-in argument `--offline-runtime-capabilities` and calls `getCapabilities()` from the sandboxed app process, returning bounded JSON or a fixed error. Added exact-argument XCTest coverage. This is a source change only; the developer's preceding `TEST SUCCEEDED` predates it. Next local acceptance is one Debug build/test and the Runner-hosted probe. No stage, transfer, package execution or Registry publication is enabled; Batch 3 remains PARTIAL/BLOCKED and `execution_enabled=false`.
