@@ -1,3 +1,9 @@
+## 2026-12-02 — CU-F persisted Operation identifier validation follow-up
+
+- Persisted Operation and Approval identifiers are now exact-string checked before regex matching; malformed numeric Approval IDs fail closed through the ledger error boundary. Added a fifth focused regression. Source: `f4b70fe64f06420dad62162fb8525ef1f373d81b`; test: `8aa1cd8e36a5c5c3a880c0472fca9504d071da1c`. Local validation remains pending.
+
+---
+
 ## 2026-12-02 — CU-F persisted Workspace Operation schema validation hardening
 
 - Hardened persisted Workspace Operation validation against boolean schema-version values and non-object envelopes; digest verification now rejects malformed input shapes before canonicalization. Added four focused regression tests. Source: `1ed72bd942f233ad3aa1092472c1840df944acfa`; tests: `0a1246627d44d938e07558625cf469f4272c07fc`. Local validation pending; production mutation gate unchanged.
