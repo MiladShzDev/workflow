@@ -1,3 +1,17 @@
+## 2026-12-03 — Canonical Task Tool registry narrowed to CU-C/CU-D (VALIDATION PENDING)
+
+Current `main` baseline: `b8556f22533cd80d06519fb75a8aabc3bf8008fc`.
+
+Final scope correction in this batch: the production AgentContainer now builds the Task Provider Tool Registry with Workspace tools and Workspace tests excluded. Its trusted consumer composes only `observe_application`; `propose_operation` remains the reserved OperationCoordinator path. Workspace inspect/read/propose/execute/test Tools are not advertised or dispatched by the canonical Computer Use Task runtime. The separate CU-F implementation remains untouched and disabled.
+
+Desktop Computer Use for both eligible Local Ollama and API providers now queues through TaskService/TaskRunner. The backend derives a verified TaskPostconditionManifest only for exact supported simple application directives when the caller supplies none: launch → running; focus/observation → focused. Compound tasks such as launch-and-type do not receive a weaker application-running manifest and remain unverifiable. Observation target authorization is rechecked against the exact Request prompt digest.
+
+Source changes include the read-only AX Tool/handler, same-Provider continuation, TaskRunner app-intent manifest derivation, Desktop Task/Session routing, approval-waiting polling support and CU-F Tool exclusion. Focused regression tests were added, but **validation has not been run on this revision**. Prior 1,164 pytest passes and compileall success predate these changes. Do not mark ADR-080/CU-H PASS.
+
+Next validation is intentionally narrow: the five focused Backend test modules covering application intent, observation result/authorization, Provider Tool schema/interaction and TaskRunner admission; then the single Desktop TaskService test file and Dart analysis for changed Desktop files. After that, run the controlled macOS AX and approved Launch/Focus scenarios. No broad suite, global Ruff auto-fix, screenshot, click, typing or Workspace mutation is required for this next step.
+
+---
+
 ## 2026-12-03 — ADR-080 API Computer Use path aligned to Task/Session/Provider Tools (VALIDATION PENDING)
 
 Current `main` baseline: `82a99360f038f90943df44cf3917680d9846d773`.
