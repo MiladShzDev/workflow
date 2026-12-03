@@ -456,7 +456,11 @@ class DiffusersOfflineXPCStageClient:
         input_pending = True
         while True:
             if cancelled is not None:
-                self._check_cancelled(cancelled)
+                try:
+                    self._check_cancelled(cancelled)
+                except OfflineRuntimeXPCStageError:
+                    self._terminate_process_group(process)
+                    raise
             remaining = deadline - time.monotonic()
             if remaining <= 0:
                 self._terminate_process_group(process)
