@@ -93,15 +93,12 @@ class TaskRunnerComputerUseSessionAdmissionTests(unittest.IsolatedAsyncioTestCas
                 raise AssertionError("custom Request mapping accessor executed")
 
         with (
-            patch.object(
-                self.request_manager,
-                "get",
-                return_value=CustomRequest(state),
-            ),
             patch.object(self.session_store, "create") as create_session,
             self.assertRaisesRegex(RuntimeError, "Request state is unavailable"),
         ):
-            self.runner._create_task_computer_use_session(request_id)
+            self.runner._create_task_computer_use_session_from_state(
+                request_id, CustomRequest(state), self.session_store, None,
+            )
 
         create_session.assert_not_called()
         self.assertIsNone(self.session_store.find_by_request(request_id))
@@ -134,11 +131,12 @@ class TaskRunnerComputerUseSessionAdmissionTests(unittest.IsolatedAsyncioTestCas
         bomb = EqualityBomb()
         state["request_id"] = bomb
         with (
-            patch.object(self.request_manager, "get", return_value=state),
             patch.object(self.session_store, "create") as create_session,
             self.assertRaisesRegex(RuntimeError, "Request state is unavailable"),
         ):
-            self.runner._create_task_computer_use_session(request_id)
+            self.runner._create_task_computer_use_session_from_state(
+                request_id, state, self.session_store, None,
+            )
 
         self.assertFalse(bomb.compared)
         create_session.assert_not_called()
@@ -160,11 +158,12 @@ class TaskRunnerComputerUseSessionAdmissionTests(unittest.IsolatedAsyncioTestCas
         state["computer_use_provider_id"] = object()
 
         with (
-            patch.object(self.request_manager, "get", return_value=state),
             patch.object(self.session_store, "create") as create_session,
             self.assertRaisesRegex(RuntimeError, "Request binding is invalid"),
         ):
-            self.runner._create_task_computer_use_session(request_id)
+            self.runner._create_task_computer_use_session_from_state(
+                request_id, state, self.session_store, None,
+            )
 
         create_session.assert_not_called()
         self.assertIsNone(self.session_store.find_by_request(request_id))
