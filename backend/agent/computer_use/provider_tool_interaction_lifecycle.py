@@ -259,6 +259,8 @@ class ProviderToolInteractionLifecycle:
             )
             return self._current(handle.session_id)
 
+        return self._fenced(handle.session_id, transition)
+
     def _fenced(self, session_id: str, transition):
         session = self._current(session_id)
         binding = self._binding(session)
