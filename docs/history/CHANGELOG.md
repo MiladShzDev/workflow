@@ -1,3 +1,8 @@
+## 2026-12-03 — COC-001 T4 compile-failure correction
+
+Fixed two Dart compile errors reported by the first developer-local Flutter test attempt: the outbound prompt verification poll now receives and resolves the Provider profile explicitly, and the JavaScript regex end anchor is escaped for Dart interpolation. The failed run stopped during test compilation, so no test assertions ran and T4 validation remains pending.
+
+---
 ## 2026-12-03 — COC-001 T4 WebView Provider Isolation (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 Added Provider-specific canonical new-thread navigation for ChatGPT, Claude, Gemini, Copilot and Perplexity while retaining the persistent WebKit login profile. The adapter requires an HTTPS host/path match, no visible prior user/assistant turns, an enabled empty composer, and an exact request/generation-bound proof. A Fetch/XHR observer verifies that the exact expected prompt is present in a same-origin POST body before response observation begins. DOM/SSE response capture and generated-media provenance are bound to the same Backend Request ID and fresh-thread generation. Unsupported or unprovable states fail closed. Added adapter and bridge regression tests and prevented route navigations from repeating the WebView controller-ready registration callback.

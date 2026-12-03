@@ -1,3 +1,8 @@
+## 2026-12-03 — T4 first developer-local compile attempt FAILED; source correction committed
+
+The developer ran the focused Flutter test command on macOS. Test loading failed before any test body ran because two Dart compile errors were found: (1) `waitForOutboundPromptVerification` interpolated a Provider profile without receiving/defining it; (2) a JavaScript end-of-string `$` inside the Dart interpolated triple-quoted bridge script was parsed as Dart interpolation. Corrected the method to accept the Provider and resolve its explicit profile, passed the Provider at the bridge call site, and escaped the JavaScript regex anchor for Dart. No Flutter test PASS is claimed; rerun the focused test command and `flutter analyze` after pulling the fix.
+
+---
 ## 2026-12-03 — COC-001 T4 WebView Provider isolation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 **Source:** `desktop/lib/services/provider_fresh_thread_adapter.dart`, `desktop/lib/services/webview_bridge_service.dart`, `desktop/lib/webviews/ai_webview.dart`.

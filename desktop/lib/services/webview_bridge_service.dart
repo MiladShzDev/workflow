@@ -786,7 +786,7 @@ class WebViewBridgeService {
   const expectedFreshThreadGeneration = ${freshThreadGeneration ?? 0};
   if (expectedProviderHost) {
     const freshProof = window.__myagentFreshThreadProof;
-    const currentPath = String(location.pathname || '/').replace(/\\/+$/, '') || '/';
+    const currentPath = String(location.pathname || '/').replace(/\\/+\$/, '') || '/';
     if (!freshProof || freshProof.status !== 'fresh' ||
         location.protocol !== 'https:' || freshProof.host !== currentHost ||
         freshProof.request_id !== ${jsonEncode(requestId)} ||
@@ -1526,6 +1526,7 @@ class WebViewBridgeService {
         final outboundVerified =
             await ProviderFreshThreadAdapter.waitForOutboundPromptVerification(
           controller: controller,
+          provider: provider,
           requestId: requestId,
           generation: freshThreadGeneration,
           isCancelled: () => _isCancelled(requestId),

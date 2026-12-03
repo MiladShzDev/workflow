@@ -571,10 +571,13 @@ class ProviderFreshThreadAdapter {
 
   static Future<bool> waitForOutboundPromptVerification({
     required WebViewController controller,
+    required String provider,
     required String requestId,
     required int generation,
     required bool Function() isCancelled,
   }) async {
+    final profile = _profiles[_normalizeProvider(provider)];
+    if (profile == null) return false;
     final script = r'''
 (() => {
   const proof = window.__myagentFreshThreadProof;
