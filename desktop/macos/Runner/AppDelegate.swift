@@ -64,7 +64,7 @@ class AppDelegate: FlutterAppDelegate {
         FileHandle.standardOutput.write(Data([0x0a]))
         Darwin.exit(0)
       } catch {
-        FileHandle.standardError.write(Data("xpc_capability_probe_failed\\n".utf8))
+        FileHandle.standardError.write(Data("xpc_capability_probe_failed\n".utf8))
         Darwin.exit(68)
       }
     }
