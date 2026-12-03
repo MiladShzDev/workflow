@@ -1,3 +1,10 @@
+## 2026-12-03 — CU-F per-syscall guard regression correction (SOURCE COMMITTED; POST-FIX LOCAL VALIDATION PENDING)
+
+Corrected the initial Request mutation admission call to pass the ProcessManager instance required by the static guard helper. This was the root cause of callback admission failing with TypeError, which also prevented the partial Action-batch regression from creating its first directory. Bound loop-local descriptor/component and write-chunk values in filesystem syscall callbacks to satisfy Ruff B023 without changing syscall ordering. Invalid mutation-context manager types now raise TypeError; cancellation race tests catch the expected RuntimeError rather than a blind Exception.
+
+Source commits: 8b000fc71ded0705d4b1afbd0f8098e387813442, 939172fcaec56b3ce589ad122c1ceab8e3f8349b, c962d69cce750a22a1104b70948b1259b12a7cfc, 3e1b09d68af38a49e6f38d80733a838f9316da98. Test cleanup commit: 3593630145df2a94df8af78733fce4d72964a7a2.
+
+Developer's pre-fix local run: 73 tests with 3 failures and 2 errors; Ruff reported 7 findings (3 B023, 2 TRY004, 2 BLE001); compileall passed. Post-fix local unittest/Ruff/compileall have not yet been run. No PASS is claimed. Production Workspace mutation remains disabled; in-flight OS syscalls are not forcibly interrupted.
 ## 2026-12-03 — ADR-080 CU-F per-syscall cancellation/deadline fence (SOURCE + REGRESSION; VALIDATION PENDING)
 
 The Workspace mutation callback no longer holds the global ProcessManager cancellation lock for its full duration. ProcessManager.run_current_mutation_step now performs Request tombstone/deadline admission and invokes one filesystem mutation/durability syscall under the cancellation lock. This permits cancellation between syscalls and rejects later side effects while preserving atomic admission of each individual syscall. Regressions cover cancellation between steps, cancellation racing an admitted syscall, and deadline expiry after Action admission. Local unittest, Ruff and compileall validation are pending. In-flight syscalls are not forcibly interrupted; production Workspace mutation remains disabled.
