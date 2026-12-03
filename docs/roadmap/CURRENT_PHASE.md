@@ -1,3 +1,13 @@
+## 2026-12-03 — ADR-080 CU-F per-syscall cancellation/deadline fence (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Replaced whole-Action cancellation-lock ownership with per-syscall admission. ProcessManager now admits the Request mutation context and runs the Action callback without retaining the global lock; FileSystemManager routes each mutation/durability syscall through run_current_mutation_step, which checks the Request tombstone/deadline and invokes one syscall under the cancellation lock. Cancellation can now be latched between syscalls; the next step fails closed. Regression tests cover cancellation between steps, serialization against one in-flight syscall, and deadline expiry after admission. The private publication staging file is still removed best-effort after cancellation/deadline errors.
+
+Commits: ProcessManager 857633256ea95f4877de9d49615dc00fc0218773; FileSystemManager 7524136d5b5ce9fe17d52fc6ac081d446b3f24fa and a67bd2fb20fac14d0480f0765e4fcab4cae55397; tests 860a3c5d834585bc16c9d6323154f1357eb442c1, f6caa2d0ffd113616590ecc3f72cd0db295cacf9, 618dbc2c68883a6c6528011518c8006ccf80d6ee and 9d407778d0c3f61ac67d67519f1ee2e854dccc8b. ADR update ca5032921b54e8115243010b360851a36030cf81; Session Contract update 99a142723f9e1d61ed3fda2f31625e8c76d42f83.
+
+Validation has NOT been run locally. An admitted syscall can still block beyond the deadline; hard interruption is not claimed. Keep production execute_workspace_action and Workspace mutation execution gated. Next local validation: targeted ProcessManager, Workspace publication/filesystem, ActionExecutor and Workspace Tool Handler tests; targeted Ruff and compileall.
+
+---
+
 ## 2026-12-03 — CU-F Workspace filesystem focused validation PASS (USER-RUN)
 
 Developer-reported checks from `backend/`: the `test_workspace_publication` and `test_filesystem_management` unittest modules passed **32/32**; Ruff passed all three targeted files; compileall completed without errors. This validates the directory deletion pre-syscall guard regression and corrected macOS fail-closed rename test. Validation log commit: `cbf840747727eb143424336dff87b74bf0c76e65`. Scope remains focused only. Full Backend/Desktop/E2E and packaged-runtime acceptance are outstanding. CU-F remains in progress; production Workspace mutation remains gated because in-flight syscall interruption is not established.
