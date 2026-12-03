@@ -1,3 +1,13 @@
+## 2026-12-03 — Managed CPython process-start smoke
+
+**Command:** `swiftc /tmp/managed_python_launch_smoke.swift -o /tmp/managed_python_launch_smoke && /tmp/managed_python_launch_smoke`
+
+**Result:** `managed CPython launch/version/timeout smoke: PASS` (Swift 6.2.1, Linux x86_64).
+
+The source-equivalent harness exercised the fixed `--version` process shape and bounded response validator using local test executables: exact 3.14.10 output was accepted; a different version and a process exceeding the deadline were rejected; output larger than 64 bytes was rejected. This does not execute or validate the packaged macOS ARM64 CPython artifact and is not a type-check of the actual Worker target, Runner XCTest, Xcode/macOS build, or effective sandbox test. Those remain pending.
+
+---
+
 ## 2026-12-03 — Managed CPython ARM64 Mach-O header smoke
 
 **Command:** `swiftc /tmp/managed_python_macho_smoke.swift -o /tmp/managed_python_macho_smoke && /tmp/managed_python_macho_smoke`
