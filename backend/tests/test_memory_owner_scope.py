@@ -35,6 +35,22 @@ class MemoryOwnerScopeTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     MemoryOwnerScope.project(invalid)
 
+    def test_project_owner_rejects_noncanonical_whitespace_and_path_separators(self):
+        for invalid in (" project-a", "project-a ", "../project-a", "folder\\\\project-a"):
+            with self.subTest(owner_id=invalid):
+                with self.assertRaises(ValueError):
+                    MemoryOwnerScope.project(invalid)
+
+    def test_request_state_rejects_owner_field_drift(self):
+        with self.assertRaisesRegex(ValueError, "do not match"):
+            MemoryOwnerScope.from_request_state({
+                "memory_owner_scope": {
+                    "kind": "ephemeral",
+                    "owner_id": None,
+                },
+                "project_id": "project-a",
+            })
+
     def test_request_state_persists_ephemeral_scope_by_default(self):
         with tempfile.TemporaryDirectory() as directory:
             manager = RequestStateManager(RequestStore(directory))
