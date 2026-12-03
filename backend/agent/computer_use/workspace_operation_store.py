@@ -648,8 +648,11 @@ class WorkspaceOperationStore:
         if (
             type(record["schema_version"]) is not int
             or record["schema_version"] != cls.SCHEMA_VERSION
+            or type(expected_id) is not str
+            or type(record["operation_id"]) is not str
             or record["operation_id"] != expected_id
             or not cls._ID.fullmatch(expected_id)
+            or type(record["approval_id"]) is not str
             or not cls._ID.fullmatch(record["approval_id"])
             or type(record["status"]) is not str
             or record["status"] not in {
