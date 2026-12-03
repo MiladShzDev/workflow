@@ -1,3 +1,8 @@
+
+## 2026-12-03 — CU-F implementation follow-up (LOCAL VALIDATION PENDING)
+
+The Workspace approval UI now renders canonical Action names from the immutable Backend envelope. The packaged PyInstaller Backend no longer advertises or registers fixed-profile Workspace pytest execution when its only executable is the PyInstaller bootloader; a trusted interpreter must be explicitly injected. Source and regression changes are committed, but local Ruff, focused Backend tests and Desktop Flutter validation are pending. CU-F remains in progress and production Workspace mutation execution remains gated.
+
 ## 2026-12-03 — Pin the Worker code-sign identifier explicitly (SOURCE COMMITTED; LOCAL MACOS VALIDATION PENDING)
 
 Developer-local inspection of the embedded Worker showed a valid strict signature and the expected Team ID and sandbox entitlements, but `codesign -dv` reported `Identifier=OfflineRuntimeWorker` while the Worker target's `PRODUCT_BUNDLE_IDENTIFIER` and the Service verifier require `dev.miladshz.myagent.OfflineRuntimeWorker`. The target is a Mach-O tool product (not an app bundle), and the signature reports `Info.plist=not bound`; the product bundle identifier alone therefore did not produce the required code-signing identifier in the signed executable.
