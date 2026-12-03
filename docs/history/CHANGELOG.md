@@ -1,3 +1,9 @@
+## 2026-12-03 — CU-F recovery persistence-failure isolation regression
+
+Added a regression proving that an ordinary persistence failure while fencing one expired Workspace Operation does not abort recovery of an independent expired claim. The failed candidate remains eligible for a later recovery sweep; the independent candidate is fenced as `outcome_unknown`; a subsequent sweep completes recovery without replay. Test commit: `f855db68197d76bb5589f198b68c5f270055f41c`. Local validation pending; production execution gates unchanged.
+
+---
+
 ## 2026-12-03 — CU-F isolate malformed records during Workspace Operation recovery
 
 Changed `WorkspaceOperationStore.recover_interrupted_executions` to isolate read/validation/persistence failures per record. A bad candidate is not modified or assigned a guessed terminal state; independent expired claims continue to transition to `outcome_unknown`. Added a regression proving a corrupt JSON record does not block recovery of a separate expired lease. Metadata-only diagnostics are emitted and process-control exceptions propagate.
