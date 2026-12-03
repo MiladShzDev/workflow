@@ -1,3 +1,15 @@
+## 2026-12-03 — XPC Worker bundle path mismatch identified and corrected (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+**Developer evidence:** the signed Debug app contains `OfflineRuntimeService.xpc`; its `CFBundleExecutable` is `OfflineRuntimeService`. The Worker exists at `Contents/MacOS/OfflineRuntimeWorker`, while `Contents/Executables/OfflineRuntimeWorker` is absent. Unified logs show the `OfflineRuntimeService` process entering App Sandbox. Runner and Service Info.plist expected Team IDs and actual code-signing Team IDs all match `J2NACNR7GZ`.
+
+**Source correction:** defined the fixed Worker bundle path components once in `OfflineRuntimeWorkerProtocol`; static signature verification and the runtime probe now resolve the Worker from `Contents/MacOS`, matching the Xcode embed destination. Existing path type/executable checks, strict Team-bound signature validation and entitlement allowlist remain intact. Added `testOfflineRuntimeWorkerBundlePathMatchesXcodeEmbedLocation`.
+
+**Commits:** `861be1f0e11ad79a4f6f27682fe4b2abb6fcdc40` (shared path), `e94c08442a4d769ddb74cc49a3960ff439e4104a` (Service verifier), `be07ebc67d6ea1d54cce2ce6d6fc9ffecb54cb1e` (XCTest source).
+
+**Validation status:** source and test are committed, but no build or XCTest has been run against these commits. The earlier `xpc_capability_probe_failed`/exit 68 has not yet been shown to be resolved; the Worker path mismatch is a confirmed verifier defect, not proof that it was the only handshake failure. Next: pull main, run the focused/full existing Xcode test once, then rerun the read-only Runner capability probe and capture its bounded JSON or fixed error. Execution remains disabled; no stage transfer, package execution or Registry publication is authorized.
+
+---
+
 ## 2026-12-03 — Runner diagnostic no longer initializes Flutter (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Observed developer output:** launching the Runner with `--offline-runtime-capabilities` entered Flutter startup and reported `local_client_auth_unavailable` because Debug `MYAGENT_LOCAL_CLIENT_TOKEN` was not configured. The prior AppDelegate called `super.applicationDidFinishLaunching` before checking the diagnostic argument, so the normal Flutter/backend path ran before the probe.
