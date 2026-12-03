@@ -1,3 +1,13 @@
+## 2026-12-03 — Backend XPC wheel-transfer cancellation lifecycle (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The Backend XPC staging adapter now accepts an optional cancellation callback for wheelhouse transfer. It starts the signed `OfflineRuntimeClient` helper in a dedicated process group, polls the callback while awaiting the helper, and terminates the process group using SIGTERM with SIGKILL escalation. Cancellation is surfaced as the stable `offline_runtime_xpc_helper_cancelled` error. The adapter then attempts to discard the remote owned stage and removes its local App Group transfer source stage in the existing cleanup path.
+
+Regression source covers cancellation during a long-running helper and verifies local transfer-stage cleanup. Source commits: `fab6124a9f40132147ffb01440e23ff10659a666`, `a21a8fce4dff1bb32911a6105d25c236eff0f0f4`; test commits: `a5c9fd9da184dc9a725fa1c9c3552a5bbb07e425`, `a20d7da05f4be4b40c1e868a34b452f72c29b892`.
+
+Local Python compile/unittest/Ruff and target-host macOS validation have not been run. This closes only the helper cancellation source slice; it does not connect the adapter to the managed installer or authorize Worker execution, output transfer or Registry publication.
+
+---
+
 ## 2026-12-03 — Embedded Worker verification and Runner-hosted XPC capability probe PASS
 
 Developer-local evidence on the clean Debug app built from the committed project settings:
