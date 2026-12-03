@@ -73,6 +73,10 @@ class RequestWorkerContextScopeTests(unittest.IsolatedAsyncioTestCase):
             False,
         )
         self.assertIsNone(engine.execute.await_args.args[0])
+        self.assertEqual(
+            engine.execute.await_args.kwargs["memory_owner_scope"],
+            MemoryOwnerScope.conversation("conversation-123"),
+        )
 
     async def test_legacy_unscoped_request_is_treated_as_ephemeral(self):
         engine = type("Engine", (), {})()
@@ -102,6 +106,10 @@ class RequestWorkerContextScopeTests(unittest.IsolatedAsyncioTestCase):
             False,
         )
         self.assertEqual(engine.execute.await_args.args[0], None)
+        self.assertEqual(
+            engine.execute.await_args.kwargs["memory_owner_scope"],
+            MemoryOwnerScope.ephemeral(),
+        )
 
     async def test_ephemeral_request_never_receives_project_context(self):
         engine = type("Engine", (), {})()
@@ -163,6 +171,10 @@ class RequestWorkerContextScopeTests(unittest.IsolatedAsyncioTestCase):
             True,
         )
         self.assertEqual(engine.execute.await_args.args[0], "project-alpha")
+        self.assertEqual(
+            engine.execute.await_args.kwargs["memory_owner_scope"],
+            MemoryOwnerScope.project("project-alpha"),
+        )
 
     async def test_project_request_rejects_mismatched_worker_project_id(self):
         engine = type("Engine", (), {})()
