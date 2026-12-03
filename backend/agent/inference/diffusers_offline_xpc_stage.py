@@ -4,9 +4,11 @@ import hashlib
 import json
 import os
 import re
+import secrets
+import signal
 import stat
 import subprocess
-import secrets
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable, Sequence
@@ -24,7 +26,7 @@ _COPY_CHUNK_BYTES = 1024 * 1024
 _IDENTIFIER_RE = re.compile(r"^[0-9a-f]{32}$")
 _FINGERPRINT_RE = re.compile(r"^[0-9a-f]{64}$")
 _TEAM_ID_RE = re.compile(r"^[A-Z0-9]{10}$")
-_WHEEL_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,250}\.whl$")
+_WHEEL_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,250}\\.whl$")
 
 
 class OfflineRuntimeXPCStageError(RuntimeError):
@@ -61,14 +63,16 @@ class DiffusersOfflineXPCStageClient:
         expected_team_identifier: str,
         app_bundle_path: str | os.PathLike[str] | None = None,
         timeout_seconds: int = 900,
-        process_runner: Callable[..., subprocess.CompletedProcess[bytes]] = subprocess.run,
+        process_factory: Callable[..., subprocess.Popen[bytes]] = subprocess.Popen,
     ) -> None:
+        if type(timeout_seconds) is not int or not 1 <= timeout_seconds <= 1800:
+            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_timeout")
         self._helper_path = Path(helper_path)
         self._app_group_path = Path(app_group_path)
         self._expected_team_identifier = expected_team_identifier
         self._app_bundle_path = Path(app_bundle_path) if app_bundle_path else None
         self._timeout_seconds = timeout_seconds
-        self._process_runner = process_runner
+        self._process_factory = process_factory
 
     @classmethod
     def from_environment(cls) -> "DiffusersOfflineXPCStageClient":
@@ -93,6 +97,7 @@ class DiffusersOfflineXPCStageClient:
         request_id: str | None = None,
         stage_id: str | None = None,
         timeout_seconds: int = 900,
+        cancelled: Callable[[], bool] | None = None,
     ) -> OfflineRuntimeXPCStageResult:
         if not _FINGERPRINT_RE.fullmatch(bundle_fingerprint):
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_bundle_fingerprint")
@@ -102,6 +107,8 @@ class DiffusersOfflineXPCStageClient:
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_identifier")
         if type(timeout_seconds) is not int or not 1 <= timeout_seconds <= 1800:
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_timeout")
+        if cancelled is not None and not callable(cancelled):
+            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_cancellation_callback")
 
         self._validate_helper()
         root_fd = self._open_app_group_root()
@@ -143,6 +150,8 @@ class DiffusersOfflineXPCStageClient:
             )
             self._validate_private_directory_fd(stage_fd)
             for source in sources:
+                if cancelled is not None:
+                    self._check_cancelled(cancelled)
                 self._copy_wheel(source, stage_fd)
             os.fsync(stage_fd)
             os.fsync(transfer_fd)
@@ -153,6 +162,7 @@ class DiffusersOfflineXPCStageClient:
                 stage_id,
                 request_data,
                 timeout_seconds=self._timeout_seconds,
+                cancelled=cancelled,
             )
             self._validate_helper_response(result, stage_id, "verified")
             return OfflineRuntimeXPCStageResult(
@@ -196,6 +206,17 @@ class DiffusersOfflineXPCStageClient:
         )
         self._validate_helper_response(result, stage_id, "discarded")
 
+    @staticmethod
+    def _check_cancelled(cancelled: Callable[[], bool]) -> None:
+        try:
+            should_cancel = cancelled()
+        except Exception as exc:
+            raise OfflineRuntimeXPCStageError(
+                "offline_runtime_xpc_cancellation_check_failed"
+            ) from exc
+        if should_cancel is True:
+            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_cancelled")
+
     def _validate_helper(self) -> None:
         if (
             not self._helper_path.is_absolute()
@@ -217,7 +238,6 @@ class DiffusersOfflineXPCStageClient:
             not stat.S_ISREG(metadata.st_mode)
             or metadata.st_uid != os.geteuid()
             or metadata.st_nlink != 1
-            or (metadata.st_mode & 0o022)
             or (metadata.st_mode & 0o022)
             or not os.access(self._helper_path, os.X_OK)
         ):
@@ -409,6 +429,7 @@ class DiffusersOfflineXPCStageClient:
         request_data: bytes,
         *,
         timeout_seconds: int,
+        cancelled: Callable[[], bool] | None = None,
     ) -> subprocess.CompletedProcess[bytes]:
         env = {
             "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
@@ -417,24 +438,72 @@ class DiffusersOfflineXPCStageClient:
         }
         if self._app_bundle_path is not None:
             env[_APP_BUNDLE_ENV] = str(self._app_bundle_path)
+        args = [str(self._helper_path), command, stage_id]
         try:
-            result = self._process_runner(
-                [str(self._helper_path), command, stage_id],
-                input=request_data,
+            process = self._process_factory(
+                args,
+                stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
-                timeout=timeout_seconds,
-                check=False,
                 close_fds=True,
                 env=env,
+                start_new_session=True,
             )
-        except subprocess.TimeoutExpired as exc:
-            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_timeout") from exc
         except OSError as exc:
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_launch_failed") from exc
-        if len(result.stdout or b"") > 1024 or len(result.stderr or b"") > 4096:
+
+        deadline = time.monotonic() + timeout_seconds
+        input_pending = True
+        while True:
+            if cancelled is not None:
+                self._check_cancelled(cancelled)
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                self._terminate_process_group(process)
+                raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_timeout")
+            try:
+                stdout, stderr = process.communicate(
+                    input=request_data if input_pending else None,
+                    timeout=min(0.1, remaining),
+                )
+                break
+            except subprocess.TimeoutExpired:
+                input_pending = False
+                continue
+            except Exception as exc:
+                self._terminate_process_group(process)
+                raise OfflineRuntimeXPCStageError(
+                    "offline_runtime_xpc_helper_communication_failed"
+                ) from exc
+
+        if len(stdout or b"") > 1024 or len(stderr or b"") > 4096:
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_output_too_large")
-        return result
+        return subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
+
+    @staticmethod
+    def _terminate_process_group(process: subprocess.Popen[bytes]) -> None:
+        try:
+            os.killpg(process.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        except OSError:
+            try:
+                process.terminate()
+            except ProcessLookupError:
+                pass
+        try:
+            process.communicate(timeout=1)
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            except OSError:
+                try:
+                    process.kill()
+                except ProcessLookupError:
+                    pass
+            process.communicate()
 
     @staticmethod
     def _validate_helper_response(
@@ -517,4 +586,3 @@ class DiffusersOfflineXPCStageClient:
                     pass
         finally:
             os.close(stage_fd)
-
