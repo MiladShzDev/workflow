@@ -1,6 +1,6 @@
 ## 2026-12-03 — Diffusers offline XPC transfer cancellation source (LOCAL VALIDATION PENDING)
 
-The Backend wheel-transfer adapter now supports cancellation while waiting for the signed helper. The helper runs in a dedicated process group with SIGTERM/SIGKILL termination; cancellation attempts remote owned-stage discard and local transfer-stage cleanup. Added a cancellation regression. Source commits: `fab6124a9f40132147ffb01440e23ff10659a666`, `a21a8fce4dff1bb32911a6105d25c236eff0f0f4`; regression commits: `a5c9fd9da184dc9a725fa1c9c3552a5bbb07e425`, `a20d7da05f4be4b40c1e868a34b452f72c29b892`.
+The Backend wheel-transfer adapter now checks cancellation during wheel hashing/copying and helper execution. The signed helper runs in a dedicated process group with SIGTERM/SIGKILL termination; cancellation attempts remote owned-stage discard and local transfer-stage cleanup. Added regressions for copy-time and helper-time cancellation. Source commits: `fab6124a9f40132147ffb01440e23ff10659a666`, `a21a8fce4dff1bb32911a6105d25c236eff0f0f4`, `df918ef52b96ddd9a14b9b99effe47f91ea93cf7`; regression commits: `a5c9fd9da184dc9a725fa1c9c3552a5bbb07e425`, `a20d7da05f4be4b40c1e868a34b452f72c29b892`, `bb5ce97e4cc0fddb880359fba7ef736593b2133b`.
 
 No local compile, unittest or Ruff validation was executed in this environment. The staging adapter remains unconnected to the managed installer transaction. XPC package execution, output transfer, confinement validation and Registry publication remain gated; `execution_enabled=false`. Batch 3 remains PARTIAL/BLOCKED.
 
