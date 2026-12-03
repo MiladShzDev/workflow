@@ -593,6 +593,48 @@ class RunnerTests: XCTestCase {
     ))
   }
 
+  func testOfflineRuntimeWorkerRequestRejectsUnknownWheelFields() throws {
+    let base: [String: Any] = [
+      "schema_version": 1,
+      "bundle_fingerprint": String(repeating: "c", count: 64),
+      "request_id": String(repeating: "a", count: 32),
+      "command": "install_wheels",
+      "stage_id": String(repeating: "b", count: 32),
+      "timeout_seconds": 30,
+      "wheels": [[
+        "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
+        "size_bytes": 2048,
+        "sha256": String(repeating: "e", count: 64),
+      ]],
+    ]
+
+    var unknownWheelField = base
+    unknownWheelField["wheels"] = [[
+      "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
+      "size_bytes": 2048,
+      "sha256": String(repeating: "e", count: 64),
+      "executable": "/bin/sh",
+    ]]
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(
+      try JSONSerialization.data(withJSONObject: unknownWheelField)
+    ))
+
+    var missingWheelField = base
+    missingWheelField["wheels"] = [[
+      "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
+      "size_bytes": 2048,
+    ]]
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(
+      try JSONSerialization.data(withJSONObject: missingWheelField)
+    ))
+
+    var invalidWheelEntry = base
+    invalidWheelEntry["wheels"] = ["not-an-object"]
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(
+      try JSONSerialization.data(withJSONObject: invalidWheelEntry)
+    ))
+  }
+
   func testOfflineRuntimeWorkerRequestRejectsUnsafeStageAndWheelPaths() throws {
     let base: [String: Any] = [
       "schema_version": 1,
