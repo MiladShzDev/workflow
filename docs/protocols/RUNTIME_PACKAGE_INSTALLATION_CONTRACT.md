@@ -500,14 +500,3 @@ When CPython's `sysconfig.BINDIR / basename(sys._base_executable)` produces an e
 ## 2026-12-02 — Bundled CPython packaging source slice (LOCAL BUILD NOT VALIDATED)
 
 `backend/scripts/package_macos_backend.sh` now pins the previously developer-verified PBS 20261124 CPython 3.14.10 ARM64 `install_only` asset by exact asset ID, byte size and SHA-256; downloads only over HTTPS, verifies size/digest before extraction, validates the tar member table, relative symlink containment and target existence, rejects duplicate paths/hardlinks/special files/path traversal, extracts into fresh private staging with a single bounded tar reader, retains the runtime's license/notice tree, writes immutable asset provenance, and stages the runtime at `Contents/Resources/managed-cpython` and preserves extracted executable permission bits. This is a packaging-source implementation slice only. The XPC service/worker, signing, Backend isolation bridge, and actual macOS build/extraction validation are still pending. Do not treat this runtime as executable by the installer until the signed XPC boundary is implemented and verified.
-
-
-## 2026-12-03 — Worker execution request sequencing (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
-
-The native XPC Service exposes a bounded Worker command method using the existing exact v1 request envelope. Each command is bound to the verified install-stage owner marker by request ID, stage ID, bundle fingerprint and timeout. `create_environment` and `validate_environment` require an empty wheel list; `install_wheels` must reproduce the exact staged wheel descriptor inventory.
-
-The Service-owned workspace records a durable single-byte state file with mode 0600, opened descriptor-relatively without following symlinks. The only accepted successful transitions are prepared → create in-progress → created → install in-progress → installed → validate in-progress → validated. A failed command records a terminal failure state; an interrupted in-progress state is not replayed. Discard refuses to remove a workspace while a command is in progress. State changes are fsynced.
-
-The Service launches only the embedded signed Worker at its fixed bundle path, with fixed argv, private workspace cwd, minimal environment and bounded stdin/stdout. Worker responses are strict-schema decoded and bound to the request ID and command.
-
-**Fail-closed gate:** XPC execution remains disabled by a Service-side constant (`workerExecutionEnabled = false`), and the advertised `execution_enabled` capability remains false. This implementation does not authorize or perform package execution, output transfer, Runtime publication or activation. Target-Mac Xcode/XCTest and effective sandbox/network-confinement validation are pending for this revision.

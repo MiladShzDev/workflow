@@ -1940,10 +1940,3 @@ The developer-reported focused unittest selection ran 89 tests with 2 failures (
 ## 2026-12-03 — COC-001 T2 custom accessor boundary refinement (LOCAL REVALIDATION PENDING)
 
 Developer-reported macOS/Python 3.14 validation on the preceding revision: 89 focused unittest cases, 3 failures; targeted Ruff passed (`All checks passed!`); `python -m compileall -q agent api tests` completed without errors. The failures showed exact-built-in-dict checks were too strict for custom `dict` subclasses used to exercise guarded field access and projection serialization. Request snapshots and feedback candidates now allow dict subclasses while containing accessor failures at the relevant proof/projection stage. Malformed outer event/payload envelopes remain rejected. A regression test now verifies the feedback accessor failure is classified at validation rather than event selection. Source commit `2327c153dfacf85091e89c113b3a7b8a25f8dad6`; test commit `5a4294105ecb49243de8fea751f0e5274cced6ba`. Post-fix local unittest, Ruff and compileall remain pending; no PASS is claimed.
-
-
-## Batch 3 — Managed Offline Runtime Installer (2026-12-03 update)
-
-The verified App Group → private Worker workspace staging slice has developer-reported macOS Runner XCTest PASS. The subsequent source slice adds a fixed-path, bounded XPC Worker command-dispatch method and durable descriptor-relative Create → Install → Validate state enforcement, including terminal failure and active-workspace discard protection. Runner-side XPC protocol/client declarations and strict Worker response binding are included.
-
-The new dispatch/state-machine source revision has NOT yet been built or tested locally on macOS. The Service hard gate remains `workerExecutionEnabled=false`; capabilities report `execution_enabled=false`. Effective Worker sandbox/network confinement, Runtime output transfer, managed Installer integration, Registry publication/activation and real offline installation remain open. See `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`, `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`, the Diffusers Offline Install plan and Validation Log.
