@@ -168,17 +168,27 @@ Use the exact discovered test modules. At minimum, the H1 report must have separ
 | Workspace / ProcessManager | cancellation/deadline/admission and production mutation gate |
 | Vision / Provider capability | exact API allowlist, Ollama live-probe policy, WebView/GGUF restrictions |
 
-Run the repository's documented test runner and exact module selection. If the suite uses pytest:
+The current `main` inventory contains a dedicated `test_computer_use_*.py` family plus adjacent Provider Tool, Vision, Ollama, macOS observer/adapter, ProcessManager and recovery tests. Run this focused selection from `backend/`:
 
 ```bash
-python -m pytest -q <exact-discovered-test-paths>
+python -m pytest -q \
+  tests/test_computer_use_*.py \
+  tests/test_provider_tool_*.py \
+  tests/test_api_vision_inference.py \
+  tests/test_ollama_inference.py \
+  tests/test_macos_accessibility_*.py \
+  tests/test_macos_computer_use_*.py \
+  tests/test_task_runner_computer_use_*.py \
+  tests/test_request_state_computer_use_completion.py \
+  tests/test_process_manager.py \
+  tests/test_task_postcondition_evidence_capture.py \
+  tests/test_real_verification_recovery_acceptance.py \
+  tests/test_recovery_integration.py \
+  tests/test_operation_feedback.py \
+  tests/test_operation_outcome.py
 ```
 
-If it uses unittest, use the actual module names:
-
-```bash
-python -m unittest <exact.discovered.test.module.names>
-```
+This is the initial focused CU-H regression selection derived from the current repository test inventory, not a claim that the selection is complete for every CU-A…CU-G dependency. H0 must inspect imports/contracts and add any directly required adjacent test module discovered during source review. Keep the exact expanded file list in the evidence record. Do not silently drop a failing module. If a module was renamed or removed on the frozen SHA, resolve it from that SHA's test inventory before execution.
 
 Static checks from `backend/`:
 
@@ -198,19 +208,31 @@ flutter analyze
 flutter test
 ```
 
-The report must identify test coverage/results separately for Session lifecycle, Approval UI, Operation Runner, Visual Capture, Provider transport and cancellation. If a required test is absent, mark it MISSING; do not replace it with a manual UI assertion.
+Run the currently inventoried Computer Use Desktop regression files from `desktop/`:
+
+```bash
+flutter test test/computer_use_ingress_service_test.dart \
+  test/computer_use_model_selection_policy_test.dart \
+  test/computer_use_operation_service_test.dart \
+  test/computer_use_running_application_diagnostic_service_test.dart \
+  test/macos_accessibility_permission_service_test.dart \
+  test/task_service_computer_use_cancellation_test.dart \
+  test/workspace_operation_service_test.dart
+```
+
+Also run the full Desktop checks above. The report must identify test coverage/results separately for Session lifecycle, Approval UI, Operation Runner, Visual Capture, Provider transport and cancellation. If a required test is absent, mark it MISSING; do not replace it with a manual UI assertion.
 
 ### 4.3 macOS Runner/XCTest
 
 Inspect the actual Xcode project/workspace, scheme and destination on the host. Record them before execution. The known Runner scheme is not sufficient to assume the project path or destination.
 
-Example after resolving the real project/workspace path:
+The current repository contains both `desktop/macos/Runner.xcodeproj` and `desktop/macos/Runner.xcworkspace`, plus `desktop/macos/RunnerTests/RunnerTests.swift`. From `desktop/`, execute the Runner scheme against the macOS destination:
 
 ```bash
-xcodebuild test -project <actual-runner-project.xcodeproj> -scheme Runner -destination 'platform=macOS'
+xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS'
 ```
 
-If the repository uses an Xcode workspace, substitute the actual workspace with `-workspace`. Capture the full command, Xcode build, destination, test count, failures and result bundle path. Cover Accessibility, ScreenCaptureKit, TCC checks and native dispatch/cancellation as applicable.
+If the local Xcode setup requires the checked-in workspace, use `-workspace macos/Runner.xcworkspace` instead and record that exact command. Do not change project/workspace selection to work around a test failure. Capture the full command, Xcode build, destination, test count, failures and result bundle path. Cover Accessibility, ScreenCaptureKit, TCC checks and native dispatch/cancellation as applicable.
 
 ### 4.4 H1 regression-specific review
 
