@@ -1479,28 +1479,34 @@ class TaskRunner:
                     request_id,
                     type(exc).__name__,
                 )
-                self.request_manager.set_response(
-                    request_id,
-                    {
-                        "success": False,
-                        "status": "failed",
-                        "reason": "conversation_context_projection_unavailable",
-                    },
-                )
-                state = self.request_manager.get(request_id) or {}
-                return {
+                projection_failure = {
                     "success": False,
+                    "status": "failed",
+                    "reason": "conversation_context_projection_unavailable",
+                }
+                self.request_manager.set_response(request_id, projection_failure)
+                state = self.request_manager.get(request_id) or {}
+                response = (
+                    state.get("response")
+                    if isinstance(state.get("response"), dict)
+                    else projection_failure
+                )
+                status = state.get("status", "failed")
+                return {
+                    "success": response.get("success") is True,
                     "id": request_id,
                     "task": task,
-                    "status": "failed",
-                    "message": "Conversation context is unavailable",
+                    "status": status,
+                    "message": (
+                        "Request cancelled"
+                        if status == "cancelled"
+                        else "Conversation context is unavailable"
+                    ),
                     "created_at": state.get(
                         "created_at",
                         datetime.now().isoformat(),
                     ),
-                    "data": state.get("response")
-                    if isinstance(state.get("response"), dict)
-                    else {},
+                    "data": response,
                     "actions": [],
                 }
             if intent_result.handled:
