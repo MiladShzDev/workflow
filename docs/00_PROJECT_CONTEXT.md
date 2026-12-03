@@ -1,3 +1,7 @@
+## 2026-12-03 — CU-F focused Backend validation PASS
+
+Developer-reported post-fix validation from `backend/`: targeted Ruff reported `All checks passed!`; the focused provider tool definitions, Workspace tool handlers and Agent Container composition tests passed **51/51**. This is a scoped validation result, not a full Backend/Desktop/E2E or production acceptance claim. Packaged `run_workspace_tests` remains unavailable in frozen builds until a dedicated trusted Python runtime is integrated; production Workspace mutation execution remains gated.
+
 ## 2026-12-03 — Worker signing identifier override validated; persistent setting committed (EMBEDDED VALIDATION PENDING)
 
 A developer-local direct Debug build of `OfflineRuntimeWorker` with `OTHER_CODE_SIGN_FLAGS="--identifier dev.miladshz.myagent.OfflineRuntimeWorker"` succeeded. The verbose log confirmed the generated `codesign` command carried that explicit identifier; signature inspection reported `Identifier=dev.miladshz.myagent.OfflineRuntimeWorker`, Team ID `J2NACNR7GZ`, and strict verification passed. This proves `CODE_SIGNING_IDENTIFIER` alone was not forwarded to the signer, while `OTHER_CODE_SIGN_FLAGS` supplies the required argument.
