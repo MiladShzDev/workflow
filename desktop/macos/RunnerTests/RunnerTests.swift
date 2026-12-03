@@ -882,6 +882,29 @@ class RunnerTests: XCTestCase {
     XCTAssertFalse(OfflineRuntimeWorkerProtocol.decodeProbeResponse(networkEnabled))
   }
 
+  func testManagedPythonVersionProbeRequiresExactBoundedOutput() {
+    XCTAssertTrue(
+      OfflineRuntimeWorkerProtocol.isExpectedManagedPythonVersionOutput(
+        Data("Python 3.14.10\\n".utf8)
+      )
+    )
+    XCTAssertFalse(
+      OfflineRuntimeWorkerProtocol.isExpectedManagedPythonVersionOutput(
+        Data("Python 3.14.11\\n".utf8)
+      )
+    )
+    XCTAssertFalse(
+      OfflineRuntimeWorkerProtocol.isExpectedManagedPythonVersionOutput(
+        Data("Python 3.14.10\\nextra".utf8)
+      )
+    )
+    XCTAssertFalse(
+      OfflineRuntimeWorkerProtocol.isExpectedManagedPythonVersionOutput(
+        Data(repeating: 0x41, count: 65)
+      )
+    )
+  }
+
   func testOfflineRuntimeWorkerProbeRejectsMissingManagedPythonRuntime() throws {
     let response = try XCTUnwrap(OfflineRuntimeWorkerProtocol.response(
       arguments: ["OfflineRuntimeWorker", "--protocol-version"],
