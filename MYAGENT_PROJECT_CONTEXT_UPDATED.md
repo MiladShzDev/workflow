@@ -1,3 +1,11 @@
+## 2026-12-03 — macOS Runner XCTest suite PASS (63/63; EXECUTION STILL DISABLED)
+
+Developer-reported local Debug XCTest validation for the `Runner` scheme completed with `** TEST SUCCEEDED **`. The `RunnerTests` suite executed 63 tests with 0 failures and 0 unexpected failures. This closes the focused Runner XCTest gate only.
+
+No stage transaction, chunk transfer, stage verification/discard, bounded output transfer, sandbox confinement/network denial, cancellation/timeout or package execution is validated by this result. The previously confirmed signed Worker and live capability probe remain read-only. No sandbox, signing, Team-ID, peer-authentication or execution policy was weakened. `execution_enabled=false` remains mandatory; package execution and Registry publication remain gated. Batch 3 remains PARTIAL/BLOCKED.
+
+Next: validate the actual bounded XPC stage/transfer lifecycle and output path on the developer's macOS host, followed by confinement and cancellation/timeout negative tests.
+
 ## 2026-12-03 — Embedded Worker signature and live XPC capability verification PASS (EXECUTION STILL DISABLED)
 
 Developer-reported local macOS evidence after `git pull origin main`, `flutter clean`, and `flutter build macos --debug`: the embedded Worker at `desktop.app/Contents/XPCServices/OfflineRuntimeService.xpc/Contents/MacOS/OfflineRuntimeWorker` reports signing Identifier `dev.miladshz.myagent.OfflineRuntimeWorker`, Team ID `J2NACNR7GZ`, and passes `codesign --verify --strict --verbose=4` (`valid on disk`, `satisfies its Designated Requirement`, exit 0). The XPC Service reports Identifier `dev.miladshz.myagent.OfflineRuntimeService`, the same Team ID, and its strict signature verification also passes.
