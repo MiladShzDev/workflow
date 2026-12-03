@@ -135,6 +135,44 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
         self.assertIn("(deny network*)", profile)
         self.assertIn(f'(allow file-write* (subpath "{self.stage}")', profile)
 
+    def test_homebrew_opt_bin_alias_is_resolved_from_cellar_layout(self):
+        homebrew = self.stage / "homebrew"
+        cellar_root = homebrew / "Cellar"
+        formula_root = cellar_root / "python@3.14" / "3.14.6"
+        base_prefix = (
+            formula_root
+            / "Frameworks"
+            / "Python.framework"
+            / "Versions"
+            / "3.14"
+        )
+        base_executable = base_prefix / "bin" / "python3.14"
+        base_executable.parent.mkdir(parents=True)
+        base_executable.write_bytes(b"python executable")
+        opt_directory = homebrew / "opt"
+        opt_directory.mkdir(parents=True)
+        formula_alias = opt_directory / "python@3.14"
+        formula_alias.symlink_to(formula_root, target_is_directory=True)
+        expected = formula_alias / "bin" / "python3.14"
+
+        actual = _verified_homebrew_opt_bin_executable(
+            base_prefix,
+            base_executable,
+            base_executable.resolve(),
+        )
+
+        self.assertEqual(actual, expected)
+
+        formula_alias.unlink()
+        formula_alias.symlink_to(self.stage / "outside", target_is_directory=True)
+        self.assertIsNone(
+            _verified_homebrew_opt_bin_executable(
+                base_prefix,
+                base_executable,
+                base_executable.resolve(),
+            )
+        )
+
     def test_symlink_components_returns_only_exact_symlink_vnodes(self):
         target = self.stage / "python-target"
         target.write_text("python")
@@ -271,6 +309,7 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
         self.assertEqual(raised.exception.returncode, 1)
         self.assertIsNone(raised.exception.signal_name)
         self.assertEqual(raised.exception.stderr_excerpt, "wheel bootstrap failed")
+        self.assertTrue(process.stderr.closed)
         self.assertIs(popen.call_args.kwargs["stderr"], subprocess.PIPE)
         launched = popen.call_args.args[0]
         self.assertEqual(launched[-3], str(Path(sys.executable).resolve()))

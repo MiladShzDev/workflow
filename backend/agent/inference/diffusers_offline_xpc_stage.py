@@ -9,9 +9,10 @@ import signal
 import stat
 import subprocess
 import time
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Callable, Sequence
+from typing import Any
 
 
 _APP_GROUP_ENV = "MYAGENT_OFFLINE_RUNTIME_APP_GROUP_PATH"
@@ -75,7 +76,7 @@ class DiffusersOfflineXPCStageClient:
         self._process_factory = process_factory
 
     @classmethod
-    def from_environment(cls) -> "DiffusersOfflineXPCStageClient":
+    def from_environment(cls) -> DiffusersOfflineXPCStageClient:
         helper_path = os.environ.get(_CLIENT_PATH_ENV)
         app_group_path = os.environ.get(_APP_GROUP_ENV)
         team_identifier = os.environ.get(_TEAM_ID_ENV)
@@ -181,8 +182,10 @@ class DiffusersOfflineXPCStageClient:
                         request_data,
                         timeout_seconds=60,
                     )
-                except Exception:
-                    pass
+                except OfflineRuntimeXPCStageError as cleanup_error:
+                    exc.add_note(
+                        f"offline_runtime_xpc_stage_discard_failed: {cleanup_error}"
+                    )
             if isinstance(exc, OfflineRuntimeXPCStageError):
                 raise
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_stage_transfer_failed") from exc

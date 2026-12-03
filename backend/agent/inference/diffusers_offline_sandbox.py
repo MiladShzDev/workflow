@@ -96,23 +96,29 @@ def _verified_homebrew_opt_bin_executable(
     resolved_base_executable: Path,
 ) -> Path | None:
     """Return Homebrew's exact opt/bin alias only when it targets base Python."""
-    prefix_parts = base_prefix.parents
-    if (
-        len(prefix_parts) < 4
-        or prefix_parts[0].name != "Versions"
-        or not prefix_parts[1].name.endswith(".framework")
-        or prefix_parts[2].name != "Frameworks"
-        or prefix_parts[3].parent.name != "opt"
-    ):
+    parents = base_prefix.parents
+    cellar_index = next(
+        (index for index, parent in enumerate(parents) if parent.name == "Cellar"),
+        None,
+    )
+    if cellar_index is None or cellar_index < 1 or cellar_index + 1 >= len(parents):
         return None
 
-    candidate = prefix_parts[3] / "bin" / base_executable.name
-    if not candidate.is_absolute() or not candidate.is_symlink():
+    formula_name = parents[cellar_index - 1].name
+    cellar_root = parents[cellar_index]
+    homebrew_prefix = parents[cellar_index + 1]
+    formula_alias = homebrew_prefix / "opt" / formula_name
+    if not formula_alias.is_symlink():
         return None
     try:
+        resolved_formula = formula_alias.resolve(strict=True)
+        resolved_formula.relative_to(cellar_root)
+        candidate = formula_alias / "bin" / base_executable.name
+        if not candidate.is_absolute():
+            return None
         if candidate.resolve(strict=True) != resolved_base_executable:
             return None
-    except (OSError, RuntimeError):
+    except (OSError, RuntimeError, ValueError):
         return None
     return candidate
 
@@ -485,6 +491,8 @@ class DiffusersOfflineSandboxRunner:
             stderr_thread.join(timeout=1)
             if stderr_thread.is_alive():
                 return None
+            if process.stderr is not None:
+                process.stderr.close()
             return bytes(stderr_bytes).decode("utf-8", errors="replace")
 
         deadline = time.monotonic() + timeout_seconds
