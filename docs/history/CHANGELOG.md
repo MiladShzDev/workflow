@@ -1,3 +1,12 @@
+## 2026-12-03 — Batch 3 focused macOS Python validation follow-up
+
+- Developer-reported focused unittest suite passed **36/36** after the staging-path canonicalization fix.
+- Targeted compileall completed successfully for the six affected Python source/test files.
+- After the two import-only style commits (`1efd8822`, `44f8c4f5)), targeted Ruff reported **All checks passed!**
+- This closes focused Python validation only. Effective macOS confinement/network denial, native XPC/Worker package execution, real offline installation, Registry publication/activation, publisher trust review and MPS inference remain unverified. Batch 3 remains PARTIAL/BLOCKED; execution and publication gates stay closed.
+
+---
+
 ## 2026-12-03 — Batch 3 staging executable path alias correction
 
 - Updated `DiffusersOfflineSandboxRunner._validate_command_executable()` to compare the strictly resolved staged executable against the canonical stage root, while continuing to reject a symlink at the final executable component.
