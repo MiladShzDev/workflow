@@ -313,10 +313,20 @@ def build_task_postcondition_manifest(
     canonical_conditions: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
     for item in postconditions or []:
-        if not isinstance(item, dict) or set(item) != {"condition", "application_id"}:
+        if (
+            not isinstance(item, dict)
+            or not {"condition", "application_id"}.issubset(item)
+            or set(item) - {"condition", "application_id", "required_tool"}
+        ):
             raise ValueError("Task postcondition fields are invalid")
         condition = item.get("condition")
         application_id = item.get("application_id")
+        required_tool = item.get("required_tool")
+        if required_tool is not None and (
+            required_tool != "observe_application"
+            or condition != "application_focused"
+        ):
+            raise ValueError("Task postcondition required Tool is unsupported")
         if condition not in SUPPORTED_TASK_POSTCONDITIONS:
             raise ValueError("Task postcondition is not supported by an independent verifier")
         if (
@@ -329,12 +339,15 @@ def build_task_postcondition_manifest(
         if identity in seen:
             raise ValueError("Task postconditions must be unique")
         seen.add(identity)
-        canonical_conditions.append({
+        canonical_item = {
             "condition": condition,
             "application_id": application_id,
             "verifier_id": TASK_POSTCONDITION_VERIFIER_ID,
             "evidence_source": TASK_POSTCONDITION_EVIDENCE_SOURCE,
-        })
+        }
+        if required_tool is not None:
+            canonical_item["required_tool"] = required_tool
+        canonical_conditions.append(canonical_item)
     canonical_conditions.sort(key=lambda item: (item["application_id"], item["condition"]))
     manifest = {
         "schema_version": TASK_POSTCONDITION_MANIFEST_VERSION,
@@ -363,28 +376,44 @@ def validate_task_postcondition_manifest(manifest: Any, task_sha256: str) -> Non
     canonical: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
     for item in conditions:
-        if not isinstance(item, dict) or set(item) != {
-            "condition", "application_id", "verifier_id", "evidence_source",
-        }:
+        if (
+            not isinstance(item, dict)
+            or not {"condition", "application_id", "verifier_id", "evidence_source"}.issubset(item)
+            or set(item) - {
+                "condition", "application_id", "verifier_id", "evidence_source",
+                "required_tool",
+            }
+        ):
             raise ValueError("Task postcondition manifest entry is invalid")
         condition, application_id = item["condition"], item["application_id"]
+        required_tool = item.get("required_tool")
         if (
             condition not in SUPPORTED_TASK_POSTCONDITIONS
             or not isinstance(application_id, str) or not application_id.strip()
             or len(application_id) > 256 or any(ord(char) < 32 for char in application_id)
             or item["verifier_id"] != TASK_POSTCONDITION_VERIFIER_ID
             or item["evidence_source"] != TASK_POSTCONDITION_EVIDENCE_SOURCE
+            or (
+                required_tool is not None
+                and (
+                    required_tool != "observe_application"
+                    or condition != "application_focused"
+                )
+            )
         ):
             raise ValueError("Task postcondition manifest contains an unsupported condition")
         if (condition, application_id) in seen:
             raise ValueError("Task postcondition manifest contains duplicate conditions")
         seen.add((condition, application_id))
-        canonical.append({
+        canonical_item = {
             "condition": condition,
             "application_id": application_id,
             "verifier_id": TASK_POSTCONDITION_VERIFIER_ID,
             "evidence_source": TASK_POSTCONDITION_EVIDENCE_SOURCE,
-        })
+        }
+        if required_tool is not None:
+            canonical_item["required_tool"] = required_tool
+        canonical.append(canonical_item)
     canonical.sort(key=lambda item: (item["application_id"], item["condition"]))
     expected = {
         "schema_version": TASK_POSTCONDITION_MANIFEST_VERSION,
