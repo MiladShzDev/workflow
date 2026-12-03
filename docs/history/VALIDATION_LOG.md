@@ -1,3 +1,9 @@
+## 2026-12-02 — CU-F persisted Operation identifier type regression (NOT RUN)
+
+Follow-up source commit `f4b70fe64f06420dad62162fb8525ef1f373d81b` adds exact string-type checks for persisted `operation_id`, `approval_id` and the expected record key before regular-expression matching. Regression commit `8aa1cd8e36a5c5c3a880c0472fca9504d071da1c` adds a malformed numeric approval-ID case. This extends the schema-hardening batch to five focused regressions. Local unittest/Ruff/format remain NOT RUN.
+
+---
+
 ## 2026-12-02 — CU-F Workspace Operation schema integrity regression (NOT RUN)
 
 Source commit `1ed72bd942f233ad3aa1092472c1840df944acfa` now requires exact integer schema versions for both the persisted record and immutable envelope. `verify_digest` rejects non-dictionary envelopes and non-string digests without allowing malformed envelope shapes to escape as attribute errors. Regression commit `0a1246627d44d938e07558625cf469f4272c07fc` adds four cases: non-object digest input, boolean outer schema version, boolean envelope schema version with a recomputed matching digest, and non-object persisted envelope. Local unittest, Ruff and formatting have NOT been run by the agent. Production `execute_workspace_action` remains disabled; no production gate is changed.
