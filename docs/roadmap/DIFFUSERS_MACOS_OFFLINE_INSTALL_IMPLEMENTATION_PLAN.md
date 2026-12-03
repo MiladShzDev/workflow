@@ -4,7 +4,7 @@ The XPC Service's existing `verifyStage` operation now completes the staging han
 
 `discardStage` removes only the workspace with the exact request owner marker before discarding the matching App Group stage. This is a staging-only handoff: no XPC Worker command dispatch, command-sequence state, Runtime output transfer, or managed Installer bridge is added. `execution_enabled=false` remains mandatory.
 
-**Regression source:** RunnerTests cover exact copied bytes, private directory/file modes, owner-marker contents, cleanup, symlinked workspace-root rejection and aggregate-size overflow. Source commits: `13b8b505`, `9ba62083`, `2e4240a5`, `4a924455`, `6667f635`, `b772f372`, `e681e0c8`, `e7ac7bba`; owner-marker mismatch regression `30430df4`.
+**Regression source:** RunnerTests cover exact copied bytes, private directory/file modes, owner-marker contents and mismatch retention, cleanup, symlinked workspace-root rejection and aggregate-size overflow. Source commits: `13b8b505`, `9ba62083`, `2e4240a5`, `4a924455`, `6667f635`, `b772f372`, `e681e0c8`, `e7ac7bba`; owner-marker mismatch regression `30430df4`.
 
 **Validation:** the previous developer-reported 63/63 Runner XCTest PASS predates this slice. No post-change macOS Xcode build/XCTest has been run; this slice is SOURCE + REGRESSION COMMITTED, not locally validated. Batch 3 remains PARTIAL/BLOCKED.
 
