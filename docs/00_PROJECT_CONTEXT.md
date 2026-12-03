@@ -1,3 +1,11 @@
+## 2026-12-03 — XPC Worker embedded-path correction (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The built XPC Service bundle places `OfflineRuntimeWorker` at `Contents/MacOS/OfflineRuntimeWorker`. The verifier previously searched the nonexistent `Contents/Executables` directory, so static signature verification and the runtime probe could never reach the embedded Worker. A shared fixed path contract now points both verification and launch to `Contents/MacOS`; the Service retains strict regular-file/executable checks, Team-bound code-signature validation and the existing sandbox-entitlement allowlist. Added an XCTest for the canonical path components.
+
+Commits: `861be1f0e11ad79a4f6f27682fe4b2abb6fcdc40`, `e94c08442a4d769ddb74cc49a3960ff439e4104a`, `be07ebc67d6ea1d54cce2ce6d6fc9ffecb54cb1e`. Developer inspection confirms bundle path and matching Runner/Service Team IDs; local build/test and live handshake after this correction remain pending. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`.
+
+---
+
 ## 2026-12-03 — XPC capability diagnostic startup isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The exact Runner `--offline-runtime-capabilities` invocation now bypasses Flutter superclass startup and runs the existing bounded, read-only XPC capability probe from the sandboxed Runner process. Normal app launches still call `super.applicationDidFinishLaunching`. This avoids coupling XPC diagnosis to Debug local-client token/backend initialization. Source commit: `cf250ee18aa99d771d9aa1848bdf3f5589d8a12f`. Local macOS build, XCTest rerun and live XPC handshake are pending; no PASS is claimed. Debug token requirements for ordinary Desktop/backend operation are unchanged. Batch 3 remains PARTIAL/BLOCKED and `execution_enabled=false`.
