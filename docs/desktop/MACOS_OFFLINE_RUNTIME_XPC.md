@@ -289,3 +289,12 @@ APP="$PWD/build/macos/Build/Products/Debug/desktop.app"
 ```
 
 Do not run `Contents/MacOS/OfflineRuntimeClient --capabilities` directly from Terminal. Capture the Runner command's JSON or fixed error line/exit code. This source change is not locally validated yet; the previously reported Runner XCTest pass predates it. Batch 3 remains PARTIAL/BLOCKED and `execution_enabled=false`.
+
+
+## 2026-12-03 — RunnerTests macOS XCTest PASS (63/63; XPC EXECUTION STILL DISABLED)
+
+Developer-reported local validation on the macOS host: the Runner scheme's Debug XCTest run completed with `** TEST SUCCEEDED **`. The `RunnerTests` suite executed **63 tests with 0 failures and 0 unexpected failures** (0.063s test execution; 0.073s suite duration). The run covered the current Runner test target, including the XPC protocol, signing-policy, diagnostic and related regression tests present in that target.
+
+This closes the previously pending focused Runner XCTest gate only. It does not establish a successful stage transaction, chunk transfer, stage verification/discard, bounded output transfer, sandbox confinement/network denial, cancellation/timeout behavior, or package execution. The diagnostic invariant remains `execution_enabled=false`; package execution and Registry publication remain disabled. Batch 3 remains PARTIAL/BLOCKED.
+
+Next validation must separately exercise the real prepare/write/verify/discard lifecycle, bounded output transfer, confinement/negative paths, and cancellation/timeout on the supported macOS host.
