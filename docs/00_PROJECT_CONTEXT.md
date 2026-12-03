@@ -1,3 +1,7 @@
+## 2026-12-03 — ADR-080 CU-G Local Ollama bounded response streaming (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+Both Local Ollama `/api/show` capability-probe responses and `/api/generate` inference responses are now read via HTTPX streaming with an 8 MiB decoded-body ceiling. Oversized responses fail with `response_too_large` before the complete response is buffered; the capability-probe regression also proves that image-send authorization is not invoked after an oversized probe. Source commit: `f748863c799e9277f6351770800f53d1ec2537da`; regression commits: `2e1c085850858445aab085dfe6ae278bf9585ded`, `7ea2e3d04dfa7b6ab7a4457d11e665abd5ba0cc0`, `670cb314d89d11601c1140f3e6dbda2ffdfd8c36`. Local unittest, Ruff and compileall are pending; no PASS is claimed. This does not close live Ollama/API/WebView acceptance.
+
 ## 2026-12-03 — COC-001 T2 feedback recovery corrective source fixes (LOCAL VALIDATION PENDING)
 
 Corrected two confirmed issues on `main`: the live feedback-resume path now classifies a non-canonical event-ledger container as `COMPUTER_USE_FEEDBACK_EVENT_LEDGER_INVALID` (rather than an entry-read failure), and the capability-failure regression now installs an explicit `Mock` for the decomposer method before configuring its exception. Commits: `0fe471118c9f2ebb2ddf3a1f232fd5cd16aca954`, `43de29d6a00d28461497d650332a2efd6d247668`. No COC-001 owner-scope semantics or Action execution boundaries changed. Backend unittest, Ruff and compileall have NOT been run in this environment; T2 acceptance remains OPEN and no PASS is claimed.
