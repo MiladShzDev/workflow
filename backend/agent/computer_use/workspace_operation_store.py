@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import re
 import secrets
@@ -18,6 +19,9 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from agent.actions.protocol import ActionProtocol
+
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class WorkspaceOperationError(ValueError):
@@ -517,24 +521,35 @@ class WorkspaceOperationStore:
             return self._public(record)
 
     def recover_interrupted_executions(self) -> int:
-        """Convert abandoned claims to UNKNOWN without replaying Actions or processes."""
+        """Recover expired claims independently; never replay an uncertain candidate."""
         with self._exclusive_lock():
-            records = [self._read_path(path) for path in sorted(self.base_path.glob("*.json"))]
+            paths = sorted(self.base_path.glob("*.json"))
             recovered = 0
-            for record in records:
-                if record["status"] != "executing" or not self._lease_expired(record):
-                    continue
-                record["status"] = "outcome_unknown"
-                record["execution_result_code"] = (
-                    "workspace_tests_outcome_unknown"
-                    if record["envelope"].get("operation_kind") == "workspace_tests"
-                    else "workspace_action_outcome_unknown"
-                )
-                record["execution_finished_at"] = datetime.now(UTC).isoformat()
-                record["execution_lease_id"] = None
-                record["execution_lease_expires_at"] = None
-                self._write(record)
-                recovered += 1
+            for path in paths:
+                try:
+                    record = self._read_path(path)
+                    if record["status"] != "executing" or not self._lease_expired(record):
+                        continue
+                    record["status"] = "outcome_unknown"
+                    record["execution_result_code"] = (
+                        "workspace_tests_outcome_unknown"
+                        if record["envelope"].get("operation_kind") == "workspace_tests"
+                        else "workspace_action_outcome_unknown"
+                    )
+                    record["execution_finished_at"] = datetime.now(UTC).isoformat()
+                    record["execution_lease_id"] = None
+                    record["execution_lease_expires_at"] = None
+                    self._write(record)
+                    recovered += 1
+                except Exception as exc:
+                    # A corrupt/unreadable candidate must not block independent
+                    # records. Do not repair it or infer a terminal outcome.
+                    candidate_id = path.stem if self._ID.fullmatch(path.stem) else "unavailable"
+                    _LOGGER.warning(
+                        "workspace_operation_recovery_candidate_skipped operation_id=%s exception_type=%s",
+                        candidate_id,
+                        type(exc).__name__,
+                    )
             return recovered
 
     def cancel_unconsumed_for_request(self, request_id: str) -> int:
