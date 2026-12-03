@@ -1,3 +1,16 @@
+## 2026-12-03 — Batch 3 focused Python validation refreshed (UNITTEST + COMPILE PASS; RUFF PASS)
+
+Developer-reported local macOS validation:
+
+- Focused unittest command: `python -m unittest agent.inference.diffusers_offline_xpc_stage_tests tests.test_diffusers_offline_runtime_installer tests.test_diffusers_offline_sandbox` — **36 tests, OK** (2.877s). This run includes the staging-path canonicalization regression fix and was performed before the subsequent import-spacing/import-order-only commits.
+- Targeted `python -m compileall -q` over the six affected source/test files — completed with no output or errors, in the same pre-style-fix run.
+- Targeted Ruff command over those six files — after pulling the two style-only fixes, reported **All checks passed!**
+- Style-only commits: `1efd8822722348b2057ed28d9555cb1cfd654dcb` (remove extra import separator) and `44f8c4f55d085f340624a4fa4aca4a3aa04bafab` (sort sandbox helper imports).
+
+This closes the focused Python unittest, lint and compile gates for the listed files. The unittest/compileall evidence predates only the two import-formatting changes; Ruff was rerun on the revision containing both. It does **not** establish effective macOS sandbox/network confinement, successful offline wheel installation, native XPC/Worker execution, Registry publication/activation, publisher trust review or MPS inference. Batch 3 remains **PARTIAL/BLOCKED**; `execution_enabled=false`, Worker package execution and Registry publication remain disabled. Continue to require target-Mac isolation and real-install acceptance evidence.
+
+---
+
 ## 2026-12-03 — Batch 3 staging-path canonicalization regression (LOCAL FAIL; SOURCE FIX COMMITTED; REVALIDATION PENDING)
 
 Developer-reported macOS validation after fast-forwarding to `4a806a7dd366dba27dcd9d8cbd593915a75cb134`:
