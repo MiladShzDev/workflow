@@ -1,6 +1,8 @@
-## 2026-12-03 — ADR-080 CU-G Ollama pre-authorization regression correction (LOCAL REVALIDATION PENDING)
+## 2026-12-03 — ADR-080 CU-G focused validation PASS after Ollama pre-authorization regression correction
 
-The developer's local run exposed a test expectation error, not a production authorization defect: the missing image-dispatch callback is rejected before the HTTP client is constructed, so the test must assert that httpx.AsyncClient was not called. Commit `36d5429085d513b9422f68ad05092e1cbce21120` corrects that regression and the Ruff I001 import formatting. Reported pre-fix evidence: four-module pytest 30 passed / 1 failed / 22 subtests; targeted Ruff found one I001; targeted compileall passed. The existing AnyIO/PytestRemovedIn10Warning remains. Post-fix local validation is pending; live API/Ollama/WebView runtime acceptance remains open.
+Developer-reported local macOS validation from the Backend virtual environment: the four-module CU-G pytest selection completed with **31 passed, 1 warning, 22 subtests passed** in 0.26s; targeted Ruff over all eight CU-G source/test files reported **All checks passed!**; targeted compileall over the same eight files completed without errors. The sole warning is AnyIO's non-failing `PytestRemovedIn10Warning` for the deprecated `_pytest.python.CallSpec2` alias.
+
+The regression correction in commit `36d5429085d513b9422f68ad05092e1cbce21120` now asserts that no HTTP client is constructed when the required pre-image-send authorization callback is absent. This matches the existing production fail-fast behavior; no production authorization boundary was changed. Focused CU-G pytest/Ruff/compile validation is PASS. Live API/Ollama/WebView runtime acceptance remains open; this is not a full Backend or E2E validation.
 
 ## 2026-12-03 — COC-001 T2 feedback recovery and Ruff corrections (LOCAL VALIDATION PENDING)
 
