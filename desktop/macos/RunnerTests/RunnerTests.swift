@@ -409,6 +409,28 @@ class RunnerTests: XCTestCase {
     XCTAssertThrowsError(try OfflineRuntimeXPCClient.decodeCapabilities(payload))
   }
 
+  func testOfflineRuntimeXPCDiagnosticErrorsUseStableSafeCodes() {
+    let cases: [(OfflineRuntimeXPCClientError, String)] = [
+      (.connectionInterrupted, "connection_interrupted"),
+      (.connectionInvalidated, "connection_invalidated"),
+      (.connectionTimedOut, "connection_timed_out"),
+      (.invalidResponse, "invalid_response"),
+      (.unsupportedSchema, "unsupported_schema"),
+      (.signingIdentityUnavailable, "signing_identity_unavailable"),
+      (.remoteObjectFailure, "remote_object_failure"),
+    ]
+    for (error, expectedCode) in cases {
+      XCTAssertEqual(
+        OfflineRuntimeXPCClient.diagnosticErrorCode(for: error),
+        expectedCode
+      )
+    }
+    XCTAssertEqual(
+      OfflineRuntimeXPCClient.diagnosticErrorCode(for: NSError(domain: "private", code: 1)),
+      "unexpected_error"
+    )
+  }
+
   func testOfflineRuntimeXPCSigningRequirementBindsExpectedTeamAndService() {
     let requirement = OfflineRuntimeXPCClient.codeSigningRequirement(
       teamIdentifier: "ABCDE12345"
