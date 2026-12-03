@@ -198,15 +198,37 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
                 idempotency_key="premature-session-rejection",
             )
 
+        from agent.computer_use.operation_feedback import _verification_digest
+
+        operation_id = executing["active_operation_id"]
+        operation_digest = "d" * 64
+        verification = {
+            "verifier_id": "macos.operation_state.v1",
+            "evidence_ref": "3" * 32,
+            "verified_success_conditions": ["application_running"],
+            "verified_at": utc_now(),
+        }
+        verification["verification_digest"] = _verification_digest(
+            operation_id=operation_id,
+            operation_digest=operation_digest,
+            verification=verification,
+        )
         operation = {
-            "operation_id": executing["active_operation_id"],
-            "operation_digest": "d" * 64,
+            "operation_id": operation_id,
+            "operation_digest": operation_digest,
             "request_id": self.request_id,
             "conversation_id": "c" * 32,
             "provider_id": "provider-local",
             "model_id": "model-local",
             "status": "succeeded",
-            "terminal_verification": {"verified": True},
+            "envelope": {"intent": {"success_conditions": ["application_running"]}},
+            "action_ledger": [{
+                "action_id": "4" * 32,
+                "status": "succeeded",
+                "evidence_id": "5" * 32,
+                "outcome_verified": True,
+            }],
+            "terminal_verification": verification,
         }
         terminal = reconcile_terminal_operation_session(self.store, state, operation)
         self.assertEqual(terminal["status"], SessionStatus.REJECTED.value)
