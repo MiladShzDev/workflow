@@ -3,7 +3,7 @@
 - Extended XPC `verifyStage` so the verified App Group wheel inventory is copied into a fresh private XPC Service TMPDIR workspace before the stage is reported verified.
 - Added descriptor-relative no-follow copy, 64 KiB bounded I/O, source/destination SHA-256 checks, strict file ownership/mode/link-count/size checks, private `wheels/tmp/home` directories, fsync and request-bound owner marker.
 - Added workspace cleanup to `discardStage`; incomplete bounded cleanup retains the owner marker.
-- Added a 2 GiB aggregate wheelhouse request limit and RunnerTests regression source for copy, cleanup, symlink rejection and size bounds.
+- Added a 2 GiB aggregate wheelhouse request limit and RunnerTests regression source for copy, cleanup, symlink rejection, owner-marker mismatch retention and size bounds.
 - This remains staging-only. XPC command dispatch, command-sequence state, Runtime output transfer, effective sandbox/network confinement and Installer integration are not implemented. `execution_enabled=false`; Registry publication remains disabled.
 - Source/test commits: `13b8b505`, `9ba62083`, `2e4240a5`, `4a924455`, `6667f635`, `b772f372`, `e681e0c8`, `e7ac7bba`, `30430df4`. macOS build/XCTest revalidation pending.
 
