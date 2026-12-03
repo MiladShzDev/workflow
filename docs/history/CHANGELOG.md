@@ -6358,3 +6358,8 @@ Corrected the Desktop Workspace approval card to display the canonical Action `n
 ## 2026-12-03 — CU-F provider schema lint follow-up
 
 The developer-reported focused provider/handler/composition unittest selection passed 51/51. The accompanying Ruff run found four lint issues; source fixes on `main` moved Mapping to `collections.abc`, use `TypeError` for invalid object inputs, and normalized the composition import block. Commits: `95e660886e1ea2e19e03a2e74407756cd07da84f`, `7710930370f9ae67defcff128bd4999f5dea2d6f`, `13d90b7fcb806952f7d7cb88836af132e4268fd0; final single-name import wrapping and duplicate-module merge: `679f5dd050ab77478098eba9a1652dca4bcfced3``. Post-fix validation is pending; CU-F remains in progress and production Workspace execution gates remain closed.
+
+
+## 2026-12-03 — CU-F final import-order correction
+
+The developer reran the focused selection: 51 unittests passed; Ruff reported one remaining `I001` in the composition root. Corrected imported-name ordering and class separation in commit `16fabe0ccb28ac20589f9ad7637b8f2ad20bd416`. Final post-fix Ruff and unittest verification is pending.
