@@ -1,3 +1,9 @@
+## Managed CPython readiness invariant — process startup
+
+In addition to pinned provenance, no-follow bundle layout and ARM64 Mach-O checks, Worker readiness requires the fixed app-bundled CPython interpreter to complete `--version` with exit status zero and exact output for the pinned 3.14.10 release. The probe has fixed argv/environment/cwd, bounded output and a one-second process deadline with termination escalation. No package code is executed. This is not authorization for environment creation or wheel installation; those commands, validated output transfer, confinement and Registry activation remain closed gates.
+
+---
+
 ## Managed interpreter readiness invariant
 
 A Worker readiness response requires the pinned managed CPython provenance and a no-follow inspection of both `python3.14` and `libpython3.14.dylib` Mach-O headers. Both must be 64-bit little-endian ARM64 binaries; provenance metadata alone is insufficient to establish the extracted executable architecture. This preflight does not execute CPython or authorize package execution. Runtime command dispatch, bounded output transfer, confinement validation and Registry activation remain separate closed gates.
