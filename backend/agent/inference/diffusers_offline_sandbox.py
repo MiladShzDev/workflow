@@ -109,7 +109,7 @@ def _verified_homebrew_opt_bin_executable(
 
     formula_name = parents[cellar_index - 1].name
     formula_root = parents[cellar_index - 2]
-    resolved_formula_root = formula_root.resolve(strict=True)
+    resolved_formula_root = formula_root
 
     # Preserve the caller's lexical Homebrew prefix for the public alias.
     # macOS may canonicalize /var/... to /private/var/... during resolve();
