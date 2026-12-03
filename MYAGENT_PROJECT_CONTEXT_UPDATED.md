@@ -1,3 +1,7 @@
+## 2026-12-03 — Batch 3 Managed Offline Runtime Installer scope locked
+
+The remaining Batch 3 implementation boundary and exclusions are recorded in `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`. Next implementation slice: fixed Worker command dispatch and execution lifecycle, followed by bounded Runtime output transfer and integration into the existing managed Installer. Implementation/review/tests/docs are owned on `main`; target-Mac Xcode/XCTest, effective sandbox/network-confinement and real-install evidence remain developer-local acceptance gates. Worker execution and Registry publication remain fail-closed until those gates pass. This is scope registration only, not a Batch 3 completion or validation claim.
+
 ## 2026-12-03 — COC-001 T1 Scope Audit COMPLETE; T2 next
 
 T1 source audit is complete on main. Confirmed findings: Provider Panel cloud sends omit owner identity and Backend submits them with project_id="default"; RequestState lacks canonical Project/Ephemeral owner scope; Task API accepts Conversation ID but not Project ID; dedicated MyAgentWorkspace Resume Build is Project-ID scoped; WebView generic sends reuse the registered Provider page/thread and request capture generation does not isolate remote thread context. Full evidence and source call graphs: `docs/history/COC-001_SCOPE_AUDIT.md`.
