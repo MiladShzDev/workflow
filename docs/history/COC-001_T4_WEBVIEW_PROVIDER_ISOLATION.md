@@ -1,3 +1,13 @@
+## 2026-12-03 — T4 focused Flutter validation PASS; live WebView acceptance pending
+
+The developer-local focused Flutter command completed successfully with **63 tests passed** across `provider_fresh_thread_adapter_test.dart`, `webview_bridge_service_test.dart` and `ai_webview_manager_test.dart`. The two Dart compile errors from the preceding attempt are resolved. The test output included expected rejection-path diagnostic logging; Flutter's final result was `All tests passed!`.
+
+The subsequent `flutter analyze` run reported **141 info-level diagnostics** and no warning/error severity diagnostics in the supplied output. The process exit code was not supplied, so analyzer is not recorded as a clean PASS. Findings span existing desktop source and test files; no unrelated lint cleanup is included in this T4 batch.
+
+Focused Flutter regression validation is PASS. Authenticated live macOS WebView acceptance for ChatGPT, Claude, Gemini, Copilot and Perplexity remains PENDING; overall T4/COC-001 acceptance remains OPEN. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-03 — T4 first developer-local compile attempt FAILED; source correction committed
 
 The developer ran the focused Flutter test command on macOS. Test loading failed before any test body ran because two Dart compile errors were found: (1) `waitForOutboundPromptVerification` interpolated a Provider profile without receiving/defining it; (2) a JavaScript end-of-string `$` inside the Dart interpolated triple-quoted bridge script was parsed as Dart interpolation. Corrected the method to accept the Provider and resolve its explicit profile, passed the Provider at the bridge call site, and escaped the JavaScript regex anchor for Dart. No Flutter test PASS is claimed; rerun the focused test command and `flutter analyze` after pulling the fix.
@@ -10,7 +20,7 @@ The developer ran the focused Flutter test command on macOS. Test loading failed
 **Contract:** COC-001 — Context Ownership and Provider Isolation  
 **Decision:** ADR-131  
 **Source status:** IMPLEMENTED  
-**Local validation:** PENDING  
+**Focused Flutter regression validation:** PASS (63 tests)  \n**Flutter analyzer:** 141 info-level diagnostics; process exit code not supplied    
 **Live macOS WebView acceptance:** PENDING  
 **Acceptance:** OPEN
 
@@ -67,12 +77,9 @@ These tests validate the adapter policy and metadata gates; they do not simulate
 
 ## 6. Local validation and acceptance boundary
 
-Not run in this environment. The developer must run on macOS from desktop/:
+The focused developer-local Flutter regression suite passed (63 tests) after the compile-failure correction. `flutter analyze` reported 141 info-level diagnostics; the supplied output showed no warning/error severity diagnostics, but did not include the process exit code, so a clean analyzer PASS is not claimed. See the latest entry in `docs/history/VALIDATION_LOG.md`.
 
-    flutter test test/services/provider_fresh_thread_adapter_test.dart test/services/webview_bridge_service_test.dart test/webviews/ai_webview_manager_test.dart
-    flutter analyze
-
-Then perform authenticated live checks for all five Provider routes:
+Authenticated live checks on macOS are still required for all five Provider routes:
 1. submit Request A and wait for its response;
 2. submit independent Request B;
 3. verify the WebView navigates to a new canonical thread before B is submitted;
@@ -80,4 +87,4 @@ Then perform authenticated live checks for all five Provider routes:
 5. verify a route/selector/body mismatch fails closed and never submits into A's old thread;
 6. verify Provider login remains active across the route navigation.
 
-No Flutter test, analyzer, route DOM or live macOS result is claimed here. T4 source implementation is complete; T4 validation and COC-001 acceptance remain OPEN.
+Focused Flutter regression validation is PASS (63 tests). Analyzer findings are recorded above; no clean analyzer PASS is claimed. No authenticated route DOM/live macOS result is claimed. T4 source implementation and focused Flutter validation are complete; live acceptance and overall COC-001 acceptance remain OPEN.

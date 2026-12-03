@@ -3736,3 +3736,19 @@ The developer's pre-fix targeted Ruff run reported 8 findings (2 I001 and 6 SIM1
 - `python -m compileall -q agent api tests`: completed without errors.
 
 The three unit-test failures exposed an over-broad exact-built-in-dict restriction that prevented hostile dictionary subclasses from reaching guarded projection/validation reads. The follow-up implementation and regression update are committed in `2327c153dfacf85091e89c113b3a7b8a25f8dad6` and `5a4294105ecb49243de8fea751f0e5274cced6ba`. The PASS results above apply only to Ruff and compileall on the pre-fix revision; they do not validate the follow-up commits. **Post-fix validation remains pending; no unit-test PASS is claimed.**
+
+
+## 2026-12-03 — COC-001 T4 focused Flutter validation PASS; analyzer reports info-level findings
+
+**Developer-reported local environment:** macOS, Flutter, from `desktop/` after fast-forwarding `origin/main` from `296a68b81` to `19058b889bf2cbb41601509667cf082d7874717f`.
+
+**Focused command:**
+```bash
+flutter test test/services/provider_fresh_thread_adapter_test.dart test/services/webview_bridge_service_test.dart test/webviews/ai_webview_manager_test.dart
+```
+
+**Result:** PASS — Flutter reported `All tests passed!` with progress reaching **+63**. All three requested test files loaded and executed; the two previously reported Dart compile errors no longer prevent test execution. The printed `SEND FAILED` and semantic-validation rejection diagnostics occurred within the passing test run; they are not reported as test failures.
+
+**Analyzer command:** `flutter analyze` completed and reported **141 info-level diagnostics**. The supplied output contains no `warning` or `error` severity diagnostics, but its process exit code was not included. Therefore this is recorded as analyzer findings reviewed, not as a clean analyzer PASS. Findings span multiple existing desktop source/test files; no broad unrelated lint cleanup is included in T4.
+
+**Remaining acceptance:** authenticated live macOS WebView checks for all five cloud Providers, route/new-thread behavior, outbound prompt-body proof, Request/generation response correlation and login persistence remain PENDING. This closes only the focused Flutter regression-test gate; overall T4 and COC-001 acceptance remain OPEN.

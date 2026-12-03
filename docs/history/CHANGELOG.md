@@ -1,3 +1,8 @@
+## 2026-12-03 — COC-001 T4 focused Flutter regression validation PASS
+
+Developer-reported macOS Flutter validation passed all **63** tests across the fresh-thread adapter, WebView bridge and AI WebView manager test files after the Dart compile-failure correction. `flutter analyze` reported 141 info-level diagnostics; the supplied output showed no warning/error severity diagnostics, but did not include the process exit code, so no clean analyzer PASS is claimed. Authenticated live WebView acceptance for all five cloud Providers remains pending. See `docs/history/COC-001_T4_WEBVIEW_PROVIDER_ISOLATION.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
 ## 2026-12-03 — COC-001 T4 compile-failure correction
 
 Fixed two Dart compile errors reported by the first developer-local Flutter test attempt: the outbound prompt verification poll now receives and resolves the Provider profile explicitly, and the JavaScript regex end anchor is escaped for Dart interpolation. The failed run stopped during test compilation, so no test assertions ran and T4 validation remains pending.
