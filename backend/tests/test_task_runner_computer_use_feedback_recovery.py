@@ -802,7 +802,10 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             "private terminalization adapter detail",
         )
 
-        with self.assertLogs("agent.task_runner", level="ERROR") as captured:
+        with (
+            patch("agent.task_runner.validate_operation_feedback"),
+            self.assertLogs("agent.task_runner", level="ERROR") as captured,
+        ):
             result = await self.runner.resume_computer_use_feedback(
                 self.request_id,
                 self.operation_id,
