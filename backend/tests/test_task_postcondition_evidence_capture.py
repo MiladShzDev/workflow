@@ -41,7 +41,7 @@ class FakeTaskObservationAdapter:
 
 class FakeSessionStore:
     def __init__(self, events=None):
-        self.events = events or [
+        self.events = events if events is not None else [
             {
                 "event_type": "ToolCallCompleted",
                 "payload": {
