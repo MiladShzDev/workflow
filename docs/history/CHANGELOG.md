@@ -6769,6 +6769,6 @@ Corrected JavaScript regex escaping for the ChatGPT `/c/{conversation-id}` route
 - Registered a bounded read-only `observe_application` Provider Tool, backed by a Request/Task-manifest-bound target resolver, fresh macOS AX observer and the existing untrusted observation assembler.
 - Added same-Provider continuation in a new bounded Session iteration after successful AX observation.
 - Routed Desktop Computer Use for eligible Local Ollama and API Providers through TaskService/TaskRunner instead of the legacy inference-only proposal path; Desktop now polls `awaiting_computer_use` as a non-terminal status.
-- Added exact supported app-intent TaskPostconditionManifest derivation; compound tasks do not receive a weaker inferred success condition.
+- Added exact supported simple app-intent TaskPostconditionManifest derivation; compound tasks do not receive a weaker inferred success condition. The production Tool Registry defaults to application-only, with all CU-F Workspace Tools/tests excluded.
 - Narrowed the production Task Provider Tool Registry to `observe_application` and `propose_operation`; CU-F Workspace tools/tests remain excluded.
 - Added focused regression tests. Validation and live macOS acceptance have not been run on this source revision. ADR-080/CU-H remains NOT ACCEPTED.
