@@ -1,3 +1,11 @@
+## 2026-12-03 — Safe XPC diagnostic error classification (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The Runner capability diagnostic now reports a stable allowlisted error category instead of collapsing all failures to `xpc_capability_probe_failed`. It distinguishes interruption, invalidation, timeout, invalid response, unsupported schema, unavailable signing identity, remote-object failure and unexpected local errors. It does not expose arbitrary NSError descriptions or private paths. XCTest coverage was added. This is diagnostic observability only; it does not change XPC authorization, sandboxing, staging, or execution policy.
+
+Commits: `d08995991aa20eaa979a1d39d4cbaf05cf96f9ed`, `fb54a267fc350400cbef98b8cd559f327b23ce17`, `6cab46dc69e2bf6b78e6ea08d4b683aaeb0c4678`. Local validation pending; capability handshake still unconfirmed and `execution_enabled=false`.
+
+---
+
 ## 2026-12-03 — XPC Worker embedded-path correction (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The built XPC Service bundle places `OfflineRuntimeWorker` at `Contents/MacOS/OfflineRuntimeWorker`. The verifier previously searched the nonexistent `Contents/Executables` directory, so static signature verification and the runtime probe could never reach the embedded Worker. A shared fixed path contract now points both verification and launch to `Contents/MacOS`; the Service retains strict regular-file/executable checks, Team-bound code-signature validation and the existing sandbox-entitlement allowlist. Added an XCTest for the canonical path components.
