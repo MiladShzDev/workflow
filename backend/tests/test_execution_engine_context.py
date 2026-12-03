@@ -235,7 +235,7 @@ class ExecutionEngineContextTests(unittest.TestCase):
                         provider_name="chatgpt",
                         semantic_intent=SimpleNamespace(requires_execution=False),
                         persist_project_context=False,
-                        memory_owner_scope=MemoryOwnerScope.ephemeral(),
+                        memory_owner_scope=MemoryOwnerScope.conversation("conversation-projection"),
                         provider_prompt="projected response prompt",
                     )
                 self.assertTrue(result["success"])
