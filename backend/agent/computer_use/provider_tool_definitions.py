@@ -1,9 +1,8 @@
 """Reviewed ADR-080 Provider Tool schemas for the trusted dispatch slice.
 
-The Registry exposes a request-scoped read-only AX observation, the pending
-application Operation proposal, bounded read-only Workspace Tools, proposal-only
-Workspace changes, and exact approved Workspace Action/test execution through
-the canonical ActionExecutor/ProcessManager.
+The Registry exposes a request-scoped read-only AX observation and the pending
+application Operation proposal. Workspace Tools are available only to explicitly
+separate CU-F compositions; the canonical Computer Use Task runtime excludes them.
 """
 from __future__ import annotations
 
@@ -17,11 +16,17 @@ from agent.computer_use.provider_tool_registry import (
 
 
 def build_computer_use_tool_registry(
-    *, include_workspace_tests: bool = True,
+    *,
+    include_workspace_tools: bool = True,
+    include_workspace_tests: bool = True,
 ) -> ProviderToolSchemaRegistry:
     """Build the immutable Tool allowlist from trusted Backend capabilities."""
+    if type(include_workspace_tools) is not bool:
+        raise TypeError("include_workspace_tools must be a boolean")
     if type(include_workspace_tests) is not bool:
         raise TypeError("include_workspace_tests must be a boolean")
+    if include_workspace_tests and not include_workspace_tools:
+        raise ValueError("Workspace test Tools require Workspace Tools to be included")
     text = {"type": "string", "minLength": 1, "maxLength": 512}
     bounded_strings = {
         "type": "array",
@@ -241,12 +246,16 @@ def build_computer_use_tool_registry(
             },
         },
     )
-    definitions = (
-        observe_definition, definition, inspect_definition, read_definition,
-        workspace_proposal, execute_workspace_action,
-    )
-    if include_workspace_tests:
-        definitions += (workspace_tests,)
+    definitions = (observe_definition, definition)
+    if include_workspace_tools:
+        definitions += (
+            inspect_definition,
+            read_definition,
+            workspace_proposal,
+            execute_workspace_action,
+        )
+        if include_workspace_tests:
+            definitions += (workspace_tests,)
     return ProviderToolSchemaRegistry(definitions)
 
 
