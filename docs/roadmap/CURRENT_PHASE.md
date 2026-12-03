@@ -1,3 +1,7 @@
+## 2026-12-03 — ADR-080 CU-G Local Ollama bounded response streaming (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+The Local Ollama adapter now streams both `/api/show` capability-probe and `/api/generate` inference responses, enforcing an 8 MiB decoded-body limit while reading. Added regression coverage for oversized probe and generation responses; oversized probe rejection is asserted to occur before the image authorization callback. Source/test commits are recorded in the root project context and changelog. Run the focused Ollama inference test module, targeted Ruff and compileall locally before treating this increment as validated. Live API/Ollama/WebView runtime acceptance remains a separate CU-G gate.
+
 ## 2026-12-03 — ADR-080 CU-G API Vision response bound (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
 Hardened `backend/agent/inference/api_vision.py` to stream Provider responses and reject decoded bodies above 8 MiB. Added an oversized-response regression. Provider/model allowlists, endpoint policy and execution authority are unchanged. Local validation is pending; no PASS is claimed. CU-G live API/Ollama/WebView evidence remains open.
