@@ -1,3 +1,9 @@
+## 2026-12-03 — CU-F per-syscall mutation guard correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Fixed the missing ProcessManager argument in the Request mutation admission check, which had prevented the callback from being entered. Bound loop-local values in the directory-chain mkdir and chunked-write callbacks and narrowed the related exception types. This is a correctness/lint repair of the existing per-syscall fence, not a change to the ADR-080 execution model. Source/test commits are recorded in the root project context and Validation Log.
+
+Developer pre-fix evidence: focused four-module unittest run 73 tests with 3 failures and 2 errors; targeted Ruff reported 7 findings; compileall passed. Re-run the same focused unittest, Ruff and compileall commands locally after pulling `main`. Until then this slice remains unvalidated; production Workspace mutation remains gated and in-flight syscall interruption is not claimed.
+
 ## 2026-12-03 — ADR-080 CU-F per-syscall cancellation/deadline fence (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 Replaced whole-Action cancellation-lock ownership with per-syscall admission. ProcessManager now admits the Request mutation context and runs the Action callback without retaining the global lock; FileSystemManager routes each mutation/durability syscall through run_current_mutation_step, which checks the Request tombstone/deadline and invokes one syscall under the cancellation lock. Cancellation can now be latched between syscalls; the next step fails closed. Regression tests cover cancellation between steps, serialization against one in-flight syscall, and deadline expiry after admission. The private publication staging file is still removed best-effort after cancellation/deadline errors.
