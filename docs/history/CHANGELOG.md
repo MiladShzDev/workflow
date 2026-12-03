@@ -1,3 +1,7 @@
+## 2026-12-03
+
+- Hardened the macOS offline Worker v1 request decoder: wheel descriptors now reject unknown/missing keys and malformed non-object entries. Added Runner XCTest regression source. Commits: `ca92226fd5d89cd0250df4390faf8370715f55ec`, `ee06dd75fbcbdeed07b08910ebf8268a18c44a78`. Standalone Swift schema smoke passed; full XCTest/macOS validation pending.
+
 ## 2026-12-03 — Harden XPC wheel transfer request bounds
 
 Corrected wheel basename matching for literal `.whl` suffixes, aligned helper process timeout with the per-request Worker envelope, and added regression source for partial-copy cancellation and per-request timeout. Commits: `162d05f69582e4d5779c03c9df2bdf0dcf2813ca`, `73d473e0dda277e6e8fb0069269948d61d1a2e32`. Local compile/unittest/Ruff pending.
