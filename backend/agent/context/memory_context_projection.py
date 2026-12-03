@@ -41,14 +41,17 @@ class MemoryContextProjection:
             return task
         if conversation_store is None:
             raise RuntimeError("Conversation context store is unavailable")
+        conversation_id = owner_scope.owner_id
+        if type(conversation_id) is not str:
+            raise RuntimeError("Conversation owner identity is unavailable")
 
         context = conversation_store.context(
-            owner_scope.owner_id,
+            conversation_id,
             max_chars=cls.CONVERSATION_CONTEXT_MAX_CHARS,
         )
         if (
             type(context) is not dict
-            or context.get("conversation_id") != owner_scope.owner_id
+            or context.get("conversation_id") != conversation_id
             or type(context.get("messages")) is not list
             or type(context.get("context_chars")) is not int
             or type(context.get("max_chars")) is not int
