@@ -1671,6 +1671,10 @@ class RunnerTests: XCTestCase {
       requestData: createRequest,
       temporaryDirectory: temporaryDirectory
     )
+    XCTAssertThrowsError(try store.discardWorkerWorkspace(
+      requestData: ownerRequestData,
+      temporaryDirectory: temporaryDirectory
+    ))
     XCTAssertThrowsError(try store.beginWorkerCommand(
       requestData: createRequest,
       temporaryDirectory: temporaryDirectory
