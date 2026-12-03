@@ -134,8 +134,9 @@ def build_computer_use_tool_registry(
             "identifier: TextEdit=com.apple.TextEdit, Calculator=com.apple.calculator, "
             "Finder=com.apple.finder, Safari=com.apple.Safari, "
             "Visual Studio Code=com.microsoft.VSCode. Do not select another target. "
-            "Required verification for any application-focused Task: call this Tool "
-            "successfully before declaring the Task complete. Read-only; does not capture "
+            "If the Task manifest declares required_tool=observe_application, call this "
+            "Tool successfully before declaring completion. Focus-only Tasks do not "
+            "authorize reading application content. Read-only; does not capture "
             "screenshots, execute Actions, or grant approval."
         ),
         input_schema={
