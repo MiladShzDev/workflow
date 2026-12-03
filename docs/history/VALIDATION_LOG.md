@@ -3440,8 +3440,8 @@ xcodebuild \
 Source/test changes are committed on `main`. This environment did not execute local Backend validation. Required developer-local focused validation after pulling the commit:
 
 - From `backend/`: `python -m unittest tests.test_provider_capability_matrix tests.test_provider_tool_capability_profile_resolver tests.test_api_vision_inference tests.test_ollama_inference`
-- From `backend/`: targeted Ruff for `agent/computer_use/provider_capability_matrix.py`, `agent/computer_use/provider_tool_capability_profile_resolver.py`, `agent/inference/api_vision.py`, and the two changed test modules.
-- From `backend/`: `python -m compileall -q agent/computer_use/provider_capability_matrix.py agent/computer_use/provider_tool_capability_profile_resolver.py agent/inference/api_vision.py tests/test_provider_capability_matrix.py tests/test_provider_tool_capability_profile_resolver.py`
+- From `backend/`: targeted Ruff for `agent/provider_capability_matrix.py`, `agent/computer_use/provider_tool_capability_profile_resolver.py`, `agent/inference/api_vision.py`, and the two changed test modules.
+- From `backend/`: `python -m compileall -q agent/provider_capability_matrix.py agent/computer_use/provider_tool_capability_profile_resolver.py agent/inference/api_vision.py tests/test_provider_capability_matrix.py tests/test_provider_tool_capability_profile_resolver.py`
 
 No local tests, lint, formatting, compile or runtime Provider calls were performed in this environment. This record is a pending-validation checkpoint, not evidence of success. Live Ollama/API/WebView acceptance and CU-H E2E remain open.
 

@@ -57,7 +57,14 @@ def _tool_registry():
     ))
 
 
-def _provider(*, enabled=True, configuration=None, provider_type=ProviderType.API, capabilities=("text-generation",), endpoint="https://provider.example.test/v1/chat/completions"):
+def _provider(
+    *,
+    enabled=True,
+    configuration=None,
+    provider_type=ProviderType.API,
+    capabilities=("text-generation",),
+    endpoint="https://provider.example.test/v1/chat/completions",
+):
     return ProviderDefinition(
         id="provider_api",
         display_name="Configured API Provider",
