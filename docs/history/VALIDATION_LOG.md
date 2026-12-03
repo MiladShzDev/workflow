@@ -1,14 +1,14 @@
-## 2026-12-03 — ADR-080 CU-G Ollama pre-authorization test correction (LOCAL REVALIDATION PENDING)
+## 2026-12-03 — ADR-080 CU-G Ollama pre-authorization regression correction (LOCAL VALIDATION PASS)
 
-**Developer-reported local validation before correction (Backend virtual environment, macOS/Python 3.14):**
-- Four-module focused pytest selection: **30 passed, 1 failed, 22 subtests passed**. The failure was `test_image_requires_a_pre_dispatch_authorization_callback`: the production guard correctly rejected the image request before constructing `httpx.AsyncClient`, but the regression incorrectly expected `client.stream` to have been called once.
-- Targeted Ruff over the eight CU-G source/test files reported one `I001` import-order/formatting finding in `tests/test_ollama_inference.py`.
-- Targeted `python -m compileall -q` completed successfully with no errors/output.
-- AnyIO emitted the existing `PytestRemovedIn10Warning` for deprecated `_pytest.python.CallSpec2`.
+**Developer-reported post-fix local validation (Backend virtual environment, macOS/Python 3.14):**
+- Four-module focused pytest selection: **31 passed, 1 warning, 22 subtests passed** in 0.26s; no failures.
+- Targeted Ruff over all eight CU-G source/test files: **All checks passed!**
+- Targeted `python -m compileall -q` over the same eight files: completed successfully with no errors/output.
+- The remaining warning is AnyIO's pytest-plugin `PytestRemovedIn10Warning` for the deprecated `_pytest.python.CallSpec2` alias; it did not fail the run.
 
-**Correction on main:** commit `36d5429085d513b9422f68ad05092e1cbce21120` updates the regression to assert that `httpx.AsyncClient` is never constructed when the required pre-image-send authorization callback is absent, matching the fail-fast production contract. It also corrects the import-block spacing that triggered Ruff I001. No production inference behavior or authorization boundary was changed.
+**Correction under validation:** commit `36d5429085d513b9422f68ad05092e1cbce21120` updates the missing-callback regression to assert that `httpx.AsyncClient` is never constructed, matching the production fail-fast authorization contract, and fixes the Ruff I001 import formatting.
 
-**Post-fix validation:** NOT RUN / PENDING developer-local execution. Re-run the four-module pytest selection, the eight-file targeted Ruff command and targeted compileall. No post-fix PASS is claimed. Live API/Ollama/WebView runtime acceptance remains open.
+**Result:** Focused CU-G validation **PASS** for the reported four-module pytest selection, eight-file Ruff check and eight-file compileall. This is developer-reported local evidence, not a full Backend suite or live runtime acceptance. Live API/Ollama/WebView runtime acceptance remains open.
 
 ---
 
