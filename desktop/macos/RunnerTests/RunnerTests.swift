@@ -895,6 +895,31 @@ class RunnerTests: XCTestCase {
     ))
   }
 
+  func testOfflineRuntimeWorkerRequestRejectsOversizedAggregateWheelhouse() throws {
+    let payload: [String: Any] = [
+      "schema_version": 1,
+      "request_id": String(repeating: "a", count: 32),
+      "command": "install_wheels",
+      "stage_id": String(repeating: "b", count: 32),
+      "bundle_fingerprint": String(repeating: "c", count: 64),
+      "timeout_seconds": 300,
+      "wheels": [
+        [
+          "filename": "alpha-1.0-cp314-cp314-macosx_11_0_arm64.whl",
+          "size_bytes": OfflineRuntimeWorkerProtocol.maximumWheelhouseSizeBytes,
+          "sha256": String(repeating: "d", count: 64),
+        ],
+        [
+          "filename": "beta-1.0-cp314-cp314-macosx_11_0_arm64.whl",
+          "size_bytes": 1,
+          "sha256": String(repeating: "e", count: 64),
+        ],
+      ],
+    ]
+    let data = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(data))
+  }
+
   func testOfflineRuntimeWorkerRequestRejectsInvalidBoundsAndInventory() throws {
     let base: [String: Any] = [
       "schema_version": 1,
@@ -1588,6 +1613,96 @@ class RunnerTests: XCTestCase {
       verified,
       expectedStageID: String(repeating: "a", count: 32)
     ))
+  }
+
+  func testOfflineRuntimeStageStoreCopiesVerifiedWheelsToPrivateWorkerWorkspace() throws {
+    let container = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: container) }
+    let temporaryDirectory = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: temporaryDirectory) }
+    let request = try makeOfflineRuntimeWheelTransferRequest()
+    let store = OfflineRuntimeStageStore(containerURL: container)
+    _ = try store.prepare(requestData: request)
+    let filename = "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl"
+    _ = try store.writeWheelChunk(
+      requestData: request,
+      filename: filename,
+      offset: 0,
+      chunk: Data("abc".utf8),
+      isFinalChunk: true
+    )
+    XCTAssertNotNil(store.verifyComplete(requestData: request))
+
+    let workspace = try store.prepareWorkerWorkspace(
+      requestData: request,
+      temporaryDirectory: temporaryDirectory
+    )
+    let expectedWorkspace = try XCTUnwrap(
+      OfflineRuntimeWorkerProtocol.workerWorkspaceURL(
+        stageID: String(repeating: "a", count: 32),
+        temporaryDirectory: temporaryDirectory
+      )
+    )
+    XCTAssertEqual(workspace, expectedWorkspace)
+
+    for name in ["", "wheels", "tmp", "home"] where !name.isEmpty {
+      let directory = name.isEmpty ? workspace : workspace.appendingPathComponent(name, isDirectory: true)
+      let attributes = try FileManager.default.attributesOfItem(atPath: directory.path)
+      XCTAssertEqual((attributes[.posixPermissions] as? NSNumber)?.intValue, 0o700)
+    }
+
+    let copiedWheel = workspace.appendingPathComponent("wheels", isDirectory: true)
+      .appendingPathComponent(filename)
+    XCTAssertEqual(try Data(contentsOf: copiedWheel), Data("abc".utf8))
+    let wheelAttributes = try FileManager.default.attributesOfItem(atPath: copiedWheel.path)
+    XCTAssertEqual((wheelAttributes[.posixPermissions] as? NSNumber)?.intValue, 0o600)
+    let marker = workspace.appendingPathComponent(
+      OfflineRuntimeStageStore.workerWorkspaceOwnerMarkerName
+    )
+    XCTAssertEqual(try Data(contentsOf: marker), request)
+    XCTAssertTrue(store.verifiesOwnership(requestData: request))
+
+    try store.discardWorkerWorkspace(
+      requestData: request,
+      temporaryDirectory: temporaryDirectory
+    )
+    XCTAssertFalse(FileManager.default.fileExists(atPath: workspace.path))
+    XCTAssertTrue(store.verifiesOwnership(requestData: request))
+  }
+
+  func testOfflineRuntimeStageStoreRejectsSymlinkedWorkerWorkspaceRoot() throws {
+    let container = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: container) }
+    let temporaryDirectory = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: temporaryDirectory) }
+    let outside = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: outside) }
+    let request = try makeOfflineRuntimeWheelTransferRequest()
+    let store = OfflineRuntimeStageStore(containerURL: container)
+    _ = try store.prepare(requestData: request)
+    let filename = "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl"
+    _ = try store.writeWheelChunk(
+      requestData: request,
+      filename: filename,
+      offset: 0,
+      chunk: Data("abc".utf8),
+      isFinalChunk: true
+    )
+
+    let workspaceRoot = temporaryDirectory.appendingPathComponent(
+      OfflineRuntimeStageStore.workerWorkspaceDirectoryName,
+      isDirectory: true
+    )
+    try FileManager.default.createSymbolicLink(
+      at: workspaceRoot,
+      withDestinationURL: outside
+    )
+    XCTAssertThrowsError(try store.prepareWorkerWorkspace(
+      requestData: request,
+      temporaryDirectory: temporaryDirectory
+    ))
+    XCTAssertNotNil(store.verifyComplete(requestData: request))
+    XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: outside.path), [])
   }
 
   func testOfflineRuntimeStageStoreRejectsOutOfOrderAndWrongDigestWheelChunks() throws {
