@@ -49,10 +49,9 @@ private enum OfflineRuntimeWorkerCodeVerifier {
   static let bundleIdentifier = "dev.miladshz.myagent.OfflineRuntimeWorker"
 
   static func executableURL(serviceBundleURL: URL) -> URL {
-    serviceBundleURL
-      .appendingPathComponent("Contents", isDirectory: true)
-      .appendingPathComponent("Executables", isDirectory: true)
-      .appendingPathComponent(executableName, isDirectory: false)
+    OfflineRuntimeWorkerProtocol.workerExecutablePathComponents.reduce(serviceBundleURL) {
+      $0.appendingPathComponent($1, isDirectory: $1 != executableName)
+    }
   }
 
   private static func isRealDirectory(_ url: URL) -> Bool {
@@ -80,11 +79,8 @@ private enum OfflineRuntimeWorkerCodeVerifier {
       "Contents",
       isDirectory: true
     )
-    let executablesURL = contentsURL.appendingPathComponent(
-      "Executables",
-      isDirectory: true
-    )
-    guard isRealDirectory(contentsURL), isRealDirectory(executablesURL) else {
+    let macOSURL = contentsURL.appendingPathComponent("MacOS", isDirectory: true)
+    guard isRealDirectory(contentsURL), isRealDirectory(macOSURL) else {
       return false
     }
 
