@@ -1,3 +1,15 @@
+## 2026-12-03 — CU-F Workspace directory deletion deadline checkpoint (SOURCE + REGRESSION COMMITTED; VALIDATION PENDING)
+
+**Gap closed in source:** `FileSystemManager.delete_directory` is used by the Workspace API and previously called `os.rmdir` without consulting the active Request mutation guard. It now calls `ProcessManager.assert_current_mutation_allowed()` immediately before the directory-removal syscall, matching the deadline/cancellation checkpoint used by other filesystem mutation paths. Outside an active guarded Request, the checkpoint remains a no-op.
+
+**Regression:** added `test_delete_directory_rejects_expired_mutation_before_rmdir`, which injects an expired-deadline exception and verifies the directory remains present and the checkpoint is called exactly once.
+
+**Commits:** source `350ac00b0ce8d9a05e4856e8fc8fe103a4b69ac9`; regression `84777be3a2ab754a789beb5fe63c9224ce45fa16`.
+
+**Validation:** NOT RUN by the repository agent. Developer-local focused unittest, Ruff and compile validation are pending. This closes only the missing pre-`rmdir` checkpoint; it does not interrupt an OS syscall already entered. Production Workspace mutation remains gated.
+
+---
+
 ## 2026-12-03 — CU-F Desktop approval UI post-fix focused validation PASS (USER-RUN)
 
 **Developer-reported commands from `desktop/`:**
