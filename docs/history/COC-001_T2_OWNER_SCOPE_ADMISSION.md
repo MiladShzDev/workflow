@@ -28,7 +28,7 @@ Conversation and Project use their exact ID as `owner_id`. Conversation and Proj
 ### Canonical identity and Request persistence
 
 - Added `backend/agent/core/memory_owner_scope.py` with immutable `MemoryOwnerScope` and `MemoryOwnerKind`.
-- Scope decoding is strict; unknown keys/kinds and malformed owner identities are rejected.
+- Scope decoding is strict; unknown keys/kinds, non-canonical IDs and malformed owner identities are rejected. RequestWorker also checks that mirrored Request owner fields still agree with the canonical scope.
 - Project owner IDs are bounded and cannot be path components or contain path separators.
 - `RequestStateManager.create()` resolves and persists the owner scope, mirrors the exact owner ID into the existing Request fields, and rejects conflicting/mismatched owner arguments.
 - Requests created without either owner now persist Ephemeral scope. Legacy in-flight Requests without the new field resolve from their existing Conversation/Project ID; legacy unscoped Requests resolve to Ephemeral.
@@ -54,7 +54,7 @@ Conversation and Project use their exact ID as `owner_id`. Conversation and Proj
 
 - `backend/tests/test_memory_owner_scope.py`: factories, strict serialization, mutually exclusive IDs, invalid IDs, default Ephemeral Request state, explicit Project Request state and mismatched scope rejection.
 - `backend/tests/test_request_worker_context_scope.py`: Conversation, Ephemeral, exact Project and mismatched Project ID behavior.
-- `backend/tests/test_api_task_memory_owner_admission.py`: unscoped Task, conflicting IDs, invalid/missing Project and exact existing Project forwarding.
+- `backend/tests/test_api_task_memory_owner_admission.py`: unscoped Task, exact existing Conversation forwarding, conflicting IDs, invalid/missing Project and exact existing Project forwarding.
 - `backend/tests/test_api_provider_queue_saturation.py`: Provider Panel Request is Ephemeral and submits without a Project ID.
 - `backend/tests/test_task_runner_computer_use_feedback_recovery.py`: continuation submission expects no implicit Project ID.
 
