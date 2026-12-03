@@ -21,7 +21,6 @@ from typing import Any
 
 from agent.actions.protocol import ActionProtocol
 
-
 _LOGGER = logging.getLogger(__name__)
 
 
