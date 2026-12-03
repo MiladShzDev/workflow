@@ -3162,3 +3162,16 @@ The developer reports that `ruff format` reformatted `agent/computer_use/workspa
 **Evidence supplied:** Ruff returned `All checks passed!`. Unittest completed **29 tests in 0.211s — OK**. The two `workspace_operation_recovery_candidate_skipped` messages (one `OSError`, one `WorkspaceOperationError`) were expected recovery-isolation diagnostics; the test process reported no failures or errors.
 
 **Result:** PASS for the exact targeted Ruff and unittest scope above, based on developer-provided local output. This is not a full-backend test/lint run, Desktop/Flutter validation, E2E acceptance, or production Workspace execution approval. CU-F remains in progress and production mutation/test-execution gates remain closed.
+
+
+## 2026-12-03 — CU-F provider schema/runtime guard focused tests PASS; Ruff findings corrected (RECHECK PENDING)
+
+**Developer-reported commands from `backend/`:**
+- `ruff check agent/computer_use/provider_tool_definitions.py core/agent_container.py agent/computer_use/workspace_tool_handlers.py tests/test_computer_use_provider_tool_definitions.py tests/test_computer_use_workspace_tool_handlers.py`
+- `python -m unittest tests.test_computer_use_provider_tool_definitions tests.test_computer_use_workspace_tool_handlers tests.test_agent_container_computer_use_composition`
+
+**Evidence supplied:** the unittest command passed **51 tests in 0.337s (OK)**. Ruff reported four findings: `UP035` (use `collections.abc.Mapping`), two `TRY004` findings (invalid object/scope types should raise `TypeError`), and `I001` import ordering in `core/agent_container.py`.
+
+**Source corrections committed to `main`:** `95e660886e1ea2e19e03a2e74407756cd07da84f` (Mapping import and TypeError contract); `7710930370f9ae67defcff128bd4999f5dea2d6f` and `13d90b7fcb806952f7d7cb88836af132e4268fd0` (composition import grouping/order).
+
+**Result:** focused unittest PASS is developer-reported for the pre-lint-fix source revision. Ruff is **NOT YET VERIFIED** after the committed corrections; rerun the same targeted Ruff command and unittest selection. This is not full Backend, Desktop, E2E or production acceptance. CU-F remains in progress; Workspace mutation and test-execution gates remain closed.
