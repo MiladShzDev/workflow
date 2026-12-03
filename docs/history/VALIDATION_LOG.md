@@ -1,3 +1,21 @@
+## 2026-12-03 — COC-001 T4 WebView Provider isolation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+**Source:** `desktop/lib/services/provider_fresh_thread_adapter.dart`, `desktop/lib/services/webview_bridge_service.dart`, `desktop/lib/webviews/ai_webview.dart`.
+
+**Regression:** `desktop/test/services/provider_fresh_thread_adapter_test.dart` and the fresh-thread-bound generated-media metadata cases in `desktop/test/services/webview_bridge_service_test.dart`.
+
+T4 navigates each supported cloud Provider to its canonical new-thread route for every Backend Request, requires a request/generation-bound proof of an empty conversation and composer, verifies the exact projected prompt in a same-origin Fetch/XHR POST body, and fences response/SSE/DOM/media capture to the same fresh-thread generation. Unsupported or unprovable states fail closed. WebKit login persistence is retained. The WebView controller-ready callback is not repeated on subsequent route navigations.
+
+**Validation:** NOT RUN in this environment. Developer-local Flutter tests, `flutter analyze`, and authenticated macOS live WebView acceptance are pending. No T4 PASS or overall COC-001 acceptance is claimed.
+
+---
+
+## 2026-12-03 — COC-001 T3 focused local validation PASS (DEVELOPER-RUN)
+
+After pulling the T3 regression corrections on macOS, the developer ran the exact 12-module Backend unittest selection: **150 tests, OK**. Targeted Ruff reported **All checks passed!**; `python -m compileall -q agent api tests` and `git diff --check` completed without errors. This closes T3's scoped local-validation gate only; full Backend, Flutter/Desktop, live WebView and overall COC-001 acceptance remain separate.
+
+---
+
 ## 2026-12-03 — Batch 3 Worker command execution core (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:** Worker-side fixed command planner and bounded subprocess lifecycle only.

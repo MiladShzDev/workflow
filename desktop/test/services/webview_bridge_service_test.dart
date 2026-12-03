@@ -330,6 +330,36 @@ void main() {
       ),
       isTrue,
     );
+    final threadBound = {
+      ...valid,
+      'fresh_thread_generation': 9,
+      'probe_fresh_thread_generation': 9,
+      'fresh_thread_proof_valid': true,
+    };
+    expect(
+      WebViewBridgeService.isGeneratedMediaCaptureMetadataValid(
+        'request-42',
+        threadBound,
+        freshThreadGeneration: 9,
+      ),
+      isTrue,
+    );
+    expect(
+      WebViewBridgeService.isGeneratedMediaCaptureMetadataValid(
+        'request-42',
+        threadBound,
+        freshThreadGeneration: 8,
+      ),
+      isFalse,
+    );
+    expect(
+      WebViewBridgeService.isGeneratedMediaCaptureMetadataValid(
+        'request-42',
+        {...threadBound, 'fresh_thread_proof_valid': false},
+        freshThreadGeneration: 9,
+      ),
+      isFalse,
+    );
     expect(
       WebViewBridgeService.isGeneratedMediaCaptureMetadataValid(
         'request-43',

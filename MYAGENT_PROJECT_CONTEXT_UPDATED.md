@@ -1,3 +1,9 @@
+## 2026-12-03 — COC-001 progress update
+
+T3 Context Projection is source-implemented and its focused developer-local validation is PASS (12 Backend unittest modules, 150 tests; targeted Ruff clean; compileall and `git diff --check` clean). T4 WebView Provider Isolation is now implemented in source on `main`: each of the five supported cloud WebView Providers is navigated to a canonical new-thread route for each Backend Request; an empty-surface proof and exact same-origin outbound prompt-body check are required; response/SSE/DOM/media capture is fenced by Request ID and fresh-thread generation. Unsupported or unprovable states fail closed. T4 Flutter validation, `flutter analyze`, authenticated macOS live WebView acceptance and overall COC-001 acceptance remain pending. See `docs/history/COC-001_T4_WEBVIEW_PROVIDER_ISOLATION.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-03 — Batch 3 Worker fixed-command execution core source committed
 
 Implemented the Worker-side bounded command engine for the three fixed commands in the Diffusers Offline Install plan. The Worker accepts a bounded stdin request, validates its signed XPC Service parent and sandbox entitlements, derives all executable/workspace paths internally, re-verifies staged wheel metadata and SHA-256, and launches only pinned CPython/venv commands without a shell. The command plans create the venv, install only declared local wheels with pip index/dependency resolution disabled, and run pip/import validation. Process execution has a request-wide deadline, cancellation, process-group termination and 256 KiB per-stream output limits. RunnerTests regression source covers command-plan construction and rejection of symlinks, mismatched stage IDs and writable workspaces.

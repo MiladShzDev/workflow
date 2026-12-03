@@ -8,6 +8,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'chat_image_asset_service.dart';
 import 'event_client.dart';
 import 'provider_response_lifecycle.dart';
+import 'provider_fresh_thread_adapter.dart';
 
 class WebViewBridgeService {
   static final Map<String, WebViewController> _controllers = {};
@@ -214,8 +215,9 @@ class WebViewBridgeService {
   @visibleForTesting
   static bool isGeneratedMediaCaptureMetadataValid(
     String requestId,
-    Map<String, dynamic>? metadata,
-  ) {
+    Map<String, dynamic>? metadata, {
+    int? freshThreadGeneration,
+  }) {
     if (metadata == null ||
         metadata['status'] != 'complete' ||
         metadata['request_id'] != requestId ||
@@ -234,6 +236,10 @@ class WebViewBridgeService {
         metadata['capture_source_node_connected'] != true ||
         metadata['probe_completed_at'] is! num ||
         (metadata['probe_completed_at'] as num) < 1 ||
+        (freshThreadGeneration != null &&
+            (metadata['fresh_thread_generation'] != freshThreadGeneration ||
+                metadata['probe_fresh_thread_generation'] != freshThreadGeneration ||
+                metadata['fresh_thread_proof_valid'] != true)) ||
         metadata['images'] is! List) {
       return false;
     }
@@ -262,10 +268,12 @@ class WebViewBridgeService {
     WebViewController controller,
     String provider,
     String requestId,
-    String prompt,
-  ) async {
+    String prompt, {
+    required int freshThreadGeneration,
+  }) async {
     if (!isSupportedGeneratedMediaProvider(provider) ||
-        !isExplicitImageGenerationRequest(prompt)) {
+        !isExplicitImageGenerationRequest(prompt) ||
+        freshThreadGeneration < 1) {
       return null;
     }
     final expectedHost = generatedMediaHostForProvider(provider);
@@ -274,12 +282,19 @@ class WebViewBridgeService {
 (() => {
   const requestId = __REQUEST_ID__;
   const expectedHost = __EXPECTED_HOST__;
+  const freshThreadGeneration = __FRESH_THREAD_GENERATION__;
+  const freshProof = window.__myagentFreshThreadProof;
   const host = String(location.hostname || '').toLowerCase();
-  if (host !== expectedHost && !host.endsWith('.' + expectedHost)) {
+  if (location.protocol !== 'https:' ||
+      (host !== expectedHost && !host.endsWith('.' + expectedHost))) {
     return JSON.stringify({status:'rejected'});
   }
   const probe = window.__myagentDomCompletionProbe;
-  if (!probe || probe.capture_request_id !== requestId ||
+  if (!freshProof || freshProof.status !== 'fresh' ||
+      freshProof.request_id !== requestId ||
+      freshProof.generation !== freshThreadGeneration ||
+      !probe || probe.capture_request_id !== requestId ||
+      probe.fresh_thread_generation !== freshThreadGeneration ||
       !probe.node || !probe.node.isConnected ||
       Number(probe.capture_generation || 0) < 1 ||
       probe.stable !== true || probe.stop_visible !== false ||
@@ -298,6 +313,7 @@ class WebViewBridgeService {
   const capture = {
     request_id: requestId,
     capture_generation: Number(probe.capture_generation || 0),
+    fresh_thread_generation: freshThreadGeneration,
     source_probe: probe,
     source_node: sourceNode,
     status: 'pending',
@@ -309,6 +325,10 @@ class WebViewBridgeService {
     return currentProbe === capture.source_probe &&
       currentProbe.capture_request_id === requestId &&
       currentProbe.capture_generation === capture.capture_generation &&
+      currentProbe.fresh_thread_generation === freshThreadGeneration &&
+      window.__myagentFreshThreadProof === freshProof &&
+      freshProof.request_id === requestId &&
+      freshProof.generation === freshThreadGeneration &&
       currentProbe.node === capture.source_node &&
       capture.source_node.isConnected;
   };
@@ -420,7 +440,8 @@ class WebViewBridgeService {
 })();
 '''
         .replaceAll('__REQUEST_ID__', jsonEncode(requestId))
-        .replaceAll('__EXPECTED_HOST__', jsonEncode(expectedHost));
+        .replaceAll('__EXPECTED_HOST__', jsonEncode(expectedHost))
+        .replaceAll('__FRESH_THREAD_GENERATION__', freshThreadGeneration.toString());
 
     Map<String, dynamic>? state;
     for (var attempt = 0; attempt < 40; attempt++) {
@@ -458,8 +479,19 @@ class WebViewBridgeService {
     status:capture.status,
     request_id:capture.request_id,
     capture_generation:capture.capture_generation,
+    fresh_thread_generation:capture.fresh_thread_generation,
+    fresh_thread_proof_valid:Boolean(
+      window.__myagentFreshThreadProof &&
+      window.__myagentFreshThreadProof.status === 'fresh' &&
+      location.protocol === 'https:' &&
+      window.__myagentFreshThreadProof.host === location.hostname &&
+      window.__myagentFreshThreadProof.path === (String(location.pathname || '/').replace(/\/+$/, '') || '/') &&
+      window.__myagentFreshThreadProof.request_id === __REQUEST_ID__ &&
+      window.__myagentFreshThreadProof.generation === __FRESH_THREAD_GENERATION__
+    ),
     probe_request_id:probe.capture_request_id,
     probe_capture_generation:probe.capture_generation,
+    probe_fresh_thread_generation:probe.fresh_thread_generation,
     probe_stable:probe.stable === true,
     probe_stop_visible:probe.stop_visible,
     probe_send_enabled:probe.send_enabled === true,
@@ -476,7 +508,9 @@ class WebViewBridgeService {
       : []
   });
 })();
-'''.replaceAll('__REQUEST_ID__', jsonEncode(requestId));
+'''
+        .replaceAll('__REQUEST_ID__', jsonEncode(requestId))
+        .replaceAll('__FRESH_THREAD_GENERATION__', freshThreadGeneration.toString());
 
     Map<String, dynamic>? metadata;
     for (var attempt = 0; attempt < 50; attempt++) {
@@ -498,7 +532,11 @@ class WebViewBridgeService {
     }
     final captureMetadata = metadata;
     if (captureMetadata == null ||
-        !isGeneratedMediaCaptureMetadataValid(requestId, captureMetadata)) {
+        !isGeneratedMediaCaptureMetadataValid(
+          requestId,
+          captureMetadata,
+          freshThreadGeneration: freshThreadGeneration,
+        )) {
       return null;
     }
 
@@ -529,10 +567,18 @@ class WebViewBridgeService {
 (() => {
   const capture = window.__myagentGeneratedMediaCapture;
   const probe = window.__myagentDomCompletionProbe;
+  const proof = window.__myagentFreshThreadProof;
   if (!capture || capture.request_id !== __REQUEST_ID__ ||
       capture.capture_generation !== __CAPTURE_GENERATION__ ||
+      capture.fresh_thread_generation !== __FRESH_THREAD_GENERATION__ ||
+      !proof || proof.status !== 'fresh' ||
+      location.protocol !== 'https:' || proof.host !== location.hostname ||
+      proof.path !== (String(location.pathname || '/').replace(/\/+$/, '') || '/') ||
+      proof.request_id !== __REQUEST_ID__ ||
+      proof.generation !== __FRESH_THREAD_GENERATION__ ||
       capture.status !== 'complete' ||
-      !probe || capture.source_probe !== probe ||
+      !probe || probe.fresh_thread_generation !== __FRESH_THREAD_GENERATION__ ||
+      capture.source_probe !== probe ||
       capture.source_node !== probe.node ||
       !capture.source_node || !capture.source_node.isConnected ||
       probe.capture_request_id !== __REQUEST_ID__ ||
@@ -546,6 +592,7 @@ class WebViewBridgeService {
 '''
             .replaceAll('__REQUEST_ID__', jsonEncode(requestId))
             .replaceAll('__CAPTURE_GENERATION__', '$captureGeneration')
+            .replaceAll('__FRESH_THREAD_GENERATION__', freshThreadGeneration.toString())
             .replaceAll('__IMAGE_INDEX__', '$imageIndex')
             .replaceAll('__START__', '$offset')
             .replaceAll('__END__', '$end');
@@ -569,9 +616,17 @@ class WebViewBridgeService {
 (() => {
   const capture = window.__myagentGeneratedMediaCapture;
   const probe = window.__myagentDomCompletionProbe;
+  const proof = window.__myagentFreshThreadProof;
   const valid = Boolean(capture && capture.request_id === __REQUEST_ID__ &&
     capture.capture_generation === __CAPTURE_GENERATION__ &&
+    capture.fresh_thread_generation === __FRESH_THREAD_GENERATION__ &&
+    proof && proof.status === 'fresh' &&
+    location.protocol === 'https:' && proof.host === location.hostname &&
+    proof.path === (String(location.pathname || '/').replace(/\/+$/, '') || '/') &&
+    proof.request_id === __REQUEST_ID__ &&
+    proof.generation === __FRESH_THREAD_GENERATION__ &&
     capture.status === 'complete' && probe &&
+    probe.fresh_thread_generation === __FRESH_THREAD_GENERATION__ &&
     capture.source_probe === probe && capture.source_node === probe.node &&
     capture.source_node && capture.source_node.isConnected &&
     probe.capture_request_id === __REQUEST_ID__ &&
@@ -582,7 +637,8 @@ class WebViewBridgeService {
 })();
 '''
             .replaceAll('__REQUEST_ID__', jsonEncode(requestId))
-            .replaceAll('__CAPTURE_GENERATION__', '$captureGeneration'))
+            .replaceAll('__CAPTURE_GENERATION__', '$captureGeneration')
+            .replaceAll('__FRESH_THREAD_GENERATION__', freshThreadGeneration.toString()))
         .timeout(javascriptTimeout);
     final finalProvenance = _decodeJavaScriptResult(finalProvenanceResult);
     if (finalProvenance is! Map || finalProvenance['valid'] != true) {
@@ -607,6 +663,7 @@ class WebViewBridgeService {
 
     return {
       'capture_generation': captureGeneration,
+      'fresh_thread_generation': freshThreadGeneration,
       'generated_media': images,
     };
   }
@@ -664,22 +721,49 @@ class WebViewBridgeService {
     }
 
     debugPrint('BRIDGE_LIFECYCLE request=$requestId provider=$provider state=sending sequence=${sendingEvent?.sequence}');
+    int? freshThreadGeneration;
     try {
-      // Generic cloud requests and explicit Project planning each use one
-      // Provider turn. There is no Desktop-side semantic-admission stage or
-      // fresh-conversation reset between classifier and answer.
+      // A cloud Provider is navigated to its canonical new-thread surface
+      // for every Backend Request. Login cookies remain owned by WebKit, while
+      // the remote conversation history is never reused as MYAGENT memory.
+      if (isCloudWebViewProvider(provider)) {
+        try {
+          freshThreadGeneration =
+              await ProviderFreshThreadAdapter.establishFreshThread(
+            controller: controller,
+            provider: provider,
+            requestId: requestId,
+            isCancelled: () => _isCancelled(requestId),
+          );
+        } on ProviderFreshThreadException catch (error) {
+          return fail(error.reason);
+        }
+      }
+
       debugPrint(
         'BRIDGE REQUEST SUBMIT provider=$provider request=$requestId '
         'kind=$interactionKind prompt_chars=${prompt.length}',
       );
 
-      // Snapshot acquisition belongs to the request lifecycle. Keep it inside
-      // try/finally so a WebView/JavaScript failure cannot leak active state.
+      // Snapshot only after the new-thread route has been proven empty.
       final initialSnapshot = await _readProviderResponseSnapshot(controller, provider);
 
       if (_isCancelled(requestId)) {
         return fail('cancelled');
       }
+
+      if (freshThreadGeneration != null) {
+        final probeArmed = await ProviderFreshThreadAdapter.armOutboundPromptProbe(
+          controller: controller,
+          provider: provider,
+          requestId: requestId,
+          generation: freshThreadGeneration,
+          prompt: prompt,
+        );
+        if (!probeArmed) return fail('provider_outbound_probe_unavailable');
+      }
+
+      if (_isCancelled(requestId)) return fail('cancelled');
 
       final encodedPrompt = jsonEncode(prompt);
       final expectedProviderHost = cloudWebViewHostForProvider(provider);
@@ -699,6 +783,24 @@ class WebViewBridgeService {
       reason:'provider_host_mismatch'
     });
   }
+  const expectedFreshThreadGeneration = ${freshThreadGeneration ?? 0};
+  if (expectedProviderHost) {
+    const freshProof = window.__myagentFreshThreadProof;
+    const currentPath = String(location.pathname || '/').replace(/\\/+$/, '') || '/';
+    if (!freshProof || freshProof.status !== 'fresh' ||
+        location.protocol !== 'https:' || freshProof.host !== currentHost ||
+        freshProof.request_id !== ${jsonEncode(requestId)} ||
+        freshProof.generation !== expectedFreshThreadGeneration ||
+        freshProof.path !== currentPath ||
+        freshProof.assistant_count !== 0 || freshProof.user_count !== 0 ||
+        freshProof.composer_available !== true ||
+        freshProof.composer_empty !== true) {
+      return JSON.stringify({
+        success:false,
+        reason:'provider_fresh_thread_proof_mismatch'
+      });
+    }
+  }
   const text = $encodedPrompt;
   if (window.__myagentNetworkRequestProbe) {
     window.__myagentNetworkRequestProbe.capture_generation =
@@ -714,6 +816,7 @@ class WebViewBridgeService {
     window.__myagentNetworkRequestProbe.latest_sse_capture_limit_reached = false;
     window.__myagentNetworkRequestProbe.semantic_sse_capture_limit_reached = false;
     window.__myagentNetworkRequestProbe.capture_request_id = ${jsonEncode(requestId)};
+    window.__myagentNetworkRequestProbe.fresh_thread_generation = expectedFreshThreadGeneration;
     window.__myagentNetworkRequestProbe.expected_prompt = text;
     window.__myagentNetworkRequestProbe.outbound_prompt_status = 'pending';
     window.__myagentNetworkRequestProbe.outbound_prompt_body_length = 0;
@@ -814,7 +917,8 @@ class WebViewBridgeService {
     baseline_count: baselineCount, stable: false, stop_visible: stopVisible(),
     send_enabled: sendEnabled(), text: "", html: "", mutation_count: 0,
     capture_request_id: ${jsonEncode(requestId)},
-    capture_generation: captureGeneration, node: null
+    capture_generation: captureGeneration,
+    fresh_thread_generation: expectedFreshThreadGeneration, node: null
   };
   let stableTimer = null, lastSignature = "", lastControlState = "";
   let lastObservedNode = null;
@@ -1410,9 +1514,29 @@ class WebViewBridgeService {
         );
         return fail('provider_host_mismatch');
       }
+      if (submissionResult.toString().contains('"reason":"provider_fresh_thread_proof_mismatch"')) {
+        return fail('provider_fresh_thread_proof_mismatch');
+      }
 
       if (!submissionResult.toString().contains('"success":true')) {
         return fail('prompt_injection_failed');
+      }
+
+      if (freshThreadGeneration != null) {
+        final outboundVerified =
+            await ProviderFreshThreadAdapter.waitForOutboundPromptVerification(
+          controller: controller,
+          requestId: requestId,
+          generation: freshThreadGeneration,
+          isCancelled: () => _isCancelled(requestId),
+        );
+        if (!outboundVerified) {
+          return fail(
+            _isCancelled(requestId)
+                ? 'cancelled'
+                : 'provider_outbound_prompt_unverified',
+          );
+        }
       }
 
       final streamingEvent = lifecycle.startStreaming(source: 'provider');
@@ -1421,9 +1545,12 @@ class WebViewBridgeService {
         provider,
         requestId,
         prompt,
-        controller,        interactionKind: interactionKind,        initialResponse: initialSnapshot.response,
+        controller,
+        interactionKind: interactionKind,
+        initialResponse: initialSnapshot.response,
         initialMessageCount: initialSnapshot.messageCount,
         initialBodyText: initialSnapshot.bodyText,
+        freshThreadGeneration: freshThreadGeneration,
       );
 
       if (observation.reason != null) {
@@ -1436,6 +1563,16 @@ class WebViewBridgeService {
         );
         debugPrint('BRIDGE_LIFECYCLE request=$requestId provider=$provider state=${lifecycle.state.name} sequence=${terminalEvent?.sequence} reason=${terminalEvent?.terminalReason}');
         return fail(reason);
+      }
+
+      if (freshThreadGeneration != null &&
+          !await ProviderFreshThreadAdapter.hasCurrentFreshThreadProof(
+            controller: controller,
+            provider: provider,
+            requestId: requestId,
+            generation: freshThreadGeneration,
+          )) {
+        return fail('provider_fresh_thread_generation_mismatch');
       }
 
       var responseText = observation.response?.trim() ?? '';
@@ -1455,6 +1592,7 @@ class WebViewBridgeService {
           provider,
           requestId,
           prompt,
+          freshThreadGeneration: freshThreadGeneration ?? 0,
         );
       } on TimeoutException {
         debugPrint('PROVIDER MEDIA CAPTURE TIMEOUT provider=$provider request=$requestId');
@@ -1469,11 +1607,22 @@ class WebViewBridgeService {
         responseText = '';
       }
       if (_isCancelled(requestId)) return fail('cancelled');
+      if (freshThreadGeneration != null &&
+          !await ProviderFreshThreadAdapter.hasCurrentFreshThreadProof(
+            controller: controller,
+            provider: provider,
+            requestId: requestId,
+            generation: freshThreadGeneration,
+          )) {
+        return fail('provider_fresh_thread_generation_mismatch');
+      }
 
       final result = <String, dynamic>{
         'success': true,
         'provider': provider,
         'request_id': requestId,
+        if (freshThreadGeneration != null)
+          'fresh_thread_generation': freshThreadGeneration,
       };
       var generatedAssetIds = <String>[];
       if (generatedMedia != null) {
@@ -1579,6 +1728,13 @@ class WebViewBridgeService {
 })();
 ''');
       } catch (_) {}
+      if (freshThreadGeneration != null) {
+        await ProviderFreshThreadAdapter.clearRequestProbe(
+          controller: controller,
+          requestId: requestId,
+          generation: freshThreadGeneration,
+        );
+      }
       _finishRequest(requestId);
       if (_activeProviderRequests[provider] == requestId) {
         _activeProviderRequests.remove(provider);
@@ -1609,7 +1765,11 @@ class WebViewBridgeService {
     String prompt,
     WebViewController controller, {
     String interactionKind = 'execution',
-    String? initialResponse,    int? initialMessageCount,    String? initialBodyText,  }) async {
+    String? initialResponse,
+    int? initialMessageCount,
+    String? initialBodyText,
+    int? freshThreadGeneration,
+  }) async {
     debugPrint('E2E OBSERVE_START provider=$provider request=$requestId kind=$interactionKind');
     final expectsImageOutput =
         isSupportedGeneratedMediaProvider(provider) &&
@@ -1649,6 +1809,18 @@ class WebViewBridgeService {
         if (_controllers[provider] != controller) {
           debugPrint('OBSERVER DISCONNECTED FOR $provider REQUEST $requestId');
           return const _ObservationResult(reason: 'provider_disconnected');
+        }
+
+        if (freshThreadGeneration != null &&
+            !await ProviderFreshThreadAdapter.hasCurrentFreshThreadProof(
+              controller: controller,
+              provider: provider,
+              requestId: requestId,
+              generation: freshThreadGeneration,
+            )) {
+          return const _ObservationResult(
+            reason: 'provider_fresh_thread_generation_mismatch',
+          );
         }
 
         String? networkSemanticResponse;
@@ -1768,15 +1940,27 @@ class WebViewBridgeService {
             final probeResult = await controller.runJavaScriptReturningResult(r'''
 (() => {
   const p = window.__myagentDomCompletionProbe;
-  if (!p || p.stable !== true || p.stop_visible === true || p.send_enabled !== true ||
+  const proof = window.__myagentFreshThreadProof;
+  if (!p || !proof || proof.request_id !== __REQUEST_ID__ ||
+      proof.generation !== __FRESH_THREAD_GENERATION__ ||
+      p.fresh_thread_generation !== __FRESH_THREAD_GENERATION__ ||
+      p.capture_request_id !== __REQUEST_ID__ ||
+      p.stable !== true || p.stop_visible === true || p.send_enabled !== true ||
       typeof p.text !== "string") return null;
   return JSON.stringify({stable:p.stable, stop_visible:p.stop_visible,
     send_enabled:p.send_enabled, text:p.text, mutation_count:p.mutation_count,
+    fresh_thread_generation:p.fresh_thread_generation,
     html_length:typeof p.html === "string" ? p.html.length : 0});
 })();
-''').timeout(javascriptTimeout);
+'''.replaceAll('__REQUEST_ID__', jsonEncode(requestId))
+                .replaceAll(
+                  '__FRESH_THREAD_GENERATION__',
+                  (freshThreadGeneration ?? 0).toString(),
+                )).timeout(javascriptTimeout);
             final decodedProbe = _decodeJavaScriptResult(probeResult);
             if (decodedProbe is Map<String, dynamic> &&
+                (freshThreadGeneration == null ||
+                    decodedProbe['fresh_thread_generation'] == freshThreadGeneration) &&
                 decodedProbe['text'] is String &&
                 shouldAcceptDomCompletionProbe(
                   stable: decodedProbe['stable'] == true,
@@ -1795,7 +1979,13 @@ class WebViewBridgeService {
             final imageProbeScript = r'''
 (() => {
   const p = window.__myagentDomCompletionProbe;
-  if (!p || p.capture_request_id !== __REQUEST_ID__ ||
+  const proof = window.__myagentFreshThreadProof;
+  if (!p || !proof || p.capture_request_id !== __REQUEST_ID__ ||
+      p.fresh_thread_generation !== __FRESH_THREAD_GENERATION__ ||
+      proof.request_id !== __REQUEST_ID__ ||
+      proof.generation !== __FRESH_THREAD_GENERATION__ ||
+      location.protocol !== 'https:' || proof.host !== location.hostname ||
+      proof.path !== (String(location.pathname || '/').replace(/\/+$/, '') || '/') ||
       p.stable !== true || p.stop_visible === true ||
       p.send_enabled !== true || !p.node) return null;
   const hasImage = Array.from(p.node.querySelectorAll('img')).some((image) =>
@@ -1811,7 +2001,12 @@ class WebViewBridgeService {
     text:typeof p.text === 'string' ? p.text : ''
   });
 })();
-'''.replaceAll('__REQUEST_ID__', jsonEncode(requestId));
+'''
+                .replaceAll('__REQUEST_ID__', jsonEncode(requestId))
+                .replaceAll(
+                  '__FRESH_THREAD_GENERATION__',
+                  (freshThreadGeneration ?? 0).toString(),
+                );
             final probeResult = await controller
                 .runJavaScriptReturningResult(imageProbeScript)
                 .timeout(javascriptTimeout);
@@ -3114,6 +3309,14 @@ class WebViewBridgeService {
       final result = await controller.runJavaScriptReturningResult('''
 (() => {
   const probe = window.__myagentNetworkRequestProbe;
+  const proof = window.__myagentFreshThreadProof;
+  const expectedRequestId = ${jsonEncode(requestId)};
+  const freshThreadMatches = Boolean(
+    proof && proof.status === 'fresh' &&
+    proof.request_id === expectedRequestId &&
+    probe && probe.capture_request_id === expectedRequestId &&
+    Number(probe.fresh_thread_generation || 0) === Number(proof.generation || 0)
+  );
   const semanticMode = "$interactionKind" === "semantic_admission";
   // The preferred semantic buffer is populated only when the capture
   // contains both contract markers. If it is empty, transfer the completed
@@ -3146,8 +3349,10 @@ class WebViewBridgeService {
   // completion. Reassembling an ever-growing stream on every poll caused
   // repeated large bridge transfers and could dominate response latency.
   return JSON.stringify({
-    capture_request_id: probe && typeof probe.capture_request_id === 'string' ? probe.capture_request_id : '',
-    capture_generation: probe ? Number(probe.capture_generation || 0) : 0,
+    capture_request_id: freshThreadMatches && typeof probe.capture_request_id === 'string'
+        ? probe.capture_request_id : '',
+    capture_generation: freshThreadMatches ? Number(probe.capture_generation || 0) : 0,
+    fresh_thread_generation: freshThreadMatches ? Number(probe.fresh_thread_generation || 0) : 0,
     outbound_prompt_status: probe && probe.expected_prompt === ${jsonEncode(expectedPrompt)} &&
         typeof probe.outbound_prompt_status === 'string'
         ? probe.outbound_prompt_status : 'mismatch',

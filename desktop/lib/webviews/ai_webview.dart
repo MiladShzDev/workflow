@@ -55,6 +55,7 @@ class AIWebView extends StatefulWidget {
 class _AIWebViewState extends State<AIWebView> {
   late final WebViewController controller;
   final WebViewCookieManager cookieManager = WebViewCookieManager();
+  bool _controllerReadyNotified = false;
 
   @override
   void initState() {
@@ -103,9 +104,10 @@ class _AIWebViewState extends State<AIWebView> {
               '${AIWebViewDiagnostics.sanitizeUrl(url)}',
             );
 
-            widget.onControllerReady?.call(
-              controller,
-            );
+            if (!_controllerReadyNotified) {
+              _controllerReadyNotified = true;
+              widget.onControllerReady?.call(controller);
+            }
             _logCopilotCookieStateForUrl(url, 'page-finished');
           },
           onUrlChange: (change) {

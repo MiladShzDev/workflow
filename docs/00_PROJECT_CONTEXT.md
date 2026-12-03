@@ -1,3 +1,9 @@
+## 2026-12-03 — COC-001 progress update
+
+T3 Context Projection is source-implemented and its focused developer-local validation is PASS (12 Backend unittest modules, 150 tests; targeted Ruff clean; compileall and `git diff --check` clean). T4 WebView Provider Isolation is now implemented in source on `main`: each of the five supported cloud WebView Providers is navigated to a canonical new-thread route for each Backend Request; an empty-surface proof and exact same-origin outbound prompt-body check are required; response/SSE/DOM/media capture is fenced by Request ID and fresh-thread generation. Unsupported or unprovable states fail closed. T4 Flutter validation, `flutter analyze`, authenticated macOS live WebView acceptance and overall COC-001 acceptance remain pending. See `docs/history/COC-001_T4_WEBVIEW_PROVIDER_ISOLATION.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-03 — Batch 3 Worker execution core source committed; local validation pending
 
 The Worker now contains a bounded fixed-command execution core for venv creation, declared-wheel-only offline pip installation and environment validation. It uses pinned managed CPython, verifies the Team-bound XPC Service parent and sandbox entitlements, rechecks wheel digests, and launches no-shell subprocesses with deadline/cancellation/output limits. RunnerTests source covers the command plans and workspace/path rejection. This code is not yet exposed through XPC; Service dispatch, private workspace staging, Runtime output transfer and Installer integration remain next. No macOS Xcode/XCTest validation has been run after these changes. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false` and Registry publication remain disabled. See `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`, `docs/history/VALIDATION_LOG.md` and the implementation plan.

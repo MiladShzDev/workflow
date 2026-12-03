@@ -1,11 +1,28 @@
 ## 2026-11-30 — Current generic Provider turn contract
 
-The current Backend no longer emits semantic_admission for generic user requests and no longer sends chat/question labels from ProviderBridge.respond. Generic requests are submitted once with the shared output-only prompt contract and the normal execution transport lifecycle. The legacy semantic extraction/fresh-conversation helpers documented below are historical compatibility code and are not the active generic request path. Explicit project planning remains a separate internal planning interaction.
+The current Backend no longer emits semantic_admission for generic user requests and no longer sends chat/question labels from ProviderBridge.respond. Generic requests are submitted once with the shared output-only prompt contract and the normal execution transport lifecycle. COC-001 T4 now establishes one fresh Provider conversation before that single submission; it does not add a second semantic/classifier turn. Explicit project planning remains a separate internal planning interaction.
 
 The bridge now has a typed image-output slice for explicit image-generation prompts on the four image-generation-capable Providers (ChatGPT, Gemini, Copilot and Perplexity; Claude excluded). It captures image bytes from the fresh request-correlated assistant node and sends them through the authenticated local Chat Asset API; the Bridge response carries opaque asset IDs, never Base64. This source path is not yet locally validated or accepted by live WebView E2E.
 
 ---
 
+## COC-001 T4 — WebView Provider fresh-thread isolation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The five supported cloud WebView Provider integrations use code-owned canonical new-thread routes before every request:
+
+| Provider | New-thread route |
+|---|---|
+| ChatGPT | `https://chatgpt.com/` |
+| Claude | `https://claude.ai/new` |
+| Gemini | `https://gemini.google.com/app` |
+| Copilot | `https://copilot.microsoft.com/` |
+| Perplexity | `https://www.perplexity.ai/` |
+
+`ProviderFreshThreadAdapter` preserves the existing WebKit profile/cookies while navigating away from the previous remote thread. It authorizes submission only after the HTTPS host and canonical path match, the Provider-specific visible assistant/user turn selectors return zero, and an enabled composer exists with empty text. The proof carries the exact Backend Request ID and an in-runtime per-Provider generation. Missing routes, changed UI selectors, a populated surface or an unprovable state fail closed; the bridge does not fall back to the prior thread.
+
+Before the composer is filled/submitted, a request-scoped Fetch/XHR observer is armed. It observes same-origin POST bodies without retaining or logging their content and marks the prompt verified only when the exact expected prompt is present as a body string (including a parsed JSON string leaf). The request cannot enter response observation until that verification succeeds. DOM completion, ChatGPT SSE capture and generated-media capture are fenced by the same Request ID and fresh-thread generation.
+
+The WebView controller-ready callback is one-shot across subsequent route navigations, so a fresh-thread navigation does not re-register or replace the persistent Provider runtime. The adapter's route/selector profiles are source-level integration contracts and still require authenticated macOS WebView acceptance; Flutter tests, `flutter analyze` and live Provider checks are pending. This is not a T4 acceptance PASS.
 
 ## ChatGPT outbound prompt verification diagnostics
 

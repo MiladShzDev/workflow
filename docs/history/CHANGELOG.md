@@ -1,3 +1,15 @@
+## 2026-12-03 — COC-001 T4 WebView Provider Isolation (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+Added Provider-specific canonical new-thread navigation for ChatGPT, Claude, Gemini, Copilot and Perplexity while retaining the persistent WebKit login profile. The adapter requires an HTTPS host/path match, no visible prior user/assistant turns, an enabled empty composer, and an exact request/generation-bound proof. A Fetch/XHR observer verifies that the exact expected prompt is present in a same-origin POST body before response observation begins. DOM/SSE response capture and generated-media provenance are bound to the same Backend Request ID and fresh-thread generation. Unsupported or unprovable states fail closed. Added adapter and bridge regression tests and prevented route navigations from repeating the WebView controller-ready registration callback.
+
+Developer-local Flutter validation, `flutter analyze` and authenticated macOS live WebView acceptance remain pending; this is a source implementation record, not a validation PASS. See `docs/history/COC-001_T4_WEBVIEW_PROVIDER_ISOLATION.md`.
+
+## 2026-12-03 — COC-001 T3 focused local validation PASS
+
+Developer-reported macOS validation after pulling the T3 corrections: 12 focused Backend unittest modules completed with **150 tests, OK**; targeted Ruff reported **All checks passed!**; compileall and `git diff --check` completed without errors. This closes only the scoped T3 validation gate.
+
+---
+
 ## 2026-12-03 — Batch 3 Worker fixed-command execution core
 
 - Added the Worker-only `--execute-request` stdin entrypoint and strict bounded response handling.

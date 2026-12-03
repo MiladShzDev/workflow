@@ -1,3 +1,9 @@
+## 2026-12-03 — COC-001 T3 focused local validation PASS (DEVELOPER-REPORTED)
+
+After pulling the T3 regression corrections on macOS, the developer reran the exact 12-module Backend unittest selection: **150 tests, OK**. The targeted Ruff command reported **All checks passed!**; `python -m compileall -q agent api tests` and `git diff --check` completed without errors. This closes the scoped T3 local-validation gate. It does not establish full Backend validation, Flutter/Desktop validation, live WebView behavior or overall COC-001 acceptance. This entry supersedes the earlier pending-validation notes below.
+
+---
+
 ## 2026-12-03 — COC-001 T3 regression-test alignment correction (TEST FIX COMMITTED; LOCAL VALIDATION PENDING)
 
 The developer's focused macOS run reported 150 tests with 1 failure and 3 errors, plus two Ruff I001 findings. Review traced the reported failures to stale regression fixtures/assertions rather than evidence of a production context-projection defect: the multi-Provider FakeContext omitted the ContextTracker.add_decision capability; the standalone CHAT/QUESTION response-only test still expected Project-owned mutation despite COC-001's Conversation owner and transient-context policy; and the Conversation response bridge assertion expected a synthetic request ID although the canonical Request identity must remain unchanged. Updated those regression fixtures/assertions and corrected the two import-order findings. No production authorization, memory ownership, provider dispatch, Action execution, or Request lifecycle behavior was relaxed or changed.
