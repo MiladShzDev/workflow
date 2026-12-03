@@ -1,3 +1,17 @@
+## 2026-12-02 — Read-only capability handshake CLI (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The embedded `Contents/MacOS/OfflineRuntimeClient` has a new fixed `--capabilities` invocation for integration diagnostics. It calls only `OfflineRuntimeXPCClient.getCapabilities()`, which applies the existing exact service Team-ID signing requirement and five-second timeout. The helper serializes a bounded (<=4 KiB) JSON response containing exactly `schema_version`, `staging_available`, `worker_ready`, `execution_enabled` and `status`. On success it exits 0 and writes one JSON line; on handshake/decoding failure it emits the fixed error `xpc_capability_probe_failed` to stderr and exits 68. Invalid two-argument commands exit 64. No request is read from stdin and no stage, wheel transfer, package execution or Registry mutation occurs.
+
+Run against the signed app bundle after one local build:
+
+```bash
+"$APP/Contents/MacOS/OfflineRuntimeClient" --capabilities
+```
+
+This is the intended first live XPC handshake diagnostic; it has not yet been run locally. Source commits: `894fc2586143124cc8816408863d7d580f93e4f5`, `fcc06209ebbbd13dbab5af41db2881f79082b3af`, `7e0d034a1046107afa11eada472d97713323135c`. Worker execution remains disabled and Registry gates remain closed.
+
+---
+
 ## 2026-12-02 — Worker signing base-entitlement injection disabled (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Worker target now disables `CODE_SIGN_INJECT_BASE_ENTITLEMENTS` in both Debug and Release. The developer-reported signed Worker had `com.apple.security.get-task-allow=true`, despite the source entitlement file declaring only `app-sandbox=true` and `inherit=true`. `xcodebuild -showBuildSettings` showed the cause: `CODE_SIGN_INJECT_BASE_ENTITLEMENTS=YES`. The shared signing-metadata policy already permits only the two required sandbox entitlements and an optional `get-task-allow=false`; therefore the injected true value causes the service's Worker verification to fail closed. Disabling base-entitlement injection preserves the existing sandbox, inheritance and Team-ID requirements; it does not enable execution.
