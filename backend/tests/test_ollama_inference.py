@@ -84,6 +84,37 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
                     options=options,
                 )
 
+    async def test_oversized_capability_probe_is_rejected_before_image_dispatch(self):
+        request = httpx.Request("POST", "http://127.0.0.1:11434/api/show")
+        response = httpx.Response(
+            200,
+            content=b"x" * (8 * 1024 * 1024 + 1),
+            request=request,
+        )
+        client = AsyncMock()
+        client.stream = Mock(return_value=_stream_manager(response))
+        manager = AsyncMock()
+        manager.__aenter__.return_value = client
+        manager.__aexit__.return_value = False
+        authorize = Mock()
+
+        with (
+            patch("agent.inference.ollama_inference.httpx.AsyncClient", return_value=manager),
+            self.assertRaisesRegex(OllamaInferenceError, "response_too_large"),
+        ):
+            await OllamaInferenceService().generate(
+                model="llava:latest",
+                prompt="Describe the screen",
+                image=b"image",
+                before_image_send=authorize,
+            )
+
+        authorize.assert_not_called()
+        client.stream.assert_called_once_with(
+            "POST", "http://127.0.0.1:11434/api/show", json={"model": "llava:latest"}
+        )
+
+
     async def test_oversized_response_is_rejected(self):
         request = httpx.Request("POST", "http://127.0.0.1:11434/api/generate")
         response = httpx.Response(
