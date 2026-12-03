@@ -1,12 +1,12 @@
 ## 2026-12-03 — Final ADR-080 Computer Use Task runtime scope (VALIDATION PENDING)
 
-Current `main` baseline: `7a01a7a74a3e4985f4dcd3568e0030cf2738e27e`.
+Current `main` baseline: `8ca723af62f081d0822558c7c5a6b55bddcbe206`.
 
 The canonical Desktop entry point now routes both eligible Local Ollama and API Computer Use through TaskService/TaskRunner. Desktop no longer uses the legacy inference-only Session/Operation creation path for either provider type. It polls `awaiting_computer_use` as a non-terminal state and keeps the exact Request active while the approval/action UI is available.
 
 TaskRunner derives a TaskPostconditionManifest only for exact, supported, simple application directives when explicit postconditions are omitted: launch → `application_running`; focus/observation → `application_focused`. Compound tasks such as launch-and-type are rejected for inference of a weaker success condition. Unsupported or ambiguous targets remain unverifiable.
 
-The production AgentContainer Tool Registry defaults to application-only and explicitly excludes Workspace inspect/read/propose/execute/test Tools. Its trusted consumer composes only `observe_application`; `propose_operation` remains the reserved OperationCoordinator path. CU-F is not enabled. The allowed application Action catalogue remains Launch/Focus only.
+The production AgentContainer Tool Registry defaults to application-only and explicitly excludes Workspace inspect/read/propose/execute/test Tools. Desktop provider selection requires the exact reviewed adapter ID and exact-model capability declaration for both `observe_application` and `propose_operation`; model-name or generic Vision eligibility is not treated as Tool support. Its trusted consumer composes only `observe_application`; `propose_operation` remains the reserved OperationCoordinator path. CU-F is not enabled. The allowed application Action catalogue remains Launch/Focus only.
 
 Focused regressions were added for application intent, target authorization, observation Tool schema/continuation, TaskRunner admission, CU-F exclusion and approval-waiting polling. **None of these new changes has been locally validated yet.** Earlier 1,164 pytest passes and compileall success predate this revision. Do not mark CU-H/ADR-080 PASS.
 
