@@ -1,3 +1,21 @@
+## 2026-12-03 — CU-F per-record Workspace Operation recovery isolation (SOURCE COMMITTED; VALIDATION PENDING)
+
+**Source:** `596ef9c45c449e28248ae8b8032fc885a7dc622b`  
+**Regression:** `a30cf5216fd6ca606db5b50d5dd154a1d572731d`  
+**Scope:** `WorkspaceOperationStore.recover_interrupted_executions` and `test_recovery_isolates_corrupt_record_and_recovers_other_expired_claims`.
+
+**Change:** Recovery now isolates ordinary failures to each candidate record. Corrupt/unreadable records remain untouched; independent expired leases can still be fenced as `outcome_unknown`. Metadata-only warning logs include a canonical Operation ID only when the filename validates and the exception type. Process-control `BaseException` values are not caught.
+
+**Local validation:** NOT RUN by the agent. Required from `backend/`:
+```bash
+python -m unittest tests.test_computer_use_workspace_operation_store
+ruff check agent/computer_use/workspace_operation_store.py tests/test_computer_use_workspace_operation_store.py
+python -m compileall -q agent/computer_use/workspace_operation_store.py tests/test_computer_use_workspace_operation_store.py
+```
+Formatter validation is also pending. No PASS is claimed. Production Workspace mutation/test gates are unchanged.
+
+---
+
 ## 2026-12-03 — CU-F Workspace Operation Store schema hardening — LOCAL VALIDATION PASS
 
 Developer-reported local validation on the updated `main` source: `python -m unittest tests.test_computer_use_workspace_operation_store` completed **27 tests, OK**; targeted `ruff check agent/computer_use/workspace_operation_store.py tests/test_computer_use_workspace_operation_store.py` returned **All checks passed**. This validates the five new schema/identity regressions together with the existing Store suite. Source commits: `1ed72bd942f233ad3aa1092472c1840df944acfa`, `f4b70fe64f06420dad62162fb8525ef1f373d81b`; test commits: `0a1246627d44d938e07558625cf469f4272c07fc`, `8aa1cd8e36a5c5c3a880c0472fca9504d071da1c`. Ruff formatting/format checks were not included in the reported commands and remain unverified. Production mutation gate remains closed.
