@@ -187,6 +187,22 @@ enum OfflineRuntimeWorker {
       }
     }
 
+    if isCancellationRequested() {
+      return encodeResponse(
+        request: request,
+        status: .cancelled,
+        errorCode: "worker_cancelled",
+        startedAt: startedAt
+      )
+    }
+    if DispatchTime.now().uptimeNanoseconds >= deadline.partialValue {
+      return encodeResponse(
+        request: request,
+        status: .failed,
+        errorCode: "worker_command_timed_out",
+        startedAt: startedAt
+      )
+    }
     return encodeResponse(
       request: request,
       status: .succeeded,
