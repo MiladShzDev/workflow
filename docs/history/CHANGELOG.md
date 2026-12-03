@@ -1,3 +1,7 @@
+## 2026-12-03 — CU-F Desktop approval UI focused validation
+
+Developer-reported focused Flutter tests passed 12/12. The analyzer surfaced four informational style findings in ConversationTimeline; the redundant import and string-concatenation suggestions were corrected in commit `974016cb5f9c678a4128364acede36c601bb958d`. Post-fix validation remains pending. No formatter was run. Full Desktop/macOS/E2E acceptance and production Workspace mutation remain gated.
+
 ## 2026-12-03 — Verify embedded Offline Runtime Worker and live XPC capability discovery
 
 Recorded developer-local evidence that a clean macOS Debug build embeds the Worker with the exact fully-qualified signing identifier and expected Team ID, both Worker and XPC Service pass strict code-signature verification, and the Runner-hosted capability probe successfully receives `worker_verified_execution_disabled` with `worker_ready=true`. No execution, sandbox, Team-bound signing, or Registry policy was enabled. Stage/transfer and full integration validation remain outstanding.
