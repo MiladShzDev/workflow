@@ -297,6 +297,23 @@ final class OfflineRuntimeXPCClient {
     let status: String
   }
 
+  static func diagnosticJSONData(
+    for capabilities: OfflineRuntimeServiceCapabilities
+  ) throws -> Data {
+    let payload: [String: Any] = [
+      "schema_version": capabilities.schemaVersion,
+      "staging_available": capabilities.stagingAvailable,
+      "worker_ready": capabilities.workerReady,
+      "execution_enabled": capabilities.executionEnabled,
+      "status": capabilities.status,
+    ]
+    let data = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+    guard data.count <= 4 * 1024 else {
+      throw OfflineRuntimeXPCClientError.invalidResponse
+    }
+    return data
+  }
+
   static func decodeCapabilities(_ data: Data) throws -> OfflineRuntimeServiceCapabilities {
     guard data.count <= 4 * 1024 else {
       throw OfflineRuntimeXPCClientError.invalidResponse
