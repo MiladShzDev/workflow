@@ -208,7 +208,7 @@ class ExecutionEngineContextTests(unittest.TestCase):
 
 
 
-    def test_ephemeral_response_only_never_resolves_project_context(self):
+    def test_conversation_response_only_never_resolves_project_context(self):
         async def run():
             with tempfile.TemporaryDirectory() as directory:
                 engine = ExecutionEngine(
@@ -291,6 +291,30 @@ class ExecutionEngineContextTests(unittest.TestCase):
                     "prior turn\\nLatest user message:\\nhello",
                     "conversation-multi-response",
                 )
+
+        asyncio.run(run())
+
+    def test_ephemeral_owner_rejects_injected_conversation_prompt(self):
+        async def run():
+            with tempfile.TemporaryDirectory() as directory:
+                engine = ExecutionEngine(
+                    object(),
+                    ProjectContext("default", storage_path=directory),
+                )
+                engine.bridge.respond = AsyncMock()
+                with self.assertRaisesRegex(ValueError, "response-only Conversation owner"):
+                    await engine.execute(
+                        None,
+                        "chat",
+                        "hello",
+                        "ephemeral-prompt-rejected",
+                        provider_name="chatgpt",
+                        semantic_intent=SimpleNamespace(requires_execution=False),
+                        persist_project_context=False,
+                        memory_owner_scope=MemoryOwnerScope.ephemeral(),
+                        provider_prompt="foreign context",
+                    )
+                engine.bridge.respond.assert_not_awaited()
 
         asyncio.run(run())
 
