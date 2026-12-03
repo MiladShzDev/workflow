@@ -1,3 +1,11 @@
+## Runner-hosted capability diagnostic startup isolation
+
+The exact `--offline-runtime-capabilities` Runner invocation is handled before calling `FlutterAppDelegate.applicationDidFinishLaunching`. It therefore does not initialize Flutter or the normal Debug backend/authentication path; it runs only the existing bounded `getCapabilities()` XPC call from the sandboxed Runner process. All ordinary launches continue through the Flutter superclass. This diagnostic performs no stage creation, wheel transfer, package execution or Registry mutation, and the capability invariant remains `execution_enabled=false`.
+
+Source commit: `cf250ee18aa99d771d9aa1848bdf3f5589d8a12f`. Local build, XCTest rerun and live handshake for this change are pending. A successful capability probe is not package-execution authorization.
+
+---
+
 ## 2026-12-02 — Read-only capability handshake CLI (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The embedded `Contents/MacOS/OfflineRuntimeClient` has a new fixed `--capabilities` invocation for integration diagnostics. It calls only `OfflineRuntimeXPCClient.getCapabilities()`, which applies the existing exact service Team-ID signing requirement and five-second timeout. The helper serializes a bounded (<=4 KiB) JSON response containing exactly `schema_version`, `staging_available`, `worker_ready`, `execution_enabled` and `status`. On success it exits 0 and writes one JSON line; on handshake/decoding failure it emits the fixed error `xpc_capability_probe_failed` to stderr and exits 68. Invalid two-argument commands exit 64. No request is read from stdin and no stage, wheel transfer, package execution or Registry mutation occurs.
