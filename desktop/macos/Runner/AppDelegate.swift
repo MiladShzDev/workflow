@@ -48,8 +48,11 @@ class AppDelegate: FlutterAppDelegate {
   }
 
   override func applicationDidFinishLaunching(_ notification: Notification) {
-    super.applicationDidFinishLaunching(notification)
+    // The capability-only invocation must not initialize Flutter: Flutter startup
+    // also initializes the normal Desktop/backend path and can require the Debug
+    // local-client token. This diagnostic is deliberately independent of that path.
     guard Self.isOfflineRuntimeCapabilitiesDiagnosticInvocation(CommandLine.arguments) else {
+      super.applicationDidFinishLaunching(notification)
       return
     }
 
