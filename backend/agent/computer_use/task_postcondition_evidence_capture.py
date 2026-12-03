@@ -21,13 +21,41 @@ class TaskPostconditionEvidenceCaptureResult:
 class TaskPostconditionEvidenceCapture:
     """Capture every declared postcondition and persist exact Backend observations."""
 
-    def __init__(self, *, adapter: Any, evidence_store: TaskCompletionEvidenceStore) -> None:
+    def __init__(
+        self,
+        *,
+        adapter: Any,
+        evidence_store: TaskCompletionEvidenceStore,
+        session_store: Any,
+    ) -> None:
         if not callable(getattr(adapter, "capture_task_postcondition", None)):
             raise TypeError("adapter must expose capture_task_postcondition")
         if not isinstance(evidence_store, TaskCompletionEvidenceStore):
             raise TypeError("evidence_store must be a TaskCompletionEvidenceStore")
+        if not callable(getattr(session_store, "list_events", None)):
+            raise TypeError("session_store must expose list_events")
         self._adapter = adapter
         self._store = evidence_store
+        self._sessions = session_store
+
+    def _has_completed_observation_tool(
+        self, *, session_id: str, application_id: str,
+    ) -> bool:
+        try:
+            events = self._sessions.list_events(session_id)
+        except Exception:
+            return False
+        if not isinstance(events, list):
+            return False
+        return any(
+            isinstance(event, dict)
+            and event.get("event_type") == "ToolCallCompleted"
+            and isinstance(event.get("payload"), dict)
+            and event["payload"].get("tool_name") == "observe_application"
+            and event["payload"].get("application_id") == application_id
+            and event["payload"].get("result_status") == "succeeded"
+            for event in events
+        )
 
     def capture(
         self,
@@ -65,6 +93,13 @@ class TaskPostconditionEvidenceCapture:
 
         captured: list[tuple[dict[str, Any], dict[str, Any]]] = []
         for item in manifest["postconditions"]:
+            if item["condition"] == "application_focused" and not self._has_completed_observation_tool(
+                session_id=session["session_id"],
+                application_id=item["application_id"],
+            ):
+                return TaskPostconditionEvidenceCaptureResult(
+                    "unverified", "task_observation_tool_not_completed", {},
+                )
             try:
                 observation = self._adapter.capture_task_postcondition(
                     request_id=request_id,
