@@ -69,7 +69,7 @@ An individual syscall already admitted may still block beyond the deadline; canc
 ### Status
 
 Source commits: ProcessManager `857633256ea95f4877de9d49615dc00fc0218773`; FileSystemManager `7524136d5b5ce9fe17d52fc6ac081d446b3f24fa`, `a67bd2fb20fac14d0480f0765e4fcab4cae55397`.
-Regression commits: ProcessManager tests `860a3c5d834585bc16c9d6323154f1357eb442c1`, `f6caa2d0ffd113616590ecc3f72cd0db295cacf9`, `618dbc2c68883a6c6528011518c8006ccf80d6ee`; Workspace publication tests `9d407778d0c3f61ac67d67519f1ee2e854dccc8b`.
+Regression commits: ProcessManager tests `860a3c5d834585bc16c9d6323154f1357eb442c1`, `f6caa2d0ffd113616590ecc3f72cd0db295cacf9`, `618dbc2c68883a6c6528011518c8006ccf80d6ee`, `8a44b2f430442d0fb9ab67d93dbb0e3042587c47`; Workspace publication tests `9d407778d0c3f61ac67d67519f1ee2e854dccc8b`.
 Local unittest, Ruff and compileall validation NOT RUN. Production Workspace mutation remains gated.
 
 ---
