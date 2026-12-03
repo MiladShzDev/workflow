@@ -100,6 +100,21 @@ class ReviewedComputerUseToolDefinitionTests(unittest.TestCase):
             "Submit one bounded application launch/focus proposal for explicit user approval. This does not execute the Action.",
         )
 
+    def test_application_task_registry_excludes_all_workspace_tools(self):
+        registry = build_computer_use_tool_registry(
+            include_workspace_tools=False,
+            include_workspace_tests=False,
+        )
+        self.assertEqual(
+            registry.names,
+            ("observe_application", "propose_operation"),
+        )
+        with self.assertRaises(ValueError):
+            build_computer_use_tool_registry(
+                include_workspace_tools=False,
+                include_workspace_tests=True,
+            )
+
     def test_observation_tool_accepts_only_one_application_target(self):
         valid = ProviderToolCall.from_untrusted({
             "schema_version": "1.0",
