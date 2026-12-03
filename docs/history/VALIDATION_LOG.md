@@ -3172,6 +3172,6 @@ The developer reports that `ruff format` reformatted `agent/computer_use/workspa
 
 **Evidence supplied:** the unittest command passed **51 tests in 0.337s (OK)**. Ruff reported four findings: `UP035` (use `collections.abc.Mapping`), two `TRY004` findings (invalid object/scope types should raise `TypeError`), and `I001` import ordering in `core/agent_container.py`.
 
-**Source corrections committed to `main`:** `95e660886e1ea2e19e03a2e74407756cd07da84f` (Mapping import and TypeError contract); `7710930370f9ae67defcff128bd4999f5dea2d6f` and `13d90b7fcb806952f7d7cb88836af132e4268fd0` (composition import grouping/order).
+**Source corrections committed to `main`:** `95e660886e1ea2e19e03a2e74407756cd07da84f` (Mapping import and TypeError contract); `7710930370f9ae67defcff128bd4999f5dea2d6f` and `13d90b7fcb806952f7d7cb88836af132e4268fd0; final single-name import wrapping and duplicate-module merge: `679f5dd050ab77478098eba9a1652dca4bcfced3`` (composition import grouping/order).
 
 **Result:** focused unittest PASS is developer-reported for the pre-lint-fix source revision. Ruff is **NOT YET VERIFIED** after the committed corrections; rerun the same targeted Ruff command and unittest selection. This is not full Backend, Desktop, E2E or production acceptance. CU-F remains in progress; Workspace mutation and test-execution gates remain closed.
