@@ -471,7 +471,7 @@ struct OfflineRuntimeStageStore {
       let name = Self.directoryEntryName(entry)
       if name == "." || name == ".." { continue }
       count += 1
-      guard count <= Self.maximumActiveStages else {
+      guard count < Self.maximumActiveStages else {
         throw StoreError.stageLimitReached
       }
       var metadata = stat()
