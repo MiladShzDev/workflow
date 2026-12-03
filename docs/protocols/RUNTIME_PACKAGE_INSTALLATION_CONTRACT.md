@@ -1,3 +1,11 @@
+## Batch 3 — Managed CPython Worker readiness prerequisite
+
+The embedded Worker readiness probe must validate the dedicated runtime at the fixed app-relative `Contents/Resources/managed-cpython` location. It rejects symlinked path components and requires the executable `python/bin/python3.14`, `libpython3.14.dylib`, CPython license notice, and an exact bounded `PROVENANCE.json` matching the pinned Python Build Standalone 20261124 asset (ID `788331023`, 27,090,882 bytes, SHA-256 `4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420`, CPython 3.14.10, macOS arm64, GIL-enabled). Provenance is read from a no-follow regular-file descriptor and capped at 4 KiB. `worker_ready` requires this check in addition to the existing sandbox-inheritance and no-network entitlement checks.
+
+This is a readiness prerequisite only. It does not execute CPython, validate imports or network denial, implement pip dispatch, transfer Runtime output, or authorize package execution. `execution_enabled=false` and the managed Installer fail-closed gate remain mandatory until the complete signed macOS execution/output-transfer lifecycle is validated.
+
+---
+
 ## 2026-12-03 — Worker wheel descriptor exact-key enforcement
 
 The shared Worker request decoder now requires every wheel descriptor to contain exactly `filename`, `size_bytes`, and `sha256`; unknown or missing nested fields and non-object entries are rejected before Codable decoding. This supplements the existing exact top-level request schema. Source commit: `ca92226fd5d89cd0250df4390faf8370715f55ec`; Runner regression source: `ee06dd75fbcbdeed07b08910ebf8268a18c44a78`. This is protocol hardening only; it does not dispatch package commands or authorize execution. Full macOS XCTest remains pending and `execution_enabled=false` remains mandatory.
