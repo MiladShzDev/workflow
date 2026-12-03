@@ -88,3 +88,11 @@ Authenticated live checks on macOS are still required for all five Provider rout
 6. verify Provider login remains active across the route navigation.
 
 Focused Flutter regression validation is PASS (63 tests). Analyzer findings are recorded above; no clean analyzer PASS is claimed. No authenticated route DOM/live macOS result is claimed. T4 source implementation and focused Flutter validation are complete; live acceptance and overall COC-001 acceptance remain OPEN.
+
+## Live ChatGPT rejection diagnostics — implementation committed; local retest pending
+
+The first authenticated ChatGPT live attempt was rejected at the fresh-thread proof boundary with the existing fail-closed reason `provider_fresh_thread_contaminated`. No evidence showed that the request reached outbound prompt submission; the attempt did not establish whether the page contained prior turns or a selector false positive.
+
+Added bounded `FRESH_THREAD_REJECT` diagnostics for sanitized Provider/request identifiers, allow-listed host/path, visible assistant/user counts, and composer availability/emptiness. The proof script now includes composer metadata in the early populated-turn rejection as well as the composer-text rejection. Missing metadata is reported as `unknown`; route values containing query/fragment or unsafe characters are not logged. Prompt, composer contents, response bodies, cookies, tokens and credentials are excluded. The external failure reason and fail-closed behavior are unchanged.
+
+The new diagnostic regression tests are committed but have not been run locally. Re-run the first ChatGPT live acceptance prompt after pulling this commit; keep the second-request test blocked until the first rejection is understood. No live acceptance PASS is claimed.

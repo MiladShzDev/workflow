@@ -1,3 +1,8 @@
+## 2026-12-03 — T4 live rejection diagnostics committed; retest pending
+
+The first authenticated ChatGPT acceptance attempt was blocked by the fresh-thread proof gate (`provider_fresh_thread_contaminated`). Added sanitized, bounded diagnostics to distinguish visible assistant/user matches from composer availability/emptiness without logging prompt or composer text, response data, cookies, tokens or credentials. The public failure reason and fail-closed behavior are unchanged. New redaction/missing-field regression tests are committed; local Flutter retest and live acceptance remain pending. See `docs/history/COC-001_T4_WEBVIEW_PROVIDER_ISOLATION.md` and `docs/history/VALIDATION_LOG.md`.
+
+
 ## 2026-12-03 — ADR-080 CU-H acceptance contract registered on main (H0 BLOCKED)
 
 Added `docs/computer-use/CU-H_FULL_RUNTIME_ACCEPTANCE.md` on `main` (scope commit `b388b6741b3eb7d4666b8ccd9e017e8c32aa0ec4`). The contract defines sequential H0–H4 gates, local Backend/Flutter/XCTest validation, macOS TCC/AX/ScreenCaptureKit and Provider runtime checks, Full Task E2E, and failure/security/recovery acceptance.

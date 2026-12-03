@@ -1,3 +1,8 @@
+## 2026-12-03 — COC-001 T4 diagnostic follow-up
+
+The initial authenticated ChatGPT live attempt was rejected before outbound prompt verification with `provider_fresh_thread_contaminated`. Sanitized fresh-thread rejection diagnostics have been added to expose only safe route metadata, turn counts and composer state; no prompt/composer contents or credentials are logged. Diagnostic regression tests are committed but await developer-local execution. The first live retest remains pending and T4 live acceptance is still OPEN.
+
+
 ## 2026-12-03 — ADR-080 CU-H acceptance scope registered (H0 BLOCKED)
 
 The final operational acceptance contract is now `docs/computer-use/CU-H_FULL_RUNTIME_ACCEPTANCE.md`. It separates H0 baseline/source readiness, H1 local regression, H2 macOS/Provider runtime readiness, H3 full Task E2E and H4 failure/security/recovery. The document is registered on `main` at scope commit `b388b6741b3eb7d4666b8ccd9e017e8c32aa0ec4`, reviewed against baseline `88f2eb775fbb7de4e90a53a92845469615e00ae9`.

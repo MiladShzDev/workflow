@@ -1,3 +1,8 @@
+## 2026-12-03 — COC-001 T4 sanitized fresh-thread rejection diagnostics
+
+Added privacy-bounded diagnostics for the first live ChatGPT fresh-thread proof rejection. The log reports only sanitized Provider/request identifiers, allow-listed host/path, assistant/user visible-element counts and composer availability/emptiness; it excludes prompt/composer text, response content and credentials. Both contaminated-proof branches now provide consistent composer metadata when available. The caller-visible `provider_fresh_thread_contaminated` reason and fail-closed behavior are unchanged. Diagnostic regression tests were added; local Flutter validation and first live retest remain pending. No PASS is claimed.
+
+
 ## 2026-12-03 — ADR-080 CU-H full runtime acceptance contract
 
 - Added `docs/computer-use/CU-H_FULL_RUNTIME_ACCEPTANCE.md` with the H0–H4 gate order, local Backend/Flutter/XCTest commands, macOS TCC/AX/ScreenCaptureKit and Provider runtime procedures, Full Task E2E, failure/security/recovery matrix, evidence template and PASS criteria.

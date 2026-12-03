@@ -99,6 +99,56 @@ void main() {
     }
   });
 
+  test('fresh-thread rejection diagnostics are sanitized and retain failure reason', () {
+    const prompt = 'PRIVATE-PROMPT-DO-NOT-LOG';
+    const composerText = 'PRIVATE-COMPOSER-DO-NOT-LOG';
+    final diagnostic =
+        ProviderFreshThreadAdapter.freshThreadRejectionDiagnostic(
+      provider: 'chatgpt',
+      requestId: 'request_123',
+      proof: {
+        'status': 'contaminated',
+        'host': 'chatgpt.com',
+        'path': '/',
+        'assistant_count': 2,
+        'user_count': 1,
+        'composer_available': true,
+        'composer_empty': false,
+        'prompt': prompt,
+        'composer_text': composerText,
+      },
+    );
+
+    expect(diagnostic, contains('reason=provider_fresh_thread_contaminated'));
+    expect(diagnostic, contains('assistant_count=2'));
+    expect(diagnostic, contains('user_count=1'));
+    expect(diagnostic, contains('composer_available=true'));
+    expect(diagnostic, contains('composer_empty=false'));
+    expect(diagnostic, isNot(contains(prompt)));
+    expect(diagnostic, isNot(contains(composerText)));
+  });
+
+  test('fresh-thread diagnostics redact unsafe route and unknown proof fields', () {
+    final diagnostic =
+        ProviderFreshThreadAdapter.freshThreadRejectionDiagnostic(
+      provider: 'chatgpt',
+      requestId: 'request-1',
+      proof: {
+        'host': 'chatgpt.com',
+        'path': '/?token=secret#fragment',
+        'assistant_count': null,
+      },
+    );
+
+    expect(diagnostic, contains('path=unknown'));
+    expect(diagnostic, contains('assistant_count=unknown'));
+    expect(diagnostic, contains('user_count=unknown'));
+    expect(diagnostic, contains('composer_available=unknown'));
+    expect(diagnostic, contains('composer_empty=unknown'));
+    expect(diagnostic, isNot(contains('secret')));
+    expect(diagnostic, isNot(contains('fragment')));
+  });
+
   test('outbound proof requires exact request generation and observed POST', () {
     const Map<String, dynamic> valid = {
       'status': 'verified',

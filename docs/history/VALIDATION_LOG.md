@@ -1,3 +1,14 @@
+## 2026-12-03 — T4 sanitized fresh-thread rejection diagnostics (LOCAL RETEST PENDING)
+
+**Trigger:** The first authenticated ChatGPT live acceptance attempt failed closed at the fresh-thread proof gate with `provider_fresh_thread_contaminated`. The available failure result did not identify which proof condition caused rejection.
+
+**Change:** Added a bounded `FRESH_THREAD_REJECT` diagnostic containing only sanitized Provider/request identifiers, allow-listed host/path, assistant/user visible-element counts and composer availability/emptiness. The proof script now emits composer metadata on both populated-turn and non-empty-composer contamination paths. Missing values are represented as `unknown`; unsafe path values (including query/fragment material) are omitted. No prompt, composer text, response content, cookie, token or credential is logged. The caller-visible failure reason and fail-closed behavior are preserved.
+
+**Tests added:** Diagnostic redaction, missing-field handling and fixed failure-reason regression coverage.
+
+**Validation:** Source and test changes were reviewed statically through the repository API. Flutter tests, formatter and analyzer were not run in this environment; developer-local retest is pending. The previous 63-test T4 PASS predates this diagnostic change and is not evidence for this revision. First live ChatGPT retest is pending; no live acceptance PASS is claimed.
+
+
 ## 2026-12-03 — ADR-080 CU-H H0 repository/source inspection (BLOCKED; NOT A VALIDATION PASS)
 
 **Scope:** Read-only H0 review for the CU-H acceptance batch on `main`.
