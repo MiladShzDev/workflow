@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import hashlib
 import re
-from collections.abc import Iterable
 
 from agent.computer_use.session_domain import validate_task_postcondition_manifest
 from agent.core.request_state import RequestStateManager
