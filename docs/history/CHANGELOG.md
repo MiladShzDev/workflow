@@ -1,3 +1,7 @@
+## 2026-12-03 — Correct macOS atomic rename regression expectations
+
+Updated the macOS missing-native-primitive test to expect fail-closed `ENOTSUP` rather than a portable fallback, while asserting source and destination remain unchanged. Consolidated ten reported Ruff SIM117 nested context managers manually. Commits: `032fafb3e138cb16a0c8efe70de026f6abe66ae0`; `0a563f888c691e9a7e766fe1a60af7b895bd5e64`. Local revalidation pending.
+
 ## 2026-12-03 — Diffusers offline XPC transfer cancellation source
 
 Added cancellation propagation to the Backend wheel-transfer adapter. Cancellation is checked during wheel hashing/copying and helper execution; the signed helper runs in a dedicated process group, with SIGTERM/SIGKILL escalation and best-effort remote/local stage cleanup. Added regressions for cancellation during copy and helper execution. Source commits: `fab6124a9f40132147ffb01440e23ff10659a666`, `a21a8fce4dff1bb32911a6105d25c236eff0f0f4`, `df918ef52b96ddd9a14b9b99effe47f91ea93cf7`; regression commits: `a5c9fd9da184dc9a725fa1c9c3552a5bbb07e425`, `a20d7da05f4be4b40c1e868a34b452f72c29b892`, `bb5ce97e4cc0fddb880359fba7ef736593b2133b`, `6699af8716a27842eae0361d38f11b9451a249bf`. Local validation pending; Batch 3 remains PARTIAL/BLOCKED.
