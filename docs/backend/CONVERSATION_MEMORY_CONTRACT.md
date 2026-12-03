@@ -1,3 +1,15 @@
+## COC-001 extension — Provider-side thread isolation (2026-12-03)
+
+This contract remains the canonical Backend definition for ConversationStore and ProjectContext ownership. Its existing rules are extended by ADR-131 and `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md` to cover the third, Ephemeral request scope and remote WebView Provider threads:
+
+- A request with `conversation_id` remains Conversation-owned and MUST NOT read/write ProjectContext.
+- A project-scoped request uses only its explicit Project ID; no default-project fallback is allowed for unscoped Provider-panel requests.
+- A Provider-panel request without either owner ID is Ephemeral and receives no durable Conversation or Project context.
+- Provider identity/session and browser-side remote threads do not own MYAGENT memory. Every independent WebView dispatch must use a fresh isolated remote thread/generation and correlate outbound verification and response capture to the same Request ID; otherwise it fails closed.
+- Provider-service remote history is outside MYAGENT's deletion guarantees.
+
+Implementation tasks and acceptance criteria are maintained in COC-001. This extension does not alter the existing TaskRunner/RequestWorker path or Action execution boundary.
+
 # Conversation Memory Contract
 
 
@@ -69,14 +81,3 @@ The production-wide ContextEventListener subscription was removed because it pre
 **Validation:** Regression source added for cross-project isolation and response-only Chat exclusion. Local Backend tests have NOT been run for this change. Conversation deletion cascade remains bounded to the Conversation transcript store; no Provider-owned memory store is introduced.
 
 
-## COC-001 extension — Provider-side thread isolation (2026-12-03)
-
-This contract remains the canonical Backend definition for ConversationStore and ProjectContext ownership. Its existing rules are extended by ADR-131 and `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md` to cover the third, Ephemeral request scope and remote WebView Provider threads:
-
-- A request with `conversation_id` remains Conversation-owned and MUST NOT read/write ProjectContext.
-- A project-scoped request uses only its explicit Project ID; no default-project fallback is allowed for unscoped Provider-panel requests.
-- A Provider-panel request without either owner ID is Ephemeral and receives no durable Conversation or Project context.
-- Provider identity/session and browser-side remote threads do not own MYAGENT memory. Every independent WebView dispatch must use a fresh isolated remote thread/generation and correlate outbound verification and response capture to the same Request ID; otherwise it fails closed.
-- Provider-service remote history is outside MYAGENT's deletion guarantees.
-
-Implementation tasks and acceptance criteria are maintained in COC-001. This extension does not alter the existing TaskRunner/RequestWorker path or Action execution boundary.
