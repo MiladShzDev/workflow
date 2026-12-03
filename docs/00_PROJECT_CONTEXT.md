@@ -1643,3 +1643,7 @@ The developer reports `flutter test test/workspace_operation_service_test.dart` 
 ## 2026-12-03 — Runner-hosted read-only XPC capability probe (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The direct Terminal invocation of `OfflineRuntimeClient --capabilities` failed at macOS sandbox initialization because the helper requires inherited sandbox context. Runner now accepts the exact opt-in argument `--offline-runtime-capabilities` and calls `getCapabilities()` from the sandboxed app process, returning bounded JSON or a fixed error. Added exact-argument XCTest coverage. This is a source change only; the developer's preceding `TEST SUCCEEDED` predates it. Next local acceptance is one Debug build/test and the Runner-hosted probe. No stage, transfer, package execution or Registry publication is enabled; Batch 3 remains PARTIAL/BLOCKED and `execution_enabled=false`.
+
+## 2026-12-03 — CU-F Workspace Operation recovery formatting evidence
+
+Developer-reported local Ruff formatting completed for `backend/agent/computer_use/workspace_operation_store.py` and `backend/tests/test_computer_use_workspace_operation_store.py`; the follow-up format check reported `2 files already formatted`. This applies only to the developer's local working tree. Formatter-produced source/test contents are not yet synchronized to `main`; post-format behavioral, lint and compile validation remains pending. CU-F remains partial and production mutation/test execution remains disabled.
