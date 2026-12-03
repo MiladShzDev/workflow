@@ -1,3 +1,11 @@
+## 2026-12-03 — CU-F recovery isolation when one candidate cannot be persisted
+
+Recovery MUST isolate ordinary persistence failures to the affected candidate. If fencing an expired `executing` record cannot be persisted, that candidate is not counted as recovered and must not be assigned a known terminal result. The sweep MUST continue to independent records. A later recovery invocation may retry the still-`executing` candidate; it MUST transition to `outcome_unknown` and MUST NOT be dispatched again. If the underlying write reached atomic replacement before a durability error, a later read either observes the already-fenced terminal state or, after crash recovery, fences the remaining `executing` state; neither path authorizes replay. Process-control `BaseException` values continue to propagate.
+
+Regression: `backend/tests/test_computer_use_workspace_operation_store.py::test_recovery_continues_after_one_candidate_persistence_failure` (commit `f855db68197d76bb5589f198b68c5f270055f41c`). Local validation pending. This strengthens recovery resilience only and does not alter production Workspace execution gates.
+
+---
+
 ## 2026-12-03 — CU-F per-record Workspace Operation recovery isolation (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
 Workspace Operation startup recovery now processes persisted records independently. A malformed, unreadable, or unpersistable candidate is left untouched, emits a metadata-only warning containing only a canonical filename Operation ID (when valid) and exception type, and does not prevent independent expired leases from transitioning to `outcome_unknown`. The sweep continues for ordinary per-record exceptions; process-control `BaseException` values still propagate. No malformed record is repaired, replayed, or assigned an inferred terminal outcome.
