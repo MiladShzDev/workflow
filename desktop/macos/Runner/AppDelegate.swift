@@ -4,6 +4,7 @@ import Security
 import ApplicationServices
 import CoreGraphics
 import ScreenCaptureKit
+import Darwin
 
 /// Keeps one native capture reservation per Operation until its Task actually exits.
 /// Cancellation signals the Task but never releases the reservation prematurely.
@@ -42,6 +43,32 @@ final class OperationVisualCaptureTaskRegistry {
 
 @main
 class AppDelegate: FlutterAppDelegate {
+  static func isOfflineRuntimeCapabilitiesDiagnosticInvocation(_ arguments: [String]) -> Bool {
+    arguments.count == 2 && arguments[1] == "--offline-runtime-capabilities"
+  }
+
+  override func applicationDidFinishLaunching(_ notification: Notification) {
+    super.applicationDidFinishLaunching(notification)
+    guard Self.isOfflineRuntimeCapabilitiesDiagnosticInvocation(CommandLine.arguments) else {
+      return
+    }
+
+    // Run from the sandboxed Runner process itself. The separately signed
+    // OfflineRuntimeClient has the inherit entitlement and must not be launched
+    // directly by Terminal as a standalone process.
+    Task { @MainActor in
+      do {
+        let capabilities = try await OfflineRuntimeXPCClient().getCapabilities()
+        let data = try OfflineRuntimeXPCClient.diagnosticJSONData(for: capabilities)
+        FileHandle.standardOutput.write(data)
+        FileHandle.standardOutput.write(Data([0x0a]))
+        Darwin.exit(0)
+      } catch {
+        FileHandle.standardError.write(Data("xpc_capability_probe_failed\\n".utf8))
+        Darwin.exit(68)
+      }
+    }
+  }
   private let backendChannelName = "com.myagent/backend-supervisor"
   private var backendChannel: FlutterMethodChannel?
   private var backendProcess: Process?
