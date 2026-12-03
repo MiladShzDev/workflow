@@ -1,3 +1,10 @@
+## 2026-12-03 — ADR-080 CU-G bound API Vision response streaming
+
+- Replaced fully buffered API Vision response retrieval with bounded streaming; the adapter rejects decoded response bodies above 8 MiB with a typed error.
+- Added a regression test for an oversized Provider response.
+- No Provider allowlist, endpoint trust policy, request wire format, Tool eligibility or execution authority changed.
+- Source and regression committed; local focused tests, Ruff and compileall are pending. No validation PASS is claimed.
+
 ## 2026-12-03 — COC-001 T2 canonical owner-scope admission implemented in source
 
 - Added immutable `MemoryOwnerScope` / `MemoryOwnerKind` with strict Conversation, Project and Ephemeral identity validation.

@@ -162,5 +162,22 @@ class ApiVisionInferenceTests(unittest.IsolatedAsyncioTestCase):
                 )
 
 
+    async def test_oversized_provider_response_is_rejected_while_streaming(self):
+        async def handler(request):
+            return httpx.Response(200, content=b"x" * (8 * 1024 * 1024 + 1))
+
+        service = ApiVisionInferenceService(transport=httpx.MockTransport(handler))
+        with self.assertRaisesRegex(
+            ApiVisionInferenceError, "api_vision_response_too_large"
+        ):
+            await service.generate_text(
+                protocol="openai_chat_completions",
+                model_id="gpt-4o-mini",
+                endpoint="https://api.example.test/v1/chat/completions",
+                credentials={"Authorization": "Bearer test"},
+                prompt="Return a short response.",
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

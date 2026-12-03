@@ -1,3 +1,11 @@
+## 2026-12-03 — ADR-080 CU-G API Vision bounded response streaming (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+**Change:** `ApiVisionInferenceService` now consumes Provider responses through HTTP streaming and stops reading as soon as the decoded response body would exceed 8 MiB. Oversized responses fail with `api_vision_response_too_large`. This closes the unbounded buffered-response path without changing Provider/model allowlists, request payload formats, credentials policy, or execution authority.
+
+**Regression:** `test_oversized_provider_response_is_rejected_while_streaming` exercises the over-limit response through the configured MockTransport.
+
+**Validation:** Not run in this environment. No PASS is claimed. Developer-local focused API Vision tests, the four-module CU-G regression selection, targeted Ruff and compileall remain required. Formatting remains waived per developer instruction. Existing CU-G live API/Ollama/WebView runtime evidence remains open.
+
 ## 2026-12-03 — COC-001 T2 source implementation (LOCAL VALIDATION PENDING)
 
 **Scope:** Canonical owner-scope admission across RequestStateManager, TaskRunner, Task API, Provider Panel direct-send, RequestWorker and ExecutionEngine handoff.

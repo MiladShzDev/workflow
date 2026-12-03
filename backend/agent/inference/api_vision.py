@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+import json
 from collections.abc import Mapping
 from typing import Any
 from urllib.parse import urlsplit
@@ -11,6 +12,8 @@ import httpx
 from agent.provider_capability_matrix import supports_api_vision
 
 __all__ = ["ApiVisionInferenceError", "ApiVisionInferenceService", "supports_api_vision"]
+
+_MAX_RESPONSE_BYTES = 8 * 1024 * 1024
 
 
 class ApiVisionInferenceError(RuntimeError):
@@ -148,9 +151,18 @@ class ApiVisionInferenceService:
                 follow_redirects=False,
                 transport=self._transport,
             ) as client:
-                response = await client.post(endpoint, headers=headers, json=payload)
-                response.raise_for_status()
-                result = response.json()
+                async with client.stream(
+                    "POST", endpoint, headers=headers, json=payload
+                ) as response:
+                    response.raise_for_status()
+                    response_body = bytearray()
+                    async for chunk in response.aiter_bytes():
+                        if len(response_body) + len(chunk) > _MAX_RESPONSE_BYTES:
+                            raise ApiVisionInferenceError(
+                                "api_vision_response_too_large"
+                            )
+                        response_body.extend(chunk)
+                    result = json.loads(response_body)
         except (httpx.HTTPError, ValueError):
             raise ApiVisionInferenceError("api_vision_request_failed") from None
         text = _response_text(protocol, result)

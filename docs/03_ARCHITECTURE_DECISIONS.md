@@ -1,3 +1,19 @@
+## ADR-080 amendment — bounded API Vision response bodies (2026-12-03)
+
+### Decision
+
+The API Vision adapter MUST consume Provider response bodies incrementally and MUST stop reading once the decoded response body would exceed 8 MiB. An oversized response MUST fail with the typed error `api_vision_response_too_large`; it MUST NOT be parsed or returned as a successful inference result.
+
+### Rationale and consequences
+
+The prior adapter used a buffered POST response and had no response-size ceiling. A configured but faulty or hostile endpoint could therefore cause unbounded response-body allocation in the Computer Use Vision path. Streaming with an explicit decoded-byte ceiling bounds application-level response accumulation while preserving the existing HTTPS-only destination, exact protocol/model allowlist, credential shape, request payloads and no-redirect behavior. This is a response-memory bound; it does not claim a hard bound on transport-library/kernel buffering outside the adapter's accumulated body.
+
+### Status
+
+Source: `backend/agent/inference/api_vision.py`. Regression: `backend/tests/test_api_vision_inference.py::test_oversized_provider_response_is_rejected_while_streaming`. Local validation is pending; no PASS is claimed.
+
+---
+
 ## ADR-131 — Explicit Context Ownership and WebView Provider Isolation (2026-12-03)
 
 ### Decision

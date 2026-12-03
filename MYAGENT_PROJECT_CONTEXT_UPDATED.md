@@ -1,3 +1,7 @@
+## 2026-12-03 — ADR-080 CU-G API Vision response bound (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+Hardened `backend/agent/inference/api_vision.py` to stream Provider responses and reject decoded bodies above 8 MiB. Added an oversized-response regression. Provider/model allowlists, endpoint policy and execution authority are unchanged. Local validation is pending; no PASS is claimed. CU-G live API/Ollama/WebView evidence remains open.
+
 ## 2026-12-03 — COC-001 T2 Owner Scope Admission implemented in source (LOCAL VALIDATION PENDING)
 
 Canonical `MemoryOwnerScope` now models Conversation, Project and Ephemeral as mutually exclusive Request owners and is persisted in Request state. Task API validates Conversation/Project identity and resolves unscoped Tasks to Ephemeral; Provider Panel cloud sends are explicitly Ephemeral and no longer use the default Project ID. TaskRunner carries the exact owner through deferred execution and Project Resume Build; RequestWorker uses durable ProjectContext only for the exact Project owner and otherwise passes no Project ID with persistence disabled. Focused regression source was added/updated.
