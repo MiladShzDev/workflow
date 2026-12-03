@@ -1,3 +1,11 @@
+## 2026-12-03 — Apply XPC peer signing policy per accepted connection (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The macOS crash report identified the service's faulting frame as `-[NSXPCListener setConnectionCodeSigningRequirement:]` at `OfflineRuntimeService.swift`. The process faulted inside `xpc_connection_set_peer_code_signing_requirement` before accepting a request. Runner, Service and Worker signatures and expected Team IDs were all confirmed equal to `J2NACNR7GZ`.
+
+The service now builds the same closed peer requirement for exactly the Runner and OfflineRuntimeClient bundle identifiers and the validated ten-character Team ID. It parses that requirement with Security.framework before listener startup, then applies it to each incoming `NSXPCConnection` in `shouldAcceptNewConnection`, before `resume()`. The crashing listener-wide setter is no longer called. This preserves reciprocal Team-bound peer authentication; it does not relax signing checks, App Sandbox, App Group, Worker entitlements or the invariant `execution_enabled=false`.
+
+Added XCTest coverage for the exact two-client requirement, Security.framework parsing and invalid Team ID rejection. Local macOS build, XCTest and live XPC handshake are pending; no successful handshake is claimed.
+
 ## Safe capability diagnostic failure categories
 
 The Runner-hosted `--offline-runtime-capabilities` diagnostic emits `xpc_capability_probe_failed:<code>` with a fixed allowlisted code when the read-only capability request fails. Categories include connection interruption/invalidation/timeout, invalid response, unsupported schema, unavailable signing identity, remote-object failure and unexpected local errors. Raw NSError descriptions, paths and arbitrary server-provided strings are never printed. This preserves actionable failure classification without leaking potentially sensitive process or filesystem details.
