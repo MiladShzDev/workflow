@@ -16,10 +16,9 @@ Tracking: COC-001 / T1–T7
 
 **Current gate:** contract documentation only. No implementation or validation PASS is claimed. Existing Conversation/Project data must be preserved; no cleanup/migration is authorized by this batch.
 
-## 2026-12-03 — ADR-080 CU-G Provider Capability Matrix (SOURCE + REGRESSION COMMITTED; POST-FIX LOCAL VALIDATION PENDING)
+## 2026-12-03 — ADR-080 CU-G Provider Capability Matrix (FOCUSED UNITTEST PASS; RUFF/COMPILEALL PENDING)
 
-CU-G canonical matrix source is implemented on `main`: API exact-model Vision allowlist, Local Ollama live-probe Vision mode, Local GGUF/WebView text-only boundary, and Provider-type-specific closed Tool adapter eligibility. The trusted Tool profile resolver and API Vision eligibility now consume the matrix. Regression tests are committed. **Local validation has not been run** (pytest/unittest, Ruff and compileall pending); do not mark CU-G validated or CU-H accepted. No automatic fallback or new execution authority is enabled.
-
+CU-G canonical matrix source is implemented on `main`: API exact-model Vision allowlist, Local Ollama live-probe Vision mode, Local GGUF/WebView text-only boundary, and Provider-type-specific closed Tool adapter eligibility. The trusted Tool profile resolver and API Vision eligibility consume the matrix. Developer-reported local macOS validation passed the four focused unittest modules (**29/29**, 0 failures/errors). Targeted Ruff and compileall remain pending. Live API/Ollama/WebView runtime acceptance and CU-H/E2E acceptance are not implied. No automatic fallback or new execution authority is enabled.
 ## 2026-12-03 — CU-F per-syscall mutation guard correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Fixed the missing ProcessManager argument in the Request mutation admission check, which had prevented the callback from being entered. Bound loop-local values in the directory-chain mkdir and chunked-write callbacks and narrowed the related exception types. This is a correctness/lint repair of the existing per-syscall fence, not a change to the ADR-080 execution model. Source/test commits are recorded in the root project context and Validation Log.
