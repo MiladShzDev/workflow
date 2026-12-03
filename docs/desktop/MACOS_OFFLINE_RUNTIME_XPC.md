@@ -1,3 +1,11 @@
+## 2026-12-03 — Require the pinned managed CPython bundle for Worker readiness (SOURCE + REGRESSION COMMITTED; MACOS VALIDATION PENDING)
+
+The Worker entitlement probe now also validates the packaged CPython runtime at the fixed app-relative path `Contents/Resources/managed-cpython`. It checks the fixed XPC/Runner bundle ancestry, rejects symlinked or non-directory path components, requires a regular executable `python/bin/python3.14`, regular `libpython3.14.dylib` and CPython license notice, and reads `PROVENANCE.json` with `O_NOFOLLOW`, a regular-file check and a 4 KiB bound. The JSON must have exactly the pinned 20261124 release/asset fields, including asset ID `788331023`, size `27090882`, SHA-256 `4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420`, CPython `3.14.10`, and `macos-arm64` target. A missing, drifted, symlinked or malformed runtime makes the probe report `worker_ready=false`.
+
+This is a fixed-runtime presence/provenance preflight, not a Mach-O execution/import test and not an execution capability. Worker invocation remains probe-only; no CPython or pip process is launched and `execution_enabled=false` remains invariant. Source commits: `0eb47585511d12ae369bca809700f49bba19133d`, `edbb010ed84e077388a1d18137fde2fc5ee57475`, `516c7f63859ac473c2ad844111527d5241f21249`, `c7d0539d6f12718e6c3a94407276247a80d07bb9`; regression commits: `a920ca4fb9645804b169a277de620a6f2740daf4`, `0753b13c5882fd34e24d887394bd07a26daff8b2`. A standalone Swift 6.2.1 Linux harness passed valid metadata, provenance digest drift and interpreter symlink rejection. Full XCTest and target-host macOS validation remain pending.
+
+---
+
 ## 2026-12-03 — Strict nested Worker wheel descriptor schema (SOURCE + REGRESSION COMMITTED; MACOS VALIDATION PENDING)
 
 The shared v1 Worker request decoder now checks each wheel object has exactly the three contract fields: `filename`, `size_bytes`, and `sha256`. This closes a Codable behavior gap where unknown nested keys could be silently ignored despite exact top-level key validation. Added Runner XCTest cases rejecting an unexpected nested key, a missing required key, and a non-object wheel entry.
