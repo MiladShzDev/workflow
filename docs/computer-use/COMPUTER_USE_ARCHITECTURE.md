@@ -710,3 +710,8 @@ Desktop still uses the existing digest-bound Operation approval and Action execu
 The production `AgentContainer` now builds its canonical Computer Use Task Registry with `include_workspace_tools=False` and `include_workspace_tests=False`. The Task consumer composes only the read-only `observe_application` handler; `propose_operation` remains the reserved OperationCoordinator path. Workspace inspection, file reads, Workspace change proposals, Workspace Action execution and Workspace test execution are not advertised or dispatched by this Computer Use Task runtime. The existing CU-F Workspace classes and schemas remain available only to separate explicit compositions; this change does not enable them. The optional Workspace store argument is retained only for API composition compatibility and is not injected into the Task consumer.
 
 Focused schema regression: `test_application_task_registry_excludes_all_workspace_tools`. Validation NOT RUN; CU-F remains closed.
+
+
+## 2026-12-03 — Desktop Provider eligibility is declaration-bound (VALIDATION NOT RUN)
+
+Desktop Computer Use provider selection now requires the exact reviewed adapter identifier (`openai_chat_completions_v1` for API or `ollama_chat_v1` for Local) and an exact-model `computer_use_tool_capabilities` declaration containing both `observe_application` and `propose_operation` at schema version `1.0`. Generic Vision support, model-name allowlists, Local GGUF, and an untrusted model claim alone do not establish Tool Calling eligibility. Backend capability negotiation remains authoritative and independently validates the declaration against the adapter and application-only Registry.
