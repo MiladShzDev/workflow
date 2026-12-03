@@ -1,3 +1,20 @@
+## 2026-12-03 — Embedded Worker verification and Runner-hosted XPC capability probe PASS
+
+Developer-local evidence on the clean Debug app built from the committed project settings:
+
+- Embedded Worker path: `Contents/XPCServices/OfflineRuntimeService.xpc/Contents/MacOS/OfflineRuntimeWorker`.
+- Worker CodeDirectory Identifier: `dev.miladshz.myagent.OfflineRuntimeWorker`.
+- Worker Team ID: `J2NACNR7GZ`.
+- Worker `codesign --verify --strict --verbose=4`: PASS; `valid on disk` and `satisfies its Designated Requirement`.
+- XPC Service Identifier: `dev.miladshz.myagent.OfflineRuntimeService`.
+- XPC Service Team ID: `J2NACNR7GZ`.
+- XPC Service strict signature verification: PASS.
+- Runner-hosted `--offline-runtime-capabilities`: exit 0; returned `worker_ready=true`, `status=worker_verified_execution_disabled`, `staging_available=true`, `execution_enabled=false`.
+
+This confirms the Runner can obtain the Service capability response and the Service accepts the embedded Worker under the existing exact signing identity checks. The probe is read-only. The `staging_available` field does not prove a stage transaction or data transfer. Do not enable execution based on this result. The Worker remains non-executing; App Sandbox, inherited sandbox, Team-bound signing and peer checks remain intact.
+
+Still required: relevant macOS XCTest execution; end-to-end prepareStage/writeWheelChunk/verifyStage/discardStage validation; bounded output transfer; confinement and negative-path tests; cancellation/timeout validation. Batch 3 remains PARTIAL/BLOCKED and Registry/package execution gates remain closed.
+
 ## 2026-12-03 — Pass the exact Worker identifier to codesign (TARGET VALIDATED; EMBEDDED VALIDATION PENDING)
 
 The Worker target is a Mach-O tool, and its `CODE_SIGNING_IDENTIFIER` build setting was present in effective build settings but did not appear in Xcode's actual `codesign` invocation. Consequently, the CodeDirectory identifier defaulted to the executable name `OfflineRuntimeWorker`, which correctly failed the Service's exact signing-identifier check.
