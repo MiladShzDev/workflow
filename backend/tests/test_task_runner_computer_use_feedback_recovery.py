@@ -1274,7 +1274,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("wait for its separate explicit user approval", continuation_prompt)
         self.request_worker.submit.assert_awaited_once_with(
             request_id=self.request_id,
-            project_id="default",
+            project_id=None,
             capability="text-generation",
             task=unittest.mock.ANY,
             request_manager=self.request_manager,
