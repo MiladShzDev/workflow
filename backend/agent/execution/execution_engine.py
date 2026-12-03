@@ -153,6 +153,32 @@ class ExecutionEngine:
         provider_cancelled = await self.bridge.cancel(request_id)
         return process_cancelled or provider_cancelled
 
+    async def continue_computer_use_provider_turn(
+        self,
+        provider_name: str,
+        prompt: str,
+        request_id: str,
+        computer_use_tool_turn,
+    ) -> dict:
+        """Dispatch one bounded continuation turn without re-running Task intake.
+
+        The RequestWorker owns Session iteration/interaction admission and may
+        call this only after a trusted, read-only Tool Result has been produced.
+        """
+        if not isinstance(provider_name, str) or not provider_name.strip():
+            raise ValueError("Computer Use continuation Provider identity is invalid")
+        if not isinstance(prompt, str) or not prompt.strip():
+            raise ValueError("Computer Use continuation prompt is invalid")
+        if not isinstance(request_id, str) or not request_id.strip():
+            raise ValueError("Computer Use continuation Request identity is invalid")
+        return await self.bridge.execute(
+            provider_name,
+            prompt,
+            request_id,
+            interaction_kind="execution",
+            computer_use_tool_turn=computer_use_tool_turn,
+        )
+
     async def execute(
         self,
         project_id: str | None,
