@@ -181,6 +181,70 @@ enum OfflineRuntimeWorkerProtocol {
     return data
   }
 
+  static func managedPythonRuntimeLaunches(workerExecutableURL: URL) -> Bool {
+    guard managedPythonRuntimeIsValid(workerExecutableURL: workerExecutableURL) else {
+      return false
+    }
+
+    let interpreter = workerExecutableURL
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+      .appendingPathComponent("Resources", isDirectory: true)
+      .appendingPathComponent("managed-cpython", isDirectory: true)
+      .appendingPathComponent("python", isDirectory: true)
+      .appendingPathComponent("bin", isDirectory: true)
+      .appendingPathComponent("python3.14")
+
+    let process = Process()
+    process.executableURL = interpreter
+    process.arguments = ["--version"]
+    process.environment = [
+      "PATH": "/usr/bin:/bin",
+      "LANG": "C",
+      "LC_ALL": "C",
+      "PYTHONNOUSERSITE": "1",
+      "PYTHONDONTWRITEBYTECODE": "1",
+    ]
+    process.currentDirectoryURL = workerExecutableURL.deletingLastPathComponent()
+
+    let output = Pipe()
+    process.standardOutput = output
+    process.standardError = output
+    process.standardInput = FileHandle.nullDevice
+
+    let terminated = DispatchSemaphore(value: 0)
+    process.terminationHandler = { _ in terminated.signal() }
+    do {
+      try process.run()
+    } catch {
+      return false
+    }
+
+    guard terminated.wait(timeout: .now() + 1) == .success else {
+      process.terminate()
+      if terminated.wait(timeout: .now() + 0.25) == .timedOut {
+        _ = kill(process.processIdentifier, SIGKILL)
+        _ = terminated.wait(timeout: .now() + 0.25)
+      }
+      return false
+    }
+    guard process.terminationReason == .exit, process.terminationStatus == 0,
+          let response = try? output.fileHandleForReading.read(upToCount: 65),
+          let response,
+          isExpectedManagedPythonVersionOutput(response) else {
+      return false
+    }
+    return true
+  }
+
+  static func isExpectedManagedPythonVersionOutput(_ data: Data) -> Bool {
+    data.count <= 64 && data == Data("Python \\(managedPythonVersion)\\n".utf8)
+  }
+
   static func managedPythonRuntimeIsValid(workerExecutableURL: URL) -> Bool {
     let workerURL = workerExecutableURL.standardizedFileURL
     let macOSDirectory = workerURL.deletingLastPathComponent()
