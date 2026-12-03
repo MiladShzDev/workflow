@@ -206,7 +206,7 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
             "verifier_id": "macos.operation_state.v1",
             "evidence_ref": "3" * 32,
             "verified_success_conditions": ["application_running"],
-            "verified_at": utc_now(),
+            "verified_at": utc_now().isoformat(),
         }
         verification["verification_digest"] = _verification_digest(
             operation_id=operation_id,
@@ -271,12 +271,11 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
             self.store,
             "find_by_request",
             return_value=UntrustedDict(self.session),
-        ):
-            with self.assertRaises(ValueError):
-                reconcile_terminal_request_session(
-                    self.store,
-                    self._request_state("failed"),
-                )
+        ), self.assertRaises(ValueError):
+            reconcile_terminal_request_session(
+                self.store,
+                self._request_state("failed"),
+            )
 
     def test_operation_reconciliation_rejects_custom_request_and_operation_snapshots(self):
         class UntrustedDict(dict):
@@ -327,9 +326,11 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
             [object()],
         )
         for ledger in malformed_ledgers:
-            with self.subTest(ledger_type=type(ledger).__name__):
-                with self.assertRaises(SessionConflict):
-                    _has_durable_terminal_operation_event(ledger, "2" * 32, "succeeded")
+            with (
+                self.subTest(ledger_type=type(ledger).__name__),
+                self.assertRaises(SessionConflict),
+            ):
+                _has_durable_terminal_operation_event(ledger, "2" * 32, "succeeded")
 
     def test_terminal_operation_reconciliation_rejects_mismatched_durable_outcome(self):
         operation_id = "2" * 32
@@ -428,8 +429,8 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
         )
 
     def test_deadline_expiry_keeps_executing_operation_in_reconciliation(self):
-        from unittest.mock import patch
         from datetime import datetime
+        from unittest.mock import patch
 
         self._make_executing()
         future = datetime.fromisoformat(self.session["deadline_at"]) + timedelta(seconds=1)
