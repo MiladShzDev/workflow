@@ -10,6 +10,15 @@ from agent.inference.ollama_inference import (
 )
 
 
+
+def _stream_manager(response=None, *, error=None):
+    manager = AsyncMock()
+    manager.__aenter__.return_value = response
+    manager.__aenter__.side_effect = error
+    manager.__aexit__.return_value = False
+    return manager
+
+
 class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
     async def test_generates_prompt_with_installed_model(self):
         request = httpx.Request("POST", "http://127.0.0.1:11434/api/generate")
@@ -17,7 +26,7 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
             200, json={"response": "hello", "done": True, "total_duration": 12}, request=request
         )
         client = AsyncMock()
-        client.post.return_value = response
+        client.stream = Mock(return_value=_stream_manager(response))
         manager = AsyncMock()
         manager.__aenter__.return_value = client
         manager.__aexit__.return_value = False
@@ -25,7 +34,8 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
             result = await OllamaInferenceService().generate(model="llama3.2:latest", prompt="say hello")
         self.assertEqual(result["response"], "hello")
         self.assertTrue(result["generation_enabled"])
-        client.post.assert_awaited_once_with(
+        client.stream.assert_called_once_with(
+            "POST",
             "http://127.0.0.1:11434/api/generate",
             json={"model": "llama3.2:latest", "prompt": "say hello", "stream": False},
         )
@@ -40,7 +50,7 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
         request = httpx.Request("POST", "http://127.0.0.1:11434/api/generate")
         response = httpx.Response(200, json={"response": "ok"}, request=request)
         client = AsyncMock()
-        client.post.return_value = response
+        client.stream = Mock(return_value=_stream_manager(response))
         manager = AsyncMock()
         manager.__aenter__.return_value = client
         manager.__aexit__.return_value = False
@@ -51,7 +61,7 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
                 options={"num_predict": 64, "num_ctx": 2048},
             )
         self.assertEqual(
-            client.post.await_args.kwargs["json"]["options"],
+            client.stream.call_args.kwargs["json"]["options"],
             {"num_predict": 64, "num_ctx": 2048},
         )
 
@@ -82,7 +92,7 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
             request=request,
         )
         client = AsyncMock()
-        client.post.return_value = response
+        client.stream = Mock(return_value=_stream_manager(response))
         manager = AsyncMock()
         manager.__aenter__.return_value = client
         manager.__aexit__.return_value = False
@@ -97,7 +107,7 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_timeout_is_reported(self):
         client = AsyncMock()
-        client.post.side_effect = httpx.ReadTimeout("timed out")
+        client.stream = Mock(return_value=_stream_manager(error=httpx.ReadTimeout("timed out")))
         manager = AsyncMock()
         manager.__aenter__.return_value = client
         manager.__aexit__.return_value = False
@@ -112,10 +122,10 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
         capability_request = httpx.Request("POST", "http://127.0.0.1:11434/api/show")
         generation_request = httpx.Request("POST", "http://127.0.0.1:11434/api/generate")
         client = AsyncMock()
-        client.post.side_effect = [
-            httpx.Response(200, json={"capabilities": ["completion", "vision"]}, request=capability_request),
-            httpx.Response(200, json={"response": "button"}, request=generation_request),
-        ]
+        client.stream = Mock(side_effect=[
+            _stream_manager(httpx.Response(200, json={"capabilities": ["completion", "vision"]}, request=capability_request)),
+            _stream_manager(httpx.Response(200, json={"response": "button"}, request=generation_request)),
+        ])
         manager = AsyncMock()
         manager.__aenter__.return_value = client
         manager.__aexit__.return_value = False
@@ -127,15 +137,18 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(result["response"], "button")
-        self.assertEqual(client.post.await_count, 2)
+        self.assertEqual(client.stream.call_count, 2)
         self.assertEqual(
-            client.post.await_args_list[1].kwargs["json"]["images"],
+            client.stream.call_args_list[1].kwargs["json"]["images"],
             [base64.b64encode(image).decode("ascii")],
         )
 
 
     async def test_image_requires_a_pre_dispatch_authorization_callback(self):
         client = AsyncMock()
+        client.stream = Mock(return_value=_stream_manager(
+            httpx.Response(200, json={"capabilities": ["completion", "vision"]}, request=capability_request)
+        ))
         manager = AsyncMock()
         manager.__aenter__.return_value = client
         manager.__aexit__.return_value = False
@@ -148,7 +161,7 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
             await OllamaInferenceService().generate(
                 model="llava:latest", prompt="Describe the screen", image=b"image"
             )
-        client.post.assert_not_awaited()
+        client.stream.assert_called_once()
 
     async def test_failed_pre_dispatch_revalidation_prevents_image_post(self):
         image = b"bounded png bytes"
@@ -174,16 +187,16 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
                 model="llava:latest", prompt="Describe the screen", image=image,
                 before_image_send=reject_dispatch,
             )
-        client.post.assert_awaited_once_with(
-            "http://127.0.0.1:11434/api/show", json={"model": "llava:latest"}
+        client.stream.assert_called_once_with(
+            "POST", "http://127.0.0.1:11434/api/show", json={"model": "llava:latest"}
         )
 
     async def test_does_not_send_image_to_a_non_vision_model(self):
         capability_request = httpx.Request("POST", "http://127.0.0.1:11434/api/show")
         client = AsyncMock()
-        client.post.return_value = httpx.Response(
+        client.stream = Mock(return_value=_stream_manager(httpx.Response(
             200, json={"capabilities": ["completion"]}, request=capability_request
-        )
+        )))
         manager = AsyncMock()
         manager.__aenter__.return_value = client
         manager.__aexit__.return_value = False
@@ -196,7 +209,7 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
                 model="llama3.2", prompt="Describe the screen", image=b"image",
                 before_image_send=Mock(),
             )
-        client.post.assert_awaited_once()
+        client.stream.assert_called_once()
 
 
 if __name__ == "__main__":
