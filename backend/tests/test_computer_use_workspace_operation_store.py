@@ -487,9 +487,26 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
     def test_recovery_continues_after_one_candidate_persistence_failure(self):
         operation_ids = []
         for index in range(2):
+            envelope, digest = WorkspaceOperationStore.build_envelope(
+                proposal={
+                    "intent": "Create a source file",
+                    "deadline_seconds": 60,
+                    "actions": [{
+                        "name": "create_file",
+                        "parameters": {"path": "src/new.py", "content": "print('ok')"},
+                    }],
+                },
+                request_id="request-1",
+                session_id="b" * 32,
+                conversation_id="c" * 32,
+                provider_id="provider",
+                model_id="model",
+                workspace_id="d" * 32,
+                policy_fingerprint="a" * 64,
+            )
             record = self.store.create(
-                envelope=self.envelope,
-                digest=self.digest,
+                envelope=envelope,
+                digest=digest,
                 idempotency_key=f"tool-recovery-write-failure-{index}",
             )
             self.store.decide(
