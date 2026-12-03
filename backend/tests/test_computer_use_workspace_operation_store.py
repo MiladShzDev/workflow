@@ -57,6 +57,45 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
         self.assertEqual(record["status"], "awaiting_user_approval")
         self.assertTrue(WorkspaceOperationStore.verify_digest(record["envelope"], self.digest))
 
+    def test_digest_verification_rejects_non_object_envelopes(self):
+        self.assertFalse(WorkspaceOperationStore.verify_digest([], "a" * 64))
+
+    def test_persisted_record_rejects_boolean_outer_schema_version(self):
+        record = self.store.create(
+            envelope=self.envelope, digest=self.digest, idempotency_key="tool-bool-schema",
+        )
+        path = Path(self.temp.name) / f"{record['operation_id']}.json"
+        persisted = json.loads(path.read_text(encoding="utf-8"))
+        persisted["schema_version"] = True
+        path.write_text(json.dumps(persisted), encoding="utf-8")
+        with self.assertRaises(WorkspaceOperationError):
+            self.store.get(record["operation_id"])
+
+    def test_persisted_record_rejects_boolean_envelope_schema_version(self):
+        record = self.store.create(
+            envelope=self.envelope, digest=self.digest, idempotency_key="tool-bool-envelope-schema",
+        )
+        path = Path(self.temp.name) / f"{record['operation_id']}.json"
+        persisted = json.loads(path.read_text(encoding="utf-8"))
+        persisted["envelope"]["schema_version"] = True
+        persisted["operation_digest"] = WorkspaceOperationStore._digest(
+            persisted["envelope"],
+        )
+        path.write_text(json.dumps(persisted), encoding="utf-8")
+        with self.assertRaises(WorkspaceOperationError):
+            self.store.get(record["operation_id"])
+
+    def test_persisted_record_rejects_non_object_envelope(self):
+        record = self.store.create(
+            envelope=self.envelope, digest=self.digest, idempotency_key="tool-invalid-envelope",
+        )
+        path = Path(self.temp.name) / f"{record['operation_id']}.json"
+        persisted = json.loads(path.read_text(encoding="utf-8"))
+        persisted["envelope"] = []
+        path.write_text(json.dumps(persisted), encoding="utf-8")
+        with self.assertRaises(WorkspaceOperationError):
+            self.store.get(record["operation_id"])
+
     def test_each_workspace_action_accepts_only_its_canonical_parameters(self):
         actions = (
             ("create_file", {"path": "new.py", "content": "print('ok')"}),
