@@ -1,3 +1,12 @@
+## 2026-12-02 — Read-only XPC capability diagnostic source (LOCAL VALIDATION PENDING)
+- Added fixed signed-helper command `--capabilities`, which calls only the bounded existing XPC `getCapabilities()` API and emits exact bounded JSON fields. It performs no stage or wheel operation and no package/Registry mutation.
+- Added XCTest for the output field set, 4 KiB ceiling and `execution_enabled=false` diagnostic invariant.
+- Source commits: `894fc2586143124cc8816408863d7d580f93e4f5`, `fcc06209ebbbd13dbab5af41db2881f79082b3af`, `7e0d034a1046107afa11eada472d97713323135c`.
+- **Not run:** macOS Debug build, Runner XCTest and live XPC handshake for this source increment. No PASS is claimed.
+- Next local validation: build/test once, then run `$APP/Contents/MacOS/OfflineRuntimeClient --capabilities` on the signed bundle. Capture JSON or fixed error code. Do not invoke transfer/discard or package execution as part of this handshake check.
+
+---
+
 ## 2026-12-02 — Worker signing injection correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 - **Developer evidence:** App, XPC service and Worker passed `codesign --verify` and strict nested verification. The Worker effective entitlements included `app-sandbox=true`, `inherit=true`, and `get-task-allow=true`.
 - **Source diagnosis:** `OfflineRuntimeWorker.entitlements` contains only App Sandbox and inheritance. `xcodebuild -showBuildSettings` reported `CODE_SIGN_INJECT_BASE_ENTITLEMENTS=YES` for Worker Debug. The existing `validatesSigningMetadata` policy permits `get-task-allow` only when absent or false, so the signed Worker metadata is rejected.
