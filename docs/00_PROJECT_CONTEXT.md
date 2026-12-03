@@ -1,3 +1,9 @@
+## 2026-12-03 — Batch 3 focused Python validation refreshed
+
+Developer-reported local macOS evidence: focused offline-installer/sandbox/XPC-stage unittest selection **36/36 PASS**; targeted compileall **PASS**; targeted Ruff **PASS** after the two subsequent import-only commits. The unittest and compileall runs predate only those formatting/import-order changes. This closes focused Python validation for the affected files, not platform isolation or real-install acceptance. Batch 3 remains PARTIAL/BLOCKED; Worker package execution and Registry publication remain disabled. Details: `docs/history/VALIDATION_LOG.md` and `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
+
+---
+
 ## 2026-12-03 — COC-001 T3 Context Projection source implementation
 
 Implemented the Backend context projection boundary on main. MemoryContextProjection now selects context by persisted MemoryOwnerScope: only response-only CHAT/QUESTION turns in Conversation scope receive the bounded transcript from the exact ConversationStore ID; TASK/PROJECT intents do not inherit Chat history; Project scope resolves only the exact ProjectContext; Conversation/Ephemeral execution metadata is transient. RequestWorker forwards the persisted typed owner to ExecutionEngine, which rejects owner/project/persistence mismatches. The projected provider prompt remains transient and separate from the original Request prompt, routing/capability selection, event metadata and response envelope. Response-only single/multi-Provider paths share the same owner scope; Project telemetry cannot fall back to a global default Project.
