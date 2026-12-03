@@ -1615,6 +1615,198 @@ class RunnerTests: XCTestCase {
     ))
   }
 
+
+  func testOfflineRuntimeStageStoreEnforcesDurableWorkerCommandSequence() throws {
+    let container = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: container) }
+    let temporaryDirectory = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: temporaryDirectory) }
+    let ownerRequestData = try makeOfflineRuntimeWheelTransferRequest()
+    let ownerRequest = try XCTUnwrap(
+      OfflineRuntimeWorkerProtocol.decodeRequest(ownerRequestData)
+    )
+    let store = OfflineRuntimeStageStore(containerURL: container)
+    _ = try store.prepare(requestData: ownerRequestData)
+    let filename = ownerRequest.wheels[0].filename
+    _ = try store.writeWheelChunk(
+      requestData: ownerRequestData,
+      filename: filename,
+      offset: 0,
+      chunk: Data("abc".utf8),
+      isFinalChunk: true
+    )
+    _ = try store.prepareWorkerWorkspace(
+      requestData: ownerRequestData,
+      temporaryDirectory: temporaryDirectory
+    )
+
+    func commandRequest(_ command: String) throws -> Data {
+      let payload: [String: Any] = [
+        "schema_version": ownerRequest.schemaVersion,
+        "request_id": ownerRequest.requestID,
+        "command": command,
+        "stage_id": ownerRequest.stageID,
+        "bundle_fingerprint": ownerRequest.bundleFingerprint,
+        "timeout_seconds": ownerRequest.timeoutSeconds,
+        "wheels": command == "install_wheels"
+          ? ownerRequest.wheels.map { [
+            "filename": $0.filename,
+            "size_bytes": $0.sizeBytes,
+            "sha256": $0.sha256,
+          ] }
+          : [],
+      ]
+      return try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+    }
+
+    let createRequest = try commandRequest("create_environment")
+    let installRequest = ownerRequestData
+    let validateRequest = try commandRequest("validate_environment")
+
+    XCTAssertThrowsError(try store.beginWorkerCommand(
+      requestData: installRequest,
+      temporaryDirectory: temporaryDirectory
+    ))
+    _ = try store.beginWorkerCommand(
+      requestData: createRequest,
+      temporaryDirectory: temporaryDirectory
+    )
+    XCTAssertThrowsError(try store.beginWorkerCommand(
+      requestData: createRequest,
+      temporaryDirectory: temporaryDirectory
+    ))
+    try store.finishWorkerCommand(
+      requestData: createRequest,
+      succeeded: true,
+      temporaryDirectory: temporaryDirectory
+    )
+
+    _ = try store.beginWorkerCommand(
+      requestData: installRequest,
+      temporaryDirectory: temporaryDirectory
+    )
+    try store.finishWorkerCommand(
+      requestData: installRequest,
+      succeeded: true,
+      temporaryDirectory: temporaryDirectory
+    )
+
+    _ = try store.beginWorkerCommand(
+      requestData: validateRequest,
+      temporaryDirectory: temporaryDirectory
+    )
+    try store.finishWorkerCommand(
+      requestData: validateRequest,
+      succeeded: true,
+      temporaryDirectory: temporaryDirectory
+    )
+    XCTAssertThrowsError(try store.beginWorkerCommand(
+      requestData: validateRequest,
+      temporaryDirectory: temporaryDirectory
+    ))
+
+    let stateURL = try XCTUnwrap(
+      OfflineRuntimeWorkerProtocol.workerWorkspaceURL(
+        stageID: ownerRequest.stageID,
+        temporaryDirectory: temporaryDirectory
+      )
+    ).appendingPathComponent(OfflineRuntimeStageStore.workerExecutionStateName)
+    XCTAssertEqual(try String(contentsOf: stateURL, encoding: .utf8), "V")
+    try store.discardWorkerWorkspace(
+      requestData: ownerRequestData,
+      temporaryDirectory: temporaryDirectory
+    )
+  }
+
+  func testOfflineRuntimeStageStoreMakesFailedWorkerCommandTerminal() throws {
+    let container = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: container) }
+    let temporaryDirectory = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: temporaryDirectory) }
+    let ownerRequestData = try makeOfflineRuntimeWheelTransferRequest()
+    let ownerRequest = try XCTUnwrap(
+      OfflineRuntimeWorkerProtocol.decodeRequest(ownerRequestData)
+    )
+    let store = OfflineRuntimeStageStore(containerURL: container)
+    _ = try store.prepare(requestData: ownerRequestData)
+    _ = try store.writeWheelChunk(
+      requestData: ownerRequestData,
+      filename: ownerRequest.wheels[0].filename,
+      offset: 0,
+      chunk: Data("abc".utf8),
+      isFinalChunk: true
+    )
+    _ = try store.prepareWorkerWorkspace(
+      requestData: ownerRequestData,
+      temporaryDirectory: temporaryDirectory
+    )
+    let createPayload: [String: Any] = [
+      "schema_version": ownerRequest.schemaVersion,
+      "request_id": ownerRequest.requestID,
+      "command": "create_environment",
+      "stage_id": ownerRequest.stageID,
+      "bundle_fingerprint": ownerRequest.bundleFingerprint,
+      "timeout_seconds": ownerRequest.timeoutSeconds,
+      "wheels": [],
+    ]
+    let createRequest = try JSONSerialization.data(
+      withJSONObject: createPayload,
+      options: [.sortedKeys]
+    )
+    _ = try store.beginWorkerCommand(
+      requestData: createRequest,
+      temporaryDirectory: temporaryDirectory
+    )
+    try store.finishWorkerCommand(
+      requestData: createRequest,
+      succeeded: false,
+      temporaryDirectory: temporaryDirectory
+    )
+    XCTAssertThrowsError(try store.beginWorkerCommand(
+      requestData: ownerRequestData,
+      temporaryDirectory: temporaryDirectory
+    ))
+  }
+
+  func testOfflineRuntimeWorkerExecutionResponseIsBoundToRequest() throws {
+    let stageID = String(repeating: "a", count: 32)
+    let request = try makeWorkerCommandRequest(
+      command: "create_environment",
+      stageID: stageID
+    )
+    let response = OfflineRuntimeWorkerProtocol.Response(
+      schemaVersion: 1,
+      requestID: request.requestID,
+      worker: OfflineRuntimeWorkerProtocol.identity,
+      command: request.command,
+      status: .succeeded,
+      errorCode: nil,
+      elapsedMilliseconds: 12
+    )
+    let data = try XCTUnwrap(OfflineRuntimeWorkerProtocol.encodeResponse(response))
+    XCTAssertNotNil(OfflineRuntimeWorkerProtocol.decodeExecutionResponse(
+      data,
+      expectedRequest: request
+    ))
+
+    let mismatched = OfflineRuntimeWorkerProtocol.Response(
+      schemaVersion: 1,
+      requestID: String(repeating: "b", count: 32),
+      worker: OfflineRuntimeWorkerProtocol.identity,
+      command: request.command,
+      status: .succeeded,
+      errorCode: nil,
+      elapsedMilliseconds: 12
+    )
+    let mismatchedData = try XCTUnwrap(
+      OfflineRuntimeWorkerProtocol.encodeResponse(mismatched)
+    )
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeExecutionResponse(
+      mismatchedData,
+      expectedRequest: request
+    ))
+  }
+
   func testOfflineRuntimeStageStoreCopiesVerifiedWheelsToPrivateWorkerWorkspace() throws {
     let container = try makePrivateOfflineRuntimeStageRoot()
     defer { try? FileManager.default.removeItem(at: container) }
