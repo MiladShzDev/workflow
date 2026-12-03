@@ -26,7 +26,7 @@ void main() {
                   'deadline_seconds': 90,
                   'actions': [
                     {
-                      'action_type': 'WRITE_FILE',
+                      'name': 'write_file',
                       'parameters': {'path': 'src/new.py', 'content': 'print(1)'},
                     },
                   ],
@@ -43,7 +43,7 @@ void main() {
 
     expect(find.text('Workspace change approval'), findsOneWidget);
     expect(find.text('Create a bounded source file'), findsOneWidget);
-    expect(find.textContaining('WRITE_FILE'), findsOneWidget);
+    expect(find.textContaining('write_file'), findsOneWidget);
     expect(find.text('Approve Workspace operation'), findsOneWidget);
     expect(find.text('Approve action'), findsNothing);
 
