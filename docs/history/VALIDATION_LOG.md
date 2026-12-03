@@ -1,3 +1,17 @@
+## 2026-12-03 — Worker code-sign identifier override direct-target validation (USER-RUN PASS; EMBEDDED VALIDATION PENDING)
+
+**Command:** direct Debug build of `OfflineRuntimeWorker` with `OTHER_CODE_SIGN_FLAGS="--identifier dev.miladshz.myagent.OfflineRuntimeWorker"` and `-verbose`.
+
+**Observed evidence:**
+- `xcodebuild` exit status: 0; `** BUILD SUCCEEDED **`.
+- Actual Xcode signer invocation included `--identifier dev.miladshz.myagent.OfflineRuntimeWorker`.
+- `codesign -dv --verbose=4`: `Identifier=dev.miladshz.myagent.OfflineRuntimeWorker`, `TeamIdentifier=J2NACNR7GZ`.
+- `codesign --verify --strict --verbose=4`: `valid on disk`; `satisfies its Designated Requirement`.
+
+**Conclusion:** the command-line override proves that `OTHER_CODE_SIGN_FLAGS` reaches `codesign` and produces the identifier expected by the existing verifier. The previous `CODE_SIGNING_IDENTIFIER` setting alone did not appear in the actual signing command. The equivalent setting was committed for Worker Debug and Release in source commit `79b7b195d25f7b1e0f002d59d4579c225c3ac865`.
+
+**Scope / remaining validation:** this PASS applies only to the direct Worker target build with the explicit CLI override. The persistent project setting has not yet been tested without an override through a clean Runner build; the embedded Worker signature and read-only capability probe remain pending. XCTest and stage/transfer/confinement/timeout validation were not run. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`; package execution and Registry publication gates remain closed.
+
 ## 2026-12-03 — Worker code-sign identifier override did not affect the embedded Mach-O signature (DIAGNOSTIC CONFIRMED; ROOT CAUSE STILL OPEN)
 
 Developer ran `git pull origin main`, `flutter clean`, and `flutter build macos --debug`; the Debug app build succeeded. On the freshly rebuilt embedded Worker, `codesign -dv --verbose=4` still reports `Identifier=OfflineRuntimeWorker`, while `TeamIdentifier=J2NACNR7GZ`. `codesign --verify --strict --verbose=4` succeeds (`valid on disk`, `satisfies its Designated Requirement`, exit 0). The capability probe returns `{"execution_enabled":false,"schema_version":1,"staging_available":true,"status":"worker_signature_invalid","worker_ready":false}` with process exit 0.
