@@ -1,3 +1,22 @@
+## Worker fixed-command execution core — SOURCE + REGRESSION COMMITTED; LOCAL MACOS VALIDATION PENDING
+
+The embedded Worker now has a private `--execute-request` entrypoint that accepts one bounded protocol-v1 request on stdin and returns the existing strict bounded response envelope. It is not exposed by the XPC Service yet; the Service continues to launch only `--protocol-version`, and the capability response still reports `execution_enabled=false`.
+
+The Worker-side allowlist maps only:
+- `create_environment`: pinned app-bundled CPython 3.14.10, `-I -m venv --copies`, fixed `runtime/venv` destination.
+- `install_wheels`: the venv interpreter with `pip install`, explicit `--no-index --no-deps --no-cache-dir`, and only the declared wheel paths.
+- `validate_environment`: `pip check` followed by imports of the fixed Diffusers runtime modules.
+
+The command planner derives executable, working directory and environment from the signed Worker bundle and a private TMPDIR workspace bound to the validated stage ID. Caller-controlled executables, shell strings, paths and environment values are not accepted. The Worker checks its App Sandbox/inheritance/no-network entitlements and the exact Team-bound XPC Service parent before dispatch. It reopens each wheel with no-follow semantics and rechecks file type, owner, link count, mode, size and SHA-256 before pip can read it.
+
+CPython subprocesses are launched with `posix_spawn` (no shell), in a dedicated process group, under one request-wide monotonic deadline. Stdout and stderr are drained independently with a 256 KiB cap each; cancellation, timeout, output overflow, launch failure and non-zero exit produce bounded path-free error codes. The worker does not return command output to the caller.
+
+**Explicit remaining boundary:** XPC Service dispatch, creation/copying/ownership of the Worker workspace from the verified App Group stage, command-sequence state, Runtime output transfer and managed Installer integration are not implemented in this slice. No package command is reachable through XPC yet. Do not enable Worker execution, Registry publication or Runtime activation.
+
+Source commits: Worker `33c6e9a8`, `451f2597`, `6f3eac4d`, `56a63f91`, `92763f48`, `8566310e`, `f6ad8293`, `93b49a03`; shared command-plan/protocol `42e496e1`, `893f1bc0`, `acbd2f91`, `5061c967`. RunnerTests regression commits: `6b0ff2c5`, `0412a80e`, `6e7c1012`. Local macOS Xcode build, Runner XCTest, signed parent/Worker execution, cancellation/timeout process tests and effective sandbox/network-confinement checks have **not** been run after these changes.
+
+---
+
 ## Managed CPython process-start readiness
 
 The Worker readiness preflight now launches only the fixed app-bundled `python3.14` executable with `--version`, a minimal fixed environment, and the Worker bundle directory as its working directory. Readiness requires a successful normal exit and exact bounded output for CPython 3.14.10. The probe has a one-second deadline and escalates from SIGTERM to SIGKILL; no wheel, pip, import or package-controlled code is run. This confirms interpreter startup only, not venv creation, imports, pip availability, dynamic dependency closure or sandbox filesystem/network policy. Regression source checks exact version output, drift, extra output and size bounds. Commits: `481c169307f54330b07e3bb2bb67156a77f46e2f`, `facea52f062dbdfb580eb21d09a42296175864f5`, `eb7152c5c51f9850ee1cdf1f2764c540f8542db4`, `d0754c2739ef389dcc0b5d08284048d2aca49f69`, `1b857c93ccbdf639acdd3fc70b652070842ef440`. macOS/Xcode/XCTest and effective sandbox validation are pending.
