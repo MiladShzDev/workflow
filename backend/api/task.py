@@ -123,6 +123,30 @@ async def create_task(
         }
 
     conversation_id = payload.get("conversation_id")
+    project_id = payload.get("project_id")
+    if conversation_id is not None and project_id is not None:
+        return {
+            "success": False,
+            "status": "invalid_request",
+            "error_code": "conflicting_memory_owner",
+            "message": "conversation_id and project_id are mutually exclusive",
+        }
+    if project_id is not None:
+        try:
+            project_id = container.project_manager._validate_project_id(project_id)
+        except (TypeError, ValueError):
+            return {
+                "success": False,
+                "status": "invalid_request",
+                "error_code": "invalid_project_id",
+                "message": "project_id is invalid",
+            }
+        if not container.project_manager.exists(project_id):
+            return {
+                "success": False,
+                "status": "not_found",
+                "project_id": project_id,
+            }
     if conversation_id is not None:
         if not isinstance(conversation_id, str) or not conversation_id.strip():
             return {"success": False, "status": "invalid_request", "error_code": "invalid_conversation_id", "message": "conversation_id must be a non-empty string"}
@@ -224,6 +248,7 @@ async def create_task(
         "computer_use_enabled": computer_use_enabled,
         "_request_id": request_id,
         "conversation_id": conversation_id,
+        "project_id": project_id,
     }
     if computer_use_enabled:
         runner_kwargs["computer_use_postconditions"] = computer_use_postconditions
