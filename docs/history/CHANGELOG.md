@@ -1,3 +1,10 @@
+## 2026-12-03 — Register COC-001 context ownership and Provider isolation contract
+
+- Added `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md` defining Conversation, Project and Ephemeral ownership scopes, explicit no-fallback behavior, fresh WebView Provider threads and request-correlated output capture.
+- Registered ADR-131 and extended the Backend Conversation Memory Contract.
+- Added COC-001/T1–T7 implementation work packages to the Current Phase roadmap and linked the contract from project context/root index.
+- Documentation-only registration on branch `contract/context-ownership-provider-isolation`. No source code changed; no local tests, Flutter checks or live WebView validation were run. No validation PASS is claimed.
+
 ## 2026-12-03
 
 - Worker readiness now verifies actual startup of the pinned managed CPython executable using a fixed `--version` probe, strict bounded output and timeout/termination handling. This does not enable package execution or Runtime publication; macOS validation remains pending.
