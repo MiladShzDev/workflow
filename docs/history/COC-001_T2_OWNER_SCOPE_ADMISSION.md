@@ -1,5 +1,10 @@
 # COC-001 / T2 — Canonical Memory Owner Admission
 
+## 2026-12-03 — COC-001 T2 feedback recovery corrective source fixes (LOCAL VALIDATION PENDING)
+
+Corrected two confirmed issues on `main`: the live feedback-resume path now classifies a non-canonical event-ledger container as `COMPUTER_USE_FEEDBACK_EVENT_LEDGER_INVALID` (rather than an entry-read failure), and the capability-failure regression now installs an explicit `Mock` for the decomposer method before configuring its exception. Commits: `0fe471118c9f2ebb2ddf3a1f232fd5cd16aca954`, `43de29d6a00d28461497d650332a2efd6d247668`. No COC-001 owner-scope semantics or Action execution boundaries changed. Backend unittest, Ruff and compileall have NOT been run in this environment; T2 acceptance remains OPEN and no PASS is claimed.
+
+
 **Contract:** COC-001 — Context Ownership and Provider Isolation  
 **Decision:** ADR-131  
 **Branch:** main  
