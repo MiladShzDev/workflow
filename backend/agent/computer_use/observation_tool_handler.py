@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from datetime import UTC, datetime
-from typing import Any, Mapping
+from typing import Mapping
 
 from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
 from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
@@ -72,7 +72,10 @@ class ObservationToolHandler:
             allowed_targets = self._target_authorization.authorized_application_ids(
                 request_id
             )
-            self._target_authorization.authorize(request_id, application_id)
+            if application_id not in allowed_targets:
+                raise ObservationTargetAuthorizationError(
+                    "observation_target_not_authorized"
+                )
         except ObservationTargetAuthorizationError as exc:
             raise ObservationToolHandlerError(str(exc)) from exc
 
