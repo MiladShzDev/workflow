@@ -1,3 +1,9 @@
+## 2026-12-03 — CU-F Workspace Operation Store schema hardening — local verification recorded
+
+Developer-reported local checks passed: `python -m unittest tests.test_computer_use_workspace_operation_store` — 27 tests, OK; targeted Ruff check for Store and test module — all checks passed. This closes local validation for the targeted backend unittest and lint scope only; formatter and production mutation acceptance are not implied. Production gate remains closed.
+
+---
+
 ## 2026-12-02 — CU-F persisted Operation identifier type validation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Follow-up to schema hardening: persisted Operation/Approval identifiers and expected record keys are now exact-string checked before regex matching; numeric approval IDs fail as WorkspaceOperationError rather than escaping as TypeError. Added a fifth regression. Source: `f4b70fe64f06420dad62162fb8525ef1f373d81b`; test: `8aa1cd8e36a5c5c3a880c0472fca9504d071da1c`. Local validation pending; production mutation remains disabled.
