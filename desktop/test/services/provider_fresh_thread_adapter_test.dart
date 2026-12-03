@@ -149,7 +149,7 @@ void main() {
     expect(diagnostic, isNot(contains('fragment')));
   });
 
-  test('outbound proof requires exact request generation and observed POST', () {
+  test('outbound proof requires exact request generation, source and observed POST', () {
     const Map<String, dynamic> valid = {
       'status': 'verified',
       'request_id': 'request-1',
@@ -159,55 +159,35 @@ void main() {
       'same_origin_post_count': 1,
     };
 
-    expect(
-      ProviderFreshThreadAdapter.isOutboundPromptProofValid(
-        valid,
-        requestId: 'request-1',
-        generation: 7,
-      ),
-      isTrue,
-    );
-    expect(
-      ProviderFreshThreadAdapter.isOutboundPromptProofValid(
-        {...valid, 'verification_source': 'provider_user_turn_exact'},
-        requestId: 'request-1',
-        generation: 7,
-      ),
-      isTrue,
-    );
-    expect(
-      ProviderFreshThreadAdapter.isOutboundPromptProofValid(
-        {...valid, 'request_id': 'request-2'},
-        requestId: 'request-1',
-        generation: 7,
-      ),
-      isFalse,
-    );
-    expect(
-      ProviderFreshThreadAdapter.isOutboundPromptProofValid(
-        {...valid, 'fresh_thread_generation': 6},
-        requestId: 'request-1',
-        generation: 7,
-      ),
-      isFalse,
-    );
-    expect(
-      ProviderFreshThreadAdapter.isOutboundPromptProofValid(
-        {...valid, 'prompt_verified': false},
+    for (final source in const [
+      'network_body_exact',
+      'provider_user_turn_exact',
+    ]) {
+      expect(
+        ProviderFreshThreadAdapter.isOutboundPromptProofValid(
+          {...valid, 'verification_source': source},
+          requestId: 'request-1',
+          generation: 7,
+        ),
+        isTrue,
+      );
+    }
+    for (final invalid in [
+      {...valid, 'request_id': 'request-2'},
+      {...valid, 'fresh_thread_generation': 6},
+      {...valid, 'prompt_verified': false},
       {...valid, 'verification_source': 'unknown'},
       {...valid, 'verification_source': null},
-        requestId: 'request-1',
-        generation: 7,
-      ),
-      isFalse,
-    );
-    expect(
-      ProviderFreshThreadAdapter.isOutboundPromptProofValid(
-        {...valid, 'same_origin_post_count': 0},
-        requestId: 'request-1',
-        generation: 7,
-      ),
-      isFalse,
-    );
+      {...valid, 'same_origin_post_count': 0},
+    ]) {
+      expect(
+        ProviderFreshThreadAdapter.isOutboundPromptProofValid(
+          invalid,
+          requestId: 'request-1',
+          generation: 7,
+        ),
+        isFalse,
+      );
+    }
   });
 }
