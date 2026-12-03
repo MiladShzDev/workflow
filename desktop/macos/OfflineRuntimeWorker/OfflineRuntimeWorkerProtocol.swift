@@ -221,7 +221,9 @@ enum OfflineRuntimeWorkerProtocol {
     let license = standardLibrary.appendingPathComponent("LICENSE.txt")
     let provenance = managedRoot.appendingPathComponent("PROVENANCE.json")
     guard isRegularFile(interpreter, executable: true),
+          isArm64MachO(interpreter),
           isRegularFile(sharedLibrary),
+          isArm64MachO(sharedLibrary),
           isRegularFile(license),
           let provenanceData = readBoundedRegularFile(
             provenance,
@@ -267,6 +269,38 @@ enum OfflineRuntimeWorkerProtocol {
       return false
     }
     return !executable || (metadata.st_mode & 0o111) != 0
+  }
+
+  // The packaged artifact is specifically macOS arm64. Provenance alone does
+  // not prove that the extracted executable and shared library have the
+  // expected Mach-O CPU type, so inspect their headers without executing them.
+  private static func isArm64MachO(_ url: URL) -> Bool {
+    let descriptor = url.path.withCString { path in
+      open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard descriptor >= 0 else { return false }
+    defer { _ = close(descriptor) }
+
+    var metadata = stat()
+    guard fstat(descriptor, &metadata) == 0,
+          (metadata.st_mode & S_IFMT) == S_IFREG,
+          metadata.st_size >= 32 else {
+      return false
+    }
+
+    var header = [UInt8](repeating: 0, count: 8)
+    var offset = 0
+    while offset < header.count {
+      let count = header.withUnsafeMutableBufferPointer { bytes in
+        read(descriptor, bytes.baseAddress?.advanced(by: offset), bytes.count - offset)
+      }
+      if count < 0 && errno == EINTR { continue }
+      guard count > 0 else { return false }
+      offset += count
+    }
+
+    // MH_MAGIC_64 little-endian followed by CPU_TYPE_ARM64 (0x0100000c).
+    return header == [0xcf, 0xfa, 0xed, 0xfe, 0x0c, 0x00, 0x00, 0x01]
   }
 
   private static func readBoundedRegularFile(
