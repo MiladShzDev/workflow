@@ -148,6 +148,53 @@ _BUNDLE_TO_NAME = {
     "com.microsoft.vscode": "visual studio code",
 }
 
+def application_id_for_name(value: str) -> str | None:
+    """Resolve only one exact, Backend-known application name to its bundle ID."""
+    normalized = _normalize_name(value)
+    if normalized is None:
+        return None
+    matches = [
+        application_id
+        for application_id, name in _BUNDLE_TO_NAME.items()
+        if name == normalized
+    ]
+    return matches[0] if len(matches) == 1 else None
+
+
+def requested_task_postcondition(task: str) -> dict[str, str] | None:
+    """Derive one verifiable app end-state only from an exact user task directive."""
+    if not isinstance(task, str) or not task.strip():
+        return None
+    request_prompt = task if latest_user_turn(task) is not None else f"User: {task}"
+
+    focused_target = requested_focus_application(request_prompt)
+    if focused_target is not None:
+        condition = "application_focused"
+        target = focused_target
+    else:
+        observed_target = requested_observation_application(request_prompt)
+        if observed_target is not None:
+            condition = "application_focused"
+            target = observed_target
+        else:
+            launched_target = requested_application(request_prompt)
+            if launched_target is not None:
+                condition = "application_running"
+                target = launched_target
+            else:
+                interaction_target = requested_compound_interaction_application(
+                    request_prompt
+                )
+                if interaction_target is None:
+                    return None
+                condition = "application_running"
+                target = interaction_target
+
+    application_id = application_id_for_name(target)
+    if application_id is None:
+        return None
+    return {"condition": condition, "application_id": application_id}
+
 
 def _explicit_target(request_prompt: str, patterns: tuple[re.Pattern, ...]) -> str | None:
     message = latest_user_turn(request_prompt)
