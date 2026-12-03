@@ -6279,3 +6279,7 @@ Developer-reported local checks: WorkspaceOperationService regression suite pass
 ## 2026-12-03
 
 - Added a fixed `--offline-runtime-capabilities` opt-in to the sandboxed macOS Runner process. The Runner calls the existing read-only XPC capability method directly, avoiding an invalid standalone launch of the sandbox-inheriting helper. Added exact-argument XCTest coverage. Local validation pending.
+
+## 2026-12-03 — CU-F Workspace Operation recovery formatting check (LOCAL WORKTREE ONLY)
+
+The developer ran Ruff formatting on `workspace_operation_store.py` and `test_computer_use_workspace_operation_store.py`; the subsequent `ruff format --check` reported both files already formatted. This is developer-reported formatting evidence for the local working tree only. The resulting formatted contents have not been synchronized to `main`, and tests, Ruff lint, compileall and runtime validation for the recovery-isolation change remain pending. Production Workspace mutation and test execution remain gated.
