@@ -141,11 +141,11 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
 
     def test_cancellation_terminates_helper_and_cleans_both_stages(self) -> None:
         self._write_helper(
-            'if [ "$1" = "--transfer-wheelhouse" ]; then sleep 10; exit 0; fi\\n'
+            'if [ "$1" = "--transfer-wheelhouse" ]; then sleep 10; exit 0; fi\n'
             'if [ "$1" = "--discard-stage" ]; then '
-            'printf \'{"schema_version":1,"stage_id":"%s","status":"discarded"}\\\\n\' "$2"; '
-            'exit 0; fi\\n'
-            'exit 64\\n'
+            'printf \'{\"schema_version\":1,\"stage_id\":\"%s\",\"status\":\"discarded\"}\\n\' "$2"; '
+            'exit 0; fi\n'
+            'exit 64\n'
         )
         cancellation_checks = 0
 
