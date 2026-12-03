@@ -153,7 +153,7 @@ class ExecutionEngine:
 
     async def execute(
         self,
-        project_id: str,
+        project_id: str | None,
         capability: str,
         task: str,
         request_id: str,
