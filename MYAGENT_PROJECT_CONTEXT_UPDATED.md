@@ -1,3 +1,7 @@
+## 2026-12-03 — Managed CPython ARM64 preflight hardening (SOURCE + REGRESSION; MACOS VALIDATION PENDING)
+
+Worker readiness now requires the bundled CPython executable and `libpython3.14.dylib` to have 64-bit little-endian ARM64 Mach-O headers, checked with bounded no-follow reads and without executing the binaries. Added regressions for wrong CPU type in either file. Source/test commits: `d9a1ca622be1056bb6d660cddf033675202fea34`, `a01d26591932c42160ccb4335fe44f64876feb7a`. A standalone Swift 6.2.1 Linux source-equivalent helper smoke passed valid ARM64, wrong CPU and symlink cases. Actual Worker target type-check, Runner XCTest and macOS/Xcode validation remain pending. Worker remains probe-only; `execution_enabled=false`; package execution, output transfer and Registry publication remain gated. Batch 3 remains PARTIAL/BLOCKED.
+
 ## 2026-12-03 — ADR-080 CU-F mutation guard focused validation PASS
 
 Developer-reported post-pull validation on macOS, after fast-forwarding `main` to `52f1264b2d32c8169f7817de1b6af2028682ee3b`:
