@@ -1,3 +1,13 @@
+## Batch 3 — verified App Group → private Worker workspace handoff (SOURCE IMPLEMENTED; MACOS VALIDATION PENDING)
+
+After the XPC stage's exact wheel inventory and digest verification, `verifyStage` creates a fresh workspace under the XPC Service's private temporary directory. It copies only declared wheel files through descriptor-relative no-follow file operations, verifies source and destination SHA-256, enforces regular-file ownership/link-count/mode/size, uses bounded 64 KiB I/O, fsyncs the files/directories, and writes a 0600 owner marker containing the exact original install request. The workspace contains private `wheels/`, `tmp/`, and `home/` directories; no caller-supplied path or App Group path is passed to the Worker. Aggregate wheelhouse size is bounded to 2 GiB.
+
+The existing `discardStage` lifecycle removes the request-owned Worker workspace before removing the matching App Group stage. Cleanup is descriptor-relative and does not follow symlinks; the owner marker is retained when bounded cleanup cannot complete.
+
+This is staging only. The XPC Service still exposes no Worker command-dispatch method, does not enforce create → install → validate state, and does not transfer a completed Runtime output. `execution_enabled=false`; package execution, managed Installer integration, Registry publication and activation remain closed. New RunnerTests source covers exact copy/modes/marker/cleanup, symlink-root rejection and aggregate-size rejection. macOS Xcode/XCTest validation for this source revision is pending.
+
+---
+
 ## Worker command execution boundary — source implemented; XPC dispatch pending
 
 The embedded Worker source now defines a fixed command planner for `create_environment`, `install_wheels` and `validate_environment`. It uses only the app-bundled CPython 3.14.10 executable or the validated venv interpreter; installs only declared wheel files with pip index/dependency resolution disabled; and validates the environment with `pip check` plus fixed imports. The Worker accepts a bounded request from stdin, validates the exact Team-bound XPC Service parent and sandbox entitlements, re-verifies wheel file metadata and SHA-256, and launches subprocesses without a shell using a request-wide deadline, process-group termination and bounded stdout/stderr.
