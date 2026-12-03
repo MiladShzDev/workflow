@@ -1,3 +1,9 @@
+## 2026-12-03 — COC-001 Context ownership and Provider isolation contract registered
+
+Registered ADR-131 and `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md`. The contract defines mutually exclusive Conversation, Project and Ephemeral memory-owner scopes; prohibits implicit default-project fallback and cross-scope context inheritance; and requires fresh request-scoped WebView Provider conversations with request-bound outbound verification and response capture. Work packages COC-001/T1–T7 are tracked in `docs/roadmap/CURRENT_PHASE.md`.
+
+Status: documentation/contract registration only. No implementation, local tests, Flutter checks or live WebView validation were run. No PASS is claimed. Existing user Conversation and Project records are preserved.
+
 ## 2026-12-03 — Batch 3 managed CPython ARM64 preflight hardening
 
 The Worker readiness preflight now requires both the managed CPython interpreter and shared library to have a 64-bit little-endian ARM64 Mach-O header, read through no-follow descriptors. Regression source rejects wrong CPU types for either binary. A source-equivalent Swift 6.2.1 Linux smoke harness passed valid ARM64, wrong-architecture and symlink cases. Actual macOS/Xcode/Runner XCTest validation remains pending. Worker remains probe-only; `execution_enabled=false`; package execution, output transfer and Registry publication remain disabled. Batch 3 remains PARTIAL/BLOCKED.
@@ -1789,8 +1795,3 @@ The direct Terminal invocation of `OfflineRuntimeClient --capabilities` failed a
 Developer-reported local Ruff formatting completed for `backend/agent/computer_use/workspace_operation_store.py` and `backend/tests/test_computer_use_workspace_operation_store.py`; the follow-up format check reported `2 files already formatted`. This applies only to the developer's local working tree. Formatter-produced source/test contents are not yet synchronized to `main`; post-format behavioral, lint and compile validation remains pending. CU-F remains partial and production mutation/test execution remains disabled.
 
 
-## 2026-12-03 — COC-001 Context ownership and Provider isolation contract registered
-
-Registered ADR-131 and `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md`. The contract defines mutually exclusive Conversation, Project and Ephemeral memory-owner scopes; prohibits implicit default-project fallback and cross-scope context inheritance; and requires fresh request-scoped WebView Provider conversations with request-bound outbound verification and response capture. Work packages COC-001/T1–T7 are tracked in `docs/roadmap/CURRENT_PHASE.md`.
-
-Status: documentation/contract registration only. No implementation, local tests, Flutter checks or live WebView validation were run. No PASS is claimed. Existing user Conversation and Project records are preserved.
