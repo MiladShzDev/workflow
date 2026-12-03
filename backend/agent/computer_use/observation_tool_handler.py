@@ -99,9 +99,9 @@ class ObservationToolHandler:
         if deadline.tzinfo is None or deadline.utcoffset() is None:
             raise ObservationToolHandlerError("request_deadline_invalid")
         remaining = (deadline.astimezone(UTC) - datetime.now(UTC)).total_seconds()
-        if not math.isfinite(remaining) or remaining <= 0:
+        if not math.isfinite(remaining) or remaining < 1:
             raise TimeoutError("request_deadline_elapsed")
-        timeout_seconds = max(1, min(15, int(remaining)))
+        timeout_seconds = min(15, int(remaining))
 
         process_request_token = ProcessManager.set_request_id(request_id)
         try:
