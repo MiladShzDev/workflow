@@ -5350,3 +5350,7 @@ Details: docs/03_ARCHITECTURE_DECISIONS.md (ADR-131), docs/desktop/MACOS_OFFLINE
 Latest source batch hardens the Desktop Workspace Operation service against malformed or cross-Conversation list/decision responses and adds focused regression coverage. Local Dart/Flutter validation is pending; CU-F remains in progress and Workspace production execution remains gated. See docs/desktop/COMPUTER_USE_CHAT_APPROVAL_UI.md, docs/roadmap/CURRENT_PHASE.md and docs/history/VALIDATION_LOG.md.
 
 CU-F Desktop response validation now checks nested Request ID, Operation ID and Conversation ID against the top-level record/request context. A negative regression covers nested Request mismatch. Local Dart/Flutter validation remains pending.
+
+## 2026-12-02 — CU-F Desktop response binding validation
+
+Developer-reported local validation: WorkspaceOperationService Flutter tests passed 9/9 and targeted Flutter analyzer reported no issues. Dart format verification remains pending/not evidenced. No dependency upgrades were applied. CU-F is still in progress and production Workspace mutation/test execution remains gated. See docs/history/VALIDATION_LOG.md.
