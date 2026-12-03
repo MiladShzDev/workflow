@@ -926,6 +926,10 @@ class RunnerTests: XCTestCase {
       at: standardLibrary,
       withIntermediateDirectories: true
     )
+    try FileManager.default.createDirectory(
+      at: binRoot,
+      withIntermediateDirectories: true
+    )
 
     let interpreter = binRoot.appendingPathComponent("python3.14")
     let sharedLibrary = libRoot.appendingPathComponent("libpython3.14.dylib")
