@@ -1,3 +1,7 @@
+## 2026-12-03 — CU-F macOS atomic rename test correction (FIX COMMITTED; REVALIDATION PENDING)
+
+Developer-reported focused tests had one macOS error because an outdated fallback test expected `FileExistsError` after deliberately removing the native `renameatx_np` primitive. The production implementation correctly fails closed with `ENOTSUP` instead of using a non-atomic rename fallback. Updated the test to assert ENOTSUP and preservation of both files. Manually consolidated all ten reported Ruff SIM117 contexts across the two focused test files. Commits: `032fafb3e138cb16a0c8efe70de026f6abe66ae0`; `0a563f888c691e9a7e766fe1a60af7b895bd5e64`. Revalidation pending. Production Workspace mutation remains gated.
+
 ## 2026-12-03 — CU-F Workspace directory deletion checkpoint (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 Added the missing active Request mutation deadline/cancellation checkpoint immediately before `FileSystemManager.delete_directory` calls `os.rmdir`. This path is also used by the Workspace API. Added a regression proving an expired guard prevents directory removal. Commits: source `350ac00b0ce8d9a05e4856e8fc8fe103a4b69ac9`; test `84777be3a2ab754a789beb5fe63c9224ce45fa16`. Focused unittest/Ruff/compile validation is pending. This does not hard-interrupt in-flight syscalls; CU-F remains in progress and production Workspace mutation remains gated.
