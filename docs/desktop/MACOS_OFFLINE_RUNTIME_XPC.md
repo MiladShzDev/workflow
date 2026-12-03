@@ -1,3 +1,9 @@
+## Managed CPython process-start readiness
+
+The Worker readiness preflight now launches only the fixed app-bundled `python3.14` executable with `--version`, a minimal fixed environment, and the Worker bundle directory as its working directory. Readiness requires a successful normal exit and exact bounded output for CPython 3.14.10. The probe has a one-second deadline and escalates from SIGTERM to SIGKILL; no wheel, pip, import or package-controlled code is run. This confirms interpreter startup only, not venv creation, imports, pip availability, dynamic dependency closure or sandbox filesystem/network policy. Regression source checks exact version output, drift, extra output and size bounds. Commits: `481c169307f54330b07e3bb2bb67156a77f46e2f`, `facea52f062dbdfb580eb21d09a42296175864f5`, `eb7152c5c51f9850ee1cdf1f2764c540f8542db4`, `d0754c2739ef389dcc0b5d08284048d2aca49f69`, `1b857c93ccbdf639acdd3fc70b652070842ef440`. macOS/Xcode/XCTest and effective sandbox validation are pending.
+
+---
+
 ## Managed CPython architecture preflight
 
 Before reporting Worker readiness, the probe now verifies the fixed managed CPython bundle's executable and shared library are real regular files and contain a 64-bit little-endian ARM64 Mach-O header (`MH_MAGIC_64`, `CPU_TYPE_ARM64`). The eight-byte header is read through `O_NOFOLLOW`; no interpreter execution occurs. This supplements, but does not replace, the exact pinned provenance validation. It does not validate dynamic-library loading, interpreter startup/imports, or effective sandbox behavior. Source/test commits: `d9a1ca622be1056bb6d660cddf033675202fea34`, `a01d26591932c42160ccb4335fe44f64876feb7a`. macOS/Xcode/XCTest validation is pending.
