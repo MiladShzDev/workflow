@@ -885,17 +885,17 @@ class RunnerTests: XCTestCase {
   func testManagedPythonVersionProbeRequiresExactBoundedOutput() {
     XCTAssertTrue(
       OfflineRuntimeWorkerProtocol.isExpectedManagedPythonVersionOutput(
-        Data("Python 3.14.10\\n".utf8)
+        Data("Python 3.14.10\n".utf8)
       )
     )
     XCTAssertFalse(
       OfflineRuntimeWorkerProtocol.isExpectedManagedPythonVersionOutput(
-        Data("Python 3.14.11\\n".utf8)
+        Data("Python 3.14.11\n".utf8)
       )
     )
     XCTAssertFalse(
       OfflineRuntimeWorkerProtocol.isExpectedManagedPythonVersionOutput(
-        Data("Python 3.14.10\\nextra".utf8)
+        Data("Python 3.14.10\nextra".utf8)
       )
     )
     XCTAssertFalse(
