@@ -80,9 +80,19 @@ enum OfflineRuntimeWorker {
     }
 
     let startedAt = DispatchTime.now().uptimeNanoseconds
+    let deadline = startedAt.addingReportingOverflow(
+      UInt64(request.timeoutSeconds) * 1_000_000_000
+    )
+    guard !deadline.overflow else {
+      return encodeResponse(
+        request: request,
+        status: .failed,
+        errorCode: "worker_timeout_invalid",
+        startedAt: startedAt
+      )
+    }
+    installTerminationSignalHandler()
     let workspace = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
-    let status: OfflineRuntimeWorkerProtocol.Status
-    let errorCode: String?
 
     guard OfflineRuntimeWorkerProtocol.managedPythonRuntimeLaunches(
       workerExecutableURL: workerExecutableURL
@@ -111,25 +121,14 @@ enum OfflineRuntimeWorker {
     if request.command == .installWheels,
        !verifyWheelInventory(
         request.wheels,
-        wheelhouseURL: workspace.appendingPathComponent("wheels", isDirectory: true)
+        wheelhouseURL: workspace.appendingPathComponent("wheels", isDirectory: true),
+        deadlineNanoseconds: deadline.partialValue
        ) {
+      let cancelled = isCancellationRequested()
       return encodeResponse(
         request: request,
-        status: .failed,
-        errorCode: "worker_wheel_inventory_invalid",
-        startedAt: startedAt
-      )
-    }
-
-    installTerminationSignalHandler()
-    let deadline = startedAt.addingReportingOverflow(
-      UInt64(request.timeoutSeconds) * 1_000_000_000
-    )
-    guard !deadline.overflow else {
-      return encodeResponse(
-        request: request,
-        status: .failed,
-        errorCode: "worker_timeout_invalid",
+        status: cancelled ? .cancelled : .failed,
+        errorCode: cancelled ? "worker_cancelled" : "worker_wheel_inventory_invalid",
         startedAt: startedAt
       )
     }
@@ -305,7 +304,8 @@ enum OfflineRuntimeWorker {
 
   private static func verifyWheelInventory(
     _ wheels: [OfflineRuntimeWorkerProtocol.WheelDescriptor],
-    wheelhouseURL: URL
+    wheelhouseURL: URL,
+    deadlineNanoseconds: UInt64
   ) -> Bool {
     let directoryFD = wheelhouseURL.path.withCString {
       open($0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
@@ -322,7 +322,10 @@ enum OfflineRuntimeWorker {
     }
 
     for wheel in wheels {
-      if isCancellationRequested() { return false }
+      if isCancellationRequested()
+        || DispatchTime.now().uptimeNanoseconds >= deadlineNanoseconds {
+        return false
+      }
       let descriptor = wheel.filename.withCString {
         openat(directoryFD, $0, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
       }
@@ -344,7 +347,10 @@ enum OfflineRuntimeWorker {
       var buffer = [UInt8](repeating: 0, count: 1024 * 1024)
       var total: UInt64 = 0
       while true {
-        if isCancellationRequested() { return false }
+        if isCancellationRequested()
+          || DispatchTime.now().uptimeNanoseconds >= deadlineNanoseconds {
+          return false
+        }
         let count = buffer.withUnsafeMutableBufferPointer { bytes in
           read(descriptor, bytes.baseAddress, bytes.count)
         }
@@ -480,7 +486,11 @@ enum OfflineRuntimeWorker {
         pollfd(fd: stdoutPipe[0], events: Int16(POLLIN | POLLHUP), revents: 0),
         pollfd(fd: stderrPipe[0], events: Int16(POLLIN | POLLHUP), revents: 0),
       ]
-      _ = poll(&descriptors, nfds_t(descriptors.count), 50)
+      let pollResult = poll(&descriptors, nfds_t(descriptors.count), 50)
+      if pollResult < 0 && errno != EINTR {
+        terminalResult = .failed
+        break
+      }
 
       if !stdoutEOF,
          !drainOutput(
