@@ -22,6 +22,7 @@ from agent.computer_use.session_domain import (
 from agent.computer_use.session_lifecycle import assert_request_session_binding
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.context.project_context import ProjectContext
+from agent.core.memory_owner_scope import MemoryOwnerKind, MemoryOwnerScope
 from agent.core.request_state import RequestStateManager
 from agent.execution.coding_task_decomposer import CodingTaskDecomposer
 from agent.execution.request_worker import RequestWorker
@@ -1158,6 +1159,7 @@ class TaskRunner:
         _request_id: str | None = None,
         _deferred: bool = False,
         conversation_id: str | None = None,
+        project_id: str | None = None,
         computer_use_enabled: bool = False,
         computer_use_provider_id: str | None = None,
         computer_use_model_id: str | None = None,
@@ -1211,6 +1213,23 @@ class TaskRunner:
                 "created_at": datetime.now().isoformat(), "data": {}, "actions": [],
             }
 
+        try:
+            owner_scope = MemoryOwnerScope.from_ids(
+                conversation_id=conversation_id,
+                project_id=project_id,
+            )
+        except (TypeError, ValueError) as exc:
+            return {
+                "success": False,
+                "id": None,
+                "task": task,
+                "status": "invalid_request",
+                "message": str(exc),
+                "created_at": datetime.now().isoformat(),
+                "data": {},
+                "actions": [],
+            }
+
         request_id = _request_id or str(uuid.uuid4())
         request_provider = (
             ",".join(provider_names)
@@ -1245,6 +1264,8 @@ class TaskRunner:
                 or existing_state.get("prompt") != task
                 or existing_state.get("computer_use_enabled") is not computer_use_enabled
                 or existing_state.get("conversation_id") != conversation_id
+                or existing_state.get("project_id") != project_id
+                or MemoryOwnerScope.from_request_state(existing_state) != owner_scope
                 or existing_state.get("computer_use_provider_id") != computer_use_provider_id
                 or existing_state.get("computer_use_model_id") != computer_use_model_id
                 or existing_state.get("computer_use_provider_fingerprint") != computer_use_provider_fingerprint
@@ -1274,6 +1295,8 @@ class TaskRunner:
                 task,
                 computer_use_enabled=computer_use_enabled,
                 conversation_id=conversation_id,
+                project_id=project_id,
+                memory_owner_scope=owner_scope,
                 computer_use_provider_id=computer_use_provider_id,
                 computer_use_model_id=computer_use_model_id,
                 computer_use_provider_fingerprint=computer_use_provider_fingerprint,
@@ -1362,6 +1385,7 @@ class TaskRunner:
                         provider_names=provider_names,
                         request_id=request_id,
                         conversation_id=conversation_id,
+                        project_id=project_id,
                         computer_use_enabled=computer_use_enabled,
                         computer_use_provider_id=computer_use_provider_id,
                         computer_use_model_id=computer_use_model_id,
@@ -1695,7 +1719,11 @@ class TaskRunner:
         )
         submitted = await self._request_worker.submit(
             request_id=request_id,
-            project_id="default",
+            project_id=(
+                owner_scope.owner_id
+                if owner_scope.kind is MemoryOwnerKind.PROJECT
+                else None
+            ),
             capability=(
                 "coding"
                 if self._coding_task_decomposer.decompose(task) is not None
@@ -1763,6 +1791,7 @@ class TaskRunner:
         provider_names: list[str] | None,
         request_id: str,
         conversation_id: str | None = None,
+        project_id: str | None = None,
         computer_use_enabled: bool = False,
         computer_use_provider_id: str | None = None,
         computer_use_model_id: str | None = None,
@@ -1777,6 +1806,7 @@ class TaskRunner:
                 _request_id=request_id,
                 _deferred=True,
                 conversation_id=conversation_id,
+                project_id=project_id,
                 computer_use_enabled=computer_use_enabled,
                 computer_use_provider_id=computer_use_provider_id,
                 computer_use_model_id=computer_use_model_id,
