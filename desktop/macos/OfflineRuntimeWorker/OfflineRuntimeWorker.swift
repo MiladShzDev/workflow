@@ -36,6 +36,9 @@ enum OfflineRuntimeWorker {
     if arguments.count == 2, arguments[1] == "--execute-request" {
       let response = executeRequest(
         workerExecutableURL: URL(fileURLWithPath: arguments[0]),
+        teamIdentifier: SecTaskCopyValueForEntitlement(
+          task, "com.apple.developer.team-identifier" as CFString, nil
+        ) as? String,
         sandboxEnabled: effectiveEntitlement(task, "com.apple.security.app-sandbox"),
         sandboxInherited: effectiveEntitlement(task, "com.apple.security.inherit"),
         networkClientEnabled: effectiveEntitlement(task, "com.apple.security.network.client")
@@ -67,12 +70,13 @@ enum OfflineRuntimeWorker {
 
   private static func executeRequest(
     workerExecutableURL: URL,
+    teamIdentifier: String?,
     sandboxEnabled: Bool,
     sandboxInherited: Bool,
     networkClientEnabled: Bool
   ) -> Data? {
     guard sandboxEnabled, sandboxInherited, !networkClientEnabled,
-          isTrustedServiceParent(),
+          isTrustedServiceParent(teamIdentifier: teamIdentifier),
           let requestData = readBoundedStandardInput(),
           let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
           request.command != .probe else {
@@ -248,22 +252,9 @@ enum OfflineRuntimeWorker {
     return data
   }
 
-  private static func isTrustedServiceParent() -> Bool {
-    var workerCode: SecCode?
-    guard SecCodeCopySelf(SecCSFlags(), &workerCode) == errSecSuccess,
-          let workerCode else {
-      return false
-    }
-
-    var workerSigningInformation: CFDictionary?
-    guard SecCodeCopySigningInformation(
-      workerCode,
-      SecCSFlags(rawValue: kSecCSSigningInformation),
-      &workerSigningInformation
-    ) == errSecSuccess,
-    let workerInfo = workerSigningInformation as? [String: Any],
-    let teamIdentifier = workerInfo[kSecCodeInfoTeamIdentifier as String] as? String,
-    teamIdentifier.range(of: "^[A-Z0-9]{10}$", options: .regularExpression) != nil else {
+  private static func isTrustedServiceParent(teamIdentifier: String?) -> Bool {
+    guard let teamIdentifier,
+          teamIdentifier.range(of: "^[A-Z0-9]{10}$", options: .regularExpression) != nil else {
       return false
     }
 
@@ -424,14 +415,14 @@ enum OfflineRuntimeWorker {
       }
     }
 
-    var actions = posix_spawn_file_actions_t()
+    var actions: posix_spawn_file_actions_t? = nil
     guard posix_spawn_file_actions_init(&actions) == 0 else {
       closePipe(stdoutPipe)
       closePipe(stderrPipe)
       return .launchFailed
     }
     defer { posix_spawn_file_actions_destroy(&actions) }
-    var attributes = posix_spawnattr_t()
+    var attributes: posix_spawnattr_t? = nil
     guard posix_spawnattr_init(&attributes) == 0 else {
       closePipe(stdoutPipe)
       closePipe(stderrPipe)
@@ -563,7 +554,11 @@ enum OfflineRuntimeWorker {
 
     closePipe(stdoutPipe)
     closePipe(stderrPipe)
-    guard childExited, WIFEXITED(childStatus), WEXITSTATUS(childStatus) == 0 else {
+    // Darwin's wait-status macros are unavailable to Swift. POSIX encodes a
+    // normal exit in the low seven bits and the exit code in bits 8...15.
+    let exitedNormally = (childStatus & 0x7f) == 0
+    let exitStatus = (childStatus >> 8) & 0xff
+    guard childExited, exitedNormally, exitStatus == 0 else {
       return .failed
     }
     return .succeeded
