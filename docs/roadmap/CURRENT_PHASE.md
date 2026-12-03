@@ -1325,3 +1325,8 @@ The same review found that packaged Backend execution is PyInstaller-frozen: `sy
 Commits: `7feeab48cb0b437e522db01c71c54e7b71111341`, `f389b945ebb4874b9110eee3934d7bad1e1d37f1`, `f001df3ad4071c194cf6eb96a270a0e9fd0d96f7`, `408b1b21a0dd5fdcef37e707800edd2d636c010a`, `046a27b9479025f0c5b887114dab7da448f25259`, `bcf4b04e3caeb88c96962371ebc514b786603ab7`, `60ad0b0dcb386fdfc26bfb6aa67470c60242c200`.
 
 Local Ruff, focused Backend unittest and Desktop Flutter widget/service validation are pending developer execution. CU-F remains in progress; Workspace mutation execution remains gated.
+
+
+## 2026-12-03 — CU-F focused provider/runtime guard validation and lint follow-up
+
+The developer ran the focused provider schema, Workspace handler and composition unittest selection: **51 tests passed in 0.337s**. The same run's Ruff check found four static findings: a legacy `typing.Mapping` import, two invalid-input exception types, and import ordering in `core/agent_container.py`. These have been corrected on `main` in commits `95e660886e1ea2e19e03a2e74407756cd07da84f`, `7710930370f9ae67defcff128bd4999f5dea2d6f` and `13d90b7fcb806952f7d7cb88836af132e4268fd0`. The 51-test result predates these lint-only corrections; post-fix Ruff and unittest reruns are pending. CU-F remains in progress and Workspace mutation/test execution remains gated.
