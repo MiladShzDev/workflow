@@ -1,3 +1,18 @@
+## 2026-12-03 — Batch 3 Seatbelt Homebrew executable-path denial (LOCAL FAIL; EXACT-PATH FIX COMMITTED; REVALIDATION PENDING)
+
+Developer-reported macOS validation after pulling the then-current `main` revision:
+
+- Focused unittest selection: **34 tests, 33 passed, 1 failed**. The sole failure remains `test_macos_sandbox_executes_host_and_staging_python`; the child venv bootstrap reports `Operation not permitted` for `/opt/homebrew/opt/python@3.14/bin/python3.14`.
+- Targeted Ruff: one `I001` import-order finding in `diffusers_offline_xpc_stage.py`. The import grouping was corrected on `main` in commit `81aefad69b7d76a353d78f8c92813818e489e65f`; post-fix local Ruff has not yet been reported.
+- Targeted compileall completed successfully.
+- The supplied Seatbelt log identifies a denied intermediate Homebrew vnode: `/opt/homebrew/Cellar/python@3.14/3.14.6/bin/python3.14` (`file-read-metadata`). It also reports optional/runtime probes involving `/dev/dtracehelper`, Mach lookups, `vfs.disk-space`, `/var` metadata and global site-packages.
+
+The profile now admits the exact formula-level `bin/python` symlink only after verifying that it resolves to the already verified base executable. Its read and metadata rules are exact-path grants with parent-directory metadata traversal only; no Homebrew subtree read/write, broader process-exec or network permission was added. The macOS smoke test now uses `-S --without-pip` so it tests host/staging interpreter execution without implicitly running ensurepip or scanning global site-packages.
+
+Source/test commit: `d29a9685de6faf88552b516ba405514a8e512ea8`. These changes have **not** been validated locally yet. The next required evidence is the focused unittest, Ruff and compileall rerun on the latest `main`, followed by effective network/filesystem confinement checks. Batch 3 remains PARTIAL/BLOCKED; Worker package execution and Registry publication remain disabled.
+
+---
+
 ## 2026-12-03 — COC-001 T2 focused local validation PASS (DEVELOPER-RUN)
 
 Developer-reported local macOS validation from the Backend virtual environment after pulling origin/main:
