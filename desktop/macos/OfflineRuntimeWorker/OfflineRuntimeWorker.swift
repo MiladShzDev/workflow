@@ -19,7 +19,10 @@ enum OfflineRuntimeWorker {
       arguments: arguments,
       sandboxEnabled: effectiveEntitlement(task, "com.apple.security.app-sandbox"),
       sandboxInherited: effectiveEntitlement(task, "com.apple.security.inherit"),
-      networkClientEnabled: effectiveEntitlement(task, "com.apple.security.network.client")
+      networkClientEnabled: effectiveEntitlement(task, "com.apple.security.network.client"),
+      managedPythonRuntimeReady: OfflineRuntimeWorkerProtocol.managedPythonRuntimeIsValid(
+        workerExecutableURL: URL(fileURLWithPath: arguments[0])
+      )
     )
     guard let response else {
       FileHandle.standardError.write(Data("unsupported worker invocation\n".utf8))
