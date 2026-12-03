@@ -1,3 +1,7 @@
+## 2026-12-03 — Guard Workspace directory deletion with Request deadline
+
+Added `ProcessManager.assert_current_mutation_allowed()` immediately before `FileSystemManager.delete_directory` performs `os.rmdir`, and added a regression proving an expired mutation deadline leaves the directory untouched. Source: `350ac00b0ce8d9a05e4856e8fc8fe103a4b69ac9`; test: `84777be3a2ab754a789beb5fe63c9224ce45fa16`. Local validation pending; in-flight syscall interruption and production Workspace mutation gates are unchanged.
+
 ## 2026-12-03 — CU-F Desktop approval UI post-fix validation
 
 Developer-reported targeted Flutter analyzer now reports `No issues found!` for ConversationTimeline and the two focused test files. Workspace Operation service and approval widget tests pass **12/12** after source cleanup commit `974016cb5f9c678a4128364acede36c601bb958d`. No formatter or dependency upgrades were performed. Full Desktop/macOS/E2E acceptance and production Workspace mutation remain gated.
