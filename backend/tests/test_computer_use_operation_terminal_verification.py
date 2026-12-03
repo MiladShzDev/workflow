@@ -873,6 +873,9 @@ class OperationTerminalVerificationTests(unittest.TestCase):
             def list_events(self, session_id):
                 return UntrustedLedger([])
 
+            def record_event(self, *args, **kwargs):
+                raise AssertionError("Feedback handoff proof must not mutate the Session")
+
         use_case = self._use_case(session_store=SessionStore())
         released = use_case._release_terminal_scope(self._request())
 
@@ -953,6 +956,9 @@ class OperationTerminalVerificationTests(unittest.TestCase):
                     "event_type": "OperationVerified",
                     "payload": inner_self.payload,
                 }]
+
+            def record_event(inner_self, *args, **kwargs):
+                raise AssertionError("Feedback handoff proof must not mutate the Session")
 
         forged_payloads = (
             {
