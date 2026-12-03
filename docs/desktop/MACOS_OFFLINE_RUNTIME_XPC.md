@@ -184,3 +184,18 @@ The production profile remains Team-signed and uses the team-prefixed macOS App 
 - A local probe/build success does not satisfy production signing, App Group, network-denial, filesystem-confinement or installation gates.
 
 Implementation must add explicit profile selection, no-follow service-container validation and profile-specific tests. The behavior of ad-hoc XPC launch and inherited App Sandbox must be confirmed on the developer's macOS host. If it cannot be proven, fail closed; do not remove sandboxing or add an unsandboxed fallback.
+
+## 2026-12-03 — Run capability handshake from the sandboxed Runner (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The standalone `OfflineRuntimeClient --capabilities` invocation is not a valid launch context from Terminal: that helper carries `com.apple.security.app-sandbox=true` plus `com.apple.security.inherit=true` and expects a sandboxed parent. The developer-reported direct launch stopped in `libsystem_secinit.dylib` with `Reply message: invalid sandbox profile data`, before reaching XPC. This is a helper launch-context failure, not evidence of an XPC service handshake failure.
+
+The diagnostic is now also available as a fixed opt-in argument handled by the signed Runner app process itself. Runner is the sandbox root process, calls the existing bounded `OfflineRuntimeXPCClient.getCapabilities()` directly, writes the existing bounded JSON response to stdout and exits 0; a failed probe writes the fixed `xpc_capability_probe_failed` line to stderr and exits 68. It does not launch the inheriting helper, create a stage, transfer wheels, execute packages or mutate Registry state. An XCTest covers exact argument matching.
+
+After pulling main, perform one Debug build/test and run:
+
+```bash
+APP="$PWD/build/macos/Build/Products/Debug/desktop.app"
+"$APP/Contents/MacOS/desktop" --offline-runtime-capabilities
+```
+
+Do not run `Contents/MacOS/OfflineRuntimeClient --capabilities` directly from Terminal. Capture the Runner command's JSON or fixed error line/exit code. This source change is not locally validated yet; the previously reported Runner XCTest pass predates it. Batch 3 remains PARTIAL/BLOCKED and `execution_enabled=false`.
