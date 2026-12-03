@@ -1,3 +1,7 @@
+## 2026-12-03
+
+- Hardened managed CPython Worker readiness by checking ARM64 Mach-O headers for the pinned interpreter and shared library without executing either binary. Added regression coverage for wrong-architecture files. Execution and Registry gates remain closed pending macOS validation and the remaining transaction/output-transfer work.
+
 ## 2026-12-03 — ADR-080 CU-F mutation guard focused validation PASS
 
 Developer-reported post-pull validation on macOS, after fast-forwarding `main` to `52f1264b2d32c8169f7817de1b6af2028682ee3b`:
