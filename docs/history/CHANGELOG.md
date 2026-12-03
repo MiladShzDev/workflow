@@ -6333,3 +6333,7 @@ The developer ran Ruff formatting on `workspace_operation_store.py` and `test_co
 ## 2026-12-03 — CU-F Workspace Operation recovery isolation locally validated
 
 The developer's local targeted Ruff check passed for `agent/computer_use/workspace_operation_store.py` and `tests/test_computer_use_workspace_operation_store.py`. The focused unittest module passed **29/29**. This confirms the per-record recovery-failure isolation regression and targeted lint scope only; full-backend, Desktop/E2E and production acceptance are not implied. Production Workspace mutation and test-execution gates remain unchanged.
+
+## 2026-12-03 — CU-F Workspace approval rendering and frozen-runtime safety
+
+Corrected the Desktop Workspace approval card to display the canonical Action `name` stored in immutable Operation envelopes; updated the widget fixture to match the Backend contract. Also prevented the packaged PyInstaller Backend bootloader from being mistaken for a Python interpreter: frozen builds omit the pytest Tool schema/handler unless a trusted absolute interpreter is explicitly supplied. This deliberately fails closed and does not claim packaged pytest support. Local validation is pending. Production Workspace mutation remains gated.
