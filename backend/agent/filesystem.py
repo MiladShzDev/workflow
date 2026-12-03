@@ -85,8 +85,9 @@ class FileSystemManager:
                 except FileNotFoundError:
                     if not create_missing:
                         raise
-                    ProcessManager.assert_current_mutation_allowed()
-                    os.mkdir(component, mode=0o755, dir_fd=descriptor)
+                    ProcessManager.run_current_mutation_step(
+                        lambda: os.mkdir(component, mode=0o755, dir_fd=descriptor)
+                    )
                     next_descriptor = os.open(component, flags, dir_fd=descriptor)
                 os.close(descriptor)
                 descriptor = next_descriptor
@@ -339,23 +340,24 @@ class FileSystemManager:
                 )
 
             flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
-            ProcessManager.assert_current_mutation_allowed()
-            descriptor = os.open(
-                temporary_name,
-                flags,
-                stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH,
-                dir_fd=parent_fd,
+            descriptor = ProcessManager.run_current_mutation_step(
+                lambda: os.open(
+                    temporary_name,
+                    flags,
+                    stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH,
+                    dir_fd=parent_fd,
+                )
             )
             offset = 0
             while offset < len(payload):
-                ProcessManager.assert_current_mutation_allowed()
                 chunk = payload[offset:offset + self.WRITE_CHUNK_BYTES]
-                written = os.write(descriptor, chunk)
+                written = ProcessManager.run_current_mutation_step(
+                    lambda: os.write(descriptor, chunk)
+                )
                 if written <= 0:
                     raise OSError(errno.EIO, "Workspace file write made no progress")
                 offset += written
-            ProcessManager.assert_current_mutation_allowed()
-            os.fsync(descriptor)
+            ProcessManager.run_current_mutation_step(lambda: os.fsync(descriptor))
             completed_descriptor = descriptor
             descriptor = -1
             os.close(completed_descriptor)
@@ -363,13 +365,14 @@ class FileSystemManager:
             # Atomic no-replace publication: link fails if any writer created
             # the target after our initial observation.
             try:
-                ProcessManager.assert_current_mutation_allowed()
-                os.link(
-                    temporary_name,
-                    name,
-                    src_dir_fd=parent_fd,
-                    dst_dir_fd=parent_fd,
-                    follow_symlinks=False,
+                ProcessManager.run_current_mutation_step(
+                    lambda: os.link(
+                        temporary_name,
+                        name,
+                        src_dir_fd=parent_fd,
+                        dst_dir_fd=parent_fd,
+                        follow_symlinks=False,
+                    )
                 )
             except FileExistsError as exc:
                 raise WorkspacePublicationConflictError(
@@ -377,8 +380,7 @@ class FileSystemManager:
                     "Workspace publication conflict: target appeared during publication",
                 ) from exc
 
-            ProcessManager.assert_current_mutation_allowed()
-            os.fsync(parent_fd)
+            ProcessManager.run_current_mutation_step(lambda: os.fsync(parent_fd))
             return {
                 "path": str(path.relative_to(workspace)),
                 "size": len(payload),
@@ -421,8 +423,9 @@ class FileSystemManager:
         path = self._resolve_safe_path(relative_path)
         parent_fd, name = self._open_parent_directory(path)
         try:
-            ProcessManager.assert_current_mutation_allowed()
-            os.unlink(name, dir_fd=parent_fd)
+            ProcessManager.run_current_mutation_step(
+                lambda: os.unlink(name, dir_fd=parent_fd)
+            )
         finally:
             os.close(parent_fd)
 
@@ -433,8 +436,9 @@ class FileSystemManager:
             raise ValueError("Workspace root cannot be deleted")
         parent_fd, name = self._open_parent_directory(path)
         try:
-            ProcessManager.assert_current_mutation_allowed()
-            os.rmdir(name, dir_fd=parent_fd)
+            ProcessManager.run_current_mutation_step(
+                lambda: os.rmdir(name, dir_fd=parent_fd)
+            )
         finally:
             os.close(parent_fd)
 
@@ -477,15 +481,17 @@ class FileSystemManager:
             ctypes.c_uint,
         ]
         native_rename.restype = ctypes.c_int
-        ProcessManager.assert_current_mutation_allowed()
-        ctypes.set_errno(0)
-        result = native_rename(
-            source_parent_fd,
-            os.fsencode(source_name),
-            destination_parent_fd,
-            os.fsencode(destination_name),
-            flags,
-        )
+        def rename() -> int:
+            ctypes.set_errno(0)
+            return native_rename(
+                source_parent_fd,
+                os.fsencode(source_name),
+                destination_parent_fd,
+                os.fsencode(destination_name),
+                flags,
+            )
+
+        result = ProcessManager.run_current_mutation_step(rename)
         if result == 0:
             return
 
@@ -526,8 +532,9 @@ class FileSystemManager:
         parent_fd = self._open_directory_chain(workspace, relative.parts[:-1], create_missing=True)
         try:
             try:
-                ProcessManager.assert_current_mutation_allowed()
-                os.mkdir(relative.parts[-1], mode=0o755, dir_fd=parent_fd)
+                ProcessManager.run_current_mutation_step(
+                    lambda: os.mkdir(relative.parts[-1], mode=0o755, dir_fd=parent_fd)
+                )
             except FileExistsError:
                 descriptor = os.open(relative.parts[-1], os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0), dir_fd=parent_fd)
                 os.close(descriptor)
