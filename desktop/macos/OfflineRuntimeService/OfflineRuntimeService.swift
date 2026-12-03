@@ -276,9 +276,9 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
       return
     }
     do {
-      let response = try OfflineRuntimeStageStore(
-        containerURL: stagingContainer
-      ).discard(requestData: requestData)
+      let store = OfflineRuntimeStageStore(containerURL: stagingContainer)
+      try store.discardWorkerWorkspace(requestData: requestData)
+      let response = try store.discard(requestData: requestData)
       reply(response)
     } catch {
       reply(nil)
@@ -330,7 +330,12 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
       reply(nil)
       return
     }
-    reply(response)
+    do {
+      _ = try store.prepareWorkerWorkspace(requestData: requestData)
+      reply(response)
+    } catch {
+      reply(nil)
+    }
   }
 
 }
