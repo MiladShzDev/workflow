@@ -1962,3 +1962,5 @@ Developer-reported macOS/Python 3.14 validation on the preceding revision: 89 fo
 ## 2026-12-03 — Batch 3 Service dispatch/sequence XCTest PASS
 
 Developer-reported macOS Runner XCTest now passes **79/79 listed cases** on the Service-side fixed Worker dispatch and durable Create → Install → Validate sequence source revision. Result bundle: `desktop/build/macos/Logs/Test/Test-Runner-2026.12.03_09-46-59--0800.xcresult`. This validates the local build/XCTest scope only. Worker package execution remains hard-disabled (`workerExecutionEnabled=false`, `execution_enabled=false`). Runtime output transfer, managed Installer integration, effective sandbox/network confinement, real offline installation and Registry lifecycle remain open; Batch 3 remains PARTIAL/BLOCKED. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
+
+T4 latest source correction: ChatGPT post-send conversation route is accepted only after exact outbound prompt verification and same-origin POST correlation; initial fresh-thread proof remains bound to `/`. Focused local Flutter validation is pending; live WebView acceptance remains OPEN.

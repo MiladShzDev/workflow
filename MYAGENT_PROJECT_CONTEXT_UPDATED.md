@@ -5739,3 +5739,7 @@ Added a gated XPC `executeCommand` method and Runner client contract for the thr
 ## 2026-12-03 — Batch 3 Service dispatch/sequence XCTest PASS
 
 Developer-reported macOS Runner XCTest passes **79/79 listed cases** for the Service-side fixed Worker dispatch and durable Create → Install → Validate sequence source revision. Result bundle: `desktop/build/macos/Logs/Test/Test-Runner-2026.12.03_09-46-59--0800.xcresult`. This closes only the local build/XCTest gate for that slice. Worker package execution remains disabled (`workerExecutionEnabled=false`, `execution_enabled=false`). Runtime output transfer, managed Installer integration, effective sandbox/network confinement, real offline installation and Registry lifecycle remain open; Batch 3 remains PARTIAL/BLOCKED. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
+
+## 2026-12-03 — COC-001 T4 route correction (LOCAL VALIDATION PENDING)
+
+Restored the malformed route patch from its compiling parent and reapplied strict conversation-path validation, gated by exact outbound prompt proof, same-origin POST, Request ID and generation. Added route-shape regression tests. Focused local Flutter validation is pending; live WebView acceptance remains OPEN.
