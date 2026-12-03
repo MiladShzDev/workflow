@@ -3063,3 +3063,12 @@ Import-order follow-up: final inspection of Ruff's suggested grouping showed the
 **Not evidenced in the supplied terminal output:** `dart format --output=none --set-exit-if-changed lib/services/workspace_operation_service.dart test/workspace_operation_service_test.dart` was not shown as executed; formatting check remains pending. Dependency resolution reported 22 packages with newer versions incompatible with current constraints; no dependency upgrades were part of this batch.
 
 **Result:** Focused Flutter regression tests PASS (developer-reported); targeted Flutter analyzer PASS (developer-reported); Dart formatting check NOT RUN/NOT CONFIRMED. This evidence applies to the developer's local checkout at test time. CU-F remains in progress and production Workspace mutation/test execution remains gated pending independent syscall/deadline and broader acceptance work.
+
+## 2026-12-03 — Runner-hosted XPC capability diagnostic (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- **Evidence received:** developer-reported `xcodebuild test` completed with `TEST SUCCEEDED`; the supplied output includes the existing bounded/read-only diagnostic serializer test and Worker signing/sandbox protocol tests. The same developer then ran the inheriting `OfflineRuntimeClient` directly from Terminal; LLDB stopped in `libsystem_secinit.dylib` with `Reply message: invalid sandbox profile data`.
+- **Assessment:** direct Terminal launch is incompatible with the helper's `app-sandbox + inherit` entitlement model and fails before XPC. It does not establish an XPC Service failure.
+- **Source change:** Runner now accepts only the exact `--offline-runtime-capabilities` argument, invokes `getCapabilities()` from the sandboxed app process, emits bounded JSON on success (exit 0), or a fixed error on stderr (exit 68). Added an XCTest for exact argument matching. The helper's inherited sandbox entitlements and existing stage/transfer path are unchanged.
+- **Local validation of this increment:** NOT RUN. The user's preceding `TEST SUCCEEDED` predates these source changes. No build/test or live handshake PASS is claimed.
+- **Next local command after pull:** `APP="$PWD/build/macos/Build/Products/Debug/desktop.app"; "$APP/Contents/MacOS/desktop" --offline-runtime-capabilities` after one Debug build/test.
+- **Safety status:** no stage creation, wheel transfer, package execution or Registry publication; `execution_enabled=false`; Batch 3 remains PARTIAL/BLOCKED.
