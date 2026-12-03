@@ -3593,3 +3593,12 @@ The offline managed Installer now checks its cancellation callback during each b
 Corrected the two reported import-block (I001) findings and all six nested-context (SIM117) findings across the capability matrix, trusted Tool profile resolver, API Vision tests and Ollama inference tests. The changes are import ordering/spacing and equivalent combined `with` statements only; assertions, fixtures, runtime behavior and ADR-080 capability policy are unchanged.
 
 The developer's pre-fix targeted Ruff run reported 8 findings (2 I001 and 6 SIM117); `compileall` completed successfully on that pre-fix tree. Post-fix Ruff, formatting, focused unit tests and compileall have not been run in the available environment. No post-fix PASS is claimed; local macOS revalidation is required.
+
+## 2026-12-03 — COC-001 T2 custom accessor boundary refinement (PRE-FIX EVIDENCE)
+
+**Developer-reported local validation (macOS, CPython 3.14, Backend virtual environment; run against the revision before commits `2327c153` and `5a429410`):**
+- Focused unittest selection: **89 tests run, 3 failures**. Failures: `test_unreadable_feedback_projection_serialization_fails_closed_before_claim`, `test_unreadable_feedback_validation_fields_fail_closed`, and `test_unreadable_original_prompt_projection_fails_closed_before_claim`.
+- Targeted Ruff command covering the T2 source and regression files: **PASS** (`All checks passed!`).
+- `python -m compileall -q agent api tests`: completed without errors.
+
+The three unit-test failures exposed an over-broad exact-built-in-dict restriction that prevented hostile dictionary subclasses from reaching guarded projection/validation reads. The follow-up implementation and regression update are committed in `2327c153dfacf85091e89c113b3a7b8a25f8dad6` and `5a4294105ecb49243de8fea751f0e5274cced6ba`. The PASS results above apply only to Ruff and compileall on the pre-fix revision; they do not validate the follow-up commits. **Post-fix validation remains pending; no unit-test PASS is claimed.**
