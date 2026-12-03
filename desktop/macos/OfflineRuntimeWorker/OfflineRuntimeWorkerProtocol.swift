@@ -180,7 +180,8 @@ enum OfflineRuntimeWorkerProtocol {
             stageID: request.stageID,
             temporaryDirectory: temporaryDirectory
           ),
-          workspaceURL.standardizedFileURL == expectedWorkspace,
+          workspaceURL.resolvingSymlinksInPath().standardizedFileURL
+            == expectedWorkspace.resolvingSymlinksInPath().standardizedFileURL,
           isPrivateOwnedDirectory(workerWorkspaceRootURL(temporaryDirectory: temporaryDirectory)),
           isPrivateOwnedDirectory(expectedWorkspace),
           isPrivateOwnedDirectory(expectedWorkspace.appendingPathComponent("wheels", isDirectory: true)),
