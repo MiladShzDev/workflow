@@ -5,6 +5,7 @@ This adapter never pulls models, invokes a shell, or connects to non-loopback ho
 from __future__ import annotations
 
 import base64
+import json
 import os
 from collections.abc import Callable
 from typing import Any
@@ -21,6 +22,18 @@ from agent.provider_capability_matrix import vision_mode
 
 class OllamaInferenceError(RuntimeError):
     """A local Ollama prompt could not be completed safely."""
+
+
+_MAX_RESPONSE_BYTES = 8 * 1024 * 1024
+
+
+async def _read_bounded_response(response: httpx.Response) -> bytes:
+    body = bytearray()
+    async for chunk in response.aiter_bytes():
+        if len(body) + len(chunk) > _MAX_RESPONSE_BYTES:
+            raise OllamaInferenceError("response_too_large")
+        body.extend(chunk)
+    return bytes(body)
 
 
 class OllamaInferenceService:
@@ -86,11 +99,14 @@ class OllamaInferenceService:
                 timeout=httpx.Timeout(self.timeout_seconds), trust_env=False
             ) as client:
                 if image is not None:
-                    capability_response = await client.post(
-                        f"{self.base_url}/api/show", json={"model": model}
-                    )
-                    capability_response.raise_for_status()
-                    capability = capability_response.json()
+                    async with client.stream(
+                        "POST", f"{self.base_url}/api/show", json={"model": model}
+                    ) as capability_response:
+                        capability_response.raise_for_status()
+                        capability_body = await _read_bounded_response(
+                            capability_response
+                        )
+                    capability = json.loads(capability_body)
                     capabilities = (
                         capability.get("capabilities")
                         if isinstance(capability, dict) else None
@@ -101,13 +117,12 @@ class OllamaInferenceService:
                     # Recheck the caller's Operation or Request authorization after
                     # capability discovery, immediately before image-bearing POST.
                     before_image_send()
-                response = await client.post(
-                    f"{self.base_url}/api/generate", json=payload
-                )
-                if len(response.content) > 8 * 1024 * 1024:
-                    raise OllamaInferenceError("response_too_large")
-                response.raise_for_status()
-                result = response.json()
+                async with client.stream(
+                    "POST", f"{self.base_url}/api/generate", json=payload
+                ) as response:
+                    response.raise_for_status()
+                    response_body = await _read_bounded_response(response)
+                result = json.loads(response_body)
         except httpx.TimeoutException as exc:
             raise OllamaInferenceError("inference_timeout") from exc
         except OllamaInferenceError:
