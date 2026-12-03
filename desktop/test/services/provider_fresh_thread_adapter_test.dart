@@ -49,6 +49,16 @@ void main() {
     }
   });
 
+  test('active conversation paths are accepted only for ChatGPT', () {
+    expect(ProviderFreshThreadAdapter.isAllowedActiveThreadPath('chatgpt', '/'), isTrue);
+    expect(ProviderFreshThreadAdapter.isAllowedActiveThreadPath('chatgpt', '/c/abc_123-X'), isTrue);
+    for (final path in ['/c/', '/c/a/b', '/c/abc?x=1', '/c/abc#fragment', '/settings']) {
+      expect(ProviderFreshThreadAdapter.isAllowedActiveThreadPath('chatgpt', path), isFalse);
+    }
+    expect(ProviderFreshThreadAdapter.isAllowedActiveThreadPath('claude', '/c/abc'), isFalse);
+    expect(ProviderFreshThreadAdapter.isAllowedActiveThreadPath('gemini', '/c/abc'), isFalse);
+  });
+
   test('fresh-thread proof requires exact request, route and empty surface', () {
     final Map<String, dynamic> valid = {
       'status': 'fresh',
@@ -97,16 +107,6 @@ void main() {
         reason: 'Invalid proof must not authorize dispatch: ' + invalid.toString(),
       );
     }
-  });
-
-  test('active thread paths allow ChatGPT new-conversation route transition only', () {
-    expect(ProviderFreshThreadAdapter.isAllowedActiveThreadPath('chatgpt', '/'), isTrue);
-    expect(ProviderFreshThreadAdapter.isAllowedActiveThreadPath('chatgpt', '/c/123e4567-e89b-12d3-a456-426614174000'), isTrue);
-    for (final path in ['/c/', '/c/old/thread', '/c/../settings', '/?q=x']) {
-      expect(ProviderFreshThreadAdapter.isAllowedActiveThreadPath('chatgpt', path), isFalse);
-    }
-    expect(ProviderFreshThreadAdapter.isAllowedActiveThreadPath('claude', '/'), isFalse);
-    expect(ProviderFreshThreadAdapter.isAllowedActiveThreadPath('claude', '/new'), isTrue);
   });
 
   test('fresh-thread rejection diagnostics are sanitized and retain failure reason', () {

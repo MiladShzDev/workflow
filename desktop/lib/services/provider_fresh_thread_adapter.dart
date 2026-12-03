@@ -633,14 +633,13 @@ class ProviderFreshThreadAdapter {
   const profile = __PROFILE__;
   const host = String(location.hostname || '').toLowerCase();
   const path = String(location.pathname || '/').replace(/\/+$/, '') || '/';
-  const chatGptConversationPath = profile.host === 'chatgpt.com' &&
-    /^\/c\/[A-Za-z0-9_-]{1,128}$/.test(path);
-  const activeRouteAllowed = path === profile.new_thread_path || chatGptConversationPath;
   if (!proof || proof.status !== 'fresh' ||
       proof.request_id !== __REQUEST_ID__ ||
       proof.generation !== __GENERATION__ ||
       location.protocol !== 'https:' || proof.host !== host ||
-      !activeRouteAllowed ||
+      (path !== profile.new_thread_path &&
+       !(profile.host === 'chatgpt.com' &&
+         /^\\/c\\/[A-Za-z0-9_-]{1,128}$/.test(path))) ||
       !probe || probe.request_id !== __REQUEST_ID__ ||
       probe.fresh_thread_generation !== __GENERATION__) {
     return null;
@@ -671,16 +670,6 @@ class ProviderFreshThreadAdapter {
         }
       } catch (_) {}
     }
-  }
-  const verified = probe.prompt_verified === true &&
-    Number(probe.same_origin_post_count || 0) >= 1;
-  if (verified) {
-    const boundPath = proof.active_thread_path || profile.new_thread_path;
-    if (boundPath !== profile.new_thread_path && boundPath !== path) return null;
-    if (boundPath === profile.new_thread_path && path !== profile.new_thread_path &&
-        !chatGptConversationPath) return null;
-    // Bind ChatGPT's one-way root-to-conversation transition to this request.
-    proof.active_thread_path = path;
   }
   return JSON.stringify({
     status:probe.status,
@@ -733,27 +722,23 @@ class ProviderFreshThreadAdapter {
   const profile = __PROFILE__;
   const host = String(location.hostname || '').toLowerCase();
   const path = String(location.pathname || '/').replace(/\/+$/, '') || '/';
-  const chatGptConversationPath = profile.host === 'chatgpt.com' &&
-    /^\/c\/[A-Za-z0-9_-]{1,128}$/.test(path);
-  const routeAllowed = path === profile.new_thread_path || chatGptConversationPath;
-  if (!proof || proof.status !== 'fresh' ||
-      location.protocol !== 'https:' ||
-      proof.request_id !== __REQUEST_ID__ ||
-      proof.generation !== __GENERATION__ ||
-      proof.host !== host || proof.path !== profile.new_thread_path ||
-      !routeAllowed ||
-      (host !== profile.host && !host.endsWith('.' + profile.host)) ||
-      proof.assistant_count !== 0 || proof.user_count !== 0 ||
-      proof.composer_available !== true || proof.composer_empty !== true) {
-    return false;
-  }
-  const boundPath = proof.active_thread_path || profile.new_thread_path;
-  if (boundPath !== path &&
-      !(boundPath === profile.new_thread_path && chatGptConversationPath)) {
-    return false;
-  }
-  if (boundPath !== path) proof.active_thread_path = path;
-  return true;
+  return Boolean(
+    proof && proof.status === 'fresh' &&
+    location.protocol === 'https:' &&
+    proof.request_id === __REQUEST_ID__ &&
+    proof.generation === __GENERATION__ &&
+    proof.host === host && proof.path === path &&
+    (path === profile.new_thread_path ||
+     (profile.host === 'chatgpt.com' &&
+      /^\\/c\\/[A-Za-z0-9_-]{1,128}$/.test(path) &&
+      probe && probe.status === 'verified' && probe.prompt_verified === true &&
+      probe.request_id === __REQUEST_ID__ &&
+      probe.fresh_thread_generation === __GENERATION__ &&
+      Number(probe.same_origin_post_count || 0) >= 1)) &&
+    (host === profile.host || host.endsWith('.' + profile.host)) &&
+    proof.assistant_count === 0 && proof.user_count === 0 &&
+    proof.composer_available === true && proof.composer_empty === true
+  );
 })();
 '''
         .replaceAll('__PROFILE__', jsonEncode(profile.toJson()))
@@ -1320,7 +1305,9 @@ class _ProviderFreshThreadProfile {
       proof.request_id !== __REQUEST_ID__ ||
       proof.generation !== __GENERATION__ ||
       location.protocol !== 'https:' || proof.host !== host ||
-      path !== profile.new_thread_path ||
+      (path !== profile.new_thread_path &&
+       !(profile.host === 'chatgpt.com' &&
+         /^\\/c\\/[A-Za-z0-9_-]{1,128}$/.test(path))) ||
       !probe || probe.request_id !== __REQUEST_ID__ ||
       probe.fresh_thread_generation !== __GENERATION__) {
     return null;
@@ -1409,7 +1396,13 @@ class _ProviderFreshThreadProfile {
     proof.request_id === __REQUEST_ID__ &&
     proof.generation === __GENERATION__ &&
     proof.host === host && proof.path === path &&
-    path === profile.new_thread_path &&
+    (path === profile.new_thread_path ||
+     (profile.host === 'chatgpt.com' &&
+      /^\\/c\\/[A-Za-z0-9_-]{1,128}$/.test(path) &&
+      probe && probe.status === 'verified' && probe.prompt_verified === true &&
+      probe.request_id === __REQUEST_ID__ &&
+      probe.fresh_thread_generation === __GENERATION__ &&
+      Number(probe.same_origin_post_count || 0) >= 1)) &&
     (host === profile.host || host.endsWith('.' + profile.host)) &&
     proof.assistant_count === 0 && proof.user_count === 0 &&
     proof.composer_available === true && proof.composer_empty === true
