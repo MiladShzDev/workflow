@@ -1,3 +1,14 @@
+## 2026-12-03 — COC-001 T3 Context Projection Enforcement (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added a canonical MemoryContextProjection policy for bounded response-only Conversation transcript context and exact owner-scoped execution metadata.
+- RequestWorker now forwards the persisted MemoryOwnerScope to ExecutionEngine; Engine validates owner/project/persistence consistency and resolves only the exact ProjectContext or a transient Conversation/Ephemeral context.
+- The projected provider prompt remains transient and separate from the original Request task, local routing/capability selection, event metadata and response envelope. It is allowed only for response-only Conversation scope.
+- Response-only single/multi-Provider paths share the same scope projection; Project telemetry remains within the exact ProjectContext, while Conversation/Ephemeral telemetry is transient. Action execution authority and WebView thread behavior are unchanged.
+- Regression source added/updated in test_memory_context_projection.py, test_request_worker_context_scope.py and test_execution_engine_context.py.
+- Source/validation scope: docs/history/COC-001_T3_CONTEXT_PROJECTION.md. Developer-local unittest, Ruff, compileall and diff-check are pending; no PASS is claimed. T4 remains blocked on T3 local validation.
+
+---
+
 ## 2026-12-03 — Batch 3 exact Homebrew formula-bin sandbox vnode
 
 - Used the developer's Seatbelt denial log to identify the intermediate formula-level `bin/python` symlink as the remaining reported Homebrew path denial.
