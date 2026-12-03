@@ -38,11 +38,11 @@ from agent.computer_use.macos_native_input import MacOSNativeInputAdapter
 from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy
 from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
-from agent.computer_use.observation_tool_result import ObservationToolResultAssembler
 from agent.computer_use.observation_target_authorization import (
     ObservationTargetAuthorizationResolver,
 )
 from agent.computer_use.observation_tool_handler import ObservationToolHandler
+from agent.computer_use.observation_tool_result import ObservationToolResultAssembler
 from agent.computer_use.operation_action_execution import (
     OperationActionExecutionUseCase,
 )
