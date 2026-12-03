@@ -1,3 +1,13 @@
+## 2026-12-03 — COC-001 T1 source audit (documentation-only; no test execution)
+
+**Scope:** Read-only inspection of main source and contracts for Main Chat, MyAgentWorkspace, Provider Panel, Task API, RequestStateManager, TaskRunner, RequestWorker, ExecutionEngine, ConversationStore, ProjectContext/ContextStore, Provider SessionManager/SessionStore and Desktop WebView dispatch.
+
+**Evidence:** Full source call graph, line references, default/fallback inventory, existing regression coverage and T2/T3/T4 findings are recorded in `docs/history/COC-001_SCOPE_AUDIT.md`.
+
+**Result:** T1 source audit completed. Confirmed Provider Panel cloud send uses `project_id="default"` without Conversation ID; generic Task API has no Project ID owner; RequestState lacks typed Project/Ephemeral scope; and generic WebView dispatch reuses the active Provider page/thread. Existing Main Chat Conversation isolation and dedicated Project-ID Resume Build paths were also identified.
+
+**Validation boundary:** No Backend tests/pytest, Ruff, compileall, Flutter tests/analyzer or live WebView/macOS execution were run. This was a source-audit/documentation task; no test PASS or runtime acceptance is claimed. No application source or runtime Conversation/Project records changed.
+
 ## 2026-12-03 — ADR-080 CU-G focused unittest PASS (29/29; Ruff/compileall pending)
 
 **Environment:** Developer-reported local macOS run from the Backend virtual environment.
