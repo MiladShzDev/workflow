@@ -373,3 +373,8 @@ Developer-reported local validation on the macOS host: the Runner scheme's Debug
 This closes the previously pending focused Runner XCTest gate only. It does not establish a successful stage transaction, chunk transfer, stage verification/discard, bounded output transfer, sandbox confinement/network denial, cancellation/timeout behavior, or package execution. The diagnostic invariant remains `execution_enabled=false`; package execution and Registry publication remain disabled. Batch 3 remains PARTIAL/BLOCKED.
 
 Next validation must separately exercise the real prepare/write/verify/discard lifecycle, bounded output transfer, confinement/negative paths, and cancellation/timeout on the supported macOS host.
+
+
+### Worker temp-root invariant
+
+The Worker process environment also pins `TMPDIR` to the Service's own `FileManager.default.temporaryDirectory`. This is required because the Worker independently derives the expected private workspace root from its temp-directory context; without the explicit value, the child could resolve a different default temp root. The Worker’s package subprocesses still receive only their command-plan environment, where `TMPDIR` is the workspace-owned `tmp/` directory.
