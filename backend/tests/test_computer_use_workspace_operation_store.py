@@ -453,6 +453,36 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
             )
 
 
+    def test_recovery_isolates_corrupt_record_and_recovers_other_expired_claims(self):
+        record = self.store.create(
+            envelope=self.envelope, digest=self.digest, idempotency_key="tool-isolated-recovery",
+        )
+        self.store.decide(
+            record["operation_id"], approval_id=record["approval_id"],
+            expected_digest=self.digest, request_id="request-1",
+            conversation_id="c" * 32, decision="approved",
+        )
+        self.store.claim_for_execution(
+            record["operation_id"], expected_digest=self.digest,
+            request_id="request-1", session_id="b" * 32,
+            conversation_id="c" * 32, workspace_id="d" * 32,
+            policy_fingerprint="a" * 64,
+        )
+        valid_path = Path(self.temp.name) / f"{record['operation_id']}.json"
+        persisted = json.loads(valid_path.read_text(encoding="utf-8"))
+        persisted["execution_lease_expires_at"] = (
+            datetime.now(UTC) - timedelta(seconds=1)
+        ).isoformat()
+        valid_path.write_text(json.dumps(persisted), encoding="utf-8")
+
+        corrupt_path = Path(self.temp.name) / f"{'0' * 32}.json"
+        corrupt_bytes = b"{not valid json"
+        corrupt_path.write_bytes(corrupt_bytes)
+
+        self.assertEqual(self.store.recover_interrupted_executions(), 1)
+        self.assertEqual(self.store.get(record["operation_id"])["status"], "outcome_unknown")
+        self.assertEqual(corrupt_path.read_bytes(), corrupt_bytes)
+
     def _build_test_operation(self, *, target="tests/test_workspace.py", deadline=60):
         return WorkspaceOperationStore.build_test_envelope(
             target=target,
