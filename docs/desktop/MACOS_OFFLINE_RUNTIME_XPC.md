@@ -1,3 +1,11 @@
+## 2026-12-03 — Backend wheel-transfer adapter deadline and basename hardening (SOURCE + REGRESSION COMMITTED; VALIDATION PENDING)
+
+The Backend adapter now matches wheel names against a literal `.whl` suffix and uses the per-request timeout value for the signed helper subprocess, keeping the Worker request's declared deadline and actual process deadline aligned. Regression coverage now cancels after a partial multi-chunk wheel copy and verifies the request-specific timeout independently of the Client default.
+
+Source commit: `162d05f69582e4d5779c03c9df2bdf0dcf2813ca`; regression commit: `73d473e0dda277e6e8fb0069269948d61d1a2e32`. Only a standalone Python regex smoke check passed. Python compile, focused unittest, Ruff and target-host macOS validation remain pending. The adapter is not yet connected to the Installer transaction and Worker execution/output transfer remain unavailable.
+
+---
+
 ## 2026-12-03 — Backend XPC wheel-transfer cancellation lifecycle (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The Backend XPC staging adapter now accepts an optional cancellation callback for wheelhouse transfer. It checks cancellation during source-wheel hashing and copying, then polls while awaiting the signed `OfflineRuntimeClient` helper in a dedicated process group. Cancellation terminates the process group using SIGTERM with SIGKILL escalation. Cancellation is surfaced as the stable `offline_runtime_xpc_helper_cancelled` error. The adapter then attempts to discard the remote owned stage and performs bounded cleanup of its local App Group transfer source stage.
