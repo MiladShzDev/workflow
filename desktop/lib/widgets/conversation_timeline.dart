@@ -1269,7 +1269,7 @@ class _WorkspaceOperationApprovalCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(MyAgentTokens.radiusMedium),
                   ),
                   child: SelectableText(
-                    '${index + 1}. ${(actionList[index] as Map)['action_type'] ?? 'unknown'}\n'
+                    '${index + 1}. ${(actionList[index] as Map)['name'] ?? (actionList[index] as Map)['action_type'] ?? 'unknown'}\n'
                     '${(actionList[index] as Map)['parameters'] ?? const {}}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
