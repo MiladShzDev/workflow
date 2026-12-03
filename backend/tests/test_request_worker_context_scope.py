@@ -72,6 +72,7 @@ class RequestWorkerContextScopeTests(unittest.IsolatedAsyncioTestCase):
             engine.execute.await_args.kwargs["persist_project_context"],
             False,
         )
+        self.assertIsNone(engine.execute.await_args.args[0])
 
     async def test_legacy_unscoped_request_is_treated_as_ephemeral(self):
         engine = type("Engine", (), {})()
