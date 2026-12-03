@@ -48,6 +48,7 @@ class FakeSessionStore:
                     "tool_name": "observe_application",
                     "application_id": "com.example.editor",
                     "result_status": "succeeded",
+                    "evidence_refs": ["accessibility:observation-1"],
                 },
             },
         ]
