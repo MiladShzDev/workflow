@@ -1,3 +1,11 @@
+## 2026-12-03 — XPC wheel-transfer adapter deadline and wheel-name hardening (SOURCE + REGRESSION COMMITTED; FULL VALIDATION PENDING)
+
+Corrected the wheel basename expression to match a literal `.whl` suffix and made the helper subprocess deadline use the same per-request `timeout_seconds` value serialized in the Worker request. Strengthened cancellation regression coverage so cancellation occurs after at least one 1 MiB source chunk has been copied, and added a regression for the per-request helper deadline.
+
+Source commit: `162d05f69582e4d5779c03c9df2bdf0dcf2813ca`. Regression commit: `73d473e0dda277e6e8fb0069269948d61d1a2e32`. A standalone Python regex smoke check passed. Module compile, focused unittest and Ruff have NOT been run locally. Adapter remains unconnected to the managed Installer transaction; Worker package execution, output transfer, confinement validation and Registry publication remain disabled. Batch 3 remains PARTIAL/BLOCKED.
+
+---
+
 ## 2026-12-03 — Backend XPC wheel-transfer cancellation lifecycle (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 Extended `DiffusersOfflineXPCStageClient.transfer_wheelhouse()` with an optional cancellation callback. The adapter polls cancellation during wheel-source hashing and copying, and while awaiting helper completion. The signed helper runs in a dedicated process group and is terminated with SIGTERM followed by SIGKILL escalation. Cancellation is mapped to a stable error, then the adapter attempts remote owned-stage discard and bounded local transfer-source cleanup. Added regressions for cancellation during wheel copying and a long-running helper invocation, including cleanup.
