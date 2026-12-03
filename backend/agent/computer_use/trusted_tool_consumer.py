@@ -140,9 +140,18 @@ class TrustedProviderToolConsumer:
             # Validate the complete result before the durable ToolCallCompleted event.
             result = ProviderToolResult.from_untrusted(result_payload)
             if not operation_already_completed:
+                terminal_event = (
+                    "ToolCallCompleted"
+                    if result.status == "succeeded"
+                    else "ToolCallRejected"
+                )
                 self._record_terminal_event(
-                    call, binding, "ToolCallCompleted",
-                    f"tool-call-completed:{call.tool_call_id}",
+                    call,
+                    binding,
+                    terminal_event,
+                    f"tool-call-terminal:{call.tool_call_id}",
+                    result_status=result.status,
+                    evidence_refs=result.evidence_refs,
                 )
             return result
         except TrustedToolConsumerError:
@@ -171,8 +180,14 @@ class TrustedProviderToolConsumer:
             return
 
     def _record_terminal_event(
-        self, call: ProviderToolCall, binding: dict[str, str],
-        event_type: str, idempotency_key: str,
+        self,
+        call: ProviderToolCall,
+        binding: dict[str, str],
+        event_type: str,
+        idempotency_key: str,
+        *,
+        result_status: str = "rejected",
+        evidence_refs: tuple[str, ...] = (),
     ) -> None:
         def transition(_request: dict[str, Any]) -> dict[str, Any]:
             current = self._sessions.get(call.session_id)
@@ -185,6 +200,14 @@ class TrustedProviderToolConsumer:
                     "iteration_id": call.iteration_id,
                     "provider_interaction_id": call.provider_interaction_id,
                     "tool_call_id": call.tool_call_id,
+                    "tool_name": call.tool_name,
+                    "result_status": result_status,
+                    "evidence_refs": list(evidence_refs),
+                    **(
+                        {"application_id": call.arguments.get("application_id")}
+                        if call.tool_name == "observe_application"
+                        else {}
+                    ),
                 },
                 idempotency_key=idempotency_key,
             )
