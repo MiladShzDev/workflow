@@ -1946,8 +1946,8 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_worker_capability_failure_occurs_before_durable_feedback_claim(self):
         self._prepare_dispatchable_feedback_context()
-        self.runner._coding_task_decomposer.decompose.side_effect = RuntimeError(
-            "private capability preparation detail",
+        self.runner._coding_task_decomposer.decompose = Mock(
+            side_effect=RuntimeError("private capability preparation detail"),
         )
 
         with (
