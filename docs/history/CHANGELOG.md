@@ -1,3 +1,11 @@
+## 2026-12-03 — Align XPC Worker verifier with Xcode embed location
+
+Defined the embedded Worker path components in the shared protocol and updated Service static verification/runtime probing to use `Contents/MacOS/OfflineRuntimeWorker`, matching the actual Xcode bundle layout. Added an XCTest for the fixed path contract. Existing strict signature, Team ID, entitlement and execution-disabled checks are unchanged.
+
+Commits: `861be1f0e11ad79a4f6f27682fe4b2abb6fcdc40`, `e94c08442a4d769ddb74cc49a3960ff439e4104a`, `be07ebc67d6ea1d54cce2ce6d6fc9ffecb54cb1e`. Local validation pending.
+
+---
+
 ## 2026-12-03 — Isolate Runner XPC diagnostic from Flutter startup
 
 The exact `--offline-runtime-capabilities` invocation now bypasses Flutter superclass startup and probes the XPC service from the sandboxed Runner process. Normal app startup is unchanged. This prevents missing Debug local-client authentication configuration from blocking a read-only XPC diagnostic. Source: `cf250ee18aa99d771d9aa1848bdf3f5589d8a12f`. Local validation pending; execution remains disabled.
