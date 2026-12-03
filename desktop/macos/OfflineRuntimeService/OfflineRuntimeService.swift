@@ -9,6 +9,7 @@ protocol OfflineRuntimeXPCProtocol {
   func discardStage(requestData: Data, reply: @escaping (Data?) -> Void)
   func writeWheelChunk(requestData: Data, filename: String, offset: UInt64, chunk: Data, isFinalChunk: Bool, reply: @escaping (Data?) -> Void)
   func verifyStage(requestData: Data, reply: @escaping (Data?) -> Void)
+  func executeCommand(requestData: Data, reply: @escaping (Data?) -> Void)
 }
 
 private enum OfflineRuntimeStagingContainer {
@@ -198,6 +199,10 @@ private enum OfflineRuntimeWorkerRuntimeProbe {
 }
 
 private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
+  // Hard gate: command execution remains disabled until target-Mac
+  // sandbox/network-confinement acceptance and the output-transfer boundary pass.
+  private static let workerExecutionEnabled = false
+
   private func workerIsReady(stagingContainer: URL?) -> Bool {
     guard stagingContainer != nil,
           let teamIdentifier = Bundle.main.object(
@@ -314,6 +319,125 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
     } catch {
       reply(nil)
     }
+  }
+
+
+  func executeCommand(requestData: Data, reply: @escaping (Data?) -> Void) {
+    guard Self.workerExecutionEnabled,
+          requestData.count <= OfflineRuntimeWorkerProtocol.maximumRequestBytes,
+          let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
+          request.command != .probe,
+          let stagingContainer = OfflineRuntimeStagingContainer.containerURL(),
+          workerIsReady(stagingContainer: stagingContainer) else {
+      reply(nil)
+      return
+    }
+
+    let store = OfflineRuntimeStageStore(containerURL: stagingContainer)
+    let workspaceURL: URL
+    do {
+      workspaceURL = try store.beginWorkerCommand(requestData: requestData)
+    } catch {
+      reply(nil)
+      return
+    }
+
+    DispatchQueue.global(qos: .userInitiated).async {
+      let responseData = self.runWorkerCommand(
+        requestData: requestData,
+        request: request,
+        workspaceURL: workspaceURL
+      )
+      let response = responseData.flatMap {
+        OfflineRuntimeWorkerProtocol.decodeExecutionResponse(
+          $0,
+          expectedRequest: request
+        )
+      }
+      let succeeded = response?.status == .succeeded
+      do {
+        try store.finishWorkerCommand(
+          requestData: requestData,
+          succeeded: succeeded
+        )
+      } catch {
+        reply(nil)
+        return
+      }
+      reply(responseData)
+    }
+  }
+
+  private func runWorkerCommand(
+    requestData: Data,
+    request: OfflineRuntimeWorkerProtocol.Request,
+    workspaceURL: URL
+  ) -> Data? {
+    guard let teamIdentifier = Bundle.main.object(
+      forInfoDictionaryKey: "MyAgentExpectedTeamIdentifier"
+    ) as? String,
+    OfflineRuntimeWorkerCodeVerifier.isValid(
+      serviceBundleURL: Bundle.main.bundleURL,
+      expectedTeamIdentifier: teamIdentifier
+    ) else {
+      return nil
+    }
+
+    let workerURL = OfflineRuntimeWorkerCodeVerifier.executableURL(
+      serviceBundleURL: Bundle.main.bundleURL
+    )
+    let process = Process()
+    process.executableURL = workerURL
+    process.arguments = ["--execute-request"]
+    process.environment = ["PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C"]
+    process.currentDirectoryURL = workspaceURL
+
+    let input = Pipe()
+    let output = Pipe()
+    process.standardInput = input
+    process.standardOutput = output
+    process.standardError = FileHandle.nullDevice
+
+    let termination = DispatchSemaphore(value: 0)
+    process.terminationHandler = { _ in termination.signal() }
+    do {
+      try process.run()
+      try input.fileHandleForWriting.write(contentsOf: requestData)
+      try input.fileHandleForWriting.close()
+    } catch {
+      if process.isRunning {
+        process.terminate()
+        if termination.wait(timeout: .now() + 2) == .timedOut {
+          _ = Darwin.kill(process.processIdentifier, SIGKILL)
+          _ = termination.wait(timeout: .now() + 1)
+        }
+      }
+      return nil
+    }
+
+    let outerDeadline = DispatchTime.now() + .seconds(request.timeoutSeconds + 5)
+    guard termination.wait(timeout: outerDeadline) == .success else {
+      process.terminate()
+      if termination.wait(timeout: .now() + 2) == .timedOut {
+        _ = Darwin.kill(process.processIdentifier, SIGKILL)
+        _ = termination.wait(timeout: .now() + 1)
+      }
+      return nil
+    }
+    guard process.terminationReason == .exit,
+          process.terminationStatus == 0,
+          let responseData = try? output.fileHandleForReading.read(
+            upToCount: OfflineRuntimeWorkerProtocol.maximumResponseBytes + 1
+          ),
+          !responseData.isEmpty,
+          responseData.count <= OfflineRuntimeWorkerProtocol.maximumResponseBytes,
+          OfflineRuntimeWorkerProtocol.decodeExecutionResponse(
+            responseData,
+            expectedRequest: request
+          ) != nil else {
+      return nil
+    }
+    return responseData
   }
 
   func verifyStage(requestData: Data, reply: @escaping (Data?) -> Void) {
