@@ -1,3 +1,11 @@
+## 2026-12-03 — Reject unknown nested Worker wheel fields (SOURCE + REGRESSION COMMITTED; XCODE VALIDATION PENDING)
+
+Hardened the v1 Worker request decoder so every wheel descriptor must contain exactly `filename`, `size_bytes`, and `sha256`. Previously, top-level request keys were exact but Swift's Codable decoder could ignore additional nested wheel keys. The decoder now rejects unknown/missing nested fields and non-object wheel entries before model decoding. Added Runner XCTest regressions for all three cases.
+
+Source commit: `ca92226fd5d89cd0250df4390faf8370715f55ec`; test commit: `ee06dd75fbcbdeed07b08910ebf8268a18c44a78`. A standalone Swift 6.2.1 Linux smoke harness for valid, extra-field, missing-field and malformed-entry cases passed. Full Runner XCTest, Xcode/macOS build, full protocol type-check, and target-host XPC/confinement validation were not run. This does not enable Worker dispatch or execution. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false` and Registry publication remain gated.
+
+---
+
 ## 2026-12-03 — XPC wheel-transfer adapter deadline and wheel-name hardening (SOURCE + REGRESSION COMMITTED; FULL VALIDATION PENDING)
 
 Corrected the wheel basename expression to match a literal `.whl` suffix and made the helper subprocess deadline use the same per-request `timeout_seconds` value serialized in the Worker request. Strengthened cancellation regression coverage so cancellation occurs after at least one 1 MiB source chunk has been copied, and added a regression for the per-request helper deadline.
