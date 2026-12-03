@@ -934,8 +934,11 @@ class RunnerTests: XCTestCase {
     let interpreter = binRoot.appendingPathComponent("python3.14")
     let sharedLibrary = libRoot.appendingPathComponent("libpython3.14.dylib")
     let license = standardLibrary.appendingPathComponent("LICENSE.txt")
-    try Data("python".utf8).write(to: interpreter)
-    try Data("dylib".utf8).write(to: sharedLibrary)
+    let arm64MachOHeader = Data([
+      0xcf, 0xfa, 0xed, 0xfe, 0x0c, 0x00, 0x00, 0x01,
+    ] + Array(repeating: UInt8(0), count: 24))
+    try arm64MachOHeader.write(to: interpreter)
+    try arm64MachOHeader.write(to: sharedLibrary)
     try Data("license".utf8).write(to: license)
     try FileManager.default.setAttributes(
       [.posixPermissions: 0o755],
@@ -964,6 +967,27 @@ class RunnerTests: XCTestCase {
         workerExecutableURL: workerURL
       )
     )
+
+    let wrongArchitecture = Data([
+      0xcf, 0xfa, 0xed, 0xfe, 0x07, 0x00, 0x00, 0x01,
+    ] + Array(repeating: UInt8(0), count: 24))
+    try wrongArchitecture.write(to: interpreter)
+    XCTAssertFalse(
+      OfflineRuntimeWorkerProtocol.managedPythonRuntimeIsValid(
+        workerExecutableURL: workerURL
+      ),
+      "A non-arm64 CPython executable must fail readiness"
+    )
+    try arm64MachOHeader.write(to: interpreter)
+
+    try wrongArchitecture.write(to: sharedLibrary)
+    XCTAssertFalse(
+      OfflineRuntimeWorkerProtocol.managedPythonRuntimeIsValid(
+        workerExecutableURL: workerURL
+      ),
+      "A non-arm64 CPython shared library must fail readiness"
+    )
+    try arm64MachOHeader.write(to: sharedLibrary)
 
     var tamperedProvenance = provenance
     tamperedProvenance["asset_sha256"] = String(repeating: "0", count: 64)
