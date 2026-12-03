@@ -1,3 +1,11 @@
+## 2026-12-03 — Batch 3 Homebrew executable resolution follow-up (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Follow-up to the developer-reported failures: the Homebrew resolver now derives the formula/Cellar relationship from the resolved base executable rather than assuming `sys.base_prefix` is already expressed through the Cellar path. It verifies that the resolved base prefix remains inside the exact formula version, that `opt/<formula>` resolves to that exact formula root, and that `opt/<formula>/bin/<python>` resolves to the already verified base executable. No broad Homebrew subtree read or write permission was added. The regression fixture now models Homebrew's formula-level `bin/python` symlink to the framework interpreter.
+
+Commits on `main`: source `e1cd5d84a6945291336e5037b7bea0f43f54d2fc`; regression `e90d6af5f004bd5847f1f2868ae70cd2c3d74b2a`.
+
+Local macOS unittest, Ruff and compileall have NOT been run in this environment. In particular, `test_macos_sandbox_executes_host_and_staging_python` remains a required target-Mac verification; no sandbox PASS or Batch 3 acceptance is claimed. Worker execution and Registry publication remain gated.
+
 ## 2026-12-03 — ADR-080 CU-G Ollama pre-authorization regression correction (LOCAL VALIDATION PASS)
 
 **Developer-reported post-fix local validation (Backend virtual environment, macOS/Python 3.14):**
