@@ -772,10 +772,13 @@ enum OfflineRuntimeWorkerProtocol {
           data.count <= maximumResponseBytes,
           let object = try? JSONSerialization.jsonObject(with: data),
           let dictionary = object as? [String: Any],
-          Set(dictionary.keys) == Set([
+          (Set(dictionary.keys) == Set([
+            "schema_version", "request_id", "worker", "command",
+            "status", "elapsed_ms",
+          ]) || Set(dictionary.keys) == Set([
             "schema_version", "request_id", "worker", "command",
             "status", "error_code", "elapsed_ms",
-          ]),
+          ])),
           let response = try? JSONDecoder().decode(Response.self, from: data),
           response.schemaVersion == protocolVersion,
           response.requestID == expectedRequest.requestID,
