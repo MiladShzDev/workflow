@@ -278,7 +278,7 @@ enum OfflineRuntimeWorkerProtocol {
     guard fstat(descriptor, &metadata) == 0,
           (metadata.st_mode & S_IFMT) == S_IFREG,
           metadata.st_size > 0,
-          metadata.st_size <= maximumBytes else {
+          metadata.st_size <= off_t(maximumBytes) else {
       return nil
     }
 
@@ -295,7 +295,7 @@ enum OfflineRuntimeWorkerProtocol {
       guard data.count <= maximumBytes - count else { return nil }
       data.append(contentsOf: buffer.prefix(count))
     }
-    return data.count == metadata.st_size ? data : nil
+    return data.count == Int(metadata.st_size) ? data : nil
   }
 
   static func decodeWheelChunkResponse(
