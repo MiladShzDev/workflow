@@ -159,6 +159,7 @@ class RequestWorker:
         provider_name: str | None = None,
         provider_names: list[str] | None = None,
         semantic_intent=None,
+        provider_prompt: str | None = None,
     ):
         state = request_manager.get(request_id)
         if state is None:
@@ -223,6 +224,10 @@ class RequestWorker:
                     execute_kwargs["provider_names"] = provider_names
                 if semantic_intent is not None:
                     execute_kwargs["semantic_intent"] = semantic_intent
+                if provider_prompt is not None:
+                    if type(provider_prompt) is not str:
+                        raise TypeError("provider_prompt must be a string")
+                    execute_kwargs["provider_prompt"] = provider_prompt
                 if computer_use_tool_turn is not None:
                     execute_kwargs["computer_use_tool_turn"] = computer_use_tool_turn
 
@@ -495,6 +500,7 @@ class RequestWorker:
         provider_name: str | None = None,
         provider_names: list[str] | None = None,
         semantic_intent=None,
+        provider_prompt: str | None = None,
         already_queued: bool = False,
         computer_use_feedback_operation_id: str | None = None,
         computer_use_feedback_digest: str | None = None,
@@ -551,6 +557,7 @@ class RequestWorker:
             provider_name=provider_name,
             provider_names=provider_names,
             semantic_intent=semantic_intent,
+            provider_prompt=provider_prompt,
         )
 
         registered_task = None
