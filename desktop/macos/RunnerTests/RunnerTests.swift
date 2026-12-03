@@ -320,6 +320,25 @@ class RunnerTests: XCTestCase {
     XCTAssertEqual(capabilities.status, "worker_verified_execution_disabled")
   }
 
+  func testOfflineRuntimeCapabilitiesDiagnosticJSONIsBoundedAndReadOnly() throws {
+    let capabilities = OfflineRuntimeServiceCapabilities(
+      schemaVersion: 1,
+      stagingAvailable: true,
+      workerReady: true,
+      executionEnabled: false,
+      status: "worker_verified_execution_disabled"
+    )
+
+    let data = try OfflineRuntimeXPCClient.diagnosticJSONData(for: capabilities)
+    XCTAssertLessThanOrEqual(data.count, 4 * 1024)
+    let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    XCTAssertEqual(Set(payload.keys), Set([
+      "schema_version", "staging_available", "worker_ready", "execution_enabled", "status",
+    ]))
+    XCTAssertEqual(payload["execution_enabled"] as? Bool, false)
+    XCTAssertEqual(payload["status"] as? String, "worker_verified_execution_disabled")
+  }
+
   func testOfflineRuntimeXPCCapabilitiesRequireStagingAvailabilityField() {
     let payload = Data("""
     {
