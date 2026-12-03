@@ -1,3 +1,21 @@
+## COC-001 — Context Ownership and Provider Isolation (CONTRACT REGISTERED; IMPLEMENTATION NOT STARTED)
+
+Contract: `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md`  
+Decision: ADR-131  
+Tracking: COC-001 / T1–T7
+
+### Work packages
+
+- [ ] **T1 — Scope audit:** inventory Main Chat, MyAgentWorkspace, Provider Panel, task API and direct Provider send; trace all context reads/writes, default-project fallbacks and WebView thread reuse.
+- [ ] **T2 — Owner-scope admission:** add/complete validated Conversation / Project / Ephemeral request ownership; reject ambiguous dual IDs; remove implicit default-project fallback for unscoped Provider requests.
+- [ ] **T3 — Context projection:** enforce ConversationStore-only, exact ProjectContext-only or no durable context by scope; cover response-only and multi-Provider paths.
+- [ ] **T4 — WebView isolation:** implement fresh Provider-side thread/generation per request, exact outbound verification and request-bound response capture; fail closed where unsupported.
+- [ ] **T5 — Desktop lifecycle:** verify New Chat, conversation switching, explicit project binding and Ephemeral Provider Panel behavior; surface typed failures.
+- [ ] **T6 — Regression/acceptance:** Backend tests, Flutter tests/analyzer and supported live WebView acceptance, all run locally with evidence.
+- [ ] **T7 — Documentation/release gate:** synchronize architecture/contracts/changelog/context; accept only after all local and live acceptance criteria pass.
+
+**Current gate:** contract documentation only. No implementation or validation PASS is claimed. Existing Conversation/Project data must be preserved; no cleanup/migration is authorized by this batch.
+
 ## 2026-12-03 — CU-F per-syscall mutation guard correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Fixed the missing ProcessManager argument in the Request mutation admission check, which had prevented the callback from being entered. Bound loop-local values in the directory-chain mkdir and chunked-write callbacks and narrowed the related exception types. This is a correctness/lint repair of the existing per-syscall fence, not a change to the ADR-080 execution model. Source/test commits are recorded in the root project context and Validation Log.
@@ -1401,20 +1419,3 @@ The developer ran the focused provider schema, Workspace handler and composition
 A subsequent developer rerun again passed the 51 focused unittests (0.344s) and reduced Ruff output to a single `I001` in the composition root. The remaining three imported-name orderings and class-separating blank line were corrected in `16fabe0ccb28ac20589f9ad7637b8f2ad20bd416`. Post-correction validation remains pending; CU-F remains in progress and Workspace execution gates remain closed.
 
 
-## COC-001 — Context Ownership and Provider Isolation (CONTRACT REGISTERED; IMPLEMENTATION NOT STARTED)
-
-Contract: `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md`  
-Decision: ADR-131  
-Tracking: COC-001 / T1–T7
-
-### Work packages
-
-- [ ] **T1 — Scope audit:** inventory Main Chat, MyAgentWorkspace, Provider Panel, task API and direct Provider send; trace all context reads/writes, default-project fallbacks and WebView thread reuse.
-- [ ] **T2 — Owner-scope admission:** add/complete validated Conversation / Project / Ephemeral request ownership; reject ambiguous dual IDs; remove implicit default-project fallback for unscoped Provider requests.
-- [ ] **T3 — Context projection:** enforce ConversationStore-only, exact ProjectContext-only or no durable context by scope; cover response-only and multi-Provider paths.
-- [ ] **T4 — WebView isolation:** implement fresh Provider-side thread/generation per request, exact outbound verification and request-bound response capture; fail closed where unsupported.
-- [ ] **T5 — Desktop lifecycle:** verify New Chat, conversation switching, explicit project binding and Ephemeral Provider Panel behavior; surface typed failures.
-- [ ] **T6 — Regression/acceptance:** Backend tests, Flutter tests/analyzer and supported live WebView acceptance, all run locally with evidence.
-- [ ] **T7 — Documentation/release gate:** synchronize architecture/contracts/changelog/context; accept only after all local and live acceptance criteria pass.
-
-**Current gate:** contract documentation only. No implementation or validation PASS is claimed. Existing Conversation/Project data must be preserved; no cleanup/migration is authorized by this batch.
