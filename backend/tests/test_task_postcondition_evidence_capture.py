@@ -39,6 +39,23 @@ class FakeTaskObservationAdapter:
         }
 
 
+class FakeSessionStore:
+    def __init__(self, events=None):
+        self.events = events or [
+            {
+                "event_type": "ToolCallCompleted",
+                "payload": {
+                    "tool_name": "observe_application",
+                    "application_id": "com.example.editor",
+                    "result_status": "succeeded",
+                },
+            },
+        ]
+
+    def list_events(self, session_id):
+        return list(self.events)
+
+
 class TaskPostconditionEvidenceCaptureTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -50,6 +67,7 @@ class TaskPostconditionEvidenceCaptureTests(unittest.TestCase):
                 {"condition": "application_focused", "application_id": "com.example.editor"},
             ],
         )
+        self.session_store = FakeSessionStore()
         self.session = {
             "session_id": "a" * 32,
             "request_id": "request-capture-1",
@@ -61,11 +79,28 @@ class TaskPostconditionEvidenceCaptureTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
+    def test_focus_completion_requires_successful_observation_tool_event(self):
+        adapter = FakeTaskObservationAdapter()
+        capture = TaskPostconditionEvidenceCapture(
+            adapter=adapter,
+            evidence_store=self.store,
+            session_store=FakeSessionStore(events=[]),
+        )
+        result = capture.capture(
+            session=self.session,
+            request_id=self.session["request_id"],
+        )
+        self.assertEqual(result.status, "unverified")
+        self.assertEqual(result.reason, "task_observation_tool_not_completed")
+        self.assertEqual(adapter.calls, [])
+        self.assertEqual(list(self.store.records_path.glob("*.json")), [])
+
     def test_capture_persists_exact_manifest_coverage_and_verifier_accepts_it(self):
         adapter = FakeTaskObservationAdapter()
         capture = TaskPostconditionEvidenceCapture(
             adapter=adapter,
             evidence_store=self.store,
+            session_store=self.session_store,
         )
         result = capture.capture(
             session=self.session,
@@ -92,6 +127,7 @@ class TaskPostconditionEvidenceCaptureTests(unittest.TestCase):
         capture = TaskPostconditionEvidenceCapture(
             adapter=adapter,
             evidence_store=self.store,
+            session_store=self.session_store,
         )
         result = capture.capture(
             session=self.session,
@@ -106,6 +142,7 @@ class TaskPostconditionEvidenceCaptureTests(unittest.TestCase):
         capture = TaskPostconditionEvidenceCapture(
             adapter=adapter,
             evidence_store=self.store,
+            session_store=self.session_store,
         )
         real_replace = os.replace
         replace_count = 0
@@ -145,6 +182,7 @@ class TaskPostconditionEvidenceCaptureTests(unittest.TestCase):
         capture = TaskPostconditionEvidenceCapture(
             adapter=BrokenAdapter(),
             evidence_store=self.store,
+            session_store=self.session_store,
         )
         result = capture.capture(
             session=self.session,
@@ -159,6 +197,7 @@ class TaskPostconditionEvidenceCaptureTests(unittest.TestCase):
         capture = TaskPostconditionEvidenceCapture(
             adapter=FakeTaskObservationAdapter(),
             evidence_store=self.store,
+            session_store=self.session_store,
         )
         with patch.object(
             self.store,
@@ -190,6 +229,7 @@ class TaskPostconditionEvidenceCaptureTests(unittest.TestCase):
         capture = TaskPostconditionEvidenceCapture(
             adapter=MalformedAdapter(),
             evidence_store=self.store,
+            session_store=self.session_store,
         )
         result = capture.capture(
             session=self.session,
@@ -213,6 +253,7 @@ class TaskPostconditionEvidenceCaptureTests(unittest.TestCase):
         capture = TaskPostconditionEvidenceCapture(
             adapter=MalformedAdapter(),
             evidence_store=self.store,
+            session_store=self.session_store,
         )
         result = capture.capture(
             session=self.session,
@@ -235,6 +276,7 @@ class TaskPostconditionEvidenceCaptureTests(unittest.TestCase):
         capture = TaskPostconditionEvidenceCapture(
             adapter=MalformedAdapter(),
             evidence_store=self.store,
+            session_store=self.session_store,
         )
         result = capture.capture(
             session=self.session,
