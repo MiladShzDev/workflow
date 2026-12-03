@@ -19,6 +19,7 @@ from agent.computer_use.provider_tool_response_ingress import (
     ProviderToolResponseAdmission,
 )
 from agent.computer_use.trusted_tool_consumer import TrustedProviderToolConsumer
+from agent.core.memory_owner_scope import MemoryOwnerKind, MemoryOwnerScope
 from agent.core.request_metrics import request_metrics
 from agent.execution.execution_engine import ExecutionEngine
 
@@ -151,7 +152,7 @@ class RequestWorker:
     async def process(
         self,
         request_id: str,
-        project_id: str,
+        project_id: str | None,
         capability: str,
         task: str,
         request_manager,
@@ -202,14 +203,21 @@ class RequestWorker:
                         ),
                         timeout=self._remaining_computer_use_seconds(state),
                     )
+                owner_scope = MemoryOwnerScope.from_request_state(state)
+                if owner_scope.kind is MemoryOwnerKind.PROJECT:
+                    if project_id not in (None, owner_scope.owner_id):
+                        raise ValueError("Request Project ID does not match its memory owner")
+                    execution_project_id = owner_scope.owner_id
+                    persist_project_context = True
+                else:
+                    # Conversation and Ephemeral Requests never resolve even the
+                    # process-wide default ProjectContext.
+                    execution_project_id = ""
+                    persist_project_context = False
                 execute_kwargs = {
                     "provider_name": provider_name,
+                    "persist_project_context": persist_project_context,
                 }
-                # Conversation ID is the authoritative owner for main-screen Chat
-                # turns. Keep their execution metadata out of ProjectContext while
-                # preserving the normal Provider/Action execution lifecycle.
-                if state.get("conversation_id") is not None:
-                    execute_kwargs["persist_project_context"] = False
                 if provider_names is not None:
                     execute_kwargs["provider_names"] = provider_names
                 if semantic_intent is not None:
@@ -225,7 +233,7 @@ class RequestWorker:
                 engine_dispatched = True
                 result = await asyncio.wait_for(
                     self.engine.execute(
-                        project_id,
+                        execution_project_id,
                         capability,
                         task,
                         request_id,
@@ -479,7 +487,7 @@ class RequestWorker:
     async def submit(
         self,
         request_id: str,
-        project_id: str,
+        project_id: str | None,
         capability: str,
         task: str,
         request_manager,
