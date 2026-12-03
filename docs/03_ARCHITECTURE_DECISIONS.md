@@ -6671,3 +6671,35 @@ This keeps the existing shared staging container and XPC architecture while remo
 ### Status
 
 Accepted; source and regression changes committed. Xcode signing, effective entitlement expansion, App Group container resolution and live XPC validation require execution on the developer's macOS host.
+
+
+## ADR-131 — Explicit Context Ownership and WebView Provider Isolation (2026-12-03)
+
+### Decision
+
+MYAGENT MUST treat Conversation, Project and Ephemeral as mutually exclusive request memory-owner scopes. Conversation context is owned only by the exact Conversation ID; project/workspace context is owned only by the exact Project ID; unscoped Provider-panel requests are ephemeral and receive neither durable context. No implicit default-project fallback or cross-scope context merge is permitted.
+
+Provider identity, credentials, browser profile and remote Provider conversation IDs MUST NOT own or select MYAGENT memory. Each independent cloud WebView Provider dispatch MUST use a fresh Provider-side conversation/thread (or an equivalent proven isolated surface), with outbound prompt and response capture bound to the exact Backend Request ID. If fresh-thread establishment or response correlation cannot be proven, dispatch MUST fail closed rather than reuse a possibly contaminated thread. Provider-side retention remains outside MYAGENT deletion guarantees.
+
+The existing FastAPI → Agent Core / TaskRunner / RequestWorker → Provider Router path and ActionProtocol → ActionValidator → ActionExecutor mutation boundary remain unchanged. No existing Conversation or Project records are deleted or migrated by this decision.
+
+### Context
+
+The Conversation Memory Contract already assigns durable Chat transcripts to ConversationStore and project execution history to ProjectContext, and disables ProjectContext persistence for Conversation-owned Requests. The remaining architectural gap is that this Backend ownership model does not itself isolate browser-side remote Provider threads. The Provider Panel direct-send path also requires explicit Ephemeral scope rather than an implicit `default` project namespace.
+
+### Rationale
+
+A clean Backend context projection cannot prevent a browser Provider UI from carrying prior remote turns. Likewise, a Provider request with no owner ID must not accidentally inherit the default Project's history. A single validated owner scope plus request-scoped fresh Provider threads makes isolation deterministic and testable without giving Providers memory authority.
+
+### Consequences
+
+- Backend admission must resolve and validate exactly one owner scope: Conversation, Project or Ephemeral.
+- Context projection is selected centrally from that owner scope.
+- Desktop WebView adapters need Provider-specific fresh-thread and request-generation correlation.
+- Unsupported or unprovable Provider isolation fails closed.
+- Regression coverage must span Backend, Flutter bridge and live WebView behavior.
+- Provider-side remote history may persist under the Provider service's policy and is not deleted by MYAGENT Conversation deletion.
+
+### Status
+
+**ACCEPTED FOR IMPLEMENTATION; SOURCE IMPLEMENTATION NOT STARTED; VALIDATION NOT RUN.** Contract: `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md`.
