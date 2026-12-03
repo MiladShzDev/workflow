@@ -1,3 +1,7 @@
+## 2026-12-03 — Batch 3 Homebrew executable resolution follow-up (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The Homebrew resolver now derives its Cellar formula from the resolved base executable, validates the resolved base prefix against the exact formula version, and admits only the exact opt/bin alias resolving to that executable. The regression fixture now includes the formula-level bin symlink used by Homebrew. Commits: source `e1cd5d84a6945291336e5037b7bea0f43f54d2fc`; test `e90d6af5f004bd5847f1f2868ae70cd2c3d74b2a`. Local macOS unittest, Ruff and compileall have not been run; the Seatbelt host/staging Python integration test remains pending. Batch 3 remains PARTIAL/BLOCKED; no execution or Registry publication gate is opened.
+
 ## 2026-12-03 — ADR-080 CU-G focused validation PASS after Ollama pre-authorization regression correction
 
 Developer-reported local macOS validation from the Backend virtual environment: the four-module CU-G pytest selection completed with **31 passed, 1 warning, 22 subtests passed** in 0.26s; targeted Ruff over all eight CU-G source/test files reported **All checks passed!**; targeted compileall over the same eight files completed without errors. The sole warning is AnyIO's non-failing `PytestRemovedIn10Warning` for the deprecated `_pytest.python.CallSpec2` alias.
