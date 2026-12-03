@@ -1,3 +1,7 @@
+## 2026-12-03 — CU-F Workspace directory deletion checkpoint (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Added the missing active Request mutation deadline/cancellation checkpoint immediately before `FileSystemManager.delete_directory` calls `os.rmdir`. This path is also used by the Workspace API. Added a regression proving an expired guard prevents directory removal. Commits: source `350ac00b0ce8d9a05e4856e8fc8fe103a4b69ac9`; test `84777be3a2ab754a789beb5fe63c9224ce45fa16`. Focused unittest/Ruff/compile validation is pending. This does not hard-interrupt in-flight syscalls; CU-F remains in progress and production Workspace mutation remains gated.
+
 ## 2026-12-03 — CU-F Desktop approval UI post-fix validation PASS (12/12; analyzer clean)
 
 Developer-reported post-fix validation from `desktop/`: targeted `flutter analyze` reported `No issues found!`; `workspace_operation_service_test.dart` and `workspace_operation_approval_test.dart` passed **12/12**. This confirms the four analyzer style findings were cleared after source commit `974016cb5f9c678a4128364acede36c601bb958d`. No formatter or dependency upgrade was performed. This closes only the named focused Desktop checks; full Desktop/macOS/E2E acceptance remains outstanding. CU-F remains in progress and production Workspace mutation execution remains gated.
