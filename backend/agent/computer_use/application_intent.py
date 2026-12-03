@@ -184,18 +184,16 @@ def requested_task_postcondition(task: str) -> dict[str, str] | None:
             condition = "application_focused"
             target = observed_target
         else:
+            # A compound task may contain additional effects (e.g. typing)
+            # that application_running alone cannot prove. Do not derive a
+            # weaker success condition for such a Task.
+            if requested_compound_interaction_application(request_prompt) is not None:
+                return None
             launched_target = requested_application(request_prompt)
-            if launched_target is not None:
-                condition = "application_running"
-                target = launched_target
-            else:
-                interaction_target = requested_compound_interaction_application(
-                    request_prompt
-                )
-                if interaction_target is None:
-                    return None
-                condition = "application_running"
-                target = interaction_target
+            if launched_target is None:
+                return None
+            condition = "application_running"
+            target = launched_target
 
     application_id = application_id_for_name(target)
     if application_id is None:
