@@ -1,3 +1,11 @@
+## 2026-12-03 — Batch 3 staging-path alias regression follow-up (SOURCE + REGRESSION COMMITTED; LOCAL REVALIDATION PENDING)
+
+The developer's latest macOS run reported 33/34 focused tests passing. The remaining test failed before sandbox launch because the lexical staged executable path used `/var/folders` while the validated stage root used its canonical `/private/var/folders` spelling. The validator now enforces containment using the strictly resolved executable while separately rejecting a symlink at the executable's final component. Regression coverage covers a parent-path alias resolving inside staging and final-component symlink rejection. The supplied Seatbelt log contains other optional denials, but they are not established as the cause of this run because validation stopped before process launch.
+
+Post-fix local unittest, Ruff, compileall and effective macOS confinement checks remain pending. Batch 3 remains PARTIAL/BLOCKED; Worker package execution and Registry publication remain disabled.
+
+---
+
 ## 2026-12-03 — COC-001 T3 Context Projection source implementation
 
 Implemented the Backend context projection boundary on main. MemoryContextProjection now selects context by persisted MemoryOwnerScope: only response-only CHAT/QUESTION turns in Conversation scope receive the bounded transcript from the exact ConversationStore ID; TASK/PROJECT intents do not inherit Chat history; Project scope resolves only the exact ProjectContext; Conversation/Ephemeral execution metadata is transient. RequestWorker forwards the persisted typed owner to ExecutionEngine, which rejects owner/project/persistence mismatches. The projected provider prompt remains transient and separate from the original Request prompt, routing/capability selection, event metadata and response envelope. Response-only single/multi-Provider paths share the same owner scope; Project telemetry cannot fall back to a global default Project.
