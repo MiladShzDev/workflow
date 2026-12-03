@@ -1,3 +1,17 @@
+## 2026-12-03 — ADR-080 CU-G Ollama pre-authorization test correction (LOCAL REVALIDATION PENDING)
+
+**Developer-reported local validation before correction (Backend virtual environment, macOS/Python 3.14):**
+- Four-module focused pytest selection: **30 passed, 1 failed, 22 subtests passed**. The failure was `test_image_requires_a_pre_dispatch_authorization_callback`: the production guard correctly rejected the image request before constructing `httpx.AsyncClient`, but the regression incorrectly expected `client.stream` to have been called once.
+- Targeted Ruff over the eight CU-G source/test files reported one `I001` import-order/formatting finding in `tests/test_ollama_inference.py`.
+- Targeted `python -m compileall -q` completed successfully with no errors/output.
+- AnyIO emitted the existing `PytestRemovedIn10Warning` for deprecated `_pytest.python.CallSpec2`.
+
+**Correction on main:** commit `36d5429085d513b9422f68ad05092e1cbce21120` updates the regression to assert that `httpx.AsyncClient` is never constructed when the required pre-image-send authorization callback is absent, matching the fail-fast production contract. It also corrects the import-block spacing that triggered Ruff I001. No production inference behavior or authorization boundary was changed.
+
+**Post-fix validation:** NOT RUN / PENDING developer-local execution. Re-run the four-module pytest selection, the eight-file targeted Ruff command and targeted compileall. No post-fix PASS is claimed. Live API/Ollama/WebView runtime acceptance remains open.
+
+---
+
 ## 2026-12-03 — ADR-080 CU-G API Vision SIM117 follow-up (LOCAL VALIDATION PASS)
 
 **Source change:** Commit `4b75ad4c88d446e54ec8382286d2a689a1154bf1` on `main` combines the API Vision `AsyncClient` and streaming response context managers in `backend/agent/inference/api_vision.py`, resolving Ruff SIM117. No API payload, provider/model allowlist, endpoint policy, response-size bound or execution-authority behavior was intentionally changed.
