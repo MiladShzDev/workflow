@@ -1,3 +1,17 @@
+## 2026-12-03 — XPC capability diagnostic still fails after Worker path correction; add safe error category (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+**Developer evidence:** after pulling the Worker path correction, launching the Runner with `--offline-runtime-capabilities` still printed `xpc_capability_probe_failed` and exited 68. This proves the earlier path mismatch correction did not yet establish a successful end-to-end capability handshake. The log does show Flutter/Impeller bootstrap output; it is not sufficient by itself to identify the XPC failure. No successful capability JSON was returned.
+
+**Diagnostic limitation:** AppDelegate previously mapped every thrown error to the same fixed string, concealing whether the failure was a timeout, invalidation, response validation, signing identity, or remote proxy error.
+
+**Source correction:** added a stable allowlisted error-code mapper, distinguished NSXPC remote-object proxy failures, and changed only the diagnostic stderr suffix to `xpc_capability_probe_failed:<code>`. No raw NSError description, path or arbitrary text is emitted. Added XCTest coverage for all typed cases and the unknown-error fallback.
+
+**Commits:** `d08995991aa20eaa979a1d39d4cbaf05cf96f9ed`, `fb54a267fc350400cbef98b8cd559f327b23ce17`, `6cab46dc69e2bf6b78e6ea08d4b683aaeb0c4678`.
+
+**Validation:** source/test only; no local build or XCTest against these commits is claimed. Next: pull main, run the existing macOS XCTest/build, then rerun the Runner capability diagnostic and report its specific suffix. Batch 3 remains PARTIAL/BLOCKED; no stage/transfer/package execution or Registry publication is enabled.
+
+---
+
 ## 2026-12-03 — XPC Worker bundle path mismatch identified and corrected (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 **Developer evidence:** the signed Debug app contains `OfflineRuntimeService.xpc`; its `CFBundleExecutable` is `OfflineRuntimeService`. The Worker exists at `Contents/MacOS/OfflineRuntimeWorker`, while `Contents/Executables/OfflineRuntimeWorker` is absent. Unified logs show the `OfflineRuntimeService` process entering App Sandbox. Runner and Service Info.plist expected Team IDs and actual code-signing Team IDs all match `J2NACNR7GZ`.
