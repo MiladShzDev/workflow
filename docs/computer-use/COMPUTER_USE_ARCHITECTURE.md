@@ -715,3 +715,10 @@ Focused schema regression: `test_application_task_registry_excludes_all_workspac
 ## 2026-12-03 — Desktop Provider eligibility is declaration-bound (VALIDATION NOT RUN)
 
 Desktop Computer Use provider selection now requires the exact reviewed adapter identifier (`openai_chat_completions_v1` for API or `ollama_chat_v1` for Local) and an exact-model `computer_use_tool_capabilities` declaration containing both `observe_application` and `propose_operation` at schema version `1.0`. Generic Vision support, model-name allowlists, Local GGUF, and an untrusted model claim alone do not establish Tool Calling eligibility. Backend capability negotiation remains authoritative and independently validates the declaration against the adapter and application-only Registry.
+
+
+### 2026-12-03 — Focused Task completion requires durable AX Tool evidence (SOURCE IMPLEMENTED; VALIDATION NOT RUN)
+
+A Task whose manifest includes `application_focused` cannot be finalized from process/focus state alone. `TaskPostconditionEvidenceCapture` now requires a matching successful `ToolCallCompleted` Session event for `observe_application`, bound to the exact manifest application ID and carrying a non-empty evidence-reference list. `TrustedProviderToolConsumer` persists the Tool name, canonical application ID, result status and evidence references in the terminal Session event; non-success Tool Results are recorded as `ToolCallRejected`. The finalizer then independently captures and verifies the current application-focused postcondition as before.
+
+This prevents a Provider from claiming that it observed or focused an application without actually completing the authorized AX Tool Call. The AX Tool description instructs the Provider to use it before declaring an application-focused Task complete. Application-running-only launch Tasks retain their existing independent process-state verification. Validation NOT RUN.
