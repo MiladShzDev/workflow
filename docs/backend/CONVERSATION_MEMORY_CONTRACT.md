@@ -3,12 +3,14 @@
 This contract remains the canonical Backend definition for ConversationStore and ProjectContext ownership. Its existing rules are extended by ADR-131 and `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md` to cover the third, Ephemeral request scope and remote WebView Provider threads:
 
 - A request with `conversation_id` remains Conversation-owned and MUST NOT read/write ProjectContext.
-- A project-scoped request uses only its explicit Project ID; no default-project fallback is allowed for unscoped Provider-panel requests.
-- A Provider-panel request without either owner ID is Ephemeral and receives no durable Conversation or Project context.
+- A Project-scoped request uses only its explicit, validated, existing Project ID; a missing Project ID never falls back to the process-wide default ProjectContext.
+- A Provider-panel request is explicitly admitted as Ephemeral and receives no durable Conversation or Project context.
+- The generic Task API resolves omitted owner IDs to Ephemeral, validates Project ID existence when supplied, and rejects simultaneous Conversation and Project IDs. Request state persists the canonical `{kind, owner_id}` owner value; RequestWorker selects durable ProjectContext only for the exact Project owner.
+- RequestWorker passes no Project ID and disables ProjectContext persistence for both Conversation and Ephemeral requests.
 - Provider identity/session and browser-side remote threads do not own MYAGENT memory. Every independent WebView dispatch must use a fresh isolated remote thread/generation and correlate outbound verification and response capture to the same Request ID; otherwise it fails closed.
 - Provider-service remote history is outside MYAGENT's deletion guarantees.
 
-Implementation tasks and acceptance criteria are maintained in COC-001. This extension does not alter the existing TaskRunner/RequestWorker path or Action execution boundary.
+Implementation tasks and acceptance criteria are maintained in COC-001. T2 wires the owner identity through the existing TaskRunner/RequestWorker path without introducing a parallel execution path or changing the Action execution boundary. Source evidence and validation boundary: `docs/history/COC-001_T2_OWNER_SCOPE_ADMISSION.md`.
 
 # Conversation Memory Contract
 
@@ -19,7 +21,7 @@ Implementation tasks and acceptance criteria are maintained in COC-001. This ext
 
 A Request carrying a non-null `conversation_id` is a main-screen Chat turn. `RequestWorker` passes `persist_project_context=False` to `ExecutionEngine` for that Request. The Engine uses a request-local, non-persistent execution-metadata context instead of resolving or writing any `ProjectContext`. This applies independently of Provider identity and independently of whether the normal Provider/Action execution lifecycle is used.
 
-This is deliberately not semantic intent classification: it does not convert an execution request into a response-only request, bypass ActionProtocol/ActionValidator/ActionExecutor, or change the cloud Provider's normal `execution` transport contract. Conversation transcript/context remains owned by the exact Conversation ID. Requests without a Conversation ID retain the existing ProjectContext persistence behavior. The focused regression sources are `backend/tests/test_request_worker_context_scope.py` and `backend/tests/test_execution_engine_context.py`; local validation is pending.
+This is deliberately not semantic intent classification: it does not convert an execution request into a response-only request, bypass ActionProtocol/ActionValidator/ActionExecutor, or change the cloud Provider's normal `execution` transport contract. Conversation transcript/context remains owned by the exact Conversation ID. A request without a Conversation ID is Project-owned only when it carries an explicit validated Project ID; otherwise it is Ephemeral and does not resolve or persist ProjectContext. The focused regression sources are `backend/tests/test_request_worker_context_scope.py` and `backend/tests/test_execution_engine_context.py`; local validation is pending.
 
 
 **Status:** Backend, TaskRunner correlation, Conversation-owned execution metadata routing, terminal transcript integration, and Desktop conversation UI are implemented in source; local validation pending. Phase 25.7 remains OPEN / NOT ACCEPTED.
