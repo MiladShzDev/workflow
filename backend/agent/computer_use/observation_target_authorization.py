@@ -30,7 +30,7 @@ class ObservationTargetAuthorizationResolver:
         self._requests = request_state_manager
 
     def authorized_application_ids(self, request_id: str) -> frozenset[str]:
-        if not isinstance(request_id, str) or not _REQUEST_ID.fullmatch(request_id):
+        if type(request_id) is not str or not _REQUEST_ID.fullmatch(request_id):
             raise ObservationTargetAuthorizationError("request_identity_invalid")
 
         try:
