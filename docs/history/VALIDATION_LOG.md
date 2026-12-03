@@ -1,3 +1,18 @@
+## 2026-12-03 — CU-F Desktop approval UI post-fix focused validation PASS (USER-RUN)
+
+**Developer-reported commands from `desktop/`:**
+
+```bash
+flutter analyze lib/widgets/conversation_timeline.dart test/workspace_operation_service_test.dart test/widgets/workspace_operation_approval_test.dart
+flutter test test/workspace_operation_service_test.dart test/widgets/workspace_operation_approval_test.dart
+```
+
+**Observed results:** targeted Flutter analyzer reported `No issues found!`; the two focused test files passed **12/12**. This revalidates the analyzer cleanup committed in `974016cb5f9c678a4128364acede36c601bb958d`. The output also notes 22 packages have newer versions outside current dependency constraints; no dependency upgrades were performed or requested.
+
+**Scope:** focused analyzer and Workspace Operation service/approval widget tests only. Full Desktop suite, macOS runtime integration and end-to-end ADR-080 acceptance remain open. No formatter was run. CU-F remains in progress; production Workspace mutation execution remains gated.
+
+---
+
 ## 2026-12-03 — CU-F Desktop Workspace approval focused tests PASS; analyzer cleanup committed
 
 **Developer-reported commands from `desktop/`:**
