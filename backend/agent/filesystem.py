@@ -354,7 +354,7 @@ class FileSystemManager:
             while offset < len(payload):
                 chunk = payload[offset:offset + self.WRITE_CHUNK_BYTES]
                 written = ProcessManager.run_current_mutation_step(
-                    lambda: os.write(descriptor, chunk)
+                    lambda descriptor=descriptor, chunk=chunk: os.write(descriptor, chunk)
                 )
                 if written <= 0:
                     raise OSError(errno.EIO, "Workspace file write made no progress")
