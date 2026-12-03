@@ -1,3 +1,12 @@
+## 2026-12-03 — ADR-080 CU-G live runtime acceptance runbook and boundary documentation sync
+
+- Added `docs/computer-use/CU-G_LIVE_RUNTIME_ACCEPTANCE.md` covering exact API Vision positive/negative disclosure, Local Ollama live `/api/show` and immediate pre-image-POST authorization, and WebView negative confirmation.
+- Updated the canonical Computer Use Session Contract and Computer Use architecture overview with the developer-reported focused validation result: 31 passed, 1 non-failing AnyIO warning, 22 subtests; targeted Ruff and compileall clean.
+- Updated ADR-080 status and clarified that Ordinary Chat attachment rejection is separate from the Operation-bound Computer Use VisualEvidenceStore and CU-G adapters.
+- No capability support or execution authority was expanded. Live API/Ollama/WebView acceptance remains OPEN; CU-H E2E remains separate.
+
+---
+
 ## 2026-12-03 — COC-001 T2 focused validation PASS
 
 Developer-reported local macOS validation after pulling origin/main: the six focused Backend unittest modules passed **89/89**; the exact T2 targeted Ruff command reported **All checks passed!**; and `python -m compileall -q agent api tests` completed without errors. This closes the scoped T2 Backend validation gate only. It does not claim full Backend, Flutter/Desktop, live WebView or overall COC-001 acceptance. Detailed evidence: docs/history/VALIDATION_LOG.md; T2 disposition: docs/history/COC-001_T2_OWNER_SCOPE_ADMISSION.md. Next: T3 — Context Projection Enforcement.
