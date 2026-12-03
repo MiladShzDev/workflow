@@ -224,7 +224,10 @@ class WorkspaceProposalToolSchemaTests(unittest.TestCase):
         })
 
     def test_all_five_workspace_tools_are_registered(self):
-        registry = build_computer_use_tool_registry()
+        registry = build_computer_use_tool_registry(
+            include_workspace_tools=True,
+            include_workspace_tests=True,
+        )
         for name in (
             "inspect_workspace", "read_workspace_file", "propose_workspace_changes",
             "execute_workspace_action", "run_workspace_tests",
@@ -232,7 +235,10 @@ class WorkspaceProposalToolSchemaTests(unittest.TestCase):
             self.assertIn(name, registry.names)
 
     def test_workspace_test_tool_is_omitted_without_a_trusted_runtime(self):
-        registry = build_computer_use_tool_registry(include_workspace_tests=False)
+        registry = build_computer_use_tool_registry(
+            include_workspace_tools=True,
+            include_workspace_tests=False,
+        )
         self.assertNotIn("run_workspace_tests", registry.names)
         self.assertIn("inspect_workspace", registry.names)
         self.assertIn("propose_workspace_changes", registry.names)
@@ -242,7 +248,10 @@ class WorkspaceProposalToolSchemaTests(unittest.TestCase):
             build_computer_use_tool_registry(include_workspace_tests=1)
 
     def test_workspace_test_tool_accepts_only_target_timeout_and_operation_identity(self):
-        registry = build_computer_use_tool_registry()
+        registry = build_computer_use_tool_registry(
+            include_workspace_tools=True,
+            include_workspace_tests=True,
+        )
         proposal = self._workspace_test_call({
             "target": "tests/test_workspace.py",
             "timeout_seconds": 60,
