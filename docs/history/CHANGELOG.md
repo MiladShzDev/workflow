@@ -1,3 +1,10 @@
+## 2026-12-03 — Batch 3 Managed Offline Runtime Installer scope locked
+
+- Froze the remaining Batch 3 implementation boundary in `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`: fixed Worker command lifecycle, bounded Runtime output transfer, macOS isolation, integration into the existing managed Installer transaction, and adversarial regression coverage.
+- Explicitly excluded Batch 4 Desktop UI, Batch 5 target-Mac real-install acceptance and Batch 6 MPS/model inference.
+- Confirmed fail-closed behavior: no unsandboxed fallback; Worker execution and Registry publication stay disabled until actual target-host isolation evidence is available.
+- Documentation/scope registration only. No application source changed and no tests or platform validation were run; no PASS or Batch 3 completion is claimed.
+
 ## 2026-12-03 — ADR-080 CU-G boundary fixed; focused local validation recorded
 
 - Formalized CU-G completion boundary in `COMPUTER_USE_SESSION_CONTRACT.md`: canonical Provider capability matrix, closed Tool adapter eligibility, exact API Vision allowlist, Local Ollama live-probe and pre-send authorization, and explicit GGUF/WebView text-only restrictions.
