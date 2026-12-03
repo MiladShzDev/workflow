@@ -65,7 +65,11 @@ class TaskPostconditionEvidenceCaptureTests(unittest.TestCase):
             "Open and focus the editor",
             [
                 {"condition": "application_running", "application_id": "com.example.editor"},
-                {"condition": "application_focused", "application_id": "com.example.editor"},
+                {
+                    "condition": "application_focused",
+                    "application_id": "com.example.editor",
+                    "required_tool": "observe_application",
+                },
             ],
         )
         self.session_store = FakeSessionStore()
@@ -95,6 +99,26 @@ class TaskPostconditionEvidenceCaptureTests(unittest.TestCase):
         self.assertEqual(result.reason, "task_observation_tool_not_completed")
         self.assertEqual(adapter.calls, [])
         self.assertEqual(list(self.store.records_path.glob("*.json")), [])
+
+    def test_focus_only_task_does_not_require_reading_application_content(self):
+        focus_manifest = build_task_postcondition_manifest(
+            "Focus the editor",
+            [{"condition": "application_focused", "application_id": "com.example.editor"}],
+        )
+        focus_session = {
+            **self.session,
+            "task_postcondition_manifest": focus_manifest,
+        }
+        capture = TaskPostconditionEvidenceCapture(
+            adapter=FakeTaskObservationAdapter(),
+            evidence_store=self.store,
+            session_store=FakeSessionStore(events=[]),
+        )
+        result = capture.capture(
+            session=focus_session,
+            request_id=focus_session["request_id"],
+        )
+        self.assertEqual(result.status, "captured")
 
     def test_capture_persists_exact_manifest_coverage_and_verifier_accepts_it(self):
         adapter = FakeTaskObservationAdapter()
