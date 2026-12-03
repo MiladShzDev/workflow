@@ -3935,3 +3935,7 @@ xcodebuild \
 **Result:** PASS for the developer-reported local macOS Runner build/XCTest scope represented by this run and the source revision containing Service-side fixed Worker dispatch plus durable Create → Install → Validate sequencing.
 
 **Acceptance boundary:** this XCTest run does not demonstrate a live Worker package command: `workerExecutionEnabled=false` remains in force and `execution_enabled=false` remains advertised. It does not validate effective sandbox/network confinement during package execution, Worker output transfer into Installer-owned staging, managed Installer integration, a real offline installation, Registry publication/activation or MPS inference. Batch 3 remains PARTIAL/BLOCKED; package execution, Runtime activation and Registry publication remain disabled.
+
+## 2026-12-03 — T4 ChatGPT active conversation route correction (LOCAL VALIDATION PENDING)
+
+The preceding source commit `e6e8e616b47e149502c689e64f8cb907c33520bf` failed the developer's focused Flutter test command at Dart compilation. No test PASS is claimed. The adapter was restored from parent `1f4d3c27fc7ceff0403413da1969052d996766b9`; post-send proof now accepts only a syntactically valid ChatGPT `/c/{conversation-id}` after exact prompt verification and same-origin POST, bound to Request ID and generation. Focused local Flutter validation is required. T4 live acceptance remains OPEN.
