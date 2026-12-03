@@ -9,7 +9,7 @@ from agent.context.context_tracker import ContextTracker
 from agent.context.memory_context_projection import MemoryContextProjection
 from agent.context.project_context import ProjectContext
 from agent.core.decision_aggregator import DecisionAggregator
-from agent.core.memory_owner_scope import MemoryOwnerScope
+from agent.core.memory_owner_scope import MemoryOwnerKind, MemoryOwnerScope
 from agent.events.event_manager import event_manager
 from agent.execution.coding_task_decomposer import CodingTaskDecomposer
 from agent.execution.multi_provider_executor import MultiProviderExecutor
@@ -169,19 +169,23 @@ class ExecutionEngine:
     ) -> dict:
         if provider_prompt is not None and type(provider_prompt) is not str:
             raise TypeError("provider_prompt must be a string")
-        dispatch_prompt = task if provider_prompt is None else provider_prompt
         owner_scope = MemoryContextProjection.execution_owner_scope(
             project_id,
             persist_project_context=persist_project_context,
             memory_owner_scope=memory_owner_scope,
         )
+        response_only = self._is_response_only_intent(semantic_intent)
+        if provider_prompt is not None and (
+            owner_scope.kind is not MemoryOwnerKind.CONVERSATION or not response_only
+        ):
+            raise ValueError("Projected provider prompt requires a response-only Conversation owner")
+        dispatch_prompt = task if provider_prompt is None else provider_prompt
         context = MemoryContextProjection.execution_context(
             owner_scope,
             project_context_resolver=self._context_for_project,
             transient_context_factory=_TransientExecutionContext,
         )
         context_tracker = ContextTracker(context)
-        response_only = self._is_response_only_intent(semantic_intent)
         if response_only:
             # CHAT/QUESTION history is owned exclusively by ConversationStore.
             task_index = -1
