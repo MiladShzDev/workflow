@@ -273,10 +273,17 @@ class ExecutionEngineContextTests(unittest.TestCase):
                         semantic_intent=SimpleNamespace(requires_execution=False),
                         persist_project_context=False,
                         memory_owner_scope=MemoryOwnerScope.conversation("conversation-a"),
+                        provider_prompt="prior turn\\nLatest user message:\\nhello",
                     )
                 self.assertTrue(result["success"])
                 self.assertEqual(result["status"], "response_completed")
-                engine.multi_provider_executor.execute.assert_awaited_once()
+                self.assertEqual(result["task"], "hello")
+                self.assertEqual(result["route"]["task"], "hello")
+                engine.multi_provider_executor.execute.assert_awaited_once_with(
+                    ["chatgpt", "copilot"],
+                    "prior turn\\nLatest user message:\\nhello",
+                    "conversation-multi-response",
+                )
 
         asyncio.run(run())
 
