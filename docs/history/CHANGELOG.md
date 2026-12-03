@@ -1,3 +1,15 @@
+## 2026-12-03 — Batch 3 Worker fixed-command execution core
+
+- Added the Worker-only `--execute-request` stdin entrypoint and strict bounded response handling.
+- Added fixed command plans for managed CPython venv creation, offline installation of the declared wheels only, and environment validation.
+- Added Team-bound Service-parent and sandbox-entitlement checks, no-follow wheel metadata/SHA-256 revalidation, no-shell process-group launch, request deadline, cancellation and stdout/stderr bounds.
+- Added RunnerTests source for command-plan allowlisting, symlink rejection, stage binding and private workspace permissions.
+- This is not XPC execution enablement: Service dispatch and output transfer remain unimplemented; `execution_enabled=false`, Registry publication and activation remain disabled. Local macOS validation is pending.
+
+Commits: Worker `33c6e9a8`, `451f2597`, `6f3eac4d`, `56a63f91`, `92763f48`, `8566310e`, `f6ad8293`, `93b49a03`; protocol `42e496e1`, `893f1bc0`, `acbd2f91`, `5061c967`; tests `6b0ff2c5`, `0412a80e`, `6e7c1012`.
+
+---
+
 ## 2026-12-03 — COC-001 T3 regression-test alignment correction (TEST FIX COMMITTED; LOCAL VALIDATION PENDING)
 
 The developer's focused macOS run reported 150 tests with 1 failure and 3 errors, plus two Ruff I001 findings. Review traced the reported failures to stale regression fixtures/assertions rather than evidence of a production context-projection defect: the multi-Provider FakeContext omitted the ContextTracker.add_decision capability; the standalone CHAT/QUESTION response-only test still expected Project-owned mutation despite COC-001's Conversation owner and transient-context policy; and the Conversation response bridge assertion expected a synthetic request ID although the canonical Request identity must remain unchanged. Updated those regression fixtures/assertions and corrected the two import-order findings. No production authorization, memory ownership, provider dispatch, Action execution, or Request lifecycle behavior was relaxed or changed.
