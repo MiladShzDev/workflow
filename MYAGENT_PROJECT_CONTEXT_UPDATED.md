@@ -1,3 +1,9 @@
+## 2026-12-03 — XPC diagnostic bypasses Flutter/backend startup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Runner's exact `--offline-runtime-capabilities` invocation now branches before `FlutterAppDelegate.applicationDidFinishLaunching`. Normal launches still call the superclass unchanged; the diagnostic launch stays in the sandboxed Runner process and calls only the bounded read-only XPC `getCapabilities()` path. This prevents unrelated Flutter/Debug backend authentication startup from blocking the XPC probe. Source commit: `cf250ee18aa99d771d9aa1848bdf3f5589d8a12f`. No local build, XCTest rerun, or live XPC handshake is claimed. Debug local-client authentication remains required for normal Debug Desktop/backend operation. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`; no stage, wheel transfer, package execution or Registry publication.
+
+---
+
 ## 2026-12-03 — CU-F recovery persistence-failure isolation regression (TEST SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added `test_recovery_continues_after_one_candidate_persistence_failure` to prove that a per-record persistence exception does not abort recovery of other expired claims. The failed candidate remains recoverable on a later sweep; independently persisted claims become `outcome_unknown`; no replay is permitted. Test commit: `f855db68197d76bb5589f198b68c5f270055f41c` (test source); import-order-only follow-up: `68be557931facd7168879f454e994c6145dfe780`. Local unittest/Ruff/format/compile validation is pending. Production Workspace mutation and test execution gates remain closed.
