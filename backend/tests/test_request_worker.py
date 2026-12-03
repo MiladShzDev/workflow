@@ -36,6 +36,7 @@ class ControlledEngine:
         request_id,
         provider_name=None,
         provider_names=None,
+        **_kwargs,
     ):
         self.calls.append(request_id)
         self.provider_names.append(provider_names)
@@ -71,6 +72,7 @@ class ExplodingEngine(ControlledEngine):
         request_id,
         provider_name=None,
         provider_names=None,
+        **_kwargs,
     ):
         self.calls.append(request_id)
         self.started.set()
