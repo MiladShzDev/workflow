@@ -1,8 +1,9 @@
-## 2026-12-03 — COC-001 Context ownership and Provider isolation
+## 2026-12-03 — COC-001 T1 Scope Audit COMPLETE; T2 next
 
-Added the canonical COC-001 contract at `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md` and registered ADR-131. It extends the existing Conversation Memory Contract: Conversation, Project and Ephemeral are exclusive request memory-owner scopes; Provider Panel requests must not inherit the default Project context; and every WebView Provider dispatch must use a fresh, request-correlated remote thread or fail closed. Implementation work is tracked as COC-001/T1–T7 in `docs/roadmap/CURRENT_PHASE.md`.
+T1 source audit is complete on main. Confirmed findings: Provider Panel cloud sends omit owner identity and Backend submits them with project_id="default"; RequestState lacks canonical Project/Ephemeral owner scope; Task API accepts Conversation ID but not Project ID; dedicated MyAgentWorkspace Resume Build is Project-ID scoped; WebView generic sends reuse the registered Provider page/thread and request capture generation does not isolate remote thread context. Full evidence and source call graphs: `docs/history/COC-001_SCOPE_AUDIT.md`.
 
-This is contract registration only. Implementation and validation have not started; do not infer acceptance from documentation.
+This was a read-only source audit and documentation update. No application source code changed, no local tests or live WebView acceptance were run, and no validation PASS is claimed. Existing Conversation/Project data remains untouched. Next package: COC-001/T2.
+
 
 ## 2026-12-03 — ADR-080 CU-G Provider Capability Matrix (SOURCE + REGRESSION COMMITTED; POST-FIX LOCAL VALIDATION PENDING)
 
