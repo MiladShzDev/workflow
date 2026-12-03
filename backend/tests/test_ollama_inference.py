@@ -10,7 +10,6 @@ from agent.inference.ollama_inference import (
 )
 
 
-
 def _stream_manager(response=None, *, error=None):
     manager = AsyncMock()
     manager.__aenter__.return_value = response
@@ -176,16 +175,8 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
 
 
     async def test_image_requires_a_pre_dispatch_authorization_callback(self):
-        capability_request = httpx.Request("POST", "http://127.0.0.1:11434/api/show")
-        client = AsyncMock()
-        client.stream = Mock(return_value=_stream_manager(
-            httpx.Response(200, json={"capabilities": ["completion", "vision"]}, request=capability_request)
-        ))
-        manager = AsyncMock()
-        manager.__aenter__.return_value = client
-        manager.__aexit__.return_value = False
         with (
-            patch("agent.inference.ollama_inference.httpx.AsyncClient", return_value=manager),
+            patch("agent.inference.ollama_inference.httpx.AsyncClient") as async_client,
             self.assertRaisesRegex(
                 OllamaInferenceError, "image_dispatch_authorization_required"
             ),
@@ -193,7 +184,7 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
             await OllamaInferenceService().generate(
                 model="llava:latest", prompt="Describe the screen", image=b"image"
             )
-        client.stream.assert_called_once()
+        async_client.assert_not_called()
 
     async def test_failed_pre_dispatch_revalidation_prevents_image_post(self):
         image = b"bounded png bytes"
