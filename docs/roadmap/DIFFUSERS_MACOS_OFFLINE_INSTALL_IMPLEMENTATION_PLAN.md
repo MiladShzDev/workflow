@@ -596,3 +596,8 @@ The developer reran the Debug Runner workspace test on macOS with destination `p
 Result bundle: `desktop/build/macos/Logs/Test/Test-Runner-2026.12.03_09-24-59--0800.xcresult`.
 
 This closes the developer-local macOS build/XCTest gate for the verified StageStore-to-private-Worker-workspace staging slice. It does not validate Worker command dispatch through XPC, Create → Install → Validate sequence enforcement, Runtime output transfer, effective sandbox/network confinement during package execution or a real offline installation. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`, Worker package execution and Registry publication remain disabled.
+
+
+### Worker temp-root invariant
+
+The fixed Worker process environment explicitly carries the Service-derived sandbox `TMPDIR`, ensuring its internal workspace-path derivation resolves the exact private workspace prepared by StageStore. Package subprocesses continue to receive the separately derived workspace `tmp/` path.
