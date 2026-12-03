@@ -1,3 +1,9 @@
+## 2026-12-02 — CU-F Workspace Operation schema integrity regression (NOT RUN)
+
+Source commit `1ed72bd942f233ad3aa1092472c1840df944acfa` now requires exact integer schema versions for both the persisted record and immutable envelope. `verify_digest` rejects non-dictionary envelopes and non-string digests without allowing malformed envelope shapes to escape as attribute errors. Regression commit `0a1246627d44d938e07558625cf469f4272c07fc` adds four cases: non-object digest input, boolean outer schema version, boolean envelope schema version with a recomputed matching digest, and non-object persisted envelope. Local unittest, Ruff and formatting have NOT been run by the agent. Production `execute_workspace_action` remains disabled; no production gate is changed.
+
+---
+
 ## 2026-12-02 — Read-only XPC capability diagnostic source (LOCAL VALIDATION PENDING)
 - Added fixed signed-helper command `--capabilities`, which calls only the bounded existing XPC `getCapabilities()` API and emits exact bounded JSON fields. It performs no stage or wheel operation and no package/Registry mutation.
 - Added XCTest for the output field set, 4 KiB ceiling and `execution_enabled=false` diagnostic invariant.
