@@ -27,6 +27,7 @@ class BlockingEngine:
         request_id,
         provider_name=None,
         provider_names=None,
+        **_kwargs,
     ):
         self.calls.append(request_id)
         self.started.set()
@@ -55,6 +56,7 @@ class ImmediateEngine:
         request_id,
         provider_name=None,
         provider_names=None,
+        **_kwargs,
     ):
         self.calls.append(request_id)
         await asyncio.sleep(0)
