@@ -541,6 +541,201 @@ class RunnerTests: XCTestCase {
   }
 
 
+  private func makeWorkerWorkspace(stageID: String) throws -> URL {
+    let root = OfflineRuntimeWorkerProtocol.workerWorkspaceRootURL()
+    try FileManager.default.createDirectory(
+      at: root,
+      withIntermediateDirectories: true,
+      attributes: [.posixPermissions: 0o700]
+    )
+    try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: root.path)
+    let workspace = try XCTUnwrap(
+      OfflineRuntimeWorkerProtocol.workerWorkspaceURL(stageID: stageID)
+    )
+    try FileManager.default.createDirectory(
+      at: workspace,
+      withIntermediateDirectories: false,
+      attributes: [.posixPermissions: 0o700]
+    )
+    for name in ["wheels", "tmp", "home"] {
+      let directory = workspace.appendingPathComponent(name, isDirectory: true)
+      try FileManager.default.createDirectory(
+        at: directory,
+        withIntermediateDirectories: false,
+        attributes: [.posixPermissions: 0o700]
+      )
+    }
+    return workspace
+  }
+
+  private func makeWorkerCommandRequest(
+    command: String,
+    stageID: String,
+    wheels: [[String: Any]] = []
+  ) throws -> OfflineRuntimeWorkerProtocol.Request {
+    let payload: [String: Any] = [
+      "schema_version": 1,
+      "request_id": String(repeating: "a", count: 32),
+      "command": command,
+      "stage_id": stageID,
+      "bundle_fingerprint": String(repeating: "c", count: 64),
+      "timeout_seconds": 300,
+      "wheels": wheels,
+    ]
+    let data = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+    return try XCTUnwrap(OfflineRuntimeWorkerProtocol.decodeRequest(data))
+  }
+
+  private func makeWorkerExecutableURL() -> URL {
+    URL(fileURLWithPath: "/Applications/MyAgent.app/Contents/XPCServices/OfflineRuntimeService.xpc/Contents/MacOS/OfflineRuntimeWorker")
+  }
+
+  func testOfflineRuntimeWorkerCommandPlanCreatesOnlyPinnedVenv() throws {
+    let stageID = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+    let workspace = try makeWorkerWorkspace(stageID: stageID)
+    defer { try? FileManager.default.removeItem(at: workspace) }
+    let request = try makeWorkerCommandRequest(
+      command: "create_environment",
+      stageID: stageID
+    )
+
+    let commands = try XCTUnwrap(
+      OfflineRuntimeWorkerProtocol.commandInvocations(
+        for: request,
+        workerExecutableURL: makeWorkerExecutableURL(),
+        workspaceURL: workspace
+      )
+    )
+    XCTAssertEqual(commands.count, 1)
+    XCTAssertEqual(
+      commands[0].executablePath,
+      OfflineRuntimeWorkerProtocol.managedPythonExecutableURL(
+        workerExecutableURL: makeWorkerExecutableURL()
+      ).path
+    )
+    XCTAssertEqual(
+      commands[0].arguments,
+      ["-I", "-m", "venv", "--copies", workspace.appendingPathComponent("runtime/venv").path]
+    )
+    XCTAssertEqual(commands[0].workingDirectoryPath, workspace.path)
+    XCTAssertEqual(commands[0].environment["PATH"], "/usr/bin:/bin")
+    XCTAssertEqual(commands[0].environment["PIP_CONFIG_FILE"], "/dev/null")
+  }
+
+  func testOfflineRuntimeWorkerCommandPlanInstallsOnlyDeclaredLocalWheels() throws {
+    let stageID = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+    let workspace = try makeWorkerWorkspace(stageID: stageID)
+    defer { try? FileManager.default.removeItem(at: workspace) }
+    let runtime = workspace.appendingPathComponent("runtime", isDirectory: true)
+    let venv = runtime.appendingPathComponent("venv", isDirectory: true)
+    let bin = venv.appendingPathComponent("bin", isDirectory: true)
+    try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+    let python = bin.appendingPathComponent("python")
+    try Data("python".utf8).write(to: python)
+    try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: python.path)
+
+    let filename = "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl"
+    let wheel = workspace.appendingPathComponent("wheels", isDirectory: true)
+      .appendingPathComponent(filename)
+    try Data("wheel".utf8).write(to: wheel)
+    try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: wheel.path)
+    let request = try makeWorkerCommandRequest(
+      command: "install_wheels",
+      stageID: stageID,
+      wheels: [[
+        "filename": filename,
+        "size_bytes": 5,
+        "sha256": String(repeating: "d", count: 64),
+      ]]
+    )
+
+    let commands = try XCTUnwrap(
+      OfflineRuntimeWorkerProtocol.commandInvocations(
+        for: request,
+        workerExecutableURL: makeWorkerExecutableURL(),
+        workspaceURL: workspace
+      )
+    )
+    XCTAssertEqual(commands.count, 1)
+    XCTAssertEqual(commands[0].executablePath, python.path)
+    XCTAssertEqual(
+      Array(commands[0].arguments.prefix(9)),
+      ["-I", "-m", "pip", "install", "--no-index", "--no-deps", "--no-cache-dir", "--disable-pip-version-check", "--no-input"]
+    )
+    XCTAssertTrue(commands[0].arguments.contains("--no-compile"))
+    XCTAssertEqual(commands[0].arguments.last, wheel.path)
+    XCTAssertFalse(commands[0].arguments.contains(where: { $0.contains("https://") }))
+  }
+
+  func testOfflineRuntimeWorkerCommandPlanRejectsSymlinkedWheelAndVenvPython() throws {
+    let stageID = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+    let workspace = try makeWorkerWorkspace(stageID: stageID)
+    defer { try? FileManager.default.removeItem(at: workspace) }
+    let runtime = workspace.appendingPathComponent("runtime", isDirectory: true)
+    let venv = runtime.appendingPathComponent("venv", isDirectory: true)
+    let bin = venv.appendingPathComponent("bin", isDirectory: true)
+    try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+    let realPython = bin.appendingPathComponent("python.real")
+    try Data("python".utf8).write(to: realPython)
+    try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: realPython.path)
+    let python = bin.appendingPathComponent("python")
+    try FileManager.default.createSymbolicLink(at: python, withDestinationURL: realPython)
+
+    let filename = "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl"
+    let outside = workspace.appendingPathComponent("outside.whl")
+    try Data("wheel".utf8).write(to: outside)
+    let wheel = workspace.appendingPathComponent("wheels", isDirectory: true)
+      .appendingPathComponent(filename)
+    try FileManager.default.createSymbolicLink(at: wheel, withDestinationURL: outside)
+    let request = try makeWorkerCommandRequest(
+      command: "install_wheels",
+      stageID: stageID,
+      wheels: [[
+        "filename": filename,
+        "size_bytes": 5,
+        "sha256": String(repeating: "d", count: 64),
+      ]]
+    )
+
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.commandInvocations(
+      for: request,
+      workerExecutableURL: makeWorkerExecutableURL(),
+      workspaceURL: workspace
+    ))
+  }
+
+  func testOfflineRuntimeWorkerCommandPlanValidatesPipAndPinnedImports() throws {
+    let stageID = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+    let workspace = try makeWorkerWorkspace(stageID: stageID)
+    defer { try? FileManager.default.removeItem(at: workspace) }
+    let runtime = workspace.appendingPathComponent("runtime", isDirectory: true)
+    let venv = runtime.appendingPathComponent("venv", isDirectory: true)
+    let bin = venv.appendingPathComponent("bin", isDirectory: true)
+    try FileManager.default.createDirectory(at: bin, withIntermediateDirectories: true)
+    let python = bin.appendingPathComponent("python")
+    try Data("python".utf8).write(to: python)
+    try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: python.path)
+    let request = try makeWorkerCommandRequest(
+      command: "validate_environment",
+      stageID: stageID
+    )
+
+    let commands = try XCTUnwrap(
+      OfflineRuntimeWorkerProtocol.commandInvocations(
+        for: request,
+        workerExecutableURL: makeWorkerExecutableURL(),
+        workspaceURL: workspace
+      )
+    )
+    XCTAssertEqual(commands.count, 2)
+    XCTAssertEqual(commands[0].arguments, ["-I", "-m", "pip", "check"])
+    XCTAssertEqual(
+      commands[1].arguments,
+      ["-I", "-c", "import accelerate, diffusers, torch, transformers"]
+    )
+    XCTAssertTrue(commands.allSatisfy { $0.environment["PIP_NO_INDEX"] == "1" })
+  }
+
   func testOfflineRuntimeWorkerRequestAcceptsBoundedInstallCommand() throws {
     let payload: [String: Any] = [
       "schema_version": 1,
