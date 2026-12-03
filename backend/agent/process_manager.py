@@ -101,13 +101,14 @@ class ProcessManager:
         deadline_epoch: float,
         mutation: Callable[[], object],
     ) -> object:
-        """Serialize one bounded Workspace Action with Request cancellation.
+        """Run an Action with each filesystem syscall admitted under cancellation lock.
 
-        The callback runs under the same lock used to latch cancellation. Its
-        filesystem layer must call assert_current_mutation_allowed() before
-        each mutation syscall. It must not call back into ProcessManager except
-        for that lock-free deadline checkpoint. A prior cancellation or elapsed
-        deadline prevents callback entry.
+        The callback itself runs without the ProcessManager lock. Every
+        side-effecting filesystem syscall must be passed to
+        run_current_mutation_step(), which checks cancellation/deadline and
+        invokes exactly that syscall while holding the same lock used to latch
+        cancellation. Thus cancellation can be recorded between syscalls but
+        cannot race the admission of an individual syscall.
         """
         if (
             type(request_id) is not str
@@ -126,29 +127,66 @@ class ProcessManager:
         if not callable(mutation):
             raise TypeError("A mutation callback is required")
 
+        normalized_deadline = float(deadline_epoch)
         with self._lock:
-            self._purge_cancelled_requests_locked()
-            if request_id in self._cancelled_requests:
-                raise RuntimeError("Request mutation cancelled before side effect")
-            if time.time() >= deadline_epoch:
-                raise TimeoutError("Request mutation deadline elapsed before side effect")
-            token = self._mutation_context.set((request_id, float(deadline_epoch)))
-            try:
-                return mutation()
-            finally:
-                self._mutation_context.reset(token)
+            self._assert_request_mutation_allowed_locked(request_id, normalized_deadline)
+            token = self._mutation_context.set((self, request_id, normalized_deadline))
+        try:
+            return mutation()
+        finally:
+            self._mutation_context.reset(token)
+
+    @staticmethod
+    def _assert_request_mutation_allowed_locked(
+        manager: ProcessManager,
+        request_id: str,
+        deadline_epoch: float,
+    ) -> None:
+        manager._purge_cancelled_requests_locked()
+        if request_id in manager._cancelled_requests:
+            raise RuntimeError("Request mutation cancelled before filesystem side effect")
+        if time.time() >= deadline_epoch:
+            raise TimeoutError("Request mutation deadline elapsed before filesystem side effect")
+
+    @classmethod
+    def run_current_mutation_step(cls, mutation: Callable[[], object]) -> object:
+        """Atomically admit and execute one bounded filesystem syscall.
+
+        Outside a trusted mutation context this preserves the ordinary
+        FileSystemManager behavior. Inside one, cancellation/deadline checks
+        and the syscall share the cancellation lock.
+        """
+        if not callable(mutation):
+            raise TypeError("A filesystem mutation step is required")
+        context = cls._mutation_context.get()
+        if context is None:
+            return mutation()
+        if type(context) is not tuple or len(context) != 3:
+            raise RuntimeError("Request mutation context is invalid")
+        manager, request_id, deadline_epoch = context
+        if not isinstance(manager, ProcessManager):
+            raise RuntimeError("Request mutation manager is invalid")
+        with manager._lock:
+            cls._assert_request_mutation_allowed_locked(
+                manager, request_id, deadline_epoch,
+            )
+            return mutation()
 
     @classmethod
     def assert_current_mutation_allowed(cls) -> None:
-        """Re-check the active guarded mutation deadline before each filesystem side effect."""
+        """Compatibility checkpoint; syscall callers must use run_current_mutation_step."""
         context = cls._mutation_context.get()
         if context is None:
             return
-        request_id, deadline_epoch = context
-        if type(request_id) is not str or not request_id:
+        if type(context) is not tuple or len(context) != 3:
             raise RuntimeError("Request mutation context is invalid")
-        if time.time() >= deadline_epoch:
-            raise TimeoutError("Request mutation deadline elapsed before filesystem side effect")
+        manager, request_id, deadline_epoch = context
+        if not isinstance(manager, ProcessManager):
+            raise RuntimeError("Request mutation manager is invalid")
+        with manager._lock:
+            cls._assert_request_mutation_allowed_locked(
+                manager, request_id, deadline_epoch,
+            )
 
     def run_with_terminal_evidence(
         self,
