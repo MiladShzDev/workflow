@@ -1,3 +1,13 @@
+## 2026-12-03 — Worker fixed-command execution core implemented (LOCAL MACOS VALIDATION PENDING)
+
+Implemented the Worker-side fixed command planner and bounded subprocess lifecycle for the three plan commands. The Worker derives its pinned CPython and venv paths internally; accepts no caller-selected executable, shell, path or environment; checks the signed XPC Service parent and sandbox entitlements; verifies wheel files again with no-follow opens and SHA-256; and uses no-shell process-group launches with one request deadline, cancellation, 256 KiB stdout/stderr bounds and strict response encoding. The command plans are covered by new RunnerTests source for venv creation, local-only wheel installation, environment validation, symlink rejection, stage mismatch and writable-workspace rejection.
+
+**Not wired yet:** the XPC Service still invokes only `--protocol-version`. It does not create/copy the private Worker workspace, dispatch commands, enforce the create → install → validate sequence, or transfer validated Runtime output. The managed Installer and Registry lifecycle are unchanged. `execution_enabled=false`; do not execute packages or publish/activate a Runtime.
+
+Source commits: Worker `33c6e9a8`, `451f2597`, `6f3eac4d`, `56a63f91`, `92763f48`, `8566310e`, `f6ad8293`, `93b49a03`; shared protocol/planner `42e496e1`, `893f1bc0`, `acbd2f91`, `5061c967`; RunnerTests `6b0ff2c5`, `0412a80e`, `6e7c1012`. Local macOS Xcode build, XCTest, effective sandbox/network confinement and real installation have not been run after this change. Batch 3 remains PARTIAL/BLOCKED.
+
+---
+
 ## 2026-12-03 — Focused Python validation PASS; platform acceptance remains blocked
 
 Developer-reported local macOS evidence: the focused three-module unittest command passed **36/36** after the staging-path canonicalization regression fix; targeted compileall completed successfully for the six affected Python source/test files. After the subsequent import-only commits `1efd8822722348b2057ed28d9555cb1cfd654dcb` and `44f8c4f55d085f340624a4fa4aca4a3aa04bafab`, the developer reran the same targeted Ruff scope and received **All checks passed!**. The unittest/compileall run predates only those import-formatting changes; Ruff evidence is from the revision containing them.
