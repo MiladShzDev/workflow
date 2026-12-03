@@ -106,6 +106,31 @@ class TaskRunnerComputerUseSessionAdmissionTests(unittest.IsolatedAsyncioTestCas
         if self.runner._background_runs:
             await asyncio.gather(*tuple(self.runner._background_runs), return_exceptions=True)
 
+    async def test_observation_task_manifest_requires_observe_application_tool(self):
+        result = await self.runner.run(
+            "Observe the visible UI text in TextEdit.",
+            provider_name="provider-local",
+            conversation_id="c" * 32,
+            computer_use_enabled=True,
+            computer_use_provider_id="provider-local",
+            computer_use_model_id="model-local",
+            computer_use_provider_fingerprint="a" * 64,
+        )
+
+        self.assertTrue(result["success"])
+        request = self.request_manager.get(result["id"])
+        session = self.session_store.find_by_request(result["id"])
+        manifest = request["computer_use_task_postcondition_manifest"]
+        self.assertEqual(
+            manifest["postconditions"][0]["required_tool"],
+            "observe_application",
+        )
+        self.assertEqual(session["task_postcondition_manifest"], manifest)
+        for background in tuple(self.runner._background_runs):
+            background.cancel()
+        if self.runner._background_runs:
+            await asyncio.gather(*tuple(self.runner._background_runs), return_exceptions=True)
+
     def test_session_admission_rejects_custom_request_mapping_before_field_access(self):
         request_id = "request-session-admission-custom-mapping"
         self.request_manager.create(
