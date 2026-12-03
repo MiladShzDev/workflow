@@ -1,3 +1,7 @@
+## 2026-12-03 — ADR-080 CU-G Ollama pre-authorization regression correction (SOURCE FIX COMMITTED; LOCAL REVALIDATION PENDING)
+
+The developer's four-module pytest run found that the missing-image-authorization regression expected an HTTP stream call even though production correctly rejects the request before constructing the HTTP client. The test now asserts httpx.AsyncClient is not called, and the reported Ruff I001 import formatting is corrected. Commit: `36d5429085d513b9422f68ad05092e1cbce21120`. Pre-fix evidence: 30 passed, 1 failed, 22 subtests; Ruff 1 I001; compileall passed. Re-run focused pytest, targeted Ruff and compileall locally before marking this increment validated. Live API/Ollama/WebView acceptance remains open.
+
 ## 2026-12-03 — ADR-080 CU-G Local Ollama bounded response streaming (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
 The Local Ollama adapter now streams both `/api/show` capability-probe and `/api/generate` inference responses, enforcing an 8 MiB decoded-body limit while reading. Added regression coverage for oversized probe and generation responses; oversized probe rejection is asserted to occur before the image authorization callback. Source/test commits are recorded in the root project context and changelog. Run the focused Ollama inference test module, targeted Ruff and compileall locally before treating this increment as validated. Live API/Ollama/WebView runtime acceptance remains a separate CU-G gate.
