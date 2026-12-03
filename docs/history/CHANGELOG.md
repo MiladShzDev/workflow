@@ -1,3 +1,10 @@
+## 2026-12-03 — COC-001 T1 Scope Audit completed
+
+- Added `docs/history/COC-001_SCOPE_AUDIT.md` with the source call graphs for Main Chat, MyAgentWorkspace, Provider Panel, Task API, RequestWorker/ExecutionEngine, Provider connection state and WebView Provider dispatch.
+- Confirmed the cloud Provider Panel default-project fallback, missing typed owner scope / Task API project ID, and remote WebView thread reuse.
+- Marked COC-001/T1 complete and T2 next in `docs/roadmap/CURRENT_PHASE.md`.
+- Read-only source/documentation work only; no application code or runtime user records changed. Local tests/static checks/live WebView acceptance were not run; no PASS is claimed.
+
 ## 2026-12-03 — ADR-080 CU-G focused unittest result
 
 - Developer-reported local macOS run: the four focused capability-matrix, Tool profile resolver, API Vision and Ollama inference unittest modules passed **29/29** (`Ran 29 tests in 0.020s — OK`).
