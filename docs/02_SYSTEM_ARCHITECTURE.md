@@ -1,3 +1,13 @@
+## 2026-12-03 — COC-001 T3 Backend context projection
+
+The Backend context-selection boundary is centralized in MemoryContextProjection and driven by the typed MemoryOwnerScope persisted in Request state. TaskRunner may construct a bounded ConversationStore prompt projection only for a definitively response-only CHAT/QUESTION turn in Conversation scope; the exact Conversation ID is verified and the transcript is not used for TASK/PROJECT routing or action authorization. The projected provider_prompt is passed transiently through RequestWorker and ExecutionEngine separately from the original task, so Request metadata, local routing/capability selection, event metadata and response envelopes retain the original user request.
+
+RequestWorker passes the persisted owner scope to ExecutionEngine. ExecutionEngine validates consistency between owner, project_id and the ProjectContext persistence flag, then resolves only the exact ProjectContext for Project scope or a request-local transient execution context for Conversation/Ephemeral scope. Single- and multi-Provider paths share the same resolved context; response-only aggregation does not write Project task/provider history or dispatch Action proposals. Project telemetry remains scoped to the exact ProjectContext, never the global default by fallback.
+
+This is Backend context projection only. The existing TaskRunner → RequestWorker → ExecutionEngine lifecycle and ActionProtocol → ActionValidator → ActionExecutor mutation boundary are unchanged. Provider-side WebView thread isolation remains T4 and requires separate Desktop/live acceptance. Source and local validation boundary: docs/history/COC-001_T3_CONTEXT_PROJECTION.md.
+
+---
+
 ## 2026-12-01 — ADR-127 cloud WebView image-output transfer (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 The four WebView Providers whose fixed profiles declare image generation (ChatGPT, Gemini, Copilot and Perplexity; Claude is excluded) can now return typed generated image bytes through the Desktop capture path. Desktop uses the active bridge Request ID and DOM capture generation, enforces per-image/aggregate byte and raster-dimension limits, and posts media to the authenticated `/api/v1/chat-assets/provider-output` route. Backend derives conversation identity from active Request state, validates/decodes images into transient `purpose=generated` assets, and binds capture generation into asset metadata. ProviderBridge verifies the opaque asset references before appending `[MYAGENT_IMAGE_ASSET:...]` markers to the response; the conversation transcript stores no Base64 or remote URL.
