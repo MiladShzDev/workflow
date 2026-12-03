@@ -17,8 +17,8 @@ from agent.computer_use.provider_tool_registry import (
 
 def build_computer_use_tool_registry(
     *,
-    include_workspace_tools: bool = True,
-    include_workspace_tests: bool = True,
+    include_workspace_tools: bool = False,
+    include_workspace_tests: bool = False,
 ) -> ProviderToolSchemaRegistry:
     """Build the immutable Tool allowlist from trusted Backend capabilities."""
     if type(include_workspace_tools) is not bool:
