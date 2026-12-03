@@ -1,6 +1,7 @@
 import unittest
 
 from agent.computer_use.application_intent import (
+    application_id_for_name,
     latest_user_turn,
     press_key_requires_stronger_confirmation,
     proposal_matches_focus_intent,
@@ -15,6 +16,7 @@ from agent.computer_use.application_intent import (
     requested_observation_application,
     requested_press_key_intent,
     requested_running_application_discovery,
+    requested_task_postcondition,
 )
 
 
@@ -246,6 +248,37 @@ class ApplicationIntentBindingTests(unittest.TestCase):
         ):
             with self.subTest(prompt=prompt):
                 self.assertFalse(requested_running_application_discovery(prompt))
+
+    def test_task_postconditions_are_derived_only_for_exact_supported_app_intents(self):
+        self.assertEqual(
+            application_id_for_name("TextEdit"),
+            "com.apple.textedit",
+        )
+        self.assertEqual(
+            requested_task_postcondition("Open TextEdit"),
+            {
+                "condition": "application_running",
+                "application_id": "com.apple.textedit",
+            },
+        )
+        self.assertEqual(
+            requested_task_postcondition(
+                "Observe the visible UI text in TextEdit."
+            ),
+            {
+                "condition": "application_focused",
+                "application_id": "com.apple.textedit",
+            },
+        )
+        self.assertEqual(
+            requested_task_postcondition("User: Focus TextEdit"),
+            {
+                "condition": "application_focused",
+                "application_id": "com.apple.textedit",
+            },
+        )
+        self.assertIsNone(requested_task_postcondition("Open Preview"))
+        self.assertIsNone(requested_task_postcondition("Do something useful"))
 
     def test_context_sensitive_keys_require_stronger_confirmation(self):
         for key in ("return", "enter", "delete", "backspace"):
