@@ -1,6 +1,6 @@
 ## 2026-12-03 — CU-F recovery persistence-failure isolation regression (TEST SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-Added `test_recovery_continues_after_one_candidate_persistence_failure` to prove that a per-record persistence exception does not abort recovery of other expired claims. The failed candidate remains recoverable on a later sweep; independently persisted claims become `outcome_unknown`; no replay is permitted. Test commit: `f855db68197d76bb5589f198b68c5f270055f41c`. Local unittest/Ruff/format/compile validation is pending. Production Workspace mutation and test execution gates remain closed.
+Added `test_recovery_continues_after_one_candidate_persistence_failure` to prove that a per-record persistence exception does not abort recovery of other expired claims. The failed candidate remains recoverable on a later sweep; independently persisted claims become `outcome_unknown`; no replay is permitted. Test commit: `f855db68197d76bb5589f198b68c5f270055f41c` (test source); import-order-only follow-up: `68be557931facd7168879f454e994c6145dfe780`. Local unittest/Ruff/format/compile validation is pending. Production Workspace mutation and test execution gates remain closed.
 
 ---
 
