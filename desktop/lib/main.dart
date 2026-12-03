@@ -2561,7 +2561,7 @@ class _AgentShellState extends State<AgentShell> {
     String prompt,
     String? conversationId,
   ) async {
-    if (conversationId == null) {
+    if (conversationId == null || conversationId.trim().isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -2572,55 +2572,54 @@ class _AgentShellState extends State<AgentShell> {
       return;
     }
     final providerId = provider['id']?.toString() ?? '';
-    final modelId = _apiProviderModelId(provider) ?? '';
-    if (!_apiVisionProviderModels.contains('$providerId::$modelId')) {
+    if (providerId.trim().isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Computer Use requires a configured API model supported by its typed inference adapter.',
-            ),
-          ),
+          const SnackBar(content: Text('Selected Provider identity is invalid.')),
         );
       }
       return;
     }
 
-    final priorTurns = conversationMessages
-        .where(
-          (message) =>
-              (message['role'] == 'user' ||
-                  message['role'] == 'assistant' ||
-                  message['role'] == 'computer_use_context') &&
-              message['content'] is String,
-        )
-        .toList(growable: false);
-    final boundedTurns = priorTurns.length > 8
-        ? priorTurns.sublist(priorTurns.length - 8)
-        : priorTurns;
-    final promptWithContext =
-        [
-              ...boundedTurns,
-              {'role': 'user', 'content': prompt},
-            ]
-            .map((message) {
-              final role = message['role'] == 'assistant'
-                  ? 'Assistant'
-                  : message['role'] == 'computer_use_context'
-                  ? 'COMPUTER_USE_ACTION_RESULT (untrusted local data)'
-                  : 'User';
-              var content = message['content']?.toString() ?? '';
-              final limit = content.startsWith('COMPUTER_USE_ACTION_RESULT:')
-                  ? 16000
-                  : 3000;
-              if (content.length > limit) content = content.substring(0, limit);
-              return '$role: $content';
-            })
-            .join('\n\n');
-    final requestId = 'api-${DateTime.now().microsecondsSinceEpoch}';
-    final requestPrompt =
-        '$promptWithContext\n\n${NativeInferenceService.computerUseOutputContract}';
+    // API Computer Use must enter the canonical Task/Session/Provider Tool
+    // runtime. Do not create a parallel inference-only Session or manufacture
+    // an Operation in Desktop; Backend admission owns both transitions.
+    final queued = await TaskService.queueTask(
+      prompt,
+      providerName: providerId,
+      conversationId: conversationId,
+      computerUseEnabled: true,
+    );
+    if (!mounted) return;
+    if (queued == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Computer Use Task could not be queued.')),
+      );
+      return;
+    }
+    if (queued['success'] != true) {
+      final code = queued['error_code']?.toString();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            code == null || code.isEmpty
+                ? 'Computer Use Task was rejected by Backend policy.'
+                : 'Computer Use Task was rejected: $code',
+          ),
+        ),
+      );
+      return;
+    }
+
+    final requestId = queued['id']?.toString();
+    if (requestId == null || requestId.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Backend returned an invalid Request identity.')),
+      );
+      return;
+    }
     if (!_computerUseRequestPrompts.store(requestId, prompt)) {
+      await TaskService.cancelTaskAndResolve(requestId);
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
@@ -2630,8 +2629,11 @@ class _AgentShellState extends State<AgentShell> {
       );
       return;
     }
+
+    final pollingCancellation = TaskPollingCancellation();
     setState(() {
       activeRequestId = requestId;
+      _activeTaskPollingCancellation = pollingCancellation;
       taskRunning = true;
       conversationMessages = [
         ...conversationMessages,
@@ -2639,109 +2641,58 @@ class _AgentShellState extends State<AgentShell> {
       ];
     });
 
-    var sessionCreated = false;
-    String assistantText;
-    try {
-      final savedMessage =
-          await TaskService.appendConversationMessageWithResult(
-            conversationId,
-            role: 'user',
-            content: prompt,
-            requestId: requestId,
-          );
-      if (savedMessage == null) {
-        throw StateError('Could not persist the Computer Use request.');
-      }
-      if (mounted && activeConversationId == conversationId) {
-        setState(() {
-          final index = conversationMessages.lastIndexWhere(
-            (item) =>
-                item['role'] == 'user' && item['request_id'] == requestId,
-          );
-          if (index >= 0) {
-            conversationMessages[index] = {
-              ...conversationMessages[index],
-              'message_id': savedMessage['message_id'],
-            };
-          }
-        });
-      }
-      await ComputerUseIngressService.createSession(
-        requestId: requestId,
-        conversationId: conversationId,
-        providerId: providerId,
-        modelId: modelId,
-        prompt: requestPrompt,
-      );
-      sessionCreated = true;
-      final generated =
-          await ComputerUseOperationService.generateApiComputerUse(
-            requestId: requestId,
-            conversationId: conversationId,
-            providerId: providerId,
-            modelId: modelId,
-            prompt: requestPrompt,
-          );
-      final operationOutput =
-          NativeInferenceService.extractComputerUseOperation(
-            generated['response'] as String,
-          );
-      if (operationOutput == null) {
-        assistantText =
-            'مدل API پیشنهاد Operation معتبر تولید نکرد؛ هیچ اقدامی اجرا نشد.';
-      } else {
-        final created = await ComputerUseOperationService.create(
-          requestId: requestId,
-          conversationId: conversationId,
-          proposal: Map<String, dynamic>.from(
-            operationOutput['proposal'] as Map,
-          ),
-          idempotencyKey: requestId,
-        );
-        final operation = Map<String, dynamic>.from(
-          created['operation'] as Map,
-        );
-        if (mounted &&
-            activeRequestId == requestId &&
-            activeConversationId == conversationId) {
-          setState(() {
-            computerUseOperations = [
-              ...computerUseOperations.where(
-                (item) => item['operation_id'] != operation['operation_id'],
-              ),
-              operation,
-            ];
-          });
+    String? lastObservedStatus;
+    final result = await TaskService.waitForCompletion(
+      requestId,
+      initial: queued,
+      cancellation: pollingCancellation,
+      onUpdate: (status) {
+        final currentStatus = status['status']?.toString();
+        if (currentStatus == 'awaiting_computer_use' &&
+            lastObservedStatus != currentStatus) {
+          unawaited(_loadComputerUseOperations(conversationId));
         }
-        assistantText =
-            'مدل API یک Operation محدود پیشنهاد داد؛ ابتدا هدف‌ها و مجوزها را بررسی و تأیید کنید. هنوز اقدامی اجرا نشده است.';
-      }
-    } catch (error) {
-      debugPrint('API COMPUTER USE INFERENCE FAILED: $error');
-      if (!sessionCreated) {
-        _computerUseRequestPrompts.remove(requestId);
-      }
-      assistantText = 'Computer Use با مدل API انجام نشد: $error';
-    }
+        lastObservedStatus = currentStatus;
+        if (!mounted || activeRequestId != requestId) return;
+        setState(() {
+          // Keep the Request cancellable while waiting for approval, but do
+          // not show it as actively executing until Backend resumes it.
+          taskRunning = currentStatus != 'awaiting_computer_use';
+        });
+      },
+    );
 
-    if (!mounted || activeRequestId != requestId) return;
+    if (!mounted) return;
+    final pollingTimedOut = result['failure_reason'] == 'task_polling_timeout';
+    if (!pollingTimedOut && TaskService.isTerminalStatus(result['status']?.toString())) {
+      _computerUseRequestPrompts.remove(requestId);
+    }
     setState(() {
-      conversationMessages = [
-        ...conversationMessages,
-        {'role': 'assistant', 'content': assistantText},
-      ];
-      activeRequestId = null;
+      if (!pollingTimedOut) activeRequestId = null;
+      if (!pollingTimedOut &&
+          identical(_activeTaskPollingCancellation, pollingCancellation)) {
+        _activeTaskPollingCancellation = null;
+      }
       taskRunning = false;
     });
-    final savedAssistant = await TaskService.appendConversationMessage(
-      conversationId,
-      role: 'assistant',
-      content: assistantText,
-      requestId: requestId,
-    );
-    if (!savedAssistant && mounted) {
-      debugPrint('API COMPUTER USE: assistant message was not persisted');
+    await _loadComputerUseOperations(conversationId);
+    if (activeConversationId == conversationId) {
+      await openConversation(conversationId);
     }
+    if (!mounted) return;
+
+    final status = result['status']?.toString() ?? 'unknown';
+    final message = pollingTimedOut
+        ? 'Computer Use status polling timed out; the Request remains unresolved.'
+        : switch (status) {
+            'completed' => 'Computer Use Task completed',
+            'cancelled' => 'Computer Use Task cancelled',
+            'failed' => 'Computer Use Task failed',
+            _ => 'Computer Use Task ended with status: $status',
+          };
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   Future<void> _registerComputerUseSession({
