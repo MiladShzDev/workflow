@@ -6,7 +6,8 @@ Workspace Action/test execution through the canonical ActionExecutor/ProcessMana
 """
 from __future__ import annotations
 
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 from agent.computer_use.provider_tool_registry import (
     ProviderToolDefinition,
@@ -231,10 +232,10 @@ def build_computer_use_tool_registry(
 def validate_reviewed_operation_proposal(proposal: Mapping[str, Any]) -> None:
     """Enforce the cross-field Action/effect pairing not expressible in the schema."""
     if not isinstance(proposal, Mapping):
-        raise ValueError("Operation proposal must be an object")
+        raise TypeError("Operation proposal must be an object")
     scope = proposal.get("scope")
     if not isinstance(scope, Mapping):
-        raise ValueError("Operation proposal scope must be an object")
+        raise TypeError("Operation proposal scope must be an object")
     actions = scope.get("allowed_action_types")
     effects = scope.get("allowed_effects")
     expected = {
