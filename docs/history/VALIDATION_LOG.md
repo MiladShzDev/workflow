@@ -1,3 +1,22 @@
+## 2026-12-03 — ADR-080 CU-G focused unittest PASS (29/29; Ruff/compileall pending)
+
+**Environment:** Developer-reported local macOS run from the Backend virtual environment.
+
+**Command:**
+```bash
+python -m unittest \
+  tests.test_provider_capability_matrix \
+  tests.test_provider_tool_capability_profile_resolver \
+  tests.test_api_vision_inference \
+  tests.test_ollama_inference
+```
+
+**Result:** `Ran 29 tests in 0.020s — OK` (0 failures, 0 errors).
+
+This verifies the focused capability-matrix, trusted Tool profile resolver, API Vision and Ollama inference unittest selection on the developer's local environment. Targeted Ruff and compileall results have not yet been supplied and remain pending. Live API-provider verification, live Ollama `/api/show`/image-send authorization, WebView transport acceptance and CU-H/E2E acceptance are not implied. CU-G remains partially validated until the remaining static checks are reported.
+
+---
+
 ## 2026-12-03 — Managed CPython process-start smoke
 
 **Command:** `swiftc /tmp/managed_python_launch_smoke.swift -o /tmp/managed_python_launch_smoke && /tmp/managed_python_launch_smoke`
