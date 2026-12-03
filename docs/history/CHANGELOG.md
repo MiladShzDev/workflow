@@ -1,3 +1,11 @@
+## 2026-12-03 — Classify XPC capability diagnostic failures safely
+
+Replaced the generic Runner diagnostic failure with a stable allowlisted category. Remote-object proxy failures are distinguished from connection invalidation; unknown errors map to a fixed fallback. Raw NSError text and paths are not logged. Added XCTest coverage for the mapping. This is diagnostic-only; Worker execution remains disabled.
+
+Commits: `d08995991aa20eaa979a1d39d4cbaf05cf96f9ed`, `fb54a267fc350400cbef98b8cd559f327b23ce17`, `6cab46dc69e2bf6b78e6ea08d4b683aaeb0c4678`. Local validation pending.
+
+---
+
 ## 2026-12-03 — Align XPC Worker verifier with Xcode embed location
 
 Defined the embedded Worker path components in the shared protocol and updated Service static verification/runtime probing to use `Contents/MacOS/OfflineRuntimeWorker`, matching the actual Xcode bundle layout. Added an XCTest for the fixed path contract. Existing strict signature, Team ID, entitlement and execution-disabled checks are unchanged.
