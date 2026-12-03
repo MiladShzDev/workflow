@@ -1,3 +1,20 @@
+## 2026-12-03 — ADR-080 CU-C AX observation Tool and same-Provider continuation source update (VALIDATION PENDING)
+
+Implemented on `main`:
+- Added `ObservationTargetAuthorizationResolver`. It validates the exact active Request and revalidates the Backend TaskPostconditionManifest against the stored Task prompt digest. Provider arguments cannot create or widen the application allowlist.
+- Registered `observe_application` as a closed read-only Tool with exactly one `application_id` argument.
+- Added `ObservationToolHandler` and composed it into AgentContainer's trusted Provider Tool consumer. It captures a fresh bounded macOS AX snapshot under the Request ProcessManager identity and returns only the existing assembler's bounded `untrusted_observation` projection; no screenshot or media bytes are sent.
+- RequestWorker now handles successful read-only observation results by closing the exact interaction, opening a new bounded Session iteration and returning the observation projection to the same bound Provider. It does not rerun Task intake, switch Provider, grant Action authority or bypass `propose_operation` approval.
+- Added focused regression source for target authorization, schema restrictions and RequestWorker observation continuation. Updated CU-H, architecture and Session contract docs. CU-F Workspace mutation configuration was not changed.
+
+Key source commits: `db1741fab454cbbe16633395d2f82fee4bc1d9cd`, `e7847db763eefc2b904e740716050101a1e8c270`, `b9d6b437afea70014e74d5c9e59ae7b44c7afee7`, `24fa9b58b8991c66d10cab14064a01919ec7bb59`, `446c95d2aa809e95b904753dc7daf959e82788d5`, `2d9b3b49c80e0f137df177386b26216f3c7728ed`.
+
+**Validation NOT RUN on this new source revision.** The earlier developer-reported 1,164 pytest passes and compileall success predate these commits and do not validate this change. The earlier broad Ruff failure also remains separate. Do not mark CU-C, CU-H or ADR-080 PASS. Next run only the focused observation/Provider-interaction regressions, then test a real macOS AX observation and the approved Launch/Focus flow. Missing or unverifiable TaskPostconditionManifest intentionally denies observation. No screenshot, click, typing or Workspace mutation capability was enabled.
+
+See `docs/computer-use/CU-H_FULL_RUNTIME_ACCEPTANCE.md`, `docs/computer-use/COMPUTER_USE_ARCHITECTURE.md` and `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`.
+
+---
+
 ## 2026-12-03 — T4 ChatGPT post-send route binding update (VALIDATION PENDING)
 
 The live ChatGPT request reached the final fresh-thread generation check and failed with `provider_fresh_thread_generation_mismatch`. The current source was over-constraining ChatGPT's URL to remain at `/` after submission, although the Provider can transition to `/c/{conversation-id}` for the newly-created conversation. The bridge now allows only that bounded ChatGPT route after exact outbound verification and binds the transition to the active Request ID/generation; later route changes remain rejected. Regression source is committed with this change. Local Flutter validation and live retest are pending; T4 acceptance remains OPEN. See `docs/history/COC-001_T4_WEBVIEW_PROVIDER_ISOLATION.md`.
