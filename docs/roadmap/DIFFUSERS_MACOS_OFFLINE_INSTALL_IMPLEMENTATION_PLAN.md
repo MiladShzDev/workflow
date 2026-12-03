@@ -596,3 +596,18 @@ The developer reran the Debug Runner workspace test on macOS with destination `p
 Result bundle: `desktop/build/macos/Logs/Test/Test-Runner-2026.12.03_09-24-59--0800.xcresult`.
 
 This closes the developer-local macOS build/XCTest gate for the verified StageStore-to-private-Worker-workspace staging slice. It does not validate Worker command dispatch through XPC, Create → Install → Validate sequence enforcement, Runtime output transfer, effective sandbox/network confinement during package execution or a real offline installation. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`, Worker package execution and Registry publication remain disabled.
+
+
+## 2026-12-03 — Service-side Worker dispatch and durable command sequence (SOURCE IMPLEMENTED; LOCAL MACOS VALIDATION PENDING)
+
+Implemented the next bounded Batch 3 slice after the verified workspace staging gate passed developer-local macOS XCTest:
+
+- Added an XPC `executeCommand` method to the Service and Runner-side protocol, plus a bounded Runner client invocation.
+- Service dispatch uses only the signed Worker at the fixed XPC bundle location, fixed `--execute-request` argv, request bytes on stdin, private workspace cwd and a minimal fixed environment. Response size/schema/request identity are checked before returning.
+- Added a durable descriptor-relative 0600 state file to the private Worker workspace. The enforced order is Create → Install → Validate; owner-marker identity, exact install wheel inventory and empty create/validate inventories are checked. State transitions are fsynced. Duplicate/out-of-order requests and terminal failures are rejected; crash-left in-progress states are not replayed.
+- Workspace discard refuses to remove an in-progress Worker workspace.
+- Added RunnerTests source for successful sequence transitions, out-of-order/duplicate rejection, terminal failure, active-workspace retention and strict response/request binding.
+
+**Execution remains disabled:** the Service's `workerExecutionEnabled` gate is hard-coded false and XPC capabilities continue to report `execution_enabled=false`. This prevents actual package code execution until signed target-Mac Worker execution, effective App Sandbox/Seatbelt filesystem confinement, network denial and bounded output transfer are validated. This slice does not implement Runtime output transfer, managed Installer integration or Registry publication/activation.
+
+**Validation:** no macOS Xcode build/XCTest has been run against this source revision. The prior PASS was for the staging-only revision and is not transferable. Batch 3 remains PARTIAL/BLOCKED. Next: developer-local macOS Runner build/XCTest for this slice; only after it passes, continue with bounded Runtime output transfer while keeping execution authorization closed.
