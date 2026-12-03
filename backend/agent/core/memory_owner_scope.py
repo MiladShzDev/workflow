@@ -29,10 +29,16 @@ class MemoryOwnerScope:
         if (
             type(self.owner_id) is not str
             or not self.owner_id.strip()
-            or len(self.owner_id) > 256
+            or len(self.owner_id) > (128 if self.kind is MemoryOwnerKind.PROJECT else 256)
             or any(ord(character) < 32 for character in self.owner_id)
         ):
             raise ValueError("conversation/project scope requires a valid owner_id")
+        if self.kind is MemoryOwnerKind.PROJECT and (
+            self.owner_id in {".", ".."}
+            or "/" in self.owner_id
+            or "\\" in self.owner_id
+        ):
+            raise ValueError("project owner_id must be a single safe path component")
 
     @classmethod
     def ephemeral(cls) -> "MemoryOwnerScope":
