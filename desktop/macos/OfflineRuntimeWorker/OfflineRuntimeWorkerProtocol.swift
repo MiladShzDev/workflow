@@ -1,3 +1,8 @@
+#if canImport(Darwin)
+import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
 import Foundation
 
 enum OfflineRuntimeWorkerProtocol {
@@ -35,6 +40,12 @@ enum OfflineRuntimeWorkerProtocol {
   static let maximumWheelSizeBytes: UInt64 = 2 * 1024 * 1024 * 1024
   static let maximumChunkBytes = 256 * 1024
   static let maximumTimeoutSeconds = 30 * 60
+  static let managedPythonVersion = "3.14.10"
+  static let managedPythonAsset = "cpython-3.14.10+20261124-aarch64-apple-darwin-install_only.tar.gz"
+  static let managedPythonAssetID = "788331023"
+  static let managedPythonAssetSizeBytes = 27_090_882
+  static let managedPythonAssetSHA256 = "4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420"
+  static let maximumProvenanceBytes = 4 * 1024
 
   enum Command: String, Codable {
     case probe
@@ -139,13 +150,14 @@ enum OfflineRuntimeWorkerProtocol {
     arguments: [String],
     sandboxEnabled: Bool = false,
     sandboxInherited: Bool = false,
-    networkClientEnabled: Bool = false
+    networkClientEnabled: Bool = false,
+    managedPythonRuntimeReady: Bool = false
   ) -> Data? {
     guard arguments.count == 2, arguments[1] == "--protocol-version" else {
       return nil
     }
 
-    let workerReady = sandboxEnabled && sandboxInherited && !networkClientEnabled
+    let workerReady = sandboxEnabled && sandboxInherited && !networkClientEnabled && managedPythonRuntimeReady
     let payload: [String: Any] = [
       "schema_version": protocolVersion,
       "worker": identity,
@@ -164,6 +176,126 @@ enum OfflineRuntimeWorkerProtocol {
       return nil
     }
     return data
+  }
+
+  static func managedPythonRuntimeIsValid(workerExecutableURL: URL) -> Bool {
+    let workerURL = workerExecutableURL.standardizedFileURL
+    let macOSDirectory = workerURL.deletingLastPathComponent()
+    let serviceContents = macOSDirectory.deletingLastPathComponent()
+    let serviceBundle = serviceContents.deletingLastPathComponent()
+    let xpcServices = serviceBundle.deletingLastPathComponent()
+    let appContents = xpcServices.deletingLastPathComponent()
+    let appBundle = appContents.deletingLastPathComponent()
+
+    guard workerURL.lastPathComponent == "OfflineRuntimeWorker",
+          macOSDirectory.lastPathComponent == "MacOS",
+          serviceContents.lastPathComponent == "Contents",
+          serviceBundle.lastPathComponent == "OfflineRuntimeService.xpc",
+          xpcServices.lastPathComponent == "XPCServices",
+          appContents.lastPathComponent == "Contents",
+          appBundle.pathExtension == "app",
+          [macOSDirectory, serviceContents, serviceBundle, xpcServices, appContents]
+            .allSatisfy(isRealDirectory),
+          isRegularFile(workerURL, executable: true) else {
+      return false
+    }
+
+    let resources = appContents.appendingPathComponent("Resources", isDirectory: true)
+    let managedRoot = resources.appendingPathComponent("managed-cpython", isDirectory: true)
+    let pythonRoot = managedRoot.appendingPathComponent("python", isDirectory: true)
+    let binRoot = pythonRoot.appendingPathComponent("bin", isDirectory: true)
+    let libRoot = pythonRoot.appendingPathComponent("lib", isDirectory: true)
+    let standardLibrary = libRoot.appendingPathComponent("python3.14", isDirectory: true)
+    guard [resources, managedRoot, pythonRoot, binRoot, libRoot, standardLibrary]
+      .allSatisfy(isRealDirectory) else {
+      return false
+    }
+
+    let interpreter = binRoot.appendingPathComponent("python3.14")
+    let sharedLibrary = libRoot.appendingPathComponent("libpython3.14.dylib")
+    let license = standardLibrary.appendingPathComponent("LICENSE.txt")
+    let provenance = managedRoot.appendingPathComponent("PROVENANCE.json")
+    guard isRegularFile(interpreter, executable: true),
+          isRegularFile(sharedLibrary),
+          isRegularFile(license),
+          let provenanceData = readBoundedRegularFile(
+            provenance,
+            maximumBytes: maximumProvenanceBytes
+          ),
+          let object = try? JSONSerialization.jsonObject(with: provenanceData),
+          let metadata = object as? [String: Any],
+          Set(metadata.keys) == Set([
+            "schema_version", "upstream", "release", "asset", "asset_id",
+            "asset_size_bytes", "asset_sha256", "python_version", "target",
+            "gil_enabled", "verification",
+          ]),
+          metadata["schema_version"] as? Int == 1,
+          metadata["upstream"] as? String == "astral-sh/python-build-standalone",
+          metadata["release"] as? String == "20261124",
+          metadata["asset"] as? String == managedPythonAsset,
+          metadata["asset_id"] as? String == managedPythonAssetID,
+          metadata["asset_size_bytes"] as? Int == managedPythonAssetSizeBytes,
+          metadata["asset_sha256"] as? String == managedPythonAssetSHA256,
+          metadata["python_version"] as? String == managedPythonVersion,
+          metadata["target"] as? String == "macos-arm64",
+          metadata["gil_enabled"] as? Bool == true,
+          metadata["verification"] as? String == "sha256_verified_before_extraction" else {
+      return false
+    }
+    return true
+  }
+
+  private static func isRealDirectory(_ url: URL) -> Bool {
+    var metadata = stat()
+    let result = url.path.withCString { path in
+      lstat(path, &metadata)
+    }
+    return result == 0 && (metadata.st_mode & S_IFMT) == S_IFDIR
+  }
+
+  private static func isRegularFile(_ url: URL, executable: Bool = false) -> Bool {
+    var metadata = stat()
+    let result = url.path.withCString { path in
+      lstat(path, &metadata)
+    }
+    guard result == 0, (metadata.st_mode & S_IFMT) == S_IFREG else {
+      return false
+    }
+    return !executable || (metadata.st_mode & 0o111) != 0
+  }
+
+  private static func readBoundedRegularFile(
+    _ url: URL,
+    maximumBytes: Int
+  ) -> Data? {
+    let descriptor = url.path.withCString { path in
+      open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard descriptor >= 0 else { return nil }
+    defer { _ = close(descriptor) }
+
+    var metadata = stat()
+    guard fstat(descriptor, &metadata) == 0,
+          (metadata.st_mode & S_IFMT) == S_IFREG,
+          metadata.st_size > 0,
+          metadata.st_size <= maximumBytes else {
+      return nil
+    }
+
+    var data = Data()
+    data.reserveCapacity(Int(metadata.st_size))
+    var buffer = [UInt8](repeating: 0, count: 1024)
+    while true {
+      let count = buffer.withUnsafeMutableBufferPointer { bytes in
+        read(descriptor, bytes.baseAddress, bytes.count)
+      }
+      if count < 0 && errno == EINTR { continue }
+      guard count >= 0 else { return nil }
+      if count == 0 { break }
+      guard data.count <= maximumBytes - count else { return nil }
+      data.append(contentsOf: buffer.prefix(count))
+    }
+    return data.count == metadata.st_size ? data : nil
   }
 
   static func decodeWheelChunkResponse(
