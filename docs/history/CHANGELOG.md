@@ -1,6 +1,6 @@
 ## 2026-12-03 — Diffusers offline XPC transfer cancellation source
 
-Added cancellation propagation to the Backend wheel-transfer adapter. The signed helper is launched in a dedicated process group, cancellation and timeout terminate the process group with escalation, and cancellation attempts remote stage discard plus local source-stage cleanup. Added a focused cancellation regression. Source commits: `fab6124a9f40132147ffb01440e23ff10659a666`, `a21a8fce4dff1bb32911a6105d25c236eff0f0f4`; regression commits: `a5c9fd9da184dc9a725fa1c9c3552a5bbb07e425`, `a20d7da05f4be4b40c1e868a34b452f72c29b892`. Local validation pending; Batch 3 remains PARTIAL/BLOCKED.
+Added cancellation propagation to the Backend wheel-transfer adapter. Cancellation is checked during wheel hashing/copying and helper execution; the signed helper runs in a dedicated process group, with SIGTERM/SIGKILL escalation and remote/local stage cleanup. Added regressions for cancellation during copy and helper execution. Source commits: `fab6124a9f40132147ffb01440e23ff10659a666`, `a21a8fce4dff1bb32911a6105d25c236eff0f0f4`, `df918ef52b96ddd9a14b9b99effe47f91ea93cf7`; regression commits: `a5c9fd9da184dc9a725fa1c9c3552a5bbb07e425`, `a20d7da05f4be4b40c1e868a34b452f72c29b892`, `bb5ce97e4cc0fddb880359fba7ef736593b2133b`. Local validation pending; Batch 3 remains PARTIAL/BLOCKED.
 
 ## 2026-12-03 — Guard Workspace directory deletion with Request deadline
 
