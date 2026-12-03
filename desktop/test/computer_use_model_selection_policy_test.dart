@@ -1,93 +1,136 @@
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:desktop/models/computer_use_model_selection_policy.dart';
+import 'package:myagent/models/computer_use_model_selection_policy.dart';
 
 void main() {
-  group('ComputerUseModelSelectionPolicy', () {
-    final providers = <Map<String, dynamic>>[
-      {
-        'id': 'ollama-1',
-        'provider_type': 'local',
-        'configuration': {'model_kind': 'ollama', 'model_id': 'qwen2.5'},
-      },
-      {
-        'id': 'gguf-1',
-        'provider_type': 'local',
-        'configuration': {
-          'model_kind': 'gguf',
-          'model_path': '/models/dolphin3.gguf',
+  Map<String, dynamic> provider({
+    required String id,
+    required String type,
+    required String adapter,
+    required String modelId,
+    required List<String> tools,
+  }) {
+    return {
+      'id': id,
+      'provider_type': type,
+      'configuration': {
+        'computer_use_tool_adapter': adapter,
+        'model_id': modelId,
+        'computer_use_tool_capabilities': {
+          modelId: {
+            'schema_version': '1.0',
+            'tools': [
+              for (final name in tools)
+                {'name': name, 'schema_version': '1.0'},
+            ],
+          },
         },
       },
-      {
-        'id': 'unsupported-local',
-        'provider_type': 'local',
-        'configuration': {'model_kind': 'managed_runtime'},
-      },
-      {
-        'id': 'api-supported',
-        'provider_type': 'api',
-        'configuration': {
-          'vision_protocol': 'openai_chat_completions',
-          'model_id': 'gpt-4o-mini',
-        },
-      },
-      {
-        'id': 'api-unsupported',
-        'provider_type': 'api',
-        'configuration': {
-          'vision_protocol': 'openai_chat_completions',
-          'model_id': 'custom-text-model',
-        },
-      },
+    };
+  }
+
+  const requiredTools = ['observe_application', 'propose_operation'];
+
+  test('selects only exact Local Ollama and API Tool declarations', () {
+    final providers = [
+      provider(
+        id: 'api-openai',
+        type: 'api',
+        adapter: 'openai_chat_completions_v1',
+        modelId: 'gpt-4o',
+        tools: requiredTools,
+      ),
+      provider(
+        id: 'local-ollama',
+        type: 'local',
+        adapter: 'ollama_chat_v1',
+        modelId: 'qwen2.5',
+        tools: requiredTools,
+      ),
+      provider(
+        id: 'local-gguf',
+        type: 'local',
+        adapter: 'gguf_native_v1',
+        modelId: 'model.gguf',
+        tools: requiredTools,
+      ),
+      provider(
+        id: 'api-no-tools',
+        type: 'api',
+        adapter: 'openai_chat_completions_v1',
+        modelId: 'gpt-4o-mini',
+        tools: ['propose_operation'],
+      ),
+      provider(
+        id: 'api-unsupported',
+        type: 'api',
+        adapter: 'anthropic_messages_v1',
+        modelId: 'claude-sonnet',
+        tools: requiredTools,
+      ),
     ];
 
-    test('admits exact selected Ollama and GGUF local text adapters', () {
-      final result =
-          ComputerUseModelSelectionPolicy.selectedEligibleProviders(
-        providers: providers,
-        selectedProviderIds: {'ollama-1', 'gguf-1'},
-        apiVisionProviderModels: const {},
-      );
+    final eligible = ComputerUseModelSelectionPolicy.selectedEligibleProviders(
+      providers: providers,
+      selectedProviderIds: providers.map((item) => item['id']! as String).toSet(),
+    );
 
-      expect(result.map((provider) => provider['id']).toList(), [
-        'ollama-1',
-        'gguf-1',
-      ]);
-    });
+    expect(
+      eligible.map((item) => item['id']).toList(),
+      ['api-openai', 'local-ollama'],
+    );
+  });
 
-    test('keeps API eligibility bound to the typed adapter allowlist', () {
-      final result =
-          ComputerUseModelSelectionPolicy.selectedEligibleProviders(
-        providers: providers,
-        selectedProviderIds: {'api-supported', 'api-unsupported'},
-        apiVisionProviderModels: {'api-supported::gpt-4o-mini'},
-      );
+  test('fails closed for missing or mismatched capability declarations', () {
+    final missing = {
+      'id': 'api-missing',
+      'provider_type': 'api',
+      'configuration': {
+        'computer_use_tool_adapter': 'openai_chat_completions_v1',
+        'model_id': 'gpt-4o',
+      },
+    };
+    final wrongModel = provider(
+      id: 'api-wrong-model',
+      type: 'api',
+      adapter: 'openai_chat_completions_v1',
+      modelId: 'gpt-4o-mini',
+      tools: requiredTools,
+    )..['configuration'] = {
+        'computer_use_tool_adapter': 'openai_chat_completions_v1',
+        'model_id': 'gpt-4o',
+        'computer_use_tool_capabilities': {
+          'gpt-4o-mini': {
+            'schema_version': '1.0',
+            'tools': [
+              for (final name in requiredTools)
+                {'name': name, 'schema_version': '1.0'},
+            ],
+          },
+        },
+      };
 
-      expect(result.map((provider) => provider['id']).toList(), [
-        'api-supported',
-      ]);
-    });
+    final eligible = ComputerUseModelSelectionPolicy.selectedEligibleProviders(
+      providers: [missing, wrongModel],
+      selectedProviderIds: {'api-missing', 'api-wrong-model'},
+    );
 
-    test('does not select an unassigned eligible model as a fallback', () {
-      final result =
-          ComputerUseModelSelectionPolicy.selectedEligibleProviders(
-        providers: providers,
-        selectedProviderIds: {'unsupported-local'},
-        apiVisionProviderModels: {'api-supported::gpt-4o-mini'},
-      );
+    expect(eligible, isEmpty);
+  });
 
-      expect(result, isEmpty);
-    });
+  test('unselected providers are never returned', () {
+    final selected = provider(
+      id: 'api-openai',
+      type: 'api',
+      adapter: 'openai_chat_completions_v1',
+      modelId: 'gpt-4o',
+      tools: requiredTools,
+    );
 
-    test('does not infer support for unknown local adapters', () {
-      final result =
-          ComputerUseModelSelectionPolicy.selectedEligibleProviders(
-        providers: providers,
-        selectedProviderIds: {'unsupported-local', 'api-unsupported'},
-        apiVisionProviderModels: const {},
-      );
+    final eligible = ComputerUseModelSelectionPolicy.selectedEligibleProviders(
+      providers: [selected],
+      selectedProviderIds: const {},
+    );
 
-      expect(result, isEmpty);
-    });
+    expect(eligible, isEmpty);
   });
 }
