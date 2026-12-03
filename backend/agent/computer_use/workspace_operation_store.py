@@ -1,4 +1,5 @@
 """Separate immutable approval ledger for ADR-080 CU-F Workspace mutations and tests."""
+
 from __future__ import annotations
 
 import hashlib
@@ -541,7 +542,7 @@ class WorkspaceOperationStore:
                     record["execution_lease_expires_at"] = None
                     self._write(record)
                     recovered += 1
-                except Exception as exc:
+                except (OSError, TypeError, ValueError, KeyError, WorkspaceOperationError) as exc:
                     # A corrupt/unreadable candidate must not block independent
                     # records. Do not repair it or infer a terminal outcome.
                     candidate_id = path.stem if self._ID.fullmatch(path.stem) else "unavailable"
