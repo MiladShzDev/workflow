@@ -1,14 +1,15 @@
-## COC-001 — Context Ownership and Provider Isolation (CONTRACT REGISTERED; T1 COMPLETE; T2 NOT STARTED)
+## COC-001 — Context Ownership and Provider Isolation (T1 COMPLETE; T2 SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 Contract: `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md`  
 Decision: ADR-131  
 Tracking: COC-001 / T1–T7  
-T1 audit: `docs/history/COC-001_SCOPE_AUDIT.md`
+T1 audit: `docs/history/COC-001_SCOPE_AUDIT.md`  
+T2 implementation: `docs/history/COC-001_T2_OWNER_SCOPE_ADMISSION.md`
 
 ### Work packages
 
-- [x] **T1 — Scope audit (source review complete):** inventoried Main Chat, MyAgentWorkspace, Provider Panel, Task API, RequestState/RequestWorker/ExecutionEngine, ContextStore/ConversationStore and WebView Provider thread behavior. Confirmed Provider Panel cloud send falls back to Project ID `default`; Task API has no Project ID owner field; WebView generic sends reuse the registered Provider page/thread. No source code or runtime records changed. Local tests were not run.
-- [ ] **T2 — Owner-scope admission:** add/complete validated Conversation / Project / Ephemeral request ownership; reject ambiguous dual IDs; remove implicit default-project fallback for unscoped Provider requests.
+- [x] **T1 — Scope audit (source review complete):** inventoried Main Chat, MyAgentWorkspace, Provider Panel, Task API, RequestState/RequestWorker/ExecutionEngine, ContextStore/ConversationStore and WebView Provider thread behavior. Confirmed Provider Panel cloud send default-project fallback, missing owner admission and remote WebView thread reuse.
+- [ ] **T2 — Owner-scope admission (source implemented; local validation pending):** added typed Conversation/Project/Ephemeral scope, Request-state persistence, Task API Project ID validation, explicit Provider Panel Ephemeral admission, and RequestWorker fail-closed Project selection. Focused regression source added; local tests/Ruff/compileall not yet run.
 - [ ] **T3 — Context projection:** enforce ConversationStore-only, exact ProjectContext-only or no durable context by scope; cover response-only and multi-Provider paths.
 - [ ] **T4 — WebView isolation:** implement fresh Provider-side thread/generation per request, exact outbound verification and request-bound response capture; fail closed where unsupported.
 - [ ] **T5 — Desktop lifecycle:** verify New Chat, conversation switching, explicit project binding and Ephemeral Provider Panel behavior; surface typed failures.
@@ -16,7 +17,8 @@ T1 audit: `docs/history/COC-001_SCOPE_AUDIT.md`
 - [ ] **T7 — Documentation/release gate:** synchronize architecture/contracts/changelog/context; accept only after all local and live acceptance criteria pass.
 
 **T1 disposition:** COMPLETE — source inventory and evidence recorded.  
-**Current gate:** T2 canonical owner-scope admission is next. COC-001 implementation acceptance remains OPEN. Existing Conversation/Project data must be preserved; no cleanup/migration is authorized by this batch.
+**T2 disposition:** SOURCE IMPLEMENTATION COMPLETE; LOCAL VALIDATION PENDING.  
+**Current gate:** run focused local Backend unittest, Ruff and compileall suite from the T2 evidence report. T3 starts only after T2 validation is resolved. Existing Conversation/Project data remains preserved; no cleanup/migration is authorized by this batch.
 
 ## 2026-12-03 — ADR-080 CU-G Provider Capability Matrix (SOURCE + FOCUSED STATIC/UNIT VALIDATION COMPLETE; LIVE RUNTIME EVIDENCE OPEN)
 
