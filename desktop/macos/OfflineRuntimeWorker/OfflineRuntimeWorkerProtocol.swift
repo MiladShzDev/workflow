@@ -186,7 +186,8 @@ enum OfflineRuntimeWorkerProtocol {
       return false
     }
 
-    let interpreter = workerExecutableURL
+    let workerURL = workerExecutableURL.standardizedFileURL
+    let interpreter = workerURL
       .deletingLastPathComponent()
       .deletingLastPathComponent()
       .deletingLastPathComponent()
@@ -208,7 +209,7 @@ enum OfflineRuntimeWorkerProtocol {
       "PYTHONNOUSERSITE": "1",
       "PYTHONDONTWRITEBYTECODE": "1",
     ]
-    process.currentDirectoryURL = workerExecutableURL.deletingLastPathComponent()
+    process.currentDirectoryURL = workerURL.deletingLastPathComponent()
 
     let output = Pipe()
     process.standardOutput = output
