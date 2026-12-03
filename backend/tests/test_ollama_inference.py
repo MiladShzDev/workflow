@@ -176,6 +176,7 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
 
 
     async def test_image_requires_a_pre_dispatch_authorization_callback(self):
+        capability_request = httpx.Request("POST", "http://127.0.0.1:11434/api/show")
         client = AsyncMock()
         client.stream = Mock(return_value=_stream_manager(
             httpx.Response(200, json={"capabilities": ["completion", "vision"]}, request=capability_request)
@@ -198,9 +199,9 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
         image = b"bounded png bytes"
         capability_request = httpx.Request("POST", "http://127.0.0.1:11434/api/show")
         client = AsyncMock()
-        client.post.return_value = httpx.Response(
+        client.stream = Mock(return_value=_stream_manager(httpx.Response(
             200, json={"capabilities": ["completion", "vision"]}, request=capability_request
-        )
+        )))
         manager = AsyncMock()
         manager.__aenter__.return_value = client
         manager.__aexit__.return_value = False
