@@ -500,11 +500,11 @@ class RequestWorker:
         provider_name: str | None = None,
         provider_names: list[str] | None = None,
         semantic_intent=None,
-        provider_prompt: str | None = None,
         already_queued: bool = False,
         computer_use_feedback_operation_id: str | None = None,
         computer_use_feedback_digest: str | None = None,
         computer_use_feedback_session_guard: Callable[[dict], bool] | None = None,
+        provider_prompt: str | None = None,
     ) -> bool:
         if type(already_queued) is not bool:
             return False
