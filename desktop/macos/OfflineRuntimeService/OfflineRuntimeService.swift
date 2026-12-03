@@ -336,10 +336,19 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
 }
 
 private final class OfflineRuntimeServiceListener: NSObject, NSXPCListenerDelegate {
+  private let peerCodeSigningRequirement: String
+
+  init(peerCodeSigningRequirement: String) {
+    self.peerCodeSigningRequirement = peerCodeSigningRequirement
+  }
+
   func listener(
     _ listener: NSXPCListener,
     shouldAcceptNewConnection connection: NSXPCConnection
   ) -> Bool {
+    // Enforce the exact peer identity on each accepted connection before resume.
+    // The listener-wide setter crashes in libxpc on the current macOS host.
+    connection.setCodeSigningRequirement(peerCodeSigningRequirement)
     connection.exportedInterface = NSXPCInterface(with: OfflineRuntimeXPCProtocol.self)
     connection.exportedObject = OfflineRuntimeService()
     connection.invalidationHandler = {}
@@ -351,28 +360,34 @@ private final class OfflineRuntimeServiceListener: NSObject, NSXPCListenerDelega
 @main
 enum OfflineRuntimeServiceMain {
   static func main() {
-    let delegate = OfflineRuntimeServiceListener()
     guard
       let teamIdentifier = Bundle.main.object(
         forInfoDictionaryKey: "MyAgentExpectedTeamIdentifier"
       ) as? String,
-      teamIdentifier.range(of: "^[A-Z0-9]{10}$", options: .regularExpression) != nil
+      let requirement = OfflineRuntimeWorkerProtocol.acceptedClientCodeSigningRequirement(
+        teamIdentifier: teamIdentifier
+      )
     else {
-      // Ad-hoc and unsigned builds do not get an XPC execution boundary.
+      // Ad-hoc and unsigned builds do not get a Team-bound XPC trust boundary.
       return
     }
 
-    let runnerRequirement = [
-      "anchor apple generic and identifier \"dev.miladshz.myagent\" and",
-      "certificate leaf[subject.OU] = \"\(teamIdentifier)\"",
-    ].joined(separator: " ")
-    let helperRequirement = [
-      "anchor apple generic and identifier \"dev.miladshz.myagent.OfflineRuntimeClient\" and",
-      "certificate leaf[subject.OU] = \"\(teamIdentifier)\"",
-    ].joined(separator: " ")
-    let requirement = "(\(runnerRequirement)) or (\(helperRequirement))"
+    // Validate the fixed requirement before passing it to the fatal-on-invalid
+    // NSXPC API. The peer check itself is installed on every inbound connection.
+    var parsedRequirement: SecRequirement?
+    guard SecRequirementCreateWithString(
+      requirement as CFString,
+      SecCSFlags(),
+      &parsedRequirement
+    ) == errSecSuccess,
+    parsedRequirement != nil else {
+      return
+    }
+
+    let delegate = OfflineRuntimeServiceListener(
+      peerCodeSigningRequirement: requirement
+    )
     let listener = NSXPCListener.service()
-    listener.setConnectionCodeSigningRequirement(requirement)
     listener.delegate = delegate
     listener.resume()
     RunLoop.current.run()
