@@ -218,7 +218,7 @@ enum OfflineRuntimeWorker {
       guard let chunk = try? FileHandle.standardInput.read(upToCount: min(4096, remaining)) else {
         return nil
       }
-      guard let chunk, !chunk.isEmpty else { break }
+      if chunk.isEmpty { break }
       data.append(chunk)
     }
     guard !data.isEmpty,
