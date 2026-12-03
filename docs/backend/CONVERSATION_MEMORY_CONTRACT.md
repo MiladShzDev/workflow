@@ -2,7 +2,7 @@
 
 The Backend uses the persisted Request MemoryOwnerScope as the single context-selection authority:
 
-- A Conversation-owned response-only CHAT/QUESTION turn may receive a bounded 12,000-character transcript projection from the exact ConversationStore ID. The returned conversation identity and message shape are checked; a missing, malformed or mismatched projection fails closed.
+- A Conversation-owned response-only CHAT/QUESTION turn may receive a bounded 12,000-character transcript projection from the exact ConversationStore ID. The returned conversation identity, 12,000-character budget accounting, message shape and complete/partial eligibility are checked; a missing, malformed or mismatched projection fails closed.
 - TASK/PROJECT execution intents do not receive Chat transcript history. Project and Ephemeral scopes do not query ConversationStore.
 - ExecutionEngine resolves ProjectContext only for the exact Project owner. Conversation and Ephemeral Requests use request-local transient execution metadata and never resolve the process-wide/default ProjectContext.
 - RequestWorker forwards the immutable owner scope to ExecutionEngine. Owner/project/persistence mismatches fail closed.
