@@ -433,6 +433,7 @@ class FileSystemManager:
             raise ValueError("Workspace root cannot be deleted")
         parent_fd, name = self._open_parent_directory(path)
         try:
+            ProcessManager.assert_current_mutation_allowed()
             os.rmdir(name, dir_fd=parent_fd)
         finally:
             os.close(parent_fd)
