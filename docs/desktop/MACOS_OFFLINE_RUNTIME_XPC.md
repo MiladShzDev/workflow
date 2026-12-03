@@ -1,3 +1,11 @@
+## 2026-12-03 — Strict nested Worker wheel descriptor schema (SOURCE + REGRESSION COMMITTED; MACOS VALIDATION PENDING)
+
+The shared v1 Worker request decoder now checks each wheel object has exactly the three contract fields: `filename`, `size_bytes`, and `sha256`. This closes a Codable behavior gap where unknown nested keys could be silently ignored despite exact top-level key validation. Added Runner XCTest cases rejecting an unexpected nested key, a missing required key, and a non-object wheel entry.
+
+Source: `ca92226fd5d89cd0250df4390faf8370715f55ec`; tests: `ee06dd75fbcbdeed07b08910ebf8268a18c44a78`. Standalone Swift 6.2.1 Linux schema smoke harness passed; full XCTest and macOS/XPC integration were not run. Worker remains probe-only and `execution_enabled=false`.
+
+---
+
 ## 2026-12-03 — Backend wheel-transfer adapter deadline and basename hardening (SOURCE + REGRESSION COMMITTED; VALIDATION PENDING)
 
 The Backend adapter now matches wheel names against a literal `.whl` suffix and uses the per-request timeout value for the signed helper subprocess, keeping the Worker request's declared deadline and actual process deadline aligned. Regression coverage now cancels after a partial multi-chunk wheel copy and verifies the request-specific timeout independently of the Client default.
