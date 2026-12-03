@@ -389,6 +389,8 @@ class FileSystemManager:
         finally:
             if descriptor >= 0:
                 os.close(descriptor)
+            # Best-effort removal of the private staging entry is cleanup, not
+            # publication; it must still run after cancellation/deadline failure.
             try:
                 os.unlink(temporary_name, dir_fd=parent_fd)
             except FileNotFoundError:
