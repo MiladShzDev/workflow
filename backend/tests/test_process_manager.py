@@ -407,7 +407,7 @@ class ProcessManagerTests(unittest.TestCase):
                     time.time() + 30,
                     mutation,
                 )
-            except Exception as exc:
+            except RuntimeError as exc:
                 failures.append(exc)
 
         worker = threading.Thread(target=run_mutation)
@@ -459,7 +459,7 @@ class ProcessManagerTests(unittest.TestCase):
                     time.time() + 30,
                     mutation,
                 )
-            except Exception as exc:
+            except RuntimeError as exc:
                 failures.append(exc)
 
         worker = threading.Thread(target=run_mutation)
