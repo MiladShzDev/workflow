@@ -1,3 +1,19 @@
+## 2026-12-03 — CU-F Workspace publication/filesystem focused validation PASS (USER-RUN)
+
+**Developer-reported commands from `backend/`:**
+
+```bash
+python -m unittest tests.test_workspace_publication tests.test_filesystem_management
+ruff check agent/filesystem.py tests/test_workspace_publication.py tests/test_filesystem_management.py
+python -m compileall -q agent/filesystem.py tests/test_workspace_publication.py
+```
+
+**Observed results:** 32 unittest tests passed; Ruff reported `All checks passed!`; compileall completed without errors. This validates the Workspace directory deletion deadline checkpoint and the corrected macOS fail-closed atomic-rename regression expectations, including the manually consolidated Ruff contexts. This is developer-reported local evidence, not a repository-agent execution.
+
+**Scope:** only the two named unittest modules, three Ruff targets and two compileall targets. Full Backend suite, Desktop suite, E2E and packaged-runtime acceptance remain outstanding. No formatter or dependency upgrade was run. CU-F remains in progress; production Workspace mutation remains gated because pre-syscall checks do not hard-interrupt in-flight syscalls.
+
+---
+
 ## 2026-12-03 — CU-F macOS atomic rename regression and Ruff cleanup (FIX COMMITTED; REVALIDATION PENDING)
 
 **Developer-reported validation outcome:** `tests.test_workspace_publication` + `tests.test_filesystem_management` ran 32 tests with one error. On macOS, the legacy test `test_move_fallback_rejects_existing_destination_without_overwriting` mocked away `renameatx_np` but still expected a portable fallback to detect the existing destination as `FileExistsError`. The implementation intentionally has no non-atomic fallback: if the native no-replace primitive is unavailable it fails closed with `ENOTSUP`. The test now asserts that explicit fail-closed result and verifies both source and destination contents remain unchanged.
