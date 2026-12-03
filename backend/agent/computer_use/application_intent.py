@@ -147,6 +147,13 @@ _BUNDLE_TO_NAME = {
     "com.apple.safari": "safari",
     "com.microsoft.vscode": "visual studio code",
 }
+_CANONICAL_APPLICATION_IDS = {
+    "com.apple.textedit": "com.apple.TextEdit",
+    "com.apple.calculator": "com.apple.calculator",
+    "com.apple.finder": "com.apple.finder",
+    "com.apple.safari": "com.apple.Safari",
+    "com.microsoft.vscode": "com.microsoft.VSCode",
+}
 
 def application_id_for_name(value: str) -> str | None:
     """Resolve only one exact, Backend-known application name to its bundle ID."""
@@ -158,7 +165,7 @@ def application_id_for_name(value: str) -> str | None:
         for application_id, name in _BUNDLE_TO_NAME.items()
         if name == normalized
     ]
-    return matches[0] if len(matches) == 1 else None
+    return _CANONICAL_APPLICATION_IDS[matches[0]] if len(matches) == 1 else None
 
 
 def requested_task_postcondition(task: str) -> dict[str, str] | None:
