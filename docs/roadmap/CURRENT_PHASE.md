@@ -12,7 +12,7 @@ The Local Ollama adapter now streams both `/api/show` capability-probe and `/api
 
 Hardened `backend/agent/inference/api_vision.py` to stream Provider responses and reject decoded bodies above 8 MiB. Added an oversized-response regression. Provider/model allowlists, endpoint policy and execution authority are unchanged. Local validation is pending; no PASS is claimed. CU-G live API/Ollama/WebView evidence remains open.
 
-## COC-001 — Context Ownership and Provider Isolation (T1 COMPLETE; T2 SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## COC-001 — Context Ownership and Provider Isolation (T1 COMPLETE; T2 COMPLETE; T3 NEXT)
 
 Contract: `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md`  
 Decision: ADR-131  
@@ -23,7 +23,7 @@ T2 implementation: `docs/history/COC-001_T2_OWNER_SCOPE_ADMISSION.md`
 ### Work packages
 
 - [x] **T1 — Scope audit (source review complete):** inventoried Main Chat, MyAgentWorkspace, Provider Panel, Task API, RequestState/RequestWorker/ExecutionEngine, ContextStore/ConversationStore and WebView Provider thread behavior. Confirmed Provider Panel cloud send default-project fallback, missing owner admission and remote WebView thread reuse.
-- [ ] **T2 — Owner-scope admission (source implemented; local validation pending):** added typed Conversation/Project/Ephemeral scope, Request-state persistence, Task API Project ID validation, explicit Provider Panel Ephemeral admission, and RequestWorker fail-closed Project selection. Focused regression source added; local tests/Ruff/compileall not yet run.
+- [x] **T2 — Owner-scope admission (source and focused validation complete):** typed Conversation/Project/Ephemeral scope, Request-state persistence, Task API Project ID validation, explicit Provider Panel Ephemeral admission, and RequestWorker fail-closed Project selection. Developer-reported local validation: 89 focused unittests passed; targeted Ruff clean; `python -m compileall -q agent api tests` clean. Scope and evidence: `docs/history/COC-001_T2_OWNER_SCOPE_ADMISSION.md` and `docs/history/VALIDATION_LOG.md`.
 - [ ] **T3 — Context projection:** enforce ConversationStore-only, exact ProjectContext-only or no durable context by scope; cover response-only and multi-Provider paths.
 - [ ] **T4 — WebView isolation:** implement fresh Provider-side thread/generation per request, exact outbound verification and request-bound response capture; fail closed where unsupported.
 - [ ] **T5 — Desktop lifecycle:** verify New Chat, conversation switching, explicit project binding and Ephemeral Provider Panel behavior; surface typed failures.
@@ -31,8 +31,8 @@ T2 implementation: `docs/history/COC-001_T2_OWNER_SCOPE_ADMISSION.md`
 - [ ] **T7 — Documentation/release gate:** synchronize architecture/contracts/changelog/context; accept only after all local and live acceptance criteria pass.
 
 **T1 disposition:** COMPLETE — source inventory and evidence recorded.  
-**T2 disposition:** SOURCE IMPLEMENTATION COMPLETE; LOCAL VALIDATION PENDING.  
-**Current gate:** run focused local Backend unittest, Ruff and compileall suite from the T2 evidence report. T3 starts only after T2 validation is resolved. Existing Conversation/Project data remains preserved; no cleanup/migration is authorized by this batch.
+**T2 disposition:** COMPLETE — source implementation and focused local Backend validation PASS.  
+**Current gate:** T3 — Context Projection Enforcement. Flutter/Desktop, live WebView and later COC-001 acceptance remain separate gates. Existing Conversation/Project data remains preserved; no cleanup/migration is authorized by this batch.
 
 ## 2026-12-03 — ADR-080 CU-G Provider Capability Matrix (SOURCE + FOCUSED STATIC/UNIT VALIDATION COMPLETE; LIVE RUNTIME EVIDENCE OPEN)
 
