@@ -87,6 +87,21 @@ class MemoryContextProjectionTests(unittest.TestCase):
                 semantic_intent={"requires_execution": False},
             )
 
+    def test_wrong_conversation_projection_identity_fails_closed(self):
+        store = Mock()
+        store.context.return_value = {
+            "conversation_id": "conversation-b",
+            "messages": [{"role": "user", "content": "foreign transcript"}],
+        }
+        with self.assertRaisesRegex(RuntimeError, "projection is unavailable"):
+            MemoryContextProjection.provider_prompt(
+                "Hello",
+                MemoryOwnerScope.conversation("conversation-a"),
+                store,
+                semantic_intent={"requires_execution": False},
+            )
+        store.context.assert_called_once_with("conversation-a", max_chars=12_000)
+
     def test_project_execution_resolves_only_exact_project_context(self):
         project = SimpleNamespace(project_id="project-a")
         resolver = Mock(return_value=project)
