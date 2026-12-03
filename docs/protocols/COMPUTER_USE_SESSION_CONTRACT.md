@@ -1746,6 +1746,8 @@ The API Vision allowlist is exact and case-sensitive. Unknown protocol/model pai
 
 Source: `backend/agent/provider_capability_matrix.py`; integration: `backend/agent/computer_use/provider_tool_capability_profile_resolver.py` and `backend/agent/inference/api_vision.py`; regression: `backend/tests/test_provider_capability_matrix.py`, `backend/tests/test_provider_tool_capability_profile_resolver.py`, API Vision and Ollama inference tests.
 
+The Local Ollama inference adapter now consumes both `/api/show` capability-probe and `/api/generate` response bodies using bounded HTTPX streaming (8 MiB maximum); oversized responses fail before full-body buffering. Regression source covers both response paths. This hardening does not change the matrix or authorization contract; local validation for this follow-up is pending.
+
 **Source implementation and focused local validation: COMPLETE.** Developer-reported macOS evidence is recorded in `docs/history/VALIDATION_LOG.md`: four focused test modules (29 passed, 1 warning, 22 subtests), targeted Ruff on eight files (clean), and `compileall -q agent tests` (clean). Formatting was explicitly waived and is not an acceptance criterion.
 
 **Live runtime acceptance: OPEN**, limited to real API allowlist behavior, Local Ollama `/api/show` plus immediate pre-image-POST authorization, and WebView negative confirmation (no image injection/hidden Tool transport). These checks do not expand capability support. CU-H Task/Session E2E is separate.
