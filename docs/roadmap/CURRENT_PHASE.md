@@ -1336,3 +1336,8 @@ Local Ruff, focused Backend unittest and Desktop Flutter widget/service validati
 ## 2026-12-03 — CU-F focused provider/runtime guard validation and lint follow-up
 
 The developer ran the focused provider schema, Workspace handler and composition unittest selection: **51 tests passed in 0.337s**. The same run's Ruff check found four static findings: a legacy `typing.Mapping` import, two invalid-input exception types, and import ordering in `core/agent_container.py`. These have been corrected on `main` in commits `95e660886e1ea2e19e03a2e74407756cd07da84f`, `7710930370f9ae67defcff128bd4999f5dea2d6f` and `13d90b7fcb806952f7d7cb88836af132e4268fd0; final single-name import wrapping and duplicate-module merge: `679f5dd050ab77478098eba9a1652dca4bcfced3``. The 51-test result predates these lint-only corrections; post-fix Ruff and unittest reruns are pending. CU-F remains in progress and Workspace mutation/test execution remains gated.
+
+
+## 2026-12-03 — CU-F final composition import-order follow-up
+
+A subsequent developer rerun again passed the 51 focused unittests (0.344s) and reduced Ruff output to a single `I001` in the composition root. The remaining three imported-name orderings and class-separating blank line were corrected in `16fabe0ccb28ac20589f9ad7637b8f2ad20bd416`. Post-correction validation remains pending; CU-F remains in progress and Workspace execution gates remain closed.
