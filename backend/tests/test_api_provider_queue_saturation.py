@@ -10,7 +10,11 @@ from api import providers as providers_api
 
 
 class RejectingRequestWorker:
+    def __init__(self):
+        self.submissions = []
+
     async def submit(self, **kwargs):
+        self.submissions.append(kwargs)
         return False
 
     def cancel(self, request_id, request_manager):
@@ -23,7 +27,8 @@ class ProviderApiQueueSaturationTest(unittest.TestCase):
         self.original_request_worker = providers_api.request_worker
         self.request_manager = RequestStateManager()
         providers_api.request_manager = self.request_manager
-        providers_api.request_worker = RejectingRequestWorker()
+        self.request_worker = RejectingRequestWorker()
+        providers_api.request_worker = self.request_worker
         self.admission_patch = patch.object(
             providers_api.container,
             "application_intent_integration",
@@ -65,6 +70,11 @@ class ProviderApiQueueSaturationTest(unittest.TestCase):
         state = self.request_manager.get(payload["request_id"])
         self.assertIsNotNone(state)
         self.assertEqual(state["status"], "failed")
+        self.assertEqual(
+            state["memory_owner_scope"],
+            {"kind": "ephemeral", "owner_id": None},
+        )
+        self.assertIsNone(self.request_worker.submissions[0]["project_id"])
         self.assertEqual(state["response"]["success"], False)
         self.assertEqual(state["response"]["status"], "failed")
         self.assertEqual(
