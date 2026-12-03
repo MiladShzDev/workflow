@@ -1,3 +1,13 @@
+## 2026-12-03 — CU-F per-syscall cancellation/deadline fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
+
+**Implementation:** `ProcessManager.run_with_request_mutation_guard` now performs admission and installs a trusted context without holding the global cancellation lock across the full Action callback. `run_current_mutation_step` checks the Request cancellation tombstone/deadline and invokes one syscall while holding the cancellation lock. `FileSystemManager` routes all approved mutation and durability syscall sites through this primitive. Private staging-file cleanup remains best-effort after cancellation/deadline failure.
+
+**Regression source:** ProcessManager tests cover cancellation being latched between syscalls, cancellation serialization with one admitted syscall, and deadline expiry after callback admission. Workspace publication tests cover expiry between write chunks and deletion rejection. Source/test commits are recorded in ADR-080 and the current phase document.
+
+**Validation:** local unittest, Ruff and compileall have NOT been run for this increment. No PASS is claimed. This does not hard-interrupt an admitted syscall or authorize production Workspace mutation.
+
+---
+
 ## 2026-12-03 — Worker nested wheel descriptor exact-key validation
 
 **Scope:** Reject additional or missing fields in each v1 Worker wheel descriptor before Codable decoding; reject non-object wheel entries.
