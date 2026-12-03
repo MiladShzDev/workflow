@@ -1,3 +1,7 @@
+## 2026-12-03 — CU-F per-syscall cancellation/deadline admission (SOURCE + REGRESSION; VALIDATION PENDING)
+
+Refined the Request mutation guard so the Action callback no longer holds the global ProcessManager lock. Each Workspace mutation/durability syscall now runs through run_current_mutation_step, which checks the Request cancellation tombstone and deadline and executes one syscall under the cancellation lock. Cancellation can be latched between syscalls; the next step is rejected. Added regressions for between-step cancellation, cancellation serialization against one syscall, and deadline expiry after admission. Local tests, Ruff and compileall are pending. A syscall already admitted may still block and is not forcibly interrupted; production Workspace mutation remains gated. See ADR-080 and COMPUTER_USE_SESSION_CONTRACT.md.
+
 ## 2026-12-03 — Strict Worker wheel descriptor decoding (SOURCE + REGRESSION COMMITTED; FULL VALIDATION PENDING)
 
 The shared macOS Worker request decoder now rejects unknown or missing nested wheel descriptor fields and malformed non-object entries; exact keys are `filename`, `size_bytes`, and `sha256`. Commits: source `ca92226fd5d89cd0250df4390faf8370715f55ec`, Runner test `ee06dd75fbcbdeed07b08910ebf8268a18c44a78`. Standalone Swift schema smoke harness passed. Full Runner XCTest, Xcode/macOS build, XPC execution lifecycle and confinement validation remain pending. Worker is still probe-only; `execution_enabled=false`; package execution and Registry publication remain gated.
