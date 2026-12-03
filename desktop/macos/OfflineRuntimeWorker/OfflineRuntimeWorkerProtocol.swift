@@ -143,6 +143,201 @@ enum OfflineRuntimeWorkerProtocol {
     }
   }
 
+  struct CommandInvocation: Equatable {
+    let executablePath: String
+    let arguments: [String]
+    let workingDirectoryPath: String
+    let environment: [String: String]
+  }
+
+  static func workerWorkspaceRootURL(temporaryDirectory: URL = FileManager.default.temporaryDirectory) -> URL {
+    temporaryDirectory
+      .appendingPathComponent("myagent-offline-runtime-worker", isDirectory: true)
+      .standardizedFileURL
+  }
+
+  static func workerWorkspaceURL(
+    stageID: String,
+    temporaryDirectory: URL = FileManager.default.temporaryDirectory
+  ) -> URL? {
+    guard isIdentifier(stageID) else { return nil }
+    return workerWorkspaceRootURL(temporaryDirectory: temporaryDirectory)
+      .appendingPathComponent(stageID, isDirectory: true)
+      .standardizedFileURL
+  }
+
+  // This is the single command allowlist for the embedded Worker. Paths are
+  // derived from the fixed app bundle and service-owned workspace; no request
+  // field can select an executable, argument, environment variable or path.
+  static func commandInvocations(
+    for request: Request,
+    workerExecutableURL: URL,
+    workspaceURL: URL,
+    temporaryDirectory: URL = FileManager.default.temporaryDirectory
+  ) -> [CommandInvocation]? {
+    guard request.command != .probe,
+          let expectedWorkspace = workerWorkspaceURL(
+            stageID: request.stageID,
+            temporaryDirectory: temporaryDirectory
+          ),
+          workspaceURL.standardizedFileURL == expectedWorkspace,
+          isPrivateOwnedDirectory(expectedWorkspace),
+          isPrivateOwnedDirectory(expectedWorkspace.appendingPathComponent("wheels", isDirectory: true)),
+          isPrivateOwnedDirectory(expectedWorkspace.appendingPathComponent("tmp", isDirectory: true)),
+          isPrivateOwnedDirectory(expectedWorkspace.appendingPathComponent("home", isDirectory: true))
+    else {
+      return nil
+    }
+
+    let basePython = managedPythonExecutableURL(workerExecutableURL: workerExecutableURL)
+    let venvRoot = expectedWorkspace
+      .appendingPathComponent("runtime", isDirectory: true)
+      .appendingPathComponent("venv", isDirectory: true)
+    let venvPython = venvRoot.appendingPathComponent("bin", isDirectory: true)
+      .appendingPathComponent("python")
+
+    let executable: URL
+    var arguments: [String]
+    switch request.command {
+    case .probe:
+      return nil
+    case .createEnvironment:
+      guard !fileExistsWithoutFollowingSymlinks(
+        expectedWorkspace.appendingPathComponent("runtime", isDirectory: true)
+      ) else { return nil }
+      executable = basePython
+      arguments = ["-I", "-m", "venv", "--copies", venvRoot.path]
+    case .installWheels:
+      guard !request.wheels.isEmpty,
+            isRegularOwnedExecutable(venvPython),
+            request.wheels.allSatisfy({
+              isVerifiedWheelFile($0, wheelhouseURL: expectedWorkspace.appendingPathComponent("wheels", isDirectory: true))
+            }) else { return nil }
+      executable = venvPython
+      arguments = [
+        "-I", "-m", "pip", "install",
+        "--no-index", "--no-deps", "--no-cache-dir",
+        "--disable-pip-version-check", "--no-input", "--no-compile",
+      ] + request.wheels.map {
+        expectedWorkspace.appendingPathComponent("wheels", isDirectory: true)
+          .appendingPathComponent($0.filename).path
+      }
+    case .validateEnvironment:
+      guard request.wheels.isEmpty, isRegularOwnedExecutable(venvPython) else {
+        return nil
+      }
+      executable = venvPython
+      let common = [
+        "PATH": "/usr/bin:/bin",
+        "LANG": "C",
+        "LC_ALL": "C",
+        "HOME": expectedWorkspace.appendingPathComponent("home", isDirectory: true).path,
+        "TMPDIR": expectedWorkspace.appendingPathComponent("tmp", isDirectory: true).path,
+        "PYTHONNOUSERSITE": "1",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PIP_CONFIG_FILE": "/dev/null",
+        "PIP_NO_INDEX": "1",
+        "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+        "PIP_NO_INPUT": "1",
+      ]
+      return [
+        CommandInvocation(
+          executablePath: executable.path,
+          arguments: ["-I", "-m", "pip", "check"],
+          workingDirectoryPath: expectedWorkspace.path,
+          environment: common
+        ),
+        CommandInvocation(
+          executablePath: executable.path,
+          arguments: [
+            "-I", "-c",
+            "import accelerate, diffusers, torch, transformers",
+          ],
+          workingDirectoryPath: expectedWorkspace.path,
+          environment: common
+        ),
+      ]
+    }
+
+    let environment = [
+      "PATH": "/usr/bin:/bin",
+      "LANG": "C",
+      "LC_ALL": "C",
+      "HOME": expectedWorkspace.appendingPathComponent("home", isDirectory: true).path,
+      "TMPDIR": expectedWorkspace.appendingPathComponent("tmp", isDirectory: true).path,
+      "PYTHONNOUSERSITE": "1",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PIP_CONFIG_FILE": "/dev/null",
+      "PIP_NO_INDEX": "1",
+      "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+      "PIP_NO_INPUT": "1",
+    ]
+    return [
+      CommandInvocation(
+        executablePath: executable.path,
+        arguments: arguments,
+        workingDirectoryPath: expectedWorkspace.path,
+        environment: environment
+      ),
+    ]
+  }
+
+  static func managedPythonExecutableURL(workerExecutableURL: URL) -> URL {
+    let workerURL = workerExecutableURL.standardizedFileURL
+    return workerURL
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+      .appendingPathComponent("Resources", isDirectory: true)
+      .appendingPathComponent("managed-cpython", isDirectory: true)
+      .appendingPathComponent("python", isDirectory: true)
+      .appendingPathComponent("bin", isDirectory: true)
+      .appendingPathComponent("python3.14")
+  }
+
+  private static func fileExistsWithoutFollowingSymlinks(_ url: URL) -> Bool {
+    var metadata = stat()
+    return url.path.withCString { lstat($0, &metadata) } == 0
+  }
+
+  private static func isPrivateOwnedDirectory(_ url: URL) -> Bool {
+    var metadata = stat()
+    let result = url.path.withCString { lstat($0, &metadata) }
+    return result == 0
+      && (metadata.st_mode & S_IFMT) == S_IFDIR
+      && metadata.st_uid == geteuid()
+      && (metadata.st_mode & 0o777) == 0o700
+  }
+
+  private static func isRegularOwnedExecutable(_ url: URL) -> Bool {
+    var metadata = stat()
+    let result = url.path.withCString { lstat($0, &metadata) }
+    return result == 0
+      && (metadata.st_mode & S_IFMT) == S_IFREG
+      && metadata.st_uid == geteuid()
+      && metadata.st_nlink == 1
+      && (metadata.st_mode & 0o111) != 0
+  }
+
+  private static func isVerifiedWheelFile(
+    _ wheel: WheelDescriptor,
+    wheelhouseURL: URL
+  ) -> Bool {
+    var metadata = stat()
+    let result = wheelhouseURL.appendingPathComponent(wheel.filename).path.withCString {
+      lstat($0, &metadata)
+    }
+    return result == 0
+      && (metadata.st_mode & S_IFMT) == S_IFREG
+      && metadata.st_uid == geteuid()
+      && metadata.st_nlink == 1
+      && (metadata.st_mode & 0o777) == 0o600
+      && metadata.st_size >= 0
+      && UInt64(metadata.st_size) == wheel.sizeBytes
+  }
+
   // The read-only probe remains the only worker invocation. Package execution
   // stays disabled until fixed CPython command dispatch, output transfer and
   // target-host confinement validation are implemented.
