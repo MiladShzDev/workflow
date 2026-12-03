@@ -6,7 +6,9 @@
 
 **Tests added:** Diagnostic redaction, missing-field handling and fixed failure-reason regression coverage.
 
-**Validation:** Source and test changes were reviewed statically through the repository API. Flutter tests, formatter and analyzer were not run in this environment; developer-local retest is pending. The previous 63-test T4 PASS predates this diagnostic change and is not evidence for this revision. First live ChatGPT retest is pending; no live acceptance PASS is claimed.
+**Validation:** Source and test changes were reviewed statically through the repository API. Flutter tests, formatter and analyzer were not run in this environment; developer-local retest is pending.
+
+**Final source integrity correction:** `96e914cc98921c8812ca126633d26b7262770ff3` restores the adapter file to one canonical class definition and completes the diagnostic helper insertion. This is a source correction only; no local validation is implied. The previous 63-test T4 PASS predates this diagnostic change and is not evidence for this revision. First live ChatGPT retest is pending; no live acceptance PASS is claimed.
 
 
 ## 2026-12-03 — ADR-080 CU-H H0 repository/source inspection (BLOCKED; NOT A VALIDATION PASS)
