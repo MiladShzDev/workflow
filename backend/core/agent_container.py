@@ -52,18 +52,14 @@ from agent.computer_use.provider_tool_capability_negotiation import (
     ProviderToolCapabilityNegotiationService,
     ProviderToolDiscoveryAdapterRegistry,
 )
-from agent.computer_use.provider_tool_capability_profile_resolver import (
-    ProviderToolCapabilityProfileResolver,
-)
+from agent.computer_use.provider_tool_capability_profile_resolver import ProviderToolCapabilityProfileResolver
 from agent.computer_use.provider_tool_definitions import build_computer_use_tool_registry
 from agent.computer_use.provider_tool_discovery_adapters import (
     OllamaChatToolDiscoveryAdapter,
     OpenAIChatCompletionsToolDiscoveryAdapter,
 )
 from agent.computer_use.provider_tool_interaction_lifecycle import ProviderToolInteractionLifecycle
-from agent.computer_use.provider_tool_request_admission import (
-    ProviderToolRequestAdmissionService,
-)
+from agent.computer_use.provider_tool_request_admission import ProviderToolRequestAdmissionService
 from agent.computer_use.provider_tool_response_adapter import ProviderToolResponseContext
 from agent.computer_use.provider_tool_response_ingress import ProviderToolResponseIngress
 from agent.computer_use.provider_tool_turn import ProviderToolTurnContext
@@ -77,8 +73,8 @@ from agent.computer_use.task_postcondition_verifier import TaskPostconditionVeri
 from agent.computer_use.trusted_tool_consumer import TrustedProviderToolConsumer
 from agent.computer_use.visual_evidence_store import VisualEvidenceStore
 from agent.computer_use.workspace_evidence_adapter import WorkspaceEvidenceAdapter
-from agent.computer_use.workspace_tool_handlers import WorkspaceToolHandlers
 from agent.computer_use.workspace_operation_store import WorkspaceOperationStore
+from agent.computer_use.workspace_tool_handlers import WorkspaceToolHandlers
 from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
 from agent.domain.autonomous_product_e2e_acceptance import AutonomousProductE2EAcceptanceBoundary
@@ -94,7 +90,10 @@ from agent.domain.intent_understanding import (
 from agent.domain.materialization import MissionProjectPlanMaterializationBoundary
 from agent.domain.models import Project
 from agent.domain.project_artifact import ArtifactManager
-from agent.domain.project_lifecycle import ProjectLifecycleCheckpoint, ProjectLifecycleIdentity
+from agent.domain.project_lifecycle import (
+    ProjectLifecycleCheckpoint,
+    ProjectLifecycleIdentity,
+)
 from agent.domain.provider_intelligence_assignment import (
     IntelligenceAssignmentBoundary,
     StructuredIntelligenceResultBoundary,
@@ -104,12 +103,8 @@ from agent.domain.recovery_integration import RecoveryIntegrationBoundary
 from agent.domain.software_factory_action_execution import SoftwareFactoryActionExecutionBoundary
 from agent.domain.software_factory_artifact import SoftwareFactoryArtifactBoundary
 from agent.domain.software_factory_e2e_composition import SoftwareFactoryE2ECompositionBoundary
-from agent.domain.software_factory_mission_completion import (
-    SoftwareFactoryMissionCompletionAdmissionBoundary,
-)
-from agent.domain.software_factory_mission_completion_finalization import (
-    SoftwareFactoryMissionCompletionFinalizationBoundary,
-)
+from agent.domain.software_factory_mission_completion import SoftwareFactoryMissionCompletionAdmissionBoundary
+from agent.domain.software_factory_mission_completion_finalization import SoftwareFactoryMissionCompletionFinalizationBoundary
 from agent.domain.software_factory_mission_e2e_composition import SoftwareFactoryMissionE2ECompositionBoundary
 from agent.domain.software_factory_project_completion_admission import SoftwareFactoryProjectCompletionAdmissionBoundary
 from agent.domain.software_factory_project_completion_finalization import SoftwareFactoryProjectCompletionFinalizationBoundary
@@ -120,7 +115,7 @@ from agent.domain.task_scheduler import DeterministicTaskScheduler
 from agent.domain.verification import VerificationEngine
 from agent.domain.verification_diagnosis_recovery_loop import VerificationDiagnosisRecoveryLoop
 from agent.execution.execution_engine import ExecutionEngine
-from agent.execution.provider_bridge import ProviderBridge, configure_provider_runtime
+from agent.execution.provider_bridge import configure_provider_runtime, ProviderBridge
 from agent.execution.request_worker import RequestWorker
 from agent.execution.workspace_visibility_verifier import WorkspaceVisibilityVerifier
 from agent.filesystem import FileSystemManager
@@ -141,7 +136,10 @@ from agent.project.project_verification_integrator import ProjectVerificationInt
 from agent.provider_manager import ProviderManager
 from agent.providers.capability_profile_service import default_capability_profile_service
 from agent.providers.credential_resolver import ProviderCredentialResolver
-from agent.providers.native_secrets import NativeSecretStoreError, create_platform_secret_store
+from agent.providers.native_secrets import (
+    create_platform_secret_store,
+    NativeSecretStoreError,
+)
 from agent.providers.persistence import ProviderStore
 from agent.providers.registry import ProviderRegistry
 from agent.router.provider_registry import init_registry
@@ -163,7 +161,6 @@ from agent.runtime.software_factory_runtime import SoftwareFactoryRuntimeBoundar
 from agent.semantic.action_mapper import ActionMapper
 from agent.semantic.intelligence_action_execution import StructuredIntelligenceActionExecutionBoundary
 from agent.workspace import WorkspaceManager
-
 
 class _InMemoryCheckpointStore(ProjectLifecycleCheckpointStore):
     """Non-persistent checkpoint dependency for composition-only factory wiring."""
