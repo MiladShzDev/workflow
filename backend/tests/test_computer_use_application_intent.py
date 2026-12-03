@@ -277,9 +277,17 @@ class ApplicationIntentBindingTests(unittest.TestCase):
                 "application_id": "com.apple.TextEdit",
             },
         )
+        self.assertEqual(
+            requested_task_postcondition("Launch TextEdit and focus it"),
+            {
+                "condition": "application_focused",
+                "application_id": "com.apple.TextEdit",
+            },
+        )
         self.assertIsNone(requested_task_postcondition("Open Preview"))
         self.assertIsNone(requested_task_postcondition("Open TextEdit and type hello"))
         self.assertIsNone(requested_task_postcondition("Open TextEdit and open Safari"))
+        self.assertIsNone(requested_task_postcondition("Focus TextEdit and open Safari"))
         self.assertIsNone(
             requested_task_postcondition(
                 "Observe the visible UI text in TextEdit and summarize it"
