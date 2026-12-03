@@ -149,6 +149,11 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
         base_executable = base_prefix / "bin" / "python3.14"
         base_executable.parent.mkdir(parents=True)
         base_executable.write_bytes(b"python executable")
+        # Homebrew exposes the framework interpreter through the formula's
+        # bin directory; opt/<formula>/bin/python is the public alias.
+        formula_bin = formula_root / "bin"
+        formula_bin.mkdir(parents=True)
+        (formula_bin / "python3.14").symlink_to(base_executable)
         opt_directory = homebrew / "opt"
         opt_directory.mkdir(parents=True)
         formula_alias = opt_directory / "python@3.14"
