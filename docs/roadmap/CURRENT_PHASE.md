@@ -1,3 +1,11 @@
+## 2026-12-03 — Worker signature and live XPC capability discovery gate PASS
+
+Developer-reported local macOS evidence closes the embedded Worker signing-identifier and capability-discovery blocker: clean Debug app build succeeded; embedded Worker and XPC Service both pass strict signature verification under Team ID `J2NACNR7GZ`; Runner-hosted capability probe returns `worker_ready=true` and `status=worker_verified_execution_disabled` with exit 0.
+
+**Next gates:** run the relevant macOS XCTest suite; validate real stage preparation, bounded chunk writes, digest/inventory verification and discard; validate bounded output transfer, sandbox confinement/negative paths, and cancellation/timeout behavior. These are separate acceptance gates and have not passed yet. `staging_available=true` in the diagnostic is not stage transaction evidence.
+
+Batch 3 remains PARTIAL/BLOCKED. Keep `execution_enabled=false`; do not open package execution or Registry publication.
+
 ## 2026-12-03 — CU-F approval UI and trusted test-runtime safeguards focused validation PASS
 
 Developer-reported post-fix validation from `backend/`: targeted Ruff passed with `All checks passed!`; the focused provider-tool-definition, Workspace-tool-handler and Agent-Container-composition unittest selection passed **51/51** (0.341s). This validates only the named files and test modules. Full Backend/Desktop/E2E validation and packaged pytest execution remain outstanding. In frozen builds, `run_workspace_tests` stays omitted until a dedicated trusted Python runtime is integrated; the PyInstaller bootloader is not treated as an interpreter. CU-F remains in progress; production Workspace mutation execution remains gated.
