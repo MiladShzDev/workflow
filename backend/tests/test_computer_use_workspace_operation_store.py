@@ -512,14 +512,14 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
             self.store.decide(
                 record["operation_id"],
                 approval_id=record["approval_id"],
-                expected_digest=self.digest,
+                expected_digest=digest,
                 request_id="request-1",
                 conversation_id="c" * 32,
                 decision="approved",
             )
             self.store.claim_for_execution(
                 record["operation_id"],
-                expected_digest=self.digest,
+                expected_digest=digest,
                 request_id="request-1",
                 session_id="b" * 32,
                 conversation_id="c" * 32,
