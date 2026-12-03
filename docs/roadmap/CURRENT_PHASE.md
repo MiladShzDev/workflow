@@ -1,3 +1,9 @@
+## 2026-12-03 — XPC capability failure classification (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The Runner capability probe now reports a fixed safe error category rather than an undifferentiated exit 68. This will distinguish connection interruption/invalidation/timeout, proxy error, signing identity and response/schema validation without logging raw error details. XCTest regression coverage is committed; local validation is pending. The user's latest probe after Worker path correction still failed, so live handshake remains BLOCKED. Batch 3 remains PARTIAL; `execution_enabled=false`, Registry activation closed.
+
+---
+
 ## 2026-12-03 — XPC Worker embedded-path correction (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The Service verifier and runtime probe now use the actual Xcode embed location `Contents/MacOS/OfflineRuntimeWorker`, through a shared fixed path contract. Added a regression assertion for the path components. The previous `Contents/Executables` lookup was incompatible with the built bundle. Developer evidence confirms the Service process launches and Runner/Service Team IDs match; it does not yet prove successful Worker verification or capability handshake.
