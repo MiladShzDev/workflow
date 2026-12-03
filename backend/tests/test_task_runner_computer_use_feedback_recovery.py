@@ -1498,6 +1498,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         }
         session = {
             "session_id": "b" * 32,
+            "revision": 7,
             "request_id": self.request_id,
             "conversation_id": "conversation-a",
             "provider_id": "provider-a",
