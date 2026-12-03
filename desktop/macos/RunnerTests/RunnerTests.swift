@@ -1664,6 +1664,8 @@ class RunnerTests: XCTestCase {
       OfflineRuntimeStageStore.workerWorkspaceOwnerMarkerName
     )
     XCTAssertEqual(try Data(contentsOf: marker), request)
+    let markerAttributes = try FileManager.default.attributesOfItem(atPath: marker.path)
+    XCTAssertEqual((markerAttributes[.posixPermissions] as? NSNumber)?.intValue, 0o600)
     XCTAssertTrue(store.verifiesOwnership(requestData: request))
 
     try store.discardWorkerWorkspace(
@@ -1672,6 +1674,38 @@ class RunnerTests: XCTestCase {
     )
     XCTAssertFalse(FileManager.default.fileExists(atPath: workspace.path))
     XCTAssertTrue(store.verifiesOwnership(requestData: request))
+  }
+
+  func testOfflineRuntimeStageStoreRetainsWorkerWorkspaceOnOwnerMarkerMismatch() throws {
+    let container = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: container) }
+    let temporaryDirectory = try makePrivateOfflineRuntimeStageRoot()
+    defer { try? FileManager.default.removeItem(at: temporaryDirectory) }
+    let request = try makeOfflineRuntimeWheelTransferRequest()
+    let store = OfflineRuntimeStageStore(containerURL: container)
+    _ = try store.prepare(requestData: request)
+    let filename = "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl"
+    _ = try store.writeWheelChunk(
+      requestData: request,
+      filename: filename,
+      offset: 0,
+      chunk: Data("abc".utf8),
+      isFinalChunk: true
+    )
+    let workspace = try store.prepareWorkerWorkspace(
+      requestData: request,
+      temporaryDirectory: temporaryDirectory
+    )
+    let marker = workspace.appendingPathComponent(
+      OfflineRuntimeStageStore.workerWorkspaceOwnerMarkerName
+    )
+    try Data("tampered".utf8).write(to: marker, options: .atomic)
+
+    XCTAssertThrowsError(try store.discardWorkerWorkspace(
+      requestData: request,
+      temporaryDirectory: temporaryDirectory
+    ))
+    XCTAssertTrue(FileManager.default.fileExists(atPath: workspace.path))
   }
 
   func testOfflineRuntimeStageStoreRejectsSymlinkedWorkerWorkspaceRoot() throws {
