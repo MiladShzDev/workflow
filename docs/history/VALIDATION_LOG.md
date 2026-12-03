@@ -20,8 +20,8 @@ The validator now checks that the final executable itself is not a symlink, reso
 **Commands required from backend/ after pulling current main:**
 
 ~~~bash
-python -m unittest tests.test_memory_context_projection tests.test_request_worker_context_scope tests.test_execution_engine_context tests.test_execution_engine_multi_provider tests.test_execution_engine_response_only tests.test_conversation_store tests.test_api_task_memory_owner_admission tests.test_api_provider_queue_saturation tests.test_task_runner_computer_use_feedback_recovery
-ruff check agent/context/memory_context_projection.py agent/task_runner.py agent/execution/request_worker.py agent/execution/execution_engine.py tests/test_memory_context_projection.py tests/test_request_worker_context_scope.py tests/test_execution_engine_context.py
+python -m unittest tests.test_memory_context_projection tests.test_request_worker_context_scope tests.test_request_worker tests.test_request_worker_reliability tests.test_request_lifecycle tests.test_execution_engine_context tests.test_execution_engine_multi_provider tests.test_execution_engine_response_only tests.test_conversation_store tests.test_api_task_memory_owner_admission tests.test_api_provider_queue_saturation tests.test_task_runner_computer_use_feedback_recovery
+ruff check agent/context/memory_context_projection.py agent/task_runner.py agent/execution/request_worker.py agent/execution/execution_engine.py tests/test_memory_context_projection.py tests/test_request_worker_context_scope.py tests/test_request_worker.py tests/test_request_worker_reliability.py tests/test_request_lifecycle.py tests/test_execution_engine_context.py
 python -m compileall -q agent api tests
 git diff --check
 ~~~
