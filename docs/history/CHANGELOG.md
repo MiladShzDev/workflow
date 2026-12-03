@@ -1,3 +1,12 @@
+## 2026-12-03 — ADR-080 CU-G Ollama pre-authorization regression correction
+
+- Corrected the missing-callback regression: because image authorization is validated before httpx.AsyncClient construction, the test now asserts that the HTTP client is never constructed.
+- Fixed the reported Ruff I001 import-block formatting issue.
+- Production behavior and the pre-image-send authorization boundary are unchanged.
+- Developer-reported pre-fix evidence: focused four-module pytest 30 passed / 1 failed / 22 subtests; targeted Ruff 1 I001 finding; compileall passed. Existing AnyIO/Pytest deprecation warning remains.
+- Corrective test commit: `36d5429085d513b9422f68ad05092e1cbce21120`.
+- Post-fix local pytest, Ruff and compileall revalidation are pending; no PASS is claimed.
+
 ## 2026-12-03 — COC-001 T2 feedback recovery hardening and Ruff cleanup
 
 - Classified malformed event containers, event records and payload mappings as ledger-level failures; custom feedback dictionaries remain isolated to the feedback validation/projection stage so failures are reported at the correct boundary.
