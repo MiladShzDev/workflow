@@ -111,6 +111,9 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
 
     def test_request_worker_wraps_computer_use_provider_execution(self):
         self.requests.requests["request-1"]["status"] = "queued"
+        # This test isolates Provider-turn lifecycle; model the separately
+        # verified Task-completion callback required by the Request contract.
+        self.requests._before_complete = lambda _request_id: True
 
         class _Engine:
             async def execute(self, *args, **kwargs):
