@@ -4,7 +4,7 @@ The XPC `verifyStage` path now performs a second, service-owned handoff after va
 
 `discardStage` first removes only a matching request-owned Worker workspace, retaining its owner marker if bounded cleanup fails, then discards the App Group stage. No XPC method dispatches Worker package commands; the Service still launches only `--protocol-version`, and `execution_enabled=false` remains unchanged.
 
-RunnerTests source covers exact wheel copying, private directory/file modes, owner-marker binding, cleanup, symlinked workspace-root rejection and aggregate wheelhouse overflow. Source commits: StageStore/workspace `13b8b505`, lifecycle integration `9ba62083`, aggregate protocol bound `2e4240a5`, regression tests `4a924455`, and subsequent cleanup/descriptor hardening through `e681e0c8`. The previous 63/63 Runner XCTest PASS predates this slice; rerun Xcode build/XCTest on macOS before treating it as validated. Effective sandbox/network confinement and real Worker execution remain separate gates.
+RunnerTests source covers exact wheel copying, private directory/file modes, owner-marker binding, cleanup, symlinked workspace-root rejection and aggregate wheelhouse overflow. Source commits: StageStore/workspace `13b8b505`, lifecycle integration `9ba62083`, aggregate protocol bound `2e4240a5`, regression tests `4a924455`, and subsequent cleanup/descriptor/capacity hardening through `e7ac7bba`; owner-marker mismatch regression `30430df4`. The previous 63/63 Runner XCTest PASS predates this slice; rerun Xcode build/XCTest on macOS before treating it as validated. Effective sandbox/network confinement and real Worker execution remain separate gates.
 
 ---
 
