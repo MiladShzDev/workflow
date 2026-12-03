@@ -1,3 +1,8 @@
+
+## 2026-12-03 — CU-F implementation follow-up (LOCAL VALIDATION PENDING)
+
+Fixed the Workspace approval card's Action-name field to match the canonical Backend envelope and added a regression fixture using that contract. Added a fail-closed packaged-runtime fence: a frozen PyInstaller Backend does not advertise/register `run_workspace_tests` unless a trusted absolute Python interpreter is injected; `sys.executable` is not treated as Python in a frozen app. Local Ruff, focused Backend tests and Desktop Flutter checks are pending. CU-F remains in progress; production Workspace mutation execution remains gated.
+
 ## 2026-12-03 — Pin the Worker code-sign identifier explicitly (SOURCE COMMITTED; LOCAL MACOS VALIDATION PENDING)
 
 Developer-local inspection of the embedded Worker showed a valid strict signature and the expected Team ID and sandbox entitlements, but `codesign -dv` reported `Identifier=OfflineRuntimeWorker` while the Worker target's `PRODUCT_BUNDLE_IDENTIFIER` and the Service verifier require `dev.miladshz.myagent.OfflineRuntimeWorker`. The target is a Mach-O tool product (not an app bundle), and the signature reports `Info.plist=not bound`; the product bundle identifier alone therefore did not produce the required code-signing identifier in the signed executable.
