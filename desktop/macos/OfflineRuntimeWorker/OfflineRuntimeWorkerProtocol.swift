@@ -38,6 +38,7 @@ enum OfflineRuntimeWorkerProtocol {
   static let maximumResponseBytes = 4 * 1024
   static let maximumWheelCount = 128
   static let maximumWheelSizeBytes: UInt64 = 2 * 1024 * 1024 * 1024
+  static let maximumWheelhouseSizeBytes: UInt64 = 2 * 1024 * 1024 * 1024
   static let maximumChunkBytes = 256 * 1024
   static let maximumTimeoutSeconds = 30 * 60
   static let managedPythonVersion = "3.14.10"
@@ -742,6 +743,16 @@ enum OfflineRuntimeWorkerProtocol {
           Set(request.wheels.map(\.filename)).count == request.wheels.count,
           request.wheels.map(\.filename) == request.wheels.map(\.filename).sorted()
     else {
+      return nil
+    }
+
+    let (wheelhouseSize, wheelhouseOverflow) = request.wheels.reduce(into: (UInt64(0), false)) {
+      total, wheel in
+      let (nextTotal, overflow) = total.0.addingReportingOverflow(wheel.sizeBytes)
+      total = (overflow ? UInt64.max : nextTotal, total.1 || overflow)
+    }
+    guard !wheelhouseOverflow,
+          wheelhouseSize <= maximumWheelhouseSizeBytes else {
       return nil
     }
 
