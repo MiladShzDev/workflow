@@ -549,7 +549,12 @@ struct OfflineRuntimeStageStore {
     }
     guard rootFD >= 0 else { throw StoreError.stageUnavailable }
     defer { _ = close(rootFD) }
-    guard validateDirectoryFD(rootFD, requirePrivate: true) else {
+    guard validateDirectoryFD(rootFD, requirePrivate: true),
+          matchesDirectoryAt(
+            parentFD: temporaryFD,
+            name: Self.workerWorkspaceDirectoryName,
+            directoryFD: rootFD
+          ) else {
       throw StoreError.stageUnavailable
     }
     let workspaceFD = request.stageID.withCString {
@@ -663,17 +668,29 @@ struct OfflineRuntimeStageStore {
     }
     guard temporaryFD >= 0 else { throw StoreError.stageUnavailable }
     defer { _ = close(temporaryFD) }
+    guard validateDirectoryFD(temporaryFD, requirePrivate: false) else {
+      throw StoreError.unsafeContainer
+    }
     let rootFD = Self.workerWorkspaceDirectoryName.withCString {
       openat(temporaryFD, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
     }
     guard rootFD >= 0 else { throw StoreError.stageUnavailable }
     defer { _ = close(rootFD) }
+    guard validateDirectoryFD(rootFD, requirePrivate: true),
+          matchesDirectoryAt(
+            parentFD: temporaryFD,
+            name: Self.workerWorkspaceDirectoryName,
+            directoryFD: rootFD
+          ) else {
+      throw StoreError.stageUnavailable
+    }
     let workspaceFD = request.stageID.withCString {
       openat(rootFD, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
     }
     guard workspaceFD >= 0 else { throw StoreError.stageUnavailable }
     defer { _ = close(workspaceFD) }
     guard validateDirectoryFD(workspaceFD, requirePrivate: true),
+          matchesDirectoryAt(parentFD: rootFD, name: request.stageID, directoryFD: workspaceFD),
           let ownerData = workerWorkspaceOwnerRequest(workspaceFD: workspaceFD),
           let owner = OfflineRuntimeWorkerProtocol.decodeRequest(ownerData),
           owner.command == .installWheels,
