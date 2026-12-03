@@ -1,3 +1,11 @@
+## 2026-12-03 — Staging path alias validation correction (SOURCE + REGRESSION COMMITTED; LOCAL REVALIDATION PENDING)
+
+The latest developer run reached command validation and failed because macOS exposed the temporary stage through lexical `/var/folders/...` while the stage root had already been canonicalized to `/private/var/folders/...`. The validator now rejects a symlink at the final executable component, resolves the candidate strictly, and checks the resolved executable's containment under the canonical stage root. This permits an alias path only when its resolved target remains inside the exact stage; it does not permit a final executable symlink or an escape from staging. Regression coverage includes an aliased parent path and final-component symlink rejection.
+
+The supplied Seatbelt log still reports optional runtime denials, but this run's traceback occurs before sandbox launch. Do not broaden Seatbelt permissions based on those unrelated log entries. Post-fix macOS validation is pending; Batch 3 remains PARTIAL/BLOCKED and Worker execution/Registry publication remain disabled.
+
+---
+
 ## 2026-12-03 — Exact Homebrew formula-bin vnode allowance (SOURCE + REGRESSION COMMITTED; LOCAL REVALIDATION PENDING)
 
 The latest developer-provided Seatbelt log narrowed the venv bootstrap failure to metadata denial on Homebrew's intermediate formula executable path, `/opt/homebrew/Cellar/python@3.14/3.14.6/bin/python3.14`. The `opt/<formula>/bin/python` path resolves through two symlink layers: the public `opt/<formula>` alias and the formula-level `bin/python` link to the framework executable. The profile now separately validates and allows only that exact formula-level path for read/metadata, together with its parent-directory metadata traversal. It does not grant a Homebrew subtree, extra process-exec/file-map scope for the intermediate symlink, writes outside stage, or network access.
