@@ -57,6 +57,7 @@ class ReviewedComputerUseToolDefinitionTests(unittest.TestCase):
             (
                 "execute_workspace_action",
                 "inspect_workspace",
+                "observe_application",
                 "propose_operation",
                 "propose_workspace_changes",
                 "read_workspace_file",
@@ -98,6 +99,36 @@ class ReviewedComputerUseToolDefinitionTests(unittest.TestCase):
             self.registry.resolve("propose_operation").description,
             "Submit one bounded application launch/focus proposal for explicit user approval. This does not execute the Action.",
         )
+
+    def test_observation_tool_accepts_only_one_application_target(self):
+        valid = ProviderToolCall.from_untrusted({
+            "schema_version": "1.0",
+            "session_id": "a" * 32,
+            "iteration_id": "b" * 32,
+            "provider_interaction_id": "c" * 32,
+            "tool_call_id": "d" * 32,
+            "tool_name": "observe_application",
+            "arguments": {"application_id": "com.apple.TextEdit"},
+            "idempotency_key": "tc:observe-application",
+        })
+        self.assertIs(self.registry.validate_call(valid), valid)
+        for arguments in (
+            {},
+            {"application_id": "com.apple.TextEdit", "window_id": "provider-selected"},
+            {"application_id": ""},
+        ):
+            invalid = ProviderToolCall.from_untrusted({
+                "schema_version": "1.0",
+                "session_id": "a" * 32,
+                "iteration_id": "b" * 32,
+                "provider_interaction_id": "c" * 32,
+                "tool_call_id": "d" * 32,
+                "tool_name": "observe_application",
+                "arguments": arguments,
+                "idempotency_key": "tc:invalid-observation",
+            })
+            with self.subTest(arguments=arguments), self.assertRaises(ProviderToolContractError):
+                self.registry.validate_call(invalid)
 
     def test_minimal_launch_proposal_passes_closed_schema(self):
         call = _call(_proposal())
