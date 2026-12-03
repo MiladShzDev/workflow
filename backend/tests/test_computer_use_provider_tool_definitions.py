@@ -51,7 +51,8 @@ class ReviewedComputerUseToolDefinitionTests(unittest.TestCase):
     def setUp(self):
         self.registry = build_computer_use_tool_registry(
             include_workspace_tools=True,
-            include_workspace_tests=True,\n        )
+            include_workspace_tests=True,
+        )
 
     def test_workspace_execution_tool_requires_only_approved_operation_identity(self):
         self.assertEqual(
