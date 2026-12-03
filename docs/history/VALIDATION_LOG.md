@@ -1,3 +1,18 @@
+## 2026-12-03 — CU-F Desktop Workspace approval focused tests PASS; analyzer cleanup committed
+
+**Developer-reported commands from `desktop/`:**
+
+```bash
+flutter test test/workspace_operation_service_test.dart test/widgets/workspace_operation_approval_test.dart
+flutter analyze lib/widgets/conversation_timeline.dart test/workspace_operation_service_test.dart test/widgets/workspace_operation_approval_test.dart
+```
+
+**Observed results:** the two focused Flutter test files passed (**12/12**). The targeted analyzer completed and reported four `info` findings in `conversation_timeline.dart`: one redundant `dart:typed_data` import and three string-concatenation style suggestions. No analyzer errors or warnings were reported in the supplied output.
+
+**Source follow-up:** removed the redundant import and converted the three flagged string constructions to interpolation in commit `974016cb5f9c678a4128364acede36c601bb958d`. Post-fix analyzer and focused tests have not yet been rerun. No Dart formatter was run, per developer instruction. This is scoped Desktop unit/widget validation only; full Desktop, macOS runtime and end-to-end ADR-080 acceptance remain open. CU-F remains in progress; Workspace production mutation execution remains gated.
+
+---
+
 ## 2026-12-03 — Embedded Worker strict signature and live XPC capability verification PASS (USER-RUN)
 
 **Environment:** Developer's macOS machine; evidence supplied from the local terminal. This is user-run evidence, not validation executed by the repository agent.
