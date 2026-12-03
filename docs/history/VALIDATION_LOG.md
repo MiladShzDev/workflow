@@ -1,3 +1,20 @@
+## 2026-12-03 — CU-F Workspace approval/runtime safeguards focused validation PASS (USER-RUN)
+
+**Developer-reported commands, executed from `backend/`:**
+
+```bash
+ruff check agent/computer_use/provider_tool_definitions.py core/agent_container.py agent/computer_use/workspace_tool_handlers.py tests/test_computer_use_provider_tool_definitions.py tests/test_computer_use_workspace_tool_handlers.py
+python -m unittest tests.test_computer_use_provider_tool_definitions tests.test_computer_use_workspace_tool_handlers tests.test_agent_container_computer_use_composition
+```
+
+**Observed result:** Ruff reported `All checks passed!`; the focused unittest selection completed **51 tests, OK** (0.341s).
+
+**Scope:** this confirms the targeted provider tool definitions, Workspace tool handlers and Agent Container composition checks, including the conditional pytest-tool advertisement and frozen-runtime fail-closed behavior. It does not validate the full Backend suite, Desktop Flutter tests, packaged pytest runtime, end-to-end Workspace mutation, or production acceptance. The packaged Workspace pytest Tool remains intentionally unavailable unless a trusted Python runtime is supplied; the PyInstaller bootloader is not used as a Python interpreter. Production Workspace mutation execution remains gated pending the remaining ADR-080 acceptance criteria.
+
+**Source baseline:** final targeted Ruff correction was committed as `16fabe0ccb28ac20589f9ad7637b8f2ad20bd416`; documentation baseline before this validation record: `794aa931e0ceea3f7e0555a07db2954c0939a14c`.
+
+---
+
 ## 2026-12-03 — Worker code-sign identifier override direct-target validation (USER-RUN PASS; EMBEDDED VALIDATION PENDING)
 
 **Command:** direct Debug build of `OfflineRuntimeWorker` with `OTHER_CODE_SIGN_FLAGS="--identifier dev.miladshz.myagent.OfflineRuntimeWorker"` and `-verbose`.
