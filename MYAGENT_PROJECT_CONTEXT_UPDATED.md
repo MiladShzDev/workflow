@@ -1,3 +1,9 @@
+## 2026-12-03 — COC-001 T2 Owner Scope Admission implemented in source (LOCAL VALIDATION PENDING)
+
+Canonical `MemoryOwnerScope` now models Conversation, Project and Ephemeral as mutually exclusive Request owners and is persisted in Request state. Task API validates Conversation/Project identity and resolves unscoped Tasks to Ephemeral; Provider Panel cloud sends are explicitly Ephemeral and no longer use the default Project ID. TaskRunner carries the exact owner through deferred execution and Project Resume Build; RequestWorker uses durable ProjectContext only for the exact Project owner and otherwise passes no Project ID with persistence disabled. Focused regression source was added/updated.
+
+Evidence and exact local validation commands: `docs/history/COC-001_T2_OWNER_SCOPE_ADMISSION.md`. Source is committed on `main`; local Backend tests, Ruff and compileall are pending and no PASS is claimed. Existing Conversation/Project data is preserved. Next: run T2 local validation, then T3 context projection.
+
 ## 2026-12-03 — Batch 3 Managed Offline Runtime Installer scope locked
 
 The remaining Batch 3 implementation boundary and exclusions are recorded in `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`. Next implementation slice: fixed Worker command dispatch and execution lifecycle, followed by bounded Runtime output transfer and integration into the existing managed Installer. Implementation/review/tests/docs are owned on `main`; target-Mac Xcode/XCTest, effective sandbox/network-confinement and real-install evidence remain developer-local acceptance gates. Worker execution and Registry publication remain fail-closed until those gates pass. This is scope registration only, not a Batch 3 completion or validation claim.
