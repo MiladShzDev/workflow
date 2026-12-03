@@ -1,3 +1,8 @@
+## 2026-12-02 — Read-only XPC capability diagnostic entry point
+- Added `OfflineRuntimeClient --capabilities` as a fixed read-only command that invokes the existing signed, bounded XPC capability handshake and returns bounded JSON. No stage creation, wheel transfer, package execution or Registry mutation is performed.
+- Added regression coverage for exact diagnostic fields, output size and the disabled execution flag.
+- Source commits: `894fc2586143124cc8816408863d7d580f93e4f5`, `fcc06209ebbbd13dbab5af41db2881f79082b3af`, `7e0d034a1046107afa11eada472d97713323135c`. Local macOS build/test and handshake pending.
+
 ## 2026-12-02
 - Disabled Xcode base-entitlement injection for OfflineRuntimeWorker Debug and Release. This prevents the automatically injected `get-task-allow=true` value that violated the existing Worker signing-metadata allowlist. App Sandbox, sandbox inheritance, Team signing and execution-disabled policy are unchanged. Commit: `45e67c8f958cf707a45e2a50df9929c36c9bfde4`.
 
