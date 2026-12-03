@@ -3010,3 +3010,11 @@ Import-order follow-up: final inspection of Ruff's suggested grouping showed the
 **Result:** Source and regression committed; local validation PENDING. No PASS claimed. This does not enable Workspace mutation or test execution.
 
 **Follow-up source/regression:** Nested envelope Request ID must now match the top-level record Request ID. Added a negative regression for a mismatched nested Request binding. Commits: 9727a57da3f55d2f8d84f54d21dba20822b1d823 and 8954e66a5ff5b1ed83a0fa31f1849268387e993d. Local Dart/Flutter commands above remain NOT RUN.
+
+## 2026-12-02 — CU-F Desktop Workspace Operation response binding (DEVELOPER-REPORTED LOCAL VALIDATION)
+
+**Evidence supplied by developer:** `cd desktop && flutter test test/workspace_operation_service_test.dart` completed with `00:01 +9: All tests passed!` (9/9). `cd desktop && flutter analyze lib/services/workspace_operation_service.dart test/workspace_operation_service_test.dart` completed with `No issues found!` (1.8s).
+
+**Not evidenced in the supplied terminal output:** `dart format --output=none --set-exit-if-changed lib/services/workspace_operation_service.dart test/workspace_operation_service_test.dart` was not shown as executed; formatting check remains pending. Dependency resolution reported 22 packages with newer versions incompatible with current constraints; no dependency upgrades were part of this batch.
+
+**Result:** Focused Flutter regression tests PASS (developer-reported); targeted Flutter analyzer PASS (developer-reported); Dart formatting check NOT RUN/NOT CONFIRMED. This evidence applies to the developer's local checkout at test time. CU-F remains in progress and production Workspace mutation/test execution remains gated pending independent syscall/deadline and broader acceptance work.
