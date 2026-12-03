@@ -117,7 +117,7 @@ class DiffusersOfflineXPCStageClient:
         request_data = b""
         source_stage_created = False
         try:
-            sources = self._inspect_wheels(wheel_paths)
+            sources = self._inspect_wheels(wheel_paths, cancelled=cancelled)
             request = {
                 "schema_version": 1,
                 "request_id": request_id,
@@ -152,7 +152,7 @@ class DiffusersOfflineXPCStageClient:
             for source in sources:
                 if cancelled is not None:
                     self._check_cancelled(cancelled)
-                self._copy_wheel(source, stage_fd)
+                self._copy_wheel(source, stage_fd, cancelled=cancelled)
             os.fsync(stage_fd)
             os.fsync(transfer_fd)
             os.fsync(root_fd)
@@ -297,13 +297,18 @@ class DiffusersOfflineXPCStageClient:
             raise
 
     def _inspect_wheels(
-        self, wheel_paths: Sequence[str | os.PathLike[str]]
+        self,
+        wheel_paths: Sequence[str | os.PathLike[str]],
+        *,
+        cancelled: Callable[[], bool] | None = None,
     ) -> tuple[_WheelSource, ...]:
         if not wheel_paths or len(wheel_paths) > _MAX_WHEEL_COUNT:
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_wheel_count")
         sources: list[_WheelSource] = []
         seen: set[str] = set()
         for raw_path in wheel_paths:
+            if cancelled is not None:
+                self._check_cancelled(cancelled)
             path = Path(raw_path)
             if not path.is_absolute():
                 raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_wheel_path")
@@ -332,7 +337,7 @@ class DiffusersOfflineXPCStageClient:
                     or metadata.st_size > _MAX_WHEEL_SIZE
                 ):
                     raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_wheel_file")
-                digest = self._digest_fd(fd, metadata.st_size)
+                digest = self._digest_fd(fd, metadata.st_size, cancelled=cancelled)
                 sources.append(
                     _WheelSource(
                         path=path,
@@ -349,10 +354,17 @@ class DiffusersOfflineXPCStageClient:
         return tuple(sources)
 
     @staticmethod
-    def _digest_fd(fd: int, size_bytes: int) -> str:
+    def _digest_fd(
+        fd: int,
+        size_bytes: int,
+        *,
+        cancelled: Callable[[], bool] | None = None,
+    ) -> str:
         digest = hashlib.sha256()
         offset = 0
         while offset < size_bytes:
+            if cancelled is not None:
+                DiffusersOfflineXPCStageClient._check_cancelled(cancelled)
             chunk = os.pread(fd, min(_COPY_CHUNK_BYTES, size_bytes - offset), offset)
             if not chunk:
                 raise OfflineRuntimeXPCStageError("offline_runtime_xpc_wheel_read_failed")
@@ -360,7 +372,13 @@ class DiffusersOfflineXPCStageClient:
             offset += len(chunk)
         return digest.hexdigest()
 
-    def _copy_wheel(self, source: _WheelSource, stage_fd: int) -> None:
+    def _copy_wheel(
+        self,
+        source: _WheelSource,
+        stage_fd: int,
+        *,
+        cancelled: Callable[[], bool] | None = None,
+    ) -> None:
         source_fd = os.open(
             source.path,
             os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0),
@@ -390,6 +408,8 @@ class DiffusersOfflineXPCStageClient:
             digest = hashlib.sha256()
             offset = 0
             while offset < source.size_bytes:
+                if cancelled is not None:
+                    self._check_cancelled(cancelled)
                 chunk = os.pread(
                     source_fd,
                     min(_COPY_CHUNK_BYTES, source.size_bytes - offset),
