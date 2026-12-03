@@ -1,5 +1,6 @@
 import Cocoa
 import FlutterMacOS
+import Security
 import XCTest
 @testable import desktop
 
@@ -444,6 +445,38 @@ class RunnerTests: XCTestCase {
   func testOfflineRuntimeXPCSigningRequirementRejectsInvalidTeamIdentifier() {
     for invalid in ["", "adhoc", "ABCDE1234", "ABCDE12345\\\" or true"] {
       XCTAssertNil(OfflineRuntimeXPCClient.codeSigningRequirement(teamIdentifier: invalid))
+    }
+  }
+
+  func testOfflineRuntimeServicePeerRequirementBindsBothAllowedClientsToTeam() throws {
+    let requirement = try XCTUnwrap(
+      OfflineRuntimeWorkerProtocol.acceptedClientCodeSigningRequirement(
+        teamIdentifier: "J2NACNR7GZ"
+      )
+    )
+    XCTAssertEqual(
+      requirement,
+      "(anchor apple generic and identifier \"dev.miladshz.myagent\" and certificate leaf[subject.OU] = \"J2NACNR7GZ\") or (anchor apple generic and identifier \"dev.miladshz.myagent.OfflineRuntimeClient\" and certificate leaf[subject.OU] = \"J2NACNR7GZ\")"
+    )
+    var parsedRequirement: SecRequirement?
+    XCTAssertEqual(
+      SecRequirementCreateWithString(
+        requirement as CFString,
+        SecCSFlags(),
+        &parsedRequirement
+      ),
+      errSecSuccess
+    )
+    XCTAssertNotNil(parsedRequirement)
+  }
+
+  func testOfflineRuntimeServicePeerRequirementRejectsInvalidTeamIdentifier() {
+    for invalid in [nil, "", "adhoc", "ABCDE1234", "ABCDE12345\\\" or true"] {
+      XCTAssertNil(
+        OfflineRuntimeWorkerProtocol.acceptedClientCodeSigningRequirement(
+          teamIdentifier: invalid
+        )
+      )
     }
   }
 
