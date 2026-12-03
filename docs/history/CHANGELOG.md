@@ -1,3 +1,13 @@
+## 2026-12-03 — ADR-080 CU-H H0 source/readiness refresh
+
+- Refreshed the H0 review against current `main` HEAD `4a479a78084a41afc5f033199bc19f58a70842d3`.
+- Reconfirmed CU-C observation registration awaits trusted Backend target authorization; CU-E latest local validation is not established; CU-F Workspace mutation remains disabled; CU-G live API Vision/Ollama/WebView acceptance remains open.
+- Reviewed the current T4 source-integrity correction (`96e914cc98921c8812ca126633d26b7262770ff3`); structural source inspection shows a single adapter/profile/diagnostic/establish definition. Flutter validation after that correction remains pending.
+- Current Offline Runtime/XPC and RunnerTests changes require current-revision macOS XCTest; no local validation or runtime acceptance was run here.
+- No ADR-080 Tool, Action, approval or Workspace authority was expanded. H0 remains BLOCKED; H1/H2 not started; H3/H4 locked.
+
+---
+
 ## 2026-12-03 — COC-001 T4 sanitized fresh-thread rejection diagnostics
 
 Final source integrity correction: `96e914cc98921c8812ca126633d26b7262770ff3` leaves one canonical adapter class definition. Added privacy-bounded diagnostics for the first live ChatGPT fresh-thread proof rejection. The log reports only sanitized Provider/request identifiers, allow-listed host/path, assistant/user visible-element counts and composer availability/emptiness; it excludes prompt/composer text, response content and credentials. Both contaminated-proof branches now provide consistent composer metadata when available. The caller-visible `provider_fresh_thread_contaminated` reason and fail-closed behavior are unchanged. Diagnostic regression tests were added; local Flutter validation and first live retest remain pending. No PASS is claimed.

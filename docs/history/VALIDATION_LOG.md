@@ -1,3 +1,19 @@
+## 2026-12-03 — ADR-080 CU-H H0 refresh against current main (BLOCKED; SOURCE REVIEW ONLY)
+
+**Current baseline:** `main` at `4a479a78084a41afc5f033199bc19f58a70842d3`. This supersedes the earlier H0 baseline SHA; all local/runtime gates remain unproven.
+
+**Current source findings:** CU-C's `ObservationToolResultAssembler` exists, but `observe_application` remains intentionally unregistered until trusted Backend application-target authorization is composed. CU-D proposal scope remains bounded to application launch/focus. CU-E feedback/recovery source is present, but latest-main local validation is not established. CU-F production Workspace mutation remains disabled and must stay closed. CU-G focused 31-test/static evidence does not close live API Vision, Ollama or authenticated WebView runtime acceptance.
+
+**T4 source-integrity follow-up:** the malformed diagnostic insertion in `provider_fresh_thread_adapter.dart` has been repaired on main by `96e914cc98921c8812ca126633d26b7262770ff3`. Current source inspection confirms one adapter class, one profile class, one diagnostic helper and one `establishFreshThread` implementation. The diagnostic tests and Flutter analyzer/tests have not been rerun after this correction; the earlier 63-test PASS predates the diagnostic change and cannot be reused.
+
+**Intervening current-main scope:** the latest range also contains Offline Runtime/XPC Worker service/client changes and shared RunnerTests changes. Current-revision Runner XCTest remains mandatory; no source-only or prior test result substitutes for it.
+
+**Execution evidence:** no local shell command, Backend test, Ruff, compileall, Flutter analyze/test, Xcode build/XCTest, Provider request, TCC/AX/ScreenCaptureKit probe or Computer Use Task was run in this repository-only environment. Local working-tree cleanliness, developer toolchain, configured Provider and responsible-process permission state remain unknown.
+
+**Gate disposition:** H0 **IN PROGRESS / BLOCKED**; H1/H2 **NOT STARTED**; H3/H4 **LOCKED**; ADR-080/CU-H **NOT ACCEPTED**. This refresh is a source/readiness review only, not a PASS.
+
+---
+
 ## 2026-12-03 — T4 sanitized fresh-thread rejection diagnostics (LOCAL RETEST PENDING)
 
 **Trigger:** The first authenticated ChatGPT live acceptance attempt failed closed at the fresh-thread proof gate with `provider_fresh_thread_contaminated`. The available failure result did not identify which proof condition caused rejection.

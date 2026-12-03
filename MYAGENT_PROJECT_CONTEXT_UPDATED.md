@@ -1,3 +1,9 @@
+## 2026-12-03 — ADR-080 CU-H H0 current-main refresh (BLOCKED)
+
+Refreshed H0 source/readiness review against `main` HEAD `4a479a78084a41afc5f033199bc19f58a70842d3`. CU-C observation Tool registration still awaits trusted Backend target authorization; CU-E latest-main local validation is not established; CU-F Workspace mutation remains disabled; CU-G live API Vision/Ollama/WebView acceptance remains open. The T4 diagnostic source-integrity correction is present, but post-correction Flutter validation remains pending. Current Offline Runtime/XPC and RunnerTests changes require fresh local XCTest. No local tests or macOS/Provider runtime checks were run. **H0 IN PROGRESS/BLOCKED; H1/H2 NOT STARTED; H3/H4 LOCKED; no CU-H/ADR-080 PASS.** See the CU-H runbook and Validation Log.
+
+---
+
 ## 2026-12-03 — T4 live rejection diagnostics committed; retest pending
 
 The first authenticated ChatGPT acceptance attempt was blocked by the fresh-thread proof gate (`provider_fresh_thread_contaminated`). Added sanitized, bounded diagnostics to distinguish visible assistant/user matches from composer availability/emptiness without logging prompt or composer text, response data, cookies, tokens or credentials. The public failure reason and fail-closed behavior are unchanged. New redaction/missing-field regression tests are committed; local Flutter retest and live acceptance remain pending. See `docs/history/COC-001_T4_WEBVIEW_PROVIDER_ISOLATION.md` and `docs/history/VALIDATION_LOG.md`.

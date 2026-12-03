@@ -1,3 +1,9 @@
+## 2026-12-03 — ADR-080 CU-H H0 current-main refresh (BLOCKED)
+
+H0 source/readiness review refreshed against `main` HEAD `4a479a78084a41afc5f033199bc19f58a70842d3`. CU-C `observe_application` remains unregistered pending trusted Backend target authorization; CU-E latest-main local validation is not established; CU-F production Workspace mutation remains disabled; CU-G live API Vision/Ollama/WebView acceptance remains open. The T4 diagnostic source integrity correction is present, but its Flutter tests/analyzer have not been rerun. Current Offline Runtime/XPC and RunnerTests changes require fresh local XCTest. No local tests or macOS/Provider runtime checks were run. H0 remains IN PROGRESS/BLOCKED; H1/H2 NOT STARTED; H3/H4 LOCKED; no ADR-080/CU-H PASS is claimed.
+
+---
+
 ## 2026-12-03 — COC-001 T4 diagnostic follow-up
 
 The initial authenticated ChatGPT live attempt was rejected before outbound prompt verification with `provider_fresh_thread_contaminated`. Sanitized fresh-thread rejection diagnostics have been added to expose only safe route metadata, turn counts and composer state; no prompt/composer contents or credentials are logged. Diagnostic regression tests are committed but await developer-local execution. The first live retest remains pending and T4 live acceptance is still OPEN.

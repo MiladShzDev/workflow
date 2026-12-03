@@ -1,8 +1,8 @@
 # CU-H — Full ADR-080 Local Validation & End-to-End Runtime Acceptance
 
-**Status:** H0 source inspection recorded; developer-host baseline and local validation BLOCKED; no acceptance gate is PASS  
+**Status:** H0 refreshed source review recorded; developer-host baseline and local validation BLOCKED; no acceptance gate is PASS  
 **ADR:** 080  
-**Baseline reviewed:** `main` at `88f2eb775fbb7de4e90a53a92845469615e00ae9`  
+**Baseline reviewed:** `main` at `4a479a78084a41afc5f033199bc19f58a70842d3` (H0 refresh 2026-12-03)  
 **Execution environment:** Developer-owned macOS host, configured Desktop Runner and explicitly selected Provider  
 **Execution owner:** Developer/operator  
 **Normative contract:** `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`  
@@ -533,3 +533,23 @@ A GitHub Actions result, one unit test, one successful Task, or a Provider compl
 | **ADR-080 / CU-H** | **NOT ACCEPTED** | — | — |
 
 **Current decision:** This document defines the execution contract only. It does not claim that CU-H, any live runtime gate, or ADR-080 has passed. H3/H4 remain locked until H0–H2 and CU-A…CU-G prerequisites are independently accepted.
+
+
+---
+
+## 2026-12-03 — ADR-080 CU-H H0 refresh against current main (BLOCKED; SOURCE REVIEW ONLY)
+
+**Current baseline:** `main` at `4a479a78084a41afc5f033199bc19f58a70842d3`. This supersedes the earlier H0 baseline SHA; all local/runtime gates remain unproven.
+
+**Current source findings:** CU-C's `ObservationToolResultAssembler` exists, but `observe_application` remains intentionally unregistered until trusted Backend application-target authorization is composed. CU-D proposal scope remains bounded to application launch/focus. CU-E feedback/recovery source is present, but latest-main local validation is not established. CU-F production Workspace mutation remains disabled and must stay closed. CU-G focused 31-test/static evidence does not close live API Vision, Ollama or authenticated WebView runtime acceptance.
+
+**T4 source-integrity follow-up:** the malformed diagnostic insertion in `provider_fresh_thread_adapter.dart` has been repaired on main by `96e914cc98921c8812ca126633d26b7262770ff3`. Current source inspection confirms one adapter class, one profile class, one diagnostic helper and one `establishFreshThread` implementation. The diagnostic tests and Flutter analyzer/tests have not been rerun after this correction; the earlier 63-test PASS predates the diagnostic change and cannot be reused.
+
+**Intervening current-main scope:** the latest range also contains Offline Runtime/XPC Worker service/client changes and shared RunnerTests changes. Current-revision Runner XCTest remains mandatory; no source-only or prior test result substitutes for it.
+
+**Execution evidence:** no local shell command, Backend test, Ruff, compileall, Flutter analyze/test, Xcode build/XCTest, Provider request, TCC/AX/ScreenCaptureKit probe or Computer Use Task was run in this repository-only environment. Local working-tree cleanliness, developer toolchain, configured Provider and responsible-process permission state remain unknown.
+
+**Gate disposition:** H0 **IN PROGRESS / BLOCKED**; H1/H2 **NOT STARTED**; H3/H4 **LOCKED**; ADR-080/CU-H **NOT ACCEPTED**. This refresh is a source/readiness review only, not a PASS.
+
+---
+
