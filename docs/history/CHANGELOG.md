@@ -1,3 +1,7 @@
+## 2026-12-03
+
+- Tightened macOS Offline Runtime Worker readiness: the probe now requires the exact pinned bundled CPython 3.14.10 runtime layout and bounded no-follow provenance validation; added regression coverage for valid metadata, provenance drift and interpreter symlinks. Standalone Swift helper smoke passed; full macOS XCTest/build/XPC validation pending. Worker package execution remains disabled.
+
 ## 2026-12-03 — Correct CU-F per-syscall mutation guard regressions
 
 - Fixed ProcessManager mutation admission to pass the manager instance into the shared cancellation/deadline assertion helper. This restores callback admission and allows cancellation-between-syscalls behavior to execute.
