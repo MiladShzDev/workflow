@@ -703,3 +703,10 @@ The Desktop API Computer Use entry point now queues through `TaskService.queueTa
 When the caller does not supply explicit `computer_use_postconditions`, TaskRunner derives one only from an exact supported application directive in the user's task (for example, launch → `application_running`, focus/observe → `application_focused`) and a closed Backend application-name-to-bundle-ID mapping. Unsupported or ambiguous targets remain unverifiable; no Provider classification is trusted to create this manifest. A supplied explicit postcondition list remains authoritative and is validated by the existing manifest builder.
 
 Desktop still uses the existing digest-bound Operation approval and Action execution UI after the Backend proposes an Operation. The Backend remains authoritative for Action admission, dispatch, independent verification and feedback. The legacy direct API inference helper remains in source for compatibility but is no longer called by the API Computer Use submit path. Validation NOT RUN; Desktop Flutter tests and a live API-provider Task remain open.
+
+
+### 2026-12-03 — CU-F isolation in the canonical Task Tool registry (SOURCE IMPLEMENTED; VALIDATION NOT RUN)
+
+The production `AgentContainer` now builds its canonical Computer Use Task Registry with `include_workspace_tools=False` and `include_workspace_tests=False`. The Task consumer composes only the read-only `observe_application` handler; `propose_operation` remains the reserved OperationCoordinator path. Workspace inspection, file reads, Workspace change proposals, Workspace Action execution and Workspace test execution are not advertised or dispatched by this Computer Use Task runtime. The existing CU-F Workspace classes and schemas remain available only to separate explicit compositions; this change does not enable them. The optional Workspace store argument is retained only for API composition compatibility and is not injected into the Task consumer.
+
+Focused schema regression: `test_application_task_registry_excludes_all_workspace_tools`. Validation NOT RUN; CU-F remains closed.
