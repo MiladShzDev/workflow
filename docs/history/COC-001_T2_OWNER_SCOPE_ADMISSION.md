@@ -99,3 +99,9 @@ If any command fails, T2 remains unaccepted until the failure is diagnosed and t
 **Source implementation: COMPLETE. Local validation: PENDING.**  
 **COC-001 acceptance: OPEN.**  
 **Next:** run local validation, then T3 — Context Projection Enforcement.
+
+## 6. Follow-up — canonical Mapping boundaries
+
+Developer-reported local focused unittest result after the prior corrective batch: 89 tests ran, 87 passed, and 2 failed. The remaining cases showed that custom `dict` subclasses were accepted at two proof boundaries. The source now requires an exact built-in Request snapshot before Request field access and an exact built-in feedback dictionary during durable event-candidate validation. The expected classifications remain `request_not_resumable` and `feedback_event_ledger_unavailable`; no owner-scope semantics or Action execution boundary changed.
+
+Source commit on `main`: `3fc4bdf78b3a0c6169a9d1349d5ed31a6331f318`. The correction has not yet been rerun locally. Re-run the focused unittest selection, the T2 Ruff command and `python -m compileall -q agent api tests`. **Local validation: PENDING; COC-001 acceptance: OPEN.**
