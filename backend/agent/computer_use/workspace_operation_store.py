@@ -252,9 +252,10 @@ class WorkspaceOperationStore:
 
     @classmethod
     def verify_digest(cls, envelope: Mapping[str, Any], digest: str) -> bool:
+        if type(envelope) is not dict or type(digest) is not str:
+            return False
         try:
-            return (isinstance(digest, str) and cls._SHA256.fullmatch(digest) is not None
-                    and cls._digest(envelope) == digest)
+            return cls._SHA256.fullmatch(digest) is not None and cls._digest(envelope) == digest
         except (KeyError, TypeError, ValueError, WorkspaceOperationError):
             return False
 
@@ -643,13 +644,24 @@ class WorkspaceOperationStore:
         }
         if type(record) is not dict or set(record) != fields:
             raise WorkspaceOperationError("workspace_operation_record_fields_invalid")
-        if (record["schema_version"] != cls.SCHEMA_VERSION or record["operation_id"] != expected_id
-            or not cls._ID.fullmatch(expected_id) or not cls._ID.fullmatch(record["approval_id"])
-            or type(record["status"]) is not str
-            or record["status"] not in {"awaiting_user_approval", "approved", "rejected", "expired", "cancelled", "executing", "succeeded", "failed", "outcome_unknown"}
-            or not cls.verify_digest(record["envelope"], record["operation_digest"])):
-            raise WorkspaceOperationError("workspace_operation_record_integrity_invalid")
         envelope = record["envelope"]
+        if (
+            type(record["schema_version"]) is not int
+            or record["schema_version"] != cls.SCHEMA_VERSION
+            or record["operation_id"] != expected_id
+            or not cls._ID.fullmatch(expected_id)
+            or not cls._ID.fullmatch(record["approval_id"])
+            or type(record["status"]) is not str
+            or record["status"] not in {
+                "awaiting_user_approval", "approved", "rejected", "expired",
+                "cancelled", "executing", "succeeded", "failed", "outcome_unknown",
+            }
+            or type(envelope) is not dict
+            or type(envelope.get("schema_version")) is not int
+            or envelope["schema_version"] != cls.SCHEMA_VERSION
+            or not cls.verify_digest(envelope, record["operation_digest"])
+        ):
+            raise WorkspaceOperationError("workspace_operation_record_integrity_invalid")
         for key in ("request_id", "session_id", "conversation_id", "provider_id", "model_id", "workspace_id"):
             if type(record[key]) is not str or not record[key].strip() or envelope.get(key) != record[key]:
                 raise WorkspaceOperationError("workspace_operation_record_binding_invalid")
