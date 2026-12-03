@@ -5,16 +5,16 @@ from unittest.mock import patch
 
 from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
 from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
+from agent.computer_use.observation_target_authorization import (
+    ObservationTargetAuthorizationError,
+    ObservationTargetAuthorizationResolver,
+)
 from agent.computer_use.observation_tool_handler import (
     ObservationToolHandler,
     ObservationToolHandlerError,
 )
 from agent.computer_use.observation_tool_result import ObservationToolResultAssembler
 from agent.computer_use.provider_tool_contract import ProviderToolCall
-from agent.computer_use.observation_target_authorization import (
-    ObservationTargetAuthorizationError,
-    ObservationTargetAuthorizationResolver,
-)
 from agent.computer_use.session_domain import build_task_postcondition_manifest
 from agent.core.request_state import RequestStateManager
 from agent.storage.request_store import RequestStore
