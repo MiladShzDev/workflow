@@ -1,3 +1,12 @@
+## 2026-12-03 — ADR-080 CU-G bound Local Ollama response streaming
+
+- Replaced fully buffered `/api/show` capability-probe and `/api/generate` response handling with bounded HTTPX streaming.
+- Both decoded response bodies are limited to 8 MiB and fail with `response_too_large` before full-body buffering.
+- Added regressions for oversized generation output and oversized vision capability-probe output; the latter verifies pre-image-send authorization is not invoked.
+- Provider matrix, loopback endpoint policy, pre-dispatch authorization order and execution authority are unchanged.
+- Source commit: `f748863c799e9277f6351770800f53d1ec2537da`; regression commits: `2e1c085850858445aab085dfe6ae278bf9585ded`, `7ea2e3d04dfa7b6ab7a4457d11e665abd5ba0cc0`, `670cb314d89d11601c1140f3e6dbda2ffdfd8c36`.
+- Local unittest, Ruff and compileall validation are pending; no PASS is claimed.
+
 ## 2026-12-03 — COC-001 T2 feedback recovery regression corrections
 
 - Added a dedicated malformed-ledger exception classification so non-canonical ledger containers fail closed with `COMPUTER_USE_FEEDBACK_EVENT_LEDGER_INVALID`, consistent with the existing regression expectation; no event iteration or feedback claim occurs.
