@@ -3189,3 +3189,10 @@ The developer reports that `ruff format` reformatted `agent/computer_use/workspa
 **Source corrections committed to `main`:** `95e660886e1ea2e19e03a2e74407756cd07da84f` (Mapping import and TypeError contract); `7710930370f9ae67defcff128bd4999f5dea2d6f` and `13d90b7fcb806952f7d7cb88836af132e4268fd0; final single-name import wrapping and duplicate-module merge: `679f5dd050ab77478098eba9a1652dca4bcfced3`` (composition import grouping/order).
 
 **Result:** focused unittest PASS is developer-reported for the pre-lint-fix source revision. Ruff is **NOT YET VERIFIED** after the committed corrections; rerun the same targeted Ruff command and unittest selection. This is not full Backend, Desktop, E2E or production acceptance. CU-F remains in progress; Workspace mutation and test-execution gates remain closed.
+
+
+## 2026-12-03 — CU-F second focused validation and final import-order correction
+
+**Developer-reported:** the focused unittest selection passed **51 tests in 0.344s (OK)**. Ruff reduced to one remaining `I001` in `backend/core/agent_container.py`. The remaining findings were ordering of imported names in three statements and one missing blank line before the first class.
+
+**Correction committed:** `16fabe0ccb28ac20589f9ad7637b8f2ad20bd416` reorders those imported names and restores the required class separation. The 51-test result is from immediately before this final lint-only change. Post-correction Ruff and unittest reruns are pending; no full-suite or production acceptance is implied.
