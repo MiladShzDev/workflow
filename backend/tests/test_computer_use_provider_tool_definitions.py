@@ -49,7 +49,7 @@ def _call(proposal):
 
 class ReviewedComputerUseToolDefinitionTests(unittest.TestCase):
     def setUp(self):
-        self.registry = build_computer_use_tool_registry()
+        self.registry = build_computer_use_tool_registry(\n            include_workspace_tools=True,\n            include_workspace_tests=True,\n        )
 
     def test_workspace_execution_tool_requires_only_approved_operation_identity(self):
         self.assertEqual(
@@ -98,6 +98,13 @@ class ReviewedComputerUseToolDefinitionTests(unittest.TestCase):
         self.assertEqual(
             self.registry.resolve("propose_operation").description,
             "Submit one bounded application launch/focus proposal for explicit user approval. This does not execute the Action.",
+        )
+
+    def test_default_registry_is_fail_closed_to_application_tools(self):
+        registry = build_computer_use_tool_registry()
+        self.assertEqual(
+            registry.names,
+            ("observe_application", "propose_operation"),
         )
 
     def test_application_task_registry_excludes_all_workspace_tools(self):
