@@ -1,3 +1,11 @@
+## 2026-12-03 — Focused Python validation PASS; platform acceptance remains blocked
+
+Developer-reported local macOS evidence: the focused three-module unittest command passed **36/36** after the staging-path canonicalization regression fix; targeted compileall completed successfully for the six affected Python source/test files. After the subsequent import-only commits `1efd8822722348b2057ed28d9555cb1cfd654dcb` and `44f8c4f55d085f340624a4fa4aca4a3aa04bafab`, the developer reran the same targeted Ruff scope and received **All checks passed!**. The unittest/compileall run predates only those import-formatting changes; Ruff evidence is from the revision containing them.
+
+This closes focused Python unit/lint/compile validation for the listed files. It does not prove effective Seatbelt/App Sandbox network or filesystem confinement, native XPC/Worker execution, a successful offline wheel install, Registry publication/activation, publisher trust review or MPS inference. Batch 3 remains PARTIAL/BLOCKED. Keep `execution_enabled=false`; do not enable package execution or Registry publication until the required target-Mac isolation and real-install gates pass.
+
+---
+
 ## 2026-12-03 — Staging path alias validation correction (SOURCE + REGRESSION COMMITTED; LOCAL REVALIDATION PENDING)
 
 The latest developer run reached command validation and failed because macOS exposed the temporary stage through lexical `/var/folders/...` while the stage root had already been canonicalized to `/private/var/folders/...`. The validator now rejects a symlink at the final executable component, resolves the candidate strictly, and checks the resolved executable's containment under the canonical stage root. This permits an alias path only when its resolved target remains inside the exact stage; it does not permit a final executable symlink or an escape from staging. Regression coverage includes an aliased parent path and final-component symlink rejection.
