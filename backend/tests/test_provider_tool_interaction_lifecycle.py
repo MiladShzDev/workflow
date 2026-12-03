@@ -4,26 +4,33 @@ import asyncio
 import hashlib
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+from agent.computer_use.approval_store import ComputerUseApprovalStore
+from agent.computer_use.operation_coordinator import (
+    OperationCoordinator,
+    OperationCoordinatorError,
+)
+from agent.computer_use.provider_tool_admission import ProviderToolAdmission
+from agent.computer_use.provider_tool_contract import ProviderToolCall
+from agent.computer_use.provider_tool_definitions import (
+    build_computer_use_tool_registry,
+)
 from agent.computer_use.provider_tool_interaction_lifecycle import (
     ProviderToolInteractionLifecycle,
     ProviderToolInteractionLifecycleError,
 )
-from agent.computer_use.provider_tool_contract import ProviderToolCall
-from agent.computer_use.provider_tool_definitions import build_computer_use_tool_registry
-from agent.computer_use.trusted_tool_consumer import TrustedProviderToolConsumer
-from agent.computer_use.operation_coordinator import OperationCoordinator, OperationCoordinatorError
-from agent.computer_use.approval_store import ComputerUseApprovalStore
-from agent.computer_use.provider_tool_admission import ProviderToolAdmission
-from agent.computer_use.provider_tool_response_ingress import ProviderToolResponseAdmission
+from agent.computer_use.provider_tool_response_ingress import (
+    ProviderToolResponseAdmission,
+)
 from agent.computer_use.session_domain import (
     build_policy_fingerprint,
     canonical_json,
     create_session_snapshot,
 )
 from agent.computer_use.session_store import ComputerUseSessionStore
+from agent.computer_use.trusted_tool_consumer import TrustedProviderToolConsumer
 from agent.core.request_state import RequestStateManager
 from agent.execution.request_worker import RequestWorker
 from agent.storage.request_store import RequestStore
@@ -35,7 +42,7 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
         root = Path(self.temp.name)
         self.requests = RequestStateManager(RequestStore(str(root / "requests")))
         self.sessions = ComputerUseSessionStore(root / "sessions")
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         snapshot = create_session_snapshot(
             session_id="a" * 32,
             request_id="request-1",
