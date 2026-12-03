@@ -29,6 +29,7 @@ class MemoryOwnerScope:
         if (
             type(self.owner_id) is not str
             or not self.owner_id.strip()
+            or self.owner_id != self.owner_id.strip()
             or len(self.owner_id) > (128 if self.kind is MemoryOwnerKind.PROJECT else 256)
             or any(ord(character) < 32 for character in self.owner_id)
         ):
@@ -80,11 +81,27 @@ class MemoryOwnerScope:
     @classmethod
     def from_request_state(cls, state: dict[str, Any]) -> "MemoryOwnerScope":
         value = state.get("memory_owner_scope")
-        if value is not None:
-            return cls.from_dict(value)
-        # Backward compatibility for in-flight Requests created before COC-001/T2.
         conversation_id = state.get("conversation_id")
         project_id = state.get("project_id")
+        if value is not None:
+            scope = cls.from_dict(value)
+            expected_conversation_id = (
+                scope.owner_id if scope.kind is MemoryOwnerKind.CONVERSATION else None
+            )
+            expected_project_id = (
+                scope.owner_id if scope.kind is MemoryOwnerKind.PROJECT else None
+            )
+            if (
+                conversation_id not in (None, expected_conversation_id)
+                or project_id not in (None, expected_project_id)
+                or (
+                    conversation_id is not None
+                    and project_id is not None
+                )
+            ):
+                raise ValueError("Request owner fields do not match memory_owner_scope")
+            return scope
+        # Backward compatibility for in-flight Requests created before COC-001/T2.
         return cls.from_ids(
             conversation_id=conversation_id,
             project_id=project_id,
