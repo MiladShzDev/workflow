@@ -1,3 +1,24 @@
+## 2026-12-03 — Batch 3 Worker command execution core (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** Worker-side fixed command planner and bounded subprocess lifecycle only.
+
+**Source behavior:**
+- Exact command allowlist: `create_environment`, `install_wheels`, `validate_environment`; no arbitrary executable, shell, caller path or caller environment.
+- Pinned app-bundled CPython 3.14.10 creates the venv; the venv interpreter installs only the declared wheel paths with pip index and dependency resolution disabled.
+- Validation runs `pip check` and fixed runtime imports.
+- Worker verifies App Sandbox/inheritance/no-network state and exact Team-bound XPC Service parent; wheel files are reopened without following symlinks and checked for type, owner, link count, mode, size and SHA-256.
+- Subprocesses use `posix_spawn`, no shell, a dedicated process group, request-wide deadline, cancellation handling and independent 256 KiB stdout/stderr caps. Responses remain bounded and path-free.
+
+**Regression source:** RunnerTests now covers fixed venv command construction, declared-wheel-only offline pip arguments, symlink rejection, fixed validation commands, stage mismatch and writable workspace rejection.
+
+**Commits:** Worker `33c6e9a8`, `451f2597`, `6f3eac4d`, `56a63f91`, `92763f48`, `8566310e`, `f6ad8293`, `93b49a03`; protocol/planner `42e496e1`, `893f1bc0`, `acbd2f91`, `5061c967`; tests `6b0ff2c5`, `0412a80e`, `6e7c1012`.
+
+**Not implemented in this slice:** XPC Service execution dispatch, App Group → private Worker workspace preparation, stage command-sequence state, Runtime output transfer and managed Installer integration. The Service still launches only the read-only `--protocol-version` probe. No Worker package execution, Registry publication or activation is enabled.
+
+**Validation:** No macOS Xcode build, Runner XCTest, signed Worker execution, cancellation/timeout integration test or effective sandbox/network-confinement test has been run after these source changes. This entry records implementation state, not a validation PASS. Batch 3 remains PARTIAL/BLOCKED.
+
+---
+
 ## 2026-12-03 — COC-001 T3 regression-test alignment correction (TEST FIX COMMITTED; LOCAL VALIDATION PENDING)
 
 The developer's focused macOS run reported 150 tests with 1 failure and 3 errors, plus two Ruff I001 findings. Review traced the reported failures to stale regression fixtures/assertions rather than evidence of a production context-projection defect: the multi-Provider FakeContext omitted the ContextTracker.add_decision capability; the standalone CHAT/QUESTION response-only test still expected Project-owned mutation despite COC-001's Conversation owner and transient-context policy; and the Conversation response bridge assertion expected a synthetic request ID although the canonical Request identity must remain unchanged. Updated those regression fixtures/assertions and corrected the two import-order findings. No production authorization, memory ownership, provider dispatch, Action execution, or Request lifecycle behavior was relaxed or changed.
