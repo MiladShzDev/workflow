@@ -81,8 +81,10 @@ from agent.domain.autonomous_product_e2e_acceptance import AutonomousProductE2EA
 from agent.domain.diagnosis import DiagnosisEngine
 from agent.domain.intelligence import IntelligenceBoundary, IntentIntakeBoundary
 from agent.domain.intelligence_local_runtime import DeterministicLocalIntelligenceRuntime
-from agent.domain.intelligence_runtime import RuntimeIntelligenceAdapter
-from agent.domain.intelligence_runtime import IntelligenceRuntimeBoundary
+from agent.domain.intelligence_runtime import (
+    IntelligenceRuntimeBoundary,
+    RuntimeIntelligenceAdapter,
+)
 from agent.domain.intent_understanding import (
     DeterministicIntentUnderstanding,
     IntentUnderstandingBoundary,
