@@ -1,3 +1,11 @@
+## 2026-12-03 — Batch 3 Homebrew sandbox alias and XPC adapter cleanup
+
+- Corrected the Homebrew Cellar layout resolver so it identifies only the exact opt/<formula>/bin/python alias whose resolved target is the already verified base interpreter and remains inside the matching Cellar.
+- Added a regression for the standard Homebrew Cellar/opt symlink layout and rejection of an alias resolving outside Cellar.
+- Closed the captured subprocess stderr stream after its reader thread drains, preventing the reported unclosed-pipe ResourceWarning.
+- Fixed the five reported Ruff findings in the XPC stage adapter (import ordering/collections.abc/type annotation and typed discard-cleanup diagnostics).
+- Commit: fce11e9bee21640cf2738e417b7dce6ce3bb4bcd. Developer-reported pre-fix run was 32/33 tests, Ruff 5 findings, compileall pass. Post-fix local validation is pending; no PASS is claimed.
+
 ## 2026-12-03 — ADR-080 CU-G bound API Vision response streaming
 
 - Replaced fully buffered API Vision response retrieval with bounded streaming; the adapter rejects decoded response bodies above 8 MiB with a typed error.

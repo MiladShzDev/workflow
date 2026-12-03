@@ -1,3 +1,7 @@
+## 2026-12-03 — Batch 3 macOS sandbox regression follow-up (SOURCE FIX COMMITTED; LOCAL REVALIDATION PENDING)
+
+Developer-reported focused validation ran 33 tests: 32 passed; the Seatbelt venv bootstrap test failed when Homebrew's /opt/homebrew/opt/python@3.14/bin/python3.14 alias was denied with "Operation not permitted". Ruff reported five XPC adapter findings; compileall passed. Commit fce11e9bee21640cf2738e417b7dce6ce3bb4bcd fixes Homebrew Cellar/opt alias resolution, closes the captured stderr pipe and corrects the Ruff findings; a regression covers the Homebrew alias layout. Post-fix local tests, Ruff and compileall are pending. This does not establish Seatbelt confinement/network denial or enable Worker execution/Registry publication. Batch 3 remains PARTIAL/BLOCKED.
+
 ## 2026-12-03 — ADR-080 CU-G API Vision response bound (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
 Hardened `backend/agent/inference/api_vision.py` to stream Provider responses and reject decoded bodies above 8 MiB. Added an oversized-response regression. Provider/model allowlists, endpoint policy and execution authority are unchanged. Local validation is pending; no PASS is claimed. CU-G live API/Ollama/WebView evidence remains open.

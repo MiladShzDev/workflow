@@ -1,3 +1,7 @@
+## 2026-12-03 — Homebrew sandbox alias regression correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+The developer's local focused run reported 32/33 tests passing; the remaining macOS Seatbelt venv-bootstrap test failed with "Operation not permitted" for /opt/homebrew/opt/python@3.14/bin/python3.14. The same run reported an unclosed stderr-pipe ResourceWarning, five Ruff findings in the XPC adapter, and successful compileall. Source commit fce11e9bee21640cf2738e417b7dce6ce3bb4bcd corrects exact Homebrew Cellar/opt alias resolution, adds a path-bound regression, closes the drained stderr pipe and fixes the Ruff findings. Post-fix local tests/Ruff/compileall remain pending. This is not sandbox acceptance: keep execution and Registry publication disabled until the target-host suite and effective confinement/network-denial checks pass.
+
 
 
 ## Batch 3 — frozen implementation boundary (2026-12-03)

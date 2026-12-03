@@ -1,3 +1,18 @@
+## 2026-12-03 — Batch 3 macOS sandbox regression report and corrective source commit (POST-FIX VALIDATION PENDING)
+
+**Developer-reported pre-fix commands and evidence (Backend virtual environment, macOS):**
+
+- python -m unittest agent.inference.diffusers_offline_xpc_stage_tests tests.test_diffusers_offline_runtime_installer tests.test_diffusers_offline_sandbox: 33 tests, 1 failure. The failing test was test_macos_sandbox_executes_host_and_staging_python; Seatbelt denied venv bootstrap with "Operation not permitted" at /opt/homebrew/opt/python@3.14/bin/python3.14. The other 32 tests passed.
+- A ResourceWarning reported an unclosed buffered reader/pipe during the failing test.
+- Targeted ruff check reported five findings in diffusers_offline_xpc_stage.py: I001, UP035, UP037, S110 and BLE001.
+- Targeted python -m compileall -q completed successfully.
+
+**Corrective source/regression commit:** fce11e9bee21640cf2738e417b7dce6ce3bb4bcd on main.
+
+The fix resolves the Homebrew Cellar hierarchy to the exact opt/<formula>/bin/python alias only when it resolves to the already verified base executable and remains inside the corresponding Cellar. It adds a regression for that layout and for an alias resolving outside Cellar. It also closes the captured stderr pipe after the reader thread drains and fixes the five Ruff findings using typed cleanup diagnostics.
+
+**Post-fix validation:** NOT RUN / PENDING developer-local execution. No test, Ruff or macOS sandbox PASS is claimed from the source commit. The sandbox test must pass on the target Mac before this Seatbelt path can be considered validated. Worker execution and Registry publication remain disabled; Batch 3 remains PARTIAL/BLOCKED.
+
 ## 2026-12-03 — ADR-080 CU-G API Vision bounded response streaming (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 **Change:** `ApiVisionInferenceService` now consumes Provider responses through HTTP streaming and stops reading as soon as the decoded response body would exceed 8 MiB. Oversized responses fail with `api_vision_response_too_large`. This closes the unbounded buffered-response path without changing Provider/model allowlists, request payload formats, credentials policy, or execution authority.
