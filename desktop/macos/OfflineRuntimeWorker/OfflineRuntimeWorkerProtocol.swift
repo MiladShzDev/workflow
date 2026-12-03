@@ -181,6 +181,7 @@ enum OfflineRuntimeWorkerProtocol {
             temporaryDirectory: temporaryDirectory
           ),
           workspaceURL.standardizedFileURL == expectedWorkspace,
+          isPrivateOwnedDirectory(workerWorkspaceRootURL(temporaryDirectory: temporaryDirectory)),
           isPrivateOwnedDirectory(expectedWorkspace),
           isPrivateOwnedDirectory(expectedWorkspace.appendingPathComponent("wheels", isDirectory: true)),
           isPrivateOwnedDirectory(expectedWorkspace.appendingPathComponent("tmp", isDirectory: true)),
@@ -209,6 +210,9 @@ enum OfflineRuntimeWorkerProtocol {
       arguments = ["-I", "-m", "venv", "--copies", venvRoot.path]
     case .installWheels:
       guard !request.wheels.isEmpty,
+            isOwnedDirectory(expectedWorkspace.appendingPathComponent("runtime", isDirectory: true)),
+            isOwnedDirectory(venvRoot),
+            isOwnedDirectory(venvRoot.appendingPathComponent("bin", isDirectory: true)),
             isRegularOwnedExecutable(venvPython),
             request.wheels.allSatisfy({
               isVerifiedWheelFile($0, wheelhouseURL: expectedWorkspace.appendingPathComponent("wheels", isDirectory: true))
@@ -223,7 +227,11 @@ enum OfflineRuntimeWorkerProtocol {
           .appendingPathComponent($0.filename).path
       }
     case .validateEnvironment:
-      guard request.wheels.isEmpty, isRegularOwnedExecutable(venvPython) else {
+      guard request.wheels.isEmpty,
+            isOwnedDirectory(expectedWorkspace.appendingPathComponent("runtime", isDirectory: true)),
+            isOwnedDirectory(venvRoot),
+            isOwnedDirectory(venvRoot.appendingPathComponent("bin", isDirectory: true)),
+            isRegularOwnedExecutable(venvPython) else {
         return nil
       }
       executable = venvPython
@@ -309,6 +317,15 @@ enum OfflineRuntimeWorkerProtocol {
       && (metadata.st_mode & S_IFMT) == S_IFDIR
       && metadata.st_uid == geteuid()
       && (metadata.st_mode & 0o777) == 0o700
+  }
+
+  private static func isOwnedDirectory(_ url: URL) -> Bool {
+    var metadata = stat()
+    let result = url.path.withCString { lstat($0, &metadata) }
+    return result == 0
+      && (metadata.st_mode & S_IFMT) == S_IFDIR
+      && metadata.st_uid == geteuid()
+      && (metadata.st_mode & 0o022) == 0
   }
 
   private static func isRegularOwnedExecutable(_ url: URL) -> Bool {
