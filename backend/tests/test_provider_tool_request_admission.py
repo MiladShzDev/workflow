@@ -6,16 +6,28 @@ import unittest
 from datetime import timedelta
 from pathlib import Path
 
-from agent.computer_use.provider_tool_adapter import SessionBoundProviderToolCapabilities
+from agent.computer_use.provider_tool_adapter import (
+    SessionBoundProviderToolCapabilities,
+)
 from agent.computer_use.provider_tool_admission import ProviderToolAdmissionService
-from agent.computer_use.provider_tool_capabilities import NegotiatedProviderToolCapabilities
+from agent.computer_use.provider_tool_capabilities import (
+    NegotiatedProviderToolCapabilities,
+)
 from agent.computer_use.provider_tool_contract import ProviderToolCall
-from agent.computer_use.provider_tool_registry import ProviderToolDefinition, ProviderToolSchemaRegistry
+from agent.computer_use.provider_tool_registry import (
+    ProviderToolDefinition,
+    ProviderToolSchemaRegistry,
+)
 from agent.computer_use.provider_tool_request_admission import (
     ProviderToolRequestAdmissionError,
     ProviderToolRequestAdmissionService,
 )
-from agent.computer_use.session_domain import canonical_json, create_session_snapshot, new_session_id, utc_now
+from agent.computer_use.session_domain import (
+    canonical_json,
+    create_session_snapshot,
+    new_session_id,
+    utc_now,
+)
 from agent.computer_use.session_store import ComputerUseSessionStore
 from agent.core.request_state import RequestStateManager
 from agent.storage.request_store import RequestStore
@@ -149,7 +161,7 @@ class ProviderToolRequestAdmissionTests(unittest.TestCase):
             self.call.tool_call_id,
         )
         self.assertIs(
-            self.request_manager.get(self.request_id)["computer_use_execution_admitted"],
+            self.request_manager.get(self.request_id).get("computer_use_execution_admitted"),
             None,
         )
 
