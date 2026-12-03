@@ -3762,3 +3762,23 @@ flutter test test/services/provider_fresh_thread_adapter_test.dart test/services
 **Source correction:** commit `7ad8e8e62a41d0764cf95a6e678e9f26c4322d0e` obtains the Worker Team ID from the Worker task's `com.apple.developer.team-identifier` entitlement while retaining strict parent-process code-signature requirement validation; initializes Darwin spawn action/attribute handles as optional nil opaque handles before their init calls; and decodes the Darwin wait status using its documented bit layout. No executable, argument, sandbox, entitlement, or network policy was broadened.
 
 **Validation:** the supplied compiler output establishes the pre-fix failure. The post-fix macOS Xcode build and Runner XCTest have NOT yet been rerun. No compile/test PASS is claimed. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`, Worker package execution and Registry publication remain disabled.
+## 2026-12-03 — Batch 3 Worker Swift rebuild and Runner XCTest PASS (DEVELOPER-RUN)
+
+**Developer-reported local environment:** macOS, Xcode, Runner workspace/scheme, Debug configuration, destination `platform=macOS`, DerivedData at `build/macos`, run from `desktop/`.
+
+**Command requested and run:**
+```bash
+xcodebuild \
+  -workspace macos/Runner.xcworkspace \
+  -scheme Runner \
+  -configuration Debug \
+  -destination 'platform=macOS' \
+  -derivedDataPath build/macos \
+  test
+```
+
+**Observed result:** Xcode reported `** TEST SUCCEEDED **`. Every `RunnerTests` case included in the supplied test-session output passed, including Worker command-plan, signing metadata, request/protocol bounds, StageStore, and XPC capability regressions. The output reports no failed test cases. The result bundle was written to `build/macos/Logs/Test/Test-Runner-2026.12.03_09-06-06--0800.xcresult`.
+
+The three Run Script phase notes (Run Script, Stage Inference Engine Candidates, Package Python Backend) state that those phases execute on every build because dependency-based analysis is disabled. They are informational build-setting notes, not build/test failures.
+
+**Result:** PASS for the developer-local macOS Runner build-and-XCTest scope represented by this run. This does not establish live XPC Worker execution, App Group-to-private-workspace transfer, command-sequence enforcement, Runtime output transfer, effective sandbox/network confinement, offline wheel installation, Registry publication/activation, or MPS inference. Those integration and acceptance gates remain open. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`; Worker package execution and Registry publication remain disabled.
