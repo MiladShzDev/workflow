@@ -1,3 +1,11 @@
+## 2026-12-03 — Embedded Worker signature and live XPC capability verification PASS
+
+Developer-reported local validation: a clean Flutter macOS Debug build succeeded. The Worker embedded at `desktop.app/Contents/XPCServices/OfflineRuntimeService.xpc/Contents/MacOS/OfflineRuntimeWorker` reports the exact required signing Identifier `dev.miladshz.myagent.OfflineRuntimeWorker` and Team ID `J2NACNR7GZ`; strict signature verification passed. The containing XPC Service reports `dev.miladshz.myagent.OfflineRuntimeService`, the same Team ID, and also passes strict signature verification.
+
+The Runner-hosted read-only `--offline-runtime-capabilities` invocation completed with exit 0 and returned `status=worker_verified_execution_disabled`, `worker_ready=true`, `staging_available=true`, and `execution_enabled=false`. This is evidence of a successful live capability request and Worker signature verification. It is not a successful stage/transfer transaction; `staging_available` is not a staging integration test.
+
+XCTest, prepare/write/verify/discard staging flow, output transfer, confinement, cancellation/timeout, and package execution remain unvalidated. Batch 3 remains PARTIAL/BLOCKED; package execution and Registry publication gates remain closed. No security boundary was relaxed.
+
 ## 2026-12-03 — CU-F focused Backend validation PASS
 
 Developer-reported post-fix validation from `backend/`: targeted Ruff reported `All checks passed!`; the focused provider tool definitions, Workspace tool handlers and Agent Container composition tests passed **51/51**. This is a scoped validation result, not a full Backend/Desktop/E2E or production acceptance claim. Packaged `run_workspace_tests` remains unavailable in frozen builds until a dedicated trusted Python runtime is integrated; production Workspace mutation execution remains gated.
