@@ -1,3 +1,9 @@
+## 2026-12-03 — Worker wheel descriptor exact-key enforcement
+
+The shared Worker request decoder now requires every wheel descriptor to contain exactly `filename`, `size_bytes`, and `sha256`; unknown or missing nested fields and non-object entries are rejected before Codable decoding. This supplements the existing exact top-level request schema. Source commit: `ca92226fd5d89cd0250df4390faf8370715f55ec`; Runner regression source: `ee06dd75fbcbdeed07b08910ebf8268a18c44a78`. This is protocol hardening only; it does not dispatch package commands or authorize execution. Full macOS XCTest remains pending and `execution_enabled=false` remains mandatory.
+
+---
+
 ## Batch 3 — Worker readiness versus execution authorization
 
 The macOS XPC capability worker_ready flag may be true only after the fixed embedded Worker passes strict nested-code signature/Team-ID and static entitlement validation, and a bounded child-process probe reports the expected App Sandbox, sandbox-inheritance and no-network-client entitlement state. This readiness signal is diagnostic capability discovery only. It MUST NOT authorize package execution: execution_enabled remains false until the bounded install command protocol, exact wheel transfer/output transfer, worker execution lifecycle, network denial and filesystem confinement have been implemented and validated on a supported signed macOS host. The Backend installer must continue to fail closed.
