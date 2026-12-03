@@ -4,7 +4,7 @@
 
 **Regression source:** `backend/agent/inference/diffusers_offline_xpc_stage_tests.py::test_cancellation_during_wheel_copy_cleans_partial_source_stage` and `test_cancellation_terminates_helper_and_cleans_both_stages`.
 
-**Commits:** source `fab6124a9f40132147ffb01440e23ff10659a666`, `a21a8fce4dff1bb32911a6105d25c236eff0f0f4`, `df918ef52b96ddd9a14b9b99effe47f91ea93cf7`; tests `a5c9fd9da184dc9a725fa1c9c3552a5bbb07e425`, `a20d7da05f4be4b40c1e868a34b452f72c29b892`, `bb5ce97e4cc0fddb880359fba7ef736593b2133b, `6699af8716a27842eae0361d38f11b9451a249bf``.
+**Commits:** source `fab6124a9f40132147ffb01440e23ff10659a666`, `a21a8fce4dff1bb32911a6105d25c236eff0f0f4`, `df918ef52b96ddd9a14b9b99effe47f91ea93cf7`; tests `a5c9fd9da184dc9a725fa1c9c3552a5bbb07e425`, `a20d7da05f4be4b40c1e868a34b452f72c29b892`, `bb5ce97e4cc0fddb880359fba7ef736593b2133b`, `6699af8716a27842eae0361d38f11b9451a249bf`.
 
 **Commands:** local `compileall`, focused unittest and Ruff were NOT RUN. This environment has no local repository checkout and outbound DNS is unavailable; GitHub source inspection/commit confirmation is not local validation evidence.
 
