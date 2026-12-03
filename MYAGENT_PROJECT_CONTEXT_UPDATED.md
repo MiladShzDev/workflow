@@ -1,3 +1,13 @@
+## 2026-12-02 — Read-only XPC capability diagnostic entry point (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added the fixed `--capabilities` command to the separately signed `Contents/MacOS/OfflineRuntimeClient` helper. It makes only the existing bounded `getCapabilities()` XPC call, emits a bounded five-field JSON diagnostic, and performs no stage creation, wheel transfer, package execution or Registry mutation. Unknown two-argument commands remain rejected; existing transfer/discard commands are unchanged. Added a Runner XCTest for the diagnostic schema and the invariant `execution_enabled=false`.
+
+Source commits: XPC diagnostic serializer `894fc2586143124cc8816408863d7d580f93e4f5`; helper command `fcc06209ebbbd13dbab5af41db2881f79082b3af`; regression test `7e0d034a1046107afa11eada472d97713323135c`.
+
+Next local acceptance: pull main and perform one Debug build/test, then run `Contents/MacOS/OfflineRuntimeClient --capabilities` from the signed app bundle. This is the first live XPC handshake attempt. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false` and Registry activation gates remain closed.
+
+---
+
 ## 2026-12-02 — Worker signing no longer injects Debug base entitlements (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Worker Debug and Release target configurations now set `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO`. The developer's signed Worker contained `com.apple.security.get-task-allow = true`, while the source entitlement file declares only App Sandbox and inheritance and the existing signing-metadata policy permits `get-task-allow` only when absent or false. Xcode's effective Worker build setting showed `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = YES`; this targeted change prevents Xcode from adding that base entitlement without weakening the sandbox or changing Team signing. Source commit: `45e67c8f958cf707a45e2a50df9929c36c9bfde4`.
