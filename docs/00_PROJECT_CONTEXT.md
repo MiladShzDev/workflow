@@ -1,3 +1,7 @@
+## 2026-12-03 — CU-F Workspace directory deletion deadline checkpoint (SOURCE + REGRESSION; VALIDATION PENDING)
+
+The Workspace API's `FileSystemManager.delete_directory` path now checks the active Request mutation deadline/cancellation guard immediately before `os.rmdir`. A focused regression verifies expiry prevents deletion. Commits: source `350ac00b0ce8d9a05e4856e8fc8fe103a4b69ac9`; test `84777be3a2ab754a789beb5fe63c9224ce45fa16`. Local validation pending. This is a pre-syscall checkpoint only; it does not interrupt a syscall already in progress. Production Workspace mutation remains gated.
+
 ## 2026-12-03 — Runner XCTest suite PASS (63/63; execution disabled)
 
 Developer-reported local macOS Debug validation for the `Runner` scheme completed with `TEST SUCCEEDED`. The `RunnerTests` suite executed **63 tests with 0 failures and 0 unexpected failures**. This closes the focused Runner XCTest gate.
