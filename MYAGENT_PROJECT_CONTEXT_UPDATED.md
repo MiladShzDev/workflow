@@ -1,3 +1,9 @@
+## 2026-12-03 — COC-001 Context ownership and Provider isolation
+
+Added the canonical COC-001 contract at `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md` and registered ADR-131. It extends the existing Conversation Memory Contract: Conversation, Project and Ephemeral are exclusive request memory-owner scopes; Provider Panel requests must not inherit the default Project context; and every WebView Provider dispatch must use a fresh, request-correlated remote thread or fail closed. Implementation work is tracked as COC-001/T1–T7 in `docs/roadmap/CURRENT_PHASE.md`.
+
+This is contract registration only. Implementation and validation have not started; do not infer acceptance from documentation.
+
 ## 2026-12-03 — ADR-080 CU-G Provider Capability Matrix (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 Added the canonical Computer Use Provider capability matrix at `backend/agent/computer_use/provider_capability_matrix.py`. Tool capability is now constrained by Provider class and the exact reviewed adapter pair: API supports the reviewed OpenAI Chat Completions and Ollama Chat pairs; Local supports only Ollama Chat; WebView and Custom expose no Tool adapter. API Vision uses the exact existing protocol/model allowlist; Local Ollama Vision is explicitly live-probe-only; Local GGUF and WebView remain text-only for Computer Use. The API Vision adapter now consumes the same canonical allowlist, and the trusted Tool profile resolver enforces the matrix before composing a profile. No Provider self-claim expands support; no fallback, Action authorization or Workspace execution authority is added.
