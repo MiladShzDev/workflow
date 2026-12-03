@@ -76,6 +76,9 @@ A fresh Provider-side thread is a transport isolation mechanism only; it does no
 - When `project_id` is supplied, Backend MUST validate its format/existence under the existing project admission rules before dispatch.
 - Provider-panel requests MUST explicitly declare Ephemeral scope unless a future UI action deliberately binds them to a Conversation or Project.
 - Desktop MUST NOT infer scope from the currently selected Provider, Provider login state, browser URL, or last-used project.
+- Backend MUST persist the resolved owner in Request state as the closed value `memory_owner_scope={kind, owner_id}`, where kind is exactly `conversation`, `project`, or `ephemeral`. Ephemeral requires `owner_id=null`; the other kinds require their exact validated ID.
+- An omitted owner on the generic Task API resolves to Ephemeral. A supplied Project ID is path-safe validated and checked for existence before dispatch. Provider Panel direct-send admission explicitly creates Ephemeral scope.
+- RequestWorker MUST derive execution ownership from the immutable Request state, not from a caller-supplied fallback Project ID. Only Project scope may pass its exact Project ID to durable ProjectContext execution; Conversation and Ephemeral use transient execution context with no Project ID.
 - All bridge capture, outbound verification, cancellation, timeout and terminal persistence operations MUST remain bound to the same `request_id` and its resolved owner scope.
 
 ## 7. Persistence and lifecycle
@@ -103,7 +106,7 @@ No migration or destructive cleanup of existing Conversation or Project records 
 Inventory all request entry points (Main Chat, MyAgentWorkspace, Provider Panel, task API, direct Provider send), context reads/writes, default-project fallbacks, and Desktop WebView conversation reuse. Record the concrete call graph and current behavior. No code change until the inventory is complete.
 
 ### COC-001 / T2 — Canonical memory-owner admission
-Introduce or complete a typed, validated owner-scope value (Conversation / Project / Ephemeral) at Backend admission. Reject simultaneous Conversation and Project IDs for this contract version. Remove implicit default-project selection from unscoped Provider requests. Preserve existing RequestWorker / ExecutionEngine lifecycle and Action execution path.
+Introduce or complete a typed, validated owner-scope value (Conversation / Project / Ephemeral) at Backend admission. Reject simultaneous Conversation and Project IDs for this contract version. Remove implicit default-project selection from unscoped Provider requests. Preserve existing RequestWorker / ExecutionEngine lifecycle and Action execution path. Source implementation is recorded in `docs/history/COC-001_T2_OWNER_SCOPE_ADMISSION.md`; local validation remains pending.
 
 ### COC-001 / T3 — Context projection enforcement
 Centralize context selection so Conversation requests read only ConversationStore, Project requests read only the exact ProjectContext, and Ephemeral requests receive no durable context. Ensure response-only and multi-Provider aggregation paths follow the same owner scope. Do not copy Provider/action telemetry into a global default Project.
@@ -146,4 +149,4 @@ The contract is accepted in implementation only when all of the following are de
 
 ## 12. Current status
 
-**Contract registered; T1 source audit COMPLETE; T2 implementation NOT STARTED; validation NOT RUN.** The existing Conversation Memory Contract already establishes ConversationStore and ProjectContext ownership and disables ProjectContext for Conversation-owned Requests. T1 confirmed the unscoped Provider Panel default-project fallback and browser-side remote thread reuse. Full evidence: `docs/history/COC-001_SCOPE_AUDIT.md`. COC-001 implementation and acceptance remain OPEN.
+**Contract registered; T1 source audit COMPLETE; T2 source implementation COMPLETE; local validation PENDING.** T2 adds typed Request owner identity, validates Task API Project admission, explicitly marks Provider Panel requests Ephemeral, and prevents RequestWorker from resolving ProjectContext for Conversation/Ephemeral scopes. Implementation evidence: `docs/history/COC-001_T2_OWNER_SCOPE_ADMISSION.md`; T1 findings: `docs/history/COC-001_SCOPE_AUDIT.md`. T3 context projection, T4 WebView thread isolation, Desktop acceptance and full COC-001 acceptance remain OPEN.
