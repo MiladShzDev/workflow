@@ -9,7 +9,7 @@ Developer-reported macOS validation after fast-forwarding to `4a806a7dd366dba27d
 
 The validator now checks that the final executable itself is not a symlink, resolves the executable strictly, and enforces containment against the canonical stage root using the resolved path. Added regression coverage for a symlinked parent alias resolving inside staging and for rejection of a symlinked executable. This preserves the canonical staging boundary and does not widen Seatbelt permissions.
 
-**Source/test change:** committed on `main`; see source/test commits below. Post-fix macOS unittest, Ruff, compileall and Seatbelt/network-confinement validation remain pending. Batch 3 remains PARTIAL/BLOCKED; Worker package execution and Registry publication remain disabled.
+**Source/test commits:** `3a364f10ef6667a7706acb65aeecd6264738bae6` (validator) and `7fa3ec20e59fe496894b7c4e66981339f39e5f98` (regressions). Documentation/context commits: `91d68f56b7d3e28a7be4109bd5793209b9bb788b`, `682d2046a093ba6856358afc4127e9fee1f9cde0`, `1dff79337bb8da7a9b8a8665cf46d70463efd5c6`. Post-fix macOS unittest, Ruff, compileall and Seatbelt/network-confinement validation remain pending. Batch 3 remains PARTIAL/BLOCKED; Worker package execution and Registry publication remain disabled.
 
 ---
 
