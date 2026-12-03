@@ -106,6 +106,25 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
                         f'(literal "{symlink_component}")',
                         metadata_rules,
                     )
+                formula_executable = (
+                    homebrew_opt_bin.parent.parent.resolve(strict=True)
+                    / "bin"
+                    / base_path.name
+                )
+                if formula_executable.resolve(strict=True) == base_path.resolve():
+                    self.assertIn(f'(literal "{formula_executable}")', profile)
+                    self.assertIn(f'(literal "{formula_executable}")', metadata_rules)
+                    self.assertIn(
+                        f'(literal "{formula_executable}")',
+                        profile.split("(allow file-map-executable", 1)[0],
+                    )
+                    for parent in formula_executable.parents:
+                        self.assertIn(f'(literal "{parent}")', profile)
+                    for symlink_component in _symlink_components(formula_executable):
+                        self.assertIn(
+                            f'(literal "{symlink_component}")',
+                            metadata_rules,
+                        )
             self.assertNotIn('(subpath "/opt/homebrew")', profile)
         for parent in self.stage.parents:
             self.assertIn(f'(literal "{parent}")', profile)
@@ -397,11 +416,26 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
                 )
 
         run_with_diagnostics(
-            [sys.executable, "-I", "-m", "venv", "--copies", str(venv)]
+            [
+                sys.executable,
+                "-I",
+                "-S",
+                "-m",
+                "venv",
+                "--copies",
+                "--without-pip",
+                str(venv),
+            ]
         )
         staged_python = venv / "bin" / "python"
         run_with_diagnostics(
-            [str(staged_python), "-I", "-c", "assert sum((1, 2, 3)) == 6"]
+            [
+                str(staged_python),
+                "-I",
+                "-S",
+                "-c",
+                "assert sum((1, 2, 3)) == 6",
+            ]
         )
 
     def test_run_does_not_start_payload_when_preflight_fails(self):
