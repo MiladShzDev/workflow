@@ -1,3 +1,9 @@
+## 2026-12-02 — CU-F persisted Operation identifier type validation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Follow-up to schema hardening: persisted Operation/Approval identifiers and expected record keys are now exact-string checked before regex matching; numeric approval IDs fail as WorkspaceOperationError rather than escaping as TypeError. Added a fifth regression. Source: `f4b70fe64f06420dad62162fb8525ef1f373d81b`; test: `8aa1cd8e36a5c5c3a880c0472fca9504d071da1c`. Local validation pending; production mutation remains disabled.
+
+---
+
 ## 2026-12-02 — CU-F persisted Workspace Operation schema validation hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 WorkspaceOperationStore now rejects boolean/non-integer outer and envelope schema versions and non-object envelope values before digest or binding access. `verify_digest` now returns false for non-dictionary envelopes and non-string digests. Four focused regression tests were added. Source commit: `1ed72bd942f233ad3aa1092472c1840df944acfa`; test commit: `0a1246627d44d938e07558625cf469f4272c07fc`. Local unittest/Ruff/format validation remains pending. This does not enable production Workspace mutation or claim hard interruption of an in-flight filesystem syscall.
