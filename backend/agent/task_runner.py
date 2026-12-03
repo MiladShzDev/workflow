@@ -1423,6 +1423,8 @@ class TaskRunner:
                     "actions": [],
                 }
 
+        provider_task = task
+
         if self.intent_integration is not None:
             evaluate_async = getattr(self.intent_integration, "evaluate_async", None)
             if evaluate_async is not None:
@@ -1462,7 +1464,7 @@ class TaskRunner:
             # context. TASK/PROJECT intents do not inherit Chat history, and
             # Project/Ephemeral owners never query ConversationStore.
             try:
-                task = MemoryContextProjection.provider_prompt(
+                provider_task = MemoryContextProjection.provider_prompt(
                     task,
                     owner_scope,
                     self.conversation_store,
@@ -1771,7 +1773,7 @@ class TaskRunner:
                 if self._coding_task_decomposer.decompose(task) is not None
                 else "text-generation"
             ),
-            task=task,
+            task=provider_task,
             request_manager=self.request_manager,
             provider_name=provider_name,
             provider_names=provider_names,
