@@ -424,6 +424,7 @@ class ProcessManagerTests(unittest.TestCase):
 
         def mutation():
             ProcessManager.run_current_mutation_step(syscall)
+            self.assertTrue(cancellation_finished.wait(timeout=5))
             ProcessManager.run_current_mutation_step(
                 lambda: calls.append("second-syscall")
             )
