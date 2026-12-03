@@ -268,7 +268,11 @@ enum OfflineRuntimeWorkerProtocol {
       Set(dictionary.keys) == Set([
         "schema_version", "request_id", "command", "stage_id",
         "bundle_fingerprint", "timeout_seconds", "wheels",
-      ])
+      ]),
+      let wheelEntries = dictionary["wheels"] as? [[String: Any]],
+      wheelEntries.allSatisfy({
+        Set($0.keys) == Set(["filename", "size_bytes", "sha256"])
+      })
     else {
       return nil
     }
