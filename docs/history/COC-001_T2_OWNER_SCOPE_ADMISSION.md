@@ -1,8 +1,8 @@
 # COC-001 / T2 — Canonical Memory Owner Admission
 
-## 2026-12-03 — COC-001 T2 feedback recovery and Ruff corrections (LOCAL VALIDATION PENDING)
+## 2026-12-03 — COC-001 T2 focused local validation PASS (DEVELOPER-RUN)
 
-Extended the corrective batch after reviewing the developer's exact 89-test/Ruff output. Feedback-ledger validation now rejects custom event/payload mappings as malformed ledger data while allowing feedback dictionary subclasses to reach the intended validation/projection fail-closed boundaries. Recovery inspects dictionary-subclass Request snapshots inside its guarded per-candidate path; regression fixtures now include the required approval digest and Session revision, and isolate terminalization-adapter failure from feedback-schema validation. The capability-failure test now mocks the decomposer method correctly. Ruff findings addressed in the reported scope: three justified broad-exception suppressions at fail-closed boundaries, `RuntimeError` → `TypeError` for a non-callable admission capability, import ordering, and two combined context-manager statements. Commits: `6ef6a6596986ca8531426483bb4a148dde59ace4`, `085e8e2b365556ebc00f0cedf82c3c88a4e5ab66`, `7f85cb8027dc494b63415263b087654f1358d670`, `c43511fe109f172aa47f5fbbe72a37077bfe38a9`, `a2a62f792c74876350a315c72fd39ac749548b6e`, `c345278f52549aed073a1377233b216c8b620232`. No owner-scope contract or Action execution boundary changed. The developer-local unittest, Ruff and compileall commands have NOT been rerun; all changes remain unvalidated and COC-001 T2 acceptance remains OPEN.
+Extended the corrective batch after reviewing the developer's exact 89-test/Ruff output. Feedback-ledger validation now rejects custom event/payload mappings as malformed ledger data while allowing feedback dictionary subclasses to reach the intended validation/projection fail-closed boundaries. Recovery inspects dictionary-subclass Request snapshots inside its guarded per-candidate path; regression fixtures now include the required approval digest and Session revision, and isolate terminalization-adapter failure from feedback-schema validation. The capability-failure test now mocks the decomposer method correctly. Ruff findings addressed in the reported scope: three justified broad-exception suppressions at fail-closed boundaries, `RuntimeError` → `TypeError` for a non-callable admission capability, import ordering, and two combined context-manager statements. Commits: `6ef6a6596986ca8531426483bb4a148dde59ace4`, `085e8e2b365556ebc00f0cedf82c3c88a4e5ab66`, `7f85cb8027dc494b63415263b087654f1358d670`, `c43511fe109f172aa47f5fbbe72a37077bfe38a9`, `a2a62f792c74876350a315c72fd39ac749548b6e`, `c345278f52549aed073a1377233b216c8b620232`. No owner-scope contract or Action execution boundary changed. The final developer-local focused unittest, Ruff and compileall commands have now passed; detailed evidence is recorded in Section 4 and docs/history/VALIDATION_LOG.md. T2's scoped validation gate is closed.
 
 
 ## 2026-12-03 — COC-001 T2 feedback recovery corrective source fixes (LOCAL VALIDATION PENDING)
@@ -14,8 +14,8 @@ Corrected two confirmed issues on `main`: the live feedback-resume path now clas
 **Decision:** ADR-131  
 **Branch:** main  
 **Source status:** IMPLEMENTED IN SOURCE  
-**Local validation:** PENDING — no local commands were executed in this environment  
-**Acceptance:** OPEN
+**Local validation:** PASS — developer-reported macOS unittest, Ruff and compileall  
+**Acceptance:** T2 scoped acceptance COMPLETE
 
 ## 1. Scope delivered
 
@@ -79,11 +79,17 @@ Conversation and Project use their exact ID as `owner_id`. Conversation and Proj
 
 ## 4. Validation boundary
 
-**Source review performed:** code and regression source were reviewed after commit on `main`.
+**Developer-reported local validation (macOS, CPython 3.14, Backend virtual environment; after pulling origin/main):**
 
-**Not executed:** Backend unittest/pytest, Ruff, compileall, Flutter tests/analyzer, or live WebView/macOS checks. This environment does not provide the developer's local execution environment, and GitHub Actions is not treated as project validation.
+- The six-module focused unittest selection completed **89 tests, OK** (0 failures, 0 errors). The developer ran it twice; both runs reported 89 tests and `OK`.
+- The exact targeted Ruff command below reported **All checks passed!**
+- `python -m compileall -q agent api tests` completed without errors/output.
 
-**No PASS is claimed.** Run the focused commands listed below locally after pulling the current `main`:
+Expected error-level diagnostics from negative-path regression cases were emitted in the unittest output; the runner nevertheless completed with `OK`. They are exercised fail-closed paths, not test failures.
+
+This evidence validates only the focused T2 Backend unittest selection, the listed Ruff targets and Backend compileall scope. Flutter tests/analyzer, live WebView/macOS behavior and full COC-001 acceptance are not implied. GitHub Actions is not treated as project validation.
+
+The exact commands reported by the developer were:
 
 ```bash
 cd backend
@@ -96,9 +102,9 @@ If any command fails, T2 remains unaccepted until the failure is diagnosed and t
 
 ## 5. T2 disposition
 
-**Source implementation: COMPLETE. Local validation: PENDING.**  
-**COC-001 acceptance: OPEN.**  
-**Next:** run local validation, then T3 — Context Projection Enforcement.
+**Source implementation: COMPLETE. Focused local validation: PASS.**  
+**COC-001 T2 scoped acceptance: COMPLETE.**  
+**Next:** T3 — Context Projection Enforcement. This does not mark the overall COC-001 workstream complete; T3–T7 remain separate work packages.
 
 ## 6. Follow-up — canonical Mapping boundaries
 
@@ -110,4 +116,4 @@ Source commit on `main`: `3fc4bdf78b3a0c6169a9d1349d5ed31a6331f318`. The correct
 
 The developer's next local run on the preceding revision reported 89 focused tests with 3 failures. Targeted Ruff passed (`All checks passed!`) and `python -m compileall -q agent api tests` completed without errors. The failures showed that requiring exact built-in dictionaries at the outer Request/feedback snapshot boundary prevented intentionally hostile `dict` subclasses from reaching the guarded field-read and projection paths. The implementation now accepts dictionary subclasses but catches accessor exceptions before Session reads, before durable claims, and during feedback validation/projection. Non-dictionary envelopes and payload mappings remain rejected. The feedback accessor regression now asserts the correct validation-stage failure classification.
 
-Source commit on `main`: `2327c153dfacf85091e89c113b3a7b8a25f8dad6`; regression test commit: `5a4294105ecb49243de8fea751f0e5274cced6ba`. The reported Ruff/compileall results apply to the prior revision only. **Post-fix local validation: PENDING; COC-001 acceptance: OPEN.**
+Source commit on `main`: `2327c153dfacf85091e89c113b3a7b8a25f8dad6`; regression test commit: `5a4294105ecb49243de8fea751f0e5274cced6ba`. The reported Ruff/compileall results apply to the prior revision only. **Post-fix local validation:** superseded by the developer-reported PASS recorded in Section 4 and docs/history/VALIDATION_LOG.md.
