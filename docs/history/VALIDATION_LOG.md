@@ -3130,3 +3130,15 @@ Import-order follow-up: final inspection of Ruff's suggested grouping showed the
 ## 2026-12-03 — CU-F Workspace Operation recovery formatting check (DEVELOPER-REPORTED PASS)
 
 The developer reports that `ruff format` reformatted `agent/computer_use/workspace_operation_store.py` and `tests/test_computer_use_workspace_operation_store.py`, and the subsequent `ruff format --check` reported `2 files already formatted`. This confirms formatting on the developer's local working tree only. The formatted file contents have not yet been synchronized to `main`, so the repository source formatting is not claimed as committed. This evidence does not establish unittest, Ruff lint, compileall or runtime validation for the recovery-isolation change. Those checks remain pending; CU-F remains in progress and production Workspace mutation/test execution gates remain closed.
+
+## 2026-12-03 — CU-F Workspace Operation recovery isolation (DEVELOPER-REPORTED LOCAL PASS)
+
+**Scope:** Final local validation of per-record Workspace Operation startup-recovery failure isolation, its regression test, and targeted import/lint cleanup.
+
+**Commands executed locally by the developer from `backend/`:**
+- `ruff check agent/computer_use/workspace_operation_store.py tests/test_computer_use_workspace_operation_store.py`
+- `python -m unittest tests.test_computer_use_workspace_operation_store`
+
+**Evidence supplied:** Ruff returned `All checks passed!`. Unittest completed **29 tests in 0.211s — OK**. The two `workspace_operation_recovery_candidate_skipped` messages (one `OSError`, one `WorkspaceOperationError`) were expected recovery-isolation diagnostics; the test process reported no failures or errors.
+
+**Result:** PASS for the exact targeted Ruff and unittest scope above, based on developer-provided local output. This is not a full-backend test/lint run, Desktop/Flutter validation, E2E acceptance, or production Workspace execution approval. CU-F remains in progress and production mutation/test-execution gates remain closed.
