@@ -1,3 +1,7 @@
+## 2026-12-03 — Workspace filesystem focused validation PASS
+
+Developer-reported focused Backend validation passed: 32/32 tests across Workspace publication and filesystem management, Ruff clean on the three targeted files, and compileall completed without errors. This validates the recent directory-deletion deadline guard and macOS fail-closed rename regression correction. Full-suite and production mutation acceptance remain gated. See Validation Log commit `cbf840747727eb143424336dff87b74bf0c76e65`.
+
 ## 2026-12-03 — Correct macOS atomic rename regression expectations
 
 Updated the macOS missing-native-primitive test to expect fail-closed `ENOTSUP` rather than a portable fallback, while asserting source and destination remain unchanged. Consolidated ten reported Ruff SIM117 nested context managers manually. Commits: `032fafb3e138cb16a0c8efe70de026f6abe66ae0`; `0a563f888c691e9a7e766fe1a60af7b895bd5e64`. Local revalidation pending.
