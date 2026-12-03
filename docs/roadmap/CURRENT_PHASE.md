@@ -1251,3 +1251,9 @@ Follow-up to the Desktop binding batch: the nested immutable envelope Request ID
 ## 2026-12-02 — CU-F Desktop response binding local validation update
 
 Developer-reported local validation: `flutter test test/workspace_operation_service_test.dart` passed 9/9; targeted `flutter analyze` on the WorkspaceOperationService and its test reported no issues. The Dart format check was not included in the supplied terminal output and remains pending. Dependency resolution noted 22 available package updates incompatible with current constraints; dependencies were not changed. This closes focused runtime regression and analyzer checks for the Desktop response-binding batch only. CU-F remains in progress; production Workspace execution gates are unchanged.
+
+## 2026-12-03 — XPC diagnostic launch context corrected (SOURCE COMMITTED; VALIDATION PENDING)
+
+The first diagnostic command incorrectly launched `OfflineRuntimeClient` directly from Terminal. Because the helper requires sandbox inheritance, macOS rejected its launch with `invalid sandbox profile data` before XPC. A new exact opt-in argument, `--offline-runtime-capabilities`, runs the same read-only capability probe inside the sandboxed Runner app process. This avoids changing or weakening helper entitlements and does not enable execution. An XCTest covers argument matching.
+
+Next acceptance: one Debug build/test, then run `"$APP/Contents/MacOS/desktop" --offline-runtime-capabilities` and capture JSON or the fixed error/exit code. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`.
