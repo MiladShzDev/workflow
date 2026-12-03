@@ -1,3 +1,15 @@
+## 2026-12-03 — COC-001 T2 source implementation (LOCAL VALIDATION PENDING)
+
+**Scope:** Canonical owner-scope admission across RequestStateManager, TaskRunner, Task API, Provider Panel direct-send, RequestWorker and ExecutionEngine handoff.
+
+**Source changes:** Added `MemoryOwnerScope` / `MemoryOwnerKind`; persisted validated owner identity in Request state; rejected simultaneous Conversation/Project IDs; validated explicit Project ID format and existence; made unscoped Task API and Provider Panel requests Ephemeral; removed implicit default Project ID from Provider Panel, generic TaskRunner and Computer Use feedback continuation submissions; tagged Project Resume Build with exact Project ownership; and enforced Project-only durable context in RequestWorker.
+
+**Regression source:** `test_memory_owner_scope.py`, `test_request_worker_context_scope.py`, `test_api_task_memory_owner_admission.py`, updated `test_api_provider_queue_saturation.py` and `test_task_runner_computer_use_feedback_recovery.py`.
+
+**Not run:** Local Backend unittest/pytest, Ruff, compileall, Flutter tests/analyzer and live WebView/macOS validation. This environment did not execute the developer's local test environment. GitHub Actions is not accepted as project validation.
+
+**Status:** Source implementation committed on `main`; local validation PENDING; no PASS claimed. Exact commands and acceptance boundary: `docs/history/COC-001_T2_OWNER_SCOPE_ADMISSION.md`.
+
 ## 2026-12-03 — ADR-080 CU-G focused validation PASS; live Provider acceptance remains OPEN (USER-RUN)
 
 **Environment:** Developer-reported local macOS run from the Backend virtual environment after pulling the current `main` tree.
