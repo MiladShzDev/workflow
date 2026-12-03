@@ -1,3 +1,11 @@
+## Worker command execution boundary — source implemented; XPC dispatch pending
+
+The embedded Worker source now defines a fixed command planner for `create_environment`, `install_wheels` and `validate_environment`. It uses only the app-bundled CPython 3.14.10 executable or the validated venv interpreter; installs only declared wheel files with pip index/dependency resolution disabled; and validates the environment with `pip check` plus fixed imports. The Worker accepts a bounded request from stdin, validates the exact Team-bound XPC Service parent and sandbox entitlements, re-verifies wheel file metadata and SHA-256, and launches subprocesses without a shell using a request-wide deadline, process-group termination and bounded stdout/stderr.
+
+This is Worker-side source only. The XPC Service still exposes no execution method and launches only the read-only protocol probe. Service-owned stage/workspace preparation, sequence enforcement, output transfer, managed Installer integration and target-host confinement acceptance remain pending. `execution_enabled=false`; package execution and Registry publication remain closed. Local macOS Xcode/XCTest validation of this source revision is pending.
+
+---
+
 ## Managed CPython readiness invariant — process startup
 
 In addition to pinned provenance, no-follow bundle layout and ARM64 Mach-O checks, Worker readiness requires the fixed app-bundled CPython interpreter to complete `--version` with exit status zero and exact output for the pinned 3.14.10 release. The probe has fixed argv/environment/cwd, bounded output and a one-second process deadline with termination escalation. No package code is executed. This is not authorization for environment creation or wheel installation; those commands, validated output transfer, confinement and Registry activation remain closed gates.
