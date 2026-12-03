@@ -157,7 +157,10 @@ enum OfflineRuntimeWorkerProtocol {
       return nil
     }
 
-    let workerReady = sandboxEnabled && sandboxInherited && !networkClientEnabled && managedPythonRuntimeReady
+    let workerReady = sandboxEnabled
+      && sandboxInherited
+      && !networkClientEnabled
+      && managedPythonRuntimeReady
     let payload: [String: Any] = [
       "schema_version": protocolVersion,
       "worker": identity,
@@ -194,8 +197,10 @@ enum OfflineRuntimeWorkerProtocol {
           xpcServices.lastPathComponent == "XPCServices",
           appContents.lastPathComponent == "Contents",
           appBundle.pathExtension == "app",
-          [macOSDirectory, serviceContents, serviceBundle, xpcServices, appContents]
-            .allSatisfy(isRealDirectory),
+          [
+            appBundle, appContents, xpcServices, serviceBundle,
+            serviceContents, macOSDirectory,
+          ].allSatisfy(isRealDirectory),
           isRegularFile(workerURL, executable: true) else {
       return false
     }
