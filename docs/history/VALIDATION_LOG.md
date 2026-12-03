@@ -1,3 +1,17 @@
+## 2026-12-03 — COC-001 T2 focused local validation PASS (DEVELOPER-RUN)
+
+Developer-reported local macOS validation from the Backend virtual environment after pulling origin/main:
+
+- Six focused unittest modules (memory owner scope, RequestWorker context scope, Task API owner admission, Provider queue saturation, Task queue saturation, and Computer Use feedback recovery): **89 tests, OK** (0 failures, 0 errors).
+- Targeted Ruff over the eleven T2 source/test files listed in the T2 evidence report: **All checks passed!**
+- `python -m compileall -q agent api tests`: completed successfully with no errors/output.
+
+The developer repeated the unittest selection after the initial successful run; both runs completed with 89 tests and `OK`. The second run was followed by the reported Ruff and compileall checks. Expected error-level diagnostic logs from negative-path regressions did not cause test failures.
+
+**Result:** COC-001 T2 focused Backend validation **PASS** for the exact unittest, Ruff and compileall scope above. This is developer-reported local evidence, not a full Backend suite, Flutter/Desktop validation, live WebView validation or overall COC-001 acceptance. T2's scoped validation gate is closed; T3 — Context Projection Enforcement — is next.
+
+---
+
 ## 2026-12-03 — Batch 3 Homebrew executable resolution follow-up (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 Follow-up to the developer-reported failures: the Homebrew resolver now derives the formula/Cellar relationship from the resolved base executable rather than assuming `sys.base_prefix` is already expressed through the Cellar path. It verifies that the resolved base prefix remains inside the exact formula version, that `opt/<formula>` resolves to that exact formula root, and that `opt/<formula>/bin/<python>` resolves to the already verified base executable. No broad Homebrew subtree read or write permission was added. The regression fixture now models Homebrew's formula-level `bin/python` symlink to the framework interpreter.
