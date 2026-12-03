@@ -92,6 +92,7 @@ class TaskCompletionFinalizerTests(unittest.TestCase):
         self.capture = TaskPostconditionEvidenceCapture(
             adapter=FakeTaskCompletionCaptureAdapter(),
             evidence_store=self.evidence,
+            session_store=self.sessions,
         )
         def completion_guard(request_id, operation):
             if (
