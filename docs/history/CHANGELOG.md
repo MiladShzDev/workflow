@@ -1,3 +1,9 @@
+## 2026-12-03 — CU-F Workspace Operation Store local validation
+
+- Recorded developer-reported local validation for strict persisted schema and identifier checks: focused unittest suite 27/27 passed; targeted Ruff check passed. Formatter was not run/reported. Production Workspace mutation gate remains closed.
+
+---
+
 ## 2026-12-02 — CU-F persisted Operation identifier validation follow-up
 
 - Persisted Operation and Approval identifiers are now exact-string checked before regex matching; malformed numeric Approval IDs fail closed through the ledger error boundary. Added a fifth focused regression. Source: `f4b70fe64f06420dad62162fb8525ef1f373d81b`; test: `8aa1cd8e36a5c5c3a880c0472fca9504d071da1c`. Local validation remains pending.
