@@ -1,3 +1,11 @@
+## ADR-080 CU-F per-syscall mutation guard implementation correction (2026-12-03)
+
+The initial implementation's admission call omitted the `ProcessManager` instance required by `_assert_request_mutation_allowed_locked`, so admission raised `TypeError` before entering the callback. The call now supplies the manager explicitly. This restores the intended ADR-080 sequence: Request/deadline admission and context installation, callback execution without the global cancellation lock, then atomic cancellation/deadline check plus one syscall under that lock. Filesystem callbacks also bind loop-local descriptors/components and write chunks at creation time; syscall ordering and the UNKNOWN/no-replay contract are unchanged.
+
+Source commits: `8b000fc71ded0705d4b1afbd0f8098e387813442`, `939172fcaec56b3ce589ad122c1ceab8e3f8349b`, `c962d69cce750a22a1104b70948b1259b12a7cfc`, `3e1b09d68af38a49e6f38d80733a838f9316da98`; test cleanup: `3593630145df2a94df8af78733fce4d72964a7a2`.
+
+**Validation status:** the developer's pre-fix run failed (73 tests: 3 failures, 2 errors; Ruff: 7 findings; compileall passed). Post-fix local unittest, Ruff and compileall are pending. No PASS is claimed. Production `execute_workspace_action` remains disabled, and an admitted in-flight OS syscall is not forcibly interrupted.
+
 ## ADR-080 amendment — bounded Workspace publication and atomic no-replace rename (2026-12-02)
 
 ### Decision
