@@ -5743,3 +5743,7 @@ Developer-reported macOS Runner XCTest passes **79/79 listed cases** for the Ser
 ## 2026-12-03 — COC-001 T4 route correction (LOCAL VALIDATION PENDING)
 
 Restored the malformed route patch from its compiling parent and reapplied strict conversation-path validation, gated by exact outbound prompt proof, same-origin POST, Request ID and generation. Added route-shape regression tests. Focused local Flutter validation is pending; live WebView acceptance remains OPEN.
+
+## 2026-12-03 — T4 ChatGPT route proof correction
+
+T4 route-proof correction is now on `main`: the initial ChatGPT fresh-thread proof remains bound to `/`; after a same-origin POST and exact prompt verification, a strictly validated `/c/{conversation-id}` route is accepted for the same Request ID and generation. Source correction commits: `6b51e2eb1196d2d9d93aadbc5313990eb04d3a96`, `01699fd703762a327885a1b226801ac0a588f635`, `4cf47beb4140c710755cf9b13acdaee2f80d80da`. Focused local Flutter validation remains pending; live WebView acceptance remains OPEN.
