@@ -52,6 +52,28 @@ The production execute_workspace_action Provider Tool remains unregistered. This
 
 Source and regression source committed; local tests, Ruff and compileall NOT RUN.
 
+## ADR-080 amendment — per-syscall cancellation/deadline admission (2026-12-03)
+
+### Decision
+
+The Request-scoped mutation guard MUST NOT hold the global ProcessManager lock for the entire Action callback. `run_with_request_mutation_guard` performs Request/deadline admission, installs the trusted mutation context, and runs the callback without retaining that lock. Every side-effecting Workspace filesystem syscall and each required durability syscall MUST be invoked through `ProcessManager.run_current_mutation_step`. That primitive re-checks the Request cancellation tombstone and absolute deadline and invokes exactly one syscall while holding the same lock used to latch cancellation.
+
+Cancellation may therefore be latched between filesystem syscalls. It cannot be acknowledged between the admission check and invocation of an individual guarded syscall. The next guarded syscall is rejected after cancellation or deadline expiry. The Action/Operation remains UNKNOWN and non-replayable if execution has begun and an effect may already have occurred.
+
+### Context and consequences
+
+Holding the cancellation lock across the complete Action callback prevented cancellation from being recorded between filesystem steps and unnecessarily blocked unrelated ProcessManager operations for the whole callback. The per-syscall primitive narrows that critical section to one syscall while preserving atomic check-and-admit semantics. All Workspace mutation syscall sites must use the primitive; a separate check followed by a syscall is not equivalent and is prohibited.
+
+An individual syscall already admitted may still block beyond the deadline; cancellation waits for that syscall to return before its tombstone can be latched. This amendment does NOT claim hard interruption or a hard wall-clock bound for write, fsync, link, unlink, mkdir, rmdir, or rename. Private temporary-file cleanup remains best-effort after cancellation/deadline failure so abandoned staging entries can be removed. Production `execute_workspace_action` remains disabled pending platform-specific syscall boundedness evidence and full local regression validation.
+
+### Status
+
+Source commits: ProcessManager `857633256ea95f4877de9d49615dc00fc0218773`; FileSystemManager `7524136d5b5ce9fe17d52fc6ac081d446b3f24fa`, `a67bd2fb20fac14d0480f0765e4fcab4cae55397`.
+Regression commits: ProcessManager tests `860a3c5d834585bc16c9d6323154f1357eb442c1`, `f6caa2d0ffd113616590ecc3f72cd0db295cacf9`, `618dbc2c68883a6c6528011518c8006ccf80d6ee`; Workspace publication tests `9d407778d0c3f61ac67d67519f1ee2e854dccc8b`.
+Local unittest, Ruff and compileall validation NOT RUN. Production Workspace mutation remains gated.
+
+---
+
 ## ADR-080 amendment — cancellation-serialized mutation admission primitive (2026-12-02)
 
 ### Decision
