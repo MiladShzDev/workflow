@@ -3072,3 +3072,7 @@ Import-order follow-up: final inspection of Ruff's suggested grouping showed the
 - **Local validation of this increment:** NOT RUN. The user's preceding `TEST SUCCEEDED` predates these source changes. No build/test or live handshake PASS is claimed.
 - **Next local command after pull:** `APP="$PWD/build/macos/Build/Products/Debug/desktop.app"; "$APP/Contents/MacOS/desktop" --offline-runtime-capabilities` after one Debug build/test.
 - **Safety status:** no stage creation, wheel transfer, package execution or Registry publication; `execution_enabled=false`; Batch 3 remains PARTIAL/BLOCKED.
+
+## 2026-12-03 — CU-F Workspace Operation recovery formatting check (DEVELOPER-REPORTED PASS)
+
+The developer reports that `ruff format` reformatted `agent/computer_use/workspace_operation_store.py` and `tests/test_computer_use_workspace_operation_store.py`, and the subsequent `ruff format --check` reported `2 files already formatted`. This confirms formatting on the developer's local working tree only. The formatted file contents have not yet been synchronized to `main`, so the repository source formatting is not claimed as committed. This evidence does not establish unittest, Ruff lint, compileall or runtime validation for the recovery-isolation change. Those checks remain pending; CU-F remains in progress and production Workspace mutation/test execution gates remain closed.
