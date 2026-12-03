@@ -6319,3 +6319,7 @@ Developer-reported local checks: WorkspaceOperationService regression suite pass
 ## 2026-12-03 — CU-F Workspace Operation recovery formatting check (LOCAL WORKTREE ONLY)
 
 The developer ran Ruff formatting on `workspace_operation_store.py` and `test_computer_use_workspace_operation_store.py`; the subsequent `ruff format --check` reported both files already formatted. This is developer-reported formatting evidence for the local working tree only. The resulting formatted contents have not been synchronized to `main`, and tests, Ruff lint, compileall and runtime validation for the recovery-isolation change remain pending. Production Workspace mutation and test execution remain gated.
+
+## 2026-12-03 — CU-F Workspace Operation recovery isolation locally validated
+
+The developer's local targeted Ruff check passed for `agent/computer_use/workspace_operation_store.py` and `tests/test_computer_use_workspace_operation_store.py`. The focused unittest module passed **29/29**. This confirms the per-record recovery-failure isolation regression and targeted lint scope only; full-backend, Desktop/E2E and production acceptance are not implied. Production Workspace mutation and test-execution gates remain unchanged.
