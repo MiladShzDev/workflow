@@ -683,3 +683,14 @@ Canonical policy: `backend/agent/provider_capability_matrix.py`.
 Regression source: `backend/tests/test_provider_capability_matrix.py`, `backend/tests/test_provider_tool_capability_profile_resolver.py`, `backend/tests/test_api_vision_inference.py` and `backend/tests/test_ollama_inference.py`. Developer-reported focused local validation: four-module pytest **31 passed, 1 warning, 22 subtests**; targeted Ruff over eight CU-G files clean; targeted compileall over the same files clean. The warning is the non-failing AnyIO `PytestRemovedIn10Warning`.
 
 **Focused source/test/static-validation gate: PASS. Live API/Ollama/WebView runtime acceptance: OPEN.** Follow `docs/computer-use/CU-G_LIVE_RUNTIME_ACCEPTANCE.md`; do not infer live image delivery or privacy acceptance from unit tests.
+
+
+## 2026-12-03 — CU-C read-only AX Tool and Provider continuation source slice (VALIDATION NOT RUN)
+
+The immutable Provider Tool Registry now includes `observe_application` with one exact `application_id` argument; Provider-selected window IDs, screenshots, visual capture and Actions are not accepted by this Tool. `ObservationTargetAuthorizationResolver` derives its allowlist only from the owning Request's Backend-admitted TaskPostconditionManifest, verifies the manifest digest against the exact Request prompt, and fails closed for missing/unverifiable manifests, inactive Requests or out-of-scope applications.
+
+`ObservationToolHandler` captures a fresh bounded macOS Accessibility snapshot under the Request's ProcessManager identity, registers the request-owned snapshot and delegates projection to `ObservationToolResultAssembler`. The returned result remains explicitly untrusted and contains no media bytes. AgentContainer composes the handler into the trusted Consumer.
+
+After a successful read-only observation, RequestWorker closes the exact Provider interaction, starts a new bounded Session iteration, and sends the bounded observation projection back to the same Session-bound Provider. It does not re-run Task intake, switch Providers, grant Action authority or treat observation as approval. A subsequent mutation still requires `propose_operation`, a distinct user approval and the existing verified Action path. CU-F Workspace execution configuration is unchanged.
+
+Regression source: `backend/tests/test_computer_use_observation_target_authorization.py`, `backend/tests/test_computer_use_provider_tool_definitions.py` and `backend/tests/test_provider_tool_interaction_lifecycle.py`. Validation NOT RUN on this revision; live AX, TCC and Provider E2E acceptance remain OPEN.
