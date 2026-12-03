@@ -1,8 +1,9 @@
-## 2026-12-03 — COC-001 Context ownership and Provider isolation contract registered
+## 2026-12-03 — COC-001 T1 Scope Audit COMPLETE; T2 next
 
-Registered ADR-131 and `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md`. The contract defines mutually exclusive Conversation, Project and Ephemeral memory-owner scopes; prohibits implicit default-project fallback and cross-scope context inheritance; and requires fresh request-scoped WebView Provider conversations with request-bound outbound verification and response capture. Work packages COC-001/T1–T7 are tracked in `docs/roadmap/CURRENT_PHASE.md`.
+Completed source-level scope audit on main. The audit confirms that Main Chat ConversationStore ownership and dedicated Project-ID Resume Build paths are present, but cloud Provider Panel requests still submit without an owner and are routed with project_id="default"; RequestState has no canonical Project/Ephemeral owner scope; generic Task API has no project_id field; and generic WebView sends reuse the existing Provider page/thread. Exact call graphs, source locations, existing regression coverage and T2/T3/T4 inputs are recorded in `docs/history/COC-001_SCOPE_AUDIT.md`.
 
-Status: documentation/contract registration only. No implementation, local tests, Flutter checks or live WebView validation were run. No PASS is claimed. Existing user Conversation and Project records are preserved.
+T1 was a read-only source audit and documentation update only. No application source code changed; no local tests, Flutter checks, static checks or live WebView validation were run. No PASS is claimed. Existing Conversation and Project records were not modified. Next: COC-001/T2 — Canonical memory-owner admission.
+
 
 ## 2026-12-03 — ADR-080 CU-G Provider Capability Matrix (SOURCE + REGRESSION COMMITTED; POST-FIX LOCAL VALIDATION PENDING)
 
