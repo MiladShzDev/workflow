@@ -1,3 +1,9 @@
+## 2026-12-03 — Runner XPC diagnostic startup isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Runner now recognizes the exact `--offline-runtime-capabilities` argument before Flutter superclass startup, so the capability-only path does not initialize the Debug backend/authentication flow. Normal app launches are unchanged. Source commit: `cf250ee18aa99d771d9aa1848bdf3f5589d8a12f`. Run the existing macOS Debug XCTest/build and then the read-only capability probe locally; no validation PASS is claimed. Batch 3 remains PARTIAL/BLOCKED, with `execution_enabled=false` and Registry activation closed.
+
+---
+
 ## 2026-12-03 — CU-F recovery persistence-failure isolation regression (TEST SOURCE COMMITTED; VALIDATION PENDING)
 
 Added `test_recovery_continues_after_one_candidate_persistence_failure`. The test injects an ordinary write failure for one expired candidate, verifies another expired candidate is still fenced as `outcome_unknown`, and verifies a later sweep safely fences the previously unpersisted candidate. No replay path is introduced. Test commit: `f855db68197d76bb5589f198b68c5f270055f41c` (test source); import-order-only follow-up: `68be557931facd7168879f454e994c6145dfe780`. Local unittest/Ruff/format/compile validation is pending. CU-F remains in progress; production Workspace mutation and test execution remain disabled.
