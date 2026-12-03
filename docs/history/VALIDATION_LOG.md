@@ -1,3 +1,11 @@
+## 2026-12-03 — CU-F macOS atomic rename regression and Ruff cleanup (FIX COMMITTED; REVALIDATION PENDING)
+
+**Developer-reported validation outcome:** `tests.test_workspace_publication` + `tests.test_filesystem_management` ran 32 tests with one error. On macOS, the legacy test `test_move_fallback_rejects_existing_destination_without_overwriting` mocked away `renameatx_np` but still expected a portable fallback to detect the existing destination as `FileExistsError`. The implementation intentionally has no non-atomic fallback: if the native no-replace primitive is unavailable it fails closed with `ENOTSUP`. The test now asserts that explicit fail-closed result and verifies both source and destination contents remain unchanged.
+
+The reported Ruff run found ten `SIM117` findings in the two focused test files. Those nested context managers were manually consolidated (no formatter or autofix was run). Commits: `032fafb3e138cb16a0c8efe70de026f6abe66ae0` and `0a563f888c691e9a7e766fe1a60af7b895bd5e64`. Re-run of focused unittest, Ruff and compile validation is pending; no passing status is claimed yet.
+
+---
+
 ## 2026-12-03 — Diffusers offline XPC transfer cancellation (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 **Scope:** cancellation checks during source-wheel hashing/copying and helper execution; helper process-group termination; remote owned-stage discard attempt; and local transfer-stage cleanup.
