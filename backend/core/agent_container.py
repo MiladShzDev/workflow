@@ -20,8 +20,8 @@ from agent.actions.validator import ActionValidator
 from agent.actions.write_file import WriteFileAction
 from agent.command_executor import CommandExecutor
 from agent.computer_use.action_descriptor_catalogue import (
-    ActionDescriptorCatalogue,
     DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
+    ActionDescriptorCatalogue,
 )
 from agent.computer_use.disclosure_service import ComputerUseDisclosureService
 from agent.computer_use.disclosure_store import ComputerUseDisclosureStore
@@ -169,7 +169,7 @@ from agent.domain.verification_diagnosis_recovery_loop import (
     VerificationDiagnosisRecoveryLoop,
 )
 from agent.execution.execution_engine import ExecutionEngine
-from agent.execution.provider_bridge import configure_provider_runtime, ProviderBridge
+from agent.execution.provider_bridge import ProviderBridge, configure_provider_runtime
 from agent.execution.request_worker import RequestWorker
 from agent.execution.workspace_visibility_verifier import WorkspaceVisibilityVerifier
 from agent.filesystem import FileSystemManager
@@ -199,8 +199,8 @@ from agent.providers.capability_profile_service import (
 )
 from agent.providers.credential_resolver import ProviderCredentialResolver
 from agent.providers.native_secrets import (
-    create_platform_secret_store,
     NativeSecretStoreError,
+    create_platform_secret_store,
 )
 from agent.providers.persistence import ProviderStore
 from agent.providers.registry import ProviderRegistry
@@ -245,6 +245,7 @@ from agent.semantic.intelligence_action_execution import (
     StructuredIntelligenceActionExecutionBoundary,
 )
 from agent.workspace import WorkspaceManager
+
 
 class _InMemoryCheckpointStore(ProjectLifecycleCheckpointStore):
     """Non-persistent checkpoint dependency for composition-only factory wiring."""
