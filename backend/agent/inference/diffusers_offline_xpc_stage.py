@@ -26,7 +26,7 @@ _COPY_CHUNK_BYTES = 1024 * 1024
 _IDENTIFIER_RE = re.compile(r"^[0-9a-f]{32}$")
 _FINGERPRINT_RE = re.compile(r"^[0-9a-f]{64}$")
 _TEAM_ID_RE = re.compile(r"^[A-Z0-9]{10}$")
-_WHEEL_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,250}\\.whl$")
+_WHEEL_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,250}\.whl$")
 
 
 class OfflineRuntimeXPCStageError(RuntimeError):
@@ -161,7 +161,7 @@ class DiffusersOfflineXPCStageClient:
                 "--transfer-wheelhouse",
                 stage_id,
                 request_data,
-                timeout_seconds=self._timeout_seconds,
+                timeout_seconds=timeout_seconds,
                 cancelled=cancelled,
             )
             self._validate_helper_response(result, stage_id, "verified")
