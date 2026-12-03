@@ -1,3 +1,11 @@
+## 2026-12-02 — Read-only XPC capability diagnostic source (LOCAL VALIDATION PENDING)
+
+The signed `OfflineRuntimeClient` helper now exposes fixed `--capabilities` command for the first live XPC handshake. It invokes only `getCapabilities()`, returns bounded JSON and does not stage/transfer wheels or execute packages. Added an XCTest for the diagnostic response schema and `execution_enabled=false`. Source commits: `894fc2586143124cc8816408863d7d580f93e4f5`, `fcc06209ebbbd13dbab5af41db2881f79082b3af`, `7e0d034a1046107afa11eada472d97713323135c`.
+
+Next local acceptance: one Debug build/test, then execute `$APP/Contents/MacOS/OfflineRuntimeClient --capabilities` from the signed bundle and capture its JSON or fixed error code. This is diagnostic only; no install or Registry gate is opened. Batch 3 remains PARTIAL/BLOCKED.
+
+---
+
 ## 2026-12-02 — Worker signing entitlement injection correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Worker Debug and Release target configurations now set `CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO`, addressing the developer-observed `get-task-allow=true` injected by Xcode while the Worker entitlement file itself declares only App Sandbox and inheritance. The existing signing-metadata policy rejects true and permits only absent/false. Source commit: `45e67c8f958cf707a45e2a50df9929c36c9bfde4`.
