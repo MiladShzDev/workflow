@@ -1,3 +1,18 @@
+## 2026-12-03 — Batch 3 staging-path canonicalization regression (LOCAL FAIL; SOURCE FIX COMMITTED; REVALIDATION PENDING)
+
+Developer-reported macOS validation after fast-forwarding to `4a806a7dd366dba27dcd9d8cbd593915a75cb134`:
+
+- Focused unittest selection: **34 tests, 1 failure**. The failing integration test rejects the staged venv executable before sandbox launch because the lexical command path begins with `/var/folders/...`, while the validated stage root is canonicalized to `/private/var/folders/...`. `Path.relative_to()` therefore rejects two path spellings that resolve to the same staging location.
+- The supplied Seatbelt log still contains optional runtime denials (`/dev/dtracehelper`, Mach lookups, `vfs.disk-space`, `/var` metadata and Homebrew optional dependency metadata). The current traceback occurs in command-path validation before those denials can be treated as the cause of this run's failure.
+- Targeted Ruff reports I001 in `diffusers_offline_xpc_stage.py`. The two E902 findings in that command came from passing dotted unittest module names instead of file paths; use `tests/test_diffusers_offline_runtime_installer.py` and `tests/test_diffusers_offline_sandbox.py`.
+- Targeted compileall completed successfully.
+
+The validator now checks that the final executable itself is not a symlink, resolves the executable strictly, and enforces containment against the canonical stage root using the resolved path. Added regression coverage for a symlinked parent alias resolving inside staging and for rejection of a symlinked executable. This preserves the canonical staging boundary and does not widen Seatbelt permissions.
+
+**Source/test change:** committed on `main`; see source/test commits below. Post-fix macOS unittest, Ruff, compileall and Seatbelt/network-confinement validation remain pending. Batch 3 remains PARTIAL/BLOCKED; Worker package execution and Registry publication remain disabled.
+
+---
+
 ## 2026-12-03 — COC-001 T3 Context Projection (LOCAL VALIDATION PENDING)
 
 **Source:** main; implementation details and scope: docs/history/COC-001_T3_CONTEXT_PROJECTION.md.
