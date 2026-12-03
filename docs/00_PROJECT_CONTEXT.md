@@ -1,3 +1,13 @@
+## 2026-12-03 — ADR-080 CU-F mutation guard focused validation PASS
+
+Developer-reported post-pull validation on macOS, after fast-forwarding `main` to `52f1264b2d32c8169f7817de1b6af2028682ee3b`:
+
+- `python -m unittest tests.test_process_manager tests.test_workspace_publication tests.test_filesystem_management tests.test_computer_use_workspace_tool_handlers`: **73 tests, OK** (2.018s).
+- Targeted Ruff over `agent/process_manager.py`, `agent/filesystem.py`, `tests/test_process_manager.py`, and `tests/test_workspace_publication.py`: **All checks passed!**
+- Targeted `python -m compileall -q` over the same four files: completed successfully with no output/errors.
+
+This closes the previously pending focused validation for the CU-F ADR-080 mutation guard regression correction. It confirms the covered cancellation/admission, filesystem publication, and partial Action-batch regressions pass in the developer's local environment. Scope is limited to these four unittest modules and the listed lint/compile targets; it is not a full Backend suite, macOS app/XCTest, E2E, or production Workspace mutation acceptance. Production `execute_workspace_action` remains gated; no in-flight syscall interruption guarantee is added.
+
 ## 2026-12-03 — Worker readiness requires pinned managed CPython (SOURCE + REGRESSION; FULL VALIDATION PENDING)
 
 The Worker probe now validates the exact app-bundled CPython 3.14.10 runtime layout and pinned Python Build Standalone provenance using no-follow filesystem checks and a bounded 4 KiB metadata read. Missing runtime, provenance drift, or symlinked runtime paths keep `worker_ready=false`. Source commits: `0eb47585511d12ae369bca809700f49bba19133d`, `edbb010ed84e077388a1d18137fde2fc5ee57475`, `516c7f63859ac473c2ad844111527d5241f21249`, `c7d0539d6f12718e6c3a94407276247a80d07bb9`; tests: `a920ca4fb9645804b169a277de620a6f2740daf4`, `0753b13c5882fd34e24d887394bd07a26daff8b2`. Standalone Swift helper smoke passed; full XCTest, Xcode/macOS and live XPC validation pending. Worker still accepts only the read-only protocol probe; `execution_enabled=false`; Installer/Registry gates remain closed.
