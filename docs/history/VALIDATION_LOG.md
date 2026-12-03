@@ -3868,3 +3868,23 @@ xcodebuild \
 **Result:** PASS for the developer-local macOS build and Runner XCTest scope represented by this run. This validates the verified App Group StageStore → private Worker TMPDIR workspace staging slice on this revision. It does not validate live Worker command dispatch through XPC, durable Create → Install → Validate state enforcement, Runtime output transfer, effective sandbox/network confinement during package execution, offline installation, Registry publication/activation or MPS inference.
 
 **Security/status boundary:** Batch 3 remains PARTIAL/BLOCKED. `execution_enabled=false`; Worker package execution, Runtime activation and Registry publication remain disabled.
+
+
+## 2026-12-03 — Batch 3 gated XPC Worker dispatch and durable sequence (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Source scope:** Service/Runner XPC contract addition for `executeCommand`; fixed-path Worker process dispatch implementation; strict bounded Worker response decoding; descriptor-relative durable Create → Install → Validate state transitions; active-workspace discard protection; RunnerTests regressions for sequence order, terminal failure and response/request binding.
+
+**Validation status:** NOT RUN on this source revision. The developer-reported macOS `xcodebuild ... test` PASS at 2026-12-03 09:26:44 validated the preceding verified-workspace-staging revision only. It is not evidence for the dispatch/state-machine source changes committed afterward.
+
+**Required local command (from `desktop/`):**
+```bash
+xcodebuild \
+  -workspace macos/Runner.xcworkspace \
+  -scheme Runner \
+  -configuration Debug \
+  -destination 'platform=macOS' \
+  -derivedDataPath build/macos \
+  test
+```
+
+**Status:** PENDING. Do not mark this slice PASS until the developer supplies the actual macOS build/XCTest output. The hard Service gate remains `workerExecutionEnabled = false`; `execution_enabled=false`; no Worker package command has been dispatched. Effective sandbox/network confinement and output transfer remain unvalidated.
