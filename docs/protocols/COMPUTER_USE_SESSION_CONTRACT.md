@@ -1,3 +1,11 @@
+## 2026-12-03 — CU-F per-syscall cancellation/deadline fence (SOURCE + REGRESSION COMMITTED; VALIDATION PENDING)
+
+The five approved Workspace mutation Actions now run under a trusted Request mutation context whose callback does not retain the global ProcessManager lock. Each side-effecting filesystem syscall and durability syscall is routed through ProcessManager.run_current_mutation_step. The method atomically checks the owning Request's cancellation tombstone and deadline and invokes exactly one syscall under the same lock used by cancellation latching. Cancellation can be latched between syscalls; a later syscall is rejected. An admitted syscall may still block and is not forcibly interrupted. Private temporary staging cleanup remains best-effort after cancellation/deadline failure.
+
+Source: ProcessManager commits 857633256ea95f4877de9d49615dc00fc0218773; FileSystemManager commits 7524136d5b5ce9fe17d52fc6ac081d446b3f24fa and a67bd2fb20fac14d0480f0765e4fcab4cae55397. Regression: test_process_manager commits 860a3c5d834585bc16c9d6323154f1357eb442c1, f6caa2d0ffd113616590ecc3f72cd0db295cacf9 and 618dbc2c68883a6c6528011518c8006ccf80d6ee; test_workspace_publication commit 9d407778d0c3f61ac67d67519f1ee2e854dccc8b. Local validation pending. Production Workspace mutation remains gated.
+
+---
+
 ## 2026-12-03 — CU-F recovery isolation when one candidate cannot be persisted
 
 Recovery MUST isolate ordinary persistence failures to the affected candidate. If fencing an expired `executing` record cannot be persisted, that candidate is not counted as recovered and must not be assigned a known terminal result. The sweep MUST continue to independent records. A later recovery invocation may retry the still-`executing` candidate; it MUST transition to `outcome_unknown` and MUST NOT be dispatched again. If the underlying write reached atomic replacement before a durability error, a later read either observes the already-fenced terminal state or, after crash recovery, fences the remaining `executing` state; neither path authorizes replay. Process-control `BaseException` values continue to propagate.
@@ -30,7 +38,7 @@ Source: backend/agent/filesystem.py commit e5d2b7e38b95e6cf171009281997a0c06b07b
 
 The approved five filesystem Actions now receive a trusted in-process ActionMutationContext derived only from the validated Workspace Operation execution lease and active Session. Its deadline is the earlier of execution-lease expiry and Session deadline. ActionExecutor dispatches the five mutation Actions through ProcessManager.run_with_request_mutation_guard. FileSystemManager consults the active guard immediately before each Workspace mutation boundary, including parent mkdir, temporary file create/write, publication link, delete unlink, directory mkdir and rename.
 
-The guard holds the ProcessManager cancellation lock for the bounded Action callback: a cancellation tombstone that wins admission prevents callback entry; cancellation cannot be latched/acknowledged through ProcessManager during the callback. Deadline checkpoints reject subsequent filesystem side effects after expiry. They do not interrupt a syscall already entered. If an Action has begun and the outcome may be partial or ambiguous, the existing Workspace Operation handler records or retains UNKNOWN and does not replay the Operation.
+The guard performs Request/deadline admission and installs a trusted mutation context, but does not hold the ProcessManager lock for the complete Action callback. Each side-effecting Workspace filesystem syscall and required durability syscall is invoked through ProcessManager.run_current_mutation_step. That primitive checks the cancellation tombstone and deadline and invokes one syscall while holding the same lock used to latch cancellation. Cancellation can be latched between syscalls, but cannot be acknowledged between the check and invocation of an individual guarded syscall. The next guarded syscall is rejected after cancellation or deadline expiry. A syscall already admitted may still block; cancellation waits for it to return, and hard interruption is not claimed. If an Action has begun and the outcome may be partial or ambiguous, the existing Workspace Operation handler records or retains UNKNOWN and does not replay the Operation.
 
 This is still not permission to enable production execute_workspace_action. Local test/lint/compile validation has not been run, and hard interruption of an in-flight filesystem syscall is not claimed.
 
@@ -38,9 +46,9 @@ Regression source: backend/tests/test_computer_use_workspace_tool_handlers.py (c
 
 ## 2026-12-02 — CU-F cancellation-serialized mutation admission primitive
 
-ProcessManager.run_with_request_mutation_guard now serializes a single bounded mutation callback with the ProcessManager cancellation tombstone lock. It rejects invalid Request identities, invalid deadlines, already-cancelled Requests and expired deadlines before callback entry. The callback executes under the same lock used by cancellation latching, so cancellation cannot be acknowledged between the guard check and that one mutation boundary.
+ProcessManager.run_with_request_mutation_guard validates the Request identity/deadline and cancellation tombstone before callback entry, then installs the trusted context without retaining the ProcessManager lock across the callback. Every Workspace mutation syscall MUST use ProcessManager.run_current_mutation_step, which performs the cancellation/deadline check and one syscall under the cancellation-latch lock. This permits cancellation to be recorded between syscalls while serializing cancellation against each individual syscall admission.
 
-This is a foundational primitive only. It is not yet connected to ActionExecutor or FileSystemManager; all five approved filesystem Action implementations still require per-side-effect integration and exact deadline propagation. It cannot forcibly interrupt an already-running OS syscall. Ambiguous in-flight effects remain UNKNOWN, and production execute_workspace_action MUST remain unavailable until the complete integration is implemented and validated.
+The primitive does not interrupt an already-running OS syscall. Ambiguous in-flight effects remain UNKNOWN. Production execute_workspace_action MUST remain unavailable until the complete integration, platform boundedness evidence and local validation are satisfied.
 
 Regression source: backend/tests/test_process_manager.py (two new mutation-guard tests). Validation NOT RUN.
 
