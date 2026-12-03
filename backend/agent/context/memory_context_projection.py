@@ -46,7 +46,11 @@ class MemoryContextProjection:
             owner_scope.owner_id,
             max_chars=cls.CONVERSATION_CONTEXT_MAX_CHARS,
         )
-        if type(context) is not dict or type(context.get("messages")) is not list:
+        if (
+            type(context) is not dict
+            or context.get("conversation_id") != owner_scope.owner_id
+            or type(context.get("messages")) is not list
+        ):
             raise RuntimeError("Conversation context projection is unavailable")
 
         messages = context["messages"]
@@ -86,7 +90,10 @@ class MemoryContextProjection:
         if owner_scope.kind is not MemoryOwnerKind.PROJECT:
             return transient_context_factory()
 
-        context = project_context_resolver(owner_scope.owner_id)
+        project_id = owner_scope.owner_id
+        if type(project_id) is not str:
+            raise RuntimeError("Project owner identity is unavailable")
+        context = project_context_resolver(project_id)
         if context is None:
             raise RuntimeError("Project context projection is unavailable")
         context_project_id = getattr(context, "project_id", owner_scope.owner_id)
