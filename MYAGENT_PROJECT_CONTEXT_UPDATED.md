@@ -1,3 +1,9 @@
+## 2026-12-03 — T4 source-integrity repair (LOCAL VALIDATION PENDING)
+
+Current main adapter source was found malformed (truncated ChatGPT route regex and duplicate adapter/profile/method declarations), despite an earlier source-integrity note. Rebuilt it from the last known compiling source revision, preserved exact outbound request-body and exact visible-user-turn proof, and reapplied a bounded ChatGPT-only /c/{id} route transition after same-origin POST + exact prompt verification. The route is bound to the active Request ID/generation and only one root-to-conversation transition is accepted. Regression coverage includes the 128-character ID limit. Static source inspection only; focused macOS Flutter tests/format/analyzer and live Provider acceptance remain PENDING. The previous 63-test PASS does not apply to this revision.
+
+---
+
 ## 2026-12-03 — ADR-080 CU-C AX observation Tool and same-Provider continuation source update (VALIDATION PENDING)
 
 Implemented on `main`:

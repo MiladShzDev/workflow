@@ -49,10 +49,23 @@ void main() {
     }
   });
 
-  test('active conversation paths are accepted only for ChatGPT', () {
+  test('active conversation paths are bounded and accepted only for ChatGPT', () {
+    final maximumId = 'a' * 128;
+    final oversizedId = 'a' * 129;
     expect(ProviderFreshThreadAdapter.isAllowedActiveThreadPath('chatgpt', '/'), isTrue);
+    expect(
+      ProviderFreshThreadAdapter.isAllowedActiveThreadPath('chatgpt', '/c/$maximumId'),
+      isTrue,
+    );
     expect(ProviderFreshThreadAdapter.isAllowedActiveThreadPath('chatgpt', '/c/abc_123-X'), isTrue);
-    for (final path in ['/c/', '/c/a/b', '/c/abc?x=1', '/c/abc#fragment', '/settings']) {
+    for (final path in [
+      '/c/',
+      '/c/a/b',
+      '/c/abc?x=1',
+      '/c/abc#fragment',
+      '/c/$oversizedId',
+      '/settings',
+    ]) {
       expect(ProviderFreshThreadAdapter.isAllowedActiveThreadPath('chatgpt', path), isFalse);
     }
     expect(ProviderFreshThreadAdapter.isAllowedActiveThreadPath('claude', '/c/abc'), isFalse);

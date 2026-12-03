@@ -1,3 +1,23 @@
+## 2026-12-03 — T4 malformed adapter source restored; focused local validation pending
+
+**Trigger:** Developer-reported focused Flutter run failed during Dart compilation at the truncated ChatGPT route regex. No test body ran.
+
+**Finding:** The current adapter contained a truncated method body plus duplicate adapter/profile implementations. The previously recorded 63-test PASS predates this malformed revision and is not evidence for the current source.
+
+**Correction:** Rebuilt the adapter from the last known compiling source revision, preserving exact network-body and exact visible Provider user-turn outbound proof. Reapplied the ChatGPT-only bounded /c/{id} path rule (1–128 safe ID characters), binding the route only after exact prompt verification and a same-origin POST. Only one root-to-conversation transition is allowed for the same Request ID/generation; other Providers remain canonical-route-only. Added boundary regression coverage.
+
+**Static source inspection:** one adapter class, one profile class, and one definition each of the route helper, fresh-thread establishment, outbound verification and current-proof methods. This is not a Dart compile/test result.
+
+**Developer-local validation:** PENDING. Run the focused Flutter command below from desktop; do not perform live Provider acceptance before it passes.
+
+\`\`\`bash
+flutter test test/services/provider_fresh_thread_adapter_test.dart test/services/webview_bridge_service_test.dart test/webviews/ai_webview_manager_test.dart
+\`\`\`
+
+No Flutter test, formatter, analyzer or live macOS WebView acceptance PASS is claimed.
+
+---
+
 ## 2026-12-03 — COC-001 T4 ChatGPT post-send route binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Trigger:** Developer live run returned `provider_fresh_thread_generation_mismatch` after the outbound verification path.

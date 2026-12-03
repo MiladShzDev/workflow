@@ -1,3 +1,12 @@
+## 2026-12-03 — Restore T4 WebView Provider adapter source integrity
+
+- Restored the fresh-thread adapter from the last known compiling source revision after detecting a truncated route matcher and duplicate class/method declarations.
+- Reapplied ChatGPT /c/{id} support with a strict 1–128 character ID allowlist, exact outbound prompt proof, same-origin POST evidence, Request/generation binding and one-way route transition.
+- Preserved the exact request-body proof and bounded exact visible-user-turn fallback; other Providers remain canonical-route-only.
+- Added maximum-length and malformed-route regression coverage. Local Flutter validation is pending; no PASS is claimed.
+
+---
+
 ## 2026-12-03 — Fix ChatGPT post-send fresh-thread route binding
 
 - Permit ChatGPT's bounded `/c/{conversation-id}` route only after exact outbound prompt verification.
