@@ -120,6 +120,26 @@ def build_computer_use_tool_registry(
             },
         },
     }
+    observe_definition = ProviderToolDefinition.from_trusted(
+        name="observe_application",
+        description=(
+            "Read one fresh, bounded Accessibility snapshot from the exact application "
+            "declared in the user's Backend-admitted Task. Read-only; does not capture "
+            "screenshots, execute Actions, or grant approval."
+        ),
+        input_schema={
+            "type": "object",
+            "additionalProperties": False,
+            "required": ["application_id"],
+            "properties": {
+                "application_id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                },
+            },
+        },
+    )
     definition = ProviderToolDefinition.from_trusted(
         name="propose_operation",
         description=(
@@ -221,8 +241,8 @@ def build_computer_use_tool_registry(
         },
     )
     definitions = (
-        definition, inspect_definition, read_definition, workspace_proposal,
-        execute_workspace_action,
+        observe_definition, definition, inspect_definition, read_definition,
+        workspace_proposal, execute_workspace_action,
     )
     if include_workspace_tests:
         definitions += (workspace_tests,)
