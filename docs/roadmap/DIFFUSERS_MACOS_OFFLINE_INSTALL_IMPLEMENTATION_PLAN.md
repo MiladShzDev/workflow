@@ -1,3 +1,9 @@
+## 2026-12-03 — Managed CPython ARM64 Mach-O readiness check (SOURCE + REGRESSION; MACOS VALIDATION PENDING)
+
+The Worker readiness preflight now checks the actual Mach-O header of both the bundled `python3.14` executable and `libpython3.14.dylib`, requiring 64-bit little-endian `MH_MAGIC_64` with `CPU_TYPE_ARM64`. Header reads use a no-follow file descriptor and bounded eight-byte reads; neither binary is executed. Regression fixtures now use valid synthetic ARM64 headers and reject wrong-CPU headers for both files. Commits: `d9a1ca622be1056bb6d660cddf033675202fea34`, `a01d26591932c42160ccb4335fe44f64876feb7a`. A standalone Swift 6.2.1 Linux smoke harness passed valid ARM64, wrong CPU type and symlink rejection. Actual Worker/Runner type-check, XCTest and macOS/Xcode validation remain pending. This is still readiness-only; package execution, output transfer and Registry publication remain disabled; Batch 3 remains PARTIAL/BLOCKED.
+
+---
+
 ## 2026-12-03 — Worker readiness now requires the pinned managed CPython bundle (SOURCE + REGRESSION COMMITTED; MACOS VALIDATION PENDING)
 
 The embedded Worker probe now verifies the fixed app-bundle layout for `Contents/Resources/managed-cpython`, requires real non-symlink directories and regular executable/runtime files, and reads `PROVENANCE.json` through a bounded no-follow file descriptor. The provenance schema and all pinned Python Build Standalone 20261124 fields (asset ID, size, SHA-256, CPython 3.14.10, macOS arm64, GIL-enabled) must match exactly. `worker_ready` is false unless App Sandbox, sandbox inheritance, no network-client entitlement, and this managed CPython check all pass. This remains a readiness preflight only; the Worker still accepts only `--protocol-version` and executes no package code.
