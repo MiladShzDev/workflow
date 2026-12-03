@@ -17,14 +17,14 @@ from agent.computer_use.provider_tool_capabilities import (
     ProviderToolCapabilityError,
     TrustedProviderToolCapabilityProfile,
 )
-from agent.provider_capability_matrix import (
-    supports_tool_adapter,
-)
 from agent.computer_use.provider_tool_registry import (
     ProviderToolDefinition,
     ProviderToolSchemaRegistry,
 )
 from agent.computer_use.session_domain import build_provider_fingerprint
+from agent.provider_capability_matrix import (
+    supports_tool_adapter,
+)
 from agent.providers.http import DynamicHTTPProvider
 from agent.providers.models import ProviderType
 

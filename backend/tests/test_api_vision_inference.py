@@ -153,11 +153,13 @@ class ApiVisionInferenceTests(unittest.IsolatedAsyncioTestCase):
             ("custom", "gpt-4o", "https://api.example.test/v1/chat/completions"),
             ("openai_chat_completions", "gpt-4o", "http://api.example.test/chat"),
         ):
-            with self.subTest(protocol=protocol, model=model, endpoint=endpoint):
-                with self.assertRaises(ApiVisionInferenceError):
-                    await service.generate(
-                        protocol=protocol, model_id=model, endpoint=endpoint, **common,
-                    )
+            with (
+                self.subTest(protocol=protocol, model=model, endpoint=endpoint),
+                self.assertRaises(ApiVisionInferenceError),
+            ):
+                await service.generate(
+                    protocol=protocol, model_id=model, endpoint=endpoint, **common,
+                )
 
 
 if __name__ == "__main__":

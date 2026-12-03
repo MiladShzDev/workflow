@@ -3496,3 +3496,9 @@ Correction to the preceding active-stage boundary entry: the original `count < m
 The offline managed Installer now checks its cancellation callback during each bounded 1 MiB archive-hash read and each bounded 1 MiB wheel-extraction read. The checkpoint does not emit progress events, so it avoids high-frequency UI/report callbacks while making large local I/O cancellable. Callback exceptions fail closed as `runtime_cancellation_check_failed`; a true result raises `runtime_install_cancelled`. Added focused tests for no callback, requested cancellation and callback failure. This does not change the sandbox boundary, execute package code, activate a Runtime or enable Registry publication.
 
 **Validation:** source/test changes committed directly to `main`. Local compile, unittest and Ruff were not run in this environment; the macOS CPython 3.14 installer suite remains developer-local validation pending. No PASS is claimed. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false` and package execution/Registry publication gates remain closed.
+
+## 2026-12-03 — ADR-080 CU-G Ruff findings corrected (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+Corrected the two reported import-block (I001) findings and all six nested-context (SIM117) findings across the capability matrix, trusted Tool profile resolver, API Vision tests and Ollama inference tests. The changes are import ordering/spacing and equivalent combined `with` statements only; assertions, fixtures, runtime behavior and ADR-080 capability policy are unchanged.
+
+The developer's pre-fix targeted Ruff run reported 8 findings (2 I001 and 6 SIM117); `compileall` completed successfully on that pre-fix tree. Post-fix Ruff, formatting, focused unit tests and compileall have not been run in the available environment. No post-fix PASS is claimed; local macOS revalidation is required.

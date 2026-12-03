@@ -86,12 +86,14 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
         manager = AsyncMock()
         manager.__aenter__.return_value = client
         manager.__aexit__.return_value = False
-        with patch("agent.inference.ollama_inference.httpx.AsyncClient", return_value=manager):
-            with self.assertRaisesRegex(OllamaInferenceError, "response_too_large"):
-                await OllamaInferenceService().generate(
-                    model="llama3.2:latest",
-                    prompt="say hello",
-                )
+        with (
+            patch("agent.inference.ollama_inference.httpx.AsyncClient", return_value=manager),
+            self.assertRaisesRegex(OllamaInferenceError, "response_too_large"),
+        ):
+            await OllamaInferenceService().generate(
+                model="llama3.2:latest",
+                prompt="say hello",
+            )
 
     async def test_timeout_is_reported(self):
         client = AsyncMock()
@@ -99,9 +101,11 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
         manager = AsyncMock()
         manager.__aenter__.return_value = client
         manager.__aexit__.return_value = False
-        with patch("agent.inference.ollama_inference.httpx.AsyncClient", return_value=manager):
-            with self.assertRaisesRegex(OllamaInferenceError, "inference_timeout"):
-                await OllamaInferenceService().generate(model="llama3.2", prompt="hello")
+        with (
+            patch("agent.inference.ollama_inference.httpx.AsyncClient", return_value=manager),
+            self.assertRaisesRegex(OllamaInferenceError, "inference_timeout"),
+        ):
+            await OllamaInferenceService().generate(model="llama3.2", prompt="hello")
 
     async def test_sends_image_only_to_a_model_with_vision_capability(self):
         image = b"bounded png bytes"
@@ -135,13 +139,15 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
         manager = AsyncMock()
         manager.__aenter__.return_value = client
         manager.__aexit__.return_value = False
-        with patch("agent.inference.ollama_inference.httpx.AsyncClient", return_value=manager):
-            with self.assertRaisesRegex(
+        with (
+            patch("agent.inference.ollama_inference.httpx.AsyncClient", return_value=manager),
+            self.assertRaisesRegex(
                 OllamaInferenceError, "image_dispatch_authorization_required"
-            ):
-                await OllamaInferenceService().generate(
-                    model="llava:latest", prompt="Describe the screen", image=b"image"
-                )
+            ),
+        ):
+            await OllamaInferenceService().generate(
+                model="llava:latest", prompt="Describe the screen", image=b"image"
+            )
         client.post.assert_not_awaited()
 
     async def test_failed_pre_dispatch_revalidation_prevents_image_post(self):
@@ -158,14 +164,16 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
         def reject_dispatch():
             raise OllamaInferenceError("computer_use_session_not_active")
 
-        with patch("agent.inference.ollama_inference.httpx.AsyncClient", return_value=manager):
-            with self.assertRaisesRegex(
+        with (
+            patch("agent.inference.ollama_inference.httpx.AsyncClient", return_value=manager),
+            self.assertRaisesRegex(
                 OllamaInferenceError, "computer_use_session_not_active"
-            ):
-                await OllamaInferenceService().generate(
-                    model="llava:latest", prompt="Describe the screen", image=image,
-                    before_image_send=reject_dispatch,
-                )
+            ),
+        ):
+            await OllamaInferenceService().generate(
+                model="llava:latest", prompt="Describe the screen", image=image,
+                before_image_send=reject_dispatch,
+            )
         client.post.assert_awaited_once_with(
             "http://127.0.0.1:11434/api/show", json={"model": "llava:latest"}
         )
@@ -180,12 +188,14 @@ class OllamaInferenceTests(unittest.IsolatedAsyncioTestCase):
         manager.__aenter__.return_value = client
         manager.__aexit__.return_value = False
 
-        with patch("agent.inference.ollama_inference.httpx.AsyncClient", return_value=manager):
-            with self.assertRaisesRegex(OllamaInferenceError, "model_not_vision_capable"):
-                await OllamaInferenceService().generate(
-                    model="llama3.2", prompt="Describe the screen", image=b"image",
-                    before_image_send=Mock(),
-                )
+        with (
+            patch("agent.inference.ollama_inference.httpx.AsyncClient", return_value=manager),
+            self.assertRaisesRegex(OllamaInferenceError, "model_not_vision_capable"),
+        ):
+            await OllamaInferenceService().generate(
+                model="llama3.2", prompt="Describe the screen", image=b"image",
+                before_image_send=Mock(),
+            )
         client.post.assert_awaited_once()
 
 
