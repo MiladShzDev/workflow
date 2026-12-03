@@ -1,3 +1,12 @@
+## 2026-12-03 — COC-001 T2 feedback recovery hardening and Ruff cleanup
+
+- Classified malformed event containers, event records and payload mappings as ledger-level failures; custom feedback dictionaries remain isolated to the feedback validation/projection stage so failures are reported at the correct boundary.
+- Kept startup recovery per-candidate and fail-closed while allowing guarded extraction failures to be logged without aborting independent candidates.
+- Corrected regression fixtures for the canonical rejection digest and Session revision, isolated the terminalization adapter failure test, and installed a real Mock for decomposer failure injection.
+- Addressed all seven Ruff findings in the developer-reported target set: BLE001 suppressions are limited to intentional fail-closed exception boundaries; admission capability absence now raises TypeError; import order and both SIM117 findings are corrected.
+- Commits: `6ef6a6596986ca8531426483bb4a148dde59ace4`, `085e8e2b365556ebc00f0cedf82c3c88a4e5ab66`, `7f85cb8027dc494b63415263b087654f1358d670`, `c43511fe109f172aa47f5fbbe72a37077bfe38a9`, `a2a62f792c74876350a315c72fd39ac749548b6e`, `c345278f52549aed073a1377233b216c8b620232`.
+- Post-fix local unittest, Ruff and compileall have not been run. No PASS or T2 acceptance is claimed.
+
 ## 2026-12-03 — ADR-080 CU-G bound Local Ollama response streaming
 
 - Replaced fully buffered `/api/show` capability-probe and `/api/generate` response handling with bounded HTTPX streaming.
