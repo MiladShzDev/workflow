@@ -212,7 +212,7 @@ class RequestWorker:
                 else:
                     # Conversation and Ephemeral Requests never resolve even the
                     # process-wide default ProjectContext.
-                    execution_project_id = ""
+                    execution_project_id = None
                     persist_project_context = False
                 execute_kwargs = {
                     "provider_name": provider_name,
