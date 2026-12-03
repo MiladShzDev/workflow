@@ -64,6 +64,21 @@ class TaskMemoryOwnerAdmissionTests(unittest.TestCase):
         self.assertEqual(response.json()["status"], "not_found")
         self.assertIsNone(self.runner.kwargs)
 
+    def test_existing_conversation_is_forwarded_as_exact_owner(self):
+        conversation = task_api.conversation_store.create("COC owner admission test")
+        conversation_id = conversation["conversation_id"]
+        try:
+            response = self.client.post(
+                "/api/v1/task",
+                json={"task": "conversation task", "conversation_id": conversation_id},
+            )
+            self.assertEqual(response.status_code, 200)
+            self.assertTrue(response.json()["success"])
+            self.assertEqual(self.runner.kwargs["conversation_id"], conversation_id)
+            self.assertIsNone(self.runner.kwargs["project_id"])
+        finally:
+            task_api.conversation_store.delete(conversation_id)
+
     def test_existing_project_is_forwarded_as_explicit_owner(self):
         project_id = "coc-owner-admission-test"
         container.project_manager.create_project(project_id, "COC owner admission test")
