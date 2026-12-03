@@ -1,3 +1,11 @@
+## 2026-12-03 — Batch 3 private Worker workspace staging source update
+
+The XPC `verifyStage` operation now copies the exact verified App Group wheel inventory into a new private XPC Service TMPDIR workspace. The copy uses descriptor-relative no-follow file operations, bounded 64 KiB reads, source and destination SHA-256 verification, strict regular-file ownership/link-count/mode/size checks, fsync, and a 0600 owner marker containing the exact install request. The workspace contains private `wheels/`, `tmp/`, and `home/` directories. `discardStage` removes only the workspace with the matching owner marker before discarding the App Group stage. Aggregate wheelhouse size is capped at 2 GiB.
+
+RunnerTests source covers exact copy/modes/marker/cleanup, symlink-root rejection and aggregate-size overflow. The prior 63/63 Runner XCTest PASS predates this slice; post-change macOS build/XCTest is pending. No Worker package command is dispatched. Command-sequence enforcement, Runtime output transfer, effective sandbox/network-confinement acceptance and managed Installer integration remain open. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`; package execution and Registry publication remain disabled. See `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`, `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`, `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-03 — COC-001 T4 focused Flutter validation update
 
 T4's focused developer-local Flutter regression suite now passes: **63 tests** across the fresh-thread adapter, WebView bridge and AI WebView manager tests. The two compile errors from the initial test attempt were corrected. `flutter analyze` reported 141 info-level diagnostics; the supplied output contained no warning/error severity diagnostics, but its process exit code was not supplied, so analyzer is not recorded as a clean PASS. Authenticated live WebView acceptance across the five cloud Providers and overall COC-001 acceptance remain OPEN. Details: `docs/history/COC-001_T4_WEBVIEW_PROVIDER_ISOLATION.md` and `docs/history/VALIDATION_LOG.md`.
