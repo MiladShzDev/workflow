@@ -637,6 +637,7 @@ class ProviderFreshThreadAdapter {
   const profile = __PROFILE__;
   const host = String(location.hostname || '').toLowerCase();
   const path = String(location.pathname || '/').replace(/\/+$/, '') || '/';
+  if (location.search !== '' || location.hash !== '') return null;
   const chatGptConversationPath = profile.host === 'chatgpt.com' &&
     /^\/c\/[A-Za-z0-9_-]{1,128}$/.test(path);
   if (!proof || proof.status !== 'fresh' ||
@@ -740,6 +741,7 @@ class ProviderFreshThreadAdapter {
     /^\/c\/[A-Za-z0-9_-]{1,128}$/.test(path);
   const baseProofValid = proof && proof.status === 'fresh' &&
     location.protocol === 'https:' &&
+    location.search === '' && location.hash === '' &&
     proof.request_id === __REQUEST_ID__ &&
     proof.generation === __GENERATION__ &&
     proof.host === host && proof.path === profile.new_thread_path &&
