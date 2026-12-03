@@ -1,3 +1,9 @@
+## 2026-12-02 — CU-F persisted Workspace Operation schema validation hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+WorkspaceOperationStore now rejects boolean/non-integer outer and envelope schema versions and non-object envelope values before digest or binding access. `verify_digest` now returns false for non-dictionary envelopes and non-string digests. Four focused regression tests were added. Source commit: `1ed72bd942f233ad3aa1092472c1840df944acfa`; test commit: `0a1246627d44d938e07558625cf469f4272c07fc`. Local unittest/Ruff/format validation remains pending. This does not enable production Workspace mutation or claim hard interruption of an in-flight filesystem syscall.
+
+---
+
 ## 2026-12-02 — Read-only XPC capability diagnostic entry point (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The embedded, separately signed OfflineRuntimeClient now accepts the fixed `--capabilities` command. It invokes only the existing bounded XPC `getCapabilities()` call and emits a bounded JSON record with schema version, staging availability, Worker readiness, execution flag and status. It does not read stdin, create a stage, transfer wheels, execute package code or mutate Registry state. Unknown diagnostic commands fail closed. Added an XCTest for the exact output keys, size ceiling and `execution_enabled=false`.
