@@ -2,7 +2,7 @@
 
 **Test:** `test_recovery_continues_after_one_candidate_persistence_failure` simulates an ordinary persistence failure for one expired execution candidate while another candidate is recoverable. It asserts the failed candidate remains `executing` for a later recovery attempt, the independent candidate becomes `outcome_unknown`, and a subsequent sweep fences the remaining candidate without replay.
 
-**Test commit:** `f855db68197d76bb5589f198b68c5f270055f41c`.
+**Test commit:** `f855db68197d76bb5589f198b68c5f270055f41c` (test source); import-order-only follow-up: `68be557931facd7168879f454e994c6145dfe780`.
 
 **Validation:** NOT RUN for this new regression. The earlier developer-reported `ruff format --check` success applies to the two locally formatted Store files, but this newly committed test has not been formatted or checked locally. Required from `backend/`: `python -m unittest tests.test_computer_use_workspace_operation_store`; `ruff check agent/computer_use/workspace_operation_store.py tests/test_computer_use_workspace_operation_store.py`; `ruff format --check agent/computer_use/workspace_operation_store.py tests/test_computer_use_workspace_operation_store.py`; `python -m compileall -q agent/computer_use/workspace_operation_store.py tests/test_computer_use_workspace_operation_store.py`. No PASS is claimed. Production Workspace mutation/test gates remain closed.
 
