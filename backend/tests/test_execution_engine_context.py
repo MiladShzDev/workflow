@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock, Mock, patch
 
 from agent.context.context_tracker import ContextTracker
 from agent.context.project_context import ProjectContext
+from agent.core.memory_owner_scope import MemoryOwnerScope
 from agent.execution.execution_engine import ExecutionEngine
 from agent.project.project_manager import ProjectManager
 
@@ -205,6 +206,133 @@ class ExecutionEngineContextTests(unittest.TestCase):
 
         asyncio.run(run())
 
+
+
+    def test_ephemeral_response_only_never_resolves_project_context(self):
+        async def run():
+            with tempfile.TemporaryDirectory() as directory:
+                engine = ExecutionEngine(
+                    object(),
+                    ProjectContext("default", storage_path=directory),
+                )
+                engine.bridge.respond = AsyncMock(return_value={
+                    "success": True,
+                    "provider": "chatgpt",
+                    "request_id": "ephemeral-response",
+                    "result": "Hello",
+                    "actions": [],
+                })
+                with patch.object(
+                    engine,
+                    "_context_for_project",
+                    side_effect=AssertionError("Ephemeral must not resolve ProjectContext"),
+                ):
+                    result = await engine.execute(
+                        None,
+                        "chat",
+                        "hello",
+                        "ephemeral-response",
+                        provider_name="chatgpt",
+                        semantic_intent=SimpleNamespace(requires_execution=False),
+                        persist_project_context=False,
+                        memory_owner_scope=MemoryOwnerScope.ephemeral(),
+                    )
+                self.assertTrue(result["success"])
+                self.assertEqual(result["status"], "response_completed")
+
+        asyncio.run(run())
+
+    def test_conversation_response_only_multi_provider_uses_transient_context(self):
+        async def run():
+            with tempfile.TemporaryDirectory() as directory:
+                engine = ExecutionEngine(
+                    object(),
+                    ProjectContext("default", storage_path=directory),
+                )
+                engine.multi_provider_executor.execute = AsyncMock(return_value=[])
+                engine.decision_aggregator.aggregate = Mock(return_value={
+                    "success": True,
+                    "selected_provider": "chatgpt",
+                    "actions": [],
+                    "result": "Conversation answer",
+                    "metadata": {},
+                    "raw": None,
+                    "semantic": None,
+                })
+                with patch.object(
+                    engine,
+                    "_context_for_project",
+                    side_effect=AssertionError("Conversation must not resolve ProjectContext"),
+                ):
+                    result = await engine.execute(
+                        None,
+                        "chat",
+                        "hello",
+                        "conversation-multi-response",
+                        provider_names=["chatgpt", "copilot"],
+                        semantic_intent=SimpleNamespace(requires_execution=False),
+                        persist_project_context=False,
+                        memory_owner_scope=MemoryOwnerScope.conversation("conversation-a"),
+                    )
+                self.assertTrue(result["success"])
+                self.assertEqual(result["status"], "response_completed")
+                engine.multi_provider_executor.execute.assert_awaited_once()
+
+        asyncio.run(run())
+
+    def test_project_multi_provider_telemetry_stays_in_exact_project(self):
+        async def run():
+            with tempfile.TemporaryDirectory() as directory:
+                default_context = ProjectContext("default", storage_path=directory)
+                engine = ExecutionEngine(object(), default_context)
+                engine.multi_provider_executor.execute = AsyncMock(return_value=[])
+                engine.decision_aggregator.aggregate = Mock(return_value={
+                    "success": False,
+                    "candidate_results": [],
+                    "reason": "No provider candidate was accepted",
+                })
+
+                result = await engine.execute(
+                    "project-alpha",
+                    "coding",
+                    "build project feature",
+                    "project-multi-execution",
+                    provider_names=["provider-a", "provider-b"],
+                    semantic_intent=SimpleNamespace(requires_execution=True),
+                    memory_owner_scope=MemoryOwnerScope.project("project-alpha"),
+                )
+
+                alpha = engine._context_for_project("project-alpha")
+                self.assertFalse(result["success"])
+                self.assertEqual(
+                    [item["provider"] for item in alpha.get_context()["provider_history"]],
+                    ["provider-a", "provider-b"],
+                )
+                self.assertEqual(default_context.get_context()["tasks"], [])
+                self.assertEqual(default_context.get_context()["provider_history"], [])
+
+        asyncio.run(run())
+
+    def test_engine_rejects_project_id_that_disagrees_with_request_owner(self):
+        async def run():
+            with tempfile.TemporaryDirectory() as directory:
+                engine = ExecutionEngine(
+                    object(),
+                    ProjectContext("default", storage_path=directory),
+                )
+                engine.bridge.execute = AsyncMock()
+                with self.assertRaisesRegex(ValueError, "does not match"):
+                    await engine.execute(
+                        "project-b",
+                        "coding",
+                        "build project feature",
+                        "project-owner-mismatch",
+                        provider_name="chatgpt",
+                        memory_owner_scope=MemoryOwnerScope.project("project-a"),
+                    )
+                engine.bridge.execute.assert_not_awaited()
+
+        asyncio.run(run())
 
 if __name__ == "__main__":
     unittest.main()
