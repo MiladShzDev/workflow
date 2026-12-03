@@ -590,6 +590,40 @@ class RunnerTests: XCTestCase {
     URL(fileURLWithPath: "/Applications/MyAgent.app/Contents/XPCServices/OfflineRuntimeService.xpc/Contents/MacOS/OfflineRuntimeWorker")
   }
 
+  func testOfflineRuntimeWorkerCommandPlanRejectsMismatchedStageAndWritableWorkspace() throws {
+    let requestStageID = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+    let otherStageID = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+    let workspace = try makeWorkerWorkspace(stageID: otherStageID)
+    defer { try? FileManager.default.removeItem(at: workspace) }
+    let request = try makeWorkerCommandRequest(
+      command: "create_environment",
+      stageID: requestStageID
+    )
+
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.commandInvocations(
+      for: request,
+      workerExecutableURL: makeWorkerExecutableURL(),
+      workspaceURL: workspace
+    ))
+
+    let expectedWorkspace = try XCTUnwrap(
+      OfflineRuntimeWorkerProtocol.workerWorkspaceURL(stageID: otherStageID)
+    )
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o777],
+      ofItemAtPath: expectedWorkspace.path
+    )
+    let matchingRequest = try makeWorkerCommandRequest(
+      command: "create_environment",
+      stageID: otherStageID
+    )
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.commandInvocations(
+      for: matchingRequest,
+      workerExecutableURL: makeWorkerExecutableURL(),
+      workspaceURL: workspace
+    ))
+  }
+
   func testOfflineRuntimeWorkerCommandPlanCreatesOnlyPinnedVenv() throws {
     let stageID = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
     let workspace = try makeWorkerWorkspace(stageID: stageID)
@@ -645,7 +679,7 @@ class RunnerTests: XCTestCase {
       wheels: [[
         "filename": filename,
         "size_bytes": 5,
-        "sha256": String(repeating: "d", count: 64),
+        "sha256": "ba59926159d2aa256eb8739b8da7e2b574b960e1202c6d624cbe981cef996c91",
       ]]
     )
 
@@ -693,7 +727,7 @@ class RunnerTests: XCTestCase {
       wheels: [[
         "filename": filename,
         "size_bytes": 5,
-        "sha256": String(repeating: "d", count: 64),
+        "sha256": "ba59926159d2aa256eb8739b8da7e2b574b960e1202c6d624cbe981cef996c91",
       ]]
     )
 
@@ -748,7 +782,7 @@ class RunnerTests: XCTestCase {
         [
           "filename": "diffusers-0.1-py3-none-any.whl",
           "size_bytes": 1024,
-          "sha256": String(repeating: "d", count: 64),
+          "sha256": "ba59926159d2aa256eb8739b8da7e2b574b960e1202c6d624cbe981cef996c91",
         ],
         [
           "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
