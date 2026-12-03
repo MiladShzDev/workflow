@@ -6699,3 +6699,10 @@ After developer-reported validation of 89 focused tests with 2 failures, tighten
 - Preserved rejection of malformed outer event/payload mappings and updated the regression to assert feedback accessor failure at the validation boundary.
 - Developer-reported validation on the preceding revision: 89 focused unittest cases with 3 failures; Ruff passed; compileall completed without errors. These results predate this correction. Post-fix validation is pending.
 - Source commit: `2327c153dfacf85091e89c113b3a7b8a25f8dad6`; test commit: `5a4294105ecb49243de8fea751f0e5274cced6ba`.
+
+
+## 2026-12-03 — Batch 3 verified Worker workspace staging macOS XCTest PASS
+
+Developer-reported macOS Debug Runner workspace test completed with `** TEST SUCCEEDED **`; every RunnerTests case shown passed. Coverage in the supplied output includes exact verified-wheel copying into the private Worker workspace, private file/directory permissions, symlinked-root rejection, owner-marker mismatch retention, bounded cleanup and aggregate wheelhouse bounds. Xcode successfully signed the test bundle and app artifacts. Result bundle: `desktop/build/macos/Logs/Test/Test-Runner-2026.12.03_09-24-59--0800.xcresult`.
+
+This validates the workspace-staging source slice only. XPC execution dispatch, command-sequence enforcement, Runtime output transfer and effective sandbox/network confinement remain outstanding. Batch 3 remains PARTIAL/BLOCKED and `execution_enabled=false`.
