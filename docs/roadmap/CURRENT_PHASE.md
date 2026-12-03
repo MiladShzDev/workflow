@@ -1,3 +1,13 @@
+## 2026-12-03 — Runner XCTest gate PASS (63/63)
+
+Developer-reported local macOS Debug XCTest result: `xcodebuild test` for scheme `Runner` completed with `TEST SUCCEEDED`; `RunnerTests` executed **63/63 tests with zero failures**. This closes the focused Runner XCTest gate only.
+
+**Next gates:** execute and validate real stage preparation, bounded wheel-chunk writes, digest/inventory verification and discard; validate bounded output transfer; exercise sandbox confinement and negative paths; and verify cancellation/timeout behavior. These are separate acceptance gates and have not passed. Capability discovery and XCTest success do not authorize package execution.
+
+Batch 3 remains PARTIAL/BLOCKED. Keep `execution_enabled=false`; package execution and Registry publication remain closed.
+
+---
+
 ## 2026-12-03 — CU-F Desktop approval UI focused tests PASS; analyzer style follow-up committed
 
 Developer-reported Flutter tests for `workspace_operation_service_test.dart` and `workspace_operation_approval_test.dart` passed **12/12**. Targeted `flutter analyze` completed with four informational style findings (one redundant import and three string interpolation suggestions), with no errors/warnings shown. Those four findings were corrected in source commit `974016cb5f9c678a4128364acede36c601bb958d`; post-fix analyzer/test rerun is pending. No formatter was run, as requested. This remains focused Desktop validation, not full Desktop/macOS/E2E acceptance. CU-F remains in progress; production Workspace mutation execution remains gated.
