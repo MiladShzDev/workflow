@@ -1,3 +1,11 @@
+## 2026-12-03 — CU-F Workspace Operation recovery isolation (SOURCE + REGRESSION; VALIDATION PENDING)
+
+Startup recovery now handles Workspace Operation records independently. One malformed or unreadable record is left untouched and no longer blocks unrelated expired claims from being fenced as `outcome_unknown`. Recovery logs only a validated filename Operation ID (if available) and exception type; process-control exceptions propagate.
+
+Source: `596ef9c45c449e28248ae8b8032fc885a7dc622b`; regression: `a30cf5216fd6ca606db5b50d5dd154a1d572731d`. Local focused unittest/Ruff/compile/format validation is pending. No production Workspace execution gate is changed.
+
+---
+
 ## 2026-12-03 — CU-F Workspace Operation Store schema hardening — local verification recorded
 
 Developer-reported local checks passed: `python -m unittest tests.test_computer_use_workspace_operation_store` — 27 tests, OK; targeted Ruff check for Store and test module — all checks passed. This closes local validation for the targeted backend unittest and lint scope only; formatter and production mutation acceptance are not implied. Production gate remains closed.
