@@ -125,10 +125,13 @@ enum OfflineRuntimeWorker {
         deadlineNanoseconds: deadline.partialValue
        ) {
       let cancelled = isCancellationRequested()
+      let timedOut = DispatchTime.now().uptimeNanoseconds >= deadline.partialValue
       return encodeResponse(
         request: request,
         status: cancelled ? .cancelled : .failed,
-        errorCode: cancelled ? "worker_cancelled" : "worker_wheel_inventory_invalid",
+        errorCode: cancelled
+          ? "worker_cancelled"
+          : (timedOut ? "worker_command_timed_out" : "worker_wheel_inventory_invalid"),
         startedAt: startedAt
       )
     }
@@ -483,8 +486,8 @@ enum OfflineRuntimeWorker {
       }
 
       var descriptors = [
-        pollfd(fd: stdoutPipe[0], events: Int16(POLLIN | POLLHUP), revents: 0),
-        pollfd(fd: stderrPipe[0], events: Int16(POLLIN | POLLHUP), revents: 0),
+        pollfd(fd: stdoutEOF ? -1 : stdoutPipe[0], events: Int16(POLLIN | POLLHUP), revents: 0),
+        pollfd(fd: stderrEOF ? -1 : stderrPipe[0], events: Int16(POLLIN | POLLHUP), revents: 0),
       ]
       let pollResult = poll(&descriptors, nfds_t(descriptors.count), 50)
       if pollResult < 0 && errno != EINTR {
