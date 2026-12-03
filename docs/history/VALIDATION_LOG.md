@@ -1,3 +1,23 @@
+## 2026-12-03 — Embedded Worker strict signature and live XPC capability verification PASS (USER-RUN)
+
+**Environment:** Developer's macOS machine; evidence supplied from the local terminal. This is user-run evidence, not validation executed by the repository agent.
+
+**Commands / scope:**
+- `git pull origin main`
+- `flutter clean`
+- `flutter build macos --debug` — succeeded and produced `build/macos/Build/Products/Debug/desktop.app`.
+- `codesign -dv --verbose=4` on the embedded Worker — reported Identifier `dev.miladshz.myagent.OfflineRuntimeWorker`, Team ID `J2NACNR7GZ`.
+- `codesign --verify --strict --verbose=4` on the embedded Worker — PASS, exit 0.
+- `codesign -dv --verbose=4` on `OfflineRuntimeService.xpc` — reported Identifier `dev.miladshz.myagent.OfflineRuntimeService`, Team ID `J2NACNR7GZ`.
+- `codesign --verify --strict --verbose=4` on the XPC Service — PASS, exit 0.
+- Runner-hosted `--offline-runtime-capabilities` — PASS, exit 0; JSON: `{"execution_enabled":false,"schema_version":1,"staging_available":true,"status":"worker_verified_execution_disabled","worker_ready":true}`.
+
+**Result:** PASS for clean Debug app build, embedded Worker signing identifier, Worker strict signature integrity, XPC Service strict signature integrity, and live Runner-to-Service capability response with Worker verified.
+
+**Limitations:** This does not validate XPC staging transactions, chunk transfer, digest/inventory verification of an actual stage, output transfer, confinement under attempted escapes, cancellation/timeout, or package execution. No XCTest result was supplied for this run. The reported `staging_available=true` is not a substitute for staging integration evidence.
+
+**Status:** This closes the Worker signature/capability-discovery blocker only. Batch 3 remains PARTIAL/BLOCKED. `execution_enabled=false`; package execution and Registry publication remain disabled.
+
 ## 2026-12-03 — CU-F Workspace approval/runtime safeguards focused validation PASS (USER-RUN)
 
 **Developer-reported commands, executed from `backend/`:**
