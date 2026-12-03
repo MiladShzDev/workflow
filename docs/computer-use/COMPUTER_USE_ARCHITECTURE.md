@@ -696,9 +696,9 @@ After a successful read-only observation, RequestWorker closes the exact Provide
 Regression source: `backend/tests/test_computer_use_observation_target_authorization.py`, `backend/tests/test_computer_use_provider_tool_definitions.py` and `backend/tests/test_provider_tool_interaction_lifecycle.py`. Validation NOT RUN on this revision; live AX, TCC and Provider E2E acceptance remain OPEN.
 
 
-## 2026-12-03 — Desktop API Computer Use Task/Session route alignment (VALIDATION NOT RUN)
+## 2026-12-03 — Desktop Computer Use Task/Session route alignment (VALIDATION NOT RUN)
 
-The Desktop API Computer Use entry point now queues through `TaskService.queueTask(computerUseEnabled: true)` instead of creating an inference-only Session and asking Desktop to manufacture the initial Operation. Backend TaskRunner owns Request/Session admission, Provider Tool capability negotiation, Tool Call admission and Operation proposal persistence. Desktop polls the canonical Request status, treats `awaiting_computer_use` as non-terminal, loads the pending Operation for explicit approval, and retains the exact Request identity while approval/action execution is in progress.
+The Desktop Computer Use entry point for eligible Local Ollama and API Providers now queues through `TaskService.queueTask(computerUseEnabled: true)` instead of creating an inference-only Session and asking Desktop to manufacture the initial Operation. Backend TaskRunner owns Request/Session admission, Provider Tool capability negotiation, Tool Call admission and Operation proposal persistence. Desktop polls the canonical Request status, treats `awaiting_computer_use` as non-terminal, loads the pending Operation for explicit approval, and retains the exact Request identity while approval/action execution is in progress.
 
 When the caller does not supply explicit `computer_use_postconditions`, TaskRunner derives one only from an exact supported application directive in the user's task (for example, launch → `application_running`, focus/observe → `application_focused`) and a closed Backend application-name-to-bundle-ID mapping. Unsupported or ambiguous targets remain unverifiable; no Provider classification is trusted to create this manifest. A supplied explicit postcondition list remains authoritative and is validated by the existing manifest builder.
 
