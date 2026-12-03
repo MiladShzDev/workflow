@@ -268,6 +268,7 @@ class ApplicationIntentBindingTests(unittest.TestCase):
             {
                 "condition": "application_focused",
                 "application_id": "com.apple.TextEdit",
+                "required_tool": "observe_application",
             },
         )
         self.assertEqual(
