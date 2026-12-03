@@ -297,10 +297,12 @@ def build_task_postcondition_manifest(
     task: str,
     postconditions: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
-    """Canonicalize explicit user-declared Task postconditions at Backend admission.
+    """Canonicalize user-declared Task postconditions at Backend admission.
 
-    Declarations express the requested end state, never proof that it was reached.
-    Verifier and evidence-source identities are fixed by Backend policy.
+    Declarations may be supplied explicitly or derived by the closed Backend
+    application-intent parser. They express the requested end state, never proof
+    that it was reached. Verifier and evidence-source identities are fixed by
+    Backend policy.
     """
     if not isinstance(task, str) or not task.strip() or len(task) > 100_000:
         raise ValueError("Task text for the postcondition manifest is invalid")
