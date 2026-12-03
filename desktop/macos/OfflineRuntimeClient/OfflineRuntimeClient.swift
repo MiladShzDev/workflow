@@ -18,6 +18,21 @@ private enum OfflineRuntimeClientSource {
   static let maximumChunkBytes = OfflineRuntimeWorkerProtocol.maximumChunkBytes
 
   static func run(arguments: [String]) async -> Int32 {
+    if arguments.count == 2 {
+      guard arguments[1] == "--capabilities" else {
+        return fail("invalid_invocation", code: 64)
+      }
+      do {
+        let capabilities = try await OfflineRuntimeXPCClient().getCapabilities()
+        let data = try OfflineRuntimeXPCClient.diagnosticJSONData(for: capabilities)
+        FileHandle.standardOutput.write(data)
+        FileHandle.standardOutput.write(Data([0x0a]))
+        return 0
+      } catch {
+        return fail("xpc_capability_probe_failed", code: 68)
+      }
+    }
+
     guard arguments.count == 3,
           OfflineRuntimeWorkerProtocol.isIdentifier(arguments[2]),
           arguments[1] == "--transfer-wheelhouse" || arguments[1] == "--discard-stage" else {
