@@ -141,9 +141,15 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
         self.assertTrue(result["success"])
         self.assertEqual(self.requests.get("request-1")["status"], "completed")
         session = self.sessions.get("a" * 32)
-        self.assertEqual(session["iteration_count"], 1)
         self.assertIsNone(session["active_iteration_id"])
         self.assertIsNone(session["active_provider_interaction_id"])
+        event_types = [
+            event["event_type"] for event in self.sessions.list_events("a" * 32)
+        ]
+        self.assertEqual(event_types.count("IterationStarted"), 1)
+        self.assertEqual(event_types.count("IterationCompleted"), 1)
+        self.assertEqual(event_types.count("ProviderInteractionStarted"), 1)
+        self.assertEqual(event_types.count("ProviderInteractionCompleted"), 1)
 
     def test_request_tool_call_rejection_clears_only_the_exact_active_call(self):
         handle = self.lifecycle.begin_request_interaction("request-1")
