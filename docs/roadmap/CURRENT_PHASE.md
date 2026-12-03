@@ -1,3 +1,9 @@
+## 2026-12-03 — Worker signing identifier flag corrected; embedded validation is next (DIRECT TARGET PASS)
+
+A direct Debug Worker build with an explicit `OTHER_CODE_SIGN_FLAGS` override succeeded. The actual `codesign` command included the exact fully-qualified identifier; signature inspection and strict verification passed with Team ID `J2NACNR7GZ`. The proven setting is now persisted in both Worker Debug and Release configurations in commit `79b7b195d25f7b1e0f002d59d4579c225c3ac865`.
+
+**Next gate:** clean-build Runner from the persisted project settings without a command-line override; verify the embedded Worker identifier and strict signature; rerun the read-only XPC capability probe; then run the relevant macOS XCTest suite. A direct target build with a CLI override does not validate the persisted Runner/embed path. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`; no stage/transfer, package execution or Registry publication is authorized.
+
 ## 2026-12-03 — Worker code-sign identifier override did not affect the embedded Mach-O signature (DIAGNOSTIC CONFIRMED; ROOT CAUSE STILL OPEN)
 
 Developer ran `git pull origin main`, `flutter clean`, and `flutter build macos --debug`; the Debug app build succeeded. On the freshly rebuilt embedded Worker, `codesign -dv --verbose=4` still reports `Identifier=OfflineRuntimeWorker`, while `TeamIdentifier=J2NACNR7GZ`. `codesign --verify --strict --verbose=4` succeeds (`valid on disk`, `satisfies its Designated Requirement`, exit 0). The capability probe returns `{"execution_enabled":false,"schema_version":1,"staging_available":true,"status":"worker_signature_invalid","worker_ready":false}` with process exit 0.
