@@ -200,6 +200,7 @@ class ComputerUseTaskSessionLifecycleTests(unittest.TestCase):
 
         operation = {
             "operation_id": executing["active_operation_id"],
+            "operation_digest": "d" * 64,
             "request_id": self.request_id,
             "conversation_id": "c" * 32,
             "provider_id": "provider-local",
