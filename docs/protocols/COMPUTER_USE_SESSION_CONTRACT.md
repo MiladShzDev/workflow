@@ -1773,3 +1773,10 @@ Desktop API Computer Use submits through the canonical Task API with `computer_u
 If the API caller omits `computer_use_postconditions`, TaskRunner may derive exactly one postcondition from the explicit user task only when the Backend's closed application-intent parser resolves one supported application: launch maps to `application_running`; explicit focus or observation maps to `application_focused`. The bundle ID comes from the Backend-owned canonical mapping. Unknown, ambiguous or unsupported app names produce no inferred postcondition and remain unverifiable. Provider output is never used to create or widen the Task manifest. Explicit caller-supplied postconditions continue through the canonical manifest validator.
 
 The manifest is still an end-state contract, not proof that the state was reached. The exact Request prompt digest and manifest digest are checked again by the observation target resolver. CU-F remains unchanged. Validation NOT RUN; no Desktop, Provider or macOS runtime PASS is claimed.
+
+
+### 2026-12-03 — CU-F isolation in the canonical Task Tool registry (SOURCE IMPLEMENTED; VALIDATION NOT RUN)
+
+The production `AgentContainer` now builds its canonical Computer Use Task Registry with `include_workspace_tools=False` and `include_workspace_tests=False`. The Task consumer composes only the read-only `observe_application` handler; `propose_operation` remains the reserved OperationCoordinator path. Workspace inspection, file reads, Workspace change proposals, Workspace Action execution and Workspace test execution are not advertised or dispatched by this Computer Use Task runtime. The existing CU-F Workspace classes and schemas remain available only to separate explicit compositions; this change does not enable them. The optional Workspace store argument is retained only for API composition compatibility and is not injected into the Task consumer.
+
+Focused schema regression: `test_application_task_registry_excludes_all_workspace_tools`. Validation NOT RUN; CU-F remains closed.
