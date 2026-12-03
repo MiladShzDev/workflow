@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from agent.computer_use.provider_capability_matrix import (
+from agent.provider_capability_matrix import (
     supports_api_vision,
     supports_tool_adapter,
     vision_mode,

@@ -8,8 +8,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-
-from agent.computer_use.provider_capability_matrix import supports_api_vision
+from agent.provider_capability_matrix import supports_api_vision
 
 __all__ = ["ApiVisionInferenceError", "ApiVisionInferenceService", "supports_api_vision"]
 

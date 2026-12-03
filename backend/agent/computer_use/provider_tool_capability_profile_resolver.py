@@ -17,7 +17,7 @@ from agent.computer_use.provider_tool_capabilities import (
     ProviderToolCapabilityError,
     TrustedProviderToolCapabilityProfile,
 )
-from agent.computer_use.provider_capability_matrix import (
+from agent.provider_capability_matrix import (
     supports_tool_adapter,
 )
 from agent.computer_use.provider_tool_registry import (
