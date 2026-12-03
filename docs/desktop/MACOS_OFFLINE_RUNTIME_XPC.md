@@ -1,3 +1,11 @@
+## Safe capability diagnostic failure categories
+
+The Runner-hosted `--offline-runtime-capabilities` diagnostic emits `xpc_capability_probe_failed:<code>` with a fixed allowlisted code when the read-only capability request fails. Categories include connection interruption/invalidation/timeout, invalid response, unsupported schema, unavailable signing identity, remote-object failure and unexpected local errors. Raw NSError descriptions, paths and arbitrary server-provided strings are never printed. This preserves actionable failure classification without leaking potentially sensitive process or filesystem details.
+
+The remote-object proxy error is distinguished from a generic connection invalidation. XCTest asserts the stable mapping and the unknown-error fallback. Source commits: `d08995991aa20eaa979a1d39d4cbaf05cf96f9ed`, `fb54a267fc350400cbef98b8cd559f327b23ce17`; regression commit: `6cab46dc69e2bf6b78e6ea08d4b683aaeb0c4678`. Local validation pending. This change is observability-only and does not authorize Worker execution.
+
+---
+
 ## 2026-12-03 — Canonical embedded Worker path
 
 Xcode's current Embed Offline Runtime Worker copy phase places the executable in the XPC bundle at `Contents/MacOS/OfflineRuntimeWorker`. The shared `OfflineRuntimeWorkerProtocol.workerExecutablePathComponents` constant is the single fixed path contract consumed by both static code-signature validation and the bounded runtime identity probe. The Service checks that `Contents` and `Contents/MacOS` are real directories, and that the Worker is a regular executable file before applying the existing exact bundle-identifier, Team ID, strict code-signature and entitlement checks. No caller-supplied path is accepted.
