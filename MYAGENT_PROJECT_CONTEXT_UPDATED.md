@@ -1,3 +1,9 @@
+## 2026-12-03 — Batch 3 focused Python validation PASS; platform gates remain blocked
+
+Developer-reported macOS validation now confirms the focused three-module unittest suite passes **36/36**, targeted compileall passes, and targeted Ruff reports **All checks passed!** after the latest import-only style commits. The unittest/compileall evidence was collected immediately before those style-only commits; Ruff was rerun afterward on the updated revision. This closes focused Python validation for the affected installer, sandbox and XPC-stage files only. It does not prove effective macOS sandbox/network confinement, native XPC/Worker package execution, successful offline installation, Registry publication/activation, publisher trust review or MPS inference. Batch 3 remains **PARTIAL/BLOCKED**; `execution_enabled=false`, Worker package execution and Registry publication remain disabled. Full commands and evidence: `docs/history/VALIDATION_LOG.md`; remaining acceptance gates: `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
+
+---
+
 ## 2026-12-03 — Batch 3 staging-path alias regression follow-up (SOURCE + REGRESSION COMMITTED; LOCAL REVALIDATION PENDING)
 
 The developer's latest macOS run reported 33/34 focused tests passing. The remaining test failed before sandbox launch because the lexical staged executable path used `/var/folders` while the validated stage root used its canonical `/private/var/folders` spelling. The validator now enforces containment using the strictly resolved executable while separately rejecting a symlink at the executable's final component. Regression coverage covers a parent-path alias resolving inside staging and final-component symlink rejection. The supplied Seatbelt log contains other optional denials, but they are not established as the cause of this run because validation stopped before process launch.
