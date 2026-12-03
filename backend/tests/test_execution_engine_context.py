@@ -121,6 +121,7 @@ class ExecutionEngineContextTests(unittest.TestCase):
                     "chat-request",
                     provider_name="chatgpt",
                     semantic_intent=SimpleNamespace(requires_execution=False),
+                    memory_owner_scope=MemoryOwnerScope.project("chat-project"),
                 )
 
                 project_context = engine._context_for_project("chat-project")
@@ -155,6 +156,7 @@ class ExecutionEngineContextTests(unittest.TestCase):
                     "multi-chat-request",
                     provider_names=["chatgpt", "copilot"],
                     semantic_intent=SimpleNamespace(requires_execution=False),
+                    memory_owner_scope=MemoryOwnerScope.project("chat-project"),
                 )
 
                 project_context = engine._context_for_project("chat-project")
@@ -191,13 +193,14 @@ class ExecutionEngineContextTests(unittest.TestCase):
                     ),
                 ):
                     result = await engine.execute(
-                        "default",
+                        None,
                         "text-generation",
                         "hello",
                         "conversation-request",
                         provider_name="chatgpt",
                         semantic_intent=SimpleNamespace(requires_execution=True),
                         persist_project_context=False,
+                        memory_owner_scope=MemoryOwnerScope.conversation("conversation-a"),
                     )
 
                 self.assertFalse(result["success"])
