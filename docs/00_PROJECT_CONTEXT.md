@@ -1,3 +1,11 @@
+## 2026-12-03 — COC-001 T3 regression-test alignment correction (TEST FIX COMMITTED; LOCAL VALIDATION PENDING)
+
+The developer's focused macOS run reported 150 tests with 1 failure and 3 errors, plus two Ruff I001 findings. Review traced the reported failures to stale regression fixtures/assertions rather than evidence of a production context-projection defect: the multi-Provider FakeContext omitted the ContextTracker.add_decision capability; the standalone CHAT/QUESTION response-only test still expected Project-owned mutation despite COC-001's Conversation owner and transient-context policy; and the Conversation response bridge assertion expected a synthetic request ID although the canonical Request identity must remain unchanged. Updated those regression fixtures/assertions and corrected the two import-order findings. No production authorization, memory ownership, provider dispatch, Action execution, or Request lifecycle behavior was relaxed or changed.
+
+The developer-reported compileall and git diff --check completed without reported errors on the pre-correction tree. Post-correction local unittest, Ruff, compileall and diff-check remain PENDING. No T3 validation PASS is claimed; rerun the exact T3 command set after pulling this commit.
+
+---
+
 ## 2026-12-03 — Batch 3 focused Python validation refreshed
 
 Developer-reported local macOS evidence: focused offline-installer/sandbox/XPC-stage unittest selection **36/36 PASS**; targeted compileall **PASS**; targeted Ruff **PASS** after the two subsequent import-only commits. The unittest and compileall runs predate only those formatting/import-order changes. This closes focused Python validation for the affected files, not platform isolation or real-install acceptance. Batch 3 remains PARTIAL/BLOCKED; Worker package execution and Registry publication remain disabled. Details: `docs/history/VALIDATION_LOG.md` and `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
