@@ -53,13 +53,18 @@ class _MalformedFeedbackCandidate(TypeError):
         self.status = status
 
 
+class _MalformedFeedbackLedger(TypeError):
+    """Identify a non-canonical or unreadable feedback event ledger."""
+
+
+
 def _find_latest_durable_feedback_event(
     events: object,
     operation_id: str | None = None,
 ) -> dict[str, Any] | None:
     """Validate the complete feedback ledger before selecting a resumable event."""
     if type(events) is not list:
-        raise TypeError("Feedback event ledger must be a built-in list")
+        raise _MalformedFeedbackLedger("Feedback event ledger must be a built-in list")
     if operation_id is not None and type(operation_id) is not str:
         raise TypeError("Feedback Operation identity must be a built-in string")
 
@@ -528,6 +533,13 @@ class TaskRunner:
                 session_events,
                 operation_id,
             )
+        except _MalformedFeedbackLedger as exc:
+            self._logger.error(
+                "COMPUTER_USE_FEEDBACK_EVENT_LEDGER_INVALID request_id=%s error_type=%s",
+                request_id,
+                type(exc).__name__,
+            )
+            return {"success": False, "status": "feedback_event_ledger_unavailable"}
         except _MalformedFeedbackCandidate as exc:
             self._logger.error(
                 "COMPUTER_USE_FEEDBACK_EVENT_LEDGER_ENTRY_READ_FAILED request_id=%s error_type=%s",
