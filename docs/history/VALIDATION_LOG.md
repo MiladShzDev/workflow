@@ -1,3 +1,13 @@
+## 2026-12-03 — Runner diagnostic no longer initializes Flutter (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Observed developer output:** launching the Runner with `--offline-runtime-capabilities` entered Flutter startup and reported `local_client_auth_unavailable` because Debug `MYAGENT_LOCAL_CLIENT_TOKEN` was not configured. The prior AppDelegate called `super.applicationDidFinishLaunching` before checking the diagnostic argument, so the normal Flutter/backend path ran before the probe.
+
+**Source correction:** exact diagnostic invocations now branch before the Flutter superclass call. Normal launches still call the superclass; diagnostic launches remain in the sandboxed Runner and perform only the bounded XPC capability request. Commit: `cf250ee18aa99d771d9aa1848bdf3f5589d8a12f`.
+
+**Validation:** no build or XCTest has been run against this correction. The next local validation is one pull followed by the existing Debug `xcodebuild test` command, then the Runner capability diagnostic. No PASS or live XPC handshake is claimed. Debug token configuration remains required for ordinary Debug Desktop/backend startup. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`.
+
+---
+
 ## 2026-12-03 — CU-F recovery continues after an individual persistence failure (REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 **Test:** `test_recovery_continues_after_one_candidate_persistence_failure` simulates an ordinary persistence failure for one expired execution candidate while another candidate is recoverable. It asserts the failed candidate remains `executing` for a later recovery attempt, the independent candidate becomes `outcome_unknown`, and a subsequent sweep fences the remaining candidate without replay.
