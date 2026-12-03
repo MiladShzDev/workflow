@@ -1,3 +1,11 @@
+## 2026-12-03 — CU-F isolate malformed records during Workspace Operation recovery
+
+Changed `WorkspaceOperationStore.recover_interrupted_executions` to isolate read/validation/persistence failures per record. A bad candidate is not modified or assigned a guessed terminal state; independent expired claims continue to transition to `outcome_unknown`. Added a regression proving a corrupt JSON record does not block recovery of a separate expired lease. Metadata-only diagnostics are emitted and process-control exceptions propagate.
+
+Commits: `596ef9c45c449e28248ae8b8032fc885a7dc622b`, `a30cf5216fd6ca606db5b50d5dd154a1d572731d`. Local validation pending; production execution gates unchanged.
+
+---
+
 ## 2026-12-03 — CU-F Workspace Operation Store local validation
 
 - Recorded developer-reported local validation for strict persisted schema and identifier checks: focused unittest suite 27/27 passed; targeted Ruff check passed. Formatter was not run/reported. Production Workspace mutation gate remains closed.
