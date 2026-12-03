@@ -1305,3 +1305,13 @@ Next acceptance: one Debug build/test, then run `"$APP/Contents/MacOS/desktop" -
 ### CU-F Workspace Operation recovery formatting evidence — 2026-12-03
 
 Developer-reported local `ruff format` completed for `workspace_operation_store.py` and its focused test module; the subsequent `ruff format --check` reported `2 files already formatted`. This result applies to the developer's local working tree. The formatter-produced contents have not yet been committed to `main`; repository formatting synchronization and post-format unittest/Ruff/compile validation remain pending. No production execution gate is changed.
+
+## 2026-12-03 — CU-F canonical Workspace Action preview and packaged test-runtime fence (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Repository review found that the Workspace approval card read `action_type`, while the immutable Workspace Operation envelope produced by `WorkspaceOperationStore` stores each canonical Action under `name`. The Desktop card now renders the canonical field (retaining a legacy fallback), and its widget regression fixture now uses the real `name` shape.
+
+The same review found that packaged Backend execution is PyInstaller-frozen: `sys.executable` is the Backend bootloader, not a Python interpreter. The fixed pytest Tool must not pass `-m pytest` to that bootloader. The Backend now omits `run_workspace_tests` from the advertised schema and trusted handler map in frozen mode unless a trusted absolute interpreter is explicitly injected. Source-checkout behavior remains unchanged. This is a fail-closed safety fence, not packaged pytest support; a dedicated packaged test runtime remains an implementation requirement before the Tool can be offered there.
+
+Commits: `7feeab48cb0b437e522db01c71c54e7b71111341`, `f389b945ebb4874b9110eee3934d7bad1e1d37f1`, `f001df3ad4071c194cf6eb96a270a0e9fd0d96f7`, `408b1b21a0dd5fdcef37e707800edd2d636c010a`, `046a27b9479025f0c5b887114dab7da448f25259`, `bcf4b04e3caeb88c96962371ebc514b786603ab7`, `60ad0b0dcb386fdfc26bfb6aa67470c60242c200`.
+
+Local Ruff, focused Backend unittest and Desktop Flutter widget/service validation are pending developer execution. CU-F remains in progress; Workspace mutation execution remains gated.
