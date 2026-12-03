@@ -18,6 +18,7 @@ struct OfflineRuntimeStageStore {
     case wheelIncomplete
     case unexpectedStageEntry
     case ioFailure
+    case workerSequenceInvalid
   }
 
   static let stagingDirectoryName = "offline-runtime-staging"
@@ -260,6 +261,7 @@ struct OfflineRuntimeStageStore {
 
   static let workerWorkspaceDirectoryName = "myagent-offline-runtime-worker"
   static let workerWorkspaceOwnerMarkerName = ".myagent-offline-runtime-worker-owner.json"
+  static let workerExecutionStateName = ".myagent-offline-runtime-worker-state"
 
   // Copy only a fully verified App Group wheel stage into a new private
   // service-TMPDIR workspace. The Worker receives no App Group path and no
@@ -494,6 +496,235 @@ struct OfflineRuntimeStageStore {
           fsync(rootFD) == 0 else {
       throw StoreError.ioFailure
     }
+  }
+
+
+  // Durable, fail-closed command sequencing. The state byte is written and
+  // fsynced before Worker launch; an interrupted in-flight command is never
+  // replayed automatically.
+  func beginWorkerCommand(
+    requestData: Data,
+    temporaryDirectory: URL = FileManager.default.temporaryDirectory
+  ) throws -> URL {
+    Self.mutationLock.lock()
+    defer { Self.mutationLock.unlock() }
+    guard let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
+          request.command != .probe else {
+      throw StoreError.invalidRequest
+    }
+
+    let temporaryFD = temporaryDirectory.path.withCString {
+      open($0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard temporaryFD >= 0 else { throw StoreError.stageUnavailable }
+    defer { _ = close(temporaryFD) }
+    guard validateDirectoryFD(temporaryFD, requirePrivate: false) else {
+      throw StoreError.unsafeContainer
+    }
+    let rootFD = Self.workerWorkspaceDirectoryName.withCString {
+      openat(temporaryFD, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard rootFD >= 0 else { throw StoreError.stageUnavailable }
+    defer { _ = close(rootFD) }
+    guard validateDirectoryFD(rootFD, requirePrivate: true) else {
+      throw StoreError.stageUnavailable
+    }
+    let workspaceFD = request.stageID.withCString {
+      openat(rootFD, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard workspaceFD >= 0 else { throw StoreError.stageUnavailable }
+    defer { _ = close(workspaceFD) }
+    guard validateDirectoryFD(workspaceFD, requirePrivate: true),
+          matchesDirectoryAt(parentFD: rootFD, name: request.stageID, directoryFD: workspaceFD),
+          let ownerData = workerWorkspaceOwnerRequest(workspaceFD: workspaceFD),
+          let owner = OfflineRuntimeWorkerProtocol.decodeRequest(ownerData),
+          owner.command == .installWheels,
+          owner.requestID == request.requestID,
+          owner.stageID == request.stageID,
+          owner.bundleFingerprint == request.bundleFingerprint,
+          owner.timeoutSeconds == request.timeoutSeconds,
+          (request.command == .installWheels
+            ? request.wheels == owner.wheels
+            : request.wheels.isEmpty) else {
+      throw StoreError.ownerMarkerInvalid
+    }
+
+    let stateFD: Int32
+    if request.command == .createEnvironment {
+      stateFD = Self.workerExecutionStateName.withCString {
+        openat(
+          workspaceFD,
+          $0,
+          O_RDWR | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC,
+          mode_t(0o600)
+        )
+      }
+    } else {
+      stateFD = Self.workerExecutionStateName.withCString {
+        openat(workspaceFD, $0, O_RDWR | O_NOFOLLOW | O_CLOEXEC)
+      }
+    }
+    guard stateFD >= 0 else { throw StoreError.workerSequenceInvalid }
+    defer { _ = close(stateFD) }
+
+    if request.command == .createEnvironment {
+      guard fchmod(stateFD, mode_t(0o600)) == 0 else {
+        throw StoreError.ioFailure
+      }
+    }
+    var stateMetadata = stat()
+    guard fstat(stateFD, &stateMetadata) == 0,
+          (stateMetadata.st_mode & S_IFMT) == S_IFREG,
+          stateMetadata.st_uid == geteuid(),
+          stateMetadata.st_nlink == 1,
+          (stateMetadata.st_mode & 0o777) == 0o600 else {
+      throw StoreError.workerSequenceInvalid
+    }
+
+    let expected: UInt8
+    let inProgress: UInt8
+    switch request.command {
+    case .probe:
+      throw StoreError.invalidRequest
+    case .createEnvironment:
+      guard stateMetadata.st_size == 0 else { throw StoreError.workerSequenceInvalid }
+      expected = 0
+      inProgress = 0x63 // c
+    case .installWheels:
+      guard stateMetadata.st_size == 1 else { throw StoreError.workerSequenceInvalid }
+      expected = 0x43 // C
+      inProgress = 0x69 // i
+    case .validateEnvironment:
+      guard stateMetadata.st_size == 1 else { throw StoreError.workerSequenceInvalid }
+      expected = 0x49 // I
+      inProgress = 0x76 // v
+    }
+
+    if expected != 0 {
+      var current: UInt8 = 0
+      let count = withUnsafeMutablePointer(to: &current) {
+        pread(stateFD, $0, 1, 0)
+      }
+      guard count == 1, current == expected else {
+        throw StoreError.workerSequenceInvalid
+      }
+    }
+    var next = inProgress
+    let written = withUnsafePointer(to: &next) { pwrite(stateFD, $0, 1, 0) }
+    guard written == 1,
+          ftruncate(stateFD, 1) == 0,
+          fsync(stateFD) == 0,
+          fsync(workspaceFD) == 0,
+          let workspaceURL = OfflineRuntimeWorkerProtocol.workerWorkspaceURL(
+            stageID: request.stageID,
+            temporaryDirectory: temporaryDirectory
+          ) else {
+      throw StoreError.ioFailure
+    }
+    return workspaceURL
+  }
+
+  func finishWorkerCommand(
+    requestData: Data,
+    succeeded: Bool,
+    temporaryDirectory: URL = FileManager.default.temporaryDirectory
+  ) throws {
+    Self.mutationLock.lock()
+    defer { Self.mutationLock.unlock() }
+    guard let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
+          request.command != .probe else {
+      throw StoreError.invalidRequest
+    }
+    let temporaryFD = temporaryDirectory.path.withCString {
+      open($0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard temporaryFD >= 0 else { throw StoreError.stageUnavailable }
+    defer { _ = close(temporaryFD) }
+    let rootFD = Self.workerWorkspaceDirectoryName.withCString {
+      openat(temporaryFD, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard rootFD >= 0 else { throw StoreError.stageUnavailable }
+    defer { _ = close(rootFD) }
+    let workspaceFD = request.stageID.withCString {
+      openat(rootFD, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard workspaceFD >= 0 else { throw StoreError.stageUnavailable }
+    defer { _ = close(workspaceFD) }
+    guard validateDirectoryFD(workspaceFD, requirePrivate: true),
+          let ownerData = workerWorkspaceOwnerRequest(workspaceFD: workspaceFD),
+          let owner = OfflineRuntimeWorkerProtocol.decodeRequest(ownerData),
+          owner.command == .installWheels,
+          owner.requestID == request.requestID,
+          owner.stageID == request.stageID,
+          owner.bundleFingerprint == request.bundleFingerprint,
+          owner.timeoutSeconds == request.timeoutSeconds,
+          (request.command == .installWheels
+            ? request.wheels == owner.wheels
+            : request.wheels.isEmpty) else {
+      throw StoreError.ownerMarkerInvalid
+    }
+
+    let stateFD = Self.workerExecutionStateName.withCString {
+      openat(workspaceFD, $0, O_RDWR | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard stateFD >= 0 else { throw StoreError.workerSequenceInvalid }
+    defer { _ = close(stateFD) }
+    var metadata = stat()
+    guard fstat(stateFD, &metadata) == 0,
+          (metadata.st_mode & S_IFMT) == S_IFREG,
+          metadata.st_uid == geteuid(),
+          metadata.st_nlink == 1,
+          (metadata.st_mode & 0o777) == 0o600,
+          metadata.st_size == 1 else {
+      throw StoreError.workerSequenceInvalid
+    }
+    let inProgress: UInt8
+    let completed: UInt8
+    switch request.command {
+    case .probe:
+      throw StoreError.invalidRequest
+    case .createEnvironment:
+      inProgress = 0x63 // c
+      completed = 0x43 // C
+    case .installWheels:
+      inProgress = 0x69 // i
+      completed = 0x49 // I
+    case .validateEnvironment:
+      inProgress = 0x76 // v
+      completed = 0x56 // V
+    }
+    var current: UInt8 = 0
+    let count = withUnsafeMutablePointer(to: &current) {
+      pread(stateFD, $0, 1, 0)
+    }
+    guard count == 1, current == inProgress else {
+      throw StoreError.workerSequenceInvalid
+    }
+    var next = succeeded ? completed : 0x46 // F = terminal failure
+    let written = withUnsafePointer(to: &next) { pwrite(stateFD, $0, 1, 0) }
+    guard written == 1, fsync(stateFD) == 0, fsync(workspaceFD) == 0 else {
+      throw StoreError.ioFailure
+    }
+  }
+
+  private func workerWorkspaceOwnerRequest(workspaceFD: Int32) -> Data? {
+    let markerFD = Self.workerWorkspaceOwnerMarkerName.withCString {
+      openat(workspaceFD, $0, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard markerFD >= 0 else { return nil }
+    defer { _ = close(markerFD) }
+    var metadata = stat()
+    guard fstat(markerFD, &metadata) == 0,
+          (metadata.st_mode & S_IFMT) == S_IFREG,
+          metadata.st_uid == geteuid(),
+          metadata.st_nlink == 1,
+          (metadata.st_mode & 0o777) == 0o600,
+          metadata.st_size >= 1,
+          metadata.st_size <= Self.maximumOwnerMarkerBytes,
+          let data = try? readBounded(markerFD, maximumBytes: Self.maximumOwnerMarkerBytes) else {
+      return nil
+    }
+    return data
   }
 
   private func createPrivateDirectory(parentFD: Int32, name: String) throws -> Int32 {
