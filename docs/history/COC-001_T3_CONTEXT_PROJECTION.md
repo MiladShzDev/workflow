@@ -43,6 +43,7 @@ T3 centralizes Backend context projection around the persisted MemoryOwnerScope 
 - backend/agent/execution/execution_engine.py — exact Project/Transient context selection, owner/flag consistency checks and provider-prompt scope fence.
 - backend/tests/test_memory_context_projection.py — exact Conversation identity, bounded context, scope isolation, malformed projection and owner mismatch regressions.
 - backend/tests/test_request_worker_context_scope.py — persisted owner propagation and transient prompt forwarding.
+- backend/tests/test_request_worker.py, test_request_worker_reliability.py and test_request_lifecycle.py — existing Engine fixtures accept the canonical owner/persistence kwargs without changing their lifecycle assertions.
 - backend/tests/test_execution_engine_context.py — Conversation/Ephemeral no-Project resolution, exact Project multi-Provider telemetry, response-only aggregation and prompt/metadata separation.
 
 Source/test commits on main include: 0cd0c9d663a1a54694f679a46d26dc23745821ec, 72af05f0051b45bc21be8a66d733034192b47ccf, 1b898883ba0852943aa68e008bae75a8d0062bca, 5e7a1a804821e89806e886d05245643968dbc0d0, 2fe5a199e1d61af3b0c8089fffeff440d6e16391, 5e38f0bbd82663bec9dcb430c08260dff82f8f90, 960e4b41f6d7d237a01fad585ff2e86a250da473, d48dcd093566f2c4a5cdd2834f72f844394bb441, d98f97af3585102c4405459fdfd2c8ccbb6af907, c6b5ddabb8dfbe317331d4a02b49fb0c74bd3293, fc379e0067022c6761d806ea8eb8900b1f5fcd22, 1d1ea8cd07ffdfbecea137a5c9978f2cc6495e26, 174b376ccc62da0f1ebe907ed36920a6622704fd, 5cae372580842eeba70e5244357ce0258cb1bf49.
@@ -62,8 +63,8 @@ Source/test commits on main include: 0cd0c9d663a1a54694f679a46d26dc23745821ec, 7
 Run from backend/ after pulling the current main:
 
 ~~~bash
-python -m unittest tests.test_memory_context_projection tests.test_request_worker_context_scope tests.test_execution_engine_context tests.test_execution_engine_multi_provider tests.test_execution_engine_response_only tests.test_conversation_store tests.test_api_task_memory_owner_admission tests.test_api_provider_queue_saturation tests.test_task_runner_computer_use_feedback_recovery
-ruff check agent/context/memory_context_projection.py agent/task_runner.py agent/execution/request_worker.py agent/execution/execution_engine.py tests/test_memory_context_projection.py tests/test_request_worker_context_scope.py tests/test_execution_engine_context.py
+python -m unittest tests.test_memory_context_projection tests.test_request_worker_context_scope tests.test_request_worker tests.test_request_worker_reliability tests.test_request_lifecycle tests.test_execution_engine_context tests.test_execution_engine_multi_provider tests.test_execution_engine_response_only tests.test_conversation_store tests.test_api_task_memory_owner_admission tests.test_api_provider_queue_saturation tests.test_task_runner_computer_use_feedback_recovery
+ruff check agent/context/memory_context_projection.py agent/task_runner.py agent/execution/request_worker.py agent/execution/execution_engine.py tests/test_memory_context_projection.py tests/test_request_worker_context_scope.py tests/test_request_worker.py tests/test_request_worker_reliability.py tests/test_request_lifecycle.py tests/test_execution_engine_context.py
 python -m compileall -q agent api tests
 git diff --check
 ~~~
