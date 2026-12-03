@@ -6772,3 +6772,6 @@ Corrected JavaScript regex escaping for the ChatGPT `/c/{conversation-id}` route
 - Added exact supported simple app-intent TaskPostconditionManifest derivation; compound tasks do not receive a weaker inferred success condition. The production Tool Registry defaults to application-only, with all CU-F Workspace Tools/tests excluded.
 - Narrowed the production Task Provider Tool Registry to `observe_application` and `propose_operation`; CU-F Workspace tools/tests remain excluded.
 - Added focused regression tests. Validation and live macOS acceptance have not been run on this source revision. ADR-080/CU-H remains NOT ACCEPTED.
+
+
+- Desktop Computer Use selection now requires the exact reviewed API/Local Tool adapter plus exact-model declaration for both application Tools; generic Vision/model-name eligibility and Local GGUF are not treated as Tool Calling support.
