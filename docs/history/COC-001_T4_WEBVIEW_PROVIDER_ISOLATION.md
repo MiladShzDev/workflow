@@ -27,7 +27,7 @@ desktop/lib/services/provider_fresh_thread_adapter.dart defines code-owned HTTPS
 
 The adapter navigates the existing WebView to the canonical route before each request. It does not clear cookies, delete account state, or create a new WebKit data store.
 
-A fresh-thread proof is accepted only when:
+A fresh-thread proof is accepted only after the previous document's request marker disappears on a full WebView navigation, and when:
 - the page uses HTTPS and the actual host belongs to the exact Provider host;
 - the active route matches the Provider's canonical new-thread path;
 - Provider-specific visible assistant and user turn selectors both return zero;

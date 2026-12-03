@@ -185,6 +185,7 @@ class ProviderFreshThreadAdapter {
         routeUri.path == profile.newThreadPath &&
         routeUri.query.isEmpty &&
         routeUri.fragment.isEmpty &&
+        proof['navigation_document_changed'] == true &&
         assistantCount is num &&
         assistantCount == 0 &&
         userCount is num &&
@@ -230,9 +231,22 @@ class ProviderFreshThreadAdapter {
 
     final generation = (_generations[normalizedProvider] ?? 0) + 1;
     try {
+      final markerResult = await controller
+          .runJavaScriptReturningResult(
+            'window.__myagentFreshThreadNavigationMarker = ${jsonEncode(requestId)}; '
+            'window.__myagentFreshThreadNavigationMarker === ${jsonEncode(requestId)};',
+          )
+          .timeout(javascriptTimeout);
+      if (markerResult != true && markerResult.toString() != 'true') {
+        throw const ProviderFreshThreadException(
+          'provider_fresh_thread_marker_unavailable',
+        );
+      }
       await controller
           .loadRequest(Uri.parse(profile.newThreadUrl))
           .timeout(navigationTimeout);
+    } on ProviderFreshThreadException {
+      rethrow;
     } on TimeoutException {
       throw const ProviderFreshThreadException(
         'provider_fresh_thread_navigation_timeout',
@@ -301,6 +315,9 @@ class ProviderFreshThreadAdapter {
   const hostAllowed = location.protocol === 'https:' &&
     (host === profile.host || host.endsWith('.' + profile.host));
   if (!hostAllowed || path !== profile.new_thread_path) {
+    return JSON.stringify({status:'pending', host:host, path:path});
+  }
+  if (window.__myagentFreshThreadNavigationMarker === requestId) {
     return JSON.stringify({status:'pending', host:host, path:path});
   }
   if (document.readyState === 'loading') {
@@ -373,6 +390,7 @@ class ProviderFreshThreadAdapter {
     user_count:userCount,
     composer_available:true,
     composer_empty:composerText.trim().length === 0,
+    navigation_document_changed:true,
     established_at:Date.now()
   };
   if (proof.status === 'fresh') {

@@ -61,6 +61,7 @@ void main() {
       'user_count': 0,
       'composer_available': true,
       'composer_empty': true,
+      'navigation_document_changed': true,
     };
 
     expect(
@@ -82,6 +83,7 @@ void main() {
       {...valid, 'user_count': 1},
       {...valid, 'composer_empty': false},
       {...valid, 'composer_available': false},
+      {...valid, 'navigation_document_changed': false},
       {...valid, 'status': 'pending'},
     ]) {
       expect(
