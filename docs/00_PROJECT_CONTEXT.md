@@ -1,3 +1,9 @@
+## 2026-12-03 — Batch 3 Worker execution core source committed; local validation pending
+
+The Worker now contains a bounded fixed-command execution core for venv creation, declared-wheel-only offline pip installation and environment validation. It uses pinned managed CPython, verifies the Team-bound XPC Service parent and sandbox entitlements, rechecks wheel digests, and launches no-shell subprocesses with deadline/cancellation/output limits. RunnerTests source covers the command plans and workspace/path rejection. This code is not yet exposed through XPC; Service dispatch, private workspace staging, Runtime output transfer and Installer integration remain next. No macOS Xcode/XCTest validation has been run after these changes. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false` and Registry publication remain disabled. See `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`, `docs/history/VALIDATION_LOG.md` and the implementation plan.
+
+---
+
 ## 2026-12-03 — COC-001 T3 regression-test alignment correction (TEST FIX COMMITTED; LOCAL VALIDATION PENDING)
 
 The developer's focused macOS run reported 150 tests with 1 failure and 3 errors, plus two Ruff I001 findings. Review traced the reported failures to stale regression fixtures/assertions rather than evidence of a production context-projection defect: the multi-Provider FakeContext omitted the ContextTracker.add_decision capability; the standalone CHAT/QUESTION response-only test still expected Project-owned mutation despite COC-001's Conversation owner and transient-context policy; and the Conversation response bridge assertion expected a synthetic request ID although the canonical Request identity must remain unchanged. Updated those regression fixtures/assertions and corrected the two import-order findings. No production authorization, memory ownership, provider dispatch, Action execution, or Request lifecycle behavior was relaxed or changed.
