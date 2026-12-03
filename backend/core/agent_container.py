@@ -32,8 +32,8 @@ from agent.computer_use.ide_integration_adapter import IDEIntegrationAdapter
 from agent.computer_use.local_application_integration_adapter import (
     LocalApplicationIntegrationAdapter,
 )
-from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
+from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.macos_native_input import MacOSNativeInputAdapter
 from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy
