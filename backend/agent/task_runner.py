@@ -1761,24 +1761,23 @@ class TaskRunner:
                 else False
             ),
         )
-        submitted = await self._request_worker.submit(
-            request_id=request_id,
-            project_id=(
+        submit_kwargs = {
+            "request_id": request_id,
+            "project_id": (
                 owner_scope.owner_id
                 if owner_scope.kind is MemoryOwnerKind.PROJECT
                 else None
             ),
-            capability=(
+            "capability": (
                 "coding"
                 if self._coding_task_decomposer.decompose(task) is not None
                 else "text-generation"
             ),
-            task=task,
-            request_manager=self.request_manager,
-            provider_prompt=provider_prompt if provider_prompt != task else None,
-            provider_name=provider_name,
-            provider_names=provider_names,
-            semantic_intent=(
+            "task": task,
+            "request_manager": self.request_manager,
+            "provider_name": provider_name,
+            "provider_names": provider_names,
+            "semantic_intent": (
                 (
                     intent_result.execution_intent
                     or intent_result.resolved_intent
@@ -1787,7 +1786,10 @@ class TaskRunner:
                 and not intent_result.handled
                 else None
             ),
-        )
+        }
+        if provider_prompt != task:
+            submit_kwargs["provider_prompt"] = provider_prompt
+        submitted = await self._request_worker.submit(**submit_kwargs)
 
         self._logger.info(
             "LIFECYCLE execution_submit COMPLETE request_id=%s submitted=%s",
