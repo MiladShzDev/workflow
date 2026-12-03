@@ -1,3 +1,11 @@
+## 2026-12-03 — T4 outbound verification fallback for Provider user-turn evidence
+
+The outbound gate retains exact request-body matching as its primary proof. For Provider transports whose Fetch/XHR body is not readable to the page observer, it can also accept a bounded DOM-backed proof: at least one same-origin POST must be observed and a visible Provider user-turn node on the still-current fresh-thread route must match the exact request prompt. The proof remains bound to Request ID and fresh-thread generation; arbitrary POSTs, approximate text matches, stale turns, hidden nodes and unknown verification sources are rejected. Prompt text is compared in-page only and is never logged or returned. This addresses the observed case where ChatGPT displayed the submitted prompt and response while MyAgent timed out waiting for readable request-body evidence.
+
+**Source/test status:** implementation and regression source committed for developer-local validation. No Flutter test, formatter, analyzer or live Provider acceptance was run in this repository-only change. T4 live acceptance remains OPEN until the focused local suite and controlled ChatGPT retest pass.
+
+---
+
 ## 2026-12-03 — ADR-080 CU-H H0 source/readiness refresh
 
 - Refreshed the H0 review against current `main` HEAD `4a479a78084a41afc5f033199bc19f58a70842d3`.

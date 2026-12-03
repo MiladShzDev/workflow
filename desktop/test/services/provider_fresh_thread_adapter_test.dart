@@ -155,12 +155,21 @@ void main() {
       'request_id': 'request-1',
       'fresh_thread_generation': 7,
       'prompt_verified': true,
+      'verification_source': 'network_body_exact',
       'same_origin_post_count': 1,
     };
 
     expect(
       ProviderFreshThreadAdapter.isOutboundPromptProofValid(
         valid,
+        requestId: 'request-1',
+        generation: 7,
+      ),
+      isTrue,
+    );
+    expect(
+      ProviderFreshThreadAdapter.isOutboundPromptProofValid(
+        {...valid, 'verification_source': 'provider_user_turn_exact'},
         requestId: 'request-1',
         generation: 7,
       ),
@@ -185,6 +194,8 @@ void main() {
     expect(
       ProviderFreshThreadAdapter.isOutboundPromptProofValid(
         {...valid, 'prompt_verified': false},
+      {...valid, 'verification_source': 'unknown'},
+      {...valid, 'verification_source': null},
         requestId: 'request-1',
         generation: 7,
       ),

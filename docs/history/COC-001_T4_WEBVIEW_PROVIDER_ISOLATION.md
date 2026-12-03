@@ -1,3 +1,11 @@
+## 2026-12-03 — T4 outbound verification fallback for Provider user-turn evidence
+
+The outbound gate retains exact request-body matching as its primary proof. For Provider transports whose Fetch/XHR body is not readable to the page observer, it can also accept a bounded DOM-backed proof: at least one same-origin POST must be observed and a visible Provider user-turn node on the still-current fresh-thread route must match the exact request prompt. The proof remains bound to Request ID and fresh-thread generation; arbitrary POSTs, approximate text matches, stale turns, hidden nodes and unknown verification sources are rejected. Prompt text is compared in-page only and is never logged or returned. This addresses the observed case where ChatGPT displayed the submitted prompt and response while MyAgent timed out waiting for readable request-body evidence.
+
+**Source/test status:** implementation and regression source committed for developer-local validation. No Flutter test, formatter, analyzer or live Provider acceptance was run in this repository-only change. T4 live acceptance remains OPEN until the focused local suite and controlled ChatGPT retest pass.
+
+---
+
 ## 2026-12-03 — T4 focused Flutter validation PASS; live WebView acceptance pending
 
 The developer-local focused Flutter command completed successfully with **63 tests passed** across `provider_fresh_thread_adapter_test.dart`, `webview_bridge_service_test.dart` and `ai_webview_manager_test.dart`. The two Dart compile errors from the preceding attempt are resolved. The test output included expected rejection-path diagnostic logging; Flutter's final result was `All tests passed!`.
@@ -55,7 +63,9 @@ A populated conversation, missing composer, unknown Provider, changed/unavailabl
 
 Before the bridge fills/submits the composer, a request-scoped Fetch/XHR observer is armed. It inspects only same-origin POST requests to the Provider host. Request bodies are read without changing the request sent to the Provider; JSON bodies are traversed for a string exactly equal to the expected projected prompt. The observer retains only bounded verification metadata and never logs or returns prompt text, response text, credentials, cookies or raw payloads.
 
-The bridge does not start response observation until the observer proves the exact prompt for the active Request ID and fresh-thread generation. If no supported POST body can be read or the exact prompt cannot be found, the request fails closed as provider_outbound_prompt_unverified.
+If the Provider's internal transport does not expose a readable Fetch/XHR body, the bounded fallback requires both an observed same-origin POST and a visible user-turn node on the still-current fresh thread whose text exactly equals the expected prompt. Both proof paths are bound to Request ID and fresh-thread generation; no arbitrary POST, approximate text match or stale turn is accepted. Prompt text is compared in-page only and is never logged or returned.
+
+The bridge does not start response observation until one of these exact proofs succeeds. If neither proof is established, the request fails closed as provider_outbound_prompt_unverified.
 
 ## 4. Response and media correlation
 

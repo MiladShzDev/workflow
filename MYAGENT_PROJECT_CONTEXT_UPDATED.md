@@ -1,3 +1,9 @@
+## 2026-12-03 — COC-001 T4 outbound verification source update (VALIDATION PENDING)
+
+T4 outbound prompt verification now accepts either the existing exact same-origin request-body proof or a narrowly bounded exact visible user-turn proof combined with an observed same-origin POST. Both paths remain bound to the active Request ID and fresh-thread generation. Prompt comparison occurs inside the WebView only; no prompt text or raw payload is logged. Regression source covers the accepted proof-source allowlist. Developer-local Flutter validation and authenticated ChatGPT retest are pending; T4 live acceptance remains OPEN. See `docs/history/COC-001_T4_WEBVIEW_PROVIDER_ISOLATION.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-03 — ADR-080 CU-H H0 current-main refresh (BLOCKED)
 
 Refreshed H0 source/readiness review against `main` HEAD `4a479a78084a41afc5f033199bc19f58a70842d3`. CU-C observation Tool registration still awaits trusted Backend target authorization; CU-E latest-main local validation is not established; CU-F Workspace mutation remains disabled; CU-G live API Vision/Ollama/WebView acceptance remains open. The T4 diagnostic source-integrity correction is present, but post-correction Flutter validation remains pending. Current Offline Runtime/XPC and RunnerTests changes require fresh local XCTest. No local tests or macOS/Provider runtime checks were run. **H0 IN PROGRESS/BLOCKED; H1/H2 NOT STARTED; H3/H4 LOCKED; no CU-H/ADR-080 PASS.** See the CU-H runbook and Validation Log.

@@ -230,6 +230,8 @@ class ProviderFreshThreadAdapter {
         proof['request_id'] == requestId &&
         proof['fresh_thread_generation'] == generation &&
         proof['prompt_verified'] == true &&
+        const {'network_body_exact', 'provider_user_turn_exact'}
+            .contains(proof['verification_source']) &&
         proof['same_origin_post_count'] is num &&
         (proof['same_origin_post_count'] as num) >= 1;
   }
@@ -474,6 +476,7 @@ class ProviderFreshThreadAdapter {
     expected_prompt:expectedPrompt,
     status:'pending',
     prompt_verified:false,
+    verification_source:null,
     same_origin_post_count:0,
     verified_at:0
   };
@@ -541,6 +544,7 @@ class ProviderFreshThreadAdapter {
         capturedState.request_id === requestId &&
         capturedState.fresh_thread_generation === generation) {
       capturedState.prompt_verified = true;
+      capturedState.verification_source = 'network_body_exact';
       capturedState.status = 'verified';
       capturedState.verified_at = Date.now();
     }
@@ -611,10 +615,11 @@ class ProviderFreshThreadAdapter {
     required String provider,
     required String requestId,
     required int generation,
+    required String prompt,
     required bool Function() isCancelled,
   }) async {
     final profile = _profiles[_normalizeProvider(provider)];
-    if (profile == null) return false;
+    if (profile == null || prompt.isEmpty) return false;
     final script = r'''
 (() => {
   const proof = window.__myagentFreshThreadProof;
@@ -631,17 +636,46 @@ class ProviderFreshThreadAdapter {
       probe.fresh_thread_generation !== __GENERATION__) {
     return null;
   }
+  // Require a same-origin POST plus the exact prompt in a visible user turn
+  // when the Provider transport does not expose a readable Fetch/XHR body.
+  if (!probe.prompt_verified && Number(probe.same_origin_post_count || 0) >= 1) {
+    const expectedPrompt = __PROMPT__;
+    const visible = (node) => {
+      if (!node || !node.isConnected) return false;
+      const rect = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      return rect.width > 0 && rect.height > 0 &&
+        style.display !== 'none' && style.visibility !== 'hidden' &&
+        style.opacity !== '0';
+    };
+    for (const selector of profile.user_selectors) {
+      try {
+        const exactTurn = Array.from(document.querySelectorAll(selector)).some(
+          (node) => visible(node) &&
+            String(node.innerText || node.textContent || '').trim() === expectedPrompt
+        );
+        if (exactTurn) {
+          probe.prompt_verified = true;
+          probe.verification_source = 'provider_user_turn_exact';
+          probe.status = 'verified';
+          break;
+        }
+      } catch (_) {}
+    }
+  }
   return JSON.stringify({
     status:probe.status,
     request_id:probe.request_id,
     fresh_thread_generation:probe.fresh_thread_generation,
     prompt_verified:probe.prompt_verified === true,
+    verification_source:probe.verification_source || null,
     same_origin_post_count:Number(probe.same_origin_post_count || 0)
   });
 })();
 '''.replaceAll('__PROFILE__', jsonEncode(profile.toJson()))
         .replaceAll('__REQUEST_ID__', jsonEncode(requestId))
-        .replaceAll('__GENERATION__', generation.toString());
+        .replaceAll('__GENERATION__', generation.toString())
+        .replaceAll('__PROMPT__', jsonEncode(prompt));
 
     for (var attempt = 0; attempt < maxOutboundPolls; attempt++) {
       if (isCancelled()) return false;

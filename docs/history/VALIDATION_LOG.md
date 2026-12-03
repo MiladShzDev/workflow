@@ -1,3 +1,13 @@
+## 2026-12-03 — T4 outbound verification fallback source update (LOCAL VALIDATION PENDING)
+
+**Baseline:** `main` HEAD `85b28b1de939ff51f583d89e7e0f0cfdefec98cc`.
+
+**Change:** Preserved exact request-body matching as the primary outbound proof and added an exact visible Provider user-turn fallback that additionally requires an observed same-origin POST, current canonical fresh-thread route, and the same Request ID/generation. The DOM fallback compares prompt text only inside the WebView and emits only a verification-source enum; no prompt, composer text, response body or credentials are logged or returned. Added regression coverage for both allowed proof sources and rejection of missing/unknown sources.
+
+**Validation:** Repository source and test changes were inspected statically. Developer-local Flutter tests, Dart formatting/analyzer and authenticated ChatGPT retest have not been run on this revision. No validation PASS is claimed; T4 live acceptance remains OPEN.
+
+---
+
 ## 2026-12-03 — ADR-080 CU-H H0 refresh against current main (BLOCKED; SOURCE REVIEW ONLY)
 
 **Current baseline:** `main` at `4a479a78084a41afc5f033199bc19f58a70842d3`. This supersedes the earlier H0 baseline SHA; all local/runtime gates remain unproven.

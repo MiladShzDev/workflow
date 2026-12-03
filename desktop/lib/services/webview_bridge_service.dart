@@ -1529,6 +1529,7 @@ class WebViewBridgeService {
           provider: provider,
           requestId: requestId,
           generation: freshThreadGeneration,
+          prompt: prompt,
           isCancelled: () => _isCancelled(requestId),
         );
         if (!outboundVerified) {
