@@ -1,4 +1,4 @@
-"""Typed, allowlisted image-input adapters for configured API providers."""
+""""Typed, allowlisted image-input adapters for configured API providers."""
 from __future__ import annotations
 
 import base64
@@ -150,19 +150,18 @@ class ApiVisionInferenceService:
                 trust_env=False,
                 follow_redirects=False,
                 transport=self._transport,
-            ) as client:
-                async with client.stream(
-                    "POST", endpoint, headers=headers, json=payload
-                ) as response:
-                    response.raise_for_status()
-                    response_body = bytearray()
-                    async for chunk in response.aiter_bytes():
-                        if len(response_body) + len(chunk) > _MAX_RESPONSE_BYTES:
-                            raise ApiVisionInferenceError(
-                                "api_vision_response_too_large"
-                            )
-                        response_body.extend(chunk)
-                    result = json.loads(response_body)
+            ) as client, client.stream(
+                "POST", endpoint, headers=headers, json=payload
+            ) as response:
+                response.raise_for_status()
+                response_body = bytearray()
+                async for chunk in response.aiter_bytes():
+                    if len(response_body) + len(chunk) > _MAX_RESPONSE_BYTES:
+                        raise ApiVisionInferenceError(
+                            "api_vision_response_too_large"
+                        )
+                    response_body.extend(chunk)
+                result = json.loads(response_body)
         except (httpx.HTTPError, ValueError):
             raise ApiVisionInferenceError("api_vision_request_failed") from None
         text = _response_text(protocol, result)
