@@ -1,3 +1,14 @@
+## 2026-12-03 — CU-F per-syscall mutation guard regression correction (POST-FIX VALIDATION PENDING)
+
+**Pre-fix developer-run evidence:** the four focused unittest modules completed 73 tests with 3 failures and 2 errors. Two errors showed `_assert_request_mutation_allowed_locked()` was called without its required `manager` argument; the two cancellation-race tests consequently never entered their callbacks. The partial Action-batch regression also observed no `partial/` directory because Action admission failed before the first Action's mutation. Ruff reported 7 findings: three B023 late-bound closure variables, two TRY004 exception-type findings and two BLE001 broad test catches. `compileall` passed.
+
+**Correction committed to `main`:** pass `self` to the static guard helper; bind `component`/`descriptor` and `chunk` in filesystem callbacks; raise `TypeError` for an invalid mutation-context manager; catch the expected `RuntimeError` in the cancellation-race tests. Existing regression coverage remains responsible for proving cancellation-between-syscalls, one-syscall serialization, deadline expiry and durable UNKNOWN/no-replay behavior.
+
+**Commits:** `8b000fc71ded0705d4b1afbd0f8098e387813442`, `939172fcaec56b3ce589ad122c1ceab8e3f8349b`, `c962d69cce750a22a1104b70948b1259b12a7cfc`, `3e1b09d68af38a49e6f38d80733a838f9316da98`, `3593630145df2a94df8af78733fce4d72964a7a2`.
+
+**Post-fix validation:** NOT RUN by the repository agent; developer must rerun the same focused unittest selection, Ruff targets and compileall locally. No PASS is claimed. The production Workspace mutation gate remains closed; this correction does not hard-interrupt an in-flight syscall.
+
+---
 ## 2026-12-03 — CU-F per-syscall cancellation/deadline fence (SOURCE + REGRESSION COMMITTED; VALIDATION NOT RUN)
 
 **Implementation:** `ProcessManager.run_with_request_mutation_guard` now performs admission and installs a trusted context without holding the global cancellation lock across the full Action callback. `run_current_mutation_step` checks the Request cancellation tombstone/deadline and invokes one syscall while holding the cancellation lock. `FileSystemManager` routes all approved mutation and durability syscall sites through this primitive. Private staging-file cleanup remains best-effort after cancellation/deadline failure.
