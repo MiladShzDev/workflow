@@ -71,22 +71,22 @@ def _find_latest_durable_feedback_event(
     candidate_types = {"OperationVerified", "Reconciled", "ApprovalDecided"}
     for event in events:
         if type(event) is not dict:
-            raise TypeError("Feedback event must be a built-in dictionary")
+            raise _MalformedFeedbackLedger("Feedback event must be a built-in dictionary")
         event_type = event.get("event_type")
         payload = event.get("payload")
         if type(event_type) is not str or type(payload) is not dict:
-            raise TypeError("Feedback event envelope is malformed")
+            raise _MalformedFeedbackLedger("Feedback event envelope is malformed")
 
         candidate_operation_id = payload.get("operation_id")
         if (
             candidate_operation_id is not None
             and type(candidate_operation_id) is not str
         ):
-            raise TypeError("Feedback event Operation identity must be a built-in string")
+            raise _MalformedFeedbackLedger("Feedback event Operation identity must be a built-in string")
         if event_type not in candidate_types:
             continue
         if type(candidate_operation_id) is not str:
-            raise TypeError("Feedback candidate Operation identity is missing")
+            raise _MalformedFeedbackLedger("Feedback candidate Operation identity is missing")
 
         if event_type in {"OperationVerified", "Reconciled"}:
             operation_status = payload.get("operation_status")
@@ -94,7 +94,7 @@ def _find_latest_durable_feedback_event(
             if (
                 type(operation_status) is not str
                 or operation_status not in {"succeeded", "failed"}
-                or type(feedback) is not dict
+                or not isinstance(feedback, dict)
             ):
                 raise TypeError("Verified feedback candidate is malformed")
         else:
@@ -108,14 +108,14 @@ def _find_latest_durable_feedback_event(
                 feedback = payload.get("feedback")
                 if (
                     type(payload.get("operation_digest")) is not str
-                    or type(feedback) is not dict
+                    or not isinstance(feedback, dict)
                 ):
                     raise TypeError("Rejected approval feedback candidate is malformed")
 
         if event_type in {"OperationVerified", "Reconciled"} or (
             event_type == "ApprovalDecided" and payload.get("decision") == "rejected"
         ):
-            outcome = feedback.get("outcome")
+            outcome = dict.get(feedback, "outcome")
             if outcome is not None and type(outcome) is not str:
                 status = (
                     "resolved_feedback_invalid"
@@ -160,7 +160,7 @@ def _is_valid_feedback_session_snapshot(session: Any) -> bool:
                 "active_tool_call_id",
             )
         )
-    except Exception:
+    except Exception:  # noqa: BLE001 - malformed snapshots may raise from custom field accessors.
         return False
     return (
         type(session_id) is str
@@ -280,7 +280,7 @@ class TaskRunner:
             None,
         )
         if not callable(admission):
-            raise RuntimeError("Computer Use Session admission boundary is unavailable")
+            raise TypeError("Computer Use Session admission boundary is unavailable")
         admitted, result = admission(
             request_id,
             lambda state: self._create_task_computer_use_session_from_state(
@@ -307,7 +307,7 @@ class TaskRunner:
             task_postcondition_manifest = state.get(
                 "computer_use_task_postcondition_manifest"
             )
-        except Exception:
+        except Exception:  # noqa: BLE001 - Request snapshots may fail through custom field accessors.
             raise RuntimeError("Computer Use Request state is unavailable") from None
 
         # Type-check every identity before equality, normalization or parsing.
@@ -435,7 +435,7 @@ class TaskRunner:
                 type(exc).__name__,
             )
             return {"success": False, "status": "request_state_unavailable"}
-        if type(state) is not dict:
+        if not isinstance(state, dict):
             return {"success": False, "status": "request_not_resumable"}
         try:
             state_request_id = state.get("request_id")
@@ -1089,7 +1089,7 @@ class TaskRunner:
             return recovered
 
         for state in request_snapshots:
-            if type(state) is not dict:
+            if not isinstance(state, dict):
                 recovered["rejected"] += 1
                 continue
             request_id = "unavailable"
@@ -1323,7 +1323,7 @@ class TaskRunner:
         if computer_use_enabled and not _deferred:
             try:
                 self._create_task_computer_use_session(request_id)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - normalize every Session admission failure before terminalization.
                 self._logger.error(
                     "COMPUTER_USE_SESSION_ADMISSION_FAILED request_id=%s error_type=%s",
                     request_id,
