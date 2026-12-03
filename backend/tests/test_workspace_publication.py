@@ -79,6 +79,23 @@ class WorkspacePublicationTests(unittest.TestCase):
             self.assertFalse((root / "result.txt").exists())
             self.assertEqual(list(root.glob(".myagent-publish-*.tmp")), [])
 
+    def test_delete_directory_rejects_expired_mutation_before_rmdir(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            target = root / "nested"
+            target.mkdir()
+            filesystem = self._filesystem(root)
+
+            with patch(
+                "agent.filesystem.ProcessManager.assert_current_mutation_allowed",
+                side_effect=TimeoutError("deadline elapsed"),
+            ) as checkpoint:
+                with self.assertRaisesRegex(TimeoutError, "deadline elapsed"):
+                    filesystem.delete_directory("nested")
+
+            checkpoint.assert_called_once_with()
+            self.assertTrue(target.is_dir())
+
     def test_existing_target_without_expected_prior_state_is_not_overwritten(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
