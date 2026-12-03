@@ -1,6 +1,6 @@
 ## 2026-12-03 — Final ADR-080 Computer Use Task runtime scope (VALIDATION PENDING)
 
-Current `main` baseline: `35c1eca98069089d17e2583c4c3f99cbaeda657d`.
+Current `main` baseline: `8ca723af62f081d0822558c7c5a6b55bddcbe206`.
 
 The canonical Desktop entry point now routes both eligible Local Ollama and API Computer Use through TaskService/TaskRunner. Desktop no longer uses the legacy inference-only Session/Operation creation path for either provider type. It polls `awaiting_computer_use` as a non-terminal state and keeps the exact Request active while the approval/action UI is available.
 
