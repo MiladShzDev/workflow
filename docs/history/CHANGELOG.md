@@ -1,3 +1,12 @@
+## 2026-12-03 — ADR-080 CU-H full runtime acceptance contract
+
+- Added `docs/computer-use/CU-H_FULL_RUNTIME_ACCEPTANCE.md` with the H0–H4 gate order, local Backend/Flutter/XCTest commands, macOS TCC/AX/ScreenCaptureKit and Provider runtime procedures, Full Task E2E, failure/security/recovery matrix, evidence template and PASS criteria.
+- Recorded the H0 source-inspection snapshot against main baseline `88f2eb775fbb7de4e90a53a92845469615e00ae9`.
+- No production code, Action Catalogue, approval policy, Workspace execution gate or Provider capability was changed.
+- H0 remains IN PROGRESS/BLOCKED; no local tests or macOS/Provider runtime acceptance were executed. H3/H4 remain locked.
+
+---
+
 ## 2026-12-03 — Batch 3 private Worker workspace handoff
 
 - Extended XPC `verifyStage` so the verified App Group wheel inventory is copied into a fresh private XPC Service TMPDIR workspace before the stage is reported verified.
