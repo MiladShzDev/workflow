@@ -1,3 +1,13 @@
+## 2026-12-03 — Managed CPython ARM64 Mach-O header smoke
+
+**Command:** `swiftc /tmp/managed_python_macho_smoke.swift -o /tmp/managed_python_macho_smoke && /tmp/managed_python_macho_smoke`
+
+**Result:** `managed CPython Mach-O header smoke: PASS` (Swift 6.2.1, Linux x86_64).
+
+The source-equivalent helper harness accepted a valid 64-bit little-endian ARM64 Mach-O header and rejected a different CPU type and a symlinked candidate. This is a focused helper smoke only; it is not a type-check of the actual Worker target, Runner XCTest, Xcode/macOS build, or validation of the shipped CPython artifact. Those remain pending.
+
+---
+
 ## 2026-12-03 — ADR-080 CU-F mutation guard focused validation PASS
 
 Developer-reported post-pull validation on macOS, after fast-forwarding `main` to `52f1264b2d32c8169f7817de1b6af2028682ee3b`:
