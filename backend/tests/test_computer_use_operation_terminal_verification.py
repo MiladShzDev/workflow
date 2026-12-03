@@ -932,6 +932,9 @@ class OperationTerminalVerificationTests(unittest.TestCase):
                     },
                 }]
 
+            def record_event(inner_self, *args, **kwargs):
+                raise AssertionError("Feedback handoff proof must not mutate the Session")
+
         use_case = self._use_case(session_store=SessionStore())
         self.assertTrue(use_case._release_terminal_scope(self._request(), operation))
         self.assertEqual(self.release_calls, 0)
