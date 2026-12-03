@@ -1,3 +1,11 @@
+## 2026-12-03 — ADR-080 CU-G API Vision SIM117 cleanup
+
+- Combined the API Vision HTTP client and response stream into one async context-manager statement to resolve Ruff SIM117.
+- Preserved bounded response streaming and the existing request/response handling behavior.
+- Source commit: `4b75ad4c88d446e54ec8382286d2a689a1154bf1`.
+- Developer-reported local validation: targeted Ruff passed; the four-module CU-G pytest selection passed (30 tests, 22 subtests; one AnyIO/Pytest deprecation warning); targeted compileall passed.
+- Live API/Ollama/WebView runtime acceptance remains open.
+
 ## 2026-12-03 — Batch 3 Homebrew sandbox alias and XPC adapter cleanup
 
 - Corrected the Homebrew Cellar layout resolver so it identifies only the exact opt/<formula>/bin/python alias whose resolved target is the already verified base interpreter and remains inside the matching Cellar.
