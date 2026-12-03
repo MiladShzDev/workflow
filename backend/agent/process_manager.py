@@ -167,7 +167,7 @@ class ProcessManager:
             raise RuntimeError("Request mutation context is invalid")
         manager, request_id, deadline_epoch = context
         if not isinstance(manager, ProcessManager):
-            raise RuntimeError("Request mutation manager is invalid")
+            raise TypeError("Request mutation manager is invalid")
         with manager._lock:
             cls._assert_request_mutation_allowed_locked(
                 manager, request_id, deadline_epoch,
@@ -184,7 +184,7 @@ class ProcessManager:
             raise RuntimeError("Request mutation context is invalid")
         manager, request_id, deadline_epoch = context
         if not isinstance(manager, ProcessManager):
-            raise RuntimeError("Request mutation manager is invalid")
+            raise TypeError("Request mutation manager is invalid")
         with manager._lock:
             cls._assert_request_mutation_allowed_locked(
                 manager, request_id, deadline_epoch,
