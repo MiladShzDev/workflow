@@ -129,7 +129,9 @@ class ProcessManager:
 
         normalized_deadline = float(deadline_epoch)
         with self._lock:
-            self._assert_request_mutation_allowed_locked(request_id, normalized_deadline)
+            self._assert_request_mutation_allowed_locked(
+                self, request_id, normalized_deadline,
+            )
             token = self._mutation_context.set((self, request_id, normalized_deadline))
         try:
             return mutation()
