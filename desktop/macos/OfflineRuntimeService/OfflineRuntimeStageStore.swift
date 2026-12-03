@@ -333,8 +333,6 @@ struct OfflineRuntimeStageStore {
       defer { _ = close(temporaryWorkFD) }
       let homeFD = try createPrivateDirectory(parentFD: workspaceFD, name: "home")
       defer { _ = close(homeFD) }
-      _ = close(temporaryWorkFD)
-      _ = close(homeFD)
 
       for wheel in request.wheels {
         try copyVerifiedWheel(
