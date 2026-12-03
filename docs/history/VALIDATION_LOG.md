@@ -1,3 +1,20 @@
+## 2026-12-03 — COC-001 T3 Context Projection (LOCAL VALIDATION PENDING)
+
+**Source:** main; implementation details and scope: docs/history/COC-001_T3_CONTEXT_PROJECTION.md.
+
+**Commands required from backend/ after pulling current main:**
+
+~~~bash
+python -m unittest tests.test_memory_context_projection tests.test_request_worker_context_scope tests.test_execution_engine_context tests.test_execution_engine_multi_provider tests.test_execution_engine_response_only tests.test_conversation_store tests.test_api_task_memory_owner_admission tests.test_api_provider_queue_saturation tests.test_task_runner_computer_use_feedback_recovery
+ruff check agent/context/memory_context_projection.py agent/task_runner.py agent/execution/request_worker.py agent/execution/execution_engine.py tests/test_memory_context_projection.py tests/test_request_worker_context_scope.py tests/test_execution_engine_context.py
+python -m compileall -q agent api tests
+git diff --check
+~~~
+
+**Result:** NOT RUN in this environment. No unittest, Ruff, compileall or diff-check PASS is claimed. Developer-local evidence is required before T3 validation acceptance; GitHub Actions is not a substitute.
+
+---
+
 ## 2026-12-03 — Batch 3 Seatbelt Homebrew executable-path denial (LOCAL FAIL; EXACT-PATH FIX COMMITTED; REVALIDATION PENDING)
 
 Developer-reported macOS validation after pulling the then-current `main` revision:
