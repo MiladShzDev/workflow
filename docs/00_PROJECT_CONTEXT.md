@@ -1787,3 +1787,10 @@ The direct Terminal invocation of `OfflineRuntimeClient --capabilities` failed a
 ## 2026-12-03 — CU-F Workspace Operation recovery formatting evidence
 
 Developer-reported local Ruff formatting completed for `backend/agent/computer_use/workspace_operation_store.py` and `backend/tests/test_computer_use_workspace_operation_store.py`; the follow-up format check reported `2 files already formatted`. This applies only to the developer's local working tree. Formatter-produced source/test contents are not yet synchronized to `main`; post-format behavioral, lint and compile validation remains pending. CU-F remains partial and production mutation/test execution remains disabled.
+
+
+## 2026-12-03 — COC-001 Context ownership and Provider isolation contract registered
+
+Registered ADR-131 and `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md`. The contract defines mutually exclusive Conversation, Project and Ephemeral memory-owner scopes; prohibits implicit default-project fallback and cross-scope context inheritance; and requires fresh request-scoped WebView Provider conversations with request-bound outbound verification and response capture. Work packages COC-001/T1–T7 are tracked in `docs/roadmap/CURRENT_PHASE.md`.
+
+Status: documentation/contract registration only. No implementation, local tests, Flutter checks or live WebView validation were run. No PASS is claimed. Existing user Conversation and Project records are preserved.
