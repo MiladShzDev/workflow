@@ -70,4 +70,4 @@ The current attachment contract covers input selection and the existing Local GG
 
 The target local-only/manual-selection/highest-quality policy, exact model/runtime capability evidence, no-fallback behavior and delivery gates are defined in `docs/protocols/MULTIMODAL_CHAT_CONTRACT.md` (ADR-083). Do not interpret Web Provider catalog declarations or a model's advertised capability as proof that a local runtime can execute generation/editing.
 
-Computer Use remains text-only under Section 5; ADR-083 does not widen that boundary.
+This contract's Ordinary Chat attachment path does not carry attachments into Computer Use. Computer Use visual evidence is a separate Operation-bound flow governed by ADR-080 CU-G and `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`: exact API allowlist plus explicit API consent, or Local Ollama live Vision probe plus dispatch-time authorization. WebView and Local GGUF remain text-only for Computer Use. ADR-083 does not widen the Ordinary Chat attachment boundary.
