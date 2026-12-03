@@ -1,3 +1,11 @@
+## 2026-12-03 — ADR-080 CU-H acceptance contract registered on main (H0 BLOCKED)
+
+Added `docs/computer-use/CU-H_FULL_RUNTIME_ACCEPTANCE.md` on `main` (scope commit `b388b6741b3eb7d4666b8ccd9e017e8c32aa0ec4`). The contract defines sequential H0–H4 gates, local Backend/Flutter/XCTest validation, macOS TCC/AX/ScreenCaptureKit and Provider runtime checks, Full Task E2E, and failure/security/recovery acceptance.
+
+H0 source inspection is recorded against baseline `88f2eb775fbb7de4e90a53a92845469615e00ae9`. The review found that CU-C's `observe_application` Tool is not in the current Provider Tool schema registry; CU-E latest local validation is not established; CU-F's Workspace execution handler remains disabled by its default-false configuration; and CU-G live API/Ollama/WebView acceptance remains open. Developer-local working-tree/toolchain state and macOS/Provider runtime evidence are unavailable in this repository-only execution. **H0 remains IN PROGRESS/BLOCKED; H1/H2 not started; H3/H4 locked. No CU-H or ADR-080 PASS is claimed.** See the CU-H runbook and Validation Log.
+
+---
+
 ## 2026-12-03 — Batch 3 private Worker workspace staging source update
 
 The XPC `verifyStage` operation now copies the exact verified App Group wheel inventory into a new private XPC Service TMPDIR workspace. The copy uses descriptor-relative no-follow file operations, bounded 64 KiB reads, source and destination SHA-256 verification, strict regular-file ownership/link-count/mode/size checks, fsync, and a 0600 owner marker containing the exact install request. The workspace contains private `wheels/`, `tmp/`, and `home/` directories. `discardStage` removes only the workspace with the matching owner marker before discarding the App Group stage. Aggregate wheelhouse size is capped at 2 GiB.
