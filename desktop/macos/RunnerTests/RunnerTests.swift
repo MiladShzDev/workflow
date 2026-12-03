@@ -266,6 +266,13 @@ class RunnerTests: XCTestCase {
     XCTAssertNil(RuntimeExtensionTrustConfigResource.read(from: file))
   }
 
+  func testOfflineRuntimeWorkerBundlePathMatchesXcodeEmbedLocation() {
+    XCTAssertEqual(
+      OfflineRuntimeWorkerProtocol.workerExecutablePathComponents,
+      ["Contents", "MacOS", "OfflineRuntimeWorker"]
+    )
+  }
+
   func testMacOSAppGroupIdentifierUsesSigningTeamPrefix() {
     XCTAssertEqual(
       OfflineRuntimeWorkerProtocol.macOSAppGroupIdentifier(forTeamIdentifier: "ABCDE12345"),
