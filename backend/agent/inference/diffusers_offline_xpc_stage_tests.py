@@ -183,7 +183,7 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         def cancelled() -> bool:
             nonlocal cancellation_checks
             cancellation_checks += 1
-            return cancellation_checks >= 2
+            return cancellation_checks >= 5
 
         with self.assertRaisesRegex(
             OfflineRuntimeXPCStageError,
@@ -197,7 +197,7 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
                 cancelled=cancelled,
             )
 
-        self.assertGreaterEqual(cancellation_checks, 2)
+        self.assertGreaterEqual(cancellation_checks, 5)
         self.assertFalse(
             (self.app_group / "offline-runtime-transfer" / ("b" * 32)).exists()
         )
