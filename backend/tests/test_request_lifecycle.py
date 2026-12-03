@@ -16,6 +16,7 @@ class FakeEngine:
         task,
         request_id,
         provider_name=None,
+        **_kwargs,
     ):
         await asyncio.sleep(0)
         return {
