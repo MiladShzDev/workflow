@@ -1,3 +1,13 @@
+## 2026-12-03 — Verified App Group wheel stage copied into private Worker workspace (SOURCE + REGRESSION COMMITTED; MACOS VALIDATION PENDING)
+
+The XPC `verifyStage` path now performs a second, service-owned handoff after validating the exact App Group stage: it creates a fresh workspace below the XPC Service's private temporary directory and copies only the declared wheel inventory into its private `wheels/` directory. The workspace also receives private `tmp/` and `home/` directories plus a 0600 owner marker containing the exact original install request. The Worker receives no App Group path and no caller-selected destination. Copying uses descriptor-relative `openat`/no-follow operations, bounded 64 KiB reads, regular-file/owner/link-count/mode/size checks, SHA-256 verification of source and destination, fsync, and request-bound cleanup. The request decoder now caps aggregate wheelhouse size at 2 GiB (in addition to the per-wheel/count limits).
+
+`discardStage` first removes only a matching request-owned Worker workspace, retaining its owner marker if bounded cleanup fails, then discards the App Group stage. No XPC method dispatches Worker package commands; the Service still launches only `--protocol-version`, and `execution_enabled=false` remains unchanged.
+
+RunnerTests source covers exact wheel copying, private directory/file modes, owner-marker binding, cleanup, symlinked workspace-root rejection and aggregate wheelhouse overflow. Source commits: StageStore/workspace `13b8b505`, lifecycle integration `9ba62083`, aggregate protocol bound `2e4240a5`, regression tests `4a924455`, and subsequent cleanup/descriptor hardening through `e681e0c8`. The previous 63/63 Runner XCTest PASS predates this slice; rerun Xcode build/XCTest on macOS before treating it as validated. Effective sandbox/network confinement and real Worker execution remain separate gates.
+
+---
+
 ## Worker fixed-command execution core — SOURCE + REGRESSION COMMITTED; LOCAL MACOS VALIDATION PENDING
 
 The embedded Worker now has a private `--execute-request` entrypoint that accepts one bounded protocol-v1 request on stdin and returns the existing strict bounded response envelope. It is not exposed by the XPC Service yet; the Service continues to launch only `--protocol-version`, and the capability response still reports `execution_enabled=false`.
@@ -298,7 +308,7 @@ The implementation uses the public `NSXPCListener.setConnectionCodeSigningRequir
 
 ### XPC methods and capability response v1
 
-The service exports five bounded methods: `getCapabilities`, `prepareStage(requestData:)`, `writeWheelChunk(requestData:filename:offset:chunk:isFinalChunk:)`, `verifyStage(requestData:)`, and `discardStage(requestData:)`. `getCapabilities` returns a bounded JSON `Data` payload. `prepareStage` requires Worker readiness before creating a private owned stage. `writeWheelChunk` enforces ordered offsets and the declared per-wheel size/digest. `verifyStage` validates the complete wheel inventory and rechecks Worker readiness before execution can be considered. `discardStage` requires an exact owner-marker match and can clean a stage even if Worker readiness is unavailable.
+The service exports five bounded methods: `getCapabilities`, `prepareStage(requestData:)`, `writeWheelChunk(requestData:filename:offset:chunk:isFinalChunk:)`, `verifyStage(requestData:)`, and `discardStage(requestData:)`. `getCapabilities` returns a bounded JSON `Data` payload. `prepareStage` requires Worker readiness before creating a private owned App Group stage. `writeWheelChunk` enforces ordered offsets and the declared per-wheel size/digest. `verifyStage` validates the complete wheel inventory, rechecks Worker readiness, and copies the exact verified wheels into a fresh private Worker TMPDIR workspace. `discardStage` removes only a matching request-owned Worker workspace before discarding the matching App Group stage; it remains available when Worker readiness is unavailable.
 
 - `schema_version`: exactly `1`;
 - `service`: `managed-offline-runtime`;
@@ -314,13 +324,13 @@ The Runner decoder uses typed JSON decoding and rejects payloads larger than 4 K
 The remaining native slice must add:
 1. validate that Runner and OfflineRuntimeService resolve the same team-prefixed macOS App Group identifier from `DEVELOPMENT_TEAM` and that the signed entitlements contain that exact identifier;
 2. transfer the validated Runtime output back to the existing managed Runtime staging directory with no-follow path validation and atomic publication;
-3. connect the already-defined bounded request/response schema to fixed CPython/pip commands and implement cancellation/resource lifecycle for install work;
+3. expose the fixed Worker command lifecycle through a bounded XPC method, enforce create → install → validate ordering, and implement cancellation/resource lifecycle for install work;
 4. add the bundled signed XPC client/Backend adapter and preserve fail-closed error/progress mapping;
 5. validate actual inherited sandbox enforcement, network denial, filesystem confinement, Xcode signing, live XPC and wheelhouse installation on supported macOS.
 
-The Worker target, strict static signature check, runtime entitlement probe, owned App Group stage lifecycle, chunked wheel transfer and digest verification now exist. The probe is not proof of network/filesystem policy enforcement and does not authorize package execution.
+The Worker target, strict static signature check, runtime entitlement probe, owned App Group stage lifecycle, chunked wheel transfer/digest verification, and verified App Group-to-private-Worker workspace copy now exist. The private workspace copy is not command dispatch, proof of network/filesystem policy enforcement, or authorization for package execution.
 
-Until those items and target-host validation are complete, this service is a capability probe only. The existing managed Diffusers installer must not treat it as an execution boundary. No package-controlled code may run, and the install/Registry activation gate remains closed.
+Until command dispatch, sequence enforcement, output transfer, managed Installer integration and target-host confinement validation are complete, this service supports staging only and is not an execution boundary. The existing managed Diffusers installer must not treat it as one. No package-controlled code may run, and the install/Registry activation gate remains closed.
 
 ## Validation status
 
