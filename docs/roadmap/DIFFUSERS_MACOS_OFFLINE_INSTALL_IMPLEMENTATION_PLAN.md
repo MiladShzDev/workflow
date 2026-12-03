@@ -601,3 +601,9 @@ This closes the developer-local macOS build/XCTest gate for the verified StageSt
 ### Worker temp-root invariant
 
 The fixed Worker process environment explicitly carries the Service-derived sandbox `TMPDIR`, ensuring its internal workspace-path derivation resolves the exact private workspace prepared by StageStore. Package subprocesses continue to receive the separately derived workspace `tmp/` path.
+
+### 2026-12-03 — Service dispatch and durable Worker sequence macOS XCTest PASS (DEVELOPER-REPORTED)
+
+The developer supplied a fresh macOS Runner test-session output for the Service-side fixed Worker dispatch and durable command-sequence source revision. Xcode reported `** TEST SUCCEEDED **`; all **79** listed RunnerTests cases passed, including `testOfflineRuntimeStageStoreEnforcesDurableWorkerCommandSequence`, `testOfflineRuntimeStageStoreMakesFailedWorkerCommandTerminal` and `testOfflineRuntimeWorkerExecutionResponseIsBoundToRequest`. Result bundle: `desktop/build/macos/Logs/Test/Test-Runner-2026.12.03_09-46-59--0800.xcresult`. The invocation line was not included in the pasted output; the run corresponds to the previously requested Debug Runner workspace test on destination `platform=macOS`.
+
+This closes the developer-local macOS build/XCTest gate for the dispatch-contract and durable-sequence source slice only. The Service hard gate remains `workerExecutionEnabled=false`, and the capability remains `execution_enabled=false`; no Worker package command ran. Runtime output transfer, managed Installer integration, effective sandbox/network confinement, real offline installation and Registry lifecycle remain open. Batch 3 remains PARTIAL/BLOCKED.
