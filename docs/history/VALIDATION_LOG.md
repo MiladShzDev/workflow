@@ -6,7 +6,7 @@
 - `desktop/macos/OfflineRuntimeService/OfflineRuntimeStageStore.swift`: creates the stage-ID-bound private workspace; copies the exact declared wheel inventory through descriptor-relative `openat`/no-follow descriptors; checks source/destination file type, owner, link count, mode and size; verifies SHA-256 for both source and copied destination; uses 64 KiB bounded I/O and fsync; stores the exact install request in a 0600 workspace owner marker; and performs bounded request-owned cleanup.
 - `desktop/macos/OfflineRuntimeService/OfflineRuntimeService.swift`: `verifyStage` now prepares the private workspace after stage verification/readiness checks; `discardStage` removes the matching Worker workspace before discarding the App Group stage.
 - `desktop/macos/OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift`: caps aggregate wheelhouse size at 2 GiB.
-- `desktop/macos/RunnerTests/RunnerTests.swift`: adds regressions for exact copied bytes/modes/owner marker/cleanup, symlinked workspace-root rejection and aggregate-size overflow.
+- `desktop/macos/RunnerTests/RunnerTests.swift`: adds regressions for exact copied bytes/modes/owner marker/cleanup, symlinked workspace-root rejection, owner-marker mismatch retention and aggregate-size overflow.
 
 **Commits:** workspace implementation `13b8b505`; Service lifecycle integration `9ba62083`; aggregate request bound `2e4240a5`; tests `4a924455`; subsequent root identity, marker-retention, destination-digest and workspace-capacity/source-metadata corrections `6667f635`, `b772f372`, `e681e0c8`, `e7ac7bba`; owner-marker mismatch regression `30430df4`.
 
