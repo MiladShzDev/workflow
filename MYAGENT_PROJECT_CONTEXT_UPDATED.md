@@ -1,3 +1,21 @@
+## 2026-12-03 — ADR-080 API Computer Use path aligned to Task/Session/Provider Tools (VALIDATION PENDING)
+
+Current `main` baseline: `82a99360f038f90943df44cf3917680d9846d773`.
+
+Additional source changes after the CU-C AX Tool slice:
+- Desktop API Computer Use now queues through `TaskService.queueTask(computerUseEnabled: true)`; it no longer creates an inference-only Session or asks Desktop to manufacture the initial Operation. It polls the canonical Task Request and loads pending Operations while the Request is `awaiting_computer_use`.
+- `TaskService` now accepts `awaiting_computer_use` as a known, non-terminal Request status, so polling does not discard the approval phase.
+- TaskRunner derives a TaskPostconditionManifest only when no explicit postconditions were supplied and the exact user task matches a closed Backend application-intent rule. Launch maps to `application_running`; explicit focus/observation maps to `application_focused`; app names resolve through a closed Backend bundle-ID mapping. Unsupported/ambiguous app names remain unverifiable.
+- Added focused regression source for app-intent mapping, Task manifest derivation and approval-waiting status polling. CU-H/architecture/Session contract docs updated.
+
+**Validation NOT RUN on this new source revision.** Previously reported 1,164 pytest passes and compileall success predate the current code changes. Do not reuse them as evidence. Broad Ruff previously failed and is not the next priority. Run only the focused Python tests for application intent, observation target authorization/result, Provider Tool definitions/interaction lifecycle and TaskRunner Session admission; run the focused Desktop TaskService test and Dart analysis for the changed files. Do not run the broad suite or global auto-fix.
+
+After focused checks pass, practical macOS acceptance should use an API Provider/model supported by the Backend Tool adapter (e.g. the currently UI-eligible OpenAI Chat Completions model). For observation, open TextEdit with harmless sample text and make it the frontmost app, then submit the exact supported directive `Observe the visible UI text in TextEdit.` This tests AX observation and same-Provider continuation without granting mutation. Separately test `Open TextEdit`, review and approve its Operation, then confirm independent Backend verification and Task completion. No live acceptance is claimed yet. CU-F Workspace mutation, CLICK, TYPE_TEXT and screenshot capture remain disabled/not enabled by this batch.
+
+See `docs/computer-use/CU-H_FULL_RUNTIME_ACCEPTANCE.md`, `docs/computer-use/COMPUTER_USE_ARCHITECTURE.md` and `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`.
+
+---
+
 ## 2026-12-03 — T4 source-integrity repair (LOCAL VALIDATION PENDING)
 
 Current main adapter source was found malformed (truncated ChatGPT route regex and duplicate adapter/profile/method declarations), despite an earlier source-integrity note. Rebuilt it from the last known compiling source revision, preserved exact outbound request-body and exact visible-user-turn proof, and reapplied a bounded ChatGPT-only /c/{id} route transition after same-origin POST + exact prompt verification. The route is bound to the active Request ID/generation and only one root-to-conversation transition is accepted. Regression coverage includes the 128-character ID limit. Static source inspection only; focused macOS Flutter tests/format/analyzer and live Provider acceptance remain PENDING. The previous 63-test PASS does not apply to this revision.
