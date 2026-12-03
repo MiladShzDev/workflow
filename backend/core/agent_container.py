@@ -38,6 +38,9 @@ from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy
 from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
 from agent.computer_use.observation_tool_result import ObservationToolResultAssembler
+from agent.computer_use.observation_target_authorization import (
+    ObservationTargetAuthorizationResolver,
+)
 from agent.computer_use.operation_action_execution import (
     OperationActionExecutionUseCase,
 )
@@ -507,6 +510,9 @@ class AgentContainer:
             session_store=self.computer_use_session_store,
             observation_registry=self.computer_use_observation_registry,
             visual_evidence_store=self.computer_use_visual_evidence_store,
+        )
+        self.computer_use_observation_target_authorization = (
+            ObservationTargetAuthorizationResolver(self.request_manager)
         )
         self.request_manager.recover_interrupted_requests()
         self.request_manager.reconcile_terminal_requests()
