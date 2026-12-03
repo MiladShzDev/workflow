@@ -1,3 +1,7 @@
+## 2026-12-03 — Worker readiness requires pinned managed CPython (SOURCE + REGRESSION; FULL VALIDATION PENDING)
+
+The Worker probe now validates the fixed app-bundled CPython 3.14.10 runtime layout and exact bounded provenance via no-follow file access. Missing or drifted provenance and symlinked runtime paths fail readiness. Commits: `0eb47585511d12ae369bca809700f49bba19133d`, `edbb010ed84e077388a1d18137fde2fc5ee57475`, `516c7f63859ac473c2ad844111527d5241f21249`, `c7d0539d6f12718e6c3a94407276247a80d07bb9`, `a920ca4fb9645804b169a277de620a6f2740daf4`, `0753b13c5882fd34e24d887394bd07a26daff8b2`. Standalone Swift helper smoke passed; full macOS/XCTest/XPC validation pending. Worker remains probe-only, `execution_enabled=false`, and Registry publication remains gated. Batch 3 remains PARTIAL/BLOCKED.
+
 ## 2026-12-03 — CU-F per-syscall guard regression correction (SOURCE COMMITTED; POST-FIX LOCAL VALIDATION PENDING)
 
 Corrected the initial Request mutation admission call to pass the ProcessManager instance required by the static guard helper. This was the root cause of callback admission failing with TypeError, which also prevented the partial Action-batch regression from creating its first directory. Bound loop-local descriptor/component and write-chunk values in filesystem syscall callbacks to satisfy Ruff B023 without changing syscall ordering. Invalid mutation-context manager types now raise TypeError; cancellation race tests catch the expected RuntimeError rather than a blind Exception.
