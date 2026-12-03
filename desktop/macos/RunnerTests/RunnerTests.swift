@@ -859,7 +859,8 @@ class RunnerTests: XCTestCase {
       arguments: ["OfflineRuntimeWorker", "--protocol-version"],
       sandboxEnabled: true,
       sandboxInherited: true,
-      networkClientEnabled: false
+      networkClientEnabled: false,
+      managedPythonRuntimeReady: true
     ))
     XCTAssertLessThanOrEqual(valid.count, 512)
     XCTAssertTrue(OfflineRuntimeWorkerProtocol.decodeProbeResponse(valid))
@@ -879,6 +880,108 @@ class RunnerTests: XCTestCase {
       networkClientEnabled: true
     ))
     XCTAssertFalse(OfflineRuntimeWorkerProtocol.decodeProbeResponse(networkEnabled))
+  }
+
+  func testOfflineRuntimeWorkerProbeRejectsMissingManagedPythonRuntime() throws {
+    let response = try XCTUnwrap(OfflineRuntimeWorkerProtocol.response(
+      arguments: ["OfflineRuntimeWorker", "--protocol-version"],
+      sandboxEnabled: true,
+      sandboxInherited: true,
+      networkClientEnabled: false,
+      managedPythonRuntimeReady: false
+    ))
+    XCTAssertFalse(OfflineRuntimeWorkerProtocol.decodeProbeResponse(response))
+  }
+
+  func testOfflineRuntimeWorkerValidatesPinnedManagedPythonBundle() throws {
+    let directory = try temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+
+    let appBundle = directory.appendingPathComponent("MyAgent.app", isDirectory: true)
+    let appContents = appBundle.appendingPathComponent("Contents", isDirectory: true)
+    let workerURL = appContents
+      .appendingPathComponent("XPCServices", isDirectory: true)
+      .appendingPathComponent("OfflineRuntimeService.xpc", isDirectory: true)
+      .appendingPathComponent("Contents", isDirectory: true)
+      .appendingPathComponent("MacOS", isDirectory: true)
+      .appendingPathComponent("OfflineRuntimeWorker")
+    try FileManager.default.createDirectory(
+      at: workerURL.deletingLastPathComponent(),
+      withIntermediateDirectories: true
+    )
+    try Data("worker".utf8).write(to: workerURL)
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o755],
+      ofItemAtPath: workerURL.path
+    )
+
+    let managedRoot = appContents
+      .appendingPathComponent("Resources", isDirectory: true)
+      .appendingPathComponent("managed-cpython", isDirectory: true)
+    let pythonRoot = managedRoot.appendingPathComponent("python", isDirectory: true)
+    let binRoot = pythonRoot.appendingPathComponent("bin", isDirectory: true)
+    let libRoot = pythonRoot.appendingPathComponent("lib", isDirectory: true)
+    let standardLibrary = libRoot.appendingPathComponent("python3.14", isDirectory: true)
+    try FileManager.default.createDirectory(
+      at: standardLibrary,
+      withIntermediateDirectories: true
+    )
+
+    let interpreter = binRoot.appendingPathComponent("python3.14")
+    let sharedLibrary = libRoot.appendingPathComponent("libpython3.14.dylib")
+    let license = standardLibrary.appendingPathComponent("LICENSE.txt")
+    try Data("python".utf8).write(to: interpreter)
+    try Data("dylib".utf8).write(to: sharedLibrary)
+    try Data("license".utf8).write(to: license)
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o755],
+      ofItemAtPath: interpreter.path
+    )
+
+    let provenance: [String: Any] = [
+      "schema_version": 1,
+      "upstream": "astral-sh/python-build-standalone",
+      "release": "20261124",
+      "asset": OfflineRuntimeWorkerProtocol.managedPythonAsset,
+      "asset_id": OfflineRuntimeWorkerProtocol.managedPythonAssetID,
+      "asset_size_bytes": OfflineRuntimeWorkerProtocol.managedPythonAssetSizeBytes,
+      "asset_sha256": OfflineRuntimeWorkerProtocol.managedPythonAssetSHA256,
+      "python_version": OfflineRuntimeWorkerProtocol.managedPythonVersion,
+      "target": "macos-arm64",
+      "gil_enabled": true,
+      "verification": "sha256_verified_before_extraction",
+    ]
+    let provenanceURL = managedRoot.appendingPathComponent("PROVENANCE.json")
+    let provenanceData = try JSONSerialization.data(withJSONObject: provenance)
+    try provenanceData.write(to: provenanceURL)
+
+    XCTAssertTrue(
+      OfflineRuntimeWorkerProtocol.managedPythonRuntimeIsValid(
+        workerExecutableURL: workerURL
+      )
+    )
+
+    var tamperedProvenance = provenance
+    tamperedProvenance["asset_sha256"] = String(repeating: "0", count: 64)
+    try JSONSerialization.data(withJSONObject: tamperedProvenance).write(to: provenanceURL)
+    XCTAssertFalse(
+      OfflineRuntimeWorkerProtocol.managedPythonRuntimeIsValid(
+        workerExecutableURL: workerURL
+      )
+    )
+
+    try JSONSerialization.data(withJSONObject: provenance).write(to: provenanceURL)
+    let realInterpreter = interpreter.appendingPathExtension("real")
+    try FileManager.default.moveItem(at: interpreter, to: realInterpreter)
+    try FileManager.default.createSymbolicLink(
+      at: interpreter,
+      withDestinationURL: realInterpreter
+    )
+    XCTAssertFalse(
+      OfflineRuntimeWorkerProtocol.managedPythonRuntimeIsValid(
+        workerExecutableURL: workerURL
+      )
+    )
   }
 
   func testOfflineRuntimeWorkerProbeRejectsExecutionAndUnexpectedFields() throws {
