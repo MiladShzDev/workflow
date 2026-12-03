@@ -13,8 +13,8 @@ from agent.inference.diffusers_offline_sandbox import (
     DiffusersOfflineSandboxRunner,
     _profile,
     _symlink_components,
-    _verified_homebrew_opt_bin_executable,
     _validate_command_executable,
+    _verified_homebrew_opt_bin_executable,
 )
 
 
