@@ -1,3 +1,7 @@
+## 2026-12-03 — ADR-080 CU-F per-syscall cancellation/deadline fence (SOURCE + REGRESSION; VALIDATION PENDING)
+
+The Workspace mutation callback no longer holds the global ProcessManager cancellation lock for its full duration. ProcessManager.run_current_mutation_step now performs Request tombstone/deadline admission and invokes one filesystem mutation/durability syscall under the cancellation lock. This permits cancellation between syscalls and rejects later side effects while preserving atomic admission of each individual syscall. Regressions cover cancellation between steps, cancellation racing an admitted syscall, and deadline expiry after Action admission. Local unittest, Ruff and compileall validation are pending. In-flight syscalls are not forcibly interrupted; production Workspace mutation remains disabled.
+
 ## 2026-12-03 — Strict Worker wheel descriptor schema (SOURCE + REGRESSION; FULL VALIDATION PENDING)
 
 The Worker v1 request decoder now rejects unknown/missing nested wheel descriptor keys and non-object entries. Commits: `ca92226fd5d89cd0250df4390faf8370715f55ec`, `ee06dd75fbcbdeed07b08910ebf8268a18c44a78`. Standalone Swift schema smoke passed; full Runner XCTest/macOS validation pending. Worker remains probe-only, `execution_enabled=false`, and Registry publication remains gated. Batch 3 remains PARTIAL/BLOCKED.
