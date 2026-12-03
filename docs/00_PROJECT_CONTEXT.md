@@ -1,3 +1,9 @@
+## 2026-12-03 — XPC capability diagnostic startup isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The exact Runner `--offline-runtime-capabilities` invocation now bypasses Flutter superclass startup and runs the existing bounded, read-only XPC capability probe from the sandboxed Runner process. Normal app launches still call `super.applicationDidFinishLaunching`. This avoids coupling XPC diagnosis to Debug local-client token/backend initialization. Source commit: `cf250ee18aa99d771d9aa1848bdf3f5589d8a12f`. Local macOS build, XCTest rerun and live XPC handshake are pending; no PASS is claimed. Debug token requirements for ordinary Desktop/backend operation are unchanged. Batch 3 remains PARTIAL/BLOCKED and `execution_enabled=false`.
+
+---
+
 ## 2026-12-03 — CU-F recovery persistence-failure isolation regression (SOURCE COMMITTED; VALIDATION PENDING)
 
 Added a Workspace Operation Store regression for an ordinary per-record persistence failure during startup recovery. It verifies independent expired claims still transition to `outcome_unknown`, the failed candidate is retained for a later sweep, and no Operation is replayed. Test commit: `f855db68197d76bb5589f198b68c5f270055f41c` (test source); import-order-only follow-up: `68be557931facd7168879f454e994c6145dfe780`. Local validation pending; production execution gates unchanged.
