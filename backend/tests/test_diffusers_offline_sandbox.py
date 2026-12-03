@@ -14,6 +14,7 @@ from agent.inference.diffusers_offline_sandbox import (
     _profile,
     _symlink_components,
     _verified_homebrew_opt_bin_executable,
+    _validate_command_executable,
 )
 
 
@@ -379,6 +380,35 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
         launched_env = popen.call_args.kwargs["env"]
         self.assertEqual(launched_env["HOME"], str(self.stage.resolve()))
         self.assertEqual(launched_env["TMPDIR"], str(self.stage.resolve()))
+
+    def test_command_executable_accepts_parent_alias_resolving_inside_stage(self):
+        venv = self.stage / "venv"
+        venv.mkdir()
+        executable = venv / "python"
+        executable.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+        executable.chmod(0o700)
+
+        stage_alias = self.stage.parent / "stage-alias"
+        stage_alias.symlink_to(self.stage, target_is_directory=True)
+        aliased_executable = stage_alias / "venv" / "python"
+
+        _validate_command_executable(
+            [str(aliased_executable)],
+            self.stage.resolve(strict=True),
+        )
+
+    def test_command_executable_rejects_symlinked_executable_inside_stage(self):
+        target = self.stage / "python-real"
+        target.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+        target.chmod(0o700)
+        executable = self.stage / "python"
+        executable.symlink_to(target)
+
+        with self.assertRaisesRegex(
+            DiffusersOfflineIsolationError,
+            "diffusers_offline_isolation_command_invalid",
+        ):
+            _validate_command_executable([str(executable)], self.stage.resolve())
 
     def test_run_stderr_capture_is_bounded(self):
         process = Mock()
