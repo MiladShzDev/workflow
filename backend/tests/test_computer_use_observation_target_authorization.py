@@ -1,7 +1,16 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
+from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
+from agent.computer_use.observation_tool_handler import (
+    ObservationToolHandler,
+    ObservationToolHandlerError,
+)
+from agent.computer_use.observation_tool_result import ObservationToolResultAssembler
+from agent.computer_use.provider_tool_contract import ProviderToolCall
 from agent.computer_use.observation_target_authorization import (
     ObservationTargetAuthorizationError,
     ObservationTargetAuthorizationResolver,
@@ -9,6 +18,14 @@ from agent.computer_use.observation_target_authorization import (
 from agent.computer_use.session_domain import build_task_postcondition_manifest
 from agent.core.request_state import RequestStateManager
 from agent.storage.request_store import RequestStore
+
+
+class _UnusedObservationAssembler(ObservationToolResultAssembler):
+    def __init__(self):
+        pass
+
+    def assemble(self, *args, **kwargs):
+        raise AssertionError("out-of-scope target must be rejected before assembly")
 
 
 class ObservationTargetAuthorizationTests(unittest.TestCase):
@@ -75,6 +92,33 @@ class ObservationTargetAuthorizationTests(unittest.TestCase):
             "request_not_active_for_observation",
         ):
             self.resolver.authorized_application_ids(self.request_id)
+
+    def test_handler_rejects_out_of_scope_target_before_ax_observation(self):
+        observer = MacOSAccessibilityObserver()
+        handler = ObservationToolHandler(
+            request_state_manager=self.manager,
+            observer=observer,
+            observation_registry=ObservationSnapshotRegistry(),
+            target_authorization=self.resolver,
+            result_assembler=_UnusedObservationAssembler(),
+        )
+        call = ProviderToolCall.from_untrusted({
+            "schema_version": "1.0",
+            "session_id": "a" * 32,
+            "iteration_id": "b" * 32,
+            "provider_interaction_id": "c" * 32,
+            "tool_call_id": "d" * 32,
+            "tool_name": "observe_application",
+            "arguments": {"application_id": "com.apple.Safari"},
+            "idempotency_key": "tc:out-of-scope-observation",
+        })
+        with patch.object(observer, "observe") as observe:
+            with self.assertRaisesRegex(
+                ObservationToolHandlerError,
+                "observation_target_not_authorized",
+            ):
+                handler(call, {"request_id": self.request_id})
+        observe.assert_not_called()
 
     def test_rejects_request_without_computer_use_admission(self):
         self.manager.requests[self.request_id]["computer_use_enabled"] = False
