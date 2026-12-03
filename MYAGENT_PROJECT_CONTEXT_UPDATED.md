@@ -1,3 +1,9 @@
+## 2026-12-03 — COC-001 T2 focused validation completed
+
+COC-001 T2 Owner Scope Admission source implementation and its scoped local validation are complete. Developer-reported macOS evidence: six focused Backend unittest modules passed (89/89); targeted Ruff passed; `python -m compileall -q agent api tests` completed without errors. This closes T2's scoped validation gate only; it is not full Backend, Flutter/Desktop, live WebView or overall COC-001 acceptance. T3 — Context Projection Enforcement — is next. Detailed evidence: docs/history/COC-001_T2_OWNER_SCOPE_ADMISSION.md and docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-03 — Batch 3 Homebrew executable resolution follow-up (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The Homebrew resolver now derives its Cellar formula from the resolved base executable, validates the resolved base prefix against the exact formula version, and admits only the exact opt/bin alias resolving to that executable. The regression fixture now includes the formula-level bin symlink used by Homebrew. Commits: source `e1cd5d84a6945291336e5037b7bea0f43f54d2fc`; test `e90d6af5f004bd5847f1f2868ae70cd2c3d74b2a`. Local macOS unittest, Ruff and compileall have not been run; the Seatbelt host/staging Python integration test remains pending. Batch 3 remains PARTIAL/BLOCKED; no execution or Registry publication gate is opened.
