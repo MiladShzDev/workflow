@@ -471,6 +471,29 @@ struct OfflineRuntimeStageStore {
       throw StoreError.ownerMarkerInvalid
     }
 
+    let executionStateFD = Self.workerExecutionStateName.withCString {
+      openat(workspaceFD, $0, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    if executionStateFD >= 0 {
+      defer { _ = close(executionStateFD) }
+      var stateMetadata = stat()
+      var state: UInt8 = 0
+      guard fstat(executionStateFD, &stateMetadata) == 0,
+            (stateMetadata.st_mode & S_IFMT) == S_IFREG,
+            stateMetadata.st_uid == geteuid(),
+            stateMetadata.st_nlink == 1,
+            (stateMetadata.st_mode & 0o777) == 0o600,
+            stateMetadata.st_size == 1,
+            withUnsafeMutablePointer(to: &state, {
+              pread(executionStateFD, $0, 1, 0)
+            }) == 1,
+            state != 0x63, state != 0x69, state != 0x76 else {
+        throw StoreError.workerSequenceInvalid
+      }
+    } else if errno != ENOENT {
+      throw StoreError.workerSequenceInvalid
+    }
+
     var removedEntries = 0
     try removeDirectoryContents(
       fd: workspaceFD,
