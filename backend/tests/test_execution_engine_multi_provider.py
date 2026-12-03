@@ -14,6 +14,7 @@ class FakeContext:
         self.tasks = []
         self.provider_events = []
         self.file_changes = []
+        self.decisions = []
 
     def add_task(self, task):
         self.tasks.append({"task": task, "status": "created"})
