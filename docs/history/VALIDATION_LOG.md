@@ -1,3 +1,13 @@
+## 2026-12-03 — ADR-080 CU-F mutation guard focused validation PASS
+
+Developer-reported post-pull validation on macOS, after fast-forwarding `main` to `52f1264b2d32c8169f7817de1b6af2028682ee3b`:
+
+- `python -m unittest tests.test_process_manager tests.test_workspace_publication tests.test_filesystem_management tests.test_computer_use_workspace_tool_handlers`: **73 tests, OK** (2.018s).
+- Targeted Ruff over `agent/process_manager.py`, `agent/filesystem.py`, `tests/test_process_manager.py`, and `tests/test_workspace_publication.py`: **All checks passed!**
+- Targeted `python -m compileall -q` over the same four files: completed successfully with no output/errors.
+
+This closes the previously pending focused validation for the CU-F ADR-080 mutation guard regression correction. It confirms the covered cancellation/admission, filesystem publication, and partial Action-batch regressions pass in the developer's local environment. Scope is limited to these four unittest modules and the listed lint/compile targets; it is not a full Backend suite, macOS app/XCTest, E2E, or production Workspace mutation acceptance. Production `execute_workspace_action` remains gated; no in-flight syscall interruption guarantee is added.
+
 ## 2026-12-03 — Worker pinned managed CPython readiness preflight
 
 **Scope:** Worker probe readiness now requires the exact app-bundled managed CPython layout and provenance. The Worker derives the app Resources root from its fixed embedded XPC path, rejects symlinked/non-directory path components, requires the interpreter/shared library/license regular files, and reads provenance using a bounded no-follow descriptor. Probe readiness remains false unless the existing sandbox/inheritance/no-network checks and the managed CPython preflight pass.
