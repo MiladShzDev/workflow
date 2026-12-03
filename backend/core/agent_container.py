@@ -33,6 +33,7 @@ from agent.computer_use.local_application_integration_adapter import (
     LocalApplicationIntegrationAdapter,
 )
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
+from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
 from agent.computer_use.macos_native_input import MacOSNativeInputAdapter
 from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy
@@ -41,6 +42,7 @@ from agent.computer_use.observation_tool_result import ObservationToolResultAsse
 from agent.computer_use.observation_target_authorization import (
     ObservationTargetAuthorizationResolver,
 )
+from agent.computer_use.observation_tool_handler import ObservationToolHandler
 from agent.computer_use.operation_action_execution import (
     OperationActionExecutionUseCase,
 )
@@ -514,6 +516,13 @@ class AgentContainer:
         self.computer_use_observation_target_authorization = (
             ObservationTargetAuthorizationResolver(self.request_manager)
         )
+        self.computer_use_observation_tool_handler = ObservationToolHandler(
+            request_state_manager=self.request_manager,
+            observer=MacOSAccessibilityObserver(self.process_manager),
+            observation_registry=self.computer_use_observation_registry,
+            target_authorization=self.computer_use_observation_target_authorization,
+            result_assembler=self.computer_use_observation_tool_result_assembler,
+        )
         self.request_manager.recover_interrupted_requests()
         self.request_manager.reconcile_terminal_requests()
         self.computer_use_provider_interaction_lifecycle = ProviderToolInteractionLifecycle(
@@ -822,13 +831,16 @@ class AgentContainer:
             request_state_manager=self.request_manager,
             session_store=self.computer_use_session_store,
             schema_registry=self.provider_tool_schema_registry,
-            handlers=WorkspaceToolHandlers(
-                workspace_manager=self.workspace_manager,
-                request_state_manager=self.request_manager,
-                session_store=self.computer_use_session_store,
-                workspace_operation_store=workspace_operation_store,
-                process_manager=self.process_manager,
-            ).handlers,
+            handlers={
+                **WorkspaceToolHandlers(
+                    workspace_manager=self.workspace_manager,
+                    request_state_manager=self.request_manager,
+                    session_store=self.computer_use_session_store,
+                    workspace_operation_store=workspace_operation_store,
+                    process_manager=self.process_manager,
+                ).handlers,
+                "observe_application": self.computer_use_observation_tool_handler,
+            },
             operation_coordinator=operation_coordinator,
         )
         self.request_worker.configure_computer_use_tool_consumer(consumer)
