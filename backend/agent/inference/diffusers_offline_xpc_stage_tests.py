@@ -140,6 +140,8 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
 
 
     def test_cancellation_during_wheel_copy_cleans_partial_source_stage(self) -> None:
+        self.wheel.write_bytes(b"x" * (2 * 1024 * 1024 + 1))
+        os.chmod(self.wheel, 0o600)
         self._write_helper(
             'if [ "$1" = "--discard-stage" ]; then '
             'printf \'{\"schema_version\":1,\"stage_id\":\"%s\",\"status\":\"discarded\"}\\n\' "$2"; '
@@ -151,7 +153,7 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         def cancelled() -> bool:
             nonlocal cancellation_checks
             cancellation_checks += 1
-            return cancellation_checks >= 4
+            return cancellation_checks >= 7
 
         with self.assertRaisesRegex(
             OfflineRuntimeXPCStageError,
@@ -165,7 +167,32 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
                 cancelled=cancelled,
             )
 
-        self.assertEqual(cancellation_checks, 4)
+        self.assertEqual(cancellation_checks, 7)
+        self.assertFalse(
+            (self.app_group / "offline-runtime-transfer" / ("b" * 32)).exists()
+        )
+
+    def test_transfer_timeout_uses_per_request_deadline(self) -> None:
+        self._write_helper(
+            'if [ "$1" = "--transfer-wheelhouse" ]; then sleep 5; exit 0; fi\n'
+            'if [ "$1" = "--discard-stage" ]; then '
+            'printf \'{\"schema_version\":1,\"stage_id\":\"%s\",\"status\":\"discarded\"}\\n\' "$2"; '
+            'exit 0; fi\n'
+            'exit 64\n'
+        )
+
+        with self.assertRaisesRegex(
+            OfflineRuntimeXPCStageError,
+            "offline_runtime_xpc_helper_timeout",
+        ):
+            self._client().transfer_wheelhouse(
+                [self.wheel],
+                bundle_fingerprint="c" * 64,
+                request_id="a" * 32,
+                stage_id="b" * 32,
+                timeout_seconds=1,
+            )
+
         self.assertFalse(
             (self.app_group / "offline-runtime-transfer" / ("b" * 32)).exists()
         )
