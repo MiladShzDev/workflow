@@ -258,6 +258,326 @@ struct OfflineRuntimeStageStore {
     return data
   }
 
+  static let workerWorkspaceDirectoryName = "myagent-offline-runtime-worker"
+  static let workerWorkspaceOwnerMarkerName = ".myagent-offline-runtime-worker-owner.json"
+
+  // Copy only a fully verified App Group wheel stage into a new private
+  // service-TMPDIR workspace. The Worker receives no App Group path and no
+  // caller-selected filesystem location.
+  func prepareWorkerWorkspace(
+    requestData: Data,
+    temporaryDirectory: URL = FileManager.default.temporaryDirectory
+  ) throws -> URL {
+    Self.mutationLock.lock()
+    defer { Self.mutationLock.unlock() }
+    guard let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
+          request.command == .installWheels else {
+      throw StoreError.invalidRequest
+    }
+
+    let containerFD = try openContainer()
+    defer { _ = close(containerFD) }
+    let stagingFD = try openDirectory(
+      parentFD: containerFD,
+      name: Self.stagingDirectoryName
+    )
+    defer { _ = close(stagingFD) }
+    let stageFD = try openDirectory(parentFD: stagingFD, name: request.stageID)
+    defer { _ = close(stageFD) }
+    guard markerMatches(stageFD: stageFD, requestData: requestData),
+          stageContainsExactInventory(stageFD: stageFD, request: request) else {
+      throw StoreError.ownerMarkerInvalid
+    }
+
+    let temporaryFD = temporaryDirectory.path.withCString { path in
+      open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard temporaryFD >= 0 else { throw StoreError.unsafeContainer }
+    defer { _ = close(temporaryFD) }
+    guard validateDirectoryFD(temporaryFD, requirePrivate: false) else {
+      throw StoreError.unsafeContainer
+    }
+
+    let workspaceRootFD = try openOrCreateDirectory(
+      parentFD: temporaryFD,
+      name: Self.workerWorkspaceDirectoryName
+    )
+    defer { _ = close(workspaceRootFD) }
+
+    let workspaceFD = try createPrivateDirectory(
+      parentFD: workspaceRootFD,
+      name: request.stageID
+    )
+    defer { _ = close(workspaceFD) }
+
+    do {
+      let markerFD = Self.workerWorkspaceOwnerMarkerName.withCString { name in
+        openat(
+          workspaceFD,
+          name,
+          O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC,
+          mode_t(0o600)
+        )
+      }
+      guard markerFD >= 0 else { throw StoreError.ioFailure }
+      defer { _ = close(markerFD) }
+      guard fchmod(markerFD, mode_t(0o600)) == 0 else {
+        throw StoreError.ioFailure
+      }
+      try writeAll(requestData, to: markerFD)
+      guard fsync(markerFD) == 0 else { throw StoreError.ioFailure }
+
+      let wheelsFD = try createPrivateDirectory(parentFD: workspaceFD, name: "wheels")
+      defer { _ = close(wheelsFD) }
+      let temporaryWorkFD = try createPrivateDirectory(parentFD: workspaceFD, name: "tmp")
+      defer { _ = close(temporaryWorkFD) }
+      let homeFD = try createPrivateDirectory(parentFD: workspaceFD, name: "home")
+      defer { _ = close(homeFD) }
+      _ = close(temporaryWorkFD)
+      _ = close(homeFD)
+
+      for wheel in request.wheels {
+        try copyVerifiedWheel(
+          wheel,
+          from: stageFD,
+          to: wheelsFD
+        )
+      }
+
+      guard markerMatches(stageFD: stageFD, requestData: requestData),
+            matchesDirectoryAt(
+              parentFD: stagingFD,
+              name: request.stageID,
+              directoryFD: stageFD
+            ),
+            fsync(wheelsFD) == 0,
+            fsync(workspaceFD) == 0,
+            fsync(workspaceRootFD) == 0,
+            fsync(temporaryFD) == 0 else {
+        throw StoreError.stageUnavailable
+      }
+    } catch {
+      var removedEntries = 0
+      if matchesDirectoryAt(
+        parentFD: workspaceRootFD,
+        name: request.stageID,
+        directoryFD: workspaceFD
+      ), (try? removeDirectoryContents(
+        fd: workspaceFD,
+        depth: 0,
+        removedEntries: &removedEntries
+      )) != nil {
+        _ = request.stageID.withCString {
+          unlinkat(workspaceRootFD, $0, AT_REMOVEDIR)
+        }
+        _ = fsync(workspaceRootFD)
+      }
+      throw error
+    }
+
+    guard let workspaceURL = OfflineRuntimeWorkerProtocol.workerWorkspaceURL(
+      stageID: request.stageID,
+      temporaryDirectory: temporaryDirectory
+    ) else {
+      throw StoreError.invalidRequest
+    }
+    return workspaceURL
+  }
+
+  func discardWorkerWorkspace(
+    requestData: Data,
+    temporaryDirectory: URL = FileManager.default.temporaryDirectory
+  ) throws {
+    Self.mutationLock.lock()
+    defer { Self.mutationLock.unlock() }
+    guard let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
+          request.command == .installWheels else {
+      throw StoreError.invalidRequest
+    }
+
+    let temporaryFD = temporaryDirectory.path.withCString { path in
+      open(path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard temporaryFD >= 0 else {
+      if errno == ENOENT { return }
+      throw StoreError.unsafeContainer
+    }
+    defer { _ = close(temporaryFD) }
+    guard validateDirectoryFD(temporaryFD, requirePrivate: false) else {
+      throw StoreError.unsafeContainer
+    }
+
+    let rootFD = Self.workerWorkspaceDirectoryName.withCString { name in
+      openat(temporaryFD, name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard rootFD >= 0 else {
+      if errno == ENOENT { return }
+      throw StoreError.stageUnavailable
+    }
+    defer { _ = close(rootFD) }
+    guard validateDirectoryFD(rootFD, requirePrivate: true) else {
+      throw StoreError.stageUnavailable
+    }
+
+    let workspaceFD = request.stageID.withCString { name in
+      openat(rootFD, name, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard workspaceFD >= 0 else {
+      if errno == ENOENT { return }
+      throw StoreError.stageUnavailable
+    }
+    defer { _ = close(workspaceFD) }
+    guard validateDirectoryFD(workspaceFD, requirePrivate: true),
+          workerWorkspaceMarkerMatches(
+            workspaceFD: workspaceFD,
+            requestData: requestData
+          ),
+          matchesDirectoryAt(
+            parentFD: rootFD,
+            name: request.stageID,
+            directoryFD: workspaceFD
+          ) else {
+      throw StoreError.ownerMarkerInvalid
+    }
+
+    var removedEntries = 0
+    try removeDirectoryContents(
+      fd: workspaceFD,
+      depth: 0,
+      removedEntries: &removedEntries,
+      skipName: Self.workerWorkspaceOwnerMarkerName
+    )
+    guard workerWorkspaceMarkerMatches(
+      workspaceFD: workspaceFD,
+      requestData: requestData
+    ) else {
+      throw StoreError.ownerMarkerInvalid
+    }
+    let markerRemoved = Self.workerWorkspaceOwnerMarkerName.withCString {
+      unlinkat(workspaceFD, $0, 0)
+    }
+    guard markerRemoved == 0,
+          request.stageID.withCString({ unlinkat(rootFD, $0, AT_REMOVEDIR) }) == 0,
+          fsync(rootFD) == 0 else {
+      throw StoreError.ioFailure
+    }
+  }
+
+  private func createPrivateDirectory(parentFD: Int32, name: String) throws -> Int32 {
+    let created = name.withCString { mkdirat(parentFD, $0, mode_t(0o700)) }
+    guard created == 0 else { throw StoreError.stageUnavailable }
+    do {
+      let descriptor = try openDirectory(parentFD: parentFD, name: name)
+      guard fchmod(descriptor, mode_t(0o700)) == 0 else {
+        _ = close(descriptor)
+        throw StoreError.ioFailure
+      }
+      return descriptor
+    } catch {
+      _ = name.withCString { unlinkat(parentFD, $0, AT_REMOVEDIR) }
+      throw error
+    }
+  }
+
+  private func copyVerifiedWheel(
+    _ wheel: OfflineRuntimeWorkerProtocol.WheelDescriptor,
+    from sourceDirectoryFD: Int32,
+    to destinationDirectoryFD: Int32
+  ) throws {
+    let sourceFD = wheel.filename.withCString { name in
+      openat(sourceDirectoryFD, name, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard sourceFD >= 0 else { throw StoreError.stageUnavailable }
+    defer { _ = close(sourceFD) }
+
+    var sourceBefore = stat()
+    guard fstat(sourceFD, &sourceBefore) == 0,
+          (sourceBefore.st_mode & S_IFMT) == S_IFREG,
+          sourceBefore.st_uid == geteuid(),
+          sourceBefore.st_nlink == 1,
+          (sourceBefore.st_mode & 0o777) == 0o600,
+          sourceBefore.st_size >= 0,
+          UInt64(sourceBefore.st_size) == wheel.sizeBytes else {
+      throw StoreError.invalidWheelChunk
+    }
+
+    let destinationFD = wheel.filename.withCString { name in
+      openat(
+        destinationDirectoryFD,
+        name,
+        O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC,
+        mode_t(0o600)
+      )
+    }
+    guard destinationFD >= 0 else { throw StoreError.ioFailure }
+    defer { _ = close(destinationFD) }
+    guard fchmod(destinationFD, mode_t(0o600)) == 0 else {
+      throw StoreError.ioFailure
+    }
+
+    var hasher = OfflineRuntimeSHA256()
+    var offset: UInt64 = 0
+    var buffer = [UInt8](repeating: 0, count: 64 * 1024)
+    while offset < wheel.sizeBytes {
+      let requested = Int(min(UInt64(buffer.count), wheel.sizeBytes - offset))
+      let count = buffer.withUnsafeMutableBytes { bytes in
+        pread(sourceFD, bytes.baseAddress!, requested, off_t(offset))
+      }
+      if count < 0 && errno == EINTR { continue }
+      guard count > 0 else { throw StoreError.wheelIncomplete }
+      let chunk = Data(buffer.prefix(count))
+      hasher.update(chunk)
+      try writeAll(chunk, to: destinationFD)
+      offset += UInt64(count)
+    }
+
+    var sourceAfter = stat()
+    var destinationMetadata = stat()
+    guard fstat(sourceFD, &sourceAfter) == 0,
+          fstat(destinationFD, &destinationMetadata) == 0,
+          sourceAfter.st_dev == sourceBefore.st_dev,
+          sourceAfter.st_ino == sourceBefore.st_ino,
+          sourceAfter.st_size == sourceBefore.st_size,
+          destinationMetadata.st_uid == geteuid(),
+          (destinationMetadata.st_mode & S_IFMT) == S_IFREG,
+          destinationMetadata.st_nlink == 1,
+          (destinationMetadata.st_mode & 0o777) == 0o600,
+          destinationMetadata.st_size >= 0,
+          UInt64(destinationMetadata.st_size) == wheel.sizeBytes,
+          hasher.finalize() == wheel.sha256,
+          (try? digestFile(sourceFD, expectedSize: wheel.sizeBytes)) == wheel.sha256,
+          (try? digestFile(destinationFD, expectedSize: wheel.sizeBytes)) == wheel.sha256,
+          fsync(destinationFD) == 0 else {
+      throw StoreError.wheelDigestMismatch
+    }
+  }
+
+  private func workerWorkspaceMarkerMatches(
+    workspaceFD: Int32,
+    requestData: Data
+  ) -> Bool {
+    let markerFD = Self.workerWorkspaceOwnerMarkerName.withCString { name in
+      openat(workspaceFD, name, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard markerFD >= 0 else { return false }
+    defer { _ = close(markerFD) }
+    var metadata = stat()
+    guard fstat(markerFD, &metadata) == 0,
+          (metadata.st_mode & S_IFMT) == S_IFREG,
+          metadata.st_uid == geteuid(),
+          metadata.st_nlink == 1,
+          (metadata.st_mode & 0o777) == 0o600,
+          metadata.st_size >= 1,
+          metadata.st_size <= Self.maximumOwnerMarkerBytes,
+          let markerData = try? readBounded(
+            markerFD,
+            maximumBytes: Self.maximumOwnerMarkerBytes
+          ) else {
+      return false
+    }
+    return markerData == requestData
+  }
+
   private func stageContainsExactInventory(
     stageFD: Int32,
     request: OfflineRuntimeWorkerProtocol.Request
