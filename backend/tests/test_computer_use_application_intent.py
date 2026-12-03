@@ -252,13 +252,13 @@ class ApplicationIntentBindingTests(unittest.TestCase):
     def test_task_postconditions_are_derived_only_for_exact_supported_app_intents(self):
         self.assertEqual(
             application_id_for_name("TextEdit"),
-            "com.apple.textedit",
+            "com.apple.TextEdit",
         )
         self.assertEqual(
             requested_task_postcondition("Open TextEdit"),
             {
                 "condition": "application_running",
-                "application_id": "com.apple.textedit",
+                "application_id": "com.apple.TextEdit",
             },
         )
         self.assertEqual(
@@ -267,14 +267,14 @@ class ApplicationIntentBindingTests(unittest.TestCase):
             ),
             {
                 "condition": "application_focused",
-                "application_id": "com.apple.textedit",
+                "application_id": "com.apple.TextEdit",
             },
         )
         self.assertEqual(
             requested_task_postcondition("User: Focus TextEdit"),
             {
                 "condition": "application_focused",
-                "application_id": "com.apple.textedit",
+                "application_id": "com.apple.TextEdit",
             },
         )
         self.assertIsNone(requested_task_postcondition("Open Preview"))
