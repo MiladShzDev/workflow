@@ -1,3 +1,9 @@
+## 2026-12-03 — COC-001 Context ownership and Provider isolation
+
+Added the canonical COC-001 contract at `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md` and registered ADR-131. It extends the existing Conversation Memory Contract: Conversation, Project and Ephemeral are exclusive request memory-owner scopes; Provider Panel requests must not inherit the default Project context; and every WebView Provider dispatch must use a fresh, request-correlated remote thread or fail closed. Implementation work is tracked as COC-001/T1–T7 in `docs/roadmap/CURRENT_PHASE.md`.
+
+This is contract registration only. Implementation and validation have not started; do not infer acceptance from documentation.
+
 ## 2026-12-03 — ADR-080 CU-F mutation guard focused validation PASS
 
 Developer-reported post-pull validation on macOS, after fast-forwarding `main` to `52f1264b2d32c8169f7817de1b6af2028682ee3b`:
@@ -5508,8 +5514,3 @@ Developer-reported local validation: WorkspaceOperationService Flutter tests pas
 The direct Terminal launch of the sandbox-inheriting OfflineRuntimeClient failed at macOS sandbox initialization, before XPC. Added exact opt-in Runner argument `--offline-runtime-capabilities` to call the existing read-only `getCapabilities()` from the sandboxed app process; added argument-matching XCTest coverage. This does not relax helper entitlements or enable staging, package execution or Registry publication. The user's preceding XCTest PASS predates this increment; local validation of this source change is pending. Next: one Debug build/test, then run `"$APP/Contents/MacOS/desktop" --offline-runtime-capabilities`. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`.
 
 
-## 2026-12-03 — COC-001 Context ownership and Provider isolation
-
-Added the canonical COC-001 contract at `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md` and registered ADR-131. It extends the existing Conversation Memory Contract: Conversation, Project and Ephemeral are exclusive request memory-owner scopes; Provider Panel requests must not inherit the default Project context; and every WebView Provider dispatch must use a fresh, request-correlated remote thread or fail closed. Implementation work is tracked as COC-001/T1–T7 in `docs/roadmap/CURRENT_PHASE.md`.
-
-This is contract registration only. Implementation and validation have not started; do not infer acceptance from documentation.
