@@ -1,3 +1,9 @@
+## 2026-12-03 — CU-F recovery persistence-failure isolation regression (SOURCE COMMITTED; VALIDATION PENDING)
+
+Added a Workspace Operation Store regression for an ordinary per-record persistence failure during startup recovery. It verifies independent expired claims still transition to `outcome_unknown`, the failed candidate is retained for a later sweep, and no Operation is replayed. Test commit: `f855db68197d76bb5589f198b68c5f270055f41c`. Local validation pending; production execution gates unchanged.
+
+---
+
 ## 2026-12-03 — CU-F Workspace Operation recovery isolation (SOURCE + REGRESSION; VALIDATION PENDING)
 
 Startup recovery now handles Workspace Operation records independently. One malformed or unreadable record is left untouched and no longer blocks unrelated expired claims from being fenced as `outcome_unknown`. Recovery logs only a validated filename Operation ID (if available) and exception type; process-control exceptions propagate.
