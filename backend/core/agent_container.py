@@ -29,46 +29,72 @@ from agent.computer_use.engine import ComputerUseEngine
 from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
 from agent.computer_use.execution_use_case import ComputerUseExecutionUseCase
 from agent.computer_use.ide_integration_adapter import IDEIntegrationAdapter
-from agent.computer_use.local_application_integration_adapter import LocalApplicationIntegrationAdapter
+from agent.computer_use.local_application_integration_adapter import (
+    LocalApplicationIntegrationAdapter,
+)
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.macos_native_input import MacOSNativeInputAdapter
 from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
 from agent.computer_use.models import ComputerUseAction, ComputerUsePolicy
 from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
 from agent.computer_use.observation_tool_result import ObservationToolResultAssembler
-from agent.computer_use.operation_action_execution import OperationActionExecutionUseCase
+from agent.computer_use.operation_action_execution import (
+    OperationActionExecutionUseCase,
+)
 from agent.computer_use.operation_approved_text import OperationApprovedTextResolver
 from agent.computer_use.operation_coordinator import OperationCoordinator
 from agent.computer_use.operation_evidence_store import OperationEvidenceStore
 from agent.computer_use.operation_target_resolution import OperationTargetResolver
-from agent.computer_use.operation_terminal_verification import OperationTerminalVerificationUseCase
+from agent.computer_use.operation_terminal_verification import (
+    OperationTerminalVerificationUseCase,
+)
 from agent.computer_use.operation_text_staging import OperationTextStager
 from agent.computer_use.outcome_verification import ActionOutcomeVerificationService
 from agent.computer_use.payload_store import ComputerUsePayloadStore
 from agent.computer_use.process_evidence_adapter import ProcessEvidenceAdapter
-from agent.computer_use.provider_tool_adapter_bindings import ProviderToolAdapterRegistry
+from agent.computer_use.provider_tool_adapter_bindings import (
+    ProviderToolAdapterRegistry,
+)
 from agent.computer_use.provider_tool_admission import ProviderToolAdmissionService
 from agent.computer_use.provider_tool_capability_negotiation import (
     ProviderToolCapabilityNegotiationService,
     ProviderToolDiscoveryAdapterRegistry,
 )
-from agent.computer_use.provider_tool_capability_profile_resolver import ProviderToolCapabilityProfileResolver
-from agent.computer_use.provider_tool_definitions import build_computer_use_tool_registry
+from agent.computer_use.provider_tool_capability_profile_resolver import (
+    ProviderToolCapabilityProfileResolver,
+)
+from agent.computer_use.provider_tool_definitions import (
+    build_computer_use_tool_registry,
+)
 from agent.computer_use.provider_tool_discovery_adapters import (
     OllamaChatToolDiscoveryAdapter,
     OpenAIChatCompletionsToolDiscoveryAdapter,
 )
-from agent.computer_use.provider_tool_interaction_lifecycle import ProviderToolInteractionLifecycle
-from agent.computer_use.provider_tool_request_admission import ProviderToolRequestAdmissionService
-from agent.computer_use.provider_tool_response_adapter import ProviderToolResponseContext
-from agent.computer_use.provider_tool_response_ingress import ProviderToolResponseIngress
+from agent.computer_use.provider_tool_interaction_lifecycle import (
+    ProviderToolInteractionLifecycle,
+)
+from agent.computer_use.provider_tool_request_admission import (
+    ProviderToolRequestAdmissionService,
+)
+from agent.computer_use.provider_tool_response_adapter import (
+    ProviderToolResponseContext,
+)
+from agent.computer_use.provider_tool_response_ingress import (
+    ProviderToolResponseIngress,
+)
 from agent.computer_use.provider_tool_turn import ProviderToolTurnContext
 from agent.computer_use.session_lifecycle import reconcile_terminal_request_session
 from agent.computer_use.session_store import ComputerUseSessionStore
-from agent.computer_use.task_completion_attestation_store import TaskCompletionAttestationStore
-from agent.computer_use.task_completion_evidence_store import TaskCompletionEvidenceStore
+from agent.computer_use.task_completion_attestation_store import (
+    TaskCompletionAttestationStore,
+)
+from agent.computer_use.task_completion_evidence_store import (
+    TaskCompletionEvidenceStore,
+)
 from agent.computer_use.task_completion_finalizer import TaskCompletionFinalizer
-from agent.computer_use.task_postcondition_evidence_capture import TaskPostconditionEvidenceCapture
+from agent.computer_use.task_postcondition_evidence_capture import (
+    TaskPostconditionEvidenceCapture,
+)
 from agent.computer_use.task_postcondition_verifier import TaskPostconditionVerifier
 from agent.computer_use.trusted_tool_consumer import TrustedProviderToolConsumer
 from agent.computer_use.visual_evidence_store import VisualEvidenceStore
@@ -77,10 +103,14 @@ from agent.computer_use.workspace_operation_store import WorkspaceOperationStore
 from agent.computer_use.workspace_tool_handlers import WorkspaceToolHandlers
 from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
-from agent.domain.autonomous_product_e2e_acceptance import AutonomousProductE2EAcceptanceBoundary
+from agent.domain.autonomous_product_e2e_acceptance import (
+    AutonomousProductE2EAcceptanceBoundary,
+)
 from agent.domain.diagnosis import DiagnosisEngine
 from agent.domain.intelligence import IntelligenceBoundary, IntentIntakeBoundary
-from agent.domain.intelligence_local_runtime import DeterministicLocalIntelligenceRuntime
+from agent.domain.intelligence_local_runtime import (
+    DeterministicLocalIntelligenceRuntime,
+)
 from agent.domain.intelligence_runtime import (
     IntelligenceRuntimeBoundary,
     RuntimeIntelligenceAdapter,
@@ -102,20 +132,42 @@ from agent.domain.provider_intelligence_assignment import (
 )
 from agent.domain.recovery import RecoveryManager
 from agent.domain.recovery_integration import RecoveryIntegrationBoundary
-from agent.domain.software_factory_action_execution import SoftwareFactoryActionExecutionBoundary
+from agent.domain.software_factory_action_execution import (
+    SoftwareFactoryActionExecutionBoundary,
+)
 from agent.domain.software_factory_artifact import SoftwareFactoryArtifactBoundary
-from agent.domain.software_factory_e2e_composition import SoftwareFactoryE2ECompositionBoundary
-from agent.domain.software_factory_mission_completion import SoftwareFactoryMissionCompletionAdmissionBoundary
-from agent.domain.software_factory_mission_completion_finalization import SoftwareFactoryMissionCompletionFinalizationBoundary
-from agent.domain.software_factory_mission_e2e_composition import SoftwareFactoryMissionE2ECompositionBoundary
-from agent.domain.software_factory_project_completion_admission import SoftwareFactoryProjectCompletionAdmissionBoundary
-from agent.domain.software_factory_project_completion_finalization import SoftwareFactoryProjectCompletionFinalizationBoundary
-from agent.domain.software_factory_project_e2e_composition import SoftwareFactoryProjectE2ECompositionBoundary
-from agent.domain.software_factory_project_lifecycle import SoftwareFactoryProjectLifecycleBoundary
-from agent.domain.software_factory_taskgraph_e2e_composition import SoftwareFactoryTaskGraphE2ECompositionBoundary
+from agent.domain.software_factory_e2e_composition import (
+    SoftwareFactoryE2ECompositionBoundary,
+)
+from agent.domain.software_factory_mission_completion import (
+    SoftwareFactoryMissionCompletionAdmissionBoundary,
+)
+from agent.domain.software_factory_mission_completion_finalization import (
+    SoftwareFactoryMissionCompletionFinalizationBoundary,
+)
+from agent.domain.software_factory_mission_e2e_composition import (
+    SoftwareFactoryMissionE2ECompositionBoundary,
+)
+from agent.domain.software_factory_project_completion_admission import (
+    SoftwareFactoryProjectCompletionAdmissionBoundary,
+)
+from agent.domain.software_factory_project_completion_finalization import (
+    SoftwareFactoryProjectCompletionFinalizationBoundary,
+)
+from agent.domain.software_factory_project_e2e_composition import (
+    SoftwareFactoryProjectE2ECompositionBoundary,
+)
+from agent.domain.software_factory_project_lifecycle import (
+    SoftwareFactoryProjectLifecycleBoundary,
+)
+from agent.domain.software_factory_taskgraph_e2e_composition import (
+    SoftwareFactoryTaskGraphE2ECompositionBoundary,
+)
 from agent.domain.task_scheduler import DeterministicTaskScheduler
 from agent.domain.verification import VerificationEngine
-from agent.domain.verification_diagnosis_recovery_loop import VerificationDiagnosisRecoveryLoop
+from agent.domain.verification_diagnosis_recovery_loop import (
+    VerificationDiagnosisRecoveryLoop,
+)
 from agent.execution.execution_engine import ExecutionEngine
 from agent.execution.provider_bridge import configure_provider_runtime, ProviderBridge
 from agent.execution.request_worker import RequestWorker
@@ -126,17 +178,25 @@ from agent.orchestrator import Orchestrator
 from agent.planner.planner import ActionPlanner
 from agent.process_manager import ProcessManager
 from agent.project.project_bootstrap_integrator import ProjectBootstrapIntegrator
-from agent.project.project_control_plane_materializer import ProjectControlPlaneMaterializer
+from agent.project.project_control_plane_materializer import (
+    ProjectControlPlaneMaterializer,
+)
 from agent.project.project_creation_admission import ProjectCreationAdmissionBoundary
 from agent.project.project_lifecycle_composer import ProjectLifecycleComposer
 from agent.project.project_lifecycle_executor import ProjectLifecycleExecutor
 from agent.project.project_lifecycle_persistence import ProjectLifecycleCheckpointStore
 from agent.project.project_manager import ProjectManager
-from agent.project.project_mission_initialization import ProjectMissionInitializationBoundary
-from agent.project.project_revision_target_resolution_composition import ProjectRevisionTargetResolutionComposition
+from agent.project.project_mission_initialization import (
+    ProjectMissionInitializationBoundary,
+)
+from agent.project.project_revision_target_resolution_composition import (
+    ProjectRevisionTargetResolutionComposition,
+)
 from agent.project.project_verification_integrator import ProjectVerificationIntegrator
 from agent.provider_manager import ProviderManager
-from agent.providers.capability_profile_service import default_capability_profile_service
+from agent.providers.capability_profile_service import (
+    default_capability_profile_service,
+)
 from agent.providers.credential_resolver import ProviderCredentialResolver
 from agent.providers.native_secrets import (
     create_platform_secret_store,
@@ -145,23 +205,45 @@ from agent.providers.native_secrets import (
 from agent.providers.persistence import ProviderStore
 from agent.providers.registry import ProviderRegistry
 from agent.router.provider_registry import init_registry
-from agent.runtime.application_intent_integration import ApplicationIntentIntegrationBoundary
-from agent.runtime.project_execution_application import ProjectExecutionApplicationBoundary
+from agent.runtime.application_intent_integration import (
+    ApplicationIntentIntegrationBoundary,
+)
+from agent.runtime.project_execution_application import (
+    ProjectExecutionApplicationBoundary,
+)
 from agent.runtime.software_factory_application import (
     SoftwareFactoryApplicationEntryPoint,
     SoftwareFactoryApplicationIntegrationBoundary,
 )
-from agent.runtime.software_factory_application_adapter import SoftwareFactoryApplicationInvocationAdapter
-from agent.runtime.software_factory_application_caller import SoftwareFactoryApplicationCaller
-from agent.runtime.software_factory_application_invocation import SoftwareFactoryApplicationInvocationBoundary
-from agent.runtime.software_factory_application_preparation import SoftwareFactoryApplicationPreparationBoundary
-from agent.runtime.software_factory_application_preparation_invocation import SoftwareFactoryApplicationPreparationInvocationBoundary
-from agent.runtime.software_factory_application_submission import SoftwareFactoryApplicationSubmissionBoundary
-from agent.runtime.software_factory_application_task_input_binding import SoftwareFactoryApplicationTaskInputBindingBoundary
-from agent.runtime.software_factory_application_use_case import SoftwareFactoryApplicationUseCase
+from agent.runtime.software_factory_application_adapter import (
+    SoftwareFactoryApplicationInvocationAdapter,
+)
+from agent.runtime.software_factory_application_caller import (
+    SoftwareFactoryApplicationCaller,
+)
+from agent.runtime.software_factory_application_invocation import (
+    SoftwareFactoryApplicationInvocationBoundary,
+)
+from agent.runtime.software_factory_application_preparation import (
+    SoftwareFactoryApplicationPreparationBoundary,
+)
+from agent.runtime.software_factory_application_preparation_invocation import (
+    SoftwareFactoryApplicationPreparationInvocationBoundary,
+)
+from agent.runtime.software_factory_application_submission import (
+    SoftwareFactoryApplicationSubmissionBoundary,
+)
+from agent.runtime.software_factory_application_task_input_binding import (
+    SoftwareFactoryApplicationTaskInputBindingBoundary,
+)
+from agent.runtime.software_factory_application_use_case import (
+    SoftwareFactoryApplicationUseCase,
+)
 from agent.runtime.software_factory_runtime import SoftwareFactoryRuntimeBoundary
 from agent.semantic.action_mapper import ActionMapper
-from agent.semantic.intelligence_action_execution import StructuredIntelligenceActionExecutionBoundary
+from agent.semantic.intelligence_action_execution import (
+    StructuredIntelligenceActionExecutionBoundary,
+)
 from agent.workspace import WorkspaceManager
 
 class _InMemoryCheckpointStore(ProjectLifecycleCheckpointStore):
