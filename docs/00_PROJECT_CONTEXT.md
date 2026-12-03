@@ -1,3 +1,11 @@
+## 2026-12-03 — ADR-080 CU-H acceptance scope registered (H0 BLOCKED)
+
+The final operational acceptance contract is now `docs/computer-use/CU-H_FULL_RUNTIME_ACCEPTANCE.md`. It separates H0 baseline/source readiness, H1 local regression, H2 macOS/Provider runtime readiness, H3 full Task E2E and H4 failure/security/recovery. The document is registered on `main` at scope commit `b388b6741b3eb7d4666b8ccd9e017e8c32aa0ec4`, reviewed against baseline `88f2eb775fbb7de4e90a53a92845469615e00ae9`.
+
+Current source review is not a PASS: CU-C's observation Tool is not registered, CU-E validation on latest main is not established, CU-F Workspace execution remains disabled, and CU-G live runtime acceptance remains open. Local macOS checkout, TCC and Provider evidence must be supplied by the developer. H0 is IN PROGRESS/BLOCKED; H3/H4 remain locked.
+
+---
+
 ## 2026-12-03 — Batch 3 private Worker workspace staging source update
 
 The native XPC stage verification now copies the exact verified App Group wheel inventory into a new private XPC Service TMPDIR workspace. Copying is descriptor-relative/no-follow, bounded, and verifies source and destination SHA-256 plus file ownership/type/link-count/mode/size. The workspace includes private `wheels/`, `tmp/`, and `home/` directories and an exact-request owner marker; discard removes only the matching workspace. Aggregate wheelhouse size is capped at 2 GiB. RunnerTests regression source covers copy, cleanup, symlink rejection, owner-marker mismatch retention and aggregate-size rejection.
