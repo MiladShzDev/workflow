@@ -3965,3 +3965,16 @@ The preceding source commit `e6e8e616b47e149502c689e64f8cb907c33520bf` failed th
 A follow-up source review corrected two details in the ChatGPT route transition proof: JavaScript regular-expression escaping now matches the literal `/c/{id}` route correctly, and the stored initial proof remains explicitly bound to the canonical new-thread path while the current route may differ only when the same Request ID/generation has a verified exact outbound prompt and at least one same-origin POST. The route matcher is bounded to 1–128 URL-safe identifier characters. Source commits: `01699fd703762a327885a1b226801ac0a588f635` and `4cf47beb4140c710755cf9b13acdaee2f80d80da`.
 
 The developer's earlier test attempt failed to compile the malformed preceding revision. No tests have been run for these corrections in this environment. Run the focused local Flutter test command before any live WebView request; T4 acceptance remains OPEN.
+
+
+## 2026-12-03 — Batch 3 Runner XCTest: Worker/XPC and StageStore regression PASS (DEVELOPER-REPORTED)
+
+**Developer-reported local environment:** macOS, Xcode, RunnerTests on destination `My Mac - desktop (50966)`. The supplied test-session output ends with Xcode's explicit `** TEST SUCCEEDED **`. Every RunnerTests case shown in the supplied output passed.
+
+**Coverage visible in this run:** cancellation reservation lifecycle; debug/release trust configuration and fail-closed resource parsing; managed Python version probe; App Group identity; StageStore container/root validation, verified wheel copying, owned-stage lifecycle, recursive cleanup, durable Worker command sequencing, active-stage bounds, owner-marker handling, ordered/digest-checked wheel chunks and wheel inventory rejection; fixed Worker command planning; bounded Worker request/response protocol; signing identity and sandbox-inheritance metadata; and XPC capability/diagnostic contracts.
+
+**Result bundle:** `desktop/macos/build/macos/Logs/Test/Test-Runner-2026.12.03_12-55-11--0800.xcresult`.
+
+**Result:** PASS for the developer-reported local macOS Runner build/XCTest scope represented by this run. This is regression/build evidence for the tested Swift contracts and StageStore behavior only.
+
+**Acceptance boundary:** this result does not prove a live Worker package command, effective OS-enforced sandbox/network denial during package execution, Runtime output transfer, managed Installer integration, a real offline Diffusers installation, Registry publication/activation or MPS inference. Batch 3 remains PARTIAL/BLOCKED; `workerExecutionEnabled=false` and `execution_enabled=false` remain required until those gates are independently implemented and validated.
