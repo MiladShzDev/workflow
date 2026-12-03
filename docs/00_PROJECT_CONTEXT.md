@@ -1,3 +1,7 @@
+## 2026-12-03 — Diffusers offline XPC transfer cancellation source (LOCAL VALIDATION PENDING)
+
+The Backend XPC wheel-transfer adapter now accepts a cancellation callback, runs the signed helper in a dedicated process group, escalates cancellation/timeout termination from SIGTERM to SIGKILL, and attempts remote-stage discard plus local source-stage cleanup. Added a cancellation regression. Source commits: `fab6124a9f40132147ffb01440e23ff10659a666`, `a21a8fce4dff1bb32911a6105d25c236eff0f0f4`; test commits: `a5c9fd9da184dc9a725fa1c9c3552a5bbb07e425`, `a20d7da05f4be4b40c1e868a34b452f72c29b892`. Local compile/unittest/Ruff pending. The adapter remains unconnected to the installer; Worker execution, output transfer, confinement and Registry publication remain gated. See the [Diffusers offline install plan](roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md) and [Validation Log](history/VALIDATION_LOG.md).
+
 ## 2026-12-03 — CU-F Workspace directory deletion deadline checkpoint (SOURCE + REGRESSION; VALIDATION PENDING)
 
 The Workspace API's `FileSystemManager.delete_directory` path now checks the active Request mutation deadline/cancellation guard immediately before `os.rmdir`. A focused regression verifies expiry prevents deletion. Commits: source `350ac00b0ce8d9a05e4856e8fc8fe103a4b69ac9`; test `84777be3a2ab754a789beb5fe63c9224ce45fa16`. Local validation pending. This is a pre-syscall checkpoint only; it does not interrupt a syscall already in progress. Production Workspace mutation remains gated.
