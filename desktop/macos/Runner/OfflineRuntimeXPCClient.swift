@@ -194,6 +194,27 @@ final class OfflineRuntimeXPCClient {
     )
   }
 
+  func executeCommand(requestData: Data) async throws -> Data {
+    guard let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
+          request.command != .probe else {
+      throw OfflineRuntimeXPCClientError.invalidResponse
+    }
+    return try await performStageRequest(
+      requestData: requestData,
+      invoke: { proxy, reply in
+        proxy.executeCommand(requestData: requestData, reply: reply)
+      },
+      validate: { data, request in
+        OfflineRuntimeWorkerProtocol.decodeExecutionResponse(
+          data,
+          expectedRequest: request
+        ) != nil
+      },
+      timeoutSeconds: TimeInterval(request.timeoutSeconds + 10),
+      allowWorkerCommand: true
+    )
+  }
+
   private func performStageRequest(
     requestData: Data,
     invoke: @escaping (
@@ -201,11 +222,13 @@ final class OfflineRuntimeXPCClient {
       @escaping (Data?) -> Void
     ) -> Void,
     validate: @escaping (Data, OfflineRuntimeWorkerProtocol.Request) -> Bool,
-    timeoutSeconds: TimeInterval = 5
+    timeoutSeconds: TimeInterval = 5,
+    allowWorkerCommand: Bool = false
   ) async throws -> Data {
     guard requestData.count <= OfflineRuntimeWorkerProtocol.maximumRequestBytes,
           let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
-          request.command == .installWheels else {
+          (request.command == .installWheels
+            || (allowWorkerCommand && request.command != .probe)) else {
       throw OfflineRuntimeXPCClientError.invalidResponse
     }
 
