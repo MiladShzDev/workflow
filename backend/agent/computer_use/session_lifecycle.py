@@ -244,13 +244,6 @@ def reconcile_terminal_operation_session(
     request_id = request_state.get("request_id")
     operation_id = operation.get("operation_id")
     operation_status = operation.get("status")
-    operation_digest = operation.get("operation_digest")
-    if (
-        type(operation_digest) is not str
-        or len(operation_digest) != 64
-        or any(char not in "0123456789abcdef" for char in operation_digest)
-    ):
-        raise SessionConflict("Terminal Operation digest is invalid")
     if (
         type(request_id) is not str or not request_id.strip()
         or type(operation.get("request_id")) is not str
@@ -291,6 +284,10 @@ def reconcile_terminal_operation_session(
             or session.get("model_id") != operation.get("model_id")
         ):
             raise SessionConflict("Session and Operation immutable bindings do not match")
+        try:
+            terminal_feedback = build_operation_feedback(session, operation)
+        except OperationFeedbackError as exc:
+            raise SessionConflict("Terminal Operation evidence is invalid") from exc
         if session.get("status") in TERMINAL_SESSION_STATUSES:
             return session
 
@@ -301,21 +298,13 @@ def reconcile_terminal_operation_session(
         deadline_elapsed = utc_now() >= parse_utc(session["deadline_at"], "deadline_at")
         # A terminal parent Request, cancellation, or elapsed Session deadline
         # can only be reconciled to release the Operation fence. Its outcome
-        # must not be handed back to a Provider for further planning. Do not
-        # build a Provider-facing projection on paths that cannot dispatch it.
-        feedback_allowed = (
+        # must not be handed back to a Provider for further planning.
+        feedback_payload = {}
+        if (
             not deadline_elapsed
             and cancellation_state == "not_cancelled"
             and request_state.get("status") not in terminal_request_statuses
-        )
-        terminal_feedback = None
-        if feedback_allowed:
-            try:
-                terminal_feedback = build_operation_feedback(session, operation)
-            except OperationFeedbackError as exc:
-                raise SessionConflict("Terminal Operation evidence is invalid") from exc
-        feedback_payload = {}
-        if feedback_allowed:
+        ):
             feedback_payload["feedback"] = terminal_feedback
 
         if session.get("active_operation_id") == operation_id:
