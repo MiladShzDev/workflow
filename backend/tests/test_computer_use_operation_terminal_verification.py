@@ -236,7 +236,7 @@ class OperationTerminalVerificationTests(unittest.TestCase):
             idempotency_key="action-key",
         )
         content = b'{"application":"Calculator","running":true}'
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         attestation = ActionOutcomeAttestation(
             request_id="request-1",
             execution_id=self.action["action_id"],
