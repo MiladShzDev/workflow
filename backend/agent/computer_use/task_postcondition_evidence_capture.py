@@ -95,7 +95,7 @@ class TaskPostconditionEvidenceCapture:
 
         captured: list[tuple[dict[str, Any], dict[str, Any]]] = []
         for item in manifest["postconditions"]:
-            if item["condition"] == "application_focused" and not self._has_completed_observation_tool(
+            if item.get("required_tool") == "observe_application" and not self._has_completed_observation_tool(
                 session_id=session["session_id"],
                 application_id=item["application_id"],
             ):
