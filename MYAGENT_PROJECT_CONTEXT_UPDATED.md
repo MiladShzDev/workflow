@@ -1,3 +1,11 @@
+## 2026-12-03 — Align XPC Worker lookup with embedded bundle layout (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer inspection of the Debug app bundle showed the XPC Service launches and the Worker is embedded at `Contents/MacOS/OfflineRuntimeWorker`, while the Service verifier incorrectly searched `Contents/Executables/OfflineRuntimeWorker`. The canonical fixed path is now defined in the shared Worker protocol and consumed by the Service verifier/runtime probe; the verifier checks the real `Contents/MacOS` directory and still performs strict file-type, executable-bit, code-signature, Team ID and entitlement validation. Added an XCTest asserting the canonical bundle path components.
+
+Source commits: `861be1f0e11ad79a4f6f27682fe4b2abb6fcdc40` (shared path), `e94c08442a4d769ddb74cc49a3960ff439e4104a` (Service verifier), `be07ebc67d6ea1d54cce2ce6d6fc9ffecb54cb1e` (regression test). Developer-reported read-only inspection also confirmed Runner/Service expected and actual Team IDs both equal `J2NACNR7GZ`, and the Service process appeared in unified logs. No post-change build, XCTest or successful capability handshake is claimed. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`; package execution and Registry publication remain disabled.
+
+---
+
 ## 2026-12-03 — XPC diagnostic bypasses Flutter/backend startup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Runner's exact `--offline-runtime-capabilities` invocation now branches before `FlutterAppDelegate.applicationDidFinishLaunching`. Normal launches still call the superclass unchanged; the diagnostic launch stays in the sandboxed Runner process and calls only the bounded read-only XPC `getCapabilities()` path. This prevents unrelated Flutter/Debug backend authentication startup from blocking the XPC probe. Source commit: `cf250ee18aa99d771d9aa1848bdf3f5589d8a12f`. No local build, XCTest rerun, or live XPC handshake is claimed. Debug local-client authentication remains required for normal Debug Desktop/backend operation. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`; no stage, wheel transfer, package execution or Registry publication.
