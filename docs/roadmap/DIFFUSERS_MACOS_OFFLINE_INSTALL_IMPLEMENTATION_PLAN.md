@@ -1,3 +1,13 @@
+## 2026-12-03 — Backend XPC wheel-transfer cancellation lifecycle (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Extended `DiffusersOfflineXPCStageClient.transfer_wheelhouse()` with an optional cancellation callback. The signed helper now runs in a dedicated process group; the adapter polls cancellation while awaiting completion and terminates the entire helper process group with SIGTERM followed by SIGKILL escalation. Cancellation is mapped to a stable error, then the adapter attempts remote owned-stage discard and always removes its local transfer source stage. Added a regression for cancellation during a long-running helper invocation and cleanup.
+
+Source commits: `fab6124a9f40132147ffb01440e23ff10659a666`, `a21a8fce4dff1bb32911a6105d25c236eff0f0f4`. Regression commits: `a5c9fd9da184dc9a725fa1c9c3552a5bbb07e425`, `a20d7da05f4be4b40c1e868a34b452f72c29b892`.
+
+Local compile, focused unittest and Ruff validation were NOT RUN in this environment. This adapter remains unconnected to the managed installer transaction; Worker package execution, output transfer, confinement validation and Registry publication remain disabled. Batch 3 remains PARTIAL/BLOCKED.
+
+---
+
 ## 2026-12-02 — Frozen app resolver fixture layout correction (USER TEST REPORT; RE-RUN PENDING)
 
 **User-run validation before this correction:** `compileall` succeeded for the installer and its test module; Ruff reported `All checks passed!`; unittest ran 8 tests with 1 failure and 1 error. Both failures traced to the frozen-app fixture building `Resources/backend/_internal` without the required `.app` bundle parent `Contents/Resources`. Consequently the resolver correctly returned `diffusers_offline_managed_cpython_unavailable`, including before the provenance-drift assertion could be reached.
