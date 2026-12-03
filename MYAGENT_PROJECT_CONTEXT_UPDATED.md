@@ -1,3 +1,11 @@
+## 2026-12-03 — CU-F Workspace Operation recovery sweep isolation (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+Workspace Operation startup recovery now isolates failures to individual persisted records. A malformed, unreadable or unpersistable candidate remains untouched and is not assigned an inferred terminal outcome; independent expired leases continue to transition to non-replayable `outcome_unknown`. Recovery diagnostics contain only a canonical Operation ID when the filename validates and the exception type. Process-control `BaseException` values propagate.
+
+Source commit: `596ef9c45c449e28248ae8b8032fc885a7dc622b`. Regression commit: `a30cf5216fd6ca606db5b50d5dd154a1d572731d`. Local unittest/Ruff/compile/format validation has not run. CU-F remains in progress and production Workspace mutation/test execution gates remain unchanged.
+
+---
+
 ## 2026-12-02 — Read-only XPC capability diagnostic entry point (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added the fixed `--capabilities` command to the separately signed `Contents/MacOS/OfflineRuntimeClient` helper. It makes only the existing bounded `getCapabilities()` XPC call, emits a bounded five-field JSON diagnostic, and performs no stage creation, wheel transfer, package execution or Registry mutation. Unknown two-argument commands remain rejected; existing transfer/discard commands are unchanged. Added a Runner XCTest for the diagnostic schema and the invariant `execution_enabled=false`.
