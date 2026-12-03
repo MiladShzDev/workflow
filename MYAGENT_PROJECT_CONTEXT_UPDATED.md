@@ -1,3 +1,9 @@
+## 2026-12-03 — CU-F recovery persistence-failure isolation regression (TEST SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `test_recovery_continues_after_one_candidate_persistence_failure` to prove that a per-record persistence exception does not abort recovery of other expired claims. The failed candidate remains recoverable on a later sweep; independently persisted claims become `outcome_unknown`; no replay is permitted. Test commit: `f855db68197d76bb5589f198b68c5f270055f41c`. Local unittest/Ruff/format/compile validation is pending. Production Workspace mutation and test execution gates remain closed.
+
+---
+
 ## 2026-12-03 — CU-F Workspace Operation recovery sweep isolation (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
 Workspace Operation startup recovery now isolates failures to individual persisted records. A malformed, unreadable or unpersistable candidate remains untouched and is not assigned an inferred terminal outcome; independent expired leases continue to transition to non-replayable `outcome_unknown`. Recovery diagnostics contain only a canonical Operation ID when the filename validates and the exception type. Process-control `BaseException` values propagate.
