@@ -1,3 +1,14 @@
+## 2026-12-03 — Batch 3 exact Homebrew formula-bin sandbox vnode
+
+- Used the developer's Seatbelt denial log to identify the intermediate formula-level `bin/python` symlink as the remaining reported Homebrew path denial.
+- Added exact read/metadata admission for that path only after resolving it to the verified base executable; retained directory-only ancestor metadata and denied-by-default behavior.
+- Tightened the host/staging smoke test to use `-S --without-pip`, avoiding unrelated ensurepip/global-site initialization in this interpreter-boundary test.
+- Added profile regression assertions for the exact intermediate vnode and its parent metadata.
+- Source/test commit: `d29a9685de6faf88552b516ba405514a8e512ea8`.
+- Pre-fix developer validation: 34 tests (33 pass, 1 Seatbelt failure), one Ruff I001 finding, compileall passed. XPC import grouping corrected in `81aefad69b7d76a353d78f8c92813818e489e65f`. Post-fix local validation remains pending; Batch 3 stays PARTIAL/BLOCKED.
+
+---
+
 ## 2026-12-03 — ADR-080 CU-G live runtime acceptance runbook and boundary documentation sync
 
 - Added `docs/computer-use/CU-G_LIVE_RUNTIME_ACCEPTANCE.md` covering exact API Vision positive/negative disclosure, Local Ollama live `/api/show` and immediate pre-image-POST authorization, and WebView negative confirmation.
