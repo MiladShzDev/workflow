@@ -1,3 +1,9 @@
+## 2026-12-03 — Isolate Runner XPC diagnostic from Flutter startup
+
+The exact `--offline-runtime-capabilities` invocation now bypasses Flutter superclass startup and probes the XPC service from the sandboxed Runner process. Normal app startup is unchanged. This prevents missing Debug local-client authentication configuration from blocking a read-only XPC diagnostic. Source: `cf250ee18aa99d771d9aa1848bdf3f5589d8a12f`. Local validation pending; execution remains disabled.
+
+---
+
 ## 2026-12-03 — CU-F recovery persistence-failure isolation regression
 
 Added a regression proving that an ordinary persistence failure while fencing one expired Workspace Operation does not abort recovery of an independent expired claim. The failed candidate remains eligible for a later recovery sweep; the independent candidate is fenced as `outcome_unknown`; a subsequent sweep completes recovery without replay. Test commit: `f855db68197d76bb5589f198b68c5f270055f41c` (test source); import-order-only follow-up: `68be557931facd7168879f454e994c6145dfe780`. Local validation pending; production execution gates unchanged.
