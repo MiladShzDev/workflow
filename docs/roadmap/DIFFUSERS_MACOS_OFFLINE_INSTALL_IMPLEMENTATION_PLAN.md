@@ -1,3 +1,13 @@
+## 2026-12-03 — Exact Homebrew formula-bin vnode allowance (SOURCE + REGRESSION COMMITTED; LOCAL REVALIDATION PENDING)
+
+The latest developer-provided Seatbelt log narrowed the venv bootstrap failure to metadata denial on Homebrew's intermediate formula executable path, `/opt/homebrew/Cellar/python@3.14/3.14.6/bin/python3.14`. The `opt/<formula>/bin/python` path resolves through two symlink layers: the public `opt/<formula>` alias and the formula-level `bin/python` link to the framework executable. The profile now separately validates and allows only that exact formula-level path for read/metadata, together with its parent-directory metadata traversal. It does not grant a Homebrew subtree, extra process-exec/file-map scope for the intermediate symlink, writes outside stage, or network access.
+
+The macOS host/staging smoke test now runs with `-S --without-pip`, keeping its purpose limited to interpreter/venv creation and staged interpreter execution rather than implicitly invoking ensurepip or scanning global site-packages. Regression assertions cover the exact formula-bin vnode and its metadata path. Source/test commit: `d29a9685de6faf88552b516ba405514a8e512ea8`.
+
+Developer-reported pre-fix validation on the preceding revision: 34 focused tests, 33 passed / 1 Seatbelt integration failure; Ruff had one XPC import-order finding (corrected in `81aefad69b7d76a353d78f8c92813818e489e65f)); compileall passed. Post-fix local unittest, Ruff and compileall remain pending. The Seatbelt/network-confinement acceptance gate remains BLOCKED until target-Mac evidence passes.
+
+---
+
 ## 2026-12-03 — Homebrew sandbox alias regression correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 The developer's local focused run reported 32/33 tests passing; the remaining macOS Seatbelt venv-bootstrap test failed with "Operation not permitted" for /opt/homebrew/opt/python@3.14/bin/python3.14. The same run reported an unclosed stderr-pipe ResourceWarning, five Ruff findings in the XPC adapter, and successful compileall. Source commit fce11e9bee21640cf2738e417b7dce6ce3bb4bcd corrects exact Homebrew Cellar/opt alias resolution, adds a path-bound regression, closes the drained stderr pipe and fixes the Ruff findings. Post-fix local tests/Ruff/compileall remain pending. This is not sandbox acceptance: keep execution and Registry publication disabled until the target-host suite and effective confinement/network-denial checks pass.
