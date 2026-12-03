@@ -1,3 +1,7 @@
+## 2026-12-03 — CU-F focused Backend validation PASS
+
+Developer-reported targeted Ruff validation passed, and the focused provider-tool-definition, Workspace-tool-handler and Agent-Container-composition unittest selection passed 51/51. The evidence is limited to those named files/modules; full Backend, Desktop, E2E and packaged pytest runtime validation remain outstanding. Frozen builds continue to fail closed by omitting Workspace pytest execution until a trusted interpreter is available.
+
 ## 2026-12-03 — Persist explicit Worker code-sign identifier flag
 
 Added `OTHER_CODE_SIGN_FLAGS = "--identifier $(PRODUCT_BUNDLE_IDENTIFIER)"` to both Debug and Release configurations of the `OfflineRuntimeWorker` target. A developer-local direct-target build using the equivalent explicit command-line override demonstrated that Xcode forwards the flag to `codesign`, producing the required fully-qualified CodeDirectory identifier with the expected Team ID and a valid strict signature.
