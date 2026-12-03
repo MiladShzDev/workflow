@@ -75,6 +75,11 @@ class ObservationTargetAuthorizationResolver:
         for item in conditions:
             if type(item) is not dict:
                 raise ObservationTargetAuthorizationError("task_target_manifest_invalid")
+            if (
+                item.get("condition") != "application_focused"
+                or item.get("required_tool") != "observe_application"
+            ):
+                continue
             application_id = item.get("application_id")
             if (
                 type(application_id) is not str
