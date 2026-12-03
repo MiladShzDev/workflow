@@ -388,6 +388,7 @@ class AgentContainer:
         self.computer_use_task_postcondition_evidence_capture = TaskPostconditionEvidenceCapture(
             adapter=self.computer_use_adapter,
             evidence_store=self.computer_use_task_evidence_store,
+            session_store=self.computer_use_session_store,
         )
         self.computer_use_task_completion_finalizer = TaskCompletionFinalizer(
             session_store=self.computer_use_session_store,
