@@ -1,6 +1,8 @@
-## 2026-12-03 — ADR-080 CU-G Ollama pre-authorization regression correction (SOURCE FIX COMMITTED; LOCAL REVALIDATION PENDING)
+## 2026-12-03 — ADR-080 CU-G focused local validation PASS after pre-authorization regression correction
 
-The developer's four-module pytest run found that the missing-image-authorization regression expected an HTTP stream call even though production correctly rejects the request before constructing the HTTP client. The test now asserts httpx.AsyncClient is not called, and the reported Ruff I001 import formatting is corrected. Commit: `36d5429085d513b9422f68ad05092e1cbce21120`. Pre-fix evidence: 30 passed, 1 failed, 22 subtests; Ruff 1 I001; compileall passed. Re-run focused pytest, targeted Ruff and compileall locally before marking this increment validated. Live API/Ollama/WebView acceptance remains open.
+Developer-reported local macOS validation from `backend/`: the four-module pytest selection completed with **31 passed, 1 warning, 22 subtests passed**; targeted Ruff over the eight CU-G source/test files reported **All checks passed!**; targeted compileall over those same eight files completed without errors. The remaining AnyIO `PytestRemovedIn10Warning` for deprecated `_pytest.python.CallSpec2` is non-failing.
+
+The corrected regression in commit `36d5429085d513b9422f68ad05092e1cbce21120` asserts that the HTTP client is not constructed when pre-image-send authorization is absent. **CU-G focused source/test/static-validation gate: PASS.** Live API/Ollama/WebView runtime acceptance remains OPEN and is not inferred from these local checks.
 
 ## 2026-12-03 — ADR-080 CU-G Local Ollama bounded response streaming (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
