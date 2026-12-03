@@ -146,4 +146,4 @@ The contract is accepted in implementation only when all of the following are de
 
 ## 12. Current status
 
-**Contract registered; implementation NOT STARTED; validation NOT RUN.** The existing Conversation Memory Contract already establishes ConversationStore and ProjectContext ownership and disables ProjectContext for Conversation-owned Requests. COC-001 extends that baseline to the unscoped Provider Panel and browser-side remote conversation/thread isolation, which are not proven by Backend context separation alone.
+**Contract registered; T1 source audit COMPLETE; T2 implementation NOT STARTED; validation NOT RUN.** The existing Conversation Memory Contract already establishes ConversationStore and ProjectContext ownership and disables ProjectContext for Conversation-owned Requests. T1 confirmed the unscoped Provider Panel default-project fallback and browser-side remote thread reuse. Full evidence: `docs/history/COC-001_SCOPE_AUDIT.md`. COC-001 implementation and acceptance remain OPEN.
