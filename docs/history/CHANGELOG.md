@@ -6275,3 +6275,7 @@ Follow-up: require the nested immutable envelope Request ID to match the top-lev
 ## 2026-12-02 — CU-F Desktop response binding validation
 
 Developer-reported local checks: WorkspaceOperationService regression suite passed 9/9 and targeted Flutter analyzer reported no issues. Dart formatting verification remains pending because its command was not present in the supplied terminal output. No dependency upgrades were applied. Production Workspace execution remains gated.
+
+## 2026-12-03
+
+- Added a fixed `--offline-runtime-capabilities` opt-in to the sandboxed macOS Runner process. The Runner calls the existing read-only XPC capability method directly, avoiding an invalid standalone launch of the sandbox-inheriting helper. Added exact-argument XCTest coverage. Local validation pending.
