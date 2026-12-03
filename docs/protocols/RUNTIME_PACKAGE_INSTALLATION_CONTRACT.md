@@ -1,3 +1,9 @@
+## Managed interpreter readiness invariant
+
+A Worker readiness response requires the pinned managed CPython provenance and a no-follow inspection of both `python3.14` and `libpython3.14.dylib` Mach-O headers. Both must be 64-bit little-endian ARM64 binaries; provenance metadata alone is insufficient to establish the extracted executable architecture. This preflight does not execute CPython or authorize package execution. Runtime command dispatch, bounded output transfer, confinement validation and Registry activation remain separate closed gates.
+
+---
+
 ## Batch 3 — Managed CPython Worker readiness prerequisite
 
 The embedded Worker readiness probe must validate the dedicated runtime at the fixed app-relative `Contents/Resources/managed-cpython` location. It rejects symlinked path components and requires the executable `python/bin/python3.14`, `libpython3.14.dylib`, CPython license notice, and an exact bounded `PROVENANCE.json` matching the pinned Python Build Standalone 20261124 asset (ID `788331023`, 27,090,882 bytes, SHA-256 `4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420`, CPython 3.14.10, macOS arm64, GIL-enabled). Provenance is read from a no-follow regular-file descriptor and capped at 4 KiB. `worker_ready` requires this check in addition to the existing sandbox-inheritance and no-network entitlement checks.
