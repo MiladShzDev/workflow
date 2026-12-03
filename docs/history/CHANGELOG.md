@@ -6571,3 +6571,7 @@ The offline managed Installer now checks its cancellation callback during each b
 Corrected the two reported import-block (I001) findings and all six nested-context (SIM117) findings across the capability matrix, trusted Tool profile resolver, API Vision tests and Ollama inference tests. The changes are import ordering/spacing and equivalent combined `with` statements only; assertions, fixtures, runtime behavior and ADR-080 capability policy are unchanged.
 
 The developer's pre-fix targeted Ruff run reported 8 findings (2 I001 and 6 SIM117); `compileall` completed successfully on that pre-fix tree. Post-fix Ruff, formatting, focused unit tests and compileall have not been run in the available environment. No post-fix PASS is claimed; local macOS revalidation is required.
+
+## 2026-12-03 — COC-001 T2 canonical Mapping boundary correction
+
+After developer-reported validation of 89 focused tests with 2 failures, tightened two proof boundaries in `backend/agent/task_runner.py`: Request snapshots must be exact built-in dictionaries before field reads, and feedback candidates must carry exact built-in feedback dictionaries before event selection/projection. This restores the established fail-closed statuses for custom mappings. Source commit: `3fc4bdf78b3a0c6169a9d1349d5ed31a6331f318`. Post-fix local unittest, Ruff and compileall have not been run; no PASS is claimed.
