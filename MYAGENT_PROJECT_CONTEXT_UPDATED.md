@@ -1,3 +1,7 @@
+## 2026-12-03 — XPC wheel-transfer deadline and basename hardening (FULL VALIDATION PENDING)
+
+Corrected literal `.whl` basename matching and aligned the helper subprocess deadline with the request timeout. Added regressions for cancellation after a partial multi-chunk copy and request-specific timeout. Commits: `162d05f69582e4d5779c03c9df2bdf0dcf2813ca`, `73d473e0dda277e6e8fb0069269948d61d1a2e32`. Standalone regex smoke check passed; compile/unittest/Ruff remain pending. Adapter still is not connected to the managed Installer transaction. Worker package execution, output transfer, confinement and Registry publication remain gated; `execution_enabled=false`. Batch 3 remains PARTIAL/BLOCKED.
+
 ## 2026-12-03 — Diffusers offline XPC transfer cancellation source (LOCAL VALIDATION PENDING)
 
 The Backend wheel-transfer adapter now checks cancellation during wheel hashing/copying and helper execution. The signed helper runs in a dedicated process group with SIGTERM/SIGKILL termination; cancellation attempts remote owned-stage discard and local transfer-stage cleanup. Added regressions for copy-time and helper-time cancellation. Source commits: `fab6124a9f40132147ffb01440e23ff10659a666`, `a21a8fce4dff1bb32911a6105d25c236eff0f0f4`, `df918ef52b96ddd9a14b9b99effe47f91ea93cf7`; regression commits: `a5c9fd9da184dc9a725fa1c9c3552a5bbb07e425`, `a20d7da05f4be4b40c1e868a34b452f72c29b892`, `bb5ce97e4cc0fddb880359fba7ef736593b2133b`, `6699af8716a27842eae0361d38f11b9451a249bf`.
