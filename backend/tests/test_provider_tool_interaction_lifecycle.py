@@ -30,7 +30,10 @@ from agent.computer_use.session_domain import (
     create_session_snapshot,
 )
 from agent.computer_use.session_store import ComputerUseSessionStore
-from agent.computer_use.trusted_tool_consumer import TrustedProviderToolConsumer
+from agent.computer_use.trusted_tool_consumer import (
+    TrustedProviderToolConsumer,
+    TrustedToolHandlerResult,
+)
 from agent.core.request_state import RequestStateManager
 from agent.execution.request_worker import RequestWorker
 from agent.storage.request_store import RequestStore
@@ -262,6 +265,125 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
         self.assertIsNone(session["active_tool_call_id"])
         self.assertIsNone(session["active_provider_interaction_id"])
         self.assertIsNone(session["active_iteration_id"])
+
+    def test_request_worker_returns_read_only_observation_to_same_provider(self):
+        self.requests.requests["request-1"]["status"] = "queued"
+        self.requests._before_complete = lambda _request_id: True
+        active_handle = {}
+        observed_projection = {
+            "accessibility": {
+                "status": "complete",
+                "application_id": "com.apple.TextEdit",
+                "elements": [{"role": "AXTextArea", "value": "sample text"}],
+            },
+            "visual_capture": {"status": "not_requested"},
+            "image_processing_consent": {"status": "not_requested"},
+            "content_trust": "untrusted_observation",
+            "media_bytes_included": False,
+        }
+
+        def observe_handler(_call, _session):
+            return TrustedToolHandlerResult(result=observed_projection)
+
+        consumer = TrustedProviderToolConsumer(
+            request_state_manager=self.requests,
+            session_store=self.sessions,
+            schema_registry=build_computer_use_tool_registry(),
+            handlers={"observe_application": observe_handler},
+        )
+
+        class _Engine:
+            async def execute(_self, *args, **kwargs):
+                handle = active_handle["handle"]
+                call = ProviderToolCall.from_untrusted({
+                    "schema_version": "1.0",
+                    "session_id": handle.session_id,
+                    "iteration_id": handle.iteration_id,
+                    "provider_interaction_id": handle.provider_interaction_id,
+                    "tool_call_id": "d" * 32,
+                    "tool_name": "observe_application",
+                    "arguments": {"application_id": "com.apple.TextEdit"},
+                    "idempotency_key": "tc:request-worker-observation",
+                })
+                current = self.sessions.get(handle.session_id)
+                admitted = self.sessions.record_event(
+                    handle.session_id,
+                    expected_revision=current["revision"],
+                    event_type="ToolCallAdmitted",
+                    payload={
+                        "iteration_id": handle.iteration_id,
+                        "provider_interaction_id": handle.provider_interaction_id,
+                        "tool_call_id": call.tool_call_id,
+                    },
+                    idempotency_key="test-worker-observation-admitted",
+                )
+                latest = self.sessions.get(handle.session_id)
+                receipt = ProviderToolAdmission(
+                    session_id=handle.session_id,
+                    session_revision=latest["revision"],
+                    tool_call_id=call.tool_call_id,
+                    event_id=admitted["event"]["event_id"],
+                    event_sequence=admitted["event"]["sequence"],
+                    call_sha256=hashlib.sha256(canonical_json(call.to_dict())).hexdigest(),
+                )
+                return {
+                    "success": True,
+                    "status": "tool_call_admitted",
+                    "tool_call_admission": ProviderToolResponseAdmission(
+                        call=call,
+                        admission=receipt,
+                    ),
+                }
+
+            async def continue_computer_use_provider_turn(
+                _self, provider_name, prompt, request_id, computer_use_tool_turn
+            ):
+                self.assertEqual(provider_name, "provider-local")
+                self.assertEqual(request_id, "request-1")
+                self.assertIn("Original user task:\\nObserve TextEdit", prompt)
+                self.assertIn('"content_trust":"untrusted_observation"', prompt)
+                self.assertIsNotNone(computer_use_tool_turn)
+                return {
+                    "success": True,
+                    "status": "response_completed",
+                    "result": "TextEdit contains the sample text.",
+                }
+
+        async def prepare_tool_turn(request_id, interaction):
+            self.assertEqual(request_id, interaction.request_id)
+            active_handle["handle"] = interaction
+            return object()
+
+        worker = RequestWorker(
+            _Engine(),
+            computer_use_interaction_lifecycle=self.lifecycle,
+            prepare_computer_use_tool_turn=prepare_tool_turn,
+            computer_use_tool_consumer=consumer,
+        )
+        result = asyncio.run(worker.process(
+            request_id="request-1",
+            project_id="default",
+            capability="text-generation",
+            task="Observe TextEdit",
+            request_manager=self.requests,
+            provider_name="provider-local",
+        ))
+
+        self.assertTrue(result["success"])
+        self.assertEqual(result["status"], "response_completed")
+        self.assertEqual(self.requests.get("request-1")["status"], "completed")
+        session = self.sessions.get("a" * 32)
+        self.assertIsNone(session["active_tool_call_id"])
+        self.assertIsNone(session["active_provider_interaction_id"])
+        self.assertIsNone(session["active_iteration_id"])
+        event_types = [
+            event["event_type"] for event in self.sessions.list_events("a" * 32)
+        ]
+        self.assertEqual(event_types.count("IterationStarted"), 2)
+        self.assertEqual(event_types.count("IterationCompleted"), 2)
+        self.assertEqual(event_types.count("ProviderInteractionStarted"), 2)
+        self.assertEqual(event_types.count("ProviderInteractionCompleted"), 2)
+        self.assertIn("ToolCallCompleted", event_types)
 
     def test_operation_coordinator_rejects_unverifiable_or_unbound_success_conditions(self):
         with self.assertRaises(OperationCoordinatorError):
