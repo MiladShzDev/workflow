@@ -1,3 +1,7 @@
+## 2026-12-03 — Verify embedded Offline Runtime Worker and live XPC capability discovery
+
+Recorded developer-local evidence that a clean macOS Debug build embeds the Worker with the exact fully-qualified signing identifier and expected Team ID, both Worker and XPC Service pass strict code-signature verification, and the Runner-hosted capability probe successfully receives `worker_verified_execution_disabled` with `worker_ready=true`. No execution, sandbox, Team-bound signing, or Registry policy was enabled. Stage/transfer and full integration validation remain outstanding.
+
 ## 2026-12-03 — CU-F focused Backend validation PASS
 
 Developer-reported targeted Ruff validation passed, and the focused provider-tool-definition, Workspace-tool-handler and Agent-Container-composition unittest selection passed 51/51. The evidence is limited to those named files/modules; full Backend, Desktop, E2E and packaged pytest runtime validation remain outstanding. Frozen builds continue to fail closed by omitting Workspace pytest execution until a trusted interpreter is available.
