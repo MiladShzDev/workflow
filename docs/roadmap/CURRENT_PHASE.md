@@ -1257,3 +1257,7 @@ Developer-reported local validation: `flutter test test/workspace_operation_serv
 The first diagnostic command incorrectly launched `OfflineRuntimeClient` directly from Terminal. Because the helper requires sandbox inheritance, macOS rejected its launch with `invalid sandbox profile data` before XPC. A new exact opt-in argument, `--offline-runtime-capabilities`, runs the same read-only capability probe inside the sandboxed Runner app process. This avoids changing or weakening helper entitlements and does not enable execution. An XCTest covers argument matching.
 
 Next acceptance: one Debug build/test, then run `"$APP/Contents/MacOS/desktop" --offline-runtime-capabilities` and capture JSON or the fixed error/exit code. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`.
+
+### CU-F Workspace Operation recovery formatting evidence — 2026-12-03
+
+Developer-reported local `ruff format` completed for `workspace_operation_store.py` and its focused test module; the subsequent `ruff format --check` reported `2 files already formatted`. This result applies to the developer's local working tree. The formatter-produced contents have not yet been committed to `main`; repository formatting synchronization and post-format unittest/Ruff/compile validation remain pending. No production execution gate is changed.
