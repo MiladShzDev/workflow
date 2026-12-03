@@ -2,6 +2,7 @@ import json
 import multiprocessing
 import tempfile
 import unittest
+from unittest.mock import patch
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -482,6 +483,63 @@ class WorkspaceOperationStoreContractTests(unittest.TestCase):
         self.assertEqual(self.store.recover_interrupted_executions(), 1)
         self.assertEqual(self.store.get(record["operation_id"])["status"], "outcome_unknown")
         self.assertEqual(corrupt_path.read_bytes(), corrupt_bytes)
+
+    def test_recovery_continues_after_one_candidate_persistence_failure(self):
+        operation_ids = []
+        for index in range(2):
+            record = self.store.create(
+                envelope=self.envelope,
+                digest=self.digest,
+                idempotency_key=f"tool-recovery-write-failure-{index}",
+            )
+            self.store.decide(
+                record["operation_id"],
+                approval_id=record["approval_id"],
+                expected_digest=self.digest,
+                request_id="request-1",
+                conversation_id="c" * 32,
+                decision="approved",
+            )
+            self.store.claim_for_execution(
+                record["operation_id"],
+                expected_digest=self.digest,
+                request_id="request-1",
+                session_id="b" * 32,
+                conversation_id="c" * 32,
+                workspace_id="d" * 32,
+                policy_fingerprint="a" * 64,
+            )
+            path = Path(self.temp.name) / f"{record['operation_id']}.json"
+            persisted = json.loads(path.read_text(encoding="utf-8"))
+            persisted["execution_lease_expires_at"] = (
+                datetime.now(UTC) - timedelta(seconds=1)
+            ).isoformat()
+            path.write_text(json.dumps(persisted), encoding="utf-8")
+            operation_ids.append(record["operation_id"])
+
+        original_write = self.store._write
+        write_attempts = 0
+
+        def fail_first_persistence(record):
+            nonlocal write_attempts
+            write_attempts += 1
+            if write_attempts == 1:
+                raise OSError("simulated recovery persistence failure")
+            original_write(record)
+
+        with patch.object(self.store, "_write", side_effect=fail_first_persistence):
+            self.assertEqual(self.store.recover_interrupted_executions(), 1)
+
+        statuses = [
+            self.store.get(operation_id)["status"]
+            for operation_id in operation_ids
+        ]
+        self.assertCountEqual(statuses, ["executing", "outcome_unknown"])
+        self.assertEqual(self.store.recover_interrupted_executions(), 1)
+        self.assertTrue(all(
+            self.store.get(operation_id)["status"] == "outcome_unknown"
+            for operation_id in operation_ids
+        ))
 
     def _build_test_operation(self, *, target="tests/test_workspace.py", deadline=60):
         return WorkspaceOperationStore.build_test_envelope(
