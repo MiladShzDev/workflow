@@ -57,12 +57,12 @@ def _tool_registry():
     ))
 
 
-def _provider(*, enabled=True, configuration=None, provider_type=ProviderType.API, capabilities=("text-generation",)):
+def _provider(*, enabled=True, configuration=None, provider_type=ProviderType.API, capabilities=("text-generation",), endpoint="https://provider.example.test/v1/chat/completions"):
     return ProviderDefinition(
         id="provider_api",
         display_name="Configured API Provider",
         provider_type=provider_type,
-        endpoint="https://provider.example.test/v1/chat/completions",
+        endpoint=endpoint,
         capabilities=capabilities,
         enabled=enabled,
         configuration=configuration or {
@@ -115,6 +115,7 @@ class ProviderToolCapabilityProfileResolverTests(unittest.TestCase):
     def test_local_provider_requires_the_local_ollama_tool_adapter(self):
         local = _provider(
             provider_type=ProviderType.LOCAL,
+            endpoint="http://127.0.0.1:11434",
             configuration={
                 "protocol": "ollama_chat_v1",
                 "model_id": "model-v1",
@@ -130,6 +131,7 @@ class ProviderToolCapabilityProfileResolverTests(unittest.TestCase):
 
         mismatched = _provider(
             provider_type=ProviderType.LOCAL,
+            endpoint="http://127.0.0.1:11434",
             configuration={
                 "protocol": "openai_chat_completions",
                 "model_id": "model-v1",

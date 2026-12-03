@@ -1715,7 +1715,7 @@ This test source was committed in `72f7168ae3cac45f35f86d71ee61e69ecc322ea2`. De
 
 ## CU-G — Canonical Provider Capability Matrix
 
-The Backend MUST use `agent.computer_use.provider_capability_matrix` as the canonical Computer Use capability policy. Capability values in general Provider metadata, static product-specialty profiles, WebView page content, Provider/model output or user-managed declarations are not proof of an implemented Computer Use transport.
+The Backend MUST use `agent.provider_capability_matrix` as the canonical Computer Use capability policy. Capability values in general Provider metadata, static product-specialty profiles, WebView page content, Provider/model output or user-managed declarations are not proof of an implemented Computer Use transport.
 
 ### Provider matrix
 
@@ -1744,4 +1744,4 @@ The API Vision allowlist is exact and case-sensitive. Unknown protocol/model pai
 
 ### Implementation status
 
-Source: `backend/agent/computer_use/provider_capability_matrix.py`; integration: `provider_tool_capability_profile_resolver.py` and `agent/inference/api_vision.py`; regression: `backend/tests/test_provider_capability_matrix.py` and `backend/tests/test_provider_tool_capability_profile_resolver.py`. Source committed; local validation pending. This is CU-G source implementation only, not CU-H/E2E acceptance.
+Source: `backend/agent/provider_capability_matrix.py`; integration: `provider_tool_capability_profile_resolver.py` and `agent/inference/api_vision.py`; regression: `backend/tests/test_provider_capability_matrix.py` and `backend/tests/test_provider_tool_capability_profile_resolver.py`. Source committed; local validation pending. This is CU-G source implementation only, not CU-H/E2E acceptance.

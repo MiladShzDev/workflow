@@ -6457,3 +6457,8 @@ Recorded developer-reported local Debug XCTest success for the `Runner` scheme: 
 ## 2026-12-03 — ADR-080 CU-G Provider Capability Matrix
 
 Added the canonical immutable Computer Use capability policy and wired Tool profile resolution and API Vision model eligibility through it. API Vision remains exact protocol/model allowlisted; Local Ollama Vision requires live runtime probing and pre-send authorization; Local GGUF and WebView remain text-only for Computer Use. Tool adapter eligibility is Provider-type-specific and remains bounded by the closed adapter pair and Tool schema registries. Added positive/negative matrix and resolver regression tests. Local validation pending; no PASS claimed.
+
+
+## 2026-12-03 — ADR-080 CU-G focused test fixture corrections
+
+Corrected two CU-G regression defects reported by the developer: recognize the valid `local` Provider type in the matrix test, reject only an unknown type, and bind both Local resolver fixtures to the required loopback Ollama endpoint. Aligned canonical matrix module references with `agent.provider_capability_matrix`. Post-fix local unittest, Ruff and compileall validation remain pending.

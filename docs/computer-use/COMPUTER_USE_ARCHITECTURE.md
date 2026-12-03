@@ -672,7 +672,7 @@ This is not CU-F completion. Desktop Workspace approval presentation/integration
 
 ## ADR-080 CU-G — Provider Capability Matrix (2026-12-03)
 
-Canonical policy: `backend/agent/computer_use/provider_capability_matrix.py`.
+Canonical policy: `backend/agent/provider_capability_matrix.py`.
 
 - API Vision uses exact protocol/model allowlists shared with `agent/inference/api_vision.py`.
 - Local Ollama Vision is live-probe-only; the existing inference adapter checks the selected model's live `/api/show` capability and calls the required authorization callback immediately before image dispatch.

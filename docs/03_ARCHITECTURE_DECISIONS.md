@@ -6725,7 +6725,7 @@ A canonical matrix makes the distinction between declared specialty, implemented
 
 ### Consequences
 
-The new `provider_capability_matrix.py` is the source of truth for CU Tool adapter eligibility and API Vision model eligibility. The trusted Tool profile resolver rejects unsupported Provider-type/adapter combinations before resolving the closed adapter registry. The API Vision adapter delegates model eligibility to the matrix. Ollama continues to perform its live model probe and re-check image-send authorization immediately before dispatch.
+The new `backend/agent/provider_capability_matrix.py` is the source of truth for CU Tool adapter eligibility and API Vision model eligibility. The trusted Tool profile resolver rejects unsupported Provider-type/adapter combinations before resolving the closed adapter registry. The API Vision adapter delegates model eligibility to the matrix. Ollama continues to perform its live model probe and re-check image-send authorization immediately before dispatch.
 
 ### Status
 

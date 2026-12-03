@@ -3444,3 +3444,17 @@ Source/test changes are committed on `main`. This environment did not execute lo
 - From `backend/`: `python -m compileall -q agent/computer_use/provider_capability_matrix.py agent/computer_use/provider_tool_capability_profile_resolver.py agent/inference/api_vision.py tests/test_provider_capability_matrix.py tests/test_provider_tool_capability_profile_resolver.py`
 
 No local tests, lint, formatting, compile or runtime Provider calls were performed in this environment. This record is a pending-validation checkpoint, not evidence of success. Live Ollama/API/WebView acceptance and CU-H E2E remain open.
+
+
+## 2026-12-03 — CU-G focused test feedback and test-fixture correction
+
+**Developer-reported command:**
+```bash
+python -m unittest tests.test_provider_capability_matrix tests.test_provider_tool_capability_profile_resolver tests.test_api_vision_inference tests.test_ollama_inference
+```
+
+**Observed result:** 29 tests ran; 1 failure and 1 error. The matrix test incorrectly expected the valid ProviderType string value `"local"` to be rejected, despite Local being explicitly supported for the Ollama Tool adapter. The Local Resolver fixture inherited the generic public HTTPS API endpoint; Session fingerprint validation correctly rejected it because Local endpoints must be loopback. These were test expectation/fixture defects, not evidence that the full runtime path passed.
+
+**Correction:** the matrix regression now accepts `"local"` and rejects an unknown Provider type. The Local and mismatched-Local Resolver fixtures now use `http://127.0.0.1:11434`, satisfying the existing loopback Session contract. The canonical matrix module path is `agent.provider_capability_matrix`; documentation references were aligned accordingly.
+
+**Status:** fixes committed to `main`; the developer must rerun the focused command. No post-fix PASS is claimed. Ruff and compileall also remain pending. Do not mark CU-G validated until fresh local evidence is supplied.

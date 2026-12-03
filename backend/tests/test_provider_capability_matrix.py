@@ -42,7 +42,8 @@ class ProviderCapabilityMatrixTests(unittest.TestCase):
         self.assertFalse(supports_tool_adapter(ProviderType.LOCAL, "openai_chat_completions_v1"))
         self.assertFalse(supports_tool_adapter(ProviderType.WEB, "openai_chat_completions_v1"))
         self.assertFalse(supports_tool_adapter(ProviderType.CUSTOM, "ollama_chat_v1"))
-        self.assertFalse(supports_tool_adapter("local", "ollama_chat_v1"))
+        self.assertTrue(supports_tool_adapter("local", "ollama_chat_v1"))
+        self.assertFalse(supports_tool_adapter("unknown_provider", "ollama_chat_v1"))
 
 
 if __name__ == "__main__":

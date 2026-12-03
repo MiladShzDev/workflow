@@ -16,7 +16,7 @@ Tracking: COC-001 / T1–T7
 
 **Current gate:** contract documentation only. No implementation or validation PASS is claimed. Existing Conversation/Project data must be preserved; no cleanup/migration is authorized by this batch.
 
-## 2026-12-03 — ADR-080 CU-G Provider Capability Matrix (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-03 — ADR-080 CU-G Provider Capability Matrix (SOURCE + REGRESSION COMMITTED; POST-FIX LOCAL VALIDATION PENDING)
 
 CU-G canonical matrix source is implemented on `main`: API exact-model Vision allowlist, Local Ollama live-probe Vision mode, Local GGUF/WebView text-only boundary, and Provider-type-specific closed Tool adapter eligibility. The trusted Tool profile resolver and API Vision eligibility now consume the matrix. Regression tests are committed. **Local validation has not been run** (pytest/unittest, Ruff and compileall pending); do not mark CU-G validated or CU-H accepted. No automatic fallback or new execution authority is enabled.
 
