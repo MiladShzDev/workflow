@@ -2340,7 +2340,7 @@ class _AgentShellState extends State<AgentShell> {
               ? 'image understanding'
               : 'text conversation';
       final guidance = candidates.isEmpty
-          ? 'Add Model: select and assign exactly one supported Computer Use model (Local Ollama, Local GGUF, or a supported API model).'
+          ? 'Add Model: select exactly one eligible Local Ollama or API model supported by the Backend Computer Use Tool adapter.'
           : 'More than one eligible model matches $taskLabel. Remove the extra assignment or resolve duplicate Provider definitions.';
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(guidance)),
