@@ -377,6 +377,13 @@ enum OfflineRuntimeWorker {
     _ invocation: OfflineRuntimeWorkerProtocol.CommandInvocation,
     deadlineNanoseconds: UInt64
   ) -> CommandResult {
+    let currentDirectory = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+    let requestedDirectory = URL(fileURLWithPath: invocation.workingDirectoryPath)
+    guard currentDirectory.resolvingSymlinksInPath().standardizedFileURL
+      == requestedDirectory.resolvingSymlinksInPath().standardizedFileURL else {
+      return .launchFailed
+    }
+
     var stdoutPipe = [Int32](repeating: -1, count: 2)
     var stderrPipe = [Int32](repeating: -1, count: 2)
     guard pipe(&stdoutPipe) == 0, pipe(&stderrPipe) == 0 else {
@@ -520,15 +527,14 @@ enum OfflineRuntimeWorker {
         let waited = waitpid(processID, &childStatus, WNOHANG)
         if waited == processID {
           childExited = true
+          if kill(-processID, 0) == 0 || errno != ESRCH {
+            terminalResult = .failed
+            break
+          }
         } else if waited < 0 && errno != EINTR {
           terminalResult = .failed
           break
         }
-      }
-
-      // A command must not leave detached descendants holding its output pipes.
-      if childExited && (!stdoutEOF || !stderrEOF) {
-        _ = kill(-processID, SIGTERM)
       }
     }
 
