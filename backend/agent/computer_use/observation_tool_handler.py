@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 from datetime import UTC, datetime
-from typing import Mapping
+from typing import Any, Mapping
 
 from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
 from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
