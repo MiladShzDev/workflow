@@ -1601,3 +1601,7 @@ Import-order follow-up: final inspection of Ruff's suggested grouping showed the
 The authenticated Desktop Workspace Operation service now rejects list/decision records whose immutable Operation, Approval, Request, Conversation, digest, envelope identity or lifecycle status is invalid. Regression source covers cross-Conversation and malformed response cases. Local Flutter formatting/tests/analyzer remain pending; CU-F remains in progress and production Workspace mutation remains gated. Implementation details: docs/desktop/COMPUTER_USE_CHAT_APPROVAL_UI.md. Validation evidence/status: docs/history/VALIDATION_LOG.md. Current phase: docs/roadmap/CURRENT_PHASE.md.
 
 Desktop Workspace approval response validation additionally binds the nested envelope Request ID to the top-level record. Regression source covers this mismatch. Local Flutter validation remains pending.
+
+## 2026-12-02 — CU-F Desktop response binding validation update
+
+The developer reports `flutter test test/workspace_operation_service_test.dart` PASS (9/9) and targeted `flutter analyze` PASS (no issues) for the Desktop Workspace Operation response-binding batch. Dart formatting verification remains pending/not evidenced. No dependency upgrades were made. See `docs/history/VALIDATION_LOG.md` for exact commands and evidence. CU-F remains in progress and production Workspace execution gates are unchanged.
