@@ -3248,3 +3248,24 @@ The developer reports that `ruff format` reformatted `agent/computer_use/workspa
 **Developer-reported:** the focused unittest selection passed **51 tests in 0.344s (OK)**. Ruff reduced to one remaining `I001` in `backend/core/agent_container.py`. The remaining findings were ordering of imported names in three statements and one missing blank line before the first class.
 
 **Correction committed:** `16fabe0ccb28ac20589f9ad7637b8f2ad20bd416` reorders those imported names and restores the required class separation. The 51-test result is from immediately before this final lint-only change. Post-correction Ruff and unittest reruns are pending; no full-suite or production acceptance is implied.
+
+
+## 2026-12-03 — macOS Runner XCTest suite PASS (63/63)
+
+**Scope:** Local Debug XCTest execution for the `Runner` scheme and its `RunnerTests` target, including the current Runner/XPC regression test set.
+
+**Command executed locally by the developer:**
+```bash
+xcodebuild \
+  -project macos/Runner.xcodeproj \
+  -scheme Runner \
+  -configuration Debug \
+  -destination 'platform=macOS' \
+  -derivedDataPath /tmp/myagent-runner-derived-data \
+  -parallel-testing-enabled NO \
+  test
+```
+
+**Evidence supplied:** Xcode reported `** TEST SUCCEEDED **`; `RunnerTests` executed **63 tests, 0 failures (0 unexpected)** in 0.063s. The `RunnerTests.xctest` and `All tests` suites also reported 63 tests and zero failures.
+
+**Result:** PASS for this local Runner XCTest scope only. The supplied shell output left the separately printed `XCTest_EXIT` variable empty, so no numeric process exit code is recorded here; the Xcode `TEST SUCCEEDED` marker and complete zero-failure suite summary are the evidence. This does not validate XPC stage/transfer transactions, output transfer, sandbox confinement/network denial, cancellation/timeouts, or package execution. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`; package execution and Registry publication gates remain closed.
