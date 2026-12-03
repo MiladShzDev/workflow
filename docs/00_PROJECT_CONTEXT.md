@@ -8,7 +8,7 @@ Status: documentation/contract registration only. No implementation, local tests
 
 Added the canonical Computer Use Provider capability matrix at `backend/agent/provider_capability_matrix.py`. Tool capability is now constrained by Provider class and the exact reviewed adapter pair: API supports the reviewed OpenAI Chat Completions and Ollama Chat pairs; Local supports only Ollama Chat; WebView and Custom expose no Tool adapter. API Vision uses the exact existing protocol/model allowlist; Local Ollama Vision is explicitly live-probe-only; Local GGUF and WebView remain text-only for Computer Use. The API Vision adapter now consumes the same canonical allowlist, and the trusted Tool profile resolver enforces the matrix before composing a profile. No Provider self-claim expands support; no fallback, Action authorization or Workspace execution authority is added.
 
-Source and regression files are committed, but local pytest/unittest, Ruff and compileall have not been run in this environment. No validation PASS is claimed. See `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`, `docs/computer-use/COMPUTER_USE_ARCHITECTURE.md` and `docs/history/VALIDATION_LOG.md`. CU-G remains pending local validation; CU-H/E2E acceptance is not implied.
+Developer-reported local macOS validation passed the four focused unittest modules (**29/29**, 0 failures/errors). Targeted Ruff and compileall remain pending. This is focused unit-test evidence only; live API/Ollama/WebView runtime acceptance and CU-H/E2E acceptance are not implied. See `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`, `docs/computer-use/COMPUTER_USE_ARCHITECTURE.md` and `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-12-03 — Batch 3 managed CPython launch preflight
 
