@@ -2,7 +2,7 @@
 
 The five approved Workspace mutation Actions now run under a trusted Request mutation context whose callback does not retain the global ProcessManager lock. Each side-effecting filesystem syscall and durability syscall is routed through ProcessManager.run_current_mutation_step. The method atomically checks the owning Request's cancellation tombstone and deadline and invokes exactly one syscall under the same lock used by cancellation latching. Cancellation can be latched between syscalls; a later syscall is rejected. An admitted syscall may still block and is not forcibly interrupted. Private temporary staging cleanup remains best-effort after cancellation/deadline failure.
 
-Source: ProcessManager commits 857633256ea95f4877de9d49615dc00fc0218773; FileSystemManager commits 7524136d5b5ce9fe17d52fc6ac081d446b3f24fa and a67bd2fb20fac14d0480f0765e4fcab4cae55397. Regression: test_process_manager commits 860a3c5d834585bc16c9d6323154f1357eb442c1, f6caa2d0ffd113616590ecc3f72cd0db295cacf9 and 618dbc2c68883a6c6528011518c8006ccf80d6ee; test_workspace_publication commit 9d407778d0c3f61ac67d67519f1ee2e854dccc8b. Local validation pending. Production Workspace mutation remains gated.
+Source: ProcessManager commits 857633256ea95f4877de9d49615dc00fc0218773; FileSystemManager commits 7524136d5b5ce9fe17d52fc6ac081d446b3f24fa and a67bd2fb20fac14d0480f0765e4fcab4cae55397. Regression: test_process_manager commits 860a3c5d834585bc16c9d6323154f1357eb442c1, f6caa2d0ffd113616590ecc3f72cd0db295cacf9 and 618dbc2c68883a6c6528011518c8006ccf80d6ee, 8a44b2f430442d0fb9ab67d93dbb0e3042587c47; test_workspace_publication commit 9d407778d0c3f61ac67d67519f1ee2e854dccc8b. Local validation pending. Production Workspace mutation remains gated.
 
 ---
 
