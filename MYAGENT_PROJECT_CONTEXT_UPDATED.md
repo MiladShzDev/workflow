@@ -5526,3 +5526,10 @@ Developer-reported local validation: WorkspaceOperationService Flutter tests pas
 ## 2026-12-03 — XPC capability diagnostic now runs in sandboxed Runner (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The direct Terminal launch of the sandbox-inheriting OfflineRuntimeClient failed at macOS sandbox initialization, before XPC. Added exact opt-in Runner argument `--offline-runtime-capabilities` to call the existing read-only `getCapabilities()` from the sandboxed app process; added argument-matching XCTest coverage. This does not relax helper entitlements or enable staging, package execution or Registry publication. The user's preceding XCTest PASS predates this increment; local validation of this source change is pending. Next: one Debug build/test, then run `"$APP/Contents/MacOS/desktop" --offline-runtime-capabilities`. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`.
+
+
+## 2026-12-03 — XPC StageStore active-stage boundary correction (SOURCE + EXISTING REGRESSION; MACOS VALIDATION PENDING)
+
+Corrected an off-by-one error in `ensureStageCapacity`: the previous `count < maximumActiveStages` check rejected creation when exactly the configured maximum number of existing stages was present, so the existing regression that creates all 8 allowed stages failed on stage 8. The guard now permits counts through the configured maximum and rejects the next stage. No stage limit, ownership, or cleanup policy was relaxed.
+
+Existing RunnerTests regression: `testOfflineRuntimeStageStoreEnforcesMaximumActiveStages` creates exactly `maximumActiveStages` stages and then asserts the next creation fails. This source fix has not been run in macOS XCTest or an equivalent harness in this environment. StageStore/XPC behavior remains unvalidated on the target host; Worker execution and Registry publication remain disabled.

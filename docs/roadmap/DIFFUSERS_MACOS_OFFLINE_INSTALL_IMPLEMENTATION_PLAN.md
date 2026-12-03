@@ -487,3 +487,10 @@ The next bounded slice is a local-only, non-executing XPC profile so native buil
 6. Run local macOS build, signature/entitlement inspection, live XPC and service-container confinement tests. Report only observed results.
 
 Team-bound signing and effective team-prefixed App Group entitlement/container validation remain acceptance gates. If ad-hoc XPC or inherited sandbox cannot be verified on the target host, the separate ADR-131 local profile remains unavailable; no unsandboxed fallback is allowed.
+
+
+## 2026-12-03 — XPC StageStore active-stage boundary correction (SOURCE + EXISTING REGRESSION; MACOS VALIDATION PENDING)
+
+Corrected an off-by-one error in `ensureStageCapacity`: the previous `count < maximumActiveStages` check rejected creation when exactly the configured maximum number of existing stages was present, so the existing regression that creates all 8 allowed stages failed on stage 8. The guard now permits counts through the configured maximum and rejects the next stage. No stage limit, ownership, or cleanup policy was relaxed.
+
+Existing RunnerTests regression: `testOfflineRuntimeStageStoreEnforcesMaximumActiveStages` creates exactly `maximumActiveStages` stages and then asserts the next creation fails. This source fix has not been run in macOS XCTest or an equivalent harness in this environment. StageStore/XPC behavior remains unvalidated on the target host; Worker execution and Registry publication remain disabled.

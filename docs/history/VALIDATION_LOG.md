@@ -3477,3 +3477,10 @@ python -m unittest tests.test_provider_capability_matrix tests.test_provider_too
 **Correction:** the matrix regression now accepts `"local"` and rejects an unknown Provider type. The Local and mismatched-Local Resolver fixtures now use `http://127.0.0.1:11434`, satisfying the existing loopback Session contract. The canonical matrix module path is `agent.provider_capability_matrix`; documentation references were aligned accordingly.
 
 **Status:** fixes committed to `main`; the developer must rerun the focused command. No post-fix PASS is claimed. Ruff and compileall also remain pending. Do not mark CU-G validated until fresh local evidence is supplied.
+
+
+## 2026-12-03 — XPC StageStore active-stage boundary correction (SOURCE + EXISTING REGRESSION; MACOS VALIDATION PENDING)
+
+Corrected an off-by-one error in `ensureStageCapacity`: the previous `count < maximumActiveStages` check rejected creation when exactly the configured maximum number of existing stages was present, so the existing regression that creates all 8 allowed stages failed on stage 8. The guard now permits counts through the configured maximum and rejects the next stage. No stage limit, ownership, or cleanup policy was relaxed.
+
+Existing RunnerTests regression: `testOfflineRuntimeStageStoreEnforcesMaximumActiveStages` creates exactly `maximumActiveStages` stages and then asserts the next creation fails. This source fix has not been run in macOS XCTest or an equivalent harness in this environment. StageStore/XPC behavior remains unvalidated on the target host; Worker execution and Registry publication remain disabled.

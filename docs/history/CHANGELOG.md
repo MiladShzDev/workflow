@@ -6467,3 +6467,10 @@ Added the canonical immutable Computer Use capability policy and wired Tool prof
 ## 2026-12-03 — ADR-080 CU-G focused test fixture corrections
 
 Corrected two CU-G regression defects reported by the developer: recognize the valid `local` Provider type in the matrix test, reject only an unknown type, and bind both Local resolver fixtures to the required loopback Ollama endpoint. Aligned canonical matrix module references with `agent.provider_capability_matrix`. Post-fix local unittest, Ruff and compileall validation remain pending.
+
+
+## 2026-12-03 — XPC StageStore active-stage boundary correction (SOURCE + EXISTING REGRESSION; MACOS VALIDATION PENDING)
+
+Corrected an off-by-one error in `ensureStageCapacity`: the previous `count < maximumActiveStages` check rejected creation when exactly the configured maximum number of existing stages was present, so the existing regression that creates all 8 allowed stages failed on stage 8. The guard now permits counts through the configured maximum and rejects the next stage. No stage limit, ownership, or cleanup policy was relaxed.
+
+Existing RunnerTests regression: `testOfflineRuntimeStageStoreEnforcesMaximumActiveStages` creates exactly `maximumActiveStages` stages and then asserts the next creation fails. This source fix has not been run in macOS XCTest or an equivalent harness in this environment. StageStore/XPC behavior remains unvalidated on the target host; Worker execution and Registry publication remain disabled.
