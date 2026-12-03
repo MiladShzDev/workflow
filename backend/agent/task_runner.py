@@ -21,8 +21,8 @@ from agent.computer_use.session_domain import (
 )
 from agent.computer_use.session_lifecycle import assert_request_session_binding
 from agent.computer_use.session_store import ComputerUseSessionStore
-from agent.context.project_context import ProjectContext
 from agent.context.memory_context_projection import MemoryContextProjection
+from agent.context.project_context import ProjectContext
 from agent.core.memory_owner_scope import MemoryOwnerKind, MemoryOwnerScope
 from agent.core.request_state import RequestStateManager
 from agent.execution.coding_task_decomposer import CodingTaskDecomposer
@@ -1461,15 +1461,46 @@ class TaskRunner:
             # Only a definitively response-only Chat turn receives transcript
             # context. TASK/PROJECT intents do not inherit Chat history, and
             # Project/Ephemeral owners never query ConversationStore.
-            task = MemoryContextProjection.provider_prompt(
-                task,
-                owner_scope,
-                self.conversation_store,
-                semantic_intent=(
-                    intent_result.execution_intent
-                    or intent_result.resolved_intent
-                ),
-            )
+            try:
+                task = MemoryContextProjection.provider_prompt(
+                    task,
+                    owner_scope,
+                    self.conversation_store,
+                    semantic_intent=(
+                        intent_result.execution_intent
+                        or intent_result.resolved_intent
+                    ),
+                )
+            except Exception as exc:  # noqa: BLE001 - context projection must fail closed at Request admission.
+                self._logger.error(
+                    "MEMORY_CONTEXT_PROJECTION_FAILED request_id=%s error_type=%s",
+                    request_id,
+                    type(exc).__name__,
+                )
+                self.request_manager.set_response(
+                    request_id,
+                    {
+                        "success": False,
+                        "status": "failed",
+                        "reason": "conversation_context_projection_unavailable",
+                    },
+                )
+                state = self.request_manager.get(request_id) or {}
+                return {
+                    "success": False,
+                    "id": request_id,
+                    "task": task,
+                    "status": "failed",
+                    "message": "Conversation context is unavailable",
+                    "created_at": state.get(
+                        "created_at",
+                        datetime.now().isoformat(),
+                    ),
+                    "data": state.get("response")
+                    if isinstance(state.get("response"), dict)
+                    else {},
+                    "actions": [],
+                }
             if intent_result.handled:
                 summary = self.intent_integration.summarize(intent_result)
                 decision_kind = intent_result.kind
