@@ -50,21 +50,30 @@ class MemoryContextProjection:
             type(context) is not dict
             or context.get("conversation_id") != owner_scope.owner_id
             or type(context.get("messages")) is not list
+            or type(context.get("context_chars")) is not int
+            or type(context.get("max_chars")) is not int
+            or context["max_chars"] != cls.CONVERSATION_CONTEXT_MAX_CHARS
+            or not 0 <= context["context_chars"] <= cls.CONVERSATION_CONTEXT_MAX_CHARS
         ):
             raise RuntimeError("Conversation context projection is unavailable")
 
         messages = context["messages"]
-        if not messages:
-            return task
         history_parts = []
+        actual_context_chars = 0
         for message in messages:
             if (
                 type(message) is not dict
                 or type(message.get("role")) is not str
                 or type(message.get("content")) is not str
+                or message.get("status") not in {"complete", "partial"}
             ):
                 raise ValueError("Conversation context projection is malformed")
+            actual_context_chars += len(message["content"])
             history_parts.append(f"{message['role']}: {message['content']}")
+        if actual_context_chars != context["context_chars"]:
+            raise RuntimeError("Conversation context projection budget is inconsistent")
+        if not messages:
+            return task
         history = "\n".join(history_parts)
         return (
             "Use prior conversation as bounded context for answering the latest user message. "
