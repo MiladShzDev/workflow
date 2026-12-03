@@ -1,3 +1,11 @@
+## 2026-12-03 — CU-F per-syscall cancellation/deadline fencing
+
+- Reworked the ProcessManager mutation guard to release the global lock during Action-level work and acquire it only around each guarded filesystem/durability syscall.
+- Routed Workspace directory creation, staged file creation/writes/fsync/publication, delete/rmdir, atomic rename and directory creation through the per-syscall fence.
+- Added regressions for cancellation between steps, cancellation serialized against one admitted syscall, and deadline expiry after Action admission.
+- Kept private temporary staging cleanup best-effort and preserved the production Workspace mutation gate.
+- Local validation pending; in-flight syscall interruption is not claimed.
+
 ## 2026-12-03
 
 - Hardened the macOS offline Worker v1 request decoder: wheel descriptors now reject unknown/missing keys and malformed non-object entries. Added Runner XCTest regression source. Commits: `ca92226fd5d89cd0250df4390faf8370715f55ec`, `ee06dd75fbcbdeed07b08910ebf8268a18c44a78`. Standalone Swift schema smoke passed; full XCTest/macOS validation pending.
