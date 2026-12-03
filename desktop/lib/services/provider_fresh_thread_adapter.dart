@@ -450,9 +450,11 @@ class ProviderFreshThreadAdapter {
         }
         return JSON.stringify(values);
       }
-      if (body && typeof body.clone === 'function' &&
-          typeof body.clone().text === 'function') {
-        return await body.clone().text();
+      if (body && typeof body.clone === 'function') {
+        const cloned = body.clone();
+        if (cloned && typeof cloned.text === 'function') {
+          return await cloned.text();
+        }
       }
       if (body && typeof body.text === 'function') return await body.text();
     } catch (_) {}
@@ -472,6 +474,12 @@ class ProviderFreshThreadAdapter {
     let matches = text === expectedPrompt;
     if (!matches) {
       try { matches = containsExactPrompt(JSON.parse(text), 0); } catch (_) {}
+    }
+    if (!matches) {
+      try {
+        matches = Array.from(new URLSearchParams(text).values())
+          .some((value) => value === expectedPrompt);
+      } catch (_) {}
     }
     if (matches &&
         capturedState === window.__myagentOutboundPromptProbe &&
