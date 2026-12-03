@@ -1,3 +1,13 @@
+## 2026-12-03 — Batch 3 Worker fixed-command execution core source committed
+
+Implemented the Worker-side bounded command engine for the three fixed commands in the Diffusers Offline Install plan. The Worker accepts a bounded stdin request, validates its signed XPC Service parent and sandbox entitlements, derives all executable/workspace paths internally, re-verifies staged wheel metadata and SHA-256, and launches only pinned CPython/venv commands without a shell. The command plans create the venv, install only declared local wheels with pip index/dependency resolution disabled, and run pip/import validation. Process execution has a request-wide deadline, cancellation, process-group termination and 256 KiB per-stream output limits. RunnerTests regression source covers command-plan construction and rejection of symlinks, mismatched stage IDs and writable workspaces.
+
+**Integration boundary:** the XPC Service still invokes only `--protocol-version`; no XPC execution method, App Group-to-private-workspace copy, command-sequence state, Runtime output transfer or managed Installer integration is implemented yet. The capability response remains `execution_enabled=false`. No package execution, Registry publication or Runtime activation is enabled.
+
+**Validation:** macOS Xcode build, Runner XCTest, signed Worker execution, cancellation/timeout integration and effective sandbox/network-confinement checks are pending. This is a source implementation record, not a validation PASS. Batch 3 remains PARTIAL/BLOCKED. Details: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`, `docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md`, `docs/history/VALIDATION_LOG.md`, and `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
+
+---
+
 ## 2026-12-03 — COC-001 T3 regression-test alignment correction (TEST FIX COMMITTED; LOCAL VALIDATION PENDING)
 
 The developer's focused macOS run reported 150 tests with 1 failure and 3 errors, plus two Ruff I001 findings. Review traced the reported failures to stale regression fixtures/assertions rather than evidence of a production context-projection defect: the multi-Provider FakeContext omitted the ContextTracker.add_decision capability; the standalone CHAT/QUESTION response-only test still expected Project-owned mutation despite COC-001's Conversation owner and transient-context policy; and the Conversation response bridge assertion expected a synthetic request ID although the canonical Request identity must remain unchanged. Updated those regression fixtures/assertions and corrected the two import-order findings. No production authorization, memory ownership, provider dispatch, Action execution, or Request lifecycle behavior was relaxed or changed.
