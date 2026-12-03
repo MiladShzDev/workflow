@@ -130,8 +130,11 @@ def build_computer_use_tool_registry(
         name="observe_application",
         description=(
             "Read one fresh, bounded Accessibility snapshot from the exact application "
-            "declared in the user's Backend-admitted Task. Read-only; does not capture "
-            "screenshots, execute Actions, or grant approval."
+            "declared in the user's Backend-admitted Task. Use the canonical macOS bundle "
+            "identifier: TextEdit=com.apple.TextEdit, Calculator=com.apple.calculator, "
+            "Finder=com.apple.finder, Safari=com.apple.Safari, "
+            "Visual Studio Code=com.microsoft.VSCode. Do not select another target. "
+            "Read-only; does not capture screenshots, execute Actions, or grant approval."
         ),
         input_schema={
             "type": "object",
