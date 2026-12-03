@@ -277,7 +277,10 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
                 )
                 host_executable_metadata_paths.update(configured_executable.parents)
 
-                if homebrew_opt_bin is not None and configured_executable == homebrew_opt_bin:
+                if (
+                    homebrew_opt_bin is not None
+                    and configured_executable == homebrew_opt_bin
+                ):
                     # The opt alias resolves first to the formula root, where
                     # Homebrew's bin/python is a second symlink to the
                     # framework executable. Seatbelt checks that intermediate
@@ -288,13 +291,20 @@ def _profile(stage_root: Path, *, include_host_python: bool = False) -> str:
                         / "bin"
                         / base_executable.name
                     )
-                    if formula_executable.resolve(strict=True) == resolved_base_executable:
+                    if (
+                        formula_executable.resolve(strict=True)
+                        == resolved_base_executable
+                    ):
                         host_executable_read_files.append(formula_executable)
-                        host_executable_file_metadata_paths.add(formula_executable)
+                        host_executable_file_metadata_paths.add(
+                            formula_executable
+                        )
                         host_executable_file_metadata_paths.update(
                             _symlink_components(formula_executable)
                         )
-                        host_executable_metadata_paths.update(formula_executable.parents)
+                        host_executable_metadata_paths.update(
+                            formula_executable.parents
+                        )
 
         for candidate in (Path(sys.prefix), Path(sys.base_prefix), *host_executable_paths):
             try:
