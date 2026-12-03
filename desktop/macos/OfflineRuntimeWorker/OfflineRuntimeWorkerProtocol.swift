@@ -4,6 +4,7 @@ enum OfflineRuntimeWorkerProtocol {
   static let protocolVersion = 1
   static let identity = "managed-offline-runtime-worker"
   static let macOSAppGroupSuffix = "dev.miladshz.myagent.offline-runtime"
+  static let workerExecutablePathComponents = ["Contents", "MacOS", "OfflineRuntimeWorker"]
 
   static func macOSAppGroupIdentifier(forTeamIdentifier teamIdentifier: String?) -> String? {
     guard let teamIdentifier,
