@@ -2,7 +2,7 @@
 
 Recovery MUST isolate ordinary persistence failures to the affected candidate. If fencing an expired `executing` record cannot be persisted, that candidate is not counted as recovered and must not be assigned a known terminal result. The sweep MUST continue to independent records. A later recovery invocation may retry the still-`executing` candidate; it MUST transition to `outcome_unknown` and MUST NOT be dispatched again. If the underlying write reached atomic replacement before a durability error, a later read either observes the already-fenced terminal state or, after crash recovery, fences the remaining `executing` state; neither path authorizes replay. Process-control `BaseException` values continue to propagate.
 
-Regression: `backend/tests/test_computer_use_workspace_operation_store.py::test_recovery_continues_after_one_candidate_persistence_failure` (commit `f855db68197d76bb5589f198b68c5f270055f41c` (test source); import-order-only follow-up: `68be557931facd7168879f454e994c6145dfe780`). Local validation pending. This strengthens recovery resilience only and does not alter production Workspace execution gates.
+Regression: `backend/tests/test_computer_use_workspace_operation_store.py::test_recovery_continues_after_one_candidate_persistence_failure` (test source commit `f855db68197d76bb5589f198b68c5f270055f41c`; import-order-only follow-up `68be557931facd7168879f454e994c6145dfe780`). Local validation pending. This strengthens recovery resilience only and does not alter production Workspace execution gates.
 
 ---
 
