@@ -389,6 +389,10 @@ class RequestWorker:
                             ),
                             timeout=self._remaining_computer_use_seconds(continuation_state),
                         )
+                        if computer_use_tool_turn is None:
+                            raise RuntimeError(
+                                "Computer Use continuation Tool turn was not prepared"
+                            )
                         result = await asyncio.wait_for(
                             self.engine.continue_computer_use_provider_turn(
                                 continuation_provider,
@@ -399,11 +403,19 @@ class RequestWorker:
                             timeout=self._remaining_computer_use_seconds(continuation_state),
                         )
                         state = request_manager.get(request_id)
-                        if state is None or state.get("status") == "cancelled":
+                        if (
+                            not isinstance(state, dict)
+                            or state.get("status") != "running"
+                            or state.get("computer_use_enabled") is not True
+                        ):
                             return {
                                 "success": False,
-                                "status": "cancelled",
-                                "reason": "Request cancelled",
+                                "status": (
+                                    state.get("status")
+                                    if isinstance(state, dict)
+                                    else "failed"
+                                ),
+                                "reason": "Computer Use Request is no longer active",
                             }
                         continue
 
