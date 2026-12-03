@@ -4,9 +4,9 @@ Developer-reported local macOS validation from `backend/`: the four-module pytes
 
 The corrected regression in commit `36d5429085d513b9422f68ad05092e1cbce21120` asserts that the HTTP client is not constructed when pre-image-send authorization is absent. **CU-G focused source/test/static-validation gate: PASS.** Live API/Ollama/WebView runtime acceptance remains OPEN and is not inferred from these local checks.
 
-## 2026-12-03 — ADR-080 CU-G Local Ollama bounded response streaming (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+## 2026-12-03 — ADR-080 CU-G Local Ollama bounded response streaming (SOURCE + REGRESSION; FOCUSED LOCAL VALIDATION PASS)
 
-The Local Ollama adapter now streams both `/api/show` capability-probe and `/api/generate` inference responses, enforcing an 8 MiB decoded-body limit while reading. Added regression coverage for oversized probe and generation responses; oversized probe rejection is asserted to occur before the image authorization callback. Source/test commits are recorded in the root project context and changelog. Run the focused Ollama inference test module, targeted Ruff and compileall locally before treating this increment as validated. Live API/Ollama/WebView runtime acceptance remains a separate CU-G gate.
+The Local Ollama adapter now streams both `/api/show` capability-probe and `/api/generate` inference responses, enforcing an 8 MiB decoded-body limit while reading. Added regression coverage for oversized probe and generation responses; oversized probe rejection is asserted to occur before the image authorization callback. Source/test commits are recorded in the root project context and changelog. Developer-reported focused validation passed: four-module pytest 31 passed / 1 warning / 22 subtests, targeted Ruff over eight CU-G files clean, and targeted compileall over the same files clean. The warning is the non-failing AnyIO/PytestRemovedIn10Warning. Live API/Ollama/WebView runtime acceptance remains a separate CU-G gate.
 
 ## 2026-12-03 — ADR-080 CU-G API Vision response bound (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
