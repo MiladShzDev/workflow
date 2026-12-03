@@ -1,3 +1,7 @@
+## 2026-12-03 — Diffusers offline XPC transfer cancellation source
+
+Added cancellation propagation to the Backend wheel-transfer adapter. The signed helper is launched in a dedicated process group, cancellation and timeout terminate the process group with escalation, and cancellation attempts remote stage discard plus local source-stage cleanup. Added a focused cancellation regression. Source commits: `fab6124a9f40132147ffb01440e23ff10659a666`, `a21a8fce4dff1bb32911a6105d25c236eff0f0f4`; regression commits: `a5c9fd9da184dc9a725fa1c9c3552a5bbb07e425`, `a20d7da05f4be4b40c1e868a34b452f72c29b892`. Local validation pending; Batch 3 remains PARTIAL/BLOCKED.
+
 ## 2026-12-03 — Guard Workspace directory deletion with Request deadline
 
 Added `ProcessManager.assert_current_mutation_allowed()` immediately before `FileSystemManager.delete_directory` performs `os.rmdir`, and added a regression proving an expired mutation deadline leaves the directory untouched. Source: `350ac00b0ce8d9a05e4856e8fc8fe103a4b69ac9`; test: `84777be3a2ab754a789beb5fe63c9224ce45fa16`. Local validation pending; in-flight syscall interruption and production Workspace mutation gates are unchanged.
