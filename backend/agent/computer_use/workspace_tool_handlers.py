@@ -67,6 +67,7 @@ class WorkspaceToolHandlers:
         action_validator: ActionValidator | None = None,
         process_manager: ProcessManager | None = None,
         workspace_action_execution_enabled: bool = False,
+        workspace_test_executable: str | Path | None = None,
     ) -> None:
         if not isinstance(workspace_manager, WorkspaceManager):
             raise TypeError("workspace_manager must be a WorkspaceManager")
@@ -100,6 +101,17 @@ class WorkspaceToolHandlers:
         if process_manager is not None and not isinstance(process_manager, ProcessManager):
             raise TypeError("process_manager must be a ProcessManager")
         self._process_manager = process_manager
+        if workspace_test_executable is None:
+            self._workspace_test_executable = (
+                None if getattr(sys, "frozen", False) else Path(sys.executable)
+            )
+        elif not isinstance(workspace_test_executable, (str, Path)):
+            raise TypeError("workspace_test_executable must be a path")
+        else:
+            executable_path = Path(workspace_test_executable)
+            if not executable_path.is_absolute():
+                raise ValueError("workspace_test_executable must be absolute")
+            self._workspace_test_executable = executable_path
 
     @property
     def handlers(self) -> dict[str, Any]:
@@ -110,7 +122,10 @@ class WorkspaceToolHandlers:
         }
         if self._workspace_action_execution_enabled:
             handlers["execute_workspace_action"] = self.execute_workspace_action
-        if self._process_manager is not None:
+        if (
+            self._process_manager is not None
+            and self._workspace_test_executable is not None
+        ):
             handlers["run_workspace_tests"] = self.run_workspace_tests
         return handlers
 
@@ -542,6 +557,7 @@ class WorkspaceToolHandlers:
             not isinstance(call, ProviderToolCall)
             or call.tool_name != "run_workspace_tests"
             or self._process_manager is None
+            or self._workspace_test_executable is None
         ):
             raise WorkspaceToolError("workspace_test_runner_unavailable")
         arguments = call.to_dict().get("arguments")
@@ -645,10 +661,10 @@ class WorkspaceToolHandlers:
         ):
             raise WorkspaceToolError("workspace_test_operation_not_approved_or_scope_stale")
 
-        executable = Path(sys.executable)
+        executable = self._workspace_test_executable
         try:
-            # Preserve the exact interpreter path: resolving a venv symlink can
-            # silently switch from the app's environment to the base interpreter.
+            # Preserve the exact trusted interpreter path: resolving a venv
+            # symlink can silently switch to a different runtime.
             if (
                 not executable.is_absolute()
                 or not executable.is_file()
