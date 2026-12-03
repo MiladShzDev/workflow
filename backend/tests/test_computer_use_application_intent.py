@@ -278,6 +278,7 @@ class ApplicationIntentBindingTests(unittest.TestCase):
             },
         )
         self.assertIsNone(requested_task_postcondition("Open Preview"))
+        self.assertIsNone(requested_task_postcondition("Open TextEdit and type hello"))
         self.assertIsNone(requested_task_postcondition("Do something useful"))
 
     def test_context_sensitive_keys_require_stronger_confirmation(self):
