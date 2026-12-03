@@ -69,12 +69,14 @@ class WorkspacePublicationTests(unittest.TestCase):
             filesystem = self._filesystem(root)
             content = "x" * (filesystem.WRITE_CHUNK_BYTES * 2)
 
-            with patch(
-                "agent.filesystem.ProcessManager.assert_current_mutation_allowed",
-                side_effect=[None, None, TimeoutError("deadline elapsed")],
+            with (
+                patch(
+                    "agent.filesystem.ProcessManager.assert_current_mutation_allowed",
+                    side_effect=[None, None, TimeoutError("deadline elapsed")],
+                ),
+                self.assertRaisesRegex(TimeoutError, "deadline elapsed"),
             ):
-                with self.assertRaisesRegex(TimeoutError, "deadline elapsed"):
-                    filesystem.publish_text("result.txt", content)
+                filesystem.publish_text("result.txt", content)
 
             self.assertFalse((root / "result.txt").exists())
             self.assertEqual(list(root.glob(".myagent-publish-*.tmp")), [])
@@ -86,12 +88,14 @@ class WorkspacePublicationTests(unittest.TestCase):
             target.mkdir()
             filesystem = self._filesystem(root)
 
-            with patch(
-                "agent.filesystem.ProcessManager.assert_current_mutation_allowed",
-                side_effect=TimeoutError("deadline elapsed"),
-            ) as checkpoint:
-                with self.assertRaisesRegex(TimeoutError, "deadline elapsed"):
-                    filesystem.delete_directory("nested")
+            with (
+                patch(
+                    "agent.filesystem.ProcessManager.assert_current_mutation_allowed",
+                    side_effect=TimeoutError("deadline elapsed"),
+                ) as checkpoint,
+                self.assertRaisesRegex(TimeoutError, "deadline elapsed"),
+            ):
+                filesystem.delete_directory("nested")
 
             checkpoint.assert_called_once_with()
             self.assertTrue(target.is_dir())
@@ -209,9 +213,9 @@ class WorkspaceAtomicRenamePlatformTests(unittest.TestCase):
         with (
             patch("agent.filesystem.sys.platform", "win32"),
             patch("agent.filesystem.os.rename") as rename,
+            self.assertRaises(OSError) as context,
         ):
-            with self.assertRaises(OSError) as context:
-                FileSystemManager._rename_no_replace("source", "target", 10, 11, "target")
+            FileSystemManager._rename_no_replace("source", "target", 10, 11, "target")
 
         self.assertEqual(context.exception.errno, errno.ENOTSUP)
         rename.assert_not_called()
@@ -221,9 +225,9 @@ class WorkspaceAtomicRenamePlatformTests(unittest.TestCase):
             patch("agent.filesystem.sys.platform", "darwin"),
             patch("agent.filesystem.ctypes.CDLL", return_value=SimpleNamespace()),
             patch("agent.filesystem.os.rename") as rename,
+            self.assertRaises(OSError) as context,
         ):
-            with self.assertRaises(OSError) as context:
-                FileSystemManager._rename_no_replace("source", "target", 10, 11, "target")
+            FileSystemManager._rename_no_replace("source", "target", 10, 11, "target")
 
         self.assertEqual(context.exception.errno, errno.ENOTSUP)
         rename.assert_not_called()
@@ -236,9 +240,9 @@ class WorkspaceAtomicRenamePlatformTests(unittest.TestCase):
             patch("agent.filesystem.ctypes.CDLL", return_value=library),
             patch("agent.filesystem.ProcessManager.assert_current_mutation_allowed"),
             patch("agent.filesystem.os.rename") as rename,
+            self.assertRaises(OSError) as context,
         ):
-            with self.assertRaises(OSError) as context:
-                FileSystemManager._rename_no_replace("source", "target", 10, 11, "target")
+            FileSystemManager._rename_no_replace("source", "target", 10, 11, "target")
 
         self.assertEqual(context.exception.errno, errno.EOPNOTSUPP)
         rename.assert_not_called()
@@ -250,9 +254,9 @@ class WorkspaceAtomicRenamePlatformTests(unittest.TestCase):
             patch("agent.filesystem.sys.platform", "darwin"),
             patch("agent.filesystem.ctypes.CDLL", return_value=library),
             patch("agent.filesystem.ProcessManager.assert_current_mutation_allowed"),
+            self.assertRaises(FileExistsError),
         ):
-            with self.assertRaises(FileExistsError):
-                FileSystemManager._rename_no_replace("source", "target", 10, 11, "target")
+            FileSystemManager._rename_no_replace("source", "target", 10, 11, "target")
 
     def test_move_file_uses_native_atomic_rename_on_supported_platforms(self):
         if sys.platform not in {"linux", "darwin"}:
