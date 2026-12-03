@@ -1,3 +1,9 @@
+## 2026-12-03 — Batch 3 Seatbelt Homebrew executable-path follow-up (EXACT-PATH FIX COMMITTED; LOCAL REVALIDATION PENDING)
+
+The developer's latest macOS run passed 33/34 focused unittest cases; the sole failure remains the Seatbelt host/staging Python venv bootstrap. The supplied Seatbelt log identifies metadata denial on Homebrew's intermediate formula-level `bin/python` symlink. A narrowly scoped source/test correction now allows that exact path only after it resolves to the already verified base executable, and the interpreter-only smoke test uses `-S --without-pip` to avoid unrelated ensurepip/global-site initialization. The pre-fix Ruff I001 import-order issue was corrected on main; compileall passed. Source/test commit: `d29a9685de6faf88552b516ba405514a8e512ea8`. Post-fix local unittest, Ruff and compileall are pending. Batch 3 remains PARTIAL/BLOCKED; Worker package execution and Registry publication remain disabled. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`.
+
+---
+
 ## 2026-12-03 — ADR-080 CU-G live acceptance package and vision-boundary documentation sync
 
 Added `docs/computer-use/CU-G_LIVE_RUNTIME_ACCEPTANCE.md` with bounded positive/negative runtime checks for exact API Vision disclosure, Local Ollama live probe and dispatch authorization, and WebView's text-only/no-hidden-Tool boundary. Synchronized the normative Computer Use Session Contract, Computer Use architecture overview, ADR-080 status, and System Architecture / Ordinary Chat attachment boundary wording. Focused local validation remains PASS (31 tests, Ruff clean, compileall clean); live API/Ollama/WebView acceptance remains OPEN and must be performed on the configured macOS runtime. No Provider capability, consent, Tool, Action or Workspace authority was expanded.
