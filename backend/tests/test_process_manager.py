@@ -364,10 +364,13 @@ class ProcessManagerTests(unittest.TestCase):
 
     def test_request_mutation_step_rejects_deadline_elapsed_after_admission(self):
         manager = ProcessManager()
+        entered = threading.Event()
         calls = []
+        deadline = time.time() + 0.3
 
         def mutation():
-            time.sleep(0.12)
+            entered.set()
+            time.sleep(0.35)
             ProcessManager.run_current_mutation_step(
                 lambda: calls.append("late-side-effect")
             )
@@ -375,10 +378,11 @@ class ProcessManagerTests(unittest.TestCase):
         with self.assertRaises(TimeoutError):
             manager.run_with_request_mutation_guard(
                 "request-mutation-step-deadline",
-                time.time() + 0.1,
+                deadline,
                 mutation,
             )
 
+        self.assertTrue(entered.is_set())
         self.assertEqual(calls, [])
 
     def test_request_mutation_guard_allows_cancellation_between_syscalls(self):
