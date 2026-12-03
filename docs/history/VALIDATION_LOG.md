@@ -2,7 +2,7 @@
 
 **Implementation:** `ProcessManager.run_with_request_mutation_guard` now performs admission and installs a trusted context without holding the global cancellation lock across the full Action callback. `run_current_mutation_step` checks the Request cancellation tombstone/deadline and invokes one syscall while holding the cancellation lock. `FileSystemManager` routes all approved mutation and durability syscall sites through this primitive. Private staging-file cleanup remains best-effort after cancellation/deadline failure.
 
-**Regression source:** ProcessManager tests cover cancellation being latched between syscalls, cancellation serialization with one admitted syscall, and deadline expiry after callback admission. Workspace publication tests cover expiry between write chunks and deletion rejection. Source/test commits are recorded in ADR-080 and the current phase document.
+**Regression source:** ProcessManager tests cover cancellation being latched between syscalls, cancellation serialization with one admitted syscall, and deadline expiry after callback admission. The deadline regression was tightened to prove expiry occurs after callback admission (follow-up test commit `8a44b2f430442d0fb9ab67d93dbb0e3042587c47`). Workspace publication tests cover expiry between write chunks and deletion rejection. Source/test commits are recorded in ADR-080 and the current phase document.
 
 **Validation:** local unittest, Ruff and compileall have NOT been run for this increment. No PASS is claimed. This does not hard-interrupt an admitted syscall or authorize production Workspace mutation.
 
