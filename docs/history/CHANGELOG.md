@@ -6375,3 +6375,8 @@ The developer-reported focused provider/handler/composition unittest selection p
 ## 2026-12-03 — CU-F final import-order correction
 
 The developer reran the focused selection: 51 unittests passed; Ruff reported one remaining `I001` in the composition root. Corrected imported-name ordering and class separation in commit `16fabe0ccb28ac20589f9ad7637b8f2ad20bd416`. Final post-fix Ruff and unittest verification is pending.
+
+
+## 2026-12-03 — macOS Runner XCTest validation
+
+Recorded developer-reported local Debug XCTest success for the `Runner` scheme: **63 RunnerTests passed, 0 failures, 0 unexpected failures**. This is a validation/documentation milestone; no implementation or security policy changed. Stage/transfer integration, output transfer, confinement, cancellation/timeout and package execution remain unvalidated; Batch 3 remains PARTIAL/BLOCKED.
