@@ -1,3 +1,10 @@
+## 2026-12-03 — Correct CU-F per-syscall mutation guard regressions
+
+- Fixed ProcessManager mutation admission to pass the manager instance into the shared cancellation/deadline assertion helper. This restores callback admission and allows cancellation-between-syscalls behavior to execute.
+- Bound component/descriptor and write-chunk values in filesystem callbacks, avoiding late-bound loop variables without changing syscall boundaries.
+- Narrowed invalid-context and test exception types to satisfy Ruff.
+- Source commits: 8b000fc71ded0705d4b1afbd0f8098e387813442, 939172fcaec56b3ce589ad122c1ceab8e3f8349b, c962d69cce750a22a1104b70948b1259b12a7cfc, 3e1b09d68af38a49e6f38d80733a838f9316da98; test cleanup: 3593630145df2a94df8af78733fce4d72964a7a2.
+- Pre-fix developer validation: 73 tests (3 failures, 2 errors), Ruff 7 findings; compileall passed. Post-fix local validation pending. Production Workspace mutation remains gated.
 ## 2026-12-03 — CU-F per-syscall cancellation/deadline fencing
 
 - Reworked the ProcessManager mutation guard to release the global lock during Action-level work and acquire it only around each guarded filesystem/durability syscall.
