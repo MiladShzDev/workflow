@@ -221,20 +221,20 @@ class ExecutionEngineContextTests(unittest.TestCase):
                 engine.bridge.respond = AsyncMock(return_value={
                     "success": True,
                     "provider": "chatgpt",
-                    "request_id": "ephemeral-response",
+                    "request_id": "conversation-response",
                     "result": "Hello",
                     "actions": [],
                 })
                 with patch.object(
                     engine,
                     "_context_for_project",
-                    side_effect=AssertionError("Ephemeral must not resolve ProjectContext"),
+                    side_effect=AssertionError("Conversation must not resolve ProjectContext"),
                 ):
                     result = await engine.execute(
                         None,
                         "chat",
                         "hello",
-                        "ephemeral-response",
+                        "conversation-response",
                         provider_name="chatgpt",
                         semantic_intent=SimpleNamespace(requires_execution=False),
                         persist_project_context=False,
