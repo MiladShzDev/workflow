@@ -48,6 +48,7 @@ class TaskService {
     'created',
     'queued',
     'running',
+    'awaiting_computer_use',
     'completed',
     'failed',
     'cancelled',
