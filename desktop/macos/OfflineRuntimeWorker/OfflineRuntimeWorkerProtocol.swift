@@ -192,7 +192,6 @@ enum OfflineRuntimeWorkerProtocol {
       .deletingLastPathComponent()
       .deletingLastPathComponent()
       .deletingLastPathComponent()
-      .deletingLastPathComponent()
       .appendingPathComponent("Resources", isDirectory: true)
       .appendingPathComponent("managed-cpython", isDirectory: true)
       .appendingPathComponent("python", isDirectory: true)
@@ -234,7 +233,6 @@ enum OfflineRuntimeWorkerProtocol {
     }
     guard process.terminationReason == .exit, process.terminationStatus == 0,
           let response = try? output.fileHandleForReading.read(upToCount: 65),
-          let response,
           isExpectedManagedPythonVersionOutput(response) else {
       return false
     }
@@ -242,7 +240,7 @@ enum OfflineRuntimeWorkerProtocol {
   }
 
   static func isExpectedManagedPythonVersionOutput(_ data: Data) -> Bool {
-    data.count <= 64 && data == Data("Python \\(managedPythonVersion)\\n".utf8)
+    data.count <= 64 && data == Data("Python \(managedPythonVersion)\n".utf8)
   }
 
   static func managedPythonRuntimeIsValid(workerExecutableURL: URL) -> Bool {
