@@ -2,7 +2,7 @@
 
 Extended `DiffusersOfflineXPCStageClient.transfer_wheelhouse()` with an optional cancellation callback. The adapter polls cancellation during wheel-source hashing and copying, and while awaiting helper completion. The signed helper runs in a dedicated process group and is terminated with SIGTERM followed by SIGKILL escalation. Cancellation is mapped to a stable error, then the adapter attempts remote owned-stage discard and bounded local transfer-source cleanup. Added regressions for cancellation during wheel copying and a long-running helper invocation, including cleanup.
 
-Source commits: `fab6124a9f40132147ffb01440e23ff10659a666`, `a21a8fce4dff1bb32911a6105d25c236eff0f0f4`, `df918ef52b96ddd9a14b9b99effe47f91ea93cf7`. Regression commits: `a5c9fd9da184dc9a725fa1c9c3552a5bbb07e425`, `a20d7da05f4be4b40c1e868a34b452f72c29b892`, `bb5ce97e4cc0fddb880359fba7ef736593b2133b, `6699af8716a27842eae0361d38f11b9451a249bf``.
+Source commits: `fab6124a9f40132147ffb01440e23ff10659a666`, `a21a8fce4dff1bb32911a6105d25c236eff0f0f4`, `df918ef52b96ddd9a14b9b99effe47f91ea93cf7`. Regression commits: `a5c9fd9da184dc9a725fa1c9c3552a5bbb07e425`, `a20d7da05f4be4b40c1e868a34b452f72c29b892`, `bb5ce97e4cc0fddb880359fba7ef736593b2133b`, `6699af8716a27842eae0361d38f11b9451a249bf`.
 
 Local compile, focused unittest and Ruff validation were NOT RUN in this environment. This adapter remains unconnected to the managed installer transaction; Worker package execution, output transfer, confinement validation and Registry publication remain disabled. Batch 3 remains PARTIAL/BLOCKED.
 
