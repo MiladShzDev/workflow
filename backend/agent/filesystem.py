@@ -86,7 +86,9 @@ class FileSystemManager:
                     if not create_missing:
                         raise
                     ProcessManager.run_current_mutation_step(
-                        lambda: os.mkdir(component, mode=0o755, dir_fd=descriptor)
+                        lambda component=component, descriptor=descriptor: os.mkdir(
+                            component, mode=0o755, dir_fd=descriptor,
+                        )
                     )
                     next_descriptor = os.open(component, flags, dir_fd=descriptor)
                 os.close(descriptor)
