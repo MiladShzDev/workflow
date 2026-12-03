@@ -217,6 +217,7 @@ class RequestWorker:
                 execute_kwargs = {
                     "provider_name": provider_name,
                     "persist_project_context": persist_project_context,
+                    "memory_owner_scope": owner_scope,
                 }
                 if provider_names is not None:
                     execute_kwargs["provider_names"] = provider_names
