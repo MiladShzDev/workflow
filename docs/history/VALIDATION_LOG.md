@@ -3812,3 +3812,28 @@ xcodebuild \
 The three Run Script phase notes (Run Script, Stage Inference Engine Candidates, Package Python Backend) state that those phases execute on every build because dependency-based analysis is disabled. They are informational build-setting notes, not build/test failures.
 
 **Result:** PASS for the developer-local macOS Runner build-and-XCTest scope represented by this run. This does not establish live XPC Worker execution, App Group-to-private-workspace transfer, command-sequence enforcement, Runtime output transfer, effective sandbox/network confinement, offline wheel installation, Registry publication/activation, or MPS inference. Those integration and acceptance gates remain open. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`; Worker package execution and Registry publication remain disabled.
+
+## 2026-12-03 — Batch 3 verified Worker workspace staging and Runner XCTest PASS (DEVELOPER-RUN)
+
+**Developer-reported local environment:** macOS, Xcode, Runner workspace/scheme, Debug configuration, destination `platform=macOS`, DerivedData at `build/macos`, run from `desktop/`.
+
+**Command:**
+```bash
+xcodebuild \
+  -workspace macos/Runner.xcworkspace \
+  -scheme Runner \
+  -configuration Debug \
+  -destination 'platform=macOS' \
+  -derivedDataPath build/macos \
+  test
+```
+
+**Observed result:** Xcode reported `** TEST SUCCEEDED **`. Every `RunnerTests` case included in the developer-supplied test-session output passed. The output specifically includes successful regressions for copying the exact verified wheel inventory into the private Worker workspace, rejecting a symlinked workspace root, retaining the workspace on owner-marker mismatch, bounded cleanup, StageStore capacity/ownership, aggregate wheelhouse bounds, Worker command planning and XPC capability/signing metadata. No failed test case is shown.
+
+**Code signing:** Xcode successfully codesigned `RunnerTests.xctest`, the Debug dylibs and `desktop.app` with the developer's Apple Development identity, then completed app validation and Launch Services registration.
+
+**Result bundle:** `desktop/build/macos/Logs/Test/Test-Runner-2026.12.03_09-24-59--0800.xcresult`.
+
+**Result:** PASS for the developer-local macOS build and Runner XCTest scope represented by this run. This validates the verified App Group StageStore → private Worker TMPDIR workspace staging slice on this revision. It does not validate live Worker command dispatch through XPC, durable Create → Install → Validate state enforcement, Runtime output transfer, effective sandbox/network confinement during package execution, offline installation, Registry publication/activation or MPS inference.
+
+**Security/status boundary:** Batch 3 remains PARTIAL/BLOCKED. `execution_enabled=false`; Worker package execution, Runtime activation and Registry publication remain disabled.
