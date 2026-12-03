@@ -1,3 +1,7 @@
+## 2026-12-03 — Strict Worker wheel descriptor decoding (SOURCE + REGRESSION COMMITTED; FULL VALIDATION PENDING)
+
+The shared macOS Worker request decoder now rejects unknown or missing nested wheel descriptor fields and malformed non-object entries; exact keys are `filename`, `size_bytes`, and `sha256`. Commits: source `ca92226fd5d89cd0250df4390faf8370715f55ec`, Runner test `ee06dd75fbcbdeed07b08910ebf8268a18c44a78`. Standalone Swift schema smoke harness passed. Full Runner XCTest, Xcode/macOS build, XPC execution lifecycle and confinement validation remain pending. Worker is still probe-only; `execution_enabled=false`; package execution and Registry publication remain gated.
+
 ## 2026-12-03 — XPC wheel-transfer deadline and basename hardening (FULL VALIDATION PENDING)
 
 Corrected the wheel filename suffix expression and aligned the signed helper's actual subprocess deadline with the per-request timeout. Added regression source for cancellation after a partial wheel copy and per-request timeout. Source commit `162d05f69582e4d5779c03c9df2bdf0dcf2813ca`; test commit `73d473e0dda277e6e8fb0069269948d61d1a2e32`. Standalone regex smoke check passed; module compile, unittest and Ruff remain pending. Backend adapter remains unconnected to the Installer transaction; package execution/output transfer and Registry publication gates remain closed.
