@@ -303,6 +303,9 @@ class ProviderFreshThreadAdapter {
   if (!hostAllowed || path !== profile.new_thread_path) {
     return JSON.stringify({status:'pending', host:host, path:path});
   }
+  if (document.readyState === 'loading') {
+    return JSON.stringify({status:'pending', host:host, path:path});
+  }
   const visible = (node) => {
     if (!node || !node.isConnected) return false;
     const rect = node.getBoundingClientRect();
@@ -343,7 +346,7 @@ class ProviderFreshThreadAdapter {
       user_count:userCount
     });
   }
-  if (!composer || document.readyState === 'loading') {
+  if (!composer) {
     return JSON.stringify({
       status:'pending',
       host:host,

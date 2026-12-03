@@ -7,8 +7,8 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import 'chat_image_asset_service.dart';
 import 'event_client.dart';
-import 'provider_response_lifecycle.dart';
 import 'provider_fresh_thread_adapter.dart';
+import 'provider_response_lifecycle.dart';
 
 class WebViewBridgeService {
   static final Map<String, WebViewController> _controllers = {};
