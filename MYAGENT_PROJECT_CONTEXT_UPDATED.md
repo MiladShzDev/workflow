@@ -1,3 +1,7 @@
+## 2026-12-03 — COC-001 T2 feedback recovery corrective source fixes (LOCAL VALIDATION PENDING)
+
+Corrected two confirmed issues on `main`: the live feedback-resume path now classifies a non-canonical event-ledger container as `COMPUTER_USE_FEEDBACK_EVENT_LEDGER_INVALID` (rather than an entry-read failure), and the capability-failure regression now installs an explicit `Mock` for the decomposer method before configuring its exception. Commits: `0fe471118c9f2ebb2ddf3a1f232fd5cd16aca954`, `43de29d6a00d28461497d650332a2efd6d247668`. No COC-001 owner-scope semantics or Action execution boundaries changed. Backend unittest, Ruff and compileall have NOT been run in this environment; T2 acceptance remains OPEN and no PASS is claimed.
+
 ## 2026-12-03 — ADR-080 CU-G API Vision SIM117 fix and focused validation PASS
 
 On `main`, commit `4b75ad4c88d446e54ec8382286d2a689a1154bf1` combines the API Vision HTTP client and stream context managers, resolving Ruff SIM117 without an intended protocol or execution-authority change. Developer-reported local validation: targeted Ruff passed; the four-module CU-G pytest selection passed (30 tests, 22 subtests, one AnyIO/Pytest deprecation warning); targeted compileall passed. Focused CU-G validation is PASS; live API/Ollama/WebView runtime acceptance remains open. Full evidence is in `docs/history/VALIDATION_LOG.md`.
