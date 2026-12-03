@@ -165,7 +165,11 @@ class ExecutionEngine:
         computer_use_tool_turn=None,
         persist_project_context: bool = True,
         memory_owner_scope: MemoryOwnerScope | dict | None = None,
+        provider_prompt: str | None = None,
     ) -> dict:
+        if provider_prompt is not None and type(provider_prompt) is not str:
+            raise TypeError("provider_prompt must be a string")
+        dispatch_prompt = task if provider_prompt is None else provider_prompt
         owner_scope = MemoryContextProjection.execution_owner_scope(
             project_id,
             persist_project_context=persist_project_context,
@@ -197,8 +201,15 @@ class ExecutionEngine:
 
         if provider_names is not None:
             return await self._execute_multi_provider(
-                project_id, capability, task, request_id, provider_names,
-                task_index, context, response_only=response_only,
+                project_id,
+                capability,
+                task,
+                request_id,
+                provider_names,
+                task_index,
+                context,
+                response_only=response_only,
+                provider_prompt=dispatch_prompt,
             )
 
         # Identify coding artifacts before local semantic resolution. These
@@ -300,14 +311,14 @@ class ExecutionEngine:
         provider_task = (
             coding_plan.provider_prompt
             if coding_plan is not None
-            else task
+            else dispatch_prompt
         )
 
         if provider_name:
             route = {
                 "provider": provider_name,
                 "capability": capability,
-                "task": provider_task,
+                "task": task,
             }
             provider = provider_name
         else:
@@ -342,7 +353,7 @@ class ExecutionEngine:
             )
             response_result = await self.bridge.respond(
                 provider,
-                task,
+                dispatch_prompt,
                 request_id,
             )
             status = "response_completed" if response_result.get("success") is True else "failed"
@@ -580,7 +591,19 @@ class ExecutionEngine:
             return "Request identity mismatch"
         return "Invalid provider result"
 
-    async def _execute_multi_provider(self, project_id: str | None, capability: str, task: str, request_id: str, provider_names: list[str], task_index: int, context, *, response_only: bool = False) -> dict:
+    async def _execute_multi_provider(
+        self,
+        project_id: str | None,
+        capability: str,
+        task: str,
+        request_id: str,
+        provider_names: list[str],
+        task_index: int,
+        context,
+        *,
+        response_only: bool = False,
+        provider_prompt: str | None = None,
+    ) -> dict:
         unique_providers = list(dict.fromkeys(provider_names))
         route = {"strategy": "multi_provider", "capability": capability, "task": task, "providers": unique_providers}
 
@@ -589,7 +612,11 @@ class ExecutionEngine:
                 ContextTracker(context).provider_used(provider, "execution_started")
             await event_manager.publish({"type": "execution_started", "request_id": request_id, "provider": provider, "task": task, "strategy": "multi_provider"})
 
-        execution = await self.multi_provider_executor.execute(unique_providers, task, request_id)
+        execution = await self.multi_provider_executor.execute(
+            unique_providers,
+            task if provider_prompt is None else provider_prompt,
+            request_id,
+        )
         decision = self.decision_aggregator.aggregate(execution)
 
         if not decision.get("success", False):
