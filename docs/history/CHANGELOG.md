@@ -1,3 +1,13 @@
+## 2026-12-03 — COC-001 T2 canonical owner-scope admission implemented in source
+
+- Added immutable `MemoryOwnerScope` / `MemoryOwnerKind` with strict Conversation, Project and Ephemeral identity validation.
+- Persisted owner scope in RequestStateManager; unscoped and legacy unscoped Requests resolve to Ephemeral rather than the implicit default Project.
+- Task API now rejects conflicting owner IDs, validates Conversation IDs and path-safe existing Project IDs, and forwards explicit Project ownership.
+- Provider Panel direct-send Requests are explicitly Ephemeral and submit without a Project ID.
+- TaskRunner, deferred Request identity, Project Resume Build and RequestWorker now carry/enforce the resolved owner. Conversation/Ephemeral execution receives no Project ID and disables durable ProjectContext.
+- Added/updated focused regression source. Local unittest/pytest, Ruff and compileall have NOT been run; no PASS is claimed. Existing Conversation/Project data was not modified.
+- Details and local commands: `docs/history/COC-001_T2_OWNER_SCOPE_ADMISSION.md`.
+
 ## 2026-12-03 — Batch 3 Managed Offline Runtime Installer scope locked
 
 - Froze the remaining Batch 3 implementation boundary in `docs/roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md`: fixed Worker command lifecycle, bounded Runtime output transfer, macOS isolation, integration into the existing managed Installer transaction, and adversarial regression coverage.
