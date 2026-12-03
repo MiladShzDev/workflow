@@ -205,6 +205,7 @@ def requested_task_postcondition(task: str) -> dict[str, str] | None:
             return None
         condition = "application_focused"
         target = focused_target
+        required_tool = None
     else:
         # Do not derive a weaker app-only condition from a multi-action Task.
         if has_conjunction:
@@ -213,6 +214,7 @@ def requested_task_postcondition(task: str) -> dict[str, str] | None:
         if observed_target is not None:
             condition = "application_focused"
             target = observed_target
+            required_tool = "observe_application"
         else:
             if requested_compound_interaction_application(request_prompt) is not None:
                 return None
@@ -221,11 +223,15 @@ def requested_task_postcondition(task: str) -> dict[str, str] | None:
                 return None
             condition = "application_running"
             target = launched_target
+            required_tool = None
 
     application_id = application_id_for_name(target)
     if application_id is None:
         return None
-    return {"condition": condition, "application_id": application_id}
+    postcondition = {"condition": condition, "application_id": application_id}
+    if required_tool is not None:
+        postcondition["required_tool"] = required_tool
+    return postcondition
 
 def _explicit_target(request_prompt: str, patterns: tuple[re.Pattern, ...]) -> str | None:
     message = latest_user_turn(request_prompt)
