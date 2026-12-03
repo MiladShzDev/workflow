@@ -1,3 +1,8 @@
+## 2026-12-03 — ADR-080 CU-G focused unittest result
+
+- Developer-reported local macOS run: the four focused capability-matrix, Tool profile resolver, API Vision and Ollama inference unittest modules passed **29/29** (`Ran 29 tests in 0.020s — OK`).
+- Targeted Ruff and compileall are still pending. This is focused unit-test evidence only; live Provider/runtime acceptance and CU-H/E2E are not implied.
+
 ## 2026-12-03 — Register COC-001 context ownership and Provider isolation contract
 
 - Added `docs/protocols/CONTEXT_OWNERSHIP_AND_PROVIDER_ISOLATION_CONTRACT.md` defining Conversation, Project and Ephemeral ownership scopes, explicit no-fallback behavior, fresh WebView Provider threads and request-correlated output capture.
