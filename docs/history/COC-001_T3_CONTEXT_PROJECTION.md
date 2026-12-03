@@ -18,7 +18,7 @@ T3 centralizes Backend context projection around the persisted MemoryOwnerScope 
 
 - Added backend/agent/context/memory_context_projection.py as the shared owner-aware projection policy.
 - Only a Conversation-owned request that has been definitively classified as response-only CHAT/QUESTION receives bounded transcript context.
-- Transcript reads use only the exact conversation_id in MemoryOwnerScope and the existing 12,000-character ConversationStore.context() budget. The returned context identity and message shape are checked before prompt construction.
+- Transcript reads use only the exact conversation_id in MemoryOwnerScope and the existing 12,000-character ConversationStore.context() budget. The returned conversation identity, max_chars/context_chars accounting, message shape and complete/partial eligibility are checked before prompt construction.
 - TASK/PROJECT execution intents do not inherit Chat transcript history. Project and Ephemeral scopes never query ConversationStore.
 - An unavailable, missing, malformed or wrong-Conversation projection fails closed and is logged with Request ID plus bounded error type; raw prompt/transcript data is not logged.
 
@@ -45,7 +45,7 @@ T3 centralizes Backend context projection around the persisted MemoryOwnerScope 
 - backend/tests/test_request_worker_context_scope.py — persisted owner propagation and transient prompt forwarding.
 - backend/tests/test_execution_engine_context.py — Conversation/Ephemeral no-Project resolution, exact Project multi-Provider telemetry, response-only aggregation and prompt/metadata separation.
 
-Source/test commits on main include: 0cd0c9d663a1a54694f679a46d26dc23745821ec, 72af05f0051b45bc21be8a66d733034192b47ccf, 1b898883ba0852943aa68e008bae75a8d0062bca, 5e7a1a804821e89806e886d05245643968dbc0d0, 2fe5a199e1d61af3b0c8089fffeff440d6e16391, 5e38f0bbd82663bec9dcb430c08260dff82f8f90, 960e4b41f6d7d237a01fad585ff2e86a250da473, d48dcd093566f2c4a5cdd2834f72f844394bb441, d98f97af3585102c4405459fdfd2c8ccbb6af907, c6b5ddabb8dfbe317331d4a02b49fb0c74bd3293, fc379e0067022c6761d806ea8eb8900b1f5fcd22.
+Source/test commits on main include: 0cd0c9d663a1a54694f679a46d26dc23745821ec, 72af05f0051b45bc21be8a66d733034192b47ccf, 1b898883ba0852943aa68e008bae75a8d0062bca, 5e7a1a804821e89806e886d05245643968dbc0d0, 2fe5a199e1d61af3b0c8089fffeff440d6e16391, 5e38f0bbd82663bec9dcb430c08260dff82f8f90, 960e4b41f6d7d237a01fad585ff2e86a250da473, d48dcd093566f2c4a5cdd2834f72f844394bb441, d98f97af3585102c4405459fdfd2c8ccbb6af907, c6b5ddabb8dfbe317331d4a02b49fb0c74bd3293, fc379e0067022c6761d806ea8eb8900b1f5fcd22, 1d1ea8cd07ffdfbecea137a5c9978f2cc6495e26, 174b376ccc62da0f1ebe907ed36920a6622704fd, 5cae372580842eeba70e5244357ce0258cb1bf49.
 
 ## 3. Safety and compatibility boundaries
 
