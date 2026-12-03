@@ -1,3 +1,9 @@
+## 2026-12-02 — CU-F strict persisted Operation schema validation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Workspace Operation Store now validates exact integer types and supported values for both outer record and envelope schema versions. Digest verification rejects non-dictionary envelopes and non-string digests before canonicalization. Four regression tests cover malformed persisted and direct digest inputs. Source: `1ed72bd942f233ad3aa1092472c1840df944acfa`; tests: `0a1246627d44d938e07558625cf469f4272c07fc`. Next local check: run `python -m unittest tests.test_computer_use_workspace_operation_store` and targeted Ruff for the Store and its test module. Production mutation dispatch remains gated; this batch does not address in-flight syscall interruption.
+
+---
+
 ## 2026-12-02 — Read-only XPC capability diagnostic source (LOCAL VALIDATION PENDING)
 
 The signed `OfflineRuntimeClient` helper now exposes fixed `--capabilities` command for the first live XPC handshake. It invokes only `getCapabilities()`, returns bounded JSON and does not stage/transfer wheels or execute packages. Added an XCTest for the diagnostic response schema and `execution_enabled=false`. Source commits: `894fc2586143124cc8816408863d7d580f93e4f5`, `fcc06209ebbbd13dbab5af41db2881f79082b3af`, `7e0d034a1046107afa11eada472d97713323135c`.
