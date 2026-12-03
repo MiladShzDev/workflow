@@ -1,3 +1,9 @@
+## Managed CPython architecture preflight
+
+Before reporting Worker readiness, the probe now verifies the fixed managed CPython bundle's executable and shared library are real regular files and contain a 64-bit little-endian ARM64 Mach-O header (`MH_MAGIC_64`, `CPU_TYPE_ARM64`). The eight-byte header is read through `O_NOFOLLOW`; no interpreter execution occurs. This supplements, but does not replace, the exact pinned provenance validation. It does not validate dynamic-library loading, interpreter startup/imports, or effective sandbox behavior. Source/test commits: `d9a1ca622be1056bb6d660cddf033675202fea34`, `a01d26591932c42160ccb4335fe44f64876feb7a`. macOS/Xcode/XCTest validation is pending.
+
+---
+
 ## 2026-12-03 — Require the pinned managed CPython bundle for Worker readiness (SOURCE + REGRESSION COMMITTED; MACOS VALIDATION PENDING)
 
 The Worker entitlement probe now also validates the packaged CPython runtime at the fixed app-relative path `Contents/Resources/managed-cpython`. It checks the fixed XPC/Runner bundle ancestry, rejects symlinked or non-directory path components, requires a regular executable `python/bin/python3.14`, regular `libpython3.14.dylib` and CPython license notice, and reads `PROVENANCE.json` with `O_NOFOLLOW`, a regular-file check and a 4 KiB bound. The JSON must have exactly the pinned 20261124 release/asset fields, including asset ID `788331023`, size `27090882`, SHA-256 `4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420`, CPython `3.14.10`, and `macos-arm64` target. A missing, drifted, symlinked or malformed runtime makes the probe report `worker_ready=false`.
