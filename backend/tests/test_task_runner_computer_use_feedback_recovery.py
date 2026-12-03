@@ -595,7 +595,7 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.request_manager.terminalize_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
 
-    async def test_custom_feedback_mapping_is_rejected_during_event_selection(self):
+    async def test_custom_feedback_mapping_accessor_fails_closed_during_validation(self):
         class BrokenFeedback(dict):
             def get(self, key, default=None):
                 if key == "outcome":
@@ -621,11 +621,11 @@ class ComputerUseFeedbackStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(result, {
-            "success": False, "status": "feedback_event_ledger_unavailable",
+            "success": False, "status": "resolved_feedback_unavailable",
         })
         output = "\n".join(captured.output)
-        self.assertIn("COMPUTER_USE_FEEDBACK_EVENT_LEDGER_ENTRY_READ_FAILED", output)
-        self.assertIn("TypeError", output)
+        self.assertIn("COMPUTER_USE_FEEDBACK_VALIDATION_READ_FAILED", output)
+        self.assertIn("RuntimeError", output)
         self.assertNotIn("private feedback outcome accessor detail", output)
         self.request_manager.release_operation_scope_and_prepare_computer_use_feedback.assert_not_called()
         self.request_worker.submit.assert_not_called()
