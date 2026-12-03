@@ -971,7 +971,7 @@ class TaskRunner:
         try:
             submitted = await self._request_worker.submit(
                 request_id=request_id,
-                project_id="default",
+                project_id=None,
                 capability=capability,
                 task=continuation,
                 request_manager=self.request_manager,
@@ -1863,7 +1863,12 @@ class TaskRunner:
         self._project_resume_pending.add(project_id)
 
         request_id = str(uuid.uuid4())
-        self.request_manager.create(request_id, "project_resume", f"Resume Build: {project_id}")
+        self.request_manager.create(
+            request_id,
+            "project_resume",
+            f"Resume Build: {project_id}",
+            project_id=project_id,
+        )
         if not self.request_manager.update_status(request_id, "queued"):
             self._project_resume_pending.discard(project_id)
             return {"success": False, "status": "failed", "message": "Could not queue Resume Build"}
