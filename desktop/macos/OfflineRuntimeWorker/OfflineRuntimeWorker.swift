@@ -97,10 +97,14 @@ enum OfflineRuntimeWorker {
     guard OfflineRuntimeWorkerProtocol.managedPythonRuntimeLaunches(
       workerExecutableURL: workerExecutableURL
     ) else {
+      let cancelled = isCancellationRequested()
+      let timedOut = DispatchTime.now().uptimeNanoseconds >= deadline.partialValue
       return encodeResponse(
         request: request,
-        status: .failed,
-        errorCode: "managed_python_unavailable",
+        status: cancelled ? .cancelled : .failed,
+        errorCode: cancelled
+          ? "worker_cancelled"
+          : (timedOut ? "worker_command_timed_out" : "managed_python_unavailable"),
         startedAt: startedAt
       )
     }
