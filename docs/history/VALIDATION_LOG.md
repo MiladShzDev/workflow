@@ -1,3 +1,19 @@
+## 2026-12-03 — Worker pinned managed CPython readiness preflight
+
+**Scope:** Worker probe readiness now requires the exact app-bundled managed CPython layout and provenance. The Worker derives the app Resources root from its fixed embedded XPC path, rejects symlinked/non-directory path components, requires the interpreter/shared library/license regular files, and reads provenance using a bounded no-follow descriptor. Probe readiness remains false unless the existing sandbox/inheritance/no-network checks and the managed CPython preflight pass.
+
+**Source commits:** protocol `0eb47585511d12ae369bca809700f49bba19133d`; Worker integration `edbb010ed84e077388a1d18137fde2fc5ee57475`; bounded file-size correction `516c7f63859ac473c2ad844111527d5241f21249`; app bundle symlink-root check `c7d0539d6f12718e6c3a94407276247a80d07bb9`.
+
+**Regression commits:** `a920ca4fb9645804b169a277de620a6f2740daf4`; fixture correction `0753b13c5882fd34e24d887394bd07a26daff8b2`.
+
+**Validation performed:** Standalone Swift 6.2.1 Linux smoke harness compiled and exercised the source-equivalent provenance/path helper. Valid pinned metadata passed; asset digest drift and a symlinked interpreter were rejected. Result: PASS for this isolated helper behavior.
+
+**Not run:** Full Worker/Runner target type-check, Runner XCTest, Xcode/macOS build, signed nested bundle inspection, live XPC capability probe, effective sandbox/network-denial validation, CPython launch/import, package installation, output transfer or filesystem-confinement tests. The Linux smoke harness does not validate Darwin Security.framework, App Sandbox or actual app-bundle signing.
+
+**Result:** Source and regression committed; full validation pending. Worker remains probe-only, `execution_enabled=false`; Installer and Registry gates remain closed. Batch 3 remains PARTIAL/BLOCKED.
+
+---
+
 ## 2026-12-03 — CU-F per-syscall mutation guard regression correction (POST-FIX VALIDATION PENDING)
 
 **Pre-fix developer-run evidence:** the four focused unittest modules completed 73 tests with 3 failures and 2 errors. Two errors showed `_assert_request_mutation_allowed_locked()` was called without its required `manager` argument; the two cancellation-race tests consequently never entered their callbacks. The partial Action-batch regression also observed no `partial/` directory because Action admission failed before the first Action's mutation. Ruff reported 7 findings: three B023 late-bound closure variables, two TRY004 exception-type findings and two BLE001 broad test catches. `compileall` passed.
