@@ -20,7 +20,7 @@ enum OfflineRuntimeWorker {
       sandboxEnabled: effectiveEntitlement(task, "com.apple.security.app-sandbox"),
       sandboxInherited: effectiveEntitlement(task, "com.apple.security.inherit"),
       networkClientEnabled: effectiveEntitlement(task, "com.apple.security.network.client"),
-      managedPythonRuntimeReady: OfflineRuntimeWorkerProtocol.managedPythonRuntimeIsValid(
+      managedPythonRuntimeReady: OfflineRuntimeWorkerProtocol.managedPythonRuntimeLaunches(
         workerExecutableURL: URL(fileURLWithPath: arguments[0])
       )
     )
