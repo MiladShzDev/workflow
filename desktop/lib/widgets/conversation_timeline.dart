@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -1115,7 +1114,7 @@ class _ConversationImageAssetCardState
                           Image.memory(
                             bytes,
                             key: ValueKey<String>(
-                              'conversation-generated-image-' + widget.assetId,
+                              'conversation-generated-image-${widget.assetId}',
                             ),
                             fit: BoxFit.contain,
                             errorBuilder: (_, _, _) => const Center(
@@ -1135,7 +1134,7 @@ class _ConversationImageAssetCardState
                                   shape: const CircleBorder(),
                                   child: IconButton(
                                     key: ValueKey<String>(
-                                      'save-generated-image-' + widget.assetId,
+                                      'save-generated-image-${widget.assetId}',
                                     ),
                                     tooltip: 'Save image as…',
                                     onPressed: () => _saveToChosenPath(bytes),
@@ -1887,8 +1886,7 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
                   const SizedBox(height: 10),
                   FilledButton.icon(
                     key: ValueKey<String>(
-                      'continue-computer-use-operation-' +
-                          (operation['operation_id']?.toString() ?? ''),
+                      'continue-computer-use-operation-${operation['operation_id']?.toString() ?? ''}',
                     ),
                     onPressed: widget.isExecuting || widget.onContinue == null
                         ? null
