@@ -236,9 +236,16 @@ class ExecutionEngineContextTests(unittest.TestCase):
                         semantic_intent=SimpleNamespace(requires_execution=False),
                         persist_project_context=False,
                         memory_owner_scope=MemoryOwnerScope.ephemeral(),
+                        provider_prompt="projected response prompt",
                     )
                 self.assertTrue(result["success"])
                 self.assertEqual(result["status"], "response_completed")
+                self.assertEqual(result["task"], "hello")
+                engine.bridge.respond.assert_awaited_once_with(
+                    "chatgpt",
+                    "projected response prompt",
+                    "ephemeral-response",
+                )
 
         asyncio.run(run())
 
