@@ -244,7 +244,6 @@ class _AgentShellState extends State<AgentShell> {
     return ComputerUseModelSelectionPolicy.selectedEligibleProviders(
       providers: chatProviders,
       selectedProviderIds: selectedChatProviderIds,
-      apiVisionProviderModels: _apiVisionProviderModels,
     );
   }
 
@@ -1074,19 +1073,6 @@ class _AgentShellState extends State<AgentShell> {
     } catch (error) {
       debugPrint('COMPUTER USE OPERATION LOAD ERROR: $error');
     }
-  }
-
-  Set<String> get _localOllamaProviderIds {
-    return chatProviders
-        .where((provider) {
-          final configuration = provider['configuration'];
-          return provider['provider_type'] == 'local' &&
-              configuration is Map &&
-              configuration['model_kind'] == 'ollama' &&
-              provider['id'] is String;
-        })
-        .map((provider) => provider['id'] as String)
-        .toSet();
   }
 
   Set<String> get _apiVisionProviderModels {
@@ -2419,34 +2405,6 @@ class _AgentShellState extends State<AgentShell> {
         ),
       );
       return;
-    }
-    if (computerUseEnabled && selectedProvider['provider_type'] == 'api') {
-      final providerId = selectedProvider['id']?.toString() ?? '';
-      final modelId = _apiProviderModelId(selectedProvider);
-      if (modelId == null ||
-          !_apiVisionProviderModels.contains('$providerId::$modelId')) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Computer Use requires a configured API model supported by its typed inference adapter.',
-            ),
-          ),
-        );
-        return;
-      }
-    }
-    if (computerUseEnabled && selectedProvider['provider_type'] == 'local') {
-      final providerId = selectedProvider['id']?.toString() ?? '';
-      if (!_localOllamaProviderIds.contains(providerId)) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Local Computer Use requires an eligible Ollama Provider with Tool support.',
-            ),
-          ),
-        );
-        return;
-      }
     }
     submittedConversationId = await _ensureActiveConversation();
     if (submittedConversationId == null) {
