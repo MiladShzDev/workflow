@@ -1,3 +1,11 @@
+## 2026-12-03 — Diffusers offline XPC transfer cancellation source (LOCAL VALIDATION PENDING)
+
+The Backend wheel-transfer adapter now supports cancellation while waiting for the signed helper. The helper runs in a dedicated process group with SIGTERM/SIGKILL termination; cancellation attempts remote owned-stage discard and local transfer-stage cleanup. Added a cancellation regression. Source commits: `fab6124a9f40132147ffb01440e23ff10659a666`, `a21a8fce4dff1bb32911a6105d25c236eff0f0f4`; regression commits: `a5c9fd9da184dc9a725fa1c9c3552a5bbb07e425`, `a20d7da05f4be4b40c1e868a34b452f72c29b892`.
+
+No local compile, unittest or Ruff validation was executed in this environment. The staging adapter remains unconnected to the managed installer transaction. XPC package execution, output transfer, confinement validation and Registry publication remain gated; `execution_enabled=false`. Batch 3 remains PARTIAL/BLOCKED.
+
+Next: run local Python compile/unittest/Ruff validation, then continue with the bounded Worker execution and validated Runtime output-transfer slice on the macOS host.
+
 ## 2026-12-03 — macOS Runner XCTest suite PASS (63/63; EXECUTION STILL DISABLED)
 
 Developer-reported local Debug XCTest validation for the `Runner` scheme completed with `** TEST SUCCEEDED **`. The `RunnerTests` suite executed 63 tests with 0 failures and 0 unexpected failures. This closes the focused Runner XCTest gate only.
