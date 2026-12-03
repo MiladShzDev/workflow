@@ -68,6 +68,13 @@ class ObservationToolHandler:
         if set(arguments) != {"application_id"}:
             raise ObservationToolHandlerError("observation_arguments_invalid")
         application_id = arguments.get("application_id")
+        if (
+            type(application_id) is not str
+            or not application_id.strip()
+            or application_id != application_id.strip()
+            or len(application_id) > 256
+        ):
+            raise ObservationToolHandlerError("observation_target_invalid")
         try:
             allowed_targets = self._target_authorization.authorized_application_ids(
                 request_id
