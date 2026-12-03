@@ -54,6 +54,8 @@ class TaskPostconditionEvidenceCapture:
             and event["payload"].get("tool_name") == "observe_application"
             and event["payload"].get("application_id") == application_id
             and event["payload"].get("result_status") == "succeeded"
+            and isinstance(event["payload"].get("evidence_refs"), list)
+            and bool(event["payload"]["evidence_refs"])
             for event in events
         )
 
