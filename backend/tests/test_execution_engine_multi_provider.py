@@ -24,8 +24,16 @@ class FakeContext:
     def add_file_change(self, file, action):
         self.file_changes.append({"file": file, "action": action})
 
+    def add_decision(self, decision):
+        self.decisions.append(decision)
+
     def get_context(self):
-        return {"tasks": self.tasks, "provider_events": self.provider_events, "file_changes": self.file_changes}
+        return {
+            "tasks": self.tasks,
+            "provider_events": self.provider_events,
+            "file_changes": self.file_changes,
+            "decisions": self.decisions,
+        }
 
     def update_task(self, index, status, message, execution, actions):
         self.tasks[index].update({"status": status, "message": message, "execution": execution, "actions": actions})

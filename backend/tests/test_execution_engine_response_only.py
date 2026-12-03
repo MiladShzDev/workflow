@@ -1,73 +1,74 @@
+import tempfile
 import unittest
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock, patch
+from unittest.mock import AsyncMock, patch
 
+from agent.context.project_context import ProjectContext
+from agent.core.memory_owner_scope import MemoryOwnerScope
 from agent.execution.execution_engine import ExecutionEngine
-
-
-class FakeContext:
-    def __init__(self):
-        self.tasks = []
-        self.updated = []
-
-    def get_context(self):
-        return {"tasks": self.tasks}
-
-    def update_task(self, index, status, message, result, actions):
-        self.updated.append(
-            {
-                "index": index,
-                "status": status,
-                "message": message,
-                "result": result,
-                "actions": actions,
-            }
-        )
 
 
 class ExecutionEngineResponseOnlyTests(unittest.IsolatedAsyncioTestCase):
     async def test_chat_and_question_use_response_only_bridge(self):
         for kind in ("CHAT", "QUESTION"):
             with self.subTest(kind=kind):
-                context = FakeContext()
-                bridge = SimpleNamespace(
-                    respond=AsyncMock(return_value={"success": True, "result": "plain text"}),
-                    execute=AsyncMock(return_value={"success": True, "actions": ["should not run"]}),
-                )
-                engine = ExecutionEngine.__new__(ExecutionEngine)
-                engine.context = context
-                engine.context_tracker = SimpleNamespace(task_started=Mock(), provider_used=Mock())
-                engine.coding_task_decomposer = SimpleNamespace(decompose=Mock(return_value=None))
-                engine._is_canonical_local_intent = Mock(return_value=False)
-                engine.bridge = bridge
-                intent = SimpleNamespace(requires_execution=False)
-
-                with patch(
-                    "agent.execution.execution_engine.event_manager.publish",
-                    new_callable=AsyncMock,
-                ) as publish:
-                    result = await ExecutionEngine.execute(
-                        engine,
-                        "project-test",
-                        "general",
-                        "answer in text",
-                        f"request-{kind.lower()}",
-                        provider_name="mock",
-                        semantic_intent=intent,
+                request_id = f"request-{kind.lower()}"
+                with tempfile.TemporaryDirectory() as directory:
+                    context = ProjectContext("default", storage_path=directory)
+                    engine = ExecutionEngine(object(), context)
+                    bridge = engine.bridge
+                    bridge.respond = AsyncMock(return_value={
+                        "success": True,
+                        "provider": "mock",
+                        "request_id": request_id,
+                        "result": "plain text",
+                        "actions": [],
+                    })
+                    bridge.execute = AsyncMock(
+                        return_value={"success": True, "actions": ["should not run"]}
                     )
 
-                self.assertTrue(result["success"])
-                self.assertEqual(result["status"], "response_completed")
-                bridge.respond.assert_awaited_once_with(
-                    "mock",
-                    "answer in text",
-                    f"request-{kind.lower()}",
-                )
-                bridge.execute.assert_not_awaited()
-                self.assertEqual(context.updated[-1]["actions"], [])
-                self.assertEqual(context.updated[-1]["status"], "completed")
-                publish.assert_awaited_once()
-                self.assertEqual(publish.await_args.args[0]["type"], "response_result_ready")
+                    with (
+                        patch.object(
+                            engine,
+                            "_context_for_project",
+                            side_effect=AssertionError(
+                                "Conversation response-only turns must not resolve ProjectContext"
+                            ),
+                        ),
+                        patch(
+                            "agent.execution.execution_engine.event_manager.publish",
+                            new_callable=AsyncMock,
+                        ) as publish,
+                    ):
+                        result = await engine.execute(
+                            None,
+                            "general",
+                            "answer in text",
+                            request_id,
+                            provider_name="mock",
+                            semantic_intent=SimpleNamespace(requires_execution=False),
+                            persist_project_context=False,
+                            memory_owner_scope=MemoryOwnerScope.conversation(
+                                f"conversation-{kind.lower()}"
+                            ),
+                        )
+
+                    self.assertTrue(result["success"])
+                    self.assertEqual(result["status"], "response_completed")
+                    bridge.respond.assert_awaited_once_with(
+                        "mock",
+                        "answer in text",
+                        request_id,
+                    )
+                    bridge.execute.assert_not_awaited()
+                    self.assertEqual(context.get_context()["tasks"], [])
+                    self.assertEqual(context.get_context()["provider_history"], [])
+                    publish.assert_awaited_once()
+                    self.assertEqual(
+                        publish.await_args.args[0]["type"],
+                        "response_result_ready",
+                    )
 
 
 if __name__ == "__main__":

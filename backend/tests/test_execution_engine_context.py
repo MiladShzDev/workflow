@@ -247,7 +247,7 @@ class ExecutionEngineContextTests(unittest.TestCase):
                 engine.bridge.respond.assert_awaited_once_with(
                     "chatgpt",
                     "projected response prompt",
-                    "ephemeral-response",
+                    "conversation-response",
                 )
 
         asyncio.run(run())
