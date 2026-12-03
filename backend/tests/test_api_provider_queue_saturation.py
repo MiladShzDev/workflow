@@ -5,8 +5,8 @@ from unittest.mock import AsyncMock, patch
 from fastapi.testclient import TestClient
 
 from agent.core.request_state import RequestStateManager
-from main import app
 from api import providers as providers_api
+from main import app
 
 
 class RejectingRequestWorker:
