@@ -3752,3 +3752,13 @@ flutter test test/services/provider_fresh_thread_adapter_test.dart test/services
 **Analyzer command:** `flutter analyze` completed and reported **141 info-level diagnostics**. The supplied output contains no `warning` or `error` severity diagnostics, but its process exit code was not included. Therefore this is recorded as analyzer findings reviewed, not as a clean analyzer PASS. Findings span multiple existing desktop source/test files; no broad unrelated lint cleanup is included in T4.
 
 **Remaining acceptance:** authenticated live macOS WebView checks for all five cloud Providers, route/new-thread behavior, outbound prompt-body proof, Request/generation response correlation and login persistence remain PENDING. This closes only the focused Flutter regression-test gate; overall T4 and COC-001 acceptance remain OPEN.
+## 2026-12-03 — Batch 3 Worker Swift compiler diagnostics corrected (SOURCE FIX COMMITTED; MACOS REBUILD PENDING)
+
+**Developer-reported command:** `xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Debug -destination 'platform=macOS' -derivedDataPath build/macos build` from `desktop/`. The build failed while compiling `OfflineRuntimeWorker.swift` with five diagnostics:
+- `SecCode` was passed to `SecCodeCopySigningInformation`, whose imported API expects `SecStaticCode`.
+- `posix_spawn_file_actions_t()` and `posix_spawnattr_t()` were invalid initializers for Darwin's opaque pointer-backed spawn types.
+- Darwin's function-like `WIFEXITED` and `WEXITSTATUS` macros are unavailable to Swift.
+
+**Source correction:** commit `7ad8e8e62a41d0764cf95a6e678e9f26c4322d0e` obtains the Worker Team ID from the Worker task's `com.apple.developer.team-identifier` entitlement while retaining strict parent-process code-signature requirement validation; initializes Darwin spawn action/attribute handles as optional nil opaque handles before their init calls; and decodes the Darwin wait status using its documented bit layout. No executable, argument, sandbox, entitlement, or network policy was broadened.
+
+**Validation:** the supplied compiler output establishes the pre-fix failure. The post-fix macOS Xcode build and Runner XCTest have NOT yet been rerun. No compile/test PASS is claimed. Batch 3 remains PARTIAL/BLOCKED; `execution_enabled=false`, Worker package execution and Registry publication remain disabled.
