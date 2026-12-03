@@ -1,3 +1,4 @@
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -435,7 +436,9 @@ class AgentContainer:
         # bounded read-only Workspace Tools, proposal-only Workspace changes,
         # and identity-only dispatch of separately approved Workspace Actions/tests.
         # Test processes use the fixed ProcessManager profile and exact Worker Lease.
-        self.provider_tool_schema_registry = build_computer_use_tool_registry()
+        self.provider_tool_schema_registry = build_computer_use_tool_registry(
+            include_workspace_tests=not bool(getattr(sys, "frozen", False)),
+        )
         self.provider_tool_adapter_registry = ProviderToolAdapterRegistry()
         self.provider_tool_discovery_adapter_registry = ProviderToolDiscoveryAdapterRegistry(
             (
