@@ -303,6 +303,7 @@ struct OfflineRuntimeStageStore {
       name: Self.workerWorkspaceDirectoryName
     )
     defer { _ = close(workspaceRootFD) }
+    try ensureStageCapacity(workspaceRootFD)
 
     let workspaceFD = try createPrivateDirectory(
       parentFD: workspaceRootFD,
@@ -478,6 +479,10 @@ struct OfflineRuntimeStageStore {
     guard workerWorkspaceMarkerMatches(
       workspaceFD: workspaceFD,
       requestData: requestData
+    ), matchesDirectoryAt(
+      parentFD: rootFD,
+      name: request.stageID,
+      directoryFD: workspaceFD
     ) else {
       throw StoreError.ownerMarkerInvalid
     }
@@ -565,6 +570,10 @@ struct OfflineRuntimeStageStore {
           fstat(destinationFD, &destinationMetadata) == 0,
           sourceAfter.st_dev == sourceBefore.st_dev,
           sourceAfter.st_ino == sourceBefore.st_ino,
+          (sourceAfter.st_mode & S_IFMT) == S_IFREG,
+          sourceAfter.st_uid == geteuid(),
+          sourceAfter.st_nlink == 1,
+          (sourceAfter.st_mode & 0o777) == 0o600,
           sourceAfter.st_size == sourceBefore.st_size,
           destinationMetadata.st_uid == geteuid(),
           (destinationMetadata.st_mode & S_IFMT) == S_IFREG,
