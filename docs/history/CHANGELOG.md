@@ -1,3 +1,9 @@
+## 2026-12-02 — CU-F persisted Workspace Operation schema validation hardening
+
+- Hardened persisted Workspace Operation validation against boolean schema-version values and non-object envelopes; digest verification now rejects malformed input shapes before canonicalization. Added four focused regression tests. Source: `1ed72bd942f233ad3aa1092472c1840df944acfa`; tests: `0a1246627d44d938e07558625cf469f4272c07fc`. Local validation pending; production mutation gate unchanged.
+
+---
+
 ## 2026-12-02 — Read-only XPC capability diagnostic entry point
 - Added `OfflineRuntimeClient --capabilities` as a fixed read-only command that invokes the existing signed, bounded XPC capability handshake and returns bounded JSON. No stage creation, wheel transfer, package execution or Registry mutation is performed.
 - Added regression coverage for exact diagnostic fields, output size and the disabled execution flag.
