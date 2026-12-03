@@ -7,6 +7,7 @@ import httpx
 from fastapi import APIRouter
 from pydantic import BaseModel, field_validator
 
+from agent.core.memory_owner_scope import MemoryOwnerScope
 from agent.providers.core.webview_controller import WebViewController
 from core.agent_container import container
 
@@ -240,6 +241,7 @@ async def send_prompt(
         request_id,
         provider,
         request.prompt,
+        memory_owner_scope=MemoryOwnerScope.ephemeral(),
     )
     # Privacy-safe correlation: never log the raw user prompt. The fingerprint
     # helps confirm that the original request crosses routing unchanged.
@@ -354,7 +356,7 @@ async def send_prompt(
     )
     submitted = await request_worker.submit(
         request_id=request_id,
-        project_id="default",
+        project_id=None,
         capability="coding",
         task=request.prompt,
         request_manager=request_manager,
