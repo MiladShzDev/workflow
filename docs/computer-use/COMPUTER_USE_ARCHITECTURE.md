@@ -374,7 +374,7 @@ AX و Visual Capture دو modality مستقل‌اند. نبود دسترسی ب
 |---|---|
 | Typed API Vision adapter | پیاده‌سازی‌شده برای protocol/modelهای allowlisted |
 | Local Ollama image adapter | پیاده‌سازی‌شده با capability discovery و callback اجباری قبل از image POST |
-| Provider/model/destination fencing | بخشی از مسیرهای API و Local پیاده‌سازی شده |
+| Provider/model/destination fencing | Operation/Request/Provider/Model/HTTPS destination binding در مسیر API و Request/مدل/loopback و pre-dispatch authorization در مسیر Local پیاده‌سازی شده؛ پذیرش زنده باز است |
 | WebView Provider image/tool automation | پشتیبانی نشده؛ text-only |
 | Local text-only GGUF به‌عنوان Vision | پشتیبانی نمی‌شود |
 | Live Ollama image delivery | validation زنده ثبت نشده |
@@ -680,4 +680,6 @@ Canonical policy: `backend/agent/provider_capability_matrix.py`.
 - Tool adapter eligibility is constrained by Provider class: API → reviewed OpenAI Chat Completions v1 or Ollama Chat v1; Local → Ollama Chat v1; WebView/Custom → none. The closed request/response pair registry and Backend Tool Schema Registry remain additional independent gates.
 - The trusted profile resolver enforces the matrix before composing Tool schema versions. Provider declarations only narrow; no self-asserted capability, fallback, Action authority or Workspace execution is added.
 
-Regression source: `backend/tests/test_provider_capability_matrix.py` and the expanded `backend/tests/test_provider_tool_capability_profile_resolver.py`. Local validation is pending; no PASS is claimed.
+Regression source: `backend/tests/test_provider_capability_matrix.py`, `backend/tests/test_provider_tool_capability_profile_resolver.py`, `backend/tests/test_api_vision_inference.py` and `backend/tests/test_ollama_inference.py`. Developer-reported focused local validation: four-module pytest **31 passed, 1 warning, 22 subtests**; targeted Ruff over eight CU-G files clean; targeted compileall over the same files clean. The warning is the non-failing AnyIO `PytestRemovedIn10Warning`.
+
+**Focused source/test/static-validation gate: PASS. Live API/Ollama/WebView runtime acceptance: OPEN.** Follow `docs/computer-use/CU-G_LIVE_RUNTIME_ACCEPTANCE.md`; do not infer live image delivery or privacy acceptance from unit tests.
