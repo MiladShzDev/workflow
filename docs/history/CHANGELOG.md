@@ -6749,3 +6749,7 @@ This validates the workspace-staging source slice only. XPC execution dispatch, 
 ## 2026-12-03 — COC-001 T4 ChatGPT active conversation route correction
 
 Restored the fresh-thread adapter from the compiling parent after the preceding route patch introduced a malformed regex. Reapplied bounded ChatGPT `/c/{conversation-id}` validation, gated by exact outbound prompt proof and same-origin POST observation. Added focused route-shape regression tests. Local Flutter validation is pending; no PASS is claimed.
+
+## 2026-12-03 — COC-001 T4 ChatGPT route proof follow-up
+
+Corrected JavaScript regex escaping for the ChatGPT `/c/{conversation-id}` route and retained the initial fresh-thread proof's canonical `/` identity. The active conversation route is accepted only with exact outbound prompt verification, same-origin POST observation and matching Request ID/generation. Local Flutter validation is pending; no PASS is claimed.

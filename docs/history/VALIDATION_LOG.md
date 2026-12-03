@@ -3939,3 +3939,9 @@ xcodebuild \
 ## 2026-12-03 — T4 ChatGPT active conversation route correction (LOCAL VALIDATION PENDING)
 
 The preceding source commit `e6e8e616b47e149502c689e64f8cb907c33520bf` failed the developer's focused Flutter test command at Dart compilation. No test PASS is claimed. The adapter was restored from parent `1f4d3c27fc7ceff0403413da1969052d996766b9`; post-send proof now accepts only a syntactically valid ChatGPT `/c/{conversation-id}` after exact prompt verification and same-origin POST, bound to Request ID and generation. Focused local Flutter validation is required. T4 live acceptance remains OPEN.
+
+## 2026-12-03 — T4 route proof follow-up correction (LOCAL VALIDATION PENDING)
+
+A follow-up source review corrected two details in the ChatGPT route transition proof: JavaScript regular-expression escaping now matches the literal `/c/{id}` route correctly, and the stored initial proof remains explicitly bound to the canonical new-thread path while the current route may differ only when the same Request ID/generation has a verified exact outbound prompt and at least one same-origin POST. The route matcher is bounded to 1–128 URL-safe identifier characters. Source commits: `01699fd703762a327885a1b226801ac0a588f635` and `4cf47beb4140c710755cf9b13acdaee2f80d80da`.
+
+The developer's earlier test attempt failed to compile the malformed preceding revision. No tests have been run for these corrections in this environment. Run the focused local Flutter test command before any live WebView request; T4 acceptance remains OPEN.
