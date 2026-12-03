@@ -1,3 +1,11 @@
+## 2026-12-03 — Add safe XPC capability failure classification (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+After the Worker path correction was pulled, the Runner-hosted capability probe still returned the fixed generic failure and exit 68. The diagnostic previously discarded the typed client error. It now emits only a stable allowlisted classification (for example `connection_interrupted`, `connection_invalidated`, `connection_timed_out`, `invalid_response`, `signing_identity_unavailable`, or `remote_object_failure`); arbitrary NSError text, paths, and other potentially sensitive details are not logged. The XPC remote-object error handler is distinguished from ordinary connection invalidation. Added XCTest coverage for every stable code and unknown-error fallback.
+
+Commits: `d08995991aa20eaa979a1d39d4cbaf05cf96f9ed` (typed error classification), `fb54a267fc350400cbef98b8cd559f327b23ce17` (Runner diagnostic output), `6cab46dc69e2bf6b78e6ea08d4b683aaeb0c4678` (regression test). The user's latest run after the Worker-path correction still reported generic exit 68; no successful handshake is established. Local validation of this diagnostic improvement is pending. Batch 3 remains PARTIAL/BLOCKED; execution remains disabled.
+
+---
+
 ## 2026-12-03 — Align XPC Worker lookup with embedded bundle layout (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 Developer inspection of the Debug app bundle showed the XPC Service launches and the Worker is embedded at `Contents/MacOS/OfflineRuntimeWorker`, while the Service verifier incorrectly searched `Contents/Executables/OfflineRuntimeWorker`. The canonical fixed path is now defined in the shared Worker protocol and consumed by the Service verifier/runtime probe; the verifier checks the real `Contents/MacOS` directory and still performs strict file-type, executable-bit, code-signature, Team ID and entitlement validation. Added an XCTest asserting the canonical bundle path components.
