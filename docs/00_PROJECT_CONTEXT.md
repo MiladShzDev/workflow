@@ -1,3 +1,9 @@
+## 2026-12-03 — Batch 3 managed CPython ARM64 preflight hardening
+
+The Worker readiness preflight now requires both the managed CPython interpreter and shared library to have a 64-bit little-endian ARM64 Mach-O header, read through no-follow descriptors. Regression source rejects wrong CPU types for either binary. A source-equivalent Swift 6.2.1 Linux smoke harness passed valid ARM64, wrong-architecture and symlink cases. Actual macOS/Xcode/Runner XCTest validation remains pending. Worker remains probe-only; `execution_enabled=false`; package execution, output transfer and Registry publication remain disabled. Batch 3 remains PARTIAL/BLOCKED.
+
+---
+
 ## 2026-12-03 — ADR-080 CU-F mutation guard focused validation PASS
 
 Developer-reported post-pull validation on macOS, after fast-forwarding `main` to `52f1264b2d32c8169f7817de1b6af2028682ee3b`:
