@@ -67,6 +67,22 @@ class ObservationTargetAuthorizationTests(unittest.TestCase):
         ):
             self.resolver.authorize(self.request_id, "com.apple.Safari")
 
+    def test_focus_only_manifest_does_not_authorize_ax_content_observation(self):
+        focus_manifest = build_task_postcondition_manifest(
+            "Focus TextEdit",
+            [{"condition": "application_focused", "application_id": "com.apple.TextEdit"}],
+        )
+        state = self.manager.get(self.request_id)
+        state["prompt"] = "Focus TextEdit"
+        state["computer_use_task_postcondition_manifest"] = focus_manifest
+        self.manager.requests[self.request_id] = state
+
+        with self.assertRaisesRegex(
+            ObservationTargetAuthorizationError,
+            "task_target_manifest_empty",
+        ):
+            self.resolver.authorized_application_ids(self.request_id)
+
     def test_rejects_missing_task_manifest(self):
         self.manager.requests[self.request_id].pop(
             "computer_use_task_postcondition_manifest"
