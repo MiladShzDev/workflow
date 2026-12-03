@@ -7,6 +7,7 @@ protocol OfflineRuntimeXPCProtocol {
   func discardStage(requestData: Data, reply: @escaping (Data?) -> Void)
   func writeWheelChunk(requestData: Data, filename: String, offset: UInt64, chunk: Data, isFinalChunk: Bool, reply: @escaping (Data?) -> Void)
   func verifyStage(requestData: Data, reply: @escaping (Data?) -> Void)
+  func executeCommand(requestData: Data, reply: @escaping (Data?) -> Void)
 }
 
 struct OfflineRuntimeServiceCapabilities: Equatable {
