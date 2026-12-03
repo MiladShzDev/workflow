@@ -14,8 +14,12 @@ from agent.computer_use.provider_tool_registry import (
 )
 
 
-def build_computer_use_tool_registry() -> ProviderToolSchemaRegistry:
-    """Build the immutable minimal Tool allowlist from trusted Backend code."""
+def build_computer_use_tool_registry(
+    *, include_workspace_tests: bool = True,
+) -> ProviderToolSchemaRegistry:
+    """Build the immutable Tool allowlist from trusted Backend capabilities."""
+    if type(include_workspace_tests) is not bool:
+        raise TypeError("include_workspace_tests must be a boolean")
     text = {"type": "string", "minLength": 1, "maxLength": 512}
     bounded_strings = {
         "type": "array",
@@ -215,10 +219,13 @@ def build_computer_use_tool_registry() -> ProviderToolSchemaRegistry:
             },
         },
     )
-    return ProviderToolSchemaRegistry((
+    definitions = (
         definition, inspect_definition, read_definition, workspace_proposal,
-        execute_workspace_action, workspace_tests,
-    ))
+        execute_workspace_action,
+    )
+    if include_workspace_tests:
+        definitions += (workspace_tests,)
+    return ProviderToolSchemaRegistry(definitions)
 
 
 def validate_reviewed_operation_proposal(proposal: Mapping[str, Any]) -> None:
