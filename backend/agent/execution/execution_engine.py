@@ -31,7 +31,7 @@ from agent.semantic.intent_converter import IntentConverter
 
 
 class _TransientExecutionContext:
-    """Request-local execution metadata for Conversation-owned Chat turns."""
+    """Request-local execution metadata for Conversation and Ephemeral turns."""
 
     def __init__(self):
         self._data = {
