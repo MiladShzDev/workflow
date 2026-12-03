@@ -179,27 +179,35 @@ def requested_task_postcondition(task: str) -> dict[str, str] | None:
     normalized_task = user_task.strip()
     if (
         not normalized_task
-        or "\\n" in normalized_task
+        or "\n" in normalized_task
         or ";" in normalized_task
-        or re.search(r"[.!?]\\s+\\S", normalized_task)
-        or re.search(r"\\b(?:then|after that|and then)\\b", normalized_task, re.IGNORECASE)
+        or re.search(r"[.!?]\s+\S", normalized_task)
+        or re.search(
+            r"\b(?:then|after that|and then)\b|سپس|بعد از آن",
+            normalized_task,
+            re.IGNORECASE,
+        )
     ):
         return None
 
+    has_conjunction = (
+        re.search(r"\band\b|(?:^|\s)و(?:\s|$)", normalized_task, re.IGNORECASE)
+        is not None
+    )
     focused_target = requested_focus_application(request_prompt)
     if focused_target is not None:
-        if (
-            re.search(r"\\band\\b", normalized_task, re.IGNORECASE)
-            and _COMPOUND_LAUNCH_FOCUS.fullmatch(
-                normalized_task.rstrip(".!?").strip()
-            ) is None
-        ):
+        normalized_directive = normalized_task.rstrip(".!?").strip()
+        compound_focus = (
+            _COMPOUND_LAUNCH_FOCUS_ENGLISH.fullmatch(normalized_directive) is not None
+            or _COMPOUND_LAUNCH_FOCUS_PERSIAN.fullmatch(normalized_directive) is not None
+        )
+        if has_conjunction and not compound_focus:
             return None
         condition = "application_focused"
         target = focused_target
     else:
         # Do not derive a weaker app-only condition from a multi-action Task.
-        if re.search(r"\\band\\b", normalized_task, re.IGNORECASE):
+        if has_conjunction:
             return None
         observed_target = requested_observation_application(request_prompt)
         if observed_target is not None:
@@ -218,7 +226,6 @@ def requested_task_postcondition(task: str) -> dict[str, str] | None:
     if application_id is None:
         return None
     return {"condition": condition, "application_id": application_id}
-
 
 def _explicit_target(request_prompt: str, patterns: tuple[re.Pattern, ...]) -> str | None:
     message = latest_user_turn(request_prompt)
