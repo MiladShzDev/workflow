@@ -99,7 +99,7 @@ class MemoryContextProjectionTests(unittest.TestCase):
         store.context.return_value = {
             "conversation_id": "conversation-b",
             "messages": [{"role": "user", "content": "foreign transcript", "status": "complete"}],
-            "context_chars": 17,
+            "context_chars": 18,
             "max_chars": 12_000,
         }
         with self.assertRaisesRegex(RuntimeError, "projection is unavailable"):
