@@ -782,7 +782,7 @@ class RunnerTests: XCTestCase {
         [
           "filename": "diffusers-0.1-py3-none-any.whl",
           "size_bytes": 1024,
-          "sha256": "ba59926159d2aa256eb8739b8da7e2b574b960e1202c6d624cbe981cef996c91",
+          "sha256": String(repeating: "d", count: 64),
         ],
         [
           "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
