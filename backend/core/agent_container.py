@@ -105,7 +105,6 @@ from agent.computer_use.trusted_tool_consumer import TrustedProviderToolConsumer
 from agent.computer_use.visual_evidence_store import VisualEvidenceStore
 from agent.computer_use.workspace_evidence_adapter import WorkspaceEvidenceAdapter
 from agent.computer_use.workspace_operation_store import WorkspaceOperationStore
-from agent.computer_use.workspace_tool_handlers import WorkspaceToolHandlers
 from agent.context.project_context import ProjectContext
 from agent.core.request_state import RequestStateManager
 from agent.domain.autonomous_product_e2e_acceptance import (
@@ -529,12 +528,12 @@ class AgentContainer:
             request_state_manager=self.request_manager,
             session_store=self.computer_use_session_store,
         )
-        # The closed Registry includes the pending application Operation,
-        # bounded read-only Workspace Tools, proposal-only Workspace changes,
-        # and identity-only dispatch of separately approved Workspace Actions/tests.
-        # Test processes use the fixed ProcessManager profile and exact Worker Lease.
+        # The canonical Computer Use Task runtime exposes only the bounded
+        # application observation and Operation proposal Tools. CU-F Workspace
+        # Tools remain outside this Registry and cannot be advertised here.
         self.provider_tool_schema_registry = build_computer_use_tool_registry(
-            include_workspace_tests=not bool(getattr(sys, "frozen", False)),
+            include_workspace_tools=False,
+            include_workspace_tests=False,
         )
         self.provider_tool_adapter_registry = ProviderToolAdapterRegistry()
         self.provider_tool_discovery_adapter_registry = ProviderToolDiscoveryAdapterRegistry(
@@ -803,16 +802,14 @@ class AgentContainer:
         handlers=None,
         workspace_operation_store: WorkspaceOperationStore | None = None,
     ) -> TrustedProviderToolConsumer:
-        """Compose the trusted CU-D/CU-F consumer and Workspace execution handlers.
+        """Compose the CU-D application Tool consumer; CU-F remains disabled.
 
-        The immutable Registry contains Backend-authored schemas. CU-F handlers
-        receive a separate Workspace Operation store plus canonical ActionExecutor
-        and ProcessManager dependencies; Provider arguments never receive execution authority.
+        The canonical Computer Use Registry intentionally excludes Workspace
+        Tools. The optional Workspace store parameter is accepted for API
+        compatibility only and is not composed into this consumer.
         """
         if handlers:
             raise ValueError("Provider Tool handlers must be composed from trusted Backend dependencies")
-        if not isinstance(workspace_operation_store, WorkspaceOperationStore):
-            raise TypeError("workspace_operation_store is required for CU-F proposal admission")
         self._register_computer_use_approval_store(approval_store)
         operation_coordinator = OperationCoordinator(
             request_state_manager=self.request_manager,
@@ -832,13 +829,6 @@ class AgentContainer:
             session_store=self.computer_use_session_store,
             schema_registry=self.provider_tool_schema_registry,
             handlers={
-                **WorkspaceToolHandlers(
-                    workspace_manager=self.workspace_manager,
-                    request_state_manager=self.request_manager,
-                    session_store=self.computer_use_session_store,
-                    workspace_operation_store=workspace_operation_store,
-                    process_manager=self.process_manager,
-                ).handlers,
                 "observe_application": self.computer_use_observation_tool_handler,
             },
             operation_coordinator=operation_coordinator,
