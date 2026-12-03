@@ -187,12 +187,10 @@ enum OfflineRuntimeWorker {
       }
     }
 
-    status = .succeeded
-    errorCode = nil
     return encodeResponse(
       request: request,
-      status: status,
-      errorCode: errorCode,
+      status: .succeeded,
+      errorCode: nil,
       startedAt: startedAt
     )
   }
