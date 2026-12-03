@@ -74,6 +74,38 @@ class TaskRunnerComputerUseSessionAdmissionTests(unittest.IsolatedAsyncioTestCas
         if self.runner._background_runs:
             await asyncio.gather(*tuple(self.runner._background_runs), return_exceptions=True)
 
+    async def test_task_admission_derives_manifest_for_exact_supported_application_intent(self):
+        result = await self.runner.run(
+            "Open TextEdit",
+            provider_name="provider-local",
+            conversation_id="c" * 32,
+            computer_use_enabled=True,
+            computer_use_provider_id="provider-local",
+            computer_use_model_id="model-local",
+            computer_use_provider_fingerprint="a" * 64,
+        )
+
+        self.assertTrue(result["success"])
+        request = self.request_manager.get(result["id"])
+        session = self.session_store.find_by_request(result["id"])
+        self.assertIsNotNone(session)
+        manifest = request["computer_use_task_postcondition_manifest"]
+        self.assertEqual(manifest["verification_status"], "ready")
+        self.assertEqual(
+            manifest["postconditions"],
+            [{
+                "condition": "application_running",
+                "application_id": "com.apple.TextEdit",
+                "verifier_id": manifest["postconditions"][0]["verifier_id"],
+                "evidence_source": manifest["postconditions"][0]["evidence_source"],
+            }],
+        )
+        self.assertEqual(session["task_postcondition_manifest"], manifest)
+        for background in tuple(self.runner._background_runs):
+            background.cancel()
+        if self.runner._background_runs:
+            await asyncio.gather(*tuple(self.runner._background_runs), return_exceptions=True)
+
     def test_session_admission_rejects_custom_request_mapping_before_field_access(self):
         request_id = "request-session-admission-custom-mapping"
         self.request_manager.create(
