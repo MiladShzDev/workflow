@@ -1764,3 +1764,12 @@ After a successful `observe_application` Tool Result, RequestWorker closes the e
 The TaskPostconditionManifest remains an explicit user-declared end-state contract, not execution evidence. Its application IDs are used only as the trusted target ceiling for this read-only observation path; the Provider's argument cannot add a target. A Request without a valid manifest containing the exact application ID cannot use `observe_application`.
 
 Regression source: `backend/tests/test_computer_use_observation_target_authorization.py`, `backend/tests/test_computer_use_provider_tool_definitions.py` and `backend/tests/test_provider_tool_interaction_lifecycle.py`. Validation NOT RUN on this revision. No macOS AX/TCC or live Provider runtime PASS is claimed.
+
+
+### 2026-12-03 — Task admission target manifest and Desktop API route (SOURCE IMPLEMENTED; VALIDATION NOT RUN)
+
+Desktop API Computer Use submits through the canonical Task API with `computer_use_enabled=true`; it no longer creates a parallel inference-only Session or creates the first Operation client-side. The Task Request owns the Session, Provider binding, Tool iterations and Operation linkage. Desktop recognizes `awaiting_computer_use` as a non-terminal status, keeps the Request cancellable, and loads the exact pending Operation for per-Operation approval.
+
+If the API caller omits `computer_use_postconditions`, TaskRunner may derive exactly one postcondition from the explicit user task only when the Backend's closed application-intent parser resolves one supported application: launch maps to `application_running`; explicit focus or observation maps to `application_focused`. The bundle ID comes from the Backend-owned canonical mapping. Unknown, ambiguous or unsupported app names produce no inferred postcondition and remain unverifiable. Provider output is never used to create or widen the Task manifest. Explicit caller-supplied postconditions continue through the canonical manifest validator.
+
+The manifest is still an end-state contract, not proof that the state was reached. The exact Request prompt digest and manifest digest are checked again by the observation target resolver. CU-F remains unchanged. Validation NOT RUN; no Desktop, Provider or macOS runtime PASS is claimed.
