@@ -1117,7 +1117,12 @@ struct OfflineRuntimeStageStore {
     }
     guard rootFD >= 0 else { throw StoreError.stageUnavailable }
     defer { _ = close(rootFD) }
-    guard validateDirectoryFD(rootFD, requirePrivate: true) else {
+    guard validateDirectoryFD(rootFD, requirePrivate: true),
+          matchesDirectoryAt(
+            parentFD: temporaryFD,
+            name: Self.workerWorkspaceDirectoryName,
+            directoryFD: rootFD
+          ) else {
       throw StoreError.stageUnavailable
     }
     let workspaceFD = request.stageID.withCString {
@@ -1164,7 +1169,9 @@ struct OfflineRuntimeStageStore {
     let runtimeFD = "runtime".withCString {
       openat(workspaceFD, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
     }
-    guard runtimeFD >= 0, Self.validateRuntimeDirectoryFD(runtimeFD) else {
+    guard runtimeFD >= 0,
+          Self.validateRuntimeDirectoryFD(runtimeFD),
+          matchesDirectoryAt(parentFD: workspaceFD, name: "runtime", directoryFD: runtimeFD) else {
       if runtimeFD >= 0 { _ = close(runtimeFD) }
       _ = close(workspaceFD)
       throw StoreError.stageUnavailable
@@ -1173,7 +1180,9 @@ struct OfflineRuntimeStageStore {
     let venvFD = "venv".withCString {
       openat(runtimeFD, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
     }
-    guard venvFD >= 0, Self.validateRuntimeDirectoryFD(venvFD) else {
+    guard venvFD >= 0,
+          Self.validateRuntimeDirectoryFD(venvFD),
+          matchesDirectoryAt(parentFD: runtimeFD, name: "venv", directoryFD: venvFD) else {
       if venvFD >= 0 { _ = close(venvFD) }
       _ = close(workspaceFD)
       throw StoreError.stageUnavailable
