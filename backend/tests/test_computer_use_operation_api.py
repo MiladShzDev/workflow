@@ -1275,7 +1275,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         provider = Mock(
             provider_type=ProviderType.API,
             enabled=True,
-            capabilities=("chat", "text-generation", "vision", "image-input"),
+            capabilities=("chat", "text-generation"),
             configuration={
                 "vision_protocol": "openai_chat_completions",
                 "model_id": "gpt-4o-mini",
