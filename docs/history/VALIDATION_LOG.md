@@ -1,3 +1,9 @@
+## 2026-12-04 — ChatGPT image capture follow-up (SOURCE COMMITTED; VALIDATION PENDING)
+
+The first implementation measured getBoundingClientRect() on detached cloned image elements. Detached elements have no layout box, so valid images could be filtered out. Corrected this by measuring each connected original image and applying the result to its corresponding clone; changed the primary ChatGPT selector to the full assistant message so media outside nested markdown nodes is captured; raised the bounded HTML snapshot ceiling to 256 KiB. Added response-source diagnostics to distinguish rendered DOM from network text without logging response content. Commits: source `47d6e1c771b965cf1c020a80c68c6dc9218c8967`; diagnostics `8a4cc2f4f5347aa2c73dc5f9fe6b71256505a9c5`. Local formatter/analyzer/tests and live Provider smoke test have not been run; validation remains PENDING.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.1 focused local validation update (DEVELOPER-REPORTED)
 
 Developer-reported macOS validation from `backend/`:
