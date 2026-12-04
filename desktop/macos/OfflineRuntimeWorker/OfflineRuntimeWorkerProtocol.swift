@@ -139,7 +139,7 @@ enum OfflineRuntimeWorkerProtocol {
     let sandbox_enabled: Bool
     let sandbox_inherited: Bool
     let network_client_enabled: Bool
-    let managed_python_bundle_valid: Bool
+    let managed_python_bundle_valid: Bool?
     let managed_python_probe_status: String
     let execution_enabled: Bool
   }
@@ -205,8 +205,10 @@ enum OfflineRuntimeWorkerProtocol {
           && sandbox_enabled != nil
           && sandbox_inherited != nil
           && network_client_enabled != nil
-          && managed_python_bundle_valid != nil
           && managed_python_probe_status != nil
+          && (managed_python_probe_status == ManagedPythonProbeStatus.notRun.rawValue
+            ? managed_python_bundle_valid == nil
+            : managed_python_bundle_valid != nil)
       }
       return true
     }
@@ -457,8 +459,9 @@ enum OfflineRuntimeWorkerProtocol {
     guard arguments.count == 2, arguments[1] == "--protocol-version" else {
       return nil
     }
-    let managedPythonBundleValid = managedPythonProbeStatus != .bundleInvalid
-      && managedPythonProbeStatus != .notRun
+    let managedPythonBundleValidity: Any = managedPythonProbeStatus == .notRun
+      ? NSNull()
+      : (managedPythonProbeStatus != .bundleInvalid)
     let workerReady = entitlementProbeAvailable
       && sandboxEnabled && sandboxInherited && !networkClientEnabled
       && managedPythonProbeStatus == .ready
@@ -471,7 +474,7 @@ enum OfflineRuntimeWorkerProtocol {
       "sandbox_enabled": sandboxEnabled,
       "sandbox_inherited": sandboxInherited,
       "network_client_enabled": networkClientEnabled,
-      "managed_python_bundle_valid": managedPythonBundleValid,
+      "managed_python_bundle_valid": managedPythonBundleValidity,
       "managed_python_probe_status": managedPythonProbeStatus.rawValue,
       "execution_enabled": false,
     ]
@@ -539,7 +542,9 @@ enum OfflineRuntimeWorkerProtocol {
           let response = try? JSONDecoder().decode(ProbeResponse.self, from: data),
           let pythonStatus = ManagedPythonProbeStatus(rawValue: response.managed_python_probe_status)
     else { return nil }
-    let expectedBundleValidity = pythonStatus != .bundleInvalid && pythonStatus != .notRun
+    let expectedBundleValidity: Bool? = pythonStatus == .notRun
+      ? nil
+      : (pythonStatus != .bundleInvalid)
     let expectedReady = response.entitlement_probe_available
       && response.sandbox_enabled && response.sandbox_inherited
       && !response.network_client_enabled && pythonStatus == .ready
