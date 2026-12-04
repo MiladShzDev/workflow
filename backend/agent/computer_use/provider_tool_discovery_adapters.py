@@ -18,7 +18,7 @@ from agent.provider_capability_matrix import tool_adapter_for_provider
 
 
 class ConfiguredProviderToolDiscoveryAdapter:
-    """Read one exact-model advisory declaration for a reviewed wire adapter."""
+    """Resolve an optional exact-model narrowing over a reviewed adapter ceiling."""
 
     adapter_id = ""
 
