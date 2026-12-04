@@ -8,7 +8,10 @@ from __future__ import annotations
 
 from typing import Any
 
-from agent.computer_use.provider_tool_adapter import SessionBoundProviderToolCapabilities
+from agent.computer_use.provider_tool_adapter import (
+    SessionBoundMediatorToolCapabilities,
+    SessionBoundProviderToolCapabilities,
+)
 from agent.computer_use.provider_tool_admission import (
     ProviderToolAdmission,
     ProviderToolAdmissionError,
@@ -47,7 +50,7 @@ class ProviderToolRequestAdmissionService:
         self,
         *,
         call: ProviderToolCall,
-        capabilities: SessionBoundProviderToolCapabilities,
+        capabilities: SessionBoundProviderToolCapabilities | SessionBoundMediatorToolCapabilities,
     ) -> ProviderToolAdmission:
         """Admit only while the exact owning Request remains active.
 
@@ -56,10 +59,8 @@ class ProviderToolRequestAdmissionService:
         """
         if not isinstance(call, ProviderToolCall):
             raise TypeError("call must be a validated ProviderToolCall")
-        if not isinstance(capabilities, SessionBoundProviderToolCapabilities):
-            raise TypeError(
-                "capabilities must be SessionBoundProviderToolCapabilities"
-            )
+        if not isinstance(capabilities, (SessionBoundProviderToolCapabilities, SessionBoundMediatorToolCapabilities)):
+            raise TypeError("capabilities must be a Session-bound Provider or mediator Tool lease")
         try:
             session = self._session_store.get(call.session_id)
         except (OSError, ValueError) as exc:
