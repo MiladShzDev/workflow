@@ -22,7 +22,14 @@ This runbook records the remaining runtime evidence. It does not expand the cano
 ### Preconditions
 
 - An enabled API Provider is configured with an exact `vision_protocol`, HTTPS `endpoint`, credential reference and one unambiguous configured model (`configuration.model_id` or `configuration.body.model`).
-- The selected model is an exact, case-sensitive entry in `backend/agent/provider_capability_matrix.py`.
+## 2026-12-04 — Eligibility precondition update
+
+The former exact model-name allowlist precondition is superseded. The exact model ID must still match the Provider/Request/Session binding, but API Vision eligibility is now protocol-scoped and requires the Provider's declared vision or image-input capability. Supported typed API Vision protocols are OpenAI Chat Completions, Anthropic Messages, and Gemini GenerateContent. Local Ollama requires a live Vision capability probe before sending image data. Computer Use Tool transport additionally requires the matching reviewed protocol adapter and a text-generation-capable Provider.
+
+This source change does not constitute live runtime acceptance. A model/provider test, macOS permission check, and Operation-bound visual evidence validation are still required.
+
+
+
 - The Operation is bound to the exact Request/Conversation/Provider/Model and its visual evidence belongs to that Operation and single Application Target.
 
 ### Positive acceptance
