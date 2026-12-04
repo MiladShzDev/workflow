@@ -17,7 +17,6 @@ from agent.providers.credential_resolver import (
 from agent.providers.http import DynamicHTTPProvider
 from agent.providers.models import ProviderDefinition, ProviderType
 
-
 _MEDIATOR_CONFIG_KEY = "computer_use_mediator"
 _SUPPORTED_PROTOCOLS = frozenset({
     "openai_chat_completions",
