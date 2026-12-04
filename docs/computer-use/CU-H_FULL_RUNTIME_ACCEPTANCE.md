@@ -1,6 +1,6 @@
 ## 2026-12-04 — Provider/model eligibility amendment (VALIDATION PENDING)
 
-The former exact model-keyed Tool declaration requirement and model-name allowlist are superseded by the current ADR-080 amendment. Eligibility is based on the exact Provider's text-generation capability and a closed protocol adapter: API OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent, API-hosted Ollama Chat, and Local Ollama Chat. Vision-specialty models qualify when they also support text generation; API visual inference additionally requires the Provider's vision/image-input capability, and Local Ollama retains its live Vision probe.
+The former exact model-keyed Tool declaration requirement and model-name allowlist are superseded by the current ADR-080 amendment. Eligibility is based on the exact Provider's text-generation capability and a closed protocol adapter: API OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent, and Local Ollama Chat. Vision-specialty models qualify when they also support text generation; API visual inference additionally requires the Provider's vision/image-input capability, and Local Ollama retains its live Vision probe.
 
 When an exact model-keyed Tool declaration is absent, the Backend-owned Task Tool Registry supplies the maximum adapter ceiling. An exact model declaration can narrow but cannot expand that ceiling. The model ID remains bound to the exact Provider/Request/Session. Local GGUF and WebView remain outside the reviewed Backend Tool transport.
 
