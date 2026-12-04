@@ -2,15 +2,23 @@ from __future__ import annotations
 
 import unittest
 
-from agent.computer_use.provider_tool_adapter import SessionBoundProviderToolCapabilities
-from agent.computer_use.provider_tool_capabilities import NegotiatedProviderToolCapabilities
+from agent.computer_use.provider_tool_adapter import (
+    SessionBoundProviderToolCapabilities,
+)
+from agent.computer_use.provider_tool_capabilities import (
+    NegotiatedProviderToolCapabilities,
+)
 from agent.computer_use.provider_tool_contract import ProviderToolCall
 from agent.computer_use.provider_tool_registry import (
     ProviderToolDefinition,
     ProviderToolSchemaRegistry,
 )
-from agent.computer_use.provider_tool_request_admission import ProviderToolRequestAdmissionService
-from agent.computer_use.provider_tool_response_adapter import ProviderToolResponseContext
+from agent.computer_use.provider_tool_request_admission import (
+    ProviderToolRequestAdmissionService,
+)
+from agent.computer_use.provider_tool_response_adapter import (
+    ProviderToolResponseContext,
+)
 from agent.computer_use.provider_tool_response_ingress import (
     ProviderToolResponseIngress,
     ProviderToolResponseIngressError,
