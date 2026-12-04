@@ -2124,3 +2124,8 @@ T4 route-proof correction is now on `main`: the initial ChatGPT fresh-thread pro
 ## 2026-12-04 — Batch 3 output receiver validation update
 
 Developer-reported local checks now pass for the verified output receiver and Installer handoff source: Python compileall, Ruff, 38 focused pytest cases, 13 XPC adapter unittests, focused output-manifest Runner XCTest and the full Runner XCTest suite. This closes those local source/test gates only. Live Worker-to-Installer orchestration, OS-enforced sandbox/network denial, real offline Diffusers installation and Registry lifecycle acceptance remain pending; keep both execution gates disabled.
+
+
+## 2026-12-04 — ADR-080 CU-I.1 focused validation update
+
+Developer-reported local Backend pytest selection for the canonical Provider Tool Intent contract, Provider Tool contract, admission and interaction lifecycle: **39 passed, 1 non-failing AnyIO deprecation warning in 0.59s**. This is focused regression evidence only. CU-I remains partially implemented; structured-output/mediator routing and full primary-continuation acceptance remain open. See `docs/history/VALIDATION_LOG.md` and `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`.
