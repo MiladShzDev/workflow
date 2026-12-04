@@ -23,7 +23,7 @@ _SUPPORTED_PROTOCOLS = frozenset({
     "openai_chat_completions",
     "anthropic_messages",
     "gemini_generate_content",
-    "ollama_chat",
+    "ollama_chat_v1",
 })
 _SUPPORTED_LOCAL_MODEL_KINDS = frozenset({None, "ollama"})
 
@@ -203,12 +203,12 @@ class ProviderToolMediatorProfileResolver:
         protocol = configuration.get("protocol") or configuration.get("vision_protocol")
         if definition.provider_type is ProviderType.LOCAL and protocol is None:
             if configuration.get("model_kind") == "ollama":
-                protocol = "ollama_chat"
+                protocol = "ollama_chat_v1"
         if protocol not in _SUPPORTED_PROTOCOLS:
             raise ProviderToolMediatorProfileError(
                 "Mediator protocol is not in the reviewed text-generation allowlist"
             )
-        if definition.provider_type is ProviderType.LOCAL and protocol != "ollama_chat":
+        if definition.provider_type is ProviderType.LOCAL and protocol != "ollama_chat_v1":
             raise ProviderToolMediatorProfileError(
                 "Local mediator transport currently supports Ollama Chat only"
             )
