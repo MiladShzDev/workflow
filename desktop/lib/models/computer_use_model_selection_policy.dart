@@ -17,8 +17,13 @@ class ComputerUseModelSelectionPolicy {
       final configuration = provider['configuration'];
       if (configuration is! Map) return false;
 
-      final protocol = configuration['protocol']?.toString();
+      var protocol = (configuration['protocol'] ??
+              configuration['vision_protocol'])
+          ?.toString();
       final modelKind = configuration['model_kind']?.toString();
+      if (type == 'local' && protocol == null && modelKind == 'ollama') {
+        protocol = 'ollama_chat_v1';
+      }
       final expectedAdapter = switch ((type, protocol, modelKind)) {
         ('api', 'openai_chat_completions', _) =>
           'openai_chat_completions_v1',
