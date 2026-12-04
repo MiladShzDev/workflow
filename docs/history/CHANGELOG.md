@@ -1,3 +1,5 @@
+- Local Ollama Provider creation now records the reviewed ollama_chat_v1 protocol and a same-origin /api/chat Tool endpoint while preserving /api/generate for ordinary inference.
+
 ## 2026-12-04 — Model-agnostic Computer Use provider eligibility
 
 - Removed Computer Use model-name allowlists and exact-model declaration as mandatory eligibility gates.
