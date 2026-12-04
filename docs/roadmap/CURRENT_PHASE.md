@@ -1,3 +1,9 @@
+## 2026-12-04 — ADR-080 CU-I.1 focused local validation checkpoint
+
+**Status: native ingress focused tests, compile check and targeted Ruff reported PASS, with one whitespace-only source sync after pytest/compileall.** Developer-reported macOS results: 101 focused tests passed (1 non-failing AnyIO deprecation warning); targeted compileall completed without errors; targeted Ruff reported `All checks passed!` after applying Ruff's one-line import-spacing fix. Pytest and compileall have not been rerun after that whitespace-only correction. This is not full Backend or live acceptance. Structured-output and mediator routes remain unimplemented/disabled.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I model-agnostic Tool Calling compatibility
 
 **Disposition: PARTIALLY IMPLEMENTED; native CU-I.1 ingress integration source-committed, focused local revalidation pending.** The batch contract is docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md. CU-I.0 threat model and contract are frozen. CU-I.1 now wraps native Provider Tool responses in a Backend-constructed provenance-bound intent and verifies the original Session task digest, exact outbound Provider prompt digest, active Request/Session/Provider identity and closed Tool schema before the existing Request-bound admission service. Existing ProviderToolCall v1, Session event/replay schema and trusted execution/approval boundaries remain unchanged. Structured-output and mediator routes are not implemented or enabled. Remaining work includes strict structured-output support, explicit mediator identity/configuration/orchestration, primary-model continuation and integrated local/live acceptance. No parallel Tool Registry, admission, dispatcher, Operation or Action executor is allowed; arbitrary text parsing, silent fallback and authority widening remain prohibited.
