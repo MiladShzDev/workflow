@@ -4305,3 +4305,6 @@ Source changes now cover:
 - Strict decoder and provenance ingress normalization through existing ProviderToolCall v1, ProviderToolIntent and Request-bound admission.
 
 Regression source covers decoder rejection boundaries, exact negotiated Tool allowlisting, explicit mode configuration, immutable transport envelope and HTTP wire projection. No local pytest, Ruff or compileall command has been run for this CU-I.3 source revision. Status: SOURCE-WIRED — VALIDATION PENDING. No PASS or live Provider acceptance is claimed.
+### Source revision checkpoint — 2026-12-04
+
+Latest CU-I.3 source/test commit at this checkpoint: 26372b14aef9b2b062a7298035bdf9f330ef2b6d. This SHA identifies source/test state only, not a validation result. Local focused pytest, Ruff and compileall have not yet been reported for this revision.
