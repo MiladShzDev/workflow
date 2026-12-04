@@ -13,7 +13,7 @@ python -m pytest \
   tests/test_computer_use_trusted_tool_consumer.py -q
 ```
 
-**Result:** **85 passed, 1 warning, 11 subtests passed in 0.78s**. No test failures or errors. The sole warning is the non-failing AnyIO `PytestRemovedIn10Warning` for the deprecated `_pytest.python.CallSpec2` alias. This records focused pytest evidence only. Ruff has 9 reported findings and remains FAIL pending correction; repository-wide compileall completed successfully; full Backend, live Provider, Desktop/macOS runtime and CU-H end-to-end acceptance are not implied.
+**Result:** **85 passed, 1 warning, 11 subtests passed in 0.78s**. No test failures or errors. The sole warning is the non-failing AnyIO `PytestRemovedIn10Warning` for the deprecated `_pytest.python.CallSpec2` alias. This records focused pytest evidence only. Ruff initially reported 9 findings; all corresponding source corrections are committed on `main`, with targeted Ruff and post-correction pytest reruns pending; repository-wide compileall completed successfully; full Backend, live Provider, Desktop/macOS runtime and CU-H end-to-end acceptance are not implied.
 
 ## 2026-12-04 — ADR-080 CU-I.2 native route consolidation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
