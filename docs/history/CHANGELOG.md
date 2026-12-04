@@ -6922,3 +6922,6 @@ CU-I.1 follow-up: native intent construction and the live turn now independently
 
 
 Added an ingress-level regression proving that the Backend-constructed native intent is checked before the existing admission service and that stale task-manifest provenance fails without admission. Source/test commit: 529e6dcb1a365613451f7bfa7375e8fb6c446fcb. Local revalidation is pending.
+
+
+ProviderToolResponseIngress now independently validates the active capability lease and interaction slot against the trusted Session snapshot before parsing and admission. Updated ingress regression fixture for active Session lease validation. Source/test commits: dcdfeda4cdf3704978fb69ea9c2c61bf957933e2 and 1a94c0365ea3d4197e7f813ff38b7d0666c6b442. Local validation pending.
