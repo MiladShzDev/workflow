@@ -1,3 +1,11 @@
+## 2026-12-04 — Offline Runtime output inventory/transfer source slice — Runner XCTest PASS (target-host report)
+
+Developer supplied the macOS Xcode test output for `RunnerTests`; the run ended with **`TEST SUCCEEDED`**. The output explicitly reports PASS for the Runtime output manifest and bounded chunk-read test, manifest decoder traversal/unexpected-field rejection, and symlink/hardlink inventory rejection, alongside the existing RunnerTests cases. The three Xcode script-phase dependency-analysis notes are informational and say those scripts run on every build; they are not test failures.
+
+This is developer-reported local macOS XCTest evidence, not an independently executed run in this repository-only environment. It validates the native source/tests represented by that run. It does **not** prove Worker command dispatch, effective sandbox/network denial, full helper/Backend output streaming, real Diffusers installation, Installer/Registry publication, activation, or MPS inference. Keep Worker execution and Registry publication fail-closed; Batch 3 remains PARTIAL/BLOCKED until remaining implementation and target-Mac acceptance gates pass.
+
+---
+
 ## 2026-12-04 — Desktop local Ollama provider-ID compile correction (LOCAL VALIDATION PENDING)
 
 Current `main` source commit: `5344022c798bd1c3723ff6de6e265e0a2a4d7ac2`.
