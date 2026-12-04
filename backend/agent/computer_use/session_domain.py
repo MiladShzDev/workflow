@@ -691,6 +691,12 @@ def apply_session_event(
         if snapshot["active_tool_call_id"] is not None:
             raise SessionConflict("Provider interaction cannot complete while a Tool Call is active")
     elif event_type == "MediatorInvocationStarted":
+        if set(payload) != {
+            "iteration_id", "provider_interaction_id", "mediator_provider_id",
+            "mediator_model_id", "mediator_provider_fingerprint",
+            "mediator_config_revision", "task_projection_sha256",
+        }:
+            raise ValueError("Mediator invocation event fields are invalid")
         if (
             snapshot["active_iteration_id"] != require_opaque_payload_id("iteration_id")
             or snapshot.get("active_provider_interaction_id")
@@ -712,6 +718,14 @@ def apply_session_event(
                 or any(char not in "0123456789abcdef" for char in value)
             ):
                 raise ValueError(f"Mediator invocation requires a valid {field}")
+        if (
+            payload["mediator_provider_id"] == snapshot["provider_id"]
+            or (
+                payload["mediator_model_id"] == snapshot["model_id"]
+                and payload["mediator_provider_fingerprint"] == snapshot["provider_fingerprint"]
+            )
+        ):
+            raise ValueError("Mediator invocation identity must be separate from the primary Session")
     elif event_type == "ToolCallAdmitted":
         if snapshot["active_tool_call_id"] is not None:
             raise SessionConflict("A Tool Call requires an empty Tool Call slot")
