@@ -6820,3 +6820,12 @@ Source committed; local Flutter validation and live ChatGPT acceptance pending.
 **Consequences:** No ProviderToolCall v1 or Session event/replay migration is introduced. Admission, TrustedProviderToolConsumer, Operation approval and Action execution remain the sole existing path. Missing or stale provenance fails closed. This integration enables only the reviewed native route; structured-output and mediator routes remain disabled pending their own reviewed implementations.
 
 **Status:** Source committed on main; focused local revalidation pending.
+## ADR-080 CU-I.3 Implementation Amendment — Explicit OpenAI structured-output route (2026-12-04)
+
+**Status:** Source-wired on main; developer-local validation pending.
+
+**Decision:** Implement the strict structured-output route only when trusted Provider configuration explicitly sets computer_use_tool_mode=structured_output. The default is native. The only currently supported structured-output transport is openai_chat_completions_v1. The mode is bound through the trusted capability profile and Session-bound capability lease; it is not inferred from Provider response data. AgentContainer selects the corresponding decoder only for that lease. The typed ProviderToolTransportRequest carries the strict closed JSON-Schema response_format, and DynamicHTTPProvider enforces configuration/mode agreement before sending response_format without native tools.
+
+**Security and reuse:** The decoder is bound to the exact negotiated Tool-name set and schema versions, rejects malformed/oversized/ambiguous output, and normalizes one accepted intent into the existing ProviderToolCall v1. ProviderToolResponseIngress constructs the structured_output provenance envelope from the trusted decoder and sends it through the existing Request-bound admission service. No alternate dispatcher, Tool executor, approval authority, free-text parser, silent fallback or automatic route switch is introduced. Native mode remains unchanged and default.
+
+**Acceptance status:** Source and regression tests are committed; local pytest/Ruff/compile validation and live Provider compatibility acceptance are pending. This amendment does not close CU-I.3 acceptance or CU-H.
