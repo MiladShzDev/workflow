@@ -1,3 +1,13 @@
+## 2026-12-04 — Computer Use model/provider eligibility expansion (SOURCE COMMITTED; VALIDATION PENDING)
+
+Computer Use model eligibility is now protocol-scoped rather than model-name allowlisted. Backend Tool adapters cover API OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent, API-hosted Ollama Chat, and Local Ollama Chat. The exact selected model ID remains bound to its Provider and Request/Session. A text-generation-capable Provider is required; Vision-specialty models qualify when they also support text generation. API visual inference additionally requires the Provider's vision or image-input capability; Local Ollama retains a live Vision probe.
+
+The Backend-owned Task Tool Registry is the maximum Tool ceiling when no exact model-keyed declaration exists. An exact model declaration may narrow but cannot expand it. The application-only Tool Registry, CU-F exclusion, user approval, Backend Action admission, independent verification, and Launch/Focus Action catalogue are unchanged.
+
+Local GGUF and WebView remain unsupported by the Backend Computer Use Tool transport. The Gemma GGUF mmproj sidecar is not itself a runnable model or Tool adapter.
+
+Validation of this revision is pending; earlier user-run Flutter tests predate these source changes. See the latest Computer Use entry in VALIDATION_LOG.md and COMPUTER_USE_SESSION_CONTRACT.md.
+
 ## 2026-12-04 — Gemma GGUF projector pairing correction (DEVELOPER VALIDATION PENDING)
 
 Current source/test correction commits: `907b9bad7b4e7afb8782a28d55d39cbe4daf9b21`, `8d0200402036ba9e339c8b0e5fb3f3832e8da84c`, `e9b398c507a79d6f839fc99eb0b63c29e5a96b0a`, and `542f6cc182df9b21a22bc9326194f7a9a2a566bb`.
