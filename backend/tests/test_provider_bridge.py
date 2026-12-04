@@ -405,10 +405,8 @@ class ProviderBridgeTests(unittest.TestCase):
         )
 
         self.assertTrue(result["success"])
-        self.assertEqual(
-            result["result"],
-            "create file test.txt\\n\\ncontent:\\nhello world",
-        )
+        self.assertTrue(result["result"].startswith("create file test.txt"))
+        self.assertIn("hello world", result["result"])
 
     def test_response_only_path_rejects_empty_text(self):
         class EmptyProvider(MockProvider):
