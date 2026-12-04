@@ -1,3 +1,13 @@
+## 2026-12-04 — ADR-080 CU-I.2 native route consolidation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+CU-I.2 reuses the closed native request/response adapter registry and the exact Provider-type/protocol capability resolver; no parallel adapter, router, admission ledger or dispatcher was added. Expanded `backend/tests/test_provider_tool_response_ingress_provenance.py` to exercise all four reviewed request projections and matching response decoders through Backend-built `ProviderToolIntent` provenance and the existing Request-bound admission seam: OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent and Ollama Chat. Existing `DynamicHTTPProvider` transport regressions cover the four protocol-specific wire projections; existing ProviderBridge/RequestWorker/TrustedProviderToolConsumer code remains the only production route from typed transport to admitted Tool consumption. The test addition does not claim a live Provider call or full all-four desktop/macOS acceptance.
+
+**Validation:** source/test and documentation are committed; no local pytest, Ruff or compileall command was run in this environment. Developer-local validation is pending. CU-I.2 is **IMPLEMENTED — VALIDATION PENDING**, not PASS. Structured-output and mediator routes remain disabled; no execution or approval authority changed.
+
+**Current bounded slice:** CU-I.2 source/test implementation is on `main`. Four reviewed native request/response adapter pairs now have common provenance/ingress/admission regression coverage; existing ProviderBridge → RequestWorker → trusted consumer composition is reused. Developer-local test/static validation is pending. Do not mark CU-I.2 PASS until the developer runs the focused suite on this exact revision. CU-I.3 structured output, CU-I.4–I.5 mediator, CU-I.6 primary continuation expansion and CU-I.7 Desktop disclosure remain out of scope/not enabled.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.1 focused local validation PASS
 
 **Status: focused local Backend validation PASS (developer-reported).** The eight-file CU-I.1 pytest selection passed **104/104** with one non-failing AnyIO deprecation warning; targeted Ruff reported **All checks passed!**; targeted compileall completed without reported errors. This does not claim full Backend, Desktop, live Provider, or overall ADR-080 acceptance. Exact commands: `docs/history/VALIDATION_LOG.md`.
