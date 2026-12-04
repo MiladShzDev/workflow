@@ -73,3 +73,50 @@ def test_transport_request_rejects_oversized_declarations() -> None:
             model_id="model-1",
             tool_declarations=(oversized,),
         )
+
+
+
+def test_structured_output_transport_isolated_and_requires_openai_schema_mode() -> None:
+    response_format = {
+        "type": "json_schema",
+        "json_schema": {
+            "name": "intent",
+            "strict": True,
+            "schema": {
+                "type": "object",
+                "properties": {"intent": {"type": "string"}},
+                "required": ["intent"],
+                "additionalProperties": False,
+            },
+        },
+    }
+    request = ProviderToolTransportRequest(
+        adapter_id="openai_chat_completions_v1",
+        model_id="model-1",
+        tool_declarations=(),
+        tool_call_mode="structured_output",
+        response_format=response_format,
+    )
+    response_format["json_schema"]["name"] = "mutated"
+    wire = request.to_wire()
+    assert wire["response_format"]["json_schema"]["name"] == "intent"
+    assert wire["tool_call_mode"] == "structured_output"
+    assert wire["tool_declarations"] == []
+
+    with pytest.raises(ProviderToolTurnError):
+        ProviderToolTransportRequest(
+            adapter_id="ollama_chat_v1",
+            model_id="model-1",
+            tool_declarations=(),
+            tool_call_mode="structured_output",
+            response_format={"type": "json_schema"},
+        )
+
+    with pytest.raises(ProviderToolTurnError):
+        ProviderToolTransportRequest(
+            adapter_id="openai_chat_completions_v1",
+            model_id="model-1",
+            tool_declarations=(_declaration(),),
+            tool_call_mode="structured_output",
+            response_format={"type": "json_schema"},
+        )
