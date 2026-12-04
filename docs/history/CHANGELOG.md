@@ -5142,3 +5142,10 @@ Developer-reported focused Backend pytest: **101 passed, 1 AnyIO deprecation war
 - Corrected the OpenAI structured-output transport regression fixtures to satisfy the closed versioned JSON-Schema envelope, including the required non-empty `intent.anyOf`; the explicit Provider-mode mismatch test now reaches the runtime mode guard.
 - Corrected reported Ruff findings across Provider Tool adapter/capability/response-adapter/HTTP source and focused tests. Retained the cross-version `Z` timestamp normalization with a targeted lint suppression.
 - Developer-reported pre-correction focused pytest: 119 passed, 2 failed, 42 subtests passed; compileall completed without diagnostics; Ruff reported 18 findings. Post-correction local reruns are pending.
+
+## 2026-12-04 — CU-I.3 final import-order follow-up
+
+- Developer-reported focused pytest: **121 passed, 42 subtests passed**, with one non-failing AnyIO deprecation warning.
+- Developer-reported `python -m compileall -q .`: no diagnostics.
+- Ruff identified three remaining `I001` findings in Provider Tool adapter, capability and response-adapter modules. Their standard-library import blocks were reordered on main.
+- Re-run Ruff, focused pytest and compileall on the latest main HEAD; no post-import-fix PASS is claimed.
