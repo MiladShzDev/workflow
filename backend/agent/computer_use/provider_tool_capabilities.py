@@ -18,7 +18,6 @@ from agent.computer_use.provider_tool_registry import (
     ProviderToolSchemaRegistry,
 )
 
-
 _PROVIDER_ID = re.compile(r"^[a-z][a-z0-9_.-]{0,63}$")
 _TOOL_NAME = re.compile(r"^[a-z][a-z0-9_.]{0,63}$")
 _SCHEMA_VERSION = re.compile(r"^[0-9]{1,3}\.[0-9]{1,3}$")
