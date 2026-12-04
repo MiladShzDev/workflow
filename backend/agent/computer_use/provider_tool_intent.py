@@ -13,7 +13,6 @@ from typing import Any
 
 from agent.computer_use.provider_tool_contract import (
     ProviderToolCall,
-    ProviderToolContractError,
 )
 
 
@@ -96,7 +95,7 @@ class ProviderToolIntent:
         expected = required | (mediator_fields if origin == "mediator" else set())
         if set(provenance) != expected:
             raise ProviderToolIntentError("Tool intent provenance fields do not match its origin")
-        if origin not in _ORIGINS:
+        if not isinstance(origin, str) or origin not in _ORIGINS:
             raise ProviderToolIntentError("Tool intent origin is unsupported")
 
         try:
