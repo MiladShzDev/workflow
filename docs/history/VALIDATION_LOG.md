@@ -4302,3 +4302,22 @@ The developer's earlier test attempt failed to compile the malformed preceding r
 - Full Runner workspace/scheme test — **TEST SUCCEEDED**; all listed RunnerTests cases passed; result bundle `/tmp/MyAgent-Batch3-FullRunner-20261204-020123.xcresult`.
 
 These results validate the tested Python adapter/Installer source contracts and the native Runner test scope represented by the supplied runs. They do **not** prove a live signed Helper-to-Worker package installation, effective OS-enforced sandbox/network denial during package execution, actual Runtime collection through the running XPC service, real offline Diffusers installation, publication/activation recovery, or MPS inference. The Worker execution gates remain disabled: `workerExecutionEnabled=false` and `execution_enabled=false`. Batch 3 remains PARTIAL/BLOCKED.
+
+
+## 2026-12-04 — ADR-080 CU-I.1 canonical Provider Tool Intent focused validation (DEVELOPER-REPORTED PASS)
+
+**Source scope:** CU-I.1 canonical `ProviderToolIntent` provenance contract and its focused Backend regression suite on the developer's local macOS environment (Python 3.14.6, pytest 9.2.0).
+
+**Exact command (run from `backend/`):**
+
+```bash
+python -m pytest \
+  tests/test_provider_tool_intent.py \
+  tests/test_provider_tool_contract.py \
+  tests/test_provider_tool_admission.py \
+  tests/test_provider_tool_interaction_lifecycle.py
+```
+
+**Developer-reported result:** 39 tests collected; **39 passed, 1 warning in 0.59s**. Per-file counts: intent 7, contract 11, admission 8, interaction lifecycle 13. The warning is AnyIO's `PytestRemovedIn10Warning` for the deprecated `CallSpec2` alias; it did not fail the run.
+
+**Status:** PASS for this focused local test selection only. This evidence does not establish full CU-I acceptance, ingress composition beyond the tested admission/lifecycle scope, structured-output or mediator route availability, Desktop behavior, or live Provider acceptance. CU-I remains PARTIALLY IMPLEMENTED; the remaining integration and route work listed in `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md` is still open. GitHub Actions is not used as acceptance evidence.
