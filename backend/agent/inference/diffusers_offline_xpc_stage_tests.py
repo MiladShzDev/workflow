@@ -281,6 +281,13 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         self.assertEqual(result.bundle_fingerprint, fingerprint)
         self.assertEqual(result.entry_count, 2)
         self.assertEqual(result.total_bytes, 6)
+        self.assertEqual(
+            result.manifest_entries,
+            (
+                ("bin", "directory", 0o700, 0, ""),
+                ("bin/python", "file", 0o755, 6, hashlib.sha256(b"python").hexdigest()),
+            ),
+        )
         self.assertEqual(result.runtime_path, self.app_group / "offline-runtime-output" / stage_id / "venv")
         self.assertEqual((result.runtime_path / "bin" / "python").read_bytes(), b"python")
         self.assertEqual(

@@ -186,6 +186,7 @@ class DiffusersOfflineRuntimeInstallerTests(unittest.TestCase):
         )
         self.verified = SimpleNamespace(
             archive_size_bytes=1024,
+            bundle_fingerprint="a" * 64,
             manifest=SimpleNamespace(wheels=wheels),
         )
 
@@ -284,9 +285,12 @@ class DiffusersOfflineRuntimeInstallerTests(unittest.TestCase):
         )
 
         root = Path(self.temporary.name) / "offline-runtime-output"
+        root.mkdir(mode=0o700)
         stage = root / ("b" * 32)
+        stage.mkdir(mode=0o700)
         venv = stage / "venv"
-        (venv / "bin").mkdir(parents=True, mode=0o700)
+        venv.mkdir(mode=0o700)
+        (venv / "bin").mkdir(mode=0o700)
         python = venv / "bin" / "python"
         python.write_bytes(file_bytes)
         python.chmod(0o700)

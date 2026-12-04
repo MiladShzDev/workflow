@@ -970,7 +970,9 @@ class RuntimeManifestV2Installer:
                 "diffusers_offline_runtime_output_host_or_type_invalid"
             )
         if (
-            not re.fullmatch(r"[0-9a-f]{32}", runtime_output.request_id)
+            not isinstance(runtime_output.request_id, str)
+            or not re.fullmatch(r"[0-9a-f]{32}", runtime_output.request_id)
+            or not isinstance(runtime_output.stage_id, str)
             or not re.fullmatch(r"[0-9a-f]{32}", runtime_output.stage_id)
             or runtime_output.bundle_fingerprint != candidate.bundle_fingerprint
             or not re.fullmatch(r"[0-9a-f]{64}", runtime_output.manifest_sha256)
@@ -1162,7 +1164,14 @@ class RuntimeManifestV2Installer:
                 or not path
                 or path.startswith("/")
                 or "\\" in path
-                or any(part in {"", ".", ".."} for part in path.split("/"))
+                or len(path) > 1024
+                or len(path.split("/")) > 64
+                or any(
+                    not part
+                    or part in {".", ".."}
+                    or len(part.encode("utf-8")) > 255
+                    for part in path.split("/")
+                )
                 or kind not in {"directory", "file"}
                 or type(mode) is not int
                 or not 0 <= mode <= 0o777
@@ -1328,6 +1337,10 @@ class RuntimeManifestV2Installer:
                                     or opened_metadata.st_ino != source_metadata.st_ino
                                     or opened_metadata.st_size != size_bytes
                                     or opened_metadata.st_nlink != 1
+                                    or opened_metadata.st_uid != os.geteuid()
+                                    or opened_metadata.st_mode != source_metadata.st_mode
+                                    or opened_metadata.st_mtime_ns != source_metadata.st_mtime_ns
+                                    or opened_metadata.st_ctime_ns != source_metadata.st_ctime_ns
                                 ):
                                     raise RuntimeV2InstallError(
                                         "diffusers_offline_runtime_output_file_changed"
@@ -1361,6 +1374,9 @@ class RuntimeManifestV2Installer:
                                     or after.st_dev != opened_metadata.st_dev
                                     or after.st_ino != opened_metadata.st_ino
                                     or after.st_size != opened_metadata.st_size
+                                    or after.st_nlink != 1
+                                    or after.st_uid != opened_metadata.st_uid
+                                    or after.st_mode != opened_metadata.st_mode
                                     or after.st_mtime_ns != opened_metadata.st_mtime_ns
                                     or after.st_ctime_ns != opened_metadata.st_ctime_ns
                                 ):
@@ -1592,8 +1608,6 @@ class RuntimeManifestV2Installer:
                 return (existing,)
 
         stage = self._create_owned_staging(staging_root)
-        committed = False
-        final_dir: Path | None = None
         try:
             emit("staging", 0, len(verified.manifest.wheels))
             # The preflight executes only a system-owned no-op. No wheel bytes are
