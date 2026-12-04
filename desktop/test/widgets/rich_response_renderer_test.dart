@@ -346,7 +346,7 @@ print("سلام")
     );
 
     final rendered = tester.widget<Html>(find.byType(Html));
-    final renderedHtml = renderedHtml ?? '';
+    final renderedHtml = rendered.data ?? '';
     expect(renderedHtml.split('<img ').length - 1, 5);
     expect(renderedHtml, contains('https://images.example.com/one.jpg'));
     expect(renderedHtml, contains('https://images.example.com/two.png'));
