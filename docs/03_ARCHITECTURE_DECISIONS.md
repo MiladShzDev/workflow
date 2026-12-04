@@ -6809,3 +6809,14 @@ The ChatGPT deletion uses the Provider's same-origin, undocumented web API (`PAT
 ### Status
 
 Source committed; local Flutter validation and live ChatGPT acceptance pending.
+
+
+## ADR-080 CU-I.1 — Native response ingress provenance enforcement (2026-12-04)
+
+**Decision:** Every native Provider Tool response must be normalized into the existing ProviderToolCall v1 and wrapped in a Backend-constructed ProviderToolIntent before Request-bound admission. The original task digest comes from the admitted Session task manifest; the projection digest is computed from the exact outbound Provider prompt before dispatch; the Tool schema digest/version comes from the closed Backend Tool Registry. The intent is matched against the trusted active Session snapshot before the existing admission service is called.
+
+**Rationale:** Provider output is untrusted and must not author its own Request, Session, Provider, model, task or schema provenance.
+
+**Consequences:** No ProviderToolCall v1 or Session event/replay migration is introduced. Admission, TrustedProviderToolConsumer, Operation approval and Action execution remain the sole existing path. Missing or stale provenance fails closed. This integration enables only the reviewed native route; structured-output and mediator routes remain disabled pending their own reviewed implementations.
+
+**Status:** Source committed on main; focused local revalidation pending.
