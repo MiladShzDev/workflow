@@ -5136,3 +5136,9 @@ Developer-reported focused Backend pytest: **101 passed, 1 AnyIO deprecation war
 - Added immutable strict JSON-Schema response_format transport projection and DynamicHTTPProvider enforcement without native tools.
 - Structured responses normalize to the existing ProviderToolCall/ProviderToolIntent and Request-bound ingress/admission path; no fallback or new execution authority.
 - Added focused regression tests. Developer-local pytest/Ruff/compileall and live Provider acceptance remain pending.
+
+## 2026-12-04 — CU-I.3 structured-output regression fixture and Ruff corrections
+
+- Corrected the OpenAI structured-output transport regression fixtures to satisfy the closed versioned JSON-Schema envelope, including the required non-empty `intent.anyOf`; the explicit Provider-mode mismatch test now reaches the runtime mode guard.
+- Corrected reported Ruff findings across Provider Tool adapter/capability/response-adapter/HTTP source and focused tests. Retained the cross-version `Z` timestamp normalization with a targeted lint suppression.
+- Developer-reported pre-correction focused pytest: 119 passed, 2 failed, 42 subtests passed; compileall completed without diagnostics; Ruff reported 18 findings. Post-correction local reruns are pending.
