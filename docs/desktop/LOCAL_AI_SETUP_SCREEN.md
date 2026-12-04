@@ -1,3 +1,13 @@
+## 2026-12-04 — Backend Consent and Desktop Install remain fail-closed pending XPC acceptance
+
+The native XPC Service still reports `execution_enabled=false`. Backend now mirrors that state with `DIFFUSERS_DIRECT_PYPI_XPC_EXECUTION_ENABLED = False`: a Diffusers Direct Upstream PyPI review may be shown, but `approval_ready=false` / `installable=false`, and the approval API rejects approval before consuming the one-time decision. Desktop displays the explicit reason and keeps the Install Diffusers control disabled. This prevents a user-facing Install action from consuming consent and then failing at the native hard gate.
+
+Do not flip the Backend constant or Swift `workerExecutionEnabled` independently. Both may be enabled only after live signed Helper/Worker XPC execution, effective sandbox inheritance, network denial, workspace confinement, and real macOS installation/recovery acceptance pass.
+
+Backend gate and regression: `0881530987aaf1020239310291a60b52982b9fdb`. Desktop gate and widget regression: `fa59ed8a4c1ef40d6334c5f5344c35cadd825795`. Local validation pending.
+
+---
+
 ## 2026-12-04 — Diffusers primary Install flow: official PyPI → isolated Worker (LOCAL VALIDATION PENDING)
 
 The primary Diffusers Install action is a server-owned Direct Upstream PyPI review, not a local ZIP picker. Desktop presents the reviewed version, exact wheel count/size and explicit trust limitation. The user’s Install decision is the one-time consent; Backend downloads the reviewed wheel closure from official PyPI, checks the exact file sizes and SHA-256 values, then transfers it to the signed XPC Worker. The transfer adapter verifies the copied inventory against the reviewed wheel list before the Worker executes its fixed Create → Install → Validate commands. Installer publishes the validated output as an inactive managed Runtime record.
