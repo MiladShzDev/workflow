@@ -90,6 +90,86 @@ class _FunctionToolRequestAdapter:
         return tuple(deepcopy(item) for item in declarations)
 
 
+class _NamedToolRequestAdapter:
+    """Shared trusted projection for named-function API protocols."""
+
+    adapter_id = ""
+
+    def _definitions(
+        self,
+        *,
+        capabilities: SessionBoundProviderToolCapabilities,
+        registry: ProviderToolSchemaRegistry,
+    ) -> tuple[Any, ...]:
+        if not isinstance(capabilities, SessionBoundProviderToolCapabilities):
+            raise TypeError("capabilities must be SessionBoundProviderToolCapabilities")
+        if not isinstance(registry, ProviderToolSchemaRegistry):
+            raise TypeError("registry must be a ProviderToolSchemaRegistry")
+        if capabilities.adapter_id != self.adapter_id:
+            raise ProviderToolRequestAdapterError(
+                "Provider Tool request adapter does not match the Session capability lease"
+            )
+        names = capabilities.negotiated.advertised_tool_names
+        if (
+            not isinstance(names, tuple)
+            or len(names) != len(set(names))
+            or tuple(sorted(names)) != names
+        ):
+            raise ProviderToolRequestAdapterError(
+                "Negotiated Provider Tool names are not canonical"
+            )
+        definitions = []
+        for name in names:
+            try:
+                definition = registry.resolve(name)
+            except (TypeError, ValueError) as exc:
+                raise ProviderToolRequestAdapterError(
+                    "Negotiated Provider Tool is absent from the trusted Registry"
+                ) from exc
+            if definition.schema_version != "1.0":
+                raise ProviderToolRequestAdapterError(
+                    "Trusted Tool schema version is unsupported by this adapter"
+                )
+            definitions.append(definition)
+        return tuple(definitions)
+
+
+class AnthropicMessagesToolRequestAdapter(_NamedToolRequestAdapter):
+    """Project trusted definitions to Anthropic Messages tool declarations."""
+
+    adapter_id = "anthropic_messages_v1"
+
+    def build_tool_declarations(
+        self,
+        *,
+        capabilities: SessionBoundProviderToolCapabilities,
+        registry: ProviderToolSchemaRegistry,
+    ) -> tuple[dict[str, Any], ...]:
+        return tuple(deepcopy({
+            "name": item.name,
+            "description": item.description,
+            "input_schema": item.input_schema,
+        }) for item in self._definitions(capabilities=capabilities, registry=registry))
+
+
+class GeminiGenerateContentToolRequestAdapter(_NamedToolRequestAdapter):
+    """Project trusted definitions to Gemini function declarations."""
+
+    adapter_id = "gemini_generate_content_v1"
+
+    def build_tool_declarations(
+        self,
+        *,
+        capabilities: SessionBoundProviderToolCapabilities,
+        registry: ProviderToolSchemaRegistry,
+    ) -> tuple[dict[str, Any], ...]:
+        return tuple(deepcopy({
+            "name": item.name,
+            "description": item.description,
+            "parameters": item.input_schema,
+        }) for item in self._definitions(capabilities=capabilities, registry=registry))
+
+
 class OpenAIChatCompletionsToolRequestAdapter(_FunctionToolRequestAdapter):
     """Project trusted definitions to Chat Completions function-tool objects."""
 
