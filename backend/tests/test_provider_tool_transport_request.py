@@ -80,7 +80,7 @@ def test_structured_output_transport_isolated_and_requires_openai_schema_mode() 
     response_format = {
         "type": "json_schema",
         "json_schema": {
-            "name": "intent",
+            "name": "myagent_tool_intent_v1",
             "strict": True,
             "schema": {
                 "type": "object",
@@ -99,7 +99,7 @@ def test_structured_output_transport_isolated_and_requires_openai_schema_mode() 
     )
     response_format["json_schema"]["name"] = "mutated"
     wire = request.to_wire()
-    assert wire["response_format"]["json_schema"]["name"] == "intent"
+    assert wire["response_format"]["json_schema"]["name"] == "myagent_tool_intent_v1"
     assert wire["tool_call_mode"] == "structured_output"
     assert wire["tool_declarations"] == []
 
