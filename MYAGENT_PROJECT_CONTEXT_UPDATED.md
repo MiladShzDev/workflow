@@ -5928,3 +5928,6 @@ Developer reported post-lint-fix validation on local macOS: Ruff passed; focused
 ## 2026-12-04 — ADR-080 CU-I.1 native ingress integration
 
 CU-I.1 now enforces provenance on the native Provider response path before Request-bound Tool admission. Trusted provenance is derived from the admitted Session task manifest, the exact outbound Provider prompt and the closed Tool schema registry. ProviderToolCall v1, Session event/replay schema and trusted execution/approval boundaries remain unchanged. Structured-output and mediator routes remain disabled. The latest source revision requires fresh developer-local validation; see docs/history/VALIDATION_LOG.md.
+
+
+CU-I.1 native ingress hardening follow-up: the active Session task-manifest digest is rechecked by both ProviderToolTurnContext and ProviderToolIntent before admission; regression tests cover task digest drift. The current native ingress integration source revision has not yet been locally validated. The earlier 39-test result predates these changes.
