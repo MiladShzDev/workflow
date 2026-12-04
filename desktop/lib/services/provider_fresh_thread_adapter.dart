@@ -483,6 +483,7 @@ class ProviderFreshThreadAdapter {
   const state = {
     request_id:requestId,
     fresh_thread_generation:generation,
+    provider_host:profile.host,
     expected_prompt:expectedPrompt,
     status:'pending',
     prompt_verified:false,
@@ -492,15 +493,20 @@ class ProviderFreshThreadAdapter {
   };
   window.__myagentOutboundPromptProbe = state;
 
-  const containsExactPrompt = (value, depth) => {
+  // This helper is intentionally request-agnostic. The installed Fetch/XHR
+  // wrappers can outlive a Provider turn, so request identity and prompt data
+  // must be read from the active probe state rather than a stale closure.
+  const containsExactPrompt = (value, expectedPrompt, depth) => {
     if (depth > 16 || value == null) return false;
     if (typeof value === 'string') return value === expectedPrompt;
     if (Array.isArray(value)) {
-      return value.some((item) => containsExactPrompt(item, depth + 1));
+      return value.some((item) =>
+        containsExactPrompt(item, expectedPrompt, depth + 1)
+      );
     }
     if (typeof value === 'object') {
       return Object.keys(value).some((key) =>
-        containsExactPrompt(value[key], depth + 1)
+        containsExactPrompt(value[key], expectedPrompt, depth + 1)
       );
     }
     return false;
@@ -529,19 +535,32 @@ class ProviderFreshThreadAdapter {
     return null;
   };
   const inspect = async (body, url, method, capturedState) => {
-    if (capturedState !== window.__myagentOutboundPromptProbe ||
+    const activeState = window.__myagentOutboundPromptProbe;
+    if (!capturedState || capturedState !== activeState ||
         String(method || '').toUpperCase() !== 'POST') return;
+    // Read all correlation values from the active state. Never capture the
+    // first request's prompt/identity in the long-lived transport wrapper.
+    const expectedPrompt = capturedState.expected_prompt;
+    const expectedRequestId = capturedState.request_id;
+    const expectedGeneration = capturedState.fresh_thread_generation;
+    const expectedHost = capturedState.provider_host;
+    if (typeof expectedPrompt !== 'string' || expectedPrompt.length === 0 ||
+        typeof expectedRequestId !== 'string' || expectedRequestId.length === 0 ||
+        typeof expectedGeneration !== 'number' || expectedGeneration < 1 ||
+        typeof expectedHost !== 'string' || expectedHost.length === 0) return;
     let parsedUrl;
     try { parsedUrl = new URL(String(url || ''), location.href); } catch (_) { return; }
     if (parsedUrl.origin !== location.origin ||
-        (parsedUrl.hostname !== profile.host &&
-         !parsedUrl.hostname.endsWith('.' + profile.host))) return;
+        (parsedUrl.hostname !== expectedHost &&
+         !parsedUrl.hostname.endsWith('.' + expectedHost))) return;
     capturedState.same_origin_post_count += 1;
     const text = await bodyText(body);
     if (typeof text !== 'string' || text.length === 0) return;
     let matches = text === expectedPrompt;
     if (!matches) {
-      try { matches = containsExactPrompt(JSON.parse(text), 0); } catch (_) {}
+      try {
+        matches = containsExactPrompt(JSON.parse(text), expectedPrompt, 0);
+      } catch (_) {}
     }
     if (!matches) {
       try {
@@ -551,8 +570,10 @@ class ProviderFreshThreadAdapter {
     }
     if (matches &&
         capturedState === window.__myagentOutboundPromptProbe &&
-        capturedState.request_id === requestId &&
-        capturedState.fresh_thread_generation === generation) {
+        capturedState.request_id === expectedRequestId &&
+        capturedState.fresh_thread_generation === expectedGeneration &&
+        capturedState.expected_prompt === expectedPrompt &&
+        capturedState.provider_host === expectedHost) {
       capturedState.prompt_verified = true;
       capturedState.verification_source = 'network_body_exact';
       capturedState.status = 'verified';
@@ -570,7 +591,8 @@ class ProviderFreshThreadAdapter {
         (input && input.method) || 'GET';
       const url = typeof input === 'string' ? input :
         (input && input.url) || '';
-      const body = init && Object.prototype.hasOwnProperty.call(init, 'body')
+      const body = init && Object.prototype.hasOwnProperty.call(init, 'body') &&
+          init.body != null
         ? init.body
         : (input && typeof input.clone === 'function' ? input.clone() : null);
       const capturedState = window.__myagentOutboundPromptProbe;
