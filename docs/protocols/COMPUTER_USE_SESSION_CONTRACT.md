@@ -1,3 +1,17 @@
+## 2026-12-04 — ADR-080 CU-I.1 canonical Tool intent provenance contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `provider_tool_intent.py` and focused contract tests. The versioned envelope wraps the existing immutable `ProviderToolCall` without changing its v1 wire contract. It requires origin (`native_provider`, `structured_output`, or `mediator`), Request/Session/revision, primary Provider/Model/fingerprint, active iteration/interaction, original task-prompt digest, bounded projection digest, and exact Tool schema version/digest. Mediator origin additionally requires separately bound Provider/Model/fingerprint and configuration revision; non-mediator origins reject mediator fields. `assert_matches` checks the envelope against a trusted active Session snapshot and independently supplied expected digests/schema identity. This is a contract primitive only: it does not dispatch, authorize, execute, or yet replace the existing native ingress call path. Existing Session event/replay schema and ProviderToolCall v1 remain unchanged; pre-CU-I sessions are not upgraded implicitly. CU-I.2+ must compose this envelope into the route/ingress path before any non-native compatibility route is enabled.
+
+**Validation:** source and test files committed to `main`; no local Python tests, Ruff, formatting or compile checks were run in this environment. Validation is PENDING and no PASS is claimed.
+
+---
+
+## ADR-080 CU-I.1 — Additive Tool intent provenance envelope
+
+`ProviderToolIntent` v1.0 is an additive immutable wrapper around the existing `ProviderToolCall` v1. It requires origin, Request ID, Session ID/revision, primary Provider/Model/fingerprint, active iteration/interaction, both task digests, and Tool schema version/digest. Mediator origin additionally requires a distinct mediator Provider/Model/fingerprint and configuration revision. Its trusted `assert_matches` check compares exact active Session identity/revision/slots plus authoritative prompt, projection and Tool schema digests. The wrapper is validation-only and does not grant admission or execution authority. Existing Session event schema v1 and historical events remain unchanged; no provenance is fabricated during replay or migration. Current native ingress is not yet switched to this wrapper; CU-I.2 integration must do so before enabling compatibility routes.
+
+---
+
 ## ADR-080 CU-I.0 — Frozen Session/identity rules (DESIGN ONLY)
 
 - Primary Provider/Model and its exact fingerprint remain the immutable Session conversation destination.
