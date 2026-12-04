@@ -237,7 +237,10 @@ class ProviderBridge:
                 "actions": [],
             }
         if isinstance(computer_use_tool_turn, ProviderToolMediatorTurnContext):
-            if computer_use_tool_turn.primary_provider_id != provider_name:
+            if (
+                computer_use_tool_turn.primary_provider_id != provider_name
+                or computer_use_tool_turn.handle.request_id != request_id
+            ):
                 return {
                     "success": False,
                     "provider": provider_name,
