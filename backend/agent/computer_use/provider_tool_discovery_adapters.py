@@ -79,6 +79,11 @@ class ConfiguredProviderToolDiscoveryAdapter:
         ):
             raise ValueError("Provider is unavailable for this reviewed Tool adapter")
         configuration = definition.configuration
+        if (
+            str(definition.provider_type) == "local"
+            and configuration.get("model_kind") not in (None, "ollama")
+        ):
+            raise ValueError("Local Computer Use Tool transport currently supports Ollama only")
         protocol = configuration.get("protocol") or configuration.get("vision_protocol")
         if definition.provider_type == "local" and protocol is None and configuration.get("model_kind") == "ollama":
             protocol = "ollama_chat_v1"
