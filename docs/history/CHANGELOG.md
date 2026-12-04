@@ -1,3 +1,13 @@
+## 2026-12-04 — Gemma GGUF projector pairing correction (DEVELOPER VALIDATION PENDING)
+
+Current source commit: `8e19509c796ec861ecc2bf5afd12dc2aa5165761`.
+
+Fixed Local Provider discovery so a projector with exact managed-inventory `package_model_ids` is paired by exact parent model ID plus verified same-package containment. Filename-family matching remains the fallback only when the inventory does not provide parent IDs. This resolves generic projector filenames such as `mmproj-model-f16-4B.gguf` being incorrectly rejected for the Gemma main model. The sidecar remains non-runnable and is not exposed as a standalone chat Provider. Added a focused Desktop widget regression using `gemma-3-4b-it-q4_0.gguf` and `mmproj-model-f16-4B.gguf`.
+
+**Validation:** source/test changes committed; no Flutter test, Dart formatter/analyzer or live Gemma Vision inference has been run for this revision. Developer-local focused validation is required. No runtime capability or Computer Use permission was widened.
+
+---
+
 ## 2026-12-04 — Desktop local Ollama provider-ID compile correction (LOCAL VALIDATION PENDING)
 
 Current `main` source commit: `5344022c798bd1c3723ff6de6e265e0a2a4d7ac2`.
