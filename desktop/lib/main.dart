@@ -1089,40 +1089,30 @@ class _AgentShellState extends State<AgentShell> {
   }
 
   Set<String> get _apiVisionProviderModels {
-    const modelsByProtocol = <String, Set<String>>{
-      'openai_chat_completions': {
-        'gpt-4o',
-        'gpt-4o-mini',
-        'gpt-4.1',
-        'gpt-4.1-mini',
-      },
-      'anthropic_messages': {
-        'claude-3-5-sonnet-20241022',
-        'claude-3-5-haiku-20241022',
-        'claude-3-7-sonnet-20250219',
-        'claude-sonnet-4-20250514',
-        'claude-opus-4-20250514',
-      },
-      'gemini_generate_content': {
-        'gemini-1.5-pro',
-        'gemini-1.5-flash',
-        'gemini-2.0-flash',
-        'gemini-2.5-pro',
-        'gemini-2.5-flash',
-      },
+    const supportedProtocols = {
+      'openai_chat_completions',
+      'anthropic_messages',
+      'gemini_generate_content',
     };
     final supported = <String>{};
     for (final provider in chatProviders) {
       final configuration = provider['configuration'];
       final modelId = _apiProviderModelId(provider);
       final protocol = configuration is Map
-          ? configuration['vision_protocol']?.toString()
+          ? (configuration['vision_protocol'] ??
+                  configuration['protocol'])
+              ?.toString()
           : null;
       final providerId = provider['id']?.toString();
+      final capabilities = ChatModelSpecialty.capabilitiesOf(provider);
+      final visionCapable = capabilities.contains('vision') ||
+          capabilities.contains('image-input');
       if (provider['provider_type'] == 'api' &&
+          provider['enabled'] == true &&
           providerId != null &&
           modelId != null &&
-          modelsByProtocol[protocol]?.contains(modelId) == true) {
+          supportedProtocols.contains(protocol) &&
+          visionCapable) {
         supported.add('$providerId::$modelId');
       }
     }
