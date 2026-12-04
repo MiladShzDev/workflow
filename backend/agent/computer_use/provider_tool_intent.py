@@ -6,11 +6,11 @@ the existing Request/Session admission services.
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
+from dataclasses import dataclass
 import hashlib
 import json
 import re
-from collections.abc import Mapping
-from dataclasses import dataclass
 from typing import Any
 
 from agent.computer_use.provider_tool_contract import ProviderToolCall
@@ -71,7 +71,7 @@ class ProviderToolIntent:
     mediator_config_revision: str | None
 
     @classmethod
-    def from_untrusted(cls, value: Mapping[str, Any]) -> "ProviderToolIntent":
+    def from_untrusted(cls, value: Mapping[str, Any]) -> ProviderToolIntent:
         if not isinstance(value, Mapping) or set(value) != {"schema_version", "call", "provenance"}:
             raise ProviderToolIntentError("Tool intent envelope fields are missing or unknown")
         if value.get("schema_version") != PROVIDER_TOOL_INTENT_VERSION:
@@ -170,7 +170,7 @@ class ProviderToolIntent:
         task_prompt_sha256: str,
         task_projection_sha256: str,
         tool_definition: Any,
-    ) -> "ProviderToolIntent":
+    ) -> ProviderToolIntent:
         """Build native-route provenance exclusively from trusted Backend state."""
         if not isinstance(call, ProviderToolCall):
             raise ProviderToolIntentError("call must be a validated ProviderToolCall")
