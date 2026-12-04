@@ -1,3 +1,15 @@
+## 2026-12-04 — Worker runtime probe diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** read-only diagnostics across the signed XPC Service → Worker → managed CPython startup probe.
+
+**Changes:** The Worker now reports whether effective entitlement inspection was available, the effective App Sandbox/inheritance/network entitlement booleans, managed-CPython bundle validity, and a fixed managed-Python probe status. The Service separately reports Worker Process launch, timeout, termination status, response receipt and strict response validation. Runner's existing `--offline-runtime-capabilities` JSON includes the bounded diagnostics. Raw NSError descriptions, paths, environment values and arbitrary subprocess output are not exposed.
+
+**Safety boundary:** Service still launches only `--protocol-version`; the Python check runs only `python3.14 --version`. No venv, pip, wheel installation, Runtime publication or Registry mutation is reachable. Swift `workerExecutionEnabled` and Backend `DIFFUSERS_DIRECT_PYPI_XPC_EXECUTION_ENABLED` remain false.
+
+**Validation:** not run in this GitHub editing environment. Required developer-local clean Xcode build, focused/full Runner XCTest and Runner-hosted capability probe are pending. No macOS runtime acceptance is claimed.
+
+---
+
 ## 2026-12-04 — Local Chat false Vision-error classification correction (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:** Desktop Local Chat error classification and the Ordinary Chat attachment failure contract.

@@ -1,3 +1,11 @@
+### 2026-12-04 — Worker runtime probe diagnostic instrumentation (SOURCE COMMITTED; TARGET VALIDATION PENDING)
+
+The read-only Runner capability response now carries structured, bounded diagnostics that distinguish: Service-side Worker Process launch failure, timeout, abnormal/non-zero termination, missing/oversized/invalid Worker response; Worker-side failure to inspect effective entitlements; sandbox disabled, sandbox inheritance disabled, or network-client entitlement enabled; and managed CPython bundle invalidity, process launch failure, timeout, termination, exit, output and exact-version failures. Only fixed allowlisted codes and bounded booleans/status values cross XPC. No raw error descriptions, private paths, environment values or arbitrary subprocess output are exposed.
+
+The Worker protocol response keeps `execution_enabled=false`; the Service continues to invoke only `--protocol-version`. The managed Python probe remains limited to `python3.14 --version`; it does not run pip, create an environment or install packages. Both execution gates remain false. Source instrumentation is not runtime acceptance: clean macOS build, Runner XCTest and a fresh Runner-hosted capability probe remain pending.
+
+---
+
 ### 2026-12-04 — Worker Runtime-output → managed Installer handoff focused validation PASS (developer-reported)
 
 Source inspection on current `main` confirms this integration is already implemented: `RuntimeConsentCandidateProvider._install_diffusers_approved()` receives the `OfflineRuntimeXPCInstallResult`, passes its `runtime_output` to `RuntimeManifestV2Installer.install_diffusers_wheelhouse_runtime_output()`, and discards the request-owned XPC transfer in a `finally` block. The Installer revalidates the wheelhouse candidate and output identity, copies the exact manifest inventory into its own private staging using descriptor-relative no-follow I/O, fsyncs the staged tree, then uses the existing publication marker, atomic rename and Registry transaction to publish an inactive `direct_upstream_pypi` record.

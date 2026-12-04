@@ -1108,13 +1108,79 @@ class RunnerTests: XCTestCase {
   }
 
 
+  func testOfflineRuntimeWorkerProbeReportsGranularManagedPythonAndEntitlementState() throws {
+    let response = try XCTUnwrap(OfflineRuntimeWorkerProtocol.response(
+      arguments: ["OfflineRuntimeWorker", "--protocol-version"],
+      entitlementProbeAvailable: true,
+      sandboxEnabled: true,
+      sandboxInherited: true,
+      networkClientEnabled: false,
+      managedPythonProbeStatus: .launchFailed
+    ))
+    let decoded = try XCTUnwrap(OfflineRuntimeWorkerProtocol.decodeProbeDiagnostics(response))
+    XCTAssertFalse(decoded.worker_ready)
+    XCTAssertTrue(decoded.entitlement_probe_available)
+    XCTAssertTrue(decoded.sandbox_enabled)
+    XCTAssertTrue(decoded.sandbox_inherited)
+    XCTAssertFalse(decoded.network_client_enabled)
+    XCTAssertTrue(decoded.managed_python_bundle_valid)
+    XCTAssertEqual(decoded.managed_python_probe_status, "launch_failed")
+    XCTAssertFalse(OfflineRuntimeWorkerProtocol.decodeProbeResponse(response))
+  }
+
+  func testOfflineRuntimeWorkerProbeReportsUnavailableEntitlementInspection() throws {
+    let response = try XCTUnwrap(OfflineRuntimeWorkerProtocol.response(
+      arguments: ["OfflineRuntimeWorker", "--protocol-version"],
+      entitlementProbeAvailable: false,
+      managedPythonProbeStatus: .notRun
+    ))
+    let decoded = try XCTUnwrap(OfflineRuntimeWorkerProtocol.decodeProbeDiagnostics(response))
+    XCTAssertFalse(decoded.entitlement_probe_available)
+    XCTAssertEqual(decoded.managed_python_probe_status, "not_run")
+    XCTAssertFalse(decoded.managed_python_bundle_valid)
+    XCTAssertFalse(decoded.worker_ready)
+  }
+
+  func testOfflineRuntimeCapabilitiesDiagnosticCarriesBoundedProbeDetails() throws {
+    let diagnostics = OfflineRuntimeWorkerProtocol.RuntimeProbeDiagnostics(
+      failure_code: "managed_python_launch_failed",
+      process_launch_succeeded: true,
+      process_timed_out: false,
+      process_exit_status: 0,
+      worker_response_received: true,
+      worker_response_valid: true,
+      entitlement_probe_available: true,
+      sandbox_enabled: true,
+      sandbox_inherited: true,
+      network_client_enabled: false,
+      managed_python_bundle_valid: true,
+      managed_python_probe_status: "launch_failed"
+    )
+    XCTAssertTrue(diagnostics.isValid)
+    let capabilities = OfflineRuntimeServiceCapabilities(
+      schemaVersion: 1,
+      stagingAvailable: true,
+      workerReady: false,
+      executionEnabled: false,
+      status: "worker_runtime_probe_failed",
+      diagnostics: diagnostics
+    )
+    let data = try OfflineRuntimeXPCClient.diagnosticJSONData(for: capabilities)
+    XCTAssertLessThanOrEqual(data.count, 4 * 1024)
+    let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    let detail = try XCTUnwrap(payload["diagnostics"] as? [String: Any])
+    XCTAssertEqual(detail["failure_code"] as? String, "managed_python_launch_failed")
+    XCTAssertEqual(detail["managed_python_probe_status"] as? String, "launch_failed")
+    XCTAssertEqual(payload["execution_enabled"] as? Bool, false)
+  }
+
   func testOfflineRuntimeWorkerProbeRequiresSandboxInheritanceAndNoNetwork() throws {
     let valid = try XCTUnwrap(OfflineRuntimeWorkerProtocol.response(
       arguments: ["OfflineRuntimeWorker", "--protocol-version"],
       sandboxEnabled: true,
       sandboxInherited: true,
       networkClientEnabled: false,
-      managedPythonRuntimeReady: true
+      managedPythonProbeStatus: .ready
     ))
     XCTAssertLessThanOrEqual(valid.count, 512)
     XCTAssertTrue(OfflineRuntimeWorkerProtocol.decodeProbeResponse(valid))
@@ -1165,7 +1231,7 @@ class RunnerTests: XCTestCase {
       sandboxEnabled: true,
       sandboxInherited: true,
       networkClientEnabled: false,
-      managedPythonRuntimeReady: false
+      managedPythonProbeStatus: .bundleInvalid
     ))
     XCTAssertFalse(OfflineRuntimeWorkerProtocol.decodeProbeResponse(response))
   }

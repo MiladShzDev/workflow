@@ -118,15 +118,98 @@ enum OfflineRuntimeWorkerProtocol {
     let status: String
   }
 
+  enum ManagedPythonProbeStatus: String, Codable {
+    case notRun = "not_run"
+    case bundleInvalid = "bundle_invalid"
+    case launchFailed = "launch_failed"
+    case timedOut = "timed_out"
+    case abnormalTermination = "abnormal_termination"
+    case nonzeroExit = "nonzero_exit"
+    case outputUnavailable = "output_unavailable"
+    case unexpectedOutput = "unexpected_output"
+    case ready
+  }
+
   struct ProbeResponse: Decodable {
     let schema_version: Int
     let worker: String
     let protocol_version: Int
     let worker_ready: Bool
+    let entitlement_probe_available: Bool
     let sandbox_enabled: Bool
     let sandbox_inherited: Bool
     let network_client_enabled: Bool
+    let managed_python_bundle_valid: Bool
+    let managed_python_probe_status: String
     let execution_enabled: Bool
+  }
+
+  struct RuntimeProbeDiagnostics: Codable, Equatable {
+    let failure_code: String
+    let process_launch_succeeded: Bool
+    let process_timed_out: Bool
+    let process_exit_status: Int?
+    let worker_response_received: Bool
+    let worker_response_valid: Bool
+    let entitlement_probe_available: Bool?
+    let sandbox_enabled: Bool?
+    let sandbox_inherited: Bool?
+    let network_client_enabled: Bool?
+    let managed_python_bundle_valid: Bool?
+    let managed_python_probe_status: String?
+
+    static func notRun(failureCode: String) -> RuntimeProbeDiagnostics {
+      RuntimeProbeDiagnostics(
+        failure_code: failureCode,
+        process_launch_succeeded: false,
+        process_timed_out: false,
+        process_exit_status: nil,
+        worker_response_received: false,
+        worker_response_valid: false,
+        entitlement_probe_available: nil,
+        sandbox_enabled: nil,
+        sandbox_inherited: nil,
+        network_client_enabled: nil,
+        managed_python_bundle_valid: nil,
+        managed_python_probe_status: nil
+      )
+    }
+
+    var isValid: Bool {
+      let allowedFailureCodes: Set<String> = [
+        "none", "app_group_unavailable", "worker_signature_invalid",
+        "worker_process_launch_failed", "worker_process_timed_out",
+        "worker_process_abnormal_termination", "worker_process_nonzero_exit",
+        "worker_response_missing", "worker_response_oversized",
+        "worker_response_invalid", "worker_entitlement_probe_unavailable",
+        "worker_sandbox_disabled", "worker_sandbox_inheritance_disabled",
+        "worker_network_client_entitlement_enabled",
+        "managed_python_bundle_invalid", "managed_python_launch_failed",
+        "managed_python_timed_out", "managed_python_abnormal_termination",
+        "managed_python_nonzero_exit", "managed_python_output_unavailable",
+        "managed_python_output_invalid", "managed_python_probe_not_run",
+      ]
+      guard allowedFailureCodes.contains(failure_code),
+            process_exit_status.map({ (0...255).contains($0) }) ?? true,
+            managed_python_probe_status.map({
+              ManagedPythonProbeStatus(rawValue: $0) != nil
+            }) ?? true else {
+        return false
+      }
+      if worker_response_valid {
+        return process_launch_succeeded
+          && !process_timed_out
+          && process_exit_status == 0
+          && worker_response_received
+          && entitlement_probe_available != nil
+          && sandbox_enabled != nil
+          && sandbox_inherited != nil
+          && network_client_enabled != nil
+          && managed_python_bundle_valid != nil
+          && managed_python_probe_status != nil
+      }
+      return true
+    }
   }
 
   struct Response: Codable, Equatable {
@@ -362,101 +445,115 @@ enum OfflineRuntimeWorkerProtocol {
       && UInt64(metadata.st_size) == wheel.sizeBytes
   }
 
-  // The capability probe deliberately continues to report execution disabled.
-  // The fixed command entrypoint is internal to the signed Worker and is not
-  // exposed through XPC until the Service-side stage lifecycle is integrated.
+  // The capability probe reports only bounded, fixed diagnostic categories.
   static func response(
     arguments: [String],
+    entitlementProbeAvailable: Bool = true,
     sandboxEnabled: Bool = false,
     sandboxInherited: Bool = false,
     networkClientEnabled: Bool = false,
-    managedPythonRuntimeReady: Bool = false
+    managedPythonProbeStatus: ManagedPythonProbeStatus = .notRun
   ) -> Data? {
     guard arguments.count == 2, arguments[1] == "--protocol-version" else {
       return nil
     }
-
-    let workerReady = sandboxEnabled
-      && sandboxInherited
-      && !networkClientEnabled
-      && managedPythonRuntimeReady
+    let managedPythonBundleValid = managedPythonProbeStatus != .bundleInvalid
+      && managedPythonProbeStatus != .notRun
+    let workerReady = entitlementProbeAvailable
+      && sandboxEnabled && sandboxInherited && !networkClientEnabled
+      && managedPythonProbeStatus == .ready
     let payload: [String: Any] = [
       "schema_version": protocolVersion,
       "worker": identity,
       "protocol_version": protocolVersion,
       "worker_ready": workerReady,
+      "entitlement_probe_available": entitlementProbeAvailable,
       "sandbox_enabled": sandboxEnabled,
       "sandbox_inherited": sandboxInherited,
       "network_client_enabled": networkClientEnabled,
+      "managed_python_bundle_valid": managedPythonBundleValid,
+      "managed_python_probe_status": managedPythonProbeStatus.rawValue,
       "execution_enabled": false,
     ]
-    guard
-      let data = try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys]),
-      !data.isEmpty,
-      data.count <= 512
-    else {
-      return nil
-    }
+    guard let data = try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys]),
+          !data.isEmpty, data.count <= 1024 else { return nil }
     return data
   }
 
   static func managedPythonRuntimeLaunches(workerExecutableURL: URL) -> Bool {
+    managedPythonRuntimeProbe(workerExecutableURL: workerExecutableURL) == .ready
+  }
+
+  static func managedPythonRuntimeProbe(
+    workerExecutableURL: URL
+  ) -> ManagedPythonProbeStatus {
     guard managedPythonRuntimeIsValid(workerExecutableURL: workerExecutableURL) else {
-      return false
+      return .bundleInvalid
     }
-
     let workerURL = workerExecutableURL.standardizedFileURL
-    let interpreter = workerURL
-      .deletingLastPathComponent()
-      .deletingLastPathComponent()
-      .deletingLastPathComponent()
-      .deletingLastPathComponent()
-      .deletingLastPathComponent()
-      .appendingPathComponent("Resources", isDirectory: true)
-      .appendingPathComponent("managed-cpython", isDirectory: true)
-      .appendingPathComponent("python", isDirectory: true)
-      .appendingPathComponent("bin", isDirectory: true)
-      .appendingPathComponent("python3.14")
-
+    let interpreter = managedPythonExecutableURL(workerExecutableURL: workerURL)
     let process = Process()
     process.executableURL = interpreter
     process.arguments = ["--version"]
     process.environment = [
-      "PATH": "/usr/bin:/bin",
-      "LANG": "C",
-      "LC_ALL": "C",
-      "PYTHONNOUSERSITE": "1",
-      "PYTHONDONTWRITEBYTECODE": "1",
+      "PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C",
+      "PYTHONNOUSERSITE": "1", "PYTHONDONTWRITEBYTECODE": "1",
     ]
     process.currentDirectoryURL = workerURL.deletingLastPathComponent()
-
     let output = Pipe()
     process.standardOutput = output
     process.standardError = output
     process.standardInput = FileHandle.nullDevice
-
     let terminated = DispatchSemaphore(value: 0)
     process.terminationHandler = { _ in terminated.signal() }
     do {
       try process.run()
     } catch {
-      return false
+      return .launchFailed
     }
-
     guard terminated.wait(timeout: .now() + 1) == .success else {
       process.terminate()
       if terminated.wait(timeout: .now() + 0.25) == .timedOut {
         _ = kill(process.processIdentifier, SIGKILL)
         _ = terminated.wait(timeout: .now() + 0.25)
       }
-      return false
+      return .timedOut
     }
-    guard process.terminationReason == .exit, process.terminationStatus == 0,
-          let response = try? output.fileHandleForReading.read(upToCount: 65),
-          isExpectedManagedPythonVersionOutput(response) else {
-      return false
-    }
-    return true
+    guard process.terminationReason == .exit else { return .abnormalTermination }
+    guard process.terminationStatus == 0 else { return .nonzeroExit }
+    guard let response = try? output.fileHandleForReading.read(upToCount: 65),
+          !response.isEmpty else { return .outputUnavailable }
+    return isExpectedManagedPythonVersionOutput(response) ? .ready : .unexpectedOutput
+  }
+
+  static func decodeProbeDiagnostics(_ data: Data) -> ProbeResponse? {
+    guard !data.isEmpty, data.count <= 1024,
+          let object = try? JSONSerialization.jsonObject(with: data),
+          let dictionary = object as? [String: Any],
+          Set(dictionary.keys) == Set([
+            "schema_version", "worker", "protocol_version", "worker_ready",
+            "entitlement_probe_available", "sandbox_enabled", "sandbox_inherited",
+            "network_client_enabled", "managed_python_bundle_valid",
+            "managed_python_probe_status", "execution_enabled",
+          ]),
+          let response = try? JSONDecoder().decode(ProbeResponse.self, from: data),
+          let pythonStatus = ManagedPythonProbeStatus(rawValue: response.managed_python_probe_status)
+    else { return nil }
+    let expectedBundleValidity = pythonStatus != .bundleInvalid && pythonStatus != .notRun
+    let expectedReady = response.entitlement_probe_available
+      && response.sandbox_enabled && response.sandbox_inherited
+      && !response.network_client_enabled && pythonStatus == .ready
+    guard response.schema_version == protocolVersion,
+          response.protocol_version == protocolVersion,
+          response.worker == identity,
+          response.managed_python_bundle_valid == expectedBundleValidity,
+          response.worker_ready == expectedReady,
+          !response.execution_enabled else { return nil }
+    return response
+  }
+
+  static func decodeProbeResponse(_ data: Data) -> Bool {
+    decodeProbeDiagnostics(data)?.worker_ready ?? false
   }
 
   static func isExpectedManagedPythonVersionOutput(_ data: Data) -> Bool {

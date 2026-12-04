@@ -29,6 +29,14 @@ enum OfflineRuntimeWorker {
 
   static func main(arguments: [String]) -> Never {
     guard let task = SecTaskCreateFromSelf(nil) else {
+      if let response = OfflineRuntimeWorkerProtocol.response(
+        arguments: arguments,
+        entitlementProbeAvailable: false,
+        managedPythonProbeStatus: .notRun
+      ) {
+        FileHandle.standardOutput.write(response)
+        exit(EXIT_SUCCESS)
+      }
       FileHandle.standardError.write(Data("worker entitlement probe unavailable\n".utf8))
       exit(78)
     }
@@ -51,14 +59,16 @@ enum OfflineRuntimeWorker {
       exit(EXIT_SUCCESS)
     }
 
+    let pythonProbeStatus = OfflineRuntimeWorkerProtocol.managedPythonRuntimeProbe(
+      workerExecutableURL: URL(fileURLWithPath: arguments[0])
+    )
     let response = OfflineRuntimeWorkerProtocol.response(
       arguments: arguments,
+      entitlementProbeAvailable: true,
       sandboxEnabled: effectiveEntitlement(task, "com.apple.security.app-sandbox"),
       sandboxInherited: effectiveEntitlement(task, "com.apple.security.inherit"),
       networkClientEnabled: effectiveEntitlement(task, "com.apple.security.network.client"),
-      managedPythonRuntimeReady: OfflineRuntimeWorkerProtocol.managedPythonRuntimeLaunches(
-        workerExecutableURL: URL(fileURLWithPath: arguments[0])
-      )
+      managedPythonProbeStatus: pythonProbeStatus
     )
     guard let response else {
       FileHandle.standardError.write(Data("unsupported worker invocation\n".utf8))

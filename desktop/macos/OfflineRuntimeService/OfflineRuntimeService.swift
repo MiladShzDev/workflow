@@ -153,7 +153,7 @@ private enum OfflineRuntimeWorkerCodeVerifier {
 }
 
 private enum OfflineRuntimeWorkerRuntimeProbe {
-  static func run(serviceBundleURL: URL) -> Bool {
+  static func run(serviceBundleURL: URL) -> OfflineRuntimeWorkerProtocol.RuntimeProbeDiagnostics {
     let process = Process()
     process.executableURL = OfflineRuntimeWorkerCodeVerifier.executableURL(
       serviceBundleURL: serviceBundleURL
@@ -161,42 +161,122 @@ private enum OfflineRuntimeWorkerRuntimeProbe {
     process.arguments = ["--protocol-version"]
     process.environment = ["PATH": "/usr/bin:/bin", "LANG": "C"]
     process.currentDirectoryURL = serviceBundleURL
-
     let output = Pipe()
     process.standardOutput = output
     process.standardError = FileHandle.nullDevice
     process.standardInput = FileHandle.nullDevice
-
     let termination = DispatchSemaphore(value: 0)
     process.terminationHandler = { _ in termination.signal() }
     do {
       try process.run()
     } catch {
-      return false
+      return .notRun(failureCode: "worker_process_launch_failed")
     }
-
     guard termination.wait(timeout: .now() + 2) == .success else {
       process.terminate()
       if termination.wait(timeout: .now() + 1) == .timedOut {
         _ = Darwin.kill(process.processIdentifier, SIGKILL)
         _ = termination.wait(timeout: .now() + 1)
       }
-      return false
+      return OfflineRuntimeWorkerProtocol.RuntimeProbeDiagnostics(
+        failure_code: "worker_process_timed_out", process_launch_succeeded: true,
+        process_timed_out: true, process_exit_status: nil,
+        worker_response_received: false, worker_response_valid: false,
+        entitlement_probe_available: nil, sandbox_enabled: nil,
+        sandbox_inherited: nil, network_client_enabled: nil,
+        managed_python_bundle_valid: nil, managed_python_probe_status: nil
+      )
     }
-    guard process.terminationReason == .exit, process.terminationStatus == 0 else {
-      return false
+    let exitStatus = Int(process.terminationStatus)
+    if process.terminationReason != .exit {
+      return OfflineRuntimeWorkerProtocol.RuntimeProbeDiagnostics(
+        failure_code: "worker_process_abnormal_termination", process_launch_succeeded: true,
+        process_timed_out: false, process_exit_status: exitStatus,
+        worker_response_received: false, worker_response_valid: false,
+        entitlement_probe_available: nil, sandbox_enabled: nil,
+        sandbox_inherited: nil, network_client_enabled: nil,
+        managed_python_bundle_valid: nil, managed_python_probe_status: nil
+      )
     }
-
-    do {
-      guard let response = try output.fileHandleForReading.read(upToCount: 513),
-            !response.isEmpty,
-            response.count <= 512 else {
-        return false
+    if exitStatus != 0 {
+      return OfflineRuntimeWorkerProtocol.RuntimeProbeDiagnostics(
+        failure_code: "worker_process_nonzero_exit", process_launch_succeeded: true,
+        process_timed_out: false, process_exit_status: exitStatus,
+        worker_response_received: false, worker_response_valid: false,
+        entitlement_probe_available: nil, sandbox_enabled: nil,
+        sandbox_inherited: nil, network_client_enabled: nil,
+        managed_python_bundle_valid: nil, managed_python_probe_status: nil
+      )
+    }
+    let responseData: Data?
+    do { responseData = try output.fileHandleForReading.read(upToCount: 1025) }
+    catch { responseData = nil }
+    guard let responseData, !responseData.isEmpty else {
+      return OfflineRuntimeWorkerProtocol.RuntimeProbeDiagnostics(
+        failure_code: "worker_response_missing", process_launch_succeeded: true,
+        process_timed_out: false, process_exit_status: exitStatus,
+        worker_response_received: false, worker_response_valid: false,
+        entitlement_probe_available: nil, sandbox_enabled: nil,
+        sandbox_inherited: nil, network_client_enabled: nil,
+        managed_python_bundle_valid: nil, managed_python_probe_status: nil
+      )
+    }
+    if responseData.count > 1024 {
+      return OfflineRuntimeWorkerProtocol.RuntimeProbeDiagnostics(
+        failure_code: "worker_response_oversized", process_launch_succeeded: true,
+        process_timed_out: false, process_exit_status: exitStatus,
+        worker_response_received: true, worker_response_valid: false,
+        entitlement_probe_available: nil, sandbox_enabled: nil,
+        sandbox_inherited: nil, network_client_enabled: nil,
+        managed_python_bundle_valid: nil, managed_python_probe_status: nil
+      )
+    }
+    guard let worker = OfflineRuntimeWorkerProtocol.decodeProbeDiagnostics(responseData) else {
+      return OfflineRuntimeWorkerProtocol.RuntimeProbeDiagnostics(
+        failure_code: "worker_response_invalid", process_launch_succeeded: true,
+        process_timed_out: false, process_exit_status: exitStatus,
+        worker_response_received: true, worker_response_valid: false,
+        entitlement_probe_available: nil, sandbox_enabled: nil,
+        sandbox_inherited: nil, network_client_enabled: nil,
+        managed_python_bundle_valid: nil, managed_python_probe_status: nil
+      )
+    }
+    let pythonStatus = OfflineRuntimeWorkerProtocol.ManagedPythonProbeStatus(
+      rawValue: worker.managed_python_probe_status
+    ) ?? .notRun
+    let failureCode: String
+    if !worker.entitlement_probe_available {
+      failureCode = "worker_entitlement_probe_unavailable"
+    } else if !worker.sandbox_enabled {
+      failureCode = "worker_sandbox_disabled"
+    } else if !worker.sandbox_inherited {
+      failureCode = "worker_sandbox_inheritance_disabled"
+    } else if worker.network_client_enabled {
+      failureCode = "worker_network_client_entitlement_enabled"
+    } else {
+      switch pythonStatus {
+      case .notRun: failureCode = "managed_python_probe_not_run"
+      case .bundleInvalid: failureCode = "managed_python_bundle_invalid"
+      case .launchFailed: failureCode = "managed_python_launch_failed"
+      case .timedOut: failureCode = "managed_python_timed_out"
+      case .abnormalTermination: failureCode = "managed_python_abnormal_termination"
+      case .nonzeroExit: failureCode = "managed_python_nonzero_exit"
+      case .outputUnavailable: failureCode = "managed_python_output_unavailable"
+      case .unexpectedOutput: failureCode = "managed_python_output_invalid"
+      case .ready: failureCode = "none"
       }
-      return OfflineRuntimeWorkerProtocol.decodeProbeResponse(response)
-    } catch {
-      return false
     }
+    return OfflineRuntimeWorkerProtocol.RuntimeProbeDiagnostics(
+      failure_code: failureCode, process_launch_succeeded: true,
+      process_timed_out: false, process_exit_status: exitStatus,
+      worker_response_received: true, worker_response_valid: true,
+      entitlement_probe_available: worker.entitlement_probe_available,
+      sandbox_enabled: worker.sandbox_enabled,
+      sandbox_inherited: worker.sandbox_inherited,
+      network_client_enabled: worker.network_client_enabled,
+      managed_python_bundle_valid: worker.managed_python_bundle_valid,
+      managed_python_probe_status: worker.managed_python_probe_status
+    )
   }
 }
 
@@ -216,7 +296,9 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
           ) else {
       return false
     }
-    return OfflineRuntimeWorkerRuntimeProbe.run(serviceBundleURL: Bundle.main.bundleURL)
+    return OfflineRuntimeWorkerRuntimeProbe.run(
+      serviceBundleURL: Bundle.main.bundleURL
+    ).failure_code == "none"
   }
 
   func getCapabilities(reply: @escaping (Data?) -> Void) {
@@ -231,8 +313,17 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
         expectedTeamIdentifier: $0
       )
     } ?? false
-    let workerRuntimeProbePassed = stagingAvailable && workerSignatureValid
-      && OfflineRuntimeWorkerRuntimeProbe.run(serviceBundleURL: Bundle.main.bundleURL)
+    let probeDiagnostics: OfflineRuntimeWorkerProtocol.RuntimeProbeDiagnostics
+    if !stagingAvailable {
+      probeDiagnostics = .notRun(failureCode: "app_group_unavailable")
+    } else if !workerSignatureValid {
+      probeDiagnostics = .notRun(failureCode: "worker_signature_invalid")
+    } else {
+      probeDiagnostics = OfflineRuntimeWorkerRuntimeProbe.run(
+        serviceBundleURL: Bundle.main.bundleURL
+      )
+    }
+    let workerRuntimeProbePassed = probeDiagnostics.failure_code == "none"
 
     let status: String
     if !stagingAvailable {
@@ -252,6 +343,20 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
       "worker_ready": workerRuntimeProbePassed,
       "execution_enabled": false,
       "status": status,
+      "diagnostics": [
+        "failure_code": probeDiagnostics.failure_code,
+        "process_launch_succeeded": probeDiagnostics.process_launch_succeeded,
+        "process_timed_out": probeDiagnostics.process_timed_out,
+        "process_exit_status": probeDiagnostics.process_exit_status as Any? ?? NSNull(),
+        "worker_response_received": probeDiagnostics.worker_response_received,
+        "worker_response_valid": probeDiagnostics.worker_response_valid,
+        "entitlement_probe_available": probeDiagnostics.entitlement_probe_available as Any? ?? NSNull(),
+        "sandbox_enabled": probeDiagnostics.sandbox_enabled as Any? ?? NSNull(),
+        "sandbox_inherited": probeDiagnostics.sandbox_inherited as Any? ?? NSNull(),
+        "network_client_enabled": probeDiagnostics.network_client_enabled as Any? ?? NSNull(),
+        "managed_python_bundle_valid": probeDiagnostics.managed_python_bundle_valid as Any? ?? NSNull(),
+        "managed_python_probe_status": probeDiagnostics.managed_python_probe_status as Any? ?? NSNull(),
+      ],
     ]
     reply(try? JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys]))
   }

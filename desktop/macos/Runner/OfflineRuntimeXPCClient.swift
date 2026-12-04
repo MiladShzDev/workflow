@@ -18,6 +18,7 @@ struct OfflineRuntimeServiceCapabilities: Equatable {
   let workerReady: Bool
   let executionEnabled: Bool
   let status: String
+  let diagnostics: OfflineRuntimeWorkerProtocol.RuntimeProbeDiagnostics? = nil
 }
 
 enum OfflineRuntimeXPCClientError: Error {
@@ -391,18 +392,23 @@ final class OfflineRuntimeXPCClient {
     let worker_ready: Bool
     let execution_enabled: Bool
     let status: String
+    let diagnostics: OfflineRuntimeWorkerProtocol.RuntimeProbeDiagnostics?
   }
 
   static func diagnosticJSONData(
     for capabilities: OfflineRuntimeServiceCapabilities
   ) throws -> Data {
-    let payload: [String: Any] = [
+    var payload: [String: Any] = [
       "schema_version": capabilities.schemaVersion,
       "staging_available": capabilities.stagingAvailable,
       "worker_ready": capabilities.workerReady,
       "execution_enabled": capabilities.executionEnabled,
       "status": capabilities.status,
     ]
+    if let diagnostics = capabilities.diagnostics {
+      let diagnosticsData = try JSONEncoder().encode(diagnostics)
+      payload["diagnostics"] = try JSONSerialization.jsonObject(with: diagnosticsData)
+    }
     let data = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
     guard data.count <= 4 * 1024 else {
       throw OfflineRuntimeXPCClientError.invalidResponse
@@ -422,7 +428,8 @@ final class OfflineRuntimeXPCClient {
     }
     guard payload.service == "managed-offline-runtime",
           !payload.status.isEmpty,
-          payload.status.utf8.count <= 64
+          payload.status.utf8.count <= 64,
+          payload.diagnostics?.isValid != false
     else {
       throw OfflineRuntimeXPCClientError.invalidResponse
     }
@@ -440,7 +447,8 @@ final class OfflineRuntimeXPCClient {
       stagingAvailable: payload.staging_available,
       workerReady: payload.worker_ready,
       executionEnabled: payload.execution_enabled,
-      status: payload.status
+      status: payload.status,
+      diagnostics: payload.diagnostics
     )
 }
 }

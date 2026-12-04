@@ -1,3 +1,11 @@
+## 2026-12-04 — Read-only Worker runtime probe diagnostics
+
+The Runner-hosted `--offline-runtime-capabilities` response now includes a bounded `diagnostics` object. It separates Worker Process launch, timeout, termination status and stdout response validation from the Worker-reported effective sandbox/inheritance/network entitlement values and the managed-CPython bundle/startup result. Python probe failures use a fixed allowlist (`bundle_invalid`, `launch_failed`, `timed_out`, `nonzero_exit`, `output_unavailable`, `unexpected_output`, `ready`, or `not_run`); raw NSError text, paths, environment values and arbitrary subprocess output are not forwarded.
+
+The diagnostic is read-only: it invokes only `--protocol-version` and the Worker's existing bounded `python3.14 --version` preflight. It does not create a venv, invoke pip, install wheels, transfer Runtime output or mutate the Registry. Both Swift and Backend execution gates remain false. Target-macOS Xcode build/XCTest and a fresh Runner-hosted capability probe are required before interpreting the new fields as runtime evidence.
+
+---
+
 ## 2026-12-03 — Verified App Group wheel stage copied into private Worker workspace (SOURCE + REGRESSION COMMITTED; MACOS VALIDATION PENDING)
 
 The XPC `verifyStage` path now performs a second, service-owned handoff after validating the exact App Group stage: it creates a fresh workspace below the XPC Service's private temporary directory and copies only the declared wheel inventory into its private `wheels/` directory. The workspace also receives private `tmp/` and `home/` directories plus a 0600 owner marker containing the exact original install request. The Worker receives no App Group path and no caller-selected destination. Copying uses descriptor-relative `openat`/no-follow operations, bounded 64 KiB reads, regular-file/owner/link-count/mode/size checks, SHA-256 verification of source and destination, fsync, and request-bound cleanup. The request decoder now caps aggregate wheelhouse size at 2 GiB (in addition to the per-wheel/count limits).
