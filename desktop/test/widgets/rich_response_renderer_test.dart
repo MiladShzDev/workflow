@@ -319,4 +319,45 @@ print("سلام")
     expect(rendered.data, isNot(contains('تصاویر مرتبط')));
   });
 
+
+  testWidgets('renders every URL-backed provider image in its original order',
+      (tester) async {
+    const response = 'قبل تصویر اول '
+        '<AsyncImage src="https://images.example.com/one.jpg" '
+        'alt="اول" width="320" height="180"/> '
+        'بین تصاویر '
+        '![دوم](https://images.example.com/two.png) '
+        '<img src="https://images.example.com/three.webp" '
+        'alt="سوم" width="240"/> بعد از تصاویر';
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: RichResponseRenderer(
+              content: response,
+              preserveProviderContent: true,
+            ),
+          ),
+        ),
+      ),
+    );
+
+    final rendered = tester.widget<Html>(find.byType(Html));
+    expect(RegExp(r'<img\\b').allMatches(rendered.data).length, 3);
+    expect(rendered.data, contains('https://images.example.com/one.jpg'));
+    expect(rendered.data, contains('https://images.example.com/two.png'));
+    expect(rendered.data, contains('https://images.example.com/three.webp'));
+    expect(rendered.data, contains('width="320"'));
+    expect(rendered.data, contains('height="180"'));
+    expect(rendered.data, contains('width="240"'));
+    expect(rendered.data.indexOf('one.jpg'),
+        lessThan(rendered.data.indexOf('two.png')));
+    expect(rendered.data.indexOf('two.png'),
+        lessThan(rendered.data.indexOf('three.webp')));
+    expect(rendered.data, contains('قبل تصویر اول'));
+    expect(rendered.data, contains('بین تصاویر'));
+    expect(rendered.data, contains('بعد از تصاویر'));
+  });
+
+
 }
