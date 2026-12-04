@@ -30,6 +30,33 @@ void main() {
     expect(rendered.data, isNot(contains('<Cite')));
   });
 
+  testWidgets('renders request-bound Provider presentation HTML with images in place', (tester) async {
+    const presentationHtml = '''
+<p>متن قبل از تصویر</p>
+<p><img src="https://images.openai.com/example.jpg" alt="کیک شکلاتی"></p>
+<p>متن بعد از تصویر</p>
+''';
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: RichResponseRenderer(
+            content: presentationHtml,
+            preserveProviderContent: true,
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final rendered = tester.widget<Html>(find.byType(Html));
+    final data = rendered.data ?? '';
+    expect(data, contains('src="https://images.openai.com/example.jpg"'));
+    expect(data.indexOf('متن قبل از تصویر'),
+        lessThan(data.indexOf('https://images.openai.com/example.jpg')));
+    expect(data.indexOf('https://images.openai.com/example.jpg'),
+        lessThan(data.indexOf('متن بعد از تصویر')));
+  });
+
   testWidgets('does not render scripts or unsafe javascript links',
       (tester) async {
     await tester.pumpWidget(
