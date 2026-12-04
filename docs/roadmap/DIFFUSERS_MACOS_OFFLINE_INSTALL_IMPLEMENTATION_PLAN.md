@@ -654,3 +654,21 @@ This closes the developer-local Runner build/XCTest regression gate for the sour
 Implemented the first native Service/Runner source slice for bounded Runtime output inventory and chunk reads. The Service accepts only the completed validate_environment identity with durable state V; the inventory binds request/stage/fingerprint and enumerates relative file/directory entries with SHA-256. The StageStore uses no-follow descriptor-relative traversal, rejects symlinks/hardlinks/special files and unsafe ownership/modes, checks file identity during hashing/read, and enforces 50,000 entries, 8 GiB output and 8 MiB manifest bounds. XPC chunks are capped at 256 KiB. Runner protocol decoding validates the exact manifest schema and parent-directory relationships. RunnerTests source adds inventory/chunk/digest plus symlink and hardlink regressions.
 
 Not complete: the source has not yet been built or tested on macOS; the signed OfflineRuntimeClient helper and Backend staging adapter do not yet transfer these chunks into Installer-owned staging; no installer integration, publication or Registry mutation is implemented by this slice. workerExecutionEnabled=false, execution_enabled=false; Batch 3 remains PARTIAL/BLOCKED. Next: validate this native slice on the target Mac, then extend the signed helper/Backend adapter with cancellation-aware manifest/chunk streaming and pass the verified output into the existing Installer transaction.
+
+
+
+### 2026-12-04 — Runtime output receiver and managed Installer handoff (SOURCE + FOCUSED VALIDATION PASS; END-TO-END PENDING)
+
+The bounded native output manifest/chunk receiver is now implemented through the signed Helper client and Backend staging adapter. The receiver verifies the request/stage/bundle identity, exact manifest schema and inventory, owner marker, file/directory modes, ownership, link counts and SHA-256 digests before exposing a Runtime path in the Team-bound App Group.
+
+The existing `RuntimeManifestV2Installer` now has a managed handoff path that copies the verified Worker Runtime into its existing private staging transaction using descriptor-relative/no-follow traversal, validates source identity and file metadata during copy, and reuses the established publication/Registry transaction rather than introducing a second activation path. Tests cover manifest inventory/mode preservation, unsafe paths and links, partial receiver cleanup, Installer publication guards and rejection of malformed or mismatched Worker output.
+
+Developer-reported validation on 2026-12-04:
+- Python compileall succeeded.
+- Ruff: all checks passed.
+- Focused Backend pytest: 38 passed, 2 non-failing warnings.
+- XPC stage adapter unittest: 13 passed.
+- Focused output-manifest Runner XCTest: TEST SUCCEEDED.
+- Full Runner XCTest: TEST SUCCEEDED; all listed cases passed.
+
+**Still incomplete:** the production orchestration that launches the fixed Worker command, collects output over the live signed XPC connection, passes the result to the Installer and coordinates cancellation/recovery is not yet demonstrated end-to-end. No real offline Diffusers installation or Registry activation test has been completed. Effective OS sandbox/network denial during the package command remains unproven. Keep `workerExecutionEnabled=false` and `execution_enabled=false`; Batch 3 remains PARTIAL/BLOCKED.

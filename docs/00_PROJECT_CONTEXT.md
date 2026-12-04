@@ -2093,3 +2093,8 @@ Developer-reported macOS Runner XCTest now passes **79/79 listed cases** on the 
 T4 latest source correction: ChatGPT post-send conversation route is accepted only after exact outbound prompt verification and same-origin POST correlation; initial fresh-thread proof remains bound to `/`. Focused local Flutter validation is pending; live WebView acceptance remains OPEN.
 
 T4 route-proof correction is now on `main`: the initial ChatGPT fresh-thread proof remains bound to `/`; after a same-origin POST and exact prompt verification, a strictly validated `/c/{conversation-id}` route is accepted for the same Request ID and generation. Source correction commits: `6b51e2eb1196d2d9d93aadbc5313990eb04d3a96`, `01699fd703762a327885a1b226801ac0a588f635`, `4cf47beb4140c710755cf9b13acdaee2f80d80da`. Focused local Flutter validation remains pending; live WebView acceptance remains OPEN.
+
+
+## 2026-12-04 — Batch 3 output receiver validation update
+
+Developer-reported local checks now pass for the verified output receiver and Installer handoff source: Python compileall, Ruff, 38 focused pytest cases, 13 XPC adapter unittests, focused output-manifest Runner XCTest and the full Runner XCTest suite. This closes those local source/test gates only. Live Worker-to-Installer orchestration, OS-enforced sandbox/network denial, real offline Diffusers installation and Registry lifecycle acceptance remain pending; keep both execution gates disabled.

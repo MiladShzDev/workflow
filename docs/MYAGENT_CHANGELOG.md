@@ -71,3 +71,8 @@ This is a focused validation result only; Batch 06 and production acceptance rem
 
 ## Documentation Architecture Migration
 این milestone ساختار documentation را از فایل‌های monolithic/domain-mixed به context، architecture، ADR، contracts، roadmap و history تفکیک می‌کند.
+
+
+## 2026-12-04 — Batch 3 output receiver and Installer handoff
+
+Added the verified Worker Runtime output handoff into the existing managed Installer staging/publication transaction. The source now has focused developer-reported validation: Python compileall, Ruff, 38 Backend pytest cases, 13 XPC adapter unittests, focused output-manifest Runner XCTest and full Runner XCTest all passed. This is not end-to-end installation acceptance: live Worker/XPC orchestration, effective sandbox/network denial, real offline Diffusers installation, Registry activation/recovery and MPS inference remain open. Both Worker execution gates remain disabled.

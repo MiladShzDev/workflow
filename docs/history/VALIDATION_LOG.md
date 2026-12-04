@@ -4241,3 +4241,21 @@ The developer's earlier test attempt failed to compile the malformed preceding r
 - `f7e4950cd8c768dae58759c0f449c881fbf20f45` — Vision request assertion now decodes the captured HTTPX request body through the supported API.
 
 **Validation status:** these are test/fixture-only corrections; no production runtime code or Computer Use capability boundary was changed. The post-fix pytest selection has NOT been run in the developer's local environment. The 107-test pre-fix result is not post-fix evidence. Run the same focused pytest command after pulling the latest `main`; record the resulting output before declaring PASS/FAIL for this batch.
+
+
+
+## 2026-12-04 — Batch 3 Runtime output receiver and Installer handoff validation (DEVELOPER-REPORTED PASS; END-TO-END STILL BLOCKED)
+
+**Source revision:** Installer handoff hardening commit `041eb30f16b1af7e8d49f1a985603fde4a13d92b`, on the subsequently advanced `main` branch.
+
+**Developer-reported Backend validation (run from `backend/`):**
+- `python -m compileall -q agent/inference/runtime_manifest_v2_installer.py agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py tests/test_diffusers_offline_runtime_installer.py` — completed successfully (no output).
+- Ruff over the four files above — `All checks passed!`.
+- Focused pytest selection for the offline runtime installer, bundle verifier and sandbox — **38 passed, 2 warnings in 1.28s**. Warnings: AnyIO's deprecated `CallSpec2` alias and the duplicate ZIP member intentionally created by the verifier test fixture.
+- `python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v` — **13 tests passed**.
+
+**Developer-reported macOS Runner XCTest evidence for the output receiver revision:**
+- Focused `testOfflineRuntimeWorkerOutputManifestAndBoundedChunkRead` — **TEST SUCCEEDED**; result bundle `/tmp/MyAgent-Batch3-ManifestFix-20261204-015855.xcresult`.
+- Full Runner workspace/scheme test — **TEST SUCCEEDED**; all listed RunnerTests cases passed; result bundle `/tmp/MyAgent-Batch3-FullRunner-20261204-020123.xcresult`.
+
+These results validate the tested Python adapter/Installer source contracts and the native Runner test scope represented by the supplied runs. They do **not** prove a live signed Helper-to-Worker package installation, effective OS-enforced sandbox/network denial during package execution, actual Runtime collection through the running XPC service, real offline Diffusers installation, publication/activation recovery, or MPS inference. The Worker execution gates remain disabled: `workerExecutionEnabled=false` and `execution_enabled=false`. Batch 3 remains PARTIAL/BLOCKED.
