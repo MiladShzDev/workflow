@@ -2,7 +2,7 @@
 
 **Scope:** Desktop presentation only. The existing RichResponseRenderer now converts URL-backed AsyncImage primitives in provider-owned CHAT/QUESTION responses to sanitized HTML image nodes. Existing Markdown image and safe HTML image nodes remain supported. Images are rendered in transcript order without a fixed count cap; safe numeric width/height attributes are preserved and passed to the image widget, with aspect ratio maintained by BoxFit.contain. The existing Flutter network image provider fetches bytes at display time. No WebView extraction, Provider response payload, Backend ingress, Request Lifecycle, Request ID, or Chat persistence contract was changed. No Chat Asset is created for these remote response images.
 
-**Source commits:** c635c94c86ea799fcc051227eec8fd0846f45c01, 84599541114859a26a6dac6c6dab5680a8e7cab1, e39ac242dea006b18d0051171cb6a39ff849af09.
+**Source commits:** c635c94c86ea799fcc051227eec8fd0846f45c01, 84599541114859a26a6dac6c6dab5680a8e7cab1, e39ac242dea006b18d0051171cb6a39ff849af09, 812adeab4695e55f9ed7e9b7e73ecbcf267d0e12.
 **Regression test commits:** 319dae45768ac741f48d13aa9e7e877615cec070, 738c5f2b69764e88049e66710e683d9a1755e37b, 56f2b184e8858d2ad86ee231dd08ee6e98e6d0b1, e311db80dc200d5e88218ff54944e53b7e58cdce.
 **Documentation commit:** aae49f2f869f5bbb8e2bb06f7d551aa2e23dc198.
 
