@@ -22,6 +22,9 @@ from typing import Any, Literal
 from agent.inference.runtime_catalog import RuntimeCatalogCandidate
 
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
+# Keep Backend consent closed while the signed macOS XPC Service reports execution_enabled=false.
+# Flip only together with the native gate after target-Mac confinement acceptance.
+DIFFUSERS_DIRECT_PYPI_XPC_EXECUTION_ENABLED = False
 _ACTIONS = frozenset({"approve", "decline", "defer"})
 _MAX_STORE_BYTES = 1024 * 1024
 _CONSENT_STORE_LOCK = threading.RLock()
@@ -609,6 +612,12 @@ class RuntimeConsentReview:
                 and not self.package_artifacts
                 and type(self.is_prerelease) is bool
             )
+        if (
+            self.identity.source_kind == "direct_upstream_pypi"
+            and self.identity.runtime_id == "diffusers"
+            and not DIFFUSERS_DIRECT_PYPI_XPC_EXECUTION_ENABLED
+        ):
+            return False
         if (
             self.identity.source_kind != "direct_upstream_pypi"
             or self.review_metadata_complete

@@ -307,6 +307,48 @@ class DirectUpstreamRuntimeConsentIdentityTests(unittest.TestCase):
         self.assertEqual(document["wheelhouse_fingerprint"], "d" * 64)
         self.assertEqual(document["upstream_source"], "https://pypi.org")
 
+    def test_diffusers_pypi_approval_stays_closed_until_xpc_acceptance(self):
+        identity_value = RuntimeConsentIdentity(
+            manifest_sequence=None,
+            manifest_sha256=None,
+            candidate_fingerprint="e" * 64,
+            runtime_id="diffusers",
+            version="0.43.0",
+            target=("darwin", "arm64", "metal", "macos-arm64"),
+            source_kind="direct_upstream_pypi",
+            upstream_source="https://pypi.org",
+            wheelhouse_fingerprint="d" * 64,
+            python_version="3.14",
+        )
+        reviewed = RuntimeConsentReview(
+            identity=identity_value,
+            package_size_bytes=4096,
+            package_sha256=None,
+            artifact_url=None,
+            license_id="Apache-2.0",
+            source_url="https://pypi.org",
+            source_revision="",
+            provenance_url="",
+            dependency_ids=(),
+            review_metadata_complete=False,
+            is_update=False,
+            installed_version=None,
+            package_artifacts=(),
+        )
+        self.assertFalse(reviewed.approval_ready)
+        store = RuntimeConsentDecisionStore(self.root)
+        with self.assertRaisesRegex(
+            RuntimeConsentWorkflowError,
+            "runtime_candidate_review_metadata_incomplete",
+        ):
+            store.decide(
+                reviewed=reviewed,
+                current=reviewed,
+                submitted_identity=identity_value,
+                action="approve",
+                now=self.now,
+            )
+
     def test_direct_upstream_decline_round_trips_and_cannot_be_consumed_as_approval(self):
         reviewed = direct_upstream_review()
         identity_value = reviewed.identity
