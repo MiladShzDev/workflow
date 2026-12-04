@@ -26,6 +26,11 @@ _SUPPORTED_PROTOCOLS = frozenset({
     "ollama_chat_v1",
 })
 _SUPPORTED_LOCAL_MODEL_KINDS = frozenset({None, "ollama"})
+_SUPPORTED_API_PROTOCOLS = frozenset({
+    "openai_chat_completions",
+    "anthropic_messages",
+    "gemini_generate_content",
+})
 
 
 class ProviderToolMediatorProfileError(ValueError):
@@ -61,6 +66,8 @@ class TrustedProviderToolMediatorProfile:
             or any(char not in "0123456789abcdef" for char in self.provider_fingerprint)
         ):
             raise ProviderToolMediatorProfileError("Mediator fingerprint is invalid")
+        if self.protocol not in _SUPPORTED_PROTOCOLS:
+            raise ProviderToolMediatorProfileError("Mediator protocol is unsupported")
         if type(self.credentials_available) is not bool or not self.credentials_available:
             raise ProviderToolMediatorProfileError("Mediator credentials are unavailable")
 
@@ -120,11 +127,15 @@ class ProviderToolMediatorProfileResolver:
             raise ProviderToolMediatorProfileError("Cancelled Session cannot use a mediator")
 
         primary = self._provider_registry.get(primary_provider_id)
-        if (
-            not isinstance(primary, ProviderDefinition)
-            or primary.enabled is not True
-            or build_provider_fingerprint(primary, primary_model_id) != primary_fingerprint
-        ):
+        try:
+            primary_fingerprint_current = (
+                build_provider_fingerprint(primary, primary_model_id)
+                if isinstance(primary, ProviderDefinition) and primary.enabled is True
+                else None
+            )
+        except (TypeError, ValueError):
+            primary_fingerprint_current = None
+        if primary_fingerprint_current != primary_fingerprint:
             raise ProviderToolMediatorProfileError("Primary Provider identity has drifted")
 
         raw = primary.configuration.get(_MEDIATOR_CONFIG_KEY)
@@ -204,9 +215,9 @@ class ProviderToolMediatorProfileResolver:
         if definition.provider_type is ProviderType.LOCAL and protocol is None:
             if configuration.get("model_kind") == "ollama":
                 protocol = "ollama_chat_v1"
-        if protocol not in _SUPPORTED_PROTOCOLS:
+        if definition.provider_type is ProviderType.API and protocol not in _SUPPORTED_API_PROTOCOLS:
             raise ProviderToolMediatorProfileError(
-                "Mediator protocol is not in the reviewed text-generation allowlist"
+                "API mediator protocol is not in the reviewed text-generation allowlist"
             )
         if definition.provider_type is ProviderType.LOCAL and protocol != "ollama_chat_v1":
             raise ProviderToolMediatorProfileError(
