@@ -71,6 +71,8 @@ from agent.computer_use.provider_tool_definitions import (
     build_computer_use_tool_registry,
 )
 from agent.computer_use.provider_tool_discovery_adapters import (
+    AnthropicMessagesToolDiscoveryAdapter,
+    GeminiGenerateContentToolDiscoveryAdapter,
     OllamaChatToolDiscoveryAdapter,
     OpenAIChatCompletionsToolDiscoveryAdapter,
 )
@@ -543,6 +545,14 @@ class AgentContainer:
                     tool_registry=self.provider_tool_schema_registry,
                 ),
                 OllamaChatToolDiscoveryAdapter(
+                    provider_registry=self.provider_registry,
+                    tool_registry=self.provider_tool_schema_registry,
+                ),
+                AnthropicMessagesToolDiscoveryAdapter(
+                    provider_registry=self.provider_registry,
+                    tool_registry=self.provider_tool_schema_registry,
+                ),
+                GeminiGenerateContentToolDiscoveryAdapter(
                     provider_registry=self.provider_registry,
                     tool_registry=self.provider_tool_schema_registry,
                 ),
