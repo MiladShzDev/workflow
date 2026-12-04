@@ -4999,6 +4999,6 @@ This confirms the corrected fsync-count regression expectation and the combined 
 
 - Developer-reported focused Backend suite passed 35/35 tests; targeted compileall completed without reported errors and Ruff returned All checks passed! after source commit 53e971f84ac9f060ebfa80e209f6764ddbc302a.
 
-## 2026-12-04 — CU-I.1 developer validation update
+## 2026-12-04 — CU-I.1 focused validation rerun
 
-Developer-reported focused Backend pytest: **101 passed, 1 AnyIO deprecation warning**; targeted compileall completed without diagnostics. Ruff found 8 import/annotation style findings; a source-only correction is committed separately and requires a fresh local Ruff + pytest + compileall rerun. CU-I.1 remains partially implemented; structured-output and mediator routes remain disabled.
+Developer-reported focused Backend pytest: **101 passed, 1 AnyIO deprecation warning**; targeted compileall completed without diagnostics. Ruff reduced to one I001 import-order finding, corrected in source commit `35d6243c`. Final Ruff and post-correction pytest/compileall reruns are pending; no final post-correction PASS is claimed.
