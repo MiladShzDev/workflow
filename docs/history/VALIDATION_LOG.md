@@ -4253,3 +4253,13 @@ This closes focused Python source/test/lint validation for the managed CPython r
 ## 2026-12-04 — ADR-080 CU-I.1 focused validation rerun (DEVELOPER-REPORTED; FINAL RUFF RETEST PENDING)
 
 On the corrected native-ingress source revision, the developer reran the focused Backend pytest selection: **101 passed, 1 AnyIO `CallSpec2` deprecation warning in 0.83s** on macOS/Python 3.14.6. The targeted `compileall` command completed without diagnostics. Ruff reduced from 8 findings to **one I001 import-order finding** in `provider_tool_intent.py`. That final import-order correction is committed as `35d6243ca960a19773e12dced3cd27d3643bde8d`. The final Ruff command, and pytest/compileall on the exact post-correction HEAD, have not yet been rerun; final validation remains pending. No post-correction PASS is claimed.
+
+
+## 2026-12-04 — ADR-080 CU-I.2 focused validation PASS (DEVELOPER-REPORTED; POST-CORRECTION)
+
+Developer-reported local validation from the Backend virtual environment, after the test-only Ruff corrections committed to `main`:
+- Targeted Ruff check across the seven CU-I.2 Provider Tool ingress/adapter/capability/runtime/bridge/lifecycle/trusted-consumer test modules: **All checks passed!**
+- Targeted pytest selection across the same seven modules: **85 passed, 1 non-failing AnyIO `PytestRemovedIn10Warning`, 11 subtests passed in 0.71s**.
+- `python -m compileall -q .` from `backend/`: completed without diagnostics.
+
+This closes the focused local source/test/lint/compile gates for the CU-I.2 native route consolidation on the developer-tested working tree. The warning originates in the installed AnyIO pytest plugin importing the deprecated `_pytest.python.CallSpec2` alias; it did not fail the run. This evidence does not establish live remote Provider calls, all-four protocol end-to-end acceptance, structured-output or mediator routing, Desktop integration, or full CU-I acceptance. Structured-output and mediator routes remain disabled; no execution or approval authority changed.
