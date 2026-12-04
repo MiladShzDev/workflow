@@ -279,7 +279,6 @@ class DiffusersOfflineRuntimeInstallerTests(unittest.TestCase):
 
 
     def _worker_output_result(self, *, entries_override=None, file_bytes=b"worker-python"):
-        import hashlib
         from agent.inference.diffusers_offline_xpc_stage import (
             OfflineRuntimeXPCOutputResult,
         )

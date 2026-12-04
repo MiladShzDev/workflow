@@ -1239,13 +1239,18 @@ class RuntimeManifestV2Installer:
 
         directory_flag = getattr(os, "O_DIRECTORY", 0)
         nofollow_flag = getattr(os, "O_NOFOLLOW", 0)
+        root_path_metadata = source_root.stat(follow_symlinks=False)
         source_fd = os.open(source_root, os.O_RDONLY | directory_flag | nofollow_flag)
         try:
             root_metadata = os.fstat(source_fd)
             if (
-                not stat.S_ISDIR(root_metadata.st_mode)
+                not stat.S_ISDIR(root_path_metadata.st_mode)
+                or root_path_metadata.st_uid != os.geteuid()
+                or stat.S_IMODE(root_path_metadata.st_mode) != 0o700
+                or root_metadata.st_dev != root_path_metadata.st_dev
+                or root_metadata.st_ino != root_path_metadata.st_ino
+                or root_metadata.st_mode != root_path_metadata.st_mode
                 or root_metadata.st_uid != os.geteuid()
-                or stat.S_IMODE(root_metadata.st_mode) != 0o700
             ):
                 raise RuntimeV2InstallError(
                     "diffusers_offline_runtime_output_directory_invalid"
@@ -1298,6 +1303,17 @@ class RuntimeManifestV2Installer:
                                 os.O_RDONLY | directory_flag | nofollow_flag,
                                 dir_fd=current_source_fd,
                             )
+                            child_opened_metadata = os.fstat(child_source_fd)
+                            if (
+                                child_opened_metadata.st_dev != source_metadata.st_dev
+                                or child_opened_metadata.st_ino != source_metadata.st_ino
+                                or child_opened_metadata.st_mode != source_metadata.st_mode
+                                or child_opened_metadata.st_uid != source_metadata.st_uid
+                            ):
+                                os.close(child_source_fd)
+                                raise RuntimeV2InstallError(
+                                    "diffusers_offline_runtime_output_directory_changed"
+                                )
                             os.mkdir(name, mode=0o700, dir_fd=current_destination_fd)
                             child_destination_fd = os.open(
                                 name,
