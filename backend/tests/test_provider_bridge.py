@@ -362,6 +362,54 @@ class ProviderBridgeTests(unittest.TestCase):
         parameters = inspect.signature(ProviderBridge.respond).parameters
         self.assertEqual(tuple(parameters), ("self", "provider_name", "prompt", "request_id"))
 
+    def test_response_only_uses_safe_presentation_html_after_text_validation(self):
+        class PresentationProvider(MockProvider):
+            async def send(self, prompt, request_id, interaction_kind="execution"):
+                raw = await super().send(prompt, request_id, interaction_kind)
+                raw["presentation_html"] = (
+                    '<p>متن پاسخ</p>'
+                    '<img src="https://images.openai.com/example.jpg" alt="تصویر">'
+                )
+                return raw
+
+        provider = PresentationProvider()
+        init_registry(MockManager(provider))
+        result = asyncio.run(
+            ProviderBridge().respond(
+                "mock", "answer this question", "request-presentation-html"
+            )
+        )
+
+        self.assertTrue(result["success"])
+        self.assertIn("<img", result["result"])
+        self.assertIn("https://images.openai.com/example.jpg", result["result"])
+        self.assertEqual(result["actions"], [])
+        self.assertEqual(provider.last_interaction_kind, "execution")
+
+    def test_response_only_rejects_unsafe_presentation_html_and_keeps_text(self):
+        class UnsafePresentationProvider(MockProvider):
+            async def send(self, prompt, request_id, interaction_kind="execution"):
+                raw = await super().send(prompt, request_id, interaction_kind)
+                raw["presentation_html"] = (
+                    '<script>alert(1)</script>'
+                    '<img src="https://images.openai.com/example.jpg" onerror="alert(1)">'
+                )
+                return raw
+
+        provider = UnsafePresentationProvider()
+        init_registry(MockManager(provider))
+        result = asyncio.run(
+            ProviderBridge().respond(
+                "mock", "answer this question", "request-unsafe-presentation-html"
+            )
+        )
+
+        self.assertTrue(result["success"])
+        self.assertEqual(
+            result["result"],
+            "create file test.txt\\n\\ncontent:\\nhello world",
+        )
+
     def test_response_only_path_rejects_empty_text(self):
         class EmptyProvider(MockProvider):
             async def send(self, prompt, request_id, interaction_kind="execution"):
