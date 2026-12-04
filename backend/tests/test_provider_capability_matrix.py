@@ -11,12 +11,11 @@ from agent.providers.models import ProviderType
 
 
 class ProviderCapabilityMatrixTests(unittest.TestCase):
-    def test_api_vision_requires_exact_protocol_and_model_pair(self):
-        self.assertTrue(supports_api_vision("openai_chat_completions", "gpt-4o-mini"))
-        self.assertTrue(supports_api_vision("anthropic_messages", "claude-sonnet-4-20250514"))
-        self.assertTrue(supports_api_vision("gemini_generate_content", "gemini-2.5-flash"))
-        self.assertFalse(supports_api_vision("openai_chat_completions", "gpt-4o-mini-latest"))
-        self.assertFalse(supports_api_vision("unknown_protocol", "gpt-4o"))
+    def test_api_vision_is_protocol_scoped_not_model_name_allowlisted(self):
+        self.assertTrue(supports_api_vision("openai_chat_completions", "any-configured-text-or-vision-model"))
+        self.assertTrue(supports_api_vision("anthropic_messages", "custom-claude-deployment"))
+        self.assertTrue(supports_api_vision("gemini_generate_content", "custom-gemini-deployment"))
+        self.assertFalse(supports_api_vision("unknown_protocol", "model-v1"))
         self.assertFalse(supports_api_vision("openai_chat_completions", None))
 
     def test_local_ollama_vision_requires_live_probe(self):
