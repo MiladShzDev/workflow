@@ -578,4 +578,8 @@ A GitHub Actions result, one unit test, one successful Task, or a Provider compl
 **Gate disposition:** H0 **IN PROGRESS / BLOCKED**; H1/H2 **NOT STARTED**; H3/H4 **LOCKED**; ADR-080/CU-H **NOT ACCEPTED**. This refresh is a source/readiness review only, not a PASS.
 
 ---
+## 2026-12-04 — ADR-080 CU-I.3 structured-output source integration (LOCAL VALIDATION PENDING)
 
+The earlier planning-only CU-I status is superseded for CU-I.1/CU-I.2 and the CU-I.3 source slice: strict OpenAI Chat Completions structured-output mode is now wired behind explicit trusted computer_use_tool_mode=structured_output configuration. Native remains the default. The route reuses the existing Session-bound capability lease, ProviderToolTurn, DynamicHTTPProvider, provenance-bound response ingress and Request-bound admission. No mediator, alternate dispatcher, Tool executor or approval authority is added.
+
+This is source integration only. Developer-local regression/lint/compile validation and live Provider/macOS acceptance have not been performed for CU-I.3. CU-H remains OPEN and its full runtime acceptance gates are unchanged.
