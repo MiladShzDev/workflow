@@ -2129,3 +2129,8 @@ Developer-reported local checks now pass for the verified output receiver and In
 ## 2026-12-04 — ADR-080 CU-I.1 focused validation update
 
 Developer-reported local Backend pytest selection for the canonical Provider Tool Intent contract, Provider Tool contract, admission and interaction lifecycle: **39 passed, 1 non-failing AnyIO deprecation warning in 0.59s**. This is focused regression evidence only. CU-I remains partially implemented; structured-output/mediator routing and full primary-continuation acceptance remain open. See `docs/history/VALIDATION_LOG.md` and `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`.
+
+
+## 2026-12-04 — ADR-080 CU-I.1 native ingress integration
+
+Native Provider Tool responses now require a Backend-constructed, Session-matched ProviderToolIntent before existing Request-bound admission. The original task digest is sourced from the admitted Session task manifest; the projection digest is computed from the exact outbound Provider prompt; the schema digest comes from the closed Tool registry. Existing call/event schemas and trusted execution/approval boundaries are unchanged. Structured-output and mediator paths remain disabled. Local validation for this source revision is pending; see docs/history/VALIDATION_LOG.md.
