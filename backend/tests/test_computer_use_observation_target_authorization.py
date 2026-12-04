@@ -50,7 +50,8 @@ class ObservationTargetAuthorizationTests(unittest.TestCase):
             computer_use_enabled=True,
             computer_use_task_postcondition_manifest=manifest,
         )
-        self.manager.update_status(self.request_id, "running")
+        self.assertTrue(self.manager.update_status(self.request_id, "queued"))
+        self.assertTrue(self.manager.update_status(self.request_id, "running"))
         self.resolver = ObservationTargetAuthorizationResolver(self.manager)
 
     def tearDown(self):
