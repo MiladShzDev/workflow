@@ -415,3 +415,168 @@ class OllamaChatToolResponseAdapter:
             arguments=_validate_arguments(function.get("arguments")),
         )
         return (call,)
+
+
+
+class OpenAIStructuredOutputToolResponseAdapter:
+    """Strict JSON-Schema response mode for OpenAI Chat Completions.
+
+    This adapter is intentionally separate from native function Tool Calling.
+    It produces the same canonical ProviderToolCall and grants no authority.
+    """
+
+    adapter_id = "openai_chat_completions_v1"
+    intent_origin = "structured_output"
+    _MAX_RESPONSE_BYTES = 8 * 1024
+    _MAX_DEPTH = 16
+
+    def __init__(self, schema_registry: Any) -> None:
+        from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
+
+        if not isinstance(schema_registry, ProviderToolSchemaRegistry):
+            raise TypeError("schema_registry must be the trusted Tool schema registry")
+        self._schema_registry = schema_registry
+
+    @classmethod
+    def _assert_strict_schema(cls, schema: Mapping[str, Any], depth: int = 0) -> None:
+        if depth > cls._MAX_DEPTH or not isinstance(schema, Mapping):
+            raise ProviderToolResponseAdapterError("Tool schema is not supported by strict JSON output")
+        schema_type = schema.get("type")
+        if schema_type == "object":
+            properties = schema.get("properties")
+            required = schema.get("required")
+            if (
+                not isinstance(properties, Mapping)
+                or schema.get("additionalProperties") is not False
+                or not isinstance(required, list)
+                or set(required) != set(properties)
+            ):
+                raise ProviderToolResponseAdapterError(
+                    "Strict JSON output requires closed objects with every property required"
+                )
+            for child in properties.values():
+                cls._assert_strict_schema(child, depth + 1)
+        elif schema_type == "array":
+            cls._assert_strict_schema(schema.get("items"), depth + 1)
+        elif schema_type not in {"string", "integer", "number", "boolean"}:
+            raise ProviderToolResponseAdapterError("Tool schema uses an unsupported strict JSON type")
+
+    def build_response_format(self, *, capabilities: Any) -> dict[str, Any]:
+        """Build the exact strict schema for the negotiated Tool subset."""
+        names = getattr(getattr(capabilities, "negotiated", None), "advertised_tool_names", None)
+        if (
+            getattr(capabilities, "adapter_id", None) != self.adapter_id
+            or not isinstance(names, tuple)
+            or not names
+            or tuple(sorted(set(names))) != names
+        ):
+            raise ProviderToolResponseAdapterError("Structured-output capability lease is invalid")
+        variants = []
+        for name in names:
+            definition = self._schema_registry.resolve(name)
+            schema = definition.input_schema
+            self._assert_strict_schema(schema)
+            variants.append({
+                "type": "object",
+                "properties": {
+                    "tool_name": {"type": "string", "enum": [definition.name]},
+                    "tool_schema_version": {"type": "string", "enum": [definition.schema_version]},
+                    "arguments": schema,
+                },
+                "required": ["tool_name", "tool_schema_version", "arguments"],
+                "additionalProperties": False,
+            })
+        return {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "myagent_tool_intent_v1",
+                "strict": True,
+                "schema": {
+                    "type": "object",
+                    "properties": {"intent": {"anyOf": variants}},
+                    "required": ["intent"],
+                    "additionalProperties": False,
+                },
+            },
+        }
+
+    @classmethod
+    def _validate_depth(cls, value: Any, depth: int = 0) -> None:
+        if depth > cls._MAX_DEPTH:
+            raise ProviderToolResponseAdapterError("Structured Tool response nesting is too deep")
+        if isinstance(value, Mapping):
+            for item in value.values():
+                cls._validate_depth(item, depth + 1)
+        elif isinstance(value, list):
+            for item in value:
+                cls._validate_depth(item, depth + 1)
+
+    def parse_tool_calls(
+        self,
+        *,
+        response: Mapping[str, Any],
+        context: ProviderToolResponseContext,
+    ) -> tuple[ProviderToolCall, ...]:
+        if not isinstance(response, Mapping):
+            raise ProviderToolResponseAdapterError("Provider response must be an object")
+        if not isinstance(context, ProviderToolResponseContext):
+            raise TypeError("context must be ProviderToolResponseContext")
+        choices = response.get("choices")
+        if not isinstance(choices, list) or len(choices) != 1:
+            raise ProviderToolResponseAdapterError("Structured output requires exactly one choice")
+        choice = choices[0]
+        if not isinstance(choice, Mapping) or choice.get("finish_reason") not in {"stop", None}:
+            raise ProviderToolResponseAdapterError("Structured output response did not finish normally")
+        message = choice.get("message")
+        if not isinstance(message, Mapping) or message.get("refusal") not in (None, ""):
+            raise ProviderToolResponseAdapterError("Structured output response is missing or refused")
+        if message.get("tool_calls") not in (None, []):
+            raise ProviderToolResponseAdapterError("Structured output cannot contain native Tool Calls")
+        raw = message.get("content")
+        if not isinstance(raw, str):
+            raise ProviderToolResponseAdapterError("Structured output content must be one JSON string")
+        try:
+            encoded = raw.encode("utf-8")
+        except UnicodeError as exc:
+            raise ProviderToolResponseAdapterError("Structured output is not valid UTF-8") from exc
+        if not encoded or len(encoded) > self._MAX_RESPONSE_BYTES:
+            raise ProviderToolResponseAdapterError("Structured output exceeds its byte limit")
+        try:
+            payload = json.loads(
+                raw,
+                object_pairs_hook=_reject_duplicate_keys,
+                parse_constant=_reject_json_constant,
+            )
+        except ProviderToolResponseAdapterError:
+            raise
+        except (json.JSONDecodeError, TypeError, ValueError, RecursionError) as exc:
+            raise ProviderToolResponseAdapterError("Structured output is not strict JSON") from exc
+        self._validate_depth(payload)
+        if not isinstance(payload, Mapping) or set(payload) != {"intent"}:
+            raise ProviderToolResponseAdapterError("Structured output envelope fields are invalid")
+        intent = payload.get("intent")
+        if not isinstance(intent, Mapping) or set(intent) != {
+            "tool_name", "tool_schema_version", "arguments",
+        }:
+            raise ProviderToolResponseAdapterError("Structured Tool intent fields are invalid")
+        name = intent.get("tool_name")
+        version = intent.get("tool_schema_version")
+        try:
+            definition = self._schema_registry.resolve(name)
+        except (TypeError, ValueError) as exc:
+            raise ProviderToolResponseAdapterError("Structured output references an unknown Tool") from exc
+        if version != definition.schema_version:
+            raise ProviderToolResponseAdapterError("Structured output Tool schema version mismatch")
+        try:
+            call = _build_call(
+                adapter_id=self.adapter_id,
+                context=context,
+                index=0,
+                provider_call_id=None,
+                name=name,
+                arguments=intent.get("arguments"),
+            )
+            self._schema_registry.validate_call(call)
+        except (TypeError, ValueError) as exc:
+            raise ProviderToolResponseAdapterError("Structured Tool arguments violate the trusted schema") from exc
+        return (call,)
