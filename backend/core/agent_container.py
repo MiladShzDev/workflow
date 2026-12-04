@@ -83,6 +83,7 @@ from agent.computer_use.provider_tool_request_admission import (
     ProviderToolRequestAdmissionService,
 )
 from agent.computer_use.provider_tool_response_adapter import (
+    OpenAIStructuredOutputToolResponseAdapter,
     ProviderToolResponseContext,
 )
 from agent.computer_use.provider_tool_response_ingress import (
@@ -963,8 +964,13 @@ class AgentContainer:
             interaction.session_id
         )
         binding = self.provider_tool_adapter_registry.resolve_for_capabilities(capabilities)
+        response_adapter = (
+            OpenAIStructuredOutputToolResponseAdapter(self.provider_tool_schema_registry)
+            if capabilities.tool_call_mode == "structured_output"
+            else binding.response_adapter
+        )
         response_ingress = ProviderToolResponseIngress(
-            adapter=binding.response_adapter,
+            adapter=response_adapter,
             request_admission=self.provider_tool_request_admission_service,
         )
         response_context = ProviderToolResponseContext(
