@@ -8,7 +8,7 @@ import 'package:http/testing.dart';
 import 'package:desktop/services/provider_definition_service.dart';
 
 void main() {
-  test('matches projector only when filename family keys agree', () {
+  test('matches projector by family or exact generic-projector parameter size', () {
     expect(
       ProviderDefinitionService.isProjectorForModelFamily(
         modelPath: '/models/dolphin3-ollama.gguf',
@@ -22,6 +22,20 @@ void main() {
         projectorFilename: 'mmproj-Qwen3.8-27B-F16.gguf',
       ),
       isTrue,
+    );
+    expect(
+      ProviderDefinitionService.isProjectorForModelFamily(
+        modelPath: '/models/gemma-3-4b-it-q4_0.gguf',
+        projectorFilename: 'mmproj-model-f16-4B.gguf',
+      ),
+      isTrue,
+    );
+    expect(
+      ProviderDefinitionService.isProjectorForModelFamily(
+        modelPath: '/models/gemma-3-8b-it-q4_0.gguf',
+        projectorFilename: 'mmproj-model-f16-4B.gguf',
+      ),
+      isFalse,
     );
     expect(
       ProviderDefinitionService.isProjectorForModelFamily(
