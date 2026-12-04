@@ -1,3 +1,23 @@
+## 2026-12-04 — ChatGPT response DOM image preservation (SOURCE COMMITTED; VALIDATION PENDING)
+
+**Scope:** Desktop WebView bridge and focused response-only bridge regression.
+
+**Implementation:** Stable request-bound ChatGPT DOM completion now returns a bounded sanitized presentation snapshot when it contains loaded HTTPS images. The snapshot keeps inline DOM ordering and surrounding content; invalid, unloaded, hidden, oversized, or non-HTTPS images are removed. Flutter prefers this snapshot only when it contains an image, and otherwise retains the existing network SSE/text path. Request Lifecycle, request identity, execution events, and generated-media asset capture are unchanged.
+
+**Commits:** source `2f34739d2d7148701458c3cc247855a834b113c6`; focused test `fef57ca3e561ab23ba8e3a3c4de3b61bc25d7f71`.
+
+**Command:** Not run in this environment. Required local validation:
+```bash
+cd desktop
+dart format --output=none --set-exit-if-changed lib/services/webview_bridge_service.dart test/services/webview_bridge_service_test.dart
+flutter test test/services/webview_bridge_service_test.dart test/widgets/rich_response_renderer_test.dart test/widgets/conversation_timeline_test.dart
+flutter analyze lib/services/webview_bridge_service.dart lib/widgets/rich_response_renderer.dart
+```
+
+**Result:** PENDING — no local test/analyzer evidence and no live ChatGPT response smoke test yet.
+
+---
+
 **Main-branch synchronization:** the contract and test files were re-added/verified on current `main` after an intervening main update removed the earlier file paths. Current source commit: `a6e31b7deadcce3bb1a613856cf68ccb2eed9177`; current test commit: `3bb0b92366c4dadca892e034754344bd01fadc55`. Both exact paths were fetched successfully from `main`. This synchronization does not change the validation status above.
 
 ## 2026-12-04 — ADR-080 CU-I.1 canonical Tool intent provenance contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
