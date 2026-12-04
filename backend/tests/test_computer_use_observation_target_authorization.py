@@ -39,8 +39,9 @@ class ObservationTargetAuthorizationTests(unittest.TestCase):
         manifest = build_task_postcondition_manifest(
             self.task,
             [{
-                "condition": "application_running",
+                "condition": "application_focused",
                 "application_id": "com.apple.TextEdit",
+                "required_tool": "observe_application",
             }],
         )
         self.manager.create(
