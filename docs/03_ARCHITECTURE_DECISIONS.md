@@ -1,3 +1,15 @@
+## ADR-080 CU-I.0 — Contract freeze and threat model (2026-12-04)
+
+**Status: DESIGN FROZEN; runtime NOT IMPLEMENTED.** CU-I.0 fixes the primary-model and mediator roles, the route order (native Provider Tool Calling → strict schema-constrained structured output → explicitly enabled mediator → fail closed), the immutable primary Session destination, and the sole existing trusted execution path. A mediator may propose one untrusted registered Tool intent only; it cannot execute, approve, authorize, access Workspace or replace the primary identity.
+
+Every intent is bound to BOTH the immutable primary Request prompt/task digest and the versioned bounded projection digest, plus Request/Session/revision, primary Provider/Model fingerprint, active interaction, Tool schema version/digest and route. Mediator intents additionally bind the mediator Provider/Model fingerprint, role and configuration revision. The original prompt digest is opaque correlation metadata, not permission to disclose original history to the mediator.
+
+Frozen upper bounds: one mediator invocation and one Tool intent per interaction; 8,192 UTF-8 bytes for the complete mediator input projection; 2,048 output tokens (or stricter enforceable Provider limit); deadline min(15 seconds, remaining Request deadline); zero automatic retries; cancellation propagation and discard of late results. Oversize, stale, malformed, uncertain or unsupported paths fail closed. No free-text parsing or silent fallback.
+
+CU-I.0 changes documentation only: no runtime code, configuration, Session schema, Provider eligibility or Tool/Action authority changes. CU-A through CU-H boundaries and existing single-active-Tool-Call constraint remain unchanged. Full threat table and compatibility/migration requirements: `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`.
+
+---
+
 ## ADR-080 CU-I — Model-Agnostic Tool Calling Compatibility and Optional Mediator (2026-12-04)
 
 **Status:** PLANNED — contract only; implementation not started.
