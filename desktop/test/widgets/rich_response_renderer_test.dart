@@ -33,7 +33,7 @@ void main() {
   testWidgets('renders request-bound Provider presentation HTML with images in place', (tester) async {
     const presentationHtml = '''
 <p>متن قبل از تصویر</p>
-<p><img src="https://images.openai.com/example.jpg" alt="کیک شکلاتی"></p>
+<p><img src="https://images.openai.com/example.jpg" alt="کیک شکلاتی" width="320" height="180"></p>
 <p>متن بعد از تصویر</p>
 ''';
     await tester.pumpWidget(
@@ -51,6 +51,8 @@ void main() {
     final rendered = tester.widget<Html>(find.byType(Html));
     final data = rendered.data ?? '';
     expect(data, contains('src="https://images.openai.com/example.jpg"'));
+    expect(data, contains('width="320"'));
+    expect(data, contains('height="180"'));
     expect(data.indexOf('متن قبل از تصویر'),
         lessThan(data.indexOf('https://images.openai.com/example.jpg')));
     expect(data.indexOf('https://images.openai.com/example.jpg'),
