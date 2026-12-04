@@ -16,7 +16,17 @@ from agent.computer_use.provider_tool_registry import (
 from agent.computer_use.provider_tool_request_admission import (
     ProviderToolRequestAdmissionService,
 )
+from agent.computer_use.provider_tool_request_adapter import (
+    AnthropicMessagesToolRequestAdapter,
+    GeminiGenerateContentToolRequestAdapter,
+    OllamaChatToolRequestAdapter,
+    OpenAIChatCompletionsToolRequestAdapter,
+)
 from agent.computer_use.provider_tool_response_adapter import (
+    AnthropicMessagesToolResponseAdapter,
+    GeminiGenerateContentToolResponseAdapter,
+    OllamaChatToolResponseAdapter,
+    OpenAIChatCompletionsToolResponseAdapter,
     ProviderToolResponseContext,
 )
 from agent.computer_use.provider_tool_response_ingress import (
@@ -127,6 +137,133 @@ class ProviderToolResponseIngressProvenanceTests(unittest.TestCase):
         self.assertEqual(result.admission, "durable-admission-receipt")
         self.assertEqual(len(self.admission.calls), 1)
         self.assertEqual(self.admission.calls[0][0], self.call)
+
+    def test_all_native_protocol_pairs_share_provenance_and_request_admission(self):
+        routes = (
+            (
+                "openai_chat_completions_v1",
+                OpenAIChatCompletionsToolRequestAdapter,
+                OpenAIChatCompletionsToolResponseAdapter,
+                {
+                    "choices": [{
+                        "finish_reason": "tool_calls",
+                        "message": {
+                            "role": "assistant",
+                            "tool_calls": [{
+                                "id": "call_openai",
+                                "type": "function",
+                                "function": {
+                                    "name": "observe_application",
+                                    "arguments": '{"application_id":"com.apple.TextEdit"}',
+                                },
+                            }],
+                        },
+                    }],
+                },
+            ),
+            (
+                "anthropic_messages_v1",
+                AnthropicMessagesToolRequestAdapter,
+                AnthropicMessagesToolResponseAdapter,
+                {
+                    "stop_reason": "tool_use",
+                    "content": [{
+                        "type": "tool_use",
+                        "id": "toolu_anthropic",
+                        "name": "observe_application",
+                        "input": {"application_id": "com.apple.TextEdit"},
+                    }],
+                },
+            ),
+            (
+                "gemini_generate_content_v1",
+                GeminiGenerateContentToolRequestAdapter,
+                GeminiGenerateContentToolResponseAdapter,
+                {
+                    "candidates": [{
+                        "finishReason": "STOP",
+                        "content": {"parts": [{
+                            "functionCall": {
+                                "name": "observe_application",
+                                "args": {"application_id": "com.apple.TextEdit"},
+                            },
+                        }]},
+                    }],
+                },
+            ),
+            (
+                "ollama_chat_v1",
+                OllamaChatToolRequestAdapter,
+                OllamaChatToolResponseAdapter,
+                {
+                    "message": {
+                        "role": "assistant",
+                        "tool_calls": [{
+                            "function": {
+                                "name": "observe_application",
+                                "arguments": {"application_id": "com.apple.TextEdit"},
+                            },
+                        }],
+                    },
+                    "done": True,
+                },
+            ),
+        )
+
+        for adapter_id, request_type, response_type, response in routes:
+            with self.subTest(adapter_id=adapter_id):
+                capabilities = SessionBoundProviderToolCapabilities(
+                    session_id=self.session["session_id"],
+                    session_revision=self.session["revision"],
+                    provider_id=self.session["provider_id"],
+                    model_id=self.session["model_id"],
+                    provider_fingerprint=self.session["provider_fingerprint"],
+                    adapter_id=adapter_id,
+                    negotiated=NegotiatedProviderToolCapabilities(
+                        provider_id=self.session["provider_id"],
+                        model_id=self.session["model_id"],
+                        provider_fingerprint=self.session["provider_fingerprint"],
+                        adapter_id=adapter_id,
+                        advertised_tool_names=("observe_application",),
+                        unsupported_tool_names=(),
+                        incompatible_schema_versions=(),
+                    ),
+                )
+                declarations = request_type().build_tool_declarations(
+                    capabilities=capabilities,
+                    registry=self.registry,
+                )
+                self.assertEqual(len(declarations), 1)
+                self.assertIn("observe_application", str(declarations[0]))
+
+                admission_service = _Admission()
+                ingress = ProviderToolResponseIngress(
+                    adapter=response_type(),
+                    request_admission=admission_service,
+                )
+                result = ingress.admit_response(
+                    response=response,
+                    context=self.context,
+                    capabilities=capabilities,
+                    session_snapshot=self.session,
+                    task_prompt_sha256="2" * 64,
+                    task_projection_sha256="3" * 64,
+                    schema_registry=self.registry,
+                )
+
+                self.assertIsNotNone(result)
+                self.assertEqual(result.intent.origin, "native_provider")
+                self.assertEqual(result.intent.request_id, "request-1")
+                self.assertEqual(result.intent.primary_provider_id, "provider-primary")
+                self.assertEqual(result.intent.primary_model_id, "model-primary")
+                self.assertEqual(result.call.tool_name, "observe_application")
+                self.assertEqual(
+                    result.call.to_dict()["arguments"],
+                    {"application_id": "com.apple.TextEdit"},
+                )
+                self.assertEqual(result.admission, "durable-admission-receipt")
+                self.assertEqual(len(admission_service.calls), 1)
+                self.assertIs(admission_service.calls[0][1], capabilities)
 
     def test_stale_session_task_digest_fails_before_admission(self):
         with self.assertRaises(ProviderToolResponseIngressError):
