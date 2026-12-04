@@ -9,6 +9,7 @@ import '../design_system/myagent_tokens.dart';
 import '../services/computer_use_operation_runner.dart';
 import '../services/chat_image_asset_service.dart';
 import '../services/computer_use_operation_service.dart';
+import 'rich_response_renderer.dart';
 
 TextDirection _conversationTextDirection(
   List<Map<String, dynamic>> messages,
@@ -117,6 +118,36 @@ class ConversationTimeline extends StatelessWidget {
   final String? conversationId;
   final Future<bool> Function(Map<String, dynamic>, String)?
   onEditUserMessage;
+
+  /// Assistant text with Markdown/HTML is rendered through the sanitizing
+  /// [RichResponseRenderer]; plain text and user messages stay selectable text.
+  Widget _buildMessageBody(
+    BuildContext context, {
+    required String text,
+    required int index,
+    required bool isUser,
+    required TextDirection textDirection,
+  }) {
+    if (!isUser && RichResponseRenderer.containsRichMarkup(text)) {
+      return Directionality(
+        textDirection: textDirection,
+        child: SelectionArea(
+          child: RichResponseRenderer(
+            key: ValueKey<String>('conversation-message-rich-$index'),
+            content: text,
+            preserveProviderContent: true,
+          ),
+        ),
+      );
+    }
+    return SelectableText(
+      text,
+      key: ValueKey<String>('conversation-message-$index'),
+      textDirection: textDirection,
+      textAlign: TextAlign.start,
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.45),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -408,16 +439,12 @@ class ConversationTimeline extends StatelessWidget {
                                 MyAgentTokens.radiusLarge,
                               ),
                             ),
-                            child: SelectableText(
-                              displayText,
-                              key: ValueKey<String>(
-                                'conversation-message-$index',
-                              ),
+                            child: _buildMessageBody(
+                              context,
+                              text: displayText,
+                              index: index,
+                              isUser: false,
                               textDirection: conversationTextDirection,
-                              textAlign: TextAlign.start,
-                              style: Theme.of(
-                                context,
-                              ).textTheme.bodyMedium?.copyWith(height: 1.45),
                             ),
                           ),
                           _ConversationMessageActions(
@@ -479,16 +506,12 @@ class ConversationTimeline extends StatelessWidget {
                                 MyAgentTokens.radiusLarge,
                               ),
                             ),
-                            child: SelectableText(
-                              text,
-                              key: ValueKey<String>(
-                                'conversation-message-$index',
-                              ),
+                            child: _buildMessageBody(
+                              context,
+                              text: text,
+                              index: index,
+                              isUser: isUser,
                               textDirection: conversationTextDirection,
-                              textAlign: TextAlign.start,
-                              style: Theme.of(
-                                context,
-                              ).textTheme.bodyMedium?.copyWith(height: 1.45),
                             ),
                           ),
                           _ConversationMessageActions(

@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/widgets/conversation_timeline.dart';
+import 'package:desktop/widgets/rich_response_renderer.dart';
 
 void main() {
   testWidgets('shows empty state', (tester) async {
@@ -34,6 +35,33 @@ void main() {
     expect(find.text('Question from user'), findsOneWidget);
     expect(find.text('Answer from assistant'), findsOneWidget);
     expect(find.byType(SelectableText), findsNWidgets(2));
+  });
+
+  testWidgets('renders assistant Markdown/HTML instead of raw markup', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: [
+              {'role': 'user', 'content': 'Show markup'},
+              {
+                'role': 'assistant',
+                'content': '**Bold title**\n\n<p>Hello <b>HTML</b></p>',
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RichResponseRenderer), findsOneWidget);
+    expect(find.textContaining('**Bold title**', findRichText: true), findsNothing);
+    expect(find.textContaining('<p>', findRichText: true), findsNothing);
+    // The user message and plain-text answers keep the selectable-text path.
+    expect(find.byType(SelectableText), findsOneWidget);
   });
 
   testWidgets('shows copy actions and inline edit only for user messages', (

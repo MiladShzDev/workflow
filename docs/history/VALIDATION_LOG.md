@@ -1,3 +1,15 @@
+## 2026-12-04 — Chat assistant messages render Markdown/sanitized HTML (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Trigger:** Chat answers containing HTML/Markdown (headings, lists, tables, inline HTML, ChatGPT layout tags) were shown as raw source.
+
+**Source finding:** `ConversationTimeline` displayed every message with `SelectableText`; the sanitizing `RichResponseRenderer` (ADR of 2026-10-19) was used only on the task-result viewer.
+
+**Change:** Assistant messages that contain rich markup now use `RichResponseRenderer(preserveProviderContent: true)` inside a `SelectionArea`; user messages and plain-text answers keep `SelectableText` (existing keys unchanged). Scripts, styles, iframes, event handlers and unsafe CSS remain dropped by the renderer; no live execution/preview of HTML/CSS/Bootstrap is added. Fenced code blocks render as formatted code, not as a live page. Added widget regression test in `desktop/test/widgets/conversation_timeline_test.dart`.
+
+**Commands:** NOT RUN (no Flutter toolchain here). Developer-local: `cd desktop && dart format --output=none --set-exit-if-changed lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart && flutter test test/widgets/conversation_timeline_test.dart test/widgets/rich_response_renderer_test.dart test/screens/agent_home_provider_selector_test.dart`. **Result:** NOT RUN; no PASS claimed.
+
+---
+
 ## 2026-12-04 — Chat model selection preserved after a Request completes (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Trigger:** After a web Provider (e.g. ChatGPT) answered in chat, it disappeared from the selected models and had to be re-added.
