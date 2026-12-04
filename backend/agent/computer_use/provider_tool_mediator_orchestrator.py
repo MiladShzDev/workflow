@@ -458,17 +458,21 @@ class ProviderToolMediatorOrchestrator:
                 validate_reviewed_operation_proposal(arguments["proposal"])
             except (TypeError, ValueError) as exc:
                 raise ProviderToolMediatorOrchestrationError("Operation proposal violates the reviewed Action contract") from exc
+            task_conditions = current_session["task_postcondition_manifest"]["postconditions"]
+            task_targets = {item["application_id"] for item in task_conditions}
             targets = arguments["proposal"].get("scope", {}).get("application_targets", [])
+            proposed_conditions = arguments["proposal"].get("intent", {}).get("success_conditions", [])
+            required_conditions = {item["condition"] for item in task_conditions}
             if (
                 not isinstance(targets, list)
-                or not targets
-                or len(set(targets)) != len(targets)
-                or not set(targets).issubset({
-                    item["application_id"]
-                    for item in current_session["task_postcondition_manifest"]["postconditions"]
-                })
+                or len(task_targets) != 1
+                or targets != [next(iter(task_targets))]
+                or not isinstance(proposed_conditions, list)
+                or set(proposed_conditions) != required_conditions
             ):
-                raise ProviderToolMediatorOrchestrationError("Operation target exceeds the admitted Task scope")
+                raise ProviderToolMediatorOrchestrationError(
+                    "Operation targets or success conditions do not exactly match the admitted Task"
+                )
         else:
             raise ProviderToolMediatorOrchestrationError("Mediator Tool is not eligible for this orchestration")
 
