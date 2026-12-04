@@ -1,3 +1,14 @@
+## 2026-12-04 — Computer Use provider/model eligibility expansion (VALIDATION PENDING)
+
+Implemented on main: model-ID allowlists and mandatory exact-model Tool declarations were removed from the Computer Use eligibility path. Backend adapter resolution now follows the exact Provider type and wire protocol. API Tool adapters cover OpenAI Chat Completions, Anthropic Messages, and Gemini GenerateContent; Local Ollama Chat remains supported. API Vision eligibility is protocol-scoped and additionally checks the exact Provider's vision/image-input capability; Local Ollama still performs a live Vision probe.
+
+The Backend-owned Task Tool Registry is the default maximum capability ceiling when no exact model-keyed declaration is configured. A declaration for the exact model may narrow that ceiling. The production Registry remains application-only; CU-F and Workspace Tools remain excluded. One selected text-capable model is still required. Vision-specialty models qualify only when they also support text generation.
+
+**Not included:** Local GGUF has no Backend Computer Use Tool transport adapter yet, so GGUF models—including a Gemma model with an mmproj sidecar—are not made Computer Use eligible by this change. WebView remains unsupported for this Tool transport.
+
+**Next validation:** run the focused Backend Tool adapter/negotiation/provider-runtime/API-Vision tests and the focused Desktop Computer Use model-selection tests, then validate one text-only API model, one API Vision model, and one Local Ollama model. Do not mark ADR-080/CU-H runtime acceptance PASS from source review or CI alone.
+
+
 ## 2026-12-03 — ADR-080 CU-G focused local validation PASS after pre-authorization regression correction
 
 Developer-reported local macOS validation from `backend/`: the four-module pytest selection completed with **31 passed, 1 warning, 22 subtests passed**; targeted Ruff over the eight CU-G source/test files reported **All checks passed!**; targeted compileall over those same eight files completed without errors. The remaining AnyIO `PytestRemovedIn10Warning` for deprecated `_pytest.python.CallSpec2` is non-failing.
