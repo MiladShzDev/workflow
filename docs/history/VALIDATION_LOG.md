@@ -1,3 +1,20 @@
+## 2026-12-04 — ADR-080 CU-I.2 focused local pytest PASS (developer-reported)
+
+Developer-reported macOS execution from the `backend/` directory of the seven-file CU-I.2 focused selection:
+
+```bash
+python -m pytest \
+  tests/test_provider_tool_response_ingress_provenance.py \
+  tests/test_provider_tool_adapter_bindings.py \
+  tests/test_provider_tool_capability_profile_resolver.py \
+  tests/test_provider_runtime_factory.py \
+  tests/test_provider_bridge.py \
+  tests/test_provider_tool_interaction_lifecycle.py \
+  tests/test_computer_use_trusted_tool_consumer.py -q
+```
+
+**Result:** **85 passed, 1 warning, 11 subtests passed in 0.78s**. No test failures or errors. The sole warning is the non-failing AnyIO `PytestRemovedIn10Warning` for the deprecated `_pytest.python.CallSpec2` alias. This records focused pytest evidence only. Ruff and compileall results have not been supplied and remain pending; full Backend, live Provider, Desktop/macOS runtime and CU-H end-to-end acceptance are not implied.
+
 ## 2026-12-04 — ADR-080 CU-I.2 native route consolidation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 CU-I.2 reuses the closed native request/response adapter registry and the exact Provider-type/protocol capability resolver; no parallel adapter, router, admission ledger or dispatcher was added. Expanded `backend/tests/test_provider_tool_response_ingress_provenance.py` to exercise all four reviewed request projections and matching response decoders through Backend-built `ProviderToolIntent` provenance and the existing Request-bound admission seam: OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent and Ollama Chat. Existing `DynamicHTTPProvider` transport regressions cover the four protocol-specific wire projections; existing ProviderBridge/RequestWorker/TrustedProviderToolConsumer code remains the only production route from typed transport to admitted Tool consumption. The test addition does not claim a live Provider call or full all-four desktop/macOS acceptance.
@@ -41,7 +58,7 @@ python -m compileall -q \
   tests/test_provider_tool_response_ingress_provenance.py
 ```
 
-**Result:** NOT RUN in this environment. No PASS is claimed. This entry records source/test scope and the exact developer-local validation request only. CU-I.2 remains VALIDATION PENDING; live Provider and CU-H acceptance remain separate.
+**Pytest result:** developer-reported **85 passed, 1 warning, 11 subtests passed in 0.78s**. The AnyIO `CallSpec2` deprecation warning is non-failing. Focused pytest is PASS. **Ruff and compileall:** pending developer results. Live Provider and CU-H acceptance remain separate.
 
 ---
 
