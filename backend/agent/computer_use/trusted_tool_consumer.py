@@ -151,7 +151,7 @@ class TrustedProviderToolConsumer:
                     terminal_event,
                     f"tool-call-terminal:{call.tool_call_id}",
                     result_status=result.status,
-                    evidence_refs=result.evidence_refs,
+                    evidence_refs=tuple(result.to_dict()["evidence_refs"]),
                 )
             return result
         except TrustedToolConsumerError:
