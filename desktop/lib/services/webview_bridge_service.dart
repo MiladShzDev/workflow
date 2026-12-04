@@ -2020,6 +2020,7 @@ class WebViewBridgeService {
     send_enabled:p.send_enabled, text:p.text, mutation_count:p.mutation_count,
     fresh_thread_generation:p.fresh_thread_generation,
     image_count:retainedImageCount,
+    html_length:html.length,
     html:html.length <= 262144 ? html : ''});
 })();
 '''.replaceAll('__REQUEST_ID__', jsonEncode(requestId))
@@ -2043,6 +2044,14 @@ class WebViewBridgeService {
                   text: decodedProbe['text'] as String,
                 )) {
               domCompletion = decodedProbe;
+              if (responsePresentationMarkerToken != null) {
+                debugPrint(
+                  'CHATGPT RESPONSE PRESENTATION request=$requestId '
+                  'images=${decodedProbe['image_count'] ?? 0} '
+                  'html_chars=${decodedProbe['html_length'] ?? 0} '
+                  'html_transferred=${(decodedProbe['html'] as String?)?.length ?? 0}',
+                );
+              }
             }
           } catch (_) {}
         }
