@@ -53,7 +53,7 @@ class ProviderToolTransportRequest:
             raise ProviderToolTurnError("Provider Tool transport adapter identity is invalid")
         if not isinstance(model_id, str) or not model_id.strip():
             raise ProviderToolTurnError("Provider Tool transport model identity is invalid")
-        if tool_call_mode not in {"native", "structured_output"}:
+        if tool_call_mode not in ("native", "structured_output"):
             raise ProviderToolTurnError("Provider Tool transport mode is invalid")
         if (
             not isinstance(tool_declarations, tuple)
@@ -123,8 +123,11 @@ class ProviderToolTransportRequest:
             ).encode("utf-8")
             if response_format is not None else None
         )
-        if response_format_encoded is not None and len(response_format_encoded) > 256 * 1024:
-            raise ProviderToolTurnError("Provider response_format exceeds the transport size limit")
+        if (
+            response_format_encoded is not None
+            and len(encoded) + len(response_format_encoded) > 256 * 1024
+        ):
+            raise ProviderToolTurnError("Provider Tool transport exceeds the combined size limit")
         object.__setattr__(self, "adapter_id", adapter_id)
         object.__setattr__(self, "model_id", model_id)
         object.__setattr__(self, "_tool_declarations_json", encoded)
