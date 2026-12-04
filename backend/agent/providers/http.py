@@ -8,6 +8,7 @@ from agent.providers.core.base_provider import BaseAIProvider
 from agent.providers.credential_resolver import ProviderCredentialResolver
 from agent.providers.models import ProviderDefinition
 from agent.computer_use.provider_tool_turn import ProviderToolTransportRequest
+from agent.provider_capability_matrix import tool_adapter_for_provider
 
 
 class DynamicHTTPProvider(BaseAIProvider):
@@ -67,8 +68,16 @@ class DynamicHTTPProvider(BaseAIProvider):
         else:
             if not isinstance(computer_use_tool_request, ProviderToolTransportRequest):
                 raise TypeError("computer_use_tool_request must be a ProviderToolTransportRequest")
-            if configuration.get("computer_use_tool_adapter") != computer_use_tool_request.adapter_id:
-                raise ValueError("Provider Tool adapter does not match trusted runtime configuration")
+            protocol_adapter = tool_adapter_for_provider(
+                self.definition.provider_type,
+                configuration.get("protocol"),
+            )
+            configured_adapter = configuration.get("computer_use_tool_adapter")
+            if (
+                protocol_adapter != computer_use_tool_request.adapter_id
+                or configured_adapter not in (None, computer_use_tool_request.adapter_id)
+            ):
+                raise ValueError("Provider Tool adapter does not match the reviewed wire protocol")
             reserved_fields = {"model", "messages", "tools", "stream", "prompt"}
             if (
                 reserved_fields.intersection(body)
