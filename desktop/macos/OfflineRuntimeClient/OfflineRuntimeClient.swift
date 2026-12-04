@@ -42,7 +42,8 @@ private enum OfflineRuntimeClientSource {
           OfflineRuntimeWorkerProtocol.isIdentifier(arguments[2]),
           arguments[1] == "--transfer-wheelhouse"
             || arguments[1] == "--discard-stage"
-            || arguments[1] == "--collect-runtime-output" else {
+            || arguments[1] == "--collect-runtime-output"
+            || arguments[1] == "--execute-command" else {
       return fail("invalid_invocation", code: 64)
     }
 
@@ -52,7 +53,12 @@ private enum OfflineRuntimeClientSource {
             request.stageID == arguments[2],
             (arguments[1] == "--collect-runtime-output"
               ? request.command == .validateEnvironment && request.wheels.isEmpty
-              : request.command == .installWheels) else {
+              : arguments[1] == "--execute-command"
+                ? request.command != .probe
+                  && (request.command == .installWheels
+                    ? !request.wheels.isEmpty
+                    : request.wheels.isEmpty)
+                : request.command == .installWheels) else {
         throw OfflineRuntimeClientError.invalidRequest
       }
 
@@ -65,6 +71,15 @@ private enum OfflineRuntimeClientSource {
 
       if arguments[1] == "--collect-runtime-output" {
         try await collectRuntimeOutput(requestData: requestData, request: request)
+        return 0
+      }
+
+      if arguments[1] == "--execute-command" {
+        let response = try await OfflineRuntimeXPCClient().executeCommand(
+          requestData: requestData
+        )
+        FileHandle.standardOutput.write(response)
+        FileHandle.standardOutput.write(Data([0x0a]))
         return 0
       }
 

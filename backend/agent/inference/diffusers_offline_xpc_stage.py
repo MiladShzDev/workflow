@@ -8,7 +8,9 @@ import secrets
 import signal
 import stat
 import subprocess
+import tempfile
 import time
+import zipfile
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -59,6 +61,12 @@ class OfflineRuntimeXPCOutputResult:
     total_bytes: int
     manifest_entries: tuple[tuple[str, str, int, int, str], ...]
     runtime_path: Path
+
+
+@dataclass(frozen=True)
+class OfflineRuntimeXPCInstallResult:
+    stage: OfflineRuntimeXPCStageResult
+    runtime_output: OfflineRuntimeXPCOutputResult
 
 
 @dataclass(frozen=True)
@@ -215,6 +223,316 @@ class DiffusersOfflineXPCStageClient:
                     self._remove_source_stage_at(transfer_fd, stage_id)
                 os.close(transfer_fd)
             os.close(root_fd)
+
+    def execute_verified_bundle(
+        self,
+        bundle,
+        *,
+        timeout_seconds: int = 900,
+        cancelled: Callable[[], bool] | None = None,
+    ) -> OfflineRuntimeXPCInstallResult:
+        """Transfer verified wheels, run the fixed Worker sequence, and collect its venv."""
+        archive_path = getattr(bundle, "archive_path", None)
+        archive_size = getattr(bundle, "archive_size_bytes", None)
+        archive_digest = getattr(bundle, "archive_sha256", None)
+        fingerprint = getattr(bundle, "bundle_fingerprint", None)
+        manifest = getattr(bundle, "manifest", None)
+        wheels = getattr(manifest, "wheels", None)
+        if (
+            not isinstance(archive_path, Path)
+            or not archive_path.is_absolute()
+            or type(archive_size) is not int
+            or archive_size <= 0
+            or not isinstance(archive_digest, str)
+            or not _FINGERPRINT_RE.fullmatch(archive_digest)
+            or not isinstance(fingerprint, str)
+            or not _FINGERPRINT_RE.fullmatch(fingerprint)
+            or not isinstance(wheels, tuple)
+            or not 1 <= len(wheels) <= _MAX_WHEEL_COUNT
+        ):
+            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_verified_bundle_invalid")
+
+        with tempfile.TemporaryDirectory(prefix="myagent-diffusers-xpc-") as temporary:
+            wheel_root = Path(temporary)
+            os.chmod(wheel_root, 0o700)
+            wheel_paths = self._extract_verified_bundle_wheels(
+                archive_path,
+                archive_size=archive_size,
+                archive_sha256=archive_digest,
+                wheels=wheels,
+                destination=wheel_root,
+                cancelled=cancelled,
+            )
+            return self.execute_install_sequence(
+                wheel_paths,
+                bundle_fingerprint=fingerprint,
+                timeout_seconds=timeout_seconds,
+                cancelled=cancelled,
+            )
+
+    @classmethod
+    def _extract_verified_bundle_wheels(
+        cls,
+        archive_path: Path,
+        *,
+        archive_size: int,
+        archive_sha256: str,
+        wheels: tuple[Any, ...],
+        destination: Path,
+        cancelled: Callable[[], bool] | None,
+    ) -> tuple[Path, ...]:
+        """Re-hash one no-follow archive descriptor and extract only declared wheels."""
+        descriptor = os.open(
+            archive_path,
+            os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0),
+        )
+        try:
+            before = os.fstat(descriptor)
+            if (
+                not stat.S_ISREG(before.st_mode)
+                or before.st_nlink != 1
+                or before.st_size != archive_size
+                or cls._digest_fd(descriptor, archive_size, cancelled=cancelled)
+                != archive_sha256
+            ):
+                raise OfflineRuntimeXPCStageError("offline_runtime_xpc_bundle_changed")
+            os.lseek(descriptor, 0, os.SEEK_SET)
+            extracted: list[Path] = []
+            seen: set[str] = set()
+            with os.fdopen(os.dup(descriptor), "rb") as archive_stream:
+                with zipfile.ZipFile(archive_stream, "r") as archive:
+                    names = set(archive.namelist())
+                    for wheel in sorted(wheels, key=lambda item: item.filename):
+                        filename = getattr(wheel, "filename", None)
+                        size_bytes = getattr(wheel, "size_bytes", None)
+                        expected_digest = getattr(wheel, "sha256", None)
+                        if (
+                            not isinstance(filename, str)
+                            or not _WHEEL_NAME_RE.fullmatch(filename)
+                            or filename in seen
+                            or type(size_bytes) is not int
+                            or not 0 < size_bytes <= _MAX_WHEEL_SIZE
+                            or not isinstance(expected_digest, str)
+                            or not _FINGERPRINT_RE.fullmatch(expected_digest)
+                            or f"wheels/{filename}" not in names
+                        ):
+                            raise OfflineRuntimeXPCStageError(
+                                "offline_runtime_xpc_bundle_wheel_invalid"
+                            )
+                        seen.add(filename)
+                        target = destination / filename
+                        target_fd = os.open(
+                            target,
+                            os.O_WRONLY | os.O_CREAT | os.O_EXCL
+                            | getattr(os, "O_NOFOLLOW", 0),
+                            0o600,
+                        )
+                        digest = hashlib.sha256()
+                        written = 0
+                        try:
+                            with archive.open(f"wheels/{filename}", "r") as source:
+                                while chunk := source.read(_COPY_CHUNK_BYTES):
+                                    if cancelled is not None:
+                                        cls._check_cancelled(cancelled)
+                                    written += len(chunk)
+                                    if written > size_bytes:
+                                        raise OfflineRuntimeXPCStageError(
+                                            "offline_runtime_xpc_bundle_wheel_size_mismatch"
+                                        )
+                                    digest.update(chunk)
+                                    view = memoryview(chunk)
+                                    while view:
+                                        count = os.write(target_fd, view)
+                                        if count <= 0:
+                                            raise OSError("wheel_extract_short_write")
+                                        view = view[count:]
+                            if written != size_bytes or digest.hexdigest() != expected_digest:
+                                raise OfflineRuntimeXPCStageError(
+                                    "offline_runtime_xpc_bundle_wheel_digest_mismatch"
+                                )
+                            os.fchmod(target_fd, 0o600)
+                            os.fsync(target_fd)
+                        finally:
+                            os.close(target_fd)
+                        extracted.append(target)
+            after = os.fstat(descriptor)
+            if (
+                before.st_dev != after.st_dev
+                or before.st_ino != after.st_ino
+                or before.st_size != after.st_size
+                or before.st_mtime_ns != after.st_mtime_ns
+                or before.st_ctime_ns != after.st_ctime_ns
+            ):
+                raise OfflineRuntimeXPCStageError("offline_runtime_xpc_bundle_changed")
+            directory_fd = os.open(
+                destination,
+                os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+                | getattr(os, "O_NOFOLLOW", 0),
+            )
+            try:
+                os.fsync(directory_fd)
+            finally:
+                os.close(directory_fd)
+            return tuple(extracted)
+        finally:
+            os.close(descriptor)
+
+    def execute_install_sequence(
+        self,
+        wheel_paths: Sequence[str | os.PathLike[str]],
+        *,
+        bundle_fingerprint: str,
+        timeout_seconds: int = 900,
+        cancelled: Callable[[], bool] | None = None,
+    ) -> OfflineRuntimeXPCInstallResult:
+        """Run exactly Create → Install → Validate; no caller-supplied commands exist."""
+        stage = self.transfer_wheelhouse(
+            wheel_paths,
+            bundle_fingerprint=bundle_fingerprint,
+            timeout_seconds=timeout_seconds,
+            cancelled=cancelled,
+        )
+        output: OfflineRuntimeXPCOutputResult | None = None
+        try:
+            install_request = json.loads(stage.request_data.decode("ascii"))
+            for command in ("create_environment", "install_wheels", "validate_environment"):
+                request = dict(install_request)
+                request["command"] = command
+                if command != "install_wheels":
+                    request["wheels"] = []
+                request_data = json.dumps(
+                    request, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+                ).encode("ascii")
+                self.execute_command(
+                    request_data,
+                    stage_id=stage.stage_id,
+                    timeout_seconds=timeout_seconds,
+                    cancelled=cancelled,
+                )
+            validate_data = self._output_request_data(stage)
+            output = self.collect_runtime_output(
+                validate_data,
+                request_id=stage.request_id,
+                stage_id=stage.stage_id,
+                bundle_fingerprint=stage.bundle_fingerprint,
+                timeout_seconds=timeout_seconds,
+                cancelled=cancelled,
+            )
+            return OfflineRuntimeXPCInstallResult(stage=stage, runtime_output=output)
+        except Exception:
+            if output is not None:
+                try:
+                    self.discard_runtime_output(
+                        self._output_request_data(stage), stage.stage_id
+                    )
+                except Exception:
+                    pass
+            try:
+                self.discard_stage(stage.request_data, stage.stage_id)
+            except Exception:
+                pass
+            raise
+
+    @staticmethod
+    def _output_request_data(stage: OfflineRuntimeXPCStageResult) -> bytes:
+        request = json.loads(stage.request_data.decode("ascii"))
+        request["command"] = "validate_environment"
+        request["wheels"] = []
+        return json.dumps(
+            request, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+        ).encode("ascii")
+
+    def execute_command(
+        self,
+        request_data: bytes,
+        *,
+        stage_id: str,
+        timeout_seconds: int,
+        cancelled: Callable[[], bool] | None = None,
+    ) -> dict[str, Any]:
+        try:
+            request = json.loads(
+                request_data.decode("ascii"),
+                object_pairs_hook=self._unique_json_object,
+            )
+        except (UnicodeDecodeError, json.JSONDecodeError, ValueError, RecursionError) as exc:
+            raise OfflineRuntimeXPCStageError(
+                "offline_runtime_xpc_command_request_invalid"
+            ) from exc
+        if (
+            not isinstance(request, dict)
+            or set(request) != {
+                "schema_version", "request_id", "command", "stage_id",
+                "bundle_fingerprint", "timeout_seconds", "wheels",
+            }
+            or type(request.get("schema_version")) is not int
+            or request["schema_version"] != 1
+            or request.get("stage_id") != stage_id
+            or not _IDENTIFIER_RE.fullmatch(stage_id)
+            or not isinstance(request.get("request_id"), str)
+            or not _IDENTIFIER_RE.fullmatch(request["request_id"])
+            or not isinstance(request.get("bundle_fingerprint"), str)
+            or not _FINGERPRINT_RE.fullmatch(request["bundle_fingerprint"])
+            or request.get("command") not in {
+                "create_environment", "install_wheels", "validate_environment",
+            }
+            or not isinstance(request.get("wheels"), list)
+            or (request["command"] == "install_wheels" and not request["wheels"])
+            or (request["command"] != "install_wheels" and request["wheels"])
+            or type(timeout_seconds) is not int
+            or not 1 <= timeout_seconds <= 1800
+            or request.get("timeout_seconds") != timeout_seconds
+            or len(request_data) > _MAX_REQUEST_BYTES
+        ):
+            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_command_request_invalid")
+        self._validate_helper()
+        result = self._invoke_helper(
+            "--execute-command", stage_id, request_data,
+            timeout_seconds=timeout_seconds, cancelled=cancelled,
+        )
+        if result.returncode != 0:
+            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_worker_command_failed")
+        try:
+            payload = json.loads(result.stdout.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise OfflineRuntimeXPCStageError(
+                "offline_runtime_xpc_worker_response_invalid"
+            ) from exc
+        if (
+            not isinstance(payload, dict)
+            or set(payload) != {
+                "schema_version", "request_id", "worker", "command",
+                "status", "error_code", "elapsed_ms",
+            }
+            or type(payload.get("schema_version")) is not int
+            or payload["schema_version"] != 1
+            or payload.get("request_id") != request["request_id"]
+            or payload.get("worker") != "managed-offline-runtime-worker"
+            or payload.get("command") != request["command"]
+            or payload.get("status") != "succeeded"
+            or payload.get("error_code") is not None
+            or type(payload.get("elapsed_ms")) is not int
+            or payload["elapsed_ms"] < 0
+        ):
+            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_worker_command_failed")
+        return payload
+
+    def discard_install_result(self, result: OfflineRuntimeXPCInstallResult) -> None:
+        errors: list[Exception] = []
+        try:
+            self.discard_runtime_output(
+                self._output_request_data(result.stage), result.stage.stage_id
+            )
+        except Exception as exc:
+            errors.append(exc)
+        try:
+            self.discard_stage(result.stage.request_data, result.stage.stage_id)
+        except Exception as exc:
+            errors.append(exc)
+        if errors:
+            raise OfflineRuntimeXPCStageError(
+                "offline_runtime_xpc_install_cleanup_failed"
+            ) from errors[0]
 
     def collect_runtime_output(
         self,

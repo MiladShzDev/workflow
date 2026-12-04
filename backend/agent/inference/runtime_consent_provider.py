@@ -1940,7 +1940,19 @@ class RuntimeConsentCandidateProvider:
         if consumed is None:
             raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
 
+        xpc_result = None
+        xpc_client = None
+        install_error = None
         try:
+            from agent.inference.diffusers_offline_xpc_stage import (
+                DiffusersOfflineXPCStageClient,
+            )
+
+            xpc_client = DiffusersOfflineXPCStageClient.from_environment()
+            xpc_result = xpc_client.execute_verified_bundle(
+                bundle,
+                cancelled=cancelled,
+            )
             installer = RuntimeManifestV2Installer(
                 app_state_root=storage.app_state_root,
                 runtime_root=storage.runtime_root,
@@ -1948,13 +1960,50 @@ class RuntimeConsentCandidateProvider:
                 capabilities=self._capabilities or ("diffusers-runtime",),
             )
             with _RUNTIME_INSTALL_LOCK:
-                return installer.install_diffusers_offline_bundle(
+                return installer.install_diffusers_offline_runtime_output(
                     candidate=candidate,
                     archive_path=bundle.archive_path,
+                    runtime_output=xpc_result.runtime_output,
                     checkpoint=checkpoint,
                     cancelled=cancelled,
                 )
         except Exception as exc:
+            install_error = exc
+            if callable(cancelled):
+                try:
+                    if cancelled():
+                        raise RuntimeConsentCandidateProviderError(
+                            "runtime_install_cancelled"
+                        ) from exc
+                except RuntimeConsentCandidateProviderError:
+                    raise
+                except Exception as cancellation_error:
+                    raise RuntimeConsentCandidateProviderError(
+                        "runtime_install_cancellation_check_failed"
+                    ) from cancellation_error
+            code = str(exc).strip().lower()
+            if not (
+                re.fullmatch(r"[a-z0-9_]{1,96}", code)
+                and code.startswith((
+                    "diffusers_offline_", "runtime_install_", "offline_runtime_xpc_",
+                ))
+            ):
+                code = "diffusers_offline_xpc_install_failed_after_approval_consumed"
+            raise RuntimeConsentCandidateProviderError(code) from exc
+        finally:
+            if xpc_result is not None and xpc_client is not None:
+                try:
+                    xpc_client.discard_install_result(xpc_result)
+                except Exception as cleanup_error:
+                    if install_error is not None:
+                        install_error.add_note(
+                            f"offline_runtime_xpc_install_cleanup_failed: {cleanup_error}"
+                        )
+                    else:
+                        raise RuntimeConsentCandidateProviderError(
+                            "offline_runtime_xpc_install_cleanup_failed"
+                        ) from cleanup_error
+
             if callable(cancelled):
                 try:
                     if cancelled():
