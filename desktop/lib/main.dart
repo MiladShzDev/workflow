@@ -950,13 +950,21 @@ class _AgentShellState extends State<AgentShell> {
     await openConversation(id);
   }
 
-  Future<void> openConversation(String id) async {
+  /// Loads a conversation transcript. [preserveModelSelection] is for
+  /// refreshing the conversation that is already active (after a Request
+  /// completes); opening a different conversation still resets the selection.
+  Future<void> openConversation(
+    String id, {
+    bool preserveModelSelection = false,
+  }) async {
     if (_imageAbortTrigger != null) await cancelActiveTask();
     final generation = ++_conversationLoadGeneration;
+    final keepSelection = preserveModelSelection && activeConversationId == id;
+    final preservedImageModelId = keepSelection ? _selectedImageModelId : null;
     setState(() {
       activeConversationId = id;
       workspaceOperations = const [];
-      selectedChatProviderByTask.clear();
+      if (!keepSelection) selectedChatProviderByTask.clear();
 
       conversationStarted = true;
       conversationMessages = const [];
@@ -970,7 +978,7 @@ class _AgentShellState extends State<AgentShell> {
       conversationError = null;
       _computerUseEnabled = false;
       _pendingChatAttachment = null;
-      _selectedImageModelId = null;
+      _selectedImageModelId = preservedImageModelId;
       _selectedImageSourceAssetId = null;
       _selectedImageSourceLabel = null;
       _selectedImageSourceBytes = null;
@@ -2496,7 +2504,10 @@ class _AgentShellState extends State<AgentShell> {
       taskRunning = false;
     });
     if (activeConversationId == submittedConversationId) {
-      await openConversation(submittedConversationId);
+      await openConversation(
+        submittedConversationId,
+        preserveModelSelection: true,
+      );
     }
     if (!mounted) return;
     if (result['data'] != null) {
@@ -2653,7 +2664,7 @@ class _AgentShellState extends State<AgentShell> {
     });
     await _loadComputerUseOperations(conversationId);
     if (activeConversationId == conversationId) {
-      await openConversation(conversationId);
+      await openConversation(conversationId, preserveModelSelection: true);
     }
     if (!mounted) return;
 
