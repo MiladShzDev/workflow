@@ -1165,7 +1165,7 @@ class RunnerTests: XCTestCase {
     let decoded = try XCTUnwrap(OfflineRuntimeWorkerProtocol.decodeProbeDiagnostics(response))
     XCTAssertFalse(decoded.entitlement_probe_available)
     XCTAssertEqual(decoded.managed_python_probe_status, "not_run")
-    XCTAssertFalse(decoded.managed_python_bundle_valid)
+    XCTAssertNil(decoded.managed_python_bundle_valid)
     XCTAssertFalse(decoded.worker_ready)
   }
 
