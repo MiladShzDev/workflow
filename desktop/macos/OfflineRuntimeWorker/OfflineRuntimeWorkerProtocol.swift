@@ -211,7 +211,7 @@ enum OfflineRuntimeWorkerProtocol {
         "managed_python_bundle_directory_invalid",
         "managed_python_worker_executable_invalid",
         "managed_python_resources_directory_invalid",
-        "managed_python_managed_python_directory_invalid",
+        "managed_python_directory_invalid",
         "managed_python_python_directory_invalid",
         "managed_python_bin_directory_invalid",
         "managed_python_lib_directory_invalid",
