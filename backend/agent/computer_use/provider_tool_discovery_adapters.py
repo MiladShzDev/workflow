@@ -13,6 +13,8 @@ from typing import Any
 from agent.computer_use.provider_tool_capabilities import (
     ProviderToolCapabilityDeclaration,
 )
+from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
+from agent.provider_capability_matrix import tool_adapter_for_provider
 
 
 class ConfiguredProviderToolDiscoveryAdapter:
@@ -20,12 +22,33 @@ class ConfiguredProviderToolDiscoveryAdapter:
 
     adapter_id = ""
 
-    def __init__(self, *, provider_registry: Any) -> None:
+    def __init__(
+        self,
+        *,
+        provider_registry: Any,
+        tool_registry: ProviderToolSchemaRegistry | None = None,
+    ) -> None:
         if not callable(getattr(provider_registry, "get", None)):
             raise TypeError("provider_registry must expose get(provider_id)")
         if not isinstance(self.adapter_id, str) or not self.adapter_id:
             raise TypeError("adapter_id must be a non-empty reviewed identifier")
+        if tool_registry is not None and not isinstance(
+            tool_registry, ProviderToolSchemaRegistry
+        ):
+            raise TypeError("tool_registry must be a ProviderToolSchemaRegistry")
         self._provider_registry = provider_registry
+        self._tool_registry = tool_registry
+
+    def _backend_default_declaration(self) -> dict[str, Any]:
+        tools = []
+        if self._tool_registry is not None:
+            for name in self._tool_registry.names:
+                definition = self._tool_registry.resolve(name)
+                tools.append({
+                    "name": definition.name,
+                    "schema_version": definition.schema_version,
+                })
+        return {"schema_version": "1.0", "tools": tools}
 
     async def discover_tool_capabilities(
         self,
@@ -51,10 +74,19 @@ class ConfiguredProviderToolDiscoveryAdapter:
             definition is None
             or definition.id != provider_id
             or definition.enabled is not True
-            or definition.configuration.get("computer_use_tool_adapter") != self.adapter_id
         ):
-            raise ValueError("Provider does not select this reviewed Tool adapter")
+            raise ValueError("Provider is unavailable for this reviewed Tool adapter")
         configuration = definition.configuration
+        protocol_adapter = tool_adapter_for_provider(
+            definition.provider_type,
+            configuration.get("protocol"),
+        )
+        configured_adapter = configuration.get("computer_use_tool_adapter")
+        if (
+            protocol_adapter != self.adapter_id
+            or configured_adapter not in (None, self.adapter_id)
+        ):
+            raise ValueError("Provider protocol does not select this reviewed Tool adapter")
         body = configuration.get("body")
         configured_models = {
             value
@@ -69,12 +101,12 @@ class ConfiguredProviderToolDiscoveryAdapter:
 
         declarations = configuration.get("computer_use_tool_capabilities")
         if declarations is None:
-            return {"schema_version": "1.0", "tools": []}
+            return self._backend_default_declaration()
         if not isinstance(declarations, Mapping):
             raise ValueError("Provider Tool capability declarations must be model-keyed")
         # Exact model lookup only. No wildcard or fallback to another model.
         if model_id not in declarations:
-            return {"schema_version": "1.0", "tools": []}
+            return self._backend_default_declaration()
         declaration = declarations[model_id]
         if not isinstance(declaration, Mapping):
             raise ValueError("Exact-model Provider Tool declaration must be an object")
