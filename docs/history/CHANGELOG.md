@@ -5159,3 +5159,12 @@ Developer-reported macOS/Python 3.14 validation against current `main` source HE
 - `python -m compileall -q .` from `backend/`: completed without diagnostics.
 
 This closes the focused local regression/lint/compile gates for the CU-I.3 source-wired structured-output route. The AnyIO warning originates in the installed AnyIO pytest plugin and did not fail the run. This is not live Provider compatibility or remote-call evidence, and does not close CU-I.4 mediator orchestration, CU-I.5 fallback/continuation, Desktop integration/disclosure, or full ADR-080/CU-H acceptance. No automatic fallback or new execution authority is implied.
+
+
+## 2026-12-04 — ADR-080 CU-I.4 mediator profile foundation
+
+- Added trusted opt-in mediator configuration resolution and immutable, separately fingerprinted mediator identity.
+- Added fail-closed checks for Provider eligibility, supported text protocol/runtime, exact model, configuration revision, primary Session identity and configured credential availability.
+- Added focused mediator profile regression tests.
+- No mediator request dispatch, Tool intent admission/execution, approval, primary continuation or automatic fallback was added.
+- Local pytest/Ruff/compile validation pending.
