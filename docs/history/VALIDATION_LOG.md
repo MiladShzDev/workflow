@@ -2,7 +2,7 @@
 
 ## 2026-12-04 — Protocol-scoped Computer Use model eligibility (SOURCE/TESTS COMMITTED; VALIDATION PENDING)
 
-Source changes remove model-name allowlists and make Computer Use adapter resolution protocol-scoped. Reviewed Tool transports now include API OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent, API-hosted Ollama Chat, and Local Ollama Chat. API Vision now checks the exact Provider's vision/image-input capability and a supported protocol; Local Ollama retains its live Vision probe. Model-specific Tool capability declarations are optional and can only narrow the Backend-owned Task Tool Registry ceiling.
+Source changes remove model-name allowlists and make Computer Use adapter resolution protocol-scoped. Reviewed Tool transports now include API OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent, and Local Ollama Chat. API Vision now checks the exact Provider's vision/image-input capability and a supported protocol; Local Ollama retains its live Vision probe. Model-specific Tool capability declarations are optional and can only narrow the Backend-owned Task Tool Registry ceiling.
 
 Focused regression source was added/updated for:
 - Provider capability matrix and protocol-to-adapter resolution
