@@ -1,3 +1,8 @@
+## 2026-12-03 — COC-001 T4 outbound verification active-state correction (VALIDATION PENDING)
+
+Fixed a stale-closure defect in the Desktop Fetch/XHR outbound prompt observer: each inspection now resolves prompt, Provider host, Request ID and fresh-thread generation from the active request probe state, including after asynchronous body reads. Added multi-turn correlation regression coverage. Exact prompt proof, same-origin POST requirement, generation binding and fail-closed behavior remain unchanged. Developer-local formatter/Flutter validation and authenticated ChatGPT retest are pending; T4 and overall COC-001 acceptance remain OPEN. See docs/history/COC-001_T4_WEBVIEW_PROVIDER_ISOLATION.md and docs/history/VALIDATION_LOG.md.
+
+---
 ## 2026-12-03 — Final ADR-080 Computer Use Task runtime scope (VALIDATION PENDING)
 
 Current `main` baseline: `07c2db4969f78c93d388d2422a414bb702f0f532`.
