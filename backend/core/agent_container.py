@@ -84,6 +84,7 @@ from agent.computer_use.provider_tool_mediator_profile import (
 )
 from agent.computer_use.provider_tool_mediator_orchestrator import (
     ProviderToolMediatorOrchestrator,
+    ProviderToolMediatorTurnContext,
 )
 from agent.computer_use.provider_tool_request_admission import (
     ProviderToolRequestAdmissionService,
@@ -984,6 +985,23 @@ class AgentContainer:
         capabilities = await self.provider_tool_capability_negotiation_service.negotiate(
             interaction.session_id
         )
+        if not capabilities.negotiated.advertised_tool_names:
+            current_session = self.computer_use_session_store.get(interaction.session_id)
+            mediator_profile = self.provider_tool_mediator_profile_resolver.resolve(current_session)
+            request_state = self.request_manager.get(request_id)
+            if (
+                mediator_profile is None
+                or not isinstance(request_state, dict)
+                or request_state.get("request_id") != request_id
+                or not isinstance(request_state.get("prompt"), str)
+            ):
+                raise RuntimeError("No compatible native Tools or explicitly configured mediator is available")
+            return ProviderToolMediatorTurnContext(
+                orchestrator=self.provider_tool_mediator_orchestrator,
+                handle=interaction,
+                task_text=request_state["prompt"],
+                primary_provider_id=current_session["provider_id"],
+            )
         binding = self.provider_tool_adapter_registry.resolve_for_capabilities(capabilities)
         response_adapter = (
             OpenAIStructuredOutputToolResponseAdapter(
