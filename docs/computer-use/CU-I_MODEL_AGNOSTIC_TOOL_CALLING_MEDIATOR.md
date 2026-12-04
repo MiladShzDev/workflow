@@ -269,3 +269,6 @@ This list is a review map, not authorization to modify every file. Reuse existin
 ## 8. Current disposition
 
 **PARTIALLY IMPLEMENTED.** CU-I.1 now composes the provenance-bound intent envelope into the native Provider response ingress before Request-bound admission. Backend derives provenance from the trusted active Session, the original task digest frozen in the Session task manifest, the exact outbound Provider prompt digest, and the closed Tool schema registry; Provider output cannot supply or override these fields. The existing ProviderToolCall v1, Session event/replay schema, admission ledger and trusted execution/approval path remain unchanged. The native integration is source-implemented; focused local revalidation is pending. Structured-output and mediator routes remain disabled. Remaining work includes strict structured-output routing, mediator identity/configuration/orchestration, primary continuation, Desktop disclosure and integrated local/live validation.
+
+
+CU-I.1 native ingress regression coverage now includes an ingress-level test proving that stale task-manifest provenance fails before the existing admission service is called. The test does not enable structured-output or mediator routing. Local revalidation remains pending.
