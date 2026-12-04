@@ -1,3 +1,19 @@
+## 2026-12-04 — Render URL-backed Web Provider response images in Chat (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** Desktop presentation only. The existing RichResponseRenderer now converts URL-backed AsyncImage primitives in provider-owned CHAT/QUESTION responses to sanitized HTML image nodes. Existing Markdown image and safe HTML image nodes remain supported. Images are rendered in transcript order without a fixed count cap; safe numeric width/height attributes are preserved and passed to the image widget, with aspect ratio maintained by BoxFit.contain. The existing Flutter network image provider fetches bytes at display time. No WebView extraction, Provider response payload, Backend ingress, Request Lifecycle, Request ID, or Chat persistence contract was changed. No Chat Asset is created for these remote response images.
+
+**Source commits:** c635c94c86ea799fcc051227eec8fd0846f45c01, 84599541114859a26a6dac6c6dab5680a8e7cab1.
+**Regression test commits:** 319dae45768ac741f48d13aa9e7e877615cec070, 738c5f2b69764e88049e66710e683d9a1755e37b.
+**Documentation commit:** aae49f2f869f5bbb8e2bb06f7d551aa2e23dc198.
+
+**Validation NOT RUN in this repository-only session.** Required developer-local commands from desktop/:
+```bash
+dart format --output=none --set-exit-if-changed lib/widgets/rich_response_renderer.dart test/widgets/rich_response_renderer_test.dart
+flutter analyze lib/widgets/rich_response_renderer.dart
+flutter test test/widgets/rich_response_renderer_test.dart test/widgets/conversation_timeline_test.dart
+```
+Then perform a live Web Provider CHAT/QUESTION smoke test with multiple Markdown/HTML/AsyncImage URL images, verifying order, position, dimensions/aspect ratio, loading/error fallback, and unchanged Request Lifecycle completion. No PASS is claimed until these commands and live display checks are run locally.
+
 ## 2026-12-04 — ChatGPT conversation deletion hardened for chat path (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Trigger:** Deletion worked from Provider Request lifecycle but the thread remained after a request sent from main chat.
