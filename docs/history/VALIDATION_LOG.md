@@ -4351,3 +4351,8 @@ Command (from backend): python -m pytest tests/test_provider_tool_intent.py test
 
 
 **Follow-up source hardening (still unvalidated locally):** the active Session is rechecked against its immutable task-manifest digest both when the turn is used and when native provenance is constructed. Regression coverage now includes successful trusted provenance construction, Tool identity mismatch and task-manifest digest drift. Follow-up commits: 5fb9478ec88b04a3c961d95f8b4558c78d0d4a16, 1945f13d85a1edb3e9d2105b84844c2bee2666b0, 3767fe741d6b452b296241410cd32372903639c1 and b9cb9914aadbed468a857cd1508cc1f1e53d6250. The previously reported 39-test run predates all of this ingress integration; rerun the documented focused command. No PASS is claimed for the latest source.
+
+
+**Expanded CU-I.1 ingress regression added:** backend/tests/test_provider_tool_response_ingress_provenance.py verifies that native provenance is constructed and checked before the existing admission service is invoked, and that a task-manifest digest mismatch causes zero admission calls. Source commit: 529e6dcb1a365613451f7bfa7375e8fb6c446fcb. Include this file in the focused local run. The latest source remains unvalidated locally.
+
+Expanded command (from backend): python -m pytest tests/test_provider_tool_intent.py tests/test_provider_tool_response_ingress_provenance.py tests/test_provider_tool_contract.py tests/test_provider_tool_admission.py tests/test_provider_tool_request_admission.py tests/test_provider_tool_interaction_lifecycle.py tests/test_provider_bridge.py tests/test_agent_container_computer_use_composition.py
