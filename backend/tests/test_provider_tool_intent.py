@@ -1,0 +1,169 @@
+from __future__ import annotations
+
+import copy
+import unittest
+
+from agent.computer_use.provider_tool_intent import (
+    ProviderToolIntent,
+    ProviderToolIntentError,
+)
+
+
+class ProviderToolIntentTests(unittest.TestCase):
+    def setUp(self):
+        self.call = {
+            "schema_version": "1.0",
+            "session_id": "a" * 32,
+            "iteration_id": "b" * 32,
+            "provider_interaction_id": "c" * 32,
+            "tool_call_id": "d" * 32,
+            "tool_name": "observe_application",
+            "arguments": {"application_id": "com.apple.TextEdit"},
+            "idempotency_key": "tc:test",
+        }
+        self.provenance = {
+            "origin": "native_provider",
+            "request_id": "request-1",
+            "session_id": "a" * 32,
+            "session_revision": 7,
+            "primary_provider_id": "provider-primary",
+            "primary_model_id": "model-primary",
+            "primary_provider_fingerprint": "1" * 64,
+            "iteration_id": "b" * 32,
+            "provider_interaction_id": "c" * 32,
+            "task_prompt_sha256": "2" * 64,
+            "task_projection_sha256": "3" * 64,
+            "tool_name": "observe_application",
+            "tool_schema_version": "1.0",
+            "tool_schema_sha256": "4" * 64,
+        }
+        self.payload = {
+            "schema_version": "1.0",
+            "call": copy.deepcopy(self.call),
+            "provenance": copy.deepcopy(self.provenance),
+        }
+
+    def test_native_intent_requires_and_preserves_complete_provenance(self):
+        intent = ProviderToolIntent.from_untrusted(self.payload)
+        self.assertEqual(intent.call.to_dict(), self.call)
+        self.assertEqual(intent.origin, "native_provider")
+        self.assertEqual(intent.task_prompt_sha256, "2" * 64)
+        self.assertIsNone(intent.mediator_provider_id)
+
+    def test_mediator_intent_requires_separate_identity_and_config_revision(self):
+        payload = copy.deepcopy(self.payload)
+        payload["provenance"].update({
+            "origin": "mediator",
+            "mediator_provider_id": "provider-mediator",
+            "mediator_model_id": "model-mediator",
+            "mediator_provider_fingerprint": "5" * 64,
+            "mediator_config_revision": "revision-12",
+        })
+        intent = ProviderToolIntent.from_untrusted(payload)
+        self.assertEqual(intent.mediator_provider_id, "provider-mediator")
+        self.assertEqual(intent.mediator_config_revision, "revision-12")
+
+    def test_rejects_missing_unknown_and_origin_inconsistent_fields(self):
+        mutations = (
+            lambda p: p["provenance"].pop("task_prompt_sha256"),
+            lambda p: p["provenance"].update({"unexpected": True}),
+            lambda p: p["provenance"].update({"origin": "mediator"}),
+            lambda p: p.update({"unexpected": True}),
+        )
+        for mutate in mutations:
+            payload = copy.deepcopy(self.payload)
+            mutate(payload)
+            with self.subTest(payload=payload), self.assertRaises(ProviderToolIntentError):
+                ProviderToolIntent.from_untrusted(payload)
+
+    def test_rejects_cross_identity_and_digest_mismatch(self):
+        for field, value in (
+            ("session_id", "f" * 32),
+            ("iteration_id", "f" * 32),
+            ("provider_interaction_id", "f" * 32),
+            ("tool_name", "different_tool"),
+            ("task_prompt_sha256", "not-a-digest"),
+            ("primary_provider_fingerprint", "x" * 64),
+        ):
+            payload = copy.deepcopy(self.payload)
+            payload["provenance"][field] = value
+            with self.subTest(field=field), self.assertRaises(ProviderToolIntentError):
+                ProviderToolIntent.from_untrusted(payload)
+
+    def test_mediator_cannot_impersonate_primary_identity(self):
+        payload = copy.deepcopy(self.payload)
+        payload["provenance"].update({
+            "origin": "mediator",
+            "mediator_provider_id": "provider-primary",
+            "mediator_model_id": "model-primary",
+            "mediator_provider_fingerprint": "1" * 64,
+            "mediator_config_revision": "revision-1",
+        })
+        with self.assertRaises(ProviderToolIntentError):
+            ProviderToolIntent.from_untrusted(payload)
+
+    def test_assert_matches_exact_active_session_and_all_digests(self):
+        intent = ProviderToolIntent.from_untrusted(self.payload)
+        session = {
+            "request_id": "request-1",
+            "session_id": "a" * 32,
+            "revision": 7,
+            "provider_id": "provider-primary",
+            "model_id": "model-primary",
+            "provider_fingerprint": "1" * 64,
+            "active_iteration_id": "b" * 32,
+            "active_provider_interaction_id": "c" * 32,
+            "active_tool_call_id": None,
+        }
+        intent.assert_matches(
+            session,
+            expected_task_prompt_sha256="2" * 64,
+            expected_task_projection_sha256="3" * 64,
+            expected_tool_schema_version="1.0",
+            expected_tool_schema_sha256="4" * 64,
+        )
+        for key, value in (
+            ("request_id", "request-2"),
+            ("revision", 8),
+            ("provider_id", "provider-other"),
+            ("active_iteration_id", "f" * 32),
+            ("active_tool_call_id", "e" * 32),
+        ):
+            stale = dict(session)
+            stale[key] = value
+            with self.subTest(key=key), self.assertRaises(ProviderToolIntentError):
+                intent.assert_matches(
+                    stale,
+                    expected_task_prompt_sha256="2" * 64,
+                    expected_task_projection_sha256="3" * 64,
+                    expected_tool_schema_version="1.0",
+                    expected_tool_schema_sha256="4" * 64,
+                )
+
+    def test_assert_matches_rejects_stale_prompt_projection_or_schema(self):
+        intent = ProviderToolIntent.from_untrusted(self.payload)
+        session = {
+            "request_id": "request-1", "session_id": "a" * 32, "revision": 7,
+            "provider_id": "provider-primary", "model_id": "model-primary",
+            "provider_fingerprint": "1" * 64, "active_iteration_id": "b" * 32,
+            "active_provider_interaction_id": "c" * 32, "active_tool_call_id": None,
+        }
+        invalid = (
+            ("task", {"expected_task_prompt_sha256": "9" * 64}),
+            ("projection", {"expected_task_projection_sha256": "9" * 64}),
+            ("schema", {"expected_tool_schema_sha256": "9" * 64}),
+            ("schema-version", {"expected_tool_schema_version": "2.0"}),
+        )
+        base = {
+            "expected_task_prompt_sha256": "2" * 64,
+            "expected_task_projection_sha256": "3" * 64,
+            "expected_tool_schema_version": "1.0",
+            "expected_tool_schema_sha256": "4" * 64,
+        }
+        for label, override in invalid:
+            with self.subTest(label=label), self.assertRaises(ProviderToolIntentError):
+                intent.assert_matches(session, **(base | override))
+
+
+if __name__ == "__main__":
+    unittest.main()
