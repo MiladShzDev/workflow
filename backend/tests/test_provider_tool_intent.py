@@ -143,6 +143,38 @@ class ProviderToolIntentTests(unittest.TestCase):
         self.assertEqual(intent.tool_schema_version, definition.schema_version)
         self.assertEqual(len(intent.tool_schema_sha256), 64)
 
+    def test_native_factory_rejects_task_digest_not_frozen_in_session(self):
+        session = {
+            "request_id": "request-1",
+            "session_id": "a" * 32,
+            "revision": 7,
+            "provider_id": "provider-primary",
+            "model_id": "model-primary",
+            "provider_fingerprint": "1" * 64,
+            "active_iteration_id": "b" * 32,
+            "active_provider_interaction_id": "c" * 32,
+            "active_tool_call_id": None,
+            "task_postcondition_manifest": {"task_sha256": "9" * 64},
+        }
+        definition = ProviderToolDefinition.from_trusted(
+            name="observe_application",
+            description="Observe the selected application",
+            input_schema={
+                "type": "object",
+                "properties": {"application_id": {"type": "string"}},
+                "required": ["application_id"],
+                "additionalProperties": False,
+            },
+        )
+        with self.assertRaises(ProviderToolIntentError):
+            ProviderToolIntent.from_native_call(
+                call=ProviderToolCall.from_untrusted(self.call),
+                session=session,
+                task_prompt_sha256="2" * 64,
+                task_projection_sha256="3" * 64,
+                tool_definition=definition,
+            )
+
     def test_native_factory_rejects_call_or_schema_identity_mismatch(self):
         session = {
             "request_id": "request-1",
