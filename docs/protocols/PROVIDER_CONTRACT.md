@@ -1,3 +1,9 @@
+## 2026-12-04 — Request-bound presentation HTML for ordinary Web Provider answers (SOURCE COMMITTED; VALIDATION PENDING)
+
+The active cloud Web Provider response path is `ProviderBridge.respond`, which uses the normal `execution` transport with request-specific `MYAGENT_RESPONSE_BEGIN/END` framing; retired `chat`/`question` interaction modes are not used. For ChatGPT only, Desktop recognizes exactly one matching response-marker pair in that output-only prompt and captures a bounded, sanitized clone of the matching stable assistant turn when it contains loaded/visible HTTPS images. The original response text remains the source of truth for marker validation and output-contract validation. The optional `presentation_html` field travels separately through the Desktop bridge; Backend uses it only for text-format response display and only when it passes bounded passive-HTML checks. Structured output and image-generation asset paths are unchanged. The ConversationTimeline's existing RichResponseRenderer sanitizes and renders the HTML/image nodes in their original order. Desktop source: `c3dc29ba0dc5ae3e6535738f3b86e314bf84da09`; Backend source: `e28bd0b70f25f7cd963080c498538c402cd073d9`. Local validation and live Provider E2E are pending.
+
+---
+
 ## 2026-12-01 — CPC-001 Batch 3 image-only artifact contract
 
 For the four cloud WebView Provider profiles that declare `image_generation` (ChatGPT, Gemini, Copilot and Perplexity), an explicit image-generation request is image-only unless the user explicitly requests accompanying text. The Provider prompt receives an `IMAGE_ONLY_ARTIFACT` instruction in that case.
