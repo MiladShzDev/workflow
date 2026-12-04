@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
 import unittest
+from datetime import UTC, datetime, timedelta
 
 from agent.computer_use.provider_tool_adapter import (
     ProviderToolAdapterError,
@@ -41,7 +41,7 @@ class FakeProviderToolAdapter:
 
 class ProviderToolAdapterHandshakeTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
-        self.now = datetime(2026, 11, 30, 12, 0, tzinfo=timezone.utc)
+        self.now = datetime(2026, 11, 30, 12, 0, tzinfo=UTC)
         self.session = {
             "session_id": "a" * 32,
             "revision": 4,
