@@ -84,7 +84,12 @@ def test_structured_output_transport_isolated_and_requires_openai_schema_mode() 
             "strict": True,
             "schema": {
                 "type": "object",
-                "properties": {"intent": {"type": "string"}},
+                "properties": {"intent": {"anyOf": [{
+                    "type": "object",
+                    "properties": {"tool_name": {"type": "string"}},
+                    "required": ["tool_name"],
+                    "additionalProperties": False,
+                }]}},
                 "required": ["intent"],
                 "additionalProperties": False,
             },
