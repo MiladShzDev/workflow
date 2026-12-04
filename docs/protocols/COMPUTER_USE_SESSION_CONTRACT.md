@@ -1062,8 +1062,8 @@ Provider Tool capability باید در زمان Session از adapter مورد ا
 
 برای OpenAI Chat Completions v1 و Ollama Chat v1، Backend فقط adapterهای صریح و versioned ثبت‌شده در registry بسته را می‌پذیرد. این دو مسیر در این قرارداد از metadata عمومی مدل، نام مدل یا قابلیت عمومی Provider، پشتیبانی Tool Calling را استنتاج نمی‌کنند.
 
-- ورودی discovery اولیه یک تنظیم اختیاری و model-keyed در Provider configuration با نام `computer_use_tool_capabilities` است. فقط کلید دقیق `model_id` متصل به Session پذیرفته می‌شود؛ wildcard، fallback به مدل دیگر و حدس بر اساس نام مدل ممنوع است.
-- مقدار این کلید باید همان envelope نسخه 1 موجود را داشته باشد: `{"schema_version":"1.0","tools":[{"name":"tool_name","schema_version":"1.0"}]}`. parser موجود تمام فیلدها، نسخه، تعداد، نام و یکتایی را strict بررسی می‌کند.
+- ورودی discovery اولیه می‌تواند تنظیم اختیاری و model-keyed در Provider configuration با نام `computer_use_tool_capabilities` داشته باشد. اگر کلید دقیق `model_id` متصل به Session موجود باشد، فقط همان declaration پذیرفته می‌شود و می‌تواند Toolها را محدود کند؛ اگر declaration یا کلید دقیق وجود نداشته باشد، Backend از سقف Tool Registry مورداعتماد خودش برای همان protocol adapter استفاده می‌کند. declaration مدل دیگر یا wildcard هرگز خوانده نمی‌شود.
+- مقدار declaration دقیق، در صورت وجود، باید همان envelope نسخه 1 موجود را داشته باشد: `{"schema_version":"1.0","tools":[{"name":"tool_name","schema_version":"1.0"}]}`. parser موجود تمام فیلدها، نسخه، تعداد، نام و یکتایی را strict بررسی می‌کند.
 - این declaration صرفاً advisory و untrusted است؛ از Provider configuration خوانده می‌شود اما هرگز trusted profile محسوب نمی‌شود. نتیجه فقط اشتراک declaration با trusted adapter profile و closed Tool Schema Registry است. تنظیمات Provider نمی‌تواند Tool، schema، adapter، endpoint، fingerprint یا اختیار اجرا اضافه کند.
 - نبودن declaration به معنی مجموعه خالی Toolهاست. declaration ناقص، malformed، duplicate، wildcard یا ناسازگار باید fail-closed شود.
 - discovery اولیه فقط خواندن تنظیمات محلی است و نباید Provider/network request اضافی، inference، هزینه مدل یا انتقال prompt ایجاد کند. API-level پذیرش فیلد `tools` یا پاسخ metadata مدل، اثبات رفتار مدل نیست.
