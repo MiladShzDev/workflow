@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import unittest
 
+from agent.computer_use.provider_tool_registry import ProviderToolDefinition
 from agent.computer_use.provider_tool_intent import (
     ProviderToolIntent,
     ProviderToolIntentError,
@@ -101,6 +102,75 @@ class ProviderToolIntentTests(unittest.TestCase):
         })
         with self.assertRaises(ProviderToolIntentError):
             ProviderToolIntent.from_untrusted(payload)
+
+    def test_native_factory_derives_provenance_from_trusted_session_and_schema(self):
+        session = {
+            "request_id": "request-1",
+            "session_id": "a" * 32,
+            "revision": 7,
+            "provider_id": "provider-primary",
+            "model_id": "model-primary",
+            "provider_fingerprint": "1" * 64,
+            "active_iteration_id": "b" * 32,
+            "active_provider_interaction_id": "c" * 32,
+            "active_tool_call_id": None,
+        }
+        definition = ProviderToolDefinition.from_trusted(
+            name="observe_application",
+            description="Observe the selected application",
+            input_schema={
+                "type": "object",
+                "properties": {
+                    "application_id": {"type": "string", "maxLength": 128},
+                },
+                "required": ["application_id"],
+                "additionalProperties": False,
+            },
+        )
+        call = ProviderToolCall.from_untrusted(self.call)
+        intent = ProviderToolIntent.from_native_call(
+            call=call,
+            session=session,
+            task_prompt_sha256="2" * 64,
+            task_projection_sha256="3" * 64,
+            tool_definition=definition,
+        )
+        self.assertEqual(intent.origin, "native_provider")
+        self.assertEqual(intent.request_id, "request-1")
+        self.assertEqual(intent.session_revision, 7)
+        self.assertEqual(intent.tool_schema_version, definition.schema_version)
+        self.assertEqual(len(intent.tool_schema_sha256), 64)
+
+    def test_native_factory_rejects_call_or_schema_identity_mismatch(self):
+        session = {
+            "request_id": "request-1",
+            "session_id": "a" * 32,
+            "revision": 7,
+            "provider_id": "provider-primary",
+            "model_id": "model-primary",
+            "provider_fingerprint": "1" * 64,
+            "active_iteration_id": "b" * 32,
+            "active_provider_interaction_id": "c" * 32,
+            "active_tool_call_id": None,
+        }
+        definition = ProviderToolDefinition.from_trusted(
+            name="different_tool",
+            description="A different tool",
+            input_schema={
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": False,
+            },
+        )
+        with self.assertRaises(ProviderToolIntentError):
+            ProviderToolIntent.from_native_call(
+                call=ProviderToolCall.from_untrusted(self.call),
+                session=session,
+                task_prompt_sha256="2" * 64,
+                task_projection_sha256="3" * 64,
+                tool_definition=definition,
+            )
 
     def test_assert_matches_exact_active_session_and_all_digests(self):
         intent = ProviderToolIntent.from_untrusted(self.payload)
