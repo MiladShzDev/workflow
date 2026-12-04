@@ -278,20 +278,18 @@ class _ProviderPanelState extends State<ProviderPanel> {
             !ProviderDefinitionService.isProjectorPathInPackage(
               modelPath,
               projectorPath,
-            )) {
+            ) ||
+            (packageModelIds.isNotEmpty &&
+                !packageModelIds.contains(modelId))) {
           return false;
         }
-        // Exact package membership metadata is authoritative when present.
-        // Some valid projector artifacts use generic filenames (for example
-        // mmproj-model-f16-4B.gguf) that do not encode the parent model family.
-        // Fall back to filename-family matching only when inventory metadata
-        // does not identify any parent model IDs.
-        return packageModelIds.isNotEmpty
-            ? packageModelIds.contains(modelId)
-            : ProviderDefinitionService.isProjectorForModelFamily(
-                modelPath: modelPath,
-                projectorFilename: projector['filename'] as String,
-              );
+        // Package membership is necessary but not sufficient. The projector
+        // must match the model family, or a generic "model" projector must
+        // carry the same explicit parameter-size marker.
+        return ProviderDefinitionService.isProjectorForModelFamily(
+          modelPath: modelPath,
+          projectorFilename: projector['filename'] as String,
+        );
       }).toList(growable: false);
       if (matchingModels.isNotEmpty) {
         projectorParentModels[projectorPath] = matchingModels;
