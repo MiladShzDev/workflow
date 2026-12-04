@@ -1,6 +1,6 @@
 # ADR-080 — CU-I: Model-Agnostic Tool Calling Compatibility and Optional Mediator
 
-**Status:** CU-I.0 FROZEN; CU-I.1 provenance envelope and native ingress integration source-implemented; focused local revalidation pending.
+**Status:** CU-I.0 FROZEN; CU-I.1 provenance envelope and native ingress integration source-implemented; focused local pytest (101 passed), compileall and targeted Ruff reported PASS by developer. Pytest/compileall preceded the final whitespace-only Ruff correction; full Backend and live acceptance remain open.
 
 **Batch type:** bounded architectural batch under ADR-080.  
 **Primary goal:** let the user's selected text-capable model participate in Computer Use through one canonical MyAgent Tool contract, preferring native Provider Tool Calling, then an explicitly supported structured-output path, and finally an optional, explicitly configured Tool-capable mediator. The existing trusted Tool execution and approval boundaries remain the only execution path.
