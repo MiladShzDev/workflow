@@ -1523,3 +1523,10 @@ Developer-local focused run reported 119 passed, 2 failed, 42 subtests passed; R
 Developer-reported macOS/Python 3.14 focused pytest on the corrected transport fixtures: **121 passed, 1 non-failing AnyIO deprecation warning, 42 subtests passed (0.91s)**. Developer-reported `python -m compileall -q .` completed without diagnostics. Ruff then reported exactly three remaining `I001` import-order findings in `provider_tool_adapter.py`, `provider_tool_capabilities.py`, and `provider_tool_response_adapter.py`. The three standard-library import blocks have now been reordered on `main`.
 
 The pytest and compileall evidence applies to the source state before this final import-only change. The targeted Ruff command, focused pytest command and compileall should be rerun on the latest `main` HEAD before recording the final CU-I.3 focused validation gate as PASS. The AnyIO warning is non-failing and originates in the installed AnyIO pytest plugin. Live remote Provider/macOS acceptance and full ADR-080/CU-H acceptance remain open.
+
+
+## 2026-12-04 — ADR-080 CU-I.4 mediator profile source implementation (LOCAL VALIDATION PENDING)
+
+CU-I.4 now has a dedicated trusted mediator configuration resolver and immutable identity profile. Explicit opt-in is stored in the primary Provider's `computer_use_mediator` configuration; disabled/absent configuration remains off. Enabled selection binds a distinct API/Ollama Provider, exact model, reviewed text protocol, non-secret Provider fingerprint and explicit configuration revision. Configured credentials are checked through the injected credential resolver without retaining secret values. Same-Provider selection, disabled/missing Provider, unsupported protocol/runtime, model drift, cancelled/stale primary Session and credential lookup failure reject the selection.
+
+Scope remains CU-I.4 only. No mediator dispatch/orchestration, prompt projection, Tool admission, continuation, fallback or Desktop controls are implemented. Developer-local validation pending.
