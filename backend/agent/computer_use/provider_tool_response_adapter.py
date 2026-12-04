@@ -430,12 +430,26 @@ class OpenAIStructuredOutputToolResponseAdapter:
     _MAX_RESPONSE_BYTES = 8 * 1024
     _MAX_DEPTH = 16
 
-    def __init__(self, schema_registry: Any) -> None:
+    def __init__(
+        self,
+        schema_registry: Any,
+        *,
+        allowed_tool_names: tuple[str, ...],
+    ) -> None:
         from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
 
         if not isinstance(schema_registry, ProviderToolSchemaRegistry):
             raise TypeError("schema_registry must be the trusted Tool schema registry")
+        if (
+            not isinstance(allowed_tool_names, tuple)
+            or not allowed_tool_names
+            or tuple(sorted(set(allowed_tool_names))) != allowed_tool_names
+        ):
+            raise TypeError("allowed_tool_names must be the canonical negotiated Tool tuple")
+        for name in allowed_tool_names:
+            schema_registry.resolve(name)
         self._schema_registry = schema_registry
+        self._allowed_tool_names = allowed_tool_names
 
     @classmethod
     def _assert_strict_schema(cls, schema: Mapping[str, Any], depth: int = 0) -> None:
@@ -466,7 +480,9 @@ class OpenAIStructuredOutputToolResponseAdapter:
         names = getattr(getattr(capabilities, "negotiated", None), "advertised_tool_names", None)
         if (
             getattr(capabilities, "adapter_id", None) != self.adapter_id
+            or getattr(capabilities, "tool_call_mode", None) != "structured_output"
             or not isinstance(names, tuple)
+            or names != self._allowed_tool_names
             or not names
             or tuple(sorted(set(names))) != names
         ):
@@ -525,10 +541,14 @@ class OpenAIStructuredOutputToolResponseAdapter:
         if not isinstance(choices, list) or len(choices) != 1:
             raise ProviderToolResponseAdapterError("Structured output requires exactly one choice")
         choice = choices[0]
-        if not isinstance(choice, Mapping) or choice.get("finish_reason") not in {"stop", None}:
+        if not isinstance(choice, Mapping) or choice.get("finish_reason") != "stop":
             raise ProviderToolResponseAdapterError("Structured output response did not finish normally")
         message = choice.get("message")
-        if not isinstance(message, Mapping) or message.get("refusal") not in (None, ""):
+        if (
+            not isinstance(message, Mapping)
+            or message.get("role") != "assistant"
+            or message.get("refusal") not in (None, "")
+        ):
             raise ProviderToolResponseAdapterError("Structured output response is missing or refused")
         if message.get("tool_calls") not in (None, []):
             raise ProviderToolResponseAdapterError("Structured output cannot contain native Tool Calls")
@@ -565,6 +585,8 @@ class OpenAIStructuredOutputToolResponseAdapter:
             definition = self._schema_registry.resolve(name)
         except (TypeError, ValueError) as exc:
             raise ProviderToolResponseAdapterError("Structured output references an unknown Tool") from exc
+        if name not in self._allowed_tool_names:
+            raise ProviderToolResponseAdapterError("Structured output Tool was not negotiated for this Session")
         if version != definition.schema_version:
             raise ProviderToolResponseAdapterError("Structured output Tool schema version mismatch")
         try:
