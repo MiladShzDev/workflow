@@ -59,15 +59,25 @@ enum OfflineRuntimeWorker {
       exit(EXIT_SUCCESS)
     }
 
-    let pythonProbeStatus = OfflineRuntimeWorkerProtocol.managedPythonRuntimeProbe(
-      workerExecutableURL: URL(fileURLWithPath: arguments[0])
-    )
+    let sandboxEnabled = effectiveEntitlement(task, "com.apple.security.app-sandbox")
+    let sandboxInherited = effectiveEntitlement(task, "com.apple.security.inherit")
+    let networkClientEnabled = effectiveEntitlement(task, "com.apple.security.network.client")
+    // Do not launch even the fixed Python version probe unless the Worker has
+    // the required effective sandbox and network-denial posture.
+    let pythonProbeStatus: OfflineRuntimeWorkerProtocol.ManagedPythonProbeStatus
+    if sandboxEnabled && sandboxInherited && !networkClientEnabled {
+      pythonProbeStatus = OfflineRuntimeWorkerProtocol.managedPythonRuntimeProbe(
+        workerExecutableURL: URL(fileURLWithPath: arguments[0])
+      )
+    } else {
+      pythonProbeStatus = .notRun
+    }
     let response = OfflineRuntimeWorkerProtocol.response(
       arguments: arguments,
       entitlementProbeAvailable: true,
-      sandboxEnabled: effectiveEntitlement(task, "com.apple.security.app-sandbox"),
-      sandboxInherited: effectiveEntitlement(task, "com.apple.security.inherit"),
-      networkClientEnabled: effectiveEntitlement(task, "com.apple.security.network.client"),
+      sandboxEnabled: sandboxEnabled,
+      sandboxInherited: sandboxInherited,
+      networkClientEnabled: networkClientEnabled,
       managedPythonProbeStatus: pythonProbeStatus
     )
     guard let response else {
