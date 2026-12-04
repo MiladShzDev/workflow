@@ -1,6 +1,6 @@
 # ADR-080 — CU-I: Model-Agnostic Tool Calling Compatibility and Optional Mediator
 
-**Status:** CU-I.0 FROZEN; CU-I.1 contract primitive source-implemented; ingress integration and local validation pending.
+**Status:** CU-I.0 FROZEN; CU-I.1 provenance envelope and native ingress integration source-implemented; focused local revalidation pending.
 
 **Batch type:** bounded architectural batch under ADR-080.  
 **Primary goal:** let the user's selected text-capable model participate in Computer Use through one canonical MyAgent Tool contract, preferring native Provider Tool Calling, then an explicitly supported structured-output path, and finally an optional, explicitly configured Tool-capable mediator. The existing trusted Tool execution and approval boundaries remain the only execution path.
@@ -268,4 +268,4 @@ This list is a review map, not authorization to modify every file. Reuse existin
 
 ## 8. Current disposition
 
-**PARTIALLY IMPLEMENTED.** CU-I.1 adds the provenance-bound canonical intent contract and tests, but the envelope is not yet composed into native ingress and no structured-output or mediator route is enabled. Remaining work includes route/ingress integration, strict structured output, mediator identity/configuration/orchestration, primary continuation, Desktop disclosure and integrated local/live validation.
+**PARTIALLY IMPLEMENTED.** CU-I.1 now composes the provenance-bound intent envelope into the native Provider response ingress before Request-bound admission. Backend derives provenance from the trusted active Session, the original task digest frozen in the Session task manifest, the exact outbound Provider prompt digest, and the closed Tool schema registry; Provider output cannot supply or override these fields. The existing ProviderToolCall v1, Session event/replay schema, admission ledger and trusted execution/approval path remain unchanged. The native integration is source-implemented; focused local revalidation is pending. Structured-output and mediator routes remain disabled. Remaining work includes strict structured-output routing, mediator identity/configuration/orchestration, primary continuation, Desktop disclosure and integrated local/live validation.
