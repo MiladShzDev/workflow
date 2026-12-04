@@ -1,3 +1,7 @@
+## 2026-12-04 — Provider Tool focused test corrections (LOCAL VALIDATION PENDING)
+
+Corrected three test-only issues reported in the focused Provider Tool/API Vision pytest run: canonical ProviderToolCall argument projection, Provider-specific Session fingerprint fixtures, and HTTPX request-body decoding. Production behavior and Computer Use capability/security boundaries were not changed. The corrections and exact commits are recorded in `docs/history/VALIDATION_LOG.md`. The developer must rerun the same 107-test focused selection against current `main`; no post-fix PASS is claimed.
+
 ## 2026-12-04 — Batch 3 focused local validation update
 
 Developer-reported local validation passes for the focused Diffusers offline Installer/verifier/sandbox tests (33 pytest cases), the XPC wheel-staging adapter tests (9 unittest cases), and the macOS Runner workspace XCTest (`TEST SUCCEEDED`). The output-manifest/chunk, manifest decoder and symlink/hardlink inventory regressions passed. The pytest run emitted two non-fatal warnings. See `docs/history/VALIDATION_LOG.md` for exact commands, result bundle and scope limitations.
