@@ -15,10 +15,14 @@ from agent.computer_use.provider_tool_adapter_bindings import (
     ProviderToolAdapterRegistry,
 )
 from agent.computer_use.provider_tool_request_adapter import (
+    AnthropicMessagesToolRequestAdapter,
+    GeminiGenerateContentToolRequestAdapter,
     OllamaChatToolRequestAdapter,
     OpenAIChatCompletionsToolRequestAdapter,
 )
 from agent.computer_use.provider_tool_response_adapter import (
+    AnthropicMessagesToolResponseAdapter,
+    GeminiGenerateContentToolResponseAdapter,
     OllamaChatToolResponseAdapter,
     OpenAIChatCompletionsToolResponseAdapter,
 )
@@ -30,7 +34,12 @@ class ProviderToolAdapterBindingsTests(unittest.TestCase):
 
         self.assertEqual(
             registry.adapter_ids,
-            ("ollama_chat_v1", "openai_chat_completions_v1"),
+            (
+                "anthropic_messages_v1",
+                "gemini_generate_content_v1",
+                "ollama_chat_v1",
+                "openai_chat_completions_v1",
+            ),
         )
         self.assertIsInstance(
             registry.resolve("openai_chat_completions_v1").request_adapter,
@@ -47,6 +56,23 @@ class ProviderToolAdapterBindingsTests(unittest.TestCase):
         self.assertIsInstance(
             registry.resolve("ollama_chat_v1").response_adapter,
             OllamaChatToolResponseAdapter,
+        )
+
+        self.assertIsInstance(
+            registry.resolve("anthropic_messages_v1").request_adapter,
+            AnthropicMessagesToolRequestAdapter,
+        )
+        self.assertIsInstance(
+            registry.resolve("anthropic_messages_v1").response_adapter,
+            AnthropicMessagesToolResponseAdapter,
+        )
+        self.assertIsInstance(
+            registry.resolve("gemini_generate_content_v1").request_adapter,
+            GeminiGenerateContentToolRequestAdapter,
+        )
+        self.assertIsInstance(
+            registry.resolve("gemini_generate_content_v1").response_adapter,
+            GeminiGenerateContentToolResponseAdapter,
         )
 
     def test_unknown_adapter_fails_closed(self):
