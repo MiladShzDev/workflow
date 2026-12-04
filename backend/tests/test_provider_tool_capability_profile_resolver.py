@@ -188,13 +188,24 @@ class ProviderToolCapabilityProfileResolverTests(unittest.TestCase):
         with self.assertRaises(ProviderToolCapabilityProfileResolverError):
             self._resolver().resolve(changed_session)
 
-    def test_missing_or_unknown_adapter_fails_closed(self):
+    def test_protocol_resolves_reviewed_adapter_without_model_specific_configuration(self):
+        provider = _provider(configuration={
+            "protocol": "openai_chat_completions",
+            "model_id": "model-v1",
+        })
+        profile = self._resolver(provider).resolve(self.session)
+        self.assertEqual(profile.adapter_id, "openai_chat_completions_v1")
+
+    def test_unknown_or_conflicting_adapter_fails_closed(self):
         for configuration in (
-            {"protocol": "openai_chat_completions", "model_id": "model-v1"},
             {
                 "protocol": "openai_chat_completions",
                 "model_id": "model-v1",
                 "computer_use_tool_adapter": "unreviewed_adapter",
+            },
+            {
+                "protocol": "unknown_protocol",
+                "model_id": "model-v1",
             },
         ):
             with self.subTest(configuration=configuration), self.assertRaises(
