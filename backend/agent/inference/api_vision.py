@@ -1,4 +1,4 @@
-""""Typed, allowlisted image-input adapters for configured API providers."""
+""""Typed image-input adapters for configured, Vision-capable API Providers."""
 from __future__ import annotations
 
 import base64
@@ -46,7 +46,7 @@ class ApiVisionInferenceService:
         media_type: str | None = None,
     ) -> dict[str, str]:
         if not supports_api_vision(protocol, model_id):
-            raise ApiVisionInferenceError("api_model_not_allowlisted_for_vision")
+            raise ApiVisionInferenceError("api_vision_protocol_unsupported")
         if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 100_000:
             raise ApiVisionInferenceError("invalid_prompt")
         if (image is None) != (media_type is None):
