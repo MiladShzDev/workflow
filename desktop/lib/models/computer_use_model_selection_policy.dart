@@ -27,6 +27,9 @@ class ComputerUseModelSelectionPolicy {
       final expectedAdapter = switch ((type, protocol, modelKind)) {
         ('api', 'openai_chat_completions', _) =>
           'openai_chat_completions_v1',
+        ('api', 'anthropic_messages', _) => 'anthropic_messages_v1',
+        ('api', 'gemini_generate_content', _) =>
+          'gemini_generate_content_v1',
         ('local', 'ollama_chat_v1', _) => 'ollama_chat_v1',
         ('local', null, 'ollama') => 'ollama_chat_v1',
         _ => null,
