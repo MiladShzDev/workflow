@@ -1,6 +1,6 @@
 ## 2026-12-04 — Computer Use model/provider eligibility expansion (SOURCE COMMITTED; VALIDATION PENDING)
 
-Computer Use model eligibility is now protocol-scoped rather than model-name allowlisted. Backend Tool adapters cover API OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent, API-hosted Ollama Chat, and Local Ollama Chat. The exact selected model ID remains bound to its Provider and Request/Session. A text-generation-capable Provider is required; Vision-specialty models qualify when they also support text generation. API visual inference additionally requires the Provider's vision or image-input capability; Local Ollama retains a live Vision probe.
+Computer Use model eligibility is now protocol-scoped rather than model-name allowlisted. Backend Tool adapters cover API OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent, and Local Ollama Chat. The exact selected model ID remains bound to its Provider and Request/Session. A text-generation-capable Provider is required; Vision-specialty models qualify when they also support text generation. API visual inference additionally requires the Provider's vision or image-input capability; Local Ollama retains a live Vision probe.
 
 The Backend-owned Task Tool Registry is the maximum Tool ceiling when no exact model-keyed declaration exists. An exact model declaration may narrow but cannot expand it. The application-only Tool Registry, CU-F exclusion, user approval, Backend Action admission, independent verification, and Launch/Focus Action catalogue are unchanged.
 
