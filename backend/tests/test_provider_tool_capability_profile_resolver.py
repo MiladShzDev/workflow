@@ -152,6 +152,27 @@ class ProviderToolCapabilityProfileResolverTests(unittest.TestCase):
                 "provider_fingerprint": build_provider_fingerprint(mismatched, "model-v1"),
             })
 
+    def test_local_gguf_cannot_claim_the_ollama_tool_transport(self):
+        gguf = _provider(
+            provider_type=ProviderType.LOCAL,
+            endpoint="http://127.0.0.1:8080/inference",
+            configuration={
+                "protocol": "ollama_chat_v1",
+                "model_kind": "gguf",
+                "model_id": "gemma-3-4b-it-q4_0.gguf",
+                "computer_use_tool_adapter": "ollama_chat_v1",
+            },
+        )
+        with self.assertRaises(ProviderToolCapabilityProfileResolverError):
+            self._resolver(gguf).resolve({
+                **self.session,
+                "provider_id": gguf.id,
+                "model_id": "gemma-3-4b-it-q4_0.gguf",
+                "provider_fingerprint": build_provider_fingerprint(
+                    gguf, "gemma-3-4b-it-q4_0.gguf"
+                ),
+            })
+
     def test_api_protocols_resolve_without_exact_model_adapter_declarations(self):
         for protocol, adapter_id in (
             ("anthropic_messages", "anthropic_messages_v1"),
