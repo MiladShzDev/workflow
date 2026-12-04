@@ -1,3 +1,17 @@
+## 2026-12-04 — ADR-080 CU-I.1 canonical Tool intent provenance contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `provider_tool_intent.py` and focused contract tests. The versioned envelope wraps the existing immutable `ProviderToolCall` without changing its v1 wire contract. It requires origin (`native_provider`, `structured_output`, or `mediator`), Request/Session/revision, primary Provider/Model/fingerprint, active iteration/interaction, original task-prompt digest, bounded projection digest, and exact Tool schema version/digest. Mediator origin additionally requires separately bound Provider/Model/fingerprint and configuration revision; non-mediator origins reject mediator fields. `assert_matches` checks the envelope against a trusted active Session snapshot and independently supplied expected digests/schema identity. This is a contract primitive only: it does not dispatch, authorize, execute, or yet replace the existing native ingress call path. Existing Session event/replay schema and ProviderToolCall v1 remain unchanged; pre-CU-I sessions are not upgraded implicitly. CU-I.2+ must compose this envelope into the route/ingress path before any non-native compatibility route is enabled.
+
+**Validation:** source and test files committed to `main`; no local Python tests, Ruff, formatting or compile checks were run in this environment. Validation is PENDING and no PASS is claimed.
+
+---
+
+## ADR-080 CU-I.1 — Provenance-bound intent primitive
+
+Added an additive `ProviderToolIntent` contract that wraps the current `ProviderToolCall` without altering native wire decoding or Session event schemas. It binds origin, Request/Session/revision, primary Provider/Model/fingerprint, active interaction, both required task digests, and exact Tool schema identity; mediator-origin requires a separately bound mediator identity/configuration revision. The primitive validates against a trusted active Session and expected authoritative digests but cannot admit or dispatch a Tool. Native ingress integration and all compatibility routes remain pending; no new execution path or authority was introduced.
+
+---
+
 ## ADR-080 CU-I.0 — Frozen compatibility/mediator threat model (2026-12-04)
 
 CU-I.0 is DESIGN FROZEN / DOCUMENTATION ONLY. Route precedence: native Provider Tool Calling → strict schema-constrained structured output → explicitly enabled, separately identity-bound mediator → fail closed. Primary Provider/Model remains the immutable conversation destination. Mediator is an untrusted proposer of at most one registered Tool intent and has no execution, approval, Workspace or Action authority. All proposals must enter the existing ingress/admission/trusted-consumer path.
