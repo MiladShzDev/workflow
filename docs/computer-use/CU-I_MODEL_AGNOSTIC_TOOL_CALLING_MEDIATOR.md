@@ -1,6 +1,23 @@
+## 2026-12-04 — ADR-080 CU-I.2 focused local pytest PASS (developer-reported)
+
+Developer-reported macOS execution from the `backend/` directory of the seven-file CU-I.2 focused selection:
+
+```bash
+python -m pytest \
+  tests/test_provider_tool_response_ingress_provenance.py \
+  tests/test_provider_tool_adapter_bindings.py \
+  tests/test_provider_tool_capability_profile_resolver.py \
+  tests/test_provider_runtime_factory.py \
+  tests/test_provider_bridge.py \
+  tests/test_provider_tool_interaction_lifecycle.py \
+  tests/test_computer_use_trusted_tool_consumer.py -q
+```
+
+**Result:** **85 passed, 1 warning, 11 subtests passed in 0.78s**. No test failures or errors. The sole warning is the non-failing AnyIO `PytestRemovedIn10Warning` for the deprecated `_pytest.python.CallSpec2` alias. This records focused pytest evidence only. Ruff and compileall results have not been supplied and remain pending; full Backend, live Provider, Desktop/macOS runtime and CU-H end-to-end acceptance are not implied.
+
 # ADR-080 — CU-I: Model-Agnostic Tool Calling Compatibility and Optional Mediator
 
-**Status:** CU-I.0 FROZEN; CU-I.1 provenance envelope/native ingress source-implemented and focused local validation reported PASS by developer (104 tests, one non-failing AnyIO warning); CU-I.2 native route consolidation source/test implemented on `main`, developer-local validation pending. Full Backend and live acceptance remain open.
+**Status:** CU-I.0 FROZEN; CU-I.1 provenance envelope/native ingress source-implemented and focused local validation reported PASS by developer (104 tests, one non-failing AnyIO warning); CU-I.2 native route consolidation source/test implemented on `main`; focused developer-local pytest PASS (85 tests, 11 subtests, one non-failing AnyIO warning); targeted Ruff/compileall pending. Full Backend and live acceptance remain open.
 
 **Batch type:** bounded architectural batch under ADR-080.  
 **Primary goal:** let the user's selected text-capable model participate in Computer Use through one canonical MyAgent Tool contract, preferring native Provider Tool Calling, then an explicitly supported structured-output path, and finally an optional, explicitly configured Tool-capable mediator. The existing trusted Tool execution and approval boundaries remain the only execution path.
@@ -272,7 +289,7 @@ This list is a review map, not authorization to modify every file. Reuse existin
 
 ## 8. Current disposition
 
-**PARTIALLY IMPLEMENTED.** CU-I.2 native route consolidation source/test changes are committed: the four reviewed adapter pairs are covered across request projection and matching response decoding into the same provenance-bound ingress and Request-bound admission seam. Exact Provider configuration/protocol and Session fingerprint resolution remain enforced by the existing resolver; ProviderBridge, RequestWorker and TrustedProviderToolConsumer remain the sole transport/consumer path. CU-I.2 local revalidation is pending, and this source coverage is not live Provider or full all-four runtime acceptance. CU-I.1 now composes the provenance-bound intent envelope into the native Provider response ingress before Request-bound admission. Backend derives provenance from the trusted active Session, the original task digest frozen in the Session task manifest, the exact outbound Provider prompt digest, and the closed Tool schema registry; Provider output cannot supply or override these fields. The existing ProviderToolCall v1, Session event/replay schema, admission ledger and trusted execution/approval path remain unchanged. The native integration is source-implemented; focused local revalidation is pending. Structured-output and mediator routes remain disabled. Remaining work includes strict structured-output routing, mediator identity/configuration/orchestration, primary continuation, Desktop disclosure and integrated local/live validation.
+**PARTIALLY IMPLEMENTED.** CU-I.2 native route consolidation source/test changes are committed: the four reviewed adapter pairs are covered across request projection and matching response decoding into the same provenance-bound ingress and Request-bound admission seam. Exact Provider configuration/protocol and Session fingerprint resolution remain enforced by the existing resolver; ProviderBridge, RequestWorker and TrustedProviderToolConsumer remain the sole transport/consumer path. CU-I.2 focused local pytest revalidation is PASS (85 tests, 11 subtests, one non-failing AnyIO warning); targeted Ruff/compileall remain pending. This source/test evidence is not live Provider or full all-four runtime acceptance. CU-I.1 now composes the provenance-bound intent envelope into the native Provider response ingress before Request-bound admission. Backend derives provenance from the trusted active Session, the original task digest frozen in the Session task manifest, the exact outbound Provider prompt digest, and the closed Tool schema registry; Provider output cannot supply or override these fields. The existing ProviderToolCall v1, Session event/replay schema, admission ledger and trusted execution/approval path remain unchanged. The native integration is source-implemented; focused local revalidation is pending. Structured-output and mediator routes remain disabled. Remaining work includes strict structured-output routing, mediator identity/configuration/orchestration, primary continuation, Desktop disclosure and integrated local/live validation.
 
 
 ## 2026-12-04 — ADR-080 CU-I.2 native route consolidation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
