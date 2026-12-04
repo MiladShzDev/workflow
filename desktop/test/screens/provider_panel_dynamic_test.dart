@@ -318,18 +318,18 @@ void main() {
         ..createSync();
       final model = File('${package.path}/gemma-main.gguf')
         ..writeAsBytesSync([1, 2, 3]);
-      final secondModel = File('${package.path}/qwen-main.gguf')
+      final secondModel = File('${package.path}/gemma-3-4b-it-q4_0.gguf')
         ..writeAsBytesSync([11, 12, 13]);
       final dolphinModel = File('${package.path}/dolphin3-ollama.gguf')
         ..writeAsBytesSync([14, 15, 16]);
       final projectorDirectory = Directory('${package.path}/vision')
         ..createSync();
-      final projector = File('${projectorDirectory.path}/mmproj-qwen.gguf')
+      final projector = File('${projectorDirectory.path}/mmproj-model-f16-4B.gguf')
         ..writeAsBytesSync([8, 9, 10]);
       final looseProjector = File('${directory.path}/mmproj-unpaired.gguf')
         ..writeAsBytesSync([7, 8, 9]);
       const modelId = 'google/gemma-main.gguf';
-      const secondModelId = 'Qwen/Qwen3.8-VL-GGUF:qwen-main.gguf';
+      const secondModelId = 'google/gemma-3-4b-it-q4_0.gguf';
       const dolphinModelId = 'dolphin3-ollama.gguf';
       var getCount = 0;
       Map<String, dynamic>? createdPayload;
@@ -381,8 +381,8 @@ void main() {
           ],
           'projectors': [
             {
-              'model_id': 'mmproj-qwen.gguf',
-              'filename': 'mmproj-qwen.gguf',
+              'model_id': 'mmproj-model-f16-4B.gguf',
+              'filename': 'mmproj-model-f16-4B.gguf',
               'path': projector.path,
               'artifact_type': 'mmproj',
               'package_model_ids': [secondModelId, dolphinModelId],
