@@ -28,6 +28,16 @@ class OpenAIStructuredOutputAdapterTests(unittest.TestCase):
                     "additionalProperties": False,
                 },
             ),
+            ProviderToolDefinition.from_trusted(
+                name="open_document",
+                description="Open one bounded document",
+                input_schema={
+                    "type": "object",
+                    "properties": {"document_id": {"type": "string", "maxLength": 128}},
+                    "required": ["document_id"],
+                    "additionalProperties": False,
+                },
+            ),
         ))
         self.capabilities = SessionBoundProviderToolCapabilities(
             session_id="a" * 32,
@@ -100,6 +110,7 @@ class OpenAIStructuredOutputAdapterTests(unittest.TestCase):
             '{"intent":{"tool_name":"observe_application","tool_schema_version":"1.0","arguments":{"application_id":"x"}}} trailing',
             '{"intent":{"tool_name":"observe_application","tool_schema_version":"1.0","arguments":{"application_id":"x"},"extra":true}}',
             '{"intent":{"tool_name":"unregistered_tool","tool_schema_version":"1.0","arguments":{}}}',
+            '{"intent":{"tool_name":"open_document","tool_schema_version":"1.0","arguments":{"document_id":"doc-1"}}}',
             '{"intent":{"tool_name":"observe_application","tool_schema_version":"9.0","arguments":{"application_id":"x"}}}',
         )
         for raw in invalid:
