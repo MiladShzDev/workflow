@@ -3999,8 +3999,6 @@ This closes focused Python source/test/lint validation for the managed CPython r
 
 **Status:** design accepted; implementation pending. execution_enabled=false; package execution and Registry activation remain blocked.
 
-## 2026-12-04 — ADR-080 CU-I.1 focused native-ingress validation (DEVELOPER-REPORTED; RUFF FOLLOW-UP PENDING)
+## 2026-12-04 — ADR-080 CU-I.1 focused validation rerun (DEVELOPER-REPORTED; FINAL RUFF RETEST PENDING)
 
-The developer ran the focused Backend pytest selection covering the intent contract, response-ingress provenance, Provider Tool contract/admission/request-admission/interaction lifecycle, ProviderBridge and AgentContainer composition. Result: **101 passed, 1 AnyIO `CallSpec2` deprecation warning in 0.86s** on macOS/Python 3.14.6. The supplied `compileall` command completed without diagnostics.
-
-The same targeted Ruff command reported **8 findings**: four I001 import-block formatting findings, two UP035 suggestions to import `Mapping` from `collections.abc`, and two UP037 suggestions to remove unnecessary forward-reference quotes. The source-only follow-up applies these import/annotation corrections to the five affected Python files. Ruff has not yet been rerun on the corrected source; its status remains **RETEST PENDING**. The 101-test PASS and compileall result are evidence for the pre-lint-correction source revision; rerun the same pytest, compileall and Ruff commands on the new main HEAD before closing CU-I.1 validation. No post-correction PASS is claimed.
+On the corrected native-ingress source revision, the developer reran the focused Backend pytest selection: **101 passed, 1 AnyIO `CallSpec2` deprecation warning in 0.83s** on macOS/Python 3.14.6. The targeted `compileall` command completed without diagnostics. Ruff reduced from 8 findings to **one I001 import-order finding** in `provider_tool_intent.py`. That final import-order correction is committed as `35d6243ca960a19773e12dced3cd27d3643bde8d`. The final Ruff command, and pytest/compileall on the exact post-correction HEAD, have not yet been rerun; final validation remains pending. No post-correction PASS is claimed.
