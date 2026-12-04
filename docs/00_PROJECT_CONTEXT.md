@@ -43,7 +43,7 @@ The canonical Desktop entry point now routes both eligible Local Ollama and API 
 
 TaskRunner derives a TaskPostconditionManifest only for exact, supported, simple application directives when explicit postconditions are omitted: launch → `application_running`; focus/observation → `application_focused`. Compound tasks such as launch-and-type are rejected for inference of a weaker success condition. Unsupported or ambiguous targets remain unverifiable.
 
-The production AgentContainer Tool Registry defaults to application-only and explicitly excludes Workspace inspect/read/propose/execute/test Tools. Desktop provider selection requires the exact reviewed adapter ID and exact-model capability declaration for both `observe_application` and `propose_operation`; model-name or generic Vision eligibility is not treated as Tool support. Its trusted consumer composes only `observe_application`; `propose_operation` remains the reserved OperationCoordinator path. CU-F is not enabled. The allowed application Action catalogue remains Launch/Focus only.
+The production AgentContainer Tool Registry defaults to application-only and explicitly excludes Workspace inspect/read/propose/execute/test Tools. Desktop provider selection requires a text-capable Provider on a reviewed protocol adapter. An exact-model capability declaration is optional and can only narrow the Backend-owned Task Tool Registry ceiling; generic Vision capability without text generation is not sufficient. Its trusted consumer composes only `observe_application`; `propose_operation` remains the reserved OperationCoordinator path. CU-F is not enabled. The allowed application Action catalogue remains Launch/Focus only.
 
 
 
