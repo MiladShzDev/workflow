@@ -11,6 +11,7 @@ from typing import Any
 
 from agent.computer_use.provider_tool_adapter import (
     ProviderToolAdapterError,
+    SessionBoundMediatorToolCapabilities,
     SessionBoundProviderToolCapabilities,
 )
 from agent.computer_use.provider_tool_contract import (
@@ -78,7 +79,7 @@ class ProviderToolAdmissionService:
         self,
         *,
         call: ProviderToolCall,
-        capabilities: SessionBoundProviderToolCapabilities,
+        capabilities: SessionBoundProviderToolCapabilities | SessionBoundMediatorToolCapabilities,
     ) -> ProviderToolAdmission:
         """Atomically admit one call against the exact negotiated Session revision.
 
@@ -87,10 +88,8 @@ class ProviderToolAdmissionService:
         """
         if not isinstance(call, ProviderToolCall):
             raise TypeError("call must be a validated ProviderToolCall")
-        if not isinstance(capabilities, SessionBoundProviderToolCapabilities):
-            raise TypeError(
-                "capabilities must be SessionBoundProviderToolCapabilities"
-            )
+        if not isinstance(capabilities, (SessionBoundProviderToolCapabilities, SessionBoundMediatorToolCapabilities)):
+            raise TypeError("capabilities must be a Session-bound Provider or mediator Tool lease")
         if capabilities.session_id != call.session_id:
             raise ProviderToolAdmissionError(
                 "Negotiated capabilities belong to another Session"
@@ -148,7 +147,7 @@ class ProviderToolAdmissionService:
                 "Negotiated Provider Tool capabilities are stale or Session-ineligible"
             ) from exc
 
-        if call.tool_name not in capabilities.negotiated.advertised_tool_names:
+        if call.tool_name not in capabilities.advertised_tool_names:
             raise ProviderToolAdmissionError("Provider Tool was not negotiated for this Session")
         if session.get("active_iteration_id") != call.iteration_id:
             raise ProviderToolAdmissionError("Provider Tool call does not match the active iteration")
