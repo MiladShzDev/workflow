@@ -94,6 +94,20 @@ class ProviderToolResponseIngress:
                 "Provider response decoder and capability lease binding mismatch"
             )
         try:
+            capabilities.assert_current_session(session_snapshot)
+        except ValueError as exc:
+            raise ProviderToolResponseIngressError(
+                "Provider Tool intent Session does not match the active capability lease"
+            ) from exc
+        if (
+            session_snapshot.get("active_iteration_id") != context.iteration_id
+            or session_snapshot.get("active_provider_interaction_id") != context.provider_interaction_id
+            or session_snapshot.get("active_tool_call_id") is not None
+        ):
+            raise ProviderToolResponseIngressError(
+                "Provider Tool response context is not the active Session interaction"
+            )
+        try:
             calls = self._adapter.parse_tool_calls(
                 response=response,
                 context=context,
