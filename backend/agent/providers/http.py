@@ -88,7 +88,12 @@ class DynamicHTTPProvider(BaseAIProvider):
                 raise ValueError("Provider Tool adapter does not match the reviewed wire protocol")
             tool_declarations = computer_use_tool_request.to_wire()["tool_declarations"]
             adapter_id = computer_use_tool_request.adapter_id
-            reserved_fields = {"model", "messages", "tools", "stream", "prompt"}
+            configured_body_model = body.get("model")
+            if configured_body_model is not None:
+                if configured_body_model != computer_use_tool_request.model_id:
+                    raise ValueError("Provider body model does not match the bound Tool model")
+                body.pop("model")
+            reserved_fields = {"messages", "tools", "stream", "prompt"}
             if adapter_id == "anthropic_messages_v1":
                 reserved_fields.add("max_tokens")
             elif adapter_id == "gemini_generate_content_v1":
