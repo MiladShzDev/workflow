@@ -1,3 +1,13 @@
+## 2026-12-04 — ADR-080 CU-I.2 native route consolidation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+CU-I.2 reuses the closed native request/response adapter registry and the exact Provider-type/protocol capability resolver; no parallel adapter, router, admission ledger or dispatcher was added. Expanded `backend/tests/test_provider_tool_response_ingress_provenance.py` to exercise all four reviewed request projections and matching response decoders through Backend-built `ProviderToolIntent` provenance and the existing Request-bound admission seam: OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent and Ollama Chat. Existing `DynamicHTTPProvider` transport regressions cover the four protocol-specific wire projections; existing ProviderBridge/RequestWorker/TrustedProviderToolConsumer code remains the only production route from typed transport to admitted Tool consumption. The test addition does not claim a live Provider call or full all-four desktop/macOS acceptance.
+
+**Validation:** source/test and documentation are committed; no local pytest, Ruff or compileall command was run in this environment. Developer-local validation is pending. CU-I.2 is **IMPLEMENTED — VALIDATION PENDING**, not PASS. Structured-output and mediator routes remain disabled; no execution or approval authority changed.
+
+CU-I.2 native route source/test slice is committed: all four reviewed native request/response pairs now have common provenance-bound ingress and Request-admission regression coverage, while exact Provider configuration/protocol resolution and the existing Bridge/Worker/trusted-consumer composition are reused. Developer-local validation remains pending; overall ADR-080/CU-H and live Provider acceptance are not complete.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.1 focused local validation PASS
 
 Developer-reported local macOS validation now passes for the CU-I.1 native provenance envelope and ingress composition: 104 focused pytest tests, targeted Ruff, and targeted compileall. The pytest run emitted one non-failing AnyIO deprecation warning. This is a focused Backend checkpoint only; full Backend, Desktop, live Provider and overall CU-I acceptance remain open. CU-I.2 native route consolidation is the next bounded implementation slice. Exact commands and scope are recorded in [Validation Log](history/VALIDATION_LOG.md) and the [CU-I contract](computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md).
