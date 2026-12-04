@@ -24,6 +24,7 @@ from agent.computer_use.provider_tool_registry import (
 from agent.computer_use.session_domain import build_provider_fingerprint
 from agent.provider_capability_matrix import (
     supports_tool_adapter,
+    tool_adapter_for_provider,
 )
 from agent.providers.http import DynamicHTTPProvider
 from agent.providers.models import ProviderType
@@ -157,14 +158,20 @@ class ProviderToolCapabilityProfileResolver:
                 "Provider configuration drifted from the immutable Session fingerprint"
             )
 
-        adapter_id = configuration.get("computer_use_tool_adapter")
-        if not isinstance(adapter_id, str) or not adapter_id:
+        protocol_adapter = tool_adapter_for_provider(
+            definition.provider_type,
+            configuration.get("protocol"),
+        )
+        configured_adapter = configuration.get("computer_use_tool_adapter")
+        adapter_id = configured_adapter or protocol_adapter
+        if (
+            not isinstance(adapter_id, str)
+            or not adapter_id
+            or adapter_id != protocol_adapter
+            or not supports_tool_adapter(definition.provider_type, adapter_id)
+        ):
             raise ProviderToolCapabilityProfileResolverError(
-                "Provider has not explicitly selected a reviewed Tool transport adapter"
-            )
-        if not supports_tool_adapter(definition.provider_type, adapter_id):
-            raise ProviderToolCapabilityProfileResolverError(
-                "Provider type and Tool adapter are not supported by the ADR-080 capability matrix"
+                "Provider type and wire protocol do not resolve to a reviewed Computer Use Tool adapter"
             )
 
         try:
