@@ -1,3 +1,13 @@
+## 2026-12-04 — Provider Tool focused test-fixture corrections
+
+- Updated Anthropic and Gemini response-adapter tests to read arguments through the canonical immutable `ProviderToolCall.to_dict()` projection.
+- Rebuilt Provider capability-profile test Session fingerprints from the exact Provider definition under test; production drift detection remains unchanged.
+- Updated the API Vision test to decode `httpx.Request.content` with the standard JSON decoder rather than calling an unsupported `Request.json()` method.
+- No production runtime behavior, Provider eligibility, Tool authority, or Computer Use security boundary changed.
+- Post-fix local pytest validation remains pending; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-04 — Batch 3 focused Python and macOS Runner validation
 
 - Recorded developer-reported PASS for the focused offline Installer/verifier/sandbox pytest suite (33 passed), XPC staging unittest suite (9 passed), and macOS Runner workspace XCTest (`TEST SUCCEEDED`).
