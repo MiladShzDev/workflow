@@ -232,6 +232,17 @@ class DiffusersOfflineXPCStageClient:
         cancelled: Callable[[], bool] | None = None,
     ) -> OfflineRuntimeXPCInstallResult:
         """Transfer verified wheels, run the fixed Worker sequence, and collect its venv."""
+        from agent.inference.diffusers_offline_bundle_verifier import (
+            VerifiedDiffusersOfflineBundle,
+        )
+
+        if (
+            not isinstance(bundle, VerifiedDiffusersOfflineBundle)
+            or type(timeout_seconds) is not int
+            or not 1 <= timeout_seconds <= 1800
+            or (cancelled is not None and not callable(cancelled))
+        ):
+            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_verified_bundle_invalid")
         archive_path = getattr(bundle, "archive_path", None)
         archive_size = getattr(bundle, "archive_size_bytes", None)
         archive_digest = getattr(bundle, "archive_sha256", None)
