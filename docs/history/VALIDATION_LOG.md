@@ -1,3 +1,23 @@
+## 2026-12-03 — T4 active-request outbound probe correlation correction (NOT YET VALIDATED)
+
+**Trigger:** Developer reported that a ChatGPT request returned provider_outbound_prompt_unverified before the answer appeared.
+
+**Source finding:** The long-lived Fetch/XHR wrapper's inspection closure captured the first request's prompt, Request ID and fresh-thread generation. If the WebView document is reused across turns, subsequent requests can be inspected using stale values.
+
+**Correction:** The observer now reads prompt and correlation identity from the active request probe state and rechecks that state after asynchronous body inspection. Fetch requests with an explicitly null/undefined init body fall back to a cloned Request input. Exact prompt equality, same-origin POST evidence, Request/generation correlation and fail-closed behavior remain required.
+
+**Regression source:** Added a multi-turn proof-correlation test covering both directions of stale proof rejection.
+
+**Commands:** NOT RUN in this repository-only environment. Required developer-local commands:
+```bash
+cd desktop
+dart format --output=none --set-exit-if-changed lib/services/provider_fresh_thread_adapter.dart test/services/provider_fresh_thread_adapter_test.dart
+flutter test test/services/provider_fresh_thread_adapter_test.dart test/services/webview_bridge_service_test.dart test/webviews/ai_webview_manager_test.dart
+```
+
+**Result:** NOT RUN. No formatting, Flutter test, analyzer or authenticated live ChatGPT acceptance PASS is claimed. T4 remains OPEN pending developer-local validation and a controlled live retest.
+
+---
 ## 2026-12-03 — T4 malformed adapter source restored; focused local validation pending
 
 **Trigger:** Developer-reported focused Flutter run failed during Dart compilation at the truncated ChatGPT route regex. No test body ran.
