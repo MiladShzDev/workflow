@@ -70,7 +70,7 @@ class SessionBoundProviderToolCapabilities:
             raise ProviderToolAdapterError("Negotiated Session identity is invalid")
         if type(self.session_revision) is not int or self.session_revision < 0:
             raise ProviderToolAdapterError("Negotiated Session revision is invalid")
-        if self.tool_call_mode not in {"native", "structured_output"}:
+        if self.tool_call_mode not in ("native", "structured_output"):
             raise ProviderToolAdapterError("Negotiated Tool-call mode is invalid")
         if self.tool_call_mode == "structured_output" and self.adapter_id != "openai_chat_completions_v1":
             raise ProviderToolAdapterError("Structured output requires the OpenAI Chat Completions adapter")
