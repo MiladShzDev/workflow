@@ -5149,3 +5149,13 @@ Developer-reported focused Backend pytest: **101 passed, 1 AnyIO deprecation war
 - Developer-reported `python -m compileall -q .`: no diagnostics.
 - Ruff identified three remaining `I001` findings in Provider Tool adapter, capability and response-adapter modules. Their standard-library import blocks were reordered on main.
 - Re-run Ruff, focused pytest and compileall on the latest main HEAD; no post-import-fix PASS is claimed.
+
+
+## 2026-12-04 — ADR-080 CU-I.3 focused local validation PASS
+
+Developer-reported macOS/Python 3.14 validation against current `main` source HEAD `f20b6ff27399c913c969890351569ee5645e2494`:
+- Focused CU-I.3/provider regression pytest selection: **121 passed, 42 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning` (0.82s).
+- Targeted Ruff: **All checks passed!**
+- `python -m compileall -q .` from `backend/`: completed without diagnostics.
+
+This closes the focused local regression/lint/compile gates for the CU-I.3 source-wired structured-output route. The AnyIO warning originates in the installed AnyIO pytest plugin and did not fail the run. This is not live Provider compatibility or remote-call evidence, and does not close CU-I.4 mediator orchestration, CU-I.5 fallback/continuation, Desktop integration/disclosure, or full ADR-080/CU-H acceptance. No automatic fallback or new execution authority is implied.
