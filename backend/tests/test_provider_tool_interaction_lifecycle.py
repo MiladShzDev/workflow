@@ -372,7 +372,7 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
             provider_name="provider-local",
         ))
 
-        self.assertTrue(result["success"])
+        self.assertTrue(result["success"], result)
         self.assertEqual(result["status"], "response_completed")
         self.assertEqual(self.requests.get("request-1")["status"], "completed")
         session = self.sessions.get("a" * 32)
