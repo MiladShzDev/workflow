@@ -13,11 +13,11 @@ python -m pytest \
   tests/test_computer_use_trusted_tool_consumer.py -q
 ```
 
-**Result:** **85 passed, 1 warning, 11 subtests passed in 0.78s**. No test failures or errors. The sole warning is the non-failing AnyIO `PytestRemovedIn10Warning` for the deprecated `_pytest.python.CallSpec2` alias. This records focused pytest evidence only. Ruff and compileall results have not been supplied and remain pending; full Backend, live Provider, Desktop/macOS runtime and CU-H end-to-end acceptance are not implied.
+**Result:** **85 passed, 1 warning, 11 subtests passed in 0.78s**. No test failures or errors. The sole warning is the non-failing AnyIO `PytestRemovedIn10Warning` for the deprecated `_pytest.python.CallSpec2` alias. This records focused pytest evidence only. The later developer Ruff run reported 9 findings; all source corrections are committed on `main`, while targeted Ruff and post-correction pytest reruns remain pending. Repository-wide compileall completed successfully. Full Backend, live Provider, Desktop/macOS runtime and CU-H end-to-end acceptance are not implied.
 
 # ADR-080 — CU-I: Model-Agnostic Tool Calling Compatibility and Optional Mediator
 
-**Status:** CU-I.0 FROZEN; CU-I.1 provenance envelope/native ingress source-implemented and focused local validation reported PASS by developer (104 tests, one non-failing AnyIO warning); CU-I.2 native route consolidation source/test implemented on `main`; focused developer-local pytest PASS (85 tests, 11 subtests, one non-failing AnyIO warning); targeted Ruff/compileall pending. Full Backend and live acceptance remain open.
+**Status:** CU-I.0 FROZEN; CU-I.1 provenance envelope/native ingress source-implemented and focused local validation reported PASS by developer (104 tests, one non-failing AnyIO warning); CU-I.2 native route consolidation source/test implemented on `main`; focused developer-local pytest PASS before lint corrections (85 tests, 11 subtests, one non-failing AnyIO warning); repository-wide compileall PASS; nine Ruff findings corrected in source on `main`, with targeted Ruff and post-correction pytest reruns pending. Full Backend and live acceptance remain open.
 
 **Batch type:** bounded architectural batch under ADR-080.  
 **Primary goal:** let the user's selected text-capable model participate in Computer Use through one canonical MyAgent Tool contract, preferring native Provider Tool Calling, then an explicitly supported structured-output path, and finally an optional, explicitly configured Tool-capable mediator. The existing trusted Tool execution and approval boundaries remain the only execution path.
