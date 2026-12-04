@@ -320,7 +320,7 @@ void main() {
     expect(selectedRuntimeId, 'diffusers');
   });
 
-  testWidgets('shows Diffusers PyPI download and install action',
+  testWidgets('keeps Diffusers PyPI Install locked before XPC acceptance',
       (tester) async {
     String? decision;
     await pumpCatalog(
@@ -336,7 +336,7 @@ void main() {
             'source_kind': 'direct_upstream_pypi',
             'trust_status': 'pypi_release_metadata_only',
             'python_version': '3.14',
-            'installable': true,
+            'installable': false,
             'package_artifacts': [
               {'project': 'accelerate', 'version': '1.16.0', 'size_bytes': 10},
               {'project': 'diffusers', 'version': '0.43.0', 'size_bytes': 10},
@@ -345,7 +345,9 @@ void main() {
             ],
           },
         ],
-        onDecideRuntimeCandidate: (_, action) => decision = action,
+        onDecideRuntimeCandidate: (_, action) {
+          decision = action;
+        },
       ),
     );
 
@@ -355,12 +357,15 @@ void main() {
       find.textContaining('Downloads 4 wheels from official PyPI'),
       findsOneWidget,
     );
-    final install = find.byKey(const ValueKey(
+    expect(
+      find.textContaining('Install is locked until macOS Worker sandbox'),
+      findsOneWidget,
+    );
+    final install = tester.widget<FilledButton>(find.byKey(const ValueKey(
       'runtime-engine-approve-review-diffusers-pypi-1',
-    ));
-    await tester.ensureVisible(install);
-    await tester.tap(install);
-    expect(decision, 'approve');
+    )));
+    expect(install.onPressed, isNull);
+    expect(decision, isNull);
   });
 
   testWidgets('renders only the compact MLX-LM candidate identity', (tester) async {

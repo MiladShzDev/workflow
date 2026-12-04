@@ -368,6 +368,14 @@ class _BundledInferenceEnginesSectionState
                   fontSize: 10,
                 ),
               ),
+            if (isDiffusersPyPi && candidate['installable'] != true)
+              const Text(
+                'Install is locked until macOS Worker sandbox and network-denial acceptance passes.',
+                style: TextStyle(
+                  color: MyAgentTokens.textSecondary,
+                  fontSize: 10,
+                ),
+              ),
             if (!isMlxLmDirectUpstream)
               Wrap(
                 spacing: 6,
