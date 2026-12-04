@@ -132,12 +132,15 @@ class ProviderToolResponseIngress:
             )
         try:
             definition = schema_registry.resolve(call.tool_name)
+            schema_registry.validate_call(call)
+            origin = getattr(self._adapter, "intent_origin", "native_provider")
             intent = ProviderToolIntent.from_native_call(
                 call=call,
                 session=session_snapshot,
                 task_prompt_sha256=task_prompt_sha256,
                 task_projection_sha256=task_projection_sha256,
                 tool_definition=definition,
+                origin=origin,
             )
             receipt = self._request_admission.admit(
                 call=intent.call,
