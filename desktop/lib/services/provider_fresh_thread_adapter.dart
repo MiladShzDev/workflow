@@ -24,7 +24,7 @@ class ProviderFreshThreadAdapter {
   static const Duration pollInterval = Duration(milliseconds: 250);
   static const int maxProofPolls = 40;
   static const int maxOutboundPolls = 48;
-  static const int maxDeletePolls = 20;
+  static const int maxDeletePolls = 80;
 
   static final Map<String, int> _generations = <String, int>{};
 
@@ -868,26 +868,62 @@ class ProviderFreshThreadAdapter {
   const conversationId = match[1];
   const state = {request_id:requestId, generation:generation, status:'pending'};
   window.__myagentConversationDelete = state;
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  const stopVisible = () => [
+    'button[data-testid*="stop" i]', 'button[aria-label*="Stop" i]'
+  ].some((selector) => {
+    try {
+      return Array.from(document.querySelectorAll(selector)).some((node) => {
+        const rect = node.getBoundingClientRect();
+        const style = getComputedStyle(node);
+        return rect.width > 0 && rect.height > 0 &&
+          style.display !== 'none' && style.visibility !== 'hidden';
+      });
+    } catch (_) { return false; }
+  });
   (async () => {
     try {
+      // Wait (bounded) until ChatGPT has finished streaming and saving the
+      // turn; hiding a conversation mid-stream can be ignored or undone.
+      for (let wait = 0; wait < 24 && stopVisible(); wait++) await sleep(250);
+      await sleep(500);
       const session = await fetch('/api/auth/session', {credentials:'same-origin'});
       const sessionJson = session.ok ? await session.json() : null;
       const token = sessionJson && typeof sessionJson.accessToken === 'string'
         ? sessionJson.accessToken : '';
       if (!token) { state.status = 'no_session'; return; }
-      const response = await fetch(
-        '/backend-api/conversation/' + encodeURIComponent(conversationId),
-        {
-          method: 'PATCH',
-          credentials: 'same-origin',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + token
-          },
+      const url = '/backend-api/conversation/' + encodeURIComponent(conversationId);
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + token
+      };
+      for (let attempt = 1; attempt <= 3; attempt++) {
+        state.attempts = attempt;
+        const response = await fetch(url, {
+          method: 'PATCH', credentials: 'same-origin', headers: headers,
           body: JSON.stringify({is_visible: false})
+        });
+        state.http_status = response.status;
+        if (response.ok) {
+          // Verify the Provider now reports the thread hidden/absent.
+          let verified = false;
+          try {
+            const check = await fetch(url, {
+              method: 'GET', credentials: 'same-origin', headers: headers
+            });
+            if (check.status === 404) verified = true;
+            else if (check.ok) {
+              const detail = await check.json();
+              verified = detail && detail.is_visible === false;
+            }
+          } catch (_) {}
+          if (verified) { state.status = 'deleted'; return; }
+          state.status = 'unverified';
+        } else {
+          state.status = 'http_' + response.status;
         }
-      );
-      state.status = response.ok ? 'deleted' : 'http_' + response.status;
+        await sleep(1000);
+      }
     } catch (_) {
       state.status = 'error';
     }
@@ -902,7 +938,9 @@ class ProviderFreshThreadAdapter {
   const state = window.__myagentConversationDelete;
   return JSON.stringify({
     request_id: state ? state.request_id : null,
-    status: state ? state.status : 'missing'
+    status: state ? state.status : 'missing',
+    attempts: state ? Number(state.attempts || 0) : 0,
+    http_status: state ? Number(state.http_status || 0) : 0
   });
 })();
 """;
@@ -923,10 +961,16 @@ class ProviderFreshThreadAdapter {
         if (state == null || state['request_id'] != requestId) return false;
         final status = state['status'];
         if (status == 'deleted') return true;
-        if (status != 'pending') {
+        final terminal = status != 'pending' &&
+            status != 'unverified' &&
+            !(status is String && status.startsWith('http_')) &&
+            status != 'missing';
+        if (terminal || (state['attempts'] as num? ?? 0) >= 3 &&
+            status != 'pending') {
           debugPrint(
             'PROVIDER CONVERSATION DELETE FAILED provider=$provider '
-            'request=$requestId status=$status',
+            'request=$requestId status=$status '
+            'attempts=${state['attempts']} http=${state['http_status']}',
           );
           return false;
         }

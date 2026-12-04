@@ -1,3 +1,15 @@
+## 2026-12-04 — ChatGPT conversation deletion hardened for chat path (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Trigger:** Deletion worked from Provider Request lifecycle but the thread remained after a request sent from main chat.
+
+**Source finding:** No code difference exists between the two paths in the deletion call itself. Chat-kind requests complete as soon as the SSE stream reports terminal, so the hide request can run while ChatGPT is still finishing the turn. This is an inference; no runtime log was available.
+
+**Change:** The in-page deletion now waits (bounded) for the Stop control to disappear, retries `PATCH` up to three times, and verifies via `GET` that the thread is hidden/absent (404 or `is_visible:false`) before reporting `deleted`. Failure logs include status, attempts and HTTP status (no prompt/response text).
+
+**Commands:** NOT RUN (no Flutter toolchain here). Developer-local: format + `flutter test test/services/provider_fresh_thread_adapter_test.dart test/services/webview_bridge_service_test.dart`, then one live request from chat; send the `PROVIDER CONVERSATION DELETE` log line if the thread remains. **Result:** NOT RUN; no PASS claimed.
+
+---
+
 ## 2026-12-04 — ChatGPT conversation deleted after captured response (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 See ADR-133. `ProviderFreshThreadAdapter.deleteProviderConversation` runs from the bridge `finally` block only when the response was delivered; it targets the request-bound `/c/{id}` only. **Commands:** NOT RUN (no Flutter toolchain here). Developer-local: `cd desktop && dart format --output=none --set-exit-if-changed lib/services/provider_fresh_thread_adapter.dart lib/services/webview_bridge_service.dart && flutter test test/services/provider_fresh_thread_adapter_test.dart test/services/webview_bridge_service_test.dart`, then one live ChatGPT request and confirm the chat disappears from the ChatGPT sidebar and the log shows `PROVIDER CONVERSATION DELETE ... deleted=true`. **Result:** NOT RUN; no PASS claimed.

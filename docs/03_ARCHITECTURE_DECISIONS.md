@@ -6792,7 +6792,7 @@ This keeps MYAGENT's Backend-owned Conversation as the only context owner and av
 
 ### Consequences
 
-The ChatGPT deletion uses the Provider's same-origin, undocumented web API (`PATCH /backend-api/conversation/{id}` with `is_visible:false`, authorized with the page session token); it may break when ChatGPT changes. It adds up to about 5 seconds of bounded latency after the response is captured. The persistent WebKit login is not cleared. Other Providers are unchanged until a verified deletion path is added. This supersedes the "does not delete account state" statement in `docs/history/COC-001_T4_WEBVIEW_PROVIDER_ISOLATION.md` for ChatGPT conversations only.
+The ChatGPT deletion uses the Provider's same-origin, undocumented web API (`PATCH /backend-api/conversation/{id}` with `is_visible:false`, authorized with the page session token); it may break when ChatGPT changes. The page waits (bounded) for ChatGPT to stop streaming, retries the hide request up to three times and verifies the thread is hidden/absent before reporting success. Typical added latency is about a second or two; the worst case on failure is bounded at roughly 20 seconds. The persistent WebKit login is not cleared. Other Providers are unchanged until a verified deletion path is added. This supersedes the "does not delete account state" statement in `docs/history/COC-001_T4_WEBVIEW_PROVIDER_ISOLATION.md` for ChatGPT conversations only.
 
 ### Status
 
