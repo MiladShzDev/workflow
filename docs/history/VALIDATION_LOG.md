@@ -4348,3 +4348,6 @@ python -m pytest \
 **Validation:** source was reviewed through GitHub fetches only. The developer-reported 39-test run predates this integration and does not validate these changes. Run the focused CU-I.1 command below on the latest main and report its output; no PASS is claimed.
 
 Command (from backend): python -m pytest tests/test_provider_tool_intent.py tests/test_provider_tool_contract.py tests/test_provider_tool_admission.py tests/test_provider_tool_interaction_lifecycle.py
+
+
+**Follow-up source hardening (still unvalidated locally):** the active Session is rechecked against its immutable task-manifest digest both when the turn is used and when native provenance is constructed. Regression coverage now includes successful trusted provenance construction, Tool identity mismatch and task-manifest digest drift. Follow-up commits: 5fb9478ec88b04a3c961d95f8b4558c78d0d4a16, 1945f13d85a1edb3e9d2105b84844c2bee2666b0, 3767fe741d6b452b296241410cd32372903639c1 and b9cb9914aadbed468a857cd1508cc1f1e53d6250. The previously reported 39-test run predates all of this ingress integration; rerun the documented focused command. No PASS is claimed for the latest source.
