@@ -1,3 +1,5 @@
+**CI observation:** GitHub Actions for the latest Ollama endpoint regression commit (2125c80f5cfce4e3e3a4859f3d24ba7f245eeef7) reported Backend CI = failure and Desktop CI = cancelled. The GitHub job payload exposed no steps/log URL, and the log download endpoint returned not found; the failure cause is therefore undiagnosed. This is not a PASS and requires focused local test execution after pulling main.
+
 ## 2026-12-04 — Protocol-scoped Computer Use model eligibility (SOURCE/TESTS COMMITTED; VALIDATION PENDING)
 
 Source changes remove model-name allowlists and make Computer Use adapter resolution protocol-scoped. Reviewed Tool transports now include API OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent, API-hosted Ollama Chat, and Local Ollama Chat. API Vision now checks the exact Provider's vision/image-input capability and a supported protocol; Local Ollama retains its live Vision probe. Model-specific Tool capability declarations are optional and can only narrow the Backend-owned Task Tool Registry ceiling.
