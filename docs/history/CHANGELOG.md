@@ -4,7 +4,7 @@
 
 - Removed Computer Use model-name allowlists and exact-model declaration as mandatory eligibility gates.
 - Added protocol-specific Backend Tool request/response adapters for Anthropic Messages and Gemini GenerateContent alongside OpenAI Chat Completions and Ollama Chat.
-- Added API-hosted Ollama protocol resolution and automatic reviewed adapter selection from Provider type/protocol; explicit adapter overrides must still match.
+- Added automatic reviewed adapter selection from Provider type/protocol; explicit adapter overrides must still match.
 - When no exact model-keyed Tool declaration is present, discovery uses the Backend-owned Task Tool Registry ceiling; an exact declaration can only narrow it.
 - API Vision now accepts model IDs bound to the exact Provider when the Provider declares vision/image-input and uses a supported typed protocol. Local Ollama retains its live capability probe.
 - Desktop model selection now accepts text-generation-capable Vision models on supported transports and requires exactly one selected Provider.
