@@ -4,11 +4,11 @@ import copy
 import unittest
 
 from agent.computer_use.provider_tool_contract import ProviderToolCall
-from agent.computer_use.provider_tool_registry import ProviderToolDefinition
 from agent.computer_use.provider_tool_intent import (
     ProviderToolIntent,
     ProviderToolIntentError,
 )
+from agent.computer_use.provider_tool_registry import ProviderToolDefinition
 
 
 class ProviderToolIntentTests(unittest.TestCase):
