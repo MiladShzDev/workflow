@@ -1,3 +1,19 @@
+## 2026-12-04 — ADR-080 CU-I.1 canonical Tool intent provenance contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `provider_tool_intent.py` and focused contract tests. The versioned envelope wraps the existing immutable `ProviderToolCall` without changing its v1 wire contract. It requires origin (`native_provider`, `structured_output`, or `mediator`), Request/Session/revision, primary Provider/Model/fingerprint, active iteration/interaction, original task-prompt digest, bounded projection digest, and exact Tool schema version/digest. Mediator origin additionally requires separately bound Provider/Model/fingerprint and configuration revision; non-mediator origins reject mediator fields. `assert_matches` checks the envelope against a trusted active Session snapshot and independently supplied expected digests/schema identity. This is a contract primitive only: it does not dispatch, authorize, execute, or yet replace the existing native ingress call path. Existing Session event/replay schema and ProviderToolCall v1 remain unchanged; pre-CU-I sessions are not upgraded implicitly. CU-I.2+ must compose this envelope into the route/ingress path before any non-native compatibility route is enabled.
+
+**Validation:** source and test files committed to `main`; no local Python tests, Ruff, formatting or compile checks were run in this environment. Validation is PENDING and no PASS is claimed.
+
+---
+
+**Source commits:** `25f1d6d77e992e009f7ab0c4ff11bd17a2341d8e` (contract), `7526dc679afa687f932780b2b79181313f5c1093` (tests), `9f7d7978489ab6a322a9c5956526228af64f6481` (origin validation hardening).
+
+**Scope:** additive immutable intent/provenance wrapper and focused unit-test source. Existing ProviderToolCall v1, Session event/replay schema v1 and native ingress are unchanged.
+
+**Validation:** NOT RUN in this environment. The developer must run `cd backend && python -m pytest tests/test_provider_tool_intent.py tests/test_provider_tool_contract.py tests/test_provider_tool_admission.py tests/test_provider_tool_interaction_lifecycle.py` plus targeted Ruff/compile checks. No PASS is claimed. Native ingress integration, structured-output/mediator routes and live acceptance are out of scope for CU-I.1 source primitive.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.0 contract freeze (DOCUMENTATION ONLY)
 
 **Source commit:** `52cc5ca4e2c04b5d43acd6740d15d8c3d61571c8`  
