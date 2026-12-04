@@ -128,7 +128,7 @@ void main() {
     );
     expect(
       WebViewBridgeService.selectImageBearingChatGPTDomHtml(
-        '<img src="https://example.com/image.jpg">' * 7000,
+        List.filled(7000, '<img src="https://example.com/image.jpg">').join(),
       ),
       isNull,
     );
