@@ -571,10 +571,18 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
       if (source == null || !_isHttpUrl(source)) return '';
 
       final width = int.tryParse(
-        (attributes['width'] ?? '').replaceAll('{', '').replaceAll('}', ''),
+        (attributes['width'] ?? '')
+            .replaceAll('{', '')
+            .replaceAll('}', '')
+            .replaceAll('/', '')
+            .replaceAll('>', ''),
       );
       final height = int.tryParse(
-        (attributes['height'] ?? '').replaceAll('{', '').replaceAll('}', ''),
+        (attributes['height'] ?? '')
+            .replaceAll('{', '')
+            .replaceAll('}', '')
+            .replaceAll('/', '')
+            .replaceAll('>', ''),
       );
       final imageAttributes = <String, String>{
         'src': source,
