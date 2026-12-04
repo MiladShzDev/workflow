@@ -170,6 +170,9 @@ class ProviderToolMediatorProfileTests(unittest.TestCase):
         unsupported = _provider("mediator", protocol="unknown_protocol")
         with self.assertRaises(ProviderToolMediatorProfileError):
             self._resolve(primary, unsupported)
+        api_ollama = _provider("mediator", protocol="ollama_chat_v1")
+        with self.assertRaises(ProviderToolMediatorProfileError):
+            self._resolve(primary, api_ollama)
         local_unsupported = _provider(
             "mediator",
             provider_type=ProviderType.LOCAL,
