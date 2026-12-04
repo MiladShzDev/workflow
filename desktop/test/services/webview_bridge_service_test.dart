@@ -107,6 +107,32 @@ void main() {
     },
   );
 
+  test('detects only a single matching response presentation marker pair', () {
+    const token = '0123456789abcdefabcd';
+    expect(
+      WebViewBridgeService.responsePresentationMarkerToken(
+        'BEGIN MYAGENT_RESPONSE_BEGIN_$token END '
+        'MYAGENT_RESPONSE_END_$token',
+      ),
+      token,
+    );
+    expect(
+      WebViewBridgeService.responsePresentationMarkerToken(
+        'MYAGENT_RESPONSE_BEGIN_$token '
+        'MYAGENT_RESPONSE_END_0123456789abcdefabce',
+      ),
+      isNull,
+    );
+    expect(
+      WebViewBridgeService.responsePresentationMarkerToken(
+        'MYAGENT_RESPONSE_BEGIN_$token '
+        'MYAGENT_RESPONSE_BEGIN_$token '
+        'MYAGENT_RESPONSE_END_$token',
+      ),
+      isNull,
+    );
+  });
+
   test('uses stable rendered ChatGPT DOM HTML only when it contains images', () {
     const imageHtml =
         '<p>متن قبل</p><a href="https://images.openai.com/image">'
