@@ -6833,7 +6833,7 @@ Source committed; local Flutter validation and live ChatGPT acceptance pending.
 
 ## ADR-080 CU-I.4 — Trusted optional mediator profile and identity (2026-12-04)
 
-**Status:** Source and regression tests committed; developer-local validation pending.
+**Status:** Source and regression tests committed; focused developer-local validation PASS (132 pytest tests, 48 subtests, one non-failing AnyIO warning; targeted Ruff clean; Backend compileall clean). Live mediator calls and orchestration remain unvalidated.
 
 **Decision:** Mediator selection is opt-in through the primary Provider's trusted `computer_use_mediator` configuration. Missing or disabled configuration resolves to no mediator. An enabled selection must identify a distinct enabled API or supported local Provider, exact model and explicit configuration revision. Only reviewed text-generation protocols are accepted (OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent and local Ollama Chat). The resolver binds a separate immutable mediator role identity and independently reconstructed non-secret Provider fingerprint.
 
