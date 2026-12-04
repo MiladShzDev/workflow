@@ -1952,10 +1952,35 @@ class WebViewBridgeService {
       p.capture_request_id !== __REQUEST_ID__ ||
       p.stable !== true || p.stop_visible === true || p.send_enabled !== true ||
       typeof p.text !== "string") return null;
+  const clone = p.node && p.node.cloneNode ? p.node.cloneNode(true) : null;
+  if (!clone) return null;
+  for (const node of clone.querySelectorAll(
+    'script,style,button,[role="button"],[aria-hidden="true"],.sr-only,.cdk-visually-hidden'
+  )) node.remove();
+  for (const image of Array.from(clone.querySelectorAll('img'))) {
+    const source = image.currentSrc || image.src || '';
+    const rect = image.getBoundingClientRect();
+    const style = getComputedStyle(image);
+    const valid = source.startsWith('https://') &&
+      image.complete && image.naturalWidth >= 64 && image.naturalHeight >= 64 &&
+      image.naturalWidth <= 8192 && image.naturalHeight <= 8192 &&
+      image.naturalWidth * image.naturalHeight <= 4194304 &&
+      rect.width >= 32 && rect.height >= 32 &&
+      style.display !== 'none' && style.visibility !== 'hidden';
+    if (!valid) {
+      image.remove();
+      continue;
+    }
+    image.setAttribute('src', source);
+    image.removeAttribute('srcset');
+    image.removeAttribute('sizes');
+    image.removeAttribute('loading');
+  }
+  const html = String(clone.innerHTML || '');
   return JSON.stringify({stable:p.stable, stop_visible:p.stop_visible,
     send_enabled:p.send_enabled, text:p.text, mutation_count:p.mutation_count,
     fresh_thread_generation:p.fresh_thread_generation,
-    html_length:typeof p.html === "string" ? p.html.length : 0});
+    html:html.length <= 65536 ? html : ''});
 })();
 '''.replaceAll('__REQUEST_ID__', jsonEncode(requestId))
                 .replaceAll(
@@ -2059,7 +2084,16 @@ class WebViewBridgeService {
         final bodyDelta = snapshot.bodyText == null
             ? null
             : extractBodyDelta(snapshot.bodyText!, initialBodyText);
-        final response = networkSemanticResponse ??
+        final renderedImageHtml =
+            interactionKind == 'chat' || interactionKind == 'question'
+                ? selectImageBearingChatGPTDomHtml(
+                    domCompletion?['html'] as String?,
+                  )
+                : null;
+        // The stable, request-bound rendered DOM is the authoritative
+        // presentation source when it contains real images. It preserves
+        // image placement/order; otherwise retain the existing SSE/text path.
+        final response = renderedImageHtml ?? networkSemanticResponse ??
             (shouldUseChatGPTResponseFallback(interactionKind)
                 ? (interactionKind == 'semantic_admission'
                     ? selectFreshChatGPTSemanticFallbackCandidate(
@@ -5076,6 +5110,18 @@ JSON.stringify({
   @visibleForTesting
   static String? extractChatGPTJsonFromText(String bodyText) {
     return _extractChatGPTJsonFromBodyText(bodyText);
+  }
+
+  @visibleForTesting
+  static String? selectImageBearingChatGPTDomHtml(String? html) {
+    final candidate = html?.trim();
+    if (candidate == null ||
+        candidate.isEmpty ||
+        candidate.length > 65536 ||
+        !RegExp(r'<img\\b', caseSensitive: false).hasMatch(candidate)) {
+      return null;
+    }
+    return candidate;
   }
 
   @visibleForTesting
