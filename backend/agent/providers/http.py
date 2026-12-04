@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import Any
+from urllib.parse import urlsplit, urlunsplit
 
 import httpx
 
@@ -28,6 +29,46 @@ class DynamicHTTPProvider(BaseAIProvider):
 
     def capabilities(self) -> list[str]:
         return list(self.definition.capabilities)
+
+    def _ollama_tool_endpoint(self, configuration: Any) -> str:
+        """Resolve the same-origin Ollama /api/chat endpoint for Tool calls."""
+        base_url = self.definition.endpoint
+        base = urlsplit(base_url)
+        if (
+            base.scheme not in {"http", "https"}
+            or not base.hostname
+            or base.username is not None
+            or base.password is not None
+            or base.query
+            or base.fragment
+        ):
+            raise ValueError("Ollama Tool transport requires a clean HTTP(S) Provider endpoint")
+        base_path = base.path.rstrip("/")
+        if base_path.endswith("/api/generate"):
+            expected_path = base_path[:-len("/api/generate")] + "/api/chat"
+        elif base_path.endswith("/api/chat"):
+            expected_path = base_path
+        else:
+            raise ValueError("Ollama Tool transport requires an /api/generate or /api/chat endpoint")
+        configured = configuration.get("computer_use_tool_endpoint")
+        if configured is None:
+            candidate = base._replace(path=expected_path)
+        else:
+            if not isinstance(configured, str) or not configured.strip():
+                raise ValueError("computer_use_tool_endpoint must be a non-empty URL")
+            candidate = urlsplit(configured)
+            if (
+                candidate.scheme != base.scheme
+                or candidate.netloc != base.netloc
+                or candidate.path.rstrip("/") != expected_path
+                or candidate.query
+                or candidate.fragment
+                or candidate.username is not None
+                or candidate.password is not None
+            ):
+                raise ValueError("Ollama Tool endpoint must be the same-origin /api/chat path")
+        return urlunsplit(candidate)
+
 
     def status(self) -> dict[str, Any]:
         base = super().status()
@@ -93,6 +134,8 @@ class DynamicHTTPProvider(BaseAIProvider):
                 raise ValueError("Provider Tool adapter does not match the reviewed wire protocol")
             tool_declarations = computer_use_tool_request.to_wire()["tool_declarations"]
             adapter_id = computer_use_tool_request.adapter_id
+            if adapter_id == "ollama_chat_v1":
+                endpoint = self._ollama_tool_endpoint(configuration)
             configured_body_model = body.get("model")
             if configured_body_model is not None:
                 if configured_body_model != computer_use_tool_request.model_id:
