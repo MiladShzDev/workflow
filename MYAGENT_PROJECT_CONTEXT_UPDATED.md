@@ -5078,3 +5078,7 @@ Developer-reported focused native-ingress pytest rerun: 101 passed with one AnyI
 ## 2026-12-04 — ADR-080 CU-I.2 focused validation PASS
 
 Developer-reported post-correction local Backend validation: targeted Ruff across the seven CU-I.2 modules passed with **All checks passed!**; targeted pytest passed **85 tests and 11 subtests**, with one non-failing AnyIO `PytestRemovedIn10Warning` (0.71s); and `python -m compileall -q .` completed without diagnostics from `backend/`. This closes the focused local regression/lint/compile gates only. Live remote Provider calls, full all-four protocol end-to-end acceptance, structured-output/mediator routes, Desktop integration and full CU-I acceptance remain unproven/open. Structured-output and mediator routes remain disabled.
+
+## 2026-12-04 — ADR-080 CU-I.3 structured-output decoder foundation (SOURCE COMMITTED; TRANSPORT WIRING/VALIDATION PENDING)
+
+Added the strict OpenAI Chat Completions structured-output response decoder and regression tests. It emits the existing canonical ProviderToolCall, rejects duplicate JSON keys, trailing prose, unknown fields/Tools, schema-version drift, invalid arguments and multiple choices, and is accepted through the existing provenance-bound ingress with `structured_output` origin. Production route selection, explicit capability/configuration, outbound `response_format` projection and AgentContainer composition remain pending. Tests are committed but not yet developer-run; no PASS is claimed.
