@@ -5931,3 +5931,6 @@ CU-I.1 now enforces provenance on the native Provider response path before Reque
 
 
 CU-I.1 native ingress hardening follow-up: the active Session task-manifest digest is rechecked by both ProviderToolTurnContext and ProviderToolIntent before admission; regression tests cover task digest drift. The current native ingress integration source revision has not yet been locally validated. The earlier 39-test result predates these changes.
+
+
+CU-I.1 regression source now includes an ingress-level test for provenance verification before admission and zero admission on stale task digest. Source/test commit: 529e6dcb1a365613451f7bfa7375e8fb6c446fcb. Latest local revalidation remains pending.
