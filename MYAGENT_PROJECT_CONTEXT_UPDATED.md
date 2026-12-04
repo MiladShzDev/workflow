@@ -1,3 +1,7 @@
+## 2026-12-04 — Provider Tool focused test corrections (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Three test-only corrections are committed on `main`: canonical ProviderToolCall argument projection in Anthropic/Gemini response-adapter tests; Provider-specific Session fingerprint fixtures in capability-profile resolver tests; and supported HTTPX request-body decoding in the API Vision test. No production runtime code or Computer Use capability boundary changed. Exact commit SHAs and the developer-reported pre-fix 107-test result are recorded in `docs/history/VALIDATION_LOG.md`. The same focused 107-test pytest selection must be rerun locally against current `main`; no post-fix PASS is claimed.
+
 ## 2026-12-04 — Batch 3 focused local validation update
 
 Developer-reported local validation passes for the focused Diffusers offline Installer/verifier/sandbox tests (33 pytest cases), the XPC wheel-staging adapter tests (9 unittest cases), and the macOS Runner workspace XCTest (`TEST SUCCEEDED`). The output-manifest/chunk, manifest decoder and symlink/hardlink inventory regressions passed. The pytest run emitted two non-fatal warnings. See `docs/history/VALIDATION_LOG.md` for exact commands, result bundle and scope limitations.
