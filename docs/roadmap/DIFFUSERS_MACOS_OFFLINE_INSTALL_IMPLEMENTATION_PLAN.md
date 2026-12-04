@@ -1,3 +1,17 @@
+## 2026-12-04 — Direct PyPI Install uses the signed XPC Worker (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+**Product workflow clarification:** the primary in-app Diffusers Install flow is Direct Upstream PyPI. The user does not build, select, or import a ZIP. The separate `offline_bundle` path remains a distinct local-transfer workflow and is not the normal Install experience.
+
+**Implementation:** after a server-owned metadata review and one-time user consent, Backend resolves the pinned official PyPI wheel closure, downloads the exact wheel files, verifies each size and SHA-256 against PyPI release metadata, and transfers those wheels to the signed XPC Worker. The XPC transfer boundary compares the copied wheel inventory (filename, size and digest) against the reviewed inventory **before any Worker package command runs**. The Worker then runs only the fixed Create → Install → Validate sequence. Backend validates the returned Runtime-output manifest and uses Installer-owned staging, atomic publication and Registry transaction to publish an inactive record with `source_kind=direct_upstream_pypi`.
+
+The Worker currently embeds CPython 3.14.10; therefore the Direct PyPI candidate is exposed only for CPython 3.14. The UI now labels the action “Install Diffusers” and states that wheels are downloaded from official PyPI. Trust remains accurately scoped: PyPI release metadata and byte digests are checked, but publisher identity and signed-candidate binding are not independently verified.
+
+**Security gate:** no unsandboxed fallback was added. Keep `workerExecutionEnabled=false` and Backend `execution_enabled=false` until the actual signed macOS Helper/Worker confinement, network denial, and end-to-end installation acceptance are proven.
+
+Source commit: `e5a6fdbdffe756d7f3cee66f428980105027481b`. XPC inventory binding, Installer/provider/UI regression tests: `9fdb48c31d0dedba3c5da466ad5f5fd65ba1f294`. Local validation of these new changes is pending; no test PASS is claimed.
+
+---
+
 ## 2026-12-04 — Batch 3 Helper/Backend Runtime output receiver source and local validation PASS
 
 Added the signed Helper `--collect-runtime-output` command and a Backend `DiffusersOfflineXPCStageClient.collect_runtime_output()` receiver for the existing Service manifest/chunk XPC contract. The output manifest is schema v2 and carries safe POSIX permission bits as well as relative path, type, size and SHA-256. The helper materializes the output under a request-owned App Group transfer directory with a 0600 identity marker, strict no-follow creation, bounded 256 KiB chunk reads, per-file digest checks and fsync. Backend independently validates the owner marker, exact manifest schema/identity, duplicate keys, entry hierarchy, exact filesystem inventory, owner/type/link-count/mode/size/digest and cleans only a transfer with the exact request owner marker.

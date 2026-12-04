@@ -1,3 +1,15 @@
+## 2026-12-04 — Diffusers Direct PyPI consent now hands off through signed XPC Worker (LOCAL VALIDATION PENDING)
+
+For `runtime_id=diffusers`, the existing server-owned `direct_upstream_pypi` review remains the acquisition source. The review binds the host target, CPython 3.14, pinned root distributions, complete dependency closure, exact wheel filenames/versions/sizes/SHA-256 values, wheelhouse fingerprint and installed-version baseline. Desktop submits only the server-issued review ID and the user's one-time decision.
+
+After approval, Backend re-resolves the candidate and downloads the wheelhouse from official PyPI. The XPC transfer request is checked against the exact reviewed wheel inventory before the fixed Worker sequence executes; mismatched copied bytes are discarded and never reach package execution. The returned Runtime-output manifest is independently validated and copied into Installer-owned staging. Publication uses the existing atomic Registry transaction and records `source_kind=direct_upstream_pypi`, `upstream_source=https://pypi.org`, wheelhouse fingerprint and CPython version. The Runtime remains inactive.
+
+PyPI release metadata SHA-256 verifies byte consistency but does not independently authenticate the publisher. Responses must retain `publisher_identity_verified=false` and `signed_candidate_bound=false`. The Worker execution gates remain disabled until live signed macOS confinement/network-denial and real installation acceptance pass.
+
+Source: `e5a6fdbdffe756d7f3cee66f428980105027481b`; regression tests: `9fdb48c31d0dedba3c5da466ad5f5fd65ba1f294`. Local validation pending.
+
+---
+
 ## 2026-11-29 — llama.cpp Direct Upstream Release consent and install (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Runtime-scoped review endpoint now returns a `direct_upstream_release` candidate for `llama.cpp-cli` on the exact `darwin/arm64/metal/macos-arm64` target. Backend resolves one unambiguous archive from the official `ggml-org/llama.cpp` GitHub Release and binds consent to repository, release tag, asset name/URL/size, publisher-declared SHA-256 when present, and a deterministic review fingerprint. Desktop submits only the server-issued review ID and decision; no package metadata is accepted from the client.

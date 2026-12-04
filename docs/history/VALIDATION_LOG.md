@@ -1,3 +1,19 @@
+## 2026-12-04 — Diffusers Direct PyPI → XPC Worker handoff (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Implemented source and regression coverage for the ordinary in-app Diffusers Install path:
+- Direct PyPI approval now downloads the reviewed wheel closure and routes it through `DiffusersOfflineXPCStageClient.execute_install_sequence` rather than the legacy in-process Installer package-execution path.
+- XPC transfer compares copied filename/size/SHA-256 inventory against the approved PyPI release set before issuing Create/Install/Validate commands; mismatch triggers stage discard and blocks Worker execution.
+- Installer independently revalidates the wheelhouse and returned Runtime-output manifest, copies the venv into owned staging, and publishes an inactive Registry record with direct PyPI provenance.
+- CPython target is constrained to 3.14 to match the bundled CPython 3.14.10 Worker.
+- Desktop label/copy now accurately describes official PyPI download and no longer implies the user must provide an offline ZIP.
+
+Source commit: `e5a6fdbdffe756d7f3cee66f428980105027481b`.
+Regression/UI test commit: `9fdb48c31d0dedba3c5da466ad5f5fd65ba1f294`.
+
+**Validation:** no local pytest, unittest, Ruff, compileall, Flutter test/analyze or diff-check has been run for these new changes in this environment. Status: **SOURCE COMMITTED / VALIDATION PENDING**. Do not treat GitHub commit success as test evidence. The actual macOS signed Helper/Worker sandbox and network-denial gates remain disabled.
+
+---
+
 ## 2026-12-04 — ChatGPT image capture follow-up (SOURCE COMMITTED; VALIDATION PENDING)
 
 The first implementation measured getBoundingClientRect() on detached cloned image elements. Detached elements have no layout box, so valid images could be filtered out. Corrected this by measuring each connected original image and applying the result to its corresponding clone; changed the primary ChatGPT selector to the full assistant message so media outside nested markdown nodes is captured; raised the bounded HTML snapshot ceiling to 256 KiB. Added response-source diagnostics to distinguish rendered DOM from network text without logging response content. Commits: source `47d6e1c771b965cf1c020a80c68c6dc9218c8967`; diagnostics `8a4cc2f4f5347aa2c73dc5f9fe6b71256505a9c5`. Local formatter/analyzer/tests and live Provider smoke test have not been run; validation remains PENDING.

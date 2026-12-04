@@ -1,3 +1,15 @@
+## 2026-12-04 — Diffusers primary Install flow: official PyPI → isolated Worker (LOCAL VALIDATION PENDING)
+
+The primary Diffusers Install action is a server-owned Direct Upstream PyPI review, not a local ZIP picker. Desktop presents the reviewed version, exact wheel count/size and explicit trust limitation. The user’s Install decision is the one-time consent; Backend downloads the reviewed wheel closure from official PyPI, checks the exact file sizes and SHA-256 values, then transfers it to the signed XPC Worker. The transfer adapter verifies the copied inventory against the reviewed wheel list before the Worker executes its fixed Create → Install → Validate commands. Installer publishes the validated output as an inactive managed Runtime record.
+
+The button is labelled “Install Diffusers”; supporting text identifies official PyPI as the download source. PyPI release metadata is not publisher authentication: the UI explicitly states that publisher provenance is not verified. The optional local `offline_bundle` intake remains separate and must not be presented as a prerequisite for the ordinary Install action.
+
+The Worker is pinned to CPython 3.14.10, so this direct installation candidate is shown only on the matching CPython 3.14 target. Runtime activation, readiness and inference remain separate. Worker execution and Backend execution gates remain closed pending real macOS confinement and installation acceptance.
+
+Source: `e5a6fdbdffe756d7f3cee66f428980105027481b`; tests: `9fdb48c31d0dedba3c5da466ad5f5fd65ba1f294`. Local validation pending.
+
+---
+
 ## 2026-11-29 — Diffusers standalone signed Runtime review (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Diffusers engine card exposes standalone Install review without requiring a selected model. Review is offered only for the admitted Linux x86_64 CUDA target or Apple Silicon macOS arm64 Metal target; the Backend independently revalidates NVIDIA device/VRAM evidence or macOS version/Metal capability before artifact acquisition. The action accepts only one installable `signed_manifest_v2` candidate for the exact host target. Its approval scope is bound to the Diffusers runtime ID and does not bypass explicit one-time consent, fresh signed-manifest/replay/candidate revalidation, the durable install operation, or inactive Registry publication.

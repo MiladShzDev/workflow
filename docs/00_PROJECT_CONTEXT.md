@@ -1,3 +1,13 @@
+## 2026-12-04 — Diffusers direct PyPI install connected to isolated Worker (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The primary in-app Diffusers Install workflow now follows official PyPI → exact wheel download/size/SHA-256 verification → signed XPC Worker fixed Create/Install/Validate sequence → manifest-verified Installer handoff → inactive direct_upstream_pypi Registry publication. XPC compares transferred wheel bytes against the exact reviewed release inventory before package execution. Desktop says “Install Diffusers” and identifies official PyPI as the download source; a local offline ZIP is not required for this workflow. The separate offline_bundle import remains distinct.
+
+The Worker is pinned to CPython 3.14.10; direct acquisition is therefore limited to CPython 3.14. PyPI metadata digests do not prove publisher identity; UI and Registry retain publisher_identity_verified=false / signed_candidate_bound=false. Keep Swift workerExecutionEnabled=false and Backend execution_enabled=false until real signed macOS sandbox inheritance, network denial and end-to-end installation acceptance are proven.
+
+Source commit e5a6fdbdffe756d7f3cee66f428980105027481b; regression commit 9fdb48c31d0dedba3c5da466ad5f5fd65ba1f294. Local validation pending. See the Diffusers implementation plan, Runtime Consent API contract and Validation Log.
+
+---
+
 ## 2026-12-04 — ChatGPT DOM image capture correction (VALIDATION PENDING)
 
 Corrected the image geometry check to use connected Provider DOM elements, expanded ChatGPT response selection to the full assistant turn, and bounded the presentation HTML snapshot at 256 KiB. Response-source diagnostics now distinguish rendered DOM from network text. See [Desktop architecture](desktop/DESKTOP_ARCHITECTURE.md) and [Validation Log](history/VALIDATION_LOG.md). Local and live validation remain pending.
