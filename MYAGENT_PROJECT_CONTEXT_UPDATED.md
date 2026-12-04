@@ -1,3 +1,9 @@
+## 2026-12-04 — ADR-080 CU-I.1 focused local validation checkpoint
+
+Developer-reported macOS evidence: the focused CU-I.1 pytest selection passed **101 tests with 1 warning**; targeted compileall completed without errors; and targeted Ruff reported **All checks passed!** after Ruff's automatic import-spacing correction. The exact whitespace-only correction is synchronized to `main`. Pytest and compileall were run immediately before that final whitespace-only correction and have not been rerun on the corrected commit. This is focused validation only; full Backend and live Provider acceptance remain open. Structured-output and mediator routes remain unimplemented/disabled. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-04 — Desktop ChatGPT response image preservation (SOURCE COMMITTED; VALIDATION PENDING)
 
 Desktop response-only ChatGPT interactions now retain loaded HTTPS images from the stable request-bound assistant DOM, preserving their inline order and surrounding response content. The bridge uses a bounded sanitized HTML snapshot only when valid image elements exist; otherwise it keeps the existing SSE/text path. No Request Lifecycle or execution semantics changed. See `docs/desktop/DESKTOP_ARCHITECTURE.md` and `docs/history/VALIDATION_LOG.md`. Source commit: `2f34739d2d7148701458c3cc247855a834b113c6`; test commit: `fef57ca3e561ab23ba8e3a3c4de3b61bc25d7f71`. Local validation and live ChatGPT smoke test are pending.
