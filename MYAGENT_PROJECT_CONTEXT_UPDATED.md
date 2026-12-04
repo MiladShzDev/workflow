@@ -1,3 +1,9 @@
+## 2026-12-04 — ADR-080 CU-I.1 focused local validation PASS
+
+Developer-reported local macOS evidence for the current CU-I.1 implementation: the focused eight-file Backend pytest selection passed **104 tests** with one non-failing AnyIO deprecation warning; targeted Ruff reported **All checks passed!**; and targeted compileall completed without reported errors. This is focused CU-I.1 validation only, not full Backend, Desktop, live Provider or overall ADR-080 acceptance. Exact commands and limitations are recorded in `docs/history/VALIDATION_LOG.md`. CU-I.2 native route consolidation is the next bounded slice.
+
+---
+
 ## 2026-12-04 — Ordinary ChatGPT Web Provider images in Chat (SOURCE COMMITTED; VALIDATION PENDING)
 
 The active generic Web Provider answer path is `ProviderBridge.respond` with request-specific response markers and the normal execution transport, not the retired `chat`/`question` modes. Desktop now captures a bounded stable assistant-turn HTML snapshot for ChatGPT only when visible HTTPS image nodes are present and returns it separately as `presentation_html`; the original `response` text remains authoritative for request-marker and output-contract validation. Backend uses passive presentation HTML only after text validation and only for text-format display. The existing ConversationTimeline/RichResponseRenderer sanitizes the HTML and renders images in their original order. Structured outputs, Action validation/execution, Request Lifecycle, request identity and generated-image asset handling are unchanged. Desktop: `c3dc29ba0dc5ae3e6535738f3b86e314bf84da09`; Backend: `e28bd0b70f25f7cd963080c498538c402cd073d9`. Regression tests committed; local validation and live Provider smoke test remain pending.
