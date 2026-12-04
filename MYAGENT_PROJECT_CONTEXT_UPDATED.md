@@ -5934,3 +5934,6 @@ CU-I.1 native ingress hardening follow-up: the active Session task-manifest dige
 
 
 CU-I.1 regression source now includes an ingress-level test for provenance verification before admission and zero admission on stale task digest. Source/test commit: 529e6dcb1a365613451f7bfa7375e8fb6c446fcb. Latest local revalidation remains pending.
+
+
+CU-I.1 final ingress fence: the ingress itself now checks the trusted Session snapshot against the exact active capability lease and interaction slot before decoding/admission. Latest source and ingress regression fixture commits: dcdfeda4cdf3704978fb69ea9c2c61bf957933e2 and 1a94c0365ea3d4197e7f813ff38b7d0666c6b442. Local revalidation is pending.
