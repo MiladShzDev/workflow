@@ -4084,3 +4084,19 @@ The developer's earlier test attempt failed to compile the malformed preceding r
 **Result:** PASS for the developer-reported local macOS Runner build/XCTest scope represented by this run. This is regression/build evidence for the tested Swift contracts and StageStore behavior only.
 
 **Acceptance boundary:** this result does not prove a live Worker package command, effective OS-enforced sandbox/network denial during package execution, Runtime output transfer, managed Installer integration, a real offline Diffusers installation, Registry publication/activation or MPS inference. Batch 3 remains PARTIAL/BLOCKED; `workerExecutionEnabled=false` and `execution_enabled=false` remain required until those gates are independently implemented and validated.
+
+## 2026-12-04 — Provider Tool adapter focused test-fixture corrections (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Developer-reported pre-fix command:** the focused Backend pytest selection covering the Provider capability matrix, Provider Tool request/response adapters and bindings, capability negotiation/profile resolution, Provider runtime factory, API Vision inference, and Computer Use operation API.
+
+**Observed pre-fix result:** 107 tests collected; 102 passed and 5 failed. The failures were:
+- Anthropic and Gemini response-adapter tests accessed a non-existent `ProviderToolCall.arguments` attribute instead of the canonical `to_dict()["arguments"]` projection.
+- Two capability-profile resolver tests reused the original Session fingerprint after constructing a different Provider configuration.
+- The API Vision test called `httpx.Request.json()`, which is not part of the HTTPX Request API; request content must be decoded with `json.loads(request.content)`.
+
+**Source/test corrections committed directly to `main`:**
+- `a355d2035f47cc5296c024a30c907b64d9622c27` — response-adapter assertions now inspect the canonical immutable envelope projection.
+- `09f45a2eab6f5a477faf8449ff42f9f31bf25ee1` — resolver fixtures now calculate the Session fingerprint from the exact Provider definition under test. Production fingerprint-drift enforcement remains unchanged.
+- `f7e4950cd8c768dae58759c0f449c881fbf20f45` — Vision request assertion now decodes the captured HTTPX request body through the supported API.
+
+**Validation status:** these are test/fixture-only corrections; no production runtime code or Computer Use capability boundary was changed. The post-fix pytest selection has NOT been run in the developer's local environment. The 107-test pre-fix result is not post-fix evidence. Run the same focused pytest command after pulling the latest `main`; record the resulting output before declaring PASS/FAIL for this batch.
