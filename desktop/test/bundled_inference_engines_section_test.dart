@@ -320,6 +320,49 @@ void main() {
     expect(selectedRuntimeId, 'diffusers');
   });
 
+  testWidgets('shows Diffusers direct PyPI download and install action',
+      (tester) async {
+    String? decision;
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        onInstallRuntime: (_) {},
+        reviewRuntimeId: 'diffusers',
+        runtimeConsentCandidates: [
+          {
+            'review_id': 'review-diffusers-pypi-1',
+            'runtime_id': 'diffusers',
+            'version': '0.43.0',
+            'source_kind': 'direct_upstream_pypi',
+            'trust_status': 'pypi_release_metadata_only',
+            'python_version': '3.14',
+            'installable': true,
+            'package_artifacts': [
+              {'project': 'accelerate', 'version': '1.16.0', 'size_bytes': 10},
+              {'project': 'diffusers', 'version': '0.43.0', 'size_bytes': 10},
+              {'project': 'torch', 'version': '2.15.0', 'size_bytes': 10},
+              {'project': 'transformers', 'version': '5.24.1', 'size_bytes': 10},
+            ],
+          },
+        ],
+        onDecideRuntimeCandidate: (_, action) => decision = action,
+      ),
+    );
+
+    expect(find.text('Install Diffusers'), findsOneWidget);
+    expect(find.text('Install Diffusers offline'), findsNothing);
+    expect(
+      find.textContaining('Downloads 4 wheels from official PyPI'),
+      findsOneWidget,
+    );
+    final install = find.byKey(const ValueKey(
+      'runtime-engine-approve-review-diffusers-pypi-1',
+    ));
+    await tester.ensureVisible(install);
+    await tester.tap(install);
+    expect(decision, 'approve');
+  });
+
   testWidgets('renders only the compact MLX-LM candidate identity', (tester) async {
     await pumpCatalog(
       tester,

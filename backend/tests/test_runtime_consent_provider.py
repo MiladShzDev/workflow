@@ -1551,5 +1551,157 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
         installer_type.assert_not_called()
 
 
+    def test_diffusers_direct_pypi_approval_uses_xpc_worker_and_direct_registry_handoff(self):
+        from agent.inference.diffusers_pypi_acquisition import (
+            DiffusersPyPiReleaseSet,
+            DiffusersPyPiWheel,
+        )
+        from agent.inference.diffusers_runtime_candidate import (
+            DiffusersDirectUpstreamCandidate,
+        )
+
+        fingerprint = "a" * 64
+        package_rows = (
+            ("accelerate", "1.16.0", "c" * 64),
+            ("diffusers", "0.43.0", "d" * 64),
+            ("torch", "2.15.0", "e" * 64),
+            ("transformers", "5.24.1", "f" * 64),
+        )
+        wheels = tuple(
+            DiffusersPyPiWheel(
+                project=project,
+                version=version,
+                filename=f"{project}-{version}-py3-none-any.whl",
+                url=f"https://files.pythonhosted.org/packages/{project}.whl",
+                size_bytes=10,
+                sha256=digest,
+                requires_python=None,
+                requires_dist=(),
+            )
+            for project, version, digest in package_rows
+        )
+        release_set = DiffusersPyPiReleaseSet(
+            python_version="3.14",
+            wheels=wheels,
+            wheelhouse_fingerprint=fingerprint,
+        )
+        candidate = DiffusersDirectUpstreamCandidate(
+            python_version="3.14",
+            wheelhouse_id=fingerprint,
+            packages=tuple(
+                (project, version, 10, digest)
+                for project, version, digest in package_rows
+            ),
+            candidate_fingerprint="b" * 64,
+        )
+        identity = RuntimeConsentIdentity.from_diffusers_direct_candidate(candidate)
+        decision = SimpleNamespace(identity=identity, installed_version=None)
+        storage = SimpleNamespace(
+            app_state_root=Path("/private/app-state"),
+            runtime_root=Path("/private/runtimes"),
+        )
+        decision_store = SimpleNamespace(
+            consume_approval=Mock(return_value=SimpleNamespace(consumed=True))
+        )
+        installed = (SimpleNamespace(runtime_id="diffusers", version="0.43.0"),)
+        xpc_result = SimpleNamespace(runtime_output=SimpleNamespace())
+        provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
+        profile = SimpleNamespace(os_name="darwin", architecture="arm64")
+        target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+
+        with (
+            patch(
+                "agent.inference.runtime_consent_provider.SystemProfiler.profile_system",
+                return_value=profile,
+            ),
+            patch(
+                "agent.inference.runtime_consent_provider.SystemProfiler._metal_support",
+                return_value=True,
+            ),
+            patch(
+                "agent.inference.runtime_consent_provider.PlatformCapabilityDetector.detect_profile",
+                return_value=target,
+            ),
+            patch(
+                "agent.inference.runtime_registry.ManagedRuntimeRegistry.list",
+                return_value=[],
+            ),
+            patch(
+                "agent.inference.diffusers_pypi_acquisition.DiffusersPyPiReleaseResolver"
+            ) as resolver_type,
+            patch.object(
+                DiffusersDirectUpstreamCandidate,
+                "from_release_set",
+                return_value=candidate,
+            ),
+            patch.object(
+                DiffusersDirectUpstreamCandidate,
+                "from_acquired_wheelhouse",
+                return_value=candidate,
+            ),
+            patch(
+                "agent.inference.runtime_consent_workflow.RuntimeConsentReview.from_diffusers_direct_candidate",
+                return_value=SimpleNamespace(
+                    identity=identity,
+                    approval_ready=True,
+                    installed_version=None,
+                    is_update=False,
+                ),
+            ),
+            patch(
+                "agent.inference.diffusers_wheelhouse_acquisition.DiffusersWheelhouseAcquirer"
+            ) as acquirer_type,
+            patch(
+                "agent.inference.diffusers_offline_xpc_stage.DiffusersOfflineXPCStageClient"
+            ) as xpc_type,
+            patch(
+                "agent.inference.runtime_manifest_v2_installer.RuntimeManifestV2Installer"
+            ) as installer_type,
+        ):
+            resolver_type.return_value.resolve = AsyncMock(return_value=release_set)
+            acquirer_type.return_value.acquire = AsyncMock(return_value={})
+            xpc_client = xpc_type.from_environment.return_value
+            xpc_client.execute_install_sequence.return_value = xpc_result
+            installer_type.return_value.install_diffusers_wheelhouse_runtime_output.return_value = installed
+
+            result = provider._install_diffusers_approved(
+                "e" * 32,
+                decision_store=decision_store,
+                decision=decision,
+                storage=storage,
+            )
+
+        self.assertEqual(result, installed)
+        decision_store.consume_approval.assert_called_once_with(
+            "e" * 32,
+            identity=identity,
+            installed_version=None,
+        )
+        expected_wheelhouse = storage.app_state_root / "diffusers-wheelhouses"
+        expected_paths = tuple(
+            expected_wheelhouse / fingerprint / wheel.filename
+            for wheel in sorted(wheels, key=lambda item: item.filename)
+        )
+        xpc_client.execute_install_sequence.assert_called_once_with(
+            expected_paths,
+            bundle_fingerprint=fingerprint,
+            expected_wheels=tuple({
+                "filename": wheel.filename,
+                "size_bytes": wheel.size_bytes,
+                "sha256": wheel.sha256,
+            } for wheel in sorted(wheels, key=lambda item: item.filename)),
+            cancelled=None,
+        )
+        installer_type.return_value.install_diffusers_wheelhouse_runtime_output.assert_called_once_with(
+            candidate=candidate,
+            release_set=release_set,
+            wheelhouse_root=expected_wheelhouse,
+            runtime_output=xpc_result.runtime_output,
+            checkpoint=None,
+            cancelled=None,
+        )
+        xpc_client.discard_install_result.assert_called_once_with(xpc_result)
+
+
 if __name__ == "__main__":
     unittest.main()

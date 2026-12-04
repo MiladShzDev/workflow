@@ -357,6 +357,140 @@ class DiffusersOfflineRuntimeInstallerTests(unittest.TestCase):
         self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [record])
         self.assertEqual(list((self.runtime_root / ".staging").iterdir()), [])
 
+    def test_verified_pypi_worker_output_publishes_direct_upstream_record(self):
+        from contextlib import ExitStack
+        from dataclasses import replace
+
+        from agent.inference.diffusers_pypi_acquisition import (
+            DiffusersPyPiReleaseSet,
+            DiffusersPyPiWheel,
+        )
+        from agent.inference.diffusers_runtime_candidate import (
+            DiffusersDirectUpstreamCandidate,
+        )
+        from agent.inference.system_profiler import SystemProfiler
+
+        wheelhouse_fingerprint = "9" * 64
+        package_rows = (
+            ("accelerate", "1.16.0", "a" * 64),
+            ("diffusers", "0.43.0", "b" * 64),
+            ("torch", "2.15.0", "c" * 64),
+            ("transformers", "5.24.1", "d" * 64),
+        )
+        wheels = tuple(
+            DiffusersPyPiWheel(
+                project=project,
+                version=version,
+                filename=f"{project}-{version}-py3-none-any.whl",
+                url=f"https://files.pythonhosted.org/packages/{project}.whl",
+                size_bytes=10,
+                sha256=digest,
+                requires_python=None,
+                requires_dist=(),
+            )
+            for project, version, digest in package_rows
+        )
+        release_set = DiffusersPyPiReleaseSet(
+            python_version="3.14",
+            wheels=wheels,
+            wheelhouse_fingerprint=wheelhouse_fingerprint,
+        )
+        candidate = DiffusersDirectUpstreamCandidate(
+            python_version="3.14",
+            wheelhouse_id=wheelhouse_fingerprint,
+            packages=tuple(
+                (project, version, 10, digest)
+                for project, version, digest in package_rows
+            ),
+            candidate_fingerprint="8" * 64,
+        )
+        wheelhouse_root = Path(self.temporary.name) / "wheelhouses"
+        wheelhouse = wheelhouse_root / wheelhouse_fingerprint
+        wheelhouse.mkdir(parents=True, mode=0o700)
+        for wheel in wheels:
+            (wheelhouse / wheel.filename).write_bytes(b"wheel-data")
+
+        output = replace(
+            self._worker_output_result(),
+            bundle_fingerprint=wheelhouse_fingerprint,
+        )
+        with ExitStack() as stack:
+            stack.enter_context(patch("sys.platform", "darwin"))
+            stack.enter_context(patch("platform.machine", return_value="arm64"))
+            stack.enter_context(patch(
+                "platform.mac_ver",
+                return_value=("15.0", ("", "", ""), "arm64"),
+            ))
+            stack.enter_context(patch.object(
+                SystemProfiler, "_metal_support", return_value=True
+            ))
+            stack.enter_context(patch.object(
+                DiffusersDirectUpstreamCandidate,
+                "from_acquired_wheelhouse",
+                return_value=candidate,
+            ))
+            records = self.installer.install_diffusers_wheelhouse_runtime_output(
+                candidate=candidate,
+                release_set=release_set,
+                wheelhouse_root=wheelhouse_root,
+                runtime_output=output,
+            )
+
+        self.assertEqual(len(records), 1)
+        record = records[0]
+        self.assertFalse(record.active)
+        self.assertEqual(record.source_kind, "direct_upstream_pypi")
+        self.assertEqual(record.upstream_source, "https://pypi.org")
+        self.assertEqual(record.wheelhouse_fingerprint, wheelhouse_fingerprint)
+        self.assertEqual(record.python_version, "3.14")
+        self.assertIsNone(record.bundle_fingerprint)
+        self.assertEqual(
+            (self.runtime_root / record.package_directory / "venv" / "bin" / "python").read_bytes(),
+            b"worker-python",
+        )
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [record])
+        self.assertEqual(list((self.runtime_root / ".staging").iterdir()), [])
+
+    def test_pypi_worker_output_fingerprint_mismatch_is_not_published(self):
+        from dataclasses import replace
+
+        from agent.inference.diffusers_offline_xpc_stage import OfflineRuntimeXPCOutputResult
+        from agent.inference.diffusers_runtime_candidate import DiffusersDirectUpstreamCandidate
+        from agent.inference.diffusers_pypi_acquisition import DiffusersPyPiReleaseSet
+
+        candidate = DiffusersDirectUpstreamCandidate(
+            python_version="3.14",
+            wheelhouse_id="9" * 64,
+            packages=(),
+            candidate_fingerprint="8" * 64,
+        )
+        release_set = DiffusersPyPiReleaseSet(
+            python_version="3.14",
+            wheels=(),
+            wheelhouse_fingerprint="9" * 64,
+        )
+        output = replace(
+            self._worker_output_result(),
+            bundle_fingerprint="7" * 64,
+        )
+        with (
+            patch("sys.platform", "darwin"),
+            patch("platform.machine", return_value="arm64"),
+            patch("platform.mac_ver", return_value=("15.0", ("", "", ""), "arm64")),
+            self.assertRaisesRegex(
+                RuntimeV2InstallError,
+                "diffusers_wheelhouse_runtime_output_identity_invalid",
+            ),
+        ):
+            self.installer.install_diffusers_wheelhouse_runtime_output(
+                candidate=candidate,
+                release_set=release_set,
+                wheelhouse_root=Path(self.temporary.name) / "missing-wheelhouse",
+                runtime_output=output,
+            )
+        self.assertFalse(self.runtime_root.exists())
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
+
     def test_worker_runtime_output_bundle_identity_mismatch_fails_before_storage(self):
         from dataclasses import replace
 

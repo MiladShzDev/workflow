@@ -277,6 +277,11 @@ class DiffusersOfflineXPCStageClient:
             return self.execute_install_sequence(
                 wheel_paths,
                 bundle_fingerprint=fingerprint,
+                expected_wheels=tuple({
+                    "filename": wheel.filename,
+                    "size_bytes": wheel.size_bytes,
+                    "sha256": wheel.sha256,
+                } for wheel in wheels),
                 timeout_seconds=timeout_seconds,
                 cancelled=cancelled,
             )
@@ -395,16 +400,67 @@ class DiffusersOfflineXPCStageClient:
         wheel_paths: Sequence[str | os.PathLike[str]],
         *,
         bundle_fingerprint: str,
+        expected_wheels: Sequence[dict[str, Any]] | None = None,
         timeout_seconds: int = 900,
         cancelled: Callable[[], bool] | None = None,
     ) -> OfflineRuntimeXPCInstallResult:
-        """Run exactly Create → Install → Validate; no caller-supplied commands exist."""
+        """Run fixed commands only after copied wheel bytes match reviewed digests."""
+        expected_inventory = None
+        if expected_wheels is not None:
+            if (
+                not isinstance(expected_wheels, Sequence)
+                or isinstance(expected_wheels, (str, bytes))
+                or not 1 <= len(expected_wheels) <= _MAX_WHEEL_COUNT
+            ):
+                raise OfflineRuntimeXPCStageError(
+                    "offline_runtime_xpc_expected_wheel_inventory_invalid"
+                )
+            normalized: list[dict[str, Any]] = []
+            seen: set[str] = set()
+            for item in expected_wheels:
+                if (
+                    not isinstance(item, dict)
+                    or set(item) != {"filename", "size_bytes", "sha256"}
+                    or not isinstance(item.get("filename"), str)
+                    or not _WHEEL_NAME_RE.fullmatch(item["filename"])
+                    or item["filename"] in seen
+                    or type(item.get("size_bytes")) is not int
+                    or not 1 <= item["size_bytes"] <= _MAX_WHEEL_SIZE
+                    or not isinstance(item.get("sha256"), str)
+                    or not _FINGERPRINT_RE.fullmatch(item["sha256"])
+                ):
+                    raise OfflineRuntimeXPCStageError(
+                        "offline_runtime_xpc_expected_wheel_inventory_invalid"
+                    )
+                seen.add(item["filename"])
+                normalized.append({
+                    "filename": item["filename"],
+                    "size_bytes": item["size_bytes"],
+                    "sha256": item["sha256"],
+                })
+            expected_inventory = tuple(normalized)
+
         stage = self.transfer_wheelhouse(
             wheel_paths,
             bundle_fingerprint=bundle_fingerprint,
             timeout_seconds=timeout_seconds,
             cancelled=cancelled,
         )
+        if expected_inventory is not None and stage.wheels != expected_inventory:
+            try:
+                self.discard_stage(stage.request_data, stage.stage_id)
+            except (
+                OfflineRuntimeXPCStageError,
+                OSError,
+                subprocess.SubprocessError,
+                ValueError,
+            ) as cleanup_error:
+                raise OfflineRuntimeXPCStageError(
+                    "offline_runtime_xpc_wheel_inventory_mismatch_cleanup_failed"
+                ) from cleanup_error
+            raise OfflineRuntimeXPCStageError(
+                "offline_runtime_xpc_wheel_inventory_mismatch"
+            )
         output: OfflineRuntimeXPCOutputResult | None = None
         try:
             install_request = json.loads(stage.request_data.decode("ascii"))

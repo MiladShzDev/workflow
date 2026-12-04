@@ -2185,6 +2185,13 @@ class RuntimeConsentCandidateProvider:
                 xpc_result = xpc_client.execute_install_sequence(
                     wheel_paths,
                     bundle_fingerprint=acquired_candidate.wheelhouse_id,
+                    expected_wheels=tuple({
+                        "filename": wheel.filename,
+                        "size_bytes": wheel.size_bytes,
+                        "sha256": wheel.sha256,
+                    } for wheel in sorted(
+                        release_set.wheels, key=lambda item: item.filename
+                    )),
                     cancelled=cancelled,
                 )
                 if checkpoint is not None:

@@ -228,6 +228,7 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
             result = client.execute_install_sequence(
                 [self.wheel],
                 bundle_fingerprint=request["bundle_fingerprint"],
+                expected_wheels=tuple(request["wheels"]),
             )
 
         self.assertEqual(
@@ -245,6 +246,58 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
             json.loads(collect.call_args.args[0].decode("ascii"))["command"],
             "validate_environment",
         )
+
+    def test_execute_install_sequence_rejects_transferred_wheel_drift_before_worker(self) -> None:
+        from unittest.mock import patch
+
+        from agent.inference.diffusers_offline_xpc_stage import (
+            OfflineRuntimeXPCStageResult,
+        )
+
+        request = {
+            "schema_version": 1,
+            "request_id": "a" * 32,
+            "command": "install_wheels",
+            "stage_id": "b" * 32,
+            "bundle_fingerprint": "c" * 64,
+            "timeout_seconds": 900,
+            "wheels": [{
+                "filename": self.wheel.name,
+                "size_bytes": len(b"offline wheel payload"),
+                "sha256": hashlib.sha256(b"offline wheel payload").hexdigest(),
+            }],
+        }
+        request_data = json.dumps(
+            request, sort_keys=True, separators=(",", ":")
+        ).encode("ascii")
+        stage = OfflineRuntimeXPCStageResult(
+            request_id=request["request_id"],
+            stage_id=request["stage_id"],
+            bundle_fingerprint=request["bundle_fingerprint"],
+            wheels=tuple(request["wheels"]),
+            request_data=request_data,
+        )
+        client = self._client()
+        with (
+            patch.object(client, "transfer_wheelhouse", return_value=stage),
+            patch.object(client, "discard_stage") as discard,
+            patch.object(client, "execute_command") as execute,
+            self.assertRaisesRegex(
+                OfflineRuntimeXPCStageError,
+                "offline_runtime_xpc_wheel_inventory_mismatch",
+            ),
+        ):
+            client.execute_install_sequence(
+                [self.wheel],
+                bundle_fingerprint=request["bundle_fingerprint"],
+                expected_wheels=({
+                    "filename": self.wheel.name,
+                    "size_bytes": len(b"offline wheel payload"),
+                    "sha256": "0" * 64,
+                },),
+            )
+        discard.assert_called_once_with(stage.request_data, stage.stage_id)
+        execute.assert_not_called()
 
     def _output_request(self) -> tuple[bytes, str, str, str]:
         request_id = "a" * 32
