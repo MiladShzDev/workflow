@@ -1,3 +1,12 @@
+## 2026-12-04 — ADR-080 CU-I.0 contract freeze (DOCUMENTATION ONLY)
+
+**Source commit:** `52cc5ca4e2c04b5d43acd6740d15d8c3d61571c8`  
+**Scope:** CU-I.0 role/authority contract, route precedence, both-digest intent binding, mediator data minimization, bounded invocation/input/output/deadline/retry/cancellation policy, threat model, compatibility/migration and CU-A through CU-H preservation.
+
+**Validation:** source documents were updated on `main` and the exact changed sections were reviewed through GitHub file retrieval. No runtime source or executable tests were changed; pytest/Flutter/runtime tests were therefore not run and no runtime PASS is claimed. CU-I.0 design checklist is complete; CU-I.1 implementation remains pending.
+
+---
+
 ## 2026-12-04 — Render URL-backed Web Provider response images in Chat (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:** Desktop presentation only. The existing RichResponseRenderer now converts URL-backed AsyncImage primitives in provider-owned CHAT/QUESTION responses to sanitized HTML image nodes. Existing Markdown image and safe HTML image nodes remain supported. Images are rendered in transcript order without a fixed count cap; safe numeric width/height attributes are preserved and passed to the image widget, with aspect ratio maintained by BoxFit.contain. The existing Flutter network image provider fetches bytes at display time. No WebView extraction, Provider response payload, Backend ingress, Request Lifecycle, Request ID, or Chat persistence contract was changed. No Chat Asset is created for these remote response images.
