@@ -1,3 +1,15 @@
+## 2026-12-04 — Model-agnostic Computer Use provider eligibility
+
+- Removed Computer Use model-name allowlists and exact-model declaration as mandatory eligibility gates.
+- Added protocol-specific Backend Tool request/response adapters for Anthropic Messages and Gemini GenerateContent alongside OpenAI Chat Completions and Ollama Chat.
+- Added API-hosted Ollama protocol resolution and automatic reviewed adapter selection from Provider type/protocol; explicit adapter overrides must still match.
+- When no exact model-keyed Tool declaration is present, discovery uses the Backend-owned Task Tool Registry ceiling; an exact declaration can only narrow it.
+- API Vision now accepts model IDs bound to the exact Provider when the Provider declares vision/image-input and uses a supported typed protocol. Local Ollama retains its live capability probe.
+- Desktop model selection now accepts text-generation-capable Vision models on supported transports and requires exactly one selected Provider.
+- Security scope is unchanged: application-only Task Tool Registry, no CU-F Workspace Tools, explicit user approval, Backend Action admission, independent verification, and Launch/Focus Action catalogue.
+- Local GGUF and WebView remain outside the Backend Computer Use Tool transport; Gemma GGUF projector support is not widened.
+- Validation pending; no current Backend/Flutter or live runtime result is claimed.
+
 ## 2026-12-04 — Gemma GGUF projector pairing correction (DEVELOPER VALIDATION PENDING)
 
 Current source/test correction commits: `907b9bad7b4e7afb8782a28d55d39cbe4daf9b21`, `8d0200402036ba9e339c8b0e5fb3f3832e8da84c`, `e9b398c507a79d6f839fc99eb0b63c29e5a96b0a`, and `542f6cc182df9b21a22bc9326194f7a9a2a566bb`.
