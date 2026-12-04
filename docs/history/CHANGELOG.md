@@ -1,3 +1,12 @@
+## 2026-12-04 — ADR-080 CU-I.2 targeted Ruff findings corrected on main
+
+- Corrected four import-order findings, removed the unused `asyncio` import, bound the loop-specific mocked response payload to avoid B023 closure capture, and removed one unused local assignment.
+- Changes are limited to the four affected Backend test modules; no production runtime behavior was changed.
+- Source commits: `1d22442c1de8a526b2b8687efd197b23a8f5e501`, `0eedffe9b86e6a873b5c7c38179c8aacf4c2d1a7`, `9b67de1608ab3d14bdbe9d1dd7b007fd1d9e114f`, `525eb608a9212b507f07f7d8a5312601c5e2511b`.
+- Targeted Ruff and focused pytest must be rerun locally against this corrected tree; no post-fix PASS is claimed.
+
+---
+
 ## 2026-12-04 — Diffusers Worker Runtime-output handoff focused Backend validation
 
 - Confirmed the Direct PyPI consent provider passes the collected XPC Runtime output to the existing `RuntimeManifestV2Installer` path.
