@@ -5167,4 +5167,4 @@ This closes the focused local regression/lint/compile gates for the CU-I.3 sourc
 - Added fail-closed checks for Provider eligibility, supported text protocol/runtime, exact model, configuration revision, primary Session identity and configured credential availability.
 - Added focused mediator profile regression tests.
 - No mediator request dispatch, Tool intent admission/execution, approval, primary continuation or automatic fallback was added.
-- Local pytest/Ruff/compile validation pending.
+- Developer-reported focused validation: 132 pytest tests and 48 subtests passed; targeted Ruff passed; Backend compileall completed without diagnostics (one non-failing AnyIO deprecation warning). Live mediator dispatch/orchestration remains unvalidated.
