@@ -1,3 +1,9 @@
+## 2026-12-04 — ChatGPT response image capture correction (SOURCE COMMITTED; VALIDATION PENDING)
+
+The previous DOM snapshot implementation could remove all images because it measured layout on detached cloned nodes. The bridge now measures the connected original image nodes, copies validated resolved HTTPS URLs into corresponding clones, and selects the full ChatGPT assistant turn before nested markdown elements. The snapshot limit is 256 KiB, and response-source diagnostics distinguish rendered DOM from network text without logging content. Source: `47d6e1c771b965cf1c020a80c68c6dc9218c8967`; diagnostics follow-up: `8a4cc2f4f5347aa2c73dc5f9fe6b71256505a9c5`. Local tests and live Provider validation remain pending.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.1 focused local validation checkpoint
 
 Developer-reported macOS evidence: the focused CU-I.1 pytest selection passed **101 tests with 1 warning**; targeted compileall completed without errors; and targeted Ruff reported **All checks passed!** after Ruff's automatic import-spacing correction. The exact whitespace-only correction is synchronized to `main`. Pytest and compileall were run immediately before that final whitespace-only correction and have not been rerun on the corrected commit. This is focused validation only; full Backend and live Provider acceptance remain open. Structured-output and mediator routes remain unimplemented/disabled. See `docs/history/VALIDATION_LOG.md`.
