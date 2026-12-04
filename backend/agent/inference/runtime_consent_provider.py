@@ -717,6 +717,10 @@ class RuntimeConsentCandidateProvider:
             if macos_version < Version("15.0"):
                 return None
             python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
+            # The signed XPC Worker currently embeds CPython 3.14.10. Do not
+            # advertise a PyPI candidate whose wheel ABI cannot run in that Worker.
+            if python_version != "3.14":
+                return None
             release_set = await DiffusersPyPiReleaseResolver().resolve(
                 os_name=target.os_name,
                 architecture=target.architecture,
@@ -2164,14 +2168,56 @@ class RuntimeConsentCandidateProvider:
                 raise RuntimeConsentCandidateProviderError("runtime_candidate_changed_after_download")
             if checkpoint is not None:
                 checkpoint({"stage": "installing", "completed": 0, "total": len(release_set.wheels)})
-            with _RUNTIME_INSTALL_LOCK:
-                return installer.install_diffusers_wheelhouse(
-                    candidate=acquired_candidate,
-                    release_set=release_set,
-                    wheelhouse_root=wheelhouse_root,
-                    checkpoint=checkpoint,
+            xpc_client = None
+            xpc_result = None
+            install_error = None
+            try:
+                from agent.inference.diffusers_offline_xpc_stage import (
+                    DiffusersOfflineXPCStageClient,
+                )
+
+                xpc_client = DiffusersOfflineXPCStageClient.from_environment()
+                wheelhouse_path = wheelhouse_root / release_set.wheelhouse_fingerprint
+                wheel_paths = tuple(
+                    wheelhouse_path / wheel.filename
+                    for wheel in sorted(release_set.wheels, key=lambda item: item.filename)
+                )
+                xpc_result = xpc_client.execute_install_sequence(
+                    wheel_paths,
+                    bundle_fingerprint=acquired_candidate.wheelhouse_id,
                     cancelled=cancelled,
                 )
+                if checkpoint is not None:
+                    checkpoint({
+                        "stage": "validating",
+                        "completed": len(release_set.wheels),
+                        "total": len(release_set.wheels),
+                    })
+                with _RUNTIME_INSTALL_LOCK:
+                    return installer.install_diffusers_wheelhouse_runtime_output(
+                        candidate=acquired_candidate,
+                        release_set=release_set,
+                        wheelhouse_root=wheelhouse_root,
+                        runtime_output=xpc_result.runtime_output,
+                        checkpoint=checkpoint,
+                        cancelled=cancelled,
+                    )
+            except Exception as exc:
+                install_error = exc
+                raise
+            finally:
+                if xpc_result is not None and xpc_client is not None:
+                    try:
+                        xpc_client.discard_install_result(xpc_result)
+                    except Exception as cleanup_error:
+                        if install_error is not None:
+                            install_error.add_note(
+                                f"offline_runtime_xpc_install_cleanup_failed: {cleanup_error}"
+                            )
+                        else:
+                            raise RuntimeConsentCandidateProviderError(
+                                "offline_runtime_xpc_install_cleanup_failed"
+                            ) from cleanup_error
         except Exception as exc:
             if callable(cancelled):
                 try:

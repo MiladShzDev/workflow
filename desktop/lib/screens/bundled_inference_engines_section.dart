@@ -354,7 +354,7 @@ class _BundledInferenceEnginesSectionState
             ),
             if (isDiffusersPyPi)
               Text(
-                '$packageCount wheels · ${(packageBytes / (1024 * 1024)).toStringAsFixed(1)} MiB · PyPI SHA-256 checked; publisher provenance not verified',
+                'Downloads $packageCount wheels from official PyPI · ${(packageBytes / (1024 * 1024)).toStringAsFixed(1)} MiB · SHA-256 checked; publisher provenance not verified',
                 style: const TextStyle(
                   color: MyAgentTokens.textSecondary,
                   fontSize: 10,
@@ -430,7 +430,7 @@ class _BundledInferenceEnginesSectionState
                     ),
                     child: Text(
                       isDiffusersPyPi
-                          ? 'Install Diffusers offline'
+                          ? 'Install Diffusers'
                           : 'Install verified candidate',
                     ),
                   ),

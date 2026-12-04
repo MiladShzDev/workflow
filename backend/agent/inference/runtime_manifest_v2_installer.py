@@ -935,6 +935,245 @@ class RuntimeManifestV2Installer:
                 "diffusers_offline_runtime_output_install_lock_unavailable"
             ) from exc
 
+    def install_diffusers_wheelhouse_runtime_output(
+        self,
+        *,
+        candidate,
+        release_set,
+        wheelhouse_root: str | os.PathLike[str],
+        runtime_output,
+        checkpoint: Callable[[dict[str, object]], None] | None = None,
+        cancelled: Callable[[], bool] | None = None,
+    ) -> tuple[RuntimeRecord, ...]:
+        """Publish a PyPI wheelhouse installed by the confined XPC Worker."""
+        try:
+            with managed_runtime_install_lock(self.app_state_root):
+                return self._install_diffusers_wheelhouse_runtime_output_locked(
+                    candidate=candidate,
+                    release_set=release_set,
+                    wheelhouse_root=wheelhouse_root,
+                    runtime_output=runtime_output,
+                    checkpoint=checkpoint,
+                    cancelled=cancelled,
+                )
+        except RuntimeV2InstallError:
+            raise
+        except Exception as exc:
+            raise RuntimeV2InstallError(
+                "diffusers_wheelhouse_runtime_output_install_lock_unavailable"
+            ) from exc
+
+    def _install_diffusers_wheelhouse_runtime_output_locked(
+        self,
+        *,
+        candidate,
+        release_set,
+        wheelhouse_root: str | os.PathLike[str],
+        runtime_output,
+        checkpoint: Callable[[dict[str, object]], None] | None,
+        cancelled: Callable[[], bool] | None,
+    ) -> tuple[RuntimeRecord, ...]:
+        from agent.inference.diffusers_pypi_acquisition import DiffusersPyPiReleaseSet
+        from agent.inference.diffusers_runtime_candidate import (
+            DiffusersDirectUpstreamCandidate,
+            DiffusersRuntimeCandidateError,
+        )
+        from agent.inference.diffusers_offline_xpc_stage import (
+            OfflineRuntimeXPCOutputResult,
+        )
+        from agent.inference.system_profiler import SystemProfiler
+        from agent.inference.runtime_packages import PlatformTarget
+        from agent.inference.runtime_registry import ManagedRuntimeRegistry
+
+        target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+        if (
+            not isinstance(candidate, DiffusersDirectUpstreamCandidate)
+            or not isinstance(release_set, DiffusersPyPiReleaseSet)
+            or not isinstance(runtime_output, OfflineRuntimeXPCOutputResult)
+            or candidate.python_version != "3.14"
+            or sys.implementation.name != "cpython"
+            or f"{sys.version_info.major}.{sys.version_info.minor}" != candidate.python_version
+            or sys.platform != "darwin"
+            or platform.machine().lower() not in {"arm64", "aarch64"}
+        ):
+            raise RuntimeV2InstallError(
+                "diffusers_wheelhouse_runtime_output_host_or_type_invalid"
+            )
+        if (
+            runtime_output.bundle_fingerprint != candidate.wheelhouse_id
+            or not isinstance(runtime_output.request_id, str)
+            or not re.fullmatch(r"[0-9a-f]{32}", runtime_output.request_id)
+            or not isinstance(runtime_output.stage_id, str)
+            or not re.fullmatch(r"[0-9a-f]{32}", runtime_output.stage_id)
+            or not isinstance(runtime_output.manifest_sha256, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", runtime_output.manifest_sha256)
+            or type(runtime_output.entry_count) is not int
+            or not 1 <= runtime_output.entry_count <= 50_000
+            or type(runtime_output.total_bytes) is not int
+            or not 0 <= runtime_output.total_bytes <= 8 * 1024**3
+            or not isinstance(runtime_output.manifest_entries, tuple)
+            or len(runtime_output.manifest_entries) != runtime_output.entry_count
+        ):
+            raise RuntimeV2InstallError(
+                "diffusers_wheelhouse_runtime_output_identity_invalid"
+            )
+        try:
+            from packaging.version import Version
+            mac_version = Version(platform.mac_ver()[0])
+        except (TypeError, ValueError) as exc:
+            raise RuntimeV2InstallError(
+                "diffusers_wheelhouse_runtime_output_host_unsupported"
+            ) from exc
+        if mac_version < Version("15.0") or not SystemProfiler._metal_support():
+            raise RuntimeV2InstallError(
+                "diffusers_wheelhouse_runtime_output_host_unsupported"
+            )
+
+        wheelhouse = Path(wheelhouse_root).expanduser()
+        try:
+            current = DiffusersDirectUpstreamCandidate.from_acquired_wheelhouse(
+                release_set,
+                wheelhouse_root=wheelhouse,
+                acquisition_result={
+                    "wheelhouse_id": release_set.wheelhouse_fingerprint,
+                    "byte_verification_status": "verified_against_pypi_release_metadata",
+                    "trust_status": "pypi_release_metadata_only",
+                    "publisher_identity_verified": False,
+                    "signed_candidate_bound": False,
+                    "installable": False,
+                    "installation_status": "not_installed",
+                },
+            )
+        except (DiffusersRuntimeCandidateError, OSError, ValueError) as exc:
+            raise RuntimeV2InstallError(
+                "diffusers_wheelhouse_revalidation_failed"
+            ) from exc
+        if (
+            current != candidate
+            or candidate.wheelhouse_id != release_set.wheelhouse_fingerprint
+        ):
+            raise RuntimeV2InstallError(
+                "diffusers_wheelhouse_candidate_changed_before_publication"
+            )
+
+        wheel_by_project = {wheel.project: wheel for wheel in release_set.wheels}
+        required_roots = {"torch", "diffusers", "transformers", "accelerate"}
+        if (
+            len(wheel_by_project) != len(release_set.wheels)
+            or not required_roots.issubset(wheel_by_project)
+            or not 1 <= len(release_set.wheels) <= 128
+            or sum(wheel.size_bytes for wheel in release_set.wheels) > 1024 * 1024 * 1024
+        ):
+            raise RuntimeV2InstallError("diffusers_wheelhouse_closure_invalid")
+        expected_versions = {
+            wheel.project: wheel.version for wheel in release_set.wheels
+        }
+
+        def emit(stage_name: str, completed: int, total: int) -> None:
+            self._check_diffusers_install_cancelled(cancelled)
+            if checkpoint is not None:
+                checkpoint(
+                    {"stage": stage_name, "completed": completed, "total": total}
+                )
+
+        source_root = runtime_output.runtime_path
+        if (
+            not isinstance(source_root, Path)
+            or not source_root.is_absolute()
+            or source_root.name != "venv"
+            or source_root.parent.name != runtime_output.stage_id
+            or source_root.parent.parent.name != "offline-runtime-output"
+        ):
+            raise RuntimeV2InstallError(
+                "diffusers_wheelhouse_runtime_output_path_invalid"
+            )
+
+        if self.runtime_root.is_symlink() or (
+            self.runtime_root.exists() and not self.runtime_root.is_dir()
+        ):
+            raise RuntimeV2InstallError("runtime_install_root_unsafe")
+        if not self.runtime_root.exists():
+            self.runtime_root.mkdir(mode=0o700, parents=False)
+        elif os.name != "nt" and self.runtime_root.stat().st_mode & 0o077:
+            raise RuntimeV2InstallError("runtime_install_root_permissions_rejected")
+
+        staging_root = self.runtime_root / ".staging"
+        if staging_root.is_symlink() or (
+            staging_root.exists() and not staging_root.is_dir()
+        ):
+            raise RuntimeV2InstallError("runtime_staging_root_symlink_rejected")
+        if not staging_root.exists():
+            staging_root.mkdir(mode=0o700)
+        elif os.name != "nt" and staging_root.stat().st_mode & 0o077:
+            raise RuntimeV2InstallError("runtime_staging_root_permissions_rejected")
+
+        registry = ManagedRuntimeRegistry(self.app_state_root)
+        with managed_runtime_file_lock(self.app_state_root):
+            self._recover_abandoned_publications(self.runtime_root, registry)
+        self._recover_abandoned_staging(staging_root)
+        existing = next(
+            (
+                record for record in registry.list()
+                if record.runtime_id == "diffusers"
+                and record.target == target
+                and record.version == wheel_by_project["diffusers"].version
+                and record.candidate_fingerprint == candidate.candidate_fingerprint
+                and record.source_kind == "direct_upstream_pypi"
+                and record.wheelhouse_fingerprint == candidate.wheelhouse_id
+            ),
+            None,
+        )
+        if existing is not None:
+            installed_path = self.runtime_root / existing.package_directory
+            if installed_path.is_dir() and not installed_path.is_symlink():
+                return (existing,)
+
+        stage = self._create_owned_staging(staging_root)
+        try:
+            emit("staging", 0, runtime_output.entry_count)
+            venv_root = stage / "venv"
+            self._copy_verified_worker_runtime_output(
+                source_root,
+                venv_root,
+                runtime_output.manifest_entries,
+                expected_entry_count=runtime_output.entry_count,
+                expected_total_bytes=runtime_output.total_bytes,
+                cancelled=cancelled,
+            )
+            python_path = venv_root / "bin" / "python"
+            if python_path.is_symlink() or not python_path.is_file():
+                raise RuntimeV2InstallError(
+                    "diffusers_offline_managed_python_unavailable"
+                )
+            python_metadata = python_path.stat(follow_symlinks=False)
+            if (
+                not stat.S_ISREG(python_metadata.st_mode)
+                or python_metadata.st_uid != os.geteuid()
+                or python_metadata.st_nlink != 1
+                or not stat.S_IMODE(python_metadata.st_mode) & 0o100
+            ):
+                raise RuntimeV2InstallError(
+                    "diffusers_offline_managed_python_unavailable"
+                )
+            emit("staging", runtime_output.entry_count, runtime_output.entry_count)
+            return self._publish_diffusers_runtime_stage(
+                stage=stage,
+                candidate=candidate,
+                expected_versions=expected_versions,
+                emit=emit,
+                source_kind="direct_upstream_pypi",
+                wheelhouse_fingerprint=candidate.wheelhouse_id,
+                python_version=candidate.python_version,
+            )
+        except RuntimeV2InstallError:
+            raise
+        except (OSError, ValueError, TypeError) as exc:
+            raise RuntimeV2InstallError(
+                "diffusers_wheelhouse_runtime_output_copy_failed"
+            ) from exc
+        finally:
+            self._cleanup_owned_staging(stage)
+
     def _install_diffusers_offline_runtime_output_locked(
         self,
         *,
@@ -1432,6 +1671,9 @@ class RuntimeManifestV2Installer:
         candidate,
         expected_versions: dict[str, str],
         emit: Callable[[str, int, int], None],
+        source_kind: str = "offline_bundle",
+        wheelhouse_fingerprint: str | None = None,
+        python_version: str | None = None,
     ) -> tuple[RuntimeRecord, ...]:
         target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
         root_version = expected_versions["diffusers"]
@@ -1439,6 +1681,32 @@ class RuntimeManifestV2Installer:
             f"diffusers-{root_version}-{candidate.candidate_fingerprint[:16]}"
         )
         final_dir = self.runtime_root / package_directory
+        if source_kind == "offline_bundle":
+            source_fields = {
+                "bundle_fingerprint": candidate.bundle_fingerprint,
+                "bundle_sha256": candidate.archive_sha256,
+                "bundle_size_bytes": candidate.archive_size_bytes,
+                "python_version": candidate.python_version,
+            }
+        elif source_kind == "direct_upstream_pypi":
+            if (
+                not isinstance(wheelhouse_fingerprint, str)
+                or not re.fullmatch(r"[0-9a-f]{64}", wheelhouse_fingerprint)
+                or not isinstance(python_version, str)
+                or python_version != "3.14"
+            ):
+                raise RuntimeV2InstallError(
+                    "diffusers_wheelhouse_runtime_output_provenance_invalid"
+                )
+            source_fields = {
+                "upstream_source": "https://pypi.org",
+                "wheelhouse_fingerprint": wheelhouse_fingerprint,
+                "python_version": python_version,
+            }
+        else:
+            raise RuntimeV2InstallError(
+                "diffusers_runtime_publication_source_invalid"
+            )
         record = RuntimeRecord(
             runtime_id="diffusers",
             version=root_version,
@@ -1452,11 +1720,8 @@ class RuntimeManifestV2Installer:
             installed_at=datetime.now(UTC).isoformat(),
             active=False,
             installed_packages=tuple(sorted(expected_versions.items())),
-            source_kind="offline_bundle",
-            bundle_fingerprint=candidate.bundle_fingerprint,
-            bundle_sha256=candidate.archive_sha256,
-            bundle_size_bytes=candidate.archive_size_bytes,
-            python_version=candidate.python_version,
+            source_kind=source_kind,
+            **source_fields,
         )
         if final_dir.exists() or final_dir.is_symlink():
             raise RuntimeV2InstallError(
