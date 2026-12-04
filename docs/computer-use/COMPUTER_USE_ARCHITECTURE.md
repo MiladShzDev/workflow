@@ -1,3 +1,13 @@
+## 2026-12-04 — ADR-080 CU-I planned: model-agnostic Tool Calling compatibility
+
+CU-I is a planning-only batch. It reuses the existing canonical Provider Tool Call/Result contracts, closed Tool Schema Registry, native request/response adapter pairs, Session-bound capability profile/lease, ProviderToolTurn, strict response ingress, durable Request-bound admission, TrustedProviderToolConsumer, OperationCoordinator, RequestWorker and TaskRunner continuation. It must not create parallel Tool execution or approval infrastructure.
+
+Route precedence is native Provider Tool Calling → strict schema-constrained structured output → explicitly enabled, separately identity-bound mediator → fail closed. The selected primary Provider/Model remains the conversation owner. A mediator may propose one untrusted canonical Tool intent from a minimal bounded task projection; it cannot execute, approve, access Workspace or replace the primary identity. Tool Results must return to the exact primary Provider/Model through existing continuation machinery. No arbitrary free-text parsing or silent fallback is allowed.
+
+Implementation tasks and acceptance gates: `CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`. CU-I is NOT IMPLEMENTED; CU-H and live runtime acceptance remain separate.
+
+---
+
 Local Ollama keeps its existing /api/generate inference endpoint. Computer Use Tool calls are routed to the same-origin /api/chat endpoint; Backend validates that the Tool endpoint preserves the Provider origin and expected Ollama path before dispatch.
 
 ## 2026-12-04 — Model-agnostic Computer Use eligibility (source committed; validation pending)
