@@ -1265,6 +1265,34 @@ class RunnerTests: XCTestCase {
     XCTAssertFalse(OfflineRuntimeWorkerProtocol.decodeProbeResponse(response))
   }
 
+  func testOfflineRuntimeWorkerProbeCarriesAllowlistedBundleFailureCode() throws {
+    let response = try XCTUnwrap(OfflineRuntimeWorkerProtocol.response(
+      arguments: ["OfflineRuntimeWorker", "--protocol-version"],
+      sandboxEnabled: true,
+      sandboxInherited: true,
+      networkClientEnabled: false,
+      managedPythonProbeStatus: .bundleInvalid,
+      managedPythonBundleFailureCode: "provenance_value_mismatch"
+    ))
+    let decoded = try XCTUnwrap(
+      OfflineRuntimeWorkerProtocol.decodeProbeDiagnostics(response)
+    )
+    XCTAssertEqual(
+      decoded.managed_python_bundle_failure_code,
+      "provenance_value_mismatch"
+    )
+    XCTAssertFalse(decoded.worker_ready)
+
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.response(
+      arguments: ["OfflineRuntimeWorker", "--protocol-version"],
+      sandboxEnabled: true,
+      sandboxInherited: true,
+      networkClientEnabled: false,
+      managedPythonProbeStatus: .bundleInvalid,
+      managedPythonBundleFailureCode: "raw_filesystem_error"
+    ))
+  }
+
   func testOfflineRuntimeWorkerValidatesPinnedManagedPythonBundle() throws {
     let directory = try temporaryDirectory()
     defer { try? FileManager.default.removeItem(at: directory) }
@@ -1344,6 +1372,12 @@ class RunnerTests: XCTestCase {
       0xcf, 0xfa, 0xed, 0xfe, 0x07, 0x00, 0x00, 0x01,
     ] + Array(repeating: UInt8(0), count: 24))
     try wrongArchitecture.write(to: interpreter)
+    XCTAssertEqual(
+      OfflineRuntimeWorkerProtocol.managedPythonBundleValidationFailure(
+        workerExecutableURL: workerURL
+      ),
+      .interpreterArchitectureInvalid
+    )
     XCTAssertFalse(
       OfflineRuntimeWorkerProtocol.managedPythonRuntimeIsValid(
         workerExecutableURL: workerURL
@@ -1353,6 +1387,12 @@ class RunnerTests: XCTestCase {
     try arm64MachOHeader.write(to: interpreter)
 
     try wrongArchitecture.write(to: sharedLibrary)
+    XCTAssertEqual(
+      OfflineRuntimeWorkerProtocol.managedPythonBundleValidationFailure(
+        workerExecutableURL: workerURL
+      ),
+      .sharedLibraryArchitectureInvalid
+    )
     XCTAssertFalse(
       OfflineRuntimeWorkerProtocol.managedPythonRuntimeIsValid(
         workerExecutableURL: workerURL
@@ -1364,6 +1404,12 @@ class RunnerTests: XCTestCase {
     var tamperedProvenance = provenance
     tamperedProvenance["asset_sha256"] = String(repeating: "0", count: 64)
     try JSONSerialization.data(withJSONObject: tamperedProvenance).write(to: provenanceURL)
+    XCTAssertEqual(
+      OfflineRuntimeWorkerProtocol.managedPythonBundleValidationFailure(
+        workerExecutableURL: workerURL
+      ),
+      .provenanceValueMismatch
+    )
     XCTAssertFalse(
       OfflineRuntimeWorkerProtocol.managedPythonRuntimeIsValid(
         workerExecutableURL: workerURL

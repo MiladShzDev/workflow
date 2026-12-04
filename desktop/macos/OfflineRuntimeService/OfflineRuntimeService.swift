@@ -256,7 +256,8 @@ private enum OfflineRuntimeWorkerRuntimeProbe {
     } else {
       switch pythonStatus {
       case .notRun: failureCode = "managed_python_probe_not_run"
-      case .bundleInvalid: failureCode = "managed_python_bundle_invalid"
+      case .bundleInvalid:
+        failureCode = "managed_python_\(worker.managed_python_bundle_failure_code ?? "bundle_invalid")"
       case .launchFailed: failureCode = "managed_python_launch_failed"
       case .timedOut: failureCode = "managed_python_timed_out"
       case .abnormalTermination: failureCode = "managed_python_abnormal_termination"

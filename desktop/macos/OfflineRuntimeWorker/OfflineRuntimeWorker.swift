@@ -64,21 +64,28 @@ enum OfflineRuntimeWorker {
     let networkClientEnabled = effectiveEntitlement(task, "com.apple.security.network.client")
     // Do not launch even the fixed Python version probe unless the Worker has
     // the required effective sandbox and network-denial posture.
+    let workerExecutableURL = URL(fileURLWithPath: arguments[0])
     let pythonProbeStatus: OfflineRuntimeWorkerProtocol.ManagedPythonProbeStatus
     if sandboxEnabled && sandboxInherited && !networkClientEnabled {
       pythonProbeStatus = OfflineRuntimeWorkerProtocol.managedPythonRuntimeProbe(
-        workerExecutableURL: URL(fileURLWithPath: arguments[0])
+        workerExecutableURL: workerExecutableURL
       )
     } else {
       pythonProbeStatus = .notRun
     }
+    let bundleFailureCode = pythonProbeStatus == .bundleInvalid
+      ? OfflineRuntimeWorkerProtocol.managedPythonBundleValidationFailure(
+          workerExecutableURL: workerExecutableURL
+        )?.rawValue
+      : nil
     let response = OfflineRuntimeWorkerProtocol.response(
       arguments: arguments,
       entitlementProbeAvailable: true,
       sandboxEnabled: sandboxEnabled,
       sandboxInherited: sandboxInherited,
       networkClientEnabled: networkClientEnabled,
-      managedPythonProbeStatus: pythonProbeStatus
+      managedPythonProbeStatus: pythonProbeStatus,
+      managedPythonBundleFailureCode: bundleFailureCode
     )
     guard let response else {
       FileHandle.standardError.write(Data("unsupported worker invocation\n".utf8))

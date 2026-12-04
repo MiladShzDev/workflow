@@ -1,3 +1,15 @@
+Validation scope: source and regression instrumentation only. No Xcode build, XCTest, live XPC probe or target-macOS validation was executed in the implementation environment. Developer-local validation is required. No execution gate was changed.
+
+---
+
+## 2026-12-04 — Managed CPython bundle validation diagnostics (SOURCE COMMITTED; TARGET VALIDATION PENDING)
+
+The Worker capability probe now reports a fixed, allowlisted `managed_python_bundle_failure_code` when the pinned CPython bundle fails structural validation. Categories distinguish bundle path/ancestor layout, each required directory, Worker/interpreter/shared-library/license file checks, ARM64 Mach-O checks, and Provenance readability, JSON, schema and pinned-value failures. The Service promotes the Worker category into its existing bounded `diagnostics.failure_code` as `managed_python_<category>`. No filesystem path, errno, raw error, file contents or environment data is returned.
+
+The validation predicate remains fail-closed and retains its existing filesystem checks; the prior Boolean API remains as a compatibility wrapper. This diagnostic does not relax file validation, execute package commands, invoke pip, install wheels or enable Runtime publication. Both execution gates remain false. Target-macOS Xcode build, Runner XCTest and a fresh Runner-hosted capability probe are pending.
+
+---
+
 ## 2026-12-04 — Worker runtime probe diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:** read-only diagnostics across the signed XPC Service → Worker → managed CPython startup probe.

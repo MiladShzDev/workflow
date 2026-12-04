@@ -1,3 +1,11 @@
+## 2026-12-04 — Managed CPython bundle validation diagnostics (SOURCE COMMITTED; TARGET VALIDATION PENDING)
+
+The Worker capability probe now reports a fixed, allowlisted `managed_python_bundle_failure_code` when the pinned CPython bundle fails structural validation. Categories distinguish bundle path/ancestor layout, each required directory, Worker/interpreter/shared-library/license file checks, ARM64 Mach-O checks, and Provenance readability, JSON, schema and pinned-value failures. The Service promotes the Worker category into its existing bounded `diagnostics.failure_code` as `managed_python_<category>`. No filesystem path, errno, raw error, file contents or environment data is returned.
+
+The validation predicate remains fail-closed and retains its existing filesystem checks; the prior Boolean API remains as a compatibility wrapper. This diagnostic does not relax file validation, execute package commands, invoke pip, install wheels or enable Runtime publication. Both execution gates remain false. Target-macOS Xcode build, Runner XCTest and a fresh Runner-hosted capability probe are pending.
+
+---
+
 ## 2026-12-04 — Read-only Worker runtime probe diagnostics
 
 The Runner-hosted `--offline-runtime-capabilities` response now includes a bounded `diagnostics` object. It separates Worker Process launch, timeout, termination status and stdout response validation from the Worker-reported effective sandbox/inheritance/network entitlement values and the managed-CPython bundle/startup result. Python probe failures use a fixed allowlist (`bundle_invalid`, `launch_failed`, `timed_out`, `nonzero_exit`, `output_unavailable`, `unexpected_output`, `ready`, or `not_run`); raw NSError text, paths, environment values and arbitrary subprocess output are not forwarded.

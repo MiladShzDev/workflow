@@ -130,6 +130,27 @@ enum OfflineRuntimeWorkerProtocol {
     case ready
   }
 
+  enum ManagedPythonBundleFailureCode: String, Codable, CaseIterable {
+    case bundlePathInvalid = "bundle_path_invalid"
+    case bundleDirectoryInvalid = "bundle_directory_invalid"
+    case workerExecutableInvalid = "worker_executable_invalid"
+    case resourcesDirectoryInvalid = "resources_directory_invalid"
+    case managedPythonDirectoryInvalid = "managed_python_directory_invalid"
+    case pythonDirectoryInvalid = "python_directory_invalid"
+    case binDirectoryInvalid = "bin_directory_invalid"
+    case libDirectoryInvalid = "lib_directory_invalid"
+    case standardLibraryDirectoryInvalid = "standard_library_directory_invalid"
+    case interpreterInvalid = "interpreter_invalid"
+    case interpreterArchitectureInvalid = "interpreter_architecture_invalid"
+    case sharedLibraryInvalid = "shared_library_invalid"
+    case sharedLibraryArchitectureInvalid = "shared_library_architecture_invalid"
+    case licenseInvalid = "license_invalid"
+    case provenanceUnreadable = "provenance_unreadable"
+    case provenanceJSONInvalid = "provenance_json_invalid"
+    case provenanceSchemaInvalid = "provenance_schema_invalid"
+    case provenanceValueMismatch = "provenance_value_mismatch"
+  }
+
   struct ProbeResponse: Decodable {
     let schema_version: Int
     let worker: String
@@ -140,6 +161,7 @@ enum OfflineRuntimeWorkerProtocol {
     let sandbox_inherited: Bool
     let network_client_enabled: Bool
     let managed_python_bundle_valid: Bool?
+    let managed_python_bundle_failure_code: String?
     let managed_python_probe_status: String
     let execution_enabled: Bool
   }
@@ -185,6 +207,24 @@ enum OfflineRuntimeWorkerProtocol {
         "worker_sandbox_disabled", "worker_sandbox_inheritance_disabled",
         "worker_network_client_entitlement_enabled",
         "managed_python_bundle_invalid", "managed_python_launch_failed",
+        "managed_python_bundle_path_invalid",
+        "managed_python_bundle_directory_invalid",
+        "managed_python_worker_executable_invalid",
+        "managed_python_resources_directory_invalid",
+        "managed_python_managed_python_directory_invalid",
+        "managed_python_python_directory_invalid",
+        "managed_python_bin_directory_invalid",
+        "managed_python_lib_directory_invalid",
+        "managed_python_standard_library_directory_invalid",
+        "managed_python_interpreter_invalid",
+        "managed_python_interpreter_architecture_invalid",
+        "managed_python_shared_library_invalid",
+        "managed_python_shared_library_architecture_invalid",
+        "managed_python_license_invalid",
+        "managed_python_provenance_unreadable",
+        "managed_python_provenance_json_invalid",
+        "managed_python_provenance_schema_invalid",
+        "managed_python_provenance_value_mismatch",
         "managed_python_timed_out", "managed_python_abnormal_termination",
         "managed_python_nonzero_exit", "managed_python_output_unavailable",
         "managed_python_output_invalid", "managed_python_probe_not_run",
@@ -454,7 +494,8 @@ enum OfflineRuntimeWorkerProtocol {
     sandboxEnabled: Bool = false,
     sandboxInherited: Bool = false,
     networkClientEnabled: Bool = false,
-    managedPythonProbeStatus: ManagedPythonProbeStatus = .notRun
+    managedPythonProbeStatus: ManagedPythonProbeStatus = .notRun,
+    managedPythonBundleFailureCode: String? = nil
   ) -> Data? {
     guard arguments.count == 2, arguments[1] == "--protocol-version" else {
       return nil
@@ -464,6 +505,16 @@ enum OfflineRuntimeWorkerProtocol {
       managedPythonBundleValidity = NSNull()
     } else {
       managedPythonBundleValidity = managedPythonProbeStatus != .bundleInvalid
+    }
+    let bundleFailureCode: String?
+    if managedPythonProbeStatus == .bundleInvalid {
+      let candidate = managedPythonBundleFailureCode
+        ?? ManagedPythonBundleFailureCode.bundlePathInvalid.rawValue
+      guard ManagedPythonBundleFailureCode(rawValue: candidate) != nil else { return nil }
+      bundleFailureCode = candidate
+    } else {
+      guard managedPythonBundleFailureCode == nil else { return nil }
+      bundleFailureCode = nil
     }
     let workerReady = entitlementProbeAvailable
       && sandboxEnabled && sandboxInherited && !networkClientEnabled
@@ -478,6 +529,7 @@ enum OfflineRuntimeWorkerProtocol {
       "sandbox_inherited": sandboxInherited,
       "network_client_enabled": networkClientEnabled,
       "managed_python_bundle_valid": managedPythonBundleValidity,
+      "managed_python_bundle_failure_code": bundleFailureCode as Any? ?? NSNull(),
       "managed_python_probe_status": managedPythonProbeStatus.rawValue,
       "execution_enabled": false,
     ]
@@ -540,7 +592,8 @@ enum OfflineRuntimeWorkerProtocol {
             "schema_version", "worker", "protocol_version", "worker_ready",
             "entitlement_probe_available", "sandbox_enabled", "sandbox_inherited",
             "network_client_enabled", "managed_python_bundle_valid",
-            "managed_python_probe_status", "execution_enabled",
+            "managed_python_bundle_failure_code", "managed_python_probe_status",
+            "execution_enabled",
           ]),
           let response = try? JSONDecoder().decode(ProbeResponse.self, from: data),
           let pythonStatus = ManagedPythonProbeStatus(rawValue: response.managed_python_probe_status)
@@ -548,6 +601,13 @@ enum OfflineRuntimeWorkerProtocol {
     let expectedBundleValidity: Bool? = pythonStatus == .notRun
       ? nil
       : (pythonStatus != .bundleInvalid)
+    let expectedBundleFailureValid: Bool
+    if pythonStatus == .bundleInvalid {
+      expectedBundleFailureValid = response.managed_python_bundle_failure_code
+        .flatMap(ManagedPythonBundleFailureCode.init(rawValue:)) != nil
+    } else {
+      expectedBundleFailureValid = response.managed_python_bundle_failure_code == nil
+    }
     let expectedReady = response.entitlement_probe_available
       && response.sandbox_enabled && response.sandbox_inherited
       && !response.network_client_enabled && pythonStatus == .ready
@@ -555,6 +615,7 @@ enum OfflineRuntimeWorkerProtocol {
           response.protocol_version == protocolVersion,
           response.worker == identity,
           response.managed_python_bundle_valid == expectedBundleValidity,
+          expectedBundleFailureValid,
           response.worker_ready == expectedReady,
           !response.execution_enabled else { return nil }
     return response
@@ -569,6 +630,12 @@ enum OfflineRuntimeWorkerProtocol {
   }
 
   static func managedPythonRuntimeIsValid(workerExecutableURL: URL) -> Bool {
+    managedPythonBundleValidationFailure(workerExecutableURL: workerExecutableURL) == nil
+  }
+
+  static func managedPythonBundleValidationFailure(
+    workerExecutableURL: URL
+  ) -> ManagedPythonBundleFailureCode? {
     let workerURL = workerExecutableURL.standardizedFileURL
     let macOSDirectory = workerURL.deletingLastPathComponent()
     let serviceContents = macOSDirectory.deletingLastPathComponent()
@@ -583,13 +650,17 @@ enum OfflineRuntimeWorkerProtocol {
           serviceBundle.lastPathComponent == "OfflineRuntimeService.xpc",
           xpcServices.lastPathComponent == "XPCServices",
           appContents.lastPathComponent == "Contents",
-          appBundle.pathExtension == "app",
-          [
-            appBundle, appContents, xpcServices, serviceBundle,
-            serviceContents, macOSDirectory,
-          ].allSatisfy(isRealDirectory),
-          isRegularFile(workerURL, executable: true) else {
-      return false
+          appBundle.pathExtension == "app" else {
+      return .bundlePathInvalid
+    }
+    guard [
+      appBundle, appContents, xpcServices, serviceBundle,
+      serviceContents, macOSDirectory,
+    ].allSatisfy(isRealDirectory) else {
+      return .bundleDirectoryInvalid
+    }
+    guard isRegularFile(workerURL, executable: true) else {
+      return .workerExecutableInvalid
     }
 
     let resources = appContents.appendingPathComponent("Resources", isDirectory: true)
@@ -598,33 +669,44 @@ enum OfflineRuntimeWorkerProtocol {
     let binRoot = pythonRoot.appendingPathComponent("bin", isDirectory: true)
     let libRoot = pythonRoot.appendingPathComponent("lib", isDirectory: true)
     let standardLibrary = libRoot.appendingPathComponent("python3.14", isDirectory: true)
-    guard [resources, managedRoot, pythonRoot, binRoot, libRoot, standardLibrary]
-      .allSatisfy(isRealDirectory) else {
-      return false
+    guard isRealDirectory(resources) else { return .resourcesDirectoryInvalid }
+    guard isRealDirectory(managedRoot) else { return .managedPythonDirectoryInvalid }
+    guard isRealDirectory(pythonRoot) else { return .pythonDirectoryInvalid }
+    guard isRealDirectory(binRoot) else { return .binDirectoryInvalid }
+    guard isRealDirectory(libRoot) else { return .libDirectoryInvalid }
+    guard isRealDirectory(standardLibrary) else {
+      return .standardLibraryDirectoryInvalid
     }
 
     let interpreter = binRoot.appendingPathComponent("python3.14")
     let sharedLibrary = libRoot.appendingPathComponent("libpython3.14.dylib")
     let license = standardLibrary.appendingPathComponent("LICENSE.txt")
     let provenance = managedRoot.appendingPathComponent("PROVENANCE.json")
-    guard isRegularFile(interpreter, executable: true),
-          isArm64MachO(interpreter),
-          isRegularFile(sharedLibrary),
-          isArm64MachO(sharedLibrary),
-          isRegularFile(license),
-          let provenanceData = readBoundedRegularFile(
-            provenance,
-            maximumBytes: maximumProvenanceBytes
-          ),
-          let object = try? JSONSerialization.jsonObject(with: provenanceData),
-          let metadata = object as? [String: Any],
-          Set(metadata.keys) == Set([
-            "schema_version", "upstream", "release", "asset", "asset_id",
-            "asset_size_bytes", "asset_sha256", "python_version", "target",
-            "gil_enabled", "verification",
-          ]),
-          metadata["schema_version"] as? Int == 1,
-          metadata["upstream"] as? String == "astral-sh/python-build-standalone",
+
+    guard isRegularFile(interpreter, executable: true) else { return .interpreterInvalid }
+    guard isArm64MachO(interpreter) else { return .interpreterArchitectureInvalid }
+    guard isRegularFile(sharedLibrary) else { return .sharedLibraryInvalid }
+    guard isArm64MachO(sharedLibrary) else { return .sharedLibraryArchitectureInvalid }
+    guard isRegularFile(license) else { return .licenseInvalid }
+
+    guard let provenanceData = readBoundedRegularFile(
+      provenance,
+      maximumBytes: maximumProvenanceBytes
+    ) else {
+      return .provenanceUnreadable
+    }
+    guard let object = try? JSONSerialization.jsonObject(with: provenanceData),
+          let metadata = object as? [String: Any] else {
+      return .provenanceJSONInvalid
+    }
+    guard Set(metadata.keys) == Set([
+      "schema_version", "upstream", "release", "asset", "asset_id",
+      "asset_size_bytes", "asset_sha256", "python_version", "target",
+      "gil_enabled", "verification",
+    ]), metadata["schema_version"] as? Int == 1 else {
+      return .provenanceSchemaInvalid
+    }
+    guard metadata["upstream"] as? String == "astral-sh/python-build-standalone",
           metadata["release"] as? String == "20261124",
           metadata["asset"] as? String == managedPythonAsset,
           metadata["asset_id"] as? String == managedPythonAssetID,
@@ -634,9 +716,9 @@ enum OfflineRuntimeWorkerProtocol {
           metadata["target"] as? String == "macos-arm64",
           metadata["gil_enabled"] as? Bool == true,
           metadata["verification"] as? String == "sha256_verified_before_extraction" else {
-      return false
+      return .provenanceValueMismatch
     }
-    return true
+    return nil
   }
 
   private static func isRealDirectory(_ url: URL) -> Bool {
