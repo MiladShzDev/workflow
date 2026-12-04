@@ -299,3 +299,8 @@ CU-I.2 reuses the closed native request/response adapter registry and the exact 
 **Validation:** source/test and documentation are committed; no local pytest, Ruff or compileall command was run in this environment. Developer-local validation is pending. CU-I.2 is **IMPLEMENTED — VALIDATION PENDING**, not PASS. Structured-output and mediator routes remain disabled; no execution or approval authority changed.
 
 CU-I.1 native ingress regression coverage now includes an ingress-level test proving that stale task-manifest provenance fails before the existing admission service is called. The test does not enable structured-output or mediator routing. Local revalidation remains pending.
+
+
+## 2026-12-04 — CU-I.2 focused local validation update
+
+Developer-reported post-correction Backend validation for the seven focused Provider Tool modules: Ruff **All checks passed!**; pytest **85 passed, 11 subtests passed, 1 non-failing AnyIO `PytestRemovedIn10Warning` in 0.71s**; and `python -m compileall -q .` from `backend/` completed without diagnostics. This closes only the focused local source/test/lint/compile gates for the native route consolidation. It does not prove live remote Provider calls, full all-four protocol runtime acceptance, Desktop integration or full CU-I acceptance. Structured-output and mediator routes remain disabled; no execution or approval authority changed.
