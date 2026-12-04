@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+import hashlib
 from dataclasses import dataclass
 import json
 import math
@@ -111,6 +112,7 @@ class ProviderToolTurnContext:
     def __init__(
         self, *, capabilities: SessionBoundProviderToolCapabilities,
         response_context: ProviderToolResponseContext,
+        task_prompt_sha256: str,
         session_store: ComputerUseSessionStore,
         adapter_registry: ProviderToolAdapterRegistry,
         schema_registry: ProviderToolSchemaRegistry,
@@ -120,6 +122,12 @@ class ProviderToolTurnContext:
             raise TypeError("capabilities must be SessionBoundProviderToolCapabilities")
         if not isinstance(response_context, ProviderToolResponseContext):
             raise TypeError("response_context must be ProviderToolResponseContext")
+        if (
+            not isinstance(task_prompt_sha256, str)
+            or len(task_prompt_sha256) != 64
+            or any(char not in "0123456789abcdef" for char in task_prompt_sha256)
+        ):
+            raise ProviderToolTurnError("Original Request task digest is invalid")
         if not isinstance(session_store, ComputerUseSessionStore):
             raise TypeError("session_store must be a ComputerUseSessionStore")
         if not isinstance(adapter_registry, ProviderToolAdapterRegistry):
@@ -132,6 +140,8 @@ class ProviderToolTurnContext:
             raise ProviderToolTurnError("Provider Tool turn correlation or decoder binding mismatch")
         self._capabilities = capabilities
         self._response_context = response_context
+        self._task_prompt_sha256 = task_prompt_sha256
+        self._task_projection_sha256 = None
         self._session_store = session_store
         self._adapter_registry = adapter_registry
         self._schema_registry = schema_registry
@@ -165,6 +175,18 @@ class ProviderToolTurnContext:
             raise ProviderToolTurnError("Provider Tool turn correlation is no longer active")
         return session
 
+    def bind_provider_prompt(self, provider_prompt: str) -> None:
+        """Bind the exact prompt projection before the single Provider dispatch."""
+        if not isinstance(provider_prompt, str) or not provider_prompt:
+            raise ProviderToolTurnError("Provider task projection is invalid")
+        try:
+            digest = hashlib.sha256(provider_prompt.encode("utf-8")).hexdigest()
+        except UnicodeError as exc:
+            raise ProviderToolTurnError("Provider task projection is not valid UTF-8") from exc
+        if self._task_projection_sha256 is not None and self._task_projection_sha256 != digest:
+            raise ProviderToolTurnError("Provider task projection cannot change within an interaction")
+        self._task_projection_sha256 = digest
+
     def build_transport_request(self) -> ProviderToolTransportRequest:
         self._current_session()
         try:
@@ -184,11 +206,18 @@ class ProviderToolTurnContext:
     def admit_response(self, response: Mapping[str, Any]) -> ProviderToolResponseAdmission | None:
         if not isinstance(response, Mapping):
             raise ProviderToolTurnError("Provider Tool response must be a JSON object")
-        self._current_session()
+        session = self._current_session()
+        if self._task_projection_sha256 is None:
+            raise ProviderToolTurnError("Provider task projection was not bound before response ingress")
         try:
             return self._response_ingress.admit_response(
-                response=response, context=self._response_context,
+                response=response,
+                context=self._response_context,
                 capabilities=self._capabilities,
+                session_snapshot=session,
+                task_prompt_sha256=self._task_prompt_sha256,
+                task_projection_sha256=self._task_projection_sha256,
+                schema_registry=self._schema_registry,
             )
         except (TypeError, ValueError, RuntimeError) as exc:
             raise ProviderToolTurnError("Provider Tool response admission failed closed") from exc
