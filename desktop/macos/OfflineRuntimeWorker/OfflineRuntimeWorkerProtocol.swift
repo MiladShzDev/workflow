@@ -459,9 +459,12 @@ enum OfflineRuntimeWorkerProtocol {
     guard arguments.count == 2, arguments[1] == "--protocol-version" else {
       return nil
     }
-    let managedPythonBundleValidity: Any = managedPythonProbeStatus == .notRun
-      ? NSNull()
-      : (managedPythonProbeStatus != .bundleInvalid)
+    let managedPythonBundleValidity: Any
+    if managedPythonProbeStatus == .notRun {
+      managedPythonBundleValidity = NSNull()
+    } else {
+      managedPythonBundleValidity = managedPythonProbeStatus != .bundleInvalid
+    }
     let workerReady = entitlementProbeAvailable
       && sandboxEnabled && sandboxInherited && !networkClientEnabled
       && managedPythonProbeStatus == .ready
