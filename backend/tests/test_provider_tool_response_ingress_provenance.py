@@ -27,6 +27,7 @@ from agent.computer_use.provider_tool_response_adapter import (
     GeminiGenerateContentToolResponseAdapter,
     OllamaChatToolResponseAdapter,
     OpenAIChatCompletionsToolResponseAdapter,
+    OpenAIStructuredOutputToolResponseAdapter,
     ProviderToolResponseContext,
 )
 from agent.computer_use.provider_tool_response_ingress import (
@@ -264,6 +265,62 @@ class ProviderToolResponseIngressProvenanceTests(unittest.TestCase):
                 self.assertEqual(result.admission, "durable-admission-receipt")
                 self.assertEqual(len(admission_service.calls), 1)
                 self.assertIs(admission_service.calls[0][1], capabilities)
+
+    def test_structured_output_intent_uses_same_provenance_and_request_admission(self):
+        capabilities = SessionBoundProviderToolCapabilities(
+            session_id=self.session["session_id"],
+            session_revision=self.session["revision"],
+            provider_id=self.session["provider_id"],
+            model_id=self.session["model_id"],
+            provider_fingerprint=self.session["provider_fingerprint"],
+            adapter_id="openai_chat_completions_v1",
+            negotiated=NegotiatedProviderToolCapabilities(
+                provider_id=self.session["provider_id"],
+                model_id=self.session["model_id"],
+                provider_fingerprint=self.session["provider_fingerprint"],
+                adapter_id="openai_chat_completions_v1",
+                advertised_tool_names=("observe_application",),
+                unsupported_tool_names=(),
+                incompatible_schema_versions=(),
+            ),
+            tool_call_mode="structured_output",
+        )
+        admission_service = _Admission()
+        ingress = ProviderToolResponseIngress(
+            adapter=OpenAIStructuredOutputToolResponseAdapter(
+                self.registry,
+                allowed_tool_names=("observe_application",),
+            ),
+            request_admission=admission_service,
+        )
+        result = ingress.admit_response(
+            response={
+                "choices": [{
+                    "finish_reason": "stop",
+                    "message": {
+                        "role": "assistant",
+                        "content": (
+                            '{"intent":{"tool_name":"observe_application",'
+                            '"tool_schema_version":"1.0",'
+                            '"arguments":{"application_id":"com.apple.TextEdit"}}}'
+                        ),
+                    },
+                }],
+            },
+            context=self.context,
+            capabilities=capabilities,
+            session_snapshot=self.session,
+            task_prompt_sha256="2" * 64,
+            task_projection_sha256="3" * 64,
+            schema_registry=self.registry,
+        )
+        self.assertIsNotNone(result)
+        self.assertEqual(result.intent.origin, "structured_output")
+        self.assertEqual(result.intent.request_id, "request-1")
+        self.assertEqual(result.call.tool_name, "observe_application")
+        self.assertEqual(result.admission, "durable-admission-receipt")
+        self.assertEqual(len(admission_service.calls), 1)
+        self.assertIs(admission_service.calls[0][1], capabilities)
 
     def test_stale_session_task_digest_fails_before_admission(self):
         with self.assertRaises(ProviderToolResponseIngressError):
