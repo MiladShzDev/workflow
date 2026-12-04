@@ -227,6 +227,37 @@ class ProviderToolIntent:
         )
         return intent
 
+    def to_dict(self) -> dict[str, Any]:
+        """Return an isolated, versioned representation of this intent envelope."""
+        provenance: dict[str, Any] = {
+            "origin": self.origin,
+            "request_id": self.request_id,
+            "session_id": self.call.session_id,
+            "session_revision": self.session_revision,
+            "primary_provider_id": self.primary_provider_id,
+            "primary_model_id": self.primary_model_id,
+            "primary_provider_fingerprint": self.primary_provider_fingerprint,
+            "iteration_id": self.call.iteration_id,
+            "provider_interaction_id": self.call.provider_interaction_id,
+            "task_prompt_sha256": self.task_prompt_sha256,
+            "task_projection_sha256": self.task_projection_sha256,
+            "tool_name": self.call.tool_name,
+            "tool_schema_version": self.tool_schema_version,
+            "tool_schema_sha256": self.tool_schema_sha256,
+        }
+        if self.origin == "mediator":
+            provenance.update({
+                "mediator_provider_id": self.mediator_provider_id,
+                "mediator_model_id": self.mediator_model_id,
+                "mediator_provider_fingerprint": self.mediator_provider_fingerprint,
+                "mediator_config_revision": self.mediator_config_revision,
+            })
+        return {
+            "schema_version": PROVIDER_TOOL_INTENT_VERSION,
+            "call": self.call.to_dict(),
+            "provenance": provenance,
+        }
+
     def assert_matches(
         self,
         session: Mapping[str, Any],
@@ -251,6 +282,14 @@ class ProviderToolIntent:
         }
         if any(session.get(key) != value for key, value in expected.items()):
             raise ProviderToolIntentError("Tool intent is stale or bound to another Request/Session")
+        task_manifest = session.get("task_postcondition_manifest")
+        if (
+            not isinstance(task_manifest, Mapping)
+            or task_manifest.get("task_sha256") != self.task_prompt_sha256
+        ):
+            raise ProviderToolIntentError(
+                "Original task digest does not match the admitted Session"
+            )
         if session.get("active_tool_call_id") is not None:
             raise ProviderToolIntentError("Session already has an active Tool Call")
         if (
