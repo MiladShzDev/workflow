@@ -6829,3 +6829,16 @@ Source committed; local Flutter validation and live ChatGPT acceptance pending.
 **Security and reuse:** The decoder is bound to the exact negotiated Tool-name set and schema versions, rejects malformed/oversized/ambiguous output, and normalizes one accepted intent into the existing ProviderToolCall v1. ProviderToolResponseIngress constructs the structured_output provenance envelope from the trusted decoder and sends it through the existing Request-bound admission service. No alternate dispatcher, Tool executor, approval authority, free-text parser, silent fallback or automatic route switch is introduced. Native mode remains unchanged and default.
 
 **Acceptance status:** Source and regression tests are committed; local pytest/Ruff/compile validation and live Provider compatibility acceptance are pending. This amendment does not close CU-I.3 acceptance or CU-H.
+
+
+## ADR-080 CU-I.4 — Trusted optional mediator profile and identity (2026-12-04)
+
+**Status:** Source and regression tests committed; developer-local validation pending.
+
+**Decision:** Mediator selection is opt-in through the primary Provider's trusted `computer_use_mediator` configuration. Missing or disabled configuration resolves to no mediator. An enabled selection must identify a distinct enabled API or supported local Provider, exact model and explicit configuration revision. Only reviewed text-generation protocols are accepted (OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent and local Ollama Chat). The resolver binds a separate immutable mediator role identity and independently reconstructed non-secret Provider fingerprint.
+
+**Credential handling:** Secret references are resolved only for an availability check through the injected ProviderCredentialResolver. Secret values are not copied into the mediator profile, serialized, logged or included in prompts. A configured secret reference without an available resolver/value fails closed. Credential-free Provider endpoints remain possible where the Provider is intentionally configured without secret references.
+
+**Boundary:** This decision adds configuration resolution only. It does not dispatch a mediator request, expose the primary prompt/history, create Tool intents, admit/execute Tools, approve Operations, change primary Request/Session ownership or introduce fallback. CU-I.5 owns bounded orchestration and projection; CU-I.6 owns primary continuation.
+
+**Consequences:** Primary and mediator identities are separately typed and fingerprint-bound. Same-Provider selection, unsupported runtime/protocol, missing/disabled Provider, model ambiguity/drift, stale/cancelled primary Session and credential resolution failure are rejected. No Session event/replay schema or ProviderToolCall v1 contract is changed.
