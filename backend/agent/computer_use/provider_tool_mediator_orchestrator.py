@@ -279,7 +279,19 @@ class ProviderToolMediatorOrchestrator:
         if not target_ids:
             raise ProviderToolMediatorOrchestrationError("Task has no authorized application target")
         names = ["propose_operation"] if "propose_operation" in self._registry.names else []
-        observation_ids = self._targets.authorized_application_ids(request_id)
+        requires_observation = any(
+            isinstance(item, Mapping)
+            and item.get("required_tool") == "observe_application"
+            for item in conditions
+        )
+        observation_ids = (
+            self._targets.authorized_application_ids(request_id)
+            if requires_observation else frozenset()
+        )
+        if requires_observation and not observation_ids:
+            raise ProviderToolMediatorOrchestrationError(
+                "Task-required observation has no authorized application target"
+            )
         if observation_ids:
             names.append("observe_application")
         names = sorted(set(names))
