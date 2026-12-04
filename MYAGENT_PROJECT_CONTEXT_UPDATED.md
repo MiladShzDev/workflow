@@ -13,7 +13,7 @@ python -m pytest \
   tests/test_computer_use_trusted_tool_consumer.py -q
 ```
 
-**Result:** **85 passed, 1 warning, 11 subtests passed in 0.78s**. No test failures or errors. The sole warning is the non-failing AnyIO `PytestRemovedIn10Warning` for the deprecated `_pytest.python.CallSpec2` alias. This records focused pytest evidence only. Ruff and compileall results have not been supplied and remain pending; full Backend, live Provider, Desktop/macOS runtime and CU-H end-to-end acceptance are not implied.
+**Result:** **85 passed, 1 warning, 11 subtests passed in 0.78s**. No test failures or errors. The sole warning is the non-failing AnyIO `PytestRemovedIn10Warning` for the deprecated `_pytest.python.CallSpec2` alias. This records focused pytest evidence only. Ruff has 9 reported findings and remains FAIL pending correction; repository-wide compileall completed successfully; full Backend, live Provider, Desktop/macOS runtime and CU-H end-to-end acceptance are not implied.
 
 ## 2026-12-04 — ADR-080 CU-I.2 native route consolidation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
@@ -21,7 +21,7 @@ CU-I.2 reuses the closed native request/response adapter registry and the exact 
 
 **Validation:** source/test and documentation are committed; no local pytest, Ruff or compileall command was run in this environment. Developer-local validation is pending. CU-I.2 is **IMPLEMENTED — VALIDATION PENDING**, not PASS. Structured-output and mediator routes remain disabled; no execution or approval authority changed.
 
-CU-I.2 uses the four existing reviewed native adapter pairs and adds shared provenance-bound ingress/admission regression coverage. ProviderBridge, RequestWorker and TrustedProviderToolConsumer remain the only production transport/consumer chain. Focused local pytest is PASS (85 tests, 11 subtests, one non-failing AnyIO warning); Ruff/compileall are pending. No full Backend, live Provider, Desktop or CU-H PASS is claimed.
+CU-I.2 uses the four existing reviewed native adapter pairs and adds shared provenance-bound ingress/admission regression coverage. ProviderBridge, RequestWorker and TrustedProviderToolConsumer remain the only production transport/consumer chain. Focused local pytest is PASS (85 tests, 11 subtests, one non-failing AnyIO warning); Ruff remains FAIL with 9 findings pending correction; repository-wide compileall is PASS. No full Backend, live Provider, Desktop or CU-H PASS is claimed.
 
 ---
 
