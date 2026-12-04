@@ -795,29 +795,6 @@ enum OfflineRuntimeWorkerProtocol {
       && response.status == "prepared"
   }
 
-  static func decodeProbeResponse(_ data: Data) -> Bool {
-    guard !data.isEmpty, data.count <= 512,
-          let object = try? JSONSerialization.jsonObject(with: data),
-          let dictionary = object as? [String: Any],
-          Set(dictionary.keys) == Set([
-            "schema_version", "worker", "protocol_version", "worker_ready",
-            "sandbox_enabled", "sandbox_inherited", "network_client_enabled",
-            "execution_enabled",
-          ]),
-          let response = try? JSONDecoder().decode(ProbeResponse.self, from: data)
-    else {
-      return false
-    }
-    return response.schema_version == protocolVersion
-      && response.protocol_version == protocolVersion
-      && response.worker == identity
-      && response.worker_ready
-      && response.sandbox_enabled
-      && response.sandbox_inherited
-      && !response.network_client_enabled
-      && !response.execution_enabled
-  }
-
   static func decodeRequest(_ data: Data) -> Request? {
     guard !data.isEmpty, data.count <= maximumRequestBytes else { return nil }
     guard
