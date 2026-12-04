@@ -1,3 +1,17 @@
+## ADR-080 CU-I.0 — Frozen Session/identity rules (DESIGN ONLY)
+
+- Primary Provider/Model and its exact fingerprint remain the immutable Session conversation destination.
+- A candidate intent must bind both the immutable original Request prompt/task digest and the versioned bounded task-projection digest, as well as Request ID, Session ID/revision, active interaction slot, route and exact Tool schema version/digest.
+- Mediator-origin intents additionally bind the mediator Provider ID, Model ID, fingerprint, explicit role and mediator configuration revision. The opaque primary prompt digest does not authorize disclosure of the original prompt or history to the mediator.
+- Mediator use is disabled by default and explicit. Its input is allowlist-built, at most 8,192 UTF-8 bytes including exact allowed Tool schemas; credentials, unrestricted history, arbitrary Workspace/filesystem data, raw screenshots/media and hidden prompts are excluded.
+- Frozen mediator ceilings: one invocation and one proposed Tool intent per interaction; at most 2,048 output tokens (or stricter enforceable limit); deadline min(15 seconds, remaining Request deadline); zero automatic retries; cancellation propagation; discard late results.
+- Route precedence is native → strict structured output → explicitly enabled mediator → fail closed. The selected route is pinned for the interaction; no silent downgrade, cross-Provider fallback, replay or parallel Tool Call is allowed.
+- CU-I.0 does not change Session event/replay schema, admission records, runtime code or authority. Any provenance schema migration belongs to CU-I.1 and must be versioned and recovery-tested.
+
+See the CU-I contract for the complete threat model and compatibility requirements.
+
+---
+
 ## ADR-080 CU-I — Optional mediator and structured-output continuation contract (PLANNED)
 
 This section records the planned contract only; it does not authorize runtime behavior.
