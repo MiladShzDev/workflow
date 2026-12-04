@@ -1,3 +1,18 @@
+## ADR-080 Amendment — Protocol-scoped, model-ID-agnostic Text/Vision eligibility (2026-12-04)
+
+**Status:** Implemented in source; validation pending.
+
+**Decision:** Computer Use eligibility must not depend on a curated list of model names or require users to hand-author an exact model-specific Tool declaration. It is determined by the exact selected Provider's text-generation capability and a closed, reviewed wire-protocol adapter. The model ID remains exact and bound to the Request/Session. Reviewed adapters are OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent, and Ollama Chat (including API-hosted Ollama when configured as such). An explicit adapter override is optional but must match the protocol-derived adapter.
+
+A Vision model is eligible for the Computer Use reasoning role only when it also declares text/chat generation. API screenshot analysis additionally requires the exact Provider to declare vision or image-input and use a supported API Vision protocol. Local Ollama screenshot analysis retains the live model capability probe. The model-name allowlist has been removed; protocol support and Provider capability metadata determine eligibility.
+
+If no exact model-keyed computer_use_tool_capabilities entry exists, discovery uses the Backend-owned Tool Registry as the maximum adapter ceiling. A declaration for the exact model can narrow the available set but cannot expand it; declarations for other model IDs are not reused. The production Task Registry remains application-only and does not include CU-F Workspace Tools.
+
+**Unchanged security boundary:** negotiated Tools remain untrusted input. Tool response decoding, Session correlation, Backend admission, Operation creation, explicit user approval, Action catalogue constraints, and independent verification remain authoritative. No new Action type, Workspace mutation, CLICK/TYPE_TEXT capability, or execution bypass is introduced.
+
+**Known scope boundary:** Local GGUF inference and WebView still have no reviewed Backend Tool transport adapter and are not made eligible by this amendment. The Gemma GGUF projector remains a Vision sidecar only.
+
+
 ## ADR-080 amendment — bounded API Vision response bodies (2026-12-03)
 
 ### Decision
