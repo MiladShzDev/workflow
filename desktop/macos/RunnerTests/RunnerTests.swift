@@ -353,7 +353,8 @@ class RunnerTests: XCTestCase {
       stagingAvailable: true,
       workerReady: true,
       executionEnabled: false,
-      status: "worker_verified_execution_disabled"
+      status: "worker_verified_execution_disabled",
+      diagnostics: nil
     )
 
     let data = try OfflineRuntimeXPCClient.diagnosticJSONData(for: capabilities)
@@ -1170,7 +1171,7 @@ class RunnerTests: XCTestCase {
   }
 
   func testOfflineRuntimeCapabilitiesDiagnosticCarriesBoundedProbeDetails() throws {
-    let diagnostics = OfflineRuntimeWorkerProtocol.RuntimeProbeDiagnostics(
+    let diagnostics = desktop.OfflineRuntimeWorkerProtocol.RuntimeProbeDiagnostics(
       failure_code: "managed_python_launch_failed",
       process_launch_succeeded: true,
       process_timed_out: false,
