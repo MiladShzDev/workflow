@@ -30,7 +30,10 @@ class ApiVisionInferenceTests(unittest.IsolatedAsyncioTestCase):
         )
 
         self.assertEqual(result["model_id"], "tenant-managed-vision-model")
-        self.assertEqual(requests[0].json()["model"], "tenant-managed-vision-model")
+        self.assertEqual(
+            json.loads(requests[0].content)["model"],
+            "tenant-managed-vision-model",
+        )
 
     async def test_text_generation_uses_typed_protocol_without_sending_image_data(self):
         requests = []
