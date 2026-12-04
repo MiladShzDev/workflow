@@ -1,8 +1,8 @@
 import hashlib
 import inspect
+import re
 import time
 from typing import Any
-import re
 
 import httpx
 
@@ -53,15 +53,15 @@ def _is_safe_provider_presentation_html(value: Any) -> bool:
         or not value.strip()
         or len(value) > 262_144
         or not re.search(
-            r'<img\\b[^>]*\\bsrc\\s*=\\s*["\\']https://',
+            r'<img\b[^>]*\bsrc\s*=\s*["\']https://',
             value,
             re.IGNORECASE,
         )
     ):
         return False
     if re.search(
-        r'<\\s*(?:script|style|iframe|object|embed|form|input|button)\\b'
-        r'|\\son[a-z][a-z0-9_-]*\\s*=',
+        r'<\s*(?:script|style|iframe|object|embed|form|input|button)\b'
+        r'|\son[a-z][a-z0-9_-]*\s*=',
         value,
         re.IGNORECASE,
     ):
