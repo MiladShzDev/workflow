@@ -64,11 +64,34 @@ class ProviderToolTransportRequest:
             raise ProviderToolTurnError(
                 "Provider Tool declarations do not match the selected transport mode"
             )
-        if tool_call_mode == "structured_output" and (
-            adapter_id != "openai_chat_completions_v1"
-            or not isinstance(response_format, dict)
-        ):
-            raise ProviderToolTurnError("Structured-output transport requires OpenAI JSON Schema response_format")
+        if tool_call_mode == "structured_output":
+            json_schema = (
+                response_format.get("json_schema")
+                if isinstance(response_format, dict) else None
+            )
+            schema = (
+                json_schema.get("schema")
+                if isinstance(json_schema, dict) else None
+            )
+            if (
+                adapter_id != "openai_chat_completions_v1"
+                or not isinstance(response_format, dict)
+                or set(response_format) != {"type", "json_schema"}
+                or response_format.get("type") != "json_schema"
+                or not isinstance(json_schema, dict)
+                or set(json_schema) != {"name", "strict", "schema"}
+                or json_schema.get("name") != "myagent_tool_intent_v1"
+                or json_schema.get("strict") is not True
+                or not isinstance(schema, dict)
+                or schema.get("type") != "object"
+                or schema.get("additionalProperties") is not False
+                or schema.get("required") != ["intent"]
+                or not isinstance(schema.get("properties"), dict)
+                or set(schema["properties"]) != {"intent"}
+            ):
+                raise ProviderToolTurnError(
+                    "Structured-output transport requires the closed OpenAI JSON Schema v1 envelope"
+                )
         if tool_call_mode == "native" and response_format is not None:
             raise ProviderToolTurnError("Native Tool transport cannot carry response_format")
         if any(not isinstance(item, dict) for item in tool_declarations):
