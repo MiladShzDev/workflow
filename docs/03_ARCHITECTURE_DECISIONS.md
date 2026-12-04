@@ -1,3 +1,15 @@
+## ADR-080 CU-I — Model-Agnostic Tool Calling Compatibility and Optional Mediator (2026-12-04)
+
+**Status:** PLANNED — contract only; implementation not started.
+
+**Decision:** Add CU-I as a bounded ADR-080 batch. Computer Use route precedence is native Provider Tool Calling, then strict schema-constrained structured output, then an explicitly enabled and separately identity-bound mediator model. Every route must normalize to the existing ProviderToolCall/ProviderToolResult contract and use the existing Tool Registry, Request-bound admission, TrustedProviderToolConsumer, Operation approval and Action execution boundaries. Tool Results return to the exact primary Provider/Model through the existing RequestWorker/TaskRunner continuation machinery. The mediator is untrusted, opt-in, least-privilege and has no execution or approval authority. Arbitrary natural-language/markdown parsing and silent fallback are prohibited.
+
+**Reuse requirement:** no parallel Tool Registry, dispatcher, admission ledger, OperationCoordinator, ActionExecutor, TaskRunner or RequestWorker. Existing CU-A through CU-H contracts remain unchanged unless an explicit reviewed amendment is required. Local GGUF and WebView remain unsupported until separate reviewed transport adapters exist.
+
+**Batch contract:** `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md` defines the source inventory, CU-I.0–CU-I.8 tasks, fixed invariants, exclusions and acceptance criteria.
+
+---
+
 ## ADR-080 Amendment — Protocol-scoped, model-ID-agnostic Text/Vision eligibility (2026-12-04)
 
 **Status:** Implemented in source; validation pending.
