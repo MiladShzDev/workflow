@@ -5,113 +5,114 @@ void main() {
   Map<String, dynamic> provider({
     required String id,
     required String type,
-    required String adapter,
+    required String protocol,
     required String modelId,
-    required List<String> tools,
+    List<String> capabilities = const ['chat', 'text-generation'],
+    String? adapter,
   }) {
     return {
       'id': id,
       'provider_type': type,
+      'capabilities': capabilities,
       'configuration': {
-        'computer_use_tool_adapter': adapter,
+        'protocol': protocol,
         'model_id': modelId,
-        'computer_use_tool_capabilities': {
-          modelId: {
-            'schema_version': '1.0',
-            'tools': [
-              for (final name in tools)
-                {'name': name, 'schema_version': '1.0'},
-            ],
-          },
-        },
+        if (adapter != null) 'computer_use_tool_adapter': adapter,
       },
     };
   }
 
-  const requiredTools = ['observe_application', 'propose_operation'];
-
-  test('selects only exact Local Ollama and API Tool declarations', () {
+  test('accepts arbitrary exact model IDs on reviewed text Tool transports', () {
     final providers = [
       provider(
-        id: 'api-openai',
+        id: 'api-openai-model-a',
         type: 'api',
-        adapter: 'openai_chat_completions_v1',
-        modelId: 'gpt-4o',
-        tools: requiredTools,
+        protocol: 'openai_chat_completions',
+        modelId: 'provider-model-alpha',
       ),
       provider(
-        id: 'local-ollama',
+        id: 'local-ollama-model-b',
         type: 'local',
-        adapter: 'ollama_chat_v1',
-        modelId: 'qwen2.5',
-        tools: requiredTools,
+        protocol: 'ollama_chat_v1',
+        modelId: 'gemma3:4b',
+        capabilities: ['chat', 'text-generation', 'vision', 'image-input'],
       ),
       provider(
         id: 'local-gguf',
         type: 'local',
-        adapter: 'gguf_native_v1',
+        protocol: 'gguf',
         modelId: 'model.gguf',
-        tools: requiredTools,
       ),
       provider(
-        id: 'api-no-tools',
+        id: 'api-unsupported-protocol',
         type: 'api',
-        adapter: 'openai_chat_completions_v1',
-        modelId: 'gpt-4o-mini',
-        tools: ['propose_operation'],
-      ),
-      provider(
-        id: 'api-unsupported',
-        type: 'api',
-        adapter: 'anthropic_messages_v1',
+        protocol: 'anthropic_messages',
         modelId: 'claude-sonnet',
-        tools: requiredTools,
+      ),
+      provider(
+        id: 'api-non-text',
+        type: 'api',
+        protocol: 'openai_chat_completions',
+        modelId: 'embedding-model',
+        capabilities: ['embeddings'],
       ),
     ];
 
     final eligible = ComputerUseModelSelectionPolicy.selectedEligibleProviders(
       providers: providers,
-      selectedProviderIds: providers.map((item) => item['id']! as String).toSet(),
+      selectedProviderIds: providers
+          .map((item) => item['id']! as String)
+          .toSet(),
     );
 
     expect(
       eligible.map((item) => item['id']).toList(),
-      ['api-openai', 'local-ollama'],
+      ['api-openai-model-a', 'local-ollama-model-b'],
     );
   });
 
-  test('fails closed for missing or mismatched capability declarations', () {
-    final missing = {
-      'id': 'api-missing',
-      'provider_type': 'api',
-      'configuration': {
-        'computer_use_tool_adapter': 'openai_chat_completions_v1',
-        'model_id': 'gpt-4o',
-      },
-    };
-    final wrongModel = provider(
-      id: 'api-wrong-model',
-      type: 'api',
-      adapter: 'openai_chat_completions_v1',
-      modelId: 'gpt-4o-mini',
-      tools: requiredTools,
-    )..['configuration'] = {
-        'computer_use_tool_adapter': 'openai_chat_completions_v1',
-        'model_id': 'gpt-4o',
-        'computer_use_tool_capabilities': {
-          'gpt-4o-mini': {
-            'schema_version': '1.0',
-            'tools': [
-              for (final name in requiredTools)
-                {'name': name, 'schema_version': '1.0'},
-            ],
-          },
-        },
-      };
+  test('allows a vision-specialty model when it also generates text', () {
+    final visionModel = provider(
+      id: 'local-vision',
+      type: 'local',
+      protocol: 'ollama_chat_v1',
+      modelId: 'llava:latest',
+      capabilities: ['chat', 'text-generation', 'vision', 'image-input'],
+    );
 
     final eligible = ComputerUseModelSelectionPolicy.selectedEligibleProviders(
-      providers: [missing, wrongModel],
-      selectedProviderIds: {'api-missing', 'api-wrong-model'},
+      providers: [visionModel],
+      selectedProviderIds: {'local-vision'},
+    );
+
+    expect(eligible, [visionModel]);
+  });
+
+  test('rejects missing model, non-text model and conflicting adapter', () {
+    final missingModel = {
+      'id': 'missing-model',
+      'provider_type': 'api',
+      'capabilities': ['text-generation'],
+      'configuration': {'protocol': 'openai_chat_completions'},
+    };
+    final nonText = provider(
+      id: 'non-text',
+      type: 'api',
+      protocol: 'openai_chat_completions',
+      modelId: 'embed-1',
+      capabilities: ['embeddings'],
+    );
+    final conflicting = provider(
+      id: 'conflicting',
+      type: 'api',
+      protocol: 'openai_chat_completions',
+      modelId: 'model-1',
+      adapter: 'ollama_chat_v1',
+    );
+
+    final eligible = ComputerUseModelSelectionPolicy.selectedEligibleProviders(
+      providers: [missingModel, nonText, conflicting],
+      selectedProviderIds: {'missing-model', 'non-text', 'conflicting'},
     );
 
     expect(eligible, isEmpty);
@@ -121,9 +122,8 @@ void main() {
     final selected = provider(
       id: 'api-openai',
       type: 'api',
-      adapter: 'openai_chat_completions_v1',
-      modelId: 'gpt-4o',
-      tools: requiredTools,
+      protocol: 'openai_chat_completions',
+      modelId: 'model-v1',
     );
 
     final eligible = ComputerUseModelSelectionPolicy.selectedEligibleProviders(
