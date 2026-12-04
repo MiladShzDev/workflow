@@ -6,6 +6,8 @@ the existing Request/Session admission services.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -158,6 +160,67 @@ class ProviderToolIntent:
         for name, item in fields.items():
             object.__setattr__(instance, name, item)
         return instance
+
+    @classmethod
+    def from_native_call(
+        cls,
+        *,
+        call: ProviderToolCall,
+        session: Mapping[str, Any],
+        task_prompt_sha256: str,
+        task_projection_sha256: str,
+        tool_definition: Any,
+    ) -> "ProviderToolIntent":
+        """Build native-route provenance exclusively from trusted Backend state."""
+        if not isinstance(call, ProviderToolCall):
+            raise ProviderToolIntentError("call must be a validated ProviderToolCall")
+        if not isinstance(session, Mapping):
+            raise ProviderToolIntentError("session must be a trusted Session snapshot")
+        if (
+            getattr(tool_definition, "name", None) != call.tool_name
+            or not isinstance(getattr(tool_definition, "schema_version", None), str)
+        ):
+            raise ProviderToolIntentError("Tool definition does not match the canonical call")
+        input_schema = getattr(tool_definition, "input_schema", None)
+        if not isinstance(input_schema, Mapping):
+            raise ProviderToolIntentError("Trusted Tool input schema is unavailable")
+        try:
+            schema_bytes = json.dumps(
+                input_schema, ensure_ascii=False, sort_keys=True,
+                separators=(",", ":"), allow_nan=False,
+            ).encode("utf-8")
+        except (TypeError, ValueError, UnicodeError, RecursionError) as exc:
+            raise ProviderToolIntentError("Trusted Tool schema is not canonical JSON") from exc
+
+        provenance = {
+            "origin": "native_provider",
+            "request_id": session.get("request_id"),
+            "session_id": session.get("session_id"),
+            "session_revision": session.get("revision"),
+            "primary_provider_id": session.get("provider_id"),
+            "primary_model_id": session.get("model_id"),
+            "primary_provider_fingerprint": session.get("provider_fingerprint"),
+            "iteration_id": call.iteration_id,
+            "provider_interaction_id": call.provider_interaction_id,
+            "task_prompt_sha256": task_prompt_sha256,
+            "task_projection_sha256": task_projection_sha256,
+            "tool_name": call.tool_name,
+            "tool_schema_version": tool_definition.schema_version,
+            "tool_schema_sha256": hashlib.sha256(schema_bytes).hexdigest(),
+        }
+        intent = cls.from_untrusted({
+            "schema_version": PROVIDER_TOOL_INTENT_VERSION,
+            "call": call.to_dict(),
+            "provenance": provenance,
+        })
+        intent.assert_matches(
+            session,
+            expected_task_prompt_sha256=task_prompt_sha256,
+            expected_task_projection_sha256=task_projection_sha256,
+            expected_tool_schema_version=tool_definition.schema_version,
+            expected_tool_schema_sha256=provenance["tool_schema_sha256"],
+        )
+        return intent
 
     def assert_matches(
         self,
