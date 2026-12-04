@@ -343,7 +343,7 @@ print("سلام")
     );
 
     final rendered = tester.widget<Html>(find.byType(Html));
-    expect(RegExp(r'<img\\b').allMatches(rendered.data).length, 3);
+    expect(rendered.data.split('<img ').length - 1, 3);
     expect(rendered.data, contains('https://images.example.com/one.jpg'));
     expect(rendered.data, contains('https://images.example.com/two.png'));
     expect(rendered.data, contains('https://images.example.com/three.webp'));
