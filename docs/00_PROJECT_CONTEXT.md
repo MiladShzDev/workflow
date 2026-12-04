@@ -2137,3 +2137,6 @@ Native Provider Tool responses now require a Backend-constructed, Session-matche
 
 
 CU-I.1 native ingress follow-up: active turn and intent construction recheck the original task digest against the immutable Session task manifest. The exact outbound Provider prompt digest and closed Tool schema digest are matched before admission. This source revision is awaiting focused developer-local revalidation; earlier 39-test evidence predates this integration.
+
+
+CU-I.1 native ingress also independently verifies the SessionBoundProviderToolCapabilities lease and exact active interaction slot before response decoding/admission. The new ingress regression uses a valid active Session fixture. Latest source requires fresh local pytest/Ruff/compile validation.
