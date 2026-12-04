@@ -75,11 +75,11 @@ class ObservationTargetAuthorizationResolver:
         for item in conditions:
             if type(item) is not dict:
                 raise ObservationTargetAuthorizationError("task_target_manifest_invalid")
-            # Every application_id in the validated, user-declared Task
-            # manifest is an in-scope target. The condition describes the
-            # requested end state; it must not be mistaken for the target
-            # declaration itself (e.g. an observation task may declare
-            # application_running without requesting a focus postcondition).
+            if (
+                item.get("condition") != "application_focused"
+                or item.get("required_tool") != "observe_application"
+            ):
+                continue
             application_id = item.get("application_id")
             if (
                 type(application_id) is not str
