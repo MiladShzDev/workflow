@@ -2146,3 +2146,7 @@ CU-I.1 native ingress follow-up: active turn and intent construction recheck the
 
 
 CU-I.1 native ingress also independently verifies the SessionBoundProviderToolCapabilities lease and exact active interaction slot before response decoding/admission. The new ingress regression uses a valid active Session fixture. Latest source requires fresh local pytest/Ruff/compile validation.
+
+### ADR-080 CU-I.1 validation checkpoint — 2026-12-04
+
+The developer-reported focused native Tool ingress suite passed 101 tests with one AnyIO deprecation warning; targeted compileall completed without diagnostics. Eight Ruff import/annotation findings were corrected in source. The corrected revision is awaiting a fresh local pytest, compileall and Ruff rerun. This is not full CU-I acceptance; structured-output and mediator routes remain disabled.
