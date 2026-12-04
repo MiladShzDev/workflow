@@ -243,7 +243,7 @@ AgentContainer composes exact-model OpenAI/Ollama discovery adapters, the truste
 
 ## 2026-11-30 — ADR-080 CU-B configured Provider discovery adapters (SOURCE + REGRESSION CODE COMMITTED; VALIDATION NOT RUN)
 
-Added exact-model configured discovery adapters for OpenAI Chat Completions v1 and Ollama Chat v1. They verify Provider ID, Model ID, enabled definition and selected adapter, then read only the exact model-keyed advisory declaration from Provider configuration. Missing declarations produce an empty v1 envelope. No network probe or inference is performed; declarations remain untrusted and cannot expand the Backend profile or Registry. AgentContainer/RequestWorker/ProviderBridge wiring remains open. Regression source is committed; tests and static validation were NOT RUN.
+Added exact-model configured discovery adapters for OpenAI Chat Completions v1 and Ollama Chat v1. They verify Provider ID, Model ID, enabled definition and selected adapter, then read only the exact model-keyed advisory declaration from Provider configuration. When no exact model declaration exists, discovery uses the Backend-owned Task Tool Registry ceiling; an exact declaration can narrow but cannot expand it. No network probe or inference is performed; declarations remain untrusted and cannot expand the Backend profile or Registry. AgentContainer/RequestWorker/ProviderBridge wiring remains open. Regression source is committed; tests and static validation were NOT RUN.
 
 ---
 
