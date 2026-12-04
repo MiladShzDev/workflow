@@ -1,3 +1,9 @@
+## 2026-12-04 — ADR-080 CU-I.1 focused local validation PASS
+
+Developer-reported local macOS validation now passes for the CU-I.1 native provenance envelope and ingress composition: 104 focused pytest tests, targeted Ruff, and targeted compileall. The pytest run emitted one non-failing AnyIO deprecation warning. This is a focused Backend checkpoint only; full Backend, Desktop, live Provider and overall CU-I acceptance remain open. CU-I.2 native route consolidation is the next bounded implementation slice. Exact commands and scope are recorded in [Validation Log](history/VALIDATION_LOG.md) and the [CU-I contract](computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md).
+
+---
+
 ## 2026-12-04 — Ordinary Web Provider inline-image presentation (VALIDATION PENDING)
 
 The active output-only ChatGPT Web Provider path now carries request-correlated presentation HTML separately from its validated response text. The Desktop bridge captures visible HTTPS images from the stable assistant turn; Backend uses the optional HTML only after response-marker and text output-contract validation. Existing Chat rendering sanitizes the HTML and preserves image order. Structured formats, Action execution and generated-image assets are unchanged. See [Provider contract](protocols/PROVIDER_CONTRACT.md), [Desktop WebView bridge](desktop/DESKTOP_WEBVIEW_BRIDGE.md), and [Validation Log](history/VALIDATION_LOG.md). Desktop: `c3dc29ba0dc5ae3e6535738f3b86e314bf84da09`; Backend: `e28bd0b70f25f7cd963080c498538c402cd073d9`. Local and live validation pending.
