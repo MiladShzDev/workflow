@@ -5096,3 +5096,6 @@ Focused regression tests are committed but local pytest, Ruff and compileall hav
 ### Current ADR-080 CU-I.3 implementation snapshot
 
 Source-wired OpenAI structured-output route, explicit opt-in only; native remains default. Latest source/test commit on main: 26372b14aef9b2b062a7298035bdf9f330ef2b6d. Documentation commits follow this source revision. Local regression, Ruff and compile validation for CU-I.3 remain pending; do not report PASS.
+### CU-I.3 source/test HEAD update — 2026-12-04
+
+Latest source and regression commit on main: 63973cb8059be6ddecde9f73df52c5084258a20e. This includes the structured-output ingress provenance/admission regression. Local validation remains pending; this SHA is not a PASS claim.
