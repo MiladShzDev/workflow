@@ -1002,6 +1002,10 @@ class _ProviderPanelState extends State<ProviderPanel> {
           endpoint: 'http://127.0.0.1:11434/api/generate',
           configuration: {
             ...config,
+            'model_kind': 'ollama',
+            'protocol': 'ollama_chat_v1',
+            'computer_use_tool_endpoint':
+                'http://127.0.0.1:11434/api/chat',
             'body': {'model': config['model_id'], 'stream': false},
           },
           capabilities: const ['chat', 'text-generation'],
