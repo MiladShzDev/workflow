@@ -152,6 +152,18 @@ class ProviderToolCapabilityProfileResolverTests(unittest.TestCase):
                 "provider_fingerprint": build_provider_fingerprint(mismatched, "model-v1"),
             })
 
+    def test_api_protocols_resolve_without_exact_model_adapter_declarations(self):
+        for protocol, adapter_id in (
+            ("anthropic_messages", "anthropic_messages_v1"),
+            ("gemini_generate_content", "gemini_generate_content_v1"),
+        ):
+            provider = _provider(configuration={
+                "protocol": protocol,
+                "model_id": "model-v1",
+            })
+            profile = self._resolver(provider).resolve(self.session)
+            self.assertEqual(profile.adapter_id, adapter_id)
+
     def test_provider_without_text_specialty_cannot_resolve_computer_use_profile(self):
         for capabilities in ((), ("code-generation",), ("web-browsing",)):
             with self.subTest(capabilities=capabilities), self.assertRaises(
