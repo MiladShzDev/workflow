@@ -5074,3 +5074,7 @@ Batch 1 adds the strict bounded Descriptor v1 parser and regression tests; devel
 ## 2026-12-04 — ADR-080 CU-I.1 validation update
 
 Developer-reported focused native-ingress pytest rerun: 101 passed with one AnyIO deprecation warning; targeted compileall completed without diagnostics. The final Ruff I001 import-order finding was corrected in source commit `35d6243c`. Final Ruff and post-correction pytest/compileall reruns remain pending; do not mark validation fully complete yet.
+
+## 2026-12-04 — ADR-080 CU-I.2 focused validation PASS
+
+Developer-reported post-correction local Backend validation: targeted Ruff across the seven CU-I.2 modules passed with **All checks passed!**; targeted pytest passed **85 tests and 11 subtests**, with one non-failing AnyIO `PytestRemovedIn10Warning` (0.71s); and `python -m compileall -q .` completed without diagnostics from `backend/`. This closes the focused local regression/lint/compile gates only. Live remote Provider calls, full all-four protocol end-to-end acceptance, structured-output/mediator routes, Desktop integration and full CU-I acceptance remain unproven/open. Structured-output and mediator routes remain disabled.
