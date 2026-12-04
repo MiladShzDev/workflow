@@ -107,7 +107,10 @@ class ProviderToolResponseAdapterTests(unittest.TestCase):
         )
         self.assertEqual(len(calls), 1)
         self.assertEqual(calls[0].tool_name, "observe_application")
-        self.assertEqual(calls[0].arguments, {"application_id": "com.example.app"})
+        self.assertEqual(
+            calls[0].to_dict()["arguments"],
+            {"application_id": "com.example.app"},
+        )
 
     def test_gemini_function_call_part_maps_to_contract_call(self):
         calls = GeminiGenerateContentToolResponseAdapter().parse_tool_calls(
@@ -126,7 +129,10 @@ class ProviderToolResponseAdapterTests(unittest.TestCase):
         )
         self.assertEqual(len(calls), 1)
         self.assertEqual(calls[0].tool_name, "observe_application")
-        self.assertEqual(calls[0].arguments, {"application_id": "com.example.app"})
+        self.assertEqual(
+            calls[0].to_dict()["arguments"],
+            {"application_id": "com.example.app"},
+        )
 
     def test_text_only_response_returns_no_tool_calls(self):
         openai = OpenAIChatCompletionsToolResponseAdapter()
