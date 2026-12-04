@@ -1,3 +1,11 @@
+## 2026-12-04 — Diffusers Worker runtime probe diagnostics (SOURCE COMMITTED; TARGET VALIDATION PENDING)
+
+The read-only Runner capability probe now reports separate Service Process launch/timeout/exit/response diagnostics, effective Worker entitlement values, and managed CPython bundle/startup status. The Python version probe is skipped unless effective App Sandbox and inheritance are enabled and network-client entitlement is disabled. Output is bounded to fixed status codes and booleans; raw errors, paths, environment values and arbitrary subprocess output are not exposed.
+
+No Worker command execution, pip, wheel installation, Runtime publication or Registry mutation was enabled. Swift and Backend execution gates remain false. Developer-local clean macOS build, Runner XCTest and a fresh Runner-hosted capability probe are pending. See [XPC diagnostic design](desktop/MACOS_OFFLINE_RUNTIME_XPC.md), [Diffusers implementation plan](roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md) and [Validation Log](history/VALIDATION_LOG.md).
+
+---
+
 ## 2026-12-04 — Local Chat runtime errors no longer masquerade as Vision failures
 
 - Separated the shared `BUNDLED_RUNTIME_NOT_VERIFIED` GGUF runtime gate from image-specific attachment errors. The code is used by ordinary text inference as well as GGUF Vision inference and now receives a dedicated runtime-readiness message.

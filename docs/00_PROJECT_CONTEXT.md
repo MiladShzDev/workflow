@@ -1,3 +1,11 @@
+## 2026-12-04 — Diffusers Worker runtime probe diagnostics (SOURCE COMMITTED; TARGET VALIDATION PENDING)
+
+The read-only Runner capability probe now reports separate Service Process launch/timeout/exit/response diagnostics, effective Worker entitlement values, and managed CPython bundle/startup status. The Python version probe is skipped unless effective App Sandbox and inheritance are enabled and network-client entitlement is disabled. Output is bounded to fixed status codes and booleans; raw errors, paths, environment values and arbitrary subprocess output are not exposed.
+
+No Worker command execution, pip, wheel installation, Runtime publication or Registry mutation was enabled. Swift and Backend execution gates remain false. Developer-local clean macOS build, Runner XCTest and a fresh Runner-hosted capability probe are pending. See [XPC diagnostic design](desktop/MACOS_OFFLINE_RUNTIME_XPC.md), [Diffusers implementation plan](roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md) and [Validation Log](history/VALIDATION_LOG.md).
+
+---
+
 ## 2026-12-04 — Local Chat misleading Vision error corrected in source
 
 Ordinary text-only Local Chat no longer maps a shared GGUF runtime-verification failure to an image/Vision error. `BUNDLED_RUNTIME_NOT_VERIFIED` is returned by the GGUF text route as well as the GGUF Vision route, so Desktop now reports it as runtime readiness. Image-specific errors are shown as Vision/attachment failures only when the current Request includes an explicitly selected image attachment. Focused Flutter regression tests and the attachment contract were added/updated. Source commit `c8b768c083bec98e2d581a7205a68e2f535c2f4d` is committed; developer-local Flutter format/test/analyzer validation is pending. This change intentionally does not bypass the verified bundled-runtime gate. See `docs/protocols/CHAT_ATTACHMENT_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
