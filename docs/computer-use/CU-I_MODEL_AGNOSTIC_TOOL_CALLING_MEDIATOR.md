@@ -1,6 +1,6 @@
 # ADR-080 — CU-I: Model-Agnostic Tool Calling Compatibility and Optional Mediator
 
-**Status:** PLANNED — contract and task breakdown only. No implementation is authorized by this document.
+**Status:** CU-I.0 FROZEN; CU-I.1 contract primitive source-implemented; ingress integration and local validation pending.
 
 **Batch type:** bounded architectural batch under ADR-080.  
 **Primary goal:** let the user's selected text-capable model participate in Computer Use through one canonical MyAgent Tool contract, preferring native Provider Tool Calling, then an explicitly supported structured-output path, and finally an optional, explicitly configured Tool-capable mediator. The existing trusted Tool execution and approval boundaries remain the only execution path.
@@ -155,6 +155,13 @@ These are CU-I.0 upper bounds, not targets; stricter Request/Provider limits alw
 
 **Deliverable:** contract schema, migration/replay policy and contract tests.
 
+**Source implementation (2026-12-04):** Added `backend/agent/computer_use/provider_tool_intent.py` with immutable `ProviderToolIntent` envelope v1.0 and `backend/tests/test_provider_tool_intent.py`. It wraps, rather than silently changes, the existing `ProviderToolCall` v1 contract. Required provenance includes origin, Request ID, Session ID/revision, primary Provider/Model/fingerprint, iteration/interaction IDs, both required SHA-256 task digests, and exact Tool schema version/digest. Mediator-origin additionally requires a distinct mediator Provider/Model/fingerprint and explicit configuration revision; mediator fields are forbidden on other origins. `assert_matches` verifies exact active Session identity/revision/slots and caller-supplied authoritative prompt/projection/schema digests. The class is validation-only and grants no execution authority.
+
+**Migration/replay policy:** Existing ProviderToolCall v1 envelopes, durable Session event schema v1 and existing event payloads remain readable and unchanged. The new intent envelope is additive and is not retroactively synthesized for historical events or recovered Sessions. No old Session gains mediator authority. Until later CU-I tasks connect this envelope to route selection and response ingress, the current native ingress remains unchanged and no structured-output or mediator route is enabled. This explicitly staged rollout avoids accepting provenance claims that are not yet supplied by a trusted Backend route builder.
+
+**Validation status:** source/test files are committed; developer-local tests, Ruff, formatter and compile checks are pending. No PASS is claimed.
+
+
 ### CU-I.2 — Native Tool Calling route consolidation
 - Verify all four existing native adapter pairs end-to-end through ProviderBridge, response ingress, admission and the existing consumer.
 - Make native capability the first route; do not add a parallel native request/response implementation.
@@ -261,4 +268,4 @@ This list is a review map, not authorization to modify every file. Reuse existin
 
 ## 8. Current disposition
 
-**PLANNED / NOT IMPLEMENTED.** Source inspection confirms substantial reusable native Tool Calling, canonical contracts, strict adapters, Session-bound capability negotiation, Request-bound admission, trusted consumption, Operation approval and same-primary continuation primitives. The missing work is the structured-output route, explicit mediator role/configuration/orchestration, and the general mediator-result-to-primary continuation, plus integrated validation. No source runtime capability is widened by this planning batch.
+**PARTIALLY IMPLEMENTED.** CU-I.1 adds the provenance-bound canonical intent contract and tests, but the envelope is not yet composed into native ingress and no structured-output or mediator route is enabled. Remaining work includes route/ingress integration, strict structured output, mediator identity/configuration/orchestration, primary continuation, Desktop disclosure and integrated local/live validation.
