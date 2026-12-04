@@ -346,10 +346,13 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
                 self.assertIn("Original user task:\nObserve TextEdit", prompt)
                 self.assertIn('"content_trust":"untrusted_observation"', prompt)
                 self.assertIsNotNone(computer_use_tool_turn)
+                # continue_computer_use_provider_turn delegates directly to
+                # ProviderBridge.execute, whose success envelope is the raw
+                # Provider result (not ExecutionEngine's response_completed wrapper).
                 return {
                     "success": True,
-                    "status": "response_completed",
                     "result": "TextEdit contains the sample text.",
+                    "actions": [],
                 }
 
         async def prepare_tool_turn(request_id, interaction):
@@ -373,7 +376,7 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
         ))
 
         self.assertTrue(result["success"], result)
-        self.assertEqual(result["status"], "response_completed")
+        self.assertEqual(result["result"], "TextEdit contains the sample text.")
         self.assertEqual(self.requests.get("request-1")["status"], "completed")
         session = self.sessions.get("a" * 32)
         self.assertIsNone(session["active_tool_call_id"])
