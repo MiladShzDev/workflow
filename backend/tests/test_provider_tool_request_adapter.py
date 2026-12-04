@@ -11,6 +11,8 @@ from agent.computer_use.provider_tool_registry import (
     ProviderToolSchemaRegistry,
 )
 from agent.computer_use.provider_tool_request_adapter import (
+    AnthropicMessagesToolRequestAdapter,
+    GeminiGenerateContentToolRequestAdapter,
     OllamaChatToolRequestAdapter,
     OpenAIChatCompletionsToolRequestAdapter,
     ProviderToolRequestAdapterError,
@@ -83,6 +85,41 @@ class ProviderToolRequestAdapterTests(unittest.TestCase):
             declarations[0]["function"]["parameters"],
             self.registry.resolve("observe_application").input_schema,
         )
+
+    def test_anthropic_and_gemini_project_native_function_declarations(self):
+        for adapter_id, adapter_type, expected_key in (
+            ("anthropic_messages_v1", AnthropicMessagesToolRequestAdapter, "input_schema"),
+            ("gemini_generate_content_v1", GeminiGenerateContentToolRequestAdapter, "parameters"),
+        ):
+            negotiated = NegotiatedProviderToolCapabilities(
+                provider_id="provider_api",
+                model_id="model-v1",
+                provider_fingerprint="b" * 64,
+                adapter_id=adapter_id,
+                advertised_tool_names=("observe_application",),
+                unsupported_tool_names=(),
+                incompatible_schema_versions=(),
+            )
+            capabilities = SessionBoundProviderToolCapabilities(
+                session_id="a" * 32,
+                session_revision=4,
+                provider_id="provider_api",
+                model_id="model-v1",
+                provider_fingerprint="b" * 64,
+                adapter_id=adapter_id,
+                negotiated=negotiated,
+            )
+            declarations = adapter_type().build_tool_declarations(
+                capabilities=capabilities,
+                registry=self.registry,
+            )
+            self.assertEqual(len(declarations), 1)
+            self.assertEqual(declarations[0]["name"], "observe_application")
+            self.assertIn(expected_key, declarations[0])
+            self.assertEqual(
+                declarations[0][expected_key],
+                self.registry.resolve("observe_application").input_schema,
+            )
 
     def test_ollama_projection_requires_matching_adapter_lease(self):
         negotiated = NegotiatedProviderToolCapabilities(
