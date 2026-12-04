@@ -22,7 +22,6 @@ from agent.computer_use.provider_tool_capabilities import (
 )
 from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
 
-
 _SESSION_ID = re.compile(r"^[0-9a-f]{32}$")
 _ADAPTER_ID = re.compile(r"^[a-z][a-z0-9_.-]{0,63}$")
 _ACTIVE_HANDSHAKE_STATUSES = frozenset({"created", "active"})
