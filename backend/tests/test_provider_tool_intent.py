@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import unittest
 
+from agent.computer_use.provider_tool_contract import ProviderToolCall
 from agent.computer_use.provider_tool_registry import ProviderToolDefinition
 from agent.computer_use.provider_tool_intent import (
     ProviderToolIntent,
