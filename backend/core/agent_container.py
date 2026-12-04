@@ -79,12 +79,12 @@ from agent.computer_use.provider_tool_discovery_adapters import (
 from agent.computer_use.provider_tool_interaction_lifecycle import (
     ProviderToolInteractionLifecycle,
 )
-from agent.computer_use.provider_tool_mediator_profile import (
-    ProviderToolMediatorProfileResolver,
-)
 from agent.computer_use.provider_tool_mediator_orchestrator import (
     ProviderToolMediatorOrchestrator,
     ProviderToolMediatorTurnContext,
+)
+from agent.computer_use.provider_tool_mediator_profile import (
+    ProviderToolMediatorProfileResolver,
 )
 from agent.computer_use.provider_tool_request_admission import (
     ProviderToolRequestAdmissionService,
