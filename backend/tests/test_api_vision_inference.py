@@ -11,6 +11,27 @@ from agent.inference.api_vision import (
 
 
 class ApiVisionInferenceTests(unittest.IsolatedAsyncioTestCase):
+    async def test_protocol_adapter_accepts_non_allowlisted_model_identifiers(self):
+        requests = []
+
+        async def handler(request):
+            requests.append(request)
+            return httpx.Response(200, json={
+                "content": [{"type": "text", "text": "ready"}],
+            })
+
+        service = ApiVisionInferenceService(transport=httpx.MockTransport(handler))
+        result = await service.generate_text(
+            protocol="anthropic_messages",
+            model_id="tenant-managed-vision-model",
+            endpoint="https://api.example.test/v1/messages",
+            credentials={"x-api-key": "test-key"},
+            prompt="Describe the visible application.",
+        )
+
+        self.assertEqual(result["model_id"], "tenant-managed-vision-model")
+        self.assertEqual(requests[0].json()["model"], "tenant-managed-vision-model")
+
     async def test_text_generation_uses_typed_protocol_without_sending_image_data(self):
         requests = []
 
