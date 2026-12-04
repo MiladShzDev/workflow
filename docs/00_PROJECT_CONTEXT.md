@@ -1,3 +1,9 @@
+## 2026-12-04 — Ordinary Web Provider inline-image presentation (VALIDATION PENDING)
+
+The active output-only ChatGPT Web Provider path now carries request-correlated presentation HTML separately from its validated response text. The Desktop bridge captures visible HTTPS images from the stable assistant turn; Backend uses the optional HTML only after response-marker and text output-contract validation. Existing Chat rendering sanitizes the HTML and preserves image order. Structured formats, Action execution and generated-image assets are unchanged. See [Provider contract](protocols/PROVIDER_CONTRACT.md), [Desktop WebView bridge](desktop/DESKTOP_WEBVIEW_BRIDGE.md), and [Validation Log](history/VALIDATION_LOG.md). Desktop: `c3dc29ba0dc5ae3e6535738f3b86e314bf84da09`; Backend: `e28bd0b70f25f7cd963080c498538c402cd073d9`. Local and live validation pending.
+
+---
+
 ## 2026-12-04 — Backend Consent and Desktop Install remain fail-closed pending XPC acceptance
 
 The native XPC Service still reports `execution_enabled=false`. Backend now mirrors that state with `DIFFUSERS_DIRECT_PYPI_XPC_EXECUTION_ENABLED = False`: a Diffusers Direct Upstream PyPI review may be shown, but `approval_ready=false` / `installable=false`, and the approval API rejects approval before consuming the one-time decision. Desktop displays the explicit reason and keeps the Install Diffusers control disabled. This prevents a user-facing Install action from consuming consent and then failing at the native hard gate.
