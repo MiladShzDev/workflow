@@ -1,3 +1,12 @@
+## 2026-12-04 — Batch 3 Runtime output receiver validation PASS
+
+- Recorded developer-reported Python validation: compileall passed, targeted Ruff passed, focused pytest **33 passed** (two non-fatal warnings), and XPC receiver unittest **13 tests passed**.
+- Recorded the focused manifest/chunk XCTest PASS and full macOS RunnerTests **TEST SUCCEEDED**, including the corrected schema-v2 permission-mode producer.
+- Exact commands, result bundle paths and scope limits are in `docs/history/VALIDATION_LOG.md`.
+- This validates the receiver source/test slice only. Installer-owned staging integration, real offline installation, effective sandbox/network denial, Registry publication/activation and MPS inference remain open. Batch 3 remains PARTIAL/BLOCKED; Worker execution and publication gates stay disabled.
+
+---
+
 ## 2026-12-04 — Provider Tool focused test-fixture corrections
 
 - Updated Anthropic and Gemini response-adapter tests to read arguments through the canonical immutable `ProviderToolCall.to_dict()` projection.

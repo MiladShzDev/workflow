@@ -1,20 +1,21 @@
-## 2026-12-04 — Batch 3 Helper/Backend Runtime output receiver source added (LOCAL VALIDATION PENDING)
+## 2026-12-04 — Batch 3 Helper/Backend Runtime output receiver source and local validation PASS
 
-Added the signed Helper `--collect-runtime-output` command and a Backend `DiffusersOfflineXPCStageClient.collect_runtime_output()` receiver for the existing Service manifest/chunk XPC contract. The output manifest is now schema v2 and carries safe POSIX permission bits as well as relative path, type, size and SHA-256; this preserves executable/readability semantics when reconstructing a venv. The helper materializes the output under a request-owned App Group transfer directory with a 0600 identity marker, strict no-follow creation, bounded 256 KiB chunk reads, per-file digest checks and fsync. Backend independently validates the owner marker, exact manifest schema/identity, duplicate keys, entry hierarchy, exact filesystem inventory, owner/type/link-count/mode/size/digest and cleans only a transfer with the exact request owner marker.
+Added the signed Helper `--collect-runtime-output` command and a Backend `DiffusersOfflineXPCStageClient.collect_runtime_output()` receiver for the existing Service manifest/chunk XPC contract. The output manifest is schema v2 and carries safe POSIX permission bits as well as relative path, type, size and SHA-256. The helper materializes the output under a request-owned App Group transfer directory with a 0600 identity marker, strict no-follow creation, bounded 256 KiB chunk reads, per-file digest checks and fsync. Backend independently validates the owner marker, exact manifest schema/identity, duplicate keys, entry hierarchy, exact filesystem inventory, owner/type/link-count/mode/size/digest and cleans only a transfer with the exact request owner marker.
+
+**Validation PASS (developer-reported):** Python compileall completed; targeted Ruff reported `All checks passed!`; the focused pytest suite reported **33 passed, 2 warnings**; the XPC receiver unittest module reported **13 tests, OK**. The focused output-manifest/chunk XCTest passed, followed by the full macOS `RunnerTests` suite reporting **`TEST SUCCEEDED`**. Exact commands, result bundle paths and evidence boundaries are recorded in `docs/history/VALIDATION_LOG.md`.
 
 **Not yet connected:** Backend currently returns the verified App Group Runtime path; it does not yet copy the tree into Installer-owned private staging or invoke the existing Installer publication transaction. No new Registry or activation path is added. `workerExecutionEnabled=false` and `execution_enabled=false` remain mandatory.
 
-**Regression source added:** RunnerTests now cover manifest v2 mode validation, missing-mode rejection and unsafe writable-mode rejection. Python unittest source covers a valid executable-mode transfer, traversal rejection, symlink rejection and cleanup of a partial helper failure.
-
-**Validation:** new Swift/RunnerTests/Python receiver source has not yet been run locally. Request the focused Backend unittest suite and macOS Runner XCTest before treating this slice as validated. Batch 3 remains PARTIAL/BLOCKED.
+**Validation boundary:** these tests validate the receiver and native Runner test scope represented by the local runs. They do not prove live signed-XPC Worker execution, effective sandbox/network denial, Installer transaction integration, real offline installation, atomic Registry publication or activation. Batch 3 remains PARTIAL/BLOCKED.
 
 ---
 
+
 ## 2026-12-04 — Batch 3 focused Python and Runner XCTest validation
 
-Developer-reported local validation now passes for the focused Python suite (**33 pytest + 9 unittest**) and the macOS `RunnerTests` workspace run (**TEST SUCCEEDED**). The output-manifest/chunk and hostile-inventory/manifest-decoder native regressions passed. The pytest warnings are limited to the AnyIO `CallSpec2` deprecation and the duplicate-ZIP fixture warning. `git diff --check` also completed successfully. Full commands, result bundle and evidence limits are recorded in `docs/history/VALIDATION_LOG.md`.
+Developer-reported local validation passed for the focused Python suite (**33 pytest + 13 unittest**) and the macOS `RunnerTests` workspace run (**TEST SUCCEEDED**). The output-manifest/chunk and hostile-inventory/manifest-decoder native regressions passed. The pytest warnings are limited to the AnyIO `CallSpec2` deprecation and the duplicate-ZIP fixture warning. The focused output-manifest test also passed independently after the manifest-v2 mode-field correction. Full commands, result bundles and evidence limits are recorded in `docs/history/VALIDATION_LOG.md`.
 
-This closes focused source/test validation only. The signed helper still does not collect the manifest/chunks into a Backend-readable transfer, and the Backend has not yet validated/copied the transferred Runtime into Installer-owned staging or connected it to the existing publication transaction. No real install, effective sandbox/network denial, Registry publication or activation is established. Keep `workerExecutionEnabled=false` and `execution_enabled=false`; Batch 3 remains PARTIAL/BLOCKED.
+This closes focused source/test validation only. The Helper and Backend receiver can materialize and verify the Runtime under the request-owned App Group transfer directory, and Backend returns that verified path. It still does not copy the tree into Installer-owned private staging or connect it to the existing publication transaction. No real install, effective sandbox/network denial, Registry publication or activation is established. Keep `workerExecutionEnabled=false` and `execution_enabled=false`; Batch 3 remains PARTIAL/BLOCKED.
 
 ---
 

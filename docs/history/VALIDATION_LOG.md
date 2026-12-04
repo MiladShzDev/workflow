@@ -1,3 +1,58 @@
+## 2026-12-04 — Batch 3 Runtime output receiver validation PASS (DEVELOPER-REPORTED)
+
+**Validated revision:** includes the manifest-v2 producer correction in commit `0b7c39883e7910c0478ef9d046e3e674ad47acfe` (file: `desktop/macos/OfflineRuntimeService/OfflineRuntimeStageStore.swift`). The earlier focused XCTest failure was caused by the producer omitting the mandatory `mode` field; after the correction, the focused test passed.
+
+**Python validation (run from `backend/` in the project virtual environment):**
+
+```bash
+python -m compileall -q \
+  agent/inference/diffusers_offline_xpc_stage.py \
+  agent/inference/diffusers_offline_xpc_stage_tests.py
+
+ruff check \
+  agent/inference/diffusers_offline_xpc_stage.py \
+  agent/inference/diffusers_offline_xpc_stage_tests.py
+
+python -m pytest \
+  tests/test_diffusers_offline_runtime_installer.py \
+  tests/test_diffusers_offline_bundle_verifier.py \
+  tests/test_diffusers_offline_sandbox.py \
+  -q
+
+python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v
+```
+
+**Developer-reported results:** compileall completed without errors; Ruff reported `All checks passed!`; pytest reported **33 passed, 2 warnings** (AnyIO `CallSpec2` deprecation and the intentional duplicate-ZIP-member fixture warning); unittest reported **13 tests, OK**. The unittest cases include successful executable-mode transfer validation, traversal and symlink rejection, and cleanup of a partial helper failure.
+
+**Focused macOS regression:**
+
+```bash
+xcodebuild test \
+  -workspace desktop/macos/Runner.xcworkspace \
+  -scheme Runner \
+  -destination 'platform=macOS' \
+  -only-testing:RunnerTests/RunnerTests/testOfflineRuntimeWorkerOutputManifestAndBoundedChunkRead \
+  -resultBundlePath /tmp/MyAgent-Batch3-ManifestFix-20261204-015855.xcresult
+```
+
+**Observed result:** `TEST SUCCEEDED`; `testOfflineRuntimeWorkerOutputManifestAndBoundedChunkRead()` passed.
+
+**Full macOS Runner suite:**
+
+```bash
+xcodebuild test \
+  -workspace desktop/macos/Runner.xcworkspace \
+  -scheme Runner \
+  -destination 'platform=macOS' \
+  -resultBundlePath /tmp/MyAgent-Batch3-FullRunner-20261204-020123.xcresult
+```
+
+**Observed result:** Xcode reported **`TEST SUCCEEDED`**. Every `RunnerTests` case in the supplied test-session output passed, including output manifest/chunk reads, mode validation, manifest traversal/unexpected-field rejection, symlink/hardlink inventory rejection, StageStore ownership/cleanup, Worker request/command-plan/signing checks and XPC capability checks. Result bundle: `/tmp/MyAgent-Batch3-FullRunner-20261204-020123.xcresult`.
+
+**Validation boundary:** this is developer-reported local evidence for the Python receiver tests and macOS Runner build/XCTest scope only. It does not establish live signed-XPC Worker package execution, effective App Sandbox/Seatbelt filesystem or network denial, a full Helper-to-Backend-to-Installer-owned staging handoff, integration with `RuntimeManifestV2Installer.install_diffusers_offline_bundle()`, a real offline Diffusers installation, atomic Registry publication, activation, crash recovery or MPS inference. Keep `workerExecutionEnabled=false` and `execution_enabled=false`; Batch 3 remains PARTIAL/BLOCKED. No `backend/data/` files are part of this change.
+
+---
+
 ## 2026-12-04 — Batch 3 Python and macOS Runner validation PASS (DEVELOPER-REPORTED)
 
 **Python validation (run from `backend/` with the project virtual environment):**

@@ -1,3 +1,9 @@
+## 2026-12-04 — Batch 3 Runtime output receiver validation update
+
+Developer-reported local validation now passes for the Python Runtime-output receiver (compileall, targeted Ruff, 33 focused pytest cases and 13 XPC receiver unittests) and the macOS Runner workspace: the focused manifest/chunk XCTest and the full `RunnerTests` suite both reported `TEST SUCCEEDED`. The manifest-v2 producer now emits the required safe POSIX `mode` field for both files and directories. Exact commands, result bundles and limitations are recorded in `docs/history/VALIDATION_LOG.md`.
+
+This closes only the output-receiver source/test validation slice. Backend still needs to copy the verified App Group Runtime into Installer-owned private staging and connect it to the existing `RuntimeManifestV2Installer` transaction. Effective sandbox/network denial, live signed-XPC package execution, real offline installation, Registry publication/activation, crash recovery and MPS inference remain unproven. Batch 3 remains PARTIAL/BLOCKED; keep `workerExecutionEnabled=false` and `execution_enabled=false`.
+
 ## 2026-12-04 — Provider Tool focused test corrections (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Three test-only corrections are committed on `main`: canonical ProviderToolCall argument projection in Anthropic/Gemini response-adapter tests; Provider-specific Session fingerprint fixtures in capability-profile resolver tests; and supported HTTPX request-body decoding in the API Vision test. No production runtime code or Computer Use capability boundary changed. Exact commit SHAs and the developer-reported pre-fix 107-test result are recorded in `docs/history/VALIDATION_LOG.md`. The same focused 107-test pytest selection must be rerun locally against current `main`; no post-fix PASS is claimed.
