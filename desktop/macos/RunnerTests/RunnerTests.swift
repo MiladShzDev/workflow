@@ -1151,7 +1151,7 @@ class RunnerTests: XCTestCase {
     XCTAssertTrue(decoded.sandbox_enabled)
     XCTAssertTrue(decoded.sandbox_inherited)
     XCTAssertFalse(decoded.network_client_enabled)
-    XCTAssertTrue(decoded.managed_python_bundle_valid)
+    XCTAssertEqual(decoded.managed_python_bundle_valid, true)
     XCTAssertEqual(decoded.managed_python_probe_status, "launch_failed")
     XCTAssertFalse(OfflineRuntimeWorkerProtocol.decodeProbeResponse(response))
   }
