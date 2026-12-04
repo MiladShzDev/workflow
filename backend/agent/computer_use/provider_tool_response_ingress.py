@@ -5,10 +5,13 @@ never dispatches a Tool or treats Provider output as execution evidence.
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Mapping
+from typing import Any
 
-from agent.computer_use.provider_tool_adapter import SessionBoundProviderToolCapabilities
+from agent.computer_use.provider_tool_adapter import (
+    SessionBoundProviderToolCapabilities,
+)
 from agent.computer_use.provider_tool_admission import ProviderToolAdmission
 from agent.computer_use.provider_tool_contract import ProviderToolCall
 from agent.computer_use.provider_tool_intent import (
