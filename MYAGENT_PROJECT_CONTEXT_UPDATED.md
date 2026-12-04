@@ -1,3 +1,8 @@
+## 2026-12-03 — COC-001 T4 active-request outbound probe correction (VALIDATION PENDING)
+
+Current main source corrects the long-lived Fetch/XHR observer so each outbound request is verified against the active probe state, not the first request's captured prompt/Request ID/generation. The observer rechecks active-state identity after asynchronous body inspection; a null Fetch init body falls back to a cloned Request input. Added a multi-turn proof-correlation regression. Exact prompt verification and fail-closed isolation rules are unchanged. Local Flutter validation and authenticated ChatGPT retest have NOT been run on this revision; T4 acceptance remains OPEN. See docs/history/COC-001_T4_WEBVIEW_PROVIDER_ISOLATION.md and docs/history/VALIDATION_LOG.md.
+
+---
 ## 2026-12-03 — Final ADR-080 Computer Use Task runtime scope (VALIDATION PENDING)
 
 Current `main` baseline: `07c2db4969f78c93d388d2422a414bb702f0f532`.
