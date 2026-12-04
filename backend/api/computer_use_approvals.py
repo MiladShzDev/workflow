@@ -826,6 +826,7 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
             or not definition.enabled
             or configured_models != {existing.get("model_id")}
             or api_destination_digest is None
+            or not {"vision", "image-input"}.intersection(definition.capabilities)
             or not supports_api_vision(protocol, existing.get("model_id"))
             or request_state.get("provider") != existing.get("provider_id")
             or request_state.get("computer_use_model_id") != existing.get("model_id")
