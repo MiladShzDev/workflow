@@ -131,6 +131,18 @@ class OpenAIChatCompletionsToolDiscoveryAdapter(ConfiguredProviderToolDiscoveryA
     adapter_id = "openai_chat_completions_v1"
 
 
+class AnthropicMessagesToolDiscoveryAdapter(ConfiguredProviderToolDiscoveryAdapter):
+    """Backend-owned Tool ceiling for the Anthropic Messages wire protocol."""
+
+    adapter_id = "anthropic_messages_v1"
+
+
+class GeminiGenerateContentToolDiscoveryAdapter(ConfiguredProviderToolDiscoveryAdapter):
+    """Backend-owned Tool ceiling for the Gemini GenerateContent wire protocol."""
+
+    adapter_id = "gemini_generate_content_v1"
+
+
 class OllamaChatToolDiscoveryAdapter(ConfiguredProviderToolDiscoveryAdapter):
     """Advisory discovery for the reviewed Ollama Chat v1 pair."""
 
