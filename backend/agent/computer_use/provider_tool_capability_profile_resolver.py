@@ -175,7 +175,7 @@ class ProviderToolCapabilityProfileResolver:
         configured_adapter = configuration.get("computer_use_tool_adapter")
         adapter_id = configured_adapter or protocol_adapter
         tool_call_mode = configuration.get("computer_use_tool_mode", "native")
-        if tool_call_mode not in {"native", "structured_output"}:
+        if tool_call_mode not in ("native", "structured_output"):
             raise ProviderToolCapabilityProfileResolverError(
                 "computer_use_tool_mode must be native or structured_output"
             )
