@@ -324,7 +324,7 @@ print("سلام")
       (tester) async {
     const response = 'قبل تصویر اول '
         '<AsyncImage src="https://images.example.com/one.jpg" '
-        'alt="اول" width="320" height="180"/> '
+        'alt="اول" width={320} height={180}/> '
         'بین تصاویر '
         '![دوم](https://images.example.com/two.png) '
         '<img src="https://images.example.com/three.webp" '
