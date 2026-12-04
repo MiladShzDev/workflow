@@ -1,3 +1,7 @@
+## 2026-12-04 — Eligibility precondition update
+
+The former exact model-name allowlist is superseded. The API Vision adapter accepts model IDs bound to the exact Provider/Request/Session when the Provider declares vision or image-input and uses a supported typed protocol. Local Ollama retains its live Vision probe. This does not constitute live runtime acceptance; macOS permission and Operation-bound visual evidence checks remain required.
+
 # CU-G — Live Runtime Acceptance Runbook
 
 **ADR:** 080  
@@ -22,13 +26,7 @@ This runbook records the remaining runtime evidence. It does not expand the cano
 ### Preconditions
 
 - An enabled API Provider is configured with an exact `vision_protocol`, HTTPS `endpoint`, credential reference and one unambiguous configured model (`configuration.model_id` or `configuration.body.model`).
-## 2026-12-04 — Eligibility precondition update
-
-The former exact model-name allowlist precondition is superseded. The exact model ID must still match the Provider/Request/Session binding, but API Vision eligibility is now protocol-scoped and requires the Provider's declared vision or image-input capability. Supported typed API Vision protocols are OpenAI Chat Completions, Anthropic Messages, and Gemini GenerateContent. Local Ollama requires a live Vision capability probe before sending image data. Computer Use Tool transport additionally requires the matching reviewed protocol adapter and a text-generation-capable Provider.
-
-This source change does not constitute live runtime acceptance. A model/provider test, macOS permission check, and Operation-bound visual evidence validation are still required.
-
-
+- The exact model ID must remain bound to the Provider/Request/Session; API Vision requires a supported typed protocol plus the Provider's vision or image-input capability. Local Ollama requires a live Vision probe.
 
 - The Operation is bound to the exact Request/Conversation/Provider/Model and its visual evidence belongs to that Operation and single Application Target.
 
