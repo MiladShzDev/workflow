@@ -285,7 +285,7 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
         def observe_handler(_call, _session):
             return TrustedToolHandlerResult(
                 result=observed_projection,
-                evidence_refs=("accessibility:observation-1",),
+                evidence_refs=("e" * 32,),
             )
 
         consumer = TrustedProviderToolConsumer(
@@ -400,7 +400,7 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
         self.assertEqual(completed_event["payload"]["result_status"], "succeeded")
         self.assertEqual(
             completed_event["payload"]["evidence_refs"],
-            ["accessibility:observation-1"],
+            ["e" * 32],
         )
 
     def test_operation_coordinator_rejects_unverifiable_or_unbound_success_conditions(self):
