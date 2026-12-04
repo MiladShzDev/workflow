@@ -7,7 +7,6 @@ Computer Use model eligibility is now based on the exact selected Provider, its 
 Reviewed Tool transports:
 - API: OpenAI Chat Completions, Anthropic Messages, and Gemini GenerateContent.
 - Local: Ollama Chat.
-- API-hosted Ollama Chat is also accepted when configured as an API Provider.
 
 The selected model remains exact and immutable in the Request/Session binding. One selected text-capable model is required. A Vision-specialty model is eligible when it also declares chat or text-generation; API visual inference additionally requires the Provider to declare vision or image-input and use one of the typed Vision protocols. Local Ollama retains its live Vision capability probe before image-bearing dispatch.
 
