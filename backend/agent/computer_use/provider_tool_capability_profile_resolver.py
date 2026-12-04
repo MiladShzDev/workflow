@@ -158,9 +158,12 @@ class ProviderToolCapabilityProfileResolver:
                 "Provider configuration drifted from the immutable Session fingerprint"
             )
 
+        protocol = configuration.get("protocol") or configuration.get("vision_protocol")
+        if definition.provider_type is ProviderType.LOCAL and protocol is None and configuration.get("model_kind") == "ollama":
+            protocol = "ollama_chat_v1"
         protocol_adapter = tool_adapter_for_provider(
             definition.provider_type,
-            configuration.get("protocol"),
+            protocol,
         )
         configured_adapter = configuration.get("computer_use_tool_adapter")
         adapter_id = configured_adapter or protocol_adapter
