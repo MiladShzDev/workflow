@@ -2245,3 +2245,6 @@ Strict OpenAI structured-output decoding and provenance-bound ingress support ar
 CU-I.3 now has a source-wired strict structured-output route for OpenAI Chat Completions only, gated by explicit trusted Provider configuration computer_use_tool_mode=structured_output; native remains the default. The selected mode is bound through the capability profile and Session lease, projected as an immutable strict JSON-Schema response_format, enforced by DynamicHTTPProvider, and decoded against the exact negotiated Tool set before the existing provenance-bound ingress and Request-bound admission. Native mode remains unchanged; no automatic fallback or additional execution authority exists.
 
 Focused decoder, capability, transport and HTTP regression tests are committed but have not been run locally. CU-I.3 status: SOURCE-WIRED — VALIDATION PENDING. Live Provider compatibility, mediator, primary continuation, Desktop disclosure and full ADR-080/CU-H acceptance remain open.
+### Current ADR-080 CU-I.3 implementation snapshot
+
+Source-wired OpenAI structured-output route, explicit opt-in only; native remains default. Latest source/test commit on main: 26372b14aef9b2b062a7298035bdf9f330ef2b6d. Documentation commits follow this source revision. Local regression, Ruff and compile validation for CU-I.3 remain pending; do not report PASS.
