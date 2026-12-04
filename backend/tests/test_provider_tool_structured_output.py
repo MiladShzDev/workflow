@@ -3,9 +3,16 @@ from __future__ import annotations
 import json
 import unittest
 
-from agent.computer_use.provider_tool_adapter import SessionBoundProviderToolCapabilities
-from agent.computer_use.provider_tool_capabilities import NegotiatedProviderToolCapabilities
-from agent.computer_use.provider_tool_registry import ProviderToolDefinition, ProviderToolSchemaRegistry
+from agent.computer_use.provider_tool_adapter import (
+    SessionBoundProviderToolCapabilities,
+)
+from agent.computer_use.provider_tool_capabilities import (
+    NegotiatedProviderToolCapabilities,
+)
+from agent.computer_use.provider_tool_registry import (
+    ProviderToolDefinition,
+    ProviderToolSchemaRegistry,
+)
 from agent.computer_use.provider_tool_response_adapter import (
     OpenAIStructuredOutputToolResponseAdapter,
     ProviderToolResponseAdapterError,
@@ -114,8 +121,7 @@ class OpenAIStructuredOutputAdapterTests(unittest.TestCase):
             '{"intent":{"tool_name":"observe_application","tool_schema_version":"9.0","arguments":{"application_id":"x"}}}',
         )
         for raw in invalid:
-            with self.subTest(raw=raw):
-                with self.assertRaises(ProviderToolResponseAdapterError):
+            with self.subTest(raw=raw), self.assertRaises(ProviderToolResponseAdapterError):
                     self.adapter.parse_tool_calls(
                         response=self._response(raw),
                         context=self.context,
