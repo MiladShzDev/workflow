@@ -1,10 +1,12 @@
 ## 2026-12-04 — Gemma GGUF projector pairing correction (DEVELOPER VALIDATION PENDING)
 
-Current source commit: `8e19509c796ec861ecc2bf5afd12dc2aa5165761`.
+Current source/test correction commits: `907b9bad7b4e7afb8782a28d55d39cbe4daf9b21`, `8d0200402036ba9e339c8b0e5fb3f3832e8da84c`, and `542f6cc182df9b21a22bc9326194f7a9a2a566bb`.
 
-Fixed Local Provider discovery so a projector with exact managed-inventory `package_model_ids` is paired by exact parent model ID plus verified same-package containment. Filename-family matching remains the fallback only when the inventory does not provide parent IDs. This resolves generic projector filenames such as `mmproj-model-f16-4B.gguf` being incorrectly rejected for the Gemma main model. The sidecar remains non-runnable and is not exposed as a standalone chat Provider. Added a focused Desktop widget regression using `gemma-3-4b-it-q4_0.gguf` and `mmproj-model-f16-4B.gguf`.
+Fixed Local Provider discovery so package membership remains a required constraint and generic projector filenames can be matched safely by an exact parameter-size marker. For `mmproj-model-f16-4B.gguf`, only a 4B main model is compatible through this fallback; a different size or unknown size fails closed. Existing model-family matching remains preferred for named projectors. The sidecar remains non-runnable and is not exposed as a standalone chat Provider. Added focused regressions using `gemma-3-4b-it-q4_0.gguf` and `mmproj-model-f16-4B.gguf`, including a mismatched-size rejection.
 
 **Validation:** source/test changes committed; no Flutter test, Dart formatter/analyzer or live Gemma Vision inference has been run for this revision. Developer-local focused validation is required. No runtime capability or Computer Use permission was widened.
+
+---
 
 ---
 
