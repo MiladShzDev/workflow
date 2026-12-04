@@ -58,8 +58,10 @@ class ConfiguredProviderToolDiscoveryAdapter:
     ) -> Mapping[str, Any]:
         """Return the configured declaration for this exact Provider/model.
 
-        Missing declarations intentionally mean no advertised Tools. Provider
-        metadata and model names are never used to infer support.
+        An absent model-specific declaration uses the Backend-owned Tool
+        Registry as the maximum protocol capability ceiling. An exact model
+        declaration, when present, may narrow that set but cannot expand it.
+        Provider metadata and model names are never Tool execution authority.
         """
         if (
             not isinstance(provider_id, str)
