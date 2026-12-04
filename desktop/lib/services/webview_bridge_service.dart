@@ -1970,6 +1970,7 @@ class WebViewBridgeService {
   const originalImages = Array.from(p.node.querySelectorAll('img'));
   const clone = p.node.cloneNode ? p.node.cloneNode(true) : null;
   if (!clone) return null;
+  const clonedImages = Array.from(clone.querySelectorAll('img'));
   const responseMarkerToken = __RESPONSE_MARKER_TOKEN__;
   if (responseMarkerToken) {
     const markerValues = new Set([
@@ -1984,8 +1985,8 @@ class WebViewBridgeService {
   for (const node of clone.querySelectorAll(
     'script,style,button,[role="button"],[aria-hidden="true"],.sr-only,.cdk-visually-hidden'
   )) node.remove();
-  const clonedImages = Array.from(clone.querySelectorAll('img'));
   clonedImages.forEach((image, index) => {
+    if (!clone.contains(image)) return;
     const original = originalImages[index];
     if (!original) {
       image.remove();
