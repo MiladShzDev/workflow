@@ -1,3 +1,13 @@
+## 2026-12-04 — ADR-080 CU-I.2 native route consolidation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+CU-I.2 reuses the closed native request/response adapter registry and the exact Provider-type/protocol capability resolver; no parallel adapter, router, admission ledger or dispatcher was added. Expanded `backend/tests/test_provider_tool_response_ingress_provenance.py` to exercise all four reviewed request projections and matching response decoders through Backend-built `ProviderToolIntent` provenance and the existing Request-bound admission seam: OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent and Ollama Chat. Existing `DynamicHTTPProvider` transport regressions cover the four protocol-specific wire projections; existing ProviderBridge/RequestWorker/TrustedProviderToolConsumer code remains the only production route from typed transport to admitted Tool consumption. The test addition does not claim a live Provider call or full all-four desktop/macOS acceptance.
+
+**Validation:** source/test and documentation are committed; no local pytest, Ruff or compileall command was run in this environment. Developer-local validation is pending. CU-I.2 is **IMPLEMENTED — VALIDATION PENDING**, not PASS. Structured-output and mediator routes remain disabled; no execution or approval authority changed.
+
+CU-I.2 uses the four existing reviewed native adapter pairs and adds shared provenance-bound ingress/admission regression coverage. ProviderBridge, RequestWorker and TrustedProviderToolConsumer remain the only production transport/consumer chain. Local validation is pending; no full Backend, live Provider, Desktop or CU-H PASS is claimed.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.1 focused local validation PASS
 
 Developer-reported local macOS evidence for the current CU-I.1 implementation: the focused eight-file Backend pytest selection passed **104 tests** with one non-failing AnyIO deprecation warning; targeted Ruff reported **All checks passed!**; and targeted compileall completed without reported errors. This is focused CU-I.1 validation only, not full Backend, Desktop, live Provider or overall ADR-080 acceptance. Exact commands and limitations are recorded in `docs/history/VALIDATION_LOG.md`. CU-I.2 native route consolidation is the next bounded slice.
