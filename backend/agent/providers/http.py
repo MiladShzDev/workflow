@@ -132,8 +132,15 @@ class DynamicHTTPProvider(BaseAIProvider):
                 or configured_adapter not in (None, computer_use_tool_request.adapter_id)
             ):
                 raise ValueError("Provider Tool adapter does not match the reviewed wire protocol")
-            tool_declarations = computer_use_tool_request.to_wire()["tool_declarations"]
+            transport_wire = computer_use_tool_request.to_wire()
+            tool_declarations = transport_wire["tool_declarations"]
             adapter_id = computer_use_tool_request.adapter_id
+            tool_call_mode = transport_wire["tool_call_mode"]
+            if (
+                configuration.get("computer_use_tool_mode", "native") != tool_call_mode
+                or (tool_call_mode == "structured_output" and adapter_id != "openai_chat_completions_v1")
+            ):
+                raise ValueError("Provider Tool mode does not match the trusted configured route")
             if adapter_id == "ollama_chat_v1":
                 endpoint = self._ollama_tool_endpoint(configuration)
             configured_body_model = body.get("model")
@@ -141,7 +148,7 @@ class DynamicHTTPProvider(BaseAIProvider):
                 if configured_body_model != computer_use_tool_request.model_id:
                     raise ValueError("Provider body model does not match the bound Tool model")
                 body.pop("model")
-            reserved_fields = {"messages", "tools", "stream", "prompt"}
+            reserved_fields = {"messages", "tools", "stream", "prompt", "response_format"}
             if adapter_id == "anthropic_messages_v1":
                 reserved_fields.add("max_tokens")
             elif adapter_id == "gemini_generate_content_v1":
@@ -156,9 +163,17 @@ class DynamicHTTPProvider(BaseAIProvider):
                 body.update({
                     "model": computer_use_tool_request.model_id,
                     "messages": [{"role": "user", "content": message}],
-                    "tools": tool_declarations,
                     "stream": False,
                 })
+                if tool_call_mode == "structured_output":
+                    response_format = transport_wire.get("response_format")
+                    if not isinstance(response_format, dict) or tool_declarations:
+                        raise ValueError("Structured-output transport contract is invalid")
+                    body["response_format"] = response_format
+                else:
+                    if not tool_declarations or "response_format" in transport_wire:
+                        raise ValueError("Native Tool transport contract is invalid")
+                    body["tools"] = tool_declarations
                 body[request_id_field] = request_id
             elif adapter_id == "anthropic_messages_v1":
                 headers["anthropic-version"] = "2023-06-01"
