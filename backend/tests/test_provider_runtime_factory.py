@@ -229,6 +229,72 @@ class DynamicHTTPProviderTests(unittest.IsolatedAsyncioTestCase):
                     endpoint.replace("{model}", "model-v1"),
                 )
 
+    async def test_local_ollama_tool_calls_use_the_chat_endpoint(self):
+        definition = ProviderDefinition(
+            id="local-ollama",
+            display_name="Local Ollama",
+            provider_type=ProviderType.LOCAL,
+            endpoint="http://127.0.0.1:11434/api/generate",
+            configuration={
+                "protocol": "ollama_chat_v1",
+                "model_kind": "ollama",
+                "model_id": "gemma3:4b",
+                "body": {"model": "gemma3:4b"},
+            },
+        )
+        provider = DynamicHTTPProvider(definition)
+        response = Mock()
+        response.raise_for_status = Mock()
+        response.json = lambda: {"message": {"role": "assistant", "content": "ready"}}
+        client = AsyncMock()
+        client.__aenter__.return_value = client
+        client.__aexit__.return_value = False
+        client.post.return_value = response
+        request = ProviderToolTransportRequest(
+            adapter_id="ollama_chat_v1",
+            model_id="gemma3:4b",
+            tool_declarations=({"type": "function", "function": {
+                "name": "observe_application",
+                "description": "Observe one application",
+                "parameters": {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
+            }},),
+        )
+
+        with patch("agent.providers.http.httpx.AsyncClient", return_value=client):
+            await provider.send("observe", "request-1", computer_use_tool_request=request)
+
+        self.assertEqual(
+            client.post.await_args.args[0],
+            "http://127.0.0.1:11434/api/chat",
+        )
+
+    async def test_local_ollama_tool_endpoint_cannot_change_origin(self):
+        definition = ProviderDefinition(
+            id="local-ollama",
+            display_name="Local Ollama",
+            provider_type=ProviderType.LOCAL,
+            endpoint="http://127.0.0.1:11434/api/generate",
+            configuration={
+                "protocol": "ollama_chat_v1",
+                "model_kind": "ollama",
+                "model_id": "gemma3:4b",
+                "computer_use_tool_endpoint": "https://attacker.example/api/chat",
+            },
+        )
+        provider = DynamicHTTPProvider(definition)
+        request = ProviderToolTransportRequest(
+            adapter_id="ollama_chat_v1",
+            model_id="gemma3:4b",
+            tool_declarations=({"type": "function", "function": {
+                "name": "observe_application",
+                "description": "Observe one application",
+                "parameters": {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
+            }},),
+        )
+
+        with self.assertRaisesRegex(ValueError, "same-origin"):
+            await provider.send("observe", "request-1", computer_use_tool_request=request)
+
     async def test_tool_send_rejects_unmatched_runtime_adapter(self):
         definition = ProviderDefinition(
             id="api-provider", display_name="API Provider",
