@@ -158,7 +158,12 @@ class WebViewBridgeService {
       case 'perplexity': case 'perplexity_web':
         return const ['[data-testid="answer"]',"[class*='prose'][class*='prose-invert']",'.prose'];
       case 'chatgpt': case 'chatgpt_web':
-        return const ['.markdown','.prose','[class*="markdown"]'];
+        return const [
+          '[data-message-author-role="assistant"]',
+          '.markdown',
+          '.prose',
+          '[class*="markdown"]',
+        ];
       default:
         return const [];
     }
@@ -1952,35 +1957,47 @@ class WebViewBridgeService {
       p.capture_request_id !== __REQUEST_ID__ ||
       p.stable !== true || p.stop_visible === true || p.send_enabled !== true ||
       typeof p.text !== "string") return null;
-  const clone = p.node && p.node.cloneNode ? p.node.cloneNode(true) : null;
+  const originalImages = Array.from(p.node.querySelectorAll('img'));
+  const clone = p.node.cloneNode ? p.node.cloneNode(true) : null;
   if (!clone) return null;
   for (const node of clone.querySelectorAll(
     'script,style,button,[role="button"],[aria-hidden="true"],.sr-only,.cdk-visually-hidden'
   )) node.remove();
-  for (const image of Array.from(clone.querySelectorAll('img'))) {
-    const source = image.currentSrc || image.src || '';
-    const rect = image.getBoundingClientRect();
-    const style = getComputedStyle(image);
-    const valid = source.startsWith('https://') &&
-      image.complete && image.naturalWidth >= 64 && image.naturalHeight >= 64 &&
-      image.naturalWidth <= 8192 && image.naturalHeight <= 8192 &&
-      image.naturalWidth * image.naturalHeight <= 4194304 &&
+  const clonedImages = Array.from(clone.querySelectorAll('img'));
+  clonedImages.forEach((image, index) => {
+    const original = originalImages[index];
+    if (!original) {
+      image.remove();
+      return;
+    }
+    // Measure visibility on the connected Provider DOM node. A detached clone
+    // has no layout box, so getBoundingClientRect() on the clone is always zero.
+    const source = original.currentSrc || original.src || '';
+    const rect = original.getBoundingClientRect();
+    const style = getComputedStyle(original);
+    const dimensionsValid = !original.complete ||
+      (original.naturalWidth > 0 && original.naturalHeight > 0 &&
+       original.naturalWidth <= 8192 && original.naturalHeight <= 8192 &&
+       original.naturalWidth * original.naturalHeight <= 4194304);
+    const valid = source.startsWith('https://') && dimensionsValid &&
       rect.width >= 32 && rect.height >= 32 &&
-      style.display !== 'none' && style.visibility !== 'hidden';
+      style.display !== 'none' && style.visibility !== 'hidden' &&
+      style.opacity !== '0';
     if (!valid) {
       image.remove();
-      continue;
+      return;
     }
     image.setAttribute('src', source);
     image.removeAttribute('srcset');
     image.removeAttribute('sizes');
     image.removeAttribute('loading');
-  }
+  });
   const html = String(clone.innerHTML || '');
   return JSON.stringify({stable:p.stable, stop_visible:p.stop_visible,
     send_enabled:p.send_enabled, text:p.text, mutation_count:p.mutation_count,
     fresh_thread_generation:p.fresh_thread_generation,
-    html:html.length <= 65536 ? html : ''});
+    image_count:clonedImages.filter((image) => image.isConnected).length,
+    html:html.length <= 262144 ? html : ''});
 })();
 '''.replaceAll('__REQUEST_ID__', jsonEncode(requestId))
                 .replaceAll(
@@ -5117,7 +5134,7 @@ JSON.stringify({
     final candidate = html?.trim();
     if (candidate == null ||
         candidate.isEmpty ||
-        candidate.length > 65536 ||
+        candidate.length > 262144 ||
         !RegExp(r'<img\b', caseSensitive: false).hasMatch(candidate)) {
       return null;
     }
