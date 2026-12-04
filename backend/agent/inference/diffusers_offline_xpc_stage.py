@@ -310,8 +310,10 @@ class DiffusersOfflineXPCStageClient:
             os.lseek(descriptor, 0, os.SEEK_SET)
             extracted: list[Path] = []
             seen: set[str] = set()
-            with os.fdopen(os.dup(descriptor), "rb") as archive_stream:
-                with zipfile.ZipFile(archive_stream, "r") as archive:
+            with (
+                os.fdopen(os.dup(descriptor), "rb") as archive_stream,
+                zipfile.ZipFile(archive_stream, "r") as archive,
+            ):
                     names = set(archive.namelist())
                     for wheel in sorted(wheels, key=lambda item: item.filename):
                         filename = getattr(wheel, "filename", None)
@@ -430,18 +432,34 @@ class DiffusersOfflineXPCStageClient:
                 cancelled=cancelled,
             )
             return OfflineRuntimeXPCInstallResult(stage=stage, runtime_output=output)
-        except Exception:
+        except Exception as install_error:
             if output is not None:
                 try:
                     self.discard_runtime_output(
                         self._output_request_data(stage), stage.stage_id
                     )
-                except Exception:
-                    pass
+                except (
+                    OfflineRuntimeXPCStageError,
+                    OSError,
+                    subprocess.SubprocessError,
+                    ValueError,
+                ) as cleanup_error:
+                    install_error.add_note(
+                        "offline_runtime_xpc_output_cleanup_failed: "
+                        f"{cleanup_error}"
+                    )
             try:
                 self.discard_stage(stage.request_data, stage.stage_id)
-            except Exception:
-                pass
+            except (
+                OfflineRuntimeXPCStageError,
+                OSError,
+                subprocess.SubprocessError,
+                ValueError,
+            ) as cleanup_error:
+                install_error.add_note(
+                    "offline_runtime_xpc_stage_cleanup_failed: "
+                    f"{cleanup_error}"
+                )
             raise
 
     @staticmethod
@@ -534,11 +552,21 @@ class DiffusersOfflineXPCStageClient:
             self.discard_runtime_output(
                 self._output_request_data(result.stage), result.stage.stage_id
             )
-        except Exception as exc:
+        except (
+            OfflineRuntimeXPCStageError,
+            OSError,
+            subprocess.SubprocessError,
+            ValueError,
+        ) as exc:
             errors.append(exc)
         try:
             self.discard_stage(result.stage.request_data, result.stage.stage_id)
-        except Exception as exc:
+        except (
+            OfflineRuntimeXPCStageError,
+            OSError,
+            subprocess.SubprocessError,
+            ValueError,
+        ) as exc:
             errors.append(exc)
         if errors:
             raise OfflineRuntimeXPCStageError(
