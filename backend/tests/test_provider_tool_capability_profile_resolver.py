@@ -182,7 +182,13 @@ class ProviderToolCapabilityProfileResolverTests(unittest.TestCase):
                 "protocol": protocol,
                 "model_id": "model-v1",
             })
-            profile = self._resolver(provider).resolve(self.session)
+            provider_session = {
+                **self.session,
+                "provider_fingerprint": build_provider_fingerprint(
+                    provider, "model-v1"
+                ),
+            }
+            profile = self._resolver(provider).resolve(provider_session)
             self.assertEqual(profile.adapter_id, adapter_id)
 
     def test_provider_without_text_specialty_cannot_resolve_computer_use_profile(self):
@@ -226,7 +232,13 @@ class ProviderToolCapabilityProfileResolverTests(unittest.TestCase):
             "protocol": "openai_chat_completions",
             "model_id": "model-v1",
         })
-        profile = self._resolver(provider).resolve(self.session)
+        provider_session = {
+            **self.session,
+            "provider_fingerprint": build_provider_fingerprint(
+                provider, "model-v1"
+            ),
+        }
+        profile = self._resolver(provider).resolve(provider_session)
         self.assertEqual(profile.adapter_id, "openai_chat_completions_v1")
 
     def test_unknown_or_conflicting_adapter_fails_closed(self):
