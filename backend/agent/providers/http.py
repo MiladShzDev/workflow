@@ -68,9 +68,16 @@ class DynamicHTTPProvider(BaseAIProvider):
         else:
             if not isinstance(computer_use_tool_request, ProviderToolTransportRequest):
                 raise TypeError("computer_use_tool_request must be a ProviderToolTransportRequest")
+            protocol = configuration.get("protocol") or configuration.get("vision_protocol")
+            if (
+                self.definition.provider_type.value == "local"
+                and protocol is None
+                and configuration.get("model_kind") == "ollama"
+            ):
+                protocol = "ollama_chat_v1"
             protocol_adapter = tool_adapter_for_provider(
                 self.definition.provider_type,
-                configuration.get("protocol"),
+                protocol,
             )
             configured_adapter = configuration.get("computer_use_tool_adapter")
             if (
