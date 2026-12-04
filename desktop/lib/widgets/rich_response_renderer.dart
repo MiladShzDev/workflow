@@ -33,6 +33,11 @@ class RichResponseRenderer extends StatefulWidget {
   /// active HTML, but does not reinterpret MYAGENT/DIL component syntax.
   final bool preserveProviderContent;
 
+  /// Whether [value] contains Markdown or HTML/provider-component markup that
+  /// this renderer should present instead of showing it as raw text.
+  static bool containsRichMarkup(String value) =>
+      _RichResponseRendererState.containsRichMarkup(value);
+
   @override
   State<RichResponseRenderer> createState() => _RichResponseRendererState();
 }
