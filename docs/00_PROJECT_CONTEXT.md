@@ -1,3 +1,15 @@
+## 2026-12-04 — ADR-080 CU-I.1 canonical Tool intent provenance contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `provider_tool_intent.py` and focused contract tests. The versioned envelope wraps the existing immutable `ProviderToolCall` without changing its v1 wire contract. It requires origin (`native_provider`, `structured_output`, or `mediator`), Request/Session/revision, primary Provider/Model/fingerprint, active iteration/interaction, original task-prompt digest, bounded projection digest, and exact Tool schema version/digest. Mediator origin additionally requires separately bound Provider/Model/fingerprint and configuration revision; non-mediator origins reject mediator fields. `assert_matches` checks the envelope against a trusted active Session snapshot and independently supplied expected digests/schema identity. This is a contract primitive only: it does not dispatch, authorize, execute, or yet replace the existing native ingress call path. Existing Session event/replay schema and ProviderToolCall v1 remain unchanged; pre-CU-I sessions are not upgraded implicitly. CU-I.2+ must compose this envelope into the route/ingress path before any non-native compatibility route is enabled.
+
+**Validation:** source and test files committed to `main`; no local Python tests, Ruff, formatting or compile checks were run in this environment. Validation is PENDING and no PASS is claimed.
+
+---
+
+CU-I.1 اکنون دارای قرارداد source-implemented برای envelope نسخه‌دار Tool Intent و provenance است. این primitive قرارداد ProviderToolCall v1 را به‌صورت additive می‌پوشاند و origin، Request/Session/revision، هویت primary، interaction، هر دو digest وظیفه و هویت دقیق schema ابزار را bind می‌کند؛ mediator-origin هویت و revision پیکربندی جداگانه می‌خواهد. این تغییر هنوز به ingress متصل نشده و structured-output/mediator فعال نیست. تست محلی و lint/compile در انتظار اجرای توسعه‌دهنده است؛ PASS ادعا نمی‌شود.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.0 design contract frozen (DOCUMENTATION ONLY)
 
 CU-I.0 is design-complete and recorded in `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`: native → strict structured output → explicit mediator → fail closed; both original Request prompt/task digest and bounded projection digest are mandatory; mediator identity/configuration is separately bound; mediator use is bounded to one call/one intent, 8,192 input bytes, 2,048 output tokens, min(15s, remaining Request deadline), zero automatic retries and cancellation/late-result discard. CU-A through CU-H and the existing trusted execution path are preserved. No runtime code or authority changed; CU-I.1 remains pending.
