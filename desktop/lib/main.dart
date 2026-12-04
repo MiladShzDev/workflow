@@ -139,6 +139,19 @@ class _AgentShellState extends State<AgentShell> {
 
   Set<String> get selectedChatProviderIds =>
       selectedChatProviderByTask.values.toSet();
+
+  Set<String> get _localOllamaProviderIds => chatProviders
+      .where((provider) {
+        final configuration = provider['configuration'];
+        final providerId = provider['id'];
+        return provider['provider_type'] == 'local' &&
+            configuration is Map &&
+            configuration['model_kind'] == 'ollama' &&
+            providerId is String &&
+            providerId.isNotEmpty;
+      })
+      .map((provider) => provider['id'] as String)
+      .toSet();
   bool loadingChatProviders = true;
   bool _computerUseEnabled = false;
   Map<String, dynamic>? _pendingChatAttachment;
