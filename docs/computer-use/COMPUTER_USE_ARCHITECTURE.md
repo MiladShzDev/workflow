@@ -1,3 +1,15 @@
+## ADR-080 CU-I.0 — Frozen compatibility/mediator threat model (2026-12-04)
+
+CU-I.0 is DESIGN FROZEN / DOCUMENTATION ONLY. Route precedence: native Provider Tool Calling → strict schema-constrained structured output → explicitly enabled, separately identity-bound mediator → fail closed. Primary Provider/Model remains the immutable conversation destination. Mediator is an untrusted proposer of at most one registered Tool intent and has no execution, approval, Workspace or Action authority. All proposals must enter the existing ingress/admission/trusted-consumer path.
+
+Intent binding requires BOTH the immutable original Request prompt/task digest and a versioned bounded task-projection digest, plus Request/Session/revision, primary Provider fingerprint, interaction slot, route and exact Tool schema version/digest. Mediator additionally binds its own Provider/Model fingerprint, role and configuration revision. Mediator receives only an allowlist-built bounded projection; credentials, unrestricted history, Workspace/filesystem content, raw media and hidden prompts are excluded.
+
+Frozen ceilings: one mediator call and one intent per interaction; 8,192 UTF-8 input bytes including schemas; 2,048 output tokens (or stricter enforceable limit); deadline min(15s, remaining Request deadline); zero automatic retries; cancellation propagation and late-result discard. No silent fallback, free-text extraction, recursive delegation or parallel calls. Existing CU-A through CU-H and execution/approval boundaries are unchanged. No runtime source was changed in CU-I.0.
+
+Full threat table, migration and exit checklist: `CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I planned: model-agnostic Tool Calling compatibility
 
 CU-I is a planning-only batch. It reuses the existing canonical Provider Tool Call/Result contracts, closed Tool Schema Registry, native request/response adapter pairs, Session-bound capability profile/lease, ProviderToolTurn, strict response ingress, durable Request-bound admission, TrustedProviderToolConsumer, OperationCoordinator, RequestWorker and TaskRunner continuation. It must not create parallel Tool execution or approval infrastructure.
