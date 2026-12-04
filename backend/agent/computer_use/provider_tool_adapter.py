@@ -88,6 +88,11 @@ class SessionBoundProviderToolCapabilities:
         ):
             raise ProviderToolAdapterError("Negotiated capability destination binding is inconsistent")
 
+    @property
+    def advertised_tool_names(self) -> tuple[str, ...]:
+        """Canonical Tool ceiling used by the shared admission boundary."""
+        return self.negotiated.advertised_tool_names
+
     def assert_current_session(
         self,
         session: Mapping[str, Any],
@@ -104,6 +109,62 @@ class SessionBoundProviderToolCapabilities:
         ):
             raise ProviderToolAdapterError(
                 "Negotiated Provider Tool capabilities are stale or bound to another Session"
+            )
+
+
+
+@dataclass(frozen=True, slots=True)
+class SessionBoundMediatorToolCapabilities:
+    """Backend-owned Task Tool ceiling bound to the primary Session identity.
+
+    Unlike Provider-negotiated capabilities, this set is derived only from the
+    trusted Task Registry and is used solely for mediator proposal admission.
+    """
+
+    session_id: str
+    session_revision: int
+    provider_id: str
+    model_id: str
+    provider_fingerprint: str
+    advertised_tool_names: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.session_id, str) or not _SESSION_ID.fullmatch(self.session_id):
+            raise ProviderToolAdapterError("Mediator Session identity is invalid")
+        if type(self.session_revision) is not int or self.session_revision < 0:
+            raise ProviderToolAdapterError("Mediator Session revision is invalid")
+        if (
+            not isinstance(self.provider_id, str) or not self.provider_id
+            or not isinstance(self.model_id, str) or not self.model_id
+            or not isinstance(self.provider_fingerprint, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", self.provider_fingerprint)
+        ):
+            raise ProviderToolAdapterError("Mediator primary destination binding is invalid")
+        if (
+            not isinstance(self.advertised_tool_names, tuple)
+            or not self.advertised_tool_names
+            or tuple(sorted(set(self.advertised_tool_names))) != self.advertised_tool_names
+            or any(not isinstance(name, str) or not re.fullmatch(r"[a-z][a-z0-9_.]{0,63}", name)
+                   for name in self.advertised_tool_names)
+        ):
+            raise ProviderToolAdapterError("Mediator Task Tool ceiling is invalid")
+
+    def assert_current_session(
+        self,
+        session: Mapping[str, Any],
+        *,
+        now: datetime | None = None,
+    ) -> None:
+        _validate_session_for_handshake(session, now=now)
+        if (
+            session.get("session_id") != self.session_id
+            or session.get("revision") != self.session_revision
+            or session.get("provider_id") != self.provider_id
+            or session.get("model_id") != self.model_id
+            or session.get("provider_fingerprint") != self.provider_fingerprint
+        ):
+            raise ProviderToolAdapterError(
+                "Mediator capability lease is stale or bound to another primary Session"
             )
 
 
