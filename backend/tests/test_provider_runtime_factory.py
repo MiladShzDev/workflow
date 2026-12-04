@@ -1,15 +1,14 @@
-import asyncio
 import unittest
 from unittest.mock import AsyncMock, Mock, patch
 
+from agent.computer_use.provider_tool_turn import ProviderToolTransportRequest
 from agent.provider_manager import ProviderManager
+from agent.providers.credential_resolver import ProviderCredentialResolver
 from agent.providers.dynamic import DynamicWebProvider
 from agent.providers.factory import ProviderRuntimeAdapterFactory
 from agent.providers.http import DynamicHTTPProvider
 from agent.providers.models import ProviderDefinition, ProviderType
 from agent.providers.secrets import InMemorySecretStore
-from agent.providers.credential_resolver import ProviderCredentialResolver
-from agent.computer_use.provider_tool_turn import ProviderToolTransportRequest
 
 
 class ProviderRuntimeFactoryTests(unittest.TestCase):
@@ -199,11 +198,20 @@ class DynamicHTTPProviderTests(unittest.IsolatedAsyncioTestCase):
             provider = DynamicHTTPProvider(definition)
             response = Mock()
             response.raise_for_status = Mock()
-            response.json = lambda: {"message": {}} if protocol == "ollama_chat_v1" else (
-                {"content": []} if protocol == "anthropic_messages" else (
-                    {"candidates": []} if protocol == "gemini_generate_content" else {"choices": []}
+            response_payload = (
+                {"message": {}}
+                if protocol == "ollama_chat_v1"
+                else (
+                    {"content": []}
+                    if protocol == "anthropic_messages"
+                    else (
+                        {"candidates": []}
+                        if protocol == "gemini_generate_content"
+                        else {"choices": []}
+                    )
                 )
             )
+            response.json = lambda payload=response_payload: payload
             client = AsyncMock()
             client.__aenter__.return_value = client
             client.__aexit__.return_value = False
