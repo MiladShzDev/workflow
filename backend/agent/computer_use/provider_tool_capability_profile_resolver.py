@@ -174,6 +174,15 @@ class ProviderToolCapabilityProfileResolver:
         )
         configured_adapter = configuration.get("computer_use_tool_adapter")
         adapter_id = configured_adapter or protocol_adapter
+        tool_call_mode = configuration.get("computer_use_tool_mode", "native")
+        if tool_call_mode not in {"native", "structured_output"}:
+            raise ProviderToolCapabilityProfileResolverError(
+                "computer_use_tool_mode must be native or structured_output"
+            )
+        if tool_call_mode == "structured_output" and adapter_id != "openai_chat_completions_v1":
+            raise ProviderToolCapabilityProfileResolverError(
+                "Structured-output mode is currently supported only for OpenAI Chat Completions"
+            )
         if (
             not isinstance(adapter_id, str)
             or not adapter_id
@@ -206,6 +215,7 @@ class ProviderToolCapabilityProfileResolver:
                 provider_fingerprint=fingerprint,
                 adapter_id=binding.adapter_id,
                 tool_schema_versions=schema_versions,
+                tool_call_mode=tool_call_mode,
             )
         except (ProviderToolCapabilityError, TypeError, ValueError) as exc:
             if isinstance(exc, ProviderToolCapabilityProfileResolverError):
