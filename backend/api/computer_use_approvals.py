@@ -608,7 +608,10 @@ async def generate_api_computer_use_inference(
     ):
         return {"success": False, "status": "computer_use_session_not_active"}
     provider = container.provider_registry.get(payload.provider_id)
-    protocol = provider.configuration.get("vision_protocol") if provider is not None else None
+    protocol = (
+        provider.configuration.get("vision_protocol") or provider.configuration.get("protocol")
+        if provider is not None else None
+    )
     body = provider.configuration.get("body") if provider is not None else None
     configured_models = {
         model for model in (
@@ -797,7 +800,7 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
     if payload.visual_api_processing_consent:
         definition = container.provider_registry.get(existing.get("provider_id", ""))
         protocol = (
-            definition.configuration.get("vision_protocol")
+            definition.configuration.get("vision_protocol") or definition.configuration.get("protocol")
             if definition is not None else None
         )
         endpoint = definition.endpoint if definition is not None else None
