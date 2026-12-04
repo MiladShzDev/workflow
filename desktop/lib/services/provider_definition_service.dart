@@ -150,7 +150,7 @@ class ProviderDefinitionService {
           .split('/')
           .last
           .toLowerCase();
-      return RegExp(r'(?:^|[-_])(\\d+(?:\\.\\d+)?)[-_]?b(?:[-_.]|$)')
+      return RegExp(r'(?:^|[-_])(\d+(?:\.\d+)?)[-_]?b(?:[-_.]|$)')
           .firstMatch(basename)
           ?.group(1);
     }
