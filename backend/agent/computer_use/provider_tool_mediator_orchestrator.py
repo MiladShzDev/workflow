@@ -294,10 +294,10 @@ class ProviderToolMediatorOrchestrator:
         normalized_task = task_text.strip()
         if (
             re.search(
-                r"(?i)\\b(?:api[_-]?key|access[_-]?token|password|passwd|secret|authorization)\\s*[:=]\\s*\\S+",
+                r"(?i)\b(?:api[_-]?key|access[_-]?token|password|passwd|secret|authorization)\s*[:=]\s*\S+",
                 normalized_task,
             )
-            or re.search(r"(?i)\\bbearer\\s+\\S+", normalized_task)
+            or re.search(r"(?i)\bbearer\s+\S+", normalized_task)
             or "-----BEGIN PRIVATE KEY-----" in normalized_task
         ):
             raise ProviderToolMediatorOrchestrationError(
