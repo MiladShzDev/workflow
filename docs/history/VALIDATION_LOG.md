@@ -1,3 +1,14 @@
+## 2026-12-04 — ADR-080 CU-I.1 focused local validation update (DEVELOPER-REPORTED)
+
+Developer-reported macOS validation from `backend/`:
+- Focused CU-I.1 pytest selection: **101 passed, 1 warning** (AnyIO/PytestRemovedIn10Warning concerning the deprecated `CallSpec2` API).
+- Targeted `python -m compileall -q` over the five CU-I.1 runtime modules and two focused test modules completed without output/errors.
+- Initial targeted Ruff check found one `I001` import-block formatting issue in `provider_tool_intent.py`. Running `ruff check --fix agent/computer_use/provider_tool_intent.py` fixed it; the complete targeted Ruff command then reported **All checks passed!**
+
+The reported diff is limited to removing one excess blank line between the final import and the module constant. That exact whitespace-only correction has now been synchronized to `main`. The 101-test and compileall runs preceded this final whitespace-only correction; pytest/compileall have not been rerun on the corrected commit. Ruff PASS is on the corrected local tree. This is focused CU-I.1 validation only, not full Backend, live Provider, structured-output, mediator or end-to-end acceptance. Structured-output and mediator routes remain unimplemented/disabled.
+
+---
+
 ## 2026-12-04 — ChatGPT response DOM image preservation (SOURCE COMMITTED; VALIDATION PENDING)
 
 **Scope:** Desktop WebView bridge and focused response-only bridge regression.
