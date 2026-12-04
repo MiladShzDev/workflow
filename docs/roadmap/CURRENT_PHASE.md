@@ -1,3 +1,9 @@
+## 2026-12-04 — ADR-080 CU-I planned batch: model-agnostic Tool Calling compatibility
+
+**Disposition: PLANNED / NOT IMPLEMENTED.** The new batch contract is `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`. Scope: reuse the existing native Provider Tool Calling path; add a strict structured-output-to-canonical-intent route where a reviewed protocol supports it; add an optional, explicitly configured and separately identity-bound mediator; and return Tool Results to the exact primary Provider through existing RequestWorker/TaskRunner continuation. No parallel Tool Registry, admission, dispatcher, Operation or Action executor is allowed. No arbitrary text parsing, silent fallback or authority widening is permitted. CU-I implementation starts only after this plan is reviewed/approved; all local and live validation remains future work.
+
+---
+
 ## 2026-12-04 — Computer Use provider/model eligibility expansion (VALIDATION PENDING)
 
 Implemented on main: model-ID allowlists and mandatory exact-model Tool declarations were removed from the Computer Use eligibility path. Backend adapter resolution now follows the exact Provider type and wire protocol. API Tool adapters cover OpenAI Chat Completions, Anthropic Messages, and Gemini GenerateContent; Local Ollama Chat remains supported. API Vision eligibility is protocol-scoped and additionally checks the exact Provider's vision/image-input capability; Local Ollama still performs a live Vision probe.
