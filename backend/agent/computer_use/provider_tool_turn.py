@@ -88,6 +88,10 @@ class ProviderToolTransportRequest:
                 or schema.get("required") != ["intent"]
                 or not isinstance(schema.get("properties"), dict)
                 or set(schema["properties"]) != {"intent"}
+                or not isinstance(schema["properties"].get("intent"), dict)
+                or set(schema["properties"]["intent"]) != {"anyOf"}
+                or not isinstance(schema["properties"]["intent"].get("anyOf"), list)
+                or not schema["properties"]["intent"]["anyOf"]
             ):
                 raise ProviderToolTurnError(
                     "Structured-output transport requires the closed OpenAI JSON Schema v1 envelope"
