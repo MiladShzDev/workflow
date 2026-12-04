@@ -68,12 +68,82 @@ The following source has been inspected on `main` for this batch plan:
 ## 4. Batch tasks
 
 ### CU-I.0 — Contract freeze and threat model
-- Document the exact primary/mediator roles, route precedence, opt-in configuration, data minimization, trust assumptions and fail-closed behavior.
-- Decide whether mediator intent is tied to the primary prompt digest, a dedicated bounded task projection, or both; never accept an unbound mediator proposal.
-- Specify the maximum mediator turns, token/context budget, wall-clock deadline, retry policy and cancellation propagation.
-- Confirm that no current CU-A through CU-H boundary is silently redefined.
+**Disposition: FROZEN DESIGN / DOCUMENTATION ONLY.** This task does not add runtime classes, configuration fields, endpoints, database records, Provider adapters or UI. Runtime implementation begins in CU-I.1 and later tasks only after this contract is accepted.
 
-**Deliverable:** reviewed CU-I contract and threat model. No runtime code.
+#### A. Roles and authority
+- **Primary model:** the exact Provider/Model already bound to the active Request and Session. It owns user-facing reasoning and remains the only destination for normal conversation, Tool Results and verified Operation feedback.
+- **Compatibility route:** a Backend-selected mode (native_provider, structured_output, or mediator) that only produces a candidate canonical Tool intent. Route choice never grants authority.
+- **Mediator:** a separately configured Provider/Model with the explicit role computer_use_mediator. It may interpret a bounded task projection and propose exactly one registered Tool intent. It is not a conversation owner, trusted Tool consumer, Operation approver or Action executor.
+- **Trusted execution plane:** the existing Tool Registry → response ingress → Request-bound admission → TrustedProviderToolConsumer → Operation/approval and ActionProtocol → ActionValidator → ActionExecutor path. This remains the only path capable of causing a Computer Use side effect.
+
+#### B. Route precedence and fallback
+1. Select the reviewed native adapter pair for the exact primary Provider type and configured protocol when available.
+2. Otherwise select strict structured-output mode only if that exact Provider protocol has a reviewed schema-constrained output mechanism and the selected model has an explicit compatible capability profile.
+3. Otherwise select mediator mode only when the user/operator explicitly enabled it and its separately bound profile is valid for this Request.
+4. Otherwise return a stable unsupported-capability result.
+
+A route is selected once for a Tool interaction and recorded against its interaction identity. A failure, timeout, malformed response, configuration drift or ambiguous submission MUST NOT silently move the same interaction to another route, Provider or model. A later user-initiated retry is a new interaction under normal Request/Session admission rules; it is not an automatic replay.
+
+#### C. Intent binding — both digests are mandatory
+Every candidate intent MUST be cryptographically bound (using the repository's existing canonical digest conventions; algorithm and serialization are finalized in CU-I.1) to:
+- the immutable original primary Request prompt/task digest; and
+- a versioned, bounded task-projection digest actually sent to the route/mediator.
+
+The binding also includes exact Request ID, Session ID/revision, primary Provider ID, primary Model ID and provider fingerprint, active iteration/interaction ID, route, Tool name and Tool schema version/digest. For mediator route it additionally includes mediator Provider ID, Model ID, provider fingerprint, role, and mediator configuration revision. No digest is accepted as proof that the proposed intent is semantically correct; it proves only which inputs and identities the proposal claims to reference.
+
+The mediator receives the bounded task projection, not the unrestricted original Request record. The original prompt digest is carried as an opaque binding value for correlation and is not permission to retrieve or disclose the original prompt/history. A proposal with missing, mismatched, stale, cross-Request, cross-Session, cross-role or superseded interaction bindings is rejected before the existing admission path.
+
+#### D. Context minimization and disclosure
+- Mediator input is allowlist-built by Backend: one task projection, only the minimum bounded application/observation context explicitly required by the active Task, and the exact schemas of currently allowed Tools.
+- Exclude credentials, API keys, auth headers, environment variables, unrestricted Conversation history, arbitrary filesystem/Workspace contents, raw screenshots/media, hidden system/developer prompts, local paths and unrelated application data.
+- Observation evidence remains the existing bounded, explicitly untrusted projection. It is not promoted to trusted instruction or authority.
+- Mediator use is disabled by default, requires explicit configuration and must be disclosed as the active route. The user must be able to distinguish native Tool Calling, structured output and mediator-assisted operation.
+
+#### E. Bounded execution policy
+These are CU-I.0 upper bounds, not targets; stricter Request/Provider limits always win:
+- At most **one mediator invocation per active Tool interaction**.
+- At most **one candidate Tool intent** from that invocation; multiple calls, batches and recursive delegation are rejected.
+- At most **8,192 UTF-8 bytes** for the complete mediator input projection, including Tool schemas. Oversize input fails closed; no truncation that changes task meaning.
+- At most **2,048 output tokens** (or the closest strictly enforceable Provider output limit); if the Provider cannot enforce a bound, the response byte limit and parser limits remain mandatory and the route may be deemed unsupported.
+- A mediator wall-clock deadline of **min(15 seconds, remaining Request deadline)**. No independent extension of the Request deadline is permitted.
+- **Zero automatic retries** after timeout, transport uncertainty, cancellation or malformed/partial response. Retry requires a new user-authorized interaction.
+- Cancellation propagates from Request/Session to the mediator transport; if the transport cannot provide cancellation, its late result is discarded and cannot enter admission.
+- One active Tool Call per Session interaction remains the limit. No parallel Tool Calls or recursive mediator turns.
+
+#### F. Trust assumptions and threat controls
+| Threat | Required control / invariant |
+|---|---|
+| Prompt injection in user task, app text or observation | Treat all task/context/observation and model outputs as untrusted data; mediator has no authority; candidate is revalidated against Backend-owned Tool schemas and Task target authorization |
+| Mediator fabricates an unregistered Tool or arguments | Closed Registry, exact schema version/digest, strict canonical envelope validation and existing admission |
+| Cross-Request/Session or stale-result replay | Bind Request, Session revision, interaction slot, both digests and provider fingerprints; reject stale/duplicate events; preserve durable idempotency |
+| Primary/mediator identity confusion or substitution | Separate typed identities and role; immutable primary Session binding; mediator fingerprint/config revision included in provenance |
+| Secret or private-context exfiltration | Allowlist projection, explicit exclusions, no raw screenshot/Workspace/history/credentials, redacted diagnostics |
+| Mediator claims user consent or approves an Operation | Consent and approval are external trusted user actions; mediator output cannot represent or satisfy approval |
+| Malformed, oversized or parser-ambiguous output | Bounded strict parser, duplicate-key rejection, exact schema, no trailing prose, no coercion; fail closed |
+| Duplicate execution after timeout/crash/uncertain transport | One invocation, durable admission/idempotency, ambiguous outcome is not replayed; late responses discarded |
+| Provider/model configuration drift | Exact immutable fingerprints and configuration revision checked before dispatch and admission |
+| Denial of service / resource exhaustion | One call, bounded input/output/time, Request deadline, cancellation and no retry |
+| Silent downgrade to weaker route | Route pinned to interaction and visible; failure terminates the interaction without fallback |
+| Mediator bypasses trusted execution plane | Mediator has no tool credentials/OS handles/Action APIs; only canonical proposal may enter existing ingress/admission |
+
+#### G. Compatibility and migration
+- Existing native Provider Tool Calling behavior remains the baseline and is not reimplemented.
+- CU-I adds no new Tool names, schemas, Action types, Operation permissions, Workspace access or target scope.
+- Existing Session event/replay and admission formats remain unchanged in CU-I.0. Any provenance field or durable schema change is CU-I.1 work and requires explicit versioning, backward-compatibility and recovery tests before rollout.
+- Existing CU-A through CU-H contracts, including application-only production Tool Registry, AX observation limits, approval, independent verification, cancellation, deadline and no-replay fences, remain in force.
+- Existing Sessions created before CU-I have no mediator authority. They cannot acquire it implicitly during recovery or replay.
+- If an existing protocol cannot satisfy strict structured-output or mediator constraints, that route remains unsupported; no generic compatibility claim is made.
+
+#### H. CU-I.0 exit checklist
+- [x] Primary/mediator roles and authority boundary frozen.
+- [x] Native → strict structured output → explicit mediator → fail-closed precedence frozen.
+- [x] Original Request digest AND bounded projection digest required.
+- [x] Input/output/turn/deadline/retry/cancellation limits frozen.
+- [x] Threat model and mitigations documented.
+- [x] CU-A through CU-H boundaries explicitly preserved.
+- [x] No runtime code or capability change in CU-I.0.
+
+**Deliverable:** frozen contract and threat model. CU-I.0 is documentation/design completion only; no runtime code is in scope.
 
 ### CU-I.1 — Canonical Tool-intent envelope and provenance
 - Inspect `provider_tool_contract.py`, admission events and Session replay before changing schemas.
