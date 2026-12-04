@@ -1,3 +1,15 @@
+## 2026-12-04 — ADR-080 CU-I.1 canonical Tool intent provenance contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `provider_tool_intent.py` and focused contract tests. The versioned envelope wraps the existing immutable `ProviderToolCall` without changing its v1 wire contract. It requires origin (`native_provider`, `structured_output`, or `mediator`), Request/Session/revision, primary Provider/Model/fingerprint, active iteration/interaction, original task-prompt digest, bounded projection digest, and exact Tool schema version/digest. Mediator origin additionally requires separately bound Provider/Model/fingerprint and configuration revision; non-mediator origins reject mediator fields. `assert_matches` checks the envelope against a trusted active Session snapshot and independently supplied expected digests/schema identity. This is a contract primitive only: it does not dispatch, authorize, execute, or yet replace the existing native ingress call path. Existing Session event/replay schema and ProviderToolCall v1 remain unchanged; pre-CU-I sessions are not upgraded implicitly. CU-I.2+ must compose this envelope into the route/ingress path before any non-native compatibility route is enabled.
+
+**Validation:** source and test files committed to `main`; no local Python tests, Ruff, formatting or compile checks were run in this environment. Validation is PENDING and no PASS is claimed.
+
+---
+
+CU-I.1 contract primitive added on `main`: `ProviderToolIntent` v1.0 wraps the existing ProviderToolCall v1 and requires route origin, Request/Session/revision, primary Provider/Model/fingerprint, active interaction, both task digests and exact Tool schema identity; mediator proposals additionally bind a distinct mediator identity/configuration revision. This is additive and validation-only. Native ingress has not yet been switched to the wrapper; structured-output and mediator routes remain disabled. Local test/lint/compile validation is pending; no PASS is claimed. See `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.0 design contract frozen (DOCUMENTATION ONLY)
 
 CU-I.0 threat model and contract are frozen in `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`. It fixes native → strict structured output → explicit mediator → fail-closed routing; requires both primary Request prompt/task digest and bounded projection digest; separately binds mediator identity/configuration; sets one-call/one-intent, 8,192-byte input, 2,048-token output, min(15s, remaining Request deadline), zero automatic retries and cancellation/late-result rules. Existing CU-A through CU-H and trusted execution boundaries remain unchanged. No runtime code, Session schema, Provider eligibility or Tool/Action authority changed. CU-I.0 is design complete; CU-I.1 is pending.
