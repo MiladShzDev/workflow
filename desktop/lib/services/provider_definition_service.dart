@@ -134,9 +134,32 @@ class ProviderDefinitionService {
 
     final modelFamily = familyKey(modelPath);
     final projectorFamily = familyKey(projectorFilename, projector: true);
-    return modelFamily != null &&
-        projectorFamily != null &&
-        modelFamily == projectorFamily;
+    if (modelFamily == null || projectorFamily == null) return false;
+    if (modelFamily == projectorFamily) return true;
+
+    // Generic projector names such as "mmproj-model-f16-4B.gguf" omit
+    // the model family but retain the parameter-size marker. Accept that
+    // fallback only for the generic "model" family, and only on an exact
+    // size match; package containment and inventory membership are checked
+    // separately by the caller.
+    if (projectorFamily != 'model') return false;
+    String? parameterSize(String value) {
+      final basename = value
+          .trim()
+          .replaceAll(String.fromCharCode(92), '/')
+          .split('/')
+          .last
+          .toLowerCase();
+      return RegExp(r'(?:^|[-_])(\\d+(?:\\.\\d+)?)[-_]?b(?:[-_.]|$)')
+          .firstMatch(basename)
+          ?.group(1);
+    }
+
+    final modelSize = parameterSize(modelPath);
+    final projectorSize = parameterSize(projectorFilename);
+    return modelSize != null &&
+        projectorSize != null &&
+        modelSize == projectorSize;
   }
 
   /// Unlike automatic discovery, this permits multiple sidecars when the user
