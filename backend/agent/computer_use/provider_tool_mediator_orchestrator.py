@@ -10,6 +10,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import re
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -22,6 +23,7 @@ from agent.computer_use.provider_tool_adapter import (
     SessionBoundMediatorToolCapabilities,
 )
 from agent.computer_use.provider_tool_contract import ProviderToolCall
+from agent.computer_use.provider_tool_definitions import validate_reviewed_operation_proposal
 from agent.computer_use.provider_tool_intent import ProviderToolIntent
 from agent.computer_use.provider_tool_interaction_lifecycle import (
     ProviderToolInteractionHandle,
@@ -40,7 +42,6 @@ from agent.computer_use.session_domain import (
     validate_task_postcondition_manifest,
 )
 from agent.computer_use.session_store import ComputerUseSessionStore
-from agent.computer_use.provider_tool_definitions import validate_reviewed_operation_proposal
 
 
 MAX_MEDIATOR_INPUT_BYTES = 8_192
@@ -290,7 +291,19 @@ class ProviderToolMediatorOrchestrator:
         manifest = session.get("task_postcondition_manifest")
         if not isinstance(manifest, Mapping):
             raise ProviderToolMediatorOrchestrationError("Trusted Task postconditions are unavailable")
-        task_digest = hashlib.sha256(task_text.strip().encode("utf-8")).hexdigest()
+        normalized_task = task_text.strip()
+        if (
+            re.search(
+                r"(?i)\\b(?:api[_-]?key|access[_-]?token|password|passwd|secret|authorization)\\s*[:=]\\s*\\S+",
+                normalized_task,
+            )
+            or re.search(r"(?i)\\bbearer\\s+\\S+", normalized_task)
+            or "-----BEGIN PRIVATE KEY-----" in normalized_task
+        ):
+            raise ProviderToolMediatorOrchestrationError(
+                "Task projection contains credential-like material and cannot be disclosed to a mediator"
+            )
+        task_digest = hashlib.sha256(normalized_task.encode("utf-8")).hexdigest()
         try:
             validate_task_postcondition_manifest(manifest, task_digest)
         except (TypeError, ValueError) as exc:
@@ -334,7 +347,7 @@ class ProviderToolMediatorOrchestrator:
             })
         projection = {
             "schema_version": "1.0",
-            "task": task_text.strip(),
+            "task": normalized_task,
             "task_postconditions": [dict(item) for item in conditions],
             "authorized_application_ids": target_ids,
             "observation_application_ids": sorted(observation_ids),
