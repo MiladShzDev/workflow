@@ -167,6 +167,12 @@ class ProviderToolTurnContext:
             self._capabilities.assert_current_session(session)
         except ValueError as exc:
             raise ProviderToolTurnError("Provider Tool capability lease is stale") from exc
+        task_manifest = session.get("task_postcondition_manifest")
+        if (
+            not isinstance(task_manifest, dict)
+            or task_manifest.get("task_sha256") != self._task_prompt_sha256
+        ):
+            raise ProviderToolTurnError("Original Request task digest no longer matches the Session")
         if (
             session.get("active_iteration_id") != self._response_context.iteration_id
             or session.get("active_provider_interaction_id") != self._response_context.provider_interaction_id
