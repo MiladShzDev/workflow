@@ -72,6 +72,11 @@ class DynamicHTTPProvider(BaseAIProvider):
             protocol = configuration.get("protocol") or configuration.get("vision_protocol")
             if (
                 str(self.definition.provider_type) == "local"
+                and configuration.get("model_kind") not in (None, "ollama")
+            ):
+                raise ValueError("Local Computer Use Tool transport currently supports Ollama only")
+            if (
+                str(self.definition.provider_type) == "local"
                 and protocol is None
                 and configuration.get("model_kind") == "ollama"
             ):
