@@ -1,3 +1,11 @@
+## 2026-12-04 — ADR-080 CU-I.1 focused local validation PASS
+
+**Status: focused local Backend validation PASS (developer-reported).** The eight-file CU-I.1 pytest selection passed **104/104** with one non-failing AnyIO deprecation warning; targeted Ruff reported **All checks passed!**; targeted compileall completed without reported errors. This does not claim full Backend, Desktop, live Provider, or overall ADR-080 acceptance. Exact commands: `docs/history/VALIDATION_LOG.md`.
+
+**Next bounded slice:** CU-I.2 — consolidate and regression-test the four reviewed native Tool Calling adapter routes through the existing ProviderBridge, provenance ingress, Request-bound admission and trusted consumer. No parallel dispatch or execution path is permitted.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.1 focused local validation checkpoint
 
 **Status: native ingress focused tests, compile check and targeted Ruff reported PASS, with one whitespace-only source sync after pytest/compileall.** Developer-reported macOS results: 101 focused tests passed (1 non-failing AnyIO deprecation warning); targeted compileall completed without errors; targeted Ruff reported `All checks passed!` after applying Ruff's one-line import-spacing fix. Pytest and compileall have not been rerun after that whitespace-only correction. This is not full Backend or live acceptance. Structured-output and mediator routes remain unimplemented/disabled.
