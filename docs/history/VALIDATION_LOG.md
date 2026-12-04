@@ -18,6 +18,8 @@ flutter test test/models/local_inference_error_policy_test.dart
 flutter analyze
 ```
 
+**Source commit:** `c8b768c083bec98e2d581a7205a68e2f535c2f4d`.
+
 **Result:** NOT RUN — local Flutter SDK/macOS runtime execution is unavailable in this GitHub editing session. No PASS is claimed. A real GGUF text-generation smoke test still requires a verified bundled llama.cpp runtime; this change does not bypass that security gate.
 
 ---

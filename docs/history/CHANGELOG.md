@@ -3,6 +3,7 @@
 - Separated the shared `BUNDLED_RUNTIME_NOT_VERIFIED` GGUF runtime gate from image-specific attachment errors. The code is used by ordinary text inference as well as GGUF Vision inference and now receives a dedicated runtime-readiness message.
 - Image capability/projector/media errors are translated to the Vision-specific message only when the current Local Chat Request carried an explicit image attachment.
 - Added focused Flutter regression tests for text-only requests, image-bearing requests and the shared GGUF runtime gate.
+- Source commit: `c8b768c083bec98e2d581a7205a68e2f535c2f4d`.
 - Local Flutter test/format/analyzer validation remains pending; no PASS is claimed.
 
 ---
