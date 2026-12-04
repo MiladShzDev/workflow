@@ -6,9 +6,10 @@ authorizes Tool execution or creates a dispatch path.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 import re
-from typing import Any, Mapping
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any
 
 from agent.computer_use.provider_tool_contract import PROVIDER_TOOL_SCHEMA_VERSION
 from agent.computer_use.provider_tool_registry import (
@@ -97,7 +98,7 @@ class TrustedProviderToolCapabilityProfile:
         adapter_id: str,
         tool_schema_versions: Mapping[str, str],
         tool_call_mode: str = "native",
-    ) -> "TrustedProviderToolCapabilityProfile":
+    ) -> TrustedProviderToolCapabilityProfile:
         if not isinstance(tool_schema_versions, Mapping):
             raise ProviderToolCapabilityError("trusted Tool capabilities must be a mapping")
         if len(tool_schema_versions) > MAX_TOOL_DEFINITIONS:
@@ -161,7 +162,7 @@ class ProviderToolCapabilityDeclaration:
     def from_untrusted(
         cls,
         value: Mapping[str, Any],
-    ) -> "ProviderToolCapabilityDeclaration":
+    ) -> ProviderToolCapabilityDeclaration:
         if not isinstance(value, Mapping) or set(value) != {"schema_version", "tools"}:
             raise ProviderToolCapabilityError("Provider capability declaration fields are invalid")
         if value.get("schema_version") != PROVIDER_TOOL_SCHEMA_VERSION:
