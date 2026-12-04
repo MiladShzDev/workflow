@@ -2226,3 +2226,7 @@ The developer-reported focused native Tool ingress suite passed 101 tests with o
 ### ADR-080 CU-I.1 validation update — 2026-12-04
 
 Developer-reported focused native-ingress pytest rerun: 101 passed with one AnyIO deprecation warning; targeted compileall completed without diagnostics. Ruff's final I001 import-order finding was corrected in commit `35d6243c`. Re-run Ruff and the focused tests/compileall on the exact current main HEAD before declaring final validation complete.
+
+## 2026-12-04 — ADR-080 CU-I.2 focused validation PASS
+
+Developer-reported post-correction local Backend validation: targeted Ruff across the seven CU-I.2 modules passed with **All checks passed!**; targeted pytest passed **85 tests and 11 subtests**, with one non-failing AnyIO `PytestRemovedIn10Warning` (0.71s); and `python -m compileall -q .` completed without diagnostics from `backend/`. This closes the focused local regression/lint/compile gates only. Live remote Provider calls, full all-four protocol end-to-end acceptance, structured-output/mediator routes, Desktop integration and full CU-I acceptance remain unproven/open. Structured-output and mediator routes remain disabled.
