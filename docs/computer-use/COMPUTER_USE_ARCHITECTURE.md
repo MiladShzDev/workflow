@@ -1,3 +1,5 @@
+Local Ollama keeps its existing /api/generate inference endpoint. Computer Use Tool calls are routed to the same-origin /api/chat endpoint; Backend validates that the Tool endpoint preserves the Provider origin and expected Ollama path before dispatch.
+
 ## 2026-12-04 — Model-agnostic Computer Use eligibility (source committed; validation pending)
 
 Computer Use model eligibility is now based on the exact selected Provider, its text-generation specialty, and a closed Backend wire-protocol adapter—not on a hard-coded model-name allowlist or a manually authored model-specific Tool declaration.
