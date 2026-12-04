@@ -244,6 +244,77 @@ class DynamicHTTPProviderTests(unittest.IsolatedAsyncioTestCase):
                     endpoint.replace("{model}", "model-v1"),
                 )
 
+    async def test_openai_structured_output_uses_response_format_without_native_tools(self):
+        definition = ProviderDefinition(
+            id="api-provider",
+            display_name="API Provider",
+            provider_type=ProviderType.API,
+            endpoint="https://example.test/v1/chat/completions",
+            configuration={
+                "protocol": "openai_chat_completions",
+                "computer_use_tool_adapter": "openai_chat_completions_v1",
+                "computer_use_tool_mode": "structured_output",
+            },
+        )
+        provider = DynamicHTTPProvider(definition)
+        response = Mock()
+        response.raise_for_status = Mock()
+        response.json = lambda: {
+            "choices": [{
+                "finish_reason": "stop",
+                "message": {"role": "assistant", "content": '{"intent":{}}'},
+            }],
+        }
+        client = AsyncMock()
+        client.__aenter__.return_value = client
+        client.__aexit__.return_value = False
+        client.post.return_value = response
+        response_format = {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "myagent_tool_intent_v1",
+                "strict": True,
+                "schema": {
+                    "type": "object",
+                    "properties": {"intent": {"type": "object"}},
+                    "required": ["intent"],
+                    "additionalProperties": False,
+                },
+            },
+        }
+        request = ProviderToolTransportRequest(
+            adapter_id="openai_chat_completions_v1",
+            model_id="model-v1",
+            tool_declarations=(),
+            tool_call_mode="structured_output",
+            response_format=response_format,
+        )
+        with patch("agent.providers.http.httpx.AsyncClient", return_value=client):
+            await provider.send("observe the app", "request-1", computer_use_tool_request=request)
+        sent = client.post.await_args.kwargs["json"]
+        self.assertEqual(sent["response_format"], response_format)
+        self.assertNotIn("tools", sent)
+        self.assertIs(sent["stream"], False)
+
+    async def test_structured_output_transport_requires_explicit_provider_mode(self):
+        definition = ProviderDefinition(
+            id="api-provider",
+            display_name="API Provider",
+            provider_type=ProviderType.API,
+            endpoint="https://example.test/v1/chat/completions",
+            configuration={"protocol": "openai_chat_completions"},
+        )
+        provider = DynamicHTTPProvider(definition)
+        request = ProviderToolTransportRequest(
+            adapter_id="openai_chat_completions_v1",
+            model_id="model-v1",
+            tool_declarations=(),
+            tool_call_mode="structured_output",
+            response_format={"type": "json_schema"},
+        )
+        with self.assertRaisesRegex(ValueError, "mode does not match"):
+            await provider.send("observe", "request-1", computer_use_tool_request=request)
+
     async def test_local_ollama_tool_calls_use_the_chat_endpoint(self):
         definition = ProviderDefinition(
             id="local-ollama",
