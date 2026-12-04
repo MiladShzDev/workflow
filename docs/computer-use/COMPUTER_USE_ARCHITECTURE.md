@@ -1,3 +1,21 @@
+## 2026-12-04 — Model-agnostic Computer Use eligibility (source committed; validation pending)
+
+Computer Use model eligibility is now based on the exact selected Provider, its text-generation specialty, and a closed Backend wire-protocol adapter—not on a hard-coded model-name allowlist or a manually authored model-specific Tool declaration.
+
+Reviewed Tool transports:
+- API: OpenAI Chat Completions, Anthropic Messages, and Gemini GenerateContent.
+- Local: Ollama Chat.
+- API-hosted Ollama Chat is also accepted when configured as an API Provider.
+
+The selected model remains exact and immutable in the Request/Session binding. One selected text-capable model is required. A Vision-specialty model is eligible when it also declares chat or text-generation; API visual inference additionally requires the Provider to declare vision or image-input and use one of the typed Vision protocols. Local Ollama retains its live Vision capability probe before image-bearing dispatch.
+
+When no exact model-keyed computer_use_tool_capabilities entry exists, discovery uses only the Backend-owned Task Tool Registry as the protocol adapter ceiling. An exact model declaration, when present, may narrow that set; it cannot add Tools. The production Registry remains application-only, CU-F Workspace Tools remain excluded, and the Action catalogue, user approval, Backend admission, independent verification, and fail-closed behavior are unchanged.
+
+Local GGUF inference and WebView remain outside the Backend Computer Use Tool transport until dedicated, reviewed Backend adapters are implemented. A GGUF projector is not itself a runnable model or Tool adapter.
+
+**Validation:** source and focused regression tests are committed; local Backend/Flutter tests and live Provider/runtime acceptance have not been run on this revision.
+
+
 ## 2026-12-02 — ADR-080 CU-E code implementation complete
 
 The fixed CU-E implementation requirements in ADR-080 and the scope-lock amendments have been implemented and committed on main. Coverage includes digest-bound verified Operation feedback, same-Provider/Model continuation, bounded data-only feedback projection, atomic Request feedback claims and Worker admission, cancellation/deadline/revision fences, ApprovalDecided(rejected) continuation, and startup/terminal lifecycle recovery.
