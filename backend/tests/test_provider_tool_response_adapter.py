@@ -4,6 +4,8 @@ import hashlib
 import unittest
 
 from agent.computer_use.provider_tool_response_adapter import (
+    AnthropicMessagesToolResponseAdapter,
+    GeminiGenerateContentToolResponseAdapter,
     OllamaChatToolResponseAdapter,
     OpenAIChatCompletionsToolResponseAdapter,
     ProviderToolResponseAdapterError,
@@ -89,6 +91,42 @@ class ProviderToolResponseAdapterTests(unittest.TestCase):
             envelope["arguments"],
             {"application_id": "com.example.app"},
         )
+
+    def test_anthropic_tool_use_block_maps_to_contract_call(self):
+        calls = AnthropicMessagesToolResponseAdapter().parse_tool_calls(
+            response={
+                "stop_reason": "tool_use",
+                "content": [{
+                    "type": "tool_use",
+                    "id": "toolu_123",
+                    "name": "observe_application",
+                    "input": {"application_id": "com.example.app"},
+                }],
+            },
+            context=self.context,
+        )
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0].tool_name, "observe_application")
+        self.assertEqual(calls[0].arguments, {"application_id": "com.example.app"})
+
+    def test_gemini_function_call_part_maps_to_contract_call(self):
+        calls = GeminiGenerateContentToolResponseAdapter().parse_tool_calls(
+            response={
+                "candidates": [{
+                    "finishReason": "STOP",
+                    "content": {"parts": [{
+                        "functionCall": {
+                            "name": "observe_application",
+                            "args": {"application_id": "com.example.app"},
+                        },
+                    }]},
+                }],
+            },
+            context=self.context,
+        )
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(calls[0].tool_name, "observe_application")
+        self.assertEqual(calls[0].arguments, {"application_id": "com.example.app"})
 
     def test_text_only_response_returns_no_tool_calls(self):
         openai = OpenAIChatCompletionsToolResponseAdapter()
