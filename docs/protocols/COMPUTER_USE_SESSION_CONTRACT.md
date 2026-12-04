@@ -1,3 +1,5 @@
+For Local Ollama, the ordinary Provider inference endpoint remains /api/generate. Tool-enabled Computer Use requests use the same-origin /api/chat endpoint. The Backend derives or validates that endpoint against the configured Provider origin; a different origin, query, fragment, or non-Ollama path fails closed.
+
 ## 2026-12-04 — Model eligibility and Tool discovery amendment
 
 This amendment supersedes earlier wording that required an exact model-keyed computer_use_tool_capabilities declaration as a prerequisite for eligibility.
