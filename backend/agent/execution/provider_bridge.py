@@ -59,14 +59,12 @@ def _is_safe_provider_presentation_html(value: Any) -> bool:
         )
     ):
         return False
-    if re.search(
+    return not re.search(
         r'<\s*(?:script|style|iframe|object|embed|form|input|button)\b'
         r'|\son[a-z][a-z0-9_-]*\s*=',
         value,
         re.IGNORECASE,
-    ):
-        return False
-    return True
+    )
 
 
 class ProviderBridge:
