@@ -1424,11 +1424,16 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
                 ),
             ),
             patch(
+                "agent.inference.diffusers_offline_xpc_stage.DiffusersOfflineXPCStageClient"
+            ) as xpc_client_type,
+            patch(
                 "agent.inference.runtime_manifest_v2_installer.RuntimeManifestV2Installer"
             ) as installer_type,
         ):
             store_type.return_value.verify.return_value = bundle
-            installer_type.return_value.install_diffusers_offline_bundle.return_value = installed
+            xpc_result = SimpleNamespace(runtime_output=SimpleNamespace())
+            xpc_client_type.from_environment.return_value.execute_verified_bundle.return_value = xpc_result
+            installer_type.return_value.install_diffusers_offline_runtime_output.return_value = installed
             result = provider._install_diffusers_offline_approved(
                 "a" * 32,
                 decision_store=decision_store,
@@ -1443,11 +1448,19 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
             installed_version=None,
         )
         store_type.return_value.verify.assert_called_once_with("e" * 64)
-        installer_type.return_value.install_diffusers_offline_bundle.assert_called_once_with(
+        xpc_client_type.from_environment.return_value.execute_verified_bundle.assert_called_once_with(
+            bundle,
+            cancelled=None,
+        )
+        installer_type.return_value.install_diffusers_offline_runtime_output.assert_called_once_with(
             candidate=candidate,
             archive_path=bundle.archive_path,
+            runtime_output=xpc_result.runtime_output,
             checkpoint=None,
             cancelled=None,
+        )
+        xpc_client_type.from_environment.return_value.discard_install_result.assert_called_once_with(
+            xpc_result
         )
 
     def test_offline_install_stays_blocked_without_security_review(self):

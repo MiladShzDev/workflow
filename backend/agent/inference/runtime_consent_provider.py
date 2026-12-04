@@ -2004,26 +2004,6 @@ class RuntimeConsentCandidateProvider:
                             "offline_runtime_xpc_install_cleanup_failed"
                         ) from cleanup_error
 
-            if callable(cancelled):
-                try:
-                    if cancelled():
-                        raise RuntimeConsentCandidateProviderError(
-                            "runtime_install_cancelled"
-                        ) from exc
-                except RuntimeConsentCandidateProviderError:
-                    raise
-                except Exception as cancellation_error:
-                    raise RuntimeConsentCandidateProviderError(
-                        "runtime_install_cancellation_check_failed"
-                    ) from cancellation_error
-            code = str(exc).strip().lower()
-            if not (
-                re.fullmatch(r"[a-z0-9_]{1,96}", code)
-                and code.startswith(("diffusers_offline_", "runtime_install_"))
-            ):
-                code = "diffusers_offline_install_failed_after_approval_consumed"
-            raise RuntimeConsentCandidateProviderError(code) from exc
-
     def _install_diffusers_approved(
         self,
         decision_id: str,

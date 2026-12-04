@@ -172,6 +172,80 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
             (self.app_group / "offline-runtime-transfer" / ("b" * 32)).exists()
         )
 
+    def test_execute_install_sequence_uses_fixed_create_install_validate_order(self) -> None:
+        from unittest.mock import patch
+
+        from agent.inference.diffusers_offline_xpc_stage import (
+            OfflineRuntimeXPCOutputResult,
+            OfflineRuntimeXPCStageResult,
+        )
+
+        request = {
+            "schema_version": 1,
+            "request_id": "a" * 32,
+            "command": "install_wheels",
+            "stage_id": "b" * 32,
+            "bundle_fingerprint": "c" * 64,
+            "timeout_seconds": 900,
+            "wheels": [{
+                "filename": self.wheel.name,
+                "size_bytes": len(b"offline wheel payload"),
+                "sha256": hashlib.sha256(b"offline wheel payload").hexdigest(),
+            }],
+        }
+        request_data = json.dumps(
+            request, sort_keys=True, separators=(",", ":")
+        ).encode("ascii")
+        stage = OfflineRuntimeXPCStageResult(
+            request_id=request["request_id"],
+            stage_id=request["stage_id"],
+            bundle_fingerprint=request["bundle_fingerprint"],
+            wheels=tuple(request["wheels"]),
+            request_data=request_data,
+        )
+        output = OfflineRuntimeXPCOutputResult(
+            request_id=request["request_id"],
+            stage_id=request["stage_id"],
+            bundle_fingerprint=request["bundle_fingerprint"],
+            manifest_sha256="d" * 64,
+            entry_count=1,
+            total_bytes=1,
+            manifest_entries=(("bin/python", "file", 0o700, 1, "e" * 64),),
+            runtime_path=self.app_group / "offline-runtime-output" / request["stage_id"] / "venv",
+        )
+        commands: list[dict[str, object]] = []
+
+        def execute(data: bytes, **kwargs):
+            commands.append(json.loads(data.decode("ascii")))
+            return {"status": "succeeded"}
+
+        client = self._client()
+        with (
+            patch.object(client, "transfer_wheelhouse", return_value=stage),
+            patch.object(client, "execute_command", side_effect=execute),
+            patch.object(client, "collect_runtime_output", return_value=output) as collect,
+        ):
+            result = client.execute_install_sequence(
+                [self.wheel],
+                bundle_fingerprint=request["bundle_fingerprint"],
+            )
+
+        self.assertEqual(
+            [item["command"] for item in commands],
+            ["create_environment", "install_wheels", "validate_environment"],
+        )
+        self.assertEqual(commands[0]["wheels"], [])
+        self.assertEqual(commands[1]["wheels"], request["wheels"])
+        self.assertEqual(commands[2]["wheels"], [])
+        self.assertTrue(all(item["request_id"] == request["request_id"] for item in commands))
+        self.assertTrue(all(item["stage_id"] == request["stage_id"] for item in commands))
+        self.assertEqual(result.stage, stage)
+        self.assertEqual(result.runtime_output, output)
+        self.assertEqual(
+            json.loads(collect.call_args.args[0].decode("ascii"))["command"],
+            "validate_environment",
+        )
+
     def _output_request(self) -> tuple[bytes, str, str, str]:
         request_id = "a" * 32
         stage_id = "b" * 32
