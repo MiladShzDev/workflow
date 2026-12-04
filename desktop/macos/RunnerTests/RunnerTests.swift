@@ -1423,6 +1423,12 @@ class RunnerTests: XCTestCase {
       at: interpreter,
       withDestinationURL: realInterpreter
     )
+    XCTAssertEqual(
+      OfflineRuntimeWorkerProtocol.managedPythonBundleValidationFailure(
+        workerExecutableURL: workerURL
+      ),
+      .interpreterInvalid
+    )
     XCTAssertFalse(
       OfflineRuntimeWorkerProtocol.managedPythonRuntimeIsValid(
         workerExecutableURL: workerURL

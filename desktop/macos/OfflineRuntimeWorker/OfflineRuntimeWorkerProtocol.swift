@@ -603,8 +603,9 @@ enum OfflineRuntimeWorkerProtocol {
       : (pythonStatus != .bundleInvalid)
     let expectedBundleFailureValid: Bool
     if pythonStatus == .bundleInvalid {
-      expectedBundleFailureValid = response.managed_python_bundle_failure_code
-        .flatMap(ManagedPythonBundleFailureCode.init(rawValue:)) != nil
+      expectedBundleFailureValid = response.managed_python_bundle_failure_code.map {
+        ManagedPythonBundleFailureCode(rawValue: $0) != nil
+      } ?? false
     } else {
       expectedBundleFailureValid = response.managed_python_bundle_failure_code == nil
     }
