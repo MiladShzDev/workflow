@@ -191,6 +191,7 @@ class ProviderToolMediatorProfileTests(unittest.TestCase):
         mediator = _provider(
             "mediator",
             provider_type=ProviderType.LOCAL,
+            model_id="mediator-v1",
             protocol="ollama_chat_v1",
         )
         profile = self._resolve(primary, mediator)
@@ -198,7 +199,7 @@ class ProviderToolMediatorProfileTests(unittest.TestCase):
 
     def test_configured_credentials_must_resolve_without_exposing_values(self):
         primary = _primary(_selection())
-        mediator = _provider("mediator", secret_refs={"Authorization": "secret-ref"})
+        mediator = _provider("mediator", model_id="mediator-v1", secret_refs={"Authorization": "secret-ref"})
         missing = ProviderCredentialResolver(_Secrets({}))
         with self.assertRaises(ProviderToolMediatorProfileError):
             self._resolve(primary, mediator, credential_resolver=missing)
