@@ -18,7 +18,6 @@ from agent.computer_use.provider_tool_contract import (
     ProviderToolContractError,
 )
 
-
 _MAX_PROVIDER_CALL_ID_LENGTH = 256
 _MAX_TOOL_CALLS_PER_RESPONSE = 1
 _OPAQUE_ID = re.compile(r"^[0-9a-f]{32}$")
