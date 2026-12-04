@@ -1,3 +1,14 @@
+## 2026-12-03 — T4 active-request outbound probe correlation correction (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+The request-scoped Fetch/XHR observer previously installed a wrapper whose inspection closure retained the first turn's expectedPrompt, Request ID and generation. If a WebView document survived a subsequent turn, the wrapper could compare a later outbound request against stale correlation values and leave the new turn unverified even when the Provider had received it.
+
+The observer now reads the expected prompt, Request ID, fresh-thread generation and Provider host from the currently active window.__myagentOutboundPromptProbe state at inspection time. Exact body comparison remains mandatory; same-origin POST and active-state identity are rechecked after asynchronous body reading. A null/undefined Fetch init body now correctly falls back to cloning the Request input. No proof source, route allowance, timeout, response gate or fail-closed behavior was relaxed.
+
+Added a regression test that verifies a later turn's proof cannot authorize an earlier request and vice versa.
+
+**Validation:** source and regression test committed directly to main. Developer-local Flutter format/test/analyzer and authenticated ChatGPT WebView retest have not been run on this revision. T4 live acceptance remains OPEN; this source correction is not a runtime PASS.
+
+---
 ## 2026-12-03 — T4 outbound verification fallback for Provider user-turn evidence
 
 The outbound gate retains exact request-body matching as its primary proof. For Provider transports whose Fetch/XHR body is not readable to the page observer, it can also accept a bounded DOM-backed proof: at least one same-origin POST must be observed and a visible Provider user-turn node on the still-current fresh-thread route must match the exact request prompt. The proof remains bound to Request ID and fresh-thread generation; arbitrary POSTs, approximate text matches, stale turns, hidden nodes and unknown verification sources are rejected. Prompt text is compared in-page only and is never logged or returned. This addresses the observed case where ChatGPT displayed the submitted prompt and response while MyAgent timed out waiting for readable request-body evidence.
