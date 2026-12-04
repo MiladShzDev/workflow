@@ -2,7 +2,7 @@
 
 The Runner-hosted `--offline-runtime-capabilities` response now includes a bounded `diagnostics` object. It separates Worker Process launch, timeout, termination status and stdout response validation from the Worker-reported effective sandbox/inheritance/network entitlement values and the managed-CPython bundle/startup result. Python probe failures use a fixed allowlist (`bundle_invalid`, `launch_failed`, `timed_out`, `nonzero_exit`, `output_unavailable`, `unexpected_output`, `ready`, or `not_run`); raw NSError text, paths, environment values and arbitrary subprocess output are not forwarded.
 
-The diagnostic is read-only: it invokes only `--protocol-version` and the Worker's existing bounded `python3.14 --version` preflight. It does not create a venv, invoke pip, install wheels, transfer Runtime output or mutate the Registry. Both Swift and Backend execution gates remain false. Target-macOS Xcode build/XCTest and a fresh Runner-hosted capability probe are required before interpreting the new fields as runtime evidence.
+The diagnostic is read-only: it invokes only `--protocol-version` and the Worker's existing bounded `python3.14 --version` preflight. The Python version check runs only after the Worker confirms effective sandbox and sandbox-inheritance entitlements and confirms the network-client entitlement is disabled. It does not create a venv, invoke pip, install wheels, transfer Runtime output or mutate the Registry. Both Swift and Backend execution gates remain false. Target-macOS Xcode build/XCTest and a fresh Runner-hosted capability probe are required before interpreting the new fields as runtime evidence.
 
 ---
 
