@@ -4339,3 +4339,13 @@ Developer-reported macOS/Python 3.14 validation against current `main` source HE
 - `python -m compileall -q .` from `backend/`: completed without diagnostics.
 
 This closes the focused local regression/lint/compile gates for the CU-I.3 source-wired structured-output route. The AnyIO warning originates in the installed AnyIO pytest plugin and did not fail the run. This is not live Provider compatibility or remote-call evidence, and does not close CU-I.4 mediator orchestration, CU-I.5 fallback/continuation, Desktop integration/disclosure, or full ADR-080/CU-H acceptance. No automatic fallback or new execution authority is implied.
+
+
+## 2026-12-04 — ADR-080 CU-I.4 mediator profile focused local validation PASS (DEVELOPER-REPORTED)
+
+Developer-reported macOS/Python 3.14 validation from the Backend virtual environment, against the CU-I.4 mediator-profile source and focused Provider Tool regression selection:
+- Focused pytest selection (12 modules, including `test_provider_tool_mediator_profile.py`): **132 passed, 48 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning` (0.82s).
+- Targeted Ruff for `agent/computer_use/provider_tool_mediator_profile.py` and `tests/test_provider_tool_mediator_profile.py`: **All checks passed!** on the corrected import-layout commit.
+- `python -m compileall -q .` from `backend/`: completed without diagnostics.
+
+This closes the focused local regression/lint/compile gates for the CU-I.4 trusted mediator profile/configuration and identity-resolution slice. The AnyIO warning originates in the installed AnyIO pytest plugin's deprecated `CallSpec2` alias and did not fail the run. This does not validate live mediator Provider calls, prompt projection, mediator orchestration, intent construction, admission, primary continuation, fallback, Desktop disclosure, or full ADR-080/CU-H acceptance. No mediator dispatch or new execution/approval authority is enabled.
