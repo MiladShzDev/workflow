@@ -1,3 +1,22 @@
+## 2026-12-04 — Provider presentation HTML channel (VALIDATION PENDING)
+
+Added a presentation-only channel for ordinary ChatGPT Web Provider answers. The active `ProviderBridge.respond` path remains on its normal execution transport: Desktop recognizes the exact request-bound response marker pair, captures stable assistant HTML only when visible HTTPS images are present, and carries that HTML separately from the response text. Backend validates the original response text and output contract before using the bounded passive HTML as the displayed text-format result. Structured outputs, Action validation/execution, Request identity and Request Lifecycle semantics are unchanged. Desktop source: `c3dc29ba0dc5ae3e6535738f3b86e314bf84da09`; Backend source: `e28bd0b70f25f7cd963080c498538c402cd073d9`; regression tests committed. Formatter, analyzer, Flutter tests, Backend tests and live Web Provider E2E have not been run here.
+
+Required local validation:
+```bash
+cd desktop
+dart format --output=none --set-exit-if-changed lib/services/webview_bridge_service.dart test/services/webview_bridge_service_test.dart test/widgets/rich_response_renderer_test.dart
+flutter test test/services/webview_bridge_service_test.dart test/widgets/rich_response_renderer_test.dart test/widgets/conversation_timeline_test.dart
+flutter analyze lib/services/webview_bridge_service.dart lib/widgets/rich_response_renderer.dart
+cd ../backend
+pytest tests/test_provider_bridge.py
+ruff check agent/execution/provider_bridge.py tests/test_provider_bridge.py
+```
+
+Result: PENDING — no local validation or live Web Provider acceptance evidence.
+
+---
+
 ## 2026-12-04 — Backend Consent and Desktop Install remain fail-closed pending XPC acceptance
 
 The native XPC Service still reports `execution_enabled=false`. Backend now mirrors that state with `DIFFUSERS_DIRECT_PYPI_XPC_EXECUTION_ENABLED = False`: a Diffusers Direct Upstream PyPI review may be shown, but `approval_ready=false` / `installable=false`, and the approval API rejects approval before consuming the one-time decision. Desktop displays the explicit reason and keeps the Install Diffusers control disabled. This prevents a user-facing Install action from consuming consent and then failing at the native hard gate.
