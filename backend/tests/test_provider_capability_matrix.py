@@ -59,7 +59,7 @@ class ProviderCapabilityMatrixTests(unittest.TestCase):
         self.assertTrue(supports_tool_adapter(ProviderType.API, "openai_chat_completions_v1"))
         self.assertTrue(supports_tool_adapter(ProviderType.API, "anthropic_messages_v1"))
         self.assertTrue(supports_tool_adapter(ProviderType.API, "gemini_generate_content_v1"))
-        self.assertTrue(supports_tool_adapter(ProviderType.API, "ollama_chat_v1"))
+        self.assertFalse(supports_tool_adapter(ProviderType.API, "ollama_chat_v1"))
         self.assertTrue(supports_tool_adapter(ProviderType.LOCAL, "ollama_chat_v1"))
         self.assertFalse(supports_tool_adapter(ProviderType.LOCAL, "openai_chat_completions_v1"))
         self.assertFalse(supports_tool_adapter(ProviderType.WEB, "openai_chat_completions_v1"))
