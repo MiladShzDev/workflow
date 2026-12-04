@@ -204,7 +204,7 @@ class TrustedProviderToolConsumer:
                     "result_status": result_status,
                     "evidence_refs": list(evidence_refs),
                     **(
-                        {"application_id": call.arguments.get("application_id")}
+                        {"application_id": call.to_dict()["arguments"].get("application_id")}
                         if call.tool_name == "observe_application"
                         else {}
                     ),
