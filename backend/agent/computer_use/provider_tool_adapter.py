@@ -63,12 +63,17 @@ class SessionBoundProviderToolCapabilities:
     provider_fingerprint: str
     adapter_id: str
     negotiated: NegotiatedProviderToolCapabilities
+    tool_call_mode: str = "native"
 
     def __post_init__(self) -> None:
         if not isinstance(self.session_id, str) or not _SESSION_ID.fullmatch(self.session_id):
             raise ProviderToolAdapterError("Negotiated Session identity is invalid")
         if type(self.session_revision) is not int or self.session_revision < 0:
             raise ProviderToolAdapterError("Negotiated Session revision is invalid")
+        if self.tool_call_mode not in {"native", "structured_output"}:
+            raise ProviderToolAdapterError("Negotiated Tool-call mode is invalid")
+        if self.tool_call_mode == "structured_output" and self.adapter_id != "openai_chat_completions_v1":
+            raise ProviderToolAdapterError("Structured output requires the OpenAI Chat Completions adapter")
         if (
             not isinstance(self.adapter_id, str)
             or not _ADAPTER_ID.fullmatch(self.adapter_id)
@@ -201,4 +206,5 @@ class ProviderToolAdapterHandshake:
             provider_fingerprint=session["provider_fingerprint"],
             adapter_id=adapter_id,
             negotiated=negotiated,
+            tool_call_mode=profile.tool_call_mode,
         )
