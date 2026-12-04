@@ -6919,3 +6919,6 @@ The native Provider Tool response path now constructs and verifies ProviderToolI
 
 
 CU-I.1 follow-up: native intent construction and the live turn now independently recheck the original task digest against the immutable Session task manifest. Added regression coverage for manifest-digest drift. This source revision remains pending developer-local validation; no test PASS is inferred from the earlier 39-test run.
+
+
+Added an ingress-level regression proving that the Backend-constructed native intent is checked before the existing admission service and that stale task-manifest provenance fails without admission. Source/test commit: 529e6dcb1a365613451f7bfa7375e8fb6c446fcb. Local revalidation is pending.
