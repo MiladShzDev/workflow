@@ -115,6 +115,7 @@ class ProviderToolIntentTests(unittest.TestCase):
             "active_iteration_id": "b" * 32,
             "active_provider_interaction_id": "c" * 32,
             "active_tool_call_id": None,
+            "task_postcondition_manifest": {"task_sha256": "2" * 64},
         }
         definition = ProviderToolDefinition.from_trusted(
             name="observe_application",
@@ -153,6 +154,7 @@ class ProviderToolIntentTests(unittest.TestCase):
             "active_iteration_id": "b" * 32,
             "active_provider_interaction_id": "c" * 32,
             "active_tool_call_id": None,
+            "task_postcondition_manifest": {"task_sha256": "2" * 64},
         }
         definition = ProviderToolDefinition.from_trusted(
             name="different_tool",
@@ -185,6 +187,7 @@ class ProviderToolIntentTests(unittest.TestCase):
             "active_iteration_id": "b" * 32,
             "active_provider_interaction_id": "c" * 32,
             "active_tool_call_id": None,
+            "task_postcondition_manifest": {"task_sha256": "2" * 64},
         }
         intent.assert_matches(
             session,
