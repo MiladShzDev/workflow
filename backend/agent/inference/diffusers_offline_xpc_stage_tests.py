@@ -172,6 +172,202 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
             (self.app_group / "offline-runtime-transfer" / ("b" * 32)).exists()
         )
 
+    def _output_request(self) -> tuple[bytes, str, str, str]:
+        request_id = "a" * 32
+        stage_id = "b" * 32
+        fingerprint = "c" * 64
+        request = {
+            "schema_version": 1,
+            "request_id": request_id,
+            "command": "validate_environment",
+            "stage_id": stage_id,
+            "bundle_fingerprint": fingerprint,
+            "timeout_seconds": 60,
+            "wheels": [],
+        }
+        return (
+            json.dumps(request, sort_keys=True, separators=(",", ":")).encode("ascii"),
+            request_id,
+            stage_id,
+            fingerprint,
+        )
+
+    def _write_runtime_output_helper(
+        self,
+        *,
+        entries: list[dict[str, object]],
+        file_setup: str = 'printf "python" > "$root/venv/bin/python"\nchmod 755 "$root/venv/bin/python"',
+        exit_code: int = 0,
+    ) -> None:
+        request_data, request_id, stage_id, fingerprint = self._output_request()
+        del request_data
+        manifest = {
+            "schema_version": 2,
+            "request_id": request_id,
+            "stage_id": stage_id,
+            "bundle_fingerprint": fingerprint,
+            "entries": entries,
+            "total_bytes": sum(
+                int(entry["size_bytes"])
+                for entry in entries
+                if entry["type"] == "file"
+            ),
+        }
+        owner = {
+            "schema_version": 1,
+            "request_id": request_id,
+            "stage_id": stage_id,
+            "bundle_fingerprint": fingerprint,
+        }
+        manifest_data = json.dumps(
+            manifest, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8").decode("ascii")
+        owner_data = json.dumps(
+            owner, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8").decode("ascii")
+        script = (
+            'set -eu\n'
+            'if [ "$1" != "--collect-runtime-output" ]; then exit 64; fi\n'
+            'root="$MYAGENT_OFFLINE_RUNTIME_APP_GROUP_PATH/offline-runtime-output/$2"\n'
+            'mkdir -p "$root/venv/bin"\n'
+            'chmod 700 "$MYAGENT_OFFLINE_RUNTIME_APP_GROUP_PATH/offline-runtime-output" "$root" "$root/venv" "$root/venv/bin"\n'
+            f'printf %s \'{owner_data}\' > "$root/.owner"\n'
+            'chmod 600 "$root/.owner"\n'
+            f'printf %s \'{manifest_data}\' > "$root/manifest.json"\n'
+            'chmod 600 "$root/manifest.json"\n'
+            f'{file_setup}\n'
+        )
+        if exit_code == 0:
+            script += (
+                'digest=$(shasum -a 256 "$root/manifest.json" | awk \'{print $1}\')\n'
+                'printf \'{"schema_version":1,"request_id":"%s","stage_id":"%s","status":"collected","manifest_sha256":"%s","entry_count":%s,"total_bytes":%s}\\n\' '
+                f'"{request_id}" "{stage_id}" "$digest" "{len(entries)}" '
+                f'"{manifest["total_bytes"]}"\n'
+            )
+        script += f"exit {exit_code}\n"
+        self._write_helper(script)
+
+    def test_collect_runtime_output_validates_manifest_inventory_and_modes(self) -> None:
+        _, request_id, stage_id, fingerprint = self._output_request()
+        self._write_runtime_output_helper(
+            entries=[
+                {
+                    "path": "bin",
+                    "type": "directory",
+                    "mode": 0o700,
+                    "size_bytes": 0,
+                    "sha256": "",
+                },
+                {
+                    "path": "bin/python",
+                    "type": "file",
+                    "mode": 0o755,
+                    "size_bytes": 6,
+                    "sha256": hashlib.sha256(b"python").hexdigest(),
+                },
+            ]
+        )
+        client = self._client()
+        request_data, _, _, _ = self._output_request()
+        result = client.collect_runtime_output(
+            request_data,
+            request_id=request_id,
+            stage_id=stage_id,
+            bundle_fingerprint=fingerprint,
+            timeout_seconds=60,
+        )
+        self.assertEqual(result.request_id, request_id)
+        self.assertEqual(result.stage_id, stage_id)
+        self.assertEqual(result.bundle_fingerprint, fingerprint)
+        self.assertEqual(result.entry_count, 2)
+        self.assertEqual(result.total_bytes, 6)
+        self.assertEqual(result.runtime_path, self.app_group / "offline-runtime-output" / stage_id / "venv")
+        self.assertEqual((result.runtime_path / "bin" / "python").read_bytes(), b"python")
+        self.assertEqual(
+            (result.runtime_path / "bin" / "python").stat().st_mode & 0o777,
+            0o755,
+        )
+        client.discard_runtime_output(request_data, stage_id)
+        self.assertFalse(
+            (self.app_group / "offline-runtime-output" / stage_id).exists()
+        )
+
+    def test_collect_runtime_output_rejects_traversal_and_cleans_owned_stage(self) -> None:
+        request_data, request_id, stage_id, fingerprint = self._output_request()
+        self._write_runtime_output_helper(
+            entries=[
+                {
+                    "path": "../escape",
+                    "type": "file",
+                    "mode": 0o700,
+                    "size_bytes": 6,
+                    "sha256": hashlib.sha256(b"python").hexdigest(),
+                },
+            ]
+        )
+        with self.assertRaises(OfflineRuntimeXPCStageError):
+            self._client().collect_runtime_output(
+                request_data,
+                request_id=request_id,
+                stage_id=stage_id,
+                bundle_fingerprint=fingerprint,
+                timeout_seconds=60,
+            )
+        self.assertFalse(
+            (self.app_group / "offline-runtime-output" / stage_id).exists()
+        )
+
+    def test_collect_runtime_output_rejects_symlinked_runtime_file(self) -> None:
+        request_data, request_id, stage_id, fingerprint = self._output_request()
+        self._write_runtime_output_helper(
+            entries=[
+                {
+                    "path": "bin",
+                    "type": "directory",
+                    "mode": 0o700,
+                    "size_bytes": 0,
+                    "sha256": "",
+                },
+                {
+                    "path": "bin/python",
+                    "type": "file",
+                    "mode": 0o700,
+                    "size_bytes": 6,
+                    "sha256": hashlib.sha256(b"python").hexdigest(),
+                },
+            ],
+            file_setup='ln -s /etc/passwd "$root/venv/bin/python"',
+        )
+        with self.assertRaises(OfflineRuntimeXPCStageError):
+            self._client().collect_runtime_output(
+                request_data,
+                request_id=request_id,
+                stage_id=stage_id,
+                bundle_fingerprint=fingerprint,
+                timeout_seconds=60,
+            )
+        linked = self.app_group / "offline-runtime-output" / stage_id / "venv" / "bin" / "python"
+        self.assertTrue(linked.is_symlink())
+
+    def test_collect_runtime_output_cleans_partial_helper_failure(self) -> None:
+        request_data, request_id, stage_id, fingerprint = self._output_request()
+        self._write_runtime_output_helper(
+            entries=[],
+            file_setup=":",
+            exit_code=67,
+        )
+        with self.assertRaises(OfflineRuntimeXPCStageError):
+            self._client().collect_runtime_output(
+                request_data,
+                request_id=request_id,
+                stage_id=stage_id,
+                bundle_fingerprint=fingerprint,
+                timeout_seconds=60,
+            )
+        self.assertFalse(
+            (self.app_group / "offline-runtime-output" / stage_id).exists()
+        )
+
     def test_transfer_timeout_uses_per_request_deadline(self) -> None:
         self._write_helper(
             'if [ "$1" = "--transfer-wheelhouse" ]; then sleep 5; exit 0; fi\n'

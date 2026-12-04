@@ -10,6 +10,11 @@ private enum OfflineRuntimeClientError: Error {
   case sourceWheelDigestMismatch
   case unexpectedSourceEntry
   case transferFailed
+  case outputTransferUnavailable
+  case outputManifestInvalid
+  case outputEntryInvalid
+  case outputChunkInvalid
+  case outputDigestMismatch
 }
 
 private enum OfflineRuntimeClientSource {
@@ -35,15 +40,19 @@ private enum OfflineRuntimeClientSource {
 
     guard arguments.count == 3,
           OfflineRuntimeWorkerProtocol.isIdentifier(arguments[2]),
-          arguments[1] == "--transfer-wheelhouse" || arguments[1] == "--discard-stage" else {
+          arguments[1] == "--transfer-wheelhouse"
+            || arguments[1] == "--discard-stage"
+            || arguments[1] == "--collect-runtime-output" else {
       return fail("invalid_invocation", code: 64)
     }
 
     do {
       let requestData = try readRequest()
       guard let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
-            request.command == .installWheels,
-            request.stageID == arguments[2] else {
+            request.stageID == arguments[2],
+            (arguments[1] == "--collect-runtime-output"
+              ? request.command == .validateEnvironment && request.wheels.isEmpty
+              : request.command == .installWheels) else {
         throw OfflineRuntimeClientError.invalidRequest
       }
 
@@ -51,6 +60,11 @@ private enum OfflineRuntimeClientSource {
         let response = try await OfflineRuntimeXPCClient().discardStage(requestData: requestData)
         FileHandle.standardOutput.write(response)
         FileHandle.standardOutput.write(Data([0x0a]))
+        return 0
+      }
+
+      if arguments[1] == "--collect-runtime-output" {
+        try await collectRuntimeOutput(requestData: requestData, request: request)
         return 0
       }
 
@@ -122,8 +136,459 @@ private enum OfflineRuntimeClientSource {
       return fail("source_wheel_digest_mismatch", code: 66)
     } catch OfflineRuntimeClientError.unexpectedSourceEntry {
       return fail("source_inventory_invalid", code: 66)
+    } catch OfflineRuntimeClientError.outputTransferUnavailable {
+      return fail("runtime_output_transfer_unavailable", code: 66)
+    } catch OfflineRuntimeClientError.outputManifestInvalid {
+      return fail("runtime_output_manifest_invalid", code: 66)
+    } catch OfflineRuntimeClientError.outputEntryInvalid {
+      return fail("runtime_output_entry_invalid", code: 66)
+    } catch OfflineRuntimeClientError.outputChunkInvalid {
+      return fail("runtime_output_chunk_invalid", code: 67)
+    } catch OfflineRuntimeClientError.outputDigestMismatch {
+      return fail("runtime_output_digest_mismatch", code: 67)
     } catch {
       return fail("xpc_stage_transfer_failed", code: 67)
+    }
+  }
+
+
+
+  private static let outputDirectoryName = "offline-runtime-output"
+  private static let outputManifestName = "manifest.json"
+
+  private struct RuntimeOutputEntry {
+    let path: String
+    let type: String
+    let sizeBytes: UInt64
+    let sha256: String
+    let mode: Int32
+  }
+
+  private static func collectRuntimeOutput(
+    requestData: Data,
+    request: OfflineRuntimeWorkerProtocol.Request
+  ) async throws {
+    let client = OfflineRuntimeXPCClient()
+    let manifest = try await client.runtimeOutputManifest(requestData: requestData)
+    guard OfflineRuntimeWorkerProtocol.decodeRuntimeOutputManifest(
+      manifest,
+      expectedRequest: request
+    ),
+    let payload = try JSONSerialization.jsonObject(with: manifest) as? [String: Any],
+    let rawEntries = payload["entries"] as? [[String: Any]] else {
+      throw OfflineRuntimeClientError.outputManifestInvalid
+    }
+
+    var entries = [RuntimeOutputEntry]()
+    entries.reserveCapacity(rawEntries.count)
+    for raw in rawEntries {
+      guard let path = raw["path"] as? String,
+            let type = raw["type"] as? String,
+            let size = raw["size_bytes"] as? NSNumber,
+            size.int64Value >= 0,
+            let digest = raw["sha256"] as? String,
+            let mode = raw["mode"] as? NSNumber,
+            mode.int64Value >= 0,
+            mode.int64Value <= 0o777 else {
+        throw OfflineRuntimeClientError.outputManifestInvalid
+      }
+      entries.append(RuntimeOutputEntry(
+        path: path,
+        type: type,
+        sizeBytes: size.uint64Value,
+        sha256: digest,
+        mode: Int32(mode.int64Value)
+      ))
+    }
+
+    let output = try openOutputStage(stageID: request.stageID)
+    defer {
+      _ = close(output.stageFD)
+      _ = close(output.transferFD)
+      _ = close(output.containerFD)
+    }
+
+    do {
+      let ownerData = try JSONSerialization.data(
+        withJSONObject: [
+          "schema_version": OfflineRuntimeWorkerProtocol.protocolVersion,
+          "request_id": request.requestID,
+          "stage_id": request.stageID,
+          "bundle_fingerprint": request.bundleFingerprint,
+        ],
+        options: [.sortedKeys]
+      )
+      let ownerFD = ".owner".withCString {
+        openat(
+          output.stageFD,
+          $0,
+          O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC,
+          mode_t(0o600)
+        )
+      }
+      guard ownerFD >= 0 else {
+        throw OfflineRuntimeClientError.outputTransferUnavailable
+      }
+      do {
+        defer { _ = close(ownerFD) }
+        try writeAll(ownerData, to: ownerFD)
+        guard fsync(ownerFD) == 0 else {
+          throw OfflineRuntimeClientError.outputTransferUnavailable
+        }
+      }
+
+      let manifestFD = output.stageFD
+      let manifestFileFD = Self.outputManifestName.withCString {
+        openat(
+          manifestFD,
+          $0,
+          O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC,
+          mode_t(0o600)
+        )
+      }
+      guard manifestFileFD >= 0 else {
+        throw OfflineRuntimeClientError.outputTransferUnavailable
+      }
+      do {
+        defer { _ = close(manifestFileFD) }
+        try writeAll(manifest, to: manifestFileFD)
+        guard fsync(manifestFileFD) == 0 else {
+          throw OfflineRuntimeClientError.outputTransferUnavailable
+        }
+      }
+
+      let venvFD = try openOutputDirectory(
+        parentFD: output.stageFD,
+        components: ["venv"],
+        create: true
+      )
+      _ = close(venvFD)
+
+      var directoryModes = [([String], Int32)]()
+      for entry in entries {
+        let components = entry.path.split(separator: "/").map(String.init)
+        guard !components.isEmpty,
+              OfflineRuntimeWorkerProtocol.isSafeRuntimeOutputPath(entry.path) else {
+          throw OfflineRuntimeClientError.outputEntryInvalid
+        }
+        if entry.type == "directory" {
+          let directoryFD = try openOutputDirectory(
+            parentFD: output.stageFD,
+            components: ["venv"] + components,
+            create: true
+          )
+          _ = close(directoryFD)
+          directoryModes.append((components, entry.mode))
+          continue
+        }
+        guard entry.type == "file" else {
+          throw OfflineRuntimeClientError.outputEntryInvalid
+        }
+
+        let parentFD = try openOutputDirectory(
+          parentFD: output.stageFD,
+          components: ["venv"] + Array(components.dropLast()),
+          create: true
+        )
+        defer { _ = close(parentFD) }
+        let fileFD = components.last!.withCString {
+          openat(
+            parentFD,
+            $0,
+            O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC,
+            mode_t(0o600)
+          )
+        }
+        guard fileFD >= 0 else {
+          throw OfflineRuntimeClientError.outputTransferUnavailable
+        }
+        do {
+          defer { _ = close(fileFD) }
+          var hasher = OfflineRuntimeSHA256()
+          var offset: UInt64 = 0
+          while offset < entry.sizeBytes {
+            let count = Int(min(
+              UInt64(OfflineRuntimeWorkerProtocol.maximumChunkBytes),
+              entry.sizeBytes - offset
+            ))
+            let chunk = try await client.readRuntimeOutputChunk(
+              requestData: requestData,
+              relativePath: entry.path,
+              offset: offset,
+              length: count
+            )
+            guard chunk.count == count else {
+              throw OfflineRuntimeClientError.outputChunkInvalid
+            }
+            hasher.update(chunk)
+            try writeAll(chunk, to: fileFD)
+            offset += UInt64(chunk.count)
+          }
+          guard hasher.finalize() == entry.sha256 else {
+            throw OfflineRuntimeClientError.outputDigestMismatch
+          }
+          guard fchmod(fileFD, mode_t(entry.mode)) == 0,
+                fsync(fileFD) == 0 else {
+            throw OfflineRuntimeClientError.outputTransferUnavailable
+          }
+          var metadata = stat()
+          guard fstat(fileFD, &metadata) == 0,
+                (metadata.st_mode & S_IFMT) == S_IFREG,
+                metadata.st_uid == geteuid(),
+                metadata.st_nlink == 1,
+                (metadata.st_mode & 0o777) == mode_t(entry.mode),
+                metadata.st_size >= 0,
+                UInt64(metadata.st_size) == entry.sizeBytes,
+                fsync(parentFD) == 0 else {
+            throw OfflineRuntimeClientError.outputTransferUnavailable
+          }
+        }
+      }
+
+      for (directory in directoryModes.sorted(by: { $0.0.count > $1.0.count })) {
+        let directoryFD = try openOutputDirectory(
+          parentFD: output.stageFD,
+          components: ["venv"] + directory.0,
+          create: false
+        )
+        guard fchmod(directoryFD, mode_t(directory.1)) == 0,
+              fsync(directoryFD) == 0 else {
+          _ = close(directoryFD)
+          throw OfflineRuntimeClientError.outputTransferUnavailable
+        }
+        _ = close(directoryFD)
+      }
+
+      guard fsync(output.stageFD) == 0,
+            fsync(output.transferFD) == 0,
+            fsync(output.containerFD) == 0 else {
+        throw OfflineRuntimeClientError.outputTransferUnavailable
+      }
+      let response: [String: Any] = [
+        "schema_version": OfflineRuntimeWorkerProtocol.protocolVersion,
+        "request_id": request.requestID,
+        "stage_id": request.stageID,
+        "status": "collected",
+        "manifest_sha256": Self.sha256(manifest),
+        "entry_count": entries.count,
+        "total_bytes": (payload["total_bytes"] as? NSNumber)?.uint64Value ?? 0,
+      ]
+      let responseData = try JSONSerialization.data(
+        withJSONObject: response,
+        options: [.sortedKeys]
+      )
+      FileHandle.standardOutput.write(responseData)
+      FileHandle.standardOutput.write(Data([0x0a]))
+    } catch {
+      Self.removeOutputStage(stageID: request.stageID, transferFD: output.transferFD)
+      throw error
+    }
+  }
+
+  private static func openOutputStage(stageID: String) throws -> (
+    containerFD: Int32,
+    transferFD: Int32,
+    stageFD: Int32
+  ) {
+    guard let teamIdentifier = ProcessInfo.processInfo.environment[
+      "MYAGENT_EXPECTED_TEAM_IDENTIFIER"
+    ],
+    let appGroupIdentifier =
+      OfflineRuntimeWorkerProtocol.macOSAppGroupIdentifier(forTeamIdentifier: teamIdentifier),
+    let containerURL = FileManager.default.containerURL(
+      forSecurityApplicationGroupIdentifier: appGroupIdentifier
+    ) else {
+      throw OfflineRuntimeClientError.appGroupUnavailable
+    }
+
+    var rootMetadata = stat()
+    guard containerURL.path.withCString({ Darwin.lstat($0, &rootMetadata) }) == 0,
+          (rootMetadata.st_mode & S_IFMT) == S_IFDIR,
+          rootMetadata.st_uid == geteuid(),
+          (rootMetadata.st_mode & 0o700) == 0o700,
+          (rootMetadata.st_mode & 0o022) == 0 else {
+      throw OfflineRuntimeClientError.appGroupUnavailable
+    }
+    let containerFD = containerURL.path.withCString {
+      open($0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard containerFD >= 0 else {
+      throw OfflineRuntimeClientError.appGroupUnavailable
+    }
+    var opened = stat()
+    guard fstat(containerFD, &opened) == 0,
+          opened.st_dev == rootMetadata.st_dev,
+          opened.st_ino == rootMetadata.st_ino,
+          (opened.st_mode & S_IFMT) == S_IFDIR,
+          opened.st_uid == geteuid(),
+          (opened.st_mode & 0o022) == 0 else {
+      _ = close(containerFD)
+      throw OfflineRuntimeClientError.appGroupUnavailable
+    }
+
+    let mkdirResult = outputDirectoryName.withCString {
+      mkdirat(containerFD, $0, mode_t(0o700))
+    }
+    guard mkdirResult == 0 || errno == EEXIST else {
+      _ = close(containerFD)
+      throw OfflineRuntimeClientError.outputTransferUnavailable
+    }
+    let transferFD = outputDirectoryName.withCString {
+      openat(containerFD, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard transferFD >= 0, validatePrivateDirectory(transferFD) else {
+      if transferFD >= 0 { _ = close(transferFD) }
+      _ = close(containerFD)
+      throw OfflineRuntimeClientError.outputTransferUnavailable
+    }
+    let stageResult = stageID.withCString {
+      mkdirat(transferFD, $0, mode_t(0o700))
+    }
+    guard stageResult == 0 else {
+      _ = close(transferFD)
+      _ = close(containerFD)
+      throw OfflineRuntimeClientError.outputTransferUnavailable
+    }
+    let stageFD = stageID.withCString {
+      openat(transferFD, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard stageFD >= 0, validatePrivateDirectory(stageFD) else {
+      if stageFD >= 0 { _ = close(stageFD) }
+      _ = unlinkat(transferFD, stageID, AT_REMOVEDIR)
+      _ = close(transferFD)
+      _ = close(containerFD)
+      throw OfflineRuntimeClientError.outputTransferUnavailable
+    }
+    return (containerFD, transferFD, stageFD)
+  }
+
+  private static func openOutputDirectory(
+    parentFD: Int32,
+    components: [String],
+    create: Bool
+  ) throws -> Int32 {
+    var currentFD = dup(parentFD)
+    guard currentFD >= 0 else {
+      throw OfflineRuntimeClientError.outputTransferUnavailable
+    }
+    for component in components {
+      if create {
+        let result = component.withCString {
+          mkdirat(currentFD, $0, mode_t(0o700))
+        }
+        guard result == 0 || errno == EEXIST else {
+          _ = close(currentFD)
+          throw OfflineRuntimeClientError.outputTransferUnavailable
+        }
+      }
+      let nextFD = component.withCString {
+        openat(currentFD, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+      }
+      _ = close(currentFD)
+      guard nextFD >= 0, validateRuntimeOutputDirectory(nextFD) else {
+        if nextFD >= 0 { _ = close(nextFD) }
+        throw OfflineRuntimeClientError.outputTransferUnavailable
+      }
+      currentFD = nextFD
+    }
+    return currentFD
+  }
+
+  private static func validateRuntimeOutputDirectory(_ fd: Int32) -> Bool {
+    var metadata = stat()
+    return fstat(fd, &metadata) == 0
+      && (metadata.st_mode & S_IFMT) == S_IFDIR
+      && metadata.st_uid == geteuid()
+      && (metadata.st_mode & 0o7022) == 0
+      && (metadata.st_mode & 0o500) == 0o500
+  }
+
+  private static func writeAll(_ data: Data, to fd: Int32) throws {
+    try data.withUnsafeBytes { rawBuffer in
+      guard let base = rawBuffer.baseAddress else { return }
+      var offset = 0
+      while offset < rawBuffer.count {
+        let written = Darwin.write(fd, base.advanced(by: offset), rawBuffer.count - offset)
+        if written < 0 && errno == EINTR { continue }
+        guard written > 0 else {
+          throw OfflineRuntimeClientError.outputTransferUnavailable
+        }
+        offset += written
+      }
+    }
+  }
+
+  private static func sha256(_ data: Data) -> String {
+    var hasher = OfflineRuntimeSHA256()
+    hasher.update(data)
+    return hasher.finalize()
+  }
+
+  private static func removeOutputStage(stageID: String, transferFD: Int32) {
+    let stageFD = stageID.withCString {
+      openat(transferFD, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard stageFD >= 0 else { return }
+    defer { _ = close(stageFD) }
+    var removedEntries = 0
+    guard removeOutputDirectoryContents(
+      stageFD,
+      depth: 0,
+      removedEntries: &removedEntries
+    ) else { return }
+    _ = unlinkat(transferFD, stageID, AT_REMOVEDIR)
+    _ = fsync(transferFD)
+  }
+
+  private static func removeOutputDirectoryContents(
+    _ fd: Int32,
+    depth: Int,
+    removedEntries: inout Int
+  ) -> Bool {
+    guard depth <= 64 else { return false }
+    let scanFD = dup(fd)
+    guard scanFD >= 0, let directory = fdopendir(scanFD) else {
+      if scanFD >= 0 { _ = close(scanFD) }
+      return false
+    }
+    defer { _ = closedir(directory) }
+    while true {
+      errno = 0
+      guard let entry = readdir(directory) else {
+        return errno == 0 && fsync(fd) == 0
+      }
+      let name = directoryEntryName(entry)
+      if name == "." || name == ".." { continue }
+      removedEntries += 1
+      guard removedEntries <= OfflineRuntimeWorkerProtocol.maximumRuntimeOutputEntries + 2 else {
+        return false
+      }
+      var metadata = stat()
+      guard name.withCString({
+        fstatat(fd, $0, &metadata, AT_SYMLINK_NOFOLLOW)
+      }) == 0,
+      metadata.st_uid == geteuid() else { return false }
+      if (metadata.st_mode & S_IFMT) == S_IFDIR {
+        let childFD = name.withCString {
+          openat(fd, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+        }
+        guard childFD >= 0 else { return false }
+        let cleaned = removeOutputDirectoryContents(
+          childFD,
+          depth: depth + 1,
+          removedEntries: &removedEntries
+        )
+        _ = close(childFD)
+        guard cleaned,
+              name.withCString({ unlinkat(fd, $0, AT_REMOVEDIR) }) == 0 else {
+          return false
+        }
+      } else if (metadata.st_mode & S_IFMT) == S_IFREG,
+                metadata.st_nlink == 1 {
+        guard name.withCString({ unlinkat(fd, $0, 0) }) == 0 else { return false }
+      } else {
+        return false
+      }
     }
   }
 

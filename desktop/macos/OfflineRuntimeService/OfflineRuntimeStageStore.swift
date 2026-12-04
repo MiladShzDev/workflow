@@ -986,7 +986,7 @@ struct OfflineRuntimeStageStore {
       throw StoreError.unexpectedStageEntry
     }
     let payload: [String: Any] = [
-      "schema_version": OfflineRuntimeWorkerProtocol.protocolVersion,
+      "schema_version": OfflineRuntimeWorkerProtocol.runtimeOutputManifestVersion,
       "request_id": request.requestID,
       "stage_id": request.stageID,
       "bundle_fingerprint": request.bundleFingerprint,
@@ -1248,7 +1248,8 @@ struct OfflineRuntimeStageStore {
           var opened = stat()
           guard fstat(childFD, &opened) == 0,
                 opened.st_dev == metadata.st_dev,
-                opened.st_ino == metadata.st_ino else {
+                opened.st_ino == metadata.st_ino,
+                opened.st_mode == metadata.st_mode else {
             throw StoreError.unexpectedStageEntry
           }
           entries.append([
@@ -1286,6 +1287,7 @@ struct OfflineRuntimeStageStore {
           guard fstat(fileFD, &opened) == 0,
                 opened.st_dev == metadata.st_dev,
                 opened.st_ino == metadata.st_ino,
+                opened.st_mode == metadata.st_mode,
                 opened.st_size == metadata.st_size else {
             throw StoreError.unexpectedStageEntry
           }
@@ -1294,6 +1296,7 @@ struct OfflineRuntimeStageStore {
           guard fstat(fileFD, &after) == 0,
                 opened.st_dev == after.st_dev,
                 opened.st_ino == after.st_ino,
+                opened.st_mode == after.st_mode,
                 opened.st_size == after.st_size,
                 opened.st_mtimespec.tv_sec == after.st_mtimespec.tv_sec,
                 opened.st_mtimespec.tv_nsec == after.st_mtimespec.tv_nsec,

@@ -2108,6 +2108,7 @@ class RunnerTests: XCTestCase {
     let entries = try XCTUnwrap(payload["entries"] as? [[String: Any]])
     let fileEntry = try XCTUnwrap(entries.first { $0["path"] as? String == "bin/python" })
     XCTAssertEqual(fileEntry["type"] as? String, "file")
+    XCTAssertEqual((fileEntry["mode"] as? NSNumber)?.intValue, 0o700)
     XCTAssertEqual(
       fileEntry["sha256"] as? String,
       "1c8d40a759cd016bafb39c3324afed79b90f23e50485b729aea11d8cca2712e7"
@@ -2166,17 +2167,19 @@ class RunnerTests: XCTestCase {
     let entry: [String: Any] = [
       "path": "lib/sample.py",
       "type": "file",
+      "mode": 0o755,
       "size_bytes": 3,
       "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
     ]
     let directory: [String: Any] = [
       "path": "lib",
       "type": "directory",
+      "mode": 0o700,
       "size_bytes": 0,
       "sha256": "",
     ]
     var payload: [String: Any] = [
-      "schema_version": 1,
+      "schema_version": OfflineRuntimeWorkerProtocol.runtimeOutputManifestVersion,
       "request_id": request.requestID,
       "stage_id": request.stageID,
       "bundle_fingerprint": request.bundleFingerprint,
@@ -2210,6 +2213,25 @@ class RunnerTests: XCTestCase {
     let extraField = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
     XCTAssertFalse(OfflineRuntimeWorkerProtocol.decodeRuntimeOutputManifest(
       extraField,
+      expectedRequest: request
+    ))
+
+    payload.removeValue(forKey: "unexpected")
+    var missingMode = entry
+    missingMode.removeValue(forKey: "mode")
+    payload["entries"] = [directory, missingMode]
+    let missingModeData = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+    XCTAssertFalse(OfflineRuntimeWorkerProtocol.decodeRuntimeOutputManifest(
+      missingModeData,
+      expectedRequest: request
+    ))
+
+    var writableMode = entry
+    writableMode["mode"] = 0o777
+    payload["entries"] = [directory, writableMode]
+    let writableModeData = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+    XCTAssertFalse(OfflineRuntimeWorkerProtocol.decodeRuntimeOutputManifest(
+      writableModeData,
       expectedRequest: request
     ))
   }

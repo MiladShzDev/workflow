@@ -1,3 +1,15 @@
+## 2026-12-04 — Batch 3 Helper/Backend Runtime output receiver source added (LOCAL VALIDATION PENDING)
+
+Added the signed Helper `--collect-runtime-output` command and a Backend `DiffusersOfflineXPCStageClient.collect_runtime_output()` receiver for the existing Service manifest/chunk XPC contract. The output manifest is now schema v2 and carries safe POSIX permission bits as well as relative path, type, size and SHA-256; this preserves executable/readability semantics when reconstructing a venv. The helper materializes the output under a request-owned App Group transfer directory with a 0600 identity marker, strict no-follow creation, bounded 256 KiB chunk reads, per-file digest checks and fsync. Backend independently validates the owner marker, exact manifest schema/identity, duplicate keys, entry hierarchy, exact filesystem inventory, owner/type/link-count/mode/size/digest and cleans only a transfer with the exact request owner marker.
+
+**Not yet connected:** Backend currently returns the verified App Group Runtime path; it does not yet copy the tree into Installer-owned private staging or invoke the existing Installer publication transaction. No new Registry or activation path is added. `workerExecutionEnabled=false` and `execution_enabled=false` remain mandatory.
+
+**Regression source added:** RunnerTests now cover manifest v2 mode validation, missing-mode rejection and unsafe writable-mode rejection. Python unittest source covers a valid executable-mode transfer, traversal rejection, symlink rejection and cleanup of a partial helper failure.
+
+**Validation:** new Swift/RunnerTests/Python receiver source has not yet been run locally. Request the focused Backend unittest suite and macOS Runner XCTest before treating this slice as validated. Batch 3 remains PARTIAL/BLOCKED.
+
+---
+
 ## 2026-12-04 — Batch 3 focused Python and Runner XCTest validation
 
 Developer-reported local validation now passes for the focused Python suite (**33 pytest + 9 unittest**) and the macOS `RunnerTests` workspace run (**TEST SUCCEEDED**). The output-manifest/chunk and hostile-inventory/manifest-decoder native regressions passed. The pytest warnings are limited to the AnyIO `CallSpec2` deprecation and the duplicate-ZIP fixture warning. `git diff --check` also completed successfully. Full commands, result bundle and evidence limits are recorded in `docs/history/VALIDATION_LOG.md`.

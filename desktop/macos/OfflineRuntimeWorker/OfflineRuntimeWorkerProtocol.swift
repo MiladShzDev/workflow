@@ -44,6 +44,7 @@ enum OfflineRuntimeWorkerProtocol {
   static let maximumRuntimeOutputEntries = 50_000
   static let maximumRuntimeOutputBytes: UInt64 = 8 * 1024 * 1024 * 1024
   static let maximumRuntimeOutputManifestBytes = 8 * 1024 * 1024
+  static let runtimeOutputManifestVersion = 2
   static let maximumTimeoutSeconds = 30 * 60
   static let managedPythonVersion = "3.14.10"
   static let managedPythonAsset = "cpython-3.14.10+20261124-aarch64-apple-darwin-install_only.tar.gz"
@@ -784,8 +785,8 @@ enum OfflineRuntimeWorkerProtocol {
           ]),
           let schemaNumber = payload["schema_version"] as? NSNumber,
           CFGetTypeID(schemaNumber) != CFBooleanGetTypeID(),
-          schemaNumber.int64Value == Int64(protocolVersion),
-          schemaNumber.doubleValue == Double(protocolVersion),
+          schemaNumber.int64Value == Int64(runtimeOutputManifestVersion),
+          schemaNumber.doubleValue == Double(runtimeOutputManifestVersion),
           payload["request_id"] as? String == expectedRequest.requestID,
           payload["stage_id"] as? String == expectedRequest.stageID,
           payload["bundle_fingerprint"] as? String == expectedRequest.bundleFingerprint,
@@ -802,11 +803,16 @@ enum OfflineRuntimeWorkerProtocol {
     var entryTypes = [String: String]()
     var total: UInt64 = 0
     for entry in entries {
-      guard Set(entry.keys) == Set(["path", "type", "size_bytes", "sha256"]),
+      guard Set(entry.keys) == Set(["path", "type", "mode", "size_bytes", "sha256"]),
             let path = entry["path"] as? String,
             isSafeRuntimeOutputPath(path),
             seen.insert(path).inserted,
             let type = entry["type"] as? String,
+            let modeNumber = entry["mode"] as? NSNumber,
+            CFGetTypeID(modeNumber) != CFBooleanGetTypeID(),
+            modeNumber.int64Value >= 0,
+            modeNumber.int64Value <= 0o777,
+            modeNumber.doubleValue == Double(modeNumber.int64Value),
             let sizeNumber = entry["size_bytes"] as? NSNumber,
             CFGetTypeID(sizeNumber) != CFBooleanGetTypeID(),
             sizeNumber.int64Value >= 0,
@@ -814,10 +820,12 @@ enum OfflineRuntimeWorkerProtocol {
             let digest = entry["sha256"] as? String else {
         return false
       }
+      let mode = Int(modeNumber.int64Value)
+      guard (mode & 0o7022) == 0, (mode & 0o400) != 0 else { return false }
       entryTypes[path] = type
       let size = UInt64(sizeNumber.int64Value)
       if type == "directory" {
-        guard size == 0, digest.isEmpty else { return false }
+        guard (mode & 0o500) == 0o500, size == 0, digest.isEmpty else { return false }
       } else if type == "file" {
         guard digest.range(
           of: "^[0-9a-f]{64}$",
