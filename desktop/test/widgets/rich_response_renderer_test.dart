@@ -355,6 +355,12 @@ print("سلام")
     expect(rendered.data, contains('width="320"'));
     expect(rendered.data, contains('height="180"'));
     expect(rendered.data, contains('width="240"'));
+    final renderedImages =
+        tester.widgetList<Image>(find.byType(Image)).toList();
+    expect(renderedImages, hasLength(5));
+    expect(renderedImages[0].width, 320);
+    expect(renderedImages[0].height, 180);
+    expect(renderedImages[2].width, 240);
     expect(rendered.data.indexOf('one.jpg'),
         lessThan(rendered.data.indexOf('two.png')));
     expect(rendered.data.indexOf('two.png'),
