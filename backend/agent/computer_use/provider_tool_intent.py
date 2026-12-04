@@ -15,7 +15,6 @@ from typing import Any
 
 from agent.computer_use.provider_tool_contract import ProviderToolCall
 
-
 PROVIDER_TOOL_INTENT_VERSION = "1.0"
 _ORIGINS = frozenset({"native_provider", "structured_output", "mediator"})
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
