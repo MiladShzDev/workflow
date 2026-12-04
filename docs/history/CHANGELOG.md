@@ -6901,3 +6901,8 @@ This prevents a Provider from claiming that it observed or focused an applicatio
 ## 2026-12-03 — Batch 3 Runtime output transfer source slice (VALIDATION PENDING)
 
 Added a fail-closed StageStore inventory for the validated Worker runtime/venv, identity-bound output manifest, bounded raw XPC chunk reads and Runner manifest validation. Added regression source for output digest/chunk handling and symlink/hardlink rejection. This does not yet connect the signed helper or Backend adapter to Installer staging; execution remains disabled and local macOS validation is pending.
+
+
+## 2026-12-04 — ADR-080 CU-I.1 focused local validation
+
+Developer-reported macOS/Python 3.14.6 run of the CU-I.1 intent, Provider Tool contract, admission and interaction-lifecycle pytest selection: **39 passed, 1 warning in 0.59s**. The warning is AnyIO's pytest `CallSpec2` deprecation notice. This closes the focused test gate only; CU-I remains partially implemented and structured-output/mediator routes and full ingress/continuation integration remain open.
