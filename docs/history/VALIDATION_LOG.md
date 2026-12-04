@@ -13,7 +13,7 @@ python -m ruff check \
   tests/test_provider_tool_interaction_lifecycle.py \
   tests/test_computer_use_trusted_tool_consumer.py
 ```
-**Result: FAIL — 9 findings across four test modules:** four `I001` import-order findings (`test_computer_use_trusted_tool_consumer.py`, `test_provider_runtime_factory.py`, `test_provider_tool_adapter_bindings.py`, `test_provider_tool_response_ingress_provenance.py`); one unused `asyncio` import (`F401`); three loop-variable capture findings (`B023`) in `test_provider_runtime_factory.py`; and one unused local `registry` assignment (`F841`) in `test_provider_tool_adapter_bindings.py`. Ruff reports five findings as automatically fixable and one additional unsafe fix. No fixes have been applied or verified by this record.
+**Result: FAIL — 9 findings across four test modules:** four `I001` import-order findings (`test_computer_use_trusted_tool_consumer.py`, `test_provider_runtime_factory.py`, `test_provider_tool_adapter_bindings.py`, `test_provider_tool_response_ingress_provenance.py`); one unused `asyncio` import (`F401`); three loop-variable capture findings (`B023`) in `test_provider_runtime_factory.py`; and one unused local `registry` assignment (`F841`) in `test_provider_tool_adapter_bindings.py`. Ruff reported five automatically fixable findings and one additional unsafe fix. The corresponding source corrections were subsequently committed on `main` (see the CU-I.2 correction record below); local Ruff rerun is still pending.
 
 **Compile command**
 ```bash
@@ -21,7 +21,20 @@ python -m compileall -q .
 ```
 **Result: PASS** — command completed without reported errors or output.
 
-**Combined CU-I.2 focused status:** pytest PASS (85 passed, 1 warning, 11 subtests); compileall PASS; targeted Ruff FAIL pending correction and rerun. This does not establish full Backend, live Provider, Desktop/macOS runtime or CU-H end-to-end acceptance.
+**At the time of this run:** pytest PASS (85 passed, 1 warning, 11 subtests); compileall PASS; targeted Ruff FAIL (9 findings). The findings have since been corrected in source on `main`, but targeted Ruff and post-correction pytest reruns remain pending. This does not establish full Backend, live Provider, Desktop/macOS runtime or CU-H end-to-end acceptance.
+
+## 2026-12-04 — ADR-080 CU-I.2 Ruff source corrections committed (LOCAL RERUN PENDING)
+
+Corrected all nine findings reported by the developer's targeted Ruff run:
+
+- Sorted imports in `test_computer_use_trusted_tool_consumer.py`, `test_provider_runtime_factory.py`, `test_provider_tool_adapter_bindings.py` and `test_provider_tool_response_ingress_provenance.py`.
+- Removed the unused `asyncio` import.
+- Bound the protocol-specific response payload as a lambda default argument in `test_provider_runtime_factory.py`, avoiding loop-variable capture while preserving each protocol's mocked response.
+- Removed the unused local registry assignment from the adapter identity-drift test.
+
+Source commits on `main`: `1d22442c1de8a526b2b8687efd197b23a8f5e501`, `0eedffe9b86e6a873b5c7c38179c8aacf4c2d1a7`, `9b67de1608ab3d14bdbe9d1dd7b007fd1d9e114f`, `525eb608a9212b507f07f7d8a5312601c5e2511b`.
+
+**Validation status:** fixes are source changes only. Ruff has not yet been rerun locally, and the focused pytest suite has not been rerun after these edits. Do not mark the corrected tree PASS until developer-local evidence is supplied.
 
 ---
 
