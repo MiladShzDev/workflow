@@ -948,6 +948,17 @@ class AgentContainer:
             or session.get("active_provider_interaction_id") != interaction.provider_interaction_id
         ):
             raise RuntimeError("Provider interaction is not bound to the current Session turn")
+        task_manifest = session.get("task_postcondition_manifest")
+        task_prompt_sha256 = (
+            task_manifest.get("task_sha256")
+            if isinstance(task_manifest, dict) else None
+        )
+        if (
+            not isinstance(task_prompt_sha256, str)
+            or len(task_prompt_sha256) != 64
+            or any(char not in "0123456789abcdef" for char in task_prompt_sha256)
+        ):
+            raise RuntimeError("Original Request task digest is unavailable")
         capabilities = await self.provider_tool_capability_negotiation_service.negotiate(
             interaction.session_id
         )
@@ -964,6 +975,7 @@ class AgentContainer:
         return ProviderToolTurnContext(
             capabilities=capabilities,
             response_context=response_context,
+            task_prompt_sha256=task_prompt_sha256,
             session_store=self.computer_use_session_store,
             adapter_registry=self.provider_tool_adapter_registry,
             schema_registry=self.provider_tool_schema_registry,
