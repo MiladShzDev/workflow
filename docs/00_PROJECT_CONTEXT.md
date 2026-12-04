@@ -2234,3 +2234,8 @@ Developer-reported post-correction local Backend validation: targeted Ruff acros
 ## 2026-12-04 — ADR-080 CU-I.3 status
 
 Strict OpenAI structured-output decoding and provenance-bound ingress support are source-committed. Explicit route selection, outbound JSON-Schema response_format projection, AgentContainer wiring, and developer-local validation remain pending. Treat CU-I.3 as PARTIAL, not complete; structured-output is not yet enabled as a production route.
+## 2026-12-04 — ADR-080 CU-I.3 source integration update (LOCAL VALIDATION PENDING)
+
+CU-I.3 now has a source-wired strict structured-output route for OpenAI Chat Completions only, gated by explicit trusted Provider configuration computer_use_tool_mode=structured_output; native remains the default. The selected mode is bound through the capability profile and Session lease, projected as an immutable strict JSON-Schema response_format, enforced by DynamicHTTPProvider, and decoded against the exact negotiated Tool set before the existing provenance-bound ingress and Request-bound admission. Native mode remains unchanged; no automatic fallback or additional execution authority exists.
+
+Focused decoder, capability, transport and HTTP regression tests are committed but have not been run locally. CU-I.3 status: SOURCE-WIRED — VALIDATION PENDING. Live Provider compatibility, mediator, primary continuation, Desktop disclosure and full ADR-080/CU-H acceptance remain open.
