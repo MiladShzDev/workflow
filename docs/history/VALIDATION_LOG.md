@@ -4269,3 +4269,13 @@ This closes the focused local source/test/lint/compile gates for the CU-I.2 nati
 Added `OpenAIStructuredOutputToolResponseAdapter` and focused tests in `backend/tests/test_provider_tool_structured_output.py`. The adapter constructs a closed strict JSON Schema over the negotiated Tool subset and parses one bounded JSON intent, rejecting duplicate keys, trailing prose, unknown envelope fields/Tools, schema-version mismatch, invalid Tool arguments and multiple choices. The existing ingress now validates arguments against the trusted Registry and records `structured_output` provenance based on the trusted adapter, not Provider-supplied metadata.
 
 **Not complete:** production route selection, explicit configuration/capability evidence, `response_format` request projection and AgentContainer composition are not yet wired. No local pytest, Ruff or compileall command has been run for this slice. Status is **PARTIAL — VALIDATION PENDING**; no live Provider or full CU-I.3 PASS is claimed.
+## 2026-12-04 — ADR-080 CU-I.3 strict structured-output route source wiring (LOCAL VALIDATION PENDING)
+
+Source changes now cover:
+- Trusted explicit computer_use_tool_mode selection (native default; structured_output restricted to openai_chat_completions_v1) in the capability profile, handshake lease and profile resolver.
+- AgentContainer decoder selection bound to the exact negotiated Tool set.
+- Immutable ProviderToolTransportRequest carrying a strict JSON-Schema response_format and explicit mode.
+- DynamicHTTPProvider mode/configuration matching and OpenAI response_format projection without native tools.
+- Strict decoder and provenance ingress normalization through existing ProviderToolCall v1, ProviderToolIntent and Request-bound admission.
+
+Regression source covers decoder rejection boundaries, exact negotiated Tool allowlisting, explicit mode configuration, immutable transport envelope and HTTP wire projection. No local pytest, Ruff or compileall command has been run for this CU-I.3 source revision. Status: SOURCE-WIRED — VALIDATION PENDING. No PASS or live Provider acceptance is claimed.
