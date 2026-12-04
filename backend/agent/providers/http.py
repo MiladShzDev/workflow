@@ -54,6 +54,7 @@ class DynamicHTTPProvider(BaseAIProvider):
                 headers[logical_name] = value
 
         configuration = self.definition.configuration
+        endpoint = self.definition.endpoint
         prompt_field = str(configuration.get("prompt_field", "prompt"))
         request_id_field = str(configuration.get("request_id_field", "request_id"))
         body: dict[str, Any] = {}
@@ -70,7 +71,7 @@ class DynamicHTTPProvider(BaseAIProvider):
                 raise TypeError("computer_use_tool_request must be a ProviderToolTransportRequest")
             protocol = configuration.get("protocol") or configuration.get("vision_protocol")
             if (
-                self.definition.provider_type.value == "local"
+                str(self.definition.provider_type) == "local"
                 and protocol is None
                 and configuration.get("model_kind") == "ollama"
             ):
@@ -85,18 +86,19 @@ class DynamicHTTPProvider(BaseAIProvider):
                 or configured_adapter not in (None, computer_use_tool_request.adapter_id)
             ):
                 raise ValueError("Provider Tool adapter does not match the reviewed wire protocol")
-            reserved_fields = {
-                "model", "messages", "tools", "stream", "prompt", "contents",
-                "generationConfig", "max_tokens",
-            }
+            tool_declarations = computer_use_tool_request.to_wire()["tool_declarations"]
+            adapter_id = computer_use_tool_request.adapter_id
+            reserved_fields = {"model", "messages", "tools", "stream", "prompt"}
+            if adapter_id == "anthropic_messages_v1":
+                reserved_fields.add("max_tokens")
+            elif adapter_id == "gemini_generate_content_v1":
+                reserved_fields.update({"contents", "generationConfig"})
             if (
                 reserved_fields.intersection(body)
                 or request_id_field in reserved_fields
                 or request_id_field in body
             ):
                 raise ValueError("Tool-enabled Provider body cannot override protocol-owned fields")
-            tool_declarations = computer_use_tool_request.to_wire()["tool_declarations"]
-            adapter_id = computer_use_tool_request.adapter_id
             if adapter_id in {"openai_chat_completions_v1", "ollama_chat_v1"}:
                 body.update({
                     "model": computer_use_tool_request.model_id,
@@ -131,7 +133,6 @@ class DynamicHTTPProvider(BaseAIProvider):
         if timeout <= 0 or timeout > 300:
             raise ValueError("configuration.timeout_seconds must be between 0 and 300")
 
-        endpoint = locals().get("endpoint", self.definition.endpoint)
         async with httpx.AsyncClient(timeout=timeout) as client:
             response = await client.post(
                 endpoint,
