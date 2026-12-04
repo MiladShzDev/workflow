@@ -366,12 +366,24 @@ class TaskRunner:
                 if (
                     type(item) is not dict
                     or any(type(key) is not str for key in item)
-                    or set(item) != {
+                    or set(item) - {
                         "condition", "application_id", "verifier_id", "evidence_source",
+                        "required_tool",
                     }
+                    or not {
+                        "condition", "application_id", "verifier_id", "evidence_source",
+                    }.issubset(item)
                     or any(type(item.get(key)) is not str for key in (
                         "condition", "application_id", "verifier_id", "evidence_source",
                     ))
+                    or (
+                        "required_tool" in item
+                        and (
+                            type(item["required_tool"]) is not str
+                            or item["required_tool"] != "observe_application"
+                            or item["condition"] != "application_focused"
+                        )
+                    )
                 ):
                     raise RuntimeError("Computer Use Task postcondition manifest is invalid")
 
