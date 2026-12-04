@@ -965,7 +965,10 @@ class AgentContainer:
         )
         binding = self.provider_tool_adapter_registry.resolve_for_capabilities(capabilities)
         response_adapter = (
-            OpenAIStructuredOutputToolResponseAdapter(self.provider_tool_schema_registry)
+            OpenAIStructuredOutputToolResponseAdapter(
+                self.provider_tool_schema_registry,
+                allowed_tool_names=capabilities.negotiated.advertised_tool_names,
+            )
             if capabilities.tool_call_mode == "structured_output"
             else binding.response_adapter
         )
