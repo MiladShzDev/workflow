@@ -250,6 +250,8 @@ class DynamicHTTPProvider(BaseAIProvider):
             raise ValueError("Mediator transport request is invalid")
         configuration = self.definition.configuration
         model_id = getattr(profile, "model_id", None)
+        static_body = configuration.get("body")
+        configured_model = configuration.get("model_id") or (static_body.get("model") if isinstance(static_body, dict) else None)
         protocol = configuration.get("protocol") or configuration.get("vision_protocol")
         if (
             self.definition.provider_type.value == "local"
@@ -257,7 +259,7 @@ class DynamicHTTPProvider(BaseAIProvider):
         ):
             protocol = "ollama_chat_v1"
         if (
-            model_id != configuration.get("model_id")
+            model_id != configured_model
             or getattr(profile, "protocol", None) != protocol
             or build_provider_fingerprint(self.definition, model_id)
             != getattr(profile, "provider_fingerprint", None)
@@ -282,7 +284,7 @@ class DynamicHTTPProvider(BaseAIProvider):
             "markdown, multiple intents, approvals, Actions, or execution instructions. "
             "Never invent targets or exceed the supplied Task postconditions."
         )
-        body = dict(configuration.get("body") or {})
+        body = dict(static_body or {})
         endpoint = self.definition.endpoint
         if protocol == "openai_chat_completions":
             reserved = {"model", "messages", "max_tokens", "max_completion_tokens", "stream", "response_format", "tools"}
@@ -352,10 +354,18 @@ class DynamicHTTPProvider(BaseAIProvider):
                         raise ValueError("Mediator response envelope exceeds its byte limit")
                     chunks.append(chunk)
                 raw = b"".join(chunks)
+        def reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+            parsed: dict[str, Any] = {}
+            for key, value in pairs:
+                if key in parsed:
+                    raise ValueError("Mediator response contains duplicate JSON keys")
+                parsed[key] = value
+            return parsed
+
         try:
-            payload = json.loads(raw.decode("utf-8"))
+            payload = json.loads(raw.decode("utf-8"), object_pairs_hook=reject_duplicate_keys)
         except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
-            raise ValueError("Mediator response is not a JSON object") from exc
+            raise ValueError("Mediator response is not an unambiguous JSON object") from exc
         if not isinstance(payload, dict):
             raise ValueError("Mediator response is not a JSON object")
         return payload
