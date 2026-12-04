@@ -1,3 +1,23 @@
+## 2026-12-04 — Protocol-scoped Computer Use model eligibility (SOURCE/TESTS COMMITTED; VALIDATION PENDING)
+
+Source changes remove model-name allowlists and make Computer Use adapter resolution protocol-scoped. Reviewed Tool transports now include API OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent, API-hosted Ollama Chat, and Local Ollama Chat. API Vision now checks the exact Provider's vision/image-input capability and a supported protocol; Local Ollama retains its live Vision probe. Model-specific Tool capability declarations are optional and can only narrow the Backend-owned Task Tool Registry ceiling.
+
+Focused regression source was added/updated for:
+- Provider capability matrix and protocol-to-adapter resolution
+- OpenAI, Anthropic, Gemini and Ollama request/response Tool codecs and adapter bindings
+- Backend discovery default ceiling and exact-model declaration narrowing
+- Provider profile resolution and DynamicHTTPProvider request envelopes
+- API Vision with a non-allowlisted model identifier
+- Desktop Computer Use model selection for text-only and Vision-capable API/Ollama Providers
+
+**Validation NOT RUN on this revision.** The developer's earlier 31 passing Flutter tests were run before these changes and do not validate this revision. No current Backend pytest, Flutter test/analyzer, live API/Ollama request, live image inference, or macOS acceptance is claimed.
+
+Recommended focused commands after pulling main:
+- Backend: python -m pytest backend/tests/test_provider_capability_matrix.py backend/tests/test_provider_tool_request_adapter.py backend/tests/test_provider_tool_response_adapter.py backend/tests/test_provider_tool_adapter_bindings.py backend/tests/test_provider_tool_capability_negotiation.py backend/tests/test_provider_tool_capability_profile_resolver.py backend/tests/test_provider_runtime_factory.py backend/tests/test_api_vision_inference.py backend/tests/test_computer_use_operation_api.py
+- Desktop: cd desktop && flutter test test/computer_use_model_selection_policy_test.dart
+
+After focused tests pass, validate one model on each supported API protocol, one Local Ollama text model, and one Local Ollama Vision model. Local GGUF remains outside this adapter batch and needs a separate Backend transport design. ADR-080/CU-H remain validation pending.
+
 ## 2026-12-04 — Gemma GGUF projector pairing correction (DEVELOPER VALIDATION PENDING)
 
 Current source/test correction commits: `907b9bad7b4e7afb8782a28d55d39cbe4daf9b21`, `8d0200402036ba9e339c8b0e5fb3f3832e8da84c`, `e9b398c507a79d6f839fc99eb0b63c29e5a96b0a`, and `542f6cc182df9b21a22bc9326194f7a9a2a566bb`.
