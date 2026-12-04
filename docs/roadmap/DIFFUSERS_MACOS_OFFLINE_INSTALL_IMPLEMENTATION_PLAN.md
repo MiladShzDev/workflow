@@ -1,3 +1,15 @@
+## 2026-12-04 — Batch 3 progress after target-Mac Runner XCTest
+
+Developer supplied a successful macOS Xcode RunnerTests run (**TEST SUCCEEDED**). The new output-manifest/chunk and hostile-inventory/manifest-decoder regressions are included in the reported passing suite. See `docs/history/VALIDATION_LOG.md` for the evidence and its limits.
+
+**Source state:** Service-side fixed Worker command dispatch, durable create → install → validate sequencing, Runtime output manifest and bounded chunk-read XPC methods, and Runner-side manifest validation are present on `main`. This is not end-to-end output transfer: the signed helper/Backend still need to retrieve the manifest/chunks, validate and copy the Runtime into Installer-owned private staging, and connect that staging to the existing managed Installer transaction.
+
+**Gate:** keep `workerExecutionEnabled=false` and `execution_enabled=false`. The reported XCTest does not establish effective Seatbelt/network denial, signed live-XPC execution, actual offline installation, atomic Registry publication or activation. Batch 3 remains PARTIAL/BLOCKED.
+
+**Next implementation slice:** complete the helper + Backend bounded Runtime-output receiver and verify it against the existing manifest/chunk XPC contract; then wire only the verified output into `RuntimeManifestV2Installer.install_diffusers_offline_bundle()`, preserving Installer ownership of consent, private staging, atomic publication, Registry transaction and crash recovery.
+
+---
+
 ## 2026-12-03 — Verified wheel stage copied into private Worker workspace (SOURCE + REGRESSION COMMITTED; MACOS VALIDATION PENDING)
 
 The XPC Service's existing `verifyStage` operation now completes the staging handoff: after exact App Group stage ownership/inventory/digest validation and Worker readiness recheck, it creates a fresh workspace below the service's private TMPDIR and copies only the declared wheel files into `wheels/`. It creates private `tmp/` and `home/` directories and a 0600 owner marker containing the exact install request. Copying is descriptor-relative/no-follow, uses 64 KiB bounded reads, validates regular-file owner/link-count/mode/size, verifies source and destination SHA-256, fsyncs, and cleans partial workspaces while retaining the marker if bounded cleanup fails. The Worker receives no App Group path and no caller-selected path. Request decoding now limits aggregate wheelhouse size to 2 GiB.
