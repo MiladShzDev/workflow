@@ -325,3 +325,12 @@ Developer-reported macOS/Python 3.14 validation against current `main` source HE
 - `python -m compileall -q .` from `backend/`: completed without diagnostics.
 
 This closes the focused local regression/lint/compile gates for the CU-I.3 source-wired structured-output route. The AnyIO warning originates in the installed AnyIO pytest plugin and did not fail the run. This is not live Provider compatibility or remote-call evidence, and does not close CU-I.4 mediator orchestration, CU-I.5 fallback/continuation, Desktop integration/disclosure, or full ADR-080/CU-H acceptance. No automatic fallback or new execution authority is implied.
+
+
+## 2026-12-04 — ADR-080 CU-I.4 mediator profile and identity resolver (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `backend/agent/computer_use/provider_tool_mediator_profile.py` and `backend/tests/test_provider_tool_mediator_profile.py`. The resolver treats mediator selection as explicit opt-in in the primary Provider's trusted `computer_use_mediator` configuration. Disabled/absent configuration resolves to no mediator. Enabled configuration requires the exact Provider ID, Model ID and explicit configuration revision.
+
+The immutable profile binds role=`mediator`, the distinct Provider/Model, the independently reconstructed non-secret Provider fingerprint, reviewed text protocol and configuration revision. Resolution rejects same-Provider substitution, missing/disabled/non-dynamic Providers, unsupported Provider types/protocols, local non-Ollama runtimes, model ambiguity/drift, primary Session drift/cancellation and unavailable configured credentials. Credential values are checked ephemerally and are never copied into the profile. The profile resolver performs no network request and does not dispatch, parse, admit, execute or approve anything.
+
+This is the CU-I.4 configuration/identity slice only. No mediator call service, prompt projection, intent construction, admission path, route selection, fallback or Desktop control is enabled. Focused developer-local pytest, Ruff and compileall are pending; no PASS is claimed.
