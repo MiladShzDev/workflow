@@ -1,3 +1,7 @@
+## 2026-12-04 — ADR-080 CU-I model-agnostic Tool Calling plan (PLANNED; NOT IMPLEMENTED)
+
+Added the planning contract `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`. The proposed route order is native Provider Tool Calling, strict schema-constrained structured output, explicitly enabled/separately identity-bound mediator, then fail closed. The plan reuses existing Provider Tool contracts/adapters, capability leases, ingress/admission, trusted consumer, Operation approval and RequestWorker/TaskRunner continuation; it prohibits parallel dispatch/execution infrastructure, free-text command extraction, silent fallback and mediator authority. No production code or capability was changed. CU-I is not implemented and CU-H/live runtime acceptance remain open.
+
 ## 2026-12-04 — Batch 3 Runtime output receiver validation update
 
 Developer-reported local validation now passes for the Python Runtime-output receiver (compileall, targeted Ruff, 33 focused pytest cases and 13 XPC receiver unittests) and the macOS Runner workspace: the focused manifest/chunk XCTest and the full `RunnerTests` suite both reported `TEST SUCCEEDED`. The manifest-v2 producer now emits the required safe POSIX `mode` field for both files and directories. Exact commands, result bundles and limitations are recorded in `docs/history/VALIDATION_LOG.md`.
