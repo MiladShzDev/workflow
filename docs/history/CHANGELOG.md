@@ -6782,3 +6782,8 @@ Corrected JavaScript regex escaping for the ChatGPT `/c/{conversation-id}` route
 A Task postcondition that declares `required_tool=observe_application` cannot be finalized from process/focus state alone. `TaskPostconditionEvidenceCapture` now requires a matching successful `ToolCallCompleted` Session event for `observe_application`, bound to the exact manifest application ID and carrying a non-empty evidence-reference list. `TrustedProviderToolConsumer` persists the Tool name, canonical application ID, result status and evidence references in the terminal Session event; non-success Tool Results are recorded as `ToolCallRejected`. The finalizer then independently captures and verifies the current application-focused postcondition as before. Focus-only Tasks omit `required_tool` and do not authorize reading application content.
 
 This prevents a Provider from claiming that it observed or focused an application without actually completing the authorized AX Tool Call. The AX Tool description instructs the Provider to use it before declaring an application-focused Task complete. Application-running-only launch Tasks retain their existing independent process-state verification. Validation NOT RUN.
+
+
+## 2026-12-03 — Batch 3 Runtime output transfer source slice (VALIDATION PENDING)
+
+Added a fail-closed StageStore inventory for the validated Worker runtime/venv, identity-bound output manifest, bounded raw XPC chunk reads and Runner manifest validation. Added regression source for output digest/chunk handling and symlink/hardlink rejection. This does not yet connect the signed helper or Backend adapter to Installer staging; execution remains disabled and local macOS validation is pending.

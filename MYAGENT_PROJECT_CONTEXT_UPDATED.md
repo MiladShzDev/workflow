@@ -5821,3 +5821,8 @@ Restored the malformed route patch from its compiling parent and reapplied stric
 ## 2026-12-03 — T4 ChatGPT route proof correction
 
 T4 route-proof correction is now on `main`: the initial ChatGPT fresh-thread proof remains bound to `/`; after a same-origin POST and exact prompt verification, a strictly validated `/c/{conversation-id}` route is accepted for the same Request ID and generation. Source correction commits: `6b51e2eb1196d2d9d93aadbc5313990eb04d3a96`, `01699fd703762a327885a1b226801ac0a588f635`, `4cf47beb4140c710755cf9b13acdaee2f80d80da`. Focused local Flutter validation remains pending; live WebView acceptance remains OPEN.
+
+
+## 2026-12-03 — Batch 3 Runtime output transfer source slice
+
+The Service/StageStore and Runner client now contain the first bounded output-manifest/chunk source slice for the completed Worker venv, with request identity binding, state V gating, no-follow inventory, ownership/link/type checks, digest and mutation checks, and output bounds. Runner regression source covers normal manifest/chunk reads and symlink/hardlink rejection. This source has not yet been locally validated; no helper-to-Backend transfer or Installer integration is complete. Keep workerExecutionEnabled=false and execution_enabled=false. Next: macOS build/XCTest, then cancellation-aware helper/Backend streaming into existing Installer staging.

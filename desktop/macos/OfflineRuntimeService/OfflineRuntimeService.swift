@@ -10,6 +10,8 @@ protocol OfflineRuntimeXPCProtocol {
   func writeWheelChunk(requestData: Data, filename: String, offset: UInt64, chunk: Data, isFinalChunk: Bool, reply: @escaping (Data?) -> Void)
   func verifyStage(requestData: Data, reply: @escaping (Data?) -> Void)
   func executeCommand(requestData: Data, reply: @escaping (Data?) -> Void)
+  func runtimeOutputManifest(requestData: Data, reply: @escaping (Data?) -> Void)
+  func readRuntimeOutputChunk(requestData: Data, relativePath: String, offset: UInt64, length: Int, reply: @escaping (Data?) -> Void)
 }
 
 private enum OfflineRuntimeStagingContainer {
@@ -445,6 +447,69 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
       return nil
     }
     return responseData
+  }
+
+
+  func runtimeOutputManifest(requestData: Data, reply: @escaping (Data?) -> Void) {
+    guard Self.workerExecutionEnabled,
+          requestData.count <= OfflineRuntimeWorkerProtocol.maximumRequestBytes,
+          let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
+          request.command == .validateEnvironment,
+          let stagingContainer = OfflineRuntimeStagingContainer.containerURL(),
+          workerIsReady(stagingContainer: stagingContainer) else {
+      reply(nil)
+      return
+    }
+    do {
+      let data = try OfflineRuntimeStageStore(
+        containerURL: stagingContainer
+      ).runtimeOutputManifest(requestData: requestData)
+      guard data.count <= OfflineRuntimeWorkerProtocol.maximumRuntimeOutputManifestBytes else {
+        reply(nil)
+        return
+      }
+      reply(data)
+    } catch {
+      reply(nil)
+    }
+  }
+
+  func readRuntimeOutputChunk(
+    requestData: Data,
+    relativePath: String,
+    offset: UInt64,
+    length: Int,
+    reply: @escaping (Data?) -> Void
+  ) {
+    guard Self.workerExecutionEnabled,
+          requestData.count <= OfflineRuntimeWorkerProtocol.maximumRequestBytes,
+          length > 0,
+          length <= OfflineRuntimeWorkerProtocol.maximumChunkBytes,
+          OfflineRuntimeWorkerProtocol.isSafeRuntimeOutputPath(relativePath),
+          let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
+          request.command == .validateEnvironment,
+          let stagingContainer = OfflineRuntimeStagingContainer.containerURL(),
+          workerIsReady(stagingContainer: stagingContainer) else {
+      reply(nil)
+      return
+    }
+    do {
+      let data = try OfflineRuntimeStageStore(
+        containerURL: stagingContainer
+      ).readRuntimeOutputChunk(
+        requestData: requestData,
+        relativePath: relativePath,
+        offset: offset,
+        length: length
+      )
+      guard data.count == length else {
+        reply(nil)
+        return
+      }
+      reply(data)
+    } catch {
+      reply(nil)
+    }
   }
 
   func verifyStage(requestData: Data, reply: @escaping (Data?) -> Void) {

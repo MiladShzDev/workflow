@@ -378,3 +378,10 @@ Next validation must separately exercise the real prepare/write/verify/discard l
 ### Worker temp-root invariant
 
 The Worker process environment also pins `TMPDIR` to the Service's own `FileManager.default.temporaryDirectory`. This is required because the Worker independently derives the expected private workspace root from its temp-directory context; without the explicit value, the child could resolve a different default temp root. The Worker’s package subprocesses still receive only their command-plan environment, where `TMPDIR` is the workspace-owned `tmp/` directory.
+
+
+## 2026-12-03 — Bounded Runtime output transfer source slice (LOCAL VALIDATION PENDING)
+
+Added a Service-owned output inventory and raw chunk-read contract for the completed runtime/venv tree. The manifest is available only for the exact validate_environment request identity and only when the durable workspace state is V (Validate succeeded). It binds request_id, stage_id and bundle_fingerprint, and lists relative paths with entry type, byte size and SHA-256. Inventory bounds are 50,000 entries, 8 GiB total file bytes and an 8 MiB serialized manifest. Chunk reads are limited to 256 KiB and remain descriptor-relative/no-follow under the venv root. Ownership, single-link regular files, non-writable metadata, file identity and mutation during a read are checked; symlinks, hardlinks, special files and unsafe path components fail closed.
+
+The Runner XPC client now exposes bounded manifest and chunk requests and validates the manifest identity, schema, entry types, path hierarchy, digest format and aggregate size. This is a source slice only: workerExecutionEnabled=false still gates both Service operations. The signed OfflineRuntimeClient helper/Backend adapter does not yet stream this output into Installer-owned staging, and the existing RuntimeManifestV2Installer transaction is not yet connected. Local macOS build/XCTest is pending; no Runtime output transfer or installation PASS is claimed. Batch 3 remains PARTIAL/BLOCKED.

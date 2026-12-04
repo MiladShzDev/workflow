@@ -8,6 +8,8 @@ protocol OfflineRuntimeXPCProtocol {
   func writeWheelChunk(requestData: Data, filename: String, offset: UInt64, chunk: Data, isFinalChunk: Bool, reply: @escaping (Data?) -> Void)
   func verifyStage(requestData: Data, reply: @escaping (Data?) -> Void)
   func executeCommand(requestData: Data, reply: @escaping (Data?) -> Void)
+  func runtimeOutputManifest(requestData: Data, reply: @escaping (Data?) -> Void)
+  func readRuntimeOutputChunk(requestData: Data, relativePath: String, offset: UInt64, length: Int, reply: @escaping (Data?) -> Void)
 }
 
 struct OfflineRuntimeServiceCapabilities: Equatable {
@@ -211,6 +213,60 @@ final class OfflineRuntimeXPCClient {
         ) != nil
       },
       timeoutSeconds: TimeInterval(request.timeoutSeconds + 10),
+      allowWorkerCommand: true
+    )
+  }
+
+
+  func runtimeOutputManifest(requestData: Data) async throws -> Data {
+    guard let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
+          request.command == .validateEnvironment,
+          request.wheels.isEmpty else {
+      throw OfflineRuntimeXPCClientError.invalidResponse
+    }
+    return try await performStageRequest(
+      requestData: requestData,
+      invoke: { proxy, reply in
+        proxy.runtimeOutputManifest(requestData: requestData, reply: reply)
+      },
+      validate: { data, request in
+        OfflineRuntimeWorkerProtocol.decodeRuntimeOutputManifest(
+          data,
+          expectedRequest: request
+        )
+      },
+      timeoutSeconds: 120,
+      allowWorkerCommand: true
+    )
+  }
+
+  func readRuntimeOutputChunk(
+    requestData: Data,
+    relativePath: String,
+    offset: UInt64,
+    length: Int
+  ) async throws -> Data {
+    guard let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
+          request.command == .validateEnvironment,
+          request.wheels.isEmpty,
+          OfflineRuntimeWorkerProtocol.isSafeRuntimeOutputPath(relativePath),
+          length > 0,
+          length <= OfflineRuntimeWorkerProtocol.maximumChunkBytes else {
+      throw OfflineRuntimeXPCClientError.invalidResponse
+    }
+    return try await performStageRequest(
+      requestData: requestData,
+      invoke: { proxy, reply in
+        proxy.readRuntimeOutputChunk(
+          requestData: requestData,
+          relativePath: relativePath,
+          offset: offset,
+          length: length,
+          reply: reply
+        )
+      },
+      validate: { data, _ in data.count == length },
+      timeoutSeconds: 30,
       allowWorkerCommand: true
     )
   }

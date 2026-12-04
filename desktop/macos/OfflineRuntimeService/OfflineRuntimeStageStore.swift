@@ -950,6 +950,383 @@ struct OfflineRuntimeStageStore {
     return hasher.finalize()
   }
 
+
+  private static let maximumRuntimeOutputEntries = 50_000
+  private static let maximumRuntimeOutputDepth = 64
+  private static let maximumRuntimeOutputBytes: UInt64 = 8 * 1024 * 1024 * 1024
+  private static let maximumRuntimeOutputManifestBytes = 8 * 1024 * 1024
+
+  // Produces a deterministic, bounded inventory only after the durable Worker
+  // sequence reached Validate success. No path is accepted from a caller except
+  // a relative file path in a subsequent bounded chunk request.
+  func runtimeOutputManifest(
+    requestData: Data,
+    temporaryDirectory: URL = FileManager.default.temporaryDirectory
+  ) throws -> Data {
+    Self.mutationLock.lock()
+    defer { Self.mutationLock.unlock() }
+    let (workspaceFD, venvFD) = try openValidatedRuntimeOutput(
+      requestData: requestData,
+      temporaryDirectory: temporaryDirectory
+    )
+    defer { _ = close(workspaceFD); _ = close(venvFD) }
+
+    var entries = [[String: Any]]()
+    var totalBytes: UInt64 = 0
+    try inventoryRuntimeDirectory(
+      fd: venvFD,
+      relativePath: "",
+      entries: &entries,
+      totalBytes: &totalBytes,
+      depth: 0
+    )
+    guard !entries.isEmpty,
+          entries.count <= Self.maximumRuntimeOutputEntries,
+          let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData) else {
+      throw StoreError.unexpectedStageEntry
+    }
+    let payload: [String: Any] = [
+      "schema_version": OfflineRuntimeWorkerProtocol.protocolVersion,
+      "request_id": request.requestID,
+      "stage_id": request.stageID,
+      "bundle_fingerprint": request.bundleFingerprint,
+      "entries": entries,
+      "total_bytes": totalBytes,
+    ]
+    let data = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+    guard !data.isEmpty, data.count <= Self.maximumRuntimeOutputManifestBytes else {
+      throw StoreError.unexpectedStageEntry
+    }
+    return data
+  }
+
+  func readRuntimeOutputChunk(
+    requestData: Data,
+    relativePath: String,
+    offset: UInt64,
+    length: Int,
+    temporaryDirectory: URL = FileManager.default.temporaryDirectory
+  ) throws -> Data {
+    Self.mutationLock.lock()
+    defer { Self.mutationLock.unlock() }
+    guard length > 0,
+          length <= OfflineRuntimeWorkerProtocol.maximumChunkBytes,
+          let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
+          request.command == .validateEnvironment else {
+      throw StoreError.invalidRequest
+    }
+    let components = relativePath.split(separator: "/", omittingEmptySubsequences: false).map(String.init)
+    guard !components.isEmpty,
+          components.count <= Self.maximumRuntimeOutputDepth,
+          components.allSatisfy(Self.isSafeRuntimePathComponent) else {
+      throw StoreError.invalidRequest
+    }
+
+    let (workspaceFD, venvFD) = try openValidatedRuntimeOutput(
+      requestData: requestData,
+      temporaryDirectory: temporaryDirectory
+    )
+    defer { _ = close(workspaceFD); _ = close(venvFD) }
+
+    var parentFD = venvFD
+    var ownedParentFD: Int32 = -1
+    defer { if ownedParentFD >= 0 { _ = close(ownedParentFD) } }
+    for component in components.dropLast() {
+      let childFD = component.withCString {
+        openat(parentFD, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+      }
+      guard childFD >= 0, Self.validateRuntimeDirectoryFD(childFD) else {
+        if childFD >= 0 { _ = close(childFD) }
+        throw StoreError.unexpectedStageEntry
+      }
+      var childMetadata = stat()
+      var openedMetadata = stat()
+      let matched = component.withCString({
+        fstatat(parentFD, $0, &childMetadata, AT_SYMLINK_NOFOLLOW)
+      }) == 0
+        && fstat(childFD, &openedMetadata) == 0
+        && (childMetadata.st_mode & S_IFMT) == S_IFDIR
+        && childMetadata.st_dev == openedMetadata.st_dev
+        && childMetadata.st_ino == openedMetadata.st_ino
+      guard matched else {
+        _ = close(childFD)
+        throw StoreError.unexpectedStageEntry
+      }
+      if ownedParentFD >= 0 { _ = close(ownedParentFD) }
+      ownedParentFD = childFD
+      parentFD = childFD
+    }
+
+    let filename = components.last!
+    let fileFD = filename.withCString {
+      openat(parentFD, $0, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard fileFD >= 0 else { throw StoreError.unexpectedStageEntry }
+    defer { _ = close(fileFD) }
+    var before = stat()
+    guard fstat(fileFD, &before) == 0,
+          (before.st_mode & S_IFMT) == S_IFREG,
+          before.st_uid == geteuid(),
+          before.st_nlink == 1,
+          (before.st_mode & 0o7022) == 0,
+          (before.st_mode & 0o400) != 0,
+          before.st_size >= 0,
+          UInt64(before.st_size) <= Self.maximumRuntimeOutputBytes,
+          offset <= UInt64(before.st_size),
+          UInt64(length) <= UInt64(before.st_size) - offset else {
+      throw StoreError.unexpectedStageEntry
+    }
+    var data = Data(count: length)
+    var count: Int
+    repeat {
+      count = data.withUnsafeMutableBytes { rawBuffer in
+        pread(fileFD, rawBuffer.baseAddress!, length, off_t(offset))
+      }
+    } while count < 0 && errno == EINTR
+    guard count == length else { throw StoreError.wheelIncomplete }
+    var after = stat()
+    guard fstat(fileFD, &after) == 0,
+          before.st_dev == after.st_dev,
+          before.st_ino == after.st_ino,
+          before.st_size == after.st_size,
+          before.st_mtimespec.tv_sec == after.st_mtimespec.tv_sec,
+          before.st_mtimespec.tv_nsec == after.st_mtimespec.tv_nsec,
+          before.st_ctimespec.tv_sec == after.st_ctimespec.tv_sec,
+          before.st_ctimespec.tv_nsec == after.st_ctimespec.tv_nsec else {
+      throw StoreError.unexpectedStageEntry
+    }
+    return data
+  }
+
+  private func openValidatedRuntimeOutput(
+    requestData: Data,
+    temporaryDirectory: URL
+  ) throws -> (workspaceFD: Int32, venvFD: Int32) {
+    guard let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
+          request.command == .validateEnvironment,
+          request.wheels.isEmpty else {
+      throw StoreError.invalidRequest
+    }
+    let temporaryFD = temporaryDirectory.path.withCString {
+      open($0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard temporaryFD >= 0 else { throw StoreError.stageUnavailable }
+    defer { _ = close(temporaryFD) }
+    let rootFD = Self.workerWorkspaceDirectoryName.withCString {
+      openat(temporaryFD, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard rootFD >= 0 else { throw StoreError.stageUnavailable }
+    defer { _ = close(rootFD) }
+    guard validateDirectoryFD(rootFD, requirePrivate: true) else {
+      throw StoreError.stageUnavailable
+    }
+    let workspaceFD = request.stageID.withCString {
+      openat(rootFD, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard workspaceFD >= 0 else { throw StoreError.stageUnavailable }
+    guard validateDirectoryFD(workspaceFD, requirePrivate: true),
+          matchesDirectoryAt(parentFD: rootFD, name: request.stageID, directoryFD: workspaceFD),
+          let ownerData = workerWorkspaceOwnerRequest(workspaceFD: workspaceFD),
+          let owner = OfflineRuntimeWorkerProtocol.decodeRequest(ownerData),
+          owner.command == .installWheels,
+          owner.requestID == request.requestID,
+          owner.stageID == request.stageID,
+          owner.bundleFingerprint == request.bundleFingerprint,
+          owner.timeoutSeconds == request.timeoutSeconds else {
+      _ = close(workspaceFD)
+      throw StoreError.ownerMarkerInvalid
+    }
+
+    let stateFD = Self.workerExecutionStateName.withCString {
+      openat(workspaceFD, $0, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard stateFD >= 0 else {
+      _ = close(workspaceFD)
+      throw StoreError.workerSequenceInvalid
+    }
+    defer { _ = close(stateFD) }
+    var stateMetadata = stat()
+    var state: UInt8 = 0
+    guard fstat(stateFD, &stateMetadata) == 0,
+          (stateMetadata.st_mode & S_IFMT) == S_IFREG,
+          stateMetadata.st_uid == geteuid(),
+          stateMetadata.st_nlink == 1,
+          (stateMetadata.st_mode & 0o777) == 0o600,
+          stateMetadata.st_size == 1,
+          withUnsafeMutablePointer(to: &state, {
+            pread(stateFD, $0, 1, 0)
+          }) == 1,
+          state == 0x56 else {
+      _ = close(workspaceFD)
+      throw StoreError.workerSequenceInvalid
+    }
+
+    let runtimeFD = "runtime".withCString {
+      openat(workspaceFD, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard runtimeFD >= 0, Self.validateRuntimeDirectoryFD(runtimeFD) else {
+      if runtimeFD >= 0 { _ = close(runtimeFD) }
+      _ = close(workspaceFD)
+      throw StoreError.stageUnavailable
+    }
+    defer { _ = close(runtimeFD) }
+    let venvFD = "venv".withCString {
+      openat(runtimeFD, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard venvFD >= 0, Self.validateRuntimeDirectoryFD(venvFD) else {
+      if venvFD >= 0 { _ = close(venvFD) }
+      _ = close(workspaceFD)
+      throw StoreError.stageUnavailable
+    }
+    return (workspaceFD, venvFD)
+  }
+
+  private func inventoryRuntimeDirectory(
+    fd: Int32,
+    relativePath: String,
+    entries: inout [[String: Any]],
+    totalBytes: inout UInt64,
+    depth: Int
+  ) throws {
+    guard depth <= Self.maximumRuntimeOutputDepth else {
+      throw StoreError.unexpectedStageEntry
+    }
+    let duplicateFD = dup(fd)
+    guard duplicateFD >= 0, let directory = fdopendir(duplicateFD) else {
+      if duplicateFD >= 0 { _ = close(duplicateFD) }
+      throw StoreError.ioFailure
+    }
+    defer { closedir(directory) }
+    var names = [String]()
+    while true {
+      errno = 0
+      guard let entry = readdir(directory) else {
+        if errno != 0 { throw StoreError.ioFailure }
+        break
+      }
+      let name = Self.directoryEntryName(entry)
+      if name == "." || name == ".." { continue }
+      guard Self.isSafeRuntimePathComponent(name) else {
+        throw StoreError.unexpectedStageEntry
+      }
+      names.append(name)
+      guard names.count <= Self.maximumRuntimeOutputEntries else {
+        throw StoreError.unexpectedStageEntry
+      }
+    }
+    names.sort()
+    for name in names {
+      let path = relativePath.isEmpty ? name : "\(relativePath)/\(name)"
+      var metadata = stat()
+      guard name.withCString({
+        fstatat(fd, $0, &metadata, AT_SYMLINK_NOFOLLOW)
+      }) == 0,
+      metadata.st_uid == geteuid(),
+      (metadata.st_mode & 0o7022) == 0 else {
+        throw StoreError.unexpectedStageEntry
+      }
+      let kind = metadata.st_mode & S_IFMT
+      if kind == S_IFDIR {
+        let childFD = name.withCString {
+          openat(fd, $0, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
+        }
+        guard childFD >= 0, Self.validateRuntimeDirectoryFD(childFD) else {
+          if childFD >= 0 { _ = close(childFD) }
+          throw StoreError.unexpectedStageEntry
+        }
+        do {
+          defer { _ = close(childFD) }
+          var opened = stat()
+          guard fstat(childFD, &opened) == 0,
+                opened.st_dev == metadata.st_dev,
+                opened.st_ino == metadata.st_ino else {
+            throw StoreError.unexpectedStageEntry
+          }
+          entries.append([
+            "path": path,
+            "type": "directory",
+            "size_bytes": 0,
+            "sha256": "",
+          ])
+          guard entries.count <= Self.maximumRuntimeOutputEntries else {
+            throw StoreError.unexpectedStageEntry
+          }
+          try inventoryRuntimeDirectory(
+            fd: childFD,
+            relativePath: path,
+            entries: &entries,
+            totalBytes: &totalBytes,
+            depth: depth + 1
+          )
+        }
+      } else if kind == S_IFREG {
+        guard metadata.st_nlink == 1,
+              (metadata.st_mode & 0o400) != 0,
+              metadata.st_size >= 0,
+              UInt64(metadata.st_size) <= Self.maximumRuntimeOutputBytes,
+              totalBytes <= Self.maximumRuntimeOutputBytes - UInt64(metadata.st_size) else {
+          throw StoreError.unexpectedStageEntry
+        }
+        let fileFD = name.withCString {
+          openat(fd, $0, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+        }
+        guard fileFD >= 0 else { throw StoreError.unexpectedStageEntry }
+        do {
+          defer { _ = close(fileFD) }
+          var opened = stat()
+          guard fstat(fileFD, &opened) == 0,
+                opened.st_dev == metadata.st_dev,
+                opened.st_ino == metadata.st_ino,
+                opened.st_size == metadata.st_size else {
+            throw StoreError.unexpectedStageEntry
+          }
+          let digest = try digestFile(fileFD, expectedSize: UInt64(metadata.st_size))
+          var after = stat()
+          guard fstat(fileFD, &after) == 0,
+                opened.st_dev == after.st_dev,
+                opened.st_ino == after.st_ino,
+                opened.st_size == after.st_size,
+                opened.st_mtimespec.tv_sec == after.st_mtimespec.tv_sec,
+                opened.st_mtimespec.tv_nsec == after.st_mtimespec.tv_nsec,
+                opened.st_ctimespec.tv_sec == after.st_ctimespec.tv_sec,
+                opened.st_ctimespec.tv_nsec == after.st_ctimespec.tv_nsec else {
+            throw StoreError.unexpectedStageEntry
+          }
+          totalBytes += UInt64(metadata.st_size)
+          entries.append([
+            "path": path,
+            "type": "file",
+            "size_bytes": UInt64(metadata.st_size),
+            "sha256": digest,
+          ])
+          guard entries.count <= Self.maximumRuntimeOutputEntries else {
+            throw StoreError.unexpectedStageEntry
+          }
+        }
+      } else {
+        // Reject symlinks, sockets, FIFOs, devices and all other special entries.
+        throw StoreError.unexpectedStageEntry
+      }
+    }
+  }
+
+  private static func isSafeRuntimePathComponent(_ value: String) -> Bool {
+    !value.isEmpty && value != "." && value != ".."
+      && value.utf8.count <= 255
+      && !value.contains("/")
+      && !value.contains("\\")
+      && !value.unicodeScalars.contains(where: { $0.value == 0 })
+  }
+
+  private static func validateRuntimeDirectoryFD(_ fd: Int32) -> Bool {
+    var metadata = stat()
+    return fstat(fd, &metadata) == 0
+      && (metadata.st_mode & S_IFMT) == S_IFDIR
+      && metadata.st_uid == geteuid()
+      && (metadata.st_mode & 0o7022) == 0
+      && (metadata.st_mode & 0o500) == 0o500
+  }
+
   func verifiesOwnership(requestData: Data) -> Bool {
     Self.mutationLock.lock()
     defer { Self.mutationLock.unlock() }

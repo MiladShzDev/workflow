@@ -2022,6 +2022,198 @@ class RunnerTests: XCTestCase {
     ))
   }
 
+
+  private func makeOfflineRuntimeValidateRequest(from installRequestData: Data) throws -> Data {
+    guard var payload = try JSONSerialization.jsonObject(
+      with: installRequestData
+    ) as? [String: Any] else {
+      throw NSError(domain: "OfflineRuntimeTests", code: 1)
+    }
+    payload["command"] = "validate_environment"
+    payload["wheels"] = []
+    return try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+  }
+
+  private func makeOfflineRuntimeWorkerOutputWorkspace(
+    installRequestData: Data,
+    temporaryDirectory: URL
+  ) throws -> URL {
+    let workspaceRoot = temporaryDirectory.appendingPathComponent(
+      OfflineRuntimeStageStore.workerWorkspaceDirectoryName,
+      isDirectory: true
+    )
+    try FileManager.default.createDirectory(at: workspaceRoot, withIntermediateDirectories: true)
+    try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: workspaceRoot.path)
+    let request = try XCTUnwrap(OfflineRuntimeWorkerProtocol.decodeRequest(installRequestData))
+    let workspace = workspaceRoot.appendingPathComponent(request.stageID, isDirectory: true)
+    try FileManager.default.createDirectory(at: workspace, withIntermediateDirectories: true)
+    try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: workspace.path)
+    let owner = workspace.appendingPathComponent(
+      OfflineRuntimeStageStore.workerWorkspaceOwnerMarkerName
+    )
+    try installRequestData.write(to: owner)
+    try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: owner.path)
+    let state = workspace.appendingPathComponent(
+      OfflineRuntimeStageStore.workerExecutionStateName
+    )
+    try Data([0x56]).write(to: state)
+    try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: state.path)
+    let runtime = workspace.appendingPathComponent("runtime", isDirectory: true)
+    let venv = runtime.appendingPathComponent("venv", isDirectory: true)
+    try FileManager.default.createDirectory(at: venv, withIntermediateDirectories: true)
+    for directory in [runtime, venv] {
+      try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: directory.path)
+    }
+    return venv
+  }
+
+  func testOfflineRuntimeWorkerOutputManifestAndBoundedChunkRead() throws {
+    let container = try makePrivateOfflineRuntimeStageRoot()
+    let temporaryDirectory = try makePrivateOfflineRuntimeStageRoot()
+    defer {
+      try? FileManager.default.removeItem(at: container)
+      try? FileManager.default.removeItem(at: temporaryDirectory)
+    }
+    let installRequest = try makeOfflineRuntimeStageRequest()
+    let venv = try makeOfflineRuntimeWorkerOutputWorkspace(
+      installRequestData: installRequest,
+      temporaryDirectory: temporaryDirectory
+    )
+    let sample = venv.appendingPathComponent("bin/python")
+    try FileManager.default.createDirectory(
+      at: sample.deletingLastPathComponent(),
+      withIntermediateDirectories: true
+    )
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o700],
+      ofItemAtPath: sample.deletingLastPathComponent().path
+    )
+    try Data("python-runtime".utf8).write(to: sample)
+    try FileManager.default.setAttributes([.posixPermissions: 0o700], ofItemAtPath: sample.path)
+
+    let validateRequest = try makeOfflineRuntimeValidateRequest(from: installRequest)
+    let request = try XCTUnwrap(OfflineRuntimeWorkerProtocol.decodeRequest(validateRequest))
+    let store = OfflineRuntimeStageStore(containerURL: container)
+    let manifest = try store.runtimeOutputManifest(
+      requestData: validateRequest,
+      temporaryDirectory: temporaryDirectory
+    )
+    XCTAssertTrue(OfflineRuntimeWorkerProtocol.decodeRuntimeOutputManifest(
+      manifest,
+      expectedRequest: request
+    ))
+    let payload = try XCTUnwrap(
+      JSONSerialization.jsonObject(with: manifest) as? [String: Any]
+    )
+    let entries = try XCTUnwrap(payload["entries"] as? [[String: Any]])
+    let fileEntry = try XCTUnwrap(entries.first { $0["path"] as? String == "bin/python" })
+    XCTAssertEqual(fileEntry["type"] as? String, "file")
+    XCTAssertEqual(
+      fileEntry["sha256"] as? String,
+      "1c8d40a759cd016bafb39c3324afed79b90f23e50485b729aea11d8cca2712e7"
+    )
+    let chunk = try store.readRuntimeOutputChunk(
+      requestData: validateRequest,
+      relativePath: "bin/python",
+      offset: 0,
+      length: 6,
+      temporaryDirectory: temporaryDirectory
+    )
+    XCTAssertEqual(String(data: chunk, encoding: .utf8), "python")
+  }
+
+  func testOfflineRuntimeWorkerOutputInventoryRejectsSymlinksAndHardlinks() throws {
+    let container = try makePrivateOfflineRuntimeStageRoot()
+    let temporaryDirectory = try makePrivateOfflineRuntimeStageRoot()
+    defer {
+      try? FileManager.default.removeItem(at: container)
+      try? FileManager.default.removeItem(at: temporaryDirectory)
+    }
+    let installRequest = try makeOfflineRuntimeStageRequest()
+    let venv = try makeOfflineRuntimeWorkerOutputWorkspace(
+      installRequestData: installRequest,
+      temporaryDirectory: temporaryDirectory
+    )
+    let outside = temporaryDirectory.appendingPathComponent("outside.bin")
+    try Data("unsafe".utf8).write(to: outside)
+    try FileManager.default.createSymbolicLink(
+      at: venv.appendingPathComponent("linked"),
+      withDestinationURL: outside
+    )
+    let validateRequest = try makeOfflineRuntimeValidateRequest(from: installRequest)
+    let store = OfflineRuntimeStageStore(containerURL: container)
+    XCTAssertThrowsError(try store.runtimeOutputManifest(
+      requestData: validateRequest,
+      temporaryDirectory: temporaryDirectory
+    ))
+
+    try FileManager.default.removeItem(at: venv.appendingPathComponent("linked"))
+    let first = venv.appendingPathComponent("first.bin")
+    let second = venv.appendingPathComponent("second.bin")
+    try Data("hardlink".utf8).write(to: first)
+    try FileManager.default.linkItem(at: first, to: second)
+    XCTAssertThrowsError(try store.runtimeOutputManifest(
+      requestData: validateRequest,
+      temporaryDirectory: temporaryDirectory
+    ))
+  }
+
+
+  func testOfflineRuntimeWorkerOutputManifestDecoderRejectsTraversalAndUnexpectedFields() throws {
+    let installRequest = try makeOfflineRuntimeStageRequest()
+    let validateData = try makeOfflineRuntimeValidateRequest(from: installRequest)
+    let request = try XCTUnwrap(OfflineRuntimeWorkerProtocol.decodeRequest(validateData))
+    let entry: [String: Any] = [
+      "path": "lib/sample.py",
+      "type": "file",
+      "size_bytes": 3,
+      "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+    ]
+    let directory: [String: Any] = [
+      "path": "lib",
+      "type": "directory",
+      "size_bytes": 0,
+      "sha256": "",
+    ]
+    var payload: [String: Any] = [
+      "schema_version": 1,
+      "request_id": request.requestID,
+      "stage_id": request.stageID,
+      "bundle_fingerprint": request.bundleFingerprint,
+      "entries": [directory, entry],
+      "total_bytes": 3,
+    ]
+    let valid = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+    XCTAssertTrue(OfflineRuntimeWorkerProtocol.decodeRuntimeOutputManifest(
+      valid,
+      expectedRequest: request
+    ))
+
+    var traversal = entry
+    traversal["path"] = "../outside.py"
+    payload["entries"] = [directory, traversal]
+    let traversalData = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+    XCTAssertFalse(OfflineRuntimeWorkerProtocol.decodeRuntimeOutputManifest(
+      traversalData,
+      expectedRequest: request
+    ))
+
+    payload["entries"] = [entry]
+    let missingParent = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+    XCTAssertFalse(OfflineRuntimeWorkerProtocol.decodeRuntimeOutputManifest(
+      missingParent,
+      expectedRequest: request
+    ))
+
+    payload["entries"] = [directory, entry]
+    payload["unexpected"] = true
+    let extraField = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+    XCTAssertFalse(OfflineRuntimeWorkerProtocol.decodeRuntimeOutputManifest(
+      extraField,
+      expectedRequest: request
+    ))
+  }
+
   func testOfflineRuntimeSHA256KnownVectorsAndStreamingUpdates() {
     var empty = OfflineRuntimeSHA256()
     XCTAssertEqual(

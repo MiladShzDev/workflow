@@ -1,5 +1,6 @@
 #if canImport(Darwin)
 import Darwin
+import CoreFoundation
 #elseif canImport(Glibc)
 import Glibc
 #endif
@@ -40,6 +41,9 @@ enum OfflineRuntimeWorkerProtocol {
   static let maximumWheelSizeBytes: UInt64 = 2 * 1024 * 1024 * 1024
   static let maximumWheelhouseSizeBytes: UInt64 = 2 * 1024 * 1024 * 1024
   static let maximumChunkBytes = 256 * 1024
+  static let maximumRuntimeOutputEntries = 50_000
+  static let maximumRuntimeOutputBytes: UInt64 = 8 * 1024 * 1024 * 1024
+  static let maximumRuntimeOutputManifestBytes = 8 * 1024 * 1024
   static let maximumTimeoutSeconds = 30 * 60
   static let managedPythonVersion = "3.14.10"
   static let managedPythonAsset = "cpython-3.14.10+20261124-aarch64-apple-darwin-install_only.tar.gz"
@@ -762,6 +766,92 @@ enum OfflineRuntimeWorkerProtocol {
       return nil
     }
     return request
+  }
+
+
+  static func decodeRuntimeOutputManifest(
+    _ data: Data,
+    expectedRequest: Request
+  ) -> Bool {
+    guard expectedRequest.command == .validateEnvironment,
+          expectedRequest.wheels.isEmpty,
+          !data.isEmpty,
+          data.count <= maximumRuntimeOutputManifestBytes,
+          let payload = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+          Set(payload.keys) == Set([
+            "schema_version", "request_id", "stage_id", "bundle_fingerprint",
+            "entries", "total_bytes",
+          ]),
+          let schemaNumber = payload["schema_version"] as? NSNumber,
+          CFGetTypeID(schemaNumber) != CFBooleanGetTypeID(),
+          schemaNumber.int64Value == Int64(protocolVersion),
+          schemaNumber.doubleValue == Double(protocolVersion),
+          payload["request_id"] as? String == expectedRequest.requestID,
+          payload["stage_id"] as? String == expectedRequest.stageID,
+          payload["bundle_fingerprint"] as? String == expectedRequest.bundleFingerprint,
+          let entries = payload["entries"] as? [[String: Any]],
+          !entries.isEmpty,
+          entries.count <= maximumRuntimeOutputEntries,
+          let totalNumber = payload["total_bytes"] as? NSNumber,
+          CFGetTypeID(totalNumber) != CFBooleanGetTypeID(),
+          totalNumber.int64Value >= 0,
+          totalNumber.doubleValue == Double(totalNumber.int64Value) else {
+      return false
+    }
+    var seen = Set<String>()
+    var entryTypes = [String: String]()
+    var total: UInt64 = 0
+    for entry in entries {
+      guard Set(entry.keys) == Set(["path", "type", "size_bytes", "sha256"]),
+            let path = entry["path"] as? String,
+            isSafeRuntimeOutputPath(path),
+            seen.insert(path).inserted,
+            let type = entry["type"] as? String,
+            let sizeNumber = entry["size_bytes"] as? NSNumber,
+            CFGetTypeID(sizeNumber) != CFBooleanGetTypeID(),
+            sizeNumber.int64Value >= 0,
+            sizeNumber.doubleValue == Double(sizeNumber.int64Value),
+            let digest = entry["sha256"] as? String else {
+        return false
+      }
+      entryTypes[path] = type
+      let size = UInt64(sizeNumber.int64Value)
+      if type == "directory" {
+        guard size == 0, digest.isEmpty else { return false }
+      } else if type == "file" {
+        guard digest.range(
+          of: "^[0-9a-f]{64}$",
+          options: .regularExpression
+        ) != nil,
+        size <= maximumRuntimeOutputBytes,
+        total <= maximumRuntimeOutputBytes - size else {
+          return false
+        }
+        total += size
+      } else {
+        return false
+      }
+    }
+    for path in entryTypes.keys {
+      let parent = path.split(separator: "/").dropLast().joined(separator: "/")
+      if !parent.isEmpty && entryTypes[parent] != "directory" {
+        return false
+      }
+    }
+    return total == UInt64(totalNumber.int64Value)
+  }
+
+  static func isSafeRuntimeOutputPath(_ path: String) -> Bool {
+    guard !path.isEmpty, path.utf8.count <= 4096,
+          !path.hasPrefix("/"), !path.contains("\\") else {
+      return false
+    }
+    let components = path.split(separator: "/", omittingEmptySubsequences: false)
+    return !components.isEmpty && components.count <= 64
+      && !path.unicodeScalars.contains(where: { $0.value == 0 })
+      && components.allSatisfy {
+        !$0.isEmpty && $0 != "." && $0 != ".." && $0.utf8.count <= 255
+      }
   }
 
   static func decodeExecutionResponse(
