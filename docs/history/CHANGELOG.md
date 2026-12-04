@@ -1,3 +1,12 @@
+## 2026-12-03 — T4 outbound verification uses active request state
+
+- Fixed the long-lived Fetch/XHR observer's stale-closure risk: prompt, Provider host, Request ID and fresh-thread generation are read from the active probe state rather than the first request's captured values.
+- Recheck active probe identity and correlation after asynchronous request-body reading.
+- Treat a null/undefined Fetch init body as absent and inspect a cloned Request input when available.
+- Added a regression covering cross-turn proof reuse rejection.
+- Exact outbound proof requirements and fail-closed behavior are unchanged. Local Flutter validation and authenticated ChatGPT retest remain pending.
+
+---
 ## 2026-12-03 — Restore T4 WebView Provider adapter source integrity
 
 - Restored the fresh-thread adapter from the last known compiling source revision after detecting a truncated route matcher and duplicate class/method declarations.
