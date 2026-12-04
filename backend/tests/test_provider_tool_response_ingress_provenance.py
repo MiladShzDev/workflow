@@ -13,14 +13,14 @@ from agent.computer_use.provider_tool_registry import (
     ProviderToolDefinition,
     ProviderToolSchemaRegistry,
 )
-from agent.computer_use.provider_tool_request_admission import (
-    ProviderToolRequestAdmissionService,
-)
 from agent.computer_use.provider_tool_request_adapter import (
     AnthropicMessagesToolRequestAdapter,
     GeminiGenerateContentToolRequestAdapter,
     OllamaChatToolRequestAdapter,
     OpenAIChatCompletionsToolRequestAdapter,
+)
+from agent.computer_use.provider_tool_request_admission import (
+    ProviderToolRequestAdmissionService,
 )
 from agent.computer_use.provider_tool_response_adapter import (
     AnthropicMessagesToolResponseAdapter,
