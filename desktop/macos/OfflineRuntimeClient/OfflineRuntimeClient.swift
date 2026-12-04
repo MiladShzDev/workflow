@@ -345,7 +345,7 @@ private enum OfflineRuntimeClientSource {
         }
       }
 
-      for (directory in directoryModes.sorted(by: { $0.0.count > $1.0.count })) {
+      for directory in directoryModes.sorted(by: { $0.0.count > $1.0.count }) {
         let directoryFD = try openOutputDirectory(
           parentFD: output.stageFD,
           components: ["venv"] + directory.0,
