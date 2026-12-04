@@ -5,11 +5,11 @@ from urllib.parse import urlsplit, urlunsplit
 
 import httpx
 
+from agent.computer_use.provider_tool_turn import ProviderToolTransportRequest
+from agent.provider_capability_matrix import tool_adapter_for_provider
 from agent.providers.core.base_provider import BaseAIProvider
 from agent.providers.credential_resolver import ProviderCredentialResolver
 from agent.providers.models import ProviderDefinition
-from agent.computer_use.provider_tool_turn import ProviderToolTransportRequest
-from agent.provider_capability_matrix import tool_adapter_for_provider
 
 
 class DynamicHTTPProvider(BaseAIProvider):
@@ -84,7 +84,7 @@ class DynamicHTTPProvider(BaseAIProvider):
         computer_use_tool_request: ProviderToolTransportRequest | None = None,
     ) -> Any:
         if not isinstance(message, str):
-            raise ValueError("message must be a string")
+            raise TypeError("message must be a string")
         if not isinstance(request_id, str) or not request_id.strip():
             raise ValueError("request_id must be a non-empty string")
 
