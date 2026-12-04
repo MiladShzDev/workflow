@@ -1,3 +1,20 @@
+### 2026-12-04 — Worker Runtime-output → managed Installer handoff focused validation PASS (developer-reported)
+
+Source inspection on current `main` confirms this integration is already implemented: `RuntimeConsentCandidateProvider._install_diffusers_approved()` receives the `OfflineRuntimeXPCInstallResult`, passes its `runtime_output` to `RuntimeManifestV2Installer.install_diffusers_wheelhouse_runtime_output()`, and discards the request-owned XPC transfer in a `finally` block. The Installer revalidates the wheelhouse candidate and output identity, copies the exact manifest inventory into its own private staging using descriptor-relative no-follow I/O, fsyncs the staged tree, then uses the existing publication marker, atomic rename and Registry transaction to publish an inactive `direct_upstream_pypi` record.
+
+Developer-reported focused local validation from `backend/`:
+```bash
+python -m pytest -q \
+  tests/test_runtime_consent_provider.py \
+  tests/test_runtime_consent_workflow.py \
+  tests/test_diffusers_offline_runtime_installer.py
+```
+**Result:** 86 passed, 1 non-failing AnyIO `CallSpec2` deprecation warning, 4 subtests passed.
+
+This closes the focused Backend source/regression validation for the handoff. It does not establish a live signed-XPC package run, effective OS sandbox/network denial, target-Mac real installation, live crash-recovery acceptance, activation, readiness or MPS inference. Both execution gates remain false. The historical entries below describe earlier intermediate states and are superseded by this checkpoint.
+
+---
+
 ## 2026-12-04 — Backend Consent and Desktop Install remain fail-closed pending XPC acceptance
 
 The native XPC Service still reports `execution_enabled=false`. Backend now mirrors that state with `DIFFUSERS_DIRECT_PYPI_XPC_EXECUTION_ENABLED = False`: a Diffusers Direct Upstream PyPI review may be shown, but `approval_ready=false` / `installable=false`, and the approval API rejects approval before consuming the one-time decision. Desktop displays the explicit reason and keeps the Install Diffusers control disabled. This prevents a user-facing Install action from consuming consent and then failing at the native hard gate.

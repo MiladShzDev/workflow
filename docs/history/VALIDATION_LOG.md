@@ -1,3 +1,21 @@
+## 2026-12-04 — Diffusers Worker → Installer handoff focused Backend validation PASS (developer-reported)
+
+**Command** (run from `backend/`):
+```bash
+python -m pytest -q \
+  tests/test_runtime_consent_provider.py \
+  tests/test_runtime_consent_workflow.py \
+  tests/test_diffusers_offline_runtime_installer.py
+```
+
+**Result:** **86 passed, 1 warning, 4 subtests passed**. The warning is the non-failing AnyIO `CallSpec2` deprecation warning.
+
+**Validated source path:** Direct Upstream PyPI approval → exact wheelhouse acquisition and digest-bound XPC transfer → fixed Worker Create/Install/Validate sequence → bounded Runtime-output collection → Installer-owned staging and revalidation → existing atomic inactive Registry publication. Provider regression covers the XPC result handoff to `install_diffusers_wheelhouse_runtime_output()`; Installer regressions cover verified output copying/publication and rejection paths.
+
+**Scope limits:** this is focused local Backend regression evidence only. It does not prove a live signed XPC package run, effective sandbox/network denial, a real Diffusers installation on the target Mac, Registry crash recovery under live interruption, activation, readiness or MPS inference. Keep `workerExecutionEnabled=false` and `DIFFUSERS_DIRECT_PYPI_XPC_EXECUTION_ENABLED=false`.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.2 focused local pytest PASS (developer-reported)
 
 Developer-reported macOS execution from the `backend/` directory of the seven-file CU-I.2 focused selection:

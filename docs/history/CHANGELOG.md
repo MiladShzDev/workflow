@@ -1,3 +1,14 @@
+## 2026-12-04 — Diffusers Worker Runtime-output handoff focused Backend validation
+
+- Confirmed the Direct PyPI consent provider passes the collected XPC Runtime output to the existing `RuntimeManifestV2Installer` path.
+- Installer revalidates the wheelhouse identity and manifest-bound output, copies the tree into Installer-owned private staging, then uses the existing atomic publication/Registry transaction to publish an inactive Direct PyPI record.
+- Developer-reported focused Backend pytest: **86 passed, 1 non-failing warning, 4 subtests passed** across the consent provider, consent workflow and Diffusers Runtime Installer tests.
+- This does not prove live signed-XPC execution, effective sandbox/network denial, target-Mac installation, crash recovery under live interruption, activation, readiness or inference. Both execution gates remain closed.
+
+See [Validation Log](VALIDATION_LOG.md) and [Diffusers implementation plan](../roadmap/DIFFUSERS_MACOS_OFFLINE_INSTALL_IMPLEMENTATION_PLAN.md).
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.2 focused local pytest PASS (developer-reported)
 
 Developer-reported macOS execution from the `backend/` directory of the seven-file CU-I.2 focused selection:

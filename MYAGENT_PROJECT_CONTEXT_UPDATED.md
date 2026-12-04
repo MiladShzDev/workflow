@@ -47,14 +47,15 @@ Backend gate commit 0881530987aaf1020239310291a60b52982b9fdb; Desktop gate commi
 
 ---
 
-## 2026-12-04 — Diffusers direct PyPI install connected to isolated Worker (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-04 — Diffusers Direct PyPI → XPC Worker → Installer handoff (SOURCE + FOCUSED BACKEND VALIDATION PASS; LIVE ACCEPTANCE BLOCKED)
 
-The primary in-app Diffusers Install workflow now follows official PyPI → exact wheel download/size/SHA-256 verification → signed XPC Worker fixed Create/Install/Validate sequence → manifest-verified Installer handoff → inactive direct_upstream_pypi Registry publication. XPC compares transferred wheel bytes against the exact reviewed release inventory before package execution. Desktop says “Install Diffusers” and identifies official PyPI as the download source; a local offline ZIP is not required for this workflow. The separate offline_bundle import remains distinct.
+The primary in-app Diffusers Install workflow follows official PyPI → exact wheel download/size/SHA-256 verification → signed XPC Worker fixed Create/Install/Validate sequence → manifest-verified Runtime-output handoff → Installer-owned private staging → existing atomic inactive Registry publication. The consent provider passes the collected Worker output to `RuntimeManifestV2Installer.install_diffusers_wheelhouse_runtime_output()`; the Installer revalidates and copies the manifest-bound tree before publication. XPC transfer compares copied wheel bytes with the exact reviewed release inventory before any Worker package command. The separate `offline_bundle` import remains distinct.
 
-The Worker is pinned to CPython 3.14.10; direct acquisition is therefore limited to CPython 3.14. PyPI metadata digests do not prove publisher identity; UI and Registry retain publisher_identity_verified=false / signed_candidate_bound=false. Keep Swift workerExecutionEnabled=false and Backend execution_enabled=false until real signed macOS sandbox inheritance, network denial and end-to-end installation acceptance are proven.
+Developer-reported focused Backend validation: the consent provider, consent workflow and Diffusers Runtime Installer pytest selection passed **86 tests**, with **1 non-failing AnyIO deprecation warning** and **4 subtests passed**. Exact command and scope are recorded in [Validation Log](history/VALIDATION_LOG.md).
 
-Source commit e5a6fdbdffe756d7f3cee66f428980105027481b; regression commit 9fdb48c31d0dedba3c5da466ad5f5fd65ba1f294; documentation commit f1c289a7faefd3cb696bab104e923c6934f4bb90. Local validation pending. See the Diffusers implementation plan, Runtime Consent API contract and Validation Log.
+The Worker is pinned to CPython 3.14.10; Direct PyPI acquisition is therefore limited to CPython 3.14. PyPI metadata digests do not prove publisher identity; UI and Registry retain `publisher_identity_verified=false` / `signed_candidate_bound=false`. Keep Swift `workerExecutionEnabled=false` and Backend `DIFFUSERS_DIRECT_PYPI_XPC_EXECUTION_ENABLED=false` until live signed macOS XPC execution, effective sandbox/network denial, workspace confinement and real installation/recovery acceptance pass. Focused source/tests do not prove a real installation, activation, readiness or MPS inference.
 
+Source commit e5a6fdbdffe756d7f3cee66f428980105027481b; regression commit 9fdb48c31d0dedba3c5da466ad5f5fd65ba1f294; documentation commit f1c289a7faefd3cb696bab104e923c6934f4bb90. See the Diffusers implementation plan, Runtime Consent API contract and Validation Log.
 ---
 
 ## 2026-12-04 — ChatGPT response image capture correction (SOURCE COMMITTED; VALIDATION PENDING)
