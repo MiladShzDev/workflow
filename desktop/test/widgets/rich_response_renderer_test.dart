@@ -346,32 +346,33 @@ print("سلام")
     );
 
     final rendered = tester.widget<Html>(find.byType(Html));
-    expect(rendered.data.split('<img ').length - 1, 5);
-    expect(rendered.data, contains('https://images.example.com/one.jpg'));
-    expect(rendered.data, contains('https://images.example.com/two.png'));
-    expect(rendered.data, contains('https://images.example.com/three.webp'));
-    expect(rendered.data, contains('https://images.example.com/four.gif'));
-    expect(rendered.data, contains('https://images.example.com/five.avif'));
-    expect(rendered.data, contains('width="320"'));
-    expect(rendered.data, contains('height="180"'));
-    expect(rendered.data, contains('width="240"'));
+    final renderedHtml = renderedHtml ?? '';
+    expect(renderedHtml.split('<img ').length - 1, 5);
+    expect(renderedHtml, contains('https://images.example.com/one.jpg'));
+    expect(renderedHtml, contains('https://images.example.com/two.png'));
+    expect(renderedHtml, contains('https://images.example.com/three.webp'));
+    expect(renderedHtml, contains('https://images.example.com/four.gif'));
+    expect(renderedHtml, contains('https://images.example.com/five.avif'));
+    expect(renderedHtml, contains('width="320"'));
+    expect(renderedHtml, contains('height="180"'));
+    expect(renderedHtml, contains('width="240"'));
     final renderedImages =
         tester.widgetList<Image>(find.byType(Image)).toList();
     expect(renderedImages, hasLength(5));
     expect(renderedImages[0].width, 320);
     expect(renderedImages[0].height, 180);
     expect(renderedImages[2].width, 240);
-    expect(rendered.data.indexOf('one.jpg'),
-        lessThan(rendered.data.indexOf('two.png')));
-    expect(rendered.data.indexOf('two.png'),
-        lessThan(rendered.data.indexOf('three.webp')));
-    expect(rendered.data.indexOf('three.webp'),
-        lessThan(rendered.data.indexOf('four.gif')));
-    expect(rendered.data.indexOf('four.gif'),
-        lessThan(rendered.data.indexOf('five.avif')));
-    expect(rendered.data, contains('قبل تصویر اول'));
-    expect(rendered.data, contains('بین تصاویر'));
-    expect(rendered.data, contains('بعد از تصاویر'));
+    expect(renderedHtml.indexOf('one.jpg'),
+        lessThan(renderedHtml.indexOf('two.png')));
+    expect(renderedHtml.indexOf('two.png'),
+        lessThan(renderedHtml.indexOf('three.webp')));
+    expect(renderedHtml.indexOf('three.webp'),
+        lessThan(renderedHtml.indexOf('four.gif')));
+    expect(renderedHtml.indexOf('four.gif'),
+        lessThan(renderedHtml.indexOf('five.avif')));
+    expect(renderedHtml, contains('قبل تصویر اول'));
+    expect(renderedHtml, contains('بین تصاویر'));
+    expect(renderedHtml, contains('بعد از تصاویر'));
   });
 
 
