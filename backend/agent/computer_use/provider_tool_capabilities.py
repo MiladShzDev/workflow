@@ -42,8 +42,13 @@ class TrustedProviderToolCapabilityProfile:
     provider_fingerprint: str
     adapter_id: str
     tool_schema_versions: tuple[tuple[str, str], ...]
+    tool_call_mode: str = "native"
 
     def __post_init__(self) -> None:
+        if self.tool_call_mode not in {"native", "structured_output"}:
+            raise ProviderToolCapabilityError("tool_call_mode is unsupported")
+        if self.tool_call_mode == "structured_output" and self.adapter_id != "openai_chat_completions_v1":
+            raise ProviderToolCapabilityError("structured_output is supported only by OpenAI Chat Completions")
         for field_name in ("provider_id", "adapter_id"):
             value = getattr(self, field_name)
             if not isinstance(value, str) or not _PROVIDER_ID.fullmatch(value):
@@ -91,6 +96,7 @@ class TrustedProviderToolCapabilityProfile:
         provider_fingerprint: str,
         adapter_id: str,
         tool_schema_versions: Mapping[str, str],
+        tool_call_mode: str = "native",
     ) -> "TrustedProviderToolCapabilityProfile":
         if not isinstance(tool_schema_versions, Mapping):
             raise ProviderToolCapabilityError("trusted Tool capabilities must be a mapping")
@@ -103,6 +109,7 @@ class TrustedProviderToolCapabilityProfile:
             provider_fingerprint=provider_fingerprint,
             adapter_id=adapter_id,
             tool_schema_versions=pairs,
+            tool_call_mode=tool_call_mode,
         )
 
     @property
