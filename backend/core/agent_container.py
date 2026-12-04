@@ -79,6 +79,12 @@ from agent.computer_use.provider_tool_discovery_adapters import (
 from agent.computer_use.provider_tool_interaction_lifecycle import (
     ProviderToolInteractionLifecycle,
 )
+from agent.computer_use.provider_tool_mediator_profile import (
+    ProviderToolMediatorProfileResolver,
+)
+from agent.computer_use.provider_tool_mediator_orchestrator import (
+    ProviderToolMediatorOrchestrator,
+)
 from agent.computer_use.provider_tool_request_admission import (
     ProviderToolRequestAdmissionService,
 )
@@ -630,6 +636,21 @@ class AgentContainer:
             credential_resolver=self.provider_credential_resolver,
             capability_profile_service=self.capability_profile_service,
         )
+        self.provider_tool_mediator_profile_resolver = ProviderToolMediatorProfileResolver(
+            provider_registry=self.provider_registry,
+            provider_manager=self.provider_manager,
+            credential_resolver=self.provider_credential_resolver,
+        )
+        self.provider_tool_mediator_orchestrator = ProviderToolMediatorOrchestrator(
+            profile_resolver=self.provider_tool_mediator_profile_resolver,
+            request_state_manager=self.request_manager,
+            session_store=self.computer_use_session_store,
+            interaction_lifecycle=self.computer_use_provider_interaction_lifecycle,
+            schema_registry=self.provider_tool_schema_registry,
+            request_admission=self.provider_tool_request_admission_service,
+            target_authorization=self.computer_use_observation_target_authorization,
+            transport=self._send_provider_tool_mediator,
+        )
         self.project_execution_application = ProjectExecutionApplicationBoundary(
             workspace_manager=self.workspace_manager,
             process_manager=self.process_manager,
@@ -989,6 +1010,48 @@ class AgentContainer:
             adapter_registry=self.provider_tool_adapter_registry,
             schema_registry=self.provider_tool_schema_registry,
             response_ingress=response_ingress,
+        )
+
+    async def _send_provider_tool_mediator(
+        self,
+        profile,
+        request_id: str,
+        projection: bytes,
+        timeout_seconds: float,
+        max_output_tokens: int,
+    ):
+        """Send one mediator request through its exact configured DynamicHTTP runtime."""
+        if not self.provider_manager.is_dynamic(profile.provider_id):
+            raise RuntimeError("Mediator runtime is not dynamic HTTP")
+        runtime = self.provider_manager.get(profile.provider_id)
+        definition = self.provider_registry.get(profile.provider_id)
+        if (
+            runtime is None
+            or definition is None
+            or getattr(runtime, "definition", None) != definition
+            or not callable(getattr(runtime, "send_mediator", None))
+        ):
+            raise RuntimeError("Mediator runtime no longer matches its trusted definition")
+        return await runtime.send_mediator(
+            profile=profile,
+            request_id=request_id,
+            projection=projection,
+            timeout_seconds=timeout_seconds,
+            max_output_tokens=max_output_tokens,
+        )
+
+    async def invoke_computer_use_mediator(self, request_id: str, interaction):
+        """Invoke the explicitly configured mediator for one active interaction."""
+        state = self.request_manager.get(request_id)
+        if (
+            not isinstance(state, dict)
+            or state.get("request_id") != request_id
+            or not isinstance(state.get("prompt"), str)
+        ):
+            raise RuntimeError("Exact Request task text is unavailable for mediator projection")
+        return await self.provider_tool_mediator_orchestrator.invoke(
+            handle=interaction,
+            task_text=state["prompt"],
         )
 
     def _prepare_request_completion(self, request_id: str) -> bool:
