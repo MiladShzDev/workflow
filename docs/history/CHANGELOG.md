@@ -1,3 +1,12 @@
+## 2026-12-04 — ADR-080 CU-I model-agnostic Tool Calling batch plan
+
+- Added a planning-only CU-I contract for native Tool Calling → strict structured output → optional explicitly configured mediator → fail-closed routing.
+- Recorded the existing Provider Tool contracts, adapters, capability negotiation, ingress/admission, trusted consumer, Operation approval and RequestWorker/TaskRunner continuation components that must be reused.
+- Defined CU-I.0–CU-I.8 implementation tasks, identity/data-minimization/security invariants, exclusions and local/live acceptance gates.
+- No runtime code, Provider eligibility, Tool/Action authority or Computer Use execution behavior changed. CU-I is PLANNED / NOT IMPLEMENTED.
+
+---
+
 ## 2026-12-04 — Batch 3 Runtime output receiver validation PASS
 
 - Recorded developer-reported Python validation: compileall passed, targeted Ruff passed, focused pytest **33 passed** (two non-fatal warnings), and XPC receiver unittest **13 tests passed**.
