@@ -108,6 +108,16 @@ void main() {
       'capabilities': ['text-generation'],
       'configuration': {'protocol': 'openai_chat_completions'},
     };
+    final ggufWithOllamaProtocol = {
+      'id': 'local-gguf',
+      'provider_type': 'local',
+      'capabilities': ['chat', 'text-generation', 'vision', 'image-input'],
+      'configuration': {
+        'protocol': 'ollama_chat_v1',
+        'model_kind': 'gguf',
+        'model_id': 'gemma-3-4b-it-q4_0.gguf',
+      },
+    };
     final nonText = provider(
       id: 'non-text',
       type: 'api',
@@ -124,8 +134,13 @@ void main() {
     );
 
     final eligible = ComputerUseModelSelectionPolicy.selectedEligibleProviders(
-      providers: [missingModel, nonText, conflicting],
-      selectedProviderIds: {'missing-model', 'non-text', 'conflicting'},
+      providers: [missingModel, nonText, conflicting, ggufWithOllamaProtocol],
+      selectedProviderIds: {
+        'missing-model',
+        'non-text',
+        'conflicting',
+        'local-gguf',
+      },
     );
 
     expect(eligible, isEmpty);
