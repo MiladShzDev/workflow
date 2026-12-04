@@ -1,3 +1,15 @@
+## 2026-12-04 — Chat model selection preserved after a Request completes (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Trigger:** After a web Provider (e.g. ChatGPT) answered in chat, it disappeared from the selected models and had to be re-added.
+
+**Source finding:** After completion, `openConversation(activeConversationId)` reloads the transcript and unconditionally cleared `selectedChatProviderByTask` and the image-model selection (intended only when switching conversations).
+
+**Change:** `openConversation` gains `preserveModelSelection`; the two post-completion refresh calls in `desktop/lib/main.dart` use it, and it applies only when the conversation id is unchanged. Opening another conversation or starting a new chat still resets the selection.
+
+**Commands:** NOT RUN (no Flutter toolchain here). Developer-local: `cd desktop && flutter analyze lib/main.dart`, then send two chat messages with ChatGPT selected. **Result:** NOT RUN; no PASS claimed.
+
+---
+
 ## 2026-12-04 — Second request on the same ChatGPT WebView: network probe re-install after fresh-thread navigation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Trigger:** Developer found that a request succeeds only once, both in Provider Request lifecycle and in chat.
