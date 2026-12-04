@@ -1,3 +1,21 @@
+## 2026-12-04 — T4 outbound verification: network-probe proof + transient-null tolerance (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Trigger:** Developer ChatGPT request failed with `provider_outbound_prompt_unverified` (`result` empty) before ChatGPT answered.
+
+**Source finding:** (1) `waitForOutboundPromptVerification` returned failure on the first `null` poll result (transient route/probe state, e.g. SPA moving `/` → `/c/{id}`), instead of polling to its bounded deadline. (2) The late-installed request-scoped Fetch/XHR hook can miss ChatGPT's transport, while the document-start ChatGPT network probe already performs exact outbound body verification (`outbound_prompt_status`) but was not consulted.
+
+**Change:** the poll script now also accepts `window.__myagentNetworkRequestProbe` exact body verification only when `capture_request_id`, `fresh_thread_generation` and `expected_prompt` all equal the active Request/generation/prompt (source `network_body_exact`). Null poll results no longer abort early; the bounded 48-poll deadline still fails closed. A metadata-only diagnostic (status/source/POST count, never prompt text) is logged on timeout.
+
+**Commands:** NOT RUN (no Flutter toolchain in this repository-only environment). Required developer-local:
+```bash
+cd desktop
+dart format --output=none --set-exit-if-changed lib/services/provider_fresh_thread_adapter.dart
+flutter test test/services/provider_fresh_thread_adapter_test.dart test/services/webview_bridge_service_test.dart test/webviews/ai_webview_manager_test.dart
+```
+Then one authenticated live ChatGPT request. If it still fails, send the `PROVIDER OUTBOUND PROMPT UNVERIFIED` / `CHATGPT OUTBOUND PROMPT REJECTED` log lines. **Result:** NOT RUN; no PASS claimed.
+
+---
+
 ## 2026-12-04 — Batch 3 Runtime output receiver validation PASS (DEVELOPER-REPORTED)
 
 **Validated revision:** includes the manifest-v2 producer correction in commit `0b7c39883e7910c0478ef9d046e3e674ad47acfe` (file: `desktop/macos/OfflineRuntimeService/OfflineRuntimeStageStore.swift`). The earlier focused XCTest failure was caused by the producer omitting the mandatory `mode` field; after the correction, the focused test passed.

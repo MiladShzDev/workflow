@@ -671,6 +671,24 @@ class ProviderFreshThreadAdapter {
       probe.fresh_thread_generation !== __GENERATION__) {
     return null;
   }
+  // ChatGPT installs a document-start network probe (also inside frames) that
+  // wraps fetch before the Provider can capture the original reference. This
+  // request-scoped probe can miss that transport, so accept the earlier
+  // probe's exact body verification only when it is bound to the same Request
+  // ID, fresh-thread generation and exact expected prompt.
+  const networkProbe = window.__myagentNetworkRequestProbe;
+  if (!probe.prompt_verified && networkProbe &&
+      networkProbe.capture_request_id === __REQUEST_ID__ &&
+      Number(networkProbe.fresh_thread_generation || 0) === __GENERATION__ &&
+      networkProbe.expected_prompt === __PROMPT__ &&
+      networkProbe.outbound_prompt_status === 'verified') {
+    probe.prompt_verified = true;
+    probe.verification_source = 'network_body_exact';
+    probe.status = 'verified';
+    probe.same_origin_post_count = Math.max(
+      Number(probe.same_origin_post_count || 0), 1
+    );
+  }
   // Require a same-origin POST plus the exact prompt in a visible user turn
   // when the Provider transport does not expose a readable Fetch/XHR body.
   if (!probe.prompt_verified && Number(probe.same_origin_post_count || 0) >= 1) {
@@ -721,6 +739,7 @@ class ProviderFreshThreadAdapter {
         .replaceAll('__GENERATION__', generation.toString())
         .replaceAll('__PROMPT__', jsonEncode(prompt));
 
+    Map<String, dynamic>? lastProof;
     for (var attempt = 0; attempt < maxOutboundPolls; attempt++) {
       if (isCancelled()) return false;
       try {
@@ -735,12 +754,22 @@ class ProviderFreshThreadAdapter {
         )) {
           return true;
         }
-        if (proof == null) return false;
+        // A null result is a transient route/probe state (for example the SPA
+        // is still moving from / to /c/{id}); keep polling until the bounded
+        // deadline instead of failing before the Provider has answered.
+        if (proof != null) lastProof = proof;
       } catch (_) {
         return false;
       }
       await Future<void>.delayed(pollInterval);
     }
+    debugPrint(
+      'PROVIDER OUTBOUND PROMPT UNVERIFIED provider=$provider '
+      'request=$requestId generation=$generation '
+      'status=${lastProof?['status']} '
+      'source=${lastProof?['verification_source']} '
+      'posts=${lastProof?['same_origin_post_count']}',
+    );
     return false;
   }
 
