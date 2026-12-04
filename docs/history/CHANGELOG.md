@@ -6916,3 +6916,6 @@ Connected the verified offline bundle to the fixed Helper/XPC Worker command seq
 ## 2026-12-04 — ADR-080 CU-I.1 native ingress provenance integration
 
 The native Provider Tool response path now constructs and verifies ProviderToolIntent from trusted Backend state before admission. The immutable original task digest comes from the Session task manifest, the projection digest is computed from the exact outbound Provider prompt, and the Tool schema digest is derived from the closed schema registry. Existing ProviderToolCall v1, Session event/replay schema, admission and trusted execution/approval boundaries are unchanged. Structured-output and mediator routes remain disabled. Focused local revalidation is pending.
+
+
+CU-I.1 follow-up: native intent construction and the live turn now independently recheck the original task digest against the immutable Session task manifest. Added regression coverage for manifest-digest drift. This source revision remains pending developer-local validation; no test PASS is inferred from the earlier 39-test run.
