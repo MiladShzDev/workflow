@@ -6,11 +6,12 @@ and must not be treated as Tool-call admission.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
-from datetime import datetime, timezone
 import inspect
 import re
-from typing import Any, Mapping, Protocol
+from collections.abc import Mapping
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Any, Protocol
 
 from agent.computer_use.provider_tool_capabilities import (
     NegotiatedProviderToolCapabilities,
@@ -128,15 +129,15 @@ def _validate_session_for_handshake(
     if not isinstance(deadline, str) or not deadline.strip():
         raise ProviderToolAdapterError("Session deadline is missing")
     try:
-        parsed_deadline = datetime.fromisoformat(deadline.replace("Z", "+00:00"))
+        parsed_deadline = datetime.fromisoformat(deadline.replace("Z", "+00:00"))  # noqa: FURB162
     except ValueError as exc:
         raise ProviderToolAdapterError("Session deadline is invalid") from exc
     if parsed_deadline.tzinfo is None or parsed_deadline.utcoffset() is None:
         raise ProviderToolAdapterError("Session deadline must be timezone-aware")
-    instant = now or datetime.now(timezone.utc)
+    instant = now or datetime.now(UTC)
     if instant.tzinfo is None or instant.utcoffset() is None:
         raise ProviderToolAdapterError("Handshake clock must be timezone-aware")
-    if parsed_deadline.astimezone(timezone.utc) <= instant.astimezone(timezone.utc):
+    if parsed_deadline.astimezone(UTC) <= instant.astimezone(UTC):
         raise ProviderToolAdapterError("Expired Session cannot negotiate Provider Tools")
     for field in ("provider_id", "model_id", "provider_fingerprint"):
         value = session.get(field)
