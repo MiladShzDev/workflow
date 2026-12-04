@@ -517,30 +517,34 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
                 label: alt?.isNotEmpty == true ? alt! : 'تصویر در دسترس نیست',
               );
             }
+            final image = Image.network(
+              source,
+              width: width,
+              height: height,
+              fit: BoxFit.contain,
+              alignment: Alignment.center,
+              loadingBuilder: (context, child, progress) {
+                if (progress == null) return child;
+                final expected = progress.expectedTotalBytes;
+                final value = expected == null || expected == 0
+                    ? null
+                    : progress.cumulativeBytesLoaded / expected;
+                return _ImageFallback(
+                  label: alt?.isNotEmpty == true ? alt! : 'در حال بارگذاری تصویر…',
+                  progress: value,
+                );
+              },
+              errorBuilder: (context, error, stackTrace) => _ImageFallback(
+                label: alt?.isNotEmpty == true ? alt! : 'بارگذاری تصویر ناموفق بود',
+                failed: true,
+              ),
+            );
+            // Explicit Provider dimensions are part of the authored layout;
+            // retain them instead of applying the fallback responsive cap.
+            if (width != null || height != null) return image;
             return ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760, maxHeight: 440),
-              child: Image.network(
-                source,
-                width: width,
-                height: height,
-                fit: BoxFit.contain,
-                alignment: Alignment.center,
-                loadingBuilder: (context, child, progress) {
-                  if (progress == null) return child;
-                  final expected = progress.expectedTotalBytes;
-                  final value = expected == null || expected == 0
-                      ? null
-                      : progress.cumulativeBytesLoaded / expected;
-                  return _ImageFallback(
-                    label: alt?.isNotEmpty == true ? alt! : 'در حال بارگذاری تصویر…',
-                    progress: value,
-                  );
-                },
-                errorBuilder: (context, error, stackTrace) => _ImageFallback(
-                  label: alt?.isNotEmpty == true ? alt! : 'بارگذاری تصویر ناموفق بود',
-                  failed: true,
-                ),
-              ),
+              child: image,
             );
           },
         ),
@@ -566,8 +570,12 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
       final source = attributes['src'];
       if (source == null || !_isHttpUrl(source)) return '';
 
-      final width = int.tryParse(attributes['width'] ?? '');
-      final height = int.tryParse(attributes['height'] ?? '');
+      final width = int.tryParse(
+        (attributes['width'] ?? '').replaceAll('{', '').replaceAll('}', ''),
+      );
+      final height = int.tryParse(
+        (attributes['height'] ?? '').replaceAll('{', '').replaceAll('}', ''),
+      );
       final imageAttributes = <String, String>{
         'src': source,
         if ((attributes['alt'] ?? '').isNotEmpty) 'alt': attributes['alt']!,
