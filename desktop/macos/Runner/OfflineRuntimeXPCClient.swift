@@ -18,7 +18,7 @@ struct OfflineRuntimeServiceCapabilities: Equatable {
   let workerReady: Bool
   let executionEnabled: Bool
   let status: String
-  let diagnostics: OfflineRuntimeWorkerProtocol.RuntimeProbeDiagnostics? = nil
+  let diagnostics: OfflineRuntimeWorkerProtocol.RuntimeProbeDiagnostics?
 }
 
 enum OfflineRuntimeXPCClientError: Error {
