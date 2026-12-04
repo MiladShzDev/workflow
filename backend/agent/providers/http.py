@@ -85,30 +85,56 @@ class DynamicHTTPProvider(BaseAIProvider):
                 or configured_adapter not in (None, computer_use_tool_request.adapter_id)
             ):
                 raise ValueError("Provider Tool adapter does not match the reviewed wire protocol")
-            reserved_fields = {"model", "messages", "tools", "stream", "prompt"}
+            reserved_fields = {
+                "model", "messages", "tools", "stream", "prompt", "contents",
+                "generationConfig", "max_tokens",
+            }
             if (
                 reserved_fields.intersection(body)
                 or request_id_field in reserved_fields
                 or request_id_field in body
             ):
                 raise ValueError("Tool-enabled Provider body cannot override protocol-owned fields")
-            if computer_use_tool_request.adapter_id not in {"openai_chat_completions_v1", "ollama_chat_v1"}:
+            tool_declarations = computer_use_tool_request.to_wire()["tool_declarations"]
+            adapter_id = computer_use_tool_request.adapter_id
+            if adapter_id in {"openai_chat_completions_v1", "ollama_chat_v1"}:
+                body.update({
+                    "model": computer_use_tool_request.model_id,
+                    "messages": [{"role": "user", "content": message}],
+                    "tools": tool_declarations,
+                    "stream": False,
+                })
+                body[request_id_field] = request_id
+            elif adapter_id == "anthropic_messages_v1":
+                headers["anthropic-version"] = "2023-06-01"
+                body.update({
+                    "model": computer_use_tool_request.model_id,
+                    "max_tokens": 1024,
+                    "messages": [{"role": "user", "content": message}],
+                    "tools": tool_declarations,
+                })
+            elif adapter_id == "gemini_generate_content_v1":
+                if "{model}" not in self.definition.endpoint:
+                    raise ValueError("Gemini Tool endpoint requires a model placeholder")
+                endpoint = self.definition.endpoint.replace(
+                    "{model}", computer_use_tool_request.model_id
+                )
+                body.update({
+                    "contents": [{"parts": [{"text": message}]}],
+                    "tools": [{"function_declarations": tool_declarations}],
+                    "generationConfig": {"maxOutputTokens": 1024},
+                })
+            else:
                 raise ValueError("Provider Tool transport adapter is unsupported")
-            body.update({
-                "model": computer_use_tool_request.model_id,
-                "messages": [{"role": "user", "content": message}],
-                "tools": computer_use_tool_request.to_wire()["tool_declarations"],
-                "stream": False,
-            })
-            body[request_id_field] = request_id
 
         timeout = float(configuration.get("timeout_seconds", 60.0))
         if timeout <= 0 or timeout > 300:
             raise ValueError("configuration.timeout_seconds must be between 0 and 300")
 
+        endpoint = locals().get("endpoint", self.definition.endpoint)
         async with httpx.AsyncClient(timeout=timeout) as client:
             response = await client.post(
-                self.definition.endpoint,
+                endpoint,
                 headers=headers,
                 json=body,
             )
