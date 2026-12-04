@@ -1,3 +1,9 @@
+## ADR-080 CU-I — Model-Agnostic Tool Calling Compatibility (PLANNED; NOT IMPLEMENTED)
+
+CU-I has a separate planning contract at `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`. It will add route selection in this order: native Tool Calling, strict schema-constrained structured output, explicitly enabled and separately identity-bound mediator, then fail closed. All routes must reuse the existing canonical Tool contract, Registry, ingress/admission, trusted consumer and primary Provider continuation. The mediator has no execution/approval authority; arbitrary free-text parsing and silent fallback are prohibited. No CU-I code or runtime acceptance is claimed. CU-H remains OPEN and its live Provider/macOS gates are unchanged.
+
+---
+
 ## 2026-12-04 — Provider/model eligibility amendment (VALIDATION PENDING)
 
 The former exact model-keyed Tool declaration requirement and model-name allowlist are superseded by the current ADR-080 amendment. Eligibility is based on the exact Provider's text-generation capability and a closed protocol adapter: API OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent, and Local Ollama Chat. Vision-specialty models qualify when they also support text generation; API visual inference additionally requires the Provider's vision/image-input capability, and Local Ollama retains its live Vision probe.
