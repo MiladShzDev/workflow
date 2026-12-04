@@ -221,6 +221,102 @@ def _single_call_list(value: Any) -> list[Mapping[str, Any]]:
     return value
 
 
+class AnthropicMessagesToolResponseAdapter:
+    """Decode Anthropic Messages tool_use content blocks."""
+
+    adapter_id = "anthropic_messages_v1"
+
+    def parse_tool_calls(
+        self,
+        *,
+        response: Mapping[str, Any],
+        context: ProviderToolResponseContext,
+    ) -> tuple[ProviderToolCall, ...]:
+        if not isinstance(response, Mapping):
+            raise ProviderToolResponseAdapterError("Provider response must be an object")
+        if not isinstance(context, ProviderToolResponseContext):
+            raise TypeError("context must be ProviderToolResponseContext")
+        content = response.get("content")
+        if not isinstance(content, list):
+            raise ProviderToolResponseAdapterError("Anthropic response content is missing")
+        raw_calls = [
+            item for item in content
+            if isinstance(item, Mapping) and item.get("type") == "tool_use"
+        ]
+        calls = _single_call_list(raw_calls)
+        if not calls:
+            return ()
+        if response.get("stop_reason") != "tool_use":
+            raise ProviderToolResponseAdapterError(
+                "Anthropic stop_reason conflicts with Tool use"
+            )
+        raw_call = calls[0]
+        if (
+            set(raw_call) != {"type", "id", "name", "input"}
+            or not isinstance(raw_call.get("id"), str)
+        ):
+            raise ProviderToolResponseAdapterError("Anthropic tool_use envelope is invalid")
+        call = _build_call(
+            adapter_id=self.adapter_id,
+            context=context,
+            index=0,
+            provider_call_id=raw_call.get("id"),
+            name=raw_call.get("name"),
+            arguments=raw_call.get("input"),
+        )
+        return (call,)
+
+
+class GeminiGenerateContentToolResponseAdapter:
+    """Decode Gemini GenerateContent functionCall parts."""
+
+    adapter_id = "gemini_generate_content_v1"
+
+    def parse_tool_calls(
+        self,
+        *,
+        response: Mapping[str, Any],
+        context: ProviderToolResponseContext,
+    ) -> tuple[ProviderToolCall, ...]:
+        if not isinstance(response, Mapping):
+            raise ProviderToolResponseAdapterError("Provider response must be an object")
+        if not isinstance(context, ProviderToolResponseContext):
+            raise TypeError("context must be ProviderToolResponseContext")
+        candidates = response.get("candidates")
+        if not isinstance(candidates, list) or len(candidates) != 1:
+            raise ProviderToolResponseAdapterError(
+                "Gemini response must contain exactly one candidate"
+            )
+        candidate = candidates[0]
+        content = candidate.get("content") if isinstance(candidate, Mapping) else None
+        parts = content.get("parts") if isinstance(content, Mapping) else None
+        if not isinstance(parts, list):
+            raise ProviderToolResponseAdapterError("Gemini response parts are missing")
+        raw_calls = [
+            part["functionCall"] for part in parts
+            if isinstance(part, Mapping) and "functionCall" in part
+        ]
+        calls = _single_call_list(raw_calls)
+        if not calls:
+            return ()
+        if candidate.get("finishReason") not in (None, "STOP", "FUNCTION_CALL"):
+            raise ProviderToolResponseAdapterError(
+                "Gemini finishReason conflicts with functionCall"
+            )
+        raw_call = calls[0]
+        if set(raw_call) != {"name", "args"}:
+            raise ProviderToolResponseAdapterError("Gemini functionCall envelope is invalid")
+        call = _build_call(
+            adapter_id=self.adapter_id,
+            context=context,
+            index=0,
+            provider_call_id=None,
+            name=raw_call.get("name"),
+            arguments=raw_call.get("args"),
+        )
+        return (call,)
+
+
 class OpenAIChatCompletionsToolResponseAdapter:
     """Decoder for the OpenAI Chat Completions function-tool response shape."""
 
