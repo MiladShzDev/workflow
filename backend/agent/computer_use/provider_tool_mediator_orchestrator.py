@@ -214,6 +214,32 @@ def _parse_intent(profile: Any, response: Mapping[str, Any]) -> tuple[str, str, 
     return name, version, dict(arguments)
 
 
+@dataclass(frozen=True, slots=True)
+class ProviderToolMediatorTurnContext:
+    """RequestWorker handoff that routes this turn to the explicit mediator only."""
+
+    orchestrator: Any
+    handle: ProviderToolInteractionHandle
+    task_text: str
+    primary_provider_id: str
+
+    def __post_init__(self) -> None:
+        if not callable(getattr(self.orchestrator, "invoke", None)):
+            raise TypeError("orchestrator must expose async invoke")
+        if not isinstance(self.handle, ProviderToolInteractionHandle):
+            raise TypeError("handle must be a ProviderToolInteractionHandle")
+        if not isinstance(self.task_text, str) or not self.task_text.strip():
+            raise ValueError("task_text must be the exact admitted Task")
+        if not isinstance(self.primary_provider_id, str) or not self.primary_provider_id.strip():
+            raise ValueError("primary_provider_id is invalid")
+
+    async def invoke(self) -> ProviderToolResponseAdmission:
+        return await self.orchestrator.invoke(
+            handle=self.handle,
+            task_text=self.task_text,
+        )
+
+
 class ProviderToolMediatorOrchestrator:
     """One-shot mediator proposal path into the existing Request-bound admission."""
 
