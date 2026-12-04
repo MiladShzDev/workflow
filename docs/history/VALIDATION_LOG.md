@@ -4263,3 +4263,9 @@ Developer-reported local validation from the Backend virtual environment, after 
 - `python -m compileall -q .` from `backend/`: completed without diagnostics.
 
 This closes the focused local source/test/lint/compile gates for the CU-I.2 native route consolidation on the developer-tested working tree. The warning originates in the installed AnyIO pytest plugin importing the deprecated `_pytest.python.CallSpec2` alias; it did not fail the run. This evidence does not establish live remote Provider calls, all-four protocol end-to-end acceptance, structured-output or mediator routing, Desktop integration, or full CU-I acceptance. Structured-output and mediator routes remain disabled; no execution or approval authority changed.
+
+## 2026-12-04 — ADR-080 CU-I.3 strict structured-output decoder (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `OpenAIStructuredOutputToolResponseAdapter` and focused tests in `backend/tests/test_provider_tool_structured_output.py`. The adapter constructs a closed strict JSON Schema over the negotiated Tool subset and parses one bounded JSON intent, rejecting duplicate keys, trailing prose, unknown envelope fields/Tools, schema-version mismatch, invalid Tool arguments and multiple choices. The existing ingress now validates arguments against the trusted Registry and records `structured_output` provenance based on the trusted adapter, not Provider-supplied metadata.
+
+**Not complete:** production route selection, explicit configuration/capability evidence, `response_format` request projection and AgentContainer composition are not yet wired. No local pytest, Ruff or compileall command has been run for this slice. Status is **PARTIAL — VALIDATION PENDING**; no live Provider or full CU-I.3 PASS is claimed.
