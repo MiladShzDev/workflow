@@ -1,6 +1,6 @@
 # ADR-080 — CU-I: Model-Agnostic Tool Calling Compatibility and Optional Mediator
 
-**Status:** CU-I.0 FROZEN; CU-I.1 provenance envelope and native ingress integration source-implemented; focused local pytest (101 passed), compileall and targeted Ruff reported PASS by developer. Pytest/compileall preceded the final whitespace-only Ruff correction; full Backend and live acceptance remain open.
+**Status:** CU-I.0 FROZEN; CU-I.1 provenance envelope and native ingress integration source-implemented; focused local pytest (104 passed), targeted compileall and Ruff reported PASS by developer on 2026-12-04. One non-failing AnyIO deprecation warning was emitted. Full Backend and live acceptance remain open.
 
 **Batch type:** bounded architectural batch under ADR-080.  
 **Primary goal:** let the user's selected text-capable model participate in Computer Use through one canonical MyAgent Tool contract, preferring native Provider Tool Calling, then an explicitly supported structured-output path, and finally an optional, explicitly configured Tool-capable mediator. The existing trusted Tool execution and approval boundaries remain the only execution path.
@@ -161,7 +161,7 @@ These are CU-I.0 upper bounds, not targets; stricter Request/Provider limits alw
 
 **Migration/replay policy:** Existing ProviderToolCall v1 envelopes, durable Session event schema v1 and existing event payloads remain readable and unchanged. The new intent envelope is additive and is not retroactively synthesized for historical events or recovered Sessions. Historical/recovered Sessions do not gain mediator authority. The native route remains the only integrated route; structured-output and mediator routing remain disabled until their own reviewed CU-I tasks implement trusted route builders and ingress composition.
 
-**Validation status:** Source and regression-test changes are committed on `main`. The developer's earlier focused 101-test/Ruff/compile evidence predates the latest serialization and task-manifest assertion changes; revalidation of the current source revision is pending. No current-revision PASS is claimed.
+**Validation status (2026-12-04):** Source and regression-test changes are committed on `main`. Developer-reported local macOS validation for the current CU-I.1 implementation passed the focused eight-file suite (**104 passed, 1 non-failing AnyIO deprecation warning**), targeted Ruff (**All checks passed**), and targeted compileall (no reported errors). Exact commands and scope limitations are recorded in `docs/history/VALIDATION_LOG.md`. This is focused CU-I.1 validation only; full Backend, Desktop, live Provider and overall ADR-080 acceptance remain open.
 
 
 ### CU-I.2 — Native Tool Calling route consolidation
