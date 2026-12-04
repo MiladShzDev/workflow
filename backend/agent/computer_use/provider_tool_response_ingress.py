@@ -11,6 +11,11 @@ from typing import Any, Mapping
 from agent.computer_use.provider_tool_adapter import SessionBoundProviderToolCapabilities
 from agent.computer_use.provider_tool_admission import ProviderToolAdmission
 from agent.computer_use.provider_tool_contract import ProviderToolCall
+from agent.computer_use.provider_tool_intent import (
+    ProviderToolIntent,
+    ProviderToolIntentError,
+)
+from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
 from agent.computer_use.provider_tool_request_admission import (
     ProviderToolRequestAdmissionService,
 )
@@ -31,6 +36,7 @@ class ProviderToolResponseAdmission:
 
     call: ProviderToolCall
     admission: ProviderToolAdmission
+    intent: ProviderToolIntent | None = None
 
 
 class ProviderToolResponseIngress:
@@ -64,6 +70,10 @@ class ProviderToolResponseIngress:
         response: Mapping[str, Any],
         context: ProviderToolResponseContext,
         capabilities: SessionBoundProviderToolCapabilities,
+        session_snapshot: Mapping[str, Any],
+        task_prompt_sha256: str,
+        task_projection_sha256: str,
+        schema_registry: ProviderToolSchemaRegistry,
     ) -> ProviderToolResponseAdmission | None:
         """Return None for text-only responses; otherwise durably admit one call."""
         if not isinstance(context, ProviderToolResponseContext):
@@ -72,6 +82,10 @@ class ProviderToolResponseIngress:
             raise TypeError(
                 "capabilities must be SessionBoundProviderToolCapabilities"
             )
+        if not isinstance(session_snapshot, Mapping):
+            raise TypeError("session_snapshot must be a trusted Session mapping")
+        if not isinstance(schema_registry, ProviderToolSchemaRegistry):
+            raise TypeError("schema_registry must be the trusted Tool schema registry")
         if (
             context.session_id != capabilities.session_id
             or self._adapter.adapter_id != capabilities.adapter_id
@@ -100,12 +114,22 @@ class ProviderToolResponseIngress:
                 "Provider response adapter returned an unvalidated Tool Call"
             )
         try:
-            receipt = self._request_admission.admit(
+            definition = schema_registry.resolve(call.tool_name)
+            intent = ProviderToolIntent.from_native_call(
                 call=call,
+                session=session_snapshot,
+                task_prompt_sha256=task_prompt_sha256,
+                task_projection_sha256=task_projection_sha256,
+                tool_definition=definition,
+            )
+            receipt = self._request_admission.admit(
+                call=intent.call,
                 capabilities=capabilities,
             )
-        except (TypeError, ValueError, RuntimeError) as exc:
+        except (ProviderToolIntentError, TypeError, ValueError, RuntimeError) as exc:
             raise ProviderToolResponseIngressError(
-                "Provider Tool Call was not admitted by the active Request/Session"
+                "Provider Tool intent provenance or Request/Session admission was rejected"
             ) from exc
-        return ProviderToolResponseAdmission(call=call, admission=receipt)
+        return ProviderToolResponseAdmission(
+            call=intent.call, admission=receipt, intent=intent,
+        )
