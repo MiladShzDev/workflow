@@ -129,15 +129,10 @@ def build_computer_use_tool_registry(
     observe_definition = ProviderToolDefinition.from_trusted(
         name="observe_application",
         description=(
-            "Read one fresh, bounded Accessibility snapshot from the exact application "
-            "declared in the user's Backend-admitted Task. Use the canonical macOS bundle "
-            "identifier: TextEdit=com.apple.TextEdit, Calculator=com.apple.calculator, "
-            "Finder=com.apple.finder, Safari=com.apple.Safari, "
-            "Visual Studio Code=com.microsoft.VSCode. Do not select another target. "
-            "If the Task manifest declares required_tool=observe_application, call this "
-            "Tool successfully before declaring completion. Focus-only Tasks do not "
-            "authorize reading application content. Read-only; does not capture "
-            "screenshots, execute Actions, or grant approval."
+            "Read one bounded AX snapshot from the exact application authorized by the "
+            "Backend Task manifest. Use its declared bundle ID; never choose another "
+            "target. Required for observation Tasks. Read-only; no screenshots, Actions, "
+            "or approval."
         ),
         input_schema={
             "type": "object",
