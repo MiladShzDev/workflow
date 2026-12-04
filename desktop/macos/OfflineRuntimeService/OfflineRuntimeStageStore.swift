@@ -1059,7 +1059,7 @@ struct OfflineRuntimeStageStore {
 
     let filename = components.last!
     let fileFD = filename.withCString {
-      openat(parentFD, $0, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+      openat(parentFD, $0, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
     }
     guard fileFD >= 0 else { throw StoreError.unexpectedStageEntry }
     defer { _ = close(fileFD) }
@@ -1268,7 +1268,7 @@ struct OfflineRuntimeStageStore {
           throw StoreError.unexpectedStageEntry
         }
         let fileFD = name.withCString {
-          openat(fd, $0, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+          openat(fd, $0, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC)
         }
         guard fileFD >= 0 else { throw StoreError.unexpectedStageEntry }
         do {
