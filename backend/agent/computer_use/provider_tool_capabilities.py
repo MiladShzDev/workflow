@@ -45,7 +45,7 @@ class TrustedProviderToolCapabilityProfile:
     tool_call_mode: str = "native"
 
     def __post_init__(self) -> None:
-        if self.tool_call_mode not in {"native", "structured_output"}:
+        if self.tool_call_mode not in ("native", "structured_output"):
             raise ProviderToolCapabilityError("tool_call_mode is unsupported")
         if self.tool_call_mode == "structured_output" and self.adapter_id != "openai_chat_completions_v1":
             raise ProviderToolCapabilityError("structured_output is supported only by OpenAI Chat Completions")
