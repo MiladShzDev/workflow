@@ -328,7 +328,10 @@ print("سلام")
         'بین تصاویر '
         '![دوم](https://images.example.com/two.png) '
         '<img src="https://images.example.com/three.webp" '
-        'alt="سوم" width="240"/> بعد از تصاویر';
+        'alt="سوم" width="240"/> '
+        '<AsyncImage src="https://images.example.com/four.gif" '
+        'alt="چهارم"/> '
+        '![پنجم](https://images.example.com/five.avif) بعد از تصاویر';
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -343,10 +346,12 @@ print("سلام")
     );
 
     final rendered = tester.widget<Html>(find.byType(Html));
-    expect(rendered.data.split('<img ').length - 1, 3);
+    expect(rendered.data.split('<img ').length - 1, 5);
     expect(rendered.data, contains('https://images.example.com/one.jpg'));
     expect(rendered.data, contains('https://images.example.com/two.png'));
     expect(rendered.data, contains('https://images.example.com/three.webp'));
+    expect(rendered.data, contains('https://images.example.com/four.gif'));
+    expect(rendered.data, contains('https://images.example.com/five.avif'));
     expect(rendered.data, contains('width="320"'));
     expect(rendered.data, contains('height="180"'));
     expect(rendered.data, contains('width="240"'));
@@ -354,6 +359,10 @@ print("سلام")
         lessThan(rendered.data.indexOf('two.png')));
     expect(rendered.data.indexOf('two.png'),
         lessThan(rendered.data.indexOf('three.webp')));
+    expect(rendered.data.indexOf('three.webp'),
+        lessThan(rendered.data.indexOf('four.gif')));
+    expect(rendered.data.indexOf('four.gif'),
+        lessThan(rendered.data.indexOf('five.avif')));
     expect(rendered.data, contains('قبل تصویر اول'));
     expect(rendered.data, contains('بین تصاویر'));
     expect(rendered.data, contains('بعد از تصاویر'));
