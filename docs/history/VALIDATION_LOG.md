@@ -4337,3 +4337,14 @@ python -m pytest \
 - Result bundle: `/Users/milad/Library/Developer/Xcode/DerivedData/Runner-dpewnrgphvaeftflbpiwaflwrrcd/Logs/Test/Test-Runner-2026.12.04_09-09-37--0800.xcresult`.
 
 **Result:** PASS for the developer-reported focused Backend and native Runner test scopes. This evidence does not establish a live signed Helper-to-Worker install, effective OS-enforced sandbox/network denial during package execution, real offline Diffusers installation, output transfer through a live XPC session into Installer publication, Registry recovery/activation, or MPS inference. Batch 3 remains PARTIAL/BLOCKED. Keep `workerExecutionEnabled=false` and `execution_enabled=false`.
+
+
+## 2026-12-04 — ADR-080 CU-I.1 native ingress integration (LOCAL REVALIDATION PENDING)
+
+**Source commits:** c6cdc047cb9e5c44583bd74e49186c9f00abc2f1 (trusted native intent factory), 6233a6190bcfdc13cc673809bf2101fe7aec2070 (provenance enforcement before ingress admission), b94d472a7a81d113e931332edd4643afc1005428 (task/projection digest binding), 5ce52e02a323698be832ff0fe715e415a58036ef (original digest from admitted Session), 0b5d506572c30ff263a884b9509cd72ba281fdeb (exact outbound prompt binding), and 32b366e7408f4631462389c5abe89b43e90a41ce (trusted factory regression tests).
+
+**Implemented path:** AgentContainer sources the original task digest from the immutable Session task manifest; ProviderBridge binds the exact outbound prompt digest before the one Provider dispatch; ProviderToolResponseIngress resolves the exact trusted Tool schema and constructs/matches native provenance before invoking the existing Request-bound admission service. No Provider-supplied provenance is accepted. ProviderToolCall v1, Session event/replay schema, durable admission and trusted execution/approval remain unchanged. Structured-output and mediator paths remain disabled.
+
+**Validation:** source was reviewed through GitHub fetches only. The developer-reported 39-test run predates this integration and does not validate these changes. Run the focused CU-I.1 command below on the latest main and report its output; no PASS is claimed.
+
+Command (from backend): python -m pytest tests/test_provider_tool_intent.py tests/test_provider_tool_contract.py tests/test_provider_tool_admission.py tests/test_provider_tool_interaction_lifecycle.py
