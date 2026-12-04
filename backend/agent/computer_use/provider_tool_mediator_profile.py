@@ -212,9 +212,12 @@ class ProviderToolMediatorProfileResolver:
                 "Mediator model does not match one unambiguous configured model"
             )
         protocol = configuration.get("protocol") or configuration.get("vision_protocol")
-        if definition.provider_type is ProviderType.LOCAL and protocol is None:
-            if configuration.get("model_kind") == "ollama":
-                protocol = "ollama_chat_v1"
+        if (
+            definition.provider_type is ProviderType.LOCAL
+            and protocol is None
+            and configuration.get("model_kind") == "ollama"
+        ):
+            protocol = "ollama_chat_v1"
         if definition.provider_type is ProviderType.API and protocol not in _SUPPORTED_API_PROTOCOLS:
             raise ProviderToolMediatorProfileError(
                 "API mediator protocol is not in the reviewed text-generation allowlist"
