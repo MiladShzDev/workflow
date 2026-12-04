@@ -5176,3 +5176,7 @@ This closes the focused local regression/lint/compile gates for the CU-I.3 sourc
 - Added focused mediator profile regression tests.
 - No mediator request dispatch, Tool intent admission/execution, approval, primary continuation or automatic fallback was added.
 - Developer-reported focused validation: 132 pytest tests and 48 subtests passed; targeted Ruff passed; Backend compileall completed without diagnostics (one non-failing AnyIO deprecation warning). Live mediator dispatch/orchestration remains unvalidated.
+
+## 2026-12-04 — ADR-080 CU-I.5 mediator orchestration source
+
+Added bounded protocol-specific mediator transport, minimal Task/Tool projection, strict one-intent response parsing, backend-generated mediator provenance, durable Request-fenced one-shot attempt claims, and Request-bound admission integration through ProviderBridge/RequestWorker. Regression tests added. Local pytest/Ruff/compileall validation pending; no PASS or live Provider acceptance claimed.
