@@ -227,6 +227,65 @@ class ProviderToolInteractionLifecycle:
 
         return self._fenced(handle.session_id, transition)
 
+    def claim_mediator_invocation(
+        self,
+        handle: ProviderToolInteractionHandle,
+        *,
+        mediator_provider_id: str,
+        mediator_model_id: str,
+        mediator_provider_fingerprint: str,
+        mediator_config_revision: str,
+        task_projection_sha256: str,
+    ) -> dict[str, Any]:
+        """Durably claim the sole mediator attempt before any remote submission.
+
+        The claim is never cleared: timeout, cancellation or uncertain transport
+        must not permit a second submission in the same interaction.
+        """
+        if not isinstance(handle, ProviderToolInteractionHandle):
+            raise TypeError("handle must be a ProviderToolInteractionHandle")
+        payload = {
+            "iteration_id": handle.iteration_id,
+            "provider_interaction_id": handle.provider_interaction_id,
+            "mediator_provider_id": mediator_provider_id,
+            "mediator_model_id": mediator_model_id,
+            "mediator_provider_fingerprint": mediator_provider_fingerprint,
+            "mediator_config_revision": mediator_config_revision,
+            "task_projection_sha256": task_projection_sha256,
+        }
+
+        def transition(session: dict[str, Any]) -> dict[str, Any]:
+            if (
+                session.get("request_id") != handle.request_id
+                or session.get("active_iteration_id") != handle.iteration_id
+                or session.get("active_provider_interaction_id") != handle.provider_interaction_id
+                or session.get("active_tool_call_id") is not None
+                or session.get("status") != "active"
+                or session.get("cancellation_state") != "not_cancelled"
+            ):
+                raise ProviderToolInteractionLifecycleError(
+                    "Mediator invocation is not bound to the active Session interaction"
+                )
+            prior = self._session_store.list_events(handle.session_id)
+            if any(
+                event.get("event_type") == "MediatorInvocationStarted"
+                and isinstance(event.get("payload"), dict)
+                and event["payload"].get("provider_interaction_id") == handle.provider_interaction_id
+                for event in prior
+            ):
+                raise ProviderToolInteractionLifecycleError(
+                    "Mediator invocation was already attempted for this interaction"
+                )
+            self._record(
+                session,
+                "MediatorInvocationStarted",
+                payload,
+                f"mediator-invocation:{handle.provider_interaction_id}",
+            )
+            return self._current(handle.session_id)
+
+        return self._fenced(handle.session_id, transition)
+
     def complete_request_interaction(
         self, handle: ProviderToolInteractionHandle,
     ) -> dict[str, Any]:
