@@ -10,6 +10,9 @@ from agent.computer_use.provider_tool_turn import (
     ProviderToolTurnContext,
     ProviderToolTurnError,
 )
+from agent.computer_use.provider_tool_mediator_orchestrator import (
+    ProviderToolMediatorTurnContext,
+)
 from agent.events.event_manager import event_manager
 from agent.execution.provider_output_contract import (
     CLOUD_WEBVIEW_PROVIDER_IDS,
@@ -216,7 +219,7 @@ class ProviderBridge:
         request_id: str,
         *,
         interaction_kind: str = "execution",
-        computer_use_tool_turn: ProviderToolTurnContext | None = None,
+        computer_use_tool_turn: ProviderToolTurnContext | ProviderToolMediatorTurnContext | None = None,
     ) -> dict[str, Any]:
         if not isinstance(provider_name, str) or not provider_name.strip():
             return {"success": False, "provider": provider_name, "request_id": request_id, "reason": "Provider name must be a non-empty string", "result": "", "actions": []}
@@ -233,6 +236,48 @@ class ProviderBridge:
                 "result": "",
                 "actions": [],
             }
+        if isinstance(computer_use_tool_turn, ProviderToolMediatorTurnContext):
+            if computer_use_tool_turn.primary_provider_id != provider_name:
+                return {
+                    "success": False,
+                    "provider": provider_name,
+                    "request_id": request_id,
+                    "reason": "Mediator turn belongs to another primary Session destination",
+                    "result": "",
+                    "actions": [],
+                }
+            try:
+                admission = await computer_use_tool_turn.invoke()
+            except Exception:
+                result = {
+                    "success": False,
+                    "provider": provider_name,
+                    "request_id": request_id,
+                    "reason": "Mediator proposal failed closed; no automatic replay is permitted",
+                    "result": "",
+                    "actions": [],
+                }
+                await event_manager.publish({
+                    "type": "provider_error",
+                    "request_id": request_id,
+                    "provider": provider_name,
+                    "result": result,
+                })
+                return result
+            result = {
+                "success": True,
+                "provider": provider_name,
+                "request_id": request_id,
+                "result": "",
+                "actions": [],
+                "tool_call_admission": admission,
+            }
+            await event_manager.publish({
+                "type": "provider_tool_call_admitted",
+                "request_id": request_id,
+                "provider": provider_name,
+            })
+            return result
         try:
             provider = self._resolve_provider(provider_name)
         except LookupError as exc:
