@@ -590,6 +590,7 @@ class _RichResponseRendererState extends State<RichResponseRenderer> {
       return '<img$serialized>';
     });
   }
+
   static String _normalizeProviderComponents(String input, Map<String, String> imageUrls) {
     var value = _normalizeRawDil(input);
     value = value.replaceAllMapped(_iconComponent, (match) {
