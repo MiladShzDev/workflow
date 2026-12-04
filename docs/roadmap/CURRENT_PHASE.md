@@ -955,7 +955,7 @@ Next: complete the CU-C→CU-D handoff with the trusted Tool consumer and Operat
 
 ## 2026-11-30 — ADR-080 CU-B source implementation complete (VALIDATION NOT RUN)
 
-The CU-B source path is now wired end-to-end through configured exact-model discovery, trusted capability profile resolution, Request-fenced Session-bound negotiation, typed RequestWorker turn context, ExecutionEngine/ProviderBridge transport projection, strict response decoding, durable Request-bound Tool Call admission, and fail-closed rejection/interaction closure when no trusted dispatcher is installed. The default Tool Schema Registry remains intentionally empty; this does not enable Tool execution.
+The CU-B source path is now wired end-to-end through protocol-scoped discovery with optional exact-model narrowing, trusted capability profile resolution, Request-fenced Session-bound negotiation, typed RequestWorker turn context, ExecutionEngine/ProviderBridge transport projection, strict response decoding, durable Request-bound Tool Call admission, and fail-closed rejection/interaction closure when no trusted dispatcher is installed. The default Tool Schema Registry remains intentionally empty; this does not enable Tool execution.
 
 CU-B source implementation is complete for its normative admission boundary. No tests, static checks, formatting, compileall, live Provider calls, real Computer Use operations or E2E were run; validation is NOT RUN and no PASS is claimed. The next separate architectural slice is CU-C Observation Integration. Operation dispatch/coordination remains outside this CU-B status.
 
