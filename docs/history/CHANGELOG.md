@@ -1,3 +1,12 @@
+## 2026-12-04 — Render URL-backed Web Provider response images in Desktop Chat
+
+- Updated the existing RichResponseRenderer to render URL-backed AsyncImage, Markdown image and safe HTML image nodes in provider response order, with no fixed image-count limit.
+- Preserve safe numeric width/height attributes, support JSX-style numeric dimension values, and maintain image aspect ratio. Flutter fetches image bytes at display time; no Chat Asset persistence is added.
+- Kept the WebView bridge, Provider response envelope, Backend ingress, Request Lifecycle, request identity and Chat message persistence unchanged.
+- Added a focused widget regression covering five images, transcript order and explicit dimensions. Local formatter/analyzer/tests and live Provider smoke validation remain pending; see docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.0 contract and threat model frozen
 
 - Froze primary/mediator roles, route precedence and fail-closed behavior.
