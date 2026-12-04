@@ -5119,3 +5119,10 @@ This confirms the corrected fsync-count regression expectation and the combined 
 ## 2026-12-04 — CU-I.1 focused validation rerun
 
 Developer-reported focused Backend pytest: **101 passed, 1 AnyIO deprecation warning**; targeted compileall completed without diagnostics. Ruff reduced to one I001 import-order finding, corrected in source commit `35d6243c`. Final Ruff and post-correction pytest/compileall reruns are pending; no final post-correction PASS is claimed.
+## 2026-12-04 — ADR-080 CU-I.3 OpenAI structured-output source wiring
+
+- Added explicit trusted computer_use_tool_mode; native remains default and structured output is restricted to OpenAI Chat Completions.
+- Bound mode through trusted capability profile and Session lease; AgentContainer selects a decoder scoped to the exact negotiated Tool set.
+- Added immutable strict JSON-Schema response_format transport projection and DynamicHTTPProvider enforcement without native tools.
+- Structured responses normalize to the existing ProviderToolCall/ProviderToolIntent and Request-bound ingress/admission path; no fallback or new execution authority.
+- Added focused regression tests. Developer-local pytest/Ruff/compileall and live Provider acceptance remain pending.
