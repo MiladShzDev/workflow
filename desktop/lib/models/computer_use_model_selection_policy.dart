@@ -21,6 +21,9 @@ class ComputerUseModelSelectionPolicy {
               configuration['vision_protocol'])
           ?.toString();
       final modelKind = configuration['model_kind']?.toString();
+      if (type == 'local' && modelKind != null && modelKind != 'ollama') {
+        return false;
+      }
       if (type == 'local' && protocol == null && modelKind == 'ollama') {
         protocol = 'ollama_chat_v1';
       }
