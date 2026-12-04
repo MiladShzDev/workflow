@@ -122,6 +122,13 @@ class ProviderToolCapabilityProfileResolver:
             )
 
         configuration = definition.configuration
+        if (
+            definition.provider_type is ProviderType.LOCAL
+            and configuration.get("model_kind") not in (None, "ollama")
+        ):
+            raise ProviderToolCapabilityProfileResolverError(
+                "Local Computer Use Tool transport currently supports Ollama only"
+            )
         if not isinstance(configuration, Mapping):
             raise ProviderToolCapabilityProfileResolverError(
                 "Provider configuration is unavailable"
