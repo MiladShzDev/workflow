@@ -1,3 +1,9 @@
+## 2026-12-04 — Desktop ChatGPT response image preservation (SOURCE COMMITTED; VALIDATION PENDING)
+
+Desktop response-only ChatGPT interactions now retain loaded HTTPS images from the stable request-bound assistant DOM, preserving their inline order and surrounding response content. The bridge uses a bounded sanitized HTML snapshot only when valid image elements exist; otherwise it keeps the existing SSE/text path. No Request Lifecycle or execution semantics changed. See `docs/desktop/DESKTOP_ARCHITECTURE.md` and `docs/history/VALIDATION_LOG.md`. Source commit: `2f34739d2d7148701458c3cc247855a834b113c6`; test commit: `fef57ca3e561ab23ba8e3a3c4de3b61bc25d7f71`. Local validation and live ChatGPT smoke test are pending.
+
+---
+
 **Main-branch synchronization:** the contract and test files were re-added/verified on current `main` after an intervening main update removed the earlier file paths. Current source commit: `a6e31b7deadcce3bb1a613856cf68ccb2eed9177`; current test commit: `3bb0b92366c4dadca892e034754344bd01fadc55`. Both exact paths were fetched successfully from `main`. This synchronization does not change the validation status above.
 
 ## 2026-12-04 — ADR-080 CU-I.1 canonical Tool intent provenance contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
