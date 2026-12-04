@@ -5918,3 +5918,8 @@ The Service/StageStore and Runner client now contain the first bounded output-ma
 ## 2026-12-04 — ADR-080 CU-I.1 developer-local test evidence
 
 The developer reported the focused Backend pytest command for `test_provider_tool_intent.py`, `test_provider_tool_contract.py`, `test_provider_tool_admission.py` and `test_provider_tool_interaction_lifecycle.py` passing: **39 passed, 1 AnyIO deprecation warning in 0.59s** on macOS/Python 3.14.6. This is a focused local regression PASS, not full CU-I acceptance. CU-I remains partially implemented; structured-output and mediator routing, complete ingress/continuation integration and live acceptance remain outstanding. Full evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-04 — Batch 3 managed offline Worker orchestration validation
+
+Developer reported post-lint-fix validation on local macOS: Ruff passed; focused Backend pytest **75 passed, 2 warnings, 4 subtests**; XPC stage adapter unittest **14 passed**; full RunnerTests **TEST SUCCEEDED** (result bundle: `/Users/milad/Library/Developer/Xcode/DerivedData/Runner-dpewnrgphvaeftflbpiwaflwrrcd/Logs/Test/Test-Runner-2026.12.04_09-09-37--0800.xcresult`). This confirms the focused Python and native test gates for fixed Worker orchestration, bounded output and Installer handoff. It does not demonstrate a real signed offline installation or OS-enforced network/sandbox denial, Registry recovery/activation, or MPS inference. Batch 3 remains PARTIAL/BLOCKED; `workerExecutionEnabled=false` and `execution_enabled=false` remain mandatory.

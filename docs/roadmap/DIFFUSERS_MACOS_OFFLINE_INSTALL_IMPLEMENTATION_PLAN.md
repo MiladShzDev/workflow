@@ -672,3 +672,16 @@ Developer-reported validation on 2026-12-04:
 - Full Runner XCTest: TEST SUCCEEDED; all listed cases passed.
 
 **Still incomplete:** the production orchestration that launches the fixed Worker command, collects output over the live signed XPC connection, passes the result to the Installer and coordinates cancellation/recovery is not yet demonstrated end-to-end. No real offline Diffusers installation or Registry activation test has been completed. Effective OS sandbox/network denial during the package command remains unproven. Keep `workerExecutionEnabled=false` and `execution_enabled=false`; Batch 3 remains PARTIAL/BLOCKED.
+
+
+### 2026-12-04 — Fixed orchestration source and focused validation update (DEVELOPER-REPORTED PASS; ACCEPTANCE STILL BLOCKED)
+
+The Backend orchestration now validates the verified bundle, transfers only declared wheels, issues the fixed `create_environment → install_wheels → validate_environment` Worker sequence through the signed Helper/XPC client, collects the bounded runtime output, and hands the verified output to the existing managed Installer transaction. Provider wiring and cancellation/cleanup paths are covered by focused tests. No arbitrary executable/command surface is introduced.
+
+Developer-reported validation after the lint correction:
+- Ruff: all checks passed.
+- Focused Backend pytest: **75 passed, 2 warnings, 4 subtests passed**.
+- XPC stage adapter unittest: **14 passed**.
+- Full native RunnerTests: **TEST SUCCEEDED**; all listed cases passed.
+
+This closes the focused source, Python regression and native Runner XCTest gates for the current orchestration slice. It does not prove a live signed Worker package run, OS-enforced sandbox/network denial, actual offline Diffusers installation, Runtime transfer through the running XPC service into Installer publication, Registry recovery/activation, or MPS inference. Batch 3 remains PARTIAL/BLOCKED; keep `workerExecutionEnabled=false` and `execution_enabled=false` until those acceptance gates are demonstrated.

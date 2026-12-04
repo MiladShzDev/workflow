@@ -6906,3 +6906,8 @@ Added a fail-closed StageStore inventory for the validated Worker runtime/venv, 
 ## 2026-12-04 — ADR-080 CU-I.1 focused local validation
 
 Developer-reported macOS/Python 3.14.6 run of the CU-I.1 intent, Provider Tool contract, admission and interaction-lifecycle pytest selection: **39 passed, 1 warning in 0.59s**. The warning is AnyIO's pytest `CallSpec2` deprecation notice. This closes the focused test gate only; CU-I remains partially implemented and structured-output/mediator routes and full ingress/continuation integration remain open.
+
+
+## 2026-12-04 — Batch 3 fixed offline Worker orchestration and regression validation
+
+Connected the verified offline bundle to the fixed Helper/XPC Worker command sequence, bounded Runtime output collection and the existing managed Installer handoff. Developer-reported checks: Ruff passed; focused Backend pytest **75 passed** (2 non-failing warnings, 4 subtests); XPC adapter unittest **14 passed**; full native RunnerTests **TEST SUCCEEDED**. This is focused regression evidence only—not a live offline install or proof of effective sandbox/network denial. Batch 3 remains PARTIAL/BLOCKED and both Worker execution gates remain disabled.

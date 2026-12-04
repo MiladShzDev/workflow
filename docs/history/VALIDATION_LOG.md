@@ -4321,3 +4321,19 @@ python -m pytest \
 **Developer-reported result:** 39 tests collected; **39 passed, 1 warning in 0.59s**. Per-file counts: intent 7, contract 11, admission 8, interaction lifecycle 13. The warning is AnyIO's `PytestRemovedIn10Warning` for the deprecated `CallSpec2` alias; it did not fail the run.
 
 **Status:** PASS for this focused local test selection only. This evidence does not establish full CU-I acceptance, ingress composition beyond the tested admission/lifecycle scope, structured-output or mediator route availability, Desktop behavior, or live Provider acceptance. CU-I remains PARTIALLY IMPLEMENTED; the remaining integration and route work listed in `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md` is still open. GitHub Actions is not used as acceptance evidence.
+
+
+## 2026-12-04 — Batch 3 managed offline runtime orchestration focused validation (DEVELOPER-REPORTED PASS; LIVE INSTALL STILL BLOCKED)
+
+**Source revision:** current `main` after the fixed Worker orchestration, verified bundle input, Runtime output receiver/Installer handoff, and lint correction.
+
+**Developer-reported Backend validation (run from `backend/`):**
+- Ruff over the six changed orchestration/Installer/provider/test files: **All checks passed!**
+- Focused pytest selection for offline runtime installer, bundle verifier, sandbox and Runtime Consent Provider: **75 passed, 2 warnings, 4 subtests passed in 1.43s**. Warnings: AnyIO's deprecated `CallSpec2` alias and the duplicate ZIP member intentionally produced by the verifier fixture.
+- `python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v`: **14 tests passed in 1.340s**, including the fixed create → install → validate command sequence.
+
+**Developer-reported native macOS validation:**
+- Full RunnerTests on `My Mac - desktop (55215)`: Xcode reported **`TEST SUCCEEDED`**. All test cases shown in the supplied session passed, including Worker command plan/protocol, signing and sandbox metadata, StageStore sequencing and cleanup, output manifest/chunk validation, and XPC capability fail-closed tests.
+- Result bundle: `/Users/milad/Library/Developer/Xcode/DerivedData/Runner-dpewnrgphvaeftflbpiwaflwrrcd/Logs/Test/Test-Runner-2026.12.04_09-09-37--0800.xcresult`.
+
+**Result:** PASS for the developer-reported focused Backend and native Runner test scopes. This evidence does not establish a live signed Helper-to-Worker install, effective OS-enforced sandbox/network denial during package execution, real offline Diffusers installation, output transfer through a live XPC session into Installer publication, Registry recovery/activation, or MPS inference. Batch 3 remains PARTIAL/BLOCKED. Keep `workerExecutionEnabled=false` and `execution_enabled=false`.
