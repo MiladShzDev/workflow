@@ -4311,3 +4311,15 @@ Latest CU-I.3 source/test commit at this checkpoint: 26372b14aef9b2b062a7298035b
 ### CU-I.3 source/test HEAD update — 2026-12-04
 
 Latest source and regression commit on main: 63973cb8059be6ddecde9f73df52c5084258a20e. This includes the structured-output ingress provenance/admission regression. Local validation remains pending; this SHA is not a PASS claim.
+
+## 2026-12-04 — CU-I.3 developer validation findings and source corrections (LOCAL REVALIDATION PENDING)
+
+Developer-reported macOS/Python 3.14 run of the focused CU-I.3 selection:
+- pytest: **119 passed, 2 failed, 42 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning`.
+- Both failures were in `DynamicHTTPProviderTests`: the structured-output response-format test fixtures used an incomplete schema envelope without the required non-empty `intent.anyOf`; the mode-mismatch test was rejected by the same transport-constructor validation before reaching the intended Provider configuration check.
+- Ruff reported **18 findings** across import ordering, `collections.abc.Mapping`, datetime UTC aliases, quoted annotations, exception type, and nested context managers.
+- `python -m compileall -q .` completed without diagnostics.
+
+**Source corrections committed:** both HTTP regression fixtures now use the closed versioned strict JSON-Schema envelope with a non-empty `intent.anyOf`, allowing the explicit Provider-mode mismatch test to reach the intended runtime guard. Corrected the reported Ruff findings in the adapter/capability/response-adapter/HTTP modules and focused tests. The Python 3.10-compatible `Z` deadline normalization is intentionally retained with a targeted `FURB162` suppression rather than adopting a runtime-version-dependent unsafe simplification.
+
+**Not yet rerun:** the same focused pytest selection, targeted Ruff command, and compileall against the corrected `main` HEAD. The prior 119-pass/2-fail pytest output and compileall result predate these corrections. Status remains **SOURCE CORRECTED — LOCAL REVALIDATION PENDING**; no post-correction PASS or live Provider acceptance is claimed.
