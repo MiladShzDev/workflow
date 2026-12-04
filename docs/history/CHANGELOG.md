@@ -6911,3 +6911,8 @@ Developer-reported macOS/Python 3.14.6 run of the CU-I.1 intent, Provider Tool c
 ## 2026-12-04 — Batch 3 fixed offline Worker orchestration and regression validation
 
 Connected the verified offline bundle to the fixed Helper/XPC Worker command sequence, bounded Runtime output collection and the existing managed Installer handoff. Developer-reported checks: Ruff passed; focused Backend pytest **75 passed** (2 non-failing warnings, 4 subtests); XPC adapter unittest **14 passed**; full native RunnerTests **TEST SUCCEEDED**. This is focused regression evidence only—not a live offline install or proof of effective sandbox/network denial. Batch 3 remains PARTIAL/BLOCKED and both Worker execution gates remain disabled.
+
+
+## 2026-12-04 — ADR-080 CU-I.1 native ingress provenance integration
+
+The native Provider Tool response path now constructs and verifies ProviderToolIntent from trusted Backend state before admission. The immutable original task digest comes from the Session task manifest, the projection digest is computed from the exact outbound Provider prompt, and the Tool schema digest is derived from the closed schema registry. Existing ProviderToolCall v1, Session event/replay schema, admission and trusted execution/approval boundaries are unchanged. Structured-output and mediator routes remain disabled. Focused local revalidation is pending.
