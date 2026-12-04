@@ -262,6 +262,8 @@ class ProviderBridge:
             )
             provider_prompt = self._build_request_prompt(prompt, provider_name)
             if tool_transport_request is not None:
+                computer_use_tool_turn.bind_provider_prompt(provider_prompt)
+            if tool_transport_request is not None:
                 send_parameters = inspect.signature(provider.send).parameters.values()
                 if not any(
                     parameter.name == "computer_use_tool_request"
