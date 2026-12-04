@@ -5913,3 +5913,8 @@ T4 route-proof correction is now on `main`: the initial ChatGPT fresh-thread pro
 ## 2026-12-03 — Batch 3 Runtime output transfer source slice
 
 The Service/StageStore and Runner client now contain the first bounded output-manifest/chunk source slice for the completed Worker venv, with request identity binding, state V gating, no-follow inventory, ownership/link/type checks, digest and mutation checks, and output bounds. Runner regression source covers normal manifest/chunk reads and symlink/hardlink rejection. This source has not yet been locally validated; no helper-to-Backend transfer or Installer integration is complete. Keep workerExecutionEnabled=false and execution_enabled=false. Next: macOS build/XCTest, then cancellation-aware helper/Backend streaming into existing Installer staging.
+
+
+## 2026-12-04 — ADR-080 CU-I.1 developer-local test evidence
+
+The developer reported the focused Backend pytest command for `test_provider_tool_intent.py`, `test_provider_tool_contract.py`, `test_provider_tool_admission.py` and `test_provider_tool_interaction_lifecycle.py` passing: **39 passed, 1 AnyIO deprecation warning in 0.59s** on macOS/Python 3.14.6. This is a focused local regression PASS, not full CU-I acceptance. CU-I remains partially implemented; structured-output and mediator routing, complete ingress/continuation integration and live acceptance remain outstanding. Full evidence is recorded in `docs/history/VALIDATION_LOG.md`.
