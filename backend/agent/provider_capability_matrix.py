@@ -1,37 +1,40 @@
-"""Canonical, fail-closed ADR-080 Provider capability matrix.
+"""Canonical ADR-080 Provider capability policy.
 
-This matrix describes Computer Use transport capability only. It is deliberately
-separate from broad Provider specialty metadata and never grants Tool execution,
-Action authorization, or Workspace access.
+Tool transport eligibility is protocol-scoped, not tied to individual model IDs.
+The selected model remains bound to its exact Provider/Session identity. This
+matrix does not grant Tool execution, Action authorization, or Workspace access.
 """
 from __future__ import annotations
 
 from types import MappingProxyType
 
-API_VISION_MODEL_ALLOWLIST = MappingProxyType({
-    "openai_chat_completions": frozenset({
-        "gpt-4o", "gpt-4o-mini", "gpt-4.1", "gpt-4.1-mini",
-    }),
-    "anthropic_messages": frozenset({
-        "claude-3-5-sonnet-20241022", "claude-3-5-haiku-20241022",
-        "claude-3-7-sonnet-20250219", "claude-sonnet-4-20250514",
-        "claude-opus-4-20250514",
-    }),
-    "gemini_generate_content": frozenset({
-        "gemini-1.5-pro", "gemini-1.5-flash", "gemini-2.0-flash",
-        "gemini-2.5-pro", "gemini-2.5-flash",
-    }),
+
+API_VISION_PROTOCOLS = frozenset({
+    "openai_chat_completions",
+    "anthropic_messages",
+    "gemini_generate_content",
 })
 
 _TOOL_ADAPTERS_BY_PROVIDER_TYPE = MappingProxyType({
     "api": frozenset({
         "openai_chat_completions_v1",
-        "ollama_chat_v1",
     }),
     "local": frozenset({"ollama_chat_v1"}),
     "web": frozenset(),
     "custom": frozenset(),
 })
+
+_TOOL_ADAPTER_BY_PROTOCOL = MappingProxyType({
+    ("api", "openai_chat_completions"): "openai_chat_completions_v1",
+    ("local", "ollama_chat_v1"): "ollama_chat_v1",
+})
+
+
+def tool_adapter_for_provider(provider_type: object, protocol: object) -> str | None:
+    """Resolve a reviewed Tool adapter from Provider class and wire protocol."""
+    if not isinstance(provider_type, str) or not isinstance(protocol, str):
+        return None
+    return _TOOL_ADAPTER_BY_PROTOCOL.get((provider_type, protocol))
 
 
 def supports_tool_adapter(provider_type: object, adapter_id: object) -> bool:
@@ -44,26 +47,22 @@ def supports_tool_adapter(provider_type: object, adapter_id: object) -> bool:
 
 
 def vision_mode(provider_type: object, protocol: object, model_id: object) -> str:
-    """Return the CU Vision mode: allowlisted, live_probe, or unsupported.
+    """Return the CU Vision mode for a selected model and typed protocol.
 
-    API models are exact allowlist entries. Local Ollama requires a live model
-    capability probe before each image-bearing request. Local GGUF is text-only
-    for Computer Use even though a separate ordinary-Chat GGUF vision service
-    exists. WebView remains text-only and has no hidden image channel.
+    API model eligibility is based on the configured, implemented wire protocol;
+    the Provider's declared Vision specialty is checked at the API boundary.
+    Model names are not hard-coded. Local Ollama still requires a live capability
+    probe before every image-bearing request. Local GGUF and WebView remain
+    outside the current Backend Computer Use transport.
     """
     if not isinstance(model_id, str) or not model_id.strip():
         return "unsupported"
-    if provider_type == "api":
-        if (
-            isinstance(protocol, str)
-            and model_id in API_VISION_MODEL_ALLOWLIST.get(protocol, ())
-        ):
-            return "allowlisted"
-        return "unsupported"
+    if provider_type == "api" and protocol in API_VISION_PROTOCOLS:
+        return "protocol_supported"
     if provider_type == "local" and protocol == "ollama_chat_v1":
         return "live_probe"
     return "unsupported"
 
 
 def supports_api_vision(protocol: object, model_id: object) -> bool:
-    return vision_mode("api", protocol, model_id) == "allowlisted"
+    return vision_mode("api", protocol, model_id) == "protocol_supported"
