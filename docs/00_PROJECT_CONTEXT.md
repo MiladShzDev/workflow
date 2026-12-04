@@ -1,3 +1,13 @@
+## 2026-12-04 — Desktop local Ollama provider-ID compile correction (LOCAL VALIDATION PENDING)
+
+Current `main` source commit: `5344022c798bd1c3723ff6de6e265e0a2a4d7ac2`.
+
+Fixed the macOS Flutter compile blocker reported by the developer: `AgentShell` passed `_localOllamaProviderIds` to `AgentHome` without defining that getter. The getter is now derived from the already-loaded enabled provider definitions and includes only providers whose type is `local`, configuration `model_kind` is exactly `ollama`, and ID is a non-empty string. GGUF and API providers are excluded. This is a presentation/capability-classification fix only; no Provider authorization, Tool catalogue, Action catalogue, or Computer Use execution boundary was widened.
+
+**Validation:** no local Flutter command has been run against this commit in the repository environment. The developer must rerun `cd desktop && flutter run -d macos` locally. Treat the compile fix as source-committed / validation pending; do not infer a successful build or app launch. ADR-080/CU-H and macOS runtime acceptance remain open.
+
+---
+
 ## 2026-12-03 — COC-001 T4 outbound verification active-state correction (VALIDATION PENDING)
 
 Fixed a stale-closure defect in the Desktop Fetch/XHR outbound prompt observer: each inspection now resolves prompt, Provider host, Request ID and fresh-thread generation from the active request probe state, including after asynchronous body reads. Added multi-turn correlation regression coverage. Exact prompt proof, same-origin POST requirement, generation binding and fail-closed behavior remain unchanged. Developer-local formatter/Flutter validation and authenticated ChatGPT retest are pending; T4 and overall COC-001 acceptance remain OPEN. See docs/history/COC-001_T4_WEBVIEW_PROVIDER_ISOLATION.md and docs/history/VALIDATION_LOG.md.
