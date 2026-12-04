@@ -11,8 +11,8 @@ from typing import Any
 
 from agent.computer_use.session_domain import build_provider_fingerprint
 from agent.providers.credential_resolver import (
-    ProviderCredentialResolutionError,
     ProviderCredentialResolver,
+    ProviderCredentialResolutionError,
 )
 from agent.providers.http import DynamicHTTPProvider
 from agent.providers.models import ProviderDefinition, ProviderType
