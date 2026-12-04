@@ -52,6 +52,17 @@ class ProviderToolIntentTests(unittest.TestCase):
         self.assertEqual(intent.task_prompt_sha256, "2" * 64)
         self.assertIsNone(intent.mediator_provider_id)
 
+    def test_intent_serialization_round_trips_without_sharing_mutable_data(self):
+        intent = ProviderToolIntent.from_untrusted(self.payload)
+        serialized = intent.to_dict()
+        restored = ProviderToolIntent.from_untrusted(serialized)
+        self.assertEqual(restored.to_dict(), serialized)
+        serialized["call"]["arguments"]["application_id"] = "com.example.Modified"
+        self.assertEqual(
+            intent.call.to_dict()["arguments"]["application_id"],
+            "com.apple.TextEdit",
+        )
+
     def test_mediator_intent_requires_separate_identity_and_config_revision(self):
         payload = copy.deepcopy(self.payload)
         payload["provenance"].update({
@@ -253,8 +264,11 @@ class ProviderToolIntentTests(unittest.TestCase):
             "provider_id": "provider-primary", "model_id": "model-primary",
             "provider_fingerprint": "1" * 64, "active_iteration_id": "b" * 32,
             "active_provider_interaction_id": "c" * 32, "active_tool_call_id": None,
+            "task_postcondition_manifest": {"task_sha256": "2" * 64},
         }
         invalid = (
+            ("manifest-missing", {"task_postcondition_manifest": None}),
+            ("manifest-drift", {"task_postcondition_manifest": {"task_sha256": "9" * 64}}),
             ("task", {"expected_task_prompt_sha256": "9" * 64}),
             ("projection", {"expected_task_projection_sha256": "9" * 64}),
             ("schema", {"expected_tool_schema_sha256": "9" * 64}),
