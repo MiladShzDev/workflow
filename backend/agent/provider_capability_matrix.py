@@ -18,6 +18,7 @@ API_VISION_PROTOCOLS = frozenset({
 _TOOL_ADAPTERS_BY_PROVIDER_TYPE = MappingProxyType({
     "api": frozenset({
         "openai_chat_completions_v1",
+        "ollama_chat_v1",
         "anthropic_messages_v1",
         "gemini_generate_content_v1",
     }),
