@@ -1,4 +1,4 @@
-**CI observation:** GitHub Actions for the latest Ollama endpoint regression commit (2125c80f5cfce4e3e3a4859f3d24ba7f245eeef7) reported Backend CI = failure and Desktop CI = cancelled. The GitHub job payload exposed no steps/log URL, and the log download endpoint returned not found; the failure cause is therefore undiagnosed. This is not a PASS and requires focused local test execution after pulling main.
+**CI observation:** GitHub Actions for the latest focused Backend test commit (64f0cf1d3292ff077937f6dc32a8d31c78f1f689) reported Backend CI = failure and Desktop CI = cancelled. Earlier touched-code commits showed the same result. The GitHub job payload exposed no steps/log URL, and the log download endpoint returned not found; the failure cause is therefore undiagnosed. This is not a PASS and requires focused local test execution after pulling main.
 
 ## 2026-12-04 — Protocol-scoped Computer Use model eligibility (SOURCE/TESTS COMMITTED; VALIDATION PENDING)
 
