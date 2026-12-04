@@ -184,10 +184,17 @@ class DynamicHTTPProviderTests(unittest.IsolatedAsyncioTestCase):
             ),
         )
         for adapter_id, protocol, endpoint, declaration in cases:
+            provider_type = (
+                ProviderType.LOCAL if adapter_id == "ollama_chat_v1" else ProviderType.API
+            )
             definition = ProviderDefinition(
                 id="api-provider", display_name="API Provider",
-                provider_type=ProviderType.API, endpoint=endpoint,
-                configuration={"protocol": protocol, "computer_use_tool_adapter": adapter_id},
+                provider_type=provider_type, endpoint=endpoint,
+                configuration={
+                    "protocol": protocol,
+                    "computer_use_tool_adapter": adapter_id,
+                    **({"model_kind": "ollama"} if provider_type is ProviderType.LOCAL else {}),
+                },
             )
             provider = DynamicHTTPProvider(definition)
             response = Mock()
