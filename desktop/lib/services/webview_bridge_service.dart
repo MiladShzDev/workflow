@@ -2010,6 +2010,14 @@ class WebViewBridgeService {
       return;
     }
     image.setAttribute('src', source);
+    const renderedWidth = Math.round(rect.width);
+    const renderedHeight = Math.round(rect.height);
+    if (renderedWidth > 0 && renderedWidth <= 2000) {
+      image.setAttribute('width', String(renderedWidth));
+    }
+    if (renderedHeight > 0 && renderedHeight <= 2000) {
+      image.setAttribute('height', String(renderedHeight));
+    }
     image.removeAttribute('srcset');
     image.removeAttribute('sizes');
     image.removeAttribute('loading');
