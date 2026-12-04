@@ -4,15 +4,25 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from collections.abc import Mapping
 from copy import deepcopy
 from dataclasses import dataclass
-from typing import Any, Mapping
+from typing import Any
 
-from agent.computer_use.provider_tool_adapter import SessionBoundProviderToolCapabilities
-from agent.computer_use.provider_tool_adapter_bindings import ProviderToolAdapterRegistry
+from agent.computer_use.provider_tool_adapter import (
+    SessionBoundProviderToolCapabilities,
+)
+from agent.computer_use.provider_tool_adapter_bindings import (
+    ProviderToolAdapterRegistry,
+)
 from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
-from agent.computer_use.provider_tool_response_adapter import ProviderToolResponseContext
-from agent.computer_use.provider_tool_response_ingress import ProviderToolResponseAdmission, ProviderToolResponseIngress
+from agent.computer_use.provider_tool_response_adapter import (
+    ProviderToolResponseContext,
+)
+from agent.computer_use.provider_tool_response_ingress import (
+    ProviderToolResponseAdmission,
+    ProviderToolResponseIngress,
+)
 from agent.computer_use.session_store import ComputerUseSessionStore
 
 
