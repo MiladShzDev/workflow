@@ -1,3 +1,9 @@
+## 2026-12-04 — Web Provider response image rendering (SOURCE COMMITTED; VALIDATION PENDING)
+
+Desktop Chat now renders every URL-backed image found in provider-owned Markdown, safe HTML and AsyncImage src response content in its original transcript order. Numeric image width/height attributes are retained and passed to the image widget; aspect ratio is preserved. Flutter fetches image bytes at display time. This is a presentation-only change: WebView capture, provider response envelope, Backend ingress, Request Lifecycle, request identity and Chat message persistence are unchanged. No Chat Asset persistence is introduced. Focused regression source is committed; local formatter, analyzer, Flutter tests and live Web Provider smoke test remain pending. See docs/desktop/DESKTOP_ARCHITECTURE.md and docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I model-agnostic Tool Calling plan (PLANNED; NOT IMPLEMENTED)
 
 A planning-only CU-I batch contract is recorded at `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`. It defines native Tool Calling → strict structured output → explicit optional mediator → fail-closed routing, reuses existing Provider Tool/Session/admission/consumer/approval/continuation infrastructure, and prohibits parallel dispatchers, free-text extraction, silent fallback and mediator execution authority. No runtime source changed; CU-I implementation and CU-H/live acceptance remain open.
