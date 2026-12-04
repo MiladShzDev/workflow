@@ -230,6 +230,102 @@ class ProviderToolIntent:
         )
         return intent
 
+    @classmethod
+    def from_mediator_call(
+        cls,
+        *,
+        call: ProviderToolCall,
+        session: Mapping[str, Any],
+        task_prompt_sha256: str,
+        task_projection_sha256: str,
+        tool_definition: Any,
+        mediator_profile: Any,
+    ) -> ProviderToolIntent:
+        """Build mediator provenance only from trusted Session/profile state."""
+        if not isinstance(call, ProviderToolCall):
+            raise ProviderToolIntentError("call must be a validated ProviderToolCall")
+        if not isinstance(session, Mapping):
+            raise ProviderToolIntentError("session must be a trusted Session snapshot")
+        if getattr(mediator_profile, "role", None) != "mediator":
+            raise ProviderToolIntentError("A trusted mediator role profile is required")
+        mediator_identity = (
+            getattr(mediator_profile, "provider_id", None),
+            getattr(mediator_profile, "model_id", None),
+            getattr(mediator_profile, "provider_fingerprint", None),
+            getattr(mediator_profile, "config_revision", None),
+        )
+        if any(not isinstance(value, str) or not value.strip() for value in mediator_identity):
+            raise ProviderToolIntentError("Trusted mediator identity is incomplete")
+        task_manifest = session.get("task_postcondition_manifest")
+        if (
+            not isinstance(task_manifest, Mapping)
+            or task_manifest.get("task_sha256") != task_prompt_sha256
+        ):
+            raise ProviderToolIntentError("Original Request task digest does not match the admitted Session")
+        if (
+            getattr(tool_definition, "name", None) != call.tool_name
+            or not isinstance(getattr(tool_definition, "schema_version", None), str)
+            or not isinstance(getattr(tool_definition, "input_schema", None), Mapping)
+        ):
+            raise ProviderToolIntentError("Trusted Tool definition does not match the mediator proposal")
+        try:
+            schema_bytes = json.dumps(
+                tool_definition.input_schema,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False,
+            ).encode("utf-8")
+        except (TypeError, ValueError, UnicodeError, RecursionError) as exc:
+            raise ProviderToolIntentError("Trusted Tool schema is not canonical JSON") from exc
+        schema_digest = hashlib.sha256(schema_bytes).hexdigest()
+        provenance = {
+            "origin": "mediator",
+            "request_id": session.get("request_id"),
+            "session_id": session.get("session_id"),
+            "session_revision": session.get("revision"),
+            "primary_provider_id": session.get("provider_id"),
+            "primary_model_id": session.get("model_id"),
+            "primary_provider_fingerprint": session.get("provider_fingerprint"),
+            "iteration_id": call.iteration_id,
+            "provider_interaction_id": call.provider_interaction_id,
+            "task_prompt_sha256": task_prompt_sha256,
+            "task_projection_sha256": task_projection_sha256,
+            "tool_name": call.tool_name,
+            "tool_schema_version": tool_definition.schema_version,
+            "tool_schema_sha256": schema_digest,
+            "mediator_provider_id": mediator_identity[0],
+            "mediator_model_id": mediator_identity[1],
+            "mediator_provider_fingerprint": mediator_identity[2],
+            "mediator_config_revision": mediator_identity[3],
+        }
+        intent = cls.from_untrusted({
+            "schema_version": PROVIDER_TOOL_INTENT_VERSION,
+            "call": call.to_dict(),
+            "provenance": provenance,
+        })
+        intent.assert_matches(
+            session,
+            expected_task_prompt_sha256=task_prompt_sha256,
+            expected_task_projection_sha256=task_projection_sha256,
+            expected_tool_schema_version=tool_definition.schema_version,
+            expected_tool_schema_sha256=schema_digest,
+        )
+        if (
+            intent.mediator_provider_id,
+            intent.mediator_model_id,
+            intent.mediator_provider_fingerprint,
+            intent.mediator_config_revision,
+        ) != mediator_identity:
+            raise ProviderToolIntentError("Mediator intent identity does not match the trusted profile")
+        if (
+            mediator_identity[0] == intent.primary_provider_id
+            or mediator_identity[1] == intent.primary_model_id
+            and mediator_identity[2] == intent.primary_provider_fingerprint
+        ):
+            raise ProviderToolIntentError("Mediator identity cannot replace the primary destination")
+        return intent
+
     def to_dict(self) -> dict[str, Any]:
         """Return an isolated, versioned representation of this intent envelope."""
         provenance: dict[str, Any] = {
