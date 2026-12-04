@@ -1,3 +1,9 @@
+## 2026-12-04 — Active Provider response path carries presentation HTML separately (SOURCE COMMITTED; VALIDATION PENDING)
+
+The output-only response route is now handled explicitly: Desktop identifies the request-correlated response marker pair inside the output-only prompt, captures a bounded stable assistant-turn HTML snapshot when visible HTTPS image nodes exist, and returns it in optional `presentation_html` while leaving `response` unchanged. Backend validates the plain response and its output contract first, then uses only bounded passive presentation HTML for text-format display. ChatGPT's full assistant message is selected before nested markdown elements; image layout is measured on connected original nodes and URLs are copied into corresponding clones. The existing RichResponseRenderer sanitizes HTML and renders images in order. Desktop: `c3dc29ba0dc5ae3e6535738f3b86e314bf84da09`; Backend: `e28bd0b70f25f7cd963080c498538c402cd073d9`. Tests and live E2E remain pending.
+
+---
+
 ## 2026-12-04 — Correct ChatGPT DOM image visibility measurement (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Follow-up to the initial DOM-image bridge change: image geometry must be measured on the connected Provider DOM node, not on its detached clone. The previous clone-based rectangle check returned zero-sized boxes and could discard every image. The bridge now pairs original and cloned image nodes by DOM order, validates visibility and geometry on the original node, copies the resolved HTTPS currentSrc to the clone, and retains the clone's original inline position. The ChatGPT assistant-message selector is preferred over inner markdown-only selectors so sibling media inside the assistant turn is included. The bounded presentation HTML limit is 256 KiB. Source commit: 47d6e1c771b965cf1c020a80c68c6dc9218c8967; diagnostic follow-up: 8a4cc2f4f5347aa2c73dc5f9fe6b71256505a9c5. Local validation and live Provider smoke test remain pending.
