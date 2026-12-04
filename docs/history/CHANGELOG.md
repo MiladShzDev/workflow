@@ -1,3 +1,13 @@
+## 2026-12-04 — ADR-080 CU-I.2 native route consolidation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+CU-I.2 reuses the closed native request/response adapter registry and the exact Provider-type/protocol capability resolver; no parallel adapter, router, admission ledger or dispatcher was added. Expanded `backend/tests/test_provider_tool_response_ingress_provenance.py` to exercise all four reviewed request projections and matching response decoders through Backend-built `ProviderToolIntent` provenance and the existing Request-bound admission seam: OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent and Ollama Chat. Existing `DynamicHTTPProvider` transport regressions cover the four protocol-specific wire projections; existing ProviderBridge/RequestWorker/TrustedProviderToolConsumer code remains the only production route from typed transport to admitted Tool consumption. The test addition does not claim a live Provider call or full all-four desktop/macOS acceptance.
+
+**Validation:** source/test and documentation are committed; no local pytest, Ruff or compileall command was run in this environment. Developer-local validation is pending. CU-I.2 is **IMPLEMENTED — VALIDATION PENDING**, not PASS. Structured-output and mediator routes remain disabled; no execution or approval authority changed.
+
+- Added four-protocol native Tool request-projection/response-ingress regression coverage, including trusted intent provenance and the existing Request-bound admission seam. Reused the existing closed adapter registry and production ProviderBridge/RequestWorker/TrustedProviderToolConsumer chain; no alternate dispatcher or authority was added. Local validation pending.
+
+---
+
 ## 2026-12-04 — Diffusers review card layout regression validated
 
 - Expanded the Direct Upstream PyPI Diffusers review card and its activity region to fit the additional candidate details without changing the layout dimensions of other runtime cards.
