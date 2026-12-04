@@ -2134,3 +2134,6 @@ Developer-reported local Backend pytest selection for the canonical Provider Too
 ## 2026-12-04 — ADR-080 CU-I.1 native ingress integration
 
 Native Provider Tool responses now require a Backend-constructed, Session-matched ProviderToolIntent before existing Request-bound admission. The original task digest is sourced from the admitted Session task manifest; the projection digest is computed from the exact outbound Provider prompt; the schema digest comes from the closed Tool registry. Existing call/event schemas and trusted execution/approval boundaries are unchanged. Structured-output and mediator paths remain disabled. Local validation for this source revision is pending; see docs/history/VALIDATION_LOG.md.
+
+
+CU-I.1 native ingress follow-up: active turn and intent construction recheck the original task digest against the immutable Session task manifest. The exact outbound Provider prompt digest and closed Tool schema digest are matched before admission. This source revision is awaiting focused developer-local revalidation; earlier 39-test evidence predates this integration.
