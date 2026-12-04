@@ -91,6 +91,21 @@ class ProviderToolAdapterHandshakeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(adapter.requested_providers, ["provider_api"])
         result.assert_current_session(self.session, now=self.now)
 
+    async def test_explicit_structured_output_mode_is_carried_into_session_lease(self):
+        profile = TrustedProviderToolCapabilityProfile.from_trusted(
+            provider_id="provider_api",
+            model_id="model-v1",
+            provider_fingerprint="b" * 64,
+            adapter_id="openai_chat_completions_v1",
+            tool_schema_versions={"observe_application": "1.0"},
+            tool_call_mode="structured_output",
+        )
+        adapter = FakeProviderToolAdapter()
+        adapter.adapter_id = "openai_chat_completions_v1"
+        result = await self.negotiate(adapter, profile=profile)
+        self.assertEqual(result.tool_call_mode, "structured_output")
+        self.assertEqual(result.adapter_id, "openai_chat_completions_v1")
+
     async def test_stale_revision_or_destination_cannot_reuse_negotiation(self):
         result = await self.negotiate()
         for field, value in (
