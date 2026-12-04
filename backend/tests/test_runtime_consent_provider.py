@@ -1551,7 +1551,7 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
         installer_type.assert_not_called()
 
 
-    def test_diffusers_direct_pypi_approval_uses_xpc_worker_and_direct_registry_handoff(self):
+    def test_diffusers_pypi_approval_uses_xpc_worker(self):
         from agent.inference.diffusers_pypi_acquisition import (
             DiffusersPyPiReleaseSet,
             DiffusersPyPiWheel,
@@ -1662,7 +1662,9 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
             acquirer_type.return_value.acquire = AsyncMock(return_value={})
             xpc_client = xpc_type.from_environment.return_value
             xpc_client.execute_install_sequence.return_value = xpc_result
-            installer_type.return_value.install_diffusers_wheelhouse_runtime_output.return_value = installed
+            installer_type.return_value.install_diffusers_wheelhouse_runtime_output.return_value = (
+                installed
+            )
 
             result = provider._install_diffusers_approved(
                 "e" * 32,

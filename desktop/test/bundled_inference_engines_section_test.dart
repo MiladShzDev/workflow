@@ -320,7 +320,7 @@ void main() {
     expect(selectedRuntimeId, 'diffusers');
   });
 
-  testWidgets('shows Diffusers direct PyPI download and install action',
+  testWidgets('shows Diffusers PyPI download and install action',
       (tester) async {
     String? decision;
     await pumpCatalog(

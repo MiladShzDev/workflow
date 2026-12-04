@@ -351,7 +351,13 @@ class DiffusersOfflineRuntimeInstallerTests(unittest.TestCase):
         self.assertFalse(record.active)
         self.assertEqual(record.source_kind, "offline_bundle")
         self.assertEqual(
-            (self.runtime_root / record.package_directory / "venv" / "bin" / "python").read_bytes(),
+            (
+                self.runtime_root
+                / record.package_directory
+                / "venv"
+                / "bin"
+                / "python"
+            ).read_bytes(),
             b"worker-python",
         )
         self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [record])
@@ -454,9 +460,10 @@ class DiffusersOfflineRuntimeInstallerTests(unittest.TestCase):
     def test_pypi_worker_output_fingerprint_mismatch_is_not_published(self):
         from dataclasses import replace
 
-        from agent.inference.diffusers_offline_xpc_stage import OfflineRuntimeXPCOutputResult
-        from agent.inference.diffusers_runtime_candidate import DiffusersDirectUpstreamCandidate
         from agent.inference.diffusers_pypi_acquisition import DiffusersPyPiReleaseSet
+        from agent.inference.diffusers_runtime_candidate import (
+            DiffusersDirectUpstreamCandidate,
+        )
 
         candidate = DiffusersDirectUpstreamCandidate(
             python_version="3.14",

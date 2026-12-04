@@ -973,17 +973,17 @@ class RuntimeManifestV2Installer:
         checkpoint: Callable[[dict[str, object]], None] | None,
         cancelled: Callable[[], bool] | None,
     ) -> tuple[RuntimeRecord, ...]:
+        from agent.inference.diffusers_offline_xpc_stage import (
+            OfflineRuntimeXPCOutputResult,
+        )
         from agent.inference.diffusers_pypi_acquisition import DiffusersPyPiReleaseSet
         from agent.inference.diffusers_runtime_candidate import (
             DiffusersDirectUpstreamCandidate,
             DiffusersRuntimeCandidateError,
         )
-        from agent.inference.diffusers_offline_xpc_stage import (
-            OfflineRuntimeXPCOutputResult,
-        )
-        from agent.inference.system_profiler import SystemProfiler
         from agent.inference.runtime_packages import PlatformTarget
         from agent.inference.runtime_registry import ManagedRuntimeRegistry
+        from agent.inference.system_profiler import SystemProfiler
 
         target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
         if (

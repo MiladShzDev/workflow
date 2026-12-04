@@ -247,7 +247,7 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
             "validate_environment",
         )
 
-    def test_execute_install_sequence_rejects_transferred_wheel_drift_before_worker(self) -> None:
+    def test_sequence_rejects_transferred_wheel_drift_before_worker(self) -> None:
         from unittest.mock import patch
 
         from agent.inference.diffusers_offline_xpc_stage import (
