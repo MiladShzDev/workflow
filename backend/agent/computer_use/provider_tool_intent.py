@@ -176,6 +176,12 @@ class ProviderToolIntent:
             raise ProviderToolIntentError("call must be a validated ProviderToolCall")
         if not isinstance(session, Mapping):
             raise ProviderToolIntentError("session must be a trusted Session snapshot")
+        task_manifest = session.get("task_postcondition_manifest")
+        if (
+            not isinstance(task_manifest, Mapping)
+            or task_manifest.get("task_sha256") != task_prompt_sha256
+        ):
+            raise ProviderToolIntentError("Original task digest does not match the admitted Session")
         if (
             getattr(tool_definition, "name", None) != call.tool_name
             or not isinstance(getattr(tool_definition, "schema_version", None), str)
