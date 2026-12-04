@@ -1,3 +1,17 @@
+## 2026-12-04 — Model eligibility and Tool discovery amendment
+
+This amendment supersedes earlier wording that required an exact model-keyed computer_use_tool_capabilities declaration as a prerequisite for eligibility.
+
+- The exact model ID is still bound to the Provider, Request, Session, provider fingerprint, and every Tool interaction. No model-name guessing or cross-model fallback is introduced.
+- Eligibility is protocol-scoped. Reviewed API adapters are openai_chat_completions_v1, anthropic_messages_v1, and gemini_generate_content_v1; Local Ollama uses ollama_chat_v1. API-hosted Ollama is also supported when configured with that wire protocol. The Backend resolves the adapter from Provider type and configured wire protocol; an optional explicit adapter setting must match.
+- A Provider must still declare chat or text-generation. A Vision-specialty model can be selected when it also supports text generation. API visual inference additionally requires vision or image-input in the exact Provider capability profile and a supported typed Vision protocol. Local Ollama Vision remains guarded by its live capability probe.
+- If the exact model-keyed Tool declaration is absent, the discovery adapter advertises only the Backend-owned Tool Registry ceiling for that reviewed protocol. An exact declaration, if supplied, can narrow that set; it cannot expand it. A declaration for a different model is never reused.
+- This is capability negotiation only. It does not grant Tool execution, create Operations, authorize OS Actions, or expose Workspace Tools. The canonical production Registry remains application-only; CU-F remains disabled; approval, Action admission, and independent verification remain unchanged.
+- Local GGUF and WebView do not yet have a Backend Tool transport adapter and remain ineligible. A GGUF projector remains an auxiliary sidecar, not a standalone model.
+
+**Validation state:** source/test commits exist; focused Backend/Flutter tests and live API/Ollama/vision acceptance are pending.
+
+
 ## 2026-12-03 — CU-F per-syscall cancellation/deadline fence (SOURCE + REGRESSION COMMITTED; VALIDATION PENDING)
 
 The five approved Workspace mutation Actions now run under a trusted Request mutation context whose callback does not retain the global ProcessManager lock. Each side-effecting filesystem syscall and durability syscall is routed through ProcessManager.run_current_mutation_step. The method atomically checks the owning Request's cancellation tombstone and deadline and invokes exactly one syscall under the same lock used by cancellation latching. Cancellation can be latched between syscalls; a later syscall is rejected. An admitted syscall may still block and is not forcibly interrupted. Private temporary staging cleanup remains best-effort after cancellation/deadline failure.
