@@ -57,6 +57,7 @@ class OfflineRuntimeXPCOutputResult:
     manifest_sha256: str
     entry_count: int
     total_bytes: int
+    manifest_entries: tuple[tuple[str, str, int, int, str], ...]
     runtime_path: Path
 
 
@@ -305,6 +306,16 @@ class DiffusersOfflineXPCStageClient:
                 manifest_sha256=manifest_digest,
                 entry_count=len(payload["entries"]),
                 total_bytes=payload["total_bytes"],
+                manifest_entries=tuple(
+                    (
+                        entry["path"],
+                        entry["type"],
+                        entry["mode"],
+                        entry["size_bytes"],
+                        entry["sha256"],
+                    )
+                    for entry in payload["entries"]
+                ),
                 runtime_path=runtime_path,
             )
         except Exception as exc:

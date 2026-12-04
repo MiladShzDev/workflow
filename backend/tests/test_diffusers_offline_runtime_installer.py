@@ -277,6 +277,166 @@ class DiffusersOfflineRuntimeInstallerTests(unittest.TestCase):
         self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
 
 
+    def _worker_output_result(self, *, entries_override=None, file_bytes=b"worker-python"):
+        import hashlib
+        from agent.inference.diffusers_offline_xpc_stage import (
+            OfflineRuntimeXPCOutputResult,
+        )
+
+        root = Path(self.temporary.name) / "offline-runtime-output"
+        stage = root / ("b" * 32)
+        venv = stage / "venv"
+        (venv / "bin").mkdir(parents=True, mode=0o700)
+        python = venv / "bin" / "python"
+        python.write_bytes(file_bytes)
+        python.chmod(0o700)
+        entries = entries_override or (
+            ("bin", "directory", 0o700, 0, ""),
+            (
+                "bin/python",
+                "file",
+                0o700,
+                len(file_bytes),
+                hashlib.sha256(file_bytes).hexdigest(),
+            ),
+        )
+        return OfflineRuntimeXPCOutputResult(
+            request_id="a" * 32,
+            stage_id="b" * 32,
+            bundle_fingerprint=self.candidate.bundle_fingerprint,
+            manifest_sha256="9" * 64,
+            entry_count=len(entries),
+            total_bytes=sum(item[3] for item in entries if item[1] == "file"),
+            manifest_entries=tuple(entries),
+            runtime_path=venv,
+        )
+
+    def _worker_output_install_patches(self):
+        from agent.inference.system_profiler import SystemProfiler
+
+        return (
+            patch("sys.platform", "darwin"),
+            patch("platform.machine", return_value="arm64"),
+            patch("platform.mac_ver", return_value=("15.0", ("", "", ""), "arm64")),
+            patch.object(SystemProfiler, "_metal_support", return_value=True),
+            patch(
+                "agent.inference.diffusers_offline_bundle_verifier.verify_diffusers_offline_bundle",
+                return_value=self.verified,
+            ),
+            patch.object(
+                DiffusersOfflineRuntimeCandidate,
+                "from_verified_bundle",
+                return_value=self.candidate,
+            ),
+        )
+
+    def test_verified_worker_runtime_output_is_copied_and_published_inactive(self):
+        from contextlib import ExitStack
+
+        output = self._worker_output_result()
+        with ExitStack() as stack:
+            for item in self._worker_output_install_patches():
+                stack.enter_context(item)
+            records = self.installer.install_diffusers_offline_runtime_output(
+                candidate=self.candidate,
+                archive_path=Path(self.temporary.name) / "bundle.zip",
+                runtime_output=output,
+            )
+
+        self.assertEqual(len(records), 1)
+        record = records[0]
+        self.assertFalse(record.active)
+        self.assertEqual(record.source_kind, "offline_bundle")
+        self.assertEqual(
+            (self.runtime_root / record.package_directory / "venv" / "bin" / "python").read_bytes(),
+            b"worker-python",
+        )
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [record])
+        self.assertEqual(list((self.runtime_root / ".staging").iterdir()), [])
+
+    def test_worker_runtime_output_bundle_identity_mismatch_fails_before_storage(self):
+        from dataclasses import replace
+
+        output = replace(
+            self._worker_output_result(),
+            bundle_fingerprint="8" * 64,
+        )
+        with self.assertRaisesRegex(
+            RuntimeV2InstallError,
+            "diffusers_offline_runtime_output_identity_invalid",
+        ):
+            self.installer.install_diffusers_offline_runtime_output(
+                candidate=self.candidate,
+                archive_path=Path(self.temporary.name) / "bundle.zip",
+                runtime_output=output,
+            )
+        self.assertFalse(self.runtime_root.exists())
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
+
+    def test_worker_runtime_output_digest_mismatch_is_not_published(self):
+        from contextlib import ExitStack
+
+        output = self._worker_output_result(
+            entries_override=(
+                ("bin", "directory", 0o700, 0, ""),
+                ("bin/python", "file", 0o700, 13, "0" * 64),
+            )
+        )
+        with ExitStack() as stack:
+            for item in self._worker_output_install_patches():
+                stack.enter_context(item)
+            with self.assertRaisesRegex(
+                RuntimeV2InstallError,
+                "diffusers_offline_runtime_output_file_digest_mismatch",
+            ):
+                self.installer.install_diffusers_offline_runtime_output(
+                    candidate=self.candidate,
+                    archive_path=Path(self.temporary.name) / "bundle.zip",
+                    runtime_output=output,
+                )
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
+        self.assertEqual(list((self.runtime_root / ".staging").iterdir()), [])
+
+    def test_worker_runtime_output_rejects_unexpected_files(self):
+        from contextlib import ExitStack
+
+        output = self._worker_output_result()
+        (output.runtime_path / "bin" / "unexpected").write_bytes(b"extra")
+        with ExitStack() as stack:
+            for item in self._worker_output_install_patches():
+                stack.enter_context(item)
+            with self.assertRaisesRegex(
+                RuntimeV2InstallError,
+                "diffusers_offline_runtime_output_inventory_mismatch",
+            ):
+                self.installer.install_diffusers_offline_runtime_output(
+                    candidate=self.candidate,
+                    archive_path=Path(self.temporary.name) / "bundle.zip",
+                    runtime_output=output,
+                )
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
+        self.assertEqual(list((self.runtime_root / ".staging").iterdir()), [])
+
+    def test_worker_runtime_output_copy_honors_cancellation_and_cleans_owned_stage(self):
+        from contextlib import ExitStack
+
+        output = self._worker_output_result()
+        with ExitStack() as stack:
+            for item in self._worker_output_install_patches():
+                stack.enter_context(item)
+            with self.assertRaisesRegex(
+                RuntimeV2InstallError,
+                "runtime_install_cancelled",
+            ):
+                self.installer.install_diffusers_offline_runtime_output(
+                    candidate=self.candidate,
+                    archive_path=Path(self.temporary.name) / "bundle.zip",
+                    runtime_output=output,
+                    cancelled=lambda: True,
+                )
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
+        self.assertEqual(list((self.runtime_root / ".staging").iterdir()), [])
+
     def test_verified_bundle_uses_sandboxed_offline_commands_and_publishes_inactive(self):
         from agent.inference.system_profiler import SystemProfiler
 

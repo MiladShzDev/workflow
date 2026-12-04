@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import secrets
 import shutil
 import signal
@@ -902,6 +903,573 @@ class RuntimeManifestV2Installer:
                 "diffusers_offline_runtime_install_lock_unavailable"
             ) from exc
 
+    def install_diffusers_offline_runtime_output(
+        self,
+        *,
+        candidate,
+        archive_path: str | os.PathLike[str],
+        runtime_output,
+        checkpoint: Callable[[dict[str, object]], None] | None = None,
+        cancelled: Callable[[], bool] | None = None,
+    ) -> tuple[RuntimeRecord, ...]:
+        """Publish a validated Worker-built venv through the existing inactive Runtime transaction.
+
+        The Worker has already run the fixed create/install/validate sequence in its
+        inherited sandbox. This method does not execute package code: it re-verifies
+        the source bundle, copies the exact manifest-bound output into Installer-owned
+        private staging, fsyncs it, and uses the same atomic publication/Registry path.
+        """
+        try:
+            with managed_runtime_install_lock(self.app_state_root):
+                return self._install_diffusers_offline_runtime_output_locked(
+                    candidate=candidate,
+                    archive_path=archive_path,
+                    runtime_output=runtime_output,
+                    checkpoint=checkpoint,
+                    cancelled=cancelled,
+                )
+        except RuntimeV2InstallError:
+            raise
+        except Exception as exc:
+            raise RuntimeV2InstallError(
+                "diffusers_offline_runtime_output_install_lock_unavailable"
+            ) from exc
+
+    def _install_diffusers_offline_runtime_output_locked(
+        self,
+        *,
+        candidate,
+        archive_path: str | os.PathLike[str],
+        runtime_output,
+        checkpoint: Callable[[dict[str, object]], None] | None,
+        cancelled: Callable[[], bool] | None,
+    ) -> tuple[RuntimeRecord, ...]:
+        from agent.inference.diffusers_offline_bundle_candidate import (
+            DiffusersOfflineRuntimeCandidate,
+            DiffusersOfflineRuntimeCandidateError,
+        )
+        from agent.inference.diffusers_offline_bundle_verifier import (
+            DiffusersOfflineBundleVerificationError,
+            verify_diffusers_offline_bundle,
+        )
+        from agent.inference.diffusers_offline_xpc_stage import (
+            OfflineRuntimeXPCOutputResult,
+        )
+        from agent.inference.system_profiler import SystemProfiler
+
+        target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+        if (
+            not isinstance(candidate, DiffusersOfflineRuntimeCandidate)
+            or not isinstance(runtime_output, OfflineRuntimeXPCOutputResult)
+            or sys.implementation.name != "cpython"
+            or f"{sys.version_info.major}.{sys.version_info.minor}" != "3.14"
+            or sys.platform != "darwin"
+            or platform.machine().lower() not in {"arm64", "aarch64"}
+        ):
+            raise RuntimeV2InstallError(
+                "diffusers_offline_runtime_output_host_or_type_invalid"
+            )
+        if (
+            not re.fullmatch(r"[0-9a-f]{32}", runtime_output.request_id)
+            or not re.fullmatch(r"[0-9a-f]{32}", runtime_output.stage_id)
+            or runtime_output.bundle_fingerprint != candidate.bundle_fingerprint
+            or not re.fullmatch(r"[0-9a-f]{64}", runtime_output.manifest_sha256)
+            or type(runtime_output.entry_count) is not int
+            or type(runtime_output.total_bytes) is not int
+            or not 1 <= runtime_output.entry_count <= 50_000
+            or not 0 <= runtime_output.total_bytes <= 8 * 1024**3
+            or not isinstance(runtime_output.manifest_entries, tuple)
+            or len(runtime_output.manifest_entries) != runtime_output.entry_count
+        ):
+            raise RuntimeV2InstallError(
+                "diffusers_offline_runtime_output_identity_invalid"
+            )
+        try:
+            from packaging.version import Version
+            mac_version = Version(platform.mac_ver()[0])
+        except (TypeError, ValueError) as exc:
+            raise RuntimeV2InstallError(
+                "diffusers_offline_runtime_output_host_unsupported"
+            ) from exc
+        if mac_version < Version("15.0") or not SystemProfiler._metal_support():
+            raise RuntimeV2InstallError(
+                "diffusers_offline_runtime_output_host_unsupported"
+            )
+
+        try:
+            verified = verify_diffusers_offline_bundle(
+                archive_path,
+                expected_archive_sha256=candidate.archive_sha256,
+            )
+            current = DiffusersOfflineRuntimeCandidate.from_verified_bundle(verified)
+        except (
+            DiffusersOfflineBundleVerificationError,
+            DiffusersOfflineRuntimeCandidateError,
+            OSError,
+            ValueError,
+        ) as exc:
+            raise RuntimeV2InstallError(
+                "diffusers_offline_bundle_revalidation_failed"
+            ) from exc
+        if (
+            current != candidate
+            or verified.archive_size_bytes != candidate.archive_size_bytes
+            or verified.bundle_fingerprint != runtime_output.bundle_fingerprint
+        ):
+            raise RuntimeV2InstallError(
+                "diffusers_offline_candidate_changed_before_install"
+            )
+
+        wheel_by_project = {wheel.project: wheel for wheel in verified.manifest.wheels}
+        required_roots = {"torch", "diffusers", "transformers", "accelerate"}
+        if (
+            len(wheel_by_project) != len(verified.manifest.wheels)
+            or not required_roots.issubset(wheel_by_project)
+            or len(wheel_by_project) > 128
+            or sum(wheel.size_bytes for wheel in verified.manifest.wheels)
+            > 1024 * 1024 * 1024
+        ):
+            raise RuntimeV2InstallError("diffusers_offline_bundle_closure_invalid")
+
+        expected_versions = {
+            wheel.project: wheel.version for wheel in verified.manifest.wheels
+        }
+
+        def emit(stage_name: str, completed: int, total: int) -> None:
+            self._check_diffusers_install_cancelled(cancelled)
+            if checkpoint is not None:
+                checkpoint(
+                    {"stage": stage_name, "completed": completed, "total": total}
+                )
+
+        source_root = runtime_output.runtime_path
+        if (
+            not isinstance(source_root, Path)
+            or not source_root.is_absolute()
+            or source_root.name != "venv"
+            or source_root.parent.name != runtime_output.stage_id
+            or source_root.parent.parent.name != "offline-runtime-output"
+        ):
+            raise RuntimeV2InstallError(
+                "diffusers_offline_runtime_output_path_invalid"
+            )
+
+        if self.runtime_root.is_symlink() or (
+            self.runtime_root.exists() and not self.runtime_root.is_dir()
+        ):
+            raise RuntimeV2InstallError("runtime_install_root_unsafe")
+        if not self.runtime_root.exists():
+            self.runtime_root.mkdir(mode=0o700, parents=False)
+        elif os.name != "nt" and self.runtime_root.stat().st_mode & 0o077:
+            raise RuntimeV2InstallError("runtime_install_root_permissions_rejected")
+
+        staging_root = self.runtime_root / ".staging"
+        if staging_root.is_symlink() or (
+            staging_root.exists() and not staging_root.is_dir()
+        ):
+            raise RuntimeV2InstallError("runtime_staging_root_symlink_rejected")
+        if not staging_root.exists():
+            staging_root.mkdir(mode=0o700)
+        elif os.name != "nt" and staging_root.stat().st_mode & 0o077:
+            raise RuntimeV2InstallError("runtime_staging_root_permissions_rejected")
+
+        registry = ManagedRuntimeRegistry(self.app_state_root)
+        with managed_runtime_file_lock(self.app_state_root):
+            self._recover_abandoned_publications(self.runtime_root, registry)
+        self._recover_abandoned_staging(staging_root)
+        existing = next(
+            (
+                record for record in registry.list()
+                if record.runtime_id == "diffusers"
+                and record.target == target
+                and record.version == wheel_by_project["diffusers"].version
+                and record.candidate_fingerprint == candidate.candidate_fingerprint
+                and record.source_kind == "offline_bundle"
+                and record.bundle_sha256 == candidate.archive_sha256
+            ),
+            None,
+        )
+        if existing is not None:
+            installed_path = self.runtime_root / existing.package_directory
+            if installed_path.is_dir() and not installed_path.is_symlink():
+                return (existing,)
+
+        stage = self._create_owned_staging(staging_root)
+        try:
+            emit("staging", 0, runtime_output.entry_count)
+            venv_root = stage / "venv"
+            self._copy_verified_worker_runtime_output(
+                source_root,
+                venv_root,
+                runtime_output.manifest_entries,
+                expected_entry_count=runtime_output.entry_count,
+                expected_total_bytes=runtime_output.total_bytes,
+                cancelled=cancelled,
+            )
+            python_path = venv_root / "bin" / "python"
+            if python_path.is_symlink() or not python_path.is_file():
+                raise RuntimeV2InstallError(
+                    "diffusers_offline_managed_python_unavailable"
+                )
+            python_metadata = python_path.stat(follow_symlinks=False)
+            if (
+                not stat.S_ISREG(python_metadata.st_mode)
+                or python_metadata.st_uid != os.geteuid()
+                or python_metadata.st_nlink != 1
+                or not stat.S_IMODE(python_metadata.st_mode) & 0o100
+            ):
+                raise RuntimeV2InstallError(
+                    "diffusers_offline_managed_python_unavailable"
+                )
+            emit("staging", runtime_output.entry_count, runtime_output.entry_count)
+            return self._publish_diffusers_runtime_stage(
+                stage=stage,
+                candidate=candidate,
+                expected_versions=expected_versions,
+                emit=emit,
+            )
+        except RuntimeV2InstallError:
+            raise
+        except (OSError, ValueError, TypeError) as exc:
+            raise RuntimeV2InstallError(
+                "diffusers_offline_runtime_output_copy_failed"
+            ) from exc
+        finally:
+            self._cleanup_owned_staging(stage)
+
+    @classmethod
+    def _copy_verified_worker_runtime_output(
+        cls,
+        source_root: Path,
+        destination_root: Path,
+        manifest_entries: tuple[tuple[str, str, int, int, str], ...],
+        *,
+        expected_entry_count: int,
+        expected_total_bytes: int,
+        cancelled: Callable[[], bool] | None,
+    ) -> None:
+        """Copy the exact manifest inventory using descriptor-relative no-follow I/O."""
+        entries: dict[str, tuple[str, int, int, str]] = {}
+        total_bytes = 0
+        for item in manifest_entries:
+            if not isinstance(item, tuple) or len(item) != 5:
+                raise RuntimeV2InstallError(
+                    "diffusers_offline_runtime_output_manifest_invalid"
+                )
+            path, kind, mode, size_bytes, digest = item
+            if (
+                not isinstance(path, str)
+                or not path
+                or path.startswith("/")
+                or "\\" in path
+                or any(part in {"", ".", ".."} for part in path.split("/"))
+                or kind not in {"directory", "file"}
+                or type(mode) is not int
+                or not 0 <= mode <= 0o777
+                or mode & 0o7022
+                or not mode & 0o400
+                or type(size_bytes) is not int
+                or size_bytes < 0
+                or not isinstance(digest, str)
+            ):
+                raise RuntimeV2InstallError(
+                    "diffusers_offline_runtime_output_manifest_invalid"
+                )
+            if kind == "directory":
+                if size_bytes != 0 or digest != "" or mode & 0o500 != 0o500:
+                    raise RuntimeV2InstallError(
+                        "diffusers_offline_runtime_output_manifest_invalid"
+                    )
+            else:
+                if (
+                    not re.fullmatch(r"[0-9a-f]{64}", digest)
+                    or size_bytes > 8 * 1024**3
+                ):
+                    raise RuntimeV2InstallError(
+                        "diffusers_offline_runtime_output_manifest_invalid"
+                    )
+                total_bytes += size_bytes
+            if path in entries:
+                raise RuntimeV2InstallError(
+                    "diffusers_offline_runtime_output_manifest_invalid"
+                )
+            entries[path] = (kind, mode, size_bytes, digest)
+        if (
+            len(entries) != expected_entry_count
+            or total_bytes != expected_total_bytes
+            or total_bytes > 8 * 1024**3
+        ):
+            raise RuntimeV2InstallError(
+                "diffusers_offline_runtime_output_manifest_invalid"
+            )
+        for path, (kind, _mode, _size, _digest) in entries.items():
+            parent = path.rpartition("/")[0]
+            if parent and (
+                parent not in entries or entries[parent][0] != "directory"
+            ):
+                raise RuntimeV2InstallError(
+                    "diffusers_offline_runtime_output_manifest_invalid"
+                )
+        python_entry = entries.get("bin/python")
+        if python_entry is None or python_entry[0] != "file" or not python_entry[1] & 0o100:
+            raise RuntimeV2InstallError(
+                "diffusers_offline_managed_python_unavailable"
+            )
+
+        source_root = Path(source_root)
+        for directory in (source_root.parent.parent, source_root.parent, source_root):
+            metadata = directory.stat(follow_symlinks=False)
+            if (
+                not stat.S_ISDIR(metadata.st_mode)
+                or metadata.st_uid != os.geteuid()
+                or stat.S_IMODE(metadata.st_mode) != 0o700
+            ):
+                raise RuntimeV2InstallError(
+                    "diffusers_offline_runtime_output_directory_invalid"
+                )
+
+        directory_flag = getattr(os, "O_DIRECTORY", 0)
+        nofollow_flag = getattr(os, "O_NOFOLLOW", 0)
+        source_fd = os.open(source_root, os.O_RDONLY | directory_flag | nofollow_flag)
+        try:
+            root_metadata = os.fstat(source_fd)
+            if (
+                not stat.S_ISDIR(root_metadata.st_mode)
+                or root_metadata.st_uid != os.geteuid()
+                or stat.S_IMODE(root_metadata.st_mode) != 0o700
+            ):
+                raise RuntimeV2InstallError(
+                    "diffusers_offline_runtime_output_directory_invalid"
+                )
+            destination_root.mkdir(mode=0o700)
+            destination_fd = os.open(
+                destination_root,
+                os.O_RDONLY | directory_flag | nofollow_flag,
+            )
+            try:
+                def copy_directory(
+                    relative: str,
+                    current_source_fd: int,
+                    current_destination_fd: int,
+                ) -> None:
+                    before = os.fstat(current_source_fd)
+                    prefix = f"{relative}/" if relative else ""
+                    expected_children = {
+                        path[len(prefix):].split("/", 1)[0]
+                        for path in entries
+                        if path.startswith(prefix)
+                    }
+                    actual_children = set(os.listdir(current_source_fd))
+                    if actual_children != expected_children:
+                        raise RuntimeV2InstallError(
+                            "diffusers_offline_runtime_output_inventory_mismatch"
+                        )
+                    for name in sorted(expected_children):
+                        child_path = f"{prefix}{name}"
+                        kind, mode, size_bytes, digest = entries[child_path]
+                        source_metadata = os.stat(
+                            name,
+                            dir_fd=current_source_fd,
+                            follow_symlinks=False,
+                        )
+                        if (
+                            source_metadata.st_uid != os.geteuid()
+                            or stat.S_IMODE(source_metadata.st_mode) != mode
+                        ):
+                            raise RuntimeV2InstallError(
+                                "diffusers_offline_runtime_output_metadata_mismatch"
+                            )
+                        if kind == "directory":
+                            if not stat.S_ISDIR(source_metadata.st_mode):
+                                raise RuntimeV2InstallError(
+                                    "diffusers_offline_runtime_output_file_type_invalid"
+                                )
+                            child_source_fd = os.open(
+                                name,
+                                os.O_RDONLY | directory_flag | nofollow_flag,
+                                dir_fd=current_source_fd,
+                            )
+                            os.mkdir(name, mode=0o700, dir_fd=current_destination_fd)
+                            child_destination_fd = os.open(
+                                name,
+                                os.O_RDONLY | directory_flag | nofollow_flag,
+                                dir_fd=current_destination_fd,
+                            )
+                            try:
+                                copy_directory(
+                                    child_path,
+                                    child_source_fd,
+                                    child_destination_fd,
+                                )
+                                os.fchmod(child_destination_fd, mode)
+                                os.fsync(child_destination_fd)
+                            finally:
+                                os.close(child_destination_fd)
+                                os.close(child_source_fd)
+                        else:
+                            if (
+                                not stat.S_ISREG(source_metadata.st_mode)
+                                or source_metadata.st_nlink != 1
+                                or source_metadata.st_size != size_bytes
+                            ):
+                                raise RuntimeV2InstallError(
+                                    "diffusers_offline_runtime_output_file_invalid"
+                                )
+                            source_file_fd = os.open(
+                                name,
+                                os.O_RDONLY | nofollow_flag,
+                                dir_fd=current_source_fd,
+                            )
+                            destination_file_fd = -1
+                            try:
+                                opened_metadata = os.fstat(source_file_fd)
+                                if (
+                                    opened_metadata.st_dev != source_metadata.st_dev
+                                    or opened_metadata.st_ino != source_metadata.st_ino
+                                    or opened_metadata.st_size != size_bytes
+                                    or opened_metadata.st_nlink != 1
+                                ):
+                                    raise RuntimeV2InstallError(
+                                        "diffusers_offline_runtime_output_file_changed"
+                                    )
+                                destination_file_fd = os.open(
+                                    name,
+                                    os.O_CREAT | os.O_EXCL | os.O_WRONLY | nofollow_flag,
+                                    0o600,
+                                    dir_fd=current_destination_fd,
+                                )
+                                digest_state = hashlib.sha256()
+                                copied = 0
+                                while chunk := os.read(source_file_fd, 1024 * 1024):
+                                    cls._check_diffusers_install_cancelled(cancelled)
+                                    copied += len(chunk)
+                                    if copied > size_bytes:
+                                        raise RuntimeV2InstallError(
+                                            "diffusers_offline_runtime_output_file_size_mismatch"
+                                        )
+                                    digest_state.update(chunk)
+                                    view = memoryview(chunk)
+                                    while view:
+                                        written = os.write(destination_file_fd, view)
+                                        if written <= 0:
+                                            raise OSError("runtime_output_short_write")
+                                        view = view[written:]
+                                after = os.fstat(source_file_fd)
+                                if (
+                                    copied != size_bytes
+                                    or digest_state.hexdigest() != digest
+                                    or after.st_dev != opened_metadata.st_dev
+                                    or after.st_ino != opened_metadata.st_ino
+                                    or after.st_size != opened_metadata.st_size
+                                    or after.st_mtime_ns != opened_metadata.st_mtime_ns
+                                    or after.st_ctime_ns != opened_metadata.st_ctime_ns
+                                ):
+                                    raise RuntimeV2InstallError(
+                                        "diffusers_offline_runtime_output_file_digest_mismatch"
+                                    )
+                                os.fchmod(destination_file_fd, mode)
+                                os.fsync(destination_file_fd)
+                            finally:
+                                if destination_file_fd >= 0:
+                                    os.close(destination_file_fd)
+                                os.close(source_file_fd)
+                    after = os.fstat(current_source_fd)
+                    if (
+                        after.st_dev != before.st_dev
+                        or after.st_ino != before.st_ino
+                        or after.st_mtime_ns != before.st_mtime_ns
+                        or after.st_ctime_ns != before.st_ctime_ns
+                    ):
+                        raise RuntimeV2InstallError(
+                            "diffusers_offline_runtime_output_directory_changed"
+                        )
+                    os.fsync(current_destination_fd)
+
+                copy_directory("", source_fd, destination_fd)
+                os.fchmod(destination_fd, 0o700)
+                os.fsync(destination_fd)
+            finally:
+                os.close(destination_fd)
+        finally:
+            os.close(source_fd)
+
+    def _publish_diffusers_runtime_stage(
+        self,
+        *,
+        stage: Path,
+        candidate,
+        expected_versions: dict[str, str],
+        emit: Callable[[str, int, int], None],
+    ) -> tuple[RuntimeRecord, ...]:
+        target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+        root_version = expected_versions["diffusers"]
+        package_directory = (
+            f"diffusers-{root_version}-{candidate.candidate_fingerprint[:16]}"
+        )
+        final_dir = self.runtime_root / package_directory
+        record = RuntimeRecord(
+            runtime_id="diffusers",
+            version=root_version,
+            target=target,
+            package_sha256=None,
+            manifest_sequence=None,
+            manifest_sha256=None,
+            candidate_fingerprint=candidate.candidate_fingerprint,
+            package_directory=package_directory,
+            entrypoint="venv/bin/python",
+            installed_at=datetime.now(UTC).isoformat(),
+            active=False,
+            installed_packages=tuple(sorted(expected_versions.items())),
+            source_kind="offline_bundle",
+            bundle_fingerprint=candidate.bundle_fingerprint,
+            bundle_sha256=candidate.archive_sha256,
+            bundle_size_bytes=candidate.archive_size_bytes,
+            python_version=candidate.python_version,
+        )
+        if final_dir.exists() or final_dir.is_symlink():
+            raise RuntimeV2InstallError(
+                "diffusers_offline_install_destination_conflict"
+            )
+        committed = False
+        try:
+            self._mark_publication_owned(stage, record)
+            self._fsync_package_tree(stage)
+            emit("installing", 0, 1)
+            os.replace(stage, final_dir)
+            committed = True
+            try:
+                self._fsync_directory(self.runtime_root)
+            except OSError as exc:
+                raise RuntimeV2InstallError(
+                    "diffusers_offline_package_publication_sync_failed"
+                ) from exc
+            with managed_runtime_file_lock(self.app_state_root):
+                ManagedRuntimeRegistry(self.app_state_root).register_many([record])
+                self._remove_publication_marker(final_dir)
+            with suppress(Exception):
+                emit("complete", 1, 1)
+            return (record,)
+        except RuntimeV2InstallError:
+            if (
+                committed
+                and final_dir is not None
+                and not (final_dir / _PUBLICATION_OWNER_NAME).is_file()
+            ):
+                with suppress(Exception):
+                    shutil.rmtree(final_dir)
+            raise
+        except Exception as exc:
+            if (
+                committed
+                and final_dir is not None
+                and not (final_dir / _PUBLICATION_OWNER_NAME).is_file()
+            ):
+                with suppress(Exception):
+                    shutil.rmtree(final_dir)
+            raise RuntimeV2InstallError(
+                "diffusers_offline_runtime_install_failed"
+            ) from exc
+
     def _install_diffusers_offline_bundle_locked(
         self,
         *,
@@ -1257,69 +1825,15 @@ class RuntimeManifestV2Installer:
                             "diffusers_offline_environment_resource_limit"
                         )
 
-            root_version = expected_versions["diffusers"]
-            package_directory = (
-                f"diffusers-{root_version}-{candidate.candidate_fingerprint[:16]}"
+            return self._publish_diffusers_runtime_stage(
+                stage=stage,
+                candidate=candidate,
+                expected_versions=expected_versions,
+                emit=emit,
             )
-            final_dir = self.runtime_root / package_directory
-            record = RuntimeRecord(
-                runtime_id="diffusers",
-                version=root_version,
-                target=target,
-                package_sha256=None,
-                manifest_sequence=None,
-                manifest_sha256=None,
-                candidate_fingerprint=candidate.candidate_fingerprint,
-                package_directory=package_directory,
-                entrypoint="venv/bin/python",
-                installed_at=datetime.now(UTC).isoformat(),
-                active=False,
-                installed_packages=tuple(sorted(expected_versions.items())),
-                source_kind="offline_bundle",
-                bundle_fingerprint=candidate.bundle_fingerprint,
-                bundle_sha256=candidate.archive_sha256,
-                bundle_size_bytes=candidate.archive_size_bytes,
-                python_version=candidate.python_version,
-            )
-            if final_dir.exists() or final_dir.is_symlink():
-                raise RuntimeV2InstallError(
-                    "diffusers_offline_install_destination_conflict"
-                )
-            self._mark_publication_owned(stage, record)
-            self._fsync_package_tree(stage)
-            emit("installing", 0, 1)
-            os.replace(stage, final_dir)
-            committed = True
-            try:
-                self._fsync_directory(self.runtime_root)
-            except OSError as exc:
-                raise RuntimeV2InstallError(
-                    "diffusers_offline_package_publication_sync_failed"
-                ) from exc
-
-            with managed_runtime_file_lock(self.app_state_root):
-                registry.register_many([record])
-                self._remove_publication_marker(final_dir)
-            with suppress(Exception):
-                emit("complete", 1, 1)
-            return (record,)
         except RuntimeV2InstallError:
-            if (
-                committed
-                and final_dir is not None
-                and not (final_dir / _PUBLICATION_OWNER_NAME).is_file()
-            ):
-                with suppress(Exception):
-                    shutil.rmtree(final_dir)
             raise
         except Exception as exc:
-            if (
-                committed
-                and final_dir is not None
-                and not (final_dir / _PUBLICATION_OWNER_NAME).is_file()
-            ):
-                with suppress(Exception):
-                    shutil.rmtree(final_dir)
             raise RuntimeV2InstallError(
                 "diffusers_offline_runtime_install_failed"
             ) from exc
