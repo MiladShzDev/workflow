@@ -1878,3 +1878,10 @@ The Session-bound Provider Tool capability lease now carries tool_call_mode, der
 For structured-output mode, ProviderToolTurnContext emits an immutable ProviderToolTransportRequest with an empty native declaration tuple and a closed, versioned response_format JSON Schema. DynamicHTTPProvider requires the configured mode to match the typed request, sends the OpenAI Chat Completions response_format, and does not send native tools. Native mode remains the default and retains its prior request projection. The response is decoded by the negotiated-set-bound structured adapter, normalized to ProviderToolCall v1, and admitted through the existing provenance-bound ProviderToolResponseIngress and Request-bound admission service. No automatic fallback or route switching is allowed.
 
 Strict JSON-schema-incompatible Tools, malformed or oversized output, duplicate keys, trailing prose, unknown/unnegotiated Tools and schema-version mismatch fail closed. Source and regression tests are committed; local pytest/Ruff/compile validation and live Provider acceptance are pending. This change does not add Tool execution or approval authority.
+
+
+## 2026-12-04 — CU-I.4 mediator identity remains separate from Session destination
+
+The CU-I.4 resolver composes an immutable mediator profile from explicit trusted primary-Provider configuration. The profile carries a distinct mediator role, Provider ID, Model ID, independently reconstructed Provider fingerprint, reviewed text protocol and configuration revision. It does not alter the Session's primary Provider/Model/fingerprint, Request ownership, Session event/replay schema or capability lease. Missing/disabled opt-in resolves to no mediator; stale/cancelled primary Session, same-Provider selection, unsupported runtime/protocol, model drift or unavailable configured credentials fail closed.
+
+The resolver is configuration-only and is not yet wired to dispatch. Mediator input projection, one-call/one-intent bounds, cancellation/deadline and canonical ingress remain CU-I.5 work. Local validation is pending.
