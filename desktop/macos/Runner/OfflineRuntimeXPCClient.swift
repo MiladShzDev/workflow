@@ -426,10 +426,17 @@ final class OfflineRuntimeXPCClient {
     } catch {
       throw OfflineRuntimeXPCClientError.invalidResponse
     }
+    let diagnosticsConsistent = payload.diagnostics.map { diagnostics in
+      diagnostics.isValid && (
+        diagnostics.failure_code == "none"
+          ? (payload.worker_ready && diagnostics.worker_response_valid)
+          : !payload.worker_ready
+      )
+    } ?? true
     guard payload.service == "managed-offline-runtime",
           !payload.status.isEmpty,
           payload.status.utf8.count <= 64,
-          payload.diagnostics?.isValid != false
+          diagnosticsConsistent
     else {
       throw OfflineRuntimeXPCClientError.invalidResponse
     }
