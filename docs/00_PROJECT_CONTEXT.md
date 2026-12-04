@@ -2150,3 +2150,7 @@ CU-I.1 native ingress also independently verifies the SessionBoundProviderToolCa
 ### ADR-080 CU-I.1 validation checkpoint — 2026-12-04
 
 The developer-reported focused native Tool ingress suite passed 101 tests with one AnyIO deprecation warning; targeted compileall completed without diagnostics. Eight Ruff import/annotation findings were corrected in source. The corrected revision is awaiting a fresh local pytest, compileall and Ruff rerun. This is not full CU-I acceptance; structured-output and mediator routes remain disabled.
+
+### ADR-080 CU-I.1 validation update — 2026-12-04
+
+Developer-reported focused native-ingress pytest rerun: 101 passed with one AnyIO deprecation warning; targeted compileall completed without diagnostics. Ruff's final I001 import-order finding was corrected in commit `35d6243c`. Re-run Ruff and the focused tests/compileall on the exact current main HEAD before declaring final validation complete.
