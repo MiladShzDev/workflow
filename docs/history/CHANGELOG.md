@@ -1,3 +1,12 @@
+## 2026-12-04 — ADR-080 CU-I.1 native ingress focused validation checkpoint
+
+- Recorded developer-local macOS evidence: focused CU-I.1 pytest **101 passed, 1 warning**; targeted compileall completed without errors; targeted Ruff initially found one import-block formatting issue, which `ruff check --fix` corrected, after which the complete targeted Ruff command reported **All checks passed!**
+- Synchronized the exact Ruff whitespace-only import-spacing correction to `main`.
+- The pytest/compileall evidence predates that final whitespace-only correction and has not been rerun on the corrected commit. This does not constitute full Backend or live Provider acceptance; structured-output and mediator routes remain disabled.
+- Detailed commands and evidence boundaries: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-04 — Preserve inline images from ChatGPT WebView responses
 
 The Desktop bridge now carries a bounded, request-correlated snapshot of ChatGPT's rendered assistant DOM when that snapshot contains successfully loaded HTTPS images. It strips interactive/hidden nodes, retains eligible image elements in their original positions, and falls back to the existing SSE/text response if no eligible image is available. The change does not alter Request Lifecycle or execution semantics. Source: `2f34739d2d7148701458c3cc247855a834b113c6`; test: `fef57ca3e561ab23ba8e3a3c4de3b61bc25d7f71`. Validation pending.
