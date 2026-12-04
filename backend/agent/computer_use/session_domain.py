@@ -115,6 +115,7 @@ SESSION_EVENT_TYPES = frozenset({
     "IterationCompleted",
     "ProviderInteractionStarted",
     "ProviderInteractionCompleted",
+    "MediatorInvocationStarted",
     "ToolCallAdmitted",
     "ToolCallCompleted",
     "ToolCallRejected",
@@ -639,6 +640,7 @@ def apply_session_event(
         "IterationCompleted": {"active", "waiting_approval"},
         "ProviderInteractionStarted": {"active"},
         "ProviderInteractionCompleted": {"active", "waiting_approval"},
+        "MediatorInvocationStarted": {"active"},
         "ToolCallAdmitted": {"active"},
         "ToolCallCompleted": {"active"},
         "ToolCallRejected": {"active"},
@@ -688,6 +690,28 @@ def apply_session_event(
             raise SessionConflict("Provider interaction completion does not match the active interaction")
         if snapshot["active_tool_call_id"] is not None:
             raise SessionConflict("Provider interaction cannot complete while a Tool Call is active")
+    elif event_type == "MediatorInvocationStarted":
+        if (
+            snapshot["active_iteration_id"] != require_opaque_payload_id("iteration_id")
+            or snapshot.get("active_provider_interaction_id")
+            != require_opaque_payload_id("provider_interaction_id")
+            or snapshot.get("active_tool_call_id") is not None
+        ):
+            raise SessionConflict("Mediator invocation does not match the active Provider interaction")
+        for field in ("mediator_provider_id", "mediator_model_id", "mediator_config_revision"):
+            value = payload.get(field)
+            if (
+                not isinstance(value, str) or not value or value != value.strip()
+                or len(value) > 256 or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in value)
+            ):
+                raise ValueError(f"Mediator invocation requires a valid {field}")
+        for field in ("mediator_provider_fingerprint", "task_projection_sha256"):
+            value = payload.get(field)
+            if (
+                not isinstance(value, str) or len(value) != 64
+                or any(char not in "0123456789abcdef" for char in value)
+            ):
+                raise ValueError(f"Mediator invocation requires a valid {field}")
     elif event_type == "ToolCallAdmitted":
         if snapshot["active_tool_call_id"] is not None:
             raise SessionConflict("A Tool Call requires an empty Tool Call slot")
