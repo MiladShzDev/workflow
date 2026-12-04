@@ -797,3 +797,10 @@ Native Tool responses now pass through ProviderToolIntent provenance constructio
 The optional structured-output route is now wired as an explicit mode within the existing Provider Tool path. computer_use_tool_mode is trusted Provider configuration, defaults to native, and accepts structured_output only with the OpenAI Chat Completions adapter. The selected mode is bound to the trusted capability profile and Session-bound capability lease. AgentContainer selects the corresponding decoder; ProviderToolTurn projects a strict versioned schema into the typed transport envelope; DynamicHTTPProvider enforces configuration/transport mode agreement and emits response_format without native tools.
 
 The decoder is restricted to the exact negotiated Tool set, normalizes one strict JSON intent into ProviderToolCall v1, and sends it through the same provenance-bound ingress and Request-bound admission path as native Tool Calls. It creates no alternate Tool execution or approval path. Native mode remains the default and unchanged. Local validation and live Provider compatibility testing are pending; CU-I.3 must not be reported PASS until developer-local tests, Ruff and compile validation succeed.
+
+
+## 2026-12-04 — ADR-080 CU-I.4 trusted mediator identity profile (LOCAL VALIDATION PENDING)
+
+The Backend now has a dedicated `ProviderToolMediatorProfileResolver` and immutable `TrustedProviderToolMediatorProfile`. The primary Provider may explicitly opt in using a versioned mediator selection (Provider ID, Model ID, configuration revision); absent/disabled selection remains off. The resolver validates the distinct mediator Provider, exact configured model, supported dynamic HTTP runtime and reviewed text protocol, then binds a separate Provider fingerprint and mediator role. Configured credentials are checked ephemerally via the injected credential resolver and are not retained in the profile.
+
+This is configuration and identity resolution only. No mediator transport call, task/context projection, Tool intent generation, admission, execution, approval or fallback has been introduced. Local pytest/Ruff/compile validation is pending.
