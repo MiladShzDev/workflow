@@ -1,3 +1,9 @@
+## 2026-12-04 — Fix detached-node image filtering in ChatGPT response capture
+
+Image visibility is now measured against connected Provider DOM elements rather than detached clones; full assistant-message selection includes sibling media, and the bounded HTML snapshot ceiling is 256 KiB. Response-source diagnostics distinguish rendered DOM from network text. Commits: `47d6e1c771b965cf1c020a80c68c6dc9218c8967`, `8a4cc2f4f5347aa2c73dc5f9fe6b71256505a9c5`. Validation pending.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.1 native ingress focused validation checkpoint
 
 - Recorded developer-local macOS evidence: focused CU-I.1 pytest **101 passed, 1 warning**; targeted compileall completed without errors; targeted Ruff initially found one import-block formatting issue, which `ruff check --fix` corrected, after which the complete targeted Ruff command reported **All checks passed!**
