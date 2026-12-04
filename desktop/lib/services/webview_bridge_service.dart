@@ -1996,7 +1996,9 @@ class WebViewBridgeService {
   return JSON.stringify({stable:p.stable, stop_visible:p.stop_visible,
     send_enabled:p.send_enabled, text:p.text, mutation_count:p.mutation_count,
     fresh_thread_generation:p.fresh_thread_generation,
-    image_count:clonedImages.filter((image) => image.isConnected).length,
+    image_count:clonedImages.filter((image) =>
+      image.hasAttribute('src') && image.getAttribute('src').startsWith('https://')
+    ).length,
     html:html.length <= 262144 ? html : ''});
 })();
 '''.replaceAll('__REQUEST_ID__', jsonEncode(requestId))
@@ -2130,13 +2132,15 @@ class WebViewBridgeService {
                 : interactionKind == 'planning'
                     ? isAcceptableChatGPTPlanningNetworkResponse(networkSemanticResponse)
                     : isAcceptableChatGPTNetworkResponse(networkSemanticResponse));
-        final responseSource = networkSemanticResponse != null
-            ? 'network'
-            : snapshot.response != null
-                ? 'dom'
-                : bodyDelta != null
-                    ? 'body_delta'
-                    : 'none';
+        final responseSource = renderedImageHtml != null
+            ? 'rendered_dom'
+            : networkSemanticResponse != null
+                ? 'network'
+                : snapshot.response != null
+                    ? 'dom'
+                    : bodyDelta != null
+                        ? 'body_delta'
+                        : 'none';
         final candidateRejected = finalCandidate.isNotEmpty
             ? (networkSemanticResponse != null &&
                     interactionKind == 'semantic_admission'
