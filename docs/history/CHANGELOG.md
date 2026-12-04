@@ -1,3 +1,14 @@
+## 2026-12-04 — Preserve inline images in ordinary ChatGPT Web Provider answers
+
+- Captures a request-bound stable assistant-turn HTML snapshot for output-only ChatGPT responses when visible HTTPS image nodes are present.
+- Carries presentation HTML separately from response text; Backend validates the original response and output contract before using passive HTML for text-format display.
+- Preserves image order and inline placement; existing ConversationTimeline sanitization/rendering is reused.
+- Does not change structured output, Action execution, generated-image asset ingestion, Request identity or Request Lifecycle semantics.
+
+Desktop: `c3dc29ba0dc5ae3e6535738f3b86e314bf84da09`; Backend: `e28bd0b70f25f7cd963080c498538c402cd073d9`. Validation pending.
+
+---
+
 ## 2026-12-04 — Backend Consent and Desktop Install remain fail-closed pending XPC acceptance
 
 The native XPC Service still reports `execution_enabled=false`. Backend now mirrors that state with `DIFFUSERS_DIRECT_PYPI_XPC_EXECUTION_ENABLED = False`: a Diffusers Direct Upstream PyPI review may be shown, but `approval_ready=false` / `installable=false`, and the approval API rejects approval before consuming the one-time decision. Desktop displays the explicit reason and keeps the Install Diffusers control disabled. This prevents a user-facing Install action from consuming consent and then failing at the native hard gate.
