@@ -1,3 +1,20 @@
+## 2026-12-04 — Diffusers review card overflow regression validation PASS
+
+Developer-reported local macOS Flutter validation after commit `0680b3aa1c879e117914e8338e9394135d2aaa82`:
+
+**Command**
+```bash
+flutter test \
+  test/bundled_inference_engines_section_test.dart \
+  test/services/runtime_install_target_policy_test.dart
+```
+
+**Result:** **23 tests passed, 0 failed.** The focused suite includes the regression coverage for the Diffusers Direct Upstream PyPI review card layout. Flutter dependency resolution completed successfully; package-update notices were informational.
+
+**Scope and limitations:** This is focused Desktop widget/policy test evidence only. It does not establish full Desktop validation, macOS XPC Worker execution, effective sandbox/network confinement, real Diffusers installation, or Registry activation. The native XPC and Backend execution gates remain closed.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.1 focused local validation PASS
 
 Developer-reported local macOS validation for the current CU-I.1 implementation:

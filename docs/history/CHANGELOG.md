@@ -1,3 +1,13 @@
+## 2026-12-04 — Diffusers review card layout regression validated
+
+- Expanded the Direct Upstream PyPI Diffusers review card and its activity region to fit the additional candidate details without changing the layout dimensions of other runtime cards.
+- Developer-reported focused Flutter validation: **23 tests passed, 0 failed** across the bundled inference engines section and runtime install target policy tests.
+- This is focused Desktop regression evidence only; native XPC execution, macOS sandbox/network confinement, real installation and Registry activation remain gated.
+
+Implementation: `0680b3aa1c879e117914e8338e9394135d2aaa82`. Exact command and scope: [Validation Log](VALIDATION_LOG.md).
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.1 focused local validation recorded
 
 - Developer-reported focused Backend suite: **104/104 tests passed** across Provider Tool intent/provenance, contract, admission, interaction lifecycle, ProviderBridge and AgentContainer composition.
