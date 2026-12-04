@@ -1,3 +1,9 @@
+## 2026-12-04 — Ordinary ChatGPT Web Provider images in Chat (SOURCE COMMITTED; VALIDATION PENDING)
+
+The active generic Web Provider answer path is `ProviderBridge.respond` with request-specific response markers and the normal execution transport, not the retired `chat`/`question` modes. Desktop now captures a bounded stable assistant-turn HTML snapshot for ChatGPT only when visible HTTPS image nodes are present and returns it separately as `presentation_html`; the original `response` text remains authoritative for request-marker and output-contract validation. Backend uses passive presentation HTML only after text validation and only for text-format display. The existing ConversationTimeline/RichResponseRenderer sanitizes the HTML and renders images in their original order. Structured outputs, Action validation/execution, Request Lifecycle, request identity and generated-image asset handling are unchanged. Desktop: `c3dc29ba0dc5ae3e6535738f3b86e314bf84da09`; Backend: `e28bd0b70f25f7cd963080c498538c402cd073d9`. Regression tests committed; local validation and live Provider smoke test remain pending.
+
+---
+
 ## 2026-12-04 — Diffusers Install remains disabled until native XPC acceptance
 
 The ordinary in-app Diffusers acquisition path is official PyPI → reviewed wheel download and SHA-256 verification → signed XPC Worker → validated Installer publication. However, the native XPC Service still reports `execution_enabled=false`. Backend now mirrors that hard gate with `DIFFUSERS_DIRECT_PYPI_XPC_EXECUTION_ENABLED = False`; candidate review remains visible but non-installable, approval is rejected before consuming consent, and Desktop explains why Install Diffusers is disabled.
