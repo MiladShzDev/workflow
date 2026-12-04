@@ -1,3 +1,9 @@
+## 2026-12-04 — ADR-080 CU-I.0 design contract frozen (DOCUMENTATION ONLY)
+
+CU-I.0 is design-complete and recorded in `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`: native → strict structured output → explicit mediator → fail closed; both original Request prompt/task digest and bounded projection digest are mandatory; mediator identity/configuration is separately bound; mediator use is bounded to one call/one intent, 8,192 input bytes, 2,048 output tokens, min(15s, remaining Request deadline), zero automatic retries and cancellation/late-result discard. CU-A through CU-H and the existing trusted execution path are preserved. No runtime code or authority changed; CU-I.1 remains pending.
+
+---
+
 ## 2026-12-04 — Web Provider response image rendering (SOURCE COMMITTED; VALIDATION PENDING)
 
 Desktop Chat now renders every URL-backed image found in provider-owned Markdown, safe HTML and AsyncImage src response content in its original transcript order. Numeric image width/height attributes are retained and passed to the image widget; aspect ratio is preserved. Flutter fetches image bytes at display time. This is a presentation-only change: WebView capture, provider response envelope, Backend ingress, Request Lifecycle, request identity and Chat message persistence are unchanged. No Chat Asset persistence is introduced. Focused regression source is committed; local formatter, analyzer, Flutter tests and live Web Provider smoke test remain pending. See docs/desktop/DESKTOP_ARCHITECTURE.md and docs/history/VALIDATION_LOG.md.
