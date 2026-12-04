@@ -622,7 +622,6 @@ async def generate_api_computer_use_inference(
         or provider.provider_type is not ProviderType.API
         or not provider.enabled
         or configured_models != {payload.model_id}
-        or not {"vision", "image-input"}.intersection(provider.capabilities)
         or not supports_api_vision(protocol, payload.model_id)
     ):
         return {"success": False, "status": "api_provider_or_model_not_supported"}
