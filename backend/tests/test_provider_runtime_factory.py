@@ -142,35 +142,92 @@ class ProviderManagerDefinitionDrivenTests(unittest.TestCase):
 
 
 class DynamicHTTPProviderTests(unittest.IsolatedAsyncioTestCase):
-    async def test_tool_send_uses_exact_protocol_and_negotiated_declarations(self):
-        for adapter_id in ("openai_chat_completions_v1", "ollama_chat_v1"):
+    async def test_tool_send_uses_reviewed_protocol_and_native_declarations(self):
+        cases = (
+            (
+                "openai_chat_completions_v1",
+                "openai_chat_completions",
+                "https://example.test/v1/chat/completions",
+                {"type": "function", "function": {
+                    "name": "observe_application", "description": "Observe one application",
+                    "parameters": {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
+                }},
+            ),
+            (
+                "ollama_chat_v1",
+                "ollama_chat_v1",
+                "http://127.0.0.1:11434/api/chat",
+                {"type": "function", "function": {
+                    "name": "observe_application", "description": "Observe one application",
+                    "parameters": {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
+                }},
+            ),
+            (
+                "anthropic_messages_v1",
+                "anthropic_messages",
+                "https://example.test/v1/messages",
+                {
+                    "name": "observe_application",
+                    "description": "Observe one application",
+                    "input_schema": {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
+                },
+            ),
+            (
+                "gemini_generate_content_v1",
+                "gemini_generate_content",
+                "https://example.test/v1beta/models/{model}:generateContent",
+                {
+                    "name": "observe_application",
+                    "description": "Observe one application",
+                    "parameters": {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
+                },
+            ),
+        )
+        for adapter_id, protocol, endpoint, declaration in cases:
             definition = ProviderDefinition(
                 id="api-provider", display_name="API Provider",
-                provider_type=ProviderType.API, endpoint="https://example.test/infer",
-                configuration={"computer_use_tool_adapter": adapter_id},
+                provider_type=ProviderType.API, endpoint=endpoint,
+                configuration={"protocol": protocol, "computer_use_tool_adapter": adapter_id},
             )
             provider = DynamicHTTPProvider(definition)
             response = Mock()
             response.raise_for_status = Mock()
-            response.json = lambda: {"choices": []} if adapter_id.startswith("openai") else {"message": {}}
+            response.json = lambda: {"message": {}} if protocol == "ollama_chat_v1" else (
+                {"content": []} if protocol == "anthropic_messages" else (
+                    {"candidates": []} if protocol == "gemini_generate_content" else {"choices": []}
+                )
+            )
             client = AsyncMock()
             client.__aenter__.return_value = client
             client.__aexit__.return_value = False
             client.post.return_value = response
             request = ProviderToolTransportRequest(
                 adapter_id=adapter_id, model_id="model-v1",
-                tool_declarations=({"type": "function", "function": {
-                    "name": "observe_application", "description": "Observe one application",
-                    "parameters": {"type": "object", "properties": {}, "required": [], "additionalProperties": False},
-                }},),
+                tool_declarations=(declaration,),
             )
             with patch("agent.providers.http.httpx.AsyncClient", return_value=client):
                 await provider.send("observe the app", "request-1", computer_use_tool_request=request)
             sent = client.post.await_args.kwargs["json"]
-            self.assertEqual(sent["model"], "model-v1")
-            self.assertEqual(sent["messages"], [{"role": "user", "content": "observe the app"}])
-            self.assertEqual(sent["tools"], list(request.tool_declarations))
-            self.assertIs(sent["stream"], False)
+            if protocol in {"openai_chat_completions", "ollama_chat_v1"}:
+                self.assertEqual(sent["model"], "model-v1")
+                self.assertEqual(sent["messages"], [{"role": "user", "content": "observe the app"}])
+                self.assertEqual(sent["tools"], [declaration])
+                self.assertIs(sent["stream"], False)
+                self.assertEqual(client.post.await_args.args[0], endpoint)
+            elif protocol == "anthropic_messages":
+                self.assertEqual(sent["model"], "model-v1")
+                self.assertEqual(sent["max_tokens"], 1024)
+                self.assertEqual(sent["tools"], [declaration])
+                self.assertNotIn("request_id", sent)
+                self.assertEqual(client.post.await_args.args[0], endpoint)
+            else:
+                self.assertEqual(sent["contents"], [{"parts": [{"text": "observe the app"}]}])
+                self.assertEqual(sent["tools"], [{"function_declarations": [declaration]}])
+                self.assertNotIn("request_id", sent)
+                self.assertEqual(
+                    client.post.await_args.args[0],
+                    endpoint.replace("{model}", "model-v1"),
+                )
 
     async def test_tool_send_rejects_unmatched_runtime_adapter(self):
         definition = ProviderDefinition(
