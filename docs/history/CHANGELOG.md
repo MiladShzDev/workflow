@@ -1,3 +1,11 @@
+## 2026-12-04 — Batch 3 focused Python and macOS Runner validation
+
+- Recorded developer-reported PASS for the focused offline Installer/verifier/sandbox pytest suite (33 passed), XPC staging unittest suite (9 passed), and macOS Runner workspace XCTest (`TEST SUCCEEDED`).
+- Recorded the two non-fatal pytest warnings and the Runner result bundle path in `docs/history/VALIDATION_LOG.md`.
+- Validation does not establish live Worker execution, effective network denial, Helper-to-Backend output transfer, managed Installer integration, real installation or Registry publication. Batch 3 remains PARTIAL/BLOCKED; execution and publication gates remain disabled.
+
+---
+
 - Local Ollama Provider creation now records the reviewed ollama_chat_v1 protocol and a same-origin /api/chat Tool endpoint while preserving /api/generate for ordinary inference.
 
 ## 2026-12-04 — Model-agnostic Computer Use provider eligibility

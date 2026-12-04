@@ -1,3 +1,37 @@
+## 2026-12-04 — Batch 3 Python and macOS Runner validation PASS (DEVELOPER-REPORTED)
+
+**Python validation (run from `backend/` with the project virtual environment):**
+
+```bash
+python -m pytest \
+  tests/test_diffusers_offline_runtime_installer.py \
+  tests/test_diffusers_offline_bundle_verifier.py \
+  tests/test_diffusers_offline_sandbox.py \
+  -q
+
+python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v
+```
+
+**Observed result:** pytest **33 passed**; unittest **9 passed**. Pytest emitted two warnings: the installed AnyIO plugin imports the deprecated `CallSpec2` alias, and the duplicate-ZIP-member regression fixture intentionally creates a duplicate `requirements.lock.txt` entry. Neither warning caused a test failure.
+
+**macOS validation (run from repository root):**
+
+```bash
+xcodebuild test \
+  -workspace desktop/macos/Runner.xcworkspace \
+  -scheme Runner \
+  -destination 'platform=macOS' \
+  -resultBundlePath /tmp/MyAgent-Batch3-RunnerTests-20261204-011437.xcresult
+```
+
+**Observed result:** Xcode reported **`TEST SUCCEEDED`** for `RunnerTests`. The output explicitly includes PASS for Runtime output manifest/bounded chunk reads, manifest traversal/unexpected-field rejection, and symlink/hardlink inventory rejection. Result bundle: `/tmp/MyAgent-Batch3-RunnerTests-20261204-011437.xcresult`. The three Run Script dependency-analysis notes are informational.
+
+**Additional repository check:** `git diff --check` completed without output/errors. The displayed working-tree changes were confined to `backend/data/`; they are developer data and must remain untouched and uncommitted.
+
+**Validation boundary:** these developer-reported tests validate the focused Python Installer/verifier/sandbox/XPC adapter tests and the local macOS Runner build/XCTest scope represented by the run. They do not prove live signed-XPC Worker command execution, effective App Sandbox/Seatbelt network denial, Helper-to-Backend Runtime-output streaming, Installer integration of Worker-produced output, real offline Diffusers installation, atomic Registry publication, activation, or MPS inference. Keep `workerExecutionEnabled=false` and `execution_enabled=false`; Batch 3 remains PARTIAL/BLOCKED.
+
+---
+
 **CI observation:** GitHub Actions for the latest focused Backend test commit (64f0cf1d3292ff077937f6dc32a8d31c78f1f689) reported Backend CI = failure and Desktop CI = cancelled. Earlier touched-code commits showed the same result. The GitHub job payload exposed no steps/log URL, and the log download endpoint returned not found; the failure cause is therefore undiagnosed. This is not a PASS and requires focused local test execution after pulling main.
 
 ## 2026-12-04 — Protocol-scoped Computer Use model eligibility (SOURCE/TESTS COMMITTED; VALIDATION PENDING)

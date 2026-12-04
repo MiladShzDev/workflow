@@ -1,3 +1,9 @@
+## 2026-12-04 — Batch 3 focused local validation update
+
+Developer-reported local validation passes for the focused Diffusers offline Installer/verifier/sandbox tests (33 pytest cases), the XPC wheel-staging adapter tests (9 unittest cases), and the macOS Runner workspace XCTest (`TEST SUCCEEDED`). The output-manifest/chunk, manifest decoder and symlink/hardlink inventory regressions passed. The pytest run emitted two non-fatal warnings. See `docs/history/VALIDATION_LOG.md` for exact commands, result bundle and scope limitations.
+
+This does not close Batch 3: signed Helper-to-Backend Runtime output transfer, validation/copy into Installer-owned staging, existing Installer transaction integration, effective sandbox/network denial and real offline install remain outstanding. Keep Worker execution and Registry publication disabled.
+
 ## 2026-12-04 — Computer Use model/provider eligibility expansion (SOURCE COMMITTED; VALIDATION PENDING)
 
 Computer Use model eligibility is now protocol-scoped rather than model-name allowlisted. Backend Tool adapters cover API OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent, and Local Ollama Chat. The exact selected model ID remains bound to its Provider and Request/Session. A text-generation-capable Provider is required; Vision-specialty models qualify when they also support text generation. API visual inference additionally requires the Provider's vision or image-input capability; Local Ollama retains a live Vision probe.

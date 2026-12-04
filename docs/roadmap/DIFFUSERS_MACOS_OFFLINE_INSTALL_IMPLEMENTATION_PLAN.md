@@ -1,3 +1,11 @@
+## 2026-12-04 — Batch 3 focused Python and Runner XCTest validation
+
+Developer-reported local validation now passes for the focused Python suite (**33 pytest + 9 unittest**) and the macOS `RunnerTests` workspace run (**TEST SUCCEEDED**). The output-manifest/chunk and hostile-inventory/manifest-decoder native regressions passed. The pytest warnings are limited to the AnyIO `CallSpec2` deprecation and the duplicate-ZIP fixture warning. `git diff --check` also completed successfully. Full commands, result bundle and evidence limits are recorded in `docs/history/VALIDATION_LOG.md`.
+
+This closes focused source/test validation only. The signed helper still does not collect the manifest/chunks into a Backend-readable transfer, and the Backend has not yet validated/copied the transferred Runtime into Installer-owned staging or connected it to the existing publication transaction. No real install, effective sandbox/network denial, Registry publication or activation is established. Keep `workerExecutionEnabled=false` and `execution_enabled=false`; Batch 3 remains PARTIAL/BLOCKED.
+
+---
+
 ## 2026-12-04 — Batch 3 progress after target-Mac Runner XCTest
 
 Developer supplied a successful macOS Xcode RunnerTests run (**TEST SUCCEEDED**). The new output-manifest/chunk and hostile-inventory/manifest-decoder regressions are included in the reported passing suite. See `docs/history/VALIDATION_LOG.md` for the evidence and its limits.
