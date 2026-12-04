@@ -12,11 +12,15 @@ from typing import Mapping
 
 from agent.computer_use.provider_tool_adapter import SessionBoundProviderToolCapabilities
 from agent.computer_use.provider_tool_request_adapter import (
+    AnthropicMessagesToolRequestAdapter,
+    GeminiGenerateContentToolRequestAdapter,
     OllamaChatToolRequestAdapter,
     OpenAIChatCompletionsToolRequestAdapter,
     ProviderToolRequestAdapter,
 )
 from agent.computer_use.provider_tool_response_adapter import (
+    AnthropicMessagesToolResponseAdapter,
+    GeminiGenerateContentToolResponseAdapter,
     OllamaChatToolResponseAdapter,
     OpenAIChatCompletionsToolResponseAdapter,
     ProviderToolResponseAdapter,
@@ -46,6 +50,16 @@ class ProviderToolAdapterBinding:
                 OllamaChatToolRequestAdapter,
                 OllamaChatToolResponseAdapter,
                 "ollama_chat_v1",
+            ),
+            (
+                AnthropicMessagesToolRequestAdapter,
+                AnthropicMessagesToolResponseAdapter,
+                "anthropic_messages_v1",
+            ),
+            (
+                GeminiGenerateContentToolRequestAdapter,
+                GeminiGenerateContentToolResponseAdapter,
+                "gemini_generate_content_v1",
             ),
         )
         if not isinstance(self.adapter_id, str) or not self.adapter_id:
@@ -80,6 +94,16 @@ class ProviderToolAdapterRegistry:
                     adapter_id="ollama_chat_v1",
                     request_adapter=OllamaChatToolRequestAdapter(),
                     response_adapter=OllamaChatToolResponseAdapter(),
+                ),
+                ProviderToolAdapterBinding(
+                    adapter_id="anthropic_messages_v1",
+                    request_adapter=AnthropicMessagesToolRequestAdapter(),
+                    response_adapter=AnthropicMessagesToolResponseAdapter(),
+                ),
+                ProviderToolAdapterBinding(
+                    adapter_id="gemini_generate_content_v1",
+                    request_adapter=GeminiGenerateContentToolRequestAdapter(),
+                    response_adapter=GeminiGenerateContentToolResponseAdapter(),
                 ),
             )
         if not isinstance(bindings, tuple):
