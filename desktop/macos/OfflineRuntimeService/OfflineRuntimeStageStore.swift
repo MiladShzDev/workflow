@@ -1255,6 +1255,7 @@ struct OfflineRuntimeStageStore {
           entries.append([
             "path": path,
             "type": "directory",
+            "mode": Int(metadata.st_mode & 0o777),
             "size_bytes": 0,
             "sha256": "",
           ])
@@ -1308,6 +1309,7 @@ struct OfflineRuntimeStageStore {
           entries.append([
             "path": path,
             "type": "file",
+            "mode": Int(metadata.st_mode & 0o777),
             "size_bytes": UInt64(metadata.st_size),
             "sha256": digest,
           ])
