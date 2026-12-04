@@ -1,3 +1,15 @@
+## 2026-12-04 — ChatGPT chat/question `response_timeout`: DOM completion proof accepted as terminal (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Trigger:** Selecting ChatGPT from main-chat "add model" returned `response_timeout`, while the Provider-page Request lifecycle worked.
+
+**Source finding:** For ChatGPT `chat`/`question` interactions the observer `continue`d until the correlated SSE capture reported terminal completion; the request/generation-bound DOM completion probe (stable text, Stop hidden, Send enabled) was computed only after that gate and could never be used. If SSE completion is not detected, the request waits until the 60s deadline. This is an inference from source; no runtime log was available.
+
+**Change:** The gate now runs after the DOM completion probe and is skipped when that proof is present. Raw DOM text without the proof is still not accepted. Existing response-only validation still applies.
+
+**Commands:** NOT RUN (no Flutter toolchain here). Developer-local: `cd desktop && flutter test test/services/webview_bridge_service_test.dart`, then one live chat request. If it still times out, send the `E2E RESPONSE_WAIT` and `CHATGPT RESPONSE TIMEOUT DIAGNOSTICS` log lines. **Result:** NOT RUN; no PASS claimed.
+
+---
+
 ## 2026-12-04 — T4 outbound verification: network-probe proof + transient-null tolerance (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Trigger:** Developer ChatGPT request failed with `provider_outbound_prompt_unverified` (`result` empty) before ChatGPT answered.

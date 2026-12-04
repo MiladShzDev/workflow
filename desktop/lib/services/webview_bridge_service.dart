@@ -1917,25 +1917,6 @@ class WebViewBridgeService {
           }
         }
 
-        if (provider == 'chatgpt' &&
-            shouldWaitForCompletedChatGPTResponse(
-              interactionKind,
-              captureAvailable: semanticCaptureAvailable,
-              streamComplete: semanticStreamComplete,
-            )) {
-          // DOM/body text is a live rendering surface, not a completion signal.
-          // Do not publish thinking/tool deltas or intermediate media prompts
-          // as the final CHAT/QUESTION answer. ChatGPT's correlated SSE capture
-          // must be terminal before either network or DOM fallback is eligible.
-          debugPrint(
-            'E2E RESPONSE_WAIT provider=$provider request=$requestId '
-            'kind=$interactionKind reason=awaiting_terminal_stream '
-            'capture_available=$semanticCaptureAvailable '
-            'stream_complete=$semanticStreamComplete',
-          );
-          continue;
-        }
-
         Map<String, dynamic>? domCompletion;
         if (interactionKind == 'chat' || interactionKind == 'question') {
           try {
@@ -1973,6 +1954,30 @@ class WebViewBridgeService {
               domCompletion = decodedProbe;
             }
           } catch (_) {}
+        }
+
+        if (provider == 'chatgpt' &&
+            // A request/generation-bound DOM completion proof (stable text,
+            // Stop hidden, Send enabled) is an accepted terminal signal when
+            // the SSE capture is unavailable or never reports completion.
+            domCompletion == null &&
+            shouldWaitForCompletedChatGPTResponse(
+              interactionKind,
+              captureAvailable: semanticCaptureAvailable,
+              streamComplete: semanticStreamComplete,
+            )) {
+          // Raw DOM/body text is a live rendering surface, not a completion
+          // signal. Do not publish thinking/tool deltas or intermediate media
+          // prompts as the final CHAT/QUESTION answer. Either ChatGPT's
+          // correlated SSE capture is terminal, or the DOM completion probe
+          // has proven stable text with Stop hidden and Send enabled.
+          debugPrint(
+            'E2E RESPONSE_WAIT provider=$provider request=$requestId '
+            'kind=$interactionKind reason=awaiting_terminal_stream '
+            'capture_available=$semanticCaptureAvailable '
+            'stream_complete=$semanticStreamComplete',
+          );
+          continue;
         }
 
         final snapshot = await _readProviderResponseSnapshot(controller, provider);
