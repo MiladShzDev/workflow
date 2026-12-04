@@ -4999,6 +4999,6 @@ Batch 1 adds the strict bounded Descriptor v1 parser and regression tests; devel
 
 ## 2026-11-24 — Universal Runtime Extension Platform Batch 1 validation and Batch 2 source
 
-## 2026-12-04 — ADR-080 CU-I.1 validation checkpoint
+## 2026-12-04 — ADR-080 CU-I.1 validation update
 
-Developer-reported focused native Tool ingress pytest: 101 passed with one AnyIO deprecation warning; targeted compileall completed without diagnostics. Eight Ruff import/annotation findings were corrected in source. Fresh local pytest, compileall and Ruff validation on the corrected main revision is pending. Structured-output and mediator routes remain disabled; CU-I.1 is not yet fully accepted.
+Developer-reported focused native-ingress pytest rerun: 101 passed with one AnyIO deprecation warning; targeted compileall completed without diagnostics. The final Ruff I001 import-order finding was corrected in source commit `35d6243c`. Final Ruff and post-correction pytest/compileall reruns remain pending; do not mark validation fully complete yet.
