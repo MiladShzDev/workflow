@@ -1,3 +1,53 @@
+## 2026-12-04 — ADR-080 CU-I.1 focused local validation PASS
+
+Developer-reported local macOS validation for the current CU-I.1 implementation:
+
+**Pytest command**
+```bash
+python -m pytest \
+  tests/test_provider_tool_intent.py \
+  tests/test_provider_tool_response_ingress_provenance.py \
+  tests/test_provider_tool_contract.py \
+  tests/test_provider_tool_admission.py \
+  tests/test_provider_tool_request_admission.py \
+  tests/test_provider_tool_interaction_lifecycle.py \
+  tests/test_provider_bridge.py \
+  tests/test_agent_container_computer_use_composition.py
+```
+**Result:** 104 passed, 0 failed, 1 non-failing AnyIO `PytestRemovedIn10Warning`; elapsed 0.85s.
+
+**Ruff command**
+```bash
+ruff check \
+  agent/computer_use/provider_tool_intent.py \
+  agent/computer_use/provider_tool_response_ingress.py \
+  agent/computer_use/provider_tool_turn.py \
+  agent/execution/provider_bridge.py \
+  core/agent_container.py \
+  tests/test_provider_tool_intent.py \
+  tests/test_provider_tool_response_ingress_provenance.py
+```
+**Result:** All checks passed.
+
+**Compile command**
+```bash
+python -m compileall -q \
+  agent/computer_use/provider_tool_intent.py \
+  agent/computer_use/provider_tool_response_ingress.py \
+  agent/computer_use/provider_tool_turn.py \
+  agent/execution/provider_bridge.py \
+  core/agent_container.py \
+  tests/test_provider_tool_intent.py \
+  tests/test_provider_tool_response_ingress_provenance.py
+```
+**Result:** completed without reported errors.
+
+**Scope and limitations:** This is focused CU-I.1 Backend validation on the developer's local macOS checkout. It is not full Backend validation, live Provider acceptance, Desktop acceptance, or CU-I.2 acceptance. The warning originates in the installed AnyIO pytest plugin and did not fail the run.
+
+**Status:** CU-I.1 focused local validation PASS based on developer-provided terminal evidence; broader ADR-080/CU-I acceptance remains open.
+
+---
+
 ## 2026-12-04 — Provider presentation HTML channel (VALIDATION PENDING)
 
 Added a presentation-only channel for ordinary ChatGPT Web Provider answers. The active `ProviderBridge.respond` path remains on its normal execution transport: Desktop recognizes the exact request-bound response marker pair, captures stable assistant HTML only when visible HTTPS images are present, and carries that HTML separately from the response text. Backend validates the original response text and output contract before using the bounded passive HTML as the displayed text-format result. Structured outputs, Action validation/execution, Request identity and Request Lifecycle semantics are unchanged. Desktop source: `c3dc29ba0dc5ae3e6535738f3b86e314bf84da09`; Backend source: `e28bd0b70f25f7cd963080c498538c402cd073d9`; regression tests committed. Formatter, analyzer, Flutter tests, Backend tests and live Web Provider E2E have not been run here.
