@@ -540,9 +540,11 @@ class AgentContainer:
             (
                 OpenAIChatCompletionsToolDiscoveryAdapter(
                     provider_registry=self.provider_registry,
+                    tool_registry=self.provider_tool_schema_registry,
                 ),
                 OllamaChatToolDiscoveryAdapter(
                     provider_registry=self.provider_registry,
+                    tool_registry=self.provider_tool_schema_registry,
                 ),
             ),
             transport_registry=self.provider_tool_adapter_registry,
