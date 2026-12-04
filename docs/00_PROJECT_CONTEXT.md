@@ -2251,3 +2251,7 @@ Source-wired OpenAI structured-output route, explicit opt-in only; native remain
 ### CU-I.3 source/test HEAD update — 2026-12-04
 
 Latest source and regression commit on main: 63973cb8059be6ddecde9f73df52c5084258a20e. This includes the structured-output ingress provenance/admission regression. Local validation remains pending; this SHA is not a PASS claim.
+
+## 2026-12-04 — CU-I.3 correction checkpoint (LOCAL REVALIDATION PENDING)
+
+Developer-local focused run reported 119 passed, 2 failed, 42 subtests passed; Ruff reported 18 findings; compileall completed without diagnostics. Both pytest failures were caused by incomplete structured-output transport fixtures that omitted the required non-empty `intent.anyOf` schema branch. The fixtures and the intended explicit Provider-mode mismatch regression are corrected. Reported Ruff findings are corrected in the affected source/tests. Latest corrected source/test HEAD before this documentation update: `c5c578adcb5628cc6272463b463bd1902965baf6`. The same focused pytest, Ruff and compileall commands must be rerun locally on current main. CU-I.3 remains source-corrected, local revalidation pending; no PASS or live Provider acceptance is claimed.
