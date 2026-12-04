@@ -1,3 +1,21 @@
+## ADR-080 CU-I — Optional mediator and structured-output continuation contract (PLANNED)
+
+This section records the planned contract only; it does not authorize runtime behavior.
+
+- The primary Provider/Model and its fingerprint remain the immutable Session conversation destination.
+- Native Tool Calling is preferred. A strict structured-output route may be used only through a reviewed protocol mode and a bounded, duplicate-key-rejecting parser. Free-form text/markdown extraction is prohibited.
+- An optional mediator must be explicitly enabled and separately bound to its exact Provider ID, Model ID, configuration fingerprint and role. Its identity must never replace the primary Session destination.
+- Mediator input is a minimal, redacted, bounded projection of the exact task plus only the Backend-owned Tool schemas required for that task. Credentials, secrets, unrestricted Conversation history, arbitrary Workspace content and raw screenshot bytes are excluded.
+- Every mediator proposal is untrusted. It must be bound to the exact Request, Session, primary prompt/task digest, active lifecycle slot, Tool schema version and mediator identity/configuration revision before it can enter the existing ProviderToolResponseIngress and Request-bound admission path.
+- All routes normalize to the existing ProviderToolCall contract and use the existing ProviderToolRequestAdmissionService, ProviderToolAdmissionService and TrustedProviderToolConsumer. No second Registry, admission ledger or dispatcher is permitted.
+- Tool Results and verified Operation feedback return to the exact primary Provider/Model through RequestWorker/TaskRunner continuation. Mediator failure, timeout, cancellation, stale identity or uncertain submission fails closed; no silent provider switch or replay is allowed.
+- Mediator output cannot approve an Operation, authorize an Action, widen target scope, access Workspace or bypass ActionProtocol → ActionValidator → ActionExecutor.
+- The current single-active-Tool-Call constraint, Session revision/cancellation/deadline fences, resource budgets and at-most-once recovery rules remain in force unless separately amended.
+
+The full task breakdown and acceptance criteria are in `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`.
+
+---
+
 For Local Ollama, the ordinary Provider inference endpoint remains /api/generate. Tool-enabled Computer Use requests use the same-origin /api/chat endpoint. The Backend derives or validates that endpoint against the configured Provider origin; a different origin, query, fragment, or non-Ollama path fails closed.
 
 ## 2026-12-04 — Model eligibility and Tool discovery amendment
