@@ -2,7 +2,7 @@
 
 **Status:** Implemented in source; validation pending.
 
-**Decision:** Computer Use eligibility must not depend on a curated list of model names or require users to hand-author an exact model-specific Tool declaration. It is determined by the exact selected Provider's text-generation capability and a closed, reviewed wire-protocol adapter. The model ID remains exact and bound to the Request/Session. Reviewed adapters are OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent, and Ollama Chat (including API-hosted Ollama when configured as such). An explicit adapter override is optional but must match the protocol-derived adapter.
+**Decision:** Computer Use eligibility must not depend on a curated list of model names or require users to hand-author an exact model-specific Tool declaration. It is determined by the exact selected Provider's text-generation capability and a closed, reviewed wire-protocol adapter. The model ID remains exact and bound to the Request/Session. Reviewed API adapters are OpenAI Chat Completions, Anthropic Messages, and Gemini GenerateContent; Local Ollama uses Ollama Chat. An explicit adapter override is optional but must match the protocol-derived adapter.
 
 A Vision model is eligible for the Computer Use reasoning role only when it also declares text/chat generation. API screenshot analysis additionally requires the exact Provider to declare vision or image-input and use a supported API Vision protocol. Local Ollama screenshot analysis retains the live model capability probe. The model-name allowlist has been removed; protocol support and Provider capability metadata determine eligibility.
 
