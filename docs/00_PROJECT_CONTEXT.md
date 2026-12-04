@@ -1,3 +1,9 @@
+## 2026-12-04 — ADR-080 CU-I model-agnostic Tool Calling plan (PLANNED; NOT IMPLEMENTED)
+
+A planning-only CU-I batch contract is recorded at `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`. It defines native Tool Calling → strict structured output → explicit optional mediator → fail-closed routing, reuses existing Provider Tool/Session/admission/consumer/approval/continuation infrastructure, and prohibits parallel dispatchers, free-text extraction, silent fallback and mediator execution authority. No runtime source changed; CU-I implementation and CU-H/live acceptance remain open.
+
+---
+
 ## 2026-12-04 — Provider Tool focused test corrections (LOCAL VALIDATION PENDING)
 
 Corrected three test-only issues reported in the focused Provider Tool/API Vision pytest run: canonical ProviderToolCall argument projection, Provider-specific Session fingerprint fixtures, and HTTPX request-body decoding. Production behavior and Computer Use capability/security boundaries were not changed. The corrections and exact commits are recorded in `docs/history/VALIDATION_LOG.md`. The developer must rerun the same 107-test focused selection against current `main`; no post-fix PASS is claimed.
