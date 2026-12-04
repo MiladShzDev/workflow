@@ -1,3 +1,9 @@
+## 2026-12-04 — Active output-only Web Provider presentation channel (SOURCE COMMITTED; VALIDATION PENDING)
+
+Ordinary cloud Provider answers use `ProviderBridge.respond` and the normal execution transport; the legacy `chat`/`question` labels are not active for the bundled cloud WebView Providers. The Desktop bridge therefore detects the unique request-specific response marker pair in the output-only prompt, captures stable assistant-turn HTML only as an optional presentation field, and keeps the response text unchanged for Backend validation. The HTML is bounded, excludes interactive/hidden nodes, and retains only visible HTTPS images. Backend may substitute this presentation-only HTML for the displayed result only after the text answer has passed response-marker and output-format validation; structured formats and generated-image asset ingestion remain unchanged. The existing ConversationTimeline sanitizer handles final rendering. Source commits: Desktop `c3dc29ba0dc5ae3e6535738f3b86e314bf84da09`; Backend `e28bd0b70f25f7cd963080c498538c402cd073d9`. Validation pending.
+
+---
+
 ## 2026-11-30 — Current generic Provider turn contract
 
 The current Backend no longer emits semantic_admission for generic user requests and no longer sends chat/question labels from ProviderBridge.respond. Generic requests are submitted once with the shared output-only prompt contract and the normal execution transport lifecycle. COC-001 T4 now establishes one fresh Provider conversation before that single submission; it does not add a second semantic/classifier turn. Explicit project planning remains a separate internal planning interaction.
