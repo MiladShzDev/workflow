@@ -4308,3 +4308,6 @@ Regression source covers decoder rejection boundaries, exact negotiated Tool all
 ### Source revision checkpoint — 2026-12-04
 
 Latest CU-I.3 source/test commit at this checkpoint: 26372b14aef9b2b062a7298035bdf9f330ef2b6d. This SHA identifies source/test state only, not a validation result. Local focused pytest, Ruff and compileall have not yet been reported for this revision.
+### CU-I.3 source/test HEAD update — 2026-12-04
+
+Latest source and regression commit on main: 63973cb8059be6ddecde9f73df52c5084258a20e. This includes the structured-output ingress provenance/admission regression. Local validation remains pending; this SHA is not a PASS claim.
