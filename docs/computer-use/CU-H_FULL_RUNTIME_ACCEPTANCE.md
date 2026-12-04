@@ -1,3 +1,13 @@
+## 2026-12-04 — ADR-080 CU-I.2 native route consolidation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+CU-I.2 reuses the closed native request/response adapter registry and the exact Provider-type/protocol capability resolver; no parallel adapter, router, admission ledger or dispatcher was added. Expanded `backend/tests/test_provider_tool_response_ingress_provenance.py` to exercise all four reviewed request projections and matching response decoders through Backend-built `ProviderToolIntent` provenance and the existing Request-bound admission seam: OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent and Ollama Chat. Existing `DynamicHTTPProvider` transport regressions cover the four protocol-specific wire projections; existing ProviderBridge/RequestWorker/TrustedProviderToolConsumer code remains the only production route from typed transport to admitted Tool consumption. The test addition does not claim a live Provider call or full all-four desktop/macOS acceptance.
+
+**Validation:** source/test and documentation are committed; no local pytest, Ruff or compileall command was run in this environment. Developer-local validation is pending. CU-I.2 is **IMPLEMENTED — VALIDATION PENDING**, not PASS. Structured-output and mediator routes remain disabled; no execution or approval authority changed.
+
+This source/test change adds cross-protocol regression coverage only. It does not constitute a live Provider execution, macOS Accessibility/approval run, or CU-H end-to-end acceptance. CU-H status and its acceptance gates are unchanged.
+
+---
+
 ## ADR-080 CU-I — Model-Agnostic Tool Calling Compatibility (PLANNED; NOT IMPLEMENTED)
 
 CU-I has a separate planning contract at `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`. It will add route selection in this order: native Tool Calling, strict schema-constrained structured output, explicitly enabled and separately identity-bound mediator, then fail closed. All routes must reuse the existing canonical Tool contract, Registry, ingress/admission, trusted consumer and primary Provider continuation. The mediator has no execution/approval authority; arbitrary free-text parsing and silent fallback are prohibited. No CU-I code or runtime acceptance is claimed. CU-H remains OPEN and its live Provider/macOS gates are unchanged.
