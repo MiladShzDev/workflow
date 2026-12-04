@@ -1,3 +1,9 @@
+## 2026-12-04 — ChatGPT DOM image capture correction (VALIDATION PENDING)
+
+Corrected the image geometry check to use connected Provider DOM elements, expanded ChatGPT response selection to the full assistant turn, and bounded the presentation HTML snapshot at 256 KiB. Response-source diagnostics now distinguish rendered DOM from network text. See [Desktop architecture](desktop/DESKTOP_ARCHITECTURE.md) and [Validation Log](history/VALIDATION_LOG.md). Local and live validation remain pending.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.1 focused local validation checkpoint
 
 Developer-reported macOS evidence: the focused CU-I.1 pytest selection passed **101 tests with 1 warning**; targeted compileall completed without errors; and targeted Ruff reported **All checks passed!** after Ruff's automatic import-spacing correction. The exact whitespace-only correction is synchronized to `main`. Pytest and compileall were run immediately before that final whitespace-only correction and have not been rerun on the corrected commit. This is focused validation only; full Backend and live Provider acceptance remain open. Structured-output and mediator routes remain unimplemented/disabled. See `docs/history/VALIDATION_LOG.md`.
