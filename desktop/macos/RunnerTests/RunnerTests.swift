@@ -366,6 +366,34 @@ class RunnerTests: XCTestCase {
     XCTAssertEqual(payload["status"] as? String, "worker_verified_execution_disabled")
   }
 
+  func testOfflineRuntimeCapabilitiesRejectsContradictoryWorkerDiagnostics() {
+    let payload = Data("""
+    {
+      "schema_version": 1,
+      "service": "managed-offline-runtime",
+      "staging_available": true,
+      "worker_ready": true,
+      "execution_enabled": false,
+      "status": "worker_verified_execution_disabled",
+      "diagnostics": {
+        "failure_code": "managed_python_launch_failed",
+        "process_launch_succeeded": true,
+        "process_timed_out": false,
+        "process_exit_status": 0,
+        "worker_response_received": true,
+        "worker_response_valid": true,
+        "entitlement_probe_available": true,
+        "sandbox_enabled": true,
+        "sandbox_inherited": true,
+        "network_client_enabled": false,
+        "managed_python_bundle_valid": true,
+        "managed_python_probe_status": "launch_failed"
+      }
+    }
+    """.utf8)
+    XCTAssertThrowsError(try OfflineRuntimeXPCClient.decodeCapabilities(payload))
+  }
+
   func testOfflineRuntimeXPCCapabilitiesRequireStagingAvailabilityField() {
     let payload = Data("""
     {
