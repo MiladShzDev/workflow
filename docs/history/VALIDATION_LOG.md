@@ -1,3 +1,9 @@
+## 2026-12-04 — ChatGPT conversation deleted after captured response (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+See ADR-133. `ProviderFreshThreadAdapter.deleteProviderConversation` runs from the bridge `finally` block only when the response was delivered; it targets the request-bound `/c/{id}` only. **Commands:** NOT RUN (no Flutter toolchain here). Developer-local: `cd desktop && dart format --output=none --set-exit-if-changed lib/services/provider_fresh_thread_adapter.dart lib/services/webview_bridge_service.dart && flutter test test/services/provider_fresh_thread_adapter_test.dart test/services/webview_bridge_service_test.dart`, then one live ChatGPT request and confirm the chat disappears from the ChatGPT sidebar and the log shows `PROVIDER CONVERSATION DELETE ... deleted=true`. **Result:** NOT RUN; no PASS claimed.
+
+---
+
 ## 2026-12-04 — Chat assistant messages render Markdown/sanitized HTML (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Trigger:** Chat answers containing HTML/Markdown (headings, lists, tables, inline HTML, ChatGPT layout tags) were shown as raw source.

@@ -715,6 +715,7 @@ class WebViewBridgeService {
     );
     final sendingEvent = lifecycle.startSending();
     String? failureReason;
+    var responseDelivered = false;
     Map<String, dynamic> fail(String reason) {
       failureReason = reason;
       return _failure(provider, requestId, reason);
@@ -1684,6 +1685,7 @@ class WebViewBridgeService {
         'BRIDGE_LIFECYCLE request=$requestId provider=$provider state=done '
         'sequence=${completedEvent?.sequence} response_chars=${responseText.length}',
       );
+      responseDelivered = true;
       return result;
     } finally {
       if (!lifecycle.isTerminal) {
@@ -1737,6 +1739,19 @@ class WebViewBridgeService {
 })();
 ''');
       } catch (_) {}
+      if (responseDelivered && freshThreadGeneration != null) {
+        // The response is already captured; remove the Provider-side thread.
+        final deleted = await ProviderFreshThreadAdapter.deleteProviderConversation(
+          controller: controller,
+          provider: provider,
+          requestId: requestId,
+          generation: freshThreadGeneration,
+        );
+        debugPrint(
+          'PROVIDER CONVERSATION DELETE provider=$provider '
+          'request=$requestId deleted=$deleted',
+        );
+      }
       if (freshThreadGeneration != null) {
         await ProviderFreshThreadAdapter.clearRequestProbe(
           controller: controller,

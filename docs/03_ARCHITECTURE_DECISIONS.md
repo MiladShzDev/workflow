@@ -6773,3 +6773,27 @@ The new `backend/agent/provider_capability_matrix.py` is the source of truth for
 ### Status
 
 Source and regression tests committed on `main`; local unittest/pytest, Ruff and compileall validation are pending. WebView remains text-only. No Tool/Action/Workspace execution authority is granted.
+
+---
+
+## ADR-133 — Delete the Provider-side ChatGPT conversation after a captured response (2026-12-04)
+
+### Decision
+
+After a WebView Provider response has been fully captured and validated, the Desktop bridge makes one bounded, best-effort attempt to delete the remote conversation that this Request created. Only ChatGPT is implemented. The target is the `/c/{id}` conversation bound to the current Request ID and fresh-thread generation after exact outbound-prompt verification; no other conversation is addressed. Failure (no session, HTTP error, timeout) is logged without prompt/response text and never changes the delivered response.
+
+### Context
+
+ADR/COC-001 T4 isolates requests by navigating to a fresh Provider thread but deliberately left remote history in the account. The developer requested that the Provider-side chat be removed once the answer is received.
+
+### Rationale
+
+This keeps MYAGENT's Backend-owned Conversation as the only context owner and avoids accumulating one remote thread per Request.
+
+### Consequences
+
+The ChatGPT deletion uses the Provider's same-origin, undocumented web API (`PATCH /backend-api/conversation/{id}` with `is_visible:false`, authorized with the page session token); it may break when ChatGPT changes. It adds up to about 5 seconds of bounded latency after the response is captured. The persistent WebKit login is not cleared. Other Providers are unchanged until a verified deletion path is added. This supersedes the "does not delete account state" statement in `docs/history/COC-001_T4_WEBVIEW_PROVIDER_ISOLATION.md` for ChatGPT conversations only.
+
+### Status
+
+Source committed; local Flutter validation and live ChatGPT acceptance pending.

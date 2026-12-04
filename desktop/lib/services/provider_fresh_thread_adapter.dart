@@ -24,6 +24,7 @@ class ProviderFreshThreadAdapter {
   static const Duration pollInterval = Duration(milliseconds: 250);
   static const int maxProofPolls = 40;
   static const int maxOutboundPolls = 48;
+  static const int maxDeletePolls = 20;
 
   static final Map<String, int> _generations = <String, int>{};
 
@@ -830,6 +831,114 @@ class ProviderFreshThreadAdapter {
     } catch (_) {
       return false;
     }
+  }
+
+  /// Best-effort removal of the Provider-side conversation created by this
+  /// Request, after its response has been captured. Only the conversation whose
+  /// route is bound to this Request ID/generation (exact prompt proof) is
+  /// targeted. Supported for ChatGPT only; other Providers return false.
+  /// Failure is non-fatal and never affects the already-captured response.
+  static Future<bool> deleteProviderConversation({
+    required WebViewController controller,
+    required String provider,
+    required String requestId,
+    required int generation,
+  }) async {
+    final profile = _profiles[_normalizeProvider(provider)];
+    if (profile == null || profile.host != 'chatgpt.com' || generation < 1) {
+      return false;
+    }
+    final startScript = r"""
+(() => {
+  const proof = window.__myagentFreshThreadProof;
+  const probe = window.__myagentOutboundPromptProbe;
+  const requestId = __REQUEST_ID__;
+  const generation = __GENERATION__;
+  const host = String(location.hostname || '').toLowerCase();
+  const path = String(location.pathname || '/').replace(/\/+$/, '') || '/';
+  const match = /^\/c\/([A-Za-z0-9_-]{1,128})$/.exec(path);
+  if (!match || !proof || proof.request_id !== requestId ||
+      proof.generation !== generation || proof.active_thread_path !== path ||
+      location.protocol !== 'https:' || host !== 'chatgpt.com' ||
+      !probe || probe.request_id !== requestId ||
+      probe.fresh_thread_generation !== generation ||
+      probe.prompt_verified !== true) {
+    return JSON.stringify({started:false});
+  }
+  const conversationId = match[1];
+  const state = {request_id:requestId, generation:generation, status:'pending'};
+  window.__myagentConversationDelete = state;
+  (async () => {
+    try {
+      const session = await fetch('/api/auth/session', {credentials:'same-origin'});
+      const sessionJson = session.ok ? await session.json() : null;
+      const token = sessionJson && typeof sessionJson.accessToken === 'string'
+        ? sessionJson.accessToken : '';
+      if (!token) { state.status = 'no_session'; return; }
+      const response = await fetch(
+        '/backend-api/conversation/' + encodeURIComponent(conversationId),
+        {
+          method: 'PATCH',
+          credentials: 'same-origin',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({is_visible: false})
+        }
+      );
+      state.status = response.ok ? 'deleted' : 'http_' + response.status;
+    } catch (_) {
+      state.status = 'error';
+    }
+  })();
+  return JSON.stringify({started:true});
+})();
+"""
+        .replaceAll('__REQUEST_ID__', jsonEncode(requestId))
+        .replaceAll('__GENERATION__', generation.toString());
+    final readScript = r"""
+(() => {
+  const state = window.__myagentConversationDelete;
+  return JSON.stringify({
+    request_id: state ? state.request_id : null,
+    status: state ? state.status : 'missing'
+  });
+})();
+""";
+    try {
+      final started = _decodeMap(
+        await controller
+            .runJavaScriptReturningResult(startScript)
+            .timeout(javascriptTimeout),
+      );
+      if (started?['started'] != true) return false;
+      for (var attempt = 0; attempt < maxDeletePolls; attempt++) {
+        await Future<void>.delayed(pollInterval);
+        final state = _decodeMap(
+          await controller
+              .runJavaScriptReturningResult(readScript)
+              .timeout(javascriptTimeout),
+        );
+        if (state == null || state['request_id'] != requestId) return false;
+        final status = state['status'];
+        if (status == 'deleted') return true;
+        if (status != 'pending') {
+          debugPrint(
+            'PROVIDER CONVERSATION DELETE FAILED provider=$provider '
+            'request=$requestId status=$status',
+          );
+          return false;
+        }
+      }
+    } catch (_) {
+      return false;
+    }
+    debugPrint(
+      'PROVIDER CONVERSATION DELETE TIMEOUT provider=$provider '
+      'request=$requestId',
+    );
+    return false;
   }
 
   static Future<void> clearRequestProbe({
