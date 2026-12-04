@@ -5,11 +5,12 @@ correlated Tool Call envelopes. They do not execute, admit or dispatch Tools.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 import hashlib
 import json
 import re
-from typing import Any, Mapping, Protocol
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any, Protocol
 
 from agent.computer_use.provider_tool_contract import (
     MAX_TOOL_ARGUMENT_BYTES,
