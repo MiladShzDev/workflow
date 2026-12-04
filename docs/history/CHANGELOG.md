@@ -1,3 +1,13 @@
+## 2026-12-04 — ADR-080 CU-I.0 contract and threat model frozen
+
+- Froze primary/mediator roles, route precedence and fail-closed behavior.
+- Required both immutable primary Request prompt/task digest and versioned bounded projection digest on every intent; mediator identity/configuration is separately bound.
+- Set bounded mediator policy: one invocation/one intent per interaction, 8,192 UTF-8 input bytes, 2,048 output tokens (or stricter enforceable Provider limit), min(15s, remaining Request deadline), zero automatic retries, cancellation and late-result discard.
+- Documented threat controls, data minimization, migration/replay constraints and preservation of CU-A through CU-H boundaries.
+- Documentation only; no runtime source, Session schema, Provider eligibility or Tool/Action authority changed. Local runtime tests are not applicable to this design-only task.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I model-agnostic Tool Calling batch plan
 
 - Added a planning-only CU-I contract for native Tool Calling → strict structured output → optional explicitly configured mediator → fail-closed routing.
