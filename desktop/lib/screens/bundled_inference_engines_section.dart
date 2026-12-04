@@ -185,6 +185,9 @@ class _BundledInferenceEnginesSectionState
             managedIds.contains(candidate['runtime_id']))
         .toList(growable: false);
     final candidate = cardCandidates.isEmpty ? null : cardCandidates.first;
+    final expandedDiffusersReview = candidate != null &&
+        candidate['runtime_id'] == 'diffusers' &&
+        candidate['source_kind'] == 'direct_upstream_pypi';
     final operation = widget.installOperation != null &&
             managedIds.contains(widget.installOperation!['runtime_id'])
         ? widget.installOperation
@@ -478,7 +481,7 @@ class _BundledInferenceEnginesSectionState
     }
 
     return SizedBox(
-      height: 300,
+      height: expandedDiffusersReview ? 450 : 300,
       child: Card(
         key: ValueKey('runtime-engine-card-$repository'),
         color: MyAgentTokens.surfaceRaised,
@@ -601,7 +604,7 @@ class _BundledInferenceEnginesSectionState
               ),
               const Spacer(),
               SizedBox(
-                height: 108,
+                height: expandedDiffusersReview ? 258 : 108,
                 width: double.infinity,
                 child: Align(
                   alignment: Alignment.topLeft,
