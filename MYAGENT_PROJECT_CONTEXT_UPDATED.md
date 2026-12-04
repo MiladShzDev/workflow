@@ -1,3 +1,5 @@
+**Local Ollama endpoint detail:** ordinary inference continues to use the Provider's /api/generate endpoint. Computer Use Tool transport uses the same-origin /api/chat endpoint, explicitly configured by Add Local AI Providers and validated by Backend before dispatch. The standard provider endpoint and normal chat behavior are not replaced.
+
 ## 2026-12-04 — Computer Use model/provider eligibility expansion (SOURCE COMMITTED; VALIDATION PENDING)
 
 Current source changes are on main through the protocol adapter and vision-consent corrections (latest relevant source commits: 864c04e6fbee316e2980aaee84f405f6e62227db and 68f012eaa2afdd55948ab4e4c6be34890fb733f5; protocol/tool adapter implementation commits include af76d612, 90048f5a, 80f8721e, 3f3bbbd4, 53946eb5, 799ff48b and 77ac805c).
