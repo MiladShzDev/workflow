@@ -1,3 +1,9 @@
+## 2026-12-04 — Preserve inline images from ChatGPT WebView responses
+
+The Desktop bridge now carries a bounded, request-correlated snapshot of ChatGPT's rendered assistant DOM when that snapshot contains successfully loaded HTTPS images. It strips interactive/hidden nodes, retains eligible image elements in their original positions, and falls back to the existing SSE/text response if no eligible image is available. The change does not alter Request Lifecycle or execution semantics. Source: `2f34739d2d7148701458c3cc247855a834b113c6`; test: `fef57ca3e561ab23ba8e3a3c4de3b61bc25d7f71`. Validation pending.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.1 canonical Tool intent provenance contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added `provider_tool_intent.py` and focused contract tests. The versioned envelope wraps the existing immutable `ProviderToolCall` without changing its v1 wire contract. It requires origin (`native_provider`, `structured_output`, or `mediator`), Request/Session/revision, primary Provider/Model/fingerprint, active iteration/interaction, original task-prompt digest, bounded projection digest, and exact Tool schema version/digest. Mediator origin additionally requires separately bound Provider/Model/fingerprint and configuration revision; non-mediator origins reject mediator fields. `assert_matches` checks the envelope against a trusted active Session snapshot and independently supplied expected digests/schema identity. This is a contract primitive only: it does not dispatch, authorize, execute, or yet replace the existing native ingress call path. Existing Session event/replay schema and ProviderToolCall v1 remain unchanged; pre-CU-I sessions are not upgraded implicitly. CU-I.2+ must compose this envelope into the route/ingress path before any non-native compatibility route is enabled.
