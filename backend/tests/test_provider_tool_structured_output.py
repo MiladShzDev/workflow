@@ -45,8 +45,11 @@ class OpenAIStructuredOutputAdapterTests(unittest.TestCase):
                 unsupported_tool_names=(),
                 incompatible_schema_versions=(),
             ),
+            tool_call_mode="structured_output",
         )
-        self.adapter = OpenAIStructuredOutputToolResponseAdapter(self.registry)
+        self.adapter = OpenAIStructuredOutputToolResponseAdapter(
+            self.registry, allowed_tool_names=("observe_application",)
+        )
         self.context = ProviderToolResponseContext(
             session_id="a" * 32,
             iteration_id="b" * 32,
@@ -141,7 +144,9 @@ class OpenAIStructuredOutputAdapterTests(unittest.TestCase):
                 },
             ),
         ))
-        adapter = OpenAIStructuredOutputToolResponseAdapter(permissive_registry)
+        adapter = OpenAIStructuredOutputToolResponseAdapter(
+            permissive_registry, allowed_tool_names=("permissive_tool",)
+        )
         capabilities = SessionBoundProviderToolCapabilities(
             session_id="a" * 32,
             session_revision=4,
@@ -158,6 +163,7 @@ class OpenAIStructuredOutputAdapterTests(unittest.TestCase):
                 unsupported_tool_names=(),
                 incompatible_schema_versions=(),
             ),
+            tool_call_mode="structured_output",
         )
         with self.assertRaises(ProviderToolResponseAdapterError):
             adapter.build_response_format(capabilities=capabilities)
