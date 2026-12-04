@@ -1530,3 +1530,10 @@ The pytest and compileall evidence applies to the source state before this final
 CU-I.4 now has a dedicated trusted mediator configuration resolver and immutable identity profile. Explicit opt-in is stored in the primary Provider's `computer_use_mediator` configuration; disabled/absent configuration remains off. Enabled selection binds a distinct API/Ollama Provider, exact model, reviewed text protocol, non-secret Provider fingerprint and explicit configuration revision. Configured credentials are checked through the injected credential resolver without retaining secret values. Same-Provider selection, disabled/missing Provider, unsupported protocol/runtime, model drift, cancelled/stale primary Session and credential lookup failure reject the selection.
 
 Scope remains CU-I.4 only. No mediator dispatch/orchestration, prompt projection, Tool admission, continuation, fallback or Desktop controls are implemented. Developer-local validation pending.
+
+
+## 2026-12-04 — ADR-080 CU-I.4 mediator profile focused validation PASS (DEVELOPER-REPORTED)
+
+The developer reports the focused CU-I.4/Provider regression selection passed: **132 pytest tests and 48 subtests**, with one non-failing AnyIO `PytestRemovedIn10Warning`; targeted Ruff reports **All checks passed!**; and `python -m compileall -q .` from `backend/` completed without diagnostics. This supersedes the earlier CU-I.4 local-validation-pending note above for this focused profile/configuration slice. The warning is from the installed AnyIO pytest plugin's deprecated `CallSpec2` alias.
+
+CU-I.4's trusted optional mediator configuration and identity-profile resolver is locally validated within this focused scope. Mediator dispatch/orchestration, prompt projection, intent construction, admission, primary continuation, fallback, Desktop disclosure, live Provider compatibility and full ADR-080/CU-H acceptance remain open. No mediator execution or approval authority is enabled.
