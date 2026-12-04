@@ -75,6 +75,11 @@ class ProviderToolIntentTests(unittest.TestCase):
         intent = ProviderToolIntent.from_untrusted(payload)
         self.assertEqual(intent.mediator_provider_id, "provider-mediator")
         self.assertEqual(intent.mediator_config_revision, "revision-12")
+        serialized = intent.to_dict()
+        self.assertEqual(
+            ProviderToolIntent.from_untrusted(serialized).to_dict(),
+            serialized,
+        )
 
     def test_rejects_missing_unknown_and_origin_inconsistent_fields(self):
         mutations = (
