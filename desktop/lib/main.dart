@@ -21,6 +21,7 @@ import 'services/provider_definition_service.dart';
 import 'models/gguf_artifact_policy.dart';
 import 'models/chat_attachment_policy.dart';
 import 'models/chat_image_task_policy.dart';
+import 'models/local_inference_error_policy.dart';
 import 'models/computer_use_model_selection_policy.dart';
 import 'services/native_inference_service.dart';
 import 'services/native_inference_tuning_settings.dart';
@@ -2708,25 +2709,6 @@ class _AgentShellState extends State<AgentShell> {
     return resolution == TaskCancellationResolution.cancelled;
   }
 
-  bool _isUnsupportedAttachmentError(Object error) {
-    const unsupportedCodes = {
-      'MMPROJ_NOT_FOUND',
-      'MMPROJ_AMBIGUOUS',
-      'MMPROJ_INVALID',
-      'MMPROJ_PATH_UNSAFE',
-      'MULTIMODAL_RUNTIME_NOT_AVAILABLE',
-      'BUNDLED_RUNTIME_NOT_VERIFIED',
-      'MODEL_NOT_VISION_CAPABLE',
-      'INVALID_IMAGE_DIMENSIONS',
-      'INVALID_IMAGE_SIZE',
-      'IMAGE_DIMENSIONS_OUT_OF_BOUNDS',
-      'IMAGE_CONTENT_TYPE_MISMATCH',
-      'UNSUPPORTED_IMAGE_MEDIA_TYPE',
-    };
-    final message = error.toString();
-    return unsupportedCodes.any((code) => message.contains(code));
-  }
-
   Future<void> _sendLocalPrompt(
     Map<String, dynamic> provider,
     String prompt,
@@ -3261,9 +3243,10 @@ class _AgentShellState extends State<AgentShell> {
       // A confirmed cancellation clears activeRequestId. Ignore any late HTTP
       // error/result from that request; the Backend owns persisted terminal state.
       if (!mounted || activeRequestId != requestId) return;
-      final message = _isUnsupportedAttachmentError(error)
-          ? 'Not supported: the selected model cannot process this image format (vision capability is unavailable).'
-          : 'Local inference failed: $error';
+      final message = LocalInferenceErrorPolicy.messageFor(
+        error,
+        imageWasAttached: imageFile != null,
+      );
       setState(
         () => conversationMessages = [
           ...conversationMessages,

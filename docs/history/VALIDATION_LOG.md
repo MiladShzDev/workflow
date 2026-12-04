@@ -1,3 +1,27 @@
+## 2026-12-04 — Local Chat false Vision-error classification correction (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** Desktop Local Chat error classification and the Ordinary Chat attachment failure contract.
+
+**Evidence from source inspection:**
+- `desktop/lib/main.dart` passed every code in `_isUnsupportedAttachmentError` through the same Vision-specific user message, regardless of whether the current Request had an image attachment.
+- The list included `BUNDLED_RUNTIME_NOT_VERIFIED`.
+- The active Backend `POST /api/v1/native-inference/gguf/generate` route returns `BUNDLED_RUNTIME_NOT_VERIFIED` before invoking GGUF inference; the same code is also used by the GGUF Vision route. It is therefore not an image-specific error.
+- The existing Local Chat dispatch passes image bytes/media type only from the current explicitly selected image attachment. The new policy additionally requires that attachment fact before mapping image-specific errors.
+
+**Changes:** Added `LocalInferenceErrorPolicy`, separated the GGUF runtime-readiness message from Vision capability failures, and added focused policy regression tests. Updated `CHAT_ATTACHMENT_CONTRACT.md`.
+
+**Command:** Not run in this environment. Required developer-local validation:
+```bash
+cd desktop
+dart format --output=none --set-exit-if-changed lib/main.dart lib/models/local_inference_error_policy.dart test/models/local_inference_error_policy_test.dart
+flutter test test/models/local_inference_error_policy_test.dart
+flutter analyze
+```
+
+**Result:** NOT RUN — local Flutter SDK/macOS runtime execution is unavailable in this GitHub editing session. No PASS is claimed. A real GGUF text-generation smoke test still requires a verified bundled llama.cpp runtime; this change does not bypass that security gate.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.2 developer-local Ruff/compileall checkpoint
 
 Developer-reported macOS execution from the `backend/` directory:

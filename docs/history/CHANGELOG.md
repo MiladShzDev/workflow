@@ -1,3 +1,12 @@
+## 2026-12-04 — Local Chat runtime errors no longer masquerade as Vision failures
+
+- Separated the shared `BUNDLED_RUNTIME_NOT_VERIFIED` GGUF runtime gate from image-specific attachment errors. The code is used by ordinary text inference as well as GGUF Vision inference and now receives a dedicated runtime-readiness message.
+- Image capability/projector/media errors are translated to the Vision-specific message only when the current Local Chat Request carried an explicit image attachment.
+- Added focused Flutter regression tests for text-only requests, image-bearing requests and the shared GGUF runtime gate.
+- Local Flutter test/format/analyzer validation remains pending; no PASS is claimed.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.2 targeted Ruff findings corrected on main
 
 - Corrected four import-order findings, removed the unused `asyncio` import, bound the loop-specific mocked response payload to avoid B023 closure capture, and removed one unused local assignment.

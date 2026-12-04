@@ -54,6 +54,8 @@ Computer Use does not use the ordinary image/binary path. In Computer Use mode, 
 
 ## 6. Failure behavior
 
+- `BUNDLED_RUNTIME_NOT_VERIFIED` is a GGUF runtime-readiness failure returned by both the text `/gguf/generate` route and the image `/gguf/vision-generate` route. Desktop MUST NOT translate it into an image/Vision capability error.
+- Desktop maps image-specific capability, projector and media-validation codes to the image-specific `Not supported` message only when the current Request includes an explicitly selected image attachment.
 - Unsupported extension, Provider type, model kind or chat mode: Desktop displays `Not supported` and does not start inference.
 - Runtime vision capability absent: Backend returns a typed capability error; Desktop displays `Not supported`.
 - Malformed, oversized or media-type-mismatched image: reject before inference dispatch.
