@@ -1,3 +1,9 @@
+## 2026-12-04 — Desktop Chat response image preservation (VALIDATION PENDING)
+
+The ChatGPT WebView bridge now preserves inline images from the stable, request-correlated rendered assistant DOM for response-only Chat/Question interactions. It uses bounded HTML and image validation, keeps source order/placement, and falls back to the existing SSE/text response when no eligible image is present. Request Lifecycle and execution behavior are unchanged. Implementation details: [Desktop architecture](desktop/DESKTOP_ARCHITECTURE.md); validation evidence: [Validation Log](history/VALIDATION_LOG.md). Local validation and live Provider smoke test remain pending.
+
+---
+
 **Main-branch synchronization:** the contract and test files were re-added/verified on current `main` after an intervening main update removed the earlier file paths. Current source commit: `a6e31b7deadcce3bb1a613856cf68ccb2eed9177`; current test commit: `3bb0b92366c4dadca892e034754344bd01fadc55`. Both exact paths were fetched successfully from `main`. This synchronization does not change the validation status above.
 
 ## 2026-12-04 — ADR-080 CU-I.1 canonical Tool intent provenance contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
