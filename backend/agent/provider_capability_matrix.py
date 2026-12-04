@@ -28,6 +28,7 @@ _TOOL_ADAPTERS_BY_PROVIDER_TYPE = MappingProxyType({
 
 _TOOL_ADAPTER_BY_PROTOCOL = MappingProxyType({
     ("api", "openai_chat_completions"): "openai_chat_completions_v1",
+    ("api", "ollama_chat_v1"): "ollama_chat_v1",
     ("api", "anthropic_messages"): "anthropic_messages_v1",
     ("api", "gemini_generate_content"): "gemini_generate_content_v1",
     ("local", "ollama_chat_v1"): "ollama_chat_v1",
