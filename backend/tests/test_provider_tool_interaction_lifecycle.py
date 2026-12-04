@@ -343,7 +343,7 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
             ):
                 self.assertEqual(provider_name, "provider-local")
                 self.assertEqual(request_id, "request-1")
-                self.assertIn("Original user task:\\nObserve TextEdit", prompt)
+                self.assertIn("Original user task:\nObserve TextEdit", prompt)
                 self.assertIn('"content_trust":"untrusted_observation"', prompt)
                 self.assertIsNotNone(computer_use_tool_turn)
                 return {
