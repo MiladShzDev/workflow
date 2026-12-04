@@ -1,3 +1,15 @@
+## 2026-12-04 — ADR-080 CU-I.1 focused local validation recorded
+
+- Developer-reported focused Backend suite: **104/104 tests passed** across Provider Tool intent/provenance, contract, admission, interaction lifecycle, ProviderBridge and AgentContainer composition.
+- Targeted Ruff: **All checks passed**.
+- Targeted Python compileall: completed without reported errors.
+- One non-failing AnyIO `PytestRemovedIn10Warning` was emitted.
+- This closes the focused CU-I.1 local validation checkpoint only; it does not claim full Backend, Desktop, live Provider, or overall ADR-080 acceptance.
+
+Evidence and exact commands: [Validation Log](VALIDATION_LOG.md).
+
+---
+
 ## 2026-12-04 — Preserve inline images in ordinary ChatGPT Web Provider answers
 
 - Captures a request-bound stable assistant-turn HTML snapshot for output-only ChatGPT responses when visible HTTPS image nodes are present.
