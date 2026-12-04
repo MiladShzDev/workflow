@@ -1562,6 +1562,10 @@ class WebViewBridgeService {
         prompt,
         controller,
         interactionKind: interactionKind,
+        responsePresentationMarkerToken:
+            provider == 'chatgpt' || provider == 'chatgpt_web'
+                ? responsePresentationMarkerToken(prompt)
+                : null,
         initialResponse: initialSnapshot.response,
         initialMessageCount: initialSnapshot.messageCount,
         initialBodyText: initialSnapshot.bodyText,
@@ -1684,6 +1688,9 @@ class WebViewBridgeService {
                 'image media is unavailable for this response.';
       }
       result['response'] = responseText;
+      if (observation.presentationHtml != null) {
+        result['presentation_html'] = observation.presentationHtml;
+      }
       if (_isCancelled(requestId)) return fail('cancelled');
       final completedEvent = lifecycle.complete(source: 'validated_response');
       debugPrint(
@@ -1798,6 +1805,7 @@ class WebViewBridgeService {
     int? initialMessageCount,
     String? initialBodyText,
     int? freshThreadGeneration,
+    String? responsePresentationMarkerToken,
   }) async {
     debugPrint('E2E OBSERVE_START provider=$provider request=$requestId kind=$interactionKind');
     final expectsImageOutput =
@@ -1945,7 +1953,9 @@ class WebViewBridgeService {
         }
 
         Map<String, dynamic>? domCompletion;
-        if (interactionKind == 'chat' || interactionKind == 'question') {
+        if (interactionKind == 'chat' ||
+            interactionKind == 'question' ||
+            responsePresentationMarkerToken != null) {
           try {
             final probeResult = await controller.runJavaScriptReturningResult(r'''
 (() => {
@@ -1960,6 +1970,17 @@ class WebViewBridgeService {
   const originalImages = Array.from(p.node.querySelectorAll('img'));
   const clone = p.node.cloneNode ? p.node.cloneNode(true) : null;
   if (!clone) return null;
+  const responseMarkerToken = __RESPONSE_MARKER_TOKEN__;
+  if (responseMarkerToken) {
+    const markerValues = new Set([
+      'MYAGENT_RESPONSE_BEGIN_' + responseMarkerToken,
+      'MYAGENT_RESPONSE_END_' + responseMarkerToken
+    ]);
+    for (const node of Array.from(clone.querySelectorAll('p,div,span,li'))) {
+      if (markerValues.has(String(node.textContent || '').trim())) node.remove();
+    }
+  }
+  let retainedImageCount = 0;
   for (const node of clone.querySelectorAll(
     'script,style,button,[role="button"],[aria-hidden="true"],.sr-only,.cdk-visually-hidden'
   )) node.remove();
@@ -1991,20 +2012,23 @@ class WebViewBridgeService {
     image.removeAttribute('srcset');
     image.removeAttribute('sizes');
     image.removeAttribute('loading');
+    retainedImageCount++;
   });
   const html = String(clone.innerHTML || '');
   return JSON.stringify({stable:p.stable, stop_visible:p.stop_visible,
     send_enabled:p.send_enabled, text:p.text, mutation_count:p.mutation_count,
     fresh_thread_generation:p.fresh_thread_generation,
-    image_count:clonedImages.filter((image) =>
-      image.hasAttribute('src') && image.getAttribute('src').startsWith('https://')
-    ).length,
+    image_count:retainedImageCount,
     html:html.length <= 262144 ? html : ''});
 })();
 '''.replaceAll('__REQUEST_ID__', jsonEncode(requestId))
                 .replaceAll(
                   '__FRESH_THREAD_GENERATION__',
                   (freshThreadGeneration ?? 0).toString(),
+                )
+                .replaceAll(
+                  '__RESPONSE_MARKER_TOKEN__',
+                  jsonEncode(responsePresentationMarkerToken ?? ''),
                 )).timeout(javascriptTimeout);
             final decodedProbe = _decodeJavaScriptResult(probeResult);
             if (decodedProbe is Map<String, dynamic> &&
@@ -2104,15 +2128,23 @@ class WebViewBridgeService {
             ? null
             : extractBodyDelta(snapshot.bodyText!, initialBodyText);
         final renderedImageHtml =
-            interactionKind == 'chat' || interactionKind == 'question'
+            interactionKind == 'chat' ||
+                    interactionKind == 'question' ||
+                    responsePresentationMarkerToken != null
                 ? selectImageBearingChatGPTDomHtml(
                     domCompletion?['html'] as String?,
                   )
                 : null;
-        // The stable, request-bound rendered DOM is the authoritative
-        // presentation source when it contains real images. It preserves
-        // image placement/order; otherwise retain the existing SSE/text path.
-        final response = renderedImageHtml ?? networkSemanticResponse ??
+        final presentationHtml = responsePresentationMarkerToken != null
+            ? renderedImageHtml
+            : null;
+        // Keep the request-bound network/text payload authoritative for
+        // Backend validation. Rendered HTML travels in a separate field and
+        // is used only by the response-only display path.
+        final response = (responsePresentationMarkerToken == null
+                ? renderedImageHtml
+                : null) ??
+            networkSemanticResponse ??
             (shouldUseChatGPTResponseFallback(interactionKind)
                 ? (interactionKind == 'semantic_admission'
                     ? selectFreshChatGPTSemanticFallbackCandidate(
@@ -2335,7 +2367,10 @@ class WebViewBridgeService {
             debugPrint('E2E SEMANTIC_DONE request=$requestId kind=$interactionKind');
           }
 
-          return _ObservationResult(response: networkFinalResponse);
+          return _ObservationResult(
+            response: networkFinalResponse,
+            presentationHtml: presentationHtml,
+          );
         }
         if (finalCandidate.isEmpty || candidateRejected) continue;
 
@@ -2413,7 +2448,10 @@ class WebViewBridgeService {
           );
         }
 
-        return _ObservationResult(response: finalResponse);
+        return _ObservationResult(
+          response: finalResponse,
+          presentationHtml: presentationHtml,
+        );
       } catch (error) {
         debugPrint('OBSERVER ERROR: $error');
         return const _ObservationResult(reason: 'provider_disconnected');
@@ -5146,6 +5184,22 @@ JSON.stringify({
   }
 
   @visibleForTesting
+  static String? responsePresentationMarkerToken(String prompt) {
+    final begins = RegExp(
+      r'MYAGENT_RESPONSE_BEGIN_([a-f0-9]{20})',
+    ).allMatches(prompt).toList(growable: false);
+    final ends = RegExp(
+      r'MYAGENT_RESPONSE_END_([a-f0-9]{20})',
+    ).allMatches(prompt).toList(growable: false);
+    if (begins.length != 1 ||
+        ends.length != 1 ||
+        begins.single.group(1) != ends.single.group(1)) {
+      return null;
+    }
+    return begins.single.group(1);
+  }
+
+  @visibleForTesting
   static bool shouldUseLatestSseForSemanticAdmission({
     required bool semanticBufferAvailable,
     required bool semanticStreamComplete,
@@ -6464,7 +6518,12 @@ class _ProviderResponseSnapshot {
 
 class _ObservationResult {
   final String? response;
+  final String? presentationHtml;
   final String? reason;
 
-  const _ObservationResult({this.response, this.reason});
+  const _ObservationResult({
+    this.response,
+    this.presentationHtml,
+    this.reason,
+  });
 }
