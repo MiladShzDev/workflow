@@ -6,9 +6,9 @@ authorizes Tool execution or creates a dispatch path.
 """
 from __future__ import annotations
 
-import re
 from collections.abc import Mapping
 from dataclasses import dataclass
+import re
 from typing import Any
 
 from agent.computer_use.provider_tool_contract import PROVIDER_TOOL_SCHEMA_VERSION
