@@ -1598,9 +1598,11 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
         )
         identity = RuntimeConsentIdentity.from_diffusers_direct_candidate(candidate)
         decision = SimpleNamespace(identity=identity, installed_version=None)
+        app_state = tempfile.TemporaryDirectory(prefix="diffusers-pypi-provider-")
+        self.addCleanup(app_state.cleanup)
         storage = SimpleNamespace(
-            app_state_root=Path("/private/app-state"),
-            runtime_root=Path("/private/runtimes"),
+            app_state_root=Path(app_state.name),
+            runtime_root=Path(app_state.name) / "runtimes",
         )
         decision_store = SimpleNamespace(
             consume_approval=Mock(return_value=SimpleNamespace(consumed=True))
