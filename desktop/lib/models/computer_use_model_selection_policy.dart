@@ -1,15 +1,8 @@
-/// Resolves exact selected Providers that have the reviewed Computer Use
-/// Provider Tool adapter and declare both required application Tools.
-///
-/// Local GGUF, model-name guesses, generic vision support and fallback
-/// Providers do not establish Tool Calling capability.
+/// Resolves one exact selected text-capable Provider using a reviewed
+/// Backend Tool transport. Model IDs are not allowlisted: the selected model
+/// is bound by the Backend Session and protocol adapter.
 class ComputerUseModelSelectionPolicy {
   ComputerUseModelSelectionPolicy._();
-
-  static const _requiredTools = <String>{
-    'observe_application',
-    'propose_operation',
-  };
 
   static List<Map<String, dynamic>> selectedEligibleProviders({
     required List<Map<String, dynamic>> providers,
@@ -24,13 +17,18 @@ class ComputerUseModelSelectionPolicy {
       final configuration = provider['configuration'];
       if (configuration is! Map) return false;
 
-      final expectedAdapter = switch (type) {
-        'local' => 'ollama_chat_v1',
-        'api' => 'openai_chat_completions_v1',
+      final protocol = configuration['protocol']?.toString();
+      final modelKind = configuration['model_kind']?.toString();
+      final expectedAdapter = switch ((type, protocol, modelKind)) {
+        ('api', 'openai_chat_completions', _) =>
+          'openai_chat_completions_v1',
+        ('local', 'ollama_chat_v1', _) => 'ollama_chat_v1',
+        ('local', null, 'ollama') => 'ollama_chat_v1',
         _ => null,
       };
-      if (expectedAdapter == null ||
-          configuration['computer_use_tool_adapter'] != expectedAdapter) {
+      if (expectedAdapter == null) return false;
+      final configuredAdapter = configuration['computer_use_tool_adapter'];
+      if (configuredAdapter != null && configuredAdapter != expectedAdapter) {
         return false;
       }
 
@@ -40,21 +38,18 @@ class ComputerUseModelSelectionPolicy {
           (body is Map ? body['model']?.toString() : null);
       if (modelId == null || modelId.trim().isEmpty) return false;
 
-      final declarations = configuration['computer_use_tool_capabilities'];
-      if (declarations is! Map) return false;
-      final declaration = declarations[modelId];
-      if (declaration is! Map || declaration['schema_version'] != '1.0') {
-        return false;
-      }
-      final tools = declaration['tools'];
-      if (tools is! List) return false;
-      final declaredTools = <String>{};
-      for (final tool in tools) {
-        if (tool is! Map || tool['schema_version'] != '1.0') continue;
-        final name = tool['name'];
-        if (name is String && name.isNotEmpty) declaredTools.add(name);
-      }
-      return declaredTools.containsAll(_requiredTools);
+      final directCapabilities = provider['capabilities'];
+      final profile = configuration['capability_profile'];
+      final profileCapabilities =
+          profile is Map ? profile['capabilities'] : null;
+      final capabilities = <String>{
+        if (directCapabilities is List)
+          ...directCapabilities.whereType<String>(),
+        if (profileCapabilities is List)
+          ...profileCapabilities.whereType<String>(),
+      };
+      return capabilities.contains('chat') ||
+          capabilities.contains('text-generation');
     }).toList(growable: false);
   }
 }
