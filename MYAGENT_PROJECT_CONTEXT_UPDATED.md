@@ -1,3 +1,13 @@
+## 2026-12-04 — Diffusers direct PyPI install connected to isolated Worker (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The primary in-app Diffusers Install workflow now follows official PyPI → exact wheel download/size/SHA-256 verification → signed XPC Worker fixed Create/Install/Validate sequence → manifest-verified Installer handoff → inactive direct_upstream_pypi Registry publication. XPC compares transferred wheel bytes against the exact reviewed release inventory before package execution. Desktop says “Install Diffusers” and identifies official PyPI as the download source; a local offline ZIP is not required for this workflow. The separate offline_bundle import remains distinct.
+
+The Worker is pinned to CPython 3.14.10; direct acquisition is therefore limited to CPython 3.14. PyPI metadata digests do not prove publisher identity; UI and Registry retain publisher_identity_verified=false / signed_candidate_bound=false. Keep Swift workerExecutionEnabled=false and Backend execution_enabled=false until real signed macOS sandbox inheritance, network denial and end-to-end installation acceptance are proven.
+
+Source commit e5a6fdbdffe756d7f3cee66f428980105027481b; regression commit 9fdb48c31d0dedba3c5da466ad5f5fd65ba1f294; documentation commit f1c289a7faefd3cb696bab104e923c6934f4bb90. Local validation pending. See the Diffusers implementation plan, Runtime Consent API contract and Validation Log.
+
+---
+
 ## 2026-12-04 — ChatGPT response image capture correction (SOURCE COMMITTED; VALIDATION PENDING)
 
 The previous DOM snapshot implementation could remove all images because it measured layout on detached cloned nodes. The bridge now measures the connected original image nodes, copies validated resolved HTTPS URLs into corresponding clones, and selects the full ChatGPT assistant turn before nested markdown elements. The snapshot limit is 256 KiB, and response-source diagnostics distinguish rendered DOM from network text without logging content. Source: `47d6e1c771b965cf1c020a80c68c6dc9218c8967`; diagnostics follow-up: `8a4cc2f4f5347aa2c73dc5f9fe6b71256505a9c5`. Local tests and live Provider validation remain pending.
