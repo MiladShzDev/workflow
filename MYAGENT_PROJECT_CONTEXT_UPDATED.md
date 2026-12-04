@@ -1,3 +1,17 @@
+## 2026-12-04 — Computer Use model/provider eligibility expansion (SOURCE COMMITTED; VALIDATION PENDING)
+
+Current source changes are on main through the protocol adapter and vision-consent corrections (latest relevant source commits: 864c04e6fbee316e2980aaee84f405f6e62227db and 68f012eaa2afdd55948ab4e4c6be34890fb733f5; protocol/tool adapter implementation commits include af76d612, 90048f5a, 80f8721e, 3f3bbbd4, 53946eb5, 799ff48b and 77ac805c).
+
+Computer Use no longer uses model-name allowlists or requires an exact model-keyed Tool capability declaration before eligibility. Backend adapter resolution is based on Provider type plus configured wire protocol. API Tool transports now include OpenAI Chat Completions, Anthropic Messages, and Gemini GenerateContent; API-hosted Ollama is accepted with Ollama Chat protocol; Local Ollama remains supported. The exact model ID remains bound to Provider/Request/Session and Tool interaction identity. An explicit adapter override is optional but must match the protocol-derived adapter.
+
+A Provider must declare chat or text-generation. Vision-specialty models qualify for Computer Use reasoning only when they also support text generation. API screenshot analysis additionally requires the exact Provider to declare vision or image-input and use one of the typed API Vision protocols. Local Ollama still performs its live capability probe before image-bearing dispatch.
+
+If no exact model-keyed computer_use_tool_capabilities entry exists, discovery uses only the Backend-owned Task Tool Registry as the maximum protocol adapter ceiling. An exact model declaration may narrow the ceiling but cannot expand it; declarations for other model IDs are never reused. The production Registry remains application-only. CU-F Workspace Tools remain excluded, and approval, Action admission, independent verification, and the Launch/Focus Action catalogue are unchanged.
+
+**Important remaining boundary:** Local GGUF and WebView still do not have a reviewed Backend Computer Use Tool transport adapter. Gemma GGUF with mmproj is not made Computer Use eligible by this change; its projector remains an auxiliary Vision sidecar, not a standalone runnable model or Tool adapter.
+
+**Validation:** source and focused regression tests are committed. No Backend pytest, Flutter test/analyzer, live API/Ollama Tool call, live Vision inference, or macOS runtime acceptance has been run on this revision. Do not mark ADR-080/CU-H PASS. Developer-local validation is required after pulling main.
+
 ## 2026-12-04 — Gemma GGUF projector pairing correction (DEVELOPER VALIDATION PENDING)
 
 Current source/test correction commits: `907b9bad7b4e7afb8782a28d55d39cbe4daf9b21`, `8d0200402036ba9e339c8b0e5fb3f3832e8da84c`, `e9b398c507a79d6f839fc99eb0b63c29e5a96b0a`, and `542f6cc182df9b21a22bc9326194f7a9a2a566bb`.
