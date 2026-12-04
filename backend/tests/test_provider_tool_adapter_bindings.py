@@ -6,13 +6,13 @@ from agent.computer_use.provider_tool_adapter import (
     ProviderToolAdapterError,
     SessionBoundProviderToolCapabilities,
 )
-from agent.computer_use.provider_tool_capabilities import (
-    NegotiatedProviderToolCapabilities,
-)
 from agent.computer_use.provider_tool_adapter_bindings import (
     ProviderToolAdapterBinding,
     ProviderToolAdapterBindingError,
     ProviderToolAdapterRegistry,
+)
+from agent.computer_use.provider_tool_capabilities import (
+    NegotiatedProviderToolCapabilities,
 )
 from agent.computer_use.provider_tool_request_adapter import (
     AnthropicMessagesToolRequestAdapter,
@@ -121,7 +121,6 @@ class ProviderToolAdapterBindingsTests(unittest.TestCase):
         self.assertEqual(binding.adapter_id, capabilities.adapter_id)
 
     def test_capability_adapter_identity_drift_fails_closed(self):
-        registry = ProviderToolAdapterRegistry()
         negotiated = NegotiatedProviderToolCapabilities(
             provider_id="provider_api",
             model_id="model-v1",
