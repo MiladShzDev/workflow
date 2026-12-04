@@ -315,3 +315,13 @@ This update supersedes the earlier CU-I.3 decoder-foundation note above. The imp
 The decoder requires exactly one assistant choice finishing with stop, rejects refusal/native Tool Calls, limits content to 8 KiB and nesting to 16, rejects duplicate JSON keys/invalid JSON/trailing prose/unknown envelope fields/unnegotiated Tools/schema-version drift, and validates arguments against the trusted Registry before the existing provenance-bound ingress and Request-bound admission. Strict-schema-incompatible registered Tools fail closed during request projection. No regex/free-text fallback, automatic mode switching, new dispatcher, or execution authority was added.
 
 Focused regression coverage now includes strict decoder rejection cases, exact negotiated allowlisting, explicit capability configuration, transport immutability, and OpenAI HTTP request projection. These tests have not been run locally in this environment. CU-I.3 is SOURCE-WIRED — LOCAL VALIDATION PENDING, not PASS; live Provider behavior and full ADR-080 acceptance remain open. CU-I.4 mediator, CU-I.5 fallback/continuation policy and later milestones remain unimplemented.
+
+
+## 2026-12-04 — ADR-080 CU-I.3 focused local validation PASS
+
+Developer-reported macOS/Python 3.14 validation against current `main` source HEAD `f20b6ff27399c913c969890351569ee5645e2494`:
+- Focused CU-I.3/provider regression pytest selection: **121 passed, 42 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning` (0.82s).
+- Targeted Ruff: **All checks passed!**
+- `python -m compileall -q .` from `backend/`: completed without diagnostics.
+
+This closes the focused local regression/lint/compile gates for the CU-I.3 source-wired structured-output route. The AnyIO warning originates in the installed AnyIO pytest plugin and did not fail the run. This is not live Provider compatibility or remote-call evidence, and does not close CU-I.4 mediator orchestration, CU-I.5 fallback/continuation, Desktop integration/disclosure, or full ADR-080/CU-H acceptance. No automatic fallback or new execution authority is implied.
