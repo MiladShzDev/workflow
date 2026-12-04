@@ -44,10 +44,18 @@ void main() {
         modelId: 'model.gguf',
       ),
       provider(
-        id: 'api-unsupported-protocol',
+        id: 'api-anthropic-vision',
         type: 'api',
         protocol: 'anthropic_messages',
-        modelId: 'claude-sonnet',
+        modelId: 'claude-sonnet-latest',
+        capabilities: ['chat', 'text-generation', 'vision', 'image-input'],
+      ),
+      provider(
+        id: 'api-gemini-vision',
+        type: 'api',
+        protocol: 'gemini_generate_content',
+        modelId: 'gemini-custom-deployment',
+        capabilities: ['chat', 'text-generation', 'vision', 'image-input'],
       ),
       provider(
         id: 'api-non-text',
@@ -67,7 +75,12 @@ void main() {
 
     expect(
       eligible.map((item) => item['id']).toList(),
-      ['api-openai-model-a', 'local-ollama-model-b'],
+      [
+        'api-openai-model-a',
+        'local-ollama-model-b',
+        'api-anthropic-vision',
+        'api-gemini-vision',
+      ],
     );
   });
 
