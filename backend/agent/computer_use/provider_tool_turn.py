@@ -254,7 +254,8 @@ class ProviderToolTurnContext:
                     OpenAIStructuredOutputToolResponseAdapter,
                 )
                 response_format = OpenAIStructuredOutputToolResponseAdapter(
-                    self._schema_registry
+                    self._schema_registry,
+                    allowed_tool_names=self._capabilities.negotiated.advertised_tool_names,
                 ).build_response_format(capabilities=self._capabilities)
                 declarations = ()
             else:
