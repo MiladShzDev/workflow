@@ -172,6 +172,60 @@ void main() {
     expect(diagnostic, isNot(contains('fragment')));
   });
 
+  test('outbound verification cannot reuse a prior turn proof on the same WebView', () {
+    const firstTurn = {
+      'status': 'verified',
+      'request_id': 'request-first',
+      'fresh_thread_generation': 11,
+      'prompt_verified': true,
+      'verification_source': 'network_body_exact',
+      'same_origin_post_count': 1,
+    };
+    const secondTurn = {
+      'status': 'verified',
+      'request_id': 'request-second',
+      'fresh_thread_generation': 12,
+      'prompt_verified': true,
+      'verification_source': 'provider_user_turn_exact',
+      'same_origin_post_count': 1,
+    };
+
+    expect(
+      ProviderFreshThreadAdapter.isOutboundPromptProofValid(
+        firstTurn,
+        requestId: 'request-first',
+        generation: 11,
+      ),
+      isTrue,
+    );
+    expect(
+      ProviderFreshThreadAdapter.isOutboundPromptProofValid(
+        secondTurn,
+        requestId: 'request-second',
+        generation: 12,
+      ),
+      isTrue,
+    );
+    expect(
+      ProviderFreshThreadAdapter.isOutboundPromptProofValid(
+        secondTurn,
+        requestId: 'request-first',
+        generation: 11,
+      ),
+      isFalse,
+      reason: 'a later turn must not inherit another turn\'s proof',
+    );
+    expect(
+      ProviderFreshThreadAdapter.isOutboundPromptProofValid(
+        firstTurn,
+        requestId: 'request-second',
+        generation: 12,
+      ),
+      isFalse,
+      reason: 'a prior turn must not authorize the current request',
+    );
+  });
+
   test('outbound proof requires exact request generation, source and observed POST', () {
     const Map<String, dynamic> valid = {
       'status': 'verified',
