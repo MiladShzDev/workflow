@@ -272,12 +272,12 @@ class ProviderToolIntentTests(unittest.TestCase):
             "task_postcondition_manifest": {"task_sha256": "2" * 64},
         }
         invalid = (
-            ("manifest-missing", {"task_postcondition_manifest": None}),
-            ("manifest-drift", {"task_postcondition_manifest": {"task_sha256": "9" * 64}}),
-            ("task", {"expected_task_prompt_sha256": "9" * 64}),
-            ("projection", {"expected_task_projection_sha256": "9" * 64}),
-            ("schema", {"expected_tool_schema_sha256": "9" * 64}),
-            ("schema-version", {"expected_tool_schema_version": "2.0"}),
+            ("manifest-missing", {"task_postcondition_manifest": None}, {}),
+            ("manifest-drift", {"task_postcondition_manifest": {"task_sha256": "9" * 64}}, {}),
+            ("task", {}, {"expected_task_prompt_sha256": "9" * 64}),
+            ("projection", {}, {"expected_task_projection_sha256": "9" * 64}),
+            ("schema", {}, {"expected_tool_schema_sha256": "9" * 64}),
+            ("schema-version", {}, {"expected_tool_schema_version": "2.0"}),
         )
         base = {
             "expected_task_prompt_sha256": "2" * 64,
@@ -285,9 +285,10 @@ class ProviderToolIntentTests(unittest.TestCase):
             "expected_tool_schema_version": "1.0",
             "expected_tool_schema_sha256": "4" * 64,
         }
-        for label, override in invalid:
+        for label, session_override, argument_override in invalid:
+            stale_session = session | session_override
             with self.subTest(label=label), self.assertRaises(ProviderToolIntentError):
-                intent.assert_matches(session, **(base | override))
+                intent.assert_matches(stale_session, **(base | argument_override))
 
 
 if __name__ == "__main__":
