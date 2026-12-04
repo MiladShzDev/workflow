@@ -5923,3 +5923,8 @@ The developer reported the focused Backend pytest command for `test_provider_too
 ## 2026-12-04 — Batch 3 managed offline Worker orchestration validation
 
 Developer reported post-lint-fix validation on local macOS: Ruff passed; focused Backend pytest **75 passed, 2 warnings, 4 subtests**; XPC stage adapter unittest **14 passed**; full RunnerTests **TEST SUCCEEDED** (result bundle: `/Users/milad/Library/Developer/Xcode/DerivedData/Runner-dpewnrgphvaeftflbpiwaflwrrcd/Logs/Test/Test-Runner-2026.12.04_09-09-37--0800.xcresult`). This confirms the focused Python and native test gates for fixed Worker orchestration, bounded output and Installer handoff. It does not demonstrate a real signed offline installation or OS-enforced network/sandbox denial, Registry recovery/activation, or MPS inference. Batch 3 remains PARTIAL/BLOCKED; `workerExecutionEnabled=false` and `execution_enabled=false` remain mandatory.
+
+
+## 2026-12-04 — ADR-080 CU-I.1 native ingress integration
+
+CU-I.1 now enforces provenance on the native Provider response path before Request-bound Tool admission. Trusted provenance is derived from the admitted Session task manifest, the exact outbound Provider prompt and the closed Tool schema registry. ProviderToolCall v1, Session event/replay schema and trusted execution/approval boundaries remain unchanged. Structured-output and mediator routes remain disabled. The latest source revision requires fresh developer-local validation; see docs/history/VALIDATION_LOG.md.
