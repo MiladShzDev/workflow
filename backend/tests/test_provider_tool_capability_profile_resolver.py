@@ -119,6 +119,46 @@ class ProviderToolCapabilityProfileResolverTests(unittest.TestCase):
             (("observe_application", "1.0"),),
         )
 
+    def test_structured_output_requires_explicit_openai_mode_configuration(self):
+        configured = _provider(configuration={
+            "protocol": "openai_chat_completions",
+            "model_id": "model-v1",
+            "computer_use_tool_adapter": "openai_chat_completions_v1",
+            "computer_use_tool_mode": "structured_output",
+        })
+        profile = self._resolver(configured).resolve({
+            **self.session,
+            "provider_fingerprint": build_provider_fingerprint(configured, "model-v1"),
+        })
+        self.assertEqual(profile.tool_call_mode, "structured_output")
+
+        unsupported = _provider(
+            provider_type=ProviderType.LOCAL,
+            endpoint="http://127.0.0.1:11434/api/chat",
+            configuration={
+                "protocol": "ollama_chat_v1",
+                "model_kind": "ollama",
+                "model_id": "model-v1",
+                "computer_use_tool_mode": "structured_output",
+            },
+        )
+        with self.assertRaises(ProviderToolCapabilityProfileResolverError):
+            self._resolver(unsupported).resolve({
+                **self.session,
+                "provider_fingerprint": build_provider_fingerprint(unsupported, "model-v1"),
+            })
+
+        invalid = _provider(configuration={
+            "protocol": "openai_chat_completions",
+            "model_id": "model-v1",
+            "computer_use_tool_mode": "implicit_fallback",
+        })
+        with self.assertRaises(ProviderToolCapabilityProfileResolverError):
+            self._resolver(invalid).resolve({
+                **self.session,
+                "provider_fingerprint": build_provider_fingerprint(invalid, "model-v1"),
+            })
+
     def test_local_provider_requires_the_local_ollama_tool_adapter(self):
         local = _provider(
             provider_type=ProviderType.LOCAL,
