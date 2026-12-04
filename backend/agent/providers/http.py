@@ -285,6 +285,10 @@ class DynamicHTTPProvider(BaseAIProvider):
             "Never invent targets or exceed the supplied Task postconditions."
         )
         body = dict(static_body or {})
+        if "model" in body:
+            if body["model"] != model_id:
+                raise ValueError("Mediator static model does not match the trusted model binding")
+            body.pop("model")
         endpoint = self.definition.endpoint
         if protocol == "openai_chat_completions":
             reserved = {"model", "messages", "max_tokens", "max_completion_tokens", "stream", "response_format", "tools"}
