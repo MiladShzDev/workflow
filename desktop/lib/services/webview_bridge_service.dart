@@ -5118,7 +5118,7 @@ JSON.stringify({
     if (candidate == null ||
         candidate.isEmpty ||
         candidate.length > 65536 ||
-        !RegExp(r'<img\\b', caseSensitive: false).hasMatch(candidate)) {
+        !RegExp(r'<img\b', caseSensitive: false).hasMatch(candidate)) {
       return null;
     }
     return candidate;
