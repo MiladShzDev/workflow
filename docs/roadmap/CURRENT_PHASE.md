@@ -1503,3 +1503,8 @@ The developer ran the focused provider schema, Workspace handler and composition
 ## 2026-12-03 — CU-F final composition import-order follow-up
 
 A subsequent developer rerun again passed the 51 focused unittests (0.344s) and reduced Ruff output to a single `I001` in the composition root. The remaining three imported-name orderings and class-separating blank line were corrected in `16fabe0ccb28ac20589f9ad7637b8f2ad20bd416`. Post-correction validation remains pending; CU-F remains in progress and Workspace execution gates remain closed.
+
+
+## 2026-12-04 — CU-I.2 focused validation checkpoint
+
+Developer-reported post-correction local Backend checks are PASS for the defined seven-module scope: Ruff reports **All checks passed!**; pytest reports **85 passed, 11 subtests passed, 1 non-failing AnyIO deprecation warning in 0.71s**; and repository Backend compileall completes without diagnostics. This closes the focused CU-I.2 local regression/static/compile checkpoint only. CU-I remains **PARTIALLY IMPLEMENTED**: live remote Provider execution, integrated all-four protocol acceptance, structured-output routing, mediator orchestration, primary continuation, Desktop disclosure and full end-to-end acceptance remain open. Structured-output and mediator routes remain disabled.
