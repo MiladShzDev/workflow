@@ -37,6 +37,8 @@ class ProviderToolTransportRequest:
     adapter_id: str
     model_id: str
     _tool_declarations_json: bytes
+    _response_format_json: bytes | None
+    tool_call_mode: str
 
     def __init__(
         self,
@@ -44,19 +46,31 @@ class ProviderToolTransportRequest:
         adapter_id: str,
         model_id: str,
         tool_declarations: tuple[dict[str, Any], ...],
+        tool_call_mode: str = "native",
+        response_format: dict[str, Any] | None = None,
     ) -> None:
         if not isinstance(adapter_id, str) or not adapter_id:
             raise ProviderToolTurnError("Provider Tool transport adapter identity is invalid")
         if not isinstance(model_id, str) or not model_id.strip():
             raise ProviderToolTurnError("Provider Tool transport model identity is invalid")
+        if tool_call_mode not in {"native", "structured_output"}:
+            raise ProviderToolTurnError("Provider Tool transport mode is invalid")
         if (
             not isinstance(tool_declarations, tuple)
-            or not tool_declarations
             or len(tool_declarations) > 64
+            or (tool_call_mode == "native" and not tool_declarations)
+            or (tool_call_mode == "structured_output" and tool_declarations)
         ):
             raise ProviderToolTurnError(
-                "Provider Tool transport requires a bounded non-empty declaration tuple"
+                "Provider Tool declarations do not match the selected transport mode"
             )
+        if tool_call_mode == "structured_output" and (
+            adapter_id != "openai_chat_completions_v1"
+            or not isinstance(response_format, dict)
+        ):
+            raise ProviderToolTurnError("Structured-output transport requires OpenAI JSON Schema response_format")
+        if tool_call_mode == "native" and response_format is not None:
+            raise ProviderToolTurnError("Native Tool transport cannot carry response_format")
         if any(not isinstance(item, dict) for item in tool_declarations):
             raise ProviderToolTurnError("Provider Tool declarations must be objects")
 
@@ -84,6 +98,8 @@ class ProviderToolTransportRequest:
         try:
             for declaration in tool_declarations:
                 validate_json_value(declaration)
+            if response_format is not None:
+                validate_json_value(response_format)
             encoded = json.dumps(
                 tool_declarations,
                 ensure_ascii=False,
@@ -100,22 +116,45 @@ class ProviderToolTransportRequest:
         if len(encoded) > 256 * 1024:
             raise ProviderToolTurnError("Provider Tool declarations exceed the transport size limit")
 
+        response_format_encoded = (
+            json.dumps(
+                response_format, ensure_ascii=False, sort_keys=True,
+                separators=(",", ":"), allow_nan=False,
+            ).encode("utf-8")
+            if response_format is not None else None
+        )
+        if response_format_encoded is not None and len(response_format_encoded) > 256 * 1024:
+            raise ProviderToolTurnError("Provider response_format exceeds the transport size limit")
         object.__setattr__(self, "adapter_id", adapter_id)
         object.__setattr__(self, "model_id", model_id)
         object.__setattr__(self, "_tool_declarations_json", encoded)
+        object.__setattr__(self, "_response_format_json", response_format_encoded)
+        object.__setattr__(self, "tool_call_mode", tool_call_mode)
 
     @property
     def tool_declarations(self) -> tuple[dict[str, Any], ...]:
         """Return fresh declaration objects; callers cannot mutate the snapshot."""
         return tuple(json.loads(self._tool_declarations_json))
 
+    @property
+    def response_format(self) -> dict[str, Any] | None:
+        """Return a defensive copy of the strict structured-output contract."""
+        return (
+            json.loads(self._response_format_json)
+            if self._response_format_json is not None else None
+        )
+
     def to_wire(self) -> dict[str, Any]:
         """Return an isolated JSON-compatible Provider transport envelope."""
-        return {
+        result = {
             "adapter_id": self.adapter_id,
             "model_id": self.model_id,
+            "tool_call_mode": self.tool_call_mode,
             "tool_declarations": list(self.tool_declarations),
         }
+        if self._response_format_json is not None:
+            result["response_format"] = self.response_format
+        return result
 
 class ProviderToolTurnContext:
     """Bind request projection and response admission to one active Provider turn."""
@@ -207,16 +246,29 @@ class ProviderToolTurnContext:
         self._current_session()
         try:
             binding = self._adapter_registry.resolve_for_capabilities(self._capabilities)
-            declarations = binding.request_adapter.build_tool_declarations(
-                capabilities=self._capabilities, registry=self._schema_registry,
-            )
+            if self._capabilities.tool_call_mode == "structured_output":
+                from agent.computer_use.provider_tool_response_adapter import (
+                    OpenAIStructuredOutputToolResponseAdapter,
+                )
+                response_format = OpenAIStructuredOutputToolResponseAdapter(
+                    self._schema_registry
+                ).build_response_format(capabilities=self._capabilities)
+                declarations = ()
+            else:
+                response_format = None
+                declarations = binding.request_adapter.build_tool_declarations(
+                    capabilities=self._capabilities, registry=self._schema_registry,
+                )
         except (TypeError, ValueError) as exc:
             raise ProviderToolTurnError("Provider Tool request projection failed closed") from exc
-        if not declarations:
+        if self._capabilities.tool_call_mode == "native" and not declarations:
             raise ProviderToolTurnError("No Provider Tools were negotiated for this Session")
         return ProviderToolTransportRequest(
-            adapter_id=binding.adapter_id, model_id=self._capabilities.model_id,
+            adapter_id=binding.adapter_id,
+            model_id=self._capabilities.model_id,
             tool_declarations=tuple(deepcopy(item) for item in declarations),
+            tool_call_mode=self._capabilities.tool_call_mode,
+            response_format=response_format,
         )
 
     def admit_response(self, response: Mapping[str, Any]) -> ProviderToolResponseAdmission | None:
