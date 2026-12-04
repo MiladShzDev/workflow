@@ -169,8 +169,11 @@ class ProviderToolIntent:
         task_prompt_sha256: str,
         task_projection_sha256: str,
         tool_definition: Any,
+        origin: str = "native_provider",
     ) -> ProviderToolIntent:
-        """Build native-route provenance exclusively from trusted Backend state."""
+        """Build route provenance exclusively from trusted Backend state."""
+        if origin not in {"native_provider", "structured_output"}:
+            raise ProviderToolIntentError("call origin is not supported by this builder")
         if not isinstance(call, ProviderToolCall):
             raise ProviderToolIntentError("call must be a validated ProviderToolCall")
         if not isinstance(session, Mapping):
@@ -198,7 +201,7 @@ class ProviderToolIntent:
             raise ProviderToolIntentError("Trusted Tool schema is not canonical JSON") from exc
 
         provenance = {
-            "origin": "native_provider",
+            "origin": origin,
             "request_id": session.get("request_id"),
             "session_id": session.get("session_id"),
             "session_revision": session.get("revision"),
