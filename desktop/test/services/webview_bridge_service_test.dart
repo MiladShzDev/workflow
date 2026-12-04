@@ -107,6 +107,33 @@ void main() {
     },
   );
 
+  test('uses stable rendered ChatGPT DOM HTML only when it contains images', () {
+    const imageHtml =
+        '<p>متن قبل</p><a href="https://images.openai.com/image">'
+        '<img src="https://images.openai.com/image" alt="کیک"></a>'
+        '<p>متن بعد</p>';
+    expect(
+      WebViewBridgeService.selectImageBearingChatGPTDomHtml(imageHtml),
+      imageHtml,
+    );
+    expect(
+      WebViewBridgeService.selectImageBearingChatGPTDomHtml(
+        '<p>پاسخ متنی بدون تصویر</p>',
+      ),
+      isNull,
+    );
+    expect(
+      WebViewBridgeService.selectImageBearingChatGPTDomHtml(null),
+      isNull,
+    );
+    expect(
+      WebViewBridgeService.selectImageBearingChatGPTDomHtml(
+        '<img src="https://example.com/image.jpg">' * 7000,
+      ),
+      isNull,
+    );
+  });
+
   test('generated media extraction is limited to the five approved WebView providers', () {
     for (final provider in const [
       'chatgpt',
