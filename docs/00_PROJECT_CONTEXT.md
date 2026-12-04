@@ -2276,3 +2276,8 @@ This closes the focused local regression/lint/compile gates for the CU-I.3 sourc
 ## 2026-12-04 — ADR-080 CU-I.4 mediator profile source implementation (LOCAL VALIDATION PENDING)
 
 CU-I.4 adds trusted opt-in mediator configuration and a separate immutable Provider/Model identity profile, including exact fingerprint, reviewed text protocol, configuration revision and ephemeral credential availability validation. The feature remains configuration-only; mediator dispatch/orchestration, canonical intent admission, primary continuation and Desktop disclosure are not implemented. Local validation pending. See the CU-I contract and ADR-080 decision.
+
+
+## 2026-12-04 — ADR-080 CU-I.4 focused local validation checkpoint
+
+Developer-reported local Backend validation for the CU-I.4 mediator profile and Provider Tool regression selection: pytest **132 passed, 48 subtests passed, one non-failing AnyIO `PytestRemovedIn10Warning`**; targeted Ruff **All checks passed!**; and `python -m compileall -q .` completed without diagnostics. This closes only the focused mediator configuration/identity resolver source, regression, lint and compile gates. It does not establish live mediator Provider calls, prompt projection/orchestration, intent admission, primary continuation, fallback, Desktop integration/disclosure or full ADR-080/CU-H acceptance. No dispatch or execution authority is enabled. See `docs/history/VALIDATION_LOG.md`.
