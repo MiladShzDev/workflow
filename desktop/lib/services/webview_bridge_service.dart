@@ -738,6 +738,13 @@ class WebViewBridgeService {
         } on ProviderFreshThreadException catch (error) {
           return fail(error.reason);
         }
+        // Fresh-thread establishment is a full document navigation, which
+        // discards every page-side hook. Allow the ChatGPT network probe to be
+        // installed again in the new document; without this, only the first
+        // request per controller had SSE/outbound capture and later requests
+        // timed out.
+        _chatGPTNetworkProbeInstalledControllers.remove(controller);
+        _chatGPTNetworkProbeAttemptedControllers.remove(controller);
       }
 
       debugPrint(

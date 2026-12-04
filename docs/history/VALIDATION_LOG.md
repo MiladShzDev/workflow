@@ -1,3 +1,15 @@
+## 2026-12-04 — Second request on the same ChatGPT WebView: network probe re-install after fresh-thread navigation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Trigger:** Developer found that a request succeeds only once, both in Provider Request lifecycle and in chat.
+
+**Source finding:** `_installChatGPTNetworkRequestProbes` is guarded by a per-controller "attempted" set. Each request starts with a full-document navigation to the canonical new-thread route, which discards the page-side `__myagentNetworkRequestProbe`; the guard prevented reinstalling it, so request 2+ had no outbound/SSE capture and failed or timed out.
+
+**Change:** After a successful fresh-thread establishment the controller is removed from the installed/attempted sets so the probe is installed once per new document. Failed installs remain bounded to one attempt per request.
+
+**Commands:** NOT RUN (no Flutter toolchain here). Developer-local: `cd desktop && flutter test test/services/webview_bridge_service_test.dart`, then two consecutive live ChatGPT requests (Request lifecycle, then chat). **Result:** NOT RUN; no PASS claimed.
+
+---
+
 ## 2026-12-04 — ChatGPT chat/question `response_timeout`: DOM completion proof accepted as terminal (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Trigger:** Selecting ChatGPT from main-chat "add model" returned `response_timeout`, while the Provider-page Request lifecycle worked.
