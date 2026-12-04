@@ -1,3 +1,30 @@
+## 2026-12-04 — ADR-080 CU-I.2 developer-local Ruff/compileall checkpoint
+
+Developer-reported macOS execution from the `backend/` directory:
+
+**Ruff command**
+```bash
+python -m ruff check \
+  tests/test_provider_tool_response_ingress_provenance.py \
+  tests/test_provider_tool_adapter_bindings.py \
+  tests/test_provider_tool_capability_profile_resolver.py \
+  tests/test_provider_runtime_factory.py \
+  tests/test_provider_bridge.py \
+  tests/test_provider_tool_interaction_lifecycle.py \
+  tests/test_computer_use_trusted_tool_consumer.py
+```
+**Result: FAIL — 9 findings across four test modules:** four `I001` import-order findings (`test_computer_use_trusted_tool_consumer.py`, `test_provider_runtime_factory.py`, `test_provider_tool_adapter_bindings.py`, `test_provider_tool_response_ingress_provenance.py`); one unused `asyncio` import (`F401`); three loop-variable capture findings (`B023`) in `test_provider_runtime_factory.py`; and one unused local `registry` assignment (`F841`) in `test_provider_tool_adapter_bindings.py`. Ruff reports five findings as automatically fixable and one additional unsafe fix. No fixes have been applied or verified by this record.
+
+**Compile command**
+```bash
+python -m compileall -q .
+```
+**Result: PASS** — command completed without reported errors or output.
+
+**Combined CU-I.2 focused status:** pytest PASS (85 passed, 1 warning, 11 subtests); compileall PASS; targeted Ruff FAIL pending correction and rerun. This does not establish full Backend, live Provider, Desktop/macOS runtime or CU-H end-to-end acceptance.
+
+---
+
 ## 2026-12-04 — Diffusers Worker → Installer handoff focused Backend validation PASS (developer-reported)
 
 **Command** (run from `backend/`):
