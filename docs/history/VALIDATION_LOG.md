@@ -4839,3 +4839,22 @@ flutter analyze lib/services/native_inference_service.dart lib/screens/native_in
 
 **Status:** focused local Flutter test gate is **PASS**; targeted analyzer completed with info-only findings. Formatting validation remains pending. This does not establish macOS signed XPC Worker capability acceptance, live sandbox/network-denial acceptance, or end-to-end Diffusers wheel download, SHA-256 verification and installation. Backend installability remains fail-closed until the required XPC capability acceptance succeeds.
 
+## 2026-12-05 — Runner-owned XPC helper relay macOS XCTest PASS (DEVELOPER-REPORTED)
+
+**Environment:** macOS, Xcode; command executed by the developer from `desktop/macos/`. The complete test output was supplied by the developer and was not independently executed in this GitHub documentation environment.
+
+**Command:**
+```bash
+xcodebuild test \
+  -project Runner.xcodeproj \
+  -scheme Runner \
+  -destination 'platform=macOS' \
+  CODE_SIGNING_ALLOWED=NO
+```
+
+**Result:** **PASS — `** TEST SUCCEEDED **`**. The RunnerTests suite completed successfully. The supplied output explicitly confirms that `testOfflineRuntimeHelperRelayInvocationAllowsOnlyFixedCommandsAndStageIDs` passed, along with the XPC capability/diagnostic, stage-store, worker-command-plan, output-manifest, signing-metadata, and fail-closed validation tests shown in the run.
+
+**Scope limitation:** this establishes the macOS Runner XCTest gate only. It does not establish a successful live Runner-hosted helper relay invocation from the source-checkout Backend, the effective sandbox/network-denial capability probe, wheel transfer, SHA-256 verification of the complete real wheelhouse, Installer completion, output publication, or runtime activation. Diffusers installation remains fail-closed pending those acceptance steps.
+
+**Evidence classification:** developer-reported local validation; exact command and terminal success marker recorded from supplied output.
+
