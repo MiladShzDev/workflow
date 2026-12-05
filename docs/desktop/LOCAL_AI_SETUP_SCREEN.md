@@ -1,3 +1,11 @@
+## 2026-12-05 — Diffusers Install readiness in Debug builds (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The ordinary Diffusers Install action remains the official PyPI → verified wheelhouse → signed XPC Worker → managed Installer flow; a ZIP is not a prerequisite. In a Debug build, the Direct PyPI review can become approvable only when the app-bundled helper obtains the exact `worker_verified_debug_execution_enabled` capability and the Worker reports staging available, valid Team signature, effective App Sandbox + inheritance, no network-client entitlement and managed CPython ready. Backend repeats this check before consuming the user's one-time consent.
+
+Release/Profile builds continue to report execution disabled, so the Install action remains non-approvable there. A missing helper or failed probe also leaves the review non-installable. This does not bypass user consent, wheel inventory/digest checks, fixed Worker commands, output manifest verification or Installer publication. Publisher identity remains unverified where PyPI metadata is the only digest source. Debug source validation and actual in-app installation are pending.
+
+---
+
 ## 2026-12-04 — Backend Consent and Desktop Install remain fail-closed pending XPC acceptance
 
 The native XPC Service still reports `execution_enabled=false`. Backend now mirrors that state with `DIFFUSERS_DIRECT_PYPI_XPC_EXECUTION_ENABLED = False`: a Diffusers Direct Upstream PyPI review may be shown, but `approval_ready=false` / `installable=false`, and the approval API rejects approval before consuming the one-time decision. Desktop displays the explicit reason and keeps the Install Diffusers control disabled. This prevents a user-facing Install action from consuming consent and then failing at the native hard gate.
