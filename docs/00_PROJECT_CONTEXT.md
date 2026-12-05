@@ -2384,3 +2384,8 @@ Local Flutter format/tests/analyzer are pending. The screen discloses route prec
 ## 2026-12-05 — CU-I.7 Desktop corrective source checkpoint
 
 The first developer-local Flutter Widget test failed on the pre-fix source because the mediator SwitchListTile was placed under a decorated panel without its own Material surface; the resulting assertion prevented the opt-in control from rendering. Analyzer also reported two info-level dropdown deprecations. The switch now has a transparent Material surface, both dropdowns use `initialValue`, and the Widget fixture asserts the exact Provider Definitions list request. Fix commits: `46a1a5b5069e6440aa409d2eb95a349713a128dc`, `767d4133cf533326ed3fe3bd34aec84f3baa4a39`. Post-fix local format/tests/analyzer remain pending; CU-I.7 is partial, not PASS. See Validation Log for developer-reported commands and results.
+
+
+## 2026-12-05 — CU-I.7 Backend focused validation checkpoint
+
+Developer-local Backend evidence is now complete for the focused route-diagnostics slice: pytest **53 passed, 8 subtests passed** (one non-failing third-party warning), targeted Ruff **All checks passed!** after the comment-only RUF100 correction, and targeted compileall completed without diagnostics. Pytest/compileall preceded that comment-only correction; Ruff was rerun afterward. This is focused Backend validation only. Desktop Task Execution Viewer tests/formatter/analyzer, integrated/live routing, and full ADR-080/CU-H acceptance remain open. Detailed commands and scope are in `docs/history/VALIDATION_LOG.md`.
