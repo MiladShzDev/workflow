@@ -4743,8 +4743,4 @@ Fresh local AX evidence:
     }
   }
 
-  /// Resolves and byte-verifies the exact MLX-LM wheelhouse for this host.
-  /// This prepares reviewed artifacts only; installation still requires the
-  /// candidate-bound Runtime consent decision.
-
 }
