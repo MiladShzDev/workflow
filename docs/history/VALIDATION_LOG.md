@@ -1,3 +1,19 @@
+## 2026-12-05 — CU-I.7 focused Desktop validation PASS (developer-reported)
+
+**Environment:** macOS, Flutter, executed from `desktop/` after pulling the viewport-fixture correction.
+
+**Command and result:**
+- `flutter test test/computer_use_tool_route_policy_test.dart test/computer_use_tool_route_screen_test.dart` — **PASS: 8 tests passed** (six policy cases plus two route-screen widget tests).
+- Targeted `flutter analyze` across the route screen, policy model and both test files — **PASS: No issues found**.
+- `git diff --check` — **PASS: clean** (no output).
+- Dart formatter check was not included in the supplied command/output and is therefore **not claimed**.
+
+The Flutter dependency resolver reported 23 packages with newer versions incompatible with current dependency constraints; this is informational and did not prevent the tests or analyzer from passing. This is focused Desktop validation only. It does not establish full CU-I.7 integration, Backend Request-bound active-route diagnostics, live Provider behavior, or CU-H/ADR-080 end-to-end acceptance.
+
+Relevant test-fixture commit: `4cfb8269844ba5f1f3d7fcbaf6d97512669a37d2`. Validation evidence supplied by the developer on 2026-12-05.
+
+---
+
 ## 2026-12-05 — CU-I.7 Widget test viewport correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 The developer's rerun on the dependency-injected widget tests still reported the mediator opt-in key and recoverable-load error text as absent, while all six policy cases passed and targeted `flutter analyze` reported no issues. Review of the screen/test layout identified that these controls are below the initial viewport in a lazy `ListView`; the widget tests had retained Flutter's default 800×600 logical viewport, so offscreen children were not guaranteed to be built. The test now uses a deterministic 1200×1800 logical viewport for both cases and resets view metrics during teardown. Test-only commit: `4cfb8269844ba5f1f3d7fcbaf6d97512669a37d2`.
