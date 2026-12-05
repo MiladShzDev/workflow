@@ -78,3 +78,8 @@ Task result text is passed to `RichResponseRenderer` instead of being unconditio
 Settings now exposes a dedicated Computer Use Tool Calling screen for selecting an exact primary Provider and explicitly opting into a distinct mediator Provider/Model. The screen filters enabled Providers using the reviewed API Chat Completions / Anthropic Messages / Gemini GenerateContent and Local Ollama protocol families, requires text-generation capability and one unambiguous configured model, and writes the exact mediator identity plus a new configuration revision into the primary Provider's existing `computer_use_mediator` configuration. The default remains disabled. Backend remains authoritative for credential, runtime, fingerprint and Session validation.
 
 The UI discloses route precedence and the mediator's proposal-only role. It intentionally does not infer an active route from configuration: no Request-bound Backend route diagnostic is currently exposed to Desktop. Active-route display and per-interaction unavailable-reason diagnostics remain open CU-I.7 work. Local Dart formatting, Flutter tests and analyzer are pending.
+
+
+## 2026-12-05 — CU-I.7 first Widget-test feedback
+
+The first local Widget test identified a Flutter painting assertion for the mediator `SwitchListTile` inside the decorated route-settings panel. The switch now has its own transparent Material surface. Both Provider dropdowns now use `initialValue` instead of the deprecated `value` property. The Widget fixture asserts the Provider Definitions request path and `include_disabled=false`. Post-fix local Flutter validation is still pending.
