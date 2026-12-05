@@ -114,11 +114,13 @@ class ProviderToolResponseIngress:
             capabilities.assert_current_session(session_snapshot)
         except ValueError as exc:
             raise ProviderToolResponseIngressError(
-                "Provider Tool intent Session does not match the active capability lease"
+                "Provider Tool intent Session does not match "
+                "the active capability lease"
             ) from exc
         if (
             session_snapshot.get("active_iteration_id") != context.iteration_id
-            or session_snapshot.get("active_provider_interaction_id") != context.provider_interaction_id
+            or session_snapshot.get("active_provider_interaction_id")
+            != context.provider_interaction_id
             or session_snapshot.get("active_tool_call_id") is not None
         ):
             raise ProviderToolResponseIngressError(
@@ -264,7 +266,10 @@ class ProviderToolResponseIngress:
             raise TypeError("context must be ProviderToolResponseContext")
         if not isinstance(
             capabilities,
-            (SessionBoundProviderToolCapabilities, SessionBoundMediatorToolCapabilities),
+            (
+                SessionBoundProviderToolCapabilities,
+                SessionBoundMediatorToolCapabilities,
+            ),
         ):
             raise TypeError(
                 "capabilities must be a Session-bound Provider or mediator lease"
