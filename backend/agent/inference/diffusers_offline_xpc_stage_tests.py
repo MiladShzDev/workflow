@@ -79,11 +79,16 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
     def test_execution_available_requires_debug_gate_and_full_worker_confinement(self) -> None:
         payload = self._debug_capability_payload()
         self._write_capability_helper(payload)
+        self.assertEqual(self._client().execution_diagnostic_code(), "none")
         self.assertTrue(self._client().execution_available())
 
         payload["execution_enabled"] = False
         payload["status"] = "worker_verified_execution_disabled"
         self._write_capability_helper(payload)
+        self.assertEqual(
+            self._client().execution_diagnostic_code(),
+            "worker_execution_disabled",
+        )
         self.assertFalse(self._client().execution_available())
 
     def test_execution_available_rejects_network_entitlement_and_incomplete_probe(self) -> None:
