@@ -312,6 +312,28 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.provider.list_reviews_for_runtime.assert_awaited_once_with("diffusers")
         self.provider.list_reviews.assert_not_awaited()
 
+    def test_diffusers_review_exposes_bounded_xpc_readiness_code(self):
+        self.provider.current = diffusers_direct_upstream_review()
+        self.provider.list_reviews = AsyncMock(return_value=())
+        self.provider.list_reviews_for_runtime = AsyncMock(
+            return_value=(self.provider.current,)
+        )
+
+        response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/review",
+            params={"runtime_id": "diffusers"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        candidate = response.json()["candidates"][0]
+        self.assertFalse(candidate["installable"])
+        self.assertEqual(
+            candidate["xpc_readiness_code"],
+            "worker_capability_unavailable",
+        )
+        self.assertFalse(candidate["download_started"])
+        self.assertFalse(candidate["activation_started"])
+
     def test_model_specific_review_filters_candidates_by_signed_compatibility_identity(self):
         self.provider.inspect_model_compatibility = AsyncMock(return_value={
             "model": {"format": "gguf"},
