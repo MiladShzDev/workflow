@@ -1,3 +1,9 @@
+## 2026-12-05 — Runner-owned Offline Runtime helper relay (SOURCE COMMITTED; VALIDATION PENDING)
+
+The Debug source-checkout Backend now routes Diffusers XPC capability checks and fixed helper operations through the sandboxed Runner executable. Runner resolves the signed embedded helper and App Group container from its own bundle, then launches the helper so App Sandbox inheritance is established by the operating system. Backend no longer directly starts the inheriting helper. This corrects the observed `Process is not in an inherited sandbox` failure mode. Local Python validation, macOS Debug build/XCTest, fresh capability probe and real install acceptance remain pending; all installation/security gates remain fail-closed. See ADR-135 and `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
+
+---
+
 ## 2026-12-05 — Diffusers XPC readiness diagnostics (SOURCE COMMITTED; VALIDATION PENDING)
 
 The Direct PyPI Diffusers review now carries a sanitized XPC readiness code from the signed helper capability probe to Desktop. This distinguishes helper, XPC process/response, staging, Worker, sandbox/inheritance, network entitlement and managed-CPython blockers while keeping `installable=false` unless every existing capability predicate passes. The approval-time capability recheck and one-time consent flow are unchanged. Local Backend/Flutter validation and target-macOS acceptance remain pending. See `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
