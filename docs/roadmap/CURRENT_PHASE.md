@@ -1,3 +1,9 @@
+## 2026-12-05 — CU-I.7 Request-bound route disclosure (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Backend persists the route actually selected for each Request-bound Provider interaction and exposes it through Task status. Desktop Task Execution Viewer displays this evidence without deriving active route from configured preferences. Native, strict structured-output, mediator and unavailable outcomes are distinguished; unavailable reasons are fixed allowlisted codes. Focused Backend regression source covers persistence and Task status projection. Local pytest/Ruff/compileall and Flutter validation have not yet run. CU-I.7 remains PARTIAL pending developer-local validation and integrated/live routing acceptance.
+
+---
+
 ## 2026-12-05 — CU-I.7 focused Desktop validation PASS (developer-reported)
 
 The developer reports both focused Computer Use route test files pass (**8 tests**), targeted Flutter analysis has no issues, and `git diff --check` is clean. The Dart formatter check was not run in the supplied validation. The widget viewport fixture correction is therefore locally validated at the focused test/analyzer level. CU-I.7 remains PARTIAL until Request-bound active-route diagnostics and integrated/live routing acceptance are complete; full ADR-080/CU-H acceptance is not implied.

@@ -1,3 +1,18 @@
+## 2026-12-05 — CU-I.7 Request-bound route diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source commits add bounded durable per-interaction route records to Request state, expose them through Task status, and render them in Desktop Task Execution Viewer. Records contain Request/Session/iteration/interaction identity, Backend-selected route, primary Provider/model/protocol, and optional mediator Provider/model identity. Unavailable reason codes are fixed and allowlisted. No prompt, Tool arguments, credentials or raw Provider response is recorded.
+
+Validation has not been run in this environment. Required developer-local checks:
+- From backend/: python -m pytest tests/test_computer_use_tool_route_diagnostics.py tests/test_provider_tool_interaction_lifecycle.py tests/test_provider_tool_mediator_orchestrator.py tests/test_request_worker.py -q
+- From backend/: ruff check agent/core/request_state.py core/agent_container.py agent/task_runner.py tests/test_computer_use_tool_route_diagnostics.py
+- From backend/: python -m compileall -q agent/core/request_state.py core/agent_container.py agent/task_runner.py
+- From desktop/: dart format --output=none --set-exit-if-changed lib/screens/task_execution_viewer.dart; targeted flutter analyze and relevant TaskExecutionViewer tests.
+- git diff --check
+
+Status: IMPLEMENTED IN SOURCE — VALIDATION PENDING. No integrated/live Provider or full ADR-080/CU-H acceptance is claimed.
+
+---
+
 ## 2026-12-05 — CU-I.7 focused Desktop validation PASS (developer-reported)
 
 **Environment:** macOS, Flutter, executed from `desktop/` after pulling the viewport-fixture correction.

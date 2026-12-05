@@ -1,3 +1,11 @@
+## 2026-12-05 — CU-I.7 Request-bound active-route disclosure (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Backend persists the route actually selected during each RequestWorker Provider interaction and exposes the records through Task status. Each bounded record is correlated to Request, Session, iteration and Provider interaction. It distinguishes native Provider Tool Calling, strict structured output, explicitly configured mediator and fail-closed unavailable outcomes. Unavailable reasons use a fixed allowlist. Primary Provider/model/protocol and the separately selected mediator identity are disclosed; prompts, Tool arguments, credentials and raw Provider responses are excluded.
+
+Desktop Task Execution Viewer renders only the Backend-produced Request records and does not infer active routing from Settings. Focused Backend regression source covers durable persistence, Task status projection, mediator identity minimization, stable unavailable reasons, duplicate interaction conflict and terminal Request rejection. Local pytest, Ruff, compileall and Flutter validation remain pending. CU-I.7 remains partial; live Provider/integrated routing and full ADR-080/CU-H acceptance are not claimed.
+
+---
+
 ## 2026-12-05 — CU-I.7 focused Desktop widget/policy validation PASS (developer-reported)
 
 The developer reran the two focused Desktop test files after the deterministic tall-viewport test fixture change. Result: **8 tests passed**; targeted `flutter analyze` reported **No issues found**; `git diff --check` was clean. The formatter check was not part of the supplied run. This closes the immediate focused Widget-test failure and validates the Desktop settings/policy slice only. CU-I.7 is still partial: Backend Request-bound active-route diagnostics, integrated routing verification and live Provider acceptance remain open; no full ADR-080/CU-H acceptance is claimed.

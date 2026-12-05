@@ -1,3 +1,9 @@
+## 2026-12-05 — CU-I.7 Request-bound active route disclosure
+
+Added durable Backend-selected per-interaction route records, Task status projection and a Task Execution Viewer disclosure. Native, strict structured-output, mediator and unavailable outcomes are distinguishable; unavailable reasons are fixed codes. Focused Backend regression source added; local validation pending. Full CU-I.7 integrated/live acceptance remains open.
+
+---
+
 ## 2026-12-05 — Debug-only Diffusers XPC execution bridge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Scoped native Worker command/output dispatch to Swift `DEBUG`; Release/Profile remain fail-closed.

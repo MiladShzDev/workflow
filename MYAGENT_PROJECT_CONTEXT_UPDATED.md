@@ -1,3 +1,9 @@
+## 2026-12-05 — CU-I.7 Request-bound route disclosure source implementation
+
+The route selected by Backend during each Computer Use Provider interaction is persisted in Request state and exposed through Task status with Request/Session/iteration/interaction identity. Desktop Task Execution Viewer displays only this evidence; it does not infer active routing from Provider preferences. Native, strict structured-output, mediator and unavailable outcomes are explicit; unavailable reasons use an allowlist. Focused Backend regression source is committed, but local validation is pending. CU-I.7 remains partial; integrated/live routing and full ADR-080/CU-H acceptance remain open.
+
+---
+
 ## 2026-12-05 — Diffusers Debug-only XPC execution bridge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The native OfflineRuntimeService now compiles Worker command/output execution as available only under Swift `DEBUG`; Release/Profile builds retain the hard-disabled gate. The Service advertises `execution_enabled=true` only when its staging container is available and the Team-signed Worker passes the current sandbox, inheritance, no-network and managed-CPython readiness probe. Its explicit capability status is `worker_verified_debug_execution_enabled`.
