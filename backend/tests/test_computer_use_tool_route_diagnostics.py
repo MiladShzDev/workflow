@@ -3,6 +3,7 @@ import unittest
 
 from agent.core.request_state import RequestStateManager
 from agent.storage.request_store import RequestStore
+from agent.task_runner import TaskRunner
 
 
 class ComputerUseToolRouteDiagnosticsTests(unittest.TestCase):
@@ -45,6 +46,16 @@ class ComputerUseToolRouteDiagnosticsTests(unittest.TestCase):
     def test_rejects_conflicting_duplicate_interaction(self):
         self.assertTrue(self._record())
         self.assertFalse(self._record(route="structured_output"))
+
+    def test_task_status_projection_exposes_backend_route_records(self):
+        self.assertTrue(self._record())
+        runner = TaskRunner.__new__(TaskRunner)
+        runner.request_manager = self.manager
+        snapshot = runner.get_status(self.request_id)
+        self.assertEqual(
+            snapshot["computer_use_tool_routes"],
+            self.manager.get(self.request_id)["computer_use_tool_routes"],
+        )
 
     def test_rejects_terminal_request_and_invalid_interaction_id(self):
         self.assertTrue(self.manager.set_response(self.request_id, {"success": False, "status": "failed"}))

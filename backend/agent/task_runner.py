@@ -2079,6 +2079,7 @@ class TaskRunner:
 
         return {
             "id": request_id,
+            "computer_use_tool_routes": state.get("computer_use_tool_routes", []),
             "task": state.get("prompt", ""),
             "status": state.get("status", "unknown"),
             "message": self._message_for(state),

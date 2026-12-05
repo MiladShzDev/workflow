@@ -1732,7 +1732,7 @@ class RequestStateManager:
         if any(not isinstance(value, str) or len(value) != 32 or
                any(char not in "0123456789abcdef" for char in value) for value in opaque_values):
             return False
-        if route not in {"native_provider", "structured_output", "mediator", "unavailable"}:
+        if not isinstance(route, str) or route not in {"native_provider", "structured_output", "mediator", "unavailable"}:
             return False
         if status not in {"selected", "unavailable"} or (status == "unavailable") != (route == "unavailable"):
             return False
