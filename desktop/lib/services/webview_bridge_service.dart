@@ -1832,7 +1832,9 @@ class WebViewBridgeService {
         'PROVIDER RESPONSE IMAGES FOUND provider=$provider request=$requestId '
         'count=${found.length}',
       );
-      if (found.isEmpty) return responseText;
+      if (found.isEmpty) {
+        return ProviderResponseImages.cleanProviderMarkup(responseText);
+      }
       final downloaded = await ProviderResponseImages.downloadAll(
         controller: controller,
         requestId: requestId,
@@ -1872,7 +1874,7 @@ class WebViewBridgeService {
         'PROVIDER RESPONSE IMAGES FAILED provider=$provider request=$requestId '
         'type=${error.runtimeType}',
       );
-      return responseText;
+      return ProviderResponseImages.cleanProviderMarkup(responseText);
     }
   }
 

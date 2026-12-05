@@ -63,24 +63,36 @@ class ProviderResponseImages {
       (generation > 0 && probe.fresh_thread_generation !== generation)) {
     return JSON.stringify({images: [], diag: {node: false, probe: 'mismatch'}});
   }
+  const userSelector = '[data-message-author-role="user"], [data-turn="user"]';
   let node = probe.node && probe.node.isConnected ? probe.node : null;
   if (!node) {
-    // The Provider re-rendered the answer; use the newest assistant message.
-    const nodes = document.querySelectorAll('[data-message-author-role="assistant"]');
+    const nodes = document.querySelectorAll(
+      '[data-message-author-role="assistant"], [data-turn="assistant"]');
     node = nodes.length ? nodes[nodes.length - 1] : null;
   }
-  if (!node) return JSON.stringify({images: [], diag: {node: false, probe: 'no_node'}});
   // Rich answer media (ChatGPT image search, inline AsyncImage) can render
-  // outside the assistant text node, so scan the whole assistant turn.
+  // outside the assistant text node, so scan the whole assistant turn. When
+  // no assistant node is identifiable, scan the conversation area after the
+  // last user message (each request runs in a fresh Provider thread).
   let scope = node;
-  try {
-    const turn = node.closest('[data-testid^="conversation-turn"], article');
-    if (turn && !turn.querySelector('[data-message-author-role="user"]')) scope = turn;
-  } catch (_) {}
+  let afterUser = null;
+  let mode = 'node';
+  if (node) {
+    try {
+      const turn = node.closest('[data-testid^="conversation-turn"], article');
+      if (turn && !turn.querySelector(userSelector)) { scope = turn; mode = 'turn'; }
+    } catch (_) {}
+  } else {
+    scope = document.querySelector('main') || document.body;
+    const users = scope ? scope.querySelectorAll(userSelector) : [];
+    afterUser = users.length ? users[users.length - 1] : null;
+    mode = 'page';
+  }
+  if (!scope) return JSON.stringify({images: [], diag: {node: false, probe: 'no_scope'}});
   const images = [];
   const seen = new Set();
-  const diag = {node: true, scoped_turn: scope !== node, total: 0, not_https: 0,
-    hidden_or_small: 0, duplicate: 0};
+  const diag = {node: !!node, mode, after_user: !!afterUser, total: 0,
+    not_https: 0, hidden_or_small: 0, duplicate: 0};
   const pickSrc = (el) => {
     if (el.tagName === 'IMG') {
       const candidates = [el.currentSrc, el.src, el.getAttribute('data-src')];
@@ -110,7 +122,9 @@ class ProviderResponseImages {
     return {width: Math.round(w), height: Math.round(h)};
   };
   const elements = Array.from(scope.querySelectorAll('img, [style*="background-image"]'))
-    .filter((el) => !el.closest('[data-message-author-role="user"]'));
+    .filter((el) => !el.closest(userSelector) &&
+      !el.closest('nav, header, aside, [role="dialog"], form') &&
+      (!afterUser || (afterUser.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)));
   for (const el of elements) {
     diag.total++;
     if (images.length >= __MAX__) break;
@@ -213,6 +227,22 @@ class ProviderResponseImages {
     return count < 1 ? 1 : count;
   }
 
+  static final RegExp _badge = RegExp(
+    r'<badge\b[^>]*>(.*?)</badge>',
+    caseSensitive: false,
+  );
+
+  /// Removes image placeholders that could not be resolved and ChatGPT layout
+  /// markup, so the chat never shows raw `<AsyncImage>`/`<row>`/`<box>` tags.
+  static String cleanProviderMarkup(String text) {
+    if (!_asyncImageTag.hasMatch(text) &&
+        !_badge.hasMatch(text) &&
+        !RegExp(r'<(?:row|box|divider)\b', caseSensitive: false).hasMatch(text)) {
+      return text;
+    }
+    return flattenProviderLayout(text.replaceAll(_asyncImageTag, ''));
+  }
+
   /// Number of images the Provider's image placeholders in [text] render.
   static int expectedPlaceholderImages(String text) {
     var count = 0;
@@ -305,7 +335,11 @@ class ProviderResponseImages {
         output..add('')..add('---')..add('');
         continue;
       }
-      output.add(depth > 0 ? line.trimLeft() : line);
+      final content = depth > 0 ? line.trimLeft() : line;
+      output.add(content.replaceAllMapped(
+        _badge,
+        (match) => '**${match.group(1)!.trim()}**',
+      ));
     }
     return output.join('\n').replaceAll(RegExp(r'\n{3,}'), '\n\n').trim();
   }

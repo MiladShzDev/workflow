@@ -188,4 +188,17 @@ void main() {
     expect(result.indexOf(asset3), greaterThan(result.indexOf('Steps')));
     expect(result.indexOf(asset3), lessThan(result.indexOf('End')));
   });
+
+  test('unresolved placeholders and layout tags are cleaned from the answer', () {
+    final result = ProviderResponseImages.cleanProviderMarkup(
+      '# Cake\n\n<AsyncImage query="x"/>\n\n<box gap={3}>\n  <row align=start>\n'
+      '    <AsyncImage query="y"/>\n    <box flex="1">\n      **Step**\n\n      Mix.\n'
+      '    </box>\n  </row>\n</box>\n\n<badge color="success">Tip</badge>\n\nEnd',
+    );
+    expect(result, isNot(contains('<')));
+    expect(result, contains('\n**Step**'));
+    expect(result, contains('\nMix.'));
+    expect(result, contains('**Tip**'));
+    expect(ProviderResponseImages.cleanProviderMarkup('plain  text'), 'plain  text');
+  });
 }
