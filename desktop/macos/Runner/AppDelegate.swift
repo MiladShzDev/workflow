@@ -129,7 +129,7 @@ class AppDelegate: FlutterAppDelegate {
 
     var signedHelper: SecStaticCode?
     var teamRequirement: SecRequirement?
-    let requirementText = "certificate leaf[subject.OU] = \"\\(teamID)\""
+    let requirementText = "certificate leaf[subject.OU] = \"\(teamID)\""
     guard SecStaticCodeCreateWithPath(
       helperURL as CFURL,
       SecCSFlags(),
