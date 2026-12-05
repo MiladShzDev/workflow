@@ -126,4 +126,47 @@ void main() {
     expect(parsed, hasLength(1));
     expect(parsed.single.width, 112);
   });
+
+  test('markdown links to a rendered image URL become local images in place', () {
+    const src = 'https://images.openai.com/static-rsc-4/abc?purpose=inline';
+    final result = ProviderResponseImages.embed(
+      '# Cake\n\n[Cake photo | Site]($src)\n\n[site.com](https://site.com/page)\n\nStep 1',
+      [image(src, w: 640, h: 360)],
+    );
+    expect(result, isNot(contains('images.openai.com')));
+    expect(result, contains('https://site.com/page'));
+    expect(
+      result.indexOf('[MYAGENT_ANSWER_IMAGE:$asset1:640:360]'),
+      inInclusiveRange(result.indexOf('# Cake'), result.indexOf('site.com')),
+    );
+  });
+
+  test('ChatGPT row/box layout is flattened around replaced placeholders', () {
+    final result = ProviderResponseImages.embed(
+      '## Steps\n\n<row align=start gap={3}>\n'
+      '  <AsyncImage query="mixing eggs" aspectRatio="1:1" maxWidth="112px"/>\n'
+      '  <box flex="1" gap={1}>\n'
+      '    **Step 1**\n\n'
+      '    Mix the eggs.\n'
+      '  </box>\n</row>\n<divider color="subtle"/>\n<row align=start gap={3}>\n'
+      '  <AsyncImage query="milk"/>\n  <box flex="1">\n    **Step 2**\n  </box>\n</row>',
+      [
+        image('https://images.openai.com/1', w: 112, h: 112, asset: asset1),
+        image('https://images.openai.com/2', w: 112, h: 112, asset: asset2),
+      ],
+    );
+    expect(result, isNot(contains('<row')));
+    expect(result, isNot(contains('<box')));
+    expect(result, isNot(contains('<divider')));
+    expect(result, contains('\n**Step 1**'));
+    expect(result, contains('\nMix the eggs.'));
+    expect(result.indexOf(asset1), lessThan(result.indexOf('**Step 1**')));
+    expect(result.indexOf('**Step 1**'), lessThan(result.indexOf(asset2)));
+    expect(result.indexOf(asset2), lessThan(result.indexOf('**Step 2**')));
+  });
+
+  test('layout flattening leaves fenced code and top-level indentation alone', () {
+    const text = '- item\n    - nested\n```\n  <row>\n    code\n```';
+    expect(ProviderResponseImages.flattenProviderLayout(text), text);
+  });
 }

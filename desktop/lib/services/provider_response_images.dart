@@ -64,24 +64,64 @@ class ProviderResponseImages {
       !probe.node || !probe.node.isConnected) {
     return JSON.stringify({images: [], diag: {node: false}});
   }
+  // Rich answer media (ChatGPT image search, inline AsyncImage) can render
+  // outside the assistant text node, so scan the whole assistant turn.
   const node = probe.node;
+  let scope = node;
+  try {
+    const turn = node.closest('[data-testid^="conversation-turn"], article');
+    if (turn && !turn.querySelector('[data-message-author-role="user"]')) scope = turn;
+  } catch (_) {}
   const images = [];
-  const diag = {node: true, total: 0, not_https: 0, hidden_or_small: 0};
-  for (const img of Array.from(node.querySelectorAll('img'))) {
+  const seen = new Set();
+  const diag = {node: true, scoped_turn: scope !== node, total: 0, not_https: 0,
+    hidden_or_small: 0, duplicate: 0};
+  const pickSrc = (el) => {
+    if (el.tagName === 'IMG') {
+      const candidates = [el.currentSrc, el.src, el.getAttribute('data-src')];
+      const srcset = String(el.getAttribute('srcset') || '').split(',')
+        .map((part) => part.trim().split(/\s+/)[0]).filter(Boolean);
+      candidates.push(srcset[srcset.length - 1]);
+      for (const value of candidates) {
+        if (value && /^https:\/\//i.test(String(value))) return String(value);
+      }
+      return String(el.currentSrc || el.src || '');
+    }
+    const match = /url\(\s*["']?(https:\/\/[^"')]+)["']?\s*\)/i
+      .exec(String(getComputedStyle(el).backgroundImage || ''));
+    return match ? match[1] : '';
+  };
+  const measure = (el) => {
+    let current = el;
+    for (let depth = 0; current && depth < 3; depth++, current = current.parentElement) {
+      const rect = current.getBoundingClientRect();
+      if (rect.width >= __MIN__ && rect.height >= __MIN__) {
+        return {width: Math.round(rect.width), height: Math.round(rect.height)};
+      }
+      if (current === scope) break;
+    }
+    const w = Number(el.naturalWidth || el.getAttribute('width') || 0);
+    const h = Number(el.naturalHeight || el.getAttribute('height') || 0);
+    return {width: Math.round(w), height: Math.round(h)};
+  };
+  const elements = Array.from(scope.querySelectorAll('img, [style*="background-image"]'))
+    .filter((el) => !el.closest('[data-message-author-role="user"]'));
+  for (const el of elements) {
     diag.total++;
     if (images.length >= __MAX__) break;
-    const src = String(img.currentSrc || img.src || '');
+    const src = pickSrc(el);
     if (!/^https:\/\//i.test(src) || src.length > __MAX_URL__) { diag.not_https++; continue; }
-    const rect = img.getBoundingClientRect();
-    const style = getComputedStyle(img);
-    const width = Math.round(rect.width), height = Math.round(rect.height);
+    if (seen.has(src)) { diag.duplicate++; continue; }
+    const style = getComputedStyle(el);
+    const {width, height} = measure(el);
     if (style.display === 'none' || style.visibility === 'hidden' ||
         width < __MIN__ || height < __MIN__) { diag.hidden_or_small++; continue; }
+    seen.add(src);
     let before = '';
     try {
       const range = document.createRange();
-      range.setStart(node, 0);
-      range.setEndBefore(img);
+      range.setStart(scope, 0);
+      range.setEndBefore(el);
       before = String(range.toString() || '').replace(/\s+/g, ' ').trim().slice(-60);
     } catch (_) {}
     images.push({src, width, height, before});
@@ -157,6 +197,53 @@ class ProviderResponseImages {
     caseSensitive: false,
   );
 
+  static final RegExp _markdownUrlReference = RegExp(
+    r'!?\[[^\]\n]*\]\((https://[^)\s]+)\)',
+  );
+
+  static final RegExp _layoutTagLine = RegExp(
+    r'^\s*</?(?:row|box|col|flow|flow-item|grid|grid-item|card)\b[^>]*>\s*$',
+    caseSensitive: false,
+  );
+  static final RegExp _dividerLine = RegExp(
+    r'^\s*<divider\b[^>]*/?\s*>\s*$',
+    caseSensitive: false,
+  );
+
+  /// Removes ChatGPT layout wrapper lines (`<row>`, `<box>`, ...) and their
+  /// indentation so the Markdown inside them renders as text instead of an
+  /// indented code block. Content order is unchanged; fenced code is untouched.
+  @visibleForTesting
+  static String flattenProviderLayout(String text) {
+    final output = <String>[];
+    var inFence = false;
+    var depth = 0;
+    for (final line in text.split('\n')) {
+      final fence = line.trimLeft().startsWith('```');
+      if (fence || inFence) {
+        if (fence) inFence = !inFence;
+        output.add(line);
+        continue;
+      }
+      if (_layoutTagLine.hasMatch(line)) {
+        final tag = line.trim();
+        if (tag.startsWith('</')) {
+          if (depth > 0) depth--;
+        } else if (!tag.endsWith('/>')) {
+          depth++;
+        }
+        output.add('');
+        continue;
+      }
+      if (_dividerLine.hasMatch(line)) {
+        output..add('')..add('---')..add('');
+        continue;
+      }
+      output.add(depth > 0 ? line.trimLeft() : line);
+    }
+    return output.join('\n').replaceAll(RegExp(r'\n{3,}'), '\n\n').trim();
+  }
+
   /// Inserts [images] into [response]. Only images with an [assetId] produce a
   /// marker; the others are dropped but still consume their ChatGPT
   /// `<AsyncImage .../>` placeholder so later images stay aligned. Placeholders
@@ -169,13 +256,30 @@ class ProviderResponseImages {
     var remaining = List<ProviderResponseImage>.of(images);
     var result = response;
 
+    // Markdown image/link whose URL is exactly a rendered image's address.
+    final bySrc = <String, ProviderResponseImage>{
+      for (final image in remaining) image.src: image,
+    };
+    final linked = <ProviderResponseImage>{};
+    result = result.replaceAllMapped(_markdownUrlReference, (match) {
+      final image = bySrc[match.group(1)];
+      if (image == null || image.assetId == null || linked.contains(image)) {
+        return match.group(0)!;
+      }
+      linked.add(image);
+      return '\n\n${_imageTag(image)}\n\n';
+    });
+    remaining.removeWhere(linked.contains);
+    if (remaining.isEmpty) return result;
+
     if (_asyncImageTag.hasMatch(result)) {
       var next = 0;
       result = result.replaceAllMapped(_asyncImageTag, (match) {
         if (next >= remaining.length) return '';
         final image = remaining[next++];
-        return image.assetId == null ? '' : _imageTag(image);
+        return image.assetId == null ? '' : '\n\n${_imageTag(image)}\n\n';
       });
+      result = flattenProviderLayout(result);
       remaining = remaining.sublist(next);
       if (remaining.isEmpty) return result;
     }
