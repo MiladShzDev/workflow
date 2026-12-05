@@ -110,6 +110,27 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         )
         self.assertFalse(self._client().execution_available())
 
+    def test_capability_probe_preserves_only_allowlisted_xpc_transport_reason(self) -> None:
+        self._write_helper(
+            'if [ "$1" = "--capabilities" ]; then '
+            'echo xpc_capability_probe_connection_timed_out >&2; exit 68; fi\n'
+            "exit 64\n"
+        )
+        self.assertEqual(
+            self._client().execution_diagnostic_code(),
+            "xpc_capability_probe_connection_timed_out",
+        )
+
+        self._write_helper(
+            'if [ "$1" = "--capabilities" ]; then '
+            'echo "/private/user/path" >&2; exit 68; fi\n'
+            "exit 64\n"
+        )
+        self.assertEqual(
+            self._client().execution_diagnostic_code(),
+            "worker_capability_helper_failed",
+        )
+
     def test_transfer_copies_exact_wheel_and_validates_helper_response(self) -> None:
         self._write_helper(
             'if [ "$1" = "--transfer-wheelhouse" ]; then '
