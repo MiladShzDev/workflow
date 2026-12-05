@@ -34,13 +34,13 @@ Full threat table, migration and exit checklist: `CU-I_MODEL_AGNOSTIC_TOOL_CALLI
 
 ---
 
-## 2026-12-04 — ADR-080 CU-I planned: model-agnostic Tool Calling compatibility
+## 2026-12-05 — ADR-080 CU-I.8 shared ingress convergence
 
-CU-I is a planning-only batch. It reuses the existing canonical Provider Tool Call/Result contracts, closed Tool Schema Registry, native request/response adapter pairs, Session-bound capability profile/lease, ProviderToolTurn, strict response ingress, durable Request-bound admission, TrustedProviderToolConsumer, OperationCoordinator, RequestWorker and TaskRunner continuation. It must not create parallel Tool execution or approval infrastructure.
+CU-I.8 source now routes mediator proposals through the same `ProviderToolResponseIngress` provenance and Request-bound admission seam used by native Provider Tool Calling and strict structured output. The mediator-only ingress reconstructs the intent from the trusted mediator profile and current primary Session before invoking the common canonical validation/admission path. All three routes retain the existing `TrustedProviderToolConsumer`, OperationCoordinator, RequestWorker and TaskRunner continuation; no parallel Tool execution or approval infrastructure is introduced.
 
-Route precedence is native Provider Tool Calling → strict schema-constrained structured output → explicitly enabled, separately identity-bound mediator → fail closed. The selected primary Provider/Model remains the conversation owner. A mediator may propose one untrusted canonical Tool intent from a minimal bounded task projection; it cannot execute, approve, access Workspace or replace the primary identity. Tool Results must return to the exact primary Provider/Model through existing continuation machinery. No arbitrary free-text parsing or silent fallback is allowed.
+Route precedence remains native Provider Tool Calling → strict schema-constrained structured output → explicitly enabled, separately identity-bound mediator → fail closed. The selected primary Provider/Model remains the conversation owner. The mediator remains proposal-only, least-privilege and bounded; it cannot execute, approve, access Workspace or replace the primary identity. Tool Results return only to the exact primary Provider/Model through existing continuation machinery. Arbitrary free-text parsing and silent fallback remain prohibited.
 
-Implementation tasks and acceptance gates: `CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`. CU-I is NOT IMPLEMENTED; CU-H and live runtime acceptance remain separate.
+Focused Backend integration regression source now exercises all three routes through real Request-bound admission and the trusted consumer, plus mediator disablement, profile drift, cancellation, deadline, one-shot retry prevention and bounded projection. Source is committed; developer-local pytest/Ruff/compileall and live Provider acceptance are pending. See `CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`. CU-I.8 is SOURCE IMPLEMENTED — VALIDATION PENDING; CU-H/live runtime acceptance remains separate.
 
 ---
 
