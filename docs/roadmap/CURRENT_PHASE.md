@@ -1,3 +1,11 @@
+## 2026-12-05 — CU-I.7 Request-bound route diagnostics focused local validation PASS (developer-reported)
+
+Backend focused tests: **53 passed, 8 subtests passed**, one non-failing third-party AnyIO deprecation warning; targeted Ruff passed; targeted compileall completed without errors. Desktop Task Execution Viewer tests: **16 passed**; targeted Flutter analyzer: **No issues found**. The attempted `cd backend` was redundant because the shell was already in `backend/`; it did not affect the test run. Dart formatter and `git diff --check` were not run in this validation.
+
+CU-I.7 Request-bound route persistence, Task status projection and Desktop disclosure are locally validated at the focused test/lint/compile/analyzer level. CU-I.7 remains PARTIAL pending integrated/live Provider routing acceptance and remaining CU-I.8 acceptance. No full ADR-080/CU-H acceptance is claimed.
+
+---
+
 ## 2026-12-05 — CU-I.7 Request-bound route disclosure (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Backend persists the route actually selected for each Request-bound Provider interaction and exposes it through Task status. Desktop Task Execution Viewer displays this evidence without deriving active route from configured preferences. Native, strict structured-output, mediator and unavailable outcomes are distinguished; unavailable reasons are fixed allowlisted codes. Focused Backend regression source covers persistence and Task status projection. Local pytest/Ruff/compileall and Flutter validation have not yet run. CU-I.7 remains PARTIAL pending developer-local validation and integrated/live routing acceptance.
