@@ -4515,3 +4515,38 @@ Developer-reported local Backend validation on macOS/Python 3.14 after pulling s
    Result: completed without diagnostics.
 
 **Status:** focused local CU-I.6 pytest, targeted Ruff and compileall gates are **PASS** on the developer-reported source state. Evidence was supplied by the developer and was not independently executed in this GitHub documentation environment. The formatting-only follow-up is committed and pushed as `1fcbdb980b82c0bb1a837f410d5f9257af35c980`. This is not live Provider/remote-call acceptance, Desktop CU-I.7 integration/disclosure, full Backend acceptance, or full ADR-080/CU-H acceptance. The durable continuation claim remains at-most-once admission, not exactly-once remote execution; no new Tool execution or approval authority is introduced.
+
+
+## 2026-12-04 — ADR-080 CU-I.7 Desktop source checkpoint (LOCAL VALIDATION PENDING)
+
+**Source:** CU-I.7 Desktop mediator controls and eligibility projection committed on `main` (source/test checkpoint `0dd114f8ffafe73840577ca0fcd2d34325400763`).
+
+**Scope:** Settings navigation, exact primary Provider selection, explicit default-off mediator opt-in, distinct compatible mediator Provider/Model selection, persistence to the existing `computer_use_mediator` Provider configuration, and regression source for compatibility filtering and UI persistence.
+
+**Developer-local validation:** NOT RUN in this environment. No Flutter PASS is claimed.
+
+Run from `desktop/` on the checked-out source revision:
+
+```bash
+dart format --set-exit-if-changed \
+  lib/models/computer_use_tool_route_policy.dart \
+  lib/screens/computer_use_tool_route_screen.dart \
+  lib/screens/settings_hub_screen.dart \
+  test/computer_use_tool_route_policy_test.dart \
+  test/computer_use_tool_route_screen_test.dart
+
+flutter test \
+  test/computer_use_tool_route_policy_test.dart \
+  test/computer_use_tool_route_screen_test.dart
+
+flutter analyze \
+  lib/models/computer_use_tool_route_policy.dart \
+  lib/screens/computer_use_tool_route_screen.dart \
+  lib/screens/settings_hub_screen.dart \
+  test/computer_use_tool_route_policy_test.dart \
+  test/computer_use_tool_route_screen_test.dart
+```
+
+Then run `git diff --check` from the repository root. Record the actual terminal outputs and exact checkout SHA after execution; do not treat GitHub Actions as acceptance evidence.
+
+**Status:** SOURCE COMMITTED — LOCAL VALIDATION PENDING. The active per-interaction route and stable unavailable-reason diagnostics are not implemented because the Backend does not yet expose a Request-bound route-diagnostics contract. No live Provider, Desktop runtime, macOS or full ADR-080/CU-H acceptance is claimed.
