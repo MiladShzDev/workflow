@@ -5215,3 +5215,12 @@ Added bounded protocol-specific mediator transport, minimal Task/Tool projection
 - Developer reran the complete eight-file targeted Ruff selection: **All checks passed!**
 - The import-only source correction was committed and pushed as `8c51481094cb2d16ab6d73007882858f93c99a8d`.
 - Earlier focused pytest (83 passed, 11 subtests) and compileall evidence is retained with its pre-final-import-fix scope in `docs/history/VALIDATION_LOG.md`; neither was rerun after the final import-only changes. Live Provider and integrated ADR-080 acceptance remain open.
+
+
+## 2026-12-05 — ADR-080 CU-I.5 focused validation completed
+
+- Developer reran focused CU-I.5 pytest after the final import-only source corrections: **83 passed, 11 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning` (0.69s).
+- Ruff on HTTP transport and ProviderBridge with `--fix`: **All checks passed!**
+- Full eight-file targeted Ruff selection: **All checks passed!**
+- Targeted Backend compileall completed without diagnostics.
+- This closes the focused local pytest/lint/compile gates for the reported CU-I.5 source state. Live Provider compatibility, CU-I.6, Desktop integration/disclosure and full ADR-080/CU-H acceptance remain open. See `docs/history/VALIDATION_LOG.md` for exact commands and evidence scope.
