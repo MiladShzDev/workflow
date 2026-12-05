@@ -2313,6 +2313,57 @@ class AnswerImageView extends StatefulWidget {
 
 class _AnswerImageViewState extends State<AnswerImageView> {
   late Future<Uint8List> _bytes;
+  bool _isSaving = false;
+  static const double _radius = 14;
+
+  static String? _extensionFor(Uint8List bytes) {
+    if (bytes.length >= 8 && bytes[0] == 0x89 && bytes[1] == 0x50 &&
+        bytes[2] == 0x4e && bytes[3] == 0x47) {
+      return 'png';
+    }
+    if (bytes.length >= 3 && bytes[0] == 0xff && bytes[1] == 0xd8 &&
+        bytes[2] == 0xff) {
+      return 'jpg';
+    }
+    if (bytes.length >= 12 && bytes[0] == 0x52 && bytes[1] == 0x49 &&
+        bytes[2] == 0x46 && bytes[3] == 0x46 && bytes[8] == 0x57 &&
+        bytes[9] == 0x45 && bytes[10] == 0x42 && bytes[11] == 0x50) {
+      return 'webp';
+    }
+    return null;
+  }
+
+  Future<void> _save(Uint8List bytes) async {
+    if (_isSaving) return;
+    final extension = _extensionFor(bytes);
+    if (extension == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('فرمت این عکس پشتیبانی نمی‌شود.')),
+      );
+      return;
+    }
+    setState(() => _isSaving = true);
+    try {
+      final path = await FilePicker.saveFile(
+        dialogTitle: 'ذخیره عکس',
+        fileName: 'myagent-answer-image.$extension',
+        type: FileType.custom,
+        allowedExtensions: [extension],
+        bytes: bytes,
+      );
+      if (!mounted || path == null) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('عکس ذخیره شد.')),
+      );
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('ذخیره عکس ناموفق بود: $error')),
+      );
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
 
   @override
   void initState() {
@@ -2355,14 +2406,55 @@ class _AnswerImageViewState extends State<AnswerImageView> {
             future: _bytes,
             builder: (context, snapshot) {
               if (snapshot.hasData) {
+                final bytes = snapshot.data!;
                 return ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.memory(
-                    snapshot.data!,
-                    width: width,
-                    height: height,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => _placeholder(broken: true),
+                  borderRadius: BorderRadius.circular(_radius),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Image.memory(
+                        bytes,
+                        width: width,
+                        height: height,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => _placeholder(broken: true),
+                      ),
+                      Positioned(
+                        top: 6,
+                        right: 6,
+                        child: Material(
+                          color: Colors.black.withValues(alpha: 0.6),
+                          shape: const CircleBorder(),
+                          child: InkWell(
+                            key: ValueKey<String>(
+                              'save-answer-image-${widget.assetId}',
+                            ),
+                            customBorder: const CircleBorder(),
+                            onTap: _isSaving ? null : () => _save(bytes),
+                            child: Tooltip(
+                              message: 'ذخیره عکس',
+                              child: Padding(
+                                padding: const EdgeInsets.all(6),
+                                child: _isSaving
+                                    ? const SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      )
+                                    : const Icon(
+                                        Icons.save_alt_rounded,
+                                        size: 16,
+                                        color: Colors.white,
+                                      ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 );
               }
@@ -2378,7 +2470,7 @@ class _AnswerImageViewState extends State<AnswerImageView> {
     decoration: BoxDecoration(
       color: MyAgentTokens.surfaceRaised,
       border: Border.all(color: MyAgentTokens.border),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(_radius),
     ),
     child: Center(
       child: broken
