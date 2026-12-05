@@ -5344,3 +5344,12 @@ Added bounded protocol-specific mediator transport, minimal Task/Tool projection
 ## 2026-12-05 — CU-I.7 Backend targeted Ruff revalidation
 
 Developer-reported targeted Ruff rerun from `backend/` reports **All checks passed!** after the obsolete noqa correction. This closes the Backend targeted Ruff gate; focused pytest (53 passed, 8 subtests) and compileall results were reported from before the comment-only correction. Desktop Task Execution Viewer validation and integrated/live CU-I.7 / full ADR-080 acceptance remain open. Validation evidence: `docs/history/VALIDATION_LOG.md`. Validation Log commit: `f18bf020e25c5a0cd3dcdafecfcc6854868bbde8`.
+
+## 2026-12-05 — Diffusers Desktop duplicate-tail correction and focused validation
+
+- Removed the duplicated 1,614-line tail from `desktop/lib/services/native_inference_service.dart`, which had re-declared service methods and prevented Dart compilation. Follow-up inspection found no duplicate static method declarations and removed the remaining dangling duplicate doc-comment tail.
+- Source correction committed on `main`: `65576f6db070a9ba459b20cf1008e025ab2b4c02`.
+- Developer-reported focused Flutter tests: **150 passed** for `native_inference_service_test.dart` and `bundled_inference_engines_section_test.dart`.
+- Targeted `flutter analyze` completed with **86 info-level findings** and no error-/warning-level diagnostics in the supplied output. These are informational lints, not an analyzer-clean result.
+- Dart format validation was not included and remains pending. This focused validation does not establish signed XPC Worker capability acceptance or end-to-end Diffusers installation; the backend install gate remains fail-closed pending macOS XPC acceptance.
+
