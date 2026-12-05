@@ -1,3 +1,9 @@
+## 2026-12-05 — CU-I.7 focused Desktop validation PASS (developer-reported)
+
+Developer-local macOS run confirms **8/8** tests pass across `computer_use_tool_route_policy_test.dart` and `computer_use_tool_route_screen_test.dart`; targeted Flutter analysis reports no issues and `git diff --check` is clean. The formatter check was not included. This is focused Desktop validation, not integrated/live CU-I.7 acceptance. Request-bound active-route diagnostics and full ADR-080/CU-H acceptance remain open.
+
+---
+
 ## 2026-12-05 — CU-I.7 widget viewport fixture correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 Both focused Computer Use route-screen widget tests now set a deterministic 1200×1800 logical viewport and reset test view metrics after each case. This addresses the likely lazy-ListView/offscreen-child cause of the missing mediator key and load-error text in the developer rerun. Test-only commit: `4cfb8269844ba5f1f3d7fcbaf6d97512669a37d2`. This remains a hypothesis-driven test-fixture correction until local Flutter revalidation passes; CU-I.7 is not PASS and Request-bound active-route diagnostics plus integrated/live acceptance remain open.
