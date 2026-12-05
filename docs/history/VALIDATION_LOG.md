@@ -4550,3 +4550,20 @@ flutter analyze \
 Then run `git diff --check` from the repository root. Record the actual terminal outputs and exact checkout SHA after execution; do not treat GitHub Actions as acceptance evidence.
 
 **Status:** SOURCE COMMITTED — LOCAL VALIDATION PENDING. The active per-interaction route and stable unavailable-reason diagnostics are not implemented because the Backend does not yet expose a Request-bound route-diagnostics contract. No live Provider, Desktop runtime, macOS or full ADR-080/CU-H acceptance is claimed.
+
+
+## 2026-12-05 — CU-I.7 first developer-local Flutter run: FAIL; corrective source committed
+
+**Developer-reported checkout before correction:** `a1ade35807fe116e780927fc82c6936b1e8973b3`.
+
+**Evidence supplied from macOS / Flutter:**
+
+- `flutter test test/computer_use_tool_route_policy_test.dart test/computer_use_tool_route_screen_test.dart`: **FAIL**. Policy tests reached six passing cases; the Widget test failed. Flutter reported that the `SwitchListTile`/ListTile was painted below the containing panel's `DecoratedBox`, and the expected `computer-use-mediator-opt-in` key was absent after the build exception.
+- `flutter analyze` on the five CU-I.7 source/test files: completed with **two info-level deprecated_member_use findings**, both for `DropdownButtonFormField.value` in `computer_use_tool_route_screen.dart` (primary and mediator selectors). No error-level diagnostic was shown.
+- `git diff --check`: no diagnostics on the pre-fix checkout.
+- `git pull --ff-only origin main`: Already up to date; pre-fix HEAD was `a1ade35807fe116e780927fc82c6936b1e8973b3`.
+- Dart format was not included in the supplied run.
+
+**Corrective source on main:** wrap the mediator `SwitchListTile` in its own transparent `Material` surface so its ListTile ink/background paints above the decorated panel; replace both deprecated dropdown `value` initializers with `initialValue`; strengthen the Widget fixture to assert the exact provider-list endpoint and `include_disabled=false` query. Relevant source/test commits: `46a1a5b5069e6440aa409d2eb95a349713a128dc` and `767d4133cf533326ed3fe3bd34aec84f3baa4a39`.
+
+**Status:** the reported run is a pre-fix FAIL. The corrective source has not yet been validated locally. Do not mark CU-I.7 Flutter tests or analyzer PASS until the developer reruns Dart format, both focused tests, analyzer and `git diff --check` on the latest `main` SHA. Route diagnostics and integrated/live acceptance remain open.
