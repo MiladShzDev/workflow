@@ -1,3 +1,7 @@
+## 2026-12-05 — Diffusers XPC readiness diagnostics
+
+Added a bounded diagnostic reason from the signed OfflineRuntimeClient capability probe through Backend review serialization to Desktop. This makes the existing fail-closed blocker actionable without enabling installation. The exact Worker sandbox, sandbox inheritance, network-denial and managed-CPython checks remain mandatory and are repeated before approval consumption. Local validation and target-macOS runtime acceptance are pending.
+
 ## 2026-12-05 — Correct Desktop Diffusers metadata-only candidate review
 
 - Updated the Desktop candidate-bound parser to accept a Direct PyPI Diffusers review with incomplete review metadata and `installable=false`, while continuing to reject malformed Boolean state and non-Diffusers non-installable Direct PyPI candidates.
