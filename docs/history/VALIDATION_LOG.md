@@ -1,3 +1,18 @@
+## 2026-12-05 — CU-I.7 Backend targeted Ruff revalidation PASS (developer-reported)
+
+**Environment:** macOS, Python virtual environment, command executed from `backend/`.
+
+**Command:**
+```bash
+ruff check agent/core/request_state.py core/agent_container.py agent/task_runner.py tests/test_computer_use_tool_route_diagnostics.py
+```
+
+**Result:** **PASS — All checks passed!** This rerun confirms removal of the previously reported RUF100 finding after source correction commit `64b87f3466b8a76a516fc7516135f3b245165aac`.
+
+Together with the previously reported focused pytest result (**53 passed, 8 subtests, one non-failing third-party warning**) and targeted compileall completion, the Backend focused test/lint/compile checks are now developer-reported PASS for their respective runs. Note: pytest and compileall were run before the comment-only Ruff correction; only Ruff was rerun after that correction. Desktop Task Execution Viewer validation, integrated/live Provider routing and full ADR-080/CU-H acceptance remain outstanding. This is not full CU-I.7 acceptance.
+
+---
+
 ## 2026-12-05 — CU-I.7 Backend local validation (DEVELOPER-REPORTED PASS; RUFF CORRECTION COMMITTED)
 
 Developer-reported local results for the focused Backend suite:
