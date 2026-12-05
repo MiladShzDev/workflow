@@ -168,6 +168,12 @@ class RuntimeConsentSessionManager:
                     "provenance_url": review.provenance_url,
                     "dependency_ids": list(review.dependency_ids),
                     "review_metadata_complete": review.review_metadata_complete,
+                    **(
+                        {"xpc_readiness_code": review.xpc_readiness_code}
+                        if identity.runtime_id == "diffusers"
+                        and identity.source_kind == "direct_upstream_pypi"
+                        else {}
+                    ),
                     "is_update": review.is_update,
                     "installed_version": review.installed_version,
                     "expires_at": expires.isoformat(),
