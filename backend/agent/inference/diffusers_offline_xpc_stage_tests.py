@@ -44,6 +44,59 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
             app_bundle_path=self.app_bundle,
         )
 
+    def _write_capability_helper(self, payload: dict[str, object]) -> None:
+        serialized = json.dumps(payload, separators=(",", ":"))
+        self._write_helper(
+            f'if [ "$1" = "--capabilities" ]; then '
+            f"printf '%s\\n' '{serialized}'; exit 0; fi\\n"
+            "exit 64\\n"
+        )
+
+    @staticmethod
+    def _debug_capability_payload() -> dict[str, object]:
+        return {
+            "schema_version": 1,
+            "staging_available": True,
+            "worker_ready": True,
+            "execution_enabled": True,
+            "status": "worker_verified_debug_execution_enabled",
+            "diagnostics": {
+                "failure_code": "none",
+                "process_launch_succeeded": True,
+                "process_timed_out": False,
+                "process_exit_status": 0,
+                "worker_response_received": True,
+                "worker_response_valid": True,
+                "entitlement_probe_available": True,
+                "sandbox_enabled": True,
+                "sandbox_inherited": True,
+                "network_client_enabled": False,
+                "managed_python_bundle_valid": True,
+                "managed_python_probe_status": "ready",
+            },
+        }
+
+    def test_execution_available_requires_debug_gate_and_full_worker_confinement(self) -> None:
+        payload = self._debug_capability_payload()
+        self._write_capability_helper(payload)
+        self.assertTrue(self._client().execution_available())
+
+        payload["execution_enabled"] = False
+        payload["status"] = "worker_verified_execution_disabled"
+        self._write_capability_helper(payload)
+        self.assertFalse(self._client().execution_available())
+
+    def test_execution_available_rejects_network_entitlement_and_incomplete_probe(self) -> None:
+        payload = self._debug_capability_payload()
+        payload["diagnostics"]["network_client_enabled"] = True
+        self._write_capability_helper(payload)
+        self.assertFalse(self._client().execution_available())
+
+        payload = self._debug_capability_payload()
+        payload["diagnostics"]["managed_python_probe_status"] = "not_run"
+        self._write_capability_helper(payload)
+        self.assertFalse(self._client().execution_available())
+
     def test_transfer_copies_exact_wheel_and_validates_helper_response(self) -> None:
         self._write_helper(
             'if [ "$1" = "--transfer-wheelhouse" ]; then '
