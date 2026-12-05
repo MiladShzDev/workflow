@@ -5236,3 +5236,8 @@ Local Dart formatting, Flutter tests and analyzer remain pending. The UI disclos
 ## 2026-12-05 — CU-I.7 Desktop validation feedback and correction
 
 The first developer-local Widget test failed on pre-fix checkout `a1ade35807fe116e780927fc82c6936b1e8973b3`: Flutter raised the ListTile-under-DecoratedBox painting assertion for the mediator SwitchListTile, so the opt-in key did not render. Analyzer reported two info-level deprecated dropdown `value` uses. The switch now has its own transparent Material surface; both dropdowns use `initialValue`; the Widget fixture asserts the provider-list endpoint and `include_disabled=false`. Corrective source commits: `46a1a5b5069e6440aa409d2eb95a349713a128dc` and `767d4133cf533326ed3fe3bd34aec84f3baa4a39`. Post-fix Dart format, Flutter tests and analyzer are not yet validated. CU-I.7 remains partial, with Request-bound active-route diagnostics and integrated/live acceptance open. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-05 — CU-I.7 Backend focused validation checkpoint
+
+Developer-local Backend evidence is now complete for the focused route-diagnostics slice: pytest **53 passed, 8 subtests passed** (one non-failing third-party warning), targeted Ruff **All checks passed!** after the comment-only RUF100 correction, and targeted compileall completed without diagnostics. Pytest/compileall preceded that comment-only correction; Ruff was rerun afterward. This is focused Backend validation only. Desktop Task Execution Viewer tests/formatter/analyzer, integrated/live routing, and full ADR-080/CU-H acceptance remain open. Detailed commands and scope are in `docs/history/VALIDATION_LOG.md`.
