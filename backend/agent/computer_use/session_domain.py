@@ -116,6 +116,7 @@ SESSION_EVENT_TYPES = frozenset({
     "ProviderInteractionStarted",
     "ProviderInteractionCompleted",
     "MediatorInvocationStarted",
+    "PrimaryToolResultContinuationStarted",
     "ToolCallAdmitted",
     "ToolCallCompleted",
     "ToolCallRejected",
@@ -641,6 +642,7 @@ def apply_session_event(
         "ProviderInteractionStarted": {"active"},
         "ProviderInteractionCompleted": {"active", "waiting_approval"},
         "MediatorInvocationStarted": {"active"},
+        "PrimaryToolResultContinuationStarted": {"active"},
         "ToolCallAdmitted": {"active"},
         "ToolCallCompleted": {"active"},
         "ToolCallRejected": {"active"},
@@ -726,6 +728,50 @@ def apply_session_event(
             )
         ):
             raise ValueError("Mediator invocation identity must be separate from the primary Session")
+    elif event_type == "PrimaryToolResultContinuationStarted":
+        expected_fields = {
+            "request_id", "session_id", "iteration_id",
+            "provider_interaction_id", "tool_call_id", "tool_result_sha256",
+            "primary_provider_id", "primary_model_id",
+            "primary_provider_fingerprint",
+        }
+        if set(payload) != expected_fields:
+            raise ValueError("Primary Tool Result continuation event fields are invalid")
+        if (
+            payload.get("request_id") != snapshot["request_id"]
+            or payload.get("session_id") != snapshot["session_id"]
+            or snapshot["active_iteration_id"] != require_opaque_payload_id("iteration_id")
+            or snapshot.get("active_provider_interaction_id")
+            != require_opaque_payload_id("provider_interaction_id")
+            or snapshot.get("active_tool_call_id") is not None
+            or snapshot.get("status") != "active"
+            or snapshot.get("cancellation_state") != "not_cancelled"
+        ):
+            raise SessionConflict(
+                "Primary Tool Result continuation is not bound to the active Session interaction"
+            )
+        for field, session_field in (
+            ("primary_provider_id", "provider_id"),
+            ("primary_model_id", "model_id"),
+            ("primary_provider_fingerprint", "provider_fingerprint"),
+        ):
+            if payload.get(field) != snapshot.get(session_field):
+                raise ValueError("Primary Tool Result continuation identity does not match Session")
+        for field in ("primary_provider_id", "primary_model_id"):
+            value = payload.get(field)
+            if (
+                not isinstance(value, str) or not value or value != value.strip()
+                or len(value) > 256
+                or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in value)
+            ):
+                raise ValueError(f"Primary Tool Result continuation requires a valid {field}")
+        for field in ("tool_result_sha256", "primary_provider_fingerprint"):
+            value = payload.get(field)
+            if (
+                not isinstance(value, str) or len(value) != 64
+                or any(char not in "0123456789abcdef" for char in value)
+            ):
+                raise ValueError(f"Primary Tool Result continuation requires a valid {field}")
     elif event_type == "ToolCallAdmitted":
         if snapshot["active_tool_call_id"] is not None:
             raise SessionConflict("A Tool Call requires an empty Tool Call slot")
