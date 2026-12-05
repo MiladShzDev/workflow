@@ -110,6 +110,16 @@ class ProviderToolResponseIngress:
             raise ProviderToolResponseIngressError(
                 "Provider response decoder and capability lease binding mismatch"
             )
+        expected_origin = (
+            "structured_output"
+            if capabilities.tool_call_mode == "structured_output"
+            else "native_provider"
+        )
+        adapter_origin = getattr(self._adapter, "intent_origin", "native_provider")
+        if adapter_origin != expected_origin:
+            raise ProviderToolResponseIngressError(
+                "Provider response decoder does not match the trusted Tool-call mode"
+            )
         try:
             capabilities.assert_current_session(session_snapshot)
         except ValueError as exc:
