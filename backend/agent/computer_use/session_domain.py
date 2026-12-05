@@ -175,7 +175,7 @@ def parse_utc(value: Any, field: str) -> datetime:
         raise ValueError(f"{field} must be a valid ISO-8601 timestamp") from exc
     if parsed.tzinfo is None or parsed.utcoffset() is None:
         raise ValueError(f"{field} must include a timezone")
-    return parsed.astimezone(timezone.utc)
+    return parsed.astimezone(UTC)
 
 
 def canonical_json(value: Any) -> bytes:
@@ -801,9 +801,8 @@ def apply_session_event(
         "OperationVerified",
         "Reconciled",
         "ReconciliationRequired",
-    }:
-        if snapshot["active_operation_id"] != require_opaque_payload_id("operation_id"):
-            raise SessionConflict("Operation event does not match the active Operation")
+    } and snapshot["active_operation_id"] != require_opaque_payload_id("operation_id"):
+        raise SessionConflict("Operation event does not match the active Operation")
     if (
         event_type == "ApprovalDecided"
         and payload.get("decision") == "rejected"
