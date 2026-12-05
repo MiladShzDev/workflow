@@ -2,7 +2,9 @@
 
 Backend persists the route actually selected during each RequestWorker Provider interaction and exposes the records through Task status. Each bounded record is correlated to Request, Session, iteration and Provider interaction. It distinguishes native Provider Tool Calling, strict structured output, explicitly configured mediator and fail-closed unavailable outcomes. Unavailable reasons use a fixed allowlist. Primary Provider/model/protocol and the separately selected mediator identity are disclosed; prompts, Tool arguments, credentials and raw Provider responses are excluded.
 
-Desktop Task Execution Viewer renders only the Backend-produced Request records and does not infer active routing from Settings. Focused Backend regression source covers durable persistence, Task status projection, mediator identity minimization, stable unavailable reasons, duplicate interaction conflict and terminal Request rejection. Local pytest, Ruff, compileall and Flutter validation remain pending. CU-I.7 remains partial; live Provider/integrated routing and full ADR-080/CU-H acceptance are not claimed.
+Desktop Task Execution Viewer renders only the Backend-produced Request records and does not infer active routing from Settings. Source commit: dd796565e579d2bd48a9b8ed466fdd98ab5ef691. Task status projection/test commit: 954c5570f87b6949e38295b88d0a98b9ee28608f. Documentation commit: c71b6363affb9e67dacd63b0f54b7bdd76dc0fa3. Local validation remains pending.
+
+Focused Backend regression source covers durable persistence, Task status projection, mediator identity minimization, stable unavailable reasons, duplicate interaction conflict and terminal Request rejection. Local pytest, Ruff, compileall and Flutter validation remain pending. CU-I.7 remains partial; live Provider/integrated routing and full ADR-080/CU-H acceptance are not claimed.
 
 ---
 
