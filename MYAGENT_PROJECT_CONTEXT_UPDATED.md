@@ -1,3 +1,17 @@
+## 2026-12-05 — Diffusers Debug-only XPC execution bridge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The native OfflineRuntimeService now compiles Worker command/output execution as available only under Swift `DEBUG`; Release/Profile builds retain the hard-disabled gate. The Service advertises `execution_enabled=true` only when its staging container is available and the Team-signed Worker passes the current sandbox, inheritance, no-network and managed-CPython readiness probe. Its explicit capability status is `worker_verified_debug_execution_enabled`.
+
+Backend no longer relies on a process-wide unconditional Diffusers execution constant. Before a Direct PyPI review can become approvable, it launches the app-bundled signed OfflineRuntimeClient capability probe and requires the exact Debug status, bounded response schema, successful Worker response, App Sandbox + inheritance, `network_client_enabled=false`, and `managed_python_probe_status=ready`. The review defaults to non-installable; the same capability is rechecked before consuming consent and beginning installation. Missing helper, Release build, malformed response or any failed diagnostic remains fail-closed.
+
+No environment-variable bypass, arbitrary command/argument path, public debug CLI bypass, unsandboxed fallback, or production gate was added. Existing verified wheel transfer, pinned CPython, fixed create → install → validate sequence, output manifest validation and Installer-owned publication remain the only path. PyPI metadata digests still do not establish publisher identity. No real installation or target-macOS acceptance is claimed.
+
+**Source commits:** `569ed38017aa98b8f934e31c4c9394dda35de23a`, `fac816f04975255031940a0b09d44e0b66254867`, `e99875018d11c0070f2ed2f5bd59c684673f3eef`, `be2c1f0f926eeace24192379534262ded16f4c95`, `205029a76ccd030d8feb0f7440076d98d2b0a6df`, `6c7f99746b10b3bae8ecaca109c3803089a36811`. Regression source commits: `edaed84ffc4261afbafa4cfd27d646b1ddcc810e`, `79dbb54297cda818bf6b609e604fec23f6efd996`, `d5b6691e8d108edefb7184988c6b98dd3f12792a`, `91b44b8ba865a93a65924862c6e75fa4fb955f61`, `c362a6de5a9989e288c42570740cfd0d310ef4bf`.
+
+**Validation pending:** local Backend pytest/Ruff/compileall, clean macOS Debug build, Runner XCTest, strict codesign/entitlement inspection, Runner-hosted capability probe, and a real in-app PyPI download → offline XPC install → Installer publication/import validation.
+
+---
+
 ## 2026-12-05 — CU-I.7 focused Desktop validation PASS (developer-reported)
 
 Developer-local macOS run confirms **8/8** tests pass across `computer_use_tool_route_policy_test.dart` and `computer_use_tool_route_screen_test.dart`; targeted Flutter analysis reports no issues and `git diff --check` is clean. The formatter check was not included. This is focused Desktop validation, not integrated/live CU-I.7 acceptance. Request-bound active-route diagnostics and full ADR-080/CU-H acceptance remain open.
