@@ -302,7 +302,9 @@ class _ComputerUseToolRouteScreenState
                                   'Off by default. Enabled only for the exact primary Provider selected above.',
                                 ),
                                 value: _mediatorEnabled,
-                                onChanged: _saving || _primary == null
+                                onChanged: _saving ||
+                                        _primary == null ||
+                                        (!_mediatorEnabled && _eligibleMediators.isEmpty)
                                     ? null
                                     : (value) => setState(() {
                                           _mediatorEnabled = value;
