@@ -1,3 +1,9 @@
+## 2026-12-05 — CU-I.7 widget viewport fixture correction (LOCAL REVALIDATION PENDING)
+
+The Computer Use route screen widget tests now configure a deterministic tall logical viewport so lazy `ListView` children below the fold are built during assertions. Test view metrics are reset after each test. Test-only commit: `4cfb8269844ba5f1f3d7fcbaf6d97512669a37d2`. No production UI behavior changed; local Flutter revalidation is pending.
+
+---
+
 ## 2026-12-05 — Computer Use route screen test seams (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 `ComputerUseToolRouteScreen` accepts optional Provider loader/updater callbacks so widget tests can control the loading and save lifecycle without changing the process-global HTTP client. The production defaults remain the existing `ProviderDefinitionService.list(includeDisabled: false)` and `ProviderDefinitionService.update` calls. The focused widget test uses deterministic in-memory Provider definitions and verifies the exact mediator binding written to the primary Provider configuration. Local Flutter test/format/analyzer validation is pending. This seam does not establish active route state; that still requires Backend-confirmed Request-bound diagnostics.
