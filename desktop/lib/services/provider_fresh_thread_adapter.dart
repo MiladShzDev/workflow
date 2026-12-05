@@ -23,7 +23,10 @@ class ProviderFreshThreadAdapter {
   static const Duration javascriptTimeout = Duration(seconds: 5);
   static const Duration pollInterval = Duration(milliseconds: 250);
   static const int maxProofPolls = 40;
-  static const int maxOutboundPolls = 48;
+  // ChatGPT can take well over 10s before its conversation POST (anti-abuse
+  // checks, slow network), so the outbound proof window is time-based.
+  static const Duration outboundVerificationTimeout = Duration(seconds: 45);
+  static const int maxTransientOutboundErrors = 8;
   static const int maxDeletePolls = 80;
 
   static final Map<String, int> _generations = <String, int>{};
@@ -693,7 +696,9 @@ class ProviderFreshThreadAdapter {
   // Require a same-origin POST plus the exact prompt in a visible user turn
   // when the Provider transport does not expose a readable Fetch/XHR body.
   if (!probe.prompt_verified && Number(probe.same_origin_post_count || 0) >= 1) {
-    const expectedPrompt = __PROMPT__;
+    const normalize = (value) => String(value || '')
+      .replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+    const expectedPrompt = normalize(__PROMPT__);
     const visible = (node) => {
       if (!node || !node.isConnected) return false;
       const rect = node.getBoundingClientRect();
@@ -706,7 +711,7 @@ class ProviderFreshThreadAdapter {
       try {
         const exactTurn = Array.from(document.querySelectorAll(selector)).some(
           (node) => visible(node) &&
-            String(node.innerText || node.textContent || '').trim() === expectedPrompt
+            normalize(node.innerText || node.textContent) === expectedPrompt
         );
         if (exactTurn) {
           probe.prompt_verified = true;
@@ -741,7 +746,9 @@ class ProviderFreshThreadAdapter {
         .replaceAll('__PROMPT__', jsonEncode(prompt));
 
     Map<String, dynamic>? lastProof;
-    for (var attempt = 0; attempt < maxOutboundPolls; attempt++) {
+    var transientErrors = 0;
+    final deadline = DateTime.now().add(outboundVerificationTimeout);
+    while (DateTime.now().isBefore(deadline)) {
       if (isCancelled()) return false;
       try {
         final raw = await controller
@@ -759,8 +766,16 @@ class ProviderFreshThreadAdapter {
         // is still moving from / to /c/{id}); keep polling until the bounded
         // deadline instead of failing before the Provider has answered.
         if (proof != null) lastProof = proof;
-      } catch (_) {
-        return false;
+      } catch (error) {
+        // A JavaScript call can fail or time out while the SPA navigates from
+        // / to /c/{id}; retry within the deadline instead of failing at once.
+        if (++transientErrors > maxTransientOutboundErrors) {
+          debugPrint(
+            'PROVIDER OUTBOUND PROMPT CHECK FAILED provider=$provider '
+            'request=$requestId type=${error.runtimeType}',
+          );
+          return false;
+        }
       }
       await Future<void>.delayed(pollInterval);
     }
