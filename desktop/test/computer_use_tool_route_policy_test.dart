@@ -1,0 +1,150 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:myagent/models/computer_use_tool_route_policy.dart';
+
+Map<String, dynamic> _provider({
+  String id = 'provider-a',
+  String type = 'api',
+  String protocol = 'openai_chat_completions',
+  String model = 'model-a',
+  List<String> capabilities = const ['chat'],
+  Map<String, dynamic>? extraConfiguration,
+}) {
+  return {
+    'id': id,
+    'display_name': id,
+    'provider_type': type,
+    'enabled': true,
+    'capabilities': capabilities,
+    'configuration': {
+      'protocol': protocol,
+      'model_id': model,
+      ...?extraConfiguration,
+    },
+  };
+}
+
+void main() {
+  group('ComputerUseToolRoutePolicy', () {
+    test('accepts reviewed API and Local Ollama primary destinations', () {
+      expect(
+        ComputerUseToolRoutePolicy.isEligiblePrimary(_provider()),
+        isTrue,
+      );
+      expect(
+        ComputerUseToolRoutePolicy.isEligiblePrimary(
+          _provider(
+            id: 'local-ollama',
+            type: 'local',
+            protocol: 'ollama_chat_v1',
+            extraConfiguration: {'model_kind': 'ollama'},
+          ),
+        ),
+        isTrue,
+      );
+    });
+
+    test('accepts structured output only with OpenAI Chat Completions', () {
+      expect(
+        ComputerUseToolRoutePolicy.isEligiblePrimary(
+          _provider(
+            extraConfiguration: {
+              'computer_use_tool_mode': 'structured_output',
+            },
+          ),
+        ),
+        isTrue,
+      );
+      expect(
+        ComputerUseToolRoutePolicy.isEligiblePrimary(
+          _provider(
+            protocol: 'anthropic_messages',
+            extraConfiguration: {
+              'computer_use_tool_mode': 'structured_output',
+            },
+          ),
+        ),
+        isFalse,
+      );
+    });
+
+    test('rejects unsupported protocol, missing text capability and model ambiguity', () {
+      expect(
+        ComputerUseToolRoutePolicy.isEligiblePrimary(
+          _provider(protocol: 'unsupported_protocol'),
+        ),
+        isFalse,
+      );
+      expect(
+        ComputerUseToolRoutePolicy.isEligiblePrimary(
+          _provider(capabilities: const ['vision']),
+        ),
+        isFalse,
+      );
+      expect(
+        ComputerUseToolRoutePolicy.isEligiblePrimary(
+          _provider(
+            extraConfiguration: {
+              'body': {'model': 'different-model'},
+            },
+          ),
+        ),
+        isFalse,
+      );
+    });
+
+    test('mediator eligibility is restricted to reviewed API and Ollama routes', () {
+      for (final protocol in const [
+        'openai_chat_completions',
+        'anthropic_messages',
+        'gemini_generate_content',
+      ]) {
+        expect(
+          ComputerUseToolRoutePolicy.isEligibleMediator(
+            _provider(protocol: protocol),
+          ),
+          isTrue,
+        );
+      }
+      expect(
+        ComputerUseToolRoutePolicy.isEligibleMediator(
+          _provider(
+            type: 'local',
+            protocol: 'ollama_chat_v1',
+            extraConfiguration: {'model_kind': 'ollama'},
+          ),
+        ),
+        isTrue,
+      );
+      expect(
+        ComputerUseToolRoutePolicy.isEligibleMediator(
+          _provider(protocol: 'unsupported_protocol'),
+        ),
+        isFalse,
+      );
+    });
+
+    test('resolves one exact model ID and rejects missing or ambiguous models', () {
+      expect(
+        ComputerUseToolRoutePolicy.exactModelId(_provider()),
+        'model-a',
+      );
+      expect(
+        ComputerUseToolRoutePolicy.exactModelId({
+          'configuration': {'protocol': 'openai_chat_completions'},
+        }),
+        isNull,
+      );
+      expect(
+        ComputerUseToolRoutePolicy.exactModelId(
+          _provider(
+            extraConfiguration: {
+              'body': {'model': 'different-model'},
+            },
+          ),
+        ),
+        isNull,
+      );
+    });
+  });
+}
