@@ -1,3 +1,9 @@
+## 2026-12-05 — CU-I.7 widget viewport fixture correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+The two focused route-screen widget tests now use a deterministic tall viewport to ensure lazy `ListView` children below the fold are built for assertions. Test-only commit: `4cfb8269844ba5f1f3d7fcbaf6d97512669a37d2`. Developer-local rerun is pending; the prior widget run failed while six policy tests and targeted analyzer passed. CU-I.7 and integrated ADR-080 acceptance remain open.
+
+---
+
 ## 2026-12-05 — CU-I.7 Desktop widget test dependency isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Computer Use route settings screen now supports optional Provider loader/updater callbacks while retaining ProviderDefinitionService as the production default. Its widget test uses deterministic in-memory Provider definitions and captures the saved mediator binding without mutating the process-global HTTP client; a recoverable load-failure regression was added. Source commit: `10f86d0e482f4dd5057571cf543f7a4a24d8fb64`; test commit: `0128dce298ab45e4ce34768a4be7799418064061`. Local Flutter format/test/analyzer validation is pending. CU-I.7 and integrated ADR-080 acceptance remain open; Request-bound active-route diagnostics are still outstanding.
