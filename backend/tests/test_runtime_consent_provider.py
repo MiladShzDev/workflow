@@ -1443,6 +1443,8 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
             )
 
         self.assertEqual(result, installed)
+        xpc_client.execution_diagnostic_code.assert_called_once_with()
+        xpc_client.execution_available.assert_not_called()
         decision_store.consume_approval.assert_called_once_with(
             "a" * 32,
             identity=identity,
