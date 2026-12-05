@@ -127,14 +127,21 @@ class AppDelegate: FlutterAppDelegate {
       fail("offline_runtime_runner_helper_unavailable")
     }
 
-    let requestData: Data
+    var requestData = Data()
     do {
-      requestData = try FileHandle.standardInput.read(upToCount: 65_537) ?? Data()
+      while let chunk = try FileHandle.standardInput.read(
+        upToCount: min(8_192, 65_537 - requestData.count)
+      ), !chunk.isEmpty {
+        requestData.append(chunk)
+        if requestData.count > 65_536 {
+          fail("offline_runtime_runner_request_too_large", status: 64)
+        }
+      }
     } catch {
       fail("offline_runtime_runner_input_unavailable")
     }
-    guard !requestData.isEmpty, requestData.count <= 65_536 else {
-      fail("offline_runtime_runner_request_too_large", status: 64)
+    guard !requestData.isEmpty else {
+      fail("offline_runtime_runner_request_invalid", status: 64)
     }
 
     let command = arguments[2]
