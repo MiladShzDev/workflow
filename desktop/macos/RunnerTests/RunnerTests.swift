@@ -347,6 +347,33 @@ class RunnerTests: XCTestCase {
     ]))
   }
 
+  func testOfflineRuntimeHelperRelayInvocationAllowsOnlyFixedCommandsAndStageIDs() {
+    let executable = "/Applications/MyAgent.app/Contents/MacOS/desktop"
+    for command in [
+      "--transfer-wheelhouse", "--discard-stage",
+      "--execute-command", "--collect-runtime-output",
+    ] {
+      XCTAssertTrue(AppDelegate.isOfflineRuntimeHelperRelayInvocation([
+        executable,
+        "--offline-runtime-helper",
+        command,
+        String(repeating: "a", count: 32),
+      ]))
+    }
+
+    XCTAssertFalse(AppDelegate.isOfflineRuntimeHelperRelayInvocation([
+      executable, "--offline-runtime-helper", "--capabilities",
+      String(repeating: "a", count: 32),
+    ]))
+    XCTAssertFalse(AppDelegate.isOfflineRuntimeHelperRelayInvocation([
+      executable, "--offline-runtime-helper", "--execute-command", "../stage",
+    ]))
+    XCTAssertFalse(AppDelegate.isOfflineRuntimeHelperRelayInvocation([
+      executable, "--offline-runtime-helper", "--execute-command",
+      String(repeating: "a", count: 32), "extra",
+    ]))
+  }
+
   func testOfflineRuntimeCapabilitiesDiagnosticJSONIsBoundedAndReadOnly() throws {
     let capabilities = OfflineRuntimeServiceCapabilities(
       schemaVersion: 1,
