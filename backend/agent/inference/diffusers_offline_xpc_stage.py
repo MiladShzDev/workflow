@@ -1382,12 +1382,22 @@ class DiffusersOfflineXPCStageClient:
                 self._terminate_process_group(process)
                 return "worker_capability_probe_timeout"
             if (
-                process.returncode != 0
-                or not isinstance(stdout, bytes)
+                not isinstance(stdout, bytes)
                 or len(stdout) > 4 * 1024
                 or not isinstance(stderr, bytes)
                 or len(stderr) > 4 * 1024
             ):
+                return "worker_capability_response_invalid"
+            if process.returncode != 0:
+                try:
+                    helper_reason = stderr.decode("utf-8").strip()
+                except UnicodeDecodeError:
+                    helper_reason = ""
+                if re.fullmatch(
+                    r"xpc_capability_probe_[a-z][a-z0-9_]{0,95}",
+                    helper_reason,
+                ):
+                    return helper_reason
                 return "worker_capability_helper_failed"
             payload = json.loads(
                 stdout.decode("utf-8"),
@@ -1425,6 +1435,13 @@ class DiffusersOfflineXPCStageClient:
                 return "worker_capability_diagnostics_invalid"
             if failure_code != "none":
                 return failure_code
+            status_code = {
+                "worker_signature_invalid": "worker_signature_invalid",
+                "worker_runtime_probe_failed": "worker_runtime_probe_failed",
+                "worker_verified_execution_disabled": "worker_execution_disabled",
+            }.get(payload["status"])
+            if status_code is not None:
+                return status_code
             checks = (
                 (payload["staging_available"], "worker_staging_unavailable"),
                 (payload["worker_ready"], "worker_not_ready"),
