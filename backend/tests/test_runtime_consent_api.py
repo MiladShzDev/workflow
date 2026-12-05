@@ -150,7 +150,11 @@ def mlx_lm_direct_upstream_review():
     )
 
 
-def diffusers_direct_upstream_review():
+def diffusers_direct_upstream_review(
+    *,
+    xpc_execution_available=True,
+    xpc_readiness_code=None,
+):
     definitions = (
         (
             "torch",
@@ -205,7 +209,8 @@ def diffusers_direct_upstream_review():
     return RuntimeConsentReview.from_diffusers_direct_candidate(
         candidate,
         release_set,
-        xpc_execution_available=True,
+        xpc_execution_available=xpc_execution_available,
+        xpc_readiness_code=xpc_readiness_code,
     )
 
 
@@ -313,7 +318,10 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.provider.list_reviews.assert_not_awaited()
 
     def test_diffusers_review_exposes_bounded_xpc_readiness_code(self):
-        self.provider.current = diffusers_direct_upstream_review()
+        self.provider.current = diffusers_direct_upstream_review(
+            xpc_execution_available=False,
+            xpc_readiness_code="worker_capability_unavailable",
+        )
         self.provider.list_reviews = AsyncMock(return_value=())
         self.provider.list_reviews_for_runtime = AsyncMock(
             return_value=(self.provider.current,)
