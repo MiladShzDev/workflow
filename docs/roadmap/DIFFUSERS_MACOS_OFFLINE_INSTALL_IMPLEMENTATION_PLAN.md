@@ -1,3 +1,13 @@
+## 2026-12-05 — Debug-only XPC execution bridge (SOURCE COMMITTED; TARGET VALIDATION PENDING)
+
+Implemented a compile-time Debug-only execution gate in OfflineRuntimeService. Release/Profile remain disabled. The Service advertises execution only after the existing signed Worker, App Group staging, effective sandbox/inheritance, no-network and managed CPython readiness checks pass. Backend now obtains that capability through the app-bundled signed OfflineRuntimeClient probe; the Direct PyPI Diffusers consent review remains non-installable by default and becomes approvable only when the exact Debug capability and all bounded diagnostics validate. The provider rechecks the capability immediately before consuming approval.
+
+The implementation does not introduce arbitrary commands/arguments, environment-variable switches, a public debug bypass, broader entitlements, network access for Worker, or an unsandboxed fallback. The existing reviewed PyPI wheel inventory, local-only fixed Worker command sequence, output-manifest validation and Installer-owned atomic publication remain the only install route. Release/Profile behavior remains fail-closed.
+
+**Source state:** implementation and focused regression source are committed to `main`. **Validation:** pending developer-local Backend pytest/Ruff/compileall, clean Debug build, Runner XCTest, code-signature/entitlement inspection, Runner-hosted capability probe, and actual in-app PyPI → XPC → Installer → import acceptance. This source change does not close the target-Mac security or real-install gates.
+
+---
+
 ## 2026-12-04 — Prevent XCTest base-entitlement injection into Offline Runtime XPC Service (SOURCE COMMITTED; MACOS VALIDATION PENDING)
 
 The isolated Worker and Worker embedded in an independently built XPC Service were signed with only the required App Sandbox/inheritance entitlements. In the Runner artifact produced by the XCTest build, both the embedded Service and Worker contained XCTest temporary-exception entitlements, which the strict Worker signing allowlist correctly rejects.
