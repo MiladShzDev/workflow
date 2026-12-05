@@ -1,3 +1,9 @@
+## 2026-12-05 — CU-I.7 focused Desktop validation PASS (developer-reported)
+
+The developer reports both focused Computer Use route test files pass (**8 tests**), targeted Flutter analysis has no issues, and `git diff --check` is clean. The Dart formatter check was not run in the supplied validation. The widget viewport fixture correction is therefore locally validated at the focused test/analyzer level. CU-I.7 remains PARTIAL until Request-bound active-route diagnostics and integrated/live routing acceptance are complete; full ADR-080/CU-H acceptance is not implied.
+
+---
+
 ## 2026-12-05 — CU-I.7 widget viewport fixture correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 The developer rerun reported both widget assertions could not find controls/content placed below the initial viewport; six policy tests passed and targeted analyzer reported no issues. The lazy settings `ListView` and default test viewport explain why offscreen children may not be built. Both widget tests now use a deterministic 1200×1800 logical viewport with teardown resets. Test-only commit: `4cfb8269844ba5f1f3d7fcbaf6d97512669a37d2`. This is a plausible test-fixture correction awaiting local rerun, not a validation PASS. CU-I.7 remains PARTIAL; active Request-bound route diagnostics and CU-I.8 integrated/live acceptance remain open.
