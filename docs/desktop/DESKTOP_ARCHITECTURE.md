@@ -71,3 +71,10 @@ Task result text is passed to `RichResponseRenderer` instead of being unconditio
 - Each destination has its own icon and pushes the existing Providers / Local AI screen or a dedicated Workspace Location screen. Workspace Location reads and updates the existing default-workspace configuration through WorkspaceService; changing the configured location does not move existing files.
 - ProviderPanel no longer exposes Local AI Setup and Workspace Location as unrelated AppBar shortcuts; it remains focused on provider management.
 - Local Flutter formatting, tests, analyzer, and desktop visual QA are pending.
+
+
+## 2026-12-04 — ADR-080 CU-I.7 Computer Use Tool Calling settings
+
+Settings now exposes a dedicated Computer Use Tool Calling screen for selecting an exact primary Provider and explicitly opting into a distinct mediator Provider/Model. The screen filters enabled Providers using the reviewed API Chat Completions / Anthropic Messages / Gemini GenerateContent and Local Ollama protocol families, requires text-generation capability and one unambiguous configured model, and writes the exact mediator identity plus a new configuration revision into the primary Provider's existing `computer_use_mediator` configuration. The default remains disabled. Backend remains authoritative for credential, runtime, fingerprint and Session validation.
+
+The UI discloses route precedence and the mediator's proposal-only role. It intentionally does not infer an active route from configuration: no Request-bound Backend route diagnostic is currently exposed to Desktop. Active-route display and per-interaction unavailable-reason diagnostics remain open CU-I.7 work. Local Dart formatting, Flutter tests and analyzer are pending.
