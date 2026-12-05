@@ -551,6 +551,20 @@ flutter test test/widgets/rich_response_renderer_test.dart test/widgets/conversa
 ```
 Then perform a live Web Provider CHAT/QUESTION smoke test with multiple Markdown/HTML/AsyncImage URL images, verifying order, position, dimensions/aspect ratio, loading/error fallback, and unchanged Request Lifecycle completion. No PASS is claimed until these commands and live display checks are run locally.
 
+## 2026-12-05 — Provider answer images re-inserted into chat (STAGE 1; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Request:** Show images from a web Provider's answer in chat at the same place and size, from the same addresses, for all five Providers; authenticated images to be downloaded inside the WebView and stored locally.
+
+**Implemented (Stage 1):** `desktop/lib/services/provider_response_images.dart` reads `<img>` elements (HTTPS only, at least 48px rendered, max 12) from the completed assistant node bound to the Request/generation, with rendered width/height and the preceding visible text. For chat/question responses the bridge embeds `<img src width height>` into the response: ChatGPT `<AsyncImage .../>` placeholders are replaced one-to-one in order; otherwise images follow the located preceding text, else are appended. The chat renderer (sanitizer allows HTTPS `img` with width/height) loads the original URLs. Tests: `desktop/test/services/provider_response_images_test.dart`.
+
+**NOT implemented (Stage 2):** WebView-side download and local storage of login-protected images. The existing Backend `/chat-assets/provider-output` ingest is limited to explicit image-generation requests, 4 images, no size/position metadata; extending it is a Backend contract/security change that could not be validated here (no Backend dependencies installed). Images that need the Provider login will not render in chat until Stage 2.
+
+**Known limits:** Position is heuristic outside ChatGPT placeholders; side-by-side layouts (`<row>`) are stacked; images depend on the remote URL staying valid.
+
+**Commands:** NOT RUN (no Flutter toolchain here). Developer-local: `cd desktop && dart format --output=none --set-exit-if-changed lib/services/provider_response_images.dart lib/services/webview_bridge_service.dart test/services/provider_response_images_test.dart && flutter test test/services/provider_response_images_test.dart test/services/webview_bridge_service_test.dart`, then a live chat request whose answer contains images. **Result:** NOT RUN; no PASS claimed.
+
+---
+
 ## 2026-12-04 — ChatGPT conversation deletion hardened for chat path (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Trigger:** Deletion worked from Provider Request lifecycle but the thread remained after a request sent from main chat.

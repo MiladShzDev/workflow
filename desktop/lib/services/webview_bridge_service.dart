@@ -8,6 +8,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 import 'chat_image_asset_service.dart';
 import 'event_client.dart';
 import 'provider_fresh_thread_adapter.dart';
+import 'provider_response_images.dart';
 import 'provider_response_lifecycle.dart';
 
 class WebViewBridgeService {
@@ -1686,6 +1687,25 @@ class WebViewBridgeService {
             ? 'Image generated. Save it to keep it in your local image library.'
             : 'The selected Provider did not expose a complete image artifact; '
                 'image media is unavailable for this response.';
+      }
+      if ((interactionKind == 'chat' || interactionKind == 'question') &&
+          !expectsImageOutput &&
+          generatedAssetIds.isEmpty &&
+          responseText.isNotEmpty) {
+        // Re-insert images shown in the Provider's answer, with their rendered
+        // size and position, so the chat can display them from the same URLs.
+        final answerImages = await ProviderResponseImages.collect(
+          controller: controller,
+          requestId: requestId,
+          generation: freshThreadGeneration,
+        );
+        if (answerImages.isNotEmpty) {
+          responseText = ProviderResponseImages.embed(responseText, answerImages);
+          debugPrint(
+            'PROVIDER RESPONSE IMAGES EMBEDDED provider=$provider '
+            'request=$requestId count=${answerImages.length}',
+          );
+        }
       }
       result['response'] = responseText;
       if (observation.presentationHtml != null) {
