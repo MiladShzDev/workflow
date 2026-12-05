@@ -48,8 +48,8 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         serialized = json.dumps(payload, separators=(",", ":"))
         self._write_helper(
             f'if [ "$1" = "--capabilities" ]; then '
-            f"printf '%s\\n' '{serialized}'; exit 0; fi\\n"
-            "exit 64\\n"
+            f"printf '%s\n' '{serialized}'; exit 0; fi\n"
+            "exit 64\n"
         )
 
     @staticmethod
