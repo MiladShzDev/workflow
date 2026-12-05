@@ -1,14 +1,15 @@
 """Canonical domain model and state machine for durable Computer Use Sessions."""
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
-from enum import StrEnum
 import hashlib
 import ipaddress
 import json
-from typing import Any, Mapping
-from urllib.parse import urlsplit
 import uuid
+from collections.abc import Mapping
+from datetime import UTC, datetime, timedelta
+from enum import StrEnum
+from typing import Any
+from urllib.parse import urlsplit
 
 from agent.computer_use.operation_feedback import (
     validate_approval_rejection_feedback,
@@ -156,20 +157,20 @@ class SessionConflict(ValueError):
 
 
 def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def utc_stamp(value: datetime) -> str:
     if value.tzinfo is None or value.utcoffset() is None:
         raise ValueError("timestamps must be timezone-aware")
-    return value.astimezone(timezone.utc).isoformat()
+    return value.astimezone(UTC).isoformat()
 
 
 def parse_utc(value: Any, field: str) -> datetime:
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"{field} must be a non-empty ISO-8601 timestamp")
     try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(value[:-1] + "+00:00" if value.endswith("Z") else value)
     except ValueError as exc:
         raise ValueError(f"{field} must be a valid ISO-8601 timestamp") from exc
     if parsed.tzinfo is None or parsed.utcoffset() is None:
@@ -632,7 +633,7 @@ def apply_session_event(
     if not isinstance(event_type, str) or event_type not in SESSION_EVENT_TYPES:
         raise ValueError("Unsupported Session event type")
     if not isinstance(payload, dict):
-        raise ValueError("Session event payload must be an object")
+        raise TypeError("Session event payload must be an object")
     canonical_json(payload)
     current = snapshot["status"]
     event_source_statuses = {
@@ -794,12 +795,15 @@ def apply_session_event(
         if snapshot["active_iteration_id"] is None or snapshot["active_operation_id"] is not None:
             raise SessionConflict("Operation proposal requires an active iteration and an empty Operation slot")
         require_opaque_payload_id("operation_id")
-    elif event_type in {"ApprovalDecided", "OperationExecuting", "OperationVerified", "Reconciled"}:
+    elif event_type in {
+        "ApprovalDecided",
+        "OperationExecuting",
+        "OperationVerified",
+        "Reconciled",
+        "ReconciliationRequired",
+    }:
         if snapshot["active_operation_id"] != require_opaque_payload_id("operation_id"):
             raise SessionConflict("Operation event does not match the active Operation")
-    elif event_type == "ReconciliationRequired":
-        if snapshot["active_operation_id"] != require_opaque_payload_id("operation_id"):
-            raise SessionConflict("Reconciliation does not match the active Operation")
     if (
         event_type == "ApprovalDecided"
         and payload.get("decision") == "rejected"
