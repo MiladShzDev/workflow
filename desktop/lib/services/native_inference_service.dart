@@ -3071,11 +3071,16 @@ Fresh local AX evidence:
                     raw['artifact_url'] is String &&
                     raw['package_artifacts'] is List &&
                     (raw['package_artifacts'] as List).isEmpty;
-        final reviewStateValid = (directUpstream || directRelease)
+        final reviewStateValid = directUpstream
             ? raw['review_metadata_complete'] == false &&
-                raw['installable'] == true
-            : raw['review_metadata_complete'] == true &&
-                raw['installable'] == true;
+                (raw['installable'] == true ||
+                    (raw['runtime_id'] == 'diffusers' &&
+                        raw['installable'] == false))
+            : directRelease
+                ? raw['review_metadata_complete'] == false &&
+                    raw['installable'] == true
+                : raw['review_metadata_complete'] == true &&
+                    raw['installable'] == true;
         if (raw['review_id'] is! String ||
             !_opaqueIdPattern.hasMatch(raw['review_id'] as String) ||
             !manifestIdentityValid ||
