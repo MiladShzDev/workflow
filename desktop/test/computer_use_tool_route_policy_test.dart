@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:myagent/models/computer_use_tool_route_policy.dart';
+import 'package:desktop/models/computer_use_tool_route_policy.dart';
 
 Map<String, dynamic> _provider({
   String id = 'provider-a',
