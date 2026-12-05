@@ -676,17 +676,20 @@ class RuntimeConsentCandidateProvider:
             ) from exc
 
 
-    async def _diffusers_xpc_execution_available(self) -> bool:
-        """Probe the exact signed XPC peer; failures must keep consent non-installable."""
+    async def _diffusers_xpc_execution_diagnostic_code(self) -> str:
+        """Return only the bounded readiness code from the signed XPC peer."""
         try:
             from agent.inference.diffusers_offline_xpc_stage import (
                 DiffusersOfflineXPCStageClient,
             )
 
             xpc_client = DiffusersOfflineXPCStageClient.from_environment()
-            return await asyncio.to_thread(xpc_client.execution_available)
+            code = await asyncio.to_thread(xpc_client.execution_diagnostic_code)
+            return code if isinstance(code, str) and re.fullmatch(
+                r"[a-z][a-z0-9_]{0,95}", code
+            ) else "worker_capability_diagnostics_invalid"
         except (OSError, RuntimeError, ValueError):
-            return False
+            return "worker_helper_unavailable"
 
     async def _resolve_diffusers_direct_review(self) -> RuntimeConsentReview | None:
         """Resolve the pinned PyPI closure into a metadata-only consent candidate."""
@@ -769,13 +772,14 @@ class RuntimeConsentCandidateProvider:
             # Consent is installable only when the exact Team-signed XPC Service
             # reports its compile-time Debug execution capability and a fresh
             # sandbox/network/managed-Python probe succeeds. Release remains false.
-            xpc_execution_available = await self._diffusers_xpc_execution_available()
+            xpc_readiness_code = await self._diffusers_xpc_execution_diagnostic_code()
 
             return RuntimeConsentReview.from_diffusers_direct_candidate(
                 candidate,
                 release_set,
                 installed_version=installed_version,
-                xpc_execution_available=xpc_execution_available,
+                xpc_execution_available=xpc_readiness_code == "none",
+                xpc_readiness_code=xpc_readiness_code,
             )
         except RuntimeConsentCandidateProviderError:
             raise
