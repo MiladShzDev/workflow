@@ -4,6 +4,8 @@ Backend persists the route actually selected during each RequestWorker Provider 
 
 Desktop Task Execution Viewer renders only the Backend-produced Request records and does not infer active routing from Settings. Source commit: dd796565e579d2bd48a9b8ed466fdd98ab5ef691. Task status projection/test commit: 954c5570f87b6949e38295b88d0a98b9ee28608f. Documentation commit: c71b6363affb9e67dacd63b0f54b7bdd76dc0fa3. Local validation remains pending.
 
+Desktop regression source now includes a Task Execution Viewer widget test for the Backend-selected mediator route and exact mediator identity. Test commit: 7a9c47a5b01d2e9b626cb99745febbc943bb62a7.
+
 Focused Backend regression source covers durable persistence, Task status projection, mediator identity minimization, stable unavailable reasons, duplicate interaction conflict and terminal Request rejection. Local pytest, Ruff, compileall and Flutter validation remain pending. CU-I.7 remains partial; live Provider/integrated routing and full ADR-080/CU-H acceptance are not claimed.
 
 ---
