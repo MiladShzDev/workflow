@@ -1,3 +1,14 @@
+## 2026-12-05 — ADR-080 CU-I.7 focused local validation update
+
+Developer-reported macOS validation now passes for the Request-bound route diagnostics and Desktop Task Execution Viewer slice:
+- Backend: 53 pytest cases passed, 8 subtests passed, one non-failing third-party AnyIO deprecation warning; targeted Ruff passed; targeted compileall completed without errors.
+- Desktop: 16 Task Execution Viewer tests passed; targeted Flutter analyze reported no issues.
+- Dart formatter and `git diff --check` were not run in this validation.
+
+CU-I.7 route persistence, Task status projection and Desktop disclosure are focused-locally validated. CU-I.8 integrated route-path regression and live Provider acceptance remain open; no full ADR-080/CU-H acceptance is claimed. Detailed commands/results: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-05 — CU-I.7 Request-bound route disclosure source implementation
 
 The route selected by Backend during each Computer Use Provider interaction is persisted in Request state and exposed through Task status with Request/Session/iteration/interaction identity. Desktop Task Execution Viewer displays only this evidence; it does not infer active routing from Provider preferences. Native, strict structured-output, mediator and unavailable outcomes are explicit; unavailable reasons use an allowlist. Focused Backend regression source is committed, but local validation is pending. CU-I.7 remains partial; integrated/live routing and full ADR-080/CU-H acceptance remain open.
