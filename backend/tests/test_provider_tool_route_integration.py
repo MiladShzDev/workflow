@@ -190,7 +190,11 @@ class ProviderToolRouteIntegrationTests(unittest.IsolatedAsyncioTestCase):
             admission=admission.admission,
         )
         self.assertEqual(result.status, "succeeded")
-        self.assertEqual(result.result, {"observation": "accepted"})
+        result.assert_correlates_with(admission.call)
+        self.assertEqual(
+            result.to_dict()["result"],
+            {"observation": "accepted"},
+        )
         session = self.sessions.get(self.session_id)
         self.assertEqual(session["request_id"], "request-route-integration")
         self.assertEqual(session["provider_id"], self.provider_id)
