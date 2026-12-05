@@ -399,7 +399,10 @@ class ProviderToolResponseIngressProvenanceTests(unittest.TestCase):
             mediator_profile=profile,
         )
         admission_service = _Admission()
-        ingress = ProviderToolResponseIngress(adapter=None, request_admission=admission_service)
+        ingress = ProviderToolResponseIngress(
+            adapter=None,
+            request_admission=admission_service,
+        )
         changed_profile = SimpleNamespace(
             role="mediator",
             provider_id="provider-other",
