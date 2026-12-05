@@ -4,11 +4,11 @@ Developer-reported local Backend validation from `backend/` now passes for the f
 
 ---
 
-## 2026-12-05 — ADR-080 CU-I.8 shared ingress convergence (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-12-05 — ADR-080 CU-I.8 shared ingress convergence (SOURCE IMPLEMENTED; FOCUSED LOCAL VALIDATION PASS)
 
 Mediator proposals now enter `ProviderToolResponseIngress.admit_mediator_intent`; trusted mediator profile and current primary Session provenance are reconstructed and verified before the common canonical intent validation and Request-bound admission function. Native, strict structured-output and mediator route regressions now exercise real Request-bound admission and the existing TrustedProviderToolConsumer. Negative coverage includes disabled mediator, profile drift, timeout, cancellation, one-shot retry prevention, deadline expiry and bounded/redacted projection. Existing RequestWorker tests cover return of Tool Results to the exact primary Provider/Model.
 
-Relevant source commits: ingress `65358db7` (shared provenance path and decoder/mode binding); mediator orchestrator `79c2c6a4`; AgentContainer composition `b37961c9`; three-route integration tests `243914b3`; mediator ingress provenance and route-mode tests `c01e4db4`. Developer-local pytest/Ruff/compileall and live Provider acceptance have not yet been run. CU-I.8 remains PARTIAL — SOURCE IMPLEMENTED / VALIDATION PENDING; no full ADR-080 or CU-H acceptance is claimed. See `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md` and `docs/roadmap/CURRENT_PHASE.md`.
+Relevant source commits: ingress `65358db7` (shared provenance path and decoder/mode binding); mediator orchestrator `79c2c6a4`; AgentContainer composition `b37961c9`; three-route integration tests `243914b3`; mediator ingress provenance and route-mode tests `c01e4db4`. Developer-reported focused pytest (39 cases, 9 subtests), targeted Ruff and compileall are PASS as recorded in `docs/history/VALIDATION_LOG.md`. Live Provider acceptance and integrated remote routing remain open; no full ADR-080 or CU-H acceptance is claimed. See `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md` and `docs/roadmap/CURRENT_PHASE.md`.
 
 ---
 
