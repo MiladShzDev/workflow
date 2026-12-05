@@ -1,3 +1,19 @@
+## 2026-12-05 — ADR-080 CU-I.8 shared ingress integration source (LOCAL VALIDATION PENDING)
+
+**Disposition: SOURCE IMPLEMENTED; NOT YET LOCALLY VALIDATED.** Mediator proposals now pass through `ProviderToolResponseIngress.admit_mediator_intent`, which reconstructs provenance from the trusted mediator profile and primary Session and shares canonical intent checks plus Request-bound admission with native and structured-output routes. AgentContainer composes the mediator-only ingress; no parallel dispatcher, registry, admission ledger or consumer was added.
+
+Added `backend/tests/test_provider_tool_route_integration.py` to exercise all three routes through real Request-bound admission and `TrustedProviderToolConsumer`, with primary Session identity assertions and negative mediator tests for disabled configuration, profile drift, timeout, cancellation, replay prevention, expired Request deadline and credential-like Task input. Existing RequestWorker continuation tests cover exact-primary Tool Result continuation. Source and test commits are on `main`; developer-local pytest/Ruff/compileall and live Provider acceptance remain pending. CU-I.8 is PARTIAL, not PASS; CU-H acceptance remains separate.
+
+**Next local validation:**
+```bash
+cd backend
+python -m pytest tests/test_provider_tool_route_integration.py tests/test_provider_tool_response_ingress_provenance.py tests/test_provider_tool_mediator_orchestrator.py tests/test_provider_tool_mediator_lifecycle.py tests/test_provider_tool_interaction_lifecycle.py -q
+ruff check agent/computer_use/provider_tool_response_ingress.py agent/computer_use/provider_tool_mediator_orchestrator.py core/agent_container.py tests/test_provider_tool_route_integration.py tests/test_provider_tool_response_ingress_provenance.py
+python -m compileall -q agent/computer_use/provider_tool_response_ingress.py agent/computer_use/provider_tool_mediator_orchestrator.py core/agent_container.py
+```
+
+---
+
 ## 2026-12-05 — CU-I.7 Request-bound route diagnostics focused local validation PASS (developer-reported)
 
 Backend focused tests: **53 passed, 8 subtests passed**, one non-failing third-party AnyIO deprecation warning; targeted Ruff passed; targeted compileall completed without errors. Desktop Task Execution Viewer tests: **16 passed**; targeted Flutter analyzer: **No issues found**. The attempted `cd backend` was redundant because the shell was already in `backend/`; it did not affect the test run. Dart formatter and `git diff --check` were not run in this validation.
