@@ -9,6 +9,8 @@ Validation has not been run in this environment. Required developer-local checks
 - From desktop/: dart format --output=none --set-exit-if-changed lib/screens/task_execution_viewer.dart; targeted flutter analyze and relevant TaskExecutionViewer tests.
 - git diff --check
 
+Source commit: dd796565e579d2bd48a9b8ed466fdd98ab5ef691. Task status projection and regression follow-up: 954c5570f87b6949e38295b88d0a98b9ee28608f. Documentation commit: c71b6363affb9e67dacd63b0f54b7bdd76dc0fa3. Current main also contains the subsequent unrelated commit 063e9e836af036999282e1d3b3421974a9b8e8e2.
+
 Status: IMPLEMENTED IN SOURCE — VALIDATION PENDING. No integrated/live Provider or full ADR-080/CU-H acceptance is claimed.
 
 ---
