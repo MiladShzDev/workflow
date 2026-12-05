@@ -1,0 +1,111 @@
+/// Closed Desktop-side eligibility projection for ADR-080 CU-I.7 controls.
+///
+/// Backend remains authoritative and revalidates the exact Provider/Model,
+/// runtime, credentials and Session fingerprint before every mediator use.
+class ComputerUseToolRoutePolicy {
+  ComputerUseToolRoutePolicy._();
+
+  static const Set<String> _apiProtocols = {
+    'openai_chat_completions',
+    'anthropic_messages',
+    'gemini_generate_content',
+  };
+
+  static String? exactModelId(Map<String, dynamic> provider) {
+    final rawConfiguration = provider['configuration'];
+    if (rawConfiguration is! Map) return null;
+    final configuration = Map<String, dynamic>.from(rawConfiguration);
+    final body = configuration['body'];
+    final values = <String>{
+      if (configuration['model_id'] is String &&
+          (configuration['model_id'] as String).trim().isNotEmpty)
+        (configuration['model_id'] as String).trim(),
+      if (body is Map &&
+          body['model'] is String &&
+          (body['model'] as String).trim().isNotEmpty)
+        (body['model'] as String).trim(),
+    };
+    return values.length == 1 ? values.single : null;
+  }
+
+  static bool isEligiblePrimary(Map<String, dynamic> provider) {
+    if (!_hasTextCapability(provider)) return false;
+    final configuration = _configuration(provider);
+    if (configuration == null || exactModelId(provider) == null) return false;
+
+    final type = provider['provider_type'];
+    final protocol = _protocol(provider, configuration);
+    final expectedAdapter = switch ((type, protocol)) {
+      ('api', 'openai_chat_completions') => 'openai_chat_completions_v1',
+      ('api', 'anthropic_messages') => 'anthropic_messages_v1',
+      ('api', 'gemini_generate_content') => 'gemini_generate_content_v1',
+      ('local', 'ollama_chat_v1') => 'ollama_chat_v1',
+      _ => null,
+    };
+    if (expectedAdapter == null) return false;
+    final configuredAdapter = configuration['computer_use_tool_adapter'];
+    if (configuredAdapter != null && configuredAdapter != expectedAdapter) {
+      return false;
+    }
+    final mode = configuration['computer_use_tool_mode'] ?? 'native';
+    if (mode != 'native' &&
+        !(mode == 'structured_output' &&
+            expectedAdapter == 'openai_chat_completions_v1')) {
+      return false;
+    }
+    return true;
+  }
+
+  static bool isEligibleMediator(Map<String, dynamic> provider) {
+    if (!_hasTextCapability(provider)) return false;
+    final configuration = _configuration(provider);
+    if (configuration == null || exactModelId(provider) == null) return false;
+    final type = provider['provider_type'];
+    final protocol = _protocol(provider, configuration);
+    if (type == 'api') return _apiProtocols.contains(protocol);
+    return type == 'local' && protocol == 'ollama_chat_v1';
+  }
+
+  static String displayName(Map<String, dynamic> provider) {
+    final name = provider['display_name']?.toString().trim();
+    final id = provider['id']?.toString().trim();
+    return name == null || name.isEmpty ? (id ?? 'Provider') : name;
+  }
+
+  static Map<String, dynamic>? _configuration(
+    Map<String, dynamic> provider,
+  ) {
+    final raw = provider['configuration'];
+    return raw is Map ? Map<String, dynamic>.from(raw) : null;
+  }
+
+  static String? _protocol(
+    Map<String, dynamic> provider,
+    Map<String, dynamic> configuration,
+  ) {
+    var protocol = (configuration['protocol'] ??
+            configuration['vision_protocol'])
+        ?.toString();
+    if (provider['provider_type'] == 'local' &&
+        protocol == null &&
+        configuration['model_kind'] == 'ollama') {
+      protocol = 'ollama_chat_v1';
+    }
+    return protocol;
+  }
+
+  static bool _hasTextCapability(Map<String, dynamic> provider) {
+    final rawCapabilities = provider['capabilities'];
+    final capabilities = <String>{
+      if (rawCapabilities is List) ...rawCapabilities.whereType<String>(),
+    };
+    final configuration = _configuration(provider);
+    final profile = configuration?['capability_profile'];
+    final profileCapabilities = profile is Map ? profile['capabilities'] : null;
+    if (profileCapabilities is List) {
+      capabilities.addAll(profileCapabilities.whereType<String>());
+    }
+    return capabilities.contains('chat') ||
+        capabilities.contains('text-generation');
+  }
+}
