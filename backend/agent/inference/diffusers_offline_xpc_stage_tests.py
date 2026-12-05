@@ -140,6 +140,16 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
 
         self._write_helper(
             'if [ "$1" = "--capabilities" ]; then '
+            'echo xpc_capability_probe_failed:connection_timed_out >&2; exit 68; fi\\n'
+            "exit 64\\n"
+        )
+        self.assertEqual(
+            self._client().execution_diagnostic_code(),
+            "xpc_capability_probe_connection_timed_out",
+        )
+
+        self._write_helper(
+            'if [ "$1" = "--capabilities" ]; then '
             'echo "/private/user/path" >&2; exit 68; fi\n'
             "exit 64\n"
         )
