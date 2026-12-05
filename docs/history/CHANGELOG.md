@@ -4,7 +4,7 @@
 - The shared ingress reconstructs and verifies mediator provenance from trusted Backend profile and primary Session state, validates Request/Session/interaction/task/schema/capability binding, and applies the same canonical intent admission path as native and structured-output routes.
 - AgentContainer now composes the mediator ingress with the existing Request-bound admission service; no parallel dispatcher, Tool Registry, admission ledger or trusted consumer was added.
 - Added three-route integration tests through real Request-bound admission and `TrustedProviderToolConsumer`, plus negative tests for disabled mediator, profile drift, deadline, cancellation, uncertain transport/replay, and projection minimization.
-- Source/test commits: `c09665ad`, `79c2c6a4`, `b37961c9`, `243914b3`, `de00bb81`.
+- Source/test commits: `65358db7`, `79c2c6a4`, `b37961c9`, `243914b3`, `c01e4db4`.
 - Local Backend pytest/Ruff/compileall and live Provider acceptance remain pending; CU-I.8 is not yet PASS.
 
 ---
