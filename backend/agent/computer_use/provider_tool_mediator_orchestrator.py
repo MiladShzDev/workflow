@@ -32,7 +32,9 @@ from agent.computer_use.provider_tool_interaction_lifecycle import (
     ProviderToolInteractionLifecycle,
 )
 from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
-from agent.computer_use.provider_tool_response_adapter import ProviderToolResponseContext
+from agent.computer_use.provider_tool_response_adapter import (
+    ProviderToolResponseContext,
+)
 from agent.computer_use.provider_tool_response_ingress import (
     ProviderToolResponseAdmission,
     ProviderToolResponseIngress,
