@@ -1,3 +1,9 @@
+## 2026-12-05 — Computer Use route screen test seams (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+`ComputerUseToolRouteScreen` accepts optional Provider loader/updater callbacks so widget tests can control the loading and save lifecycle without changing the process-global HTTP client. The production defaults remain the existing `ProviderDefinitionService.list(includeDisabled: false)` and `ProviderDefinitionService.update` calls. The focused widget test uses deterministic in-memory Provider definitions and verifies the exact mediator binding written to the primary Provider configuration. Local Flutter test/format/analyzer validation is pending. This seam does not establish active route state; that still requires Backend-confirmed Request-bound diagnostics.
+
+---
+
 ## 2026-12-04 — Active Provider response path carries presentation HTML separately (SOURCE COMMITTED; VALIDATION PENDING)
 
 The output-only response route is now handled explicitly: Desktop identifies the request-correlated response marker pair inside the output-only prompt, captures a bounded stable assistant-turn HTML snapshot when visible HTTPS image nodes exist, and returns it in optional `presentation_html` while leaving `response` unchanged. Backend validates the plain response and its output contract first, then uses only bounded passive presentation HTML for text-format display. ChatGPT's full assistant message is selected before nested markdown elements; image layout is measured on connected original nodes and URLs are copied into corresponding clones. The existing RichResponseRenderer sanitizes HTML and renders images in order. Desktop: `c3dc29ba0dc5ae3e6535738f3b86e314bf84da09`; Backend: `e28bd0b70f25f7cd963080c498538c402cd073d9`. Tests and live E2E remain pending.
