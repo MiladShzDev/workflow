@@ -642,13 +642,17 @@ class AgentContainer:
             provider_manager=self.provider_manager,
             credential_resolver=self.provider_credential_resolver,
         )
+        self.provider_tool_mediator_response_ingress = ProviderToolResponseIngress(
+            adapter=None,
+            request_admission=self.provider_tool_request_admission_service,
+        )
         self.provider_tool_mediator_orchestrator = ProviderToolMediatorOrchestrator(
             profile_resolver=self.provider_tool_mediator_profile_resolver,
             request_state_manager=self.request_manager,
             session_store=self.computer_use_session_store,
             interaction_lifecycle=self.computer_use_provider_interaction_lifecycle,
             schema_registry=self.provider_tool_schema_registry,
-            request_admission=self.provider_tool_request_admission_service,
+            response_ingress=self.provider_tool_mediator_response_ingress,
             target_authorization=self.computer_use_observation_target_authorization,
             transport=self._send_provider_tool_mediator,
         )
