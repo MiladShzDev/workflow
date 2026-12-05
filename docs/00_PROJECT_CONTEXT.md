@@ -2328,3 +2328,8 @@ Developer-reported local evidence: the focused CU-I.5 pytest selection passed **
 ## 2026-12-05 — ADR-080 CU-I.5 focused local validation PASS
 
 Developer-reported local Backend validation after the final import-only source corrections: focused pytest **83 passed, 11 subtests passed**, with one non-failing AnyIO deprecation warning; targeted Ruff on HTTP transport/ProviderBridge and the complete eight-file selection both **All checks passed!**; targeted compileall completed without diagnostics. This closes the focused local CU-I.5 pytest/lint/compile gates only. Live Provider compatibility, CU-I.6 primary continuation, CU-I.7 Desktop disclosure/integration and full ADR-080/CU-H acceptance remain open. Exact commands and evidence scope: `docs/history/VALIDATION_LOG.md` and `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`.
+
+
+## 2026-12-04 — ADR-080 CU-I.6 primary Tool Result continuation
+
+CU-I.6 source is implemented on `main`: successful read-only observation Tool Results now require a durable Session continuation claim bound to the exact Request/Session/iteration/interaction/Tool Call, canonical result digest and primary Provider/Model/fingerprint. RequestWorker revalidates the same primary identity before dispatching the next turn through the existing ProviderBridge path. The claim is at-most-once and is not replayed after uncertain submission. Regression source is committed; developer-local pytest/Ruff/compileall remain pending. CU-I.7 Desktop disclosure and full ADR-080/CU-H acceptance remain open. See the CU-I contract, Computer Use Session Contract and Validation Log.
