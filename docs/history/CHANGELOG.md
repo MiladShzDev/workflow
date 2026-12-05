@@ -5207,3 +5207,11 @@ Added bounded protocol-specific mediator transport, minimal Task/Tool projection
 - Corrected the decoded non-object JSON response to raise `TypeError`.
 - Documented the intentional ProviderBridge fail-closed exception boundary and added a focused mocked streaming transport regression.
 - Local Ruff, focused pytest and compileall have not been run in this environment; revalidation remains pending. No live Provider acceptance or full CU-I completion is implied.
+
+
+## 2026-12-05 — ADR-080 CU-I.5 targeted lint correction
+
+- Applied the two Ruff import-formatting corrections reported by the developer in the mediator orchestrator and ProviderBridge.
+- Developer reran the complete eight-file targeted Ruff selection: **All checks passed!**
+- The import-only source correction was committed and pushed as `8c51481094cb2d16ab6d73007882858f93c99a8d`.
+- Earlier focused pytest (83 passed, 11 subtests) and compileall evidence is retained with its pre-final-import-fix scope in `docs/history/VALIDATION_LOG.md`; neither was rerun after the final import-only changes. Live Provider and integrated ADR-080 acceptance remain open.
