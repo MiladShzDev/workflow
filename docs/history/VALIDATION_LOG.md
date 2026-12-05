@@ -1,3 +1,11 @@
+## 2026-12-04 — Offline Runtime XPC signing isolation (SOURCE COMMITTED; LOCAL MACOS VALIDATION PENDING)
+
+**Change:** OfflineRuntimeService Debug and Release now explicitly disable Xcode base-entitlement injection. This targets the XCTest temporary-exception entitlements observed on the Service and nested Worker in the Runner test-built app. Runner's own XCTest signing settings and the Worker strict allowlist are unchanged.
+
+**Validation:** Not run in the implementation environment. Pending developer-local clean Runner XCTest, effective embedded Service/Worker entitlement inspection, and a fresh Runner-hosted capability probe. No Worker execution/install gate was enabled.
+
+---
+
 Validation scope: source and regression instrumentation only. No Xcode build, XCTest, live XPC probe or target-macOS validation was executed in the implementation environment. Developer-local validation is required. No execution gate was changed.
 
 ---
