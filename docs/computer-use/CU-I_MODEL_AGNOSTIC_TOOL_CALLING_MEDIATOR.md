@@ -398,3 +398,10 @@ Mediator opt-in is explicit and defaults off. The selected mediator Provider mus
 The UI explains Native → explicitly configured Structured Output → explicitly enabled Mediator → fail-closed precedence. It does **not** label a configured route as the active route: current Backend ingress/mediator provenance is in-memory and is not yet exposed through a Request-bound route-diagnostics response to Desktop. Implementing that diagnostics contract remains an explicit CU-I.7 gap; no route is inferred from Provider settings. Errors shown by this screen are fixed generic messages and do not display prompts, credentials or Tool arguments.
 
 Source files: `desktop/lib/models/computer_use_tool_route_policy.dart`, `desktop/lib/screens/computer_use_tool_route_screen.dart`, `desktop/lib/screens/settings_hub_screen.dart`; regression source: `desktop/test/computer_use_tool_route_policy_test.dart` and `desktop/test/computer_use_tool_route_screen_test.dart`. Developer-local Dart formatting, Flutter tests and analyzer have not been run. CU-I.7 is **PARTIALLY IMPLEMENTED — LOCAL VALIDATION PENDING**, not PASS.
+
+
+## 2026-12-05 — CU-I.7 Desktop validation feedback and correction (POST-FIX VALIDATION PENDING)
+
+The first developer-local Flutter run on pre-fix checkout `a1ade35807fe116e780927fc82c6936b1e8973b3` reported a Widget test failure: the mediator `SwitchListTile` was under a decorated panel without its own Material surface, and the build exception prevented the opt-in key from appearing. The same run's analyzer reported two info-level deprecation notices for `DropdownButtonFormField.value`.
+
+The source now gives the switch its own transparent Material surface and uses `initialValue` for both dropdowns. The Widget test also asserts the exact provider list URL and `include_disabled=false`. Fix commits are `46a1a5b5069e6440aa409d2eb95a349713a128dc` and `767d4133cf533326ed3fe3bd34aec84f3baa4a39`. No post-fix local validation has been reported; CU-I.7 remains **PARTIAL — VALIDATION PENDING**.
