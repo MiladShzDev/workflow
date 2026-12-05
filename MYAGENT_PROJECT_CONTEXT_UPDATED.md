@@ -1,3 +1,9 @@
+## 2026-12-05 — CU-I.7 widget viewport fixture correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+Both focused Computer Use route-screen widget tests now set a deterministic 1200×1800 logical viewport and reset test view metrics after each case. This addresses the likely lazy-ListView/offscreen-child cause of the missing mediator key and load-error text in the developer rerun. Test-only commit: `4cfb8269844ba5f1f3d7fcbaf6d97512669a37d2`. This remains a hypothesis-driven test-fixture correction until local Flutter revalidation passes; CU-I.7 is not PASS and Request-bound active-route diagnostics plus integrated/live acceptance remain open.
+
+---
+
 ## 2026-12-05 — CU-I.7 Desktop widget test dependency isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Computer Use route settings screen now accepts optional Provider loader/updater callbacks; production continues to use ProviderDefinitionService. The focused widget test uses in-memory Provider fixtures and verifies the exact mediator Provider/model configuration without relying on the service process-global HTTP client. A recoverable Provider-load failure regression was added. Source commit: `10f86d0e482f4dd5057571cf543f7a4a24d8fb64`; test commit: `0128dce298ab45e4ce34768a4be7799418064061`. Local Flutter format/test/analyzer validation remains pending. Active-route Request-bound diagnostics and full CU-I.7/ADR-080 acceptance remain open.
