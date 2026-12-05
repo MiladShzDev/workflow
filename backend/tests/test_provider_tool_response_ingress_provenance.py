@@ -3,12 +3,14 @@ from __future__ import annotations
 import unittest
 
 from agent.computer_use.provider_tool_adapter import (
+    SessionBoundMediatorToolCapabilities,
     SessionBoundProviderToolCapabilities,
 )
 from agent.computer_use.provider_tool_capabilities import (
     NegotiatedProviderToolCapabilities,
 )
 from agent.computer_use.provider_tool_contract import ProviderToolCall
+from agent.computer_use.provider_tool_intent import ProviderToolIntent
 from agent.computer_use.provider_tool_registry import (
     ProviderToolDefinition,
     ProviderToolSchemaRegistry,
@@ -23,6 +25,7 @@ from agent.computer_use.provider_tool_request_admission import (
     ProviderToolRequestAdmissionService,
 )
 from agent.computer_use.provider_tool_response_adapter import (
+    ProviderToolResponseContext,
     AnthropicMessagesToolResponseAdapter,
     GeminiGenerateContentToolResponseAdapter,
     OllamaChatToolResponseAdapter,
@@ -321,6 +324,99 @@ class ProviderToolResponseIngressProvenanceTests(unittest.TestCase):
         self.assertEqual(result.admission, "durable-admission-receipt")
         self.assertEqual(len(admission_service.calls), 1)
         self.assertIs(admission_service.calls[0][1], capabilities)
+
+    def test_mediator_intent_uses_shared_ingress_and_request_admission(self):
+        from types import SimpleNamespace
+
+        profile = SimpleNamespace(
+            role="mediator",
+            provider_id="provider-mediator",
+            model_id="model-mediator",
+            provider_fingerprint="5" * 64,
+            config_revision="mediator-revision-1",
+        )
+        capabilities = SessionBoundMediatorToolCapabilities(
+            session_id=self.session["session_id"],
+            session_revision=self.session["revision"],
+            provider_id=self.session["provider_id"],
+            model_id=self.session["model_id"],
+            provider_fingerprint=self.session["provider_fingerprint"],
+            advertised_tool_names=("observe_application",),
+        )
+        intent = ProviderToolIntent.from_mediator_call(
+            call=self.call,
+            session=self.session,
+            task_prompt_sha256="2" * 64,
+            task_projection_sha256="3" * 64,
+            tool_definition=self.registry.resolve("observe_application"),
+            mediator_profile=profile,
+        )
+        admission_service = _Admission()
+        ingress = ProviderToolResponseIngress(adapter=None, request_admission=admission_service)
+        result = ingress.admit_mediator_intent(
+            intent=intent,
+            mediator_profile=profile,
+            context=self.context,
+            capabilities=capabilities,
+            session_snapshot=self.session,
+            task_prompt_sha256="2" * 64,
+            task_projection_sha256="3" * 64,
+            schema_registry=self.registry,
+        )
+        self.assertEqual(result.intent.origin, "mediator")
+        self.assertEqual(result.intent.primary_provider_id, "provider-primary")
+        self.assertEqual(result.intent.mediator_provider_id, "provider-mediator")
+        self.assertEqual(result.admission, "durable-admission-receipt")
+        self.assertEqual(len(admission_service.calls), 1)
+        self.assertIs(admission_service.calls[0][1], capabilities)
+
+    def test_mediator_ingress_rejects_profile_drift_before_admission(self):
+        from types import SimpleNamespace
+
+        profile = SimpleNamespace(
+            role="mediator",
+            provider_id="provider-mediator",
+            model_id="model-mediator",
+            provider_fingerprint="5" * 64,
+            config_revision="mediator-revision-1",
+        )
+        capabilities = SessionBoundMediatorToolCapabilities(
+            session_id=self.session["session_id"],
+            session_revision=self.session["revision"],
+            provider_id=self.session["provider_id"],
+            model_id=self.session["model_id"],
+            provider_fingerprint=self.session["provider_fingerprint"],
+            advertised_tool_names=("observe_application",),
+        )
+        intent = ProviderToolIntent.from_mediator_call(
+            call=self.call,
+            session=self.session,
+            task_prompt_sha256="2" * 64,
+            task_projection_sha256="3" * 64,
+            tool_definition=self.registry.resolve("observe_application"),
+            mediator_profile=profile,
+        )
+        admission_service = _Admission()
+        ingress = ProviderToolResponseIngress(adapter=None, request_admission=admission_service)
+        changed_profile = SimpleNamespace(
+            role="mediator",
+            provider_id="provider-other",
+            model_id="model-mediator",
+            provider_fingerprint="6" * 64,
+            config_revision="mediator-revision-2",
+        )
+        with self.assertRaises(ProviderToolResponseIngressError):
+            ingress.admit_mediator_intent(
+                intent=intent,
+                mediator_profile=changed_profile,
+                context=self.context,
+                capabilities=capabilities,
+                session_snapshot=self.session,
+                task_prompt_sha256="2" * 64,
+                task_projection_sha256="3" * 64,
+                schema_registry=self.registry,
+            )
+        self.assertEqual(admission_service.calls, [])
 
     def test_stale_session_task_digest_fails_before_admission(self):
         with self.assertRaises(ProviderToolResponseIngressError):
