@@ -6,12 +6,12 @@ from typing import Any
 
 import httpx
 
+from agent.computer_use.provider_tool_mediator_orchestrator import (
+    ProviderToolMediatorTurnContext,
+)
 from agent.computer_use.provider_tool_turn import (
     ProviderToolTurnContext,
     ProviderToolTurnError,
-)
-from agent.computer_use.provider_tool_mediator_orchestrator import (
-    ProviderToolMediatorTurnContext,
 )
 from agent.events.event_manager import event_manager
 from agent.execution.provider_output_contract import (

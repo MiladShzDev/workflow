@@ -45,7 +45,6 @@ from agent.computer_use.session_domain import (
 )
 from agent.computer_use.session_store import ComputerUseSessionStore
 
-
 MAX_MEDIATOR_INPUT_BYTES = 8_192
 MAX_MEDIATOR_OUTPUT_BYTES = 8_192
 MAX_MEDIATOR_OUTPUT_TOKENS = 2_048
