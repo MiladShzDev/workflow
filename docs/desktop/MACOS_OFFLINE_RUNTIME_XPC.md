@@ -1,3 +1,19 @@
+## 2026-12-05 — Debug-only Worker execution capability (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Service-side `workerExecutionEnabled` gate is now compile-time scoped: Swift `DEBUG` builds may dispatch the already-implemented fixed Worker sequence; Release/Profile builds compile the gate as `false`. This is not a runtime flag and cannot be enabled by an environment variable or request field.
+
+The capability response advertises execution only when all existing prerequisites pass: App Group staging is available; the embedded Worker has the exact Team-bound code signature and entitlement allowlist; the Worker reports effective App Sandbox and inheritance, no network-client entitlement, and the pinned managed CPython probe is ready. A Debug-enabled response uses the exact status `worker_verified_debug_execution_enabled`; all other states remain non-executable. The Service continues to derive executable, argv, environment and workspace from the closed command allowlist and exact owner-bound stage.
+
+Backend's `DiffusersOfflineXPCStageClient.execution_available()` launches the app-bundled helper's existing `--capabilities` operation with the expected Team ID and validates the bounded JSON schema and every security diagnostic. `RuntimeConsentReview` defaults `xpc_execution_available=false`; the Direct PyPI Diffusers review is approvable only after a successful capability probe. The provider repeats the probe immediately before consuming the one-time approval. The normal in-app consent, verified wheel inventory, fixed Create → Install → Validate sequence, manifest/chunk output transfer and Installer-owned publication remain unchanged.
+
+Release/Profile remain fail-closed because their Service capability is false. The change does not add a new user-facing command, arbitrary request parameters, an environment bypass, broader entitlements, network access in the Worker, or an unsandboxed fallback. PyPI metadata digest limitations and publisher-identity flags are unchanged.
+
+**Source commits:** `569ed38017aa98b8f934e31c4c9394dda35de23a`, `fac816f04975255031940a0b09d44e0b66254867`, `e99875018d11c0070f2ed2f5bd59c684673f3eef`, `be2c1f0f926eeace24192379534262ded16f4c95`, `205029a76ccd030d8feb0f7440076d98d2b0a6df`, `6c7f99746b10b3bae8ecaca109c3803089a36811`. Runner/backend regression commits are recorded in the root Project Context.
+
+**Validation pending:** local Python tests/lint/compile, macOS Debug build and Runner XCTest, strict Service/Worker/interpreter code-signature and entitlement inspection, Runner-hosted capability probe, and real in-app PyPI acquisition/install/output publication/import checks. No execution acceptance PASS is claimed.
+
+---
+
 ## 2026-12-05 — Move managed CPython into the XPC Service bundle (RUNNER-HOSTED PROBE PASS; XCTEST AND INSTALL PATH PENDING)
 
 Developer-local probe after the signing fix: `python3.14` was correctly signed (Team ID `J2NACNR7GZ`, entitlements exactly `app-sandbox` + `inherit`), but the Runner-hosted capability probe reported `managed_python_interpreter_open_failed` (`managed_python_probe_status=bundle_invalid`, `sandbox_enabled`/`sandbox_inherited` true, network client false). The file existed as a regular executable (`lstat` passed) while `open(O_RDONLY|O_NOFOLLOW)` failed inside the Worker, which indicates the Service's App Sandbox refusing to open files in the host app's `Contents/Resources`. The `errno` is not reported by the diagnostic; this attribution is the most likely cause, not yet confirmed.
