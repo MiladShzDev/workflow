@@ -5307,3 +5307,8 @@ Added bounded protocol-specific mediator transport, minimal Task/Tool projection
 - Replaced both deprecated `DropdownButtonFormField.value` arguments with `initialValue`.
 - Wrapped the mediator switch in a transparent Material surface and strengthened the Widget fixture to assert the exact provider-definition list endpoint/query.
 - Corrective commits: `46a1a5b5069e6440aa409d2eb95a349713a128dc`, `767d4133cf533326ed3fe3bd34aec84f3baa4a39`. Local post-fix Dart format, Flutter tests and analyzer remain pending; no PASS is claimed.
+
+
+## 2026-12-05 — CU-I.7 Backend targeted Ruff revalidation
+
+Developer-reported targeted Ruff rerun from `backend/` reports **All checks passed!** after the obsolete noqa correction. This closes the Backend targeted Ruff gate; focused pytest (53 passed, 8 subtests) and compileall results were reported from before the comment-only correction. Desktop Task Execution Viewer validation and integrated/live CU-I.7 / full ADR-080 acceptance remain open. Validation evidence: `docs/history/VALIDATION_LOG.md`. Validation Log commit: `f18bf020e25c5a0cd3dcdafecfcc6854868bbde8`.
