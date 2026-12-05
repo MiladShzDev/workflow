@@ -125,8 +125,14 @@ class DiffusersRuntimeInstallationContractTests(unittest.TestCase):
         review = RuntimeConsentReview.from_diffusers_direct_candidate(
             candidate,
             self.release_set,
+            xpc_execution_available=True,
         )
         self.assertTrue(review.approval_ready)
+        blocked_review = RuntimeConsentReview.from_diffusers_direct_candidate(
+            candidate,
+            self.release_set,
+        )
+        self.assertFalse(blocked_review.approval_ready)
         self.assertEqual(review.identity.runtime_id, "diffusers")
         self.assertEqual(
             review.identity.target,
@@ -285,6 +291,11 @@ class DiffusersRuntimeInstallationContractTests(unittest.TestCase):
 
         with (
             tempfile.TemporaryDirectory() as app_state_root,
+            patch.object(
+                provider,
+                "_diffusers_xpc_execution_available",
+                new=AsyncMock(return_value=True),
+            ),
             patch(
                 "agent.inference.managed_storage.ManagedInferenceStorage.from_environment",
                 return_value=SimpleNamespace(app_state_root=Path(app_state_root)),
