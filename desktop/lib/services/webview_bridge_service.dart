@@ -1822,10 +1822,11 @@ class WebViewBridgeService {
     required String responseText,
   }) async {
     try {
-      final found = await ProviderResponseImages.collect(
+      final found = await ProviderResponseImages.collectWhenLoaded(
         controller: controller,
         requestId: requestId,
         generation: generation,
+        expected: ProviderResponseImages.expectedPlaceholderImages(responseText),
       );
       debugPrint(
         'PROVIDER RESPONSE IMAGES FOUND provider=$provider request=$requestId '

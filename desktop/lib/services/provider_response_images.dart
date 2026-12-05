@@ -60,13 +60,18 @@ class ProviderResponseImages {
   const generation = __GENERATION__;
   const probe = window.__myagentDomCompletionProbe;
   if (!probe || probe.capture_request_id !== requestId ||
-      (generation > 0 && probe.fresh_thread_generation !== generation) ||
-      !probe.node || !probe.node.isConnected) {
-    return JSON.stringify({images: [], diag: {node: false}});
+      (generation > 0 && probe.fresh_thread_generation !== generation)) {
+    return JSON.stringify({images: [], diag: {node: false, probe: 'mismatch'}});
   }
+  let node = probe.node && probe.node.isConnected ? probe.node : null;
+  if (!node) {
+    // The Provider re-rendered the answer; use the newest assistant message.
+    const nodes = document.querySelectorAll('[data-message-author-role="assistant"]');
+    node = nodes.length ? nodes[nodes.length - 1] : null;
+  }
+  if (!node) return JSON.stringify({images: [], diag: {node: false, probe: 'no_node'}});
   // Rich answer media (ChatGPT image search, inline AsyncImage) can render
   // outside the assistant text node, so scan the whole assistant turn.
-  const node = probe.node;
   let scope = node;
   try {
     const turn = node.closest('[data-testid^="conversation-turn"], article');
@@ -206,6 +211,56 @@ class ProviderResponseImages {
     if (list == null) return 1;
     final count = RegExp(r'"(?:[^"\\]|\\.)*"').allMatches(list.group(1)!).length;
     return count < 1 ? 1 : count;
+  }
+
+  /// Number of images the Provider's image placeholders in [text] render.
+  static int expectedPlaceholderImages(String text) {
+    var count = 0;
+    for (final match in _asyncImageTag.allMatches(text)) {
+      count += _placeholderCount(match.group(0)!);
+    }
+    return count;
+  }
+
+  /// Like [collect], but waits while the Provider is still loading the images
+  /// its placeholders announced (ChatGPT resolves image search after the text
+  /// has finished). Returns the best scan once [expected] images are present,
+  /// the count stops growing, or [maxWait] elapses.
+  static Future<List<ProviderResponseImage>> collectWhenLoaded({
+    required WebViewController controller,
+    required String requestId,
+    required int? generation,
+    required int expected,
+    Duration maxWait = const Duration(seconds: 20),
+    Duration interval = const Duration(milliseconds: 700),
+  }) async {
+    final deadline = DateTime.now().add(maxWait);
+    var best = await collect(
+      controller: controller,
+      requestId: requestId,
+      generation: generation,
+    );
+    var stableScans = 0;
+    while (expected > 0 &&
+        best.length < expected &&
+        DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(interval);
+      final next = await collect(
+        controller: controller,
+        requestId: requestId,
+        generation: generation,
+      );
+      if (next.length > best.length) {
+        best = next;
+        stableScans = 0;
+      } else if (best.isNotEmpty && ++stableScans >= 6) {
+        break;
+      }
+    }
+    debugPrint(
+      'PROVIDER RESPONSE IMAGES WAIT expected=$expected found=${best.length}',
+    );
+    return best;
   }
 
   static final RegExp _markdownUrlReference = RegExp(
