@@ -32,11 +32,10 @@ from agent.computer_use.provider_tool_interaction_lifecycle import (
     ProviderToolInteractionLifecycle,
 )
 from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
-from agent.computer_use.provider_tool_request_admission import (
-    ProviderToolRequestAdmissionService,
-)
+from agent.computer_use.provider_tool_response_adapter import ProviderToolResponseContext
 from agent.computer_use.provider_tool_response_ingress import (
     ProviderToolResponseAdmission,
+    ProviderToolResponseIngress,
 )
 from agent.computer_use.session_domain import (
     canonical_json,
@@ -253,7 +252,7 @@ class ProviderToolMediatorOrchestrator:
         session_store: ComputerUseSessionStore,
         interaction_lifecycle: ProviderToolInteractionLifecycle,
         schema_registry: ProviderToolSchemaRegistry,
-        request_admission: ProviderToolRequestAdmissionService,
+        response_ingress: ProviderToolResponseIngress,
         target_authorization: ObservationTargetAuthorizationResolver,
         transport: MediatorTransport,
     ) -> None:
@@ -267,8 +266,8 @@ class ProviderToolMediatorOrchestrator:
             raise TypeError("interaction_lifecycle must be a ProviderToolInteractionLifecycle")
         if not isinstance(schema_registry, ProviderToolSchemaRegistry):
             raise TypeError("schema_registry must be a ProviderToolSchemaRegistry")
-        if not isinstance(request_admission, ProviderToolRequestAdmissionService):
-            raise TypeError("request_admission must be a ProviderToolRequestAdmissionService")
+        if not isinstance(response_ingress, ProviderToolResponseIngress):
+            raise TypeError("response_ingress must be a ProviderToolResponseIngress")
         if not isinstance(target_authorization, ObservationTargetAuthorizationResolver):
             raise TypeError("target_authorization must be an ObservationTargetAuthorizationResolver")
         if not callable(transport):
@@ -278,7 +277,7 @@ class ProviderToolMediatorOrchestrator:
         self._sessions = session_store
         self._lifecycle = interaction_lifecycle
         self._registry = schema_registry
-        self._admission = request_admission
+        self._ingress = response_ingress
         self._targets = target_authorization
         self._transport = transport
 
@@ -556,5 +555,23 @@ class ProviderToolMediatorOrchestrator:
             provider_fingerprint=current_session["provider_fingerprint"],
             advertised_tool_names=projection.allowed_tool_names,
         )
-        receipt = self._admission.admit(call=call, capabilities=capabilities)
-        return ProviderToolResponseAdmission(call=call, admission=receipt, intent=intent)
+        ingress_context = ProviderToolResponseContext(
+            session_id=handle.session_id,
+            iteration_id=handle.iteration_id,
+            provider_interaction_id=handle.provider_interaction_id,
+        )
+        try:
+            return self._ingress.admit_mediator_intent(
+                intent=intent,
+                mediator_profile=profile,
+                context=ingress_context,
+                capabilities=capabilities,
+                session_snapshot=current_session,
+                task_prompt_sha256=current_session["task_postcondition_manifest"]["task_sha256"],
+                task_projection_sha256=projection.sha256,
+                schema_registry=self._registry,
+            )
+        except (TypeError, ValueError, RuntimeError) as exc:
+            raise ProviderToolMediatorOrchestrationError(
+                "Mediator proposal failed the shared Provider Tool response ingress"
+            ) from exc
