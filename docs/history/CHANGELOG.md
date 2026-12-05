@@ -1,3 +1,14 @@
+## 2026-12-05 — ADR-080 CU-I.8 shared response-ingress convergence
+
+- Replaced the mediator orchestrator's direct Request-admission call with the mediator-only `ProviderToolResponseIngress.admit_mediator_intent` path.
+- The shared ingress reconstructs and verifies mediator provenance from trusted Backend profile and primary Session state, validates Request/Session/interaction/task/schema/capability binding, and applies the same canonical intent admission path as native and structured-output routes.
+- AgentContainer now composes the mediator ingress with the existing Request-bound admission service; no parallel dispatcher, Tool Registry, admission ledger or trusted consumer was added.
+- Added three-route integration tests through real Request-bound admission and `TrustedProviderToolConsumer`, plus negative tests for disabled mediator, profile drift, deadline, cancellation, uncertain transport/replay, and projection minimization.
+- Source/test commits: `c09665ad`, `79c2c6a4`, `b37961c9`, `243914b3`, `de00bb81`.
+- Local Backend pytest/Ruff/compileall and live Provider acceptance remain pending; CU-I.8 is not yet PASS.
+
+---
+
 Desktop regression source now includes a Task Execution Viewer widget test for the Backend-selected mediator route and exact mediator identity. Test commit: 7a9c47a5b01d2e9b626cb99745febbc943bb62a7.
 
 ## 2026-12-05 — CU-I.7 Request-bound active route disclosure
