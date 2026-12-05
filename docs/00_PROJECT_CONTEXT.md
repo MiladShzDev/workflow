@@ -2338,3 +2338,10 @@ CU-I.6 source is implemented on `main`: successful read-only observation Tool Re
 ## 2026-12-04 — ADR-080 CU-I.6 focused local validation PASS
 
 Developer-reported focused Backend validation now passes: **85 pytest tests, 11 subtests**, one non-failing AnyIO deprecation warning; targeted Ruff reports **All checks passed!**; targeted compileall completes without diagnostics. The only post-validation source edit was a formatting-only removal of one redundant blank line, committed as `1fcbdb980b82c0bb1a837f410d5f9257af35c980`. CU-I.6 focused local gates are PASS; live Provider acceptance, CU-I.7 Desktop disclosure/integration and full ADR-080/CU-H acceptance remain open. Exact evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-04 — ADR-080 CU-I.7 Desktop source checkpoint (LOCAL VALIDATION PENDING)
+
+Desktop now has Settings → Computer Use Tool Calling for exact primary Provider selection and explicit, default-off mediator opt-in. The separate mediator Provider/Model is selected only from enabled text-capable Providers using the reviewed API/Ollama protocols and one unambiguous configured model. The exact identity and a new configuration revision are stored under the existing primary Provider `computer_use_mediator` setting; Backend remains authoritative for credential/runtime/fingerprint/Session validation. Focused policy and widget regression source is committed.
+
+Local Flutter format/tests/analyzer are pending. The screen discloses route precedence but does not infer an active route. Request-bound Backend route diagnostics and stable per-interaction unavailable reasons remain open, so CU-I.7 is partially implemented, not PASS. CU-I.8 integrated/live acceptance and full ADR-080/CU-H acceptance remain open. See `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md` and `docs/history/VALIDATION_LOG.md`.
