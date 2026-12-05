@@ -1,3 +1,9 @@
+## 2026-12-05 — CU-I.7 Desktop widget test dependency isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+`ComputerUseToolRouteScreen` now supports injected Provider loading and updating callbacks, with the existing ProviderDefinitionService retained as its production default. The widget test now uses deterministic in-memory Provider fixtures and verifies exact mediator Provider/model persistence without relying on a process-global HTTP client. Added a recoverable load-failure regression. Source: `10f86d0e482f4dd5057571cf543f7a4a24d8fb64`; test: `0128dce298ab45e4ce34768a4be7799418064061`. Local Flutter test/format/analyzer validation is pending.
+
+---
+
 ## 2026-12-05 — Move managed CPython into the XPC Service bundle (RUNNER-HOSTED PROBE PASS; XCTEST PENDING)
 
 The sandboxed Worker could not `open()` the interpreter in the host app's `Resources` (`managed_python_interpreter_open_failed`). The runtime is now packaged into `OfflineRuntimeService.xpc/Contents/Resources/managed-cpython`, the Worker path/validator and RunnerTests follow, and the Service is re-sealed after packaging. Details: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
