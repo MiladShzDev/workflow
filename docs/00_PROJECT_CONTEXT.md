@@ -1,3 +1,13 @@
+## 2026-12-05 — Diffusers Debug-only XPC execution bridge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The native OfflineRuntimeService now compiles Worker command/output execution as available only under Swift `DEBUG`; Release/Profile builds retain the hard-disabled gate. The Service advertises `execution_enabled=true` only when staging is available and the Team-signed Worker passes sandbox, inheritance, no-network and managed-CPython readiness checks. The bounded capability status is `worker_verified_debug_execution_enabled`.
+
+Backend now probes the app-bundled OfflineRuntimeClient capability path before making a Diffusers Direct PyPI review approvable. It requires the exact Debug status and diagnostics for a valid Worker response, effective App Sandbox + inheritance, no network-client entitlement and ready managed CPython. Reviews default to non-installable and the capability is rechecked immediately before consent consumption/install. Any missing helper, Release build or failed/malformed probe remains fail-closed.
+
+This does not add an environment-variable switch, arbitrary command/argument execution, public debug bypass, unsandboxed fallback or production execution. Existing verified wheel staging, pinned CPython, fixed command sequence, output-manifest validation and Installer-owned publication remain unchanged. PyPI hashes do not establish publisher identity. Local validation and real in-app installation remain pending. See `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`, the Diffusers implementation plan and consent/package contracts.
+
+---
+
 ## 2026-12-05 — CU-I.7 focused Desktop validation PASS (developer-reported)
 
 Both focused Computer Use route test files pass locally (**8 tests**); targeted Flutter analyzer reports no issues; `git diff --check` is clean. Formatter validation was not included. This closes the focused Desktop widget/policy regression only. CU-I.7 and integrated ADR-080 acceptance remain open pending Backend Request-bound active-route diagnostics and integrated/live validation.
