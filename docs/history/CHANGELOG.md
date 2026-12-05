@@ -1,3 +1,5 @@
+Desktop regression source now includes a Task Execution Viewer widget test for the Backend-selected mediator route and exact mediator identity. Test commit: 7a9c47a5b01d2e9b626cb99745febbc943bb62a7.
+
 ## 2026-12-05 — CU-I.7 Request-bound active route disclosure
 
 Added durable Backend-selected per-interaction route records, Task status projection and a Task Execution Viewer disclosure. Native, strict structured-output, mediator and unavailable outcomes are distinguishable; unavailable reasons are fixed codes. Focused Backend regression source added; local validation pending. Full CU-I.7 integrated/live acceptance remains open.
