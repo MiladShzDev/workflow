@@ -1,3 +1,33 @@
+## ADR-135 — Runner-owned launch boundary for the inherited Offline Runtime helper (2026-12-05)
+
+### Decision
+
+The source-checkout Backend MUST NOT launch `Contents/MacOS/OfflineRuntimeClient` directly. The helper carries the App Sandbox inheritance entitlement and therefore MUST be spawned by the sandboxed macOS Runner process. Backend-to-Runner requests use the signed app's fixed CLI entrypoints: `--offline-runtime-capabilities` for the read-only probe and `--offline-runtime-helper` for the bounded stage/Worker/output helper relay.
+
+The relay accepts only the fixed transfer, discard, execute-command and collect-output operations; validates the exact 32-character stage identifier and bounded request envelope; resolves the helper executable, Team ID and App Group container from the app bundle; and forwards bounded input/output. It MUST NOT accept arbitrary executable paths, shell commands, environment overrides or arbitrary helper arguments. Backend continues to enforce wheel inventory/digest checks, protocol response validation, cancellation, timeout, output-manifest verification and Installer-owned publication.
+
+### Context
+
+A direct Backend subprocess launch of the inheriting helper fails before helper initialization when the Backend is not itself running inside the Runner's App Sandbox. The operating system reports that the process is not in an inherited sandbox. The existing Runner-hosted capability probe succeeds because the Runner is the sandbox root and owns the XPC client. The Debug source-checkout Backend is a separate process and cannot inherit the Runner's sandbox retroactively.
+
+### Rationale
+
+Launching the helper from the Runner restores the OS-defined sandbox inheritance relationship while preserving the existing signed XPC Service and Worker as the execution boundary. A fixed CLI relay is request/response and does not require an always-on local socket, listener, unauthenticated port or persistent IPC daemon.
+
+### Consequences
+
+- Capability checks and helper operations are initiated through the Runner executable.
+- Backend never directly starts the inheriting helper.
+- Runner resolves helper and App Group paths from its own signed bundle/container metadata, not from caller-supplied paths.
+- The relay is a transport correction, not evidence that package execution, network denial, filesystem confinement, installation, activation or Release/Profile execution has passed.
+- The existing fail-closed installation gates remain authoritative until local Python and macOS build/XCTest/in-app acceptance is complete.
+
+### Status
+
+**SOURCE COMMITTED; LOCAL VALIDATION PENDING.** See `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`. No XPC execution or installation acceptance is claimed.
+
+---
+
 ## ADR-080 CU-I.0 — Contract freeze and threat model (2026-12-04)
 
 **Status: DESIGN FROZEN; runtime NOT IMPLEMENTED.** CU-I.0 fixes the primary-model and mediator roles, the route order (native Provider Tool Calling → strict schema-constrained structured output → explicitly enabled mediator → fail closed), the immutable primary Session destination, and the sole existing trusted execution path. A mediator may propose one untrusted registered Tool intent only; it cannot execute, approve, authorize, access Workspace or replace the primary identity.
