@@ -6,11 +6,11 @@ This closes focused local pytest/Ruff/compileall validation for CU-I.8's Native,
 
 ---
 
-## 2026-12-05 — ADR-080 CU-I.8 shared ingress convergence (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-05 — ADR-080 CU-I.8 shared ingress convergence (SOURCE + REGRESSION COMMITTED; FOCUSED LOCAL VALIDATION PASS)
 
 The mediator no longer calls ProviderToolRequestAdmissionService directly. ProviderToolMediatorOrchestrator now submits its strict, canonical mediator intent to a mediator-only ProviderToolResponseIngress instance. The ingress reconstructs provenance from the trusted mediator profile and current primary Session, checks exact Request/Session/interaction/task/schema/capability bindings, and enters the same canonical intent-validation and Request-bound admission function used by native and structured-output responses. No dispatch, Tool Registry, admission ledger or trusted consumer was added.
 
-Added focused route integration coverage for native, structured-output and mediator paths through real Request-bound admission and TrustedProviderToolConsumer, including primary identity preservation, mediator disablement, profile drift, bounded/redacted projection, deadline, cancellation and uncertain-outcome one-shot behavior. Existing RequestWorker continuation regressions continue to cover exact-primary Tool Result return. **Local pytest/Ruff/compileall and live Provider acceptance have not been run for this source revision.** CU-I.8 is SOURCE IMPLEMENTED — VALIDATION PENDING, not PASS.
+Added focused route integration coverage for native, structured-output and mediator paths through real Request-bound admission and TrustedProviderToolConsumer, including primary identity preservation, mediator disablement, profile drift, bounded/redacted projection, deadline, cancellation and uncertain-outcome one-shot behavior. Existing RequestWorker continuation regressions continue to cover exact-primary Tool Result return. Developer-reported local validation is recorded in `docs/history/VALIDATION_LOG.md`: 39 pytest cases, 9 subtests, targeted Ruff and compileall PASS. Live Provider acceptance, integrated remote routing and full ADR-080/CU-H acceptance remain open. CU-I.8 is SOURCE IMPLEMENTED — FOCUSED VALIDATION PASS; it is not full runtime acceptance.
 
 ---
 
