@@ -1,3 +1,9 @@
+## 2026-12-05 — Diffusers XPC readiness diagnostics (SOURCE COMMITTED; VALIDATION PENDING)
+
+The Direct PyPI Diffusers review now carries a sanitized XPC readiness code from the signed helper capability probe to Desktop. This distinguishes helper, XPC process/response, staging, Worker, sandbox/inheritance, network entitlement and managed-CPython blockers while keeping `installable=false` unless every existing capability predicate passes. The approval-time capability recheck and one-time consent flow are unchanged. Local Backend/Flutter validation and target-macOS acceptance remain pending. See `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
+
+---
+
 ## 2026-12-05 — ADR-080 CU-I.8 focused local validation PASS
 
 Developer-reported local Backend validation from `backend/` now passes for the focused three-route ingress convergence slice: pytest **39 passed, 9 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning`; the five-file targeted Ruff command reports **All checks passed!** after a single import-formatting correction; and targeted compileall completed without diagnostics. Test contract correction commit: `54431bdec2920c416429eb63fc2dbc3befec99d6`; formatting-only Ruff correction commit: `1bd4572f315434ef290e0f3124e767e8f9246e60`. This closes the focused local CU-I.8 pytest/lint/compile gates only. Live Provider compatibility, integrated end-to-end routing and full ADR-080/CU-H acceptance remain open. Exact commands and evidence: `docs/history/VALIDATION_LOG.md`.
