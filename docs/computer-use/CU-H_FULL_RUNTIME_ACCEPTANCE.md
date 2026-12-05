@@ -10,7 +10,7 @@ This source/test change adds cross-protocol regression coverage only. It does no
 
 ## ADR-080 CU-I — Model-Agnostic Tool Calling Compatibility (SOURCE IMPLEMENTED; ACCEPTANCE PENDING)
 
-The separate CU-I contract is maintained at `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`. CU-I.1–CU-I.8 source and focused regression coverage are present on `main`, including the shared ingress/admission convergence for native Tool Calling, strict structured output and the explicitly configured mediator. The mediator remains proposal-only and cannot execute or approve Actions. CU-I.8 local validation and live Provider acceptance remain pending; this source status does not constitute CU-I runtime acceptance or close any CU-H gate. CU-H remains OPEN and its live Provider/macOS gates are unchanged.
+The separate CU-I contract is maintained at `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`. CU-I.1–CU-I.8 source and focused regression coverage are present on `main`, including the shared ingress/admission convergence for native Tool Calling, strict structured output and the explicitly configured mediator. The mediator remains proposal-only and cannot execute or approve Actions. CU-I.8 focused local pytest/Ruff/compileall validation is developer-reported PASS (39 cases, 9 subtests); live Provider compatibility and integrated remote routing remain open. This focused result does not constitute full CU-I runtime acceptance or close any CU-H gate. CU-H remains OPEN and its live Provider/macOS gates are unchanged.
 
 ---
 
