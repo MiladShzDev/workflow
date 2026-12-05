@@ -1,3 +1,9 @@
+## 2026-12-05 — CU-I.7 widget viewport fixture correction (LOCAL REVALIDATION PENDING)
+
+The injected Provider loader/updater tests still reported offscreen controls as absent. The settings content is hosted by a lazy `ListView`; the default widget-test viewport did not guarantee that the mediator panel and lower load-error message were built. Both tests now use a deterministic 1200×1800 logical viewport and reset the view metrics during teardown. Test-only commit: `4cfb8269844ba5f1f3d7fcbaf6d97512669a37d2`. This is a test-fixture adjustment only. The local focused Flutter rerun is pending; CU-I.7 remains partial, and Request-bound active-route diagnostics and integrated/live acceptance remain open.
+
+---
+
 ## 2026-12-05 — CU-I.7 Desktop widget dependency isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Computer Use route settings screen now exposes narrow optional loader/updater seams for deterministic widget tests. Production behavior continues to use `ProviderDefinitionService`; the widget test no longer mutates its process-global HTTP client and instead supplies in-memory Provider fixtures and captures the persisted configuration. A load-failure regression checks that the screen leaves its loading state and retains a visible recoverable error. Source: `10f86d0e482f4dd5057571cf543f7a4a24d8fb64`; test: `0128dce298ab45e4ce34768a4be7799418064061`. Local Flutter validation remains pending. This is a testability/UI lifecycle correction only: active route diagnostics, Backend Request-bound route evidence and integrated CU-I.7 acceptance remain open.
