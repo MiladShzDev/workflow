@@ -5,6 +5,7 @@ import '../design_system/myagent_tokens.dart';
 import '../services/workspace_service.dart';
 import 'native_inference_screen.dart';
 import 'computer_use_permissions_screen.dart';
+import 'computer_use_tool_route_screen.dart';
 import 'running_applications_diagnostic_screen.dart';
 import 'provider_panel.dart';
 
@@ -82,6 +83,16 @@ class SettingsHubScreen extends StatelessWidget {
                         color: const Color(0xFFB39DDB),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(builder: (_) => const ComputerUsePermissionsScreen()),
+                        ),
+                      ),
+                      const SizedBox(height: 13),
+                      _SettingsTile(
+                        icon: Icons.alt_route_rounded,
+                        title: 'Computer Use Tool Calling',
+                        subtitle: 'Configure explicit mediator compatibility',
+                        color: const Color(0xFF64B5F6),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const ComputerUseToolRouteScreen()),
                         ),
                       ),
                       const SizedBox(height: 13),
