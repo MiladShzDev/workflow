@@ -479,7 +479,7 @@ class DynamicHTTPProviderTests(unittest.IsolatedAsyncioTestCase):
         client = AsyncMock()
         client.__aenter__.return_value = client
         client.__aexit__.return_value = False
-        client.stream.return_value = stream_context
+        client.stream = Mock(return_value=stream_context)
 
         with (
             patch("agent.providers.http.httpx.AsyncClient", return_value=client),
