@@ -6,11 +6,11 @@ CU-I.8 focused local validation gates are PASS. This does not establish live Pro
 
 ---
 
-## 2026-12-05 — ADR-080 CU-I.8 shared ingress integration source (LOCAL VALIDATION PENDING)
+## 2026-12-05 — ADR-080 CU-I.8 shared ingress integration source (FOCUSED LOCAL VALIDATION PASS)
 
-**Disposition: SOURCE IMPLEMENTED; NOT YET LOCALLY VALIDATED.** Mediator proposals now pass through `ProviderToolResponseIngress.admit_mediator_intent`, which reconstructs provenance from the trusted mediator profile and primary Session and shares canonical intent checks plus Request-bound admission with native and structured-output routes. AgentContainer composes the mediator-only ingress; no parallel dispatcher, registry, admission ledger or consumer was added.
+**Disposition: SOURCE IMPLEMENTED; FOCUSED LOCAL VALIDATION PASS (developer-reported).** Mediator proposals pass through `ProviderToolResponseIngress.admit_mediator_intent`, which reconstructs provenance from the trusted mediator profile and primary Session and shares canonical intent checks plus Request-bound admission with native and structured-output routes. AgentContainer composes the mediator-only ingress; no parallel dispatcher, registry, admission ledger or consumer was added.
 
-Added `backend/tests/test_provider_tool_route_integration.py` to exercise all three routes through real Request-bound admission and `TrustedProviderToolConsumer`, with primary Session identity assertions and negative mediator tests for disabled configuration, profile drift, timeout, cancellation, replay prevention, expired Request deadline and credential-like Task input. Existing RequestWorker continuation tests cover exact-primary Tool Result continuation. Source and test commits are on `main`; developer-local pytest/Ruff/compileall and live Provider acceptance remain pending. CU-I.8 is PARTIAL, not PASS; CU-H acceptance remains separate.
+Added `backend/tests/test_provider_tool_route_integration.py` to exercise all three routes through real Request-bound admission and `TrustedProviderToolConsumer`, with primary Session identity assertions and negative mediator tests for disabled configuration, profile drift, timeout, cancellation, replay prevention, expired Request deadline and credential-like Task input. Existing RequestWorker continuation tests cover exact-primary Tool Result continuation. Developer-reported focused validation is recorded in `docs/history/VALIDATION_LOG.md`: 39 pytest cases, 9 subtests, targeted Ruff and compileall PASS. Live Provider acceptance and integrated remote routing remain pending; CU-I.8 is not full ADR-080/CU-H acceptance.
 
 **Next local validation:**
 ```bash
