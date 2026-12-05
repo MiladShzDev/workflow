@@ -1,3 +1,14 @@
+## 2026-12-05 — Correct Desktop Diffusers metadata-only candidate review
+
+- Updated the Desktop candidate-bound parser to accept a Direct PyPI Diffusers review with incomplete review metadata and `installable=false`, while continuing to reject malformed Boolean state and non-Diffusers non-installable Direct PyPI candidates.
+- Updated the Diffusers review screen to retain the candidate for inspection and explain why installation is locked when the signed XPC Worker capability is not verified.
+- Kept the Install action guarded by `installable == true`; no consent, download, install, activation or security gate was weakened.
+- Updated focused service regression coverage for the non-installable Diffusers review response.
+- Source commits: `f48dd9f5ce249307a1db768a4557110d50c3a2c3`, `415e5dc1d3fae1866d93f1c6a2a0935c7dbc517d`, `5aacc70ec43612ee9156a05852f4026dceedddb6`, `92928ca636a3a9bcb2a7ba5946e6483e69b4e32a`.
+- Local Flutter formatting, focused tests and analyzer validation remain pending. This is source implementation, not a validation PASS.
+
+---
+
 ## 2026-12-05 — ADR-080 CU-I.8 focused validation checkpoint
 
 Developer-reported focused local Backend evidence: **39 pytest cases passed, 9 subtests passed**, with one non-failing AnyIO deprecation warning; targeted Ruff **All checks passed!** after a formatting-only import correction; targeted compileall completed without diagnostics. Test correction commit `54431bdec2920c416429eb63fc2dbc3befec99d6`; Ruff correction commit `1bd4572f315434ef290e0f3124e767e8f9246e60`. This is focused validation only; live Provider and full ADR-080/CU-H acceptance remain open.
