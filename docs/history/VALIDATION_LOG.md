@@ -2,6 +2,8 @@
 
 **Change:** OfflineRuntimeService Debug and Release now explicitly disable Xcode base-entitlement injection. This targets the XCTest temporary-exception entitlements observed on the Service and nested Worker in the Runner test-built app. Runner's own XCTest signing settings and the Worker strict allowlist are unchanged.
 
+**Source commit:** `0eebc42a5d554313d69860b26092ea756c01f2f7`.
+
 **Validation:** Not run in the implementation environment. Pending developer-local clean Runner XCTest, effective embedded Service/Worker entitlement inspection, and a fresh Runner-hosted capability probe. No Worker execution/install gate was enabled.
 
 ---
