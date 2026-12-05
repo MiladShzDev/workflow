@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import json
 import logging
 import math
@@ -327,6 +328,17 @@ class RequestWorker:
                         # to the same Provider as data in a new, Request-bound
                         # iteration; it grants no Action or approval authority.
                         result_payload = tool_result.to_dict()
+                        tool_result_bytes = json.dumps(
+                            result_payload,
+                            ensure_ascii=False,
+                            sort_keys=True,
+                            separators=(",", ":"),
+                            allow_nan=False,
+                        ).encode("utf-8")
+                        if len(tool_result_bytes) > 48 * 1024:
+                            raise RuntimeError(
+                                "Computer Use Tool Result continuation exceeds its size limit"
+                            )
                         observation_json = json.dumps(
                             result_payload["result"],
                             ensure_ascii=False,
@@ -351,18 +363,52 @@ class RequestWorker:
                                 "Computer Use observation continuation exceeds its size limit"
                             )
 
+                        latest = request_manager.get(request_id)
+                        if (
+                            type(latest) is not dict
+                            or latest.get("status") != "running"
+                            or latest.get("computer_use_enabled") is not True
+                        ):
+                            raise RuntimeError(
+                                "Computer Use Request is no longer eligible for primary continuation"
+                            )
+                        primary_provider_id = latest.get("computer_use_provider_id")
+                        primary_model_id = latest.get("computer_use_model_id")
+                        primary_provider_fingerprint = latest.get(
+                            "computer_use_provider_fingerprint"
+                        )
+                        if (
+                            type(primary_provider_id) is not str
+                            or not primary_provider_id.strip()
+                            or type(primary_model_id) is not str
+                            or not primary_model_id.strip()
+                            or type(primary_provider_fingerprint) is not str
+                            or len(primary_provider_fingerprint) != 64
+                            or any(
+                                char not in "0123456789abcdef"
+                                for char in primary_provider_fingerprint
+                            )
+                            or (
+                                provider_name is not None
+                                and provider_name != primary_provider_id
+                            )
+                        ):
+                            raise RuntimeError(
+                                "Computer Use primary Provider identity is unavailable or changed"
+                            )
+                        self._computer_use_interaction_lifecycle.claim_primary_tool_result_continuation(
+                            provider_interaction,
+                            tool_call_id=admission.call.tool_call_id,
+                            tool_result_sha256=hashlib.sha256(tool_result_bytes).hexdigest(),
+                            primary_provider_id=primary_provider_id,
+                            primary_model_id=primary_model_id,
+                            primary_provider_fingerprint=primary_provider_fingerprint,
+                        )
                         self._computer_use_interaction_lifecycle.complete_request_interaction(
                             provider_interaction
                         )
                         provider_interaction = None
-                        latest = request_manager.get(request_id)
-                        continuation_provider = (
-                            provider_name
-                            if isinstance(provider_name, str) and provider_name.strip()
-                            else latest.get("computer_use_provider_id")
-                            if isinstance(latest, dict)
-                            else None
-                        )
+                        continuation_provider = primary_provider_id
                         if not isinstance(continuation_provider, str) or not continuation_provider.strip():
                             raise RuntimeError("Computer Use continuation Provider binding is unavailable")
                         provider_interaction = (
@@ -376,9 +422,15 @@ class RequestWorker:
                             )
                         continuation_state = request_manager.get(request_id)
                         if (
-                            not isinstance(continuation_state, dict)
+                            type(continuation_state) is not dict
                             or continuation_state.get("status") != "running"
                             or continuation_state.get("computer_use_enabled") is not True
+                            or continuation_state.get("computer_use_provider_id")
+                            != primary_provider_id
+                            or continuation_state.get("computer_use_model_id")
+                            != primary_model_id
+                            or continuation_state.get("computer_use_provider_fingerprint")
+                            != primary_provider_fingerprint
                         ):
                             raise RuntimeError(
                                 "Computer Use Request is no longer eligible for Provider continuation"
