@@ -2,7 +2,7 @@
 
 Native Provider Tool Calling and strict structured output continue to enter through their trusted wire decoders in `ProviderToolResponseIngress.admit_response`. The mediator's strictly parsed canonical proposal now enters through `ProviderToolResponseIngress.admit_mediator_intent`; that method reconstructs the provenance envelope from the trusted mediator profile and current primary Session, validates the same Request/Session/interaction/task/schema/capability bindings, then invokes the same internal canonical intent validation and Request-bound admission path.
 
-The mediator-only ingress binding accepts no raw wire response and exposes no dispatch method. All three routes return the existing `ProviderToolResponseAdmission` value consumed by the existing `TrustedProviderToolConsumer`/RequestWorker path. ProviderToolCall v1, Session event schema, durable admission receipt, Operation approval and Action execution contracts are unchanged. Local CU-I.8 validation and live Provider acceptance remain pending.
+The mediator-only ingress binding accepts no raw wire response and exposes no dispatch method. All three routes return the existing `ProviderToolResponseAdmission` value consumed by the existing `TrustedProviderToolConsumer`/RequestWorker path. ProviderToolCall v1, Session event schema, durable admission receipt, Operation approval and Action execution contracts are unchanged. Focused local CU-I.8 pytest (39 cases, 9 subtests), targeted Ruff and compileall are developer-reported PASS; live Provider acceptance and integrated remote routing remain pending.
 
 ---
 
