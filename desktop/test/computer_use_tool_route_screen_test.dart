@@ -5,9 +5,17 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  void useTallTestViewport(WidgetTester tester) {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  }
+
   testWidgets('mediator opt-in saves exact separate Provider and model binding', (
     tester,
   ) async {
+    useTallTestViewport(tester);
     final providers = <Map<String, dynamic>>[
       {
         'id': 'primary',
@@ -85,6 +93,7 @@ void main() {
   testWidgets('shows a recoverable error when Provider loading fails', (
     tester,
   ) async {
+    useTallTestViewport(tester);
     await tester.pumpWidget(
       MaterialApp(
         home: ComputerUseToolRouteScreen(
