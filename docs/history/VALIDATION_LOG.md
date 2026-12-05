@@ -1,3 +1,22 @@
+## 2026-12-05 — CU-I.7 Request-bound route diagnostics Backend + Desktop Viewer validation PASS (developer-reported)
+
+**Environment:** macOS; Python virtual environment and Flutter; commands run from the `backend/` and `desktop/` directories respectively.
+
+**Backend:**
+- `python -m pytest tests/test_computer_use_tool_route_diagnostics.py tests/test_provider_tool_interaction_lifecycle.py tests/test_provider_tool_mediator_orchestrator.py tests/test_request_worker.py -q` — **53 passed, 8 subtests passed**, with one non-failing third-party AnyIO `PytestRemovedIn10Warning` (2.08s).
+- Targeted Ruff over `agent/core/request_state.py`, `core/agent_container.py`, `agent/task_runner.py` and `tests/test_computer_use_tool_route_diagnostics.py` — **All checks passed**.
+- Targeted `python -m compileall -q agent/core/request_state.py core/agent_container.py agent/task_runner.py` — completed with no output/errors.
+- The shell was already in `backend/`; the attempted additional `cd backend` returned “No such file or directory” and did not prevent the subsequent commands from running successfully in the current directory.
+
+**Desktop:**
+- `flutter test test/screens/task_execution_viewer_test.dart test/screens/task_execution_viewer_lifecycle_test.dart` — **16 tests passed**.
+- Targeted `flutter analyze lib/screens/task_execution_viewer.dart test/screens/task_execution_viewer_test.dart test/screens/task_execution_viewer_lifecycle_test.dart` — **No issues found**.
+- Dart formatter check and `git diff --check` were not included in this run and are not claimed.
+
+This validates the focused CU-I.7 Backend route-diagnostics and Desktop Task Execution Viewer slices on the developer's local environment. It does not establish integrated/live Provider routing acceptance, full CU-I.8 acceptance, or full ADR-080/CU-H acceptance.
+
+---
+
 ## 2026-12-05 — CU-I.7 Backend targeted Ruff revalidation PASS (developer-reported)
 
 **Environment:** macOS, Python virtual environment, command executed from `backend/`.
