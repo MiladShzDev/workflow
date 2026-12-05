@@ -251,7 +251,7 @@ class ProviderBridge:
                 }
             try:
                 admission = await computer_use_tool_turn.invoke()
-            except Exception:
+            except Exception:  # noqa: BLE001 - contain every ordinary mediator failure at the no-replay boundary; BaseException still propagates.
                 result = {
                     "success": False,
                     "provider": provider_name,

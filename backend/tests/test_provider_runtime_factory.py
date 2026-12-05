@@ -1,4 +1,5 @@
 import unittest
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
 from agent.computer_use.provider_tool_turn import ProviderToolTransportRequest
@@ -445,6 +446,66 @@ class DynamicHTTPProviderTests(unittest.IsolatedAsyncioTestCase):
         )
         with self.assertRaisesRegex(ValueError, "does not match"):
             await provider.send("observe", "request-1", computer_use_tool_request=request)
+
+    async def test_send_mediator_streams_and_decodes_one_json_object(self):
+        definition = ProviderDefinition(
+            id="mediator",
+            display_name="Mediator",
+            provider_type=ProviderType.API,
+            endpoint="https://example.test/v1/chat/completions",
+            configuration={
+                "protocol": "openai_chat_completions",
+                "model_id": "model-v1",
+            },
+        )
+        provider = DynamicHTTPProvider(definition)
+        profile = SimpleNamespace(
+            role="mediator",
+            provider_id="mediator",
+            model_id="model-v1",
+            protocol="openai_chat_completions",
+            provider_fingerprint="f" * 64,
+        )
+        streamed_response = Mock()
+        streamed_response.raise_for_status = Mock()
+
+        async def response_chunks():
+            yield b'{"choices":[]}'
+
+        streamed_response.aiter_bytes = response_chunks
+        stream_context = AsyncMock()
+        stream_context.__aenter__.return_value = streamed_response
+        stream_context.__aexit__.return_value = False
+        client = AsyncMock()
+        client.__aenter__.return_value = client
+        client.__aexit__.return_value = False
+        client.stream.return_value = stream_context
+
+        with (
+            patch("agent.providers.http.httpx.AsyncClient", return_value=client),
+            patch(
+                "agent.computer_use.session_domain.build_provider_fingerprint",
+                return_value="f" * 64,
+            ),
+        ):
+            result = await provider.send_mediator(
+                profile=profile,
+                request_id="request-1",
+                projection=b'{"task":"observe"}',
+                timeout_seconds=5,
+                max_output_tokens=128,
+            )
+
+        self.assertEqual(result, {"choices": []})
+        client.stream.assert_awaited_once()
+        self.assertEqual(client.stream.await_args.args, (
+            "POST",
+            "https://example.test/v1/chat/completions",
+        ))
+        self.assertEqual(
+            client.stream.await_args.kwargs["json"]["model"],
+            "model-v1",
+        )
 
     async def test_send_uses_declarative_request_and_preserves_json_response(self):
         definition = ProviderDefinition(

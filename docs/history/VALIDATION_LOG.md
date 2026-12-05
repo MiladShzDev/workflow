@@ -4383,3 +4383,19 @@ Developer-reported macOS/Python 3.14 validation from the Backend virtual environ
 - `python -m compileall -q .` from `backend/`: completed without diagnostics.
 
 This closes the focused local regression/lint/compile gates for the CU-I.4 trusted mediator profile/configuration and identity-resolution slice. The AnyIO warning originates in the installed AnyIO pytest plugin's deprecated `CallSpec2` alias and did not fail the run. This does not validate live mediator Provider calls, prompt projection, mediator orchestration, intent construction, admission, primary continuation, fallback, Desktop disclosure, or full ADR-080/CU-H acceptance. No mediator dispatch or new execution/approval authority is enabled.
+
+
+## 2026-12-05 — ADR-080 CU-I.5 mediator transport source correction (LOCAL VALIDATION NOT RUN)
+
+**Scope:** `backend/agent/providers/http.py`, `backend/agent/execution/provider_bridge.py`, and the focused HTTP transport regression in `backend/tests/test_provider_runtime_factory.py`.
+
+**Corrections:** imported the standard-library `json` module used by the bounded mediator response decoder; combined nested asynchronous client/stream context managers while retaining incremental 65,536-byte response accounting and the 65,536-byte total envelope ceiling; classified a decoded non-object JSON response as `TypeError`; and documented the intentional fail-closed `except Exception` boundary in ProviderBridge with a targeted Ruff suppression. Added a mocked streaming regression that exercises JSON decoding through `send_mediator`.
+
+**Commands:** not run in this GitHub editing environment. Developer-local validation remains required from `backend/`:
+```bash
+python -m ruff check agent/providers/http.py agent/execution/provider_bridge.py tests/test_provider_runtime_factory.py
+python -m pytest -q tests/test_provider_tool_mediator_orchestrator.py tests/test_provider_tool_mediator_profile.py tests/test_provider_tool_interaction_lifecycle.py tests/test_provider_bridge.py tests/test_provider_runtime_factory.py tests/test_computer_use_trusted_tool_consumer.py
+python -m compileall -q agent/computer_use agent/providers/http.py agent/execution/provider_bridge.py core/agent_container.py
+```
+
+**Result:** SOURCE CORRECTED; LOCAL RUFF/PYTEST/COMPILEALL NOT RUN. No PASS, live Provider call, CU-I.6 continuation or full ADR-080 acceptance is claimed. No execution or approval authority changed.

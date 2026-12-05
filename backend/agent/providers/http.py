@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
@@ -347,17 +348,19 @@ class DynamicHTTPProvider(BaseAIProvider):
         else:
             raise ValueError("Mediator protocol is not reviewed")
 
-        async with httpx.AsyncClient(timeout=float(timeout_seconds)) as client:
-            async with client.stream("POST", endpoint, headers=headers, json=body) as response:
-                response.raise_for_status()
-                chunks: list[bytes] = []
-                total = 0
-                async for chunk in response.aiter_bytes():
-                    total += len(chunk)
-                    if total > 65_536:
-                        raise ValueError("Mediator response envelope exceeds its byte limit")
-                    chunks.append(chunk)
-                raw = b"".join(chunks)
+        async with (
+            httpx.AsyncClient(timeout=float(timeout_seconds)) as client,
+            client.stream("POST", endpoint, headers=headers, json=body) as response,
+        ):
+            response.raise_for_status()
+            chunks: list[bytes] = []
+            total = 0
+            async for chunk in response.aiter_bytes():
+                total += len(chunk)
+                if total > 65_536:
+                    raise ValueError("Mediator response envelope exceeds its byte limit")
+                chunks.append(chunk)
+            raw = b"".join(chunks)
         def reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
             parsed: dict[str, Any] = {}
             for key, value in pairs:
@@ -371,7 +374,7 @@ class DynamicHTTPProvider(BaseAIProvider):
         except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
             raise ValueError("Mediator response is not an unambiguous JSON object") from exc
         if not isinstance(payload, dict):
-            raise ValueError("Mediator response is not a JSON object")
+            raise TypeError("Mediator response is not a JSON object")
         return payload
 
     def _validate_configuration(self) -> None:

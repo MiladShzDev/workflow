@@ -2311,3 +2311,10 @@ Developer-reported local Backend validation for the CU-I.4 mediator profile and 
 ## 2026-12-04 — ADR-080 CU-I.5 constrained mediator orchestration (SOURCE COMMITTED; VALIDATION PENDING)
 
 The Backend now has a bounded mediator orchestration service and a RequestWorker handoff selected only when trusted primary Tool negotiation returns an empty advertised Tool set and an explicit, distinct mediator profile resolves. The mediator receives the exact Task text plus Backend-validated postconditions, authorized application IDs and closed Registry schemas; credential-like Task text is rejected. Protocol-specific transport enforces a 2,048-token ceiling, 8 KiB input/output text limits and a maximum 15-second deadline across OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent and Ollama Chat. A durable Request-fenced Session attempt event is committed before submission and prevents replay after uncertain outcomes. Exactly one strict versioned intent is decoded, Backend provenance/call identity is created, and the existing Request-bound admission and TrustedProviderToolConsumer remain the only consumer route. Source and regression tests are committed; local pytest/Ruff/compileall validation is pending. CU-I.6 primary continuation, CU-I.7 Desktop disclosure and integrated/live acceptance remain open.
+
+
+---
+
+## 2026-12-05 — ADR-080 CU-I.5 mediator transport correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Corrected the mediator HTTP transport's missing JSON import, nested async context-manager lint, and non-object response exception type; added a mocked streaming regression. ProviderBridge retains its intentional fail-closed mediator exception boundary with an explicit lint rationale. Local pytest/Ruff/compileall remain pending; no live Provider acceptance or full ADR-080 completion is claimed. See the CU-I contract and Validation Log.

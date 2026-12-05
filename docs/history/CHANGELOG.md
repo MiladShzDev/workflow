@@ -5198,3 +5198,12 @@ This closes the focused local regression/lint/compile gates for the CU-I.3 sourc
 ## 2026-12-04 — ADR-080 CU-I.5 mediator orchestration source
 
 Added bounded protocol-specific mediator transport, minimal Task/Tool projection, strict one-intent response parsing, backend-generated mediator provenance, durable Request-fenced one-shot attempt claims, and Request-bound admission integration through ProviderBridge/RequestWorker. Regression tests added. Local pytest/Ruff/compileall validation pending; no PASS or live Provider acceptance claimed.
+
+
+## 2026-12-05 — ADR-080 CU-I.5 mediator transport lint correction
+
+- Added the missing `json` import required by the bounded mediator response decoder.
+- Consolidated the asynchronous HTTP client/stream context managers without changing streaming limits or the one-shot/no-retry transport.
+- Corrected the decoded non-object JSON response to raise `TypeError`.
+- Documented the intentional ProviderBridge fail-closed exception boundary and added a focused mocked streaming transport regression.
+- Local Ruff, focused pytest and compileall have not been run in this environment; revalidation remains pending. No live Provider acceptance or full CU-I completion is implied.
