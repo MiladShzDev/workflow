@@ -285,9 +285,14 @@ private enum OfflineRuntimeWorkerRuntimeProbe {
 }
 
 private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
-  // Hard gate: command execution remains disabled until target-Mac
-  // sandbox/network-confinement acceptance and the output-transfer boundary pass.
+  // Package execution is available only in a Debug build. Release/Profile
+  // remain fail-closed; all signed-peer, inherited-sandbox, no-network,
+  // verified-wheel and fixed-command checks remain mandatory in both builds.
+  #if DEBUG
+  private static let workerExecutionEnabled = true
+  #else
   private static let workerExecutionEnabled = false
+  #endif
 
   private func workerIsReady(stagingContainer: URL?) -> Bool {
     guard stagingContainer != nil,
@@ -329,6 +334,7 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
     }
     let workerRuntimeProbePassed = probeDiagnostics.failure_code == "none"
 
+    let executionEnabled = Self.workerExecutionEnabled && workerRuntimeProbePassed
     let status: String
     if !stagingAvailable {
       status = "app_group_unavailable"
@@ -336,6 +342,8 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
       status = "worker_signature_invalid"
     } else if !workerRuntimeProbePassed {
       status = "worker_runtime_probe_failed"
+    } else if executionEnabled {
+      status = "worker_verified_debug_execution_enabled"
     } else {
       status = "worker_verified_execution_disabled"
     }
@@ -345,7 +353,7 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
       "service": "managed-offline-runtime",
       "staging_available": stagingAvailable,
       "worker_ready": workerRuntimeProbePassed,
-      "execution_enabled": false,
+      "execution_enabled": executionEnabled,
       "status": status,
       "diagnostics": [
         "failure_code": probeDiagnostics.failure_code,
