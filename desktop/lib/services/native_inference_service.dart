@@ -4743,27 +4743,6 @@ Fresh local AX evidence:
     }
   }
 
-
-}
-)
-                      .hasMatch(raw['xpc_readiness_code'] as String)))
-            'xpc_readiness_code',
-          if (raw['download_started'] != false) 'download_started',
-          if (raw['activation_started'] != false) 'activation_started',
-        ];
-        if (invalidFields.isNotEmpty) {
-          throw FormatException(
-            'Runtime candidate review response violates the candidate-bound contract '
-            '(invalid fields: ${invalidFields.join(', ')}).',
-          );
-        }
-        candidates.add(Map<String, dynamic>.from(raw));
-      }
-      return candidates;
-    } finally {
-      if (ownsClient) requestClient.close();
-    }
-  }
   /// Resolves and byte-verifies the exact MLX-LM wheelhouse for this host.
   /// This prepares reviewed artifacts only; installation still requires the
   /// candidate-bound Runtime consent decision.
