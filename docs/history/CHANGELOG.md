@@ -5250,3 +5250,11 @@ Added bounded protocol-specific mediator transport, minimal Task/Tool projection
 - Added explicit default-off mediator opt-in and exact distinct Provider/Model selection, persisted through the existing primary Provider `computer_use_mediator` configuration object with a new revision.
 - Added focused policy and widget regression source. Local Dart format, Flutter tests and analyzer have not been run.
 - Route precedence is disclosed, but active per-interaction route and unavailable-reason diagnostics remain open pending a Request-bound Backend → Desktop diagnostic contract. CU-I.7 is partial; no validation or live acceptance PASS is claimed.
+
+
+## 2026-12-05 — CU-I.7 first Flutter run findings and source corrections
+
+- Developer-reported pre-fix Widget test failed because `SwitchListTile` was inside a decorated panel without its own Material surface; the resulting Flutter assertion prevented the opt-in key from appearing.
+- Replaced both deprecated `DropdownButtonFormField.value` arguments with `initialValue`.
+- Wrapped the mediator switch in a transparent Material surface and strengthened the Widget fixture to assert the exact provider-definition list endpoint/query.
+- Corrective commits: `46a1a5b5069e6440aa409d2eb95a349713a128dc`, `767d4133cf533326ed3fe3bd34aec84f3baa4a39`. Local post-fix Dart format, Flutter tests and analyzer remain pending; no PASS is claimed.
