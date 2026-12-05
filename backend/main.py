@@ -31,6 +31,7 @@ from agent.inference.runtime_inference_adapters import (
     ManagedRuntimeInferenceAdapterRegistry,
 )
 from agent.inference.runtime_packages import PlatformTarget
+from api.answer_images import router as answer_images_router
 from api.chat_assets import router as chat_assets_router
 from api.computer_use_approvals import approval_store, workspace_operation_store
 from api.computer_use_approvals import router as computer_use_approvals_router
@@ -387,4 +388,5 @@ app.include_router(runtime_discovery_router)
 app.include_router(runtime_extensions_router)
 app.include_router(runtime_activation_router)
 app.include_router(chat_assets_router)
+app.include_router(answer_images_router)
 app.include_router(image_generation_router)

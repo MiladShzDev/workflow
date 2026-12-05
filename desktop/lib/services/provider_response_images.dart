@@ -10,6 +10,7 @@ class ProviderResponseImage {
     required this.width,
     required this.height,
     required this.before,
+    this.assetId,
   });
 
   final String src;
@@ -18,12 +19,24 @@ class ProviderResponseImage {
 
   /// Visible text immediately preceding the image in the Provider page.
   final String before;
+
+  /// Opaque local Backend ID once the image was downloaded and stored.
+  final String? assetId;
+
+  ProviderResponseImage withAssetId(String? id) => ProviderResponseImage(
+        src: src,
+        width: width,
+        height: height,
+        before: before,
+        assetId: id,
+      );
 }
 
-/// Reads images from the completed Provider answer and re-inserts them, with
-/// their rendered size and approximate position, into the response text as
-/// `<img>` markup. The chat renderer sanitizes this markup and loads the
-/// original HTTPS addresses.
+/// Reads images from the completed Provider answer, downloads them inside the
+/// Provider WebView (so login-protected URLs work), stores them locally through
+/// the Backend and re-inserts opaque `[MYAGENT_ANSWER_IMAGE:id:w:h]` markers
+/// into the response text at their original position and rendered size.
+/// Provider URLs never enter the response text.
 class ProviderResponseImages {
   ProviderResponseImages._();
 
@@ -135,10 +148,12 @@ class ProviderResponseImages {
     caseSensitive: false,
   );
 
-  /// Inserts [images] into [response]. ChatGPT `<AsyncImage .../>` placeholders
-  /// are replaced one-to-one in order; otherwise each image is placed after
-  /// the text that preceded it on the Provider page, or appended at the end
-  /// when that text cannot be located.
+  /// Inserts [images] into [response]. Only images with an [assetId] produce a
+  /// marker; the others are dropped but still consume their ChatGPT
+  /// `<AsyncImage .../>` placeholder so later images stay aligned. Placeholders
+  /// are replaced one-to-one in order; otherwise each image is placed after the
+  /// text that preceded it on the Provider page, or appended at the end when
+  /// that text cannot be located.
   @visibleForTesting
   static String embed(String response, List<ProviderResponseImage> images) {
     if (images.isEmpty) return response;
@@ -149,7 +164,8 @@ class ProviderResponseImages {
       var next = 0;
       result = result.replaceAllMapped(_asyncImageTag, (match) {
         if (next >= remaining.length) return '';
-        return _imageTag(remaining[next++]);
+        final image = remaining[next++];
+        return image.assetId == null ? '' : _imageTag(image);
       });
       remaining = remaining.sublist(next);
       if (remaining.isEmpty) return result;
@@ -158,6 +174,7 @@ class ProviderResponseImages {
     final insertions = <int, List<String>>{};
     final trailing = <String>[];
     for (final image in remaining) {
+      if (image.assetId == null) continue;
       final index = _locateInsertionIndex(result, image.before);
       if (index == null) {
         trailing.add(_imageTag(image));
@@ -202,6 +219,193 @@ class ProviderResponseImages {
   }
 
   static String _imageTag(ProviderResponseImage image) =>
-      '<img src="${const HtmlEscape(HtmlEscapeMode.attribute).convert(image.src)}" '
-      'width="${image.width}" height="${image.height}">';
+      '[MYAGENT_ANSWER_IMAGE:${image.assetId}:${image.width}:${image.height}]';
+
+  // ---------------------------------------------------------------------
+  // WebView download
+  // ---------------------------------------------------------------------
+
+  static const Duration downloadTimeout = Duration(seconds: 30);
+  static const Duration pollInterval = Duration(milliseconds: 250);
+  static const int chunkSize = 512 * 1024;
+  static const int maxImageBytes = 4 * 1024 * 1024;
+  static const int maxTotalBytes = 16 * 1024 * 1024;
+
+  /// Downloads every image inside the Provider WebView and returns one entry
+  /// per input (same order): `{media_type, image_base64}` or null on failure.
+  static Future<List<Map<String, String>?>> downloadInWebView({
+    required WebViewController controller,
+    required String requestId,
+    required List<ProviderResponseImage> images,
+  }) async {
+    final results = List<Map<String, String>?>.filled(images.length, null);
+    if (images.isEmpty) return results;
+    final startScript = r'''
+(() => {
+  const requestId = __REQUEST_ID__;
+  const sources = __SOURCES__;
+  const maxBytes = __MAX_BYTES__;
+  const maxTotal = __MAX_TOTAL__;
+  const supported = ['image/jpeg', 'image/png', 'image/webp'];
+  const state = {request_id: requestId, status: 'pending', items: sources.map(() => null)};
+  window.__myagentAnswerImages = state;
+  const readBase64 = (blob) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('read'));
+    reader.onload = () => {
+      const value = String(reader.result || '');
+      const comma = value.indexOf(',');
+      resolve(comma >= 0 ? value.slice(comma + 1) : '');
+    };
+    reader.readAsDataURL(blob);
+  });
+  const toPng = async (blob) => {
+    const bitmap = await createImageBitmap(blob);
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width; canvas.height = bitmap.height;
+    canvas.getContext('2d').drawImage(bitmap, 0, 0);
+    return await new Promise((resolve, reject) =>
+      canvas.toBlob((out) => out ? resolve(out) : reject(new Error('png')), 'image/png'));
+  };
+  const download = async (src) => {
+    if (!/^https:\/\//i.test(src)) return null;
+    let response = null;
+    for (const credentials of ['include', 'omit']) {
+      try {
+        response = await fetch(src, {credentials: credentials});
+        if (response.ok) break;
+      } catch (_) { response = null; }
+    }
+    if (!response || !response.ok) return null;
+    let blob = await response.blob();
+    if (blob.size < 1 || blob.size > maxBytes * 4) return null;
+    if (!supported.includes(blob.type)) blob = await toPng(blob);
+    if (blob.size < 1 || blob.size > maxBytes || !supported.includes(blob.type)) return null;
+    return {media_type: blob.type, size: blob.size, b64: await readBase64(blob)};
+  };
+  (async () => {
+    let total = 0;
+    try {
+      for (let i = 0; i < sources.length; i++) {
+        try {
+          const item = await download(sources[i]);
+          if (item && total + item.size <= maxTotal) {
+            total += item.size;
+            state.items[i] = item;
+          }
+        } catch (_) {}
+      }
+    } finally {
+      state.status = 'complete';
+    }
+  })();
+  return JSON.stringify({started: true});
+})();
+'''
+        .replaceAll('__REQUEST_ID__', jsonEncode(requestId))
+        .replaceAll('__SOURCES__', jsonEncode(images.map((i) => i.src).toList()))
+        .replaceAll('__MAX_BYTES__', maxImageBytes.toString())
+        .replaceAll('__MAX_TOTAL__', maxTotalBytes.toString());
+    try {
+      final started = _decodeJson(await controller
+          .runJavaScriptReturningResult(startScript)
+          .timeout(javascriptTimeout));
+      if (started is! Map || started['started'] != true) return results;
+      final deadline = DateTime.now().add(downloadTimeout);
+      var complete = false;
+      final statusScript = '''
+(() => {
+  const state = window.__myagentAnswerImages;
+  if (!state || state.request_id !== ${jsonEncode(requestId)}) return JSON.stringify({status: 'missing'});
+  return JSON.stringify({
+    status: state.status,
+    items: state.items.map((item) => item ? {media_type: item.media_type, length: item.b64.length} : null)
+  });
+})();
+''';
+      Map? status;
+      while (DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(pollInterval);
+        final decoded = _decodeJson(await controller
+            .runJavaScriptReturningResult(statusScript)
+            .timeout(javascriptTimeout));
+        if (decoded is! Map || decoded['status'] == 'missing') return results;
+        if (decoded['status'] == 'complete') {
+          status = decoded;
+          complete = true;
+          break;
+        }
+      }
+      if (!complete || status == null) return results;
+      final items = status['items'];
+      if (items is! List) return results;
+      for (var index = 0; index < items.length && index < results.length; index++) {
+        final item = items[index];
+        if (item is! Map) continue;
+        final mediaType = item['media_type'];
+        final length = item['length'];
+        if (mediaType is! String || length is! num || length < 1) continue;
+        final buffer = StringBuffer();
+        var offset = 0;
+        var ok = true;
+        while (offset < length) {
+          final chunkScript = '''
+(() => {
+  const state = window.__myagentAnswerImages;
+  const item = state && state.request_id === ${jsonEncode(requestId)} ? state.items[$index] : null;
+  return item ? item.b64.slice($offset, ${offset + chunkSize}) : '';
+})();
+''';
+          final raw = await controller
+              .runJavaScriptReturningResult(chunkScript)
+              .timeout(javascriptTimeout);
+          final chunk = _decodeChunk(raw);
+          if (chunk == null || chunk.isEmpty) {
+            ok = false;
+            break;
+          }
+          buffer.write(chunk);
+          offset += chunk.length;
+        }
+        if (ok && buffer.length == length.toInt()) {
+          results[index] = {
+            'media_type': mediaType,
+            'image_base64': buffer.toString(),
+          };
+        }
+      }
+    } catch (error) {
+      debugPrint('PROVIDER RESPONSE IMAGES DOWNLOAD FAILED type=${error.runtimeType}');
+    } finally {
+      try {
+        await controller.runJavaScriptReturningResult(
+          'window.__myagentAnswerImages = null; true;',
+        );
+      } catch (_) {}
+    }
+    return results;
+  }
+
+  static Object? _decodeJson(Object? raw) {
+    Object? decoded = raw;
+    try {
+      if (decoded is String) {
+        decoded = jsonDecode(decoded);
+        if (decoded is String) decoded = jsonDecode(decoded);
+      }
+    } catch (_) {
+      return null;
+    }
+    return decoded;
+  }
+
+  /// A raw base64 chunk, possibly wrapped in JSON quotes by the platform.
+  static String? _decodeChunk(Object? raw) {
+    if (raw is! String) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is String) return decoded;
+    } catch (_) {}
+    return raw;
+  }
 }

@@ -85,12 +85,26 @@ async def archive_conversation(conversation_id: str, payload: ArchiveConversatio
     return {"success": True, "conversation": conversation}
 
 
+def _delete_answer_images(conversation_id: str) -> None:
+    """Remove locally stored Provider-answer images owned by a deleted conversation."""
+    try:
+        from agent.inference.answer_image_store import get_shared_answer_image_store
+
+        get_shared_answer_image_store().delete_conversation(conversation_id)
+    except Exception:
+        import logging
+
+        logging.getLogger(__name__).warning("answer image cleanup failed", exc_info=True)
+
+
 @router.delete("/{conversation_id}")
 async def delete_conversation(conversation_id: str):
     try:
         deleted = store.delete(conversation_id)
     except ValueError as exc:
         return {"success": False, "status": "invalid_request", "message": str(exc)}
+    if deleted:
+        _delete_answer_images(conversation_id)
     return {"success": deleted, "status": "deleted" if deleted else "not_found"}
 
 

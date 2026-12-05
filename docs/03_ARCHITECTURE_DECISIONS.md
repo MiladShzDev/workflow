@@ -6850,3 +6850,34 @@ CU-I.5 adds an explicit mediator turn only when trusted primary Tool negotiation
 The orchestrator projects only the exact admitted Task, validated Task postconditions, authorized application targets and selected Backend Tool Registry schemas. It rejects credential-like Task text, requires exactly one completed strict versioned JSON intent, validates the Tool schema and Task target/postcondition scope, and constructs Backend-owned Tool identity and mediator provenance. A new durable `MediatorInvocationStarted` Session event is committed under the Request cancellation fence before remote submission; it is never rolled back, so uncertain outcomes cannot be replayed in the same interaction. The resulting call is admitted through the existing Request-bound admission and consumed only by the existing TrustedProviderToolConsumer. The mediator receives no dispatch, Action, approval, Workspace or primary-identity authority.
 
 CU-I.5 source and regression tests are committed; local pytest/Ruff/compileall validation is pending. CU-I.6 primary continuation, CU-I.7 Desktop disclosure and CU-I.8 integrated/live acceptance remain open.
+
+---
+
+## ADR-134 — Durable local storage of WebView Provider answer images (2026-12-05)
+
+### Decision
+
+Images shown inside a WebView Provider's chat answer are downloaded by the trusted Desktop bridge **inside the Provider WebView** (so login-protected URLs work), uploaded to a new Backend `AnswerImageStore` through `POST /api/v1/answer-images`, and referenced from the assistant message only by opaque markers `[MYAGENT_ANSWER_IMAGE:ans_<id>:<width>:<height>]` placed at the image's original position, with its rendered size. Provider URLs never enter the response text or transcript. This supersedes the interim URL-embedding of Stage 1 (`<img src=https://…>`), which violated the "Provider URLs never enter the transcript" rule of `provider_output_ingress.py`.
+
+### Context
+
+ADR-related ingest (`/chat-assets/provider-output`) is a narrow exception for explicit image-generation requests: at most 4 images, transient 15-minute lifetime, no size/position metadata. Provider answer images need a durable per-conversation lifetime and a separate, narrower trust path.
+
+### Rationale
+
+A separate store keeps the generated-image exception untouched while giving answer images the lifetime of their conversation. Download inside the WebView is the only place the Provider session cookies exist.
+
+### Security and limits
+
+- Request binding: ingest requires a `running` Backend Request whose Provider matches, not Computer Use, with a conversation ID; images are stored under that conversation only and are read back only with the matching conversation ID.
+- Types: JPEG/PNG/WebP only (other types are converted to PNG in the WebView), decoded with the existing bounded pixel/dimension checks; no animated images. At most 12 images per Request, 4 MiB each (16 MiB aggregate per Request in the bridge), 96 images / 64 MiB per conversation, 4096 images / 512 MiB total.
+- Stored files are private (`0600`), integrity-checked by SHA-256 on read, and deleted with the conversation (`DELETE /conversations/{id}`).
+- Failure is non-fatal: an image that cannot be downloaded or stored is omitted; the text answer is unchanged.
+
+### Consequences
+
+Chat renders markers as inline `AnswerImageView` widgets at the recorded size (scaled down only to fit the column); copy and next-turn prompt context strip the markers. Side-by-side layouts from the Provider page are stacked. Position outside ChatGPT `<AsyncImage>` placeholders is heuristic. Images are not part of the "saved images" library.
+
+### Status
+
+Backend source and tests (`backend/tests/test_answer_image_store.py`) pass locally in the repository environment; Desktop source and tests are committed but not run; live Provider acceptance pending.

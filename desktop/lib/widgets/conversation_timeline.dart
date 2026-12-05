@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 
 import '../design_system/myagent_tokens.dart';
 import '../services/computer_use_operation_runner.dart';
+import '../services/answer_image_service.dart';
 import '../services/chat_image_asset_service.dart';
 import '../services/computer_use_operation_service.dart';
 import 'rich_response_renderer.dart';
@@ -121,6 +122,13 @@ class ConversationTimeline extends StatelessWidget {
 
   /// Assistant text with Markdown/HTML is rendered through the sanitizing
   /// [RichResponseRenderer]; plain text and user messages stay selectable text.
+  static final RegExp _answerImageMarker = RegExp(
+    r'\[MYAGENT_ANSWER_IMAGE:(ans_[A-Za-z0-9_-]{32}):(\d{1,4}):(\d{1,4})\]',
+  );
+
+  static String stripAnswerImageMarkers(String text) =>
+      text.replaceAll(_answerImageMarker, '').replaceAll(RegExp(r'\n{3,}'), '\n\n').trim();
+
   Widget _buildMessageBody(
     BuildContext context, {
     required String text,
@@ -128,6 +136,45 @@ class ConversationTimeline extends StatelessWidget {
     required bool isUser,
     required TextDirection textDirection,
   }) {
+    if (!isUser &&
+        conversationId != null &&
+        _answerImageMarker.hasMatch(text)) {
+      final children = <Widget>[];
+      var offset = 0;
+      var segment = 0;
+      void addText(String value) {
+        final trimmed = value.trim();
+        if (trimmed.isEmpty) return;
+        children.add(_buildMessageBody(
+          context,
+          text: trimmed,
+          index: index * 1000 + 1 + segment++,
+          isUser: false,
+          textDirection: textDirection,
+        ));
+      }
+
+      for (final match in _answerImageMarker.allMatches(text)) {
+        addText(text.substring(offset, match.start));
+        children.add(Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: AnswerImageView(
+            key: ValueKey<String>('conversation-answer-image-${match.group(1)}'),
+            assetId: match.group(1)!,
+            conversationId: conversationId!,
+            width: int.parse(match.group(2)!),
+            height: int.parse(match.group(3)!),
+          ),
+        ));
+        offset = match.end;
+      }
+      addText(text.substring(offset));
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: children,
+      );
+    }
     if (!isUser && RichResponseRenderer.containsRichMarkup(text)) {
       return Directionality(
         textDirection: textDirection,
@@ -449,7 +496,7 @@ class ConversationTimeline extends StatelessWidget {
                           ),
                           _ConversationMessageActions(
                             key: ValueKey<String>('conversation-message-actions-$index'),
-                            text: displayText,
+                            text: stripAnswerImageMarkers(displayText),
                             textDirection: conversationTextDirection,
                           ),
                         ],
@@ -516,7 +563,7 @@ class ConversationTimeline extends StatelessWidget {
                           ),
                           _ConversationMessageActions(
                             key: ValueKey<String>('conversation-message-actions-$index'),
-                            text: text,
+                            text: stripAnswerImageMarkers(text),
                             textDirection: conversationTextDirection,
                             canEdit: isUser &&
                                 message['message_id'] is String &&
@@ -2242,4 +2289,105 @@ class _AssistantResponseLoadingIndicatorState
       ),
     );
   }
+}
+
+/// Shows one locally stored Provider-answer image at its original rendered
+/// size, scaled down only when the chat column is narrower.
+class AnswerImageView extends StatefulWidget {
+  const AnswerImageView({
+    super.key,
+    required this.assetId,
+    required this.conversationId,
+    required this.width,
+    required this.height,
+  });
+
+  final String assetId;
+  final String conversationId;
+  final int width;
+  final int height;
+
+  @override
+  State<AnswerImageView> createState() => _AnswerImageViewState();
+}
+
+class _AnswerImageViewState extends State<AnswerImageView> {
+  late Future<Uint8List> _bytes;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(covariant AnswerImageView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.assetId != widget.assetId ||
+        oldWidget.conversationId != widget.conversationId) {
+      _load();
+    }
+  }
+
+  void _load() {
+    _bytes = AnswerImageService.getBytes(
+      assetId: widget.assetId,
+      conversationId: widget.conversationId,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final aspect = widget.height <= 0 ? 1.0 : widget.width / widget.height;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final available = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : widget.width.toDouble();
+        final width = widget.width.toDouble() > available
+            ? available
+            : widget.width.toDouble();
+        final height = width / aspect;
+        return SizedBox(
+          width: width,
+          height: height,
+          child: FutureBuilder<Uint8List>(
+            future: _bytes,
+            builder: (context, snapshot) {
+              if (snapshot.hasData) {
+                return ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.memory(
+                    snapshot.data!,
+                    width: width,
+                    height: height,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, _, _) => _placeholder(broken: true),
+                  ),
+                );
+              }
+              return _placeholder(broken: snapshot.hasError);
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _placeholder({required bool broken}) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: MyAgentTokens.surfaceRaised,
+      border: Border.all(color: MyAgentTokens.border),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Center(
+      child: broken
+          ? const Icon(Icons.broken_image_outlined, color: Colors.white54)
+          : const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+    ),
+  );
 }

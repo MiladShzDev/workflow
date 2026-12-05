@@ -64,6 +64,43 @@ void main() {
     expect(find.byType(SelectableText), findsOneWidget);
   });
 
+  testWidgets('shows local answer images inline instead of marker text', (
+    tester,
+  ) async {
+    const asset = 'ans_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            conversationId: 'conversation-1',
+            messages: [
+              {'role': 'user', 'content': 'Show a cat'},
+              {
+                'role': 'assistant',
+                'content':
+                    'Before the image.\n\n[MYAGENT_ANSWER_IMAGE:$asset:320:200]\n\nAfter the image.',
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byType(AnswerImageView), findsOneWidget);
+    expect(find.textContaining('MYAGENT_ANSWER_IMAGE', findRichText: true), findsNothing);
+    expect(find.text('Before the image.'), findsOneWidget);
+    expect(find.text('After the image.'), findsOneWidget);
+    final before = tester.getTopLeft(find.text('Before the image.')).dy;
+    final image = tester.getTopLeft(find.byType(AnswerImageView)).dy;
+    final after = tester.getTopLeft(find.text('After the image.')).dy;
+    expect(before, lessThan(image));
+    expect(image, lessThan(after));
+    final size = tester.getSize(find.byType(AnswerImageView));
+    expect(size.width, 320);
+    expect(size.height, 200);
+  });
+
   testWidgets('shows copy actions and inline edit only for user messages', (
     tester,
   ) async {

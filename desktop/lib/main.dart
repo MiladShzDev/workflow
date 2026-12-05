@@ -2775,6 +2775,10 @@ class _AgentShellState extends State<AgentShell> {
             RegExp(r'\n?\n?\[MYAGENT_IMAGE_ASSET:ast_[A-Za-z0-9_-]{32}\]'),
             '',
           )
+          .replaceAll(
+            RegExp(r'\n*\[MYAGENT_ANSWER_IMAGE:ans_[A-Za-z0-9_-]{32}:\d{1,4}:\d{1,4}\]\n*'),
+            '\n',
+          )
           .trim();
       final contextLimit = chatTextAttachment != null
           ? 1000

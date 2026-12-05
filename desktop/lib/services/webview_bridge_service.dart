@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import 'answer_image_service.dart';
 import 'chat_image_asset_service.dart';
 import 'event_client.dart';
 import 'provider_fresh_thread_adapter.dart';
@@ -1692,20 +1693,16 @@ class WebViewBridgeService {
           !expectsImageOutput &&
           generatedAssetIds.isEmpty &&
           responseText.isNotEmpty) {
-        // Re-insert images shown in the Provider's answer, with their rendered
-        // size and position, so the chat can display them from the same URLs.
-        final answerImages = await ProviderResponseImages.collect(
+        // Download the images shown in the Provider's answer inside the
+        // WebView, store them locally and re-insert them (original position
+        // and rendered size) as opaque local markers.
+        responseText = await _storeAnswerImages(
           controller: controller,
+          provider: provider,
           requestId: requestId,
           generation: freshThreadGeneration,
+          responseText: responseText,
         );
-        if (answerImages.isNotEmpty) {
-          responseText = ProviderResponseImages.embed(responseText, answerImages);
-          debugPrint(
-            'PROVIDER RESPONSE IMAGES EMBEDDED provider=$provider '
-            'request=$requestId count=${answerImages.length}',
-          );
-        }
       }
       result['response'] = responseText;
       if (observation.presentationHtml != null) {
@@ -1795,6 +1792,66 @@ class WebViewBridgeService {
       if (_activeProviderRequests[provider] == requestId) {
         _activeProviderRequests.remove(provider);
       }
+    }
+  }
+
+  /// Downloads images shown in the Provider answer inside the WebView, stores
+  /// them locally and returns [responseText] with opaque local image markers at
+  /// the original positions. Any failure leaves the text unchanged.
+  static Future<String> _storeAnswerImages({
+    required WebViewController controller,
+    required String provider,
+    required String requestId,
+    required int? generation,
+    required String responseText,
+  }) async {
+    try {
+      final found = await ProviderResponseImages.collect(
+        controller: controller,
+        requestId: requestId,
+        generation: generation,
+      );
+      if (found.isEmpty) return responseText;
+      final downloaded = await ProviderResponseImages.downloadInWebView(
+        controller: controller,
+        requestId: requestId,
+        images: found,
+      );
+      final uploadIndexes = <int>[
+        for (var i = 0; i < downloaded.length; i++)
+          if (downloaded[i] != null) i,
+      ];
+      if (uploadIndexes.isEmpty) {
+        debugPrint(
+          'PROVIDER RESPONSE IMAGES NONE_DOWNLOADED provider=$provider '
+          'request=$requestId found=${found.length}',
+        );
+        return ProviderResponseImages.embed(responseText, [
+          for (final image in found) image.withAssetId(null),
+        ]);
+      }
+      final assetIds = await AnswerImageService.ingest(
+        providerId: provider,
+        requestId: requestId,
+        images: [for (final i in uploadIndexes) downloaded[i]!],
+      );
+      final stored = <ProviderResponseImage>[
+        for (var i = 0; i < found.length; i++) found[i].withAssetId(null),
+      ];
+      for (var n = 0; n < uploadIndexes.length; n++) {
+        stored[uploadIndexes[n]] = found[uploadIndexes[n]].withAssetId(assetIds[n]);
+      }
+      debugPrint(
+        'PROVIDER RESPONSE IMAGES STORED provider=$provider request=$requestId '
+        'found=${found.length} stored=${assetIds.length}',
+      );
+      return ProviderResponseImages.embed(responseText, stored);
+    } catch (error) {
+      debugPrint(
+        'PROVIDER RESPONSE IMAGES FAILED provider=$provider request=$requestId '
+        'type=${error.runtimeType}',
+      );
+      return responseText;
     }
   }
 

@@ -551,6 +551,23 @@ flutter test test/widgets/rich_response_renderer_test.dart test/widgets/conversa
 ```
 Then perform a live Web Provider CHAT/QUESTION smoke test with multiple Markdown/HTML/AsyncImage URL images, verifying order, position, dimensions/aspect ratio, loading/error fallback, and unchanged Request Lifecycle completion. No PASS is claimed until these commands and live display checks are run locally.
 
+## 2026-12-05 — Provider answer images: WebView download + durable local store (STAGE 2; BACKEND PASS, DESKTOP PENDING)
+
+See ADR-134. Backend: new `agent/inference/answer_image_store.py`, `api/answer_images.py` (wired in `main.py`), conversation delete cleanup in `api/conversations.py`. Desktop: `answer_image_service.dart`, WebView download in `provider_response_images.dart` (provider URLs no longer embedded), bridge `_storeAnswerImages`, `AnswerImageView` + marker rendering in `conversation_timeline.dart`, marker stripping for copy and next-turn context in `main.dart`.
+
+**Backend validation (executed in the repository environment, Python 3.13 venv):**
+```bash
+cd backend
+python -m pytest tests/test_answer_image_store.py tests/test_chat_asset_api.py tests/test_chat_asset_manager.py -q
+ruff check agent/inference/answer_image_store.py api/answer_images.py tests/test_answer_image_store.py api/conversations.py
+python -m pytest tests -q -x -k conversation
+```
+**Result:** 39 passed (store, API and existing asset tests); Ruff "All checks passed" for the new/changed files; 52 passed for conversation-related tests. `main.py` has one pre-existing Ruff import-order finding not introduced by this change. Test-generated files under `backend/data/` were reverted and are not part of the commit.
+
+**Desktop validation: NOT RUN** (no Flutter toolchain here). Developer-local: `cd desktop && dart format --output=none --set-exit-if-changed lib/services/answer_image_service.dart lib/services/provider_response_images.dart lib/services/webview_bridge_service.dart lib/widgets/conversation_timeline.dart lib/main.dart test/services/provider_response_images_test.dart test/widgets/conversation_timeline_test.dart && flutter test test/services/provider_response_images_test.dart test/widgets/conversation_timeline_test.dart test/services/webview_bridge_service_test.dart`, then a live chat request whose answer contains images (including login-protected ones). **Status:** BACKEND PASS / DESKTOP NOT RUN; no live Provider acceptance claimed.
+
+---
+
 ## 2026-12-05 — Provider answer images re-inserted into chat (STAGE 1; SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Request:** Show images from a web Provider's answer in chat at the same place and size, from the same addresses, for all five Providers; authenticated images to be downloaded inside the WebView and stored locally.

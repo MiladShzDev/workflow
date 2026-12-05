@@ -1,8 +1,23 @@
 import 'package:desktop/services/provider_response_images.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-ProviderResponseImage image(String src, {int w = 300, int h = 200, String before = ''}) =>
-    ProviderResponseImage(src: src, width: w, height: h, before: before);
+const asset1 = 'ans_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+const asset2 = 'ans_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB';
+
+ProviderResponseImage image(
+  String src, {
+  int w = 300,
+  int h = 200,
+  String before = '',
+  String? asset = asset1,
+}) =>
+    ProviderResponseImage(
+      src: src,
+      width: w,
+      height: h,
+      before: before,
+      assetId: asset,
+    );
 
 void main() {
   test('parse keeps only safe HTTPS images with a usable rendered size', () {
@@ -29,14 +44,37 @@ void main() {
     final result = ProviderResponseImages.embed(
       'One <AsyncImage query="x" aspectRatio="1:1"/> two <AsyncImage query="y"/> end',
       [
-        image('https://cdn.example.com/1.png', w: 104, h: 104),
-        image('https://cdn.example.com/2.png', w: 208, h: 120),
+        image('https://cdn.example.com/1.png', w: 104, h: 104, asset: asset1),
+        image('https://cdn.example.com/2.png', w: 208, h: 120, asset: asset2),
       ],
     );
-    expect(result, contains('<img src="https://cdn.example.com/1.png" width="104" height="104">'));
-    expect(result, contains('<img src="https://cdn.example.com/2.png" width="208" height="120">'));
-    expect(result.indexOf('1.png'), lessThan(result.indexOf('2.png')));
+    expect(result, contains('[MYAGENT_ANSWER_IMAGE:$asset1:104:104]'));
+    expect(result, contains('[MYAGENT_ANSWER_IMAGE:$asset2:208:120]'));
+    expect(result.indexOf(asset1), lessThan(result.indexOf(asset2)));
     expect(result, isNot(contains('AsyncImage')));
+  });
+
+  test('provider URLs never appear in the embedded response', () {
+    final result = ProviderResponseImages.embed(
+      'Text <AsyncImage query="x"/>',
+      [image('https://cdn.example.com/secret.png?token=abc')],
+    );
+    expect(result, isNot(contains('cdn.example.com')));
+    expect(result, isNot(contains('token=abc')));
+    expect(result, isNot(contains('<img')));
+  });
+
+  test('a failed download is dropped but keeps later placeholders aligned', () {
+    final result = ProviderResponseImages.embed(
+      'A <AsyncImage query="x"/> B <AsyncImage query="y"/>',
+      [
+        image('https://cdn.example.com/1.png', asset: null),
+        image('https://cdn.example.com/2.png', asset: asset2),
+      ],
+    );
+    expect(result, isNot(contains(asset1)));
+    expect(result.indexOf('B'), lessThan(result.indexOf(asset2)));
+    expect(result.indexOf('A'), lessThan(result.indexOf('B')));
   });
 
   test('images are placed after the text that preceded them', () {
@@ -45,7 +83,7 @@ void main() {
       [image('https://cdn.example.com/cat.png', before: 'First paragraph about cats.')],
     );
     expect(
-      result.indexOf('cat.png'),
+      result.indexOf(asset1),
       inInclusiveRange(
         result.indexOf('cats.'),
         result.indexOf('Second paragraph'),
@@ -59,15 +97,6 @@ void main() {
       [image('https://cdn.example.com/x.png', before: 'text that is not present')],
     );
     expect(result.startsWith('Only text.'), isTrue);
-    expect(result.trimRight().endsWith('height="200">'), isTrue);
-  });
-
-  test('image URLs are attribute-escaped', () {
-    final result = ProviderResponseImages.embed(
-      'Text',
-      [image('https://cdn.example.com/a.png?x=1&y="2"')],
-    );
-    expect(result, contains('&amp;'));
-    expect(result, isNot(contains('y="2"')));
+    expect(result.trimRight().endsWith('$asset1:300:200]'), isTrue);
   });
 }
