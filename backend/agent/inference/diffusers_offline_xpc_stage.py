@@ -1451,7 +1451,9 @@ class DiffusersOfflineXPCStageClient:
             return code if re.fullmatch(r"offline_runtime_xpc_[a-z0-9_]{1,72}", code) else "worker_helper_unavailable"
         except subprocess.SubprocessError:
             return "worker_capability_helper_failed"
-        except (OSError, RuntimeError, TypeError, ValueError, UnicodeDecodeError):
+        except OSError:
+            return "worker_capability_helper_unavailable"
+        except (RuntimeError, TypeError, ValueError, UnicodeDecodeError):
             return "worker_capability_response_invalid"
 
     def execution_available(self) -> bool:
