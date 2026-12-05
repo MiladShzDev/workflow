@@ -1,11 +1,12 @@
-import hashlib
-import json
 """Admission-only Provider response ingress for ADR-080 CU-B.
 
 This service connects a trusted wire decoder to Request/Session admission. It
 never dispatches a Tool or treats Provider output as execution evidence.
 """
 from __future__ import annotations
+
+import hashlib
+import json
 
 from collections.abc import Mapping
 from dataclasses import dataclass
