@@ -4445,3 +4445,18 @@ Developer-reported macOS/Python 3.14 validation from the Backend virtual environ
 4. `python -m compileall -q agent/computer_use agent/providers/http.py agent/execution/provider_bridge.py core/agent_container.py` — completed without diagnostics (successful command completion reported).
 
 **Status:** focused local CU-I.5 pytest, targeted Ruff and compileall gates are **PASS** on the developer-reported source state containing the import-only corrections from `8c51481094cb2d16ab6d73007882858f93c99a8d`. This supersedes the preceding entry that left post-import-fix pytest/compileall reruns pending. Evidence is developer-reported, not independently executed in this GitHub editing environment. It does not establish live mediator Provider compatibility/calls, CU-I.6 primary continuation, CU-I.7 Desktop disclosure/integration, full Backend acceptance, or full ADR-080/CU-H acceptance. No mediator dispatch, Tool admission, approval or execution authority is newly enabled.
+
+
+## 2026-12-04 — ADR-080 CU-I.6 source implementation (LOCAL VALIDATION PENDING)
+
+**Scope:** primary-model continuation after a successful read-only `observe_application` Tool Result.
+
+**Source changes on `main`:**
+- Added the closed Session event `PrimaryToolResultContinuationStarted`, with Request/Session/iteration/interaction/Tool Call correlation, canonical Tool Result digest and immutable primary Provider/Model/fingerprint binding.
+- Added a Request-fenced lifecycle claim that rejects stale/cancelled/mismatched interactions and duplicate claims.
+- Updated RequestWorker to bound the serialized Tool Result, persist the at-most-once claim before continuation, and revalidate exact primary identity before the next Provider turn.
+- Added regressions for durable claim, duplicate claim rejection, identity drift and the RequestWorker continuation event.
+
+**Validation status:** source and regression tests are committed. Developer-local pytest, Ruff and compileall have **NOT RUN** on this revision. No focused validation PASS, live Provider acceptance, Desktop integration, or full ADR-080/CU-H acceptance is claimed. GitHub Actions is not used as local validation evidence.
+
+**Recovery semantics:** the claim is durable and never cleared. If the Provider submission outcome is uncertain after claim, continuation is not replayed. This is at-most-once admission, not exactly-once remote execution.
