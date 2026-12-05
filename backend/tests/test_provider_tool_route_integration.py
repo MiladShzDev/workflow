@@ -7,22 +7,37 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
-from agent.computer_use.observation_target_authorization import ObservationTargetAuthorizationResolver
+from agent.computer_use.observation_target_authorization import (
+    ObservationTargetAuthorizationResolver,
+)
 from agent.computer_use.provider_tool_adapter import (
     SessionBoundProviderToolCapabilities,
 )
 from agent.computer_use.provider_tool_admission import ProviderToolAdmissionService
-from agent.computer_use.provider_tool_capabilities import NegotiatedProviderToolCapabilities
-from agent.computer_use.provider_tool_interaction_lifecycle import ProviderToolInteractionLifecycle
-from agent.computer_use.provider_tool_mediator_orchestrator import ProviderToolMediatorOrchestrator
-from agent.computer_use.provider_tool_registry import ProviderToolDefinition, ProviderToolSchemaRegistry
-from agent.computer_use.provider_tool_request_admission import ProviderToolRequestAdmissionService
+from agent.computer_use.provider_tool_capabilities import (
+    NegotiatedProviderToolCapabilities,
+)
+from agent.computer_use.provider_tool_interaction_lifecycle import (
+    ProviderToolInteractionLifecycle,
+)
+from agent.computer_use.provider_tool_mediator_orchestrator import (
+    ProviderToolMediatorOrchestrator,
+)
+from agent.computer_use.provider_tool_registry import (
+    ProviderToolDefinition,
+    ProviderToolSchemaRegistry,
+)
+from agent.computer_use.provider_tool_request_admission import (
+    ProviderToolRequestAdmissionService,
+)
 from agent.computer_use.provider_tool_response_adapter import (
     OpenAIStructuredOutputToolResponseAdapter,
     OpenAIChatCompletionsToolResponseAdapter,
     ProviderToolResponseContext,
 )
-from agent.computer_use.provider_tool_response_ingress import ProviderToolResponseIngress
+from agent.computer_use.provider_tool_response_ingress import (
+    ProviderToolResponseIngress,
+)
 from agent.computer_use.session_domain import (
     build_policy_fingerprint,
     build_task_postcondition_manifest,
