@@ -23,7 +23,9 @@ from agent.computer_use.provider_tool_adapter import (
     SessionBoundMediatorToolCapabilities,
 )
 from agent.computer_use.provider_tool_contract import ProviderToolCall
-from agent.computer_use.provider_tool_definitions import validate_reviewed_operation_proposal
+from agent.computer_use.provider_tool_definitions import (
+    validate_reviewed_operation_proposal,
+)
 from agent.computer_use.provider_tool_intent import ProviderToolIntent
 from agent.computer_use.provider_tool_interaction_lifecycle import (
     ProviderToolInteractionHandle,
