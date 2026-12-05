@@ -1,3 +1,9 @@
+## 2026-12-05 — CU-I.7 Desktop widget test dependency isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Computer Use route settings screen now supports optional Provider loader/updater callbacks while retaining ProviderDefinitionService as the production default. Its widget test uses deterministic in-memory Provider definitions and captures the saved mediator binding without mutating the process-global HTTP client; a recoverable load-failure regression was added. Source commit: `10f86d0e482f4dd5057571cf543f7a4a24d8fb64`; test commit: `0128dce298ab45e4ce34768a4be7799418064061`. Local Flutter format/test/analyzer validation is pending. CU-I.7 and integrated ADR-080 acceptance remain open; Request-bound active-route diagnostics are still outstanding.
+
+---
+
 ## 2026-12-04 — Prevent XCTest base-entitlement injection into Offline Runtime XPC Service (SOURCE COMMITTED; MACOS VALIDATION PENDING)
 
 The isolated Worker and Worker embedded in an independently built XPC Service were signed with only the required App Sandbox/inheritance entitlements. In the Runner artifact produced by the XCTest build, both the embedded Service and Worker contained XCTest temporary-exception entitlements, which the strict Worker signing allowlist correctly rejects.
