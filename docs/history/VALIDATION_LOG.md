@@ -4410,3 +4410,14 @@ Developer-reported macOS/Python 3.14 run from `backend/` against the CU-I.5 sour
 - The subsequent targeted Ruff check across the mediator orchestration/profile/lifecycle, HTTP transport, ProviderBridge, AgentContainer and focused tests reported exactly one remaining `I001` import-formatting finding in `agent/computer_use/provider_tool_mediator_orchestrator.py`. That import block has since been formatted on `main` in commit `5cb8f62631c6090c97f3ee6f9b9c8a8a5b9e678f`.
 
 **Interpretation:** focused pytest and compileall are developer-reported PASS for the tested local source state. The Ruff autofix plus the subsequent reported single finding and its source correction are recorded, but a fresh targeted Ruff run against the latest `main` HEAD is still required before recording the Ruff gate as PASS. The pytest/compileall commands should also be rerun on latest `main` for exact-revision evidence. The AnyIO warning is non-failing and originates from the installed pytest plugin. No live Provider acceptance, Desktop integration, CU-I.6 continuation, or full ADR-080/CU-H acceptance is claimed.
+
+
+## 2026-12-05 — ADR-080 CU-I.5 targeted Ruff PASS on pushed main (DEVELOPER-REPORTED)
+
+Developer-reported local macOS/Python 3.14 validation from `backend/`, after pulling the then-current `main`, applying Ruff's import-only fixes, and committing/pushing them:
+
+- Autofix command on `agent/computer_use/provider_tool_mediator_orchestrator.py` and `agent/execution/provider_bridge.py`: **2 findings fixed, 0 remaining**.
+- Targeted Ruff command across the eight CU-I.5 mediator orchestration/profile/lifecycle, HTTP transport, ProviderBridge, AgentContainer and focused test files: **All checks passed!**
+- The resulting import/whitespace-only changes were committed and pushed to `main` as `8c51481094cb2d16ab6d73007882858f93c99a8d` (`style: fix provider tool mediator import ordering`). The commit diff confirms only import ordering and one redundant blank-line removal; no runtime behavior changed.
+
+The earlier developer-reported focused pytest selection remains **83 passed, 11 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning` (0.68s), and the earlier targeted `compileall` command completed without diagnostics. Those pytest/compileall runs predate the final import-only changes and were not rerun after them; they are recorded as prior focused evidence, not as exact-HEAD reruns. The Ruff PASS is the fresh post-fix result associated with the pushed source state. This does not establish live Provider calls, CU-I.6 primary continuation, Desktop disclosure/integration, full Backend acceptance or full ADR-080/CU-H acceptance. No mediator execution or approval authority changed.
