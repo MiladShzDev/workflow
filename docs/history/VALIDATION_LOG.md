@@ -4476,3 +4476,42 @@ Source remediation committed on main:
 - consolidate equivalent Operation event validation branches without changing the checked event set.
 
 **Current acceptance status:** the 85-test and compileall evidence predates the latest Ruff-remediation commits; pytest, Ruff and compileall MUST be rerun against current `main` before CU-I.6 can be marked focused-validation PASS. The Ruff remediation has not been independently executed in this environment. The AnyIO `PytestRemovedIn10Warning` is non-blocking and originates in the installed pytest plugin.
+
+
+## 2026-12-04 — ADR-080 CU-I.6 focused local validation PASS (DEVELOPER-REPORTED)
+
+Developer-reported local Backend validation on macOS/Python 3.14 after pulling source commit `536639defee6a5e501d1d7ce4a45890004c5016a`. The subsequent formatting-only correction was committed as `1fcbdb980b82c0bb1a837f410d5f9257af35c980`; it removes one redundant blank line in `backend/agent/computer_use/session_domain.py` and does not change runtime behavior.
+
+**Commands and results**
+
+1. `python -m ruff check --fix agent/computer_use/session_domain.py` — **1 finding fixed, 0 remaining** (the extra blank line/import-spacing issue).
+2. Targeted Ruff:
+   ```bash
+   python -m ruff check \
+     agent/computer_use/session_domain.py \
+     agent/computer_use/provider_tool_interaction_lifecycle.py \
+     agent/execution/request_worker.py \
+     tests/test_provider_tool_interaction_lifecycle.py
+   ```
+   Result: **All checks passed!**
+3. Focused pytest:
+   ```bash
+   python -m pytest -q \
+     tests/test_provider_tool_interaction_lifecycle.py \
+     tests/test_provider_tool_mediator_orchestrator.py \
+     tests/test_provider_tool_mediator_profile.py \
+     tests/test_provider_bridge.py \
+     tests/test_provider_runtime_factory.py \
+     tests/test_computer_use_trusted_tool_consumer.py
+   ```
+   Result: **85 passed, 1 warning, 11 subtests passed in 0.70s**. The sole warning is AnyIO's non-failing `PytestRemovedIn10Warning` caused by its installed pytest plugin importing the deprecated `_pytest.python.CallSpec2` alias.
+4. Targeted compileall:
+   ```bash
+   python -m compileall -q \
+     agent/computer_use/session_domain.py \
+     agent/computer_use/provider_tool_interaction_lifecycle.py \
+     agent/execution/request_worker.py
+   ```
+   Result: completed without diagnostics.
+
+**Status:** focused local CU-I.6 pytest, targeted Ruff and compileall gates are **PASS** on the developer-reported source state. Evidence was supplied by the developer and was not independently executed in this GitHub documentation environment. The formatting-only follow-up is committed and pushed as `1fcbdb980b82c0bb1a837f410d5f9257af35c980`. This is not live Provider/remote-call acceptance, Desktop CU-I.7 integration/disclosure, full Backend acceptance, or full ADR-080/CU-H acceptance. The durable continuation claim remains at-most-once admission, not exactly-once remote execution; no new Tool execution or approval authority is introduced.
