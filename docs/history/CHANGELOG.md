@@ -1,3 +1,9 @@
+## 2026-12-05 — Stabilize CU-I.7 widget test viewport
+
+Set a deterministic tall test viewport in both Computer Use route screen widget tests so the lazy settings `ListView` builds the mediator control and load-error content under test. Resets test view metrics after each case. Test-only commit: `4cfb8269844ba5f1f3d7fcbaf6d97512669a37d2`. Local Flutter revalidation pending.
+
+---
+
 ## 2026-12-05 — CU-I.7 Desktop widget test dependency isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 `ComputerUseToolRouteScreen` now supports injected Provider loading and updating callbacks, with the existing ProviderDefinitionService retained as its production default. The widget test now uses deterministic in-memory Provider fixtures and verifies exact mediator Provider/model persistence without relying on a process-global HTTP client. Added a recoverable load-failure regression. Source: `10f86d0e482f4dd5057571cf543f7a4a24d8fb64`; test: `0128dce298ab45e4ce34768a4be7799418064061`. Local Flutter test/format/analyzer validation is pending.
