@@ -4421,3 +4421,27 @@ Developer-reported local macOS/Python 3.14 validation from `backend/`, after pul
 - The resulting import/whitespace-only changes were committed and pushed to `main` as `8c51481094cb2d16ab6d73007882858f93c99a8d` (`style: fix provider tool mediator import ordering`). The commit diff confirms only import ordering and one redundant blank-line removal; no runtime behavior changed.
 
 The earlier developer-reported focused pytest selection remains **83 passed, 11 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning` (0.68s), and the earlier targeted `compileall` command completed without diagnostics. Those pytest/compileall runs predate the final import-only changes and were not rerun after them; they are recorded as prior focused evidence, not as exact-HEAD reruns. The Ruff PASS is the fresh post-fix result associated with the pushed source state. This does not establish live Provider calls, CU-I.6 primary continuation, Desktop disclosure/integration, full Backend acceptance or full ADR-080/CU-H acceptance. No mediator execution or approval authority changed.
+
+
+## 2026-12-05 — ADR-080 CU-I.5 focused local validation PASS (DEVELOPER-REPORTED)
+
+Developer-reported macOS/Python 3.14 validation from the Backend virtual environment, run after the import-only source corrections in commit `8c51481094cb2d16ab6d73007882858f93c99a8d`:
+
+**Commands and results**
+
+1. `python -m ruff check agent/providers/http.py agent/execution/provider_bridge.py --fix` — **All checks passed!** No findings were reported.
+2. Focused pytest selection:
+   ```bash
+   python -m pytest -q \
+     tests/test_provider_tool_mediator_orchestrator.py \
+     tests/test_provider_tool_mediator_profile.py \
+     tests/test_provider_tool_interaction_lifecycle.py \
+     tests/test_provider_bridge.py \
+     tests/test_provider_runtime_factory.py \
+     tests/test_computer_use_trusted_tool_consumer.py
+   ```
+   Result: **83 passed, 1 warning, 11 subtests passed in 0.69s**. The sole warning is AnyIO's non-failing `PytestRemovedIn10Warning` because its installed pytest plugin imports the deprecated `_pytest.python.CallSpec2` alias.
+3. Eight-file targeted Ruff selection covering mediator orchestrator/profile/lifecycle, HTTP transport, ProviderBridge, AgentContainer and focused mediator tests — **All checks passed!**
+4. `python -m compileall -q agent/computer_use agent/providers/http.py agent/execution/provider_bridge.py core/agent_container.py` — completed without diagnostics (successful command completion reported).
+
+**Status:** focused local CU-I.5 pytest, targeted Ruff and compileall gates are **PASS** on the developer-reported source state containing the import-only corrections from `8c51481094cb2d16ab6d73007882858f93c99a8d`. This supersedes the preceding entry that left post-import-fix pytest/compileall reruns pending. Evidence is developer-reported, not independently executed in this GitHub editing environment. It does not establish live mediator Provider compatibility/calls, CU-I.6 primary continuation, CU-I.7 Desktop disclosure/integration, full Backend acceptance, or full ADR-080/CU-H acceptance. No mediator dispatch, Tool admission, approval or execution authority is newly enabled.
