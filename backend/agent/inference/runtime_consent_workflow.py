@@ -586,6 +586,7 @@ class RuntimeConsentReview:
     package_artifacts: tuple[RuntimeConsentPackageArtifact, ...] = ()
     is_prerelease: bool = False
     xpc_execution_available: bool = False
+    xpc_readiness_code: str = "not_checked"
 
     @property
     def approval_ready(self) -> bool:
@@ -846,6 +847,7 @@ class RuntimeConsentReview:
         *,
         installed_version: str | None = None,
         xpc_execution_available: bool = False,
+        xpc_readiness_code: str = "none",
     ) -> RuntimeConsentReview:
         from agent.inference.diffusers_pypi_acquisition import DiffusersPyPiReleaseSet
         from agent.inference.diffusers_runtime_candidate import (
@@ -912,6 +914,12 @@ class RuntimeConsentReview:
             installed_version=installed_version,
             package_artifacts=tuple(artifacts),
             xpc_execution_available=xpc_execution_available is True,
+            xpc_readiness_code=(
+                xpc_readiness_code
+                if isinstance(xpc_readiness_code, str)
+                and re.fullmatch(r"[a-z][a-z0-9_]{0,95}", xpc_readiness_code)
+                else "worker_capability_diagnostics_invalid"
+            ),
         )
 
     @classmethod
