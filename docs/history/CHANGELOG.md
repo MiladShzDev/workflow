@@ -1,3 +1,14 @@
+## 2026-12-05 — Debug-only Diffusers XPC execution bridge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Scoped native Worker command/output dispatch to Swift `DEBUG`; Release/Profile remain fail-closed.
+- The Service advertises execution only after the existing signed Worker, staging, sandbox inheritance, no-network and managed-CPython readiness checks pass.
+- Backend now probes the app-bundled OfflineRuntimeClient capability response before allowing Direct PyPI Diffusers consent, and rechecks it before consuming approval.
+- Added bounded capability validation and regression coverage for Debug readiness, release-disabled behavior, network entitlement rejection and incomplete Worker probes.
+- No environment-variable bypass, arbitrary command path, expanded entitlement or unsandboxed fallback was introduced.
+- Local Backend/macOS validation and real in-app PyPI installation remain pending.
+
+---
+
 ## 2026-12-05 — CU-I.7 focused Desktop tests pass
 
 Developer-reported macOS validation: both focused Computer Use route test files pass (**8 tests total**), targeted Flutter analyzer reports **No issues found**, and `git diff --check` is clean. The formatter check was not included in this run. This validates the focused Desktop policy/widget suite only; integrated/live CU-I.7 and full ADR-080 acceptance remain open. Test fixture commit: `4cfb8269844ba5f1f3d7fcbaf6d97512669a37d2`.
