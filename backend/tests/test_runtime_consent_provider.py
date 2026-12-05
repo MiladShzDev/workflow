@@ -1664,7 +1664,7 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
             resolver_type.return_value.resolve = AsyncMock(return_value=release_set)
             acquirer_type.return_value.acquire = AsyncMock(return_value={})
             xpc_client = xpc_type.from_environment.return_value
-            xpc_client.execution_available.return_value = True
+            xpc_client.execution_diagnostic_code.return_value = "none"
             xpc_client.execute_install_sequence.return_value = xpc_result
             installer_type.return_value.install_diffusers_wheelhouse_runtime_output.return_value = (
                 installed
