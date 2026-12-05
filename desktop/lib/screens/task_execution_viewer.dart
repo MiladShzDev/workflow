@@ -277,6 +277,7 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
     final title = source['task']?.toString() ?? 'Untitled task';
     final status = source['status']?.toString() ?? 'unknown';
     final requestId = source['id'];
+    final computerUseRoutes = source['computer_use_tool_routes'];
     // The live GET /api/v1/task/{id} contract returns the lifecycle fields
     // (including `response`) at the request root; history adapters may wrap
     // them in `data`. Inspect the wrapper when present, otherwise inspect the
@@ -443,6 +444,23 @@ class _TaskExecutionViewerState extends State<TaskExecutionViewer> {
               ),
             ],
           ),
+          if (computerUseRoutes is List && computerUseRoutes.isNotEmpty) ...[
+            const SizedBox(height: 14),
+            Card(color: MyAgentTokens.surface, child: Padding(padding: const EdgeInsets.all(12),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('Computer Use Tool route', style: TextStyle(fontWeight: FontWeight.bold)),
+                const SizedBox(height: 8),
+                for (final item in computerUseRoutes.whereType<Map>())
+                  Padding(padding: const EdgeInsets.only(bottom: 6),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text('${item['route'] ?? 'unknown'} · ${item['status'] ?? 'unknown'}', style: const TextStyle(color: Colors.white70)),
+                      if (item['mediator_provider_id'] is String)
+                        Text('Mediator: ${item['mediator_provider_id']} / ${item['mediator_model_id']}', style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                      if (item['reason_code'] is String)
+                        Text('Reason: ${item['reason_code']}', style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                    ])),
+              ]))),
+          ],
           if (displayResult != null) ...[
             const SizedBox(height: 18),
             const Text(

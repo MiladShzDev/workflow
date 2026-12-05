@@ -958,78 +958,63 @@ class AgentContainer:
         self._payload_resources_closed = False
 
     async def _prepare_computer_use_provider_tool_turn(self, request_id, interaction):
-        """Negotiate and bind the reviewed Provider Tool path to one live turn."""
+        """Negotiate and disclose the exact route selected for one live interaction."""
         if not isinstance(request_id, str) or not request_id.strip():
             raise ValueError("Request identity is invalid")
         if interaction.request_id != request_id:
             raise ValueError("Provider interaction belongs to another Request")
         session = self.computer_use_session_store.get(interaction.session_id)
-        if (
-            not isinstance(session, dict)
-            or session.get("request_id") != request_id
+        if (not isinstance(session, dict) or session.get("request_id") != request_id
             or session.get("active_iteration_id") != interaction.iteration_id
-            or session.get("active_provider_interaction_id") != interaction.provider_interaction_id
-        ):
+            or session.get("active_provider_interaction_id") != interaction.provider_interaction_id):
             raise RuntimeError("Provider interaction is not bound to the current Session turn")
+        primary_provider_id = session.get("provider_id")
+        primary_model_id = session.get("model_id")
+        def record(route, status, *, reason_code=None, protocol=None, mediator_provider_id=None, mediator_model_id=None):
+            saved = self.request_manager.record_computer_use_tool_route(request_id,
+                session_id=interaction.session_id, iteration_id=interaction.iteration_id,
+                provider_interaction_id=interaction.provider_interaction_id, route=route, status=status,
+                reason_code=reason_code, provider_id=primary_provider_id, model_id=primary_model_id,
+                protocol=protocol, mediator_provider_id=mediator_provider_id, mediator_model_id=mediator_model_id)
+            if not saved:
+                raise RuntimeError("Request-bound Computer Use route disclosure could not be persisted")
         task_manifest = session.get("task_postcondition_manifest")
-        task_prompt_sha256 = (
-            task_manifest.get("task_sha256")
-            if isinstance(task_manifest, dict) else None
-        )
-        if (
-            not isinstance(task_prompt_sha256, str)
-            or len(task_prompt_sha256) != 64
-            or any(char not in "0123456789abcdef" for char in task_prompt_sha256)
-        ):
+        task_prompt_sha256 = task_manifest.get("task_sha256") if isinstance(task_manifest, dict) else None
+        if not isinstance(task_prompt_sha256, str) or len(task_prompt_sha256) != 64 or any(char not in "0123456789abcdef" for char in task_prompt_sha256):
             raise RuntimeError("Original Request task digest is unavailable")
-        capabilities = await self.provider_tool_capability_negotiation_service.negotiate(
-            interaction.session_id
-        )
+        try:
+            capabilities = await self.provider_tool_capability_negotiation_service.negotiate(interaction.session_id)
+        except Exception as exc:  # noqa: BLE001 - stable fail-closed route outcome.
+            record("unavailable", "unavailable", reason_code="capability_negotiation_failed")
+            raise RuntimeError("Computer Use capability negotiation failed closed") from exc
         if not capabilities.negotiated.advertised_tool_names:
             current_session = self.computer_use_session_store.get(interaction.session_id)
             mediator_profile = self.provider_tool_mediator_profile_resolver.resolve(current_session)
             request_state = self.request_manager.get(request_id)
-            if (
-                mediator_profile is None
-                or not isinstance(request_state, dict)
-                or request_state.get("request_id") != request_id
-                or not isinstance(request_state.get("prompt"), str)
-            ):
+            if mediator_profile is None or not isinstance(request_state, dict) or request_state.get("request_id") != request_id or not isinstance(request_state.get("prompt"), str):
+                record("unavailable", "unavailable", reason_code="no_compatible_route")
                 raise RuntimeError("No compatible native Tools or explicitly configured mediator is available")
-            return ProviderToolMediatorTurnContext(
-                orchestrator=self.provider_tool_mediator_orchestrator,
-                handle=interaction,
-                task_text=request_state["prompt"],
-                primary_provider_id=current_session["provider_id"],
-            )
-        binding = self.provider_tool_adapter_registry.resolve_for_capabilities(capabilities)
-        response_adapter = (
-            OpenAIStructuredOutputToolResponseAdapter(
-                self.provider_tool_schema_registry,
-                allowed_tool_names=capabilities.negotiated.advertised_tool_names,
-            )
-            if capabilities.tool_call_mode == "structured_output"
-            else binding.response_adapter
-        )
-        response_ingress = ProviderToolResponseIngress(
-            adapter=response_adapter,
-            request_admission=self.provider_tool_request_admission_service,
-        )
-        response_context = ProviderToolResponseContext(
-            session_id=interaction.session_id,
-            iteration_id=interaction.iteration_id,
-            provider_interaction_id=interaction.provider_interaction_id,
-        )
-        return ProviderToolTurnContext(
-            capabilities=capabilities,
-            response_context=response_context,
-            task_prompt_sha256=task_prompt_sha256,
-            session_store=self.computer_use_session_store,
-            adapter_registry=self.provider_tool_adapter_registry,
-            schema_registry=self.provider_tool_schema_registry,
-            response_ingress=response_ingress,
-        )
-
+            record("mediator", "selected", protocol=mediator_profile.protocol, mediator_provider_id=mediator_profile.provider_id, mediator_model_id=mediator_profile.model_id)
+            return ProviderToolMediatorTurnContext(orchestrator=self.provider_tool_mediator_orchestrator,
+                handle=interaction, task_text=request_state["prompt"], primary_provider_id=current_session["provider_id"])
+        try:
+            binding = self.provider_tool_adapter_registry.resolve_for_capabilities(capabilities)
+            response_adapter = (OpenAIStructuredOutputToolResponseAdapter(self.provider_tool_schema_registry,
+                allowed_tool_names=capabilities.negotiated.advertised_tool_names)
+                if capabilities.tool_call_mode == "structured_output" else binding.response_adapter)
+            response_ingress = ProviderToolResponseIngress(adapter=response_adapter, request_admission=self.provider_tool_request_admission_service)
+            response_context = ProviderToolResponseContext(session_id=interaction.session_id, iteration_id=interaction.iteration_id,
+                provider_interaction_id=interaction.provider_interaction_id)
+            turn = ProviderToolTurnContext(capabilities=capabilities, response_context=response_context,
+                task_prompt_sha256=task_prompt_sha256, session_store=self.computer_use_session_store,
+                adapter_registry=self.provider_tool_adapter_registry, schema_registry=self.provider_tool_schema_registry,
+                response_ingress=response_ingress)
+        except (TypeError, ValueError, RuntimeError) as exc:
+            record("unavailable", "unavailable", reason_code="adapter_binding_unavailable")
+            raise RuntimeError("Computer Use Provider Tool adapter binding failed closed") from exc
+        route = "structured_output" if capabilities.tool_call_mode == "structured_output" else "native_provider"
+        record(route, "selected", protocol=capabilities.adapter_id)
+        return turn
     async def _send_provider_tool_mediator(
         self,
         profile,

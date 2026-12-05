@@ -1723,6 +1723,60 @@ class RequestStateManager:
             transition=admit,
         )
 
+    def record_computer_use_tool_route(self, request_id: str, *, session_id: str, iteration_id: str,
+        provider_interaction_id: str, route: str, status: str, reason_code: str | None = None,
+        provider_id: str | None = None, model_id: str | None = None, protocol: str | None = None,
+        mediator_provider_id: str | None = None, mediator_model_id: str | None = None) -> bool:
+        """Persist one allowlisted, Request/interaction-bound route disclosure."""
+        opaque_values = (session_id, iteration_id, provider_interaction_id)
+        if any(not isinstance(value, str) or len(value) != 32 or
+               any(char not in "0123456789abcdef" for char in value) for value in opaque_values):
+            return False
+        if route not in {"native_provider", "structured_output", "mediator", "unavailable"}:
+            return False
+        if status not in {"selected", "unavailable"} or (status == "unavailable") != (route == "unavailable"):
+            return False
+        allowed_reasons = {"no_compatible_route", "capability_negotiation_failed", "adapter_binding_unavailable"}
+        if (status == "unavailable" and reason_code not in allowed_reasons) or (status == "selected" and reason_code is not None):
+            return False
+        def valid_text(value: str | None, maximum: int = 256) -> bool:
+            return value is None or (isinstance(value, str) and bool(value.strip()) and value == value.strip()
+                and len(value) <= maximum and not any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in value))
+        if any(not valid_text(value) for value in (provider_id, model_id, protocol, mediator_provider_id, mediator_model_id)):
+            return False
+        if route in {"native_provider", "structured_output"} and not all(isinstance(v, str) and v for v in (provider_id, model_id, protocol)):
+            return False
+        if route == "mediator" and not all(isinstance(v, str) and v for v in (provider_id, model_id, mediator_provider_id, mediator_model_id, protocol)):
+            return False
+        diagnostic = {"request_id": request_id, "session_id": session_id, "iteration_id": iteration_id,
+            "provider_interaction_id": provider_interaction_id, "route": route, "status": status}
+        if reason_code is not None:
+            diagnostic["reason_code"] = reason_code
+        for key, value in (("provider_id", provider_id), ("model_id", model_id), ("protocol", protocol),
+            ("mediator_provider_id", mediator_provider_id), ("mediator_model_id", mediator_model_id)):
+            if value is not None:
+                diagnostic[key] = value
+        with self._computer_use_admission_lock:
+            state = self.requests.get(request_id)
+            if type(state) is not dict or state.get("request_id") != request_id or state.get("computer_use_enabled") is not True or state.get("status") != "running":
+                return False
+            existing = state.get("computer_use_tool_routes", [])
+            if not isinstance(existing, list) or len(existing) > 32:
+                return False
+            for item in existing:
+                if isinstance(item, dict) and item.get("provider_interaction_id") == provider_interaction_id:
+                    return item == diagnostic
+            if len(existing) >= 32:
+                return False
+            updated = deepcopy(state)
+            updated["computer_use_tool_routes"] = [*existing, diagnostic]
+            updated["updated_at"] = self._now()
+            try:
+                self.store.save(request_id, updated)
+            except Exception:  # noqa: BLE001 - route disclosure must fail closed.
+                return False
+            self.requests[request_id] = updated
+            return True
     def get(self, request_id: str):
         with self._computer_use_admission_lock:
             state = self.requests.get(request_id)
