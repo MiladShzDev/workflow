@@ -984,7 +984,7 @@ class AgentContainer:
             raise RuntimeError("Original Request task digest is unavailable")
         try:
             capabilities = await self.provider_tool_capability_negotiation_service.negotiate(interaction.session_id)
-        except Exception as exc:  # noqa: BLE001 - stable fail-closed route outcome.
+        except Exception as exc:
             record("unavailable", "unavailable", reason_code="capability_negotiation_failed")
             raise RuntimeError("Computer Use capability negotiation failed closed") from exc
         if not capabilities.negotiated.advertised_tool_names:
