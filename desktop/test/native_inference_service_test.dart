@@ -399,7 +399,7 @@ void main() {
         );
 
         final invalidInstallability = Map<String, dynamic>.from(directCandidate)
-          ..['installable'] = true;
+          ..['installable'] = 'false';
         await expectLater(
           responseFor(invalidInstallability),
           throwsA(isA<FormatException>()),
