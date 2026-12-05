@@ -1,3 +1,14 @@
+## 2026-12-05 — Route Diffusers XPC operations through sandboxed Runner (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Added a fixed Runner CLI relay for OfflineRuntimeClient transfer, discard, Worker-command and output-collection operations. The Runner resolves the helper and App Group from its signed bundle and launches the helper as a sandbox-inherited child.
+- Changed Backend capability probing to use the Runner-hosted XPC diagnostic and changed all helper operations to use the Runner relay; Backend no longer launches the inheriting helper directly.
+- Updated staging adapter regressions to model the Runner launch boundary.
+- No installation gate, Worker trust predicate, publisher-provenance state, Release/Profile capability or Registry activation policy was relaxed.
+
+**Validation pending:** focused Backend unittest, pytest/Ruff/compileall, clean macOS Debug build, Runner XCTest, fresh Runner-hosted capability probe, and real in-app installation. No PASS is claimed.
+
+---
+
 ## 2026-12-05 — Diffusers XPC readiness diagnostics
 
 Added a bounded diagnostic reason from the signed OfflineRuntimeClient capability probe through Backend review serialization to Desktop. This makes the existing fail-closed blocker actionable without enabling installation. The exact Worker sandbox, sandbox inheritance, network-denial and managed-CPython checks remain mandatory and are repeated before approval consumption. Local validation and target-macOS runtime acceptance are pending.
