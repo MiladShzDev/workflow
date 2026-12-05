@@ -1,3 +1,9 @@
+## 2026-12-05 — ADR-080 CU-I.8 focused local validation PASS
+
+Developer-reported local Backend validation from `backend/` now passes for the focused three-route ingress convergence slice: pytest **39 passed, 9 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning`; the five-file targeted Ruff command reports **All checks passed!** after a single import-formatting correction; and targeted compileall completed without diagnostics. Test contract correction commit: `54431bdec2920c416429eb63fc2dbc3befec99d6`; formatting-only Ruff correction commit: `1bd4572f315434ef290e0f3124e767e8f9246e60`. This closes the focused local CU-I.8 pytest/lint/compile gates only. Live Provider compatibility, integrated end-to-end routing and full ADR-080/CU-H acceptance remain open. Exact commands and evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-05 — ADR-080 CU-I.8 shared ingress convergence (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 Mediator proposals now enter `ProviderToolResponseIngress.admit_mediator_intent`; trusted mediator profile and current primary Session provenance are reconstructed and verified before the common canonical intent validation and Request-bound admission function. Native, strict structured-output and mediator route regressions now exercise real Request-bound admission and the existing TrustedProviderToolConsumer. Negative coverage includes disabled mediator, profile drift, timeout, cancellation, one-shot retry prevention, deadline expiry and bounded/redacted projection. Existing RequestWorker tests cover return of Tool Results to the exact primary Provider/Model.

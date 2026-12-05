@@ -1,3 +1,42 @@
+## 2026-12-05 — ADR-080 CU-I.8 focused local validation PASS (developer-reported)
+
+**Environment:** macOS, Python virtual environment; commands executed from `backend/`. Evidence was supplied by the developer and was not independently executed in this documentation environment.
+
+**Focused pytest command:**
+```bash
+python -m pytest \
+  tests/test_provider_tool_route_integration.py \
+  tests/test_provider_tool_response_ingress_provenance.py \
+  tests/test_provider_tool_mediator_orchestrator.py \
+  tests/test_provider_tool_mediator_lifecycle.py \
+  tests/test_provider_tool_interaction_lifecycle.py -q
+```
+**Result:** **39 passed, 9 subtests passed, 1 warning, 0 failures** (0.72s). The warning is a non-failing AnyIO `PytestRemovedIn10Warning` concerning its use of the deprecated `_pytest.python.CallSpec2` alias.
+
+**Targeted Ruff command:**
+```bash
+ruff check \
+  agent/computer_use/provider_tool_response_ingress.py \
+  agent/computer_use/provider_tool_mediator_orchestrator.py \
+  core/agent_container.py \
+  tests/test_provider_tool_route_integration.py \
+  tests/test_provider_tool_response_ingress_provenance.py
+```
+**Result:** **PASS — All checks passed!** Ruff initially reported one fixable I001 import-formatting issue in `provider_tool_mediator_orchestrator.py`; `ruff check --fix agent/computer_use/provider_tool_mediator_orchestrator.py` reported **1 error fixed, 0 remaining**, and the complete targeted Ruff command above was rerun successfully. The formatting-only correction is committed as `1bd4572f315434ef290e0f3124e767e8f9246e60`.
+
+**Targeted compileall command:**
+```bash
+python -m compileall -q \
+  agent/computer_use/provider_tool_response_ingress.py \
+  agent/computer_use/provider_tool_mediator_orchestrator.py \
+  core/agent_container.py
+```
+**Result:** **PASS** — completed without diagnostics.
+
+**Status:** focused local CU-I.8 pytest, targeted Ruff and compileall gates are **PASS** on the developer-reported source state, including the final import-formatting correction. The test assertion contract correction is committed as `54431bdec2920c416429eb63fc2dbc3befec99d6`; the Ruff formatting correction is `1bd4572f315434ef290e0f3124e767e8f9246e60`. This is not live Provider/remote-call acceptance, full Backend acceptance, or full ADR-080/CU-H acceptance. Integrated/live routing and remaining CU-H acceptance stay open.
+
+---
+
 ## 2026-12-05 — CU-I.7 Request-bound route diagnostics Backend + Desktop Viewer validation PASS (developer-reported)
 
 **Environment:** macOS; Python virtual environment and Flutter; commands run from the `backend/` and `desktop/` directories respectively.

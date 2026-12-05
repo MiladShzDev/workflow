@@ -1,3 +1,11 @@
+## 2026-12-05 — ADR-080 CU-I.8 focused local validation PASS (developer-reported)
+
+The developer ran the five-file Backend regression selection from `backend/`: **39 passed, 9 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning`. The five-file targeted Ruff command reports **All checks passed!** after fixing one import-order I001 finding in the mediator orchestrator; targeted compileall completed without diagnostics. Test assertion correction commit: `54431bdec2920c416429eb63fc2dbc3befec99d6`; formatting-only source commit: `1bd4572f315434ef290e0f3124e767e8f9246e60`.
+
+This closes focused local pytest/Ruff/compileall validation for CU-I.8's Native, Structured Output and Mediator ingress convergence regressions. It does not establish live Provider calls, external Provider compatibility, integrated end-to-end execution, or full ADR-080/CU-H acceptance. No new execution or approval authority is introduced.
+
+---
+
 ## 2026-12-05 — ADR-080 CU-I.8 shared ingress convergence (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The mediator no longer calls ProviderToolRequestAdmissionService directly. ProviderToolMediatorOrchestrator now submits its strict, canonical mediator intent to a mediator-only ProviderToolResponseIngress instance. The ingress reconstructs provenance from the trusted mediator profile and current primary Session, checks exact Request/Session/interaction/task/schema/capability bindings, and enters the same canonical intent-validation and Request-bound admission function used by native and structured-output responses. No dispatch, Tool Registry, admission ledger or trusted consumer was added.

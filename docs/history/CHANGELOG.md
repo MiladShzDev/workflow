@@ -1,3 +1,9 @@
+## 2026-12-05 — ADR-080 CU-I.8 focused validation checkpoint
+
+Developer-reported focused local Backend evidence: **39 pytest cases passed, 9 subtests passed**, with one non-failing AnyIO deprecation warning; targeted Ruff **All checks passed!** after a formatting-only import correction; targeted compileall completed without diagnostics. Test correction commit `54431bdec2920c416429eb63fc2dbc3befec99d6`; Ruff correction commit `1bd4572f315434ef290e0f3124e767e8f9246e60`. This is focused validation only; live Provider and full ADR-080/CU-H acceptance remain open.
+
+---
+
 ## 2026-12-05 — ADR-080 CU-I.8 shared response-ingress convergence
 
 - Replaced the mediator orchestrator's direct Request-admission call with the mediator-only `ProviderToolResponseIngress.admit_mediator_intent` path.

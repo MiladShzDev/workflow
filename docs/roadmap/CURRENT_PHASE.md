@@ -1,3 +1,11 @@
+## 2026-12-05 — ADR-080 CU-I.8 focused local validation PASS (developer-reported)
+
+The focused Backend route-integration suite now passes locally: **39 pytest cases passed, 9 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning`. The five-file targeted Ruff selection reports **All checks passed!** after the import-only correction; targeted compileall completed without diagnostics. Test contract correction: `54431bdec2920c416429eb63fc2dbc3befec99d6`; Ruff formatting correction: `1bd4572f315434ef290e0f3124e767e8f9246e60`.
+
+CU-I.8 focused local validation gates are PASS. This does not establish live Provider compatibility, integrated remote routing, full Backend acceptance or full ADR-080/CU-H acceptance; those remain open.
+
+---
+
 ## 2026-12-05 — ADR-080 CU-I.8 shared ingress integration source (LOCAL VALIDATION PENDING)
 
 **Disposition: SOURCE IMPLEMENTED; NOT YET LOCALLY VALIDATED.** Mediator proposals now pass through `ProviderToolResponseIngress.admit_mediator_intent`, which reconstructs provenance from the trusted mediator profile and primary Session and shares canonical intent checks plus Request-bound admission with native and structured-output routes. AgentContainer composes the mediator-only ingress; no parallel dispatcher, registry, admission ledger or consumer was added.
