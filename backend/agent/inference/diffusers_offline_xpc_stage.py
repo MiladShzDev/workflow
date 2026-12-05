@@ -1355,6 +1355,104 @@ class DiffusersOfflineXPCStageClient:
         ):
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_untrusted")
 
+    def execution_available(self) -> bool:
+        """Return true only when the signed, sandbox-inherited XPC peer enables Debug execution."""
+        try:
+            self._validate_helper()
+            env = {
+                "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+                "HOME": os.path.expanduser("~"),
+                _TEAM_ID_ENV: self._expected_team_identifier,
+                _APP_GROUP_ENV: str(self._app_group_path),
+            }
+            if self._app_bundle_path is not None:
+                env[_APP_BUNDLE_ENV] = str(self._app_bundle_path)
+            args = [str(self._helper_path), "--capabilities"]
+            process = self._process_factory(
+                args,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                close_fds=True,
+                env=env,
+                start_new_session=True,
+            )
+            try:
+                stdout, stderr = process.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                self._terminate_process_group(process)
+                return False
+            if (
+                process.returncode != 0
+                or not isinstance(stdout, bytes)
+                or len(stdout) > 4 * 1024
+                or not isinstance(stderr, bytes)
+                or len(stderr) > 4 * 1024
+            ):
+                return False
+            payload = json.loads(
+                stdout.decode("utf-8"),
+                object_pairs_hook=self._unique_json_object,
+            )
+            if (
+                not isinstance(payload, dict)
+                or set(payload) != {
+                    "schema_version",
+                    "staging_available",
+                    "worker_ready",
+                    "execution_enabled",
+                    "status",
+                    "diagnostics",
+                }
+                or type(payload.get("schema_version")) is not int
+                or payload["schema_version"] != 1
+                or payload.get("staging_available") is not True
+                or payload.get("worker_ready") is not True
+                or payload.get("execution_enabled") is not True
+                or payload.get("status") != "worker_verified_debug_execution_enabled"
+            ):
+                return False
+            diagnostics = payload.get("diagnostics")
+            expected_diagnostics = {
+                "failure_code",
+                "process_launch_succeeded",
+                "process_timed_out",
+                "process_exit_status",
+                "worker_response_received",
+                "worker_response_valid",
+                "entitlement_probe_available",
+                "sandbox_enabled",
+                "sandbox_inherited",
+                "network_client_enabled",
+                "managed_python_bundle_valid",
+                "managed_python_probe_status",
+            }
+            return (
+                isinstance(diagnostics, dict)
+                and set(diagnostics) == expected_diagnostics
+                and diagnostics.get("failure_code") == "none"
+                and diagnostics.get("process_launch_succeeded") is True
+                and diagnostics.get("process_timed_out") is False
+                and diagnostics.get("process_exit_status") == 0
+                and diagnostics.get("worker_response_received") is True
+                and diagnostics.get("worker_response_valid") is True
+                and diagnostics.get("entitlement_probe_available") is True
+                and diagnostics.get("sandbox_enabled") is True
+                and diagnostics.get("sandbox_inherited") is True
+                and diagnostics.get("network_client_enabled") is False
+                and diagnostics.get("managed_python_bundle_valid") is True
+                and diagnostics.get("managed_python_probe_status") == "ready"
+            )
+        except (
+            OSError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+            UnicodeDecodeError,
+            subprocess.SubprocessError,
+        ):
+            return False
+
     def _open_app_group_root(self) -> int:
         flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
         try:
