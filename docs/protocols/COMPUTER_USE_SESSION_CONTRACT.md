@@ -1,3 +1,11 @@
+## 2026-12-05 — ADR-080 CU-I.8 shared response-ingress contract
+
+Native Provider Tool Calling and strict structured output continue to enter through their trusted wire decoders in `ProviderToolResponseIngress.admit_response`. The mediator's strictly parsed canonical proposal now enters through `ProviderToolResponseIngress.admit_mediator_intent`; that method reconstructs the provenance envelope from the trusted mediator profile and current primary Session, validates the same Request/Session/interaction/task/schema/capability bindings, then invokes the same internal canonical intent validation and Request-bound admission path.
+
+The mediator-only ingress binding accepts no raw wire response and exposes no dispatch method. All three routes return the existing `ProviderToolResponseAdmission` value consumed by the existing `TrustedProviderToolConsumer`/RequestWorker path. ProviderToolCall v1, Session event schema, durable admission receipt, Operation approval and Action execution contracts are unchanged. Local CU-I.8 validation and live Provider acceptance remain pending.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.6 primary Tool Result continuation claim
 
 A read-only Tool Result may be relayed to the exact primary Provider only after the trusted consumer has completed it and the RequestWorker has validated its correlation. Before closing the originating Provider interaction or submitting the continuation, the Backend MUST append `PrimaryToolResultContinuationStarted` under the owning Request/Session transition fence.
