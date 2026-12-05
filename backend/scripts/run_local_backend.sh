@@ -32,6 +32,37 @@ if [[ ! -x "$LLAMA_CLI" || ! -f "$INVENTORY" || ! -f "$CANDIDATE" ]]; then
 fi
 
 export MYAGENT_APP_BUNDLE_PATH="$APP_BUNDLE"
+
+# Mirror the exact signed XPC capability inputs that the packaged Runner passes
+# to its Backend child. Debug source-checkout Backend runs do not inherit Runner's
+# childEnvironment, so derive them from this exact app bundle instead.
+INFO_PLIST="$APP_BUNDLE/Contents/Info.plist"
+TEAM_IDENTIFIER="$(/usr/libexec/PlistBuddy -c 'Print :MyAgentExpectedTeamIdentifier' "$INFO_PLIST" 2>/dev/null || true)"
+APP_GROUP_IDENTIFIER="$(/usr/libexec/PlistBuddy -c 'Print :MyAgentOfflineRuntimeAppGroupIdentifier' "$INFO_PLIST" 2>/dev/null || true)"
+if [[ ! "$TEAM_IDENTIFIER" =~ ^[A-Z0-9]{10}$ ]]; then
+  echo "ERROR: the selected app bundle has no valid MyAgentExpectedTeamIdentifier." >&2
+  exit 2
+fi
+EXPECTED_APP_GROUP_IDENTIFIER="${TEAM_IDENTIFIER}.dev.miladshz.myagent.offline-runtime"
+if [[ "$APP_GROUP_IDENTIFIER" != "$EXPECTED_APP_GROUP_IDENTIFIER" ]]; then
+  echo "ERROR: the selected app bundle has an unexpected Offline Runtime App Group identifier." >&2
+  exit 2
+fi
+
+OFFLINE_RUNTIME_CLIENT="$APP_BUNDLE/Contents/MacOS/OfflineRuntimeClient"
+APP_GROUP_PATH="$HOME/Library/Group Containers/$APP_GROUP_IDENTIFIER"
+if [[ ! -f "$OFFLINE_RUNTIME_CLIENT" || -L "$OFFLINE_RUNTIME_CLIENT" || ! -x "$OFFLINE_RUNTIME_CLIENT" ]]; then
+  echo "ERROR: the signed OfflineRuntimeClient is missing or unsafe in the selected app bundle." >&2
+  exit 2
+fi
+if [[ ! -d "$APP_GROUP_PATH" || -L "$APP_GROUP_PATH" ]]; then
+  echo "ERROR: the Offline Runtime App Group container is unavailable; launch this app bundle once to provision it." >&2
+  exit 2
+fi
+
+export MYAGENT_EXPECTED_TEAM_IDENTIFIER="$TEAM_IDENTIFIER"
+export MYAGENT_OFFLINE_RUNTIME_CLIENT_PATH="$OFFLINE_RUNTIME_CLIENT"
+export MYAGENT_OFFLINE_RUNTIME_APP_GROUP_PATH="$APP_GROUP_PATH"
 cd "$BACKEND_ROOT"
 
 PYTHON_BIN="${PYTHON:-}"
