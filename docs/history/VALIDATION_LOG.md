@@ -1,3 +1,11 @@
+## 2026-12-05 — CU-I.7 Widget test viewport correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+The developer's rerun on the dependency-injected widget tests still reported the mediator opt-in key and recoverable-load error text as absent, while all six policy cases passed and targeted `flutter analyze` reported no issues. Review of the screen/test layout identified that these controls are below the initial viewport in a lazy `ListView`; the widget tests had retained Flutter's default 800×600 logical viewport, so offscreen children were not guaranteed to be built. The test now uses a deterministic 1200×1800 logical viewport for both cases and resets view metrics during teardown. Test-only commit: `4cfb8269844ba5f1f3d7fcbaf6d97512669a37d2`.
+
+This is a reasoned test-fixture correction, not yet confirmed by a passing rerun. Re-run Dart format, the two focused Flutter test files, targeted analyzer and `git diff --check` locally. The previously reported six policy cases and analyzer PASS remain valid for the prior source state; the Widget suite remains FAIL/PENDING until rerun evidence is supplied. No CU-I.7 integrated or live acceptance is claimed.
+
+---
+
 ## 2026-12-05 — CU-I.7 Desktop route screen dependency isolation (SOURCE COMMITTED; LOCAL FLUTTER VALIDATION PENDING)
 
 **Change:** `ComputerUseToolRouteScreen` now accepts optional Provider loader/updater callbacks while retaining `ProviderDefinitionService` as the production default. The widget regression test supplies deterministic in-memory Provider definitions and captures the exact saved configuration through the injected updater. This removes the widget test dependency on the service process-global HTTP client and avoids constructing/resetting a real HTTP client in this focused UI test. Added a failure-path regression confirming the page exits loading state and presents its recoverable error while retaining the opt-in control.
