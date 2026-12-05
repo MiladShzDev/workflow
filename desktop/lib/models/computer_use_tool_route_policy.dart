@@ -29,7 +29,9 @@ class ComputerUseToolRoutePolicy {
   }
 
   static bool isEligiblePrimary(Map<String, dynamic> provider) {
-    if (!_hasTextCapability(provider)) return false;
+    if (provider['enabled'] != true || !_hasTextCapability(provider)) {
+      return false;
+    }
     final configuration = _configuration(provider);
     if (configuration == null || exactModelId(provider) == null) return false;
 
@@ -62,7 +64,9 @@ class ComputerUseToolRoutePolicy {
   }
 
   static bool isEligibleMediator(Map<String, dynamic> provider) {
-    if (!_hasTextCapability(provider)) return false;
+    if (provider['enabled'] != true || !_hasTextCapability(provider)) {
+      return false;
+    }
     final configuration = _configuration(provider);
     if (configuration == null || exactModelId(provider) == null) return false;
     final type = provider['provider_type'];
@@ -107,12 +111,6 @@ class ComputerUseToolRoutePolicy {
     final capabilities = <String>{
       if (rawCapabilities is List) ...rawCapabilities.whereType<String>(),
     };
-    final configuration = _configuration(provider);
-    final profile = configuration?['capability_profile'];
-    final profileCapabilities = profile is Map ? profile['capabilities'] : null;
-    if (profileCapabilities is List) {
-      capabilities.addAll(profileCapabilities.whereType<String>());
-    }
     return capabilities.contains('chat') ||
         capabilities.contains('text-generation');
   }
