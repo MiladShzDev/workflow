@@ -1,3 +1,9 @@
+## Desktop review handling while the Diffusers XPC capability is unavailable
+
+A Direct PyPI Diffusers candidate may be returned for inspection while remaining explicitly non-installable. Desktop must accept the candidate-bound review envelope when `review_metadata_complete=false` and `installable=false`, retain the candidate for transparent display, and keep the Install action disabled. The screen must explain that the signed XPC Worker capability is not verified. Do not convert this state to installable, start a download, or bypass the Backend's repeated XPC capability check.
+
+This is a review/display state only. It does not establish publisher identity from PyPI metadata and does not change the Debug-only Worker gate or Release/Profile fail-closed behavior.
+
 ## 2026-12-05 — Debug-only Worker execution capability (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Service-side `workerExecutionEnabled` gate is now compile-time scoped: Swift `DEBUG` builds may dispatch the already-implemented fixed Worker sequence; Release/Profile builds compile the gate as `false`. This is not a runtime flag and cannot be enabled by an environment variable or request field.
