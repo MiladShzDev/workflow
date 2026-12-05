@@ -1811,8 +1811,12 @@ class WebViewBridgeService {
         requestId: requestId,
         generation: generation,
       );
+      debugPrint(
+        'PROVIDER RESPONSE IMAGES FOUND provider=$provider request=$requestId '
+        'count=${found.length}',
+      );
       if (found.isEmpty) return responseText;
-      final downloaded = await ProviderResponseImages.downloadInWebView(
+      final downloaded = await ProviderResponseImages.downloadAll(
         controller: controller,
         requestId: requestId,
         images: found,

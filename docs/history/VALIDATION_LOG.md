@@ -551,6 +551,18 @@ flutter test test/widgets/rich_response_renderer_test.dart test/widgets/conversa
 ```
 Then perform a live Web Provider CHAT/QUESTION smoke test with multiple Markdown/HTML/AsyncImage URL images, verifying order, position, dimensions/aspect ratio, loading/error fallback, and unchanged Request Lifecycle completion. No PASS is claimed until these commands and live display checks are run locally.
 
+## 2026-12-05 — Answer images missing in chat: direct-download fallback + diagnostics (SOURCE COMMITTED; DESKTOP NOT RUN)
+
+**Trigger:** Live ChatGPT test: the Provider page showed images (8 `images.openai.com/static-rsc-4/...?purpose=inline` entities; SSE text carried `<AsyncImage .../>` placeholders) but the chat answer showed none.
+
+**Source finding (hypothesis, not confirmed):** the in-page `fetch` of a cross-origin CDN image is blocked by CORS, so every WebView download failed and all images were dropped (by design, Provider URLs are no longer embedded). No runtime log was available.
+
+**Change:** per-image failure reason codes from the page (`fetch_failed`, `http_<n>`, `size`, `type`, …); direct HTTPS download from the app as fallback for images the WebView could not fetch (no cookies, manual redirects re-validated, https only, private/loopback/link-local/local-name hosts refused, 4 MiB cap, JPEG/PNG/WebP only); stage logs `PROVIDER RESPONSE IMAGES SCAN / FOUND / WEBVIEW_DOWNLOAD / DOWNLOAD_COMPLETE / STORED / FAILED`. Login-protected images that are also CORS-blocked still cannot be fetched.
+
+**Commands:** NOT RUN (no Flutter toolchain here). Developer-local: format + `flutter test test/services/provider_response_images_test.dart`, then one live recipe-with-images request. **Result:** NOT RUN; no PASS claimed.
+
+---
+
 ## 2026-12-05 — Provider answer images: WebView download + durable local store (STAGE 2; BACKEND PASS, DESKTOP PENDING)
 
 See ADR-134. Backend: new `agent/inference/answer_image_store.py`, `api/answer_images.py` (wired in `main.py`), conversation delete cleanup in `api/conversations.py`. Desktop: `answer_image_service.dart`, WebView download in `provider_response_images.dart` (provider URLs no longer embedded), bridge `_storeAnswerImages`, `AnswerImageView` + marker rendering in `conversation_timeline.dart`, marker stripping for copy and next-turn context in `main.dart`.

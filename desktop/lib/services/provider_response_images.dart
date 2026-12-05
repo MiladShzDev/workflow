@@ -1,6 +1,9 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 import 'package:webview_flutter/webview_flutter.dart';
 
 /// One image found inside a Provider's rendered answer.
@@ -59,19 +62,21 @@ class ProviderResponseImages {
   if (!probe || probe.capture_request_id !== requestId ||
       (generation > 0 && probe.fresh_thread_generation !== generation) ||
       !probe.node || !probe.node.isConnected) {
-    return JSON.stringify([]);
+    return JSON.stringify({images: [], diag: {node: false}});
   }
   const node = probe.node;
   const images = [];
+  const diag = {node: true, total: 0, not_https: 0, hidden_or_small: 0};
   for (const img of Array.from(node.querySelectorAll('img'))) {
+    diag.total++;
     if (images.length >= __MAX__) break;
     const src = String(img.currentSrc || img.src || '');
-    if (!/^https:\/\//i.test(src) || src.length > __MAX_URL__) continue;
+    if (!/^https:\/\//i.test(src) || src.length > __MAX_URL__) { diag.not_https++; continue; }
     const rect = img.getBoundingClientRect();
     const style = getComputedStyle(img);
     const width = Math.round(rect.width), height = Math.round(rect.height);
     if (style.display === 'none' || style.visibility === 'hidden' ||
-        width < __MIN__ || height < __MIN__) continue;
+        width < __MIN__ || height < __MIN__) { diag.hidden_or_small++; continue; }
     let before = '';
     try {
       const range = document.createRange();
@@ -81,7 +86,7 @@ class ProviderResponseImages {
     } catch (_) {}
     images.push({src, width, height, before});
   }
-  return JSON.stringify(images);
+  return JSON.stringify({images, diag});
 })();
 '''
         .replaceAll('__REQUEST_ID__', jsonEncode(requestId))
@@ -110,6 +115,10 @@ class ProviderResponseImages {
       }
     } catch (_) {
       return const <ProviderResponseImage>[];
+    }
+    if (decoded is Map) {
+      debugPrint('PROVIDER RESPONSE IMAGES SCAN diag=${decoded['diag']}');
+      decoded = decoded['images'];
     }
     if (decoded is! List) return const <ProviderResponseImage>[];
     final images = <ProviderResponseImage>[];
@@ -240,6 +249,7 @@ class ProviderResponseImages {
   }) async {
     final results = List<Map<String, String>?>.filled(images.length, null);
     if (images.isEmpty) return results;
+    final errors = List<String?>.filled(images.length, null);
     final startScript = r'''
 (() => {
   const requestId = __REQUEST_ID__;
@@ -268,19 +278,24 @@ class ProviderResponseImages {
       canvas.toBlob((out) => out ? resolve(out) : reject(new Error('png')), 'image/png'));
   };
   const download = async (src) => {
-    if (!/^https:\/\//i.test(src)) return null;
+    if (!/^https:\/\//i.test(src)) return {error: 'not_https'};
     let response = null;
+    let networkFailure = false;
     for (const credentials of ['include', 'omit']) {
       try {
         response = await fetch(src, {credentials: credentials});
         if (response.ok) break;
-      } catch (_) { response = null; }
+      } catch (_) { response = null; networkFailure = true; }
     }
-    if (!response || !response.ok) return null;
+    if (!response) return {error: networkFailure ? 'fetch_failed' : 'no_response'};
+    if (!response.ok) return {error: 'http_' + response.status};
     let blob = await response.blob();
-    if (blob.size < 1 || blob.size > maxBytes * 4) return null;
-    if (!supported.includes(blob.type)) blob = await toPng(blob);
-    if (blob.size < 1 || blob.size > maxBytes || !supported.includes(blob.type)) return null;
+    if (blob.size < 1 || blob.size > maxBytes * 4) return {error: 'size'};
+    if (!supported.includes(blob.type)) {
+      try { blob = await toPng(blob); } catch (_) { return {error: 'type_' + (blob.type || 'unknown')}; }
+    }
+    if (blob.size < 1 || blob.size > maxBytes) return {error: 'size'};
+    if (!supported.includes(blob.type)) return {error: 'type'};
     return {media_type: blob.type, size: blob.size, b64: await readBase64(blob)};
   };
   (async () => {
@@ -289,11 +304,12 @@ class ProviderResponseImages {
       for (let i = 0; i < sources.length; i++) {
         try {
           const item = await download(sources[i]);
-          if (item && total + item.size <= maxTotal) {
+          if (item.error) state.items[i] = {error: item.error};
+          else if (total + item.size <= maxTotal) {
             total += item.size;
             state.items[i] = item;
-          }
-        } catch (_) {}
+          } else state.items[i] = {error: 'total_limit'};
+        } catch (_) { state.items[i] = {error: 'exception'}; }
       }
     } finally {
       state.status = 'complete';
@@ -319,7 +335,8 @@ class ProviderResponseImages {
   if (!state || state.request_id !== ${jsonEncode(requestId)}) return JSON.stringify({status: 'missing'});
   return JSON.stringify({
     status: state.status,
-    items: state.items.map((item) => item ? {media_type: item.media_type, length: item.b64.length} : null)
+    items: state.items.map((item) => !item ? null : item.error ? {error: item.error} :
+      {media_type: item.media_type, length: item.b64.length})
   });
 })();
 ''';
@@ -342,6 +359,11 @@ class ProviderResponseImages {
       for (var index = 0; index < items.length && index < results.length; index++) {
         final item = items[index];
         if (item is! Map) continue;
+        final error = item['error'];
+        if (error is String) {
+          errors[index] = error;
+          continue;
+        }
         final mediaType = item['media_type'];
         final length = item['length'];
         if (mediaType is! String || length is! num || length < 1) continue;
@@ -383,6 +405,139 @@ class ProviderResponseImages {
         );
       } catch (_) {}
     }
+    final reasons = <String, int>{};
+    for (var i = 0; i < results.length; i++) {
+      if (results[i] == null) {
+        final reason = errors[i] ?? 'unavailable';
+        reasons[reason] = (reasons[reason] ?? 0) + 1;
+      }
+    }
+    debugPrint(
+      'PROVIDER RESPONSE IMAGES WEBVIEW_DOWNLOAD '
+      'found=${images.length} ok=${results.where((r) => r != null).length} '
+      'failures=$reasons',
+    );
+    return results;
+  }
+
+  // ---------------------------------------------------------------------
+  // Direct download fallback (public, signed Provider CDN URLs)
+  // ---------------------------------------------------------------------
+
+  static const Duration directTimeout = Duration(seconds: 15);
+  static const int maxRedirects = 3;
+  static const Set<String> _supportedTypes = {
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+  };
+
+  /// True for loopback, link-local, private and local-name hosts, which a
+  /// Provider-supplied URL must never make the app contact.
+  @visibleForTesting
+  static bool isPrivateOrLocalHost(String host) {
+    final value = host.trim().toLowerCase();
+    if (value.isEmpty ||
+        value == 'localhost' ||
+        value.endsWith('.localhost') ||
+        value.endsWith('.local') ||
+        value.endsWith('.internal')) {
+      return true;
+    }
+    final address = InternetAddress.tryParse(value);
+    if (address == null) return false;
+    if (address.isLoopback || address.isLinkLocal || address.isMulticast) {
+      return true;
+    }
+    final bytes = address.rawAddress;
+    if (address.type == InternetAddressType.IPv4) {
+      return bytes[0] == 10 ||
+          bytes[0] == 0 ||
+          (bytes[0] == 172 && bytes[1] >= 16 && bytes[1] <= 31) ||
+          (bytes[0] == 192 && bytes[1] == 168) ||
+          (bytes[0] == 100 && bytes[1] >= 64 && bytes[1] <= 127);
+    }
+    return (bytes[0] & 0xfe) == 0xfc; // unique-local fc00::/7
+  }
+
+  /// Downloads one public HTTPS image directly (no cookies). Returns null on
+  /// any failure; redirects are followed manually and re-validated.
+  static Future<Map<String, String>?> downloadDirect(
+    String src, {
+    http.Client? client,
+  }) async {
+    if (!isSafeImageUrl(src)) return null;
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      var uri = Uri.parse(src);
+      for (var hop = 0; hop <= maxRedirects; hop++) {
+        if (uri.scheme != 'https' || isPrivateOrLocalHost(uri.host)) return null;
+        final request = http.Request('GET', uri)
+          ..followRedirects = false
+          ..headers['Accept'] = 'image/jpeg,image/png,image/webp'
+          ..headers['User-Agent'] = 'MYAGENT-Desktop/1.0';
+        final streamed =
+            await requestClient.send(request).timeout(directTimeout);
+        if (streamed.isRedirect) {
+          final location = streamed.headers['location'];
+          await streamed.stream.drain<void>();
+          if (location == null) return null;
+          uri = uri.resolve(location);
+          continue;
+        }
+        if (streamed.statusCode != 200) {
+          await streamed.stream.drain<void>();
+          return null;
+        }
+        final type =
+            streamed.headers['content-type']?.split(';').first.trim().toLowerCase();
+        if (type == null || !_supportedTypes.contains(type)) {
+          await streamed.stream.drain<void>();
+          return null;
+        }
+        final builder = BytesBuilder(copy: false);
+        await for (final chunk in streamed.stream.timeout(directTimeout)) {
+          builder.add(chunk);
+          if (builder.length > maxImageBytes) return null;
+        }
+        final bytes = builder.takeBytes();
+        if (bytes.isEmpty) return null;
+        return {'media_type': type, 'image_base64': base64Encode(bytes)};
+      }
+    } catch (error) {
+      debugPrint('PROVIDER RESPONSE IMAGES DIRECT_FAILED type=${error.runtimeType}');
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+    return null;
+  }
+
+  /// WebView download first (keeps the Provider login), then a direct download
+  /// for the images the WebView could not fetch (typically CORS-blocked CDNs).
+  static Future<List<Map<String, String>?>> downloadAll({
+    required WebViewController controller,
+    required String requestId,
+    required List<ProviderResponseImage> images,
+  }) async {
+    final results = await downloadInWebView(
+      controller: controller,
+      requestId: requestId,
+      images: images,
+    );
+    var direct = 0;
+    for (var i = 0; i < results.length; i++) {
+      if (results[i] != null) continue;
+      final fallback = await downloadDirect(images[i].src);
+      if (fallback != null) {
+        results[i] = fallback;
+        direct++;
+      }
+    }
+    debugPrint(
+      'PROVIDER RESPONSE IMAGES DOWNLOAD_COMPLETE found=${images.length} '
+      'direct_fallback=$direct ok=${results.where((r) => r != null).length}',
+    );
     return results;
   }
 

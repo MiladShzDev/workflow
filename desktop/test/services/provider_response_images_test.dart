@@ -99,4 +99,31 @@ void main() {
     expect(result.startsWith('Only text.'), isTrue);
     expect(result.trimRight().endsWith('$asset1:300:200]'), isTrue);
   });
+
+  test('direct download rejects private and local hosts', () {
+    for (final host in const [
+      'localhost', '127.0.0.1', '10.1.2.3', '192.168.0.5', '172.16.0.1',
+      '172.31.255.1', '169.254.169.254', '::1', 'printer.local', 'fd00::1',
+    ]) {
+      expect(ProviderResponseImages.isPrivateOrLocalHost(host), isTrue, reason: host);
+    }
+    for (final host in const ['images.openai.com', '8.8.8.8', '172.32.0.1']) {
+      expect(ProviderResponseImages.isPrivateOrLocalHost(host), isFalse, reason: host);
+    }
+  });
+
+  test('direct download refuses non-HTTPS and private URLs without a request', () async {
+    expect(await ProviderResponseImages.downloadDirect('http://images.openai.com/a.png'), isNull);
+    expect(await ProviderResponseImages.downloadDirect('https://127.0.0.1/a.png'), isNull);
+    expect(await ProviderResponseImages.downloadDirect('https://localhost/a.png'), isNull);
+  });
+
+  test('parse accepts the scan envelope with diagnostics', () {
+    final parsed = ProviderResponseImages.parse(
+      '{"images":[{"src":"https://images.openai.com/a?purpose=inline","width":112,"height":112,"before":"x"}],'
+      '"diag":{"node":true,"total":8,"not_https":0,"hidden_or_small":7}}',
+    );
+    expect(parsed, hasLength(1));
+    expect(parsed.single.width, 112);
+  });
 }
