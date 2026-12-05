@@ -92,7 +92,7 @@ class AppDelegate: FlutterAppDelegate {
 
   private func runOfflineRuntimeHelperRelay(arguments: [String]) -> Never {
     func fail(_ code: String, status: Int32 = 69) -> Never {
-      FileHandle.standardError.write(Data("\(code)\\n".utf8))
+      FileHandle.standardError.write(Data("\(code)\n".utf8))
       Darwin.exit(status)
     }
 
