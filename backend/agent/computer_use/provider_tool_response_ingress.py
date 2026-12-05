@@ -58,7 +58,9 @@ class ProviderToolResponseIngress:
             not isinstance(getattr(adapter, "adapter_id", None), str)
             or not callable(getattr(adapter, "parse_tool_calls", None))
         ):
-            raise TypeError("adapter must expose a trusted adapter_id and parse_tool_calls")
+            raise TypeError(
+                "adapter must expose a trusted adapter_id and parse_tool_calls"
+            )
         if not isinstance(request_admission, ProviderToolRequestAdmissionService):
             raise TypeError(
                 "request_admission must be a ProviderToolRequestAdmissionService"
@@ -180,13 +182,15 @@ class ProviderToolResponseIngress:
         task_projection_sha256: str,
         schema_registry: ProviderToolSchemaRegistry,
     ) -> ProviderToolResponseAdmission:
-        """Admit one strictly parsed mediator proposal through the shared ingress seam."""
+        """Admit one strictly parsed mediator proposal through shared ingress."""
         if self._adapter is not None:
             raise ProviderToolResponseIngressError(
                 "Mediator intents require the mediator-only ingress binding"
             )
         if not isinstance(intent, ProviderToolIntent) or intent.origin != "mediator":
-            raise ProviderToolResponseIngressError("A trusted mediator-origin intent is required")
+            raise ProviderToolResponseIngressError(
+                "A trusted mediator-origin intent is required"
+            )
         if not isinstance(capabilities, SessionBoundMediatorToolCapabilities):
             raise TypeError("capabilities must be SessionBoundMediatorToolCapabilities")
         if not isinstance(context, ProviderToolResponseContext):
@@ -196,19 +200,25 @@ class ProviderToolResponseIngress:
         if not isinstance(schema_registry, ProviderToolSchemaRegistry):
             raise TypeError("schema_registry must be the trusted Tool schema registry")
         if context.session_id != capabilities.session_id:
-            raise ProviderToolResponseIngressError("Mediator response context and capability lease differ")
+            raise ProviderToolResponseIngressError(
+                "Mediator response context and capability lease differ"
+            )
         if (
             context.iteration_id != intent.call.iteration_id
             or context.provider_interaction_id != intent.call.provider_interaction_id
             or context.session_id != intent.call.session_id
         ):
-            raise ProviderToolResponseIngressError("Mediator intent is not bound to the active interaction")
+            raise ProviderToolResponseIngressError(
+                "Mediator intent is not bound to the active interaction"
+            )
         try:
             capabilities.assert_current_session(session_snapshot)
             definition = schema_registry.resolve(intent.call.tool_name)
             schema_registry.validate_call(intent.call)
             if intent.call.tool_name not in capabilities.advertised_tool_names:
-                raise ProviderToolIntentError("Mediator Tool exceeds the Task capability ceiling")
+                raise ProviderToolIntentError(
+                    "Mediator Tool exceeds the Task capability ceiling"
+                )
             trusted_intent = ProviderToolIntent.from_mediator_call(
                 call=intent.call,
                 session=session_snapshot,
@@ -218,7 +228,9 @@ class ProviderToolResponseIngress:
                 mediator_profile=mediator_profile,
             )
             if trusted_intent.to_dict() != intent.to_dict():
-                raise ProviderToolIntentError("Mediator intent differs from trusted Backend provenance")
+                raise ProviderToolIntentError(
+                    "Mediator intent differs from trusted Backend provenance"
+                )
         except (ProviderToolIntentError, TypeError, ValueError, RuntimeError) as exc:
             raise ProviderToolResponseIngressError(
                 "Mediator intent provenance or Request/Session binding was rejected"
@@ -238,7 +250,10 @@ class ProviderToolResponseIngress:
         *,
         intent: ProviderToolIntent,
         context: ProviderToolResponseContext,
-        capabilities: SessionBoundProviderToolCapabilities | SessionBoundMediatorToolCapabilities,
+        capabilities: (
+            SessionBoundProviderToolCapabilities
+            | SessionBoundMediatorToolCapabilities
+        ),
         session_snapshot: Mapping[str, Any],
         task_prompt_sha256: str,
         task_projection_sha256: str,
@@ -247,8 +262,13 @@ class ProviderToolResponseIngress:
         """Apply one canonical provenance and Request-admission path to every route."""
         if not isinstance(context, ProviderToolResponseContext):
             raise TypeError("context must be ProviderToolResponseContext")
-        if not isinstance(capabilities, (SessionBoundProviderToolCapabilities, SessionBoundMediatorToolCapabilities)):
-            raise TypeError("capabilities must be a Session-bound Provider or mediator lease")
+        if not isinstance(
+            capabilities,
+            (SessionBoundProviderToolCapabilities, SessionBoundMediatorToolCapabilities),
+        ):
+            raise TypeError(
+                "capabilities must be a Session-bound Provider or mediator lease"
+            )
         if not isinstance(session_snapshot, Mapping):
             raise TypeError("session_snapshot must be a trusted Session mapping")
         if not isinstance(schema_registry, ProviderToolSchemaRegistry):
@@ -259,9 +279,13 @@ class ProviderToolResponseIngress:
             or context.iteration_id != call.iteration_id
             or context.provider_interaction_id != call.provider_interaction_id
         ):
-            raise ProviderToolResponseIngressError("Tool intent does not match the active response context")
+            raise ProviderToolResponseIngressError(
+                "Tool intent does not match the active response context"
+            )
         if call.tool_name not in capabilities.advertised_tool_names:
-            raise ProviderToolResponseIngressError("Tool intent exceeds the bound capability lease")
+            raise ProviderToolResponseIngressError(
+                "Tool intent exceeds the bound capability lease"
+            )
         try:
             capabilities.assert_current_session(session_snapshot)
             definition = schema_registry.resolve(call.tool_name)
@@ -281,9 +305,16 @@ class ProviderToolResponseIngress:
                     ).encode("utf-8")
                 ).hexdigest(),
             )
-            receipt = self._request_admission.admit(call=call, capabilities=capabilities)
+            receipt = self._request_admission.admit(
+                call=call,
+                capabilities=capabilities,
+            )
         except (ProviderToolIntentError, TypeError, ValueError, RuntimeError) as exc:
             raise ProviderToolResponseIngressError(
                 "Tool intent provenance or Request/Session admission was rejected"
             ) from exc
-        return ProviderToolResponseAdmission(call=call, admission=receipt, intent=intent)
+        return ProviderToolResponseAdmission(
+            call=call,
+            admission=receipt,
+            intent=intent,
+        )
