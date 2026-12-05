@@ -380,3 +380,10 @@ Regression source covers successful claim persistence, duplicate-claim rejection
 ### Developer-local validation follow-up (2026-12-04)
 
 Developer-reported focused pytest passed with **85 passed, 1 warning, 11 subtests in 0.75s**, and focused compileall emitted no diagnostics. The subsequent focused Ruff run reported 9 findings; source fixes for those findings have since been committed on `main`. Because those pytest/compileall results predate the Ruff-remediation commits and the corrected Ruff command has not yet been rerun, CU-I.6 remains **SOURCE IMPLEMENTED — REVALIDATION PENDING**, not focused-validation PASS. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-04 — CU-I.6 focused local validation PASS (DEVELOPER-REPORTED)
+
+The developer reran the focused Backend selection after pulling source commit `536639defee6a5e501d1d7ce4a45890004c5016a`: lifecycle/mediator/bridge/runtime/trusted-consumer pytest reported **85 passed, 11 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning` (0.70s); targeted Ruff across the Session domain, interaction lifecycle, RequestWorker and lifecycle tests reported **All checks passed!**; targeted compileall for the three changed source modules completed without diagnostics. Ruff's one-file `--fix` removed only a redundant blank line. That whitespace-only cleanup was committed and pushed as `1fcbdb980b82c0bb1a837f410d5f9257af35c980`.
+
+CU-I.6 focused local pytest/lint/compile validation is now **PASS**. This evidence does not establish live Provider compatibility or remote-call behavior, CU-I.7 Desktop integration/disclosure, full Backend acceptance, or full ADR-080/CU-H acceptance. Continuation remains durable at-most-once admission; no exactly-once remote execution or new execution/approval authority is claimed. See `docs/history/VALIDATION_LOG.md` for commands and warning detail.
