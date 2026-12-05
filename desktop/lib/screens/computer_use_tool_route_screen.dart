@@ -5,8 +5,24 @@ import '../design_system/myagent_tokens.dart';
 import '../models/computer_use_tool_route_policy.dart';
 import '../services/provider_definition_service.dart';
 
+typedef ComputerUseProviderLoader =
+    Future<List<Map<String, dynamic>>> Function();
+typedef ComputerUseProviderUpdater = Future<Map<String, dynamic>> Function(
+  String providerId,
+  Map<String, dynamic> configuration,
+);
+
 class ComputerUseToolRouteScreen extends StatefulWidget {
-  const ComputerUseToolRouteScreen({super.key});
+  const ComputerUseToolRouteScreen({
+    super.key,
+    this.loadProviders,
+    this.updateProvider,
+  });
+
+  /// Optional seams keep widget tests independent from the global HTTP client.
+  /// Production defaults continue to use ProviderDefinitionService.
+  final ComputerUseProviderLoader? loadProviders;
+  final ComputerUseProviderUpdater? updateProvider;
 
   @override
   State<ComputerUseToolRouteScreen> createState() =>
@@ -47,9 +63,8 @@ class _ComputerUseToolRouteScreenState
 
   Future<void> _load() async {
     try {
-      final providers = await ProviderDefinitionService.list(
-        includeDisabled: false,
-      );
+      final providers = await (widget.loadProviders?.call() ??
+          ProviderDefinitionService.list(includeDisabled: false));
       final enabled = providers
           .where((provider) => provider['enabled'] == true)
           .toList(growable: false);
@@ -163,10 +178,15 @@ class _ComputerUseToolRouteScreenState
       _error = null;
     });
     try {
-      await ProviderDefinitionService.update(
-        primaryId,
-        configuration: configuration,
-      );
+      final updater = widget.updateProvider;
+      if (updater == null) {
+        await ProviderDefinitionService.update(
+          primaryId,
+          configuration: configuration,
+        );
+      } else {
+        await updater(primaryId, configuration);
+      }
       if (!mounted) return;
       await _load();
       if (!mounted) return;
