@@ -93,6 +93,37 @@ void main() {
       );
     });
 
+    test('rejects non-Ollama local runtimes and null configured modes', () {
+      expect(
+        ComputerUseToolRoutePolicy.isEligiblePrimary(
+          _provider(
+            type: 'local',
+            protocol: 'ollama_chat_v1',
+            extraConfiguration: {'model_kind': 'gguf'},
+          ),
+        ),
+        isFalse,
+      );
+      expect(
+        ComputerUseToolRoutePolicy.isEligibleMediator(
+          _provider(
+            type: 'local',
+            protocol: 'ollama_chat_v1',
+            extraConfiguration: {'model_kind': 'gguf'},
+          ),
+        ),
+        isFalse,
+      );
+      expect(
+        ComputerUseToolRoutePolicy.isEligiblePrimary(
+          _provider(
+            extraConfiguration: {'computer_use_tool_mode': null},
+          ),
+        ),
+        isFalse,
+      );
+    });
+
     test('mediator eligibility is restricted to reviewed API and Ollama routes', () {
       for (final protocol in const [
         'openai_chat_completions',
