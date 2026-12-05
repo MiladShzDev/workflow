@@ -1186,6 +1186,27 @@ class RunnerTests: XCTestCase {
       managed_python_probe_status: "launch_failed"
     )
     XCTAssertTrue(diagnostics.isValid)
+
+    let additionalFailureCodes = [
+      "managed_python_interpreter_open_failed",
+      "managed_python_interpreter_metadata_invalid",
+      "managed_python_interpreter_header_unreadable",
+      "managed_python_shared_library_open_failed",
+      "managed_python_shared_library_metadata_invalid",
+      "managed_python_shared_library_header_unreadable",
+    ]
+    for failureCode in additionalFailureCodes {
+      XCTAssertTrue(
+        desktop.OfflineRuntimeWorkerProtocol.RuntimeProbeDiagnostics
+          .notRun(failureCode: failureCode).isValid,
+        "Expected allowlisted diagnostic code: \(failureCode)"
+      )
+    }
+    XCTAssertFalse(
+      desktop.OfflineRuntimeWorkerProtocol.RuntimeProbeDiagnostics
+        .notRun(failureCode: "managed_python_raw_filesystem_error").isValid
+    )
+
     let capabilities = OfflineRuntimeServiceCapabilities(
       schemaVersion: 1,
       stagingAvailable: true,
@@ -1282,6 +1303,36 @@ class RunnerTests: XCTestCase {
       "provenance_value_mismatch"
     )
     XCTAssertFalse(decoded.worker_ready)
+
+    let additionalFailureCodes = [
+      "interpreter_open_failed",
+      "interpreter_metadata_invalid",
+      "interpreter_header_unreadable",
+      "shared_library_open_failed",
+      "shared_library_metadata_invalid",
+      "shared_library_header_unreadable",
+    ]
+
+    for failureCode in additionalFailureCodes {
+      let diagnosticResponse = try XCTUnwrap(
+        OfflineRuntimeWorkerProtocol.response(
+          arguments: ["OfflineRuntimeWorker", "--protocol-version"],
+          sandboxEnabled: true,
+          sandboxInherited: true,
+          networkClientEnabled: false,
+          managedPythonProbeStatus: .bundleInvalid,
+          managedPythonBundleFailureCode: failureCode
+        )
+      )
+      let diagnostic = try XCTUnwrap(
+        OfflineRuntimeWorkerProtocol.decodeProbeDiagnostics(diagnosticResponse)
+      )
+      XCTAssertEqual(
+        diagnostic.managed_python_bundle_failure_code,
+        failureCode
+      )
+      XCTAssertFalse(diagnostic.worker_ready)
+    }
 
     XCTAssertNil(OfflineRuntimeWorkerProtocol.response(
       arguments: ["OfflineRuntimeWorker", "--protocol-version"],

@@ -142,8 +142,14 @@ enum OfflineRuntimeWorkerProtocol {
     case standardLibraryDirectoryInvalid = "standard_library_directory_invalid"
     case interpreterInvalid = "interpreter_invalid"
     case interpreterArchitectureInvalid = "interpreter_architecture_invalid"
+    case interpreterOpenFailed = "interpreter_open_failed"
+    case interpreterMetadataInvalid = "interpreter_metadata_invalid"
+    case interpreterHeaderUnreadable = "interpreter_header_unreadable"
     case sharedLibraryInvalid = "shared_library_invalid"
     case sharedLibraryArchitectureInvalid = "shared_library_architecture_invalid"
+    case sharedLibraryOpenFailed = "shared_library_open_failed"
+    case sharedLibraryMetadataInvalid = "shared_library_metadata_invalid"
+    case sharedLibraryHeaderUnreadable = "shared_library_header_unreadable"
     case licenseInvalid = "license_invalid"
     case provenanceUnreadable = "provenance_unreadable"
     case provenanceJSONInvalid = "provenance_json_invalid"
@@ -218,8 +224,14 @@ enum OfflineRuntimeWorkerProtocol {
         "managed_python_standard_library_directory_invalid",
         "managed_python_interpreter_invalid",
         "managed_python_interpreter_architecture_invalid",
+        "managed_python_interpreter_open_failed",
+        "managed_python_interpreter_metadata_invalid",
+        "managed_python_interpreter_header_unreadable",
         "managed_python_shared_library_invalid",
         "managed_python_shared_library_architecture_invalid",
+        "managed_python_shared_library_open_failed",
+        "managed_python_shared_library_metadata_invalid",
+        "managed_python_shared_library_header_unreadable",
         "managed_python_license_invalid",
         "managed_python_provenance_unreadable",
         "managed_python_provenance_json_invalid",
@@ -685,9 +697,23 @@ enum OfflineRuntimeWorkerProtocol {
     let provenance = managedRoot.appendingPathComponent("PROVENANCE.json")
 
     guard isRegularFile(interpreter, executable: true) else { return .interpreterInvalid }
-    guard isArm64MachO(interpreter) else { return .interpreterArchitectureInvalid }
+    if let failure = machOValidationFailure(interpreter) {
+      switch failure {
+      case .openFailed: return .interpreterOpenFailed
+      case .metadataInvalid: return .interpreterMetadataInvalid
+      case .headerUnreadable: return .interpreterHeaderUnreadable
+      case .architectureMismatch: return .interpreterArchitectureInvalid
+      }
+    }
     guard isRegularFile(sharedLibrary) else { return .sharedLibraryInvalid }
-    guard isArm64MachO(sharedLibrary) else { return .sharedLibraryArchitectureInvalid }
+    if let failure = machOValidationFailure(sharedLibrary) {
+      switch failure {
+      case .openFailed: return .sharedLibraryOpenFailed
+      case .metadataInvalid: return .sharedLibraryMetadataInvalid
+      case .headerUnreadable: return .sharedLibraryHeaderUnreadable
+      case .architectureMismatch: return .sharedLibraryArchitectureInvalid
+      }
+    }
     guard isRegularFile(license) else { return .licenseInvalid }
 
     guard let provenanceData = readBoundedRegularFile(
@@ -744,18 +770,27 @@ enum OfflineRuntimeWorkerProtocol {
   // The packaged artifact is specifically macOS arm64. Provenance alone does
   // not prove that the extracted executable and shared library have the
   // expected Mach-O CPU type, so inspect their headers without executing them.
-  private static func isArm64MachO(_ url: URL) -> Bool {
+  private enum MachOValidationFailure {
+    case openFailed
+    case metadataInvalid
+    case headerUnreadable
+    case architectureMismatch
+  }
+
+  private static func machOValidationFailure(
+    _ url: URL
+  ) -> MachOValidationFailure? {
     let descriptor = url.path.withCString { path in
       open(path, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
     }
-    guard descriptor >= 0 else { return false }
+    guard descriptor >= 0 else { return .openFailed }
     defer { _ = close(descriptor) }
 
     var metadata = stat()
     guard fstat(descriptor, &metadata) == 0,
           (metadata.st_mode & S_IFMT) == S_IFREG,
           metadata.st_size >= 32 else {
-      return false
+      return .metadataInvalid
     }
 
     var header = [UInt8](repeating: 0, count: 8)
@@ -765,12 +800,15 @@ enum OfflineRuntimeWorkerProtocol {
         read(descriptor, bytes.baseAddress?.advanced(by: offset), bytes.count - offset)
       }
       if count < 0 && errno == EINTR { continue }
-      guard count > 0 else { return false }
+      guard count > 0 else { return .headerUnreadable }
       offset += count
     }
 
     // MH_MAGIC_64 little-endian followed by CPU_TYPE_ARM64 (0x0100000c).
-    return header == [0xcf, 0xfa, 0xed, 0xfe, 0x0c, 0x00, 0x00, 0x01]
+    guard header == [0xcf, 0xfa, 0xed, 0xfe, 0x0c, 0x00, 0x00, 0x01] else {
+      return .architectureMismatch
+    }
+    return nil
   }
 
   private static func readBoundedRegularFile(
