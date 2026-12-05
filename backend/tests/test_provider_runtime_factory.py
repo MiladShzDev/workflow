@@ -497,13 +497,13 @@ class DynamicHTTPProviderTests(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(result, {"choices": []})
-        client.stream.assert_awaited_once()
-        self.assertEqual(client.stream.await_args.args, (
+        client.stream.assert_called_once()
+        self.assertEqual(client.stream.call_args.args, (
             "POST",
             "https://example.test/v1/chat/completions",
         ))
         self.assertEqual(
-            client.stream.await_args.kwargs["json"]["model"],
+            client.stream.call_args.kwargs["json"]["model"],
             "model-v1",
         )
 
