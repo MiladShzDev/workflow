@@ -1,3 +1,13 @@
+## 2026-12-05 — Debug-only XPC execution and capability reporting (SOURCE COMMITTED; VALIDATION PENDING)
+
+The native Service may dispatch the existing closed Worker command protocol only in Swift `DEBUG` builds. Release/Profile compile the Service execution gate as false. The Service reports `execution_enabled=true` only when the App Group stage is available and the exact Team-signed Worker passes signature/entitlement verification plus effective App Sandbox, inherited sandbox, no-network-client and managed-CPython readiness checks.
+
+Backend does not infer execution from its own build mode or an environment variable. It launches the app-bundled OfflineRuntimeClient capability probe and requires the exact Debug status and complete bounded diagnostics. Direct PyPI Diffusers consent is non-installable by default and is rechecked before one-time approval consumption. The existing owner-bound stage, verified wheel descriptors, fixed Create → Install → Validate order, local-only pip arguments, bounded process lifecycle, output manifest/chunk validation and Installer-owned publication remain mandatory.
+
+No arbitrary executable, shell, path, argument, environment or network access is introduced. Release/Profile execution and Registry publication through this route remain closed. Local target-Mac and real installation validation are pending.
+
+---
+
 ## Batch 3 — verified App Group → private Worker workspace handoff (SOURCE IMPLEMENTED; MACOS VALIDATION PENDING)
 
 After the XPC stage's exact wheel inventory and digest verification, `verifyStage` creates a fresh workspace under the XPC Service's private temporary directory. It copies only declared wheel files through descriptor-relative no-follow file operations, verifies source and destination SHA-256, enforces regular-file ownership/link-count/mode/size, uses bounded 64 KiB I/O, fsyncs the files/directories, and writes a 0600 owner marker containing the exact original install request. The workspace contains private `wheels/`, `tmp/`, and `home/` directories; no caller-supplied path or App Group path is passed to the Worker. Aggregate wheelhouse size is bounded to 2 GiB.
