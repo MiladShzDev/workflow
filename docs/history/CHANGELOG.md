@@ -5232,3 +5232,12 @@ Added bounded protocol-specific mediator transport, minimal Task/Tool projection
 - RequestWorker now checks the exact primary identity, enforces a serialized Tool Result bound, and revalidates identity before preparing the continuation through the existing ProviderBridge path.
 - Added lifecycle and RequestWorker regression source for durable claim, duplicate prevention and primary identity drift.
 - Local pytest/Ruff/compileall have not been run. CU-I.6 is source-implemented, not validation PASS. CU-I.7 Desktop disclosure and full ADR-080/CU-H acceptance remain open.
+
+
+## 2026-12-04 — ADR-080 CU-I.6 focused local validation completed
+
+- Developer-reported focused pytest: **85 passed, 11 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning` (0.70s).
+- Targeted four-file Ruff selection: **All checks passed!**
+- Targeted compileall for Session domain, Provider Tool interaction lifecycle and RequestWorker completed without diagnostics.
+- Ruff's `--fix` removed one redundant blank line in `session_domain.py`; the formatting-only change was committed and pushed as `1fcbdb980b82c0bb1a837f410d5f9257af35c980`.
+- Focused local CU-I.6 pytest/lint/compile gates are PASS for the developer-reported source state. Live Provider acceptance, CU-I.7 Desktop disclosure/integration and full ADR-080/CU-H acceptance remain open. Exact commands and evidence scope are in `docs/history/VALIDATION_LOG.md`.
