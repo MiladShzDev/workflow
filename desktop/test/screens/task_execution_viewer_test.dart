@@ -174,6 +174,63 @@ void main() {
     expect(displayed.data, providerResponse);
   });
 
+  testWidgets('discloses the Backend-selected Computer Use route', (tester) async {
+    MetricsService.setHttpClient(_FakeHttpClient([
+      _jsonResponse({
+        'success': true,
+        'metrics': {
+          'total_requests': 1,
+          'completed_requests': 0,
+          'failed_requests': 0,
+          'cancelled_requests': 0,
+          'queued_requests': 0,
+          'running_requests': 1,
+          'average_duration_seconds': 0.0,
+        },
+      }),
+    ]));
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: TaskExecutionViewer(
+            execution: {
+              'id': 'request-route-disclosure',
+              'task': 'Open the editor and verify its state',
+              'status': 'running',
+              'computer_use_tool_routes': [
+                {
+                  'request_id': 'request-route-disclosure',
+                  'session_id': '11111111111111111111111111111111',
+                  'iteration_id': '22222222222222222222222222222222',
+                  'provider_interaction_id':
+                      '33333333333333333333333333333333',
+                  'route': 'mediator',
+                  'status': 'selected',
+                  'provider_id': 'primary-provider',
+                  'model_id': 'primary-model',
+                  'protocol': 'openai_chat_completions',
+                  'mediator_provider_id': 'mediator-provider',
+                  'mediator_model_id': 'mediator-model',
+                },
+              ],
+              'actions': [],
+            },
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpAndSettle();
+
+    expect(find.text('Computer Use Tool route'), findsOneWidget);
+    expect(find.text('mediator · selected'), findsOneWidget);
+    expect(
+      find.text('Mediator: mediator-provider / mediator-model'),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('renders selected execution details and actions', (tester) async {
     final client = _FakeHttpClient([
       _jsonResponse({
