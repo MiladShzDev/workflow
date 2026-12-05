@@ -676,6 +676,18 @@ class RuntimeConsentCandidateProvider:
             ) from exc
 
 
+    async def _diffusers_xpc_execution_available(self) -> bool:
+        """Probe the exact signed XPC peer; failures must keep consent non-installable."""
+        try:
+            from agent.inference.diffusers_offline_xpc_stage import (
+                DiffusersOfflineXPCStageClient,
+            )
+
+            xpc_client = DiffusersOfflineXPCStageClient.from_environment()
+            return await asyncio.to_thread(xpc_client.execution_available)
+        except (OSError, RuntimeError, ValueError):
+            return False
+
     async def _resolve_diffusers_direct_review(self) -> RuntimeConsentReview | None:
         """Resolve the pinned PyPI closure into a metadata-only consent candidate."""
         from agent.inference.diffusers_pypi_acquisition import (
@@ -757,20 +769,7 @@ class RuntimeConsentCandidateProvider:
             # Consent is installable only when the exact Team-signed XPC Service
             # reports its compile-time Debug execution capability and a fresh
             # sandbox/network/managed-Python probe succeeds. Release remains false.
-            xpc_execution_available = False
-            try:
-                from agent.inference.diffusers_offline_xpc_stage import (
-                    DiffusersOfflineXPCStageClient,
-                )
-
-                xpc_client = DiffusersOfflineXPCStageClient.from_environment()
-                xpc_execution_available = await asyncio.to_thread(
-                    xpc_client.execution_available
-                )
-            except (OSError, RuntimeError, ValueError):
-                # Missing helper, non-Debug Service, or failed attestation is
-                # deliberately represented as a non-installable review.
-                xpc_execution_available = False
+            xpc_execution_available = await self._diffusers_xpc_execution_available()
 
             return RuntimeConsentReview.from_diffusers_direct_candidate(
                 candidate,
@@ -2118,10 +2117,12 @@ class RuntimeConsentCandidateProvider:
                     raise RuntimeConsentCandidateProviderError(
                         "diffusers_direct_upstream_installed_baseline_unknown"
                     )
+            xpc_execution_available = await self._diffusers_xpc_execution_available()
             current_review = RuntimeConsentReview.from_diffusers_direct_candidate(
                 candidate,
                 release_set,
                 installed_version=installed_version,
+                xpc_execution_available=xpc_execution_available,
             )
             expected_baseline = (
                 current_review.installed_version if current_review.is_update else None
