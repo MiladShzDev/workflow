@@ -368,7 +368,7 @@ After pulling current `main`, the developer applied the two remaining Ruff impor
 The developer reran the six-module focused pytest selection after the final import-only source corrections: **83 passed, 11 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning` (0.69s). Ruff with `--fix` on HTTP transport/ProviderBridge reported **All checks passed!**; the complete eight-file targeted Ruff selection also reported **All checks passed!**; targeted Backend compileall completed without diagnostics. This closes the focused local pytest/lint/compile gates for the reported CU-I.5 source state. The exact commands and warning detail are recorded in `docs/history/VALIDATION_LOG.md`. No live mediator Provider acceptance, CU-I.6 primary continuation, CU-I.7 Desktop disclosure/integration or full ADR-080/CU-H acceptance is claimed.
 
 
-## 2026-12-05 — ADR-080 CU-I.6 primary Tool Result continuation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-04 — ADR-080 CU-I.6 primary Tool Result continuation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The existing read-only `observe_application` result path now records a durable `PrimaryToolResultContinuationStarted` Session event before relaying the bounded result to the primary Provider. The event binds the exact Request, Session, iteration, Provider interaction, Tool Call ID, canonical Tool Result SHA-256, and the primary Provider/Model/fingerprint. Session validation rejects stale interaction slots, cancellation, identity drift, malformed IDs/digests and unexpected event fields. The lifecycle service rejects a second claim for the same Tool Call or interaction; the claim is never cleared, so an uncertain Provider submission is not replayed.
 
