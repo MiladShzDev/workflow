@@ -1,3 +1,9 @@
+## 2026-12-05 — CU-I.7 focused Desktop tests pass
+
+Developer-reported macOS validation: both focused Computer Use route test files pass (**8 tests total**), targeted Flutter analyzer reports **No issues found**, and `git diff --check` is clean. The formatter check was not included in this run. This validates the focused Desktop policy/widget suite only; integrated/live CU-I.7 and full ADR-080 acceptance remain open. Test fixture commit: `4cfb8269844ba5f1f3d7fcbaf6d97512669a37d2`.
+
+---
+
 ## 2026-12-05 — Stabilize CU-I.7 widget test viewport
 
 Set a deterministic tall test viewport in both Computer Use route screen widget tests so the lazy settings `ListView` builds the mediator control and load-error content under test. Resets test view metrics after each case. Test-only commit: `4cfb8269844ba5f1f3d7fcbaf6d97512669a37d2`. Local Flutter revalidation pending.
