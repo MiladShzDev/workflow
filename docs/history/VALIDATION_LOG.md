@@ -4460,3 +4460,19 @@ Developer-reported macOS/Python 3.14 validation from the Backend virtual environ
 **Validation status:** source and regression tests are committed. Developer-local pytest, Ruff and compileall have **NOT RUN** on this revision. No focused validation PASS, live Provider acceptance, Desktop integration, or full ADR-080/CU-H acceptance is claimed. GitHub Actions is not used as local validation evidence.
 
 **Recovery semantics:** the claim is durable and never cleared. If the Provider submission outcome is uncertain after claim, continuation is not replayed. This is at-most-once admission, not exactly-once remote execution.
+
+
+## 2026-12-04 — CU-I.6 developer-local validation update (Ruff remediation pending rerun)
+
+Developer-reported macOS/Python 3.14 results on the CU-I.6 implementation before the latest lint-only cleanup:
+- Focused pytest across lifecycle, mediator, bridge, runtime factory and trusted consumer: **85 passed, 1 warning, 11 subtests passed in 0.75s**.
+- Focused compileall for `session_domain.py`, `provider_tool_interaction_lifecycle.py` and `request_worker.py`: no diagnostics.
+- Focused Ruff initially **FAILED** with 9 findings in `session_domain.py` and `request_worker.py`: import ordering, collections.abc Mapping, datetime.UTC, timestamp Z parsing style, invalid-payload exception type, equivalent Operation event branch duplication, and invalid Trusted Tool Result exception type.
+
+Source remediation committed on main:
+- normalized imports and Mapping import; use `datetime.UTC`;
+- preserve compatibility for terminal ISO-8601 `Z` timestamps by converting only a trailing `Z` before `fromisoformat`, avoiding Ruff's unsafe broad replacement;
+- use TypeError for invalid event payload and invalid Trusted Tool Result types;
+- consolidate equivalent Operation event validation branches without changing the checked event set.
+
+**Current acceptance status:** the 85-test and compileall evidence predates the latest Ruff-remediation commits; pytest, Ruff and compileall MUST be rerun against current `main` before CU-I.6 can be marked focused-validation PASS. The Ruff remediation has not been independently executed in this environment. The AnyIO `PytestRemovedIn10Warning` is non-blocking and originates in the installed pytest plugin.
