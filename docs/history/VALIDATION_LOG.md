@@ -4816,3 +4816,26 @@ python -m compileall -q agent/inference/diffusers_offline_xpc_stage.py agent/inf
 **Source state:** latest relevant source/test commits include `949808147362ed85cc84c2c43bab252a8b4a4b72`, `41362578bfb9fea34abc860c7e2ef3abf5a67e41`, `4cec6968776e667b7f6e220a1d1161a53a42dc8c` and `4a3dfc455f11fbb2e774b10042be3b232632bd19`.
 
 **Status:** focused Diffusers direct-upstream consent API/provider pytest, XPC diagnostics unit tests, targeted Ruff and compileall are **developer-reported PASS**. This does not establish macOS signed XPC Worker capability acceptance, a successful live sandbox/network-denial probe, or end-to-end wheel download/verification/install. Backend installability remains fail-closed until the required XPC capability acceptance succeeds.
+
+## 2026-12-05 — Diffusers Desktop focused Flutter validation PASS (DEVELOPER-REPORTED)
+
+**Scope:** `desktop/lib/services/native_inference_service.dart`, `desktop/lib/screens/native_inference_screen.dart`, `desktop/test/native_inference_service_test.dart`, and `desktop/test/bundled_inference_engines_section_test.dart`.
+
+**Environment:** macOS; commands executed by the developer from `desktop/`. The terminal output was supplied by the developer and was not independently executed in this GitHub documentation environment. The supplied output does not include the exact local checkout SHA; the relevant duplicate-tail source correction is committed on `main` as `65576f6db070a9ba459b20cf1008e025ab2b4c02`.
+
+**Focused Flutter tests:**
+```bash
+flutter test test/native_inference_service_test.dart test/bundled_inference_engines_section_test.dart
+```
+**Result:** **PASS — All tests passed!** (150 tests).
+
+**Targeted analyzer:**
+```bash
+flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart
+```
+**Result:** analyzer completed; **86 info-level lint diagnostics**, with no error- or warning-level diagnostics shown in the supplied output. These informational findings are recorded, not represented as analyzer-clean.
+
+**Not run in this evidence:** Dart format / `dart format --set-exit-if-changed`. Dependency resolution also reported 23 packages with newer versions incompatible with the current dependency constraints; no dependency upgrade was attempted.
+
+**Status:** focused local Flutter test gate is **PASS**; targeted analyzer completed with info-only findings. Formatting validation remains pending. This does not establish macOS signed XPC Worker capability acceptance, live sandbox/network-denial acceptance, or end-to-end Diffusers wheel download, SHA-256 verification and installation. Backend installability remains fail-closed until the required XPC capability acceptance succeeds.
+
