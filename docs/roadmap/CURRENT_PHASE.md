@@ -1,3 +1,9 @@
+## 2026-12-05 — CU-I.7 Desktop widget test correction (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The route settings screen now supports injected Provider load/save callbacks, preserving ProviderDefinitionService as the production default. The widget test uses in-memory Provider fixtures rather than the process-global HTTP client, and adds a recoverable load-failure regression. Source commit: `10f86d0e482f4dd5057571cf543f7a4a24d8fb64`; test commit: `0128dce298ab45e4ce34768a4be7799418064061`. Developer-local Flutter formatting, focused tests, analyzer and diff check are required before marking this correction validated. CU-I.7 remains open: Request-bound active-route diagnostics and integrated/live acceptance are not implemented/accepted.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.2 focused local pytest PASS (developer-reported)
 
 Developer-reported macOS execution from the `backend/` directory of the seven-file CU-I.2 focused selection:
