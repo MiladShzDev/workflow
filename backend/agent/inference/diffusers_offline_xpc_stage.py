@@ -1425,6 +1425,12 @@ class DiffusersOfflineXPCStageClient:
                     helper_reason = stderr.decode("utf-8").strip()
                 except UnicodeDecodeError:
                     helper_reason = ""
+                runner_failure = re.fullmatch(
+                    r"xpc_capability_probe_failed:([a-z][a-z0-9_]{0,95})",
+                    helper_reason,
+                )
+                if runner_failure is not None:
+                    return f"xpc_capability_probe_{runner_failure.group(1)}"
                 if re.fullmatch(
                     r"xpc_capability_probe_[a-z][a-z0-9_]{0,95}",
                     helper_reason,
