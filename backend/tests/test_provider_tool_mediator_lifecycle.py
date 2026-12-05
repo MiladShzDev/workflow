@@ -58,6 +58,7 @@ class ProviderToolMediatorLifecycleTests(unittest.TestCase):
 
     def test_mediator_invocation_is_durably_one_shot_per_interaction(self):
         handle = self.lifecycle.begin_request_interaction("request-1")
+        revision_before_claim = self.sessions.get(handle.session_id)["revision"]
         claimed = self.lifecycle.claim_mediator_invocation(
             handle,
             mediator_provider_id="provider-mediator",
@@ -66,7 +67,7 @@ class ProviderToolMediatorLifecycleTests(unittest.TestCase):
             mediator_config_revision="revision-1",
             task_projection_sha256="e" * 64,
         )
-        self.assertEqual(claimed["revision"], 4)
+        self.assertEqual(claimed["revision"], revision_before_claim + 1)
         events = self.sessions.list_events(handle.session_id)
         attempts = [
             event for event in events
