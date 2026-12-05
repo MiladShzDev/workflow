@@ -191,6 +191,56 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
         self.assertIn("ProviderInteractionCompleted", event_types)
         self.assertIn("IterationCompleted", event_types)
 
+    def test_primary_tool_result_continuation_claim_is_bound_and_at_most_once(self):
+        handle = self.lifecycle.begin_request_interaction("request-1")
+        claimed = self.lifecycle.claim_primary_tool_result_continuation(
+            handle,
+            tool_call_id="d" * 32,
+            tool_result_sha256="e" * 64,
+            primary_provider_id="provider-local",
+            primary_model_id="model-local",
+            primary_provider_fingerprint="c" * 64,
+        )
+        self.assertEqual(claimed["active_provider_interaction_id"], handle.provider_interaction_id)
+        event = next(
+            item for item in self.sessions.list_events(handle.session_id)
+            if item["event_type"] == "PrimaryToolResultContinuationStarted"
+        )
+        self.assertEqual(event["payload"]["request_id"], "request-1")
+        self.assertEqual(event["payload"]["session_id"], handle.session_id)
+        self.assertEqual(event["payload"]["tool_call_id"], "d" * 32)
+        self.assertEqual(event["payload"]["primary_provider_id"], "provider-local")
+        self.assertEqual(event["payload"]["primary_model_id"], "model-local")
+        self.assertEqual(event["payload"]["primary_provider_fingerprint"], "c" * 64)
+        with self.assertRaises(ProviderToolInteractionLifecycleError):
+            self.lifecycle.claim_primary_tool_result_continuation(
+                handle,
+                tool_call_id="d" * 32,
+                tool_result_sha256="e" * 64,
+                primary_provider_id="provider-local",
+                primary_model_id="model-local",
+                primary_provider_fingerprint="c" * 64,
+            )
+
+    def test_primary_tool_result_continuation_rejects_primary_identity_drift(self):
+        handle = self.lifecycle.begin_request_interaction("request-1")
+        with self.assertRaises(ProviderToolInteractionLifecycleError):
+            self.lifecycle.claim_primary_tool_result_continuation(
+                handle,
+                tool_call_id="d" * 32,
+                tool_result_sha256="e" * 64,
+                primary_provider_id="provider-other",
+                primary_model_id="model-local",
+                primary_provider_fingerprint="c" * 64,
+            )
+        events = self.sessions.list_events(handle.session_id)
+        self.assertFalse(
+            any(
+                item["event_type"] == "PrimaryToolResultContinuationStarted"
+                for item in events
+            )
+        )
+
     def test_request_worker_rejects_admitted_call_without_dispatcher(self):
         self.requests.requests["request-1"]["status"] = "queued"
         active_handle = {}
@@ -382,9 +432,20 @@ class ProviderToolInteractionLifecycleTests(unittest.TestCase):
         self.assertIsNone(session["active_tool_call_id"])
         self.assertIsNone(session["active_provider_interaction_id"])
         self.assertIsNone(session["active_iteration_id"])
-        event_types = [
-            event["event_type"] for event in self.sessions.list_events("a" * 32)
+        events = self.sessions.list_events("a" * 32)
+        continuation_events = [
+            event for event in events
+            if event["event_type"] == "PrimaryToolResultContinuationStarted"
         ]
+        self.assertEqual(len(continuation_events), 1)
+        continuation_payload = continuation_events[0]["payload"]
+        self.assertEqual(continuation_payload["request_id"], "request-1")
+        self.assertEqual(continuation_payload["primary_provider_id"], "provider-local")
+        self.assertEqual(continuation_payload["primary_model_id"], "model-local")
+        self.assertEqual(
+            continuation_payload["primary_provider_fingerprint"], "c" * 64
+        )
+        event_types = [event["event_type"] for event in events]
         self.assertEqual(event_types.count("IterationStarted"), 2)
         self.assertEqual(event_types.count("IterationCompleted"), 2)
         self.assertEqual(event_types.count("ProviderInteractionStarted"), 2)
