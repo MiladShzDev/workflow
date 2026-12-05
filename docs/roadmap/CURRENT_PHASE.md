@@ -12,13 +12,7 @@ CU-I.8 focused local validation gates are PASS. This does not establish live Pro
 
 Added `backend/tests/test_provider_tool_route_integration.py` to exercise all three routes through real Request-bound admission and `TrustedProviderToolConsumer`, with primary Session identity assertions and negative mediator tests for disabled configuration, profile drift, timeout, cancellation, replay prevention, expired Request deadline and credential-like Task input. Existing RequestWorker continuation tests cover exact-primary Tool Result continuation. Developer-reported focused validation is recorded in `docs/history/VALIDATION_LOG.md`: 39 pytest cases, 9 subtests, targeted Ruff and compileall PASS. Live Provider acceptance and integrated remote routing remain pending; CU-I.8 is not full ADR-080/CU-H acceptance.
 
-**Next local validation:**
-```bash
-cd backend
-python -m pytest tests/test_provider_tool_route_integration.py tests/test_provider_tool_response_ingress_provenance.py tests/test_provider_tool_mediator_orchestrator.py tests/test_provider_tool_mediator_lifecycle.py tests/test_provider_tool_interaction_lifecycle.py -q
-ruff check agent/computer_use/provider_tool_response_ingress.py agent/computer_use/provider_tool_mediator_orchestrator.py core/agent_container.py tests/test_provider_tool_route_integration.py tests/test_provider_tool_response_ingress_provenance.py
-python -m compileall -q agent/computer_use/provider_tool_response_ingress.py agent/computer_use/provider_tool_mediator_orchestrator.py core/agent_container.py
-```
+**Validation disposition:** the focused local pytest/Ruff/compileall commands above have already been run successfully on the developer-reported source revision; exact evidence and warning detail are recorded in `docs/history/VALIDATION_LOG.md`. Do not repeat these as an outstanding gate. Remaining acceptance is live Provider compatibility and integrated remote routing, followed later by the complete ADR-080/CU-H final acceptance gate when all required CU-A through CU-H prerequisites are complete.
 
 ---
 
