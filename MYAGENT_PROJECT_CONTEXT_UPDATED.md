@@ -5166,3 +5166,8 @@ The Backend now has a bounded mediator orchestration service and a RequestWorker
 ## 2026-12-05 — ADR-080 CU-I.5 mediator transport correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Corrected the mediator HTTP transport's missing JSON import, nested async context-manager lint, and non-object response exception type; added a mocked streaming regression. ProviderBridge retains its intentional fail-closed mediator exception boundary with an explicit lint rationale. Local pytest/Ruff/compileall remain pending; no live Provider acceptance or full ADR-080 completion is claimed. See the CU-I contract and Validation Log.
+
+
+## 2026-12-05 — ADR-080 CU-I.5 targeted validation update
+
+Developer-reported focused CU-I.5 pytest: **83 passed, 11 subtests passed**, with one non-failing AnyIO warning; targeted compileall completed without diagnostics. Following two final import-only Ruff corrections, the eight-file targeted Ruff check reported **All checks passed!** and the corrections were pushed in commit `8c51481094cb2d16ab6d73007882858f93c99a8d`. Pytest and compileall have not been rerun after those import-only changes; exact-HEAD reruns remain pending. CU-I.5 live Provider acceptance, CU-I.6 primary continuation, Desktop disclosure/integration and full ADR-080/CU-H acceptance remain open. Details: `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`, `docs/history/VALIDATION_LOG.md` and `docs/00_PROJECT_CONTEXT.md`.
