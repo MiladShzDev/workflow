@@ -3,6 +3,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import plistlib
+import shlex
 import tempfile
 import unittest
 from pathlib import Path
@@ -20,6 +22,10 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         self.app_bundle = self.root / "MyAgent.app"
         self.helper = self.app_bundle / "Contents" / "MacOS" / "OfflineRuntimeClient"
         self.helper.parent.mkdir(parents=True)
+        (self.app_bundle / "Contents" / "Info.plist").write_bytes(
+            plistlib.dumps({"CFBundleExecutable": "desktop"})
+        )
+        self.runner = self.app_bundle / "Contents" / "MacOS" / "desktop"
         self.app_group = self.root / "app-group"
         self.app_group.mkdir(mode=0o700)
         os.chmod(self.app_group, 0o700)
@@ -33,8 +39,19 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         self.temporary.cleanup()
 
     def _write_helper(self, script: str) -> None:
-        self.helper.write_text("#!/bin/sh\n" + script, encoding="utf-8")
+        self.helper.write_text("#!/bin/sh\\n" + script, encoding="utf-8")
         os.chmod(self.helper, 0o755)
+        helper = shlex.quote(str(self.helper))
+        self.runner.write_text(
+            "#!/bin/sh\\n"
+            'if [ "$1" = "--offline-runtime-capabilities" ]; then\\n'
+            f"  exec {helper} --capabilities\\n"
+            "fi\\n"
+            'if [ "$1" = "--offline-runtime-helper" ]; then shift; fi\\n'
+            f"exec {helper} \"$@\"\\n",
+            encoding="utf-8",
+        )
+        os.chmod(self.runner, 0o755)
 
     def _client(self) -> DiffusersOfflineXPCStageClient:
         return DiffusersOfflineXPCStageClient(
