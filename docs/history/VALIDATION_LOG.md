@@ -1,3 +1,14 @@
+## 2026-12-05 — CU-I.7 Backend local validation (DEVELOPER-REPORTED PASS; RUFF CORRECTION COMMITTED)
+
+Developer-reported local results for the focused Backend suite:
+- pytest: 53 passed, 1 third-party PytestRemovedIn10Warning, 8 subtests passed (2.13s).
+- compileall: passed with no output.
+- Ruff: found one RUF100 issue, an obsolete BLE001 noqa on the capability-negotiation exception handler in core/agent_container.py. The directive was removed without changing exception handling or fail-closed behavior.
+
+Correction commit: 64b87f3466b8a76a516fc7516135f3b245165aac. Re-run the same Ruff command to confirm the correction. The pytest and compileall results above are developer-reported and precede this comment-only source correction. Desktop validation and integrated/live CU-I.7 / full ADR-080 acceptance remain outstanding.
+
+---
+
 ## 2026-12-05 — CU-I.7 Request-bound route diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Source commits add bounded durable per-interaction route records to Request state, expose them through Task status, and render them in Desktop Task Execution Viewer. Records contain Request/Session/iteration/interaction identity, Backend-selected route, primary Provider/model/protocol, and optional mediator Provider/model identity. Unavailable reason codes are fixed and allowlisted. No prompt, Tool arguments, credentials or raw Provider response is recorded.
