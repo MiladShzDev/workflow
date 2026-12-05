@@ -2420,3 +2420,8 @@ The first developer-local Flutter Widget test failed on the pre-fix source becau
 ## 2026-12-05 — CU-I.7 Backend focused validation checkpoint
 
 Developer-local Backend evidence is now complete for the focused route-diagnostics slice: pytest **53 passed, 8 subtests passed** (one non-failing third-party warning), targeted Ruff **All checks passed!** after the comment-only RUF100 correction, and targeted compileall completed without diagnostics. Pytest/compileall preceded that comment-only correction; Ruff was rerun afterward. This is focused Backend validation only. Desktop Task Execution Viewer tests/formatter/analyzer, integrated/live routing, and full ADR-080/CU-H acceptance remain open. Detailed commands and scope are in `docs/history/VALIDATION_LOG.md`.
+
+## 2026-12-05 — Diffusers Desktop focused Flutter validation
+
+The duplicate tail in `desktop/lib/services/native_inference_service.dart` was removed in source commit `65576f6db070a9ba459b20cf1008e025ab2b4c02`. Developer-reported focused Flutter tests for NativeInferenceService and bundled inference engine UI: **150 passed**. Targeted analyzer completed with 86 info-level diagnostics and no error-/warning-level diagnostics in the supplied output; Dart format validation remains pending. This closes only the focused Flutter test gate. macOS signed XPC Worker capability acceptance, sandbox/network-denial acceptance and end-to-end Diffusers download/hash/install remain open; backend installability remains fail-closed. Exact evidence is in `docs/history/VALIDATION_LOG.md`.
+
