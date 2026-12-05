@@ -4399,3 +4399,14 @@ python -m compileall -q agent/computer_use agent/providers/http.py agent/executi
 ```
 
 **Result:** SOURCE CORRECTED; LOCAL RUFF/PYTEST/COMPILEALL NOT RUN. No PASS, live Provider call, CU-I.6 continuation or full ADR-080 acceptance is claimed. No execution or approval authority changed.
+
+
+## 2026-12-05 — ADR-080 CU-I.5 developer-local focused validation report (PARTIAL PASS; FINAL RUFF RERUN PENDING)
+
+Developer-reported macOS/Python 3.14 run from `backend/` against the CU-I.5 source after the HTTP/ProviderBridge Ruff autofix:
+- Focused pytest selection (`test_provider_tool_mediator_orchestrator.py`, `test_provider_tool_mediator_profile.py`, `test_provider_tool_interaction_lifecycle.py`, `test_provider_bridge.py`, `test_provider_runtime_factory.py`, `test_computer_use_trusted_tool_consumer.py`): **83 passed, 11 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning` (0.68s).
+- `python -m compileall -q agent/computer_use agent/providers/http.py agent/execution/provider_bridge.py core/agent_container.py`: completed without diagnostics.
+- Initial `ruff check --fix` on `agent/providers/http.py` and `agent/execution/provider_bridge.py`: **1 finding auto-fixed, 0 remaining**.
+- The subsequent targeted Ruff check across the mediator orchestration/profile/lifecycle, HTTP transport, ProviderBridge, AgentContainer and focused tests reported exactly one remaining `I001` import-formatting finding in `agent/computer_use/provider_tool_mediator_orchestrator.py`. That import block has since been formatted on `main` in commit `5cb8f62631c6090c97f3ee6f9b9c8a8a5b9e678f`.
+
+**Interpretation:** focused pytest and compileall are developer-reported PASS for the tested local source state. The Ruff autofix plus the subsequent reported single finding and its source correction are recorded, but a fresh targeted Ruff run against the latest `main` HEAD is still required before recording the Ruff gate as PASS. The pytest/compileall commands should also be rerun on latest `main` for exact-revision evidence. The AnyIO warning is non-failing and originates from the installed pytest plugin. No live Provider acceptance, Desktop integration, CU-I.6 continuation, or full ADR-080/CU-H acceptance is claimed.
