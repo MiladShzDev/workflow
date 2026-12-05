@@ -205,6 +205,7 @@ def diffusers_direct_upstream_review():
     return RuntimeConsentReview.from_diffusers_direct_candidate(
         candidate,
         release_set,
+        xpc_execution_available=True,
     )
 
 
