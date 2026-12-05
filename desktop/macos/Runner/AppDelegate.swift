@@ -127,6 +127,29 @@ class AppDelegate: FlutterAppDelegate {
       fail("offline_runtime_runner_helper_unavailable")
     }
 
+    var signedHelper: SecStaticCode?
+    var teamRequirement: SecRequirement?
+    let requirementText = "certificate leaf[subject.OU] = \"\\(teamID)\""
+    guard SecStaticCodeCreateWithPath(
+      helperURL as CFURL,
+      SecCSFlags(),
+      &signedHelper
+    ) == errSecSuccess,
+    let signedHelper,
+    SecRequirementCreateWithString(
+      requirementText as CFString,
+      SecCSFlags(),
+      &teamRequirement
+    ) == errSecSuccess,
+    let teamRequirement,
+    SecStaticCodeCheckValidity(
+      signedHelper,
+      SecCSFlags(),
+      teamRequirement
+    ) == errSecSuccess else {
+      fail("offline_runtime_runner_helper_signature_invalid")
+    }
+
     var requestData = Data()
     do {
       while let chunk = try FileHandle.standardInput.read(
