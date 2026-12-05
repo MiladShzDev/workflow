@@ -286,6 +286,79 @@ class ProviderToolInteractionLifecycle:
 
         return self._fenced(handle.session_id, transition)
 
+    def claim_primary_tool_result_continuation(
+        self,
+        handle: ProviderToolInteractionHandle,
+        *,
+        tool_call_id: str,
+        tool_result_sha256: str,
+        primary_provider_id: str,
+        primary_model_id: str,
+        primary_provider_fingerprint: str,
+    ) -> dict[str, Any]:
+        """Persist an at-most-once claim before relaying a trusted Tool Result.
+
+        The claim is deliberately never cleared. A crash or uncertain Provider
+        submission after this event must not replay the Tool Result continuation.
+        """
+        if not isinstance(handle, ProviderToolInteractionHandle):
+            raise TypeError("handle must be a ProviderToolInteractionHandle")
+        payload = {
+            "request_id": handle.request_id,
+            "session_id": handle.session_id,
+            "iteration_id": handle.iteration_id,
+            "provider_interaction_id": handle.provider_interaction_id,
+            "tool_call_id": tool_call_id,
+            "tool_result_sha256": tool_result_sha256,
+            "primary_provider_id": primary_provider_id,
+            "primary_model_id": primary_model_id,
+            "primary_provider_fingerprint": primary_provider_fingerprint,
+        }
+
+        def transition(session: dict[str, Any]) -> dict[str, Any]:
+            if (
+                session.get("request_id") != handle.request_id
+                or session.get("session_id") != handle.session_id
+                or session.get("active_iteration_id") != handle.iteration_id
+                or session.get("active_provider_interaction_id") != handle.provider_interaction_id
+                or session.get("active_tool_call_id") is not None
+                or session.get("status") != "active"
+                or session.get("cancellation_state") != "not_cancelled"
+                or session.get("provider_id") != primary_provider_id
+                or session.get("model_id") != primary_model_id
+                or session.get("provider_fingerprint") != primary_provider_fingerprint
+            ):
+                raise ProviderToolInteractionLifecycleError(
+                    "Primary Tool Result continuation is stale or has a different primary identity"
+                )
+            events = self._session_store.list_events(handle.session_id)
+            if type(events) is not list or any(type(event) is not dict for event in events):
+                raise ProviderToolInteractionLifecycleError(
+                    "Primary Tool Result continuation event ledger is unavailable"
+                )
+            if any(
+                event.get("event_type") == "PrimaryToolResultContinuationStarted"
+                and isinstance(event.get("payload"), dict)
+                and (
+                    event["payload"].get("tool_call_id") == tool_call_id
+                    or event["payload"].get("provider_interaction_id")
+                    == handle.provider_interaction_id
+                )
+                for event in events
+            ):
+                raise ProviderToolInteractionLifecycleError(
+                    "Primary Tool Result continuation was already claimed"
+                )
+            self._record(
+                session,
+                "PrimaryToolResultContinuationStarted",
+                payload,
+                f"primary-tool-result-continuation:{tool_call_id}",
+            )
+            return self._current(handle.session_id)
+
+        return self._fenced(handle.session_id, transition)
+
     def complete_request_interaction(
         self, handle: ProviderToolInteractionHandle,
     ) -> dict[str, Any]:
