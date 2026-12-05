@@ -33,8 +33,8 @@ from agent.computer_use.provider_tool_request_admission import (
     ProviderToolRequestAdmissionService,
 )
 from agent.computer_use.provider_tool_response_adapter import (
-    OpenAIStructuredOutputToolResponseAdapter,
     OpenAIChatCompletionsToolResponseAdapter,
+    OpenAIStructuredOutputToolResponseAdapter,
     ProviderToolResponseContext,
 )
 from agent.computer_use.provider_tool_response_ingress import (
@@ -109,12 +109,17 @@ class ProviderToolRouteIntegrationTests(unittest.IsolatedAsyncioTestCase):
             deadline_at=deadline,
             task_postcondition_manifest=self.manifest,
         )
-        self.sessions.create(snapshot, idempotency_key="session-create:route-integration")
+        self.sessions.create(
+            snapshot,
+            idempotency_key="session-create:route-integration",
+        )
         self.lifecycle = ProviderToolInteractionLifecycle(
             request_state_manager=self.requests,
             session_store=self.sessions,
         )
-        self.handle = self.lifecycle.begin_request_interaction("request-route-integration")
+        self.handle = self.lifecycle.begin_request_interaction(
+            "request-route-integration",
+        )
         self.context = ProviderToolResponseContext(
             session_id=self.handle.session_id,
             iteration_id=self.handle.iteration_id,
@@ -126,7 +131,9 @@ class ProviderToolRouteIntegrationTests(unittest.IsolatedAsyncioTestCase):
                 description="Observe the Task-authorized application",
                 input_schema={
                     "type": "object",
-                    "properties": {"application_id": {"type": "string", "maxLength": 128}},
+                    "properties": {
+                        "application_id": {"type": "string", "maxLength": 128},
+                    },
                     "required": ["application_id"],
                     "additionalProperties": False,
                 },
@@ -189,10 +196,11 @@ class ProviderToolRouteIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(session["model_id"], self.model_id)
         self.assertEqual(session["provider_fingerprint"], self.provider_fingerprint)
         self.assertIsNone(session["active_tool_call_id"])
-        self.assertIn(
-            "ToolCallCompleted",
-            [event["event_type"] for event in self.sessions.list_events(self.session_id)],
-        )
+        event_types = [
+            event["event_type"]
+            for event in self.sessions.list_events(self.session_id)
+        ]
+        self.assertIn("ToolCallCompleted", event_types)
 
     def test_native_route_uses_shared_ingress_admission_and_trusted_consumer(self):
         capabilities = self._provider_capabilities(structured=False)
@@ -228,7 +236,9 @@ class ProviderToolRouteIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(admitted.intent.origin, "native_provider")
         self._consume(admitted)
 
-    def test_structured_output_route_uses_shared_ingress_admission_and_trusted_consumer(self):
+    def test_structured_output_route_uses_shared_ingress_and_trusted_consumer(
+        self,
+    ):
         capabilities = self._provider_capabilities(structured=True)
         ingress = ProviderToolResponseIngress(
             adapter=OpenAIStructuredOutputToolResponseAdapter(
@@ -262,7 +272,9 @@ class ProviderToolRouteIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(admitted.intent.origin, "structured_output")
         self._consume(admitted)
 
-    async def test_mediator_route_uses_shared_ingress_admission_and_trusted_consumer(self):
+    async def test_mediator_route_uses_shared_ingress_and_trusted_consumer(
+        self,
+    ):
         profile = SimpleNamespace(
             role="mediator",
             provider_id="provider-mediator",
