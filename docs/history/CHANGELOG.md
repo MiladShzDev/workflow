@@ -5224,3 +5224,11 @@ Added bounded protocol-specific mediator transport, minimal Task/Tool projection
 - Full eight-file targeted Ruff selection: **All checks passed!**
 - Targeted Backend compileall completed without diagnostics.
 - This closes the focused local pytest/lint/compile gates for the reported CU-I.5 source state. Live Provider compatibility, CU-I.6, Desktop integration/disclosure and full ADR-080/CU-H acceptance remain open. See `docs/history/VALIDATION_LOG.md` for exact commands and evidence scope.
+
+
+## 2026-12-04 — ADR-080 CU-I.6 primary Tool Result continuation (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Added a durable Session claim before relaying a successful read-only Tool Result to the exact primary Provider. The claim binds Request/Session/interaction/Tool Call, Tool Result digest and primary Provider/Model/fingerprint.
+- RequestWorker now checks the exact primary identity, enforces a serialized Tool Result bound, and revalidates identity before preparing the continuation through the existing ProviderBridge path.
+- Added lifecycle and RequestWorker regression source for durable claim, duplicate prevention and primary identity drift.
+- Local pytest/Ruff/compileall have not been run. CU-I.6 is source-implemented, not validation PASS. CU-I.7 Desktop disclosure and full ADR-080/CU-H acceptance remain open.
