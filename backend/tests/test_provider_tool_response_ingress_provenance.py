@@ -423,6 +423,48 @@ class ProviderToolResponseIngressProvenanceTests(unittest.TestCase):
             )
         self.assertEqual(admission_service.calls, [])
 
+    def test_decoder_mode_must_match_the_trusted_capability_lease(self):
+        structured_capabilities = SessionBoundProviderToolCapabilities(
+            session_id=self.session["session_id"],
+            session_revision=self.session["revision"],
+            provider_id=self.session["provider_id"],
+            model_id=self.session["model_id"],
+            provider_fingerprint=self.session["provider_fingerprint"],
+            adapter_id="openai_chat_completions_v1",
+            negotiated=self.capabilities.negotiated,
+            tool_call_mode="structured_output",
+        )
+        with self.assertRaises(ProviderToolResponseIngressError):
+            self.ingress.admit_response(
+                response={},
+                context=self.context,
+                capabilities=structured_capabilities,
+                session_snapshot=self.session,
+                task_prompt_sha256="2" * 64,
+                task_projection_sha256="3" * 64,
+                schema_registry=self.registry,
+            )
+        self.assertEqual(self.admission.calls, [])
+
+        structured_ingress = ProviderToolResponseIngress(
+            adapter=OpenAIStructuredOutputToolResponseAdapter(
+                self.registry,
+                allowed_tool_names=("observe_application",),
+            ),
+            request_admission=self.admission,
+        )
+        with self.assertRaises(ProviderToolResponseIngressError):
+            structured_ingress.admit_response(
+                response={},
+                context=self.context,
+                capabilities=self.capabilities,
+                session_snapshot=self.session,
+                task_prompt_sha256="2" * 64,
+                task_projection_sha256="3" * 64,
+                schema_registry=self.registry,
+            )
+        self.assertEqual(self.admission.calls, [])
+
     def test_stale_session_task_digest_fails_before_admission(self):
         with self.assertRaises(ProviderToolResponseIngressError):
             self.ingress.admit_response(
