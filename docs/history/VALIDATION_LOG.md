@@ -8,14 +8,14 @@
 **Developer-local validation required (from `desktop/`):**
 
 ```bash
-dart format --output=none --set-exit-if-changed \\
-  lib/screens/computer_use_tool_route_screen.dart \\
+dart format --output=none --set-exit-if-changed \
+  lib/screens/computer_use_tool_route_screen.dart \
   test/computer_use_tool_route_screen_test.dart
-flutter test test/computer_use_tool_route_policy_test.dart \\
+flutter test test/computer_use_tool_route_policy_test.dart \
   test/computer_use_tool_route_screen_test.dart
-flutter analyze lib/screens/computer_use_tool_route_screen.dart \\
-  lib/models/computer_use_tool_route_policy.dart \\
-  test/computer_use_tool_route_policy_test.dart \\
+flutter analyze lib/screens/computer_use_tool_route_screen.dart \
+  lib/models/computer_use_tool_route_policy.dart \
+  test/computer_use_tool_route_policy_test.dart \
   test/computer_use_tool_route_screen_test.dart
 git diff --check
 ```
@@ -1454,12 +1454,12 @@ The Runtime Extension state-store and Managed Runtime release-composition messag
 **Unittest command:**
 
 ```bash
-python -m unittest \\
-  tests.test_computer_use_workspace_tool_handlers \\
-  tests.test_process_manager \\
-  tests.test_computer_use_workspace_operation_store \\
-  tests.test_computer_use_provider_tool_definitions \\
-  tests.test_main_lifespan_recovery \\
+python -m unittest \
+  tests.test_computer_use_workspace_tool_handlers \
+  tests.test_process_manager \
+  tests.test_computer_use_workspace_operation_store \
+  tests.test_computer_use_provider_tool_definitions \
+  tests.test_main_lifespan_recovery \
   tests.test_main_lifespan
 ```
 
@@ -1468,9 +1468,9 @@ python -m unittest \\
 **Targeted Ruff command:**
 
 ```bash
-ruff check \\
-  agent/computer_use/workspace_operation_store.py \\
-  tests/test_computer_use_workspace_operation_store.py \\
+ruff check \
+  agent/computer_use/workspace_operation_store.py \
+  tests/test_computer_use_workspace_operation_store.py \
   tests/test_computer_use_provider_tool_definitions.py
 ```
 
