@@ -16,7 +16,6 @@ from agent.computer_use.operation_feedback import (
     validate_operation_feedback,
 )
 
-
 SESSION_SCHEMA_VERSION = 1
 SESSION_MAX_LIFETIME_SECONDS = 900
 SESSION_RESOURCE_BUDGET = {
