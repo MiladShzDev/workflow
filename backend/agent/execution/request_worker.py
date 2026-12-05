@@ -293,7 +293,7 @@ class RequestWorker:
                         timeout=self._remaining_computer_use_seconds(state),
                     )
                     if not isinstance(tool_result, ProviderToolResult):
-                        raise RuntimeError("Trusted Tool Consumer returned an invalid Tool Result")
+                        raise TypeError("Trusted Tool Consumer returned an invalid Tool Result")
                     tool_result.assert_correlates_with(admission.call)
 
                     if tool_result.status == "succeeded" and tool_result.operation_id is not None:
