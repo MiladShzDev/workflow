@@ -3081,32 +3081,40 @@ Fresh local AX evidence:
                     raw['installable'] == true
                 : raw['review_metadata_complete'] == true &&
                     raw['installable'] == true;
-        if (raw['review_id'] is! String ||
-            !_opaqueIdPattern.hasMatch(raw['review_id'] as String) ||
-            !manifestIdentityValid ||
-            raw['candidate_fingerprint'] is! String ||
-            !_sha256Pattern.hasMatch(raw['candidate_fingerprint'] as String) ||
-            raw['runtime_id'] is! String ||
-            raw['version'] is! String ||
-            raw['target'] is! List ||
-            (raw['target'] as List).length != 4 ||
-            !directTargetValid ||
-            (raw['target'] as List).any((value) => value is! String) ||
-            raw['package_size_bytes'] is! int ||
-            (raw['package_size_bytes'] as int) <= 0 ||
-            !packageIdentityValid ||
-            raw['license_id'] is! String ||
-            raw['source_url'] is! String ||
-            raw['source_revision'] is! String ||
-            raw['provenance_url'] is! String ||
-            raw['dependency_ids'] is! List ||
-            raw['is_update'] is! bool ||
-            raw['expires_at'] is! String ||
-            !reviewStateValid ||
-            raw['download_started'] != false ||
-            raw['activation_started'] != false) {
-          throw const FormatException(
-            'Runtime candidate review response violates the candidate-bound contract.',
+        final invalidFields = <String>[
+          if (raw['review_id'] is! String ||
+              !_opaqueIdPattern.hasMatch(raw['review_id'] as String))
+            'review_id',
+          if (!manifestIdentityValid) 'manifest_identity',
+          if (raw['candidate_fingerprint'] is! String ||
+              !_sha256Pattern.hasMatch(raw['candidate_fingerprint'] as String))
+            'candidate_fingerprint',
+          if (raw['runtime_id'] is! String) 'runtime_id',
+          if (raw['version'] is! String) 'version',
+          if (raw['target'] is! List ||
+              (raw['target'] as List).length != 4 ||
+              (raw['target'] as List).any((value) => value is! String))
+            'target',
+          if (!directTargetValid) 'direct_target',
+          if (raw['package_size_bytes'] is! int ||
+              (raw['package_size_bytes'] as int) <= 0)
+            'package_size_bytes',
+          if (!packageIdentityValid) 'package_identity_or_trust_metadata',
+          if (raw['license_id'] is! String) 'license_id',
+          if (raw['source_url'] is! String) 'source_url',
+          if (raw['source_revision'] is! String) 'source_revision',
+          if (raw['provenance_url'] is! String) 'provenance_url',
+          if (raw['dependency_ids'] is! List) 'dependency_ids',
+          if (raw['is_update'] is! bool) 'is_update',
+          if (raw['expires_at'] is! String) 'expires_at',
+          if (!reviewStateValid) 'review_state',
+          if (raw['download_started'] != false) 'download_started',
+          if (raw['activation_started'] != false) 'activation_started',
+        ];
+        if (invalidFields.isNotEmpty) {
+          throw FormatException(
+            'Runtime candidate review response violates the candidate-bound contract '
+            '(invalid fields: ${invalidFields.join(', ')}).',
           );
         }
         candidates.add(Map<String, dynamic>.from(raw));
