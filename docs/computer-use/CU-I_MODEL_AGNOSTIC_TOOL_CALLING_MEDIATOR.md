@@ -375,3 +375,8 @@ The existing read-only `observe_application` result path now records a durable `
 RequestWorker now requires the live Request's exact primary Provider/Model/fingerprint to remain present and unchanged, checks the originally selected Provider ID, bounds the serialized Tool Result, and rechecks the same identity before preparing the next primary turn. It continues through the existing RequestWorker → ExecutionEngine → ProviderBridge path, without Task re-intake, mediator continuation, duplicate Operation, or additional execution authority. Observation remains untrusted data; Operation proposals still wait for the existing explicit approval and CU-E feedback paths.
 
 Regression source covers successful claim persistence, duplicate-claim rejection, primary identity drift, and the RequestWorker observation continuation event. **Developer-local pytest, Ruff and compileall have not been run on this revision. CU-I.6 is SOURCE-IMPLEMENTED — LOCAL VALIDATION PENDING, not PASS.** No live Provider, Desktop CU-I.7 or full ADR-080/CU-H acceptance is implied.
+
+
+### Developer-local validation follow-up (2026-12-04)
+
+Developer-reported focused pytest passed with **85 passed, 1 warning, 11 subtests in 0.75s**, and focused compileall emitted no diagnostics. The subsequent focused Ruff run reported 9 findings; source fixes for those findings have since been committed on `main`. Because those pytest/compileall results predate the Ruff-remediation commits and the corrected Ruff command has not yet been rerun, CU-I.6 remains **SOURCE IMPLEMENTED — REVALIDATION PENDING**, not focused-validation PASS. See `docs/history/VALIDATION_LOG.md`.
