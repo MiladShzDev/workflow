@@ -6,8 +6,12 @@ Validation has not been run in this environment. Required developer-local checks
 - From backend/: python -m pytest tests/test_computer_use_tool_route_diagnostics.py tests/test_provider_tool_interaction_lifecycle.py tests/test_provider_tool_mediator_orchestrator.py tests/test_request_worker.py -q
 - From backend/: ruff check agent/core/request_state.py core/agent_container.py agent/task_runner.py tests/test_computer_use_tool_route_diagnostics.py
 - From backend/: python -m compileall -q agent/core/request_state.py core/agent_container.py agent/task_runner.py
-- From desktop/: dart format --output=none --set-exit-if-changed lib/screens/task_execution_viewer.dart; targeted flutter analyze and relevant TaskExecutionViewer tests.
+- From desktop/: dart format --output=none --set-exit-if-changed lib/screens/task_execution_viewer.dart test/screens/task_execution_viewer_test.dart
+- From desktop/: flutter test test/screens/task_execution_viewer_test.dart test/screens/task_execution_viewer_lifecycle_test.dart
+- From desktop/: flutter analyze lib/screens/task_execution_viewer.dart test/screens/task_execution_viewer_test.dart test/screens/task_execution_viewer_lifecycle_test.dart
 - git diff --check
+
+Desktop regression source now includes a Task Execution Viewer widget test for the Backend-selected mediator route and exact mediator identity. Test commit: 7a9c47a5b01d2e9b626cb99745febbc943bb62a7.
 
 Source commit: dd796565e579d2bd48a9b8ed466fdd98ab5ef691. Task status projection and regression follow-up: 954c5570f87b6949e38295b88d0a98b9ee28608f. Documentation commit: c71b6363affb9e67dacd63b0f54b7bdd76dc0fa3. Current main also contains the subsequent unrelated commit 063e9e836af036999282e1d3b3421974a9b8e8e2.
 
