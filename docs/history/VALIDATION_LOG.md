@@ -1,3 +1,29 @@
+## 2026-12-05 — CU-I.7 Desktop route screen dependency isolation (SOURCE COMMITTED; LOCAL FLUTTER VALIDATION PENDING)
+
+**Change:** `ComputerUseToolRouteScreen` now accepts optional Provider loader/updater callbacks while retaining `ProviderDefinitionService` as the production default. The widget regression test supplies deterministic in-memory Provider definitions and captures the exact saved configuration through the injected updater. This removes the widget test dependency on the service process-global HTTP client and avoids constructing/resetting a real HTTP client in this focused UI test. Added a failure-path regression confirming the page exits loading state and presents its recoverable error while retaining the opt-in control.
+
+**Source commit:** `10f86d0e482f4dd5057571cf543f7a4a24d8fb64`.  
+**Test commit:** `0128dce298ab45e4ce34768a4be7799418064061`.
+
+**Developer-local validation required (from `desktop/`):**
+
+```bash
+dart format --output=none --set-exit-if-changed \\
+  lib/screens/computer_use_tool_route_screen.dart \\
+  test/computer_use_tool_route_screen_test.dart
+flutter test test/computer_use_tool_route_policy_test.dart \\
+  test/computer_use_tool_route_screen_test.dart
+flutter analyze lib/screens/computer_use_tool_route_screen.dart \\
+  lib/models/computer_use_tool_route_policy.dart \\
+  test/computer_use_tool_route_policy_test.dart \\
+  test/computer_use_tool_route_screen_test.dart
+git diff --check
+```
+
+**Result:** not run in the implementation environment. No Flutter test, formatter, analyzer or full CU-I.7 acceptance PASS is claimed. User-local validation is pending. The change does not implement Request-bound active-route diagnostics or alter Backend routing/execution authority.
+
+---
+
 ## 2026-12-05 — Managed CPython in XPC Service bundle: Runner-hosted capability probe PASS
 
 **Command (developer-local, macOS, Debug, `-derivedDataPath build/service-standalone`):**
