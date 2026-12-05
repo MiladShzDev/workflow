@@ -1689,20 +1689,32 @@ class WebViewBridgeService {
             : 'The selected Provider did not expose a complete image artifact; '
                 'image media is unavailable for this response.';
       }
-      if ((interactionKind == 'chat' || interactionKind == 'question') &&
+      // Web chat answers arrive as 'execution', framed by the per-request
+      // MYAGENT_RESPONSE_BEGIN/END lines. Images are embedded only inside that
+      // frame; other MYAGENT protocol responses are left untouched.
+      final framedAnswer = _responseFrame.firstMatch(responseText);
+      final answerBody = framedAnswer?.group(2) ?? responseText;
+      final answerImagesEligible =
+          interactionKind == 'chat' ||
+          interactionKind == 'question' ||
+          (interactionKind == 'execution' && !answerBody.contains('MYAGENT_'));
+      if (answerImagesEligible &&
           !expectsImageOutput &&
           generatedAssetIds.isEmpty &&
-          responseText.isNotEmpty) {
+          answerBody.trim().isNotEmpty) {
         // Download the images shown in the Provider's answer inside the
         // WebView, store them locally and re-insert them (original position
         // and rendered size) as opaque local markers.
-        responseText = await _storeAnswerImages(
+        final embedded = await _storeAnswerImages(
           controller: controller,
           provider: provider,
           requestId: requestId,
           generation: freshThreadGeneration,
-          responseText: responseText,
+          responseText: answerBody,
         );
+        responseText = framedAnswer == null
+            ? embedded
+            : '${framedAnswer.group(1)}\n${embedded.trim()}\n${framedAnswer.group(3)}';
       }
       result['response'] = responseText;
       if (observation.presentationHtml != null) {
@@ -1794,6 +1806,10 @@ class WebViewBridgeService {
       }
     }
   }
+
+  static final RegExp _responseFrame = RegExp(
+    r'^\s*(MYAGENT_RESPONSE_BEGIN_[a-f0-9]{20})[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*(MYAGENT_RESPONSE_END_[a-f0-9]{20})\s*$',
+  );
 
   /// Downloads images shown in the Provider answer inside the WebView, stores
   /// them locally and returns [responseText] with opaque local image markers at

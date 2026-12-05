@@ -197,6 +197,17 @@ class ProviderResponseImages {
     caseSensitive: false,
   );
 
+  /// Number of images one placeholder renders: an `<AsyncImageGroup>` shows
+  /// one image per query in its `query={[...]}` list.
+  static int _placeholderCount(String tag) {
+    if (!tag.toLowerCase().startsWith('<asyncimagegroup')) return 1;
+    final list = RegExp(r'query\s*=\s*\{\s*\[(.*?)\]\s*\}', dotAll: true)
+        .firstMatch(tag);
+    if (list == null) return 1;
+    final count = RegExp(r'"(?:[^"\\]|\\.)*"').allMatches(list.group(1)!).length;
+    return count < 1 ? 1 : count;
+  }
+
   static final RegExp _markdownUrlReference = RegExp(
     r'!?\[[^\]\n]*\]\((https://[^)\s]+)\)',
   );
@@ -275,9 +286,13 @@ class ProviderResponseImages {
     if (_asyncImageTag.hasMatch(result)) {
       var next = 0;
       result = result.replaceAllMapped(_asyncImageTag, (match) {
-        if (next >= remaining.length) return '';
-        final image = remaining[next++];
-        return image.assetId == null ? '' : '\n\n${_imageTag(image)}\n\n';
+        final tags = <String>[];
+        for (var slot = 0; slot < _placeholderCount(match.group(0)!); slot++) {
+          if (next >= remaining.length) break;
+          final image = remaining[next++];
+          if (image.assetId != null) tags.add(_imageTag(image));
+        }
+        return tags.isEmpty ? '' : '\n\n${tags.join('\n\n')}\n\n';
       });
       result = flattenProviderLayout(result);
       remaining = remaining.sublist(next);

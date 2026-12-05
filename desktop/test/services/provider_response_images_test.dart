@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 const asset1 = 'ans_AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
 const asset2 = 'ans_BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB';
+const asset3 = 'ans_CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC';
 
 ProviderResponseImage image(
   String src, {
@@ -168,5 +169,23 @@ void main() {
   test('layout flattening leaves fenced code and top-level indentation alone', () {
     const text = '- item\n    - nested\n```\n  <row>\n    code\n```';
     expect(ProviderResponseImages.flattenProviderLayout(text), text);
+  });
+
+  test('AsyncImageGroup consumes one image per query', () {
+    final result = ProviderResponseImages.embed(
+      '# Cake\n\n<AsyncImageGroup query={["a cake","a slice","shavings"]} aspectRatio="5:4" layout="bento"/>\n\n'
+      'Steps\n\n<AsyncImage query="ganache" aspectRatio="16:9" width="100%"/>\n\nEnd',
+      [
+        image('https://images.openai.com/1', asset: asset1),
+        image('https://images.openai.com/2', asset: null),
+        image('https://images.openai.com/3', asset: asset2),
+        image('https://images.openai.com/4', asset: asset3),
+      ],
+    );
+    expect(result, isNot(contains('AsyncImage')));
+    expect(result.indexOf(asset1), lessThan(result.indexOf('Steps')));
+    expect(result.indexOf(asset2), lessThan(result.indexOf('Steps')));
+    expect(result.indexOf(asset3), greaterThan(result.indexOf('Steps')));
+    expect(result.indexOf(asset3), lessThan(result.indexOf('End')));
   });
 }
