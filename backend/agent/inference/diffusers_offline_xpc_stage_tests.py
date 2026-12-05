@@ -39,16 +39,16 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         self.temporary.cleanup()
 
     def _write_helper(self, script: str) -> None:
-        self.helper.write_text("#!/bin/sh\\n" + script, encoding="utf-8")
+        self.helper.write_text("#!/bin/sh\n" + script, encoding="utf-8")
         os.chmod(self.helper, 0o755)
         helper = shlex.quote(str(self.helper))
         self.runner.write_text(
-            "#!/bin/sh\\n"
-            'if [ "$1" = "--offline-runtime-capabilities" ]; then\\n'
-            f"  exec {helper} --capabilities\\n"
-            "fi\\n"
-            'if [ "$1" = "--offline-runtime-helper" ]; then shift; fi\\n'
-            f"exec {helper} \"$@\"\\n",
+            "#!/bin/sh\n"
+            'if [ "$1" = "--offline-runtime-capabilities" ]; then\n'
+            f"  exec {helper} --capabilities\n"
+            "fi\n"
+            'if [ "$1" = "--offline-runtime-helper" ]; then shift; fi\n'
+            f"exec {helper} \"$@\"\n",
             encoding="utf-8",
         )
         os.chmod(self.runner, 0o755)
@@ -151,7 +151,7 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
     def test_transfer_copies_exact_wheel_and_validates_helper_response(self) -> None:
         self._write_helper(
             'if [ "$1" = "--transfer-wheelhouse" ]; then '
-            'printf \'{"schema_version":1,"stage_id":"%s","status":"verified"}\\n\' "$2"; exit 0; fi\n'
+            'printf \'{"schema_version":1,"stage_id":"%s","status":"verified"}\n\' "$2"; exit 0; fi\n'
         )
         result = self._client().transfer_wheelhouse(
             [self.wheel],
@@ -173,7 +173,7 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         self._write_helper(
             'if [ "$1" = "--transfer-wheelhouse" ]; then exit 67; fi\n'
             'if [ "$1" = "--discard-stage" ]; then '
-            'printf \'{"schema_version":1,"stage_id":"%s","status":"discarded"}\\n\' "$2"; '
+            'printf \'{"schema_version":1,"stage_id":"%s","status":"discarded"}\n\' "$2"; '
             'exit 0; fi\n'
             'exit 64\n'
         )
@@ -248,7 +248,7 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         os.chmod(self.wheel, 0o600)
         self._write_helper(
             'if [ "$1" = "--discard-stage" ]; then '
-            'printf \'{\"schema_version\":1,\"stage_id\":\"%s\",\"status\":\"discarded\"}\\n\' "$2"; '
+            'printf \'{\"schema_version\":1,\"stage_id\":\"%s\",\"status\":\"discarded\"}\n\' "$2"; '
             'exit 0; fi\n'
             'exit 64\n'
         )
@@ -471,7 +471,7 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         if exit_code == 0:
             script += (
                 'digest=$(shasum -a 256 "$root/manifest.json" | awk \'{print $1}\')\n'
-                'printf \'{"schema_version":1,"request_id":"%s","stage_id":"%s","status":"collected","manifest_sha256":"%s","entry_count":%s,"total_bytes":%s}\\n\' '
+                'printf \'{"schema_version":1,"request_id":"%s","stage_id":"%s","status":"collected","manifest_sha256":"%s","entry_count":%s,"total_bytes":%s}\n\' '
                 f'"{request_id}" "{stage_id}" "$digest" "{len(entries)}" '
                 f'"{manifest["total_bytes"]}"\n'
             )
@@ -610,7 +610,7 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         self._write_helper(
             'if [ "$1" = "--transfer-wheelhouse" ]; then sleep 5; exit 0; fi\n'
             'if [ "$1" = "--discard-stage" ]; then '
-            'printf \'{\"schema_version\":1,\"stage_id\":\"%s\",\"status\":\"discarded\"}\\n\' "$2"; '
+            'printf \'{\"schema_version\":1,\"stage_id\":\"%s\",\"status\":\"discarded\"}\n\' "$2"; '
             'exit 0; fi\n'
             'exit 64\n'
         )
@@ -635,7 +635,7 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         self._write_helper(
             'if [ "$1" = "--transfer-wheelhouse" ]; then sleep 10; exit 0; fi\n'
             'if [ "$1" = "--discard-stage" ]; then '
-            'printf \'{\"schema_version\":1,\"stage_id\":\"%s\",\"status\":\"discarded\"}\\n\' "$2"; '
+            'printf \'{\"schema_version\":1,\"stage_id\":\"%s\",\"status\":\"discarded\"}\n\' "$2"; '
             'exit 0; fi\n'
             'exit 64\n'
         )
