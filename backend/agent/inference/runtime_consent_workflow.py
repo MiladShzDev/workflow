@@ -847,7 +847,7 @@ class RuntimeConsentReview:
         *,
         installed_version: str | None = None,
         xpc_execution_available: bool = False,
-        xpc_readiness_code: str = "none",
+        xpc_readiness_code: str | None = None,
     ) -> RuntimeConsentReview:
         from agent.inference.diffusers_pypi_acquisition import DiffusersPyPiReleaseSet
         from agent.inference.diffusers_runtime_candidate import (
@@ -918,7 +918,11 @@ class RuntimeConsentReview:
                 xpc_readiness_code
                 if isinstance(xpc_readiness_code, str)
                 and re.fullmatch(r"[a-z][a-z0-9_]{0,95}", xpc_readiness_code)
-                else "worker_capability_diagnostics_invalid"
+                else (
+                    "none"
+                    if xpc_execution_available is True
+                    else "worker_capability_unavailable"
+                )
             ),
         )
 
