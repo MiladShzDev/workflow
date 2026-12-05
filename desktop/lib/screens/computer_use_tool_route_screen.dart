@@ -251,6 +251,7 @@ class _ComputerUseToolRouteScreenState
                                 )
                               else
                                 DropdownButtonFormField<String>(
+                                  key: const ValueKey<String>('computer-use-primary-provider'),
                                   value: _primaryId,
                                   isExpanded: true,
                                   decoration: const InputDecoration(
@@ -325,6 +326,7 @@ class _ComputerUseToolRouteScreenState
                                   )
                                 else
                                   DropdownButtonFormField<String>(
+                                    key: const ValueKey<String>('computer-use-mediator-provider'),
                                     value: _mediatorId,
                                     isExpanded: true,
                                     decoration: const InputDecoration(
