@@ -1,3 +1,13 @@
+## 2026-12-05 — Diffusers Debug consent capability contract (SOURCE COMMITTED; VALIDATION PENDING)
+
+For `direct_upstream_pypi` Diffusers reviews, `approval_ready` requires a fresh, successful capability response from the app-bundled OfflineRuntimeClient. The response must have schema version 1, staging and Worker readiness true, execution enabled, exact status `worker_verified_debug_execution_enabled`, and the full bounded diagnostics proving successful Worker response, effective App Sandbox + inheritance, `network_client_enabled=false`, and managed CPython ready. The review's `xpc_execution_available` field defaults to false and is set only by the trusted Backend provider after this probe.
+
+The provider rechecks the same capability immediately before consuming the one-time consent decision and starting installation. Missing helper, Release/Profile response, stale or malformed response, signature/peer failure, or any failed diagnostic rejects approval without consuming the decision. The user's explicit consent, exact candidate/wheel inventory binding, one-time decision semantics and update-baseline checks are unchanged.
+
+This replaces the former unconditional Backend constant gate with a runtime capability handshake; it does not weaken the release gate. The XPC Service compiles execution support only under Swift `DEBUG`; Release/Profile always reports execution disabled. No environment variable, caller-controlled field or arbitrary command can enable it. Target-Mac validation remains pending.
+
+---
+
 ## 2026-12-04 — Backend Consent and Desktop Install remain fail-closed pending XPC acceptance
 
 The native XPC Service still reports `execution_enabled=false`. Backend now mirrors that state with `DIFFUSERS_DIRECT_PYPI_XPC_EXECUTION_ENABLED = False`: a Diffusers Direct Upstream PyPI review may be shown, but `approval_ready=false` / `installable=false`, and the approval API rejects approval before consuming the one-time decision. Desktop displays the explicit reason and keeps the Install Diffusers control disabled. This prevents a user-facing Install action from consuming consent and then failing at the native hard gate.
