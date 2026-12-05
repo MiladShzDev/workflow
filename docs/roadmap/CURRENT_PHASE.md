@@ -1546,3 +1546,10 @@ CU-I.5 source now includes a constrained mediator orchestration service, protoco
 ## 2026-12-04 — ADR-080 CU-I.6 primary Tool Result continuation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 The existing read-only observation result path now persists a Session-fenced at-most-once continuation claim bound to the exact Request, Session, Provider interaction, Tool Call, canonical Tool Result digest and primary Provider/Model/fingerprint. RequestWorker validates the selected Provider ID and immutable Request identity before the claim and rechecks the same Provider/Model/fingerprint before preparing the next turn. The result continues through the existing RequestWorker/ExecutionEngine/ProviderBridge path; no Task re-intake, mediator continuation, Operation replay or authority change is introduced. Regression source is committed. Developer-local pytest, Ruff and compileall are pending; CU-I.6 is not a validation PASS. CU-I.7 Desktop disclosure and full ADR-080/CU-H acceptance remain open.
+
+
+## 2026-12-04 — ADR-080 CU-I.7 Desktop controls source checkpoint (LOCAL VALIDATION PENDING)
+
+Desktop now includes Settings → Computer Use Tool Calling with exact primary Provider selection, explicit default-off mediator opt-in, and exact separate mediator Provider/Model selection. A closed Desktop eligibility policy mirrors the Backend's reviewed protocol, text-capability and unambiguous-model constraints. The saved configuration uses the existing primary Provider `computer_use_mediator` object and includes a fresh configuration revision. Generic fixed error messages avoid exposing prompts, credentials or Tool arguments.
+
+The screen explains route precedence but does not label the configured route as the active route. Current Backend provenance is not exposed to Desktop through a Request-bound route-diagnostics contract; active Native/Structured Output/Mediator status and per-interaction unavailable reasons remain open. Flutter format/tests/analyzer are pending. CU-I.7 is PARTIAL, not PASS; CU-I.8 integrated/live acceptance remains open.
