@@ -9,7 +9,10 @@
 # The upstream python-build-standalone files are unsigned/ad-hoc, so without this
 # step the child is killed at launch and the Worker's Python probe fails.
 #
-# Usage: sign_managed_cpython_macos.sh <managed-cpython-dir> <entitlements.plist>
+# Usage: sign_managed_cpython_macos.sh <managed-cpython-dir> <entitlements.plist> [<xpc-bundle>]
+# When <xpc-bundle> is given, the bundle that now contains the runtime is
+# re-sealed after the files are signed (its existing entitlements, identifier,
+# flags and requirements are preserved; the nested Worker is not re-signed).
 # Environment (set by Xcode build phases):
 #   EXPANDED_CODE_SIGN_IDENTITY  signing identity (required unless CODE_SIGNING_ALLOWED=NO)
 #   CODE_SIGNING_ALLOWED         "NO" skips signing with a warning
@@ -19,6 +22,7 @@ set -euo pipefail
 
 MANAGED_ROOT="${1:?managed-cpython directory is required}"
 ENTITLEMENTS="${2:?interpreter entitlements plist is required}"
+SERVICE_BUNDLE="${3:-}"
 PYTHON_ROOT="$MANAGED_ROOT/python"
 INTERPRETER="$PYTHON_ROOT/bin/python3.14"
 CODESIGN=/usr/bin/codesign
@@ -92,5 +96,17 @@ expected = {"com.apple.security.app-sandbox": True, "com.apple.security.inherit"
 if entitlements != expected:
     raise SystemExit(f"ERROR: managed CPython entitlements are not exactly {sorted(expected)}")
 PY
+
+if [[ -n "$SERVICE_BUNDLE" ]]; then
+  if [[ -L "$SERVICE_BUNDLE" || ! -d "$SERVICE_BUNDLE/Contents/MacOS" ]]; then
+    echo "ERROR: XPC bundle to re-seal is missing or symlinked: $SERVICE_BUNDLE" >&2
+    exit 1
+  fi
+  "$CODESIGN" "${COMMON_FLAGS[@]}" \
+    --preserve-metadata=entitlements,identifier,flags,requirements \
+    "$SERVICE_BUNDLE"
+  "$CODESIGN" --verify --strict "$SERVICE_BUNDLE"
+  echo "Re-sealed XPC Service bundle: $SERVICE_BUNDLE"
+fi
 
 echo "Signed managed CPython: interpreter + ${#LIBRARIES[@]} Mach-O libraries/tools"

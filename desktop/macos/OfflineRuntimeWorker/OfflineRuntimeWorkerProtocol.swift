@@ -435,13 +435,14 @@ enum OfflineRuntimeWorkerProtocol {
   }
 
   static func managedPythonExecutableURL(workerExecutableURL: URL) -> URL {
+    // The runtime lives in the XPC Service's own bundle
+    // (OfflineRuntimeService.xpc/Contents/Resources). The Worker inherits the
+    // Service's App Sandbox, which can read and execute its own bundle but
+    // cannot open files in the host app's Contents/Resources.
     let workerURL = workerExecutableURL.standardizedFileURL
     return workerURL
-      .deletingLastPathComponent()
-      .deletingLastPathComponent()
-      .deletingLastPathComponent()
-      .deletingLastPathComponent()
-      .deletingLastPathComponent()
+      .deletingLastPathComponent()  // Contents/MacOS
+      .deletingLastPathComponent()  // Contents
       .appendingPathComponent("Resources", isDirectory: true)
       .appendingPathComponent("managed-cpython", isDirectory: true)
       .appendingPathComponent("python", isDirectory: true)
@@ -676,7 +677,7 @@ enum OfflineRuntimeWorkerProtocol {
       return .workerExecutableInvalid
     }
 
-    let resources = appContents.appendingPathComponent("Resources", isDirectory: true)
+    let resources = serviceContents.appendingPathComponent("Resources", isDirectory: true)
     let managedRoot = resources.appendingPathComponent("managed-cpython", isDirectory: true)
     let pythonRoot = managedRoot.appendingPathComponent("python", isDirectory: true)
     let binRoot = pythonRoot.appendingPathComponent("bin", isDirectory: true)

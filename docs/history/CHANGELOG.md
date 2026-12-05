@@ -1,3 +1,9 @@
+## 2026-12-05 — Move managed CPython into the XPC Service bundle (SOURCE; MACOS VALIDATION PENDING)
+
+The sandboxed Worker could not `open()` the interpreter in the host app's `Resources` (`managed_python_interpreter_open_failed`). The runtime is now packaged into `OfflineRuntimeService.xpc/Contents/Resources/managed-cpython`, the Worker path/validator and RunnerTests follow, and the Service is re-sealed after packaging. Details: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
+
+---
+
 ## 2026-12-05 — Sign managed CPython for sandbox-inherited Worker launch (SOURCE; MACOS VALIDATION PENDING)
 
 Packaging now signs the bundled CPython Mach-O files with the build identity and gives `python3.14` exactly `app-sandbox` + `inherit` entitlements (`backend/scripts/sign_managed_cpython_macos.sh`, `desktop/macos/OfflineRuntimeWorker/ManagedPython.entitlements`), fixing the unsigned-child launch failure of the Worker's Python probe. Details and pending macOS validation: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.

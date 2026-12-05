@@ -1366,7 +1366,12 @@ class RunnerTests: XCTestCase {
       ofItemAtPath: workerURL.path
     )
 
-    let managedRoot = appContents
+    // The runtime must be inside the XPC Service bundle, which is the only
+    // bundle the Service's App Sandbox lets the inheriting Worker open.
+    let serviceContents = workerURL
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+    let managedRoot = serviceContents
       .appendingPathComponent("Resources", isDirectory: true)
       .appendingPathComponent("managed-cpython", isDirectory: true)
     let pythonRoot = managedRoot.appendingPathComponent("python", isDirectory: true)
@@ -1413,6 +1418,13 @@ class RunnerTests: XCTestCase {
     let provenanceData = try JSONSerialization.data(withJSONObject: provenance)
     try provenanceData.write(to: provenanceURL)
 
+    XCTAssertEqual(
+      OfflineRuntimeWorkerProtocol.managedPythonExecutableURL(
+        workerExecutableURL: workerURL
+      ).standardizedFileURL.path,
+      interpreter.standardizedFileURL.path,
+      "The interpreter must resolve inside the XPC Service bundle, not the host app Resources"
+    )
     XCTAssertTrue(
       OfflineRuntimeWorkerProtocol.managedPythonRuntimeIsValid(
         workerExecutableURL: workerURL

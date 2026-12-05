@@ -99,16 +99,31 @@ PBS_URL="https://github.com/astral-sh/python-build-standalone/releases/download/
 PBS_CACHE="$PACKAGE_ROOT/$PBS_ASSET"
 PBS_DOWNLOAD="$PACKAGE_ROOT/$PBS_ASSET.download"
 PBS_STAGE="$PACKAGE_ROOT/managed-cpython"
-PBS_DESTINATION="$RESOURCES_PATH/managed-cpython"
-EXPECTED_PBS_DESTINATION="$APP_PATH/Contents/Resources/managed-cpython"
+# The runtime must live inside the XPC Service bundle: the sandboxed Worker
+# inherits the Service's App Sandbox, which can open its own bundle but not the
+# host app's Contents/Resources.
+SERVICE_BUNDLE="$APP_PATH/Contents/XPCServices/OfflineRuntimeService.xpc"
+PBS_DESTINATION="$SERVICE_BUNDLE/Contents/Resources/managed-cpython"
+EXPECTED_PBS_DESTINATION="$APP_PATH/Contents/XPCServices/OfflineRuntimeService.xpc/Contents/Resources/managed-cpython"
+LEGACY_PBS_DESTINATION="$RESOURCES_PATH/managed-cpython"
 
 if [[ "$PBS_DESTINATION" != "$EXPECTED_PBS_DESTINATION" || "$PBS_DESTINATION" == "/" ]]; then
   echo "ERROR: refusing unexpected managed CPython destination: $PBS_DESTINATION" >&2
   exit 1
 fi
-if [[ -L "$PBS_DESTINATION" ]]; then
+if [[ -L "$PBS_DESTINATION" || -L "$SERVICE_BUNDLE" || -L "$SERVICE_BUNDLE/Contents" ]]; then
   echo "ERROR: refusing symlinked managed CPython destination: $PBS_DESTINATION" >&2
   exit 1
+fi
+if [[ ! -d "$SERVICE_BUNDLE/Contents/MacOS" ]]; then
+  echo "ERROR: Offline Runtime XPC Service is not embedded yet: $SERVICE_BUNDLE" >&2
+  echo "The Embed XPC Services phase must run before Package Python Backend." >&2
+  exit 1
+fi
+# Earlier builds placed the runtime in the host app's Resources; remove it so a
+# stale, unreadable copy cannot remain in the product.
+if [[ ! -L "$LEGACY_PBS_DESTINATION" ]]; then
+  rm -rf "$LEGACY_PBS_DESTINATION"
 fi
 
 mkdir -p "$PACKAGE_ROOT"
@@ -280,7 +295,7 @@ if [[ ! -x "$PBS_STAGE/python/bin/python3.14" || ! -f "$PBS_STAGE/PROVENANCE.jso
 fi
 rm -rf "$PBS_DESTINATION"
 mkdir -p "$PBS_DESTINATION"
- /usr/bin/ditto "$PBS_STAGE" "$PBS_DESTINATION"
+/usr/bin/ditto "$PBS_STAGE" "$PBS_DESTINATION"
 if [[ ! -x "$PBS_DESTINATION/python/bin/python3.14" || ! -f "$PBS_DESTINATION/PROVENANCE.json" ]]; then
   echo "ERROR: managed CPython runtime copy failed layout verification" >&2
   exit 1
@@ -289,7 +304,10 @@ echo "Packaged pinned managed CPython runtime: $PBS_DESTINATION/python/bin/pytho
 
 # The sandboxed Worker can only spawn this interpreter if it and its Mach-O
 # dependencies are signed with the build identity and the interpreter carries
-# exactly app-sandbox + sandbox inheritance. Must run before Xcode seals the app.
+# exactly app-sandbox + sandbox inheritance. Adding files to the already-signed
+# XPC Service invalidates its seal, so the script also re-seals the bundle.
+# Must run before Xcode seals the app.
 /bin/bash "$SRCROOT/../../backend/scripts/sign_managed_cpython_macos.sh" \
   "$PBS_DESTINATION" \
-  "$SRCROOT/OfflineRuntimeWorker/ManagedPython.entitlements"
+  "$SRCROOT/OfflineRuntimeWorker/ManagedPython.entitlements" \
+  "$SERVICE_BUNDLE"
