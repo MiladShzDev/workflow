@@ -773,7 +773,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         return candidate['runtime_id'] == runtimeId &&
             (candidate['source_kind'] == 'signed_manifest_v2' ||
                 candidate['source_kind'] == 'direct_upstream_pypi') &&
-            candidate['installable'] == true &&
+            (candidate['installable'] == true ||
+                (candidate['source_kind'] == 'direct_upstream_pypi' &&
+                    candidate['installable'] == false)) &&
             supportsDiffusersStandaloneReviewTarget(candidate['target']);
       }).toList(growable: false);
       final signed = matching
@@ -793,7 +795,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             candidates.length == 1 ? candidates : const [];
         _runtimeConsentMessage = candidates.length == 1
             ? candidates.single['source_kind'] == 'direct_upstream_pypi'
-                ? 'The official PyPI Diffusers/PyTorch wheelhouse for $targetLabel is ready. Install downloads the exact reviewed wheels, verifies every SHA-256 against PyPI metadata, installs offline, and leaves the Runtime inactive. Publisher provenance is not asserted.'
+                ? candidates.single['installable'] == true
+                    ? 'The official PyPI Diffusers/PyTorch wheelhouse for $targetLabel is ready. Install downloads the exact reviewed wheels, verifies every SHA-256 against PyPI metadata, installs offline, and leaves the Runtime inactive. Publisher provenance is not asserted.'
+                    : 'The official PyPI Diffusers/PyTorch wheelhouse was reviewed, but installation is locked because the signed XPC Worker capability is not currently verified. No download or installation can start.'
                 : 'A signed Diffusers CPython wheelhouse for $targetLabel is ready. Install downloads and verifies the immutable package, creates a managed environment offline, and leaves the Runtime inactive.'
             : candidates.isEmpty
                 ? 'No compatible official PyPI wheelhouse or signed Diffusers package is available for $targetLabel.'
