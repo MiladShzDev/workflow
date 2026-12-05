@@ -1582,3 +1582,8 @@ The screen explains route precedence but does not label the configured route as 
 ## 2026-12-05 — CU-I.7 first local Flutter feedback and correction
 
 The developer's first focused Flutter run failed in the Widget test because the mediator SwitchListTile had no Material surface inside its decorated panel; the opt-in key was consequently absent after the build exception. Analyzer also reported two info-level deprecations for dropdown `value`. The switch is now wrapped in transparent Material and both dropdowns use `initialValue`; the Widget fixture checks the provider-list request. Fixes are on main in `46a1a5b5069e6440aa409d2eb95a349713a128dc` and `767d4133cf533326ed3fe3bd34aec84f3baa4a39`. Post-fix format/test/analyzer evidence remains pending; CU-I.7 is not PASS.
+
+
+## 2026-12-05 — CU-I.7 Backend focused validation checkpoint
+
+Developer-local Backend evidence is now complete for the focused route-diagnostics slice: pytest **53 passed, 8 subtests passed** (one non-failing third-party warning), targeted Ruff **All checks passed!** after the comment-only RUF100 correction, and targeted compileall completed without diagnostics. Pytest/compileall preceded that comment-only correction; Ruff was rerun afterward. This is focused Backend validation only. Desktop Task Execution Viewer tests/formatter/analyzer, integrated/live routing, and full ADR-080/CU-H acceptance remain open. Detailed commands and scope are in `docs/history/VALIDATION_LOG.md`.
