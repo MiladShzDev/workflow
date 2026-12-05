@@ -11,7 +11,7 @@ Developer-reported focused local Backend evidence: **39 pytest cases passed, 9 s
 - AgentContainer now composes the mediator ingress with the existing Request-bound admission service; no parallel dispatcher, Tool Registry, admission ledger or trusted consumer was added.
 - Added three-route integration tests through real Request-bound admission and `TrustedProviderToolConsumer`, plus negative tests for disabled mediator, profile drift, deadline, cancellation, uncertain transport/replay, and projection minimization.
 - Source/test commits: `65358db7`, `79c2c6a4`, `b37961c9`, `243914b3`, `c01e4db4`.
-- Local Backend pytest/Ruff/compileall and live Provider acceptance remain pending; CU-I.8 is not yet PASS.
+- Developer-reported focused local Backend validation is PASS: 39 pytest cases, 9 subtests, targeted Ruff and compileall. This is not live Provider or integrated runtime acceptance; those remain open.
 
 ---
 
