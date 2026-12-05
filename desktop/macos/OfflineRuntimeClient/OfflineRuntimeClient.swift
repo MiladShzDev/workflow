@@ -34,7 +34,10 @@ private enum OfflineRuntimeClientSource {
         FileHandle.standardOutput.write(Data([0x0a]))
         return 0
       } catch {
-        return fail("xpc_capability_probe_failed", code: 68)
+        return fail(
+          "xpc_capability_probe_\(OfflineRuntimeXPCClient.diagnosticErrorCode(for: error))",
+          code: 68
+        )
       }
     }
 
