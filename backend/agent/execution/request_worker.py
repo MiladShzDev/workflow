@@ -445,6 +445,21 @@ class RequestWorker:
                             raise RuntimeError(
                                 "Computer Use continuation Tool turn was not prepared"
                             )
+                        dispatch_state = request_manager.get(request_id)
+                        if (
+                            type(dispatch_state) is not dict
+                            or dispatch_state.get("status") != "running"
+                            or dispatch_state.get("computer_use_enabled") is not True
+                            or dispatch_state.get("computer_use_provider_id")
+                            != primary_provider_id
+                            or dispatch_state.get("computer_use_model_id")
+                            != primary_model_id
+                            or dispatch_state.get("computer_use_provider_fingerprint")
+                            != primary_provider_fingerprint
+                        ):
+                            raise RuntimeError(
+                                "Computer Use primary identity changed before continuation dispatch"
+                            )
                         result = await asyncio.wait_for(
                             self.engine.continue_computer_use_provider_turn(
                                 continuation_provider,
@@ -452,7 +467,7 @@ class RequestWorker:
                                 request_id,
                                 computer_use_tool_turn,
                             ),
-                            timeout=self._remaining_computer_use_seconds(continuation_state),
+                            timeout=self._remaining_computer_use_seconds(dispatch_state),
                         )
                         state = request_manager.get(request_id)
                         if (
