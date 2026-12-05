@@ -351,7 +351,10 @@ class ProviderToolResponseIngressProvenanceTests(unittest.TestCase):
             mediator_profile=profile,
         )
         admission_service = _Admission()
-        ingress = ProviderToolResponseIngress(adapter=None, request_admission=admission_service)
+        ingress = ProviderToolResponseIngress(
+            adapter=None,
+            request_admission=admission_service,
+        )
         result = ingress.admit_mediator_intent(
             intent=intent,
             mediator_profile=profile,
