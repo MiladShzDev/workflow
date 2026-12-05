@@ -2323,3 +2323,8 @@ Corrected the mediator HTTP transport's missing JSON import, nested async contex
 ## 2026-12-05 — ADR-080 CU-I.5 focused validation update
 
 Developer-reported local evidence: the focused CU-I.5 pytest selection passed **83 tests and 11 subtests** with one non-failing AnyIO deprecation warning, and the targeted compileall command completed without diagnostics. After the final two import-only Ruff corrections were pulled/applied, the full eight-file targeted Ruff command reported **All checks passed!** The corrections were pushed in source commit `8c51481094cb2d16ab6d73007882858f93c99a8d`. Pytest and compileall were not rerun after those final import-only changes, so exact-HEAD reruns remain pending. CU-I.5 live Provider acceptance, CU-I.6 primary continuation, Desktop disclosure/integration and full ADR-080/CU-H acceptance remain open. See the CU-I contract and Validation Log.
+
+
+## 2026-12-05 — ADR-080 CU-I.5 focused local validation PASS
+
+Developer-reported local Backend validation after the final import-only source corrections: focused pytest **83 passed, 11 subtests passed**, with one non-failing AnyIO deprecation warning; targeted Ruff on HTTP transport/ProviderBridge and the complete eight-file selection both **All checks passed!**; targeted compileall completed without diagnostics. This closes the focused local CU-I.5 pytest/lint/compile gates only. Live Provider compatibility, CU-I.6 primary continuation, CU-I.7 Desktop disclosure/integration and full ADR-080/CU-H acceptance remain open. Exact commands and evidence scope: `docs/history/VALIDATION_LOG.md` and `docs/computer-use/CU-I_MODEL_AGNOSTIC_TOOL_CALLING_MEDIATOR.md`.
