@@ -754,10 +754,29 @@ class RuntimeConsentCandidateProvider:
                     raise RuntimeConsentCandidateProviderError(
                         "diffusers_direct_upstream_installed_baseline_unknown"
                     )
+            # Consent is installable only when the exact Team-signed XPC Service
+            # reports its compile-time Debug execution capability and a fresh
+            # sandbox/network/managed-Python probe succeeds. Release remains false.
+            xpc_execution_available = False
+            try:
+                from agent.inference.diffusers_offline_xpc_stage import (
+                    DiffusersOfflineXPCStageClient,
+                )
+
+                xpc_client = DiffusersOfflineXPCStageClient.from_environment()
+                xpc_execution_available = await asyncio.to_thread(
+                    xpc_client.execution_available
+                )
+            except (OSError, RuntimeError, ValueError):
+                # Missing helper, non-Debug Service, or failed attestation is
+                # deliberately represented as a non-installable review.
+                xpc_execution_available = False
+
             return RuntimeConsentReview.from_diffusers_direct_candidate(
                 candidate,
                 release_set,
                 installed_version=installed_version,
+                xpc_execution_available=xpc_execution_available,
             )
         except RuntimeConsentCandidateProviderError:
             raise
