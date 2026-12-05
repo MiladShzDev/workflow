@@ -1,3 +1,9 @@
+## 2026-12-05 — CU-I.7 widget viewport fixture correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+The developer rerun reported both widget assertions could not find controls/content placed below the initial viewport; six policy tests passed and targeted analyzer reported no issues. The lazy settings `ListView` and default test viewport explain why offscreen children may not be built. Both widget tests now use a deterministic 1200×1800 logical viewport with teardown resets. Test-only commit: `4cfb8269844ba5f1f3d7fcbaf6d97512669a37d2`. This is a plausible test-fixture correction awaiting local rerun, not a validation PASS. CU-I.7 remains PARTIAL; active Request-bound route diagnostics and CU-I.8 integrated/live acceptance remain open.
+
+---
+
 ## 2026-12-05 — CU-I.7 Desktop widget test correction (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The route settings screen now supports injected Provider load/save callbacks, preserving ProviderDefinitionService as the production default. The widget test uses in-memory Provider fixtures rather than the process-global HTTP client, and adds a recoverable load-failure regression. Source commit: `10f86d0e482f4dd5057571cf543f7a4a24d8fb64`; test commit: `0128dce298ab45e4ce34768a4be7799418064061`. Developer-local Flutter formatting, focused tests, analyzer and diff check are required before marking this correction validated. CU-I.7 remains open: Request-bound active-route diagnostics and integrated/live acceptance are not implemented/accepted.
