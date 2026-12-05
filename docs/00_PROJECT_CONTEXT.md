@@ -1,3 +1,9 @@
+## 2026-12-05 — CU-I.7 focused Desktop validation PASS (developer-reported)
+
+Both focused Computer Use route test files pass locally (**8 tests**); targeted Flutter analyzer reports no issues; `git diff --check` is clean. Formatter validation was not included. This closes the focused Desktop widget/policy regression only. CU-I.7 and integrated ADR-080 acceptance remain open pending Backend Request-bound active-route diagnostics and integrated/live validation.
+
+---
+
 ## 2026-12-05 — CU-I.7 widget viewport fixture correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
 
 The two focused route-screen widget tests now use a deterministic tall viewport to ensure lazy `ListView` children below the fold are built for assertions. Test-only commit: `4cfb8269844ba5f1f3d7fcbaf6d97512669a37d2`. Developer-local rerun is pending; the prior widget run failed while six policy tests and targeted analyzer passed. CU-I.7 and integrated ADR-080 acceptance remain open.
