@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import plistlib
 import re
 import secrets
 import signal
@@ -98,8 +99,30 @@ class DiffusersOfflineXPCStageClient:
         self._app_group_path = Path(app_group_path)
         self._expected_team_identifier = expected_team_identifier
         self._app_bundle_path = Path(app_bundle_path) if app_bundle_path else None
+        self._runner_path = self._resolve_runner_path(self._app_bundle_path)
         self._timeout_seconds = timeout_seconds
         self._process_factory = process_factory
+
+    @staticmethod
+    def _resolve_runner_path(app_bundle_path: Path | None) -> Path | None:
+        if app_bundle_path is None:
+            return None
+        try:
+            with (app_bundle_path / "Contents" / "Info.plist").open("rb") as stream:
+                info = plistlib.load(stream)
+        except (OSError, plistlib.InvalidFileException, ValueError) as exc:
+            raise OfflineRuntimeXPCStageError(
+                "offline_runtime_xpc_runner_bundle_unavailable"
+            ) from exc
+        executable = info.get("CFBundleExecutable") if isinstance(info, dict) else None
+        if (
+            not isinstance(executable, str)
+            or re.fullmatch(r"[A-Za-z0-9._-]{1,128}", executable) is None
+        ):
+            raise OfflineRuntimeXPCStageError(
+                "offline_runtime_xpc_runner_bundle_invalid"
+            )
+        return app_bundle_path / "Contents" / "MacOS" / executable
 
     @classmethod
     def from_environment(cls) -> DiffusersOfflineXPCStageClient:
@@ -1333,7 +1356,10 @@ class DiffusersOfflineXPCStageClient:
         if (
             not self._helper_path.is_absolute()
             or not self._app_group_path.is_absolute()
-            or (self._app_bundle_path is not None and not self._app_bundle_path.is_absolute())
+            or self._app_bundle_path is None
+            or not self._app_bundle_path.is_absolute()
+            or self._runner_path is None
+            or not self._runner_path.is_absolute()
         ):
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_path")
         if not _TEAM_ID_RE.fullmatch(self._expected_team_identifier):
@@ -1342,18 +1368,24 @@ class DiffusersOfflineXPCStageClient:
             expected = self._app_bundle_path / "Contents" / "MacOS" / "OfflineRuntimeClient"
             if self._helper_path != expected:
                 raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_path_mismatch")
-        try:
-            metadata = os.lstat(self._helper_path)
-        except OSError as exc:
-            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_unavailable") from exc
-        if (
-            not stat.S_ISREG(metadata.st_mode)
-            or metadata.st_uid != os.geteuid()
-            or metadata.st_nlink != 1
-            or (metadata.st_mode & 0o022)
-            or not os.access(self._helper_path, os.X_OK)
+        for path, unavailable_code, untrusted_code in (
+            (self._helper_path, "offline_runtime_xpc_helper_unavailable",
+             "offline_runtime_xpc_helper_untrusted"),
+            (self._runner_path, "offline_runtime_xpc_runner_unavailable",
+             "offline_runtime_xpc_runner_untrusted"),
         ):
-            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_untrusted")
+            try:
+                metadata = os.lstat(path)
+            except OSError as exc:
+                raise OfflineRuntimeXPCStageError(unavailable_code) from exc
+            if (
+                not stat.S_ISREG(metadata.st_mode)
+                or metadata.st_uid != os.geteuid()
+                or metadata.st_nlink != 1
+                or (metadata.st_mode & 0o022)
+                or not os.access(path, os.X_OK)
+            ):
+                raise OfflineRuntimeXPCStageError(untrusted_code)
 
     def execution_diagnostic_code(self) -> str:
         """Return one bounded readiness code from the signed XPC capability probe."""
@@ -1368,7 +1400,7 @@ class DiffusersOfflineXPCStageClient:
             if self._app_bundle_path is not None:
                 env[_APP_BUNDLE_ENV] = str(self._app_bundle_path)
             process = self._process_factory(
-                [str(self._helper_path), "--capabilities"],
+                [str(self._runner_path), "--offline-runtime-capabilities"],
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -1693,7 +1725,12 @@ class DiffusersOfflineXPCStageClient:
         }
         if self._app_bundle_path is not None:
             env[_APP_BUNDLE_ENV] = str(self._app_bundle_path)
-        args = [str(self._helper_path), command, stage_id]
+        args = [
+            str(self._runner_path),
+            "--offline-runtime-helper",
+            command,
+            stage_id,
+        ]
         try:
             process = self._process_factory(
                 args,
