@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import tempfile
 import unittest
@@ -355,6 +356,139 @@ class ProviderToolRouteIntegrationTests(unittest.IsolatedAsyncioTestCase):
         ]
         self.assertNotIn("MediatorInvocationStarted", event_types)
         self.assertNotIn("ToolCallAdmitted", event_types)
+
+    async def test_mediator_deadline_expiry_fails_before_remote_submission(self):
+        profile = SimpleNamespace(
+            role="mediator",
+            provider_id="provider-mediator",
+            model_id="model-mediator",
+            provider_fingerprint="5" * 64,
+            protocol="openai_chat_completions",
+            config_revision="mediator-config-revision-1",
+        )
+        state = self.requests.requests["request-route-integration"]
+        state["deadline_at"] = (datetime.now(UTC) - timedelta(seconds=1)).isoformat()
+        transport_calls = 0
+
+        async def transport(*_args):
+            nonlocal transport_calls
+            transport_calls += 1
+            return {}
+
+        ingress = ProviderToolResponseIngress(
+            adapter=None,
+            request_admission=self.request_admission,
+        )
+        orchestrator = ProviderToolMediatorOrchestrator(
+            profile_resolver=_MediatorProfiles(profile),
+            request_state_manager=self.requests,
+            session_store=self.sessions,
+            interaction_lifecycle=self.lifecycle,
+            schema_registry=self.registry,
+            response_ingress=ingress,
+            target_authorization=ObservationTargetAuthorizationResolver(self.requests),
+            transport=transport,
+        )
+        with self.assertRaises(ProviderToolMediatorOrchestrationError):
+            await orchestrator.invoke(handle=self.handle, task_text=self.task)
+        self.assertEqual(transport_calls, 0)
+        event_types = [
+            event["event_type"] for event in self.sessions.list_events(self.session_id)
+        ]
+        self.assertNotIn("MediatorInvocationStarted", event_types)
+        self.assertNotIn("ToolCallAdmitted", event_types)
+
+    async def test_mediator_cancellation_propagates_and_remains_one_shot(self):
+        profile = SimpleNamespace(
+            role="mediator",
+            provider_id="provider-mediator",
+            model_id="model-mediator",
+            provider_fingerprint="5" * 64,
+            protocol="openai_chat_completions",
+            config_revision="mediator-config-revision-1",
+        )
+        started = asyncio.Event()
+        transport_calls = 0
+
+        async def transport(*_args):
+            nonlocal transport_calls
+            transport_calls += 1
+            started.set()
+            await asyncio.Event().wait()
+
+        ingress = ProviderToolResponseIngress(
+            adapter=None,
+            request_admission=self.request_admission,
+        )
+        orchestrator = ProviderToolMediatorOrchestrator(
+            profile_resolver=_MediatorProfiles(profile),
+            request_state_manager=self.requests,
+            session_store=self.sessions,
+            interaction_lifecycle=self.lifecycle,
+            schema_registry=self.registry,
+            response_ingress=ingress,
+            target_authorization=ObservationTargetAuthorizationResolver(self.requests),
+            transport=transport,
+        )
+        task = asyncio.create_task(
+            orchestrator.invoke(handle=self.handle, task_text=self.task)
+        )
+        await asyncio.wait_for(started.wait(), timeout=1)
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+        with self.assertRaises(ProviderToolInteractionLifecycleError):
+            await orchestrator.invoke(handle=self.handle, task_text=self.task)
+        self.assertEqual(transport_calls, 1)
+        event_types = [
+            event["event_type"] for event in self.sessions.list_events(self.session_id)
+        ]
+        self.assertEqual(event_types.count("MediatorInvocationStarted"), 1)
+        self.assertNotIn("ToolCallAdmitted", event_types)
+
+    async def test_mediator_projection_is_minimal_and_rejects_credential_material(self):
+        profile = SimpleNamespace(
+            role="mediator",
+            provider_id="provider-mediator",
+            model_id="model-mediator",
+            provider_fingerprint="5" * 64,
+            protocol="openai_chat_completions",
+            config_revision="mediator-config-revision-1",
+        )
+
+        async def transport(*_args):
+            return {}
+
+        ingress = ProviderToolResponseIngress(
+            adapter=None,
+            request_admission=self.request_admission,
+        )
+        orchestrator = ProviderToolMediatorOrchestrator(
+            profile_resolver=_MediatorProfiles(profile),
+            request_state_manager=self.requests,
+            session_store=self.sessions,
+            interaction_lifecycle=self.lifecycle,
+            schema_registry=self.registry,
+            response_ingress=ingress,
+            target_authorization=ObservationTargetAuthorizationResolver(self.requests),
+            transport=transport,
+        )
+        self.requests.requests["request-route-integration"]["private_context"] = (
+            "DO_NOT_DISCLOSE_PRIVATE_CONTEXT"
+        )
+        projection = orchestrator._projection(
+            request_id="request-route-integration",
+            task_text=self.task,
+            session=self.sessions.get(self.session_id),
+        )
+        self.assertIn(self.task.encode("utf-8"), projection.encoded)
+        self.assertNotIn(b"DO_NOT_DISCLOSE_PRIVATE_CONTEXT", projection.encoded)
+        with self.assertRaises(ProviderToolMediatorOrchestrationError):
+            orchestrator._projection(
+                request_id="request-route-integration",
+                task_text=self.task + " API_KEY=secret-value",
+                session=self.sessions.get(self.session_id),
+            )
 
     async def test_uncertain_mediator_transport_is_never_replayed(self):
         profile = SimpleNamespace(
