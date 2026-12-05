@@ -1,3 +1,11 @@
+## 2026-12-05 — Diffusers XPC readiness diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Backend capability probe now retains a bounded readiness reason instead of collapsing every failure to `false`. It distinguishes helper/path availability, probe timeout/process failure, malformed capability responses, staging/Worker readiness, sandbox and inheritance failures, network-client entitlement, and managed-CPython readiness. The API exposes only the sanitized `xpc_readiness_code` for Direct PyPI Diffusers reviews; Desktop validates its restricted identifier shape and displays it with the locked-install explanation. The boolean execution gate remains derived from the exact successful capability contract, and the install path still repeats the capability check before consuming approval. No readiness result is inferred from a UI state, and no security gate is relaxed.
+
+**Validation pending:** local Backend pytest/Ruff/compileall and focused Flutter tests/analyzer. No macOS XPC runtime acceptance or installation is claimed.
+
+---
+
 ## Desktop review handling while the Diffusers XPC capability is unavailable
 
 A Direct PyPI Diffusers candidate may be returned for inspection while remaining explicitly non-installable. Desktop must accept the candidate-bound review envelope when `review_metadata_complete=false` and `installable=false`, retain the candidate for transparent display, and keep the Install action disabled. The screen must explain that the signed XPC Worker capability is not verified. Do not convert this state to installable, start a download, or bypass the Backend's repeated XPC capability check.
