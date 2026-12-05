@@ -48,6 +48,10 @@ class AppDelegate: FlutterAppDelegate {
   }
 
   override func applicationDidFinishLaunching(_ notification: Notification) {
+    if Self.isOfflineRuntimeHelperRelayInvocation(CommandLine.arguments) {
+      runOfflineRuntimeHelperRelay(arguments: CommandLine.arguments)
+    }
+
     // The capability-only invocation must not initialize Flutter: Flutter startup
     // also initializes the normal Desktop/backend path and can require the Debug
     // local-client token. This diagnostic is deliberately independent of that path.
@@ -73,6 +77,129 @@ class AppDelegate: FlutterAppDelegate {
       }
     }
   }
+  static func isOfflineRuntimeHelperRelayInvocation(_ arguments: [String]) -> Bool {
+    guard arguments.count == 4, arguments[1] == "--offline-runtime-helper" else {
+      return false
+    }
+    let command = arguments[2]
+    let stageID = arguments[3]
+    return [
+      "--transfer-wheelhouse", "--discard-stage",
+      "--execute-command", "--collect-runtime-output",
+    ].contains(command)
+      && stageID.range(of: "^[0-9a-f]{32}$", options: .regularExpression) != nil
+  }
+
+  private func runOfflineRuntimeHelperRelay(arguments: [String]) -> Never {
+    func fail(_ code: String, status: Int32 = 69) -> Never {
+      FileHandle.standardError.write(Data("\(code)\\n".utf8))
+      Darwin.exit(status)
+    }
+
+    guard Self.isOfflineRuntimeHelperRelayInvocation(arguments) else {
+      fail("offline_runtime_runner_request_invalid", status: 64)
+    }
+    guard
+      let teamID = Bundle.main.object(forInfoDictionaryKey: "MyAgentExpectedTeamIdentifier") as? String,
+      teamID.range(of: "^[A-Z0-9]{10}$", options: .regularExpression) != nil,
+      let groupID = Bundle.main.object(forInfoDictionaryKey: "MyAgentOfflineRuntimeAppGroupIdentifier") as? String,
+      groupID == "\(teamID).dev.miladshz.myagent.offline-runtime",
+      let groupURL = FileManager.default.containerURL(
+        forSecurityApplicationGroupIdentifier: groupID
+      )
+    else {
+      fail("offline_runtime_runner_container_unavailable")
+    }
+
+    let helperURL = Bundle.main.bundleURL
+      .appendingPathComponent("Contents/MacOS/OfflineRuntimeClient", isDirectory: false)
+    do {
+      let values = try helperURL.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+      let attributes = try FileManager.default.attributesOfItem(atPath: helperURL.path)
+      let permissions = (attributes[.posixPermissions] as? NSNumber)?.intValue ?? 0
+      guard values.isRegularFile == true,
+            values.isSymbolicLink != true,
+            permissions & 0o022 == 0,
+            FileManager.default.isExecutableFile(atPath: helperURL.path) else {
+        fail("offline_runtime_runner_helper_untrusted")
+      }
+    } catch {
+      fail("offline_runtime_runner_helper_unavailable")
+    }
+
+    let requestData: Data
+    do {
+      requestData = try FileHandle.standardInput.read(upToCount: 65_537) ?? Data()
+    } catch {
+      fail("offline_runtime_runner_input_unavailable")
+    }
+    guard !requestData.isEmpty, requestData.count <= 65_536 else {
+      fail("offline_runtime_runner_request_too_large", status: 64)
+    }
+
+    let command = arguments[2]
+    let stageID = arguments[3]
+    let requestObject = (try? JSONSerialization.jsonObject(with: requestData)) as? [String: Any]
+    guard let requestObject,
+          requestObject["stage_id"] as? String == stageID,
+          (requestObject["schema_version"] as? NSNumber)?.intValue == 1 else {
+      fail("offline_runtime_runner_request_invalid", status: 64)
+    }
+    let timeoutSeconds = (requestObject["timeout_seconds"] as? NSNumber)?.intValue ?? 60
+    guard (1...1800).contains(timeoutSeconds) else {
+      fail("offline_runtime_runner_timeout_invalid", status: 64)
+    }
+
+    let process = Process()
+    let input = Pipe()
+    let output = Pipe()
+    let errors = Pipe()
+    process.executableURL = helperURL
+    process.arguments = [command, stageID]
+    process.standardInput = input
+    process.standardOutput = output
+    process.standardError = errors
+    process.environment = [
+      "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+      "HOME": NSHomeDirectory(),
+      "MYAGENT_EXPECTED_TEAM_IDENTIFIER": teamID,
+      "MYAGENT_OFFLINE_RUNTIME_APP_GROUP_PATH": groupURL.path,
+    ]
+
+    let exited = DispatchSemaphore(value: 0)
+    process.terminationHandler = { _ in exited.signal() }
+    do {
+      try process.run()
+      input.fileHandleForWriting.write(requestData)
+      try input.fileHandleForWriting.close()
+    } catch {
+      if process.isRunning { process.terminate() }
+      fail("offline_runtime_runner_helper_launch_failed")
+    }
+
+    if exited.wait(timeout: .now() + .seconds(timeoutSeconds + 15)) == .timedOut {
+      process.terminate()
+      if exited.wait(timeout: .now() + .seconds(1)) == .timedOut {
+        _ = kill(process.processIdentifier, SIGKILL)
+        _ = exited.wait(timeout: .now() + .seconds(1))
+      }
+      fail("offline_runtime_runner_helper_timeout", status: 70)
+    }
+
+    let stdout = output.fileHandleForReading.readDataToEndOfFile()
+    let stderr = errors.fileHandleForReading.readDataToEndOfFile()
+    guard stdout.count <= 1_024, stderr.count <= 4_096 else {
+      fail("offline_runtime_runner_helper_output_too_large", status: 70)
+    }
+    if !stdout.isEmpty {
+      FileHandle.standardOutput.write(stdout)
+    }
+    if !stderr.isEmpty {
+      FileHandle.standardError.write(stderr)
+    }
+    Darwin.exit(process.terminationStatus)
+  }
+
   private let backendChannelName = "com.myagent/backend-supervisor"
   private var backendChannel: FlutterMethodChannel?
   private var backendProcess: Process?
