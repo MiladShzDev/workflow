@@ -354,7 +354,7 @@ void main() {
           'is_update': false,
           'expires_at': '2030-01-01T00:00:00+00:00',
           'review_metadata_complete': false,
-          'installable': true,
+          'installable': false,
           'trust_status': 'pypi_release_metadata_only',
           'publisher_identity_verified': false,
           'signed_candidate_bound': false,
@@ -390,7 +390,20 @@ void main() {
         }
 
         final accepted = await responseFor(directCandidate);
-        expect((jsonDecode(accepted.body) as List), hasLength(1));
+        final acceptedCandidates = jsonDecode(accepted.body) as List;
+        expect(acceptedCandidates, hasLength(1));
+        expect(acceptedCandidates.single['installable'], isFalse);
+        expect(
+          acceptedCandidates.single['review_metadata_complete'],
+          isFalse,
+        );
+
+        final invalidInstallability = Map<String, dynamic>.from(directCandidate)
+          ..['installable'] = true;
+        await expectLater(
+          responseFor(invalidInstallability),
+          throwsA(isA<FormatException>()),
+        );
 
         final invalidTarget = Map<String, dynamic>.from(directCandidate)
           ..['target'] = [
