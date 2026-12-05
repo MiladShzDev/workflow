@@ -1,3 +1,27 @@
+## 2026-12-05 — Managed CPython in XPC Service bundle: Runner-hosted capability probe PASS
+
+**Command (developer-local, macOS, Debug, `-derivedDataPath build/service-standalone`):**
+
+```bash
+xcodebuild -workspace macos/Runner.xcworkspace -scheme Runner -configuration Debug \
+  -destination 'platform=macOS' -derivedDataPath build/service-standalone -allowProvisioningUpdates build
+codesign --verify --strict "$APP/Contents/XPCServices/OfflineRuntimeService.xpc"
+codesign -d --entitlements - --xml "$APP/Contents/XPCServices/OfflineRuntimeService.xpc"
+"$APP/Contents/MacOS/desktop" --offline-runtime-capabilities
+```
+
+**Result:** `** BUILD SUCCEEDED **`; strict verification of the re-sealed `.xpc` exited 0 with no output; the Service entitlements remained exactly `app-sandbox` + the team-prefixed App Group `J2NACNR7GZ.dev.miladshz.myagent.offline-runtime`. Probe response: `managed_python_bundle_valid=true`, `managed_python_probe_status=ready`, `failure_code=none`, `sandbox_enabled=true`, `sandbox_inherited=true`, `network_client_enabled=false`, `worker_ready=true`, `status=worker_verified_execution_disabled`, `execution_enabled=false`.
+
+**Before (same host, same command, previous layout with the runtime in the host app's `Contents/Resources`):** `managed_python_interpreter_open_failed` / `bundle_invalid`, `worker_ready=false`; `python3.14` was already correctly signed (Team ID `J2NACNR7GZ`, entitlements exactly `app-sandbox` + `inherit`).
+
+**Source commits:** signing `2daedf1`; diagnostics `3668bed`; Service-bundle layout `6817474`.
+
+**Scope:** confirms the sandboxed Worker can open, validate and launch the pinned `python3.14 --version` from the XPC Service bundle. Developer-reported output; not independently executed by the agent. Not validated: Runner XCTest after this change, `venv --copies` / pip / wheel installation, output transfer, network-denial and filesystem-confinement, cancellation/timeout. Execution gates (`execution_enabled`, Registry publication) remain closed. Known next risk: `venv --copies` of a shared-library CPython must resolve `libpython3.14.dylib` from the copied interpreter.
+
+**Status:** PASS (probe only)
+
+---
+
 ## 2026-12-04 — Offline Runtime XPC signing isolation (SOURCE COMMITTED; LOCAL MACOS VALIDATION PENDING)
 
 **Change:** OfflineRuntimeService Debug and Release now explicitly disable Xcode base-entitlement injection. This targets the XCTest temporary-exception entitlements observed on the Service and nested Worker in the Runner test-built app. Runner's own XCTest signing settings and the Worker strict allowlist are unchanged.

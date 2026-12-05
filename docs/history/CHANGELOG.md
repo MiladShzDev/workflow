@@ -1,4 +1,4 @@
-## 2026-12-05 — Move managed CPython into the XPC Service bundle (SOURCE; MACOS VALIDATION PENDING)
+## 2026-12-05 — Move managed CPython into the XPC Service bundle (RUNNER-HOSTED PROBE PASS; XCTEST PENDING)
 
 The sandboxed Worker could not `open()` the interpreter in the host app's `Resources` (`managed_python_interpreter_open_failed`). The runtime is now packaged into `OfflineRuntimeService.xpc/Contents/Resources/managed-cpython`, the Worker path/validator and RunnerTests follow, and the Service is re-sealed after packaging. Details: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
 
