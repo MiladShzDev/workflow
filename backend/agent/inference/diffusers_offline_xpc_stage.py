@@ -1355,8 +1355,8 @@ class DiffusersOfflineXPCStageClient:
         ):
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_untrusted")
 
-    def execution_available(self) -> bool:
-        """Return true only when the signed, sandbox-inherited XPC peer enables Debug execution."""
+    def execution_diagnostic_code(self) -> str:
+        """Return one bounded readiness code from the signed XPC capability probe."""
         try:
             self._validate_helper()
             env = {
@@ -1367,9 +1367,8 @@ class DiffusersOfflineXPCStageClient:
             }
             if self._app_bundle_path is not None:
                 env[_APP_BUNDLE_ENV] = str(self._app_bundle_path)
-            args = [str(self._helper_path), "--capabilities"]
             process = self._process_factory(
-                args,
+                [str(self._helper_path), "--capabilities"],
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
@@ -1381,7 +1380,7 @@ class DiffusersOfflineXPCStageClient:
                 stdout, stderr = process.communicate(timeout=5)
             except subprocess.TimeoutExpired:
                 self._terminate_process_group(process)
-                return False
+                return "worker_capability_probe_timeout"
             if (
                 process.returncode != 0
                 or not isinstance(stdout, bytes)
@@ -1389,7 +1388,7 @@ class DiffusersOfflineXPCStageClient:
                 or not isinstance(stderr, bytes)
                 or len(stderr) > 4 * 1024
             ):
-                return False
+                return "worker_capability_helper_failed"
             payload = json.loads(
                 stdout.decode("utf-8"),
                 object_pairs_hook=self._unique_json_object,
@@ -1397,61 +1396,67 @@ class DiffusersOfflineXPCStageClient:
             if (
                 not isinstance(payload, dict)
                 or set(payload) != {
-                    "schema_version",
-                    "staging_available",
-                    "worker_ready",
-                    "execution_enabled",
-                    "status",
-                    "diagnostics",
+                    "schema_version", "staging_available", "worker_ready",
+                    "execution_enabled", "status", "diagnostics",
                 }
                 or type(payload.get("schema_version")) is not int
                 or payload["schema_version"] != 1
-                or payload.get("staging_available") is not True
-                or payload.get("worker_ready") is not True
-                or payload.get("execution_enabled") is not True
-                or payload.get("status") != "worker_verified_debug_execution_enabled"
+                or type(payload.get("staging_available")) is not bool
+                or type(payload.get("worker_ready")) is not bool
+                or type(payload.get("execution_enabled")) is not bool
+                or not isinstance(payload.get("status"), str)
             ):
-                return False
+                return "worker_capability_response_invalid"
             diagnostics = payload.get("diagnostics")
-            expected_diagnostics = {
-                "failure_code",
-                "process_launch_succeeded",
-                "process_timed_out",
-                "process_exit_status",
-                "worker_response_received",
-                "worker_response_valid",
-                "entitlement_probe_available",
-                "sandbox_enabled",
-                "sandbox_inherited",
-                "network_client_enabled",
-                "managed_python_bundle_valid",
-                "managed_python_probe_status",
+            expected = {
+                "failure_code", "process_launch_succeeded", "process_timed_out",
+                "process_exit_status", "worker_response_received",
+                "worker_response_valid", "entitlement_probe_available",
+                "sandbox_enabled", "sandbox_inherited", "network_client_enabled",
+                "managed_python_bundle_valid", "managed_python_probe_status",
             }
-            return (
-                isinstance(diagnostics, dict)
-                and set(diagnostics) == expected_diagnostics
-                and diagnostics.get("failure_code") == "none"
-                and diagnostics.get("process_launch_succeeded") is True
-                and diagnostics.get("process_timed_out") is False
-                and diagnostics.get("process_exit_status") == 0
-                and diagnostics.get("worker_response_received") is True
-                and diagnostics.get("worker_response_valid") is True
-                and diagnostics.get("entitlement_probe_available") is True
-                and diagnostics.get("sandbox_enabled") is True
-                and diagnostics.get("sandbox_inherited") is True
-                and diagnostics.get("network_client_enabled") is False
-                and diagnostics.get("managed_python_bundle_valid") is True
-                and diagnostics.get("managed_python_probe_status") == "ready"
+            if not isinstance(diagnostics, dict) or set(diagnostics) != expected:
+                return "worker_capability_diagnostics_invalid"
+            failure_code = diagnostics.get("failure_code")
+            if (
+                not isinstance(failure_code, str)
+                or re.fullmatch(r"[a-z][a-z0-9_]{0,63}", failure_code) is None
+            ):
+                return "worker_capability_diagnostics_invalid"
+            if failure_code != "none":
+                return failure_code
+            checks = (
+                (payload["staging_available"], "worker_staging_unavailable"),
+                (payload["worker_ready"], "worker_not_ready"),
+                (diagnostics.get("process_launch_succeeded") is True, "worker_process_launch_failed"),
+                (diagnostics.get("process_timed_out") is False, "worker_process_timed_out"),
+                (diagnostics.get("process_exit_status") == 0, "worker_process_failed"),
+                (diagnostics.get("worker_response_received") is True, "worker_response_missing"),
+                (diagnostics.get("worker_response_valid") is True, "worker_response_invalid"),
+                (diagnostics.get("entitlement_probe_available") is True, "worker_entitlement_probe_unavailable"),
+                (diagnostics.get("sandbox_enabled") is True, "worker_sandbox_disabled"),
+                (diagnostics.get("sandbox_inherited") is True, "worker_sandbox_inheritance_missing"),
+                (diagnostics.get("network_client_enabled") is False, "worker_network_entitlement_enabled"),
+                (diagnostics.get("managed_python_bundle_valid") is True, "managed_python_bundle_invalid"),
+                (diagnostics.get("managed_python_probe_status") == "ready", "managed_python_not_ready"),
+                (payload["execution_enabled"] is True, "worker_execution_disabled"),
+                (payload["status"] == "worker_verified_debug_execution_enabled", "worker_execution_disabled"),
             )
-        except (
-            OSError,
-            RuntimeError,
-            TypeError,
-            ValueError,
-            UnicodeDecodeError,
-            subprocess.SubprocessError,
-        ):
-            return False
+            for passed, code in checks:
+                if not passed:
+                    return code
+            return "none"
+        except OfflineRuntimeXPCStageError as exc:
+            code = str(exc)
+            return code if re.fullmatch(r"offline_runtime_xpc_[a-z0-9_]{1,72}", code) else "worker_helper_unavailable"
+        except subprocess.SubprocessError:
+            return "worker_capability_helper_failed"
+        except (OSError, RuntimeError, TypeError, ValueError, UnicodeDecodeError):
+            return "worker_capability_response_invalid"
+
+    def execution_available(self) -> bool:
+        """Return true only when the signed, sandbox-inherited XPC peer enables Debug execution."""
+        return self.execution_diagnostic_code() == "none"
 
     def _open_app_group_root(self) -> int:
         flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0)
