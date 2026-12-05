@@ -1,3 +1,9 @@
+## 2026-12-05 — Diffusers XPC readiness diagnostic propagation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The signed OfflineRuntimeClient capability probe now preserves a bounded readiness failure code across Backend and the Direct PyPI Diffusers review API. Desktop validates and displays the code when the candidate remains non-installable, distinguishing helper availability, probe/process/response failures, staging and Worker readiness, sandbox/inheritance, network entitlement, and managed-CPython readiness. `execution_available()` remains a strict boolean wrapper over the exact same fail-closed diagnostic result; approval-time recheck and one-time consent consumption are unchanged. No installation or security acceptance is inferred. Local Backend/Flutter validation and target-macOS XPC acceptance are pending. See `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
+
+---
+
 ## 2026-12-05 — Diffusers metadata-only review contract correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Desktop now accepts a structurally valid Direct PyPI Diffusers review when the backend correctly reports `review_metadata_complete=false` and `installable=false` because the signed XPC Worker capability is unavailable. The candidate remains visible as reviewed but non-installable; the Install action stays disabled. Other Direct PyPI runtimes still require their existing installability state, and malformed installability values remain rejected. No backend readiness gate, publisher-trust claim, download path or installation authority was relaxed.
