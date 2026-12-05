@@ -22,9 +22,8 @@ from typing import Any, Literal
 from agent.inference.runtime_catalog import RuntimeCatalogCandidate
 
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
-# Keep Backend consent closed while the signed macOS XPC Service reports execution_enabled=false.
-# Flip only together with the native gate after target-Mac confinement acceptance.
-DIFFUSERS_DIRECT_PYPI_XPC_EXECUTION_ENABLED = False
+# Diffusers Direct PyPI consent remains fail-closed unless the current signed
+# XPC Service capability probe attests that this Debug build can execute safely.
 _ACTIONS = frozenset({"approve", "decline", "defer"})
 _MAX_STORE_BYTES = 1024 * 1024
 _CONSENT_STORE_LOCK = threading.RLock()
@@ -586,6 +585,7 @@ class RuntimeConsentReview:
     installed_version: str | None
     package_artifacts: tuple[RuntimeConsentPackageArtifact, ...] = ()
     is_prerelease: bool = False
+    xpc_execution_available: bool = False
 
     @property
     def approval_ready(self) -> bool:
@@ -615,7 +615,7 @@ class RuntimeConsentReview:
         if (
             self.identity.source_kind == "direct_upstream_pypi"
             and self.identity.runtime_id == "diffusers"
-            and not DIFFUSERS_DIRECT_PYPI_XPC_EXECUTION_ENABLED
+            and self.xpc_execution_available is not True
         ):
             return False
         if (
@@ -845,6 +845,7 @@ class RuntimeConsentReview:
         release_set,
         *,
         installed_version: str | None = None,
+        xpc_execution_available: bool = False,
     ) -> RuntimeConsentReview:
         from agent.inference.diffusers_pypi_acquisition import DiffusersPyPiReleaseSet
         from agent.inference.diffusers_runtime_candidate import (
@@ -910,6 +911,7 @@ class RuntimeConsentReview:
             is_update=installed_version is not None and installed_version != identity.version,
             installed_version=installed_version,
             package_artifacts=tuple(artifacts),
+            xpc_execution_available=xpc_execution_available is True,
         )
 
     @classmethod
