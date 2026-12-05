@@ -5,9 +5,6 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
-
 from agent.inference.diffusers_offline_bundle_candidate import (
     DiffusersOfflineRuntimeCandidate,
 )
@@ -35,6 +32,9 @@ from agent.inference.runtime_consent_workflow import (
 from agent.inference.runtime_install_operations import RuntimeInstallOperationManager
 from api.local_client_auth import require_local_desktop_client
 from api.runtime_consent import RuntimeConsentSessionManager, router
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
 from tests.test_runtime_consent_workflow import direct_upstream_review
 
 

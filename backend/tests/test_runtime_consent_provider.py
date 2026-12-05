@@ -20,6 +20,7 @@ from agent.inference.runtime_consent_provider import (
 )
 from agent.inference.runtime_consent_workflow import RuntimeConsentIdentity
 from agent.inference.runtime_packages import PlatformTarget
+
 from tests.test_runtime_consent_workflow import direct_upstream_review
 
 

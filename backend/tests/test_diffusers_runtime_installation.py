@@ -8,7 +8,6 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import httpx
-
 from agent.inference.diffusers_pypi_acquisition import (
     DIFFUSERS_PYPI_VERSIONS,
     DiffusersPyPiReleaseResolver,
