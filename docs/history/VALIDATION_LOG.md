@@ -4789,3 +4789,30 @@ Then run `git diff --check` from the repository root. Record the actual terminal
 **Corrective source on main:** wrap the mediator `SwitchListTile` in its own transparent `Material` surface so its ListTile ink/background paints above the decorated panel; replace both deprecated dropdown `value` initializers with `initialValue`; strengthen the Widget fixture to assert the exact provider-list endpoint and `include_disabled=false` query. Relevant source/test commits: `46a1a5b5069e6440aa409d2eb95a349713a128dc` and `767d4133cf533326ed3fe3bd34aec84f3baa4a39`.
 
 **Status:** the reported run is a pre-fix FAIL. The corrective source has not yet been validated locally. Do not mark CU-I.7 Flutter tests or analyzer PASS until the developer reruns Dart format, both focused tests, analyzer and `git diff --check` on the latest `main` SHA. Route diagnostics and integrated/live acceptance remain open.
+
+
+## 2026-12-05 — Diffusers direct-upstream XPC diagnostics focused Backend validation PASS (DEVELOPER-REPORTED)
+
+**Environment:** macOS, Python virtual environment; commands executed from `backend/`. Evidence and terminal output were supplied by the developer and were not independently executed in this GitHub editing environment.
+
+**Focused pytest:** `python -m pytest -q tests/test_runtime_consent_api.py tests/test_runtime_consent_provider.py` — **67 passed, 1 non-failing warning, 4 subtests passed in 0.73s**. The warning is the installed AnyIO pytest plugin's `PytestRemovedIn10Warning` for its deprecated `CallSpec2` alias.
+
+**XPC staging unit tests:** `python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -q` — **18 tests, OK**.
+
+The pytest and unittest runs preceded the final import-order-only cleanup in commits `4cec6968776e667b7f6e220a1d1161a53a42dc8c` and `4a3dfc455f11fbb2e774b10042be3b232632bd19`. The test behavior and assertions had already been corrected before those formatting-only commits.
+
+**Latest-source Ruff:**  
+```bash
+python -m ruff check agent/inference/diffusers_offline_xpc_stage.py agent/inference/runtime_consent_provider.py agent/inference/runtime_consent_workflow.py api/runtime_consent.py agent/inference/diffusers_offline_xpc_stage_tests.py tests/test_runtime_consent_api.py tests/test_runtime_consent_provider.py
+```
+**Result:** **PASS — All checks passed!**
+
+**Latest-source compileall:**  
+```bash
+python -m compileall -q agent/inference/diffusers_offline_xpc_stage.py agent/inference/runtime_consent_provider.py agent/inference/runtime_consent_workflow.py api/runtime_consent.py
+```
+**Result:** **PASS** — completed with no diagnostics.
+
+**Source state:** latest relevant source/test commits include `949808147362ed85cc84c2c43bab252a8b4a4b72`, `41362578bfb9fea34abc860c7e2ef3abf5a67e41`, `4cec6968776e667b7f6e220a1d1161a53a42dc8c` and `4a3dfc455f11fbb2e774b10042be3b232632bd19`.
+
+**Status:** focused Diffusers direct-upstream consent API/provider pytest, XPC diagnostics unit tests, targeted Ruff and compileall are **developer-reported PASS**. This does not establish macOS signed XPC Worker capability acceptance, a successful live sandbox/network-denial probe, or end-to-end wheel download/verification/install. Backend installability remains fail-closed until the required XPC capability acceptance succeeds.
