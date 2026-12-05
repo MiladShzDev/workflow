@@ -95,11 +95,19 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         payload = self._debug_capability_payload()
         payload["diagnostics"]["network_client_enabled"] = True
         self._write_capability_helper(payload)
+        self.assertEqual(
+            self._client().execution_diagnostic_code(),
+            "worker_network_entitlement_enabled",
+        )
         self.assertFalse(self._client().execution_available())
 
         payload = self._debug_capability_payload()
         payload["diagnostics"]["managed_python_probe_status"] = "not_run"
         self._write_capability_helper(payload)
+        self.assertEqual(
+            self._client().execution_diagnostic_code(),
+            "managed_python_not_ready",
+        )
         self.assertFalse(self._client().execution_available())
 
     def test_transfer_copies_exact_wheel_and_validates_helper_response(self) -> None:
