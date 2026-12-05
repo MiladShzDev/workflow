@@ -19,8 +19,10 @@ from agent.computer_use.provider_tool_capabilities import (
 )
 from agent.computer_use.provider_tool_interaction_lifecycle import (
     ProviderToolInteractionLifecycle,
+    ProviderToolInteractionLifecycleError,
 )
 from agent.computer_use.provider_tool_mediator_orchestrator import (
+    ProviderToolMediatorOrchestrationError,
     ProviderToolMediatorOrchestrator,
 )
 from agent.computer_use.provider_tool_registry import (
@@ -310,6 +312,78 @@ class ProviderToolRouteIntegrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(admitted.intent.primary_provider_id, self.provider_id)
         self.assertEqual(admitted.intent.mediator_provider_id, "provider-mediator")
         self._consume(admitted)
+
+    async def test_disabled_mediator_fails_closed_without_transport_or_admission(self):
+        transport_calls = 0
+
+        async def transport(*_args):
+            nonlocal transport_calls
+            transport_calls += 1
+            raise AssertionError("disabled mediator transport must not be called")
+
+        ingress = ProviderToolResponseIngress(
+            adapter=None,
+            request_admission=self.request_admission,
+        )
+        orchestrator = ProviderToolMediatorOrchestrator(
+            profile_resolver=_MediatorProfiles(None),
+            request_state_manager=self.requests,
+            session_store=self.sessions,
+            interaction_lifecycle=self.lifecycle,
+            schema_registry=self.registry,
+            response_ingress=ingress,
+            target_authorization=ObservationTargetAuthorizationResolver(self.requests),
+            transport=transport,
+        )
+        with self.assertRaises(ProviderToolMediatorOrchestrationError):
+            await orchestrator.invoke(handle=self.handle, task_text=self.task)
+        self.assertEqual(transport_calls, 0)
+        event_types = [
+            event["event_type"] for event in self.sessions.list_events(self.session_id)
+        ]
+        self.assertNotIn("MediatorInvocationStarted", event_types)
+        self.assertNotIn("ToolCallAdmitted", event_types)
+
+    async def test_uncertain_mediator_transport_is_never_replayed(self):
+        profile = SimpleNamespace(
+            role="mediator",
+            provider_id="provider-mediator",
+            model_id="model-mediator",
+            provider_fingerprint="5" * 64,
+            protocol="openai_chat_completions",
+            config_revision="mediator-config-revision-1",
+        )
+        transport_calls = 0
+
+        async def transport(*_args):
+            nonlocal transport_calls
+            transport_calls += 1
+            raise TimeoutError("uncertain mediator transport outcome")
+
+        ingress = ProviderToolResponseIngress(
+            adapter=None,
+            request_admission=self.request_admission,
+        )
+        orchestrator = ProviderToolMediatorOrchestrator(
+            profile_resolver=_MediatorProfiles(profile),
+            request_state_manager=self.requests,
+            session_store=self.sessions,
+            interaction_lifecycle=self.lifecycle,
+            schema_registry=self.registry,
+            response_ingress=ingress,
+            target_authorization=ObservationTargetAuthorizationResolver(self.requests),
+            transport=transport,
+        )
+        with self.assertRaises(ProviderToolMediatorOrchestrationError):
+            await orchestrator.invoke(handle=self.handle, task_text=self.task)
+        with self.assertRaises(ProviderToolInteractionLifecycleError):
+            await orchestrator.invoke(handle=self.handle, task_text=self.task)
+        self.assertEqual(transport_calls, 1)
+        event_types = [
+            event["event_type"] for event in self.sessions.list_events(self.session_id)
+        ]
+        self.assertEqual(event_types.count("MediatorInvocationStarted"), 1)
+        self.assertNotIn("ToolCallAdmitted", event_types)
 
 
 if __name__ == "__main__":
