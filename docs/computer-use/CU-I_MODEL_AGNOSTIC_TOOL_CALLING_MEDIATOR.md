@@ -1,3 +1,9 @@
+## 2026-12-05 — CU-I.7 focused Desktop widget/policy validation PASS (developer-reported)
+
+The developer reran the two focused Desktop test files after the deterministic tall-viewport test fixture change. Result: **8 tests passed**; targeted `flutter analyze` reported **No issues found**; `git diff --check` was clean. The formatter check was not part of the supplied run. This closes the immediate focused Widget-test failure and validates the Desktop settings/policy slice only. CU-I.7 is still partial: Backend Request-bound active-route diagnostics, integrated routing verification and live Provider acceptance remain open; no full ADR-080/CU-H acceptance is claimed.
+
+---
+
 ## 2026-12-05 — CU-I.7 widget viewport fixture correction (LOCAL REVALIDATION PENDING)
 
 The injected Provider loader/updater tests still reported offscreen controls as absent. The settings content is hosted by a lazy `ListView`; the default widget-test viewport did not guarantee that the mediator panel and lower load-error message were built. Both tests now use a deterministic 1200×1800 logical viewport and reset the view metrics during teardown. Test-only commit: `4cfb8269844ba5f1f3d7fcbaf6d97512669a37d2`. This is a test-fixture adjustment only. The local focused Flutter rerun is pending; CU-I.7 remains partial, and Request-bound active-route diagnostics and integrated/live acceptance remain open.
