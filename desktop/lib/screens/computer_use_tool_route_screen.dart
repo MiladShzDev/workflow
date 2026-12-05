@@ -252,7 +252,7 @@ class _ComputerUseToolRouteScreenState
                               else
                                 DropdownButtonFormField<String>(
                                   key: const ValueKey<String>('computer-use-primary-provider'),
-                                  value: _primaryId,
+                                  initialValue: _primaryId,
                                   isExpanded: true,
                                   decoration: const InputDecoration(
                                     border: OutlineInputBorder(),
@@ -289,27 +289,30 @@ class _ComputerUseToolRouteScreenState
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              SwitchListTile(
-                                key: const ValueKey<String>(
-                                  'computer-use-mediator-opt-in',
+                              Material(
+                                type: MaterialType.transparency,
+                                child: SwitchListTile(
+                                  key: const ValueKey<String>(
+                                    'computer-use-mediator-opt-in',
+                                  ),
+                                  contentPadding: EdgeInsets.zero,
+                                  title: const Text(
+                                    'Enable optional Mediator',
+                                    style: TextStyle(fontWeight: FontWeight.w700),
+                                  ),
+                                  subtitle: const Text(
+                                    'Off by default. Enabled only for the exact primary Provider selected above.',
+                                  ),
+                                  value: _mediatorEnabled,
+                                  onChanged: _saving ||
+                                          _primary == null ||
+                                          (!_mediatorEnabled && _eligibleMediators.isEmpty)
+                                      ? null
+                                      : (value) => setState(() {
+                                            _mediatorEnabled = value;
+                                            _error = null;
+                                          }),
                                 ),
-                                contentPadding: EdgeInsets.zero,
-                                title: const Text(
-                                  'Enable optional Mediator',
-                                  style: TextStyle(fontWeight: FontWeight.w700),
-                                ),
-                                subtitle: const Text(
-                                  'Off by default. Enabled only for the exact primary Provider selected above.',
-                                ),
-                                value: _mediatorEnabled,
-                                onChanged: _saving ||
-                                        _primary == null ||
-                                        (!_mediatorEnabled && _eligibleMediators.isEmpty)
-                                    ? null
-                                    : (value) => setState(() {
-                                          _mediatorEnabled = value;
-                                          _error = null;
-                                        }),
                               ),
                               if (_mediatorEnabled) ...[
                                 const SizedBox(height: 10),
@@ -329,7 +332,7 @@ class _ComputerUseToolRouteScreenState
                                 else
                                   DropdownButtonFormField<String>(
                                     key: const ValueKey<String>('computer-use-mediator-provider'),
-                                    value: _mediatorId,
+                                    initialValue: _mediatorId,
                                     isExpanded: true,
                                     decoration: const InputDecoration(
                                       border: OutlineInputBorder(),
