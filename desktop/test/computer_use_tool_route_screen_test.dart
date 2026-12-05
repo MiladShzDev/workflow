@@ -21,6 +21,8 @@ void main() {
     ProviderDefinitionService.setHttpClient(
       MockClient((request) async {
         if (request.method == 'GET') {
+          expect(request.url.path, '/api/v1/provider-definitions');
+          expect(request.url.queryParameters['include_disabled'], 'false');
           return http.Response(
             jsonEncode({
               'providers': [
