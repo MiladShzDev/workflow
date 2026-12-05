@@ -2333,3 +2333,8 @@ Developer-reported local Backend validation after the final import-only source c
 ## 2026-12-04 — ADR-080 CU-I.6 primary Tool Result continuation
 
 CU-I.6 source is implemented on `main`: successful read-only observation Tool Results now require a durable Session continuation claim bound to the exact Request/Session/iteration/interaction/Tool Call, canonical result digest and primary Provider/Model/fingerprint. RequestWorker revalidates the same primary identity before dispatching the next turn through the existing ProviderBridge path. The claim is at-most-once and is not replayed after uncertain submission. Regression source is committed; developer-local pytest/Ruff/compileall remain pending. CU-I.7 Desktop disclosure and full ADR-080/CU-H acceptance remain open. See the CU-I contract, Computer Use Session Contract and Validation Log.
+
+
+## 2026-12-04 — ADR-080 CU-I.6 focused local validation PASS
+
+Developer-reported focused Backend validation now passes: **85 pytest tests, 11 subtests**, one non-failing AnyIO deprecation warning; targeted Ruff reports **All checks passed!**; targeted compileall completes without diagnostics. The only post-validation source edit was a formatting-only removal of one redundant blank line, committed as `1fcbdb980b82c0bb1a837f410d5f9257af35c980`. CU-I.6 focused local gates are PASS; live Provider acceptance, CU-I.7 Desktop disclosure/integration and full ADR-080/CU-H acceptance remain open. Exact evidence is recorded in `docs/history/VALIDATION_LOG.md`.
