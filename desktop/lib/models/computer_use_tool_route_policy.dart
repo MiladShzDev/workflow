@@ -34,6 +34,9 @@ class ComputerUseToolRoutePolicy {
     if (configuration == null || exactModelId(provider) == null) return false;
 
     final type = provider['provider_type'];
+    if (type == 'local' && configuration['model_kind'] != 'ollama') {
+      return false;
+    }
     final protocol = _protocol(provider, configuration);
     final expectedAdapter = switch ((type, protocol)) {
       ('api', 'openai_chat_completions') => 'openai_chat_completions_v1',
@@ -47,7 +50,9 @@ class ComputerUseToolRoutePolicy {
     if (configuredAdapter != null && configuredAdapter != expectedAdapter) {
       return false;
     }
-    final mode = configuration['computer_use_tool_mode'] ?? 'native';
+    final mode = configuration.containsKey('computer_use_tool_mode')
+        ? configuration['computer_use_tool_mode']
+        : 'native';
     if (mode != 'native' &&
         !(mode == 'structured_output' &&
             expectedAdapter == 'openai_chat_completions_v1')) {
@@ -61,6 +66,9 @@ class ComputerUseToolRoutePolicy {
     final configuration = _configuration(provider);
     if (configuration == null || exactModelId(provider) == null) return false;
     final type = provider['provider_type'];
+    if (type == 'local' && configuration['model_kind'] != 'ollama') {
+      return false;
+    }
     final protocol = _protocol(provider, configuration);
     if (type == 'api') return _apiProtocols.contains(protocol);
     return type == 'local' && protocol == 'ollama_chat_v1';
