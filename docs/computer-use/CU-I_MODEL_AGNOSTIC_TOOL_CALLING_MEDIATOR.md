@@ -1,3 +1,9 @@
+## 2026-12-05 — CU-I.7 Desktop widget dependency isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Computer Use route settings screen now exposes narrow optional loader/updater seams for deterministic widget tests. Production behavior continues to use `ProviderDefinitionService`; the widget test no longer mutates its process-global HTTP client and instead supplies in-memory Provider fixtures and captures the persisted configuration. A load-failure regression checks that the screen leaves its loading state and retains a visible recoverable error. Source: `10f86d0e482f4dd5057571cf543f7a4a24d8fb64`; test: `0128dce298ab45e4ce34768a4be7799418064061`. Local Flutter validation remains pending. This is a testability/UI lifecycle correction only: active route diagnostics, Backend Request-bound route evidence and integrated CU-I.7 acceptance remain open.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.2 focused local pytest PASS (developer-reported)
 
 Developer-reported macOS execution from the `backend/` directory of the seven-file CU-I.2 focused selection:
