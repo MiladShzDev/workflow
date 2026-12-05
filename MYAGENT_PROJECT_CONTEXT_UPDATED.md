@@ -1,3 +1,11 @@
+## 2026-12-05 — Diffusers metadata-only review contract correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Desktop now accepts a structurally valid Direct PyPI Diffusers review when the backend correctly reports `review_metadata_complete=false` and `installable=false` because the signed XPC Worker capability is unavailable. The candidate remains visible as reviewed but non-installable; the Install action stays disabled. Other Direct PyPI runtimes still require their existing installability state, and malformed installability values remain rejected. No backend readiness gate, publisher-trust claim, download path or installation authority was relaxed.
+
+Source commits: `f48dd9f5ce249307a1db768a4557110d50c3a2c3`, `415e5dc1d3fae1866d93f1c6a2a0935c7dbc517d`, `5aacc70ec43612ee9156a05852f4026dceedddb6`, `92928ca636a3a9bcb2a7ba5946e6483e69b4e32a`. Desktop focused test and local macOS validation are pending; no PASS is claimed.
+
+---
+
 ## 2026-12-05 — ADR-080 CU-I.8 focused local validation PASS
 
 Developer-reported local Backend validation from `backend/` now passes for the focused three-route ingress convergence slice: pytest **39 passed, 9 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning`; the five-file targeted Ruff command reports **All checks passed!** after a single import-formatting correction; and targeted compileall completed without diagnostics. Test contract correction commit: `54431bdec2920c416429eb63fc2dbc3befec99d6`; formatting-only Ruff correction commit: `1bd4572f315434ef290e0f3124e767e8f9246e60`. This closes the focused local CU-I.8 pytest/lint/compile gates only. Live Provider compatibility, integrated end-to-end routing and full ADR-080/CU-H acceptance remain open. Exact commands and evidence: `docs/history/VALIDATION_LOG.md`.
