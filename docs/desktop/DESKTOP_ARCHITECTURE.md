@@ -1,3 +1,9 @@
+## 2026-12-05 — CU-I.7 focused route-screen validation PASS (developer-reported)
+
+The deterministic tall-viewport route-screen widget fixture has now been locally exercised together with the route-policy tests: **8 tests passed**. Targeted analyzer reported no issues and `git diff --check` was clean. The formatter check was not included. This is focused Desktop UI/policy evidence; Backend Request-bound active-route diagnostics and integrated/live acceptance remain separate outstanding work.
+
+---
+
 ## 2026-12-05 — CU-I.7 widget viewport fixture correction (LOCAL REVALIDATION PENDING)
 
 The Computer Use route screen widget tests now configure a deterministic tall logical viewport so lazy `ListView` children below the fold are built during assertions. Test view metrics are reset after each test. Test-only commit: `4cfb8269844ba5f1f3d7fcbaf6d97512669a37d2`. No production UI behavior changed; local Flutter revalidation is pending.
