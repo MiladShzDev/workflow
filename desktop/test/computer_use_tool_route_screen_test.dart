@@ -93,7 +93,7 @@ void main() {
     expect(selection?['model_id'], 'mediator-model');
     expect(selection?['config_revision'], startsWith('cu-i7-'));
     expect(
-      find.textContaining('active route is not inferred'),
+      find.textContaining('The active route is not inferred'),
       findsOneWidget,
     );
   });
