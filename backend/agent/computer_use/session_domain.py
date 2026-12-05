@@ -750,6 +750,7 @@ def apply_session_event(
             raise SessionConflict(
                 "Primary Tool Result continuation is not bound to the active Session interaction"
             )
+        require_opaque_payload_id("tool_call_id")
         for field, session_field in (
             ("primary_provider_id", "provider_id"),
             ("primary_model_id", "model_id"),
