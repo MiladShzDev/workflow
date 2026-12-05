@@ -2121,14 +2121,15 @@ class RuntimeConsentCandidateProvider:
                     raise RuntimeConsentCandidateProviderError(
                         "diffusers_direct_upstream_installed_baseline_unknown"
                     )
-            xpc_execution_available = asyncio.run(
-                self._diffusers_xpc_execution_available()
+            xpc_readiness_code = asyncio.run(
+                self._diffusers_xpc_execution_diagnostic_code()
             )
             current_review = RuntimeConsentReview.from_diffusers_direct_candidate(
                 candidate,
                 release_set,
                 installed_version=installed_version,
-                xpc_execution_available=xpc_execution_available,
+                xpc_execution_available=xpc_readiness_code == "none",
+                xpc_readiness_code=xpc_readiness_code,
             )
             expected_baseline = (
                 current_review.installed_version if current_review.is_update else None
