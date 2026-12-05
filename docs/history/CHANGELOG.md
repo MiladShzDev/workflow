@@ -1,3 +1,9 @@
+## 2026-12-05 — Sign managed CPython for sandbox-inherited Worker launch (SOURCE; MACOS VALIDATION PENDING)
+
+Packaging now signs the bundled CPython Mach-O files with the build identity and gives `python3.14` exactly `app-sandbox` + `inherit` entitlements (`backend/scripts/sign_managed_cpython_macos.sh`, `desktop/macos/OfflineRuntimeWorker/ManagedPython.entitlements`), fixing the unsigned-child launch failure of the Worker's Python probe. Details and pending macOS validation: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
+
+---
+
 ## 2026-12-04 — Prevent XCTest base-entitlement injection into Offline Runtime XPC Service (SOURCE COMMITTED; MACOS VALIDATION PENDING)
 
 The isolated Worker and Worker embedded in an independently built XPC Service were signed with only the required App Sandbox/inheritance entitlements. In the Runner artifact produced by the XCTest build, both the embedded Service and Worker contained XCTest temporary-exception entitlements, which the strict Worker signing allowlist correctly rejects.

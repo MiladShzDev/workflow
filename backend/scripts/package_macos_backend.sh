@@ -286,3 +286,10 @@ if [[ ! -x "$PBS_DESTINATION/python/bin/python3.14" || ! -f "$PBS_DESTINATION/PR
   exit 1
 fi
 echo "Packaged pinned managed CPython runtime: $PBS_DESTINATION/python/bin/python3.14"
+
+# The sandboxed Worker can only spawn this interpreter if it and its Mach-O
+# dependencies are signed with the build identity and the interpreter carries
+# exactly app-sandbox + sandbox inheritance. Must run before Xcode seals the app.
+/bin/bash "$SRCROOT/../../backend/scripts/sign_managed_cpython_macos.sh" \
+  "$PBS_DESTINATION" \
+  "$SRCROOT/OfflineRuntimeWorker/ManagedPython.entitlements"
