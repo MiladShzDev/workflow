@@ -117,8 +117,8 @@ class GGUFMetadataParser:
                 (version,) = reader.unpack("<I")
                 if version not in (2, 3):
                     raise GGUFParseError("Unsupported GGUF version")
-                tensor_count, metadata_count = reader.unpack("<QQ")
-                if tensor_count > self.MAX_TENSORS:
+                _tensor_count, metadata_count = reader.unpack("<QQ")
+                if _tensor_count > self.MAX_TENSORS:
                     raise GGUFParseError("GGUF tensor count exceeds the safety limit")
                 if metadata_count > self.MAX_METADATA_KEYS:
                     raise GGUFParseError("GGUF metadata key count exceeds the safety limit")
