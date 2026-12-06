@@ -166,13 +166,13 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
             ),
         ):
             asyncio.run(
-                    GGUFComputerUseInferenceService(self.executable).complete(
-                        model_path=str(self.model),
-                        model_id="text-model-q4.gguf",
-                        messages=[{"role": "user", "content": "Open TextEdit"}],
-                        response_format={"type": "json_object"},
-                    )
+                GGUFComputerUseInferenceService(self.executable).complete(
+                    model_path=str(self.model),
+                    model_id="text-model-q4.gguf",
+                    messages=[{"role": "user", "content": "Open TextEdit"}],
+                    response_format={"type": "json_object"},
                 )
+            )
         spawn.assert_not_awaited()
 
     def test_cancellation_terminates_and_reaps_server(self):
