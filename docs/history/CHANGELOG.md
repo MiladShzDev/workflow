@@ -1,3 +1,11 @@
+## 2026-12-06 — ADR-137 embedded tokenizer inventory consistency check
+
+- Ran a local Python consistency check against the supplied base inventory JSON.
+- Passed 10 structural metadata assertions covering Gemma 3 architecture, matching token/score/type counts, special-token ID bounds, BOS/EOS flags and explicit absence of external tokenizer JSON/merges/added-token metadata.
+- Confirmed the array fingerprints agree with the developer-provided enriched inventory output.
+- This is metadata-only evidence; no raw GGUF tokenization, canonical tokenizer comparison or behavioral parity is claimed.
+
+---
 ## 2026-12-06 — ADR-137 embedded Gemma tokenizer evidence and limitation
 
 - Recorded the developer-confirmed source constraint: only the Gemma 3 4B IT GGUF is available; original Google tokenizer.model, tokenizer.json and config.json are unavailable.

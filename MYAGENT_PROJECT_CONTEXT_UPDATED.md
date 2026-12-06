@@ -1,3 +1,9 @@
+## 2026-12-06 — ADR-137 embedded tokenizer inventory consistency check (METADATA-ONLY PASS)
+
+A local Python inspection of the supplied base inventory JSON passed 10 structural checks: Gemma 3 architecture; equal 262,144 token/score/token-type counts; special-token IDs within vocabulary bounds; BOS enabled and EOS disabled; and explicit absence of canonical tokenizer JSON, merges and added-token inventory metadata. The embedded array fingerprints agree with the developer's enriched-inventory output. This does not execute tokenization or establish canonical parity; raw GGUF tokenization and source-tokenizer comparison remain BLOCKED. See the T1 compatibility matrix and validation log.
+
+---
+
 ## 2026-12-06 — ADR-137 embedded Gemma tokenizer inventory continuation (PARITY BLOCKED)
 
 Only the selected Gemma 3 4B IT GGUF is currently available; the original Google tokenizer.model, tokenizer.json and config.json are not. ADR-137, the T1 compatibility matrix and inference contract now record the embedded GGUF token/score/type arrays, their fingerprints, special-token IDs/flags and chat-template fingerprint. Structural/internal-consistency analysis may continue from this evidence. The GGUF tokenizer_model=llama label does not prove canonical Gemma tokenizer equivalence; token-ID, normalization/pre-tokenization, special-token and chat-template behavioral parity remain BLOCKED pending an independently authenticated canonical reference. No converter/Core ML/ANE acceptance is implied. This documentation-only update was not locally validated; see docs/history/VALIDATION_LOG.md.

@@ -1,3 +1,9 @@
+## 2026-12-06 — Embedded tokenizer inventory internal-consistency check (PASS; metadata-only)
+
+A local Python check against the supplied base inventory JSON passed 10 conditions: architecture gemma3; equal 262,144 counts for tokens, scores and token types; all four special-token IDs within the vocabulary range; add_bos_token=true; add_eos_token=false; no Hugging Face tokenizer JSON fingerprint; and null merges/added-token inventory fields. This verifies consistency of the reported inventory summary only. The inventory stores array counts and SHA-256 fingerprints rather than the underlying token values; the raw GGUF was not available to this check. No tokenization execution or canonical tokenizer comparison was performed. Behavioral parity remains BLOCKED.
+
+---
+
 ## 2026-12-06 — Gemma 3 4B IT embedded tokenizer evidence and source-asset limitation
 
 **Available source:** only the selected gemma-3-4b-it-q4_0.gguf artifact is available to the developer for this investigation. The original Google tokenizer.model, tokenizer.json and model config.json were not supplied. The investigation therefore continues from tokenizer data embedded in GGUF; it does not treat the absence of those external files as a blocker to structural inventory work.

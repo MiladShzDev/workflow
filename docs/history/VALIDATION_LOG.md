@@ -1,3 +1,12 @@
+## 2026-12-06 — ADR-137 embedded-tokenizer inventory consistency check (METADATA-ONLY PASS)
+
+**Input:** developer-supplied base inventory JSON `gemma-3-4b-it-q4_0.inventory.json` available in this conversation runtime.
+
+**Checks:** a local Python inspection asserted that the architecture is gemma3; token, score and token-type element counts are all 262,144 and equal; BOS=2, EOS=1, padding=0 and unknown=3 are within the vocabulary range; add_bos_token is true; add_eos_token is false; and the Hugging Face tokenizer JSON fingerprint, merges inventory and added-token inventory are absent/null.
+
+**Result:** **10/10 structural metadata checks passed.** The three embedded-array SHA-256 fingerprints matched the values already reported by the developer's enriched-inventory output.
+
+**Limit:** the supplied JSON contains array counts and fingerprints, not token strings/scores/types. The raw GGUF and canonical tokenizer assets were not available to this check. No tokenization behavior, canonical token-ID parity, normalization/pre-tokenization parity or chat-template behavioral parity was tested. This is not a tokenizer compatibility PASS; canonical behavioral parity remains BLOCKED.
 ## 2026-12-06 — ADR-137 embedded-tokenizer evidence limitation recorded (DOCUMENTATION SYNC; NO NEW VALIDATION CLAIM)
 
 The developer confirmed that only the selected Gemma 3 4B IT GGUF is available; the original Google tokenizer.model, tokenizer.json and config.json are not available. ADR-137 and the T1 compatibility/contract documents now record the tokenizer arrays, special-token IDs/flags and chat-template fingerprint reported by the enriched GGUF inventory, and distinguish structural inspection from canonical tokenizer parity.
