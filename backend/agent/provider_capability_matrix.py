@@ -9,7 +9,6 @@ from __future__ import annotations
 from types import MappingProxyType
 
 
-
 API_VISION_PROTOCOLS = frozenset({
     "openai_chat_completions",
     "anthropic_messages",
