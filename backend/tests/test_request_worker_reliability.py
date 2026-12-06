@@ -3,7 +3,6 @@ import unittest
 
 from agent.core.request_state import RequestStateManager
 from agent.execution.request_worker import RequestWorker
-
 from tests.request_store_isolation import RequestStoreIsolationMixin
 
 
