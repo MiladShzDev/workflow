@@ -1,8 +1,8 @@
-"""Opt-in real llama-server + GGUF strict-schema acceptance test.
+"""Opt-in real llama-server + GGUF prompt-guided text-completion acceptance test.
 
 Set MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER and
 MYAGENT_GGUF_COMPUTER_USE_MODEL to run against the signed app runtime and a
-real local GGUF. The test includes a conflicting-schema negative control.
+real local GGUF. The test includes a conflicting Tool-contract prompt control; MyAgent validation remains authoritative.
 """
 from __future__ import annotations
 
@@ -84,13 +84,13 @@ def _production_response_format() -> dict:
     "MYAGENT_GGUF_COMPUTER_USE_MODEL for real-runtime acceptance",
 )
 class GGUFComputerUseLiveInteropTests(unittest.TestCase):
-    def test_packaged_server_enforces_strict_schema_over_private_uds(self):
+    def test_existing_server_generates_prompt_guided_tool_intent_over_private_uds(self):
         model_path = Path(_MODEL or "").expanduser()
         server_path = Path(_SERVER or "").expanduser()
         self.assertTrue(
             server_path.is_file() and os.access(server_path, os.X_OK),
-            "MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER must point to an existing "
-            "executable inside the signed MyAgent.app bundle.",
+            "MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER must point to the existing "
+            "official llama-server executable selected for this local run.",
         )
         self.assertTrue(
             model_path.is_file(),
@@ -189,9 +189,10 @@ class GGUFComputerUseLiveInteropTests(unittest.TestCase):
             }
         })
 
-        # The production schema is changed only at its Tool-name enum. The user
-        # asks for observe_application while the strict schema permits only a
-        # distinct sentinel; a dropped schema must fail this control.
+        # The second request changes only the textual Tool-name contract. This
+        # measures model instruction-following, not engine-side enforcement.
+        # Regardless of this live result, the production response decoder and
+        # trusted Tool Registry remain the mandatory local validation boundary.
         negative = self._decode_single_assistant_json(negative_result)
         self.assertEqual(negative, {
             "intent": {
