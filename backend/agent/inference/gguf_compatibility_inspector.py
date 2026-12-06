@@ -400,7 +400,10 @@ class GGUFCompatibilityInspector:
             return
         if key in GEMMA3_ARRAY_METADATA_KEYS and not (
             (isinstance(value, int) and not isinstance(value, bool) and value > 0)
-            or (isinstance(value, GGUFArrayFingerprint) and value.element_type == 7)
+            or (
+                isinstance(value, GGUFArrayFingerprint)
+                and value.element_type == 7 and value.element_count > 0
+            )
         ):
             raise GGUFCompatibilityInspectionError(
                 f"{key} must be a positive scalar or boolean array"
