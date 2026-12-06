@@ -1,3 +1,13 @@
+## 2026-12-06 — CU-GGUF.2 UDS transport regression fixture correction
+
+- Corrected the AsyncClient test double to capture the real constructor arguments through a factory side effect.
+- The regression now asserts that the exact AsyncHTTPTransport(uds=socket_path) instance is passed as the client's transport keyword argument.
+- Preserved assertions for constrained JSON, streamed request payload, private UDS path, absence of TCP --port and child-process cleanup.
+- No production inference or transport behavior changed.
+- Source commit: c3eb53d6ce756fd59d3e2814db69fe94cec8e685. Local pytest/Ruff/compileall are pending.
+
+---
+
 ## 2026-12-06 — DRX-01.1 Runner relay focused validation
 
 Recorded developer-reported local macOS Runner scheme XCTest success (`** TEST SUCCEEDED **`) for the committed bounded streaming relay and existing Runner/XPC/Worker regression suite. The evidence and exact command are in `docs/history/VALIDATION_LOG.md`. This closes only the DRX-01.1 Runner XCTest gate; Helper stream adaptation, Backend integration, end-to-end signed XPC streaming and real Diffusers installation remain pending.
