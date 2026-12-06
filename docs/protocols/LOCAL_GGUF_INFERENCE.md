@@ -1,3 +1,7 @@
+### Live acceptance diagnostic update (2026-12-06)
+
+The first real-model invocation using Gemma 3 4B IT Q4_0 reached llama-server readiness over the private UDS, then received HTTP 400 from `/v1/chat/completions`. This is evidence that process startup, UDS readiness and request delivery occurred; it is not evidence of successful constrained generation. The adapter now retains a bounded upstream status/message on its internal exception for local diagnostics while keeping the public API error code stable and withholding upstream text from API responses. The live test prints the bounded diagnostic on failure. Local revalidation of this correction is pending; preserve the exact next failure output before changing schema or model settings.
+
 ## 2026-12-06 — CU-GGUF.2 opt-in real-runtime interoperability harness (SOURCE COMMITTED; LOCAL ACCEPTANCE PENDING)
 
 Added `backend/tests/test_gguf_computer_use_live.py`, an opt-in acceptance test that launches the exact supplied llama-server executable against a real local GGUF through the production inference service. It exercises the pinned server's UDS `--host` contract, HTTPX UDS transport, API-key authentication, health readiness, constrained JSON Schema completion, response decoding, and the service's process/socket cleanup. The test is skipped unless both executable and model paths are supplied; it does not download a model or use a fake server. This harness is not evidence that the packaged runtime or any model has passed.
