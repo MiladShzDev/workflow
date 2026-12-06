@@ -1,3 +1,9 @@
+## 2026-12-06 — Gemma fenced-JSON follow-up (RETEST PENDING)
+
+The developer's first real Gemma run produced the expected Tool Intent wrapped in a standalone ```json fence. The strict shared decoder correctly rejected the wrapper. A narrowly-scoped GGUF boundary normalizer now removes only one complete standalone JSON fence; it does not repair JSON or accept surrounding prose/other fence forms. Added unit regression tests. Retest the focused Backend suite and live Gemma test before changing CU-GGUF.2 status. See ADR-138 and `docs/protocols/LOCAL_GGUF_INFERENCE.md`.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 ADR-138 text-completion architecture (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 The GGUF Computer Use transport no longer depends on llama.cpp constrained JSON/grammar generation. Backend validates the trusted Tool Intent contract, projects the allowed Tool names and closed argument schemas into bounded prompt text, and sends ordinary chat completion to the existing unmodified llama-server. The assistant response remains untrusted and must pass the existing response decoder, trusted Tool Schema Registry, Request/Session provenance and Request-bound admission before the existing consumer/approval/action path.
