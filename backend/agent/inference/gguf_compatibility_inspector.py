@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import hashlib
 import struct
-from itertools import pairwise
 from collections import Counter
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
 from typing import BinaryIO, ClassVar
 
