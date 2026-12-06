@@ -1,3 +1,11 @@
+## 2026-12-06 — CU-GGUF.2 focused and real-model live pytest PASS (DEVELOPER-REPORTED; RELEASE GATES OPEN)
+
+After synchronizing to main at 8d29c270a0ba4c8e66e152ae95eb30552271fbc6, the developer reran the updated live test against the existing Gemma 3 4B IT GGUF and local llama-server candidate: **1 passed in 19.62s**. The six-module focused integration selection then passed **38 tests and 17 subtests in 11.08s**. Both runs reported one non-failing AnyIO PytestRemovedIn10Warning from its deprecated CallSpec2 alias under CPython 3.14.
+
+The live positive completion and deterministic unregistered-Tool rejection control passed. The focused suite covers GGUF API/inference/live, structured output, ingress provenance and route integration. This is developer-reported pytest evidence only: targeted Ruff/compileall reruns on the exact current checkout and signed /Applications/MyAgent.app runtime acceptance remain separate. CU-GGUF.2 is not declared fully closed. The inference engine, shared strict decoder, trusted Registry and Request-bound admission/execution gates remain unchanged.
+
+---
+
 ## 2026-12-06 — ADR-137 embedded tokenizer inventory consistency check (METADATA-ONLY PASS)
 
 A local Python inspection of the supplied base inventory JSON passed 10 structural checks: Gemma 3 architecture; equal 262,144 token/score/token-type counts; special-token IDs within vocabulary bounds; BOS enabled and EOS disabled; and explicit absence of canonical tokenizer JSON, merges and added-token inventory metadata. The embedded array fingerprints agree with the developer's enriched-inventory output. This does not execute tokenization or establish canonical parity; raw GGUF tokenization and source-tokenizer comparison remain BLOCKED. See the T1 compatibility matrix and validation log.
