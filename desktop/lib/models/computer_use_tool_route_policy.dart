@@ -82,7 +82,7 @@ class ComputerUseToolRoutePolicy {
     final modelKind = configuration['model_kind'];
     return type == 'local' &&
         protocol == 'ollama_chat_v1' &&
-        modelKind == 'ollama';
+        (modelKind == null || modelKind == 'ollama');
   }
 
   static String displayName(Map<String, dynamic> provider) {
