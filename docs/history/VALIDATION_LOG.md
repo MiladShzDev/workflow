@@ -1,3 +1,34 @@
+## 2026-12-06 — CU-GGUF.2 focused + real-model live validation PASS (DEVELOPER-REPORTED; RELEASE GATES OPEN)
+
+**Environment:** developer-local Apple Silicon macOS, CPython 3.14 virtual environment; commands executed from backend/ against the existing Gemma 3 4B IT Q4_0 GGUF and previously identified local llama-server candidate. No inference-engine source or binary was changed by this validation.
+
+**Real-model live command:**
+```bash
+MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER="$HOME/Documents/Develop/myagent/build/macos-arm64-inference-artifacts-macos27-candidate-01/candidate/llama.cpp/bin/llama-server" \
+MYAGENT_GGUF_COMPUTER_USE_MODEL="/Volumes/SSD/myagent/models/google--gemma-3-4b-it-qat-q4_0-gguf-4aa2e0b6e2b076b6d24b/gemma-3-4b-it-q4_0.gguf" \
+python -m pytest tests/test_gguf_computer_use_live.py -q -rs
+```
+**Reported result:** **1 passed in 19.62s**, with one non-failing AnyIO pytest-plugin deprecation warning. The updated live harness completed the real positive Gemma text-completion request and passed the deterministic negative control that changes the returned envelope's Tool name to an unregistered sentinel and requires rejection by the production decoder.
+
+**Focused integrated command:**
+```bash
+python -m pytest \
+  tests/test_gguf_computer_use_api.py \
+  tests/test_gguf_computer_use_inference.py \
+  tests/test_gguf_computer_use_live.py \
+  tests/test_provider_tool_structured_output.py \
+  tests/test_provider_tool_response_ingress_provenance.py \
+  tests/test_provider_tool_route_integration.py \
+  -q -rs
+```
+**Reported result:** **38 passed, 17 subtests passed in 11.08s**, with one non-failing AnyIO pytest-plugin deprecation warning. This includes API, inference, live completion, structured-output, ingress-provenance and route-integration coverage.
+
+**Warning:** PytestRemovedIn10Warning originates from the installed AnyIO pytest plugin importing the deprecated _pytest.python.CallSpec2 alias under CPython 3.14. It did not fail either run.
+
+**Disposition:** the focused GGUF text-completion and real-model live-test gates are **PASS (developer-reported)**. The live test uses the developer candidate binary, not the signed /Applications/MyAgent.app runtime. Targeted Ruff and compileall reruns on the exact current checkout, packaged/signed-app runtime verification and broader release acceptance remain separate gates; therefore CU-GGUF.2 is **not declared fully closed** by these pytest results alone. Preserve the unchanged shared strict decoder, trusted Registry, Request-bound ingress/admission and execution approval gates.
+
+---
+
 ## 2026-12-06 — ADR-137 embedded-tokenizer inventory consistency check (METADATA-ONLY PASS)
 
 **Input:** developer-supplied base inventory JSON `gemma-3-4b-it-q4_0.inventory.json` available in this conversation runtime.
