@@ -2,7 +2,7 @@
 
 **Contract:** LGCF-ANE-1  
 **Architecture decision:** ADR-137  
-**Status:** PARTIAL / BLOCKED — bounded inspector implemented; no model family or converter admitted  
+**Status:** PARTIAL / BLOCKED — bounded inspector integrated with managed GGUF package validation; no model family or converter admitted  
 **Date:** 2026-12-06
 
 ## 1. Decision summary
@@ -28,6 +28,8 @@ The new GGUFCompatibilityInspector is separate and:
 - Inventories each tensor name, dimensions, raw GGML type code and relative offset; returns a per-type histogram/label list.
 - Fingerprints tokenizer tokens, scores, types, merges and added tokens; captures tokenizer model/pre-tokenizer, special-token IDs, BOS/EOS flags, chat-template digest and embedded HF tokenizer JSON digest.
 - Never reads tensor payloads. It does not calculate tensor storage lengths or validate overlap/content of weight data.
+
+For managed package_type=gguf downloads, the downloader now invokes the inspector after the existing parser gate and stores the bounded inventory in both the task result and completion marker. The serialized report has a 16 MiB ceiling; an inspection or report-bound failure prevents completion-marker publication. Synthetic integration regressions cover successful inventory persistence and fail-closed rejection of duplicate tensor names.
 
 This is bounded compatibility inventory, not conversion eligibility or model validation.
 
@@ -148,13 +150,14 @@ The reason codes in Section 5 remain documentation proposals, not runtime consta
 
 ## 9. Next bounded action
 
-1. Acquire the exact bartowski GGUF file only through the approved local model-acquisition workflow; verify the downloaded byte count and SHA-256 against Section 4 before parsing.
-2. Run GGUFCompatibilityInspector on that exact artifact and save a bounded inventory fixture (tensor names/shapes/types, tokenizer fingerprints, special IDs and template digest) without retaining model payload bytes in test fixtures.
+1. Complete local Backend validation of the synthetic package-acquisition integration; no real model acquisition is required for this source/test milestone.
+2. When real-artifact evidence is explicitly scheduled, acquire the exact candidate only through the existing consent-gated local model-acquisition workflow and verify byte count/SHA-256 before inspecting it.
+3. Export the bounded inventory from the completion marker for tensor/tokenizer comparison; do not retain model payload bytes in test fixtures.
 3. Compare every tensor type/name/shape against the pinned converter's supported mapping and explicitly reject any unsupported/mixed layout. Resolve the two documented Phi shape profiles from the GGUF metadata rather than README defaults.
 4. Do not execute the external converter until its parser is replaced/hardened, architecture defaults are removed, dependency versions are locked and source/license/security review is complete.
 5. On Apple Silicon, run one isolated conversion and compare deterministic logits/tokenizer/generation against Native GGUF using the exact same source artifact. Package compile alone is not acceptance.
 
-**Acceptance:** T1 remains PARTIAL / BLOCKED. The inspector implementation and converter source review are complete as source/research work only. No exact model file was downloaded/inspected locally, no converter is approved, no conversion fixture/package exists, and no Core ML load/generation or ANE claim is made.
+**Acceptance:** T1 remains PARTIAL / BLOCKED. The inspector implementation, managed acquisition integration and converter source review are source-level work only. No exact model file was downloaded/inspected locally, no converter is approved, no conversion fixture/package exists, and no Core ML load/generation or ANE claim is made.
 
 ## 10. MYAGENT bounded inspector implementation
 
