@@ -5547,3 +5547,7 @@ The GGUF Computer Use runtime no longer probes and releases an ephemeral TCP por
 ## 2026-12-06 — DRX-01.4 focused regression source committed
 
 Backend tests now explicitly reject truncated Runtime Output frame prefixes, streamed file digest mismatches, and trailing bytes, and assert cleanup of the request-owned private output tree. Existing Backend and Runner regression coverage includes successful stream transfer, App Group access prohibition, bounded framing/exact EOF, manifest/path rejection, Helper failure/stage discard, timeout and cancellation. Source commits: `3f8e83db043ca787c0b2c3e8ec926ddbebbe4033`, fixture correction `27b09351754ef1771008254dfb68edee72dda484`; contract/context/changelog sync commits follow. DRX-01.4 local focused unittest/Ruff/compileall remains pending on exact main HEAD; no PASS is claimed. Signed end-to-end XPC streaming and real Diffusers installation remain unvalidated.
+
+## 2026-12-06 — CU-GGUF.2 opt-in bounded runtime diagnostics
+
+The real llama-server acceptance test now has opt-in, error-level stderr capture with continuous draining and an 8 KiB in-memory tail, so a failed strict-schema request can expose the underlying server diagnostic without changing the public error contract. Production inference leaves this capture disabled. The change is committed; local validation and a successful real GGUF completion are still pending. See docs/00_PROJECT_CONTEXT.md, docs/protocols/LOCAL_GGUF_INFERENCE.md and docs/history/VALIDATION_LOG.md.
