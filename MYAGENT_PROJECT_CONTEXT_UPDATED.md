@@ -18,7 +18,7 @@ GGUFCompatibilityInspector now derives expected storage byte lengths for known G
 
 ## 2026-12-06 — DRX-01.3 Backend stream integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
-Backend Diffusers wheel transfer and Runtime Output collection now use the DRX-01.1/01.2 framed Runner/Helper stream rather than Backend App Group filesystem access. Wheel inventory/source hashes are revalidated while streaming; input is bounded to the 2 GiB aggregate. Runtime Output is received through a disk-backed bounded stream, manifest/hash/path validated, and reconstructed only in a Backend-owned private temp tree with owner-bound cleanup. Focused regression source is updated. Local Backend pytest/Ruff/compileall are pending; no PASS, signed end-to-end XPC smoke or real Diffusers installation is claimed. Details: docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md (DRX-01.3) and docs/history/CHANGELOG.md.
+Backend Diffusers wheel transfer and Runtime Output collection now use the DRX-01.1/01.2 framed Runner/Helper stream rather than Backend App Group filesystem access. Wheel inventory/source hashes are revalidated while streaming; input is bounded to the 2 GiB aggregate. Runtime Output is received through a disk-backed bounded stream, manifest/hash/path validated, and reconstructed only in a Backend-owned private temp tree with owner-bound cleanup. Focused regression source is updated. Local Backend unittest/Ruff/compileall are pending; no PASS, signed end-to-end XPC smoke or real Diffusers installation is claimed. Details: docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md (DRX-01.3) and docs/history/CHANGELOG.md.
 
 ---
 
@@ -74,7 +74,7 @@ Developer-reported macOS command `cd desktop && xcodebuild -project macos/Runner
 
 ## 2026-12-06 — CU-GGUF.2 bounded response streaming (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-The GGUF Computer Use completion adapter now consumes the llama-server response through HTTPX streaming and enforces an 8 KiB decoded response-body limit before JSON parsing. It stops reading immediately when the accumulated body exceeds the limit, maps malformed UTF-8/JSON to the existing stable invalid-response reason, and retains the separate assistant-content byte ceiling. A regression verifies early stream termination and process cleanup; cancellation test doubles now use the streaming API. Source commit: cbcd12deb29e96b8f769cf40b14ae4bcb26f3a73. Local Backend pytest/Ruff/compileall remain pending; live llama-server/real-model acceptance remains open. See `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/history/VALIDATION_LOG.md`.
+The GGUF Computer Use completion adapter now consumes the llama-server response through HTTPX streaming and enforces an 8 KiB decoded response-body limit before JSON parsing. It stops reading immediately when the accumulated body exceeds the limit, maps malformed UTF-8/JSON to the existing stable invalid-response reason, and retains the separate assistant-content byte ceiling. A regression verifies early stream termination and process cleanup; cancellation test doubles now use the streaming API. Source commit: cbcd12deb29e96b8f769cf40b14ae4bcb26f3a73. Local Backend unittest/Ruff/compileall remain pending; live llama-server/real-model acceptance remains open. See `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/history/VALIDATION_LOG.md`.
 
 ---
 
@@ -198,7 +198,7 @@ No environment-variable bypass, arbitrary command/argument path, public debug CL
 
 **Source commits:** `569ed38017aa98b8f934e31c4c9394dda35de23a`, `fac816f04975255031940a0b09d44e0b66254867`, `e99875018d11c0070f2ed2f5bd59c684673f3eef`, `be2c1f0f926eeace24192379534262ded16f4c95`, `205029a76ccd030d8feb0f7440076d98d2b0a6df`, `6c7f99746b10b3bae8ecaca109c3803089a36811`. Regression source commits: `edaed84ffc4261afbafa4cfd27d646b1ddcc810e`, `79dbb54297cda818bf6b609e604fec23f6efd996`, `d5b6691e8d108edefb7184988c6b98dd3f12792a`, `91b44b8ba865a93a65924862c6e75fa4fb955f61`, `c362a6de5a9989e288c42570740cfd0d310ef4bf`.
 
-**Validation pending:** local Backend pytest/Ruff/compileall, clean macOS Debug build, Runner XCTest, strict codesign/entitlement inspection, Runner-hosted capability probe, and a real in-app PyPI download → offline XPC install → Installer publication/import validation.
+**Validation pending:** local Backend unittest/Ruff/compileall, clean macOS Debug build, Runner XCTest, strict codesign/entitlement inspection, Runner-hosted capability probe, and a real in-app PyPI download → offline XPC install → Installer publication/import validation.
 
 ---
 
