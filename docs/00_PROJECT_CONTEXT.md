@@ -2635,3 +2635,7 @@ The inference adapter now uses a per-invocation Unix-domain socket in a private 
 Added Backend Runtime Output regressions for truncated framing, per-file SHA-256 mismatch, and trailing stream bytes, each asserting fail-closed behavior and cleanup of the request-owned private temporary tree. Existing tests cover streamed wheel transfer, App Group access prohibition, stage discard on Helper failure, manifest traversal, truncated file data, partial Helper failure, timeout and cancellation. RunnerTests already cover bounded framing, exact input EOF, declared wheel inventory and output limits. Latest test source commits: `3f8e83db043ca787c0b2c3e8ec926ddbebbe4033` and fixture correction `27b09351754ef1771008254dfb68edee72dda484`.
 
 Focused Backend unittest/Ruff/compileall must be rerun locally on exact main HEAD; no PASS is claimed for the new tests. Signed end-to-end Runner→Helper→XPC streaming and real Diffusers installation remain unvalidated.
+
+## CU-GGUF.2 opt-in live server diagnostics — 2026-12-06
+
+The opt-in real-runtime test now captures bounded error-level llama-server stderr (8 KiB in memory) to diagnose the unresolved sampler initialization failure. This capture is disabled in the normal production inference path; the public error contract remains unchanged. Source is committed, but local pytest/Ruff/compileall validation and a successful real GGUF strict-schema completion remain pending. See docs/protocols/LOCAL_GGUF_INFERENCE.md and docs/history/VALIDATION_LOG.md.
