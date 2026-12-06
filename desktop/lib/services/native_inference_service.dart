@@ -3456,6 +3456,88 @@ Fresh local AX evidence:
     }
   }
 
+
+  /// Imports and reviews one locally selected Diffusers release bundle.
+  ///
+  /// The Backend independently copies and verifies the archive. This method
+  /// never downloads packages and deliberately preserves the offline review's
+  /// fail-closed, non-installable status.
+  static Future<Map<String, dynamic>> reviewDiffusersOfflineBundle({
+    required String archivePath,
+    http.Client? client,
+  }) async {
+    if (archivePath.trim() != archivePath || archivePath.isEmpty ||
+        archivePath.length > 4096 || !archivePath.startsWith('/') ||
+        archivePath.contains(String.fromCharCode(0)) ||
+        !archivePath.toLowerCase().endsWith('.zip')) {
+      throw ArgumentError('A valid local Diffusers release ZIP path is required.');
+    }
+    final entityType = await FileSystemEntity.type(archivePath, followLinks: false);
+    if (entityType != FileSystemEntityType.file) {
+      throw ArgumentError('The selected Diffusers bundle must be a regular non-symlink file.');
+    }
+    final archive = File(archivePath);
+    final archiveSize = await archive.length();
+    const maxArchiveBytes = 1024 * 1024 * 1024 + 16 * 1024 * 1024;
+    if (archiveSize < 1 || archiveSize > maxArchiveBytes) {
+      throw ArgumentError('The selected Diffusers bundle exceeds the archive size limit.');
+    }
+    final archiveSha256 = (await archive.openRead().transform(sha256).first).toString();
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.post(
+        Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/runtime-consent/diffusers-offline-bundle-review'),
+        headers: LocalBackendAuth.headers({'content-type': 'application/json'}),
+        body: jsonEncode({'archive_path': archivePath, 'archive_sha256': archiveSha256}),
+      ).timeout(const Duration(minutes: 3));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
+          decoded['consent_required'] != true ||
+          decoded['download_started'] != false ||
+          decoded['install_started'] != false ||
+          decoded['activation_started'] != false ||
+          decoded['candidates'] is! List ||
+          (decoded['candidates'] as List).length != 1) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw FormatException('Diffusers offline bundle review failed: ' +
+            (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) + '.');
+      }
+      final raw = (decoded['candidates'] as List).single;
+      final target = raw is Map ? raw['target'] : null;
+      final digestPattern = RegExp(r'^[0-9a-f]{64}$');
+      final validCandidate = raw is Map<String, dynamic> &&
+          RegExp(r'^[0-9a-f]{32}$').hasMatch(raw['review_id'] is String ? raw['review_id'] as String : '') &&
+          raw['source_kind'] == 'offline_bundle' &&
+          raw['runtime_id'] == 'diffusers' &&
+          raw['python_version'] == '3.14' &&
+          raw['version'] == '0.43.0' &&
+          target is List && target.length == 4 &&
+          target[0] == 'darwin' && target[1] == 'arm64' &&
+          target[2] == 'metal' && target[3] == 'macos-arm64' &&
+          raw['candidate_fingerprint'] is String &&
+          digestPattern.hasMatch(raw['candidate_fingerprint'] as String) &&
+          raw['bundle_fingerprint'] is String &&
+          digestPattern.hasMatch(raw['bundle_fingerprint'] as String) &&
+          raw['archive_sha256'] == archiveSha256 &&
+          raw['archive_size_bytes'] == archiveSize &&
+          raw['trust_status'] == 'bundle_integrity_verified_only' &&
+          raw['publisher_identity_verified'] == false &&
+          raw['signed_candidate_bound'] == false &&
+          raw['security_review_status'] == 'not_approved' &&
+          raw['execution_isolation_status'] == 'preflight_required' &&
+          raw['approval_ready'] == false && raw['installable'] == false &&
+          raw['download_started'] == false && raw['activation_started'] == false;
+      if (!validCandidate) {
+        throw const FormatException('Diffusers offline review response violates the source-bound fail-closed contract.');
+      }
+      return Map<String, dynamic>.from(raw as Map);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> decideRuntimeCandidate({
     required String reviewId,
     required String action,

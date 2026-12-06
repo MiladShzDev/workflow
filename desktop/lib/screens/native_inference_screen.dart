@@ -754,59 +754,67 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
   Future<void> _reviewDiffusersRuntime() async {
     if (_reviewingRuntimeCandidates) return;
-    const runtimeId = 'diffusers';
-    final reviewScope = jsonEncode(['standalone-engine', runtimeId]);
+    if (!Platform.isMacOS) {
+      setState(() => _runtimeConsentError =
+          'Offline Diffusers bundles are currently supported only on Apple Silicon macOS.');
+      return;
+    }
     setState(() {
       _reviewingRuntimeCandidates = true;
       _runtimeConsentError = null;
       _runtimeConsentMessage = null;
       _runtimeConsentReviewModelId = null;
       _runtimeConsentReviewTask = null;
-      _runtimeConsentRuntimeFilter = runtimeId;
+      _runtimeConsentRuntimeFilter = 'diffusers';
       _runtimeConsentCandidates = const [];
     });
+    Directory? temporaryDirectory;
     try {
-      final reviewed = await NativeInferenceService.reviewRuntimeCandidates(
-        runtimeId: runtimeId,
+      final selection = await FilePicker.pickFile(type: FileType.any);
+      if (selection == null || !mounted) return;
+      final sourcePath = selection.path;
+      if (sourcePath == null || sourcePath.trim().isEmpty ||
+          !sourcePath.toLowerCase().endsWith('.zip')) {
+        throw StateError('Select the Diffusers release-bundle ZIP file.');
+      }
+      final sourceType = await FileSystemEntity.type(sourcePath, followLinks: false);
+      if (sourceType != FileSystemEntityType.file) {
+        throw StateError('The selected release bundle must be a regular file, not a symbolic link or special file.');
+      }
+      final source = File(sourcePath);
+      final sourceSize = await source.length();
+      const maxArchiveBytes = 1024 * 1024 * 1024 + 16 * 1024 * 1024;
+      if (sourceSize < 1 || sourceSize > maxArchiveBytes) {
+        throw StateError('The selected release bundle exceeds the 1 GiB archive limit.');
+      }
+      temporaryDirectory = await Directory.systemTemp.createTemp('myagent-diffusers-offline-bundle-');
+      final stagedArchive = File('${temporaryDirectory.path}/selected-diffusers-release.zip');
+      await source.copy(stagedArchive.path);
+      final candidate = await NativeInferenceService.reviewDiffusersOfflineBundle(
+        archivePath: stagedArchive.path,
       );
-      final matching = reviewed.where((candidate) {
-        return candidate['runtime_id'] == runtimeId &&
-            (candidate['source_kind'] == 'signed_manifest_v2' ||
-                candidate['source_kind'] == 'direct_upstream_pypi') &&
-            (candidate['installable'] == true ||
-                (candidate['source_kind'] == 'direct_upstream_pypi' &&
-                    candidate['installable'] == false)) &&
-            supportsDiffusersStandaloneReviewTarget(candidate['target']);
-      }).toList(growable: false);
-      final signed = matching
-          .where((candidate) => candidate['source_kind'] == 'signed_manifest_v2')
-          .toList(growable: false);
-      final candidates = signed.isNotEmpty ? signed : matching;
-      final system = status?['system'];
-      final hostTarget = system is Map ? system['runtime_target'] : null;
-      final targetLabel = hostTarget is Map && hostTarget['os_name'] == 'darwin'
-          ? 'Apple Silicon macOS arm64/Metal'
-          : 'Linux x86_64/CUDA';
       if (!mounted) return;
       setState(() {
-        _runtimeConsentReviewModelId = reviewScope;
+        _runtimeConsentReviewModelId = jsonEncode(['standalone-offline-bundle', 'diffusers']);
         _runtimeConsentReviewTask = null;
-        _runtimeConsentCandidates =
-            candidates.length == 1 ? candidates : const [];
-        _runtimeConsentMessage = candidates.length == 1
-            ? candidates.single['source_kind'] == 'direct_upstream_pypi'
-                ? candidates.single['installable'] == true
-                    ? 'The official PyPI Diffusers/PyTorch wheelhouse for $targetLabel is ready. Install downloads the exact reviewed wheels, verifies every SHA-256 against PyPI metadata, installs offline, and leaves the Runtime inactive. Publisher provenance is not asserted.'
-                    : 'The official PyPI Diffusers/PyTorch wheelhouse was reviewed, but installation is locked because the signed XPC Worker capability is not verified. Diagnostic: ${candidates.single['xpc_readiness_code'] ?? 'worker_capability_diagnostics_unavailable'}. No download or installation can start.'
-                : 'A signed Diffusers CPython wheelhouse for $targetLabel is ready. Install downloads and verifies the immutable package, creates a managed environment offline, and leaves the Runtime inactive.'
-            : candidates.isEmpty
-                ? 'No compatible official PyPI wheelhouse or signed Diffusers package is available for $targetLabel.'
-                : 'More than one installable Diffusers package matched $targetLabel. Installation is withheld until the signed release selection is unambiguous.';
+        _runtimeConsentRuntimeFilter = 'diffusers';
+        _runtimeConsentCandidates = [candidate];
+        _runtimeConsentMessage = 'Offline bundle integrity verified and copied into private app storage. Installation remains locked until wheel-by-wheel security review is approved and the macOS deny-network isolation preflight passes.';
       });
     } catch (exception) {
       if (!mounted) return;
       setState(() => _runtimeConsentError = exception.toString());
     } finally {
+      if (temporaryDirectory != null) {
+        try {
+          if (await temporaryDirectory.exists()) {
+            await temporaryDirectory.delete(recursive: true);
+          }
+        } catch (_) {
+          // The Backend has already copied and verified the selected archive;
+          // cleanup failure must not mask the review result.
+        }
+      }
       if (mounted) setState(() => _reviewingRuntimeCandidates = false);
     }
   }

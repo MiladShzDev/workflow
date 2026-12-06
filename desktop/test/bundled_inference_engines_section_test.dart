@@ -299,7 +299,7 @@ void main() {
     expect(selectedRuntimeId, 'mlx-lm');
   });
 
-  testWidgets('routes Diffusers Install to its standalone PyPI package review',
+  testWidgets('routes Diffusers Install to local offline bundle selection',
       (tester) async {
     String? selectedRuntimeId;
     await pumpCatalog(
@@ -315,6 +315,7 @@ void main() {
     ));
     final install = tester.widget<FilledButton>(installFinder);
     expect(install.onPressed, isNotNull);
+    expect(find.text('Select offline bundle'), findsOneWidget);
     await tester.ensureVisible(installFinder);
     await tester.tap(installFinder);
     expect(selectedRuntimeId, 'diffusers');
@@ -363,6 +364,51 @@ void main() {
     );
     final install = tester.widget<FilledButton>(find.byKey(const ValueKey(
       'runtime-engine-approve-review-diffusers-pypi-1',
+    )));
+    expect(install.onPressed, isNull);
+    expect(decision, isNull);
+  });
+
+
+  testWidgets('keeps imported Diffusers offline bundle locked before security gates',
+      (tester) async {
+    String? decision;
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        onInstallRuntime: (_) {},
+        reviewRuntimeId: 'diffusers',
+        runtimeConsentCandidates: [
+          {
+            'review_id': 'review-diffusers-offline-1',
+            'runtime_id': 'diffusers',
+            'version': '0.43.0',
+            'source_kind': 'offline_bundle',
+            'python_version': '3.14',
+            'bundle_fingerprint': 'b' * 64,
+            'archive_sha256': 'c' * 64,
+            'archive_size_bytes': 1024 * 1024,
+            'candidate_fingerprint': 'd' * 64,
+            'trust_status': 'bundle_integrity_verified_only',
+            'publisher_identity_verified': false,
+            'signed_candidate_bound': false,
+            'security_review_status': 'not_approved',
+            'execution_isolation_status': 'preflight_required',
+            'approval_ready': false,
+            'installable': false,
+            'package_artifacts': <dynamic>[],
+          },
+        ],
+        onDecideRuntimeCandidate: (_, action) {
+          decision = action;
+        },
+      ),
+    );
+    expect(find.text('Diffusers · 0.43.0'), findsOneWidget);
+    expect(find.textContaining('Local offline bundle'), findsOneWidget);
+    expect(find.textContaining('wheel security review is not approved'), findsOneWidget);
+    final install = tester.widget<FilledButton>(find.byKey(const ValueKey(
+      'runtime-engine-approve-review-diffusers-offline-1',
     )));
     expect(install.onPressed, isNull);
     expect(decision, isNull);

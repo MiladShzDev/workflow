@@ -187,7 +187,8 @@ class _BundledInferenceEnginesSectionState
     final candidate = cardCandidates.isEmpty ? null : cardCandidates.first;
     final expandedDiffusersReview = candidate != null &&
         candidate['runtime_id'] == 'diffusers' &&
-        candidate['source_kind'] == 'direct_upstream_pypi';
+        (candidate['source_kind'] == 'direct_upstream_pypi' ||
+            candidate['source_kind'] == 'offline_bundle');
     final operation = widget.installOperation != null &&
             managedIds.contains(widget.installOperation!['runtime_id'])
         ? widget.installOperation
@@ -276,6 +277,9 @@ class _BundledInferenceEnginesSectionState
       final isDiffusersPyPi =
           candidate['runtime_id'] == 'diffusers' &&
           candidate['source_kind'] == 'direct_upstream_pypi';
+      final isDiffusersOfflineBundle =
+          candidate['runtime_id'] == 'diffusers' &&
+          candidate['source_kind'] == 'offline_bundle';
       final packageArtifacts = candidate['package_artifacts'];
       final packageCount =
           packageArtifacts is List ? packageArtifacts.length : 0;
@@ -302,9 +306,11 @@ class _BundledInferenceEnginesSectionState
           : '';
       final trustSummary = candidate['source_kind'] == 'direct_upstream_pypi'
           ? 'PyPI release metadata only. Publisher identity is not independently verified; no signed-candidate binding exists.'
-          : candidate['source_kind'] == 'direct_upstream_release'
-              ? 'Official GitHub Release metadata only. A matching publisher SHA-256 is checked when supplied; otherwise the local digest is integrity evidence, not publisher authentication.'
-              : 'Candidate identity and trust metadata are bound to the server-issued review.';
+          : candidate['source_kind'] == 'offline_bundle'
+              ? 'Bundle integrity and SHA-256 are verified. Publisher identity, signed-candidate binding and human wheel security approval are not established.'
+              : candidate['source_kind'] == 'direct_upstream_release'
+                  ? 'Official GitHub Release metadata only. A matching publisher SHA-256 is checked when supplied; otherwise the local digest is integrity evidence, not publisher authentication.'
+                  : 'Candidate identity and trust metadata are bound to the server-issued review.';
       activity = Container(
         key: ValueKey(
           'runtime-engine-candidate-$repository-${candidate['review_id']}',
@@ -371,7 +377,23 @@ class _BundledInferenceEnginesSectionState
                   fontSize: 10,
                 ),
               ),
-            if (isDiffusersPyPi && candidate['installable'] != true)
+            if (isDiffusersOfflineBundle)
+              Text(
+                'Local offline bundle · ${((candidate['archive_size_bytes'] as int? ?? 0) / (1024 * 1024)).toStringAsFixed(1)} MiB · SHA-256 verified',
+                style: const TextStyle(
+                  color: MyAgentTokens.textSecondary,
+                  fontSize: 10,
+                ),
+              ),
+            if (isDiffusersOfflineBundle)
+              const Text(
+                'Install is locked: wheel security review is not approved and macOS deny-network isolation preflight is still required.',
+                style: TextStyle(
+                  color: MyAgentTokens.warning,
+                  fontSize: 10,
+                ),
+              )
+            else if (isDiffusersPyPi && candidate['installable'] != true)
               const Text(
                 'Install is locked until macOS Worker sandbox and network-denial acceptance passes.',
                 style: TextStyle(
@@ -440,9 +462,11 @@ class _BundledInferenceEnginesSectionState
                       textStyle: const TextStyle(fontSize: 10),
                     ),
                     child: Text(
-                      isDiffusersPyPi
-                          ? 'Install Diffusers'
-                          : 'Install verified candidate',
+                      isDiffusersOfflineBundle
+                          ? 'Install locked'
+                          : isDiffusersPyPi
+                              ? 'Install Diffusers'
+                              : 'Install verified candidate',
                     ),
                   ),
                 ],
@@ -581,9 +605,11 @@ class _BundledInferenceEnginesSectionState
                   if (!installed)
                     Tooltip(
                       message: canInstall
-                          ? directUpstreamRuntimeId == 'llama.cpp-cli'
-                              ? 'Review the official llama.cpp GitHub Release for this Mac before installation.'
-                              : 'Install this engine and its reviewed dependencies.'
+                          ? runtimeId == 'diffusers'
+                              ? 'Select the locally prepared Diffusers release-bundle ZIP. No PyPI download is started.'
+                              : directUpstreamRuntimeId == 'llama.cpp-cli'
+                                  ? 'Review the official llama.cpp GitHub Release for this Mac before installation.'
+                                  : 'Install this engine and its reviewed dependencies.'
                           : 'No compatible, installable candidate is available for this engine and host.',
                       child: FilledButton(
                         key: ValueKey('runtime-engine-install-$repository'),
@@ -597,7 +623,11 @@ class _BundledInferenceEnginesSectionState
                                 height: 16,
                                 child: CircularProgressIndicator(strokeWidth: 2),
                               )
-                            : const Text('Install'),
+                            : Text(
+                                runtimeId == 'diffusers'
+                                    ? 'Select offline bundle'
+                                    : 'Install',
+                              ),
                       ),
                     ),
                 ],

@@ -81,6 +81,120 @@ void main() {
       'activation_started': false,
     };
 
+
+    test('reviews a locally selected Diffusers offline bundle with exact digest binding', () async {
+      await _initializeLocalBackendAuthForTest();
+      final directory = await Directory.systemTemp.createTemp(
+        'myagent-diffusers-offline-review-test-',
+      );
+      try {
+        final archive = File('${directory.path}/release-bundle.zip');
+        final bytes = utf8.encode('synthetic offline release bundle');
+        await archive.writeAsBytes(bytes);
+        final digest = sha256.convert(bytes).toString();
+        final offlineCandidate = <String, dynamic>{
+          'review_id': 'f' * 32,
+          'source_kind': 'offline_bundle',
+          'python_version': '3.14',
+          'bundle_fingerprint': 'd' * 64,
+          'archive_sha256': digest,
+          'archive_size_bytes': bytes.length,
+          'candidate_fingerprint': 'e' * 64,
+          'runtime_id': 'diffusers',
+          'version': '0.43.0',
+          'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
+          'package_size_bytes': bytes.length,
+          'package_sha256': null,
+          'artifact_url': null,
+          'package_artifacts': <dynamic>[],
+          'trust_status': 'bundle_integrity_verified_only',
+          'publisher_identity_verified': false,
+          'signed_candidate_bound': false,
+          'security_review_status': 'not_approved',
+          'execution_isolation_status': 'preflight_required',
+          'approval_ready': false,
+          'installable': false,
+          'download_started': false,
+          'activation_started': false,
+        };
+        final client = MockClient((request) async {
+          expect(request.method, 'POST');
+          expect(request.url.path, '/api/v1/native-inference/runtime-consent/diffusers-offline-bundle-review');
+          expect(request.headers['authorization']?.startsWith('Bearer '), isTrue);
+          final body = jsonDecode(request.body) as Map<String, dynamic>;
+          expect(body['archive_path'], archive.path);
+          expect(body['archive_sha256'], digest);
+          return http.Response(jsonEncode({
+            'consent_required': true,
+            'download_started': false,
+            'install_started': false,
+            'activation_started': false,
+            'candidates': [offlineCandidate],
+          }), 200);
+        });
+        final result = await NativeInferenceService.reviewDiffusersOfflineBundle(
+          archivePath: archive.path,
+          client: client,
+        );
+        expect(result['source_kind'], 'offline_bundle');
+        expect(result['archive_sha256'], digest);
+        expect(result['installable'], isFalse);
+        expect(result['approval_ready'], isFalse);
+      } finally {
+        await directory.delete(recursive: true);
+      }
+    });
+
+    test('rejects a Diffusers offline review that claims install authority', () async {
+      await _initializeLocalBackendAuthForTest();
+      final directory = await Directory.systemTemp.createTemp(
+        'myagent-diffusers-offline-invalid-test-',
+      );
+      try {
+        final archive = File('${directory.path}/release-bundle.zip');
+        await archive.writeAsString('synthetic bundle');
+        final digest = sha256.convert(await archive.readAsBytes()).toString();
+        final client = MockClient((request) async {
+          return http.Response(jsonEncode({
+            'consent_required': true,
+            'download_started': false,
+            'install_started': false,
+            'activation_started': false,
+            'candidates': [{
+              'review_id': 'f' * 32,
+              'source_kind': 'offline_bundle',
+              'python_version': '3.14',
+              'bundle_fingerprint': 'd' * 64,
+              'archive_sha256': digest,
+              'archive_size_bytes': await archive.length(),
+              'candidate_fingerprint': 'e' * 64,
+              'runtime_id': 'diffusers',
+              'version': '0.43.0',
+              'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
+              'trust_status': 'bundle_integrity_verified_only',
+              'publisher_identity_verified': false,
+              'signed_candidate_bound': false,
+              'security_review_status': 'not_approved',
+              'execution_isolation_status': 'preflight_required',
+              'approval_ready': true,
+              'installable': true,
+              'download_started': false,
+              'activation_started': false,
+            }],
+          }), 200);
+        });
+        await expectLater(
+          NativeInferenceService.reviewDiffusersOfflineBundle(
+            archivePath: archive.path,
+            client: client,
+          ),
+          throwsFormatException,
+        );
+      } finally {
+        await directory.delete(recursive: true);
+      }
+    });
+
     test('reviews only validated trusted candidates without install authority', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
