@@ -1,3 +1,11 @@
+## 2026-12-06 — CU-GGUF.2 focused and real-model live pytest PASS (DEVELOPER-REPORTED; RELEASE GATES OPEN)
+
+After synchronizing to main at 8d29c270a0ba4c8e66e152ae95eb30552271fbc6, the developer reran the updated live test against the existing Gemma 3 4B IT GGUF and local llama-server candidate: **1 passed in 19.62s**. The six-module focused integration selection then passed **38 tests and 17 subtests in 11.08s**. Both runs reported one non-failing AnyIO PytestRemovedIn10Warning from its deprecated CallSpec2 alias under CPython 3.14.
+
+The live positive completion and deterministic unregistered-Tool rejection control passed. The focused suite covers GGUF API/inference/live, structured output, ingress provenance and route integration. This is developer-reported pytest evidence only: targeted Ruff/compileall reruns on the exact current checkout and signed /Applications/MyAgent.app runtime acceptance remain separate. CU-GGUF.2 is not declared fully closed. The inference engine, shared strict decoder, trusted Registry and Request-bound admission/execution gates remain unchanged.
+
+---
+
 ## 2026-12-06 — GGUF focused tests pass; live negative harness corrected (RETEST PENDING)
 
 Developer-reported focused pytest: **38 passed, 17 subtests passed**, with one non-failing AnyIO deprecation warning. The real Gemma positive completion produced `observe_application` with the expected TextEdit argument and passed the production decoder and trusted Registry. The live test's second completion failed only because the unconstrained model did not emit an arbitrary unregistered sentinel requested by a conflicting prompt. The harness now makes one live positive request and derives a deterministic adversarial response by substituting an unregistered Tool name; the unchanged decoder must reject it. Test commit: `a82c3d11cfcacc9e329e86770b61dfaf5796e49d`. Updated live test, Ruff and compileall reruns are pending. CU-GGUF.2 remains OPEN / BLOCKED; no integrated admission or signed-app acceptance is claimed. See the Local GGUF protocol and Validation Log.
