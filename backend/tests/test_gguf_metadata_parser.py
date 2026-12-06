@@ -1,3 +1,4 @@
+import hashlib
 import struct
 import unittest
 from pathlib import Path
@@ -43,8 +44,6 @@ class GGUFMetadataParserTests(unittest.TestCase):
             self.assertEqual(result.file_type, 15)
 
     def test_extracts_embedded_chat_template_as_inert_text_with_digest(self):
-        import hashlib
-
         template = "{% if json_schema %}{{ json_schema }}{% endif %}"
         entry = (
             _gguf_string("tokenizer.chat_template")
