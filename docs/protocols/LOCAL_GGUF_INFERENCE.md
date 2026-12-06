@@ -43,6 +43,7 @@ python -m pytest \
   tests/test_gguf_computer_use_live.py \
   tests/test_provider_tool_structured_output.py \
   tests/test_provider_tool_response_ingress_provenance.py \
+  tests/test_provider_tool_route_integration.py \
   -q -rs
 ruff check agent/inference/gguf_computer_use_inference.py \
   api/native_inference.py \
