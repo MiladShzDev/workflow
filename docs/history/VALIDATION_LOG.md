@@ -1,3 +1,22 @@
+## 2026-12-06 — ADR-138 developer Ruff and GGUF template extraction follow-up (PARTIAL PASS; LIVE GATE PENDING)
+
+**Environment:** developer-reported macOS, CPython 3.14 virtual environment; commands executed from backend/.
+
+**Exact commands and results:**
+```bash
+ruff check agent/inference/gguf_parser.py scripts/inspect_gguf_chat_template.py tests/test_gguf_metadata_parser.py tests/test_gguf_computer_use_live.py
+python -m scripts.inspect_gguf_chat_template --model "$MYAGENT_GGUF_COMPUTER_USE_MODEL" --output-template /tmp/myagent-adr138/gemma-3-chat-template.jinja
+grep -n -C 3 'json_schema' /tmp/myagent-adr138/gemma-3-chat-template.jinja
+```
+- Ruff: **All checks passed!** This validates the prior RUF012 correction on the developer's current checkout.
+- Template extraction: **PASS**; GGUF v3, UTF-8 template size **1,322 bytes**, SHA-256 **6d2d8fdb903d7014b50a7c1430dff8e61b21d6a861d81e196197ccd6ac855d59**. Output path: /tmp/myagent-adr138/gemma-3-chat-template.jinja.
+- The extractor reported **0 literal json_schema mentions**. This is only a textual observation; it does not prove whether a candidate parser can or cannot supply/consume schema data by another mechanism. The template was not executed.
+- The preceding focused pytest evidence remains **21 passed, 1 skipped, 1 warning, 5 subtests passed**; the live test was skipped on that earlier invocation because its environment variables were not set in that shell. The variables are now confirmed non-empty in the developer's shell, but the live test has not yet been rerun.
+- The preceding targeted compileall completed without diagnostics.
+
+**Disposition:** Ruff and safe template extraction are **PASS (developer-reported)**. Actual template/parser compatibility, candidate runtime build, live positive and conflicting-schema negative controls, and signed app-bundle verification remain **PENDING**. Do not infer strict-schema acceptance from the absence/presence of a literal template string. CU-GGUF.2 / ADR-138 remains **OPEN / BLOCKED**; source pin and strict contract remain unchanged.
+
+---
 ## 2026-12-06 — Developer local validation of ADR-138 tooling
 
 **Environment:** macOS, CPython 3.14 virtual environment; results supplied by the developer.
