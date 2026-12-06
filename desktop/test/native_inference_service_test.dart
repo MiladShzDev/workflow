@@ -810,6 +810,31 @@ void main() {
       expect(result['activation_started'], isFalse);
     });
 
+    test('honors the caller-supplied runtime decision timeout', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((_) async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        return http.Response(jsonEncode({
+          'status': 'installing',
+          'operation_id': '12345678-1234-1234-1234-123456789abc',
+          'operation_started': true,
+          'download_started': false,
+          'install_started': false,
+          'activation_started': false,
+        }), 202);
+      });
+
+      await expectLater(
+        NativeInferenceService.decideRuntimeCandidate(
+          reviewId: 'a' * 32,
+          action: 'approve',
+          timeout: const Duration(milliseconds: 1),
+          client: client,
+        ),
+        throwsA(isA<TimeoutException>()),
+      );
+    });
+
     test('checks model compatibility using an explicit task', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
