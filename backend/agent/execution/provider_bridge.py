@@ -1,5 +1,6 @@
 import hashlib
 import inspect
+import logging
 import re
 import time
 from typing import Any
@@ -36,6 +37,8 @@ from agent.providers.intelligence import CapabilityEvidence, EvidenceSource, utc
 from agent.providers.registry import ProviderRegistry as DefinitionRegistry
 from agent.response.pipeline import ResponsePipeline
 from agent.router.provider_registry import get_provider
+
+logger = logging.getLogger(__name__)
 
 _runtime_provider_manager = None
 _runtime_definition_registry: DefinitionRegistry | None = None
@@ -470,6 +473,11 @@ class ProviderBridge:
         except ProviderHTTPStatusError as exc:
             latency_ms = (time.perf_counter() - started_at) * 1000.0
             self._record_task_outcome(provider, request_id, "text-generation", False, latency_ms)
+            logger.warning(
+                "Provider HTTP request failed: status=%d code=%s",
+                exc.status_code,
+                exc.error_code or "unavailable",
+            )
             reason = f"Provider HTTP error (status={exc.status_code}"
             if exc.error_code is not None:
                 reason += f", code={exc.error_code}"
