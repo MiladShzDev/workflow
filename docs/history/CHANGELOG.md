@@ -6,7 +6,6 @@
 - Raw response bodies and sensitive request/transport data remain excluded. Local validation is pending; the observed Computer Use 422 cause is not yet established.
 
 ---
----
 
 ## 2026-12-06 — ADR-137 bounded tokenizer extraction validation PASS
 
