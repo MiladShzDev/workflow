@@ -53,6 +53,10 @@ class _Response:
     async def __aexit__(self, *args):
         return False
 
+    @property
+    def is_error(self):
+        return self.status_code >= 400
+
     def raise_for_status(self):
         return None
 
@@ -186,6 +190,49 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
         ])
         self.assertEqual(result["choices"][0]["finish_reason"], "stop")
         process.terminate.assert_called_once()
+
+    def test_preserves_bounded_llama_server_error_diagnostics_and_reaps_process(self):
+        process = _Process()
+        client = _Client()
+        response = _Response(chunks=[
+            json.dumps({
+                "error": {
+                    "type": "invalid_request_error",
+                    "message": "JSON schema conversion failed: unsupported schema keyword",
+                }
+            }).encode("utf-8")
+        ])
+        response.status_code = 400
+        client.response = response
+
+        with (
+            patch(
+                "agent.inference.gguf_computer_use_inference.asyncio.create_subprocess_exec",
+                new=AsyncMock(return_value=process),
+            ),
+            patch(
+                "agent.inference.gguf_computer_use_inference.httpx.AsyncClient",
+                return_value=client,
+            ),
+            self.assertRaises(GGUFComputerUseInferenceError) as raised,
+        ):
+            asyncio.run(
+                GGUFComputerUseInferenceService(self.executable).complete(
+                    model_path=str(self.model),
+                    model_id="text-model-q4.gguf",
+                    messages=[{"role": "user", "content": "Open TextEdit"}],
+                    response_format=self.response_format,
+                )
+            )
+
+        self.assertEqual(str(raised.exception), "gguf_tool_completion_failed")
+        self.assertEqual(raised.exception.upstream_status, 400)
+        self.assertEqual(
+            raised.exception.upstream_error,
+            "JSON schema conversion failed: unsupported schema keyword",
+        )
+        process.terminate.assert_called_once()
+        process.wait.assert_awaited_once()
 
     def test_rejects_non_strict_or_unbounded_response_schema_before_spawn(self):
         with (
