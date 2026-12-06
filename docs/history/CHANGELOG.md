@@ -1,3 +1,12 @@
+## 2026-12-06 — CU-GGUF.2 targeted Ruff and compileall PASS
+
+- Following fast-forward to current main, developer-reported targeted Ruff: **All checks passed!**
+- Targeted compileall for the GGUF Computer Use inference module and native inference API exited successfully without diagnostics.
+- Combined with the previously recorded real Gemma live test and focused integration suite, the targeted CU-GGUF.2 checks are green. These commands do not validate the separate GGUF metadata parser/Diffusers XPC files added by the same fast-forward.
+- Signed /Applications/MyAgent.app runtime and broader release acceptance remain open; no full phase closure is claimed.
+
+---
+
 ## 2026-12-06 — ADR-137 bounded GGUF tokenizer sample extraction (SOURCE + REGRESSION ADDED; LOCAL VALIDATION PENDING)
 
 - Added streaming extraction of the first 16 vocabulary entries, caller-selected token IDs and special-token strings referenced by GGUF metadata.
