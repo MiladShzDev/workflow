@@ -31,9 +31,12 @@ class ProviderHTTPStatusError(RuntimeError):
 
 def _safe_provider_error_code(response: httpx.Response) -> str | None:
     """Extract only a bounded stable code; never propagate upstream messages."""
+    raw_body = response.content
+    if not isinstance(raw_body, bytes) or len(raw_body) > 4_096:
+        return None
     try:
         payload = response.json()
-    except (ValueError, json.JSONDecodeError):
+    except ValueError:
         return None
     if not isinstance(payload, dict):
         return None
