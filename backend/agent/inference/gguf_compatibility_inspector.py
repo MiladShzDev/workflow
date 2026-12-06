@@ -392,7 +392,10 @@ class GGUFCompatibilityInspector:
                 raise GGUFCompatibilityInspectionError(
                     f"{key} has an invalid GGUF scalar type or non-finite value"
                 )
-            if key == "gemma3.final_logit_softcapping":
+            if key in {
+                "gemma3.final_logit_softcapping",
+                "gemma3.attention.sliding_window",
+            }:
                 if value < 0:
                     raise GGUFCompatibilityInspectionError(f"{key} must not be negative")
             elif value <= 0:
