@@ -93,6 +93,29 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
             },
         }
 
+    def test_capability_probe_accepts_only_flutter_vm_service_preamble(self) -> None:
+        payload = self._debug_capability_payload()
+        serialized = json.dumps(payload, separators=(",", ":"))
+        self._write_helper(
+            'if [ "$1" = "--capabilities" ]; then '
+            'printf "%s\\n" "flutter: The Dart VM service is listening on http://127.0.0.1:59761/abc123=/"; '
+            f"printf '%s\\n' '{serialized}'; exit 0; fi\\n"
+            "exit 64\\n"
+        )
+        self.assertEqual(self._client().execution_diagnostic_code(), "none")
+        self.assertTrue(self._client().execution_available())
+
+        self._write_helper(
+            'if [ "$1" = "--capabilities" ]; then '
+            'printf "%s\\n" "unexpected stdout noise"; '
+            f"printf '%s\\n' '{serialized}'; exit 0; fi\\n"
+            "exit 64\\n"
+        )
+        self.assertEqual(
+            self._client().execution_diagnostic_code(),
+            "worker_capability_response_invalid",
+        )
+
     def test_execution_available_requires_debug_gate_and_full_worker_confinement(self) -> None:
         payload = self._debug_capability_payload()
         self._write_capability_helper(payload)
