@@ -36,6 +36,13 @@ A successful HTTP response or parseable JSON is insufficient for Computer Use: g
 
 **ACCEPTED — PIN UPDATE ON HOLD PENDING MODEL-SPECIFIC STRICT-SCHEMA EVIDENCE.** This is a release/compatibility gate, not acceptance of the upstream patch or CU-GGUF.2. Evidence and next experiment: `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/history/VALIDATION_LOG.md`.
 
+### Implementation status (2026-12-06)
+
+The acceptance procedure is now supported by source tooling: bounded inert extraction of the exact GGUF chat template (256 KiB maximum; no Jinja execution) and an opt-in real-runtime test containing both a positive strict-schema request and a conflicting-schema negative control. The detailed candidate-build, source/parser review, live-test and signed-app verification sequence is recorded in `docs/protocols/LOCAL_GGUF_INFERENCE.md`.
+
+**SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING.** This does not satisfy the acceptance gate. The old pin, build lock, manifest and verifier remain unchanged; CU-GGUF.2 remains OPEN / BLOCKED until the candidate and signed app-bundle evidence passes.
+
+
 ---
 
 ## ADR-135 — Runner-owned launch boundary for the inherited Offline Runtime helper (2026-12-05)
