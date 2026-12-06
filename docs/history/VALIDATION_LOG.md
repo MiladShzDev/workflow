@@ -1,3 +1,28 @@
+## 2026-12-06 — CU-GGUF.2 focused validation PASS; live runtime blocked by upstream grammar-prefill defect
+
+**Developer-reported local environment:** macOS, CPython 3.14 virtual environment, commands executed from `backend/`.
+
+**Exact commands and results:**
+```bash
+python -m pytest tests/test_gguf_computer_use_api.py tests/test_gguf_computer_use_inference.py -q
+ruff check agent/inference/gguf_computer_use_inference.py tests/test_gguf_computer_use_api.py tests/test_gguf_computer_use_inference.py tests/test_gguf_computer_use_live.py
+python -m compileall -q agent/inference/gguf_computer_use_inference.py tests/test_gguf_computer_use_api.py tests/test_gguf_computer_use_inference.py tests/test_gguf_computer_use_live.py
+python -m pytest tests/test_gguf_computer_use_live.py -q -rs
+```
+
+- Focused pytest: **14 passed, 1 non-failing AnyIO PytestRemovedIn10Warning, 5 subtests passed (0.37s)**.
+- Targeted Ruff: **All checks passed!**
+- Targeted compileall: completed without diagnostics.
+- Real-runtime live test: **1 failed (27.00s)**. The candidate llama-server started and passed health readiness over private UDS, but `POST /v1/chat/completions` returned HTTP 400: `Failed to initialize samplers: std::exception`.
+
+**Root-cause evidence:** bounded stderr shows `common_sampler_init` failing while pre-filling the generated JSON grammar. The grammar root requires the Gemma turn prefix `<start_of_turn>model\\n`, while the actual generation prompt ends with `<start_of_turn>model ` (space). The pinned llama.cpp source at `620d2225cc436ab0b001e3200e590e3b286ef9ab` unconditionally feeds generation-prompt tokens into output-format grammar in `common/sampling.cpp`; a mismatch corrupts grammar state before generation. This is an upstream runtime/template integration defect, not a failure in MYAGENT's schema validator or UDS transport.
+
+Upstream merged fix: [llama.cpp PR #31862](https://github.com/ggml-org/llama.cpp/pull/31862), merge commit [57577675aaefbc37119e7246f526843af2f44836](https://github.com/ggml-org/llama.cpp/commit/57577675aaefbc37119e7246f526843af2f44836), which carries JSON Schema through the chat-template parsing path instead of applying the schema grammar to template boilerplate. The current project pin is an ancestor of that merge commit and predates it by 1,184 upstream commits.
+
+**Disposition:** focused API/inference pytest, Ruff and compileall gates are PASS for the developer-reported source state. Real GGUF strict-schema completion is **FAIL / NOT ACCEPTED**. No schema weakening, unvalidated retry, or fallback was introduced. Runtime pin/build compatibility must be resolved before repeating live acceptance. The tested executable is the developer's candidate build artifact, not proof of the final signed app-bundle executable.
+ 
+---
+
 ## 2026-12-06 — Developer-reported real Gemma 3 4B IT GGUF inventory (OBSERVATION ONLY; NOT T1 ACCEPTANCE)
 
 A developer-local artifact inspection was supplied for `gemma-3-4b-it-q4_0.gguf`. The script compared the computed SHA-256 with the expected digest, inspected the GGUF with `GGUFCompatibilityInspector`, checked that file size and modification time did not change during inspection, and exported a JSON inventory.
