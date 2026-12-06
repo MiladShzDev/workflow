@@ -35,6 +35,7 @@ _MAX_OUTPUT_DEPTH = 64
 _MAX_REQUEST_BYTES = 64 * 1024
 _MAX_WHEEL_COUNT = 128
 _MAX_WHEEL_SIZE = 2 * 1024 * 1024 * 1024
+_MAX_WHEELHOUSE_BYTES = 2 * 1024 * 1024 * 1024
 _COPY_CHUNK_BYTES = 1024 * 1024
 _IDENTIFIER_RE = re.compile(r"^[0-9a-f]{32}$")
 _FINGERPRINT_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -159,6 +160,9 @@ class DiffusersOfflineXPCStageClient:
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_cancellation_callback")
         self._validate_helper()
         sources = self._inspect_wheels(wheel_paths, cancelled=cancelled)
+        aggregate_size = sum(source.size_bytes for source in sources)
+        if aggregate_size > _MAX_WHEELHOUSE_BYTES:
+            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_wheelhouse_too_large")
         request = {
             "schema_version": 1, "request_id": request_id, "command": "install_wheels",
             "stage_id": stage_id, "bundle_fingerprint": bundle_fingerprint,
