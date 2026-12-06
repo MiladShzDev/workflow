@@ -1,3 +1,9 @@
+## 2026-12-06 — CU-GGUF.2 focused Backend validation PASS (pytest/Ruff/compileall)
+
+Developer-reported macOS Backend validation now passes for the focused GGUF Computer Use API/inference selection: the corrected UDS transport regression reports **1 passed**, the combined selection reports **12 passed, 5 subtests passed, 0 failures**, targeted Ruff reports **All checks passed!**, and targeted compileall completes without diagnostics. Pytest emitted one non-failing AnyIO `PytestRemovedIn10Warning`. This closes the focused pytest/lint/compile gates only; full Backend validation and live packaged llama-server/real-GGUF interoperability remain outstanding. CU-GGUF.2 is not fully accepted. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 managed GGUF inventory integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The consent-gated GGUF package downloader now runs the bounded compatibility inspector after the existing metadata parser and persists the tensor/tokenizer inventory in its completion marker. Inspection/report-bound errors fail closed; the model remains non-ready and generation-disabled. Synthetic acquisition regressions were added; no model download was initiated. Local pytest/Ruff/compileall remain pending. See the LGCF-ANE-1 contract, compatibility matrix and validation log.
