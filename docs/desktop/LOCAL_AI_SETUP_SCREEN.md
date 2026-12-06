@@ -1,3 +1,11 @@
+## 2026-12-06 — ADR-138 GGUF Computer Use transport update
+
+Local GGUF Providers continue to use the reviewed `llama_cpp_chat_completions` protocol and existing OpenAI-compatible llama-server endpoint. The Tool Intent contract is now supplied as bounded prompt text and generated with ordinary chat completion; the Backend no longer requires engine-side strict JSON Schema/grammar generation. The response is still untrusted and must pass the existing local decoder, trusted Tool Registry and Request-bound admission path. No custom llama.cpp fork or engine modification is required.
+
+This supersedes earlier descriptions of the GGUF route as engine-constrained structured output. Local Backend validation and real Gemma 3 4B IT live completion are pending. See ADR-138 and `docs/protocols/LOCAL_GGUF_INFERENCE.md`.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 focused Desktop regression validation PASS
 
 Developer-reported macOS Flutter validation after the Desktop source corrections:
