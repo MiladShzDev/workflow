@@ -23,13 +23,7 @@ These limits are defensive defaults, not a guarantee that every valid GGUF varia
 
 ## Validation
 
-No local tests were run in the implementation session. From `backend/`, run:
-
-```bash
-python -m unittest tests.test_gguf_metadata_parser tests.test_native_inference_foundation
-```
-
-Record the actual local command output in `docs/history/VALIDATION_LOG.md`. Do not treat source changes or automated remote checks as local validation evidence.
+The implementation-session validation was initially pending. The developer subsequently reported the focused parser command passing locally: `python -m unittest tests.test_gguf_metadata_parser` (**10 passed**), with targeted Ruff and compileall also passing. The exact evidence and scope limits are recorded in `docs/history/VALIDATION_LOG.md`. The broader `tests.test_native_inference_foundation` selection was not part of this reported run.
 
 ## ADR-137 — bounded tokenizer sample extraction
 
@@ -114,4 +108,4 @@ GGUFMetadataParser.extract_chat_template(path) extracts only the tokenizer.chat_
 
 The standalone command python -m scripts.inspect_gguf_chat_template writes the exact template to a new output file (no overwrite; mode 0600 on POSIX) and reports the digest. The template is treated strictly as inert text: no Jinja evaluation, model-code import, runtime launch or tensor-payload read occurs. A literal json_schema match is a review aid only and does not prove that the candidate llama.cpp parser applies the schema.
 
-Focused regressions are in backend/tests/test_gguf_metadata_parser.py. Local pytest/Ruff/compileall evidence for this addition is pending.
+Focused regressions are in backend/tests/test_gguf_metadata_parser.py. Developer-reported local validation passed: 10 unittest tests, targeted Ruff and targeted compileall. The real-GGUF inert template extraction command also completed and its SHA-256 matched the inventoried fingerprint. This validates the extraction tooling only; it does not validate template execution, llama.cpp schema handling or model runtime acceptance. See `docs/history/VALIDATION_LOG.md`.
