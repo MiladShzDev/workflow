@@ -19,62 +19,9 @@
 
 ---
 
-## 2026-12-06 — LGCF-ANE-T1 bounded compatibility inspector + converter review (PARTIAL / BLOCKED)
+## 2026-12-06 — LGCF-ANE-T1 bounded compatibility inspector (PARTIAL / BLOCKED)
 
-Implemented a separate GGUFCompatibilityInspector and focused synthetic-fixture tests. It inventories bounded GGUF tensor descriptors (names, dimensions, raw GGML type codes and relative offsets) and computes deterministic fingerprints/counts for tokenizer arrays plus special-token IDs, BOS/EOS flags and chat-template/tokenizer JSON digests. It never reads tensor payloads and does not change the existing GGUFMetadataParser. Limits: 16 MiB metadata, 32 MiB tensor-info section, 4,096 metadata keys, 100,000 tensor descriptors, 1 MiB strings, 1,000,000 array elements and rank <=4. Tensor byte lengths, graph operators, actual tokenizer execution and model semantics remain unverified.
-
-External candidate correction: the prior unsloth/Phi-4-mini-instruct-GGUF file reference is superseded. The external converter's own Phi-4-mini README points to bartowski/microsoft_Phi-4-mini-instruct-GGUF, file microsoft_Phi-4-mini-instruct-Q8_0.gguf, 4,084,611,456 bytes, SHA-256 a12f242c4ee379b9da91673e5d78b30bfacfe4fd86a0b2259d2ecad5d93cb6c7, file commit a77779a2c9afa2596e34e5bef6518e1bea6ee408. This remains a candidate only; the bytes have not been downloaded or locally rehashed.
-
-Pinned external converter review target: videlalvaro/ane-book@3cf5969eda414832e0cb6c58e3372400fc3c6277 (MIT). The snapshot is immutable and its license was inspected, but the converter is NOT approved: its custom GGUF parser has no comparable header/tensor/array read budgets or strict truncation checks, materializes metadata arrays, applies fallback architecture dimensions when metadata is missing, and its reviewed tensor reader handles only a subset of GGML types. The Phi README also documents two distinct dimension/manifest profiles; the exact candidate GGUF must be inspected before choosing one. The repository root did not expose a pinned dependency lock in the reviewed tree. No external code was copied or executed.
-
-Disposition: the separate inspector implementation is source-complete for bounded metadata/tensor-descriptor inventory, but no real GGUF artifact has been inspected. No model family, quantization profile or converter is admitted. T1 remains PARTIAL / BLOCKED; no conversion, tokenizer parity, generation, Core ML load or ANE claim is made. Focused local scratch-harness tests: 10 passed; compileall passed. Ruff was unavailable in the scratch environment; no Apple Silicon validation was run.
-
-References: https://github.com/ggml-org/ggml/blob/master/docs/gguf.md ; https://github.com/videlalvaro/ane-book/tree/3cf5969eda414832e0cb6c58e3372400fc3c6277 ; https://huggingface.co/bartowski/microsoft_Phi-4-mini-instruct-GGUF/blob/a77779a2c9afa2596e34e5bef6518e1bea6ee408/microsoft_Phi-4-mini-instruct-Q8_0.gguf .
-
----## 2026-12-06 — COC-001 T3 focused local validation PASS
-
-Developer-local macOS/Python 3.14.6 execution from `backend/`: exact 12-module context-ownership/RequestWorker/ExecutionEngine selection **150 tests, OK**; targeted Ruff across the 10 T3 source/test files **All checks passed!** after test-only import-order corrections; `python -m compileall -q agent api tests` completed without diagnostics. This closes the focused T3 unittest/Ruff/compile gates only, not full Backend, Flutter/Desktop, live WebView or overall COC-001 acceptance. See `docs/history/VALIDATION_LOG.md`.
-
-## 2026-12-06 — Provider API Admission + Request State focused validation PASS
-
-Developer-local macOS/Python 3.14.6 validation from `backend/`: Provider API Admission **6 passed / 2 subtests**; Request State response contract **55 passed / 13 subtests**; targeted Ruff **All checks passed**. Each pytest process emitted one non-failing AnyIO PytestRemovedIn10Warning. This closes only the focused test-contract batch; full Backend validation remains open. See `docs/history/VALIDATION_LOG.md`.
-
-## 2026-12-06 — LGCF-ANE-T1 compatibility feasibility inventory (PARTIAL / BLOCKED)
-
-Registered ADR-137 and LGCF-ANE-1 on main and added `docs/protocols/LOCAL_GGUF_COREML_ANE_COMPATIBILITY_MATRIX.md`. The current GGUF parser reads bounded header metadata only; it does not inspect tensor-level quantization/layout, tokenizer vocabulary/special tokens/chat template, or model operators. Official Core ML Tools inputs are TensorFlow/PyTorch graph/model forms; no exact-GGUF converter is pinned or verified in this repository. `llama` is exploratory only; no representative model, quantization profile, tokenizer profile, converter or conversion fixture is approved. T1 remains PARTIAL / BLOCKED. Local tests and Apple Silicon conversion smoke were not run.
-
-See ADR-137, LGCF-ANE-1 and the compatibility matrix.
-
-## 2026-12-06 — Request State focused rerun: five test-fixture corrections (SOURCE COMMITTED; LOCAL RERUN PENDING)
-
-Developer-reported macOS/Python 3.14 validation from `backend/`:
-- `python -m pytest -vv --tb=long tests/test_provider_api_admission.py`: **6 passed, 2 subtests passed**, one non-failing AnyIO `PytestRemovedIn10Warning`.
-- `python -m pytest -vv --tb=long tests/test_request_state_response_contract.py`: **50 passed, 5 failed, 13 subtests passed**, one non-failing AnyIO warning.
-- `ruff check tests/test_provider_api_admission.py tests/test_request_state_response_contract.py`: **All checks passed!**
-
-Failure analysis and source correction in `f53f9b16af689d51551f2eceb75361213281a16a`:
-- Snapshot test now checks manager-owned state presence directly rather than calling `get()`, whose documented isolation contract deep-copies and therefore must fail for the deliberately uncopyable fixture.
-- Cleanup test now expects the exact built-in-dict fence to reject a dict subclass before its custom accessor can execute; it no longer expects an unreachable candidate-read exception.
-- Cleanup/reconciliation callback mocks are reset after fixture setup so assertions count only callbacks from the operation under test, not the initial terminal transitions.
-- No Production code or security/lifecycle fence was changed.
-
-**Current status:** correction source is committed; rerun of both focused pytest commands and Ruff is pending. The earlier Request State run remains recorded as **FAIL (5)**; no PASS is claimed for the corrected source until developer-local rerun evidence is supplied.
-
-## 2026-12-06 — Provider API admission and Request State test-contract corrections (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
-
-Aligned the Provider API admission test double with the production `RequestStateManager.create(..., memory_owner_scope=...)` contract and added an assertion that Provider Panel requests remain Ephemeral. Corrected Request State regression fixtures to use unique Request IDs within the shared isolated test store and aligned malformed-state expectations with the exact built-in-dict and identity-comparison fences already enforced by production. No Production lifecycle, cancellation, admission, ownership or security behavior was changed. Local focused pytest/Ruff validation is pending; no PASS is claimed.
-
-Source commits: `320124dc99d1c59dd8cac760cde3d685b5c8e28a`, `526950b63678d7d248eaf10ea02fb325cf31b7c8`, `97e18428becbc642abcae105a4e1170fd6b00e76`.
-
-## 2026-12-06 — CU-GGUF.2: existing and new GGUF Providers enabled for CU-I (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
-
-New Local GGUF Providers are registered with the reviewed `llama_cpp_chat_completions` protocol and CU-I strict structured-output mode. Before Chat or Settings presents providers, Desktop automatically upgrades each eligible legacy GGUF provider in place only when its Provider type, canonical GGUF endpoint and model package path match. The upgrade preserves the Provider ID and package path, adds the exact model ID/protocol/adapter/tool endpoint, and synchronizes the optional mmproj and text/vision capabilities. A different model path or non-GGUF Provider is not overwritten.
-
-Computer Use proposals run through the verified bundled llama-server and return only constrained JSON. The existing CU-I response decoder, Request/Session provenance, durable admission and TrustedProviderToolConsumer remain the only Tool execution path. Ordinary GGUF chat stays on llama-cli. Local Backend/Flutter validation and real-model acceptance remain pending; no PASS is claimed. See ADR-136 and the local GGUF / Computer Use contracts.
-
----
-
-## 2026-12-06 — CU-GGUF.2 local Computer Use transport (SOURCE COMMITTED; VALIDATION PENDING)
+A separate inspector now inventories GGUF tensor descriptors and fingerprints tokenizer arrays, special-token IDs and chat-template metadata without reading tensor payloads or changing the existing metadata parser. Ten synthetic-fixture tests and compileall passed in an isolated CPython 3.13.5 scratch harness; Ruff and the repository Backend environment were unavailable there. The exact bartowski Phi-4-mini Q8_0 artifact is pinned by source-page metadata but not downloaded or rehashed. The external ane-book converter is pinned and MIT-licensed but rejected pending parser hardening, explicit model dimensions, broader tensor-type support and dependency pinning. No model family or converter is approved; no conversion, parity or ANE result is claimed. See the T1 matrix, inspector contract and validation log.## 2026-12-06 — CU-GGUF.2 local Computer Use transport (SOURCE COMMITTED; VALIDATION PENDING)
 
 GGUF Local Providers in the Text & conversation specialty now use CU-I's strict structured-output route over the verified bundled llama-server. Backend-owned JSON Schema constrains the response; the resulting proposal still passes through the existing CU-I provenance, admission and trusted consumer path. The per-interaction server is loopback-only, API-key protected, single-lease and cleaned up on completion, failure or cancellation. Ordinary GGUF chat remains on llama-cli. Local validation and real-model acceptance are pending; no PASS is claimed. See ADR-136, LOCAL_GGUF_INFERENCE.md and COMPUTER_USE_SESSION_CONTRACT.md.
 
