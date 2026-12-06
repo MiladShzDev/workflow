@@ -1,3 +1,12 @@
+## 2026-12-06 — ADR-138 developer Ruff and inert Gemma template extraction evidence
+
+- Developer-reported targeted Ruff rerun: **All checks passed!** after the parser scalar table ClassVar correction.
+- Successfully extracted the exact selected Gemma 3 4B IT Q4_0 GGUF chat template without executing it: GGUF v3, 1,322 UTF-8 bytes, SHA-256 6d2d8fdb903d7014b50a7c1430dff8e61b21d6a861d81e196197ccd6ac855d59.
+- The extracted template has zero literal json_schema mentions; this is not proof of parser behavior or schema enforcement.
+- Focused pytest evidence remains 21 passed, 1 skipped, 1 warning and 5 subtests; the live test was skipped in that earlier run. Compileall completed without diagnostics.
+- Actual candidate parser/template compatibility, live positive/negative strict-schema run and signed app-bundle verification remain pending. No pin promotion; CU-GGUF.2 remains blocked.
+
+---
 ## 2026-12-06 — ADR-138 strict-schema acceptance tooling
 
 - Added a bounded, inert GGUF chat-template extraction API and standalone inspection command; the command writes the exact template to a new private output file and reports its SHA-256 without evaluating it.
