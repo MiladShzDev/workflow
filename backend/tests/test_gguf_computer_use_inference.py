@@ -412,5 +412,17 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
             )
 
 
+    def test_reads_only_bounded_tail_of_opt_in_server_diagnostics(self):
+        diagnostic_path = Path(self.temp.name) / "llama-server.log"
+        diagnostic_path.write_bytes(b"x" * 100 + b"Failed to initialize samplers")
+        diagnostics = GGUFComputerUseInferenceService._read_bounded_server_diagnostics(
+            diagnostic_path, limit=32
+        )
+        self.assertIsNotNone(diagnostics)
+        self.assertLessEqual(len(diagnostics), 32)
+        self.assertIn("samplers", diagnostics)
+
+
+
 if __name__ == "__main__":
     unittest.main()
