@@ -1810,6 +1810,7 @@ class DiffusersOfflineXPCStageClient:
         reader_errors: list[BaseException] = []
         stdout_parts: list[bytes] = []
         stdout_size = 0
+        stdout_overflow = False
         stderr_size = 0
 
         def write_input() -> None:
@@ -1831,7 +1832,7 @@ class DiffusersOfflineXPCStageClient:
                     pass
 
         def read_stdout() -> None:
-            nonlocal stdout_size
+            nonlocal stdout_size, stdout_overflow
             try:
                 while True:
                     chunk = process.stdout.read(64 * 1024)
@@ -1839,7 +1840,8 @@ class DiffusersOfflineXPCStageClient:
                         break
                     stdout_size += len(chunk)
                     if stdout_size > stdout_limit:
-                        raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_output_too_large")
+                        stdout_overflow = True
+                        continue
                     if stdout_sink is not None:
                         stdout_sink.write(chunk)
                     else:
@@ -1876,7 +1878,20 @@ class DiffusersOfflineXPCStageClient:
                     raise reader_errors[0]
                 time.sleep(0.025)
         except Exception:
-            self._terminate_process_group(process)
+            try:
+                os.killpg(process.pid, signal.SIGTERM)
+            except (ProcessLookupError, OSError):
+                pass
+            try:
+                process.wait(timeout=1)
+            except subprocess.TimeoutExpired:
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except (ProcessLookupError, OSError):
+                    pass
+                process.wait()
+            for thread in threads:
+                thread.join(timeout=2)
             raise
         for thread in threads:
             thread.join(timeout=2)
@@ -1885,6 +1900,8 @@ class DiffusersOfflineXPCStageClient:
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_stream_stalled")
         if stderr_size > 4096:
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_stderr_too_large")
+        if stdout_overflow:
+            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_output_too_large")
         if reader_errors:
             error = reader_errors[0]
             if isinstance(error, OfflineRuntimeXPCStageError):
