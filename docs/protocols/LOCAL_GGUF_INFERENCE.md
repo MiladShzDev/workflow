@@ -1,3 +1,14 @@
+## 2026-12-06 — CU-GGUF.2 focused Backend + Desktop regression validation
+
+Developer-reported focused validation is now available on both sides of the local GGUF Computer Use route:
+- Backend: 50 pytest cases and 7 subtests passed; targeted Ruff passed; targeted compileall completed without diagnostics.
+- Desktop: 44 Flutter tests passed; targeted `flutter analyze` reported no issues; `git diff --check` completed without diagnostics.
+- Desktop test scope covers model-selection policy, exact Operation/model binding, operation service and operation runner. Backend scope covers GGUF Computer Use inference, Provider Tool capability profile resolution/negotiation and Provider runtime factory.
+
+This is a focused regression PASS, not full Backend/Desktop acceptance or a live packaged llama-server/real-model interoperability test. A Dart formatter run was not included in the supplied evidence. Exact commands and limitations: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 local Computer Use transport (SOURCE COMMITTED; VALIDATION PENDING)
 
 GGUF Local Providers in the Text & conversation specialty now use CU-I's strict structured-output route over the verified bundled llama-server. Backend-owned JSON Schema constrains the response; the resulting proposal still passes through the existing CU-I provenance, admission and trusted consumer path. The per-interaction server is loopback-only, API-key protected, single-lease and cleaned up on completion, failure or cancellation. Ordinary GGUF chat remains on llama-cli. Local validation and real-model acceptance are pending; no PASS is claimed. See ADR-136, LOCAL_GGUF_INFERENCE.md and COMPUTER_USE_SESSION_CONTRACT.md.
