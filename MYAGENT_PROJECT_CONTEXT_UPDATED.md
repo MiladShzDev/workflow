@@ -1,3 +1,11 @@
+## 2026-12-06 — ADR-137 bounded tokenizer extraction local validation PASS (DEVELOPER-REPORTED; TOKEN REVIEW PENDING)
+
+The developer reports local macOS validation from `backend/`: 10 tests passed in `tests.test_gguf_metadata_parser`; targeted Ruff reported **All checks passed!**; targeted compileall exited without diagnostics. The bounded tokenizer CLI successfully wrote a 1,461-byte sample containing 16 initial vocabulary entries and 4 special-token entries from the selected Gemma 3 4B IT Q4_0 GGUF (vocabulary 262,144). The inert chat-template CLI extracted 1,322 UTF-8 bytes with SHA-256 `6d2d8fdb903d7014b50a7c1430dff8e61b21d6a861d81e196197ccd6ac855d59`, matching the inventoried fingerprint; the template was not executed.
+
+This closes only the parser regression/lint/compile and real-artifact extraction-tool execution gates. The generated JSON and template text still require manual review. Canonical tokenizer parity, source model provenance/license, converter feasibility, Core ML conversion/load/generation parity and ANE execution remain unproven. LGCF-ANE-T1 remains **PARTIAL / BLOCKED**. See the T1 compatibility matrix and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 targeted static checks PASS (DEVELOPER-REPORTED; APP RUNTIME GATE OPEN)
 
 After fast-forwarding to main, the developer ran targeted Ruff over the GGUF Computer Use inference module, native inference API and the two GGUF Computer Use inference/live test modules: **All checks passed!** Targeted compileall for the inference module and native inference API also exited successfully without diagnostics. Together with the previously recorded real Gemma live test (**1 passed**) and six-module integration suite (**38 passed, 17 subtests passed**), the targeted CU-GGUF.2 developer-local checks are green.
