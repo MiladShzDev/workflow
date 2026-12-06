@@ -1,6 +1,6 @@
 ## 2026-12-06 — LGCF-ANE-T1 Gemma 3 architecture metadata inventory (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-The bounded GGUF inspector now captures selected Gemma 3 architecture metadata and a sliding-window pattern fingerprint from pinned llama.cpp revision `c8abb2d842ab729f9a5fb819f6348fd0d62518ef`. Managed package compatibility reports/completion markers persist these fields. Synthetic regressions were added; local pytest/Ruff/compileall remain pending. This is inventory-only and does not approve a converter or Core ML/ANE execution. LGCF-ANE-T1 remains PARTIAL / BLOCKED. See `docs/backend/GGUF_COMPATIBILITY_INSPECTOR.md` and the compatibility matrix.
+The bounded GGUF inspector now captures selected Gemma 3 architecture metadata and a sliding-window pattern fingerprint from pinned llama.cpp revision `c8abb2d842ab729f9a5fb819f6348fd0d62518ef`. Managed package compatibility reports/completion markers persist these fields. Synthetic regressions were added; local pytest/Ruff/compileall remain pending. Source/test commit: `33cc2531a5bfb0243c814e1bb0696ff449d0e8da`. This is inventory-only and does not approve a converter or Core ML/ANE execution. LGCF-ANE-T1 remains PARTIAL / BLOCKED. See `docs/backend/GGUF_COMPATIBILITY_INSPECTOR.md` and the compatibility matrix.
 
 ---
 
