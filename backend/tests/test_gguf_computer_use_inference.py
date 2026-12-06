@@ -77,11 +77,29 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
         self.response_format = {
             "type": "json_schema",
             "json_schema": {
-                "name": "computer_use_tool_intent",
+                "name": "myagent_tool_intent_v1",
                 "strict": True,
                 "schema": {
                     "type": "object",
-                    "properties": {"intent": {"type": "string"}},
+                    "properties": {
+                        "intent": {
+                            "anyOf": [{
+                                "type": "object",
+                                "properties": {
+                                    "tool_name": {"type": "string", "enum": ["observe_application"]},
+                                    "tool_schema_version": {"type": "string", "enum": ["1.0"]},
+                                    "arguments": {
+                                        "type": "object",
+                                        "properties": {"application_id": {"type": "string"}},
+                                        "required": ["application_id"],
+                                        "additionalProperties": False,
+                                    },
+                                },
+                                "required": ["tool_name", "tool_schema_version", "arguments"],
+                                "additionalProperties": False,
+                            }],
+                        },
+                    },
                     "required": ["intent"],
                     "additionalProperties": False,
                 },

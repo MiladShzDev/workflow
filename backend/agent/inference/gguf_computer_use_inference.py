@@ -78,19 +78,72 @@ class GGUFComputerUseInferenceService:
         if not isinstance(value, dict) or set(value) != {"type", "json_schema"}:
             raise GGUFComputerUseInferenceError("invalid_response_format")
         schema = value.get("json_schema")
+        root = schema.get("schema") if isinstance(schema, dict) else None
+        intent_schema = (
+            root.get("properties", {}).get("intent")
+            if isinstance(root, dict) and isinstance(root.get("properties"), dict)
+            else None
+        )
+        variants = intent_schema.get("anyOf") if isinstance(intent_schema, dict) else None
         if (
             value.get("type") != "json_schema"
             or not isinstance(schema, dict)
             or set(schema) != {"name", "strict", "schema"}
-            or not isinstance(schema.get("name"), str)
-            or not schema["name"]
-            or len(schema["name"]) > 64
+            or schema.get("name") != "myagent_tool_intent_v1"
             or schema.get("strict") is not True
-            or not isinstance(schema.get("schema"), dict)
-            or schema["schema"].get("type") != "object"
-            or schema["schema"].get("additionalProperties") is not False
+            or not isinstance(root, dict)
+            or set(root) != {"type", "properties", "required", "additionalProperties"}
+            or root.get("type") != "object"
+            or root.get("required") != ["intent"]
+            or root.get("additionalProperties") is not False
+            or not isinstance(variants, list)
+            or not variants
+            or len(variants) > 64
         ):
             raise GGUFComputerUseInferenceError("invalid_response_format")
+
+        def validate_closed_schema(node: Any, depth: int = 0) -> None:
+            if depth > 16 or not isinstance(node, dict):
+                raise GGUFComputerUseInferenceError("invalid_response_format")
+            kind = node.get("type")
+            if kind == "object":
+                properties = node.get("properties")
+                required = node.get("required")
+                if (
+                    not isinstance(properties, dict)
+                    or node.get("additionalProperties") is not False
+                    or not isinstance(required, list)
+                    or set(required) != set(properties)
+                ):
+                    raise GGUFComputerUseInferenceError("invalid_response_format")
+                for child in properties.values():
+                    validate_closed_schema(child, depth + 1)
+            elif kind == "array":
+                validate_closed_schema(node.get("items"), depth + 1)
+            elif kind not in {"string", "integer", "number", "boolean"}:
+                raise GGUFComputerUseInferenceError("invalid_response_format")
+
+        for variant in variants:
+            if (
+                not isinstance(variant, dict)
+                or set(variant) != {"type", "properties", "required", "additionalProperties"}
+                or variant.get("type") != "object"
+                or variant.get("required") != [
+                    "tool_name", "tool_schema_version", "arguments"
+                ]
+                or variant.get("additionalProperties") is not False
+                or not isinstance(variant.get("properties"), dict)
+                or set(variant["properties"]) != {
+                    "tool_name", "tool_schema_version", "arguments"
+                }
+                or not isinstance(variant["properties"].get("tool_name"), dict)
+                or not isinstance(variant["properties"]["tool_name"].get("enum"), list)
+                or len(variant["properties"]["tool_name"]["enum"]) != 1
+                or not isinstance(variant["properties"].get("tool_schema_version"), dict)
+                or variant["properties"]["tool_schema_version"].get("enum") != ["1.0"]
+            ):
+                raise GGUFComputerUseInferenceError("invalid_response_format")
+            validate_closed_schema(variant["properties"].get("arguments"))
         try:
             encoded = json.dumps(
                 value, ensure_ascii=False, sort_keys=True,
