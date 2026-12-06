@@ -1437,8 +1437,24 @@ class DiffusersOfflineXPCStageClient:
                 ):
                     return helper_reason
                 return "worker_capability_helper_failed"
+            try:
+                capability_output = stdout.decode("utf-8")
+            except UnicodeDecodeError:
+                return "worker_capability_response_invalid"
+            # Flutter Debug builds may emit the VM-service banner before the
+            # Runner's machine-readable capability JSON. Accept only this exact,
+            # bounded localhost diagnostic line; reject all other stdout noise.
+            lines = capability_output.splitlines()
+            if lines and re.fullmatch(
+                r"flutter: The Dart VM service is listening on "
+                r"http://127\\.0\\.0\\.1:[0-9]{1,5}/[A-Za-z0-9_=-]+/",
+                lines[0],
+            ):
+                lines = lines[1:]
+            if len(lines) != 1 or not lines[0]:
+                return "worker_capability_response_invalid"
             payload = json.loads(
-                stdout.decode("utf-8"),
+                lines[0],
                 object_pairs_hook=self._unique_json_object,
             )
             if (
