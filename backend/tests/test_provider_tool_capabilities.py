@@ -216,6 +216,36 @@ class ProviderToolCapabilityNegotiationTests(unittest.TestCase):
             with self.subTest(entries=entries), self.assertRaises(ProviderToolCapabilityError):
                 ProviderToolCapabilityDeclaration(entries)
 
+    def test_provider_id_matches_api_length_bound_without_relaxing_adapter_ids(self):
+        for provider_id in ("a" * 100, "local-gguf-" + "x" * 62):
+            profile = TrustedProviderToolCapabilityProfile.from_trusted(
+                provider_id=provider_id,
+                model_id="model-v1",
+                provider_fingerprint="a" * 64,
+                adapter_id="api_tool_adapter",
+                tool_schema_versions={},
+            )
+            self.assertEqual(profile.provider_id, provider_id)
+
+        for provider_id in ("a" * 101, "Invalid Provider"):
+            with self.subTest(provider_id=provider_id), self.assertRaises(ProviderToolCapabilityError):
+                TrustedProviderToolCapabilityProfile.from_trusted(
+                    provider_id=provider_id,
+                    model_id="model-v1",
+                    provider_fingerprint="a" * 64,
+                    adapter_id="api_tool_adapter",
+                    tool_schema_versions={},
+                )
+
+        with self.assertRaises(ProviderToolCapabilityError):
+            TrustedProviderToolCapabilityProfile.from_trusted(
+                provider_id="provider_api",
+                model_id="model-v1",
+                provider_fingerprint="a" * 64,
+                adapter_id="a" * 65,
+                tool_schema_versions={},
+            )
+
     def test_provider_may_narrow_support_by_omitting_a_tool(self):
         result = ProviderToolCapabilityNegotiator.negotiate(
             self.profile,
