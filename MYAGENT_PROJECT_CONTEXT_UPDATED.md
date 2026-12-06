@@ -1,3 +1,7 @@
+## 2026-12-06 — DRX-01.1 Runner streaming relay local validation PASS
+
+Developer-reported macOS command `cd desktop && xcodebuild -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS' test` completed with `** TEST SUCCEEDED **`. The full RunnerTests suite passed, including DRX-01.1 framing, input-bound and output-limit regressions. Validation evidence and scope limitations are recorded in `docs/history/VALIDATION_LOG.md`; the changelog is updated. This closes only the focused Runner XCTest gate. DRX-01.2 Helper stream adaptation and the remaining DRX-01 work are pending; live signed XPC streaming and real Diffusers installation are not validated.
+
 ## 2026-12-06 — CU-GGUF.2 bounded response streaming (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The GGUF Computer Use completion adapter now consumes the llama-server response through HTTPX streaming and enforces an 8 KiB decoded response-body limit before JSON parsing. It stops reading immediately when the accumulated body exceeds the limit, maps malformed UTF-8/JSON to the existing stable invalid-response reason, and retains the separate assistant-content byte ceiling. A regression verifies early stream termination and process cleanup; cancellation test doubles now use the streaming API. Source commit: cbcd12deb29e96b8f769cf40b14ae4bcb26f3a73. Local Backend pytest/Ruff/compileall remain pending; live llama-server/real-model acceptance remains open. See `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/history/VALIDATION_LOG.md`.
