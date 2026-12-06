@@ -101,7 +101,9 @@ class DynamicHTTPProvider(BaseAIProvider):
                 or candidate.username is not None
                 or candidate.password is not None
             ):
-                raise ValueError("GGUF Tool endpoint must be the same-origin canonical Backend path")
+                raise ValueError(
+                    "GGUF Tool endpoint must be the same-origin canonical Backend path"
+                )
         return urlunsplit(candidate)
 
     def status(self) -> dict[str, Any]:
@@ -148,14 +150,18 @@ class DynamicHTTPProvider(BaseAIProvider):
             if str(self.definition.provider_type) == "local":
                 model_kind = configuration.get("model_kind")
                 if model_kind == "gguf" and protocol != "llama_cpp_chat_completions":
-                    raise ValueError("Local GGUF requires the reviewed llama.cpp constrained-JSON protocol")
+                    raise ValueError(
+                        "Local GGUF requires the reviewed llama.cpp constrained-JSON protocol"
+                    )
                 if model_kind == "ollama" and protocol not in (None, "ollama_chat_v1"):
                     raise ValueError("Local Ollama requires the reviewed Ollama Chat protocol")
             if (
                 str(self.definition.provider_type) == "local"
                 and configuration.get("model_kind") not in (None, "ollama", "gguf")
             ):
-                raise ValueError("Local Computer Use Tool transport supports reviewed Ollama and GGUF protocols")
+                raise ValueError(
+                    "Local Computer Use Tool transport supports reviewed Ollama and GGUF protocols"
+                )
             if (
                 str(self.definition.provider_type) == "local"
                 and protocol is None
@@ -191,7 +197,9 @@ class DynamicHTTPProvider(BaseAIProvider):
                 tool_body = configuration.get("computer_use_tool_body", {})
                 if not isinstance(tool_body, dict):
                     raise ValueError("GGUF computer_use_tool_body must be an object")
-                if {"messages", "tools", "stream", "response_format", "request_id"}.intersection(tool_body):
+                if {
+                    "messages", "tools", "stream", "response_format", "request_id"
+                }.intersection(tool_body):
                     raise ValueError("GGUF Tool body cannot override protocol-owned fields")
                 body.update(tool_body)
             configured_body_model = body.get("model")

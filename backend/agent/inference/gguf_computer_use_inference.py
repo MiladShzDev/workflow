@@ -183,9 +183,17 @@ class GGUFComputerUseInferenceService:
             raise GGUFComputerUseInferenceError("invalid_max_tokens")
         if isinstance(threads, bool) or not isinstance(threads, int) or not 1 <= threads <= 64:
             raise GGUFComputerUseInferenceError("invalid_threads")
-        if isinstance(gpu_layers, bool) or not isinstance(gpu_layers, int) or not 0 <= gpu_layers <= 999:
+        if (
+            isinstance(gpu_layers, bool)
+            or not isinstance(gpu_layers, int)
+            or not 0 <= gpu_layers <= 999
+        ):
             raise GGUFComputerUseInferenceError("invalid_gpu_layers")
-        if isinstance(context_size, bool) or not isinstance(context_size, int) or not 512 <= context_size <= 32768:
+        if (
+            isinstance(context_size, bool)
+            or not isinstance(context_size, int)
+            or not 512 <= context_size <= 32768
+        ):
             raise GGUFComputerUseInferenceError("invalid_context_size")
 
         projector = None

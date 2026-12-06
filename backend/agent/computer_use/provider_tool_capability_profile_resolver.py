@@ -176,7 +176,11 @@ class ProviderToolCapabilityProfileResolver:
                 raise ProviderToolCapabilityProfileResolverError(
                     "Local Ollama requires the reviewed Ollama Chat protocol"
                 )
-        if definition.provider_type is ProviderType.LOCAL and protocol is None and configuration.get("model_kind") == "ollama":
+        if (
+            definition.provider_type is ProviderType.LOCAL
+            and protocol is None
+            and configuration.get("model_kind") == "ollama"
+        ):
             protocol = "ollama_chat_v1"
         protocol_adapter = tool_adapter_for_provider(
             definition.provider_type,

@@ -32,7 +32,14 @@ class _Response:
         self.status_code = 200
         self._payload = payload or {
             "choices": [{
-                "message": {"role": "assistant", "content": '{"intent":null}'},
+                "message": {
+                    "role": "assistant",
+                    "content": (
+                        '{"intent":{"tool_name":"observe_application",'
+                        '"tool_schema_version":"1.0",'
+                        '"arguments":{"application_id":"com.apple.TextEdit"}}}'
+                    ),
+                },
                 "finish_reason": "stop",
             }]
         }
@@ -86,7 +93,10 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
                             "anyOf": [{
                                 "type": "object",
                                 "properties": {
-                                    "tool_name": {"type": "string", "enum": ["observe_application"]},
+                                    "tool_name": {
+                                        "type": "string",
+                                        "enum": ["observe_application"],
+                                    },
                                     "tool_schema_version": {"type": "string", "enum": ["1.0"]},
                                     "arguments": {
                                         "type": "object",
