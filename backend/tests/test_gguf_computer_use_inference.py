@@ -200,7 +200,7 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
                     response_format=self.response_format,
                 )
             )
-        process.terminate.assert_awaited_once()
+        process.terminate.assert_called_once()
         process.wait.assert_awaited_once()
 
     def test_rejects_non_user_or_multi_message_input(self):
