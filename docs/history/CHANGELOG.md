@@ -1,3 +1,12 @@
+## 2026-12-06 — CU-GGUF.2 bounded llama-server rejection diagnostics
+
+- Preserve the public `gguf_tool_completion_failed` error contract while attaching the upstream HTTP status and a whitespace-normalized, 512-character maximum server error message to the internal inference exception.
+- Consume upstream error response bodies under the existing 8 KiB response ceiling; no unbounded error buffering or public API detail disclosure is introduced.
+- Extend inference regression coverage for HTTP 400 diagnostic extraction and process cleanup; make the opt-in live test display bounded diagnostics when completion is rejected.
+- Correct the live test's Ruff import ordering. Developer-local pytest/Ruff/compileall revalidation is pending; real strict-schema completion remains unaccepted.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 bounded GGUF inventory focused local validation PASS (developer-reported)
 
 **Environment:** developer-local macOS host, CPython 3.14 virtual environment; commands executed from `backend/`.
