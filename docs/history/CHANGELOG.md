@@ -1,3 +1,13 @@
+## 2026-12-06 — ADR-137 Gemma 3 inventory focused local validation PASS (developer-reported)
+
+- Focused inspector/package integration pytest: **23 passed, 6 subtests passed**.
+- Targeted Ruff: **All checks passed!**
+- Targeted compileall: completed without diagnostics.
+- One non-failing AnyIO `PytestRemovedIn10Warning` for the deprecated `CallSpec2` alias.
+- This closes only the focused synthetic inventory/test, lint and compile gates. Real-model architecture reconciliation, converter feasibility, tokenizer parity, Core ML and ANE acceptance remain open; LGCF-ANE-T1 stays PARTIAL / BLOCKED.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 upstream fix review and runtime pin hold
 
 - Reviewed upstream llama.cpp PR #31862 / merge commit `57577675aaefbc37119e7246f526843af2f44836`.
