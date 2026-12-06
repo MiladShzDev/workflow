@@ -15,8 +15,6 @@ ruff check tests/test_provider_api_admission.py tests/test_request_state_respons
 
 ---
 
-## 2026-12-06 — Provider API admission and Request State test-contract corrections (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
-
 ## 2026-12-06 — Diffusers post-approval failure diagnostics focused validation PASS (developer-reported)
 
 **Environment:** macOS, Python 3.14 virtual environment; commands executed from `backend/`.
