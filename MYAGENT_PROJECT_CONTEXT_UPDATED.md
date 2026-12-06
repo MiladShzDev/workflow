@@ -1,3 +1,9 @@
+## 2026-12-06 — DRX-01.2 macOS Runner scheme validation PASS (developer-reported)
+
+Developer supplied successful Xcode Runner scheme output (`** TEST SUCCEEDED **`) for `cd desktop && xcodebuild -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS' test`. RunnerTests passed, including DRX-01.2 bounded framing/exact wheel inventory regressions. This is only Runner scheme build/XCTest evidence; Backend DRX-01.3 pytest/Ruff/compileall, signed live XPC streaming and real Diffusers installation remain pending. Exact evidence: docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 known GGML tensor storage layout inventory (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 GGUFCompatibilityInspector now derives expected storage byte lengths for known GGML types from a pinned upstream layout revision, validates block divisibility and known tensor data-region bounds/overlaps, and explicitly marks unknown types as incomplete. Managed package reports persist storage sizes and layout status. Synthetic tests were added; local pytest/Ruff/compileall remain pending. No real-model, converter, Core ML or ANE acceptance is claimed. See `docs/backend/GGUF_COMPATIBILITY_INSPECTOR.md`, the compatibility matrix and `docs/history/VALIDATION_LOG.md`.
