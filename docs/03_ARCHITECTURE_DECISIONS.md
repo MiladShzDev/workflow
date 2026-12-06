@@ -1,3 +1,43 @@
+## ADR-138 — Strict-schema acceptance gate for bundled llama.cpp revisions (2026-12-06)
+
+### Decision
+
+MYAGENT MUST NOT advance the bundled llama.cpp source pin, build lock, manifest or verifier solely because an upstream change appears to address a grammar-sampler failure. A candidate revision is eligible for pin adoption only after the exact Gemma 3 4B IT GGUF and production Computer Use JSON Schema request prove all of the following on a locally built candidate:
+
+1. The server starts and serves through the private UDS transport with the expected authentication and lifecycle behavior.
+2. The request completes without grammar/sampler initialization failure.
+3. The returned assistant content parses as JSON and exactly satisfies the closed, strict Tool Intent schema; the live acceptance test must fail for a deliberately schema-invalid result or otherwise independently establish schema enforcement.
+4. Inspection of the selected model's actual chat template and the candidate server's parser path establishes that schema constraints are applied, not silently discarded when the template does not consume a `json_schema` variable.
+5. The exact immutable source revision, recursive submodule gitlinks, toolchain, build outputs, dependency closure, signatures and artifact hashes are recorded and verified before any signed app-bundle pin is promoted.
+
+Until these conditions pass, the current source pin remains unchanged and CU-GGUF.2 remains blocked. Strict mode MUST NOT be weakened, and the adapter MUST NOT retry unconstrained or silently accept an unconstrained response.
+
+### Context
+
+The developer-reported Gemma 3 4B IT Q4_0 live run against llama.cpp `620d2225cc436ab0b001e3200e590e3b286ef9ab` reaches health readiness over private UDS but fails at JSON grammar sampler initialization. The generated grammar expects the Gemma assistant prefix `<start_of_turn>model\\n`, while the actual generation prompt ends in `<start_of_turn>model `.
+
+Upstream PR [ggml-org/llama.cpp #31862](https://github.com/ggml-org/llama.cpp/pull/31862), merge commit `57577675aaefbc37119e7246f526843af2f44836`, carries JSON Schema through chat-template parsing. Its diff also clears the output-format grammar when the chat template produces no grammar text. Therefore the patch may avoid the observed initialization failure by having the template consume the schema, but a template that does not consume `json_schema` may instead have the grammar removed. The PR is not, by itself, proof that the selected Gemma 3 template still enforces MYAGENT's strict schema.
+
+The proposed merge commit is 1,184 commits ahead of the project pin, with the current pin as its merge base. Adopting it would be a broad upstream runtime upgrade, not a narrow revision-only correction.
+
+### Rationale
+
+A successful HTTP response or parseable JSON is insufficient for Computer Use: generated Tool Intent is untrusted and must remain bounded by the exact schema contract. A runtime change that resolves a sampler crash by silently dropping grammar would convert a visible failure into an undetected contract violation. The model-specific template path and actual constrained output must therefore be proven before the pin or signed-runtime verifier is changed.
+
+### Consequences
+
+- No source revision, build lock, bundled manifest or verifier pin changes in this decision batch.
+- The current candidate binary remains tied to the old revision and is not promoted or treated as app-bundle acceptance.
+- The next technical experiment is an isolated candidate build of the upstream fix (or a reviewed minimal backport), followed by the existing real-GGUF live test and a schema-enforcement negative control.
+- Any later pin adoption must update the build lock, manifest, verifier constant, verifier fixtures, release metadata and related docs as one coherent batch.
+- The existing strict schema, public error mapping, private UDS, API key and process cleanup contracts remain unchanged.
+
+### Status
+
+**ACCEPTED — PIN UPDATE ON HOLD PENDING MODEL-SPECIFIC STRICT-SCHEMA EVIDENCE.** This is a release/compatibility gate, not acceptance of the upstream patch or CU-GGUF.2. Evidence and next experiment: `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## ADR-135 — Runner-owned launch boundary for the inherited Offline Runtime helper (2026-12-05)
 
 ### Decision
