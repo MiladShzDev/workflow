@@ -1701,72 +1701,120 @@ class DiffusersOfflineXPCStageClient:
             os.close(source_fd)
 
     def _invoke_helper(
-        self,
-        command: str,
-        stage_id: str,
-        request_data: bytes,
-        *,
-        timeout_seconds: int,
-        cancelled: Callable[[], bool] | None = None,
+        self, command: str, stage_id: str, request_data: bytes, *,
+        timeout_seconds: int, cancelled: Callable[[], bool] | None = None,
+        input_chunks=None, stdout_sink=None, stdout_limit: int = 1024,
     ) -> subprocess.CompletedProcess[bytes]:
+        if not request_data or len(request_data) > _MAX_REQUEST_BYTES:
+            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_request_too_large")
         env = {
-            "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-            "HOME": os.path.expanduser("~"),
-            _TEAM_ID_ENV: self._expected_team_identifier,
-            _APP_GROUP_ENV: str(self._app_group_path),
+            "PATH": "/usr/bin:/bin:/usr/sbin:/sbin", "HOME": os.path.expanduser("~"),
+            _TEAM_ID_ENV: self._expected_team_identifier, _APP_GROUP_ENV: str(self._app_group_path),
         }
         if self._app_bundle_path is not None:
             env[_APP_BUNDLE_ENV] = str(self._app_bundle_path)
-        args = [
-            str(self._runner_path),
-            "--offline-runtime-helper",
-            command,
-            stage_id,
-        ]
+        args = [str(self._runner_path), "--offline-runtime-helper", command, stage_id]
         try:
             process = self._process_factory(
-                args,
-                stdin=subprocess.PIPE,
-                stdout=subprocess.PIPE,
-                stderr=subprocess.PIPE,
-                close_fds=True,
-                env=env,
-                start_new_session=True,
+                args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                close_fds=True, env=env, start_new_session=True,
             )
         except OSError as exc:
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_launch_failed") from exc
 
-        deadline = time.monotonic() + timeout_seconds
-        input_pending = True
-        while True:
-            if cancelled is not None:
-                try:
-                    self._check_cancelled(cancelled)
-                except OfflineRuntimeXPCStageError:
-                    self._terminate_process_group(process)
-                    raise
-            remaining = deadline - time.monotonic()
-            if remaining <= 0:
-                self._terminate_process_group(process)
-                raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_timeout")
-            try:
-                stdout, stderr = process.communicate(
-                    input=request_data if input_pending else None,
-                    timeout=min(0.1, remaining),
-                )
-                break
-            except subprocess.TimeoutExpired:
-                input_pending = False
-                continue
-            except Exception as exc:
-                self._terminate_process_group(process)
-                raise OfflineRuntimeXPCStageError(
-                    "offline_runtime_xpc_helper_communication_failed"
-                ) from exc
+        frame = struct.pack(">I", len(request_data)) + request_data
+        writer_errors: list[BaseException] = []
+        reader_errors: list[BaseException] = []
+        stdout_parts: list[bytes] = []
+        stdout_size = 0
+        stderr_size = 0
 
-        if len(stdout or b"") > 1024 or len(stderr or b"") > 4096:
-            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_output_too_large")
-        return subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
+        def write_input() -> None:
+            try:
+                process.stdin.write(frame)
+                process.stdin.flush()
+                if input_chunks is not None:
+                    for chunk in input_chunks:
+                        if not isinstance(chunk, bytes) or not chunk:
+                            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_stream_chunk_invalid")
+                        process.stdin.write(chunk)
+                process.stdin.flush()
+            except BaseException as exc:
+                writer_errors.append(exc)
+            finally:
+                try:
+                    process.stdin.close()
+                except OSError:
+                    pass
+
+        def read_stdout() -> None:
+            nonlocal stdout_size
+            try:
+                while True:
+                    chunk = process.stdout.read(64 * 1024)
+                    if not chunk:
+                        break
+                    stdout_size += len(chunk)
+                    if stdout_size > stdout_limit:
+                        raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_output_too_large")
+                    if stdout_sink is not None:
+                        stdout_sink.write(chunk)
+                    else:
+                        stdout_parts.append(chunk)
+            except BaseException as exc:
+                reader_errors.append(exc)
+
+        def read_stderr() -> None:
+            nonlocal stderr_size
+            try:
+                while True:
+                    chunk = process.stderr.read(4096)
+                    if not chunk:
+                        break
+                    stderr_size += len(chunk)
+            except BaseException as exc:
+                reader_errors.append(exc)
+
+        threads = [
+            threading.Thread(target=write_input, daemon=True),
+            threading.Thread(target=read_stdout, daemon=True),
+            threading.Thread(target=read_stderr, daemon=True),
+        ]
+        for thread in threads:
+            thread.start()
+        deadline = time.monotonic() + timeout_seconds
+        try:
+            while process.poll() is None:
+                if cancelled is not None:
+                    self._check_cancelled(cancelled)
+                if time.monotonic() >= deadline:
+                    raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_timeout")
+                if reader_errors:
+                    raise reader_errors[0]
+                time.sleep(0.025)
+        except Exception:
+            self._terminate_process_group(process)
+            raise
+        for thread in threads:
+            thread.join(timeout=2)
+        if any(thread.is_alive() for thread in threads):
+            self._terminate_process_group(process)
+            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_stream_stalled")
+        if stderr_size > 4096:
+            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_stderr_too_large")
+        if reader_errors:
+            error = reader_errors[0]
+            if isinstance(error, OfflineRuntimeXPCStageError):
+                raise error
+            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_stream_read_failed") from error
+        if writer_errors:
+            error = writer_errors[0]
+            if isinstance(error, OfflineRuntimeXPCStageError):
+                raise error
+            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_stream_write_failed") from error
+        if stdout_sink is not None:
+            stdout_sink.flush()
+        return subprocess.CompletedProcess(args, process.returncode, b"".join(stdout_parts), b"")
 
     @staticmethod
     def _terminate_process_group(process: subprocess.Popen[bytes]) -> None:
