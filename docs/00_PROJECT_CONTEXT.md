@@ -1,3 +1,11 @@
+## 2026-12-06 — Gemma fenced-JSON live failure and narrow GGUF correction
+
+Developer-local evidence: focused suite 34 passed / 1 failed / 15 subtests passed; Ruff and compileall passed. Live Gemma 3 4B IT produced the expected Tool Intent JSON inside a standalone ```json fence, which the shared strict JSON decoder correctly rejected as not raw JSON. The same live test failed when run alone.
+
+A GGUF-boundary-only normalizer is now committed: it removes exactly one complete standalone JSON-labelled fence, without parsing or repairing the JSON. Surrounding prose, alternate labels, malformed/incomplete fences and embedded fences are not normalized. Shared Provider decoder, trusted Registry, Request-bound admission and execution gates remain unchanged. Unit regression tests added. Re-run local tests and live Gemma after this correction; no new PASS is claimed. See `docs/protocols/LOCAL_GGUF_INFERENCE.md` and Validation Log.
+
+---
+
 ## 2026-12-06 — ADR-138 GGUF text-completion architecture revised (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 CU-GGUF.2 no longer requires llama.cpp JSON Schema, grammar or constrained decoding. The Backend validates the trusted Tool Intent schema, projects its allowed Tool names and closed argument contracts into bounded prompt text, and sends an ordinary chat completion to the existing unmodified llama-server. The response remains untrusted and is independently decoded by the existing Provider Tool response adapter and validated by the trusted Tool Schema Registry and Request-bound ProviderToolResponseIngress before admission. Existing TrustedProviderToolConsumer, Operation approval and Action execution remain the only execution route.
