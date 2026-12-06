@@ -1,6 +1,6 @@
-## 2026-12-06 — COC-001 T3 focused rerun: 150 tests PASS; Ruff correction committed, rerun pending
+## 2026-12-06 — COC-001 T3 focused local validation PASS
 
-Developer-local macOS/Python 3.14.6 execution from `backend/`: the exact 12-module context-ownership/RequestWorker/ExecutionEngine selection completed **150 tests, OK**, and targeted `compileall` completed without diagnostics. Ruff found two test-only I001 import-order findings; both import blocks were corrected in commits `c9694bf1a073703525a0dc14c3636a0e6f33bb86` and `413dc33af787be8e472297b081273f87f7eabff8`. Ruff rerun is pending. This is not full Backend, Flutter/Desktop or live WebView acceptance. See `docs/history/VALIDATION_LOG.md`.
+Developer-local macOS/Python 3.14.6 execution from `backend/`: exact 12-module context-ownership/RequestWorker/ExecutionEngine selection **150 tests, OK**; targeted Ruff across the 10 T3 source/test files **All checks passed!** after test-only import-order corrections; `python -m compileall -q agent api tests` completed without diagnostics. This closes the focused T3 unittest/Ruff/compile gates only, not full Backend, Flutter/Desktop, live WebView or overall COC-001 acceptance. See `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-12-06 — Provider API Admission + Request State focused validation PASS
 
