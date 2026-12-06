@@ -1,3 +1,9 @@
+## 2026-12-06 — CU-GGUF.2 live smoke preflight correction (SOURCE COMMITTED; LIVE ACCEPTANCE PENDING)
+
+Developer-reported first invocation of the new live smoke used the literal example model path `/absolute/path/to/your-model.gguf`. The 12 existing API/inference tests and 5 subtests passed; the live test failed before process launch because the example path does not exist (`model_file_unavailable`). Therefore this run provides no llama-server/real-GGUF interoperability evidence. The same run found Ruff I001 in the new test's import ordering; compileall completed without diagnostics.
+
+The live test now checks that the configured server path is an existing executable file and the configured model path is an existing file before entering the inference service, with actionable assertion messages. Import ordering was corrected. Source commits: `a034a94c351eeb378f7747f0c08571587459a565` and `30e81ae46b851072ac72baa521a52fb65a2b67f6`. These source fixes have not yet been locally revalidated. CU-GGUF.2 live acceptance remains pending until the test runs with the actual packaged executable and a real local GGUF and reports 1 passed, 0 skipped.
+
 ## 2026-12-06 — LGCF-ANE-T1 known GGML tensor storage layout inventory (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Change:** GGUFCompatibilityInspector now derives expected storage byte lengths for the GGML type/block layouts pinned to `ggml-org/llama.cpp@c8abb2d842ab729f9a5fb819f6348fd0d62518ef`. It validates block-dimension divisibility, known tensor range bounds and overlap between measurable ranges. Unknown/deprecated type codes remain visible with null storage size and make `tensor_payload_layout_complete=false`; no guessed size is used. Managed package inventory now persists each known `storage_size_bytes`, layout completeness and unknown type codes. Tensor payload bytes are still not read or dequantized, and no conversion eligibility/readiness is inferred.
