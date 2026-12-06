@@ -2709,3 +2709,8 @@ Focused Backend unittest/Ruff/compileall must be rerun locally on exact main HEA
 ## CU-GGUF.2 opt-in live server diagnostics — 2026-12-06
 
 The opt-in real-runtime test now captures bounded error-level llama-server stderr (8 KiB in memory) to diagnose the unresolved sampler initialization failure. This capture is disabled in the normal production inference path; the public error contract remains unchanged. Source is committed, but local pytest/Ruff/compileall validation and a successful real GGUF strict-schema completion remain pending. See docs/protocols/LOCAL_GGUF_INFERENCE.md and docs/history/VALIDATION_LOG.md.
+
+
+## 2026-12-06 — CU-GGUF.2 API-key binding regression validation
+
+Developer-reported macOS/Python 3.14 focused pytest for `tests/test_gguf_computer_use_inference.py`: **9 passed**; one non-failing AnyIO CallSpec2 deprecation warning. The regression asserts minimum generated API-key length and exact reuse in the HTTP Bearer Authorization header. This closes only the mocked inference-service unit-test slice; live authentication, UDS/runtime interoperability, strict Tool Intent schema enforcement and Gemma 3 completion remain unproven. ADR-138 / CU-GGUF.2 remains OPEN / BLOCKED. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/LOCAL_GGUF_INFERENCE.md`.
