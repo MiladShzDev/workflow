@@ -1,3 +1,14 @@
+## 2026-12-06 — CU-GGUF.2 focused Backend validation PASS
+
+- Developer-local focused pytest: **50 passed, 7 subtests passed** across GGUF inference, Provider Tool capability profile resolution/negotiation, and Provider runtime factory.
+- Targeted Ruff: **All checks passed** after the final import-spacing and unused-import corrections.
+- Targeted compileall: completed without diagnostics.
+- Recorded the non-failing AnyIO pytest deprecation warning and the exact validation sequencing in `docs/history/VALIDATION_LOG.md`.
+- The batch contains narrow input-type/error-handling, cancellation cleanup, timeout compatibility and lint/test-maintenance corrections; it does not broaden protocol or execution authority.
+- Full Backend, Desktop/Flutter and end-to-end Computer Use acceptance remain outstanding.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 external converter feasibility research (PARTIAL / BLOCKED)
 
 - Identified a public model-specific Phi-4-mini Q8_0 GGUF-to-Core-ML porting project and selected Phi-4-mini Q8_0 as an exploratory feasibility-spike candidate.
