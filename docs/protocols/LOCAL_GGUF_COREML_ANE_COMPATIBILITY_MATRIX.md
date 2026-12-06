@@ -182,11 +182,11 @@ The Phi-4-mini Q8_0 artifact lead and its reported source-page identity belong t
 
 The reviewed `videlalvaro/ane-book` snapshot was a Phi-specific research target only. Its review findings do not establish Gemma 3 compatibility, and the repository remains unapproved for execution/adoption.
 
-### 8.3 Review findings that block adoption
+### 8.3 Phi-specific converter review findings (historical; not a Gemma 3 assessment)
 
-1. The converter's GGUFModel parser uses a custom reader without comparable byte/count budgets, strict short-read checks or tensor-info bounds; metadata arrays are materialized as Python lists. This is not acceptable for untrusted model input without a hardened parsing boundary.
-2. GGUFModel.config supplies fallback architecture dimensions and tokenizer IDs when metadata is absent. Silent fallback can build a structurally plausible but semantically incorrect model; MYAGENT requires explicit required metadata and fail-closed rejection.
-3. The reviewed get_tensor implementation handles only a subset of GGML tensor type codes (F32, F16, Q8_0, Q4_K, Q6_K and Q1_0 branches). This does not establish support for all tensors in the selected artifact or for mixed quantization.
+1. In the reviewed Phi-specific converter, GGUFModel uses a custom reader without comparable byte/count budgets, strict short-read checks or tensor-info bounds; metadata arrays are materialized as Python lists. This is not acceptable for untrusted model input without a hardened parsing boundary.
+2. In that Phi-specific converter, GGUFModel.config supplies fallback architecture dimensions and tokenizer IDs when metadata is absent. Silent fallback can build a structurally plausible but semantically incorrect model; MYAGENT requires explicit required metadata and fail-closed rejection.
+3. The reviewed Phi converter's get_tensor implementation handles only a subset of GGML tensor type codes (F32, F16, Q8_0, Q4_K, Q6_K and Q1_0 branches). This provides no support evidence for Gemma 3 or its Q4_0 tensors.
 4. The above architecture/profile mismatch is specific to the superseded Phi-4 research and must not be projected onto Gemma 3. Gemma 3 requires its own exact GGUF-derived graph/profile analysis; no dimensions may be inferred from the Phi README or manifest.
 5. The reviewed repository root does not expose a dependency lock for the Phi-specific converter path. Its dependencies and toolchain are not transferable evidence for Gemma 3.
 6. The external project's ANE-residency and performance statements remain third-party claims. They are not MYAGENT validation evidence and do not replace ADR-137's MLComputeUnits.all request/observed-placement distinction.
@@ -207,7 +207,7 @@ The reason codes in Section 5 remain documentation proposals, not runtime consta
 4. Identify and review a Gemma 3-specific graph reconstruction/conversion implementation. Do not reuse the Phi-specific `ane-book` converter without a separate source, architecture, tensor-type and security review.
 5. Pin and audit the complete converter/toolchain dependency set, then run a bounded Apple Silicon conversion, Core ML load, numerical/logit parity and generation smoke. Keep each gate separately evidenced.
 
-**Acceptance:** T1 remains PARTIAL / BLOCKED. The inspector implementation, managed acquisition integration and converter source review are source-level work only. No exact model file was downloaded/inspected locally, no converter is approved, no conversion fixture/package exists, and no Core ML load/generation or ANE claim is made.
+**Acceptance:** T1 remains PARTIAL / BLOCKED. A developer-reported local inventory exists for the selected Gemma 3 artifact, but this documentation environment did not independently download or re-hash the file. Managed acquisition integration and the historical Phi converter review are source-level evidence only. No Gemma 3 converter is approved, no conversion fixture/package exists, and no Core ML load/generation or ANE claim is made.
 
 ## 10. MYAGENT bounded inspector implementation
 
