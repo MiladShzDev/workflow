@@ -38,8 +38,8 @@ class GGUFComputerUseInferenceService:
         self,
         executable_path: str | Path | None,
         *,
-        startup_timeout_seconds: float = 60.0,
-        generation_timeout_seconds: float = 180.0,
+        startup_timeout_seconds: float = 120.0,
+        generation_timeout_seconds: float = 300.0,
     ) -> None:
         if not 1 <= startup_timeout_seconds <= 120:
             raise ValueError("invalid_gguf_tool_startup_timeout")

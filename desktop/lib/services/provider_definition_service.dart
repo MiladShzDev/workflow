@@ -369,6 +369,7 @@ class ProviderDefinitionService {
       ..['model_path'] = normalizedPath
       ..['model_id'] = normalizedId
       ..['protocol'] = 'llama_cpp_chat_completions'
+      ..['timeout_seconds'] = 300
       ..['computer_use_tool_adapter'] = 'openai_chat_completions_v1'
       ..['computer_use_tool_mode'] = 'structured_output'
       ..['computer_use_tool_endpoint'] =
@@ -457,6 +458,7 @@ class ProviderDefinitionService {
         ...?(detectedProjector == null ? null : {'mmproj_path': detectedProjector}),
         'model_id': normalizedId,
         'protocol': 'llama_cpp_chat_completions',
+        'timeout_seconds': 300,
         'computer_use_tool_adapter': 'openai_chat_completions_v1',
         'computer_use_tool_mode': 'structured_output',
         'computer_use_tool_endpoint':

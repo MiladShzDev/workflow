@@ -70,6 +70,7 @@ void main() {
           'model_path': model.path,
           'model_id': 'Gemma 3 4B',
           'protocol': 'llama_cpp_chat_completions',
+          'timeout_seconds': 300,
           'computer_use_tool_adapter': 'openai_chat_completions_v1',
           'computer_use_tool_mode': 'structured_output',
           'computer_use_tool_endpoint':
