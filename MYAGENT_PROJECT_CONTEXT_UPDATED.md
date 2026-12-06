@@ -5392,3 +5392,8 @@ A source audit identified that a second cancellation during the cleanup await co
 ## 2026-12-06 — CU-GGUF.2 bounded response streaming validation
 
 The GGUF Computer Use completion adapter now streams the HTTP response and enforces an 8 KiB body ceiling before JSON parsing, stopping as soon as the limit is exceeded. Developer-reported macOS validation closes the focused API/inference selection: **12 pytest tests, 5 subtests**, Ruff clean, and compileall clean; one non-failing AnyIO deprecation warning remains. Full Backend and real llama-server/real-GGUF acceptance are still open. See docs/history/VALIDATION_LOG.md.
+
+
+## 2026-12-06 — CU-GGUF.2 TCP port race removed
+
+The GGUF Computer Use runtime no longer probes and releases an ephemeral TCP port before process startup. It uses a private, unique Unix socket path and HTTPX UDS transport instead; the private directory is removed only after child cleanup. A focused regression checks that no TCP port is passed and the client is bound to the exact socket. Local validation and compatibility with the actual bundled llama-server remain pending.

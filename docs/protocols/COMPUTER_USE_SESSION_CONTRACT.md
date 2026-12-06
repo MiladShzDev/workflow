@@ -1950,3 +1950,8 @@ The GGUF Computer Use inference adapter MUST keep child-process cleanup running 
 ## 2026-12-06 — CU-GGUF.2 bounded HTTP response body
 
 The local GGUF Computer Use completion path MUST stream and bound the HTTP response body before JSON parsing. The current body ceiling is 8 KiB; the adapter stops consuming the stream as soon as a chunk would exceed the ceiling and maps invalid UTF-8/JSON to invalid_llama_server_response. This is a response-memory bound, not a proof of llama-server process identity or live model interoperability. Developer-reported focused macOS validation is PASS: 12 pytest tests, 5 subtests, targeted Ruff and compileall clean; full Backend and live runtime acceptance remain open.
+
+
+## 2026-12-06 — CU-GGUF.2 local server transport isolation
+
+The GGUF Computer Use server MUST use a unique Unix-domain socket in a private temporary directory, not an ephemeral TCP port obtained by bind-and-close probing. The HTTP client MUST connect to the exact socket path using UDS transport. The temporary directory MUST remain until the child is terminated and reaped, then be removed. This avoids TCP port squatting and unauthenticated /health endpoint confusion. Local validation and real bundled llama-server UDS compatibility remain pending; this transport change does not add Tool admission or execution authority.

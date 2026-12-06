@@ -2489,3 +2489,8 @@ Developer-reported local validation: focused pytest **10 passed, 5 subtests pass
 ## CU-GGUF.2 focused streaming/process lifecycle validation — 2026-12-06
 
 Developer-reported macOS validation: **12 focused pytest tests and 5 subtests passed**, targeted Ruff passed, and targeted compileall completed without diagnostics. This covers the API boundary, cancellation-resilient child cleanup, and the bounded 8 KiB streamed response regression. One non-failing AnyIO CallSpec2 deprecation warning was emitted. Full Backend and live llama-server/real-GGUF acceptance remain open. See docs/history/VALIDATION_LOG.md.
+
+
+## CU-GGUF.2 private local transport — 2026-12-06
+
+The inference adapter now uses a per-invocation Unix-domain socket in a private temporary directory instead of selecting an ephemeral TCP port. This removes the free-port probe/bind race and prevents an unrelated local TCP listener from receiving the completion request. HTTPX is explicitly bound to that socket; the directory survives until child-process reaping. Source/regression committed; local tests and real bundled runtime compatibility remain pending. See docs/history/VALIDATION_LOG.md.

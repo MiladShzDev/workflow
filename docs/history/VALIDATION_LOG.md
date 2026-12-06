@@ -5330,3 +5330,14 @@ Result: completed without diagnostics (**PASS**).
 **Status:** focused local pytest/Ruff/compileall PASS for the reported source revision. Full Backend suite, live llama-server with a real GGUF model, and integrated Computer Use acceptance remain open. No live runtime PASS is claimed.
 
 Evidence supplied by the developer on 2026-12-06; commands were executed locally by the developer, not by the documentation environment.
+
+
+## 2026-12-06 — CU-GGUF.2 TCP port TOCTOU removal (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Audit finding:** the prior runtime selected an ephemeral TCP port by binding a temporary socket and closing it before spawning llama-server. Another local process could claim that port before llama-server bound it. The unauthenticated public /health endpoint was not sufficient proof that the listener belonged to the child process.
+
+**Implementation:** removed the free-port probe and TCP listener. The adapter now creates a uniquely named socket path inside a private TemporaryDirectory under /tmp, starts llama-server with that path as --host, and connects through HTTPX AsyncHTTPTransport(uds=...). The directory remains present until the child is terminated/reaped and is then removed; the bounded capacity lease remains protected by the final cleanup guard. The regression asserts the .sock host, absence of --port, exact HTTPX UDS transport binding and temporary-directory cleanup.
+
+**Source commits:** 671240b53f6be3156374cf8961c6230a3f18ee2d; test fixture correction d6e6cfed917492afbd0415855e6fa94b84a49f91.
+
+**Local validation — NOT RUN in this environment.** Run the focused pytest/Ruff/compileall commands recorded below after syncing main. Real bundled llama-server compatibility with Unix sockets remains a required macOS runtime check. No live runtime PASS is claimed.

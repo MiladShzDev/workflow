@@ -5541,3 +5541,8 @@ Implemented the Runner side of the bounded streaming transport: four-byte big-en
 ## 2026-12-06 — CU-GGUF.2 bounded response streaming and local validation
 
 Completion responses are now consumed through HTTPX streaming and capped at 8 KiB before JSON parsing; an oversized chunk is rejected without reading the remainder. Invalid UTF-8/JSON maps to the stable invalid-response error. Developer-reported macOS focused validation: **12 pytest tests and 5 subtests passed**, targeted Ruff passed, and targeted compileall completed without diagnostics. One non-failing AnyIO CallSpec2 deprecation warning remains. Full Backend and live llama-server/real-GGUF acceptance remain open. See docs/history/VALIDATION_LOG.md.
+
+
+## 2026-12-06 — CU-GGUF.2 private Unix-domain transport
+
+Removed the ephemeral TCP port probe and its port-squatting/TOCTOU window. The Computer Use adapter now gives llama-server a unique socket path inside a private temporary directory and connects through HTTPX's Unix-domain-socket transport. The directory is retained through child termination/reaping and cleaned afterward. Focused regression source verifies transport binding, no TCP --port argument, and cleanup. Source is committed; local pytest/Ruff/compileall and real bundled llama-server UDS compatibility validation are pending.

@@ -199,3 +199,8 @@ The Computer Use llama-server child cleanup runs as a shielded task. Repeated re
 ## 2026-12-06 — CU-GGUF.2 bounded completion response and focused validation
 
 The Computer Use llama-server completion response is now read through HTTPX streaming with an 8 KiB maximum body size enforced before JSON parsing. Oversized responses stop being read immediately; invalid UTF-8/JSON fails closed. Developer-reported focused macOS validation: **12 pytest tests, 5 subtests passed**, targeted Ruff clean, targeted compileall clean; one non-failing AnyIO deprecation warning. Full Backend and real-model runtime acceptance remain separate.
+
+
+## 2026-12-06 — CU-GGUF.2 Unix-domain socket transport
+
+The Computer Use llama-server now binds to a unique .sock path in a private /tmp directory. HTTPX connects through AsyncHTTPTransport(uds=...), and the socket directory is retained until process termination/reaping. The prior ephemeral TCP port probe is removed, eliminating the port-allocation TOCTOU race. Regression verifies the exact UDS path, absence of --port, and directory cleanup. Local validation is pending; verify the bundled llama-server build supports --host paths ending in .sock during real macOS runtime acceptance.
