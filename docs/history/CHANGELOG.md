@@ -3,7 +3,7 @@
 - Added `backend/tests/test_gguf_computer_use_api.py` for the GGUF Computer Use inference endpoint.
 - Coverage includes strict payload allowlisting, fail-closed runtime/server verification, exact service argument forwarding, and stable error-to-HTTP mapping.
 - Extended service lifecycle regression coverage for SIGTERM timeout escalation to SIGKILL and process reaping.
-- Source commits: `8ec2daf21d11ce0dc24033291b8cd3b01f88e572`, `dba0440810c3da9b00f977f3ef12da1f68ea8410`.
+- Source commits: `8ec2daf21d11ce0dc24033291b8cd3b01f88e572`, `dba0440810c3da9b00f977f3ef12da1f68ea8410`, `184cfd7834e10600477df09f152f4997e348347`.
 - Developer-local pytest, Ruff and compileall are pending; no validation PASS or live model acceptance is claimed.
 
 ---
