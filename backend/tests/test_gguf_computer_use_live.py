@@ -166,6 +166,7 @@ class GGUFComputerUseLiveInteropTests(unittest.TestCase):
             socket_path = command[command.index("--host") + 1]
             self.assertTrue(socket_path.endswith(".sock"))
             self.assertNotIn("--port", command)
+            self.assertIn("--api-key", command)
             self.assertIsNotNone(process.returncode)
             self.assertFalse(Path(socket_path).parent.exists())
 
