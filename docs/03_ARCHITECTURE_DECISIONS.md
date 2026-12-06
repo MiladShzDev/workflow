@@ -6985,10 +6985,14 @@ The design preserves the working GGUF path, isolates model-specific conversion r
 
 A separate bounded GGUFCompatibilityInspector now inventories tensor descriptors and fingerprints GGUF tokenizer arrays/template metadata without reading tensor payloads or changing the existing metadata parser. This is inspection evidence only; it does not establish tensor byte lengths, graph/operator support, tokenizer runtime behavior or model equivalence.
 
-The Phi-4-mini Q8_0 candidate is corrected to the artifact referenced by the external model project: bartowski/microsoft_Phi-4-mini-instruct-GGUF, file microsoft_Phi-4-mini-instruct-Q8_0.gguf, file commit a77779a2c9afa2596e34e5bef6518e1bea6ee408, reported SHA-256 a12f242c4ee379b9da91673e5d78b30bfacfe4fd86a0b2259d2ecad5d93cb6c7. The file has not been downloaded or locally rehashed.
+### T1 reference-model selection amendment (2026-12-06)
 
-The external converter review target is pinned to videlalvaro/ane-book@3cf5969eda414832e0cb6c58e3372400fc3c6277 and has an MIT license. It remains rejected for adoption pending remediation/review: its in-repository GGUF reader is unbounded, materializes metadata arrays, uses fallback model dimensions, and supports only a subset of tensor types. The project documentation also identifies two different Phi-4-mini dimension/manifest profiles. No external code is copied or executed.
+**Decision:** Select Gemma 3 4B IT as the sole representative reference model for LGCF-ANE-T1, using the developer-inspected `gemma-3-4b-it-q4_0.gguf` artifact. This explicitly supersedes the prior exploratory Phi-4-mini Q8_0 candidate; Phi-4-mini is no longer the T1 target.
+
+**Reported artifact evidence:** SHA-256 `76aed0a8285b83102f18b5d60e53c70d09eb4e9917a20ce8956bd546452b56e2`; size 3,155,051,328 bytes; architecture `gemma3`; GGUF v3; 444 tensors (F32:205, F16:1, Q4_0:238); tokenizer metadata model `llama`, vocabulary 262,144, BOS=2/EOS=1/padding=0/unknown=3. This is developer-reported local inventory evidence, not independently re-hashed by the documentation environment.
+
+**Consequences:** The next T1 feasibility work must target Gemma 3-specific graph reconstruction, exact tensor mapping, tokenizer behavior and Q4_0 handling. The previous `videlalvaro/ane-book` review is Phi-specific and is not a candidate converter for Gemma 3 without a separate complete review. No converter, architecture/quantization conversion profile, tokenizer equivalence or Core ML support is approved by this selection.
 
 ### Status
 
-**Accepted design; LGCF-ANE-T1 is PARTIAL / BLOCKED.** The inspector implementation is source-complete for bounded descriptor/tokenizer inventory, but no real GGUF has been inspected, no converter is approved, and no model/quantization profile or conversion fixture is admitted. No conversion, parity, generation, Core ML load or ANE validation is claimed.
+**Accepted design; LGCF-ANE-T1 remains PARTIAL / BLOCKED.** Gemma 3 is selected as the reference target, but converter feasibility, tokenizer/numerical parity, Core ML conversion/load/generation and ANE execution remain unvalidated.
