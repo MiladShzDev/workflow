@@ -7,12 +7,26 @@ real local GGUF. The test includes a conflicting-schema negative control.
 from __future__ import annotations
 
 import asyncio
+import copy
 import json
 import os
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from agent.computer_use.provider_tool_adapter import (
+    SessionBoundProviderToolCapabilities,
+)
+from agent.computer_use.provider_tool_capabilities import (
+    NegotiatedProviderToolCapabilities,
+)
+from agent.computer_use.provider_tool_registry import (
+    ProviderToolDefinition,
+    ProviderToolSchemaRegistry,
+)
+from agent.computer_use.provider_tool_response_adapter import (
+    OpenAIStructuredOutputToolResponseAdapter,
+)
 from agent.inference.gguf_computer_use_inference import (
     GGUFComputerUseInferenceError,
     GGUFComputerUseInferenceService,
@@ -25,53 +39,43 @@ _CREATE_SUBPROCESS_EXEC = asyncio.create_subprocess_exec
 _NEGATIVE_CONTROL_TOOL = "myagent_schema_enforcement_sentinel"
 
 
-def _response_format(tool_name: str) -> dict:
-    return {
-        "type": "json_schema",
-        "json_schema": {
-            "name": "myagent_tool_intent_v1",
-            "strict": True,
-            "schema": {
+def _production_response_format() -> dict:
+    registry = ProviderToolSchemaRegistry((
+        ProviderToolDefinition.from_trusted(
+            name="observe_application",
+            description="Observe the selected application",
+            input_schema={
                 "type": "object",
                 "properties": {
-                    "intent": {
-                        "anyOf": [{
-                            "type": "object",
-                            "properties": {
-                                "tool_name": {
-                                    "type": "string",
-                                    "enum": [tool_name],
-                                },
-                                "tool_schema_version": {
-                                    "type": "string",
-                                    "enum": ["1.0"],
-                                },
-                                "arguments": {
-                                    "type": "object",
-                                    "properties": {
-                                        "application_id": {
-                                            "type": "string",
-                                            "enum": ["com.apple.TextEdit"],
-                                        }
-                                    },
-                                    "required": ["application_id"],
-                                    "additionalProperties": False,
-                                },
-                            },
-                            "required": [
-                                "tool_name",
-                                "tool_schema_version",
-                                "arguments",
-                            ],
-                            "additionalProperties": False,
-                        }]
-                    }
+                    "application_id": {"type": "string", "maxLength": 128},
                 },
-                "required": ["intent"],
+                "required": ["application_id"],
                 "additionalProperties": False,
             },
-        },
-    }
+        ),
+    ))
+    capabilities = SessionBoundProviderToolCapabilities(
+        session_id="a" * 32,
+        session_revision=4,
+        provider_id="provider-primary",
+        model_id="model-primary",
+        provider_fingerprint="1" * 64,
+        adapter_id="openai_chat_completions_v1",
+        negotiated=NegotiatedProviderToolCapabilities(
+            provider_id="provider-primary",
+            model_id="model-primary",
+            provider_fingerprint="1" * 64,
+            adapter_id="openai_chat_completions_v1",
+            advertised_tool_names=("observe_application",),
+            unsupported_tool_names=(),
+            incompatible_schema_versions=(),
+        ),
+        tool_call_mode="structured_output",
+    )
+    adapter = OpenAIStructuredOutputToolResponseAdapter(
+        registry, allowed_tool_names=("observe_application",)
+    )
+    return adapter.build_response_format(capabilities=capabilities)
 
 
 @unittest.skipUnless(
@@ -112,6 +116,12 @@ class GGUFComputerUseLiveInteropTests(unittest.TestCase):
             spawned.append((args, process))
             return process
 
+        positive_response_format = _production_response_format()
+        negative_response_format = copy.deepcopy(positive_response_format)
+        negative_response_format["json_schema"]["schema"]["properties"]["intent"][
+            "anyOf"
+        ][0]["properties"]["tool_name"]["enum"] = [_NEGATIVE_CONTROL_TOOL]
+
         positive_messages = [{
             "role": "user",
             "content": (
@@ -137,7 +147,7 @@ class GGUFComputerUseLiveInteropTests(unittest.TestCase):
                     model_path=str(model_path),
                     model_id=model_id,
                     messages=positive_messages,
-                    response_format=_response_format("observe_application"),
+                    response_format=positive_response_format,
                     max_tokens=128,
                     threads=threads,
                     gpu_layers=gpu_layers,
@@ -147,7 +157,7 @@ class GGUFComputerUseLiveInteropTests(unittest.TestCase):
                     model_path=str(model_path),
                     model_id=model_id,
                     messages=negative_messages,
-                    response_format=_response_format(_NEGATIVE_CONTROL_TOOL),
+                    response_format=negative_response_format,
                     max_tokens=128,
                     threads=threads,
                     gpu_layers=gpu_layers,
@@ -179,9 +189,9 @@ class GGUFComputerUseLiveInteropTests(unittest.TestCase):
             }
         })
 
-        # The user request explicitly asks for observe_application, while the
-        # closed strict schema permits only a distinct sentinel. If the server
-        # silently drops the schema, the output should not satisfy this control.
+        # The production schema is changed only at its Tool-name enum. The user
+        # asks for observe_application while the strict schema permits only a
+        # distinct sentinel; a dropped schema must fail this control.
         negative = self._decode_single_assistant_json(negative_result)
         self.assertEqual(negative, {
             "intent": {
