@@ -229,3 +229,7 @@ The Computer Use llama-server completion response is now read through HTTPX stre
 ## 2026-12-06 — CU-GGUF.2 Unix-domain socket transport
 
 The Computer Use llama-server now binds to a unique .sock path in a private /tmp directory. HTTPX connects through AsyncHTTPTransport(uds=...), and the socket directory is retained until process termination/reaping. The prior ephemeral TCP port probe is removed, eliminating the port-allocation TOCTOU race. Regression verifies the exact UDS path, absence of --port, and directory cleanup. The pinned llama.cpp revision `620d2225cc436ab0b001e3200e590e3b286ef9ab` documents `--host` support for UNIX socket paths ending in `.sock` and its server implementation binds those paths with `AF_UNIX`; this resolves the source-contract question, but packaged macOS runtime/model interoperability still requires the opt-in live test.
+
+## 2026-12-06 — CU-GGUF.2 opt-in server diagnostics
+
+The live acceptance harness can opt into bounded llama-server diagnostics. In this mode, the child receives --log-verbosity 1; stderr is continuously drained to prevent pipe backpressure, while only the latest 8 KiB are retained in memory. The live test includes this bounded tail when a completion fails. Production calls do not enable the option and continue to discard server stderr. The public inference failure reason remains stable and does not expose diagnostic content. Local validation of this change remains pending.
