@@ -96,9 +96,9 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
             "choices": [{
                 "message": {
                     "content": (
-                        "```json\\n"
+                        "```json\n"
                         '{"intent":{"tool_name":"observe_application"}}'
-                        "\\n```"
+                        "\n```"
                     )
                 }
             }]
@@ -113,8 +113,8 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
 
     def test_does_not_normalize_fence_with_surrounding_prose(self):
         content = (
-            "Here is the result:\\n"
-            "```json\\n{}\\n```"
+            "Here is the result:\n"
+            "```json\n{}\n```"
         )
         payload = {"choices": [{"message": {"content": content}}]}
 
@@ -123,7 +123,7 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
         self.assertEqual(normalized["choices"][0]["message"]["content"], content)
 
     def test_does_not_normalize_other_fence_labels_or_unclosed_fences(self):
-        for content in ("```python\\n{}\\n```", "```json\\n{}"):
+        for content in ("```python\n{}\n```", "```json\n{}"):
             with self.subTest(content=content):
                 payload = {"choices": [{"message": {"content": content}}]}
                 normalized = GGUFTextCompletionAdapter.normalize_completion_payload(payload)
