@@ -326,6 +326,7 @@ class ProviderDefinitionService {
         provider['provider_type'] != 'local' ||
         provider['endpoint'] != inferenceEndpoint ||
         normalizedId.isEmpty ||
+        normalizedId.length > 512 ||
         normalizedPath.isEmpty ||
         !File(normalizedPath).isAbsolute) {
       throw ArgumentError('The existing Provider is not an exact local GGUF destination.');
@@ -431,7 +432,7 @@ class ProviderDefinitionService {
   }) async {
     final normalizedId = modelId.trim();
     final normalizedPath = modelPath.trim();
-    if (normalizedId.isEmpty || normalizedPath.isEmpty) {
+    if (normalizedId.isEmpty || normalizedId.length > 512 || normalizedPath.isEmpty) {
       throw ArgumentError('A model identifier and absolute file path are required.');
     }
     if (!File(normalizedPath).isAbsolute) {
