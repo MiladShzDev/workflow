@@ -1,6 +1,6 @@
-## 2026-12-06 — T3 rerun: 150 tests PASS; two Ruff findings corrected, lint rerun pending
+## 2026-12-06 — T3 focused local validation PASS (developer-reported)
 
-The developer reran the exact 12-module Backend unittest selection on macOS/Python 3.14.6: **150 tests, OK**. Targeted `compileall` completed without diagnostics. The Ruff command reported two `I001` findings in the import blocks of `test_request_lifecycle.py` and `test_request_worker_reliability.py`; both test-only import blocks were corrected in commits `c9694bf1a073703525a0dc14c3636a0e6f33bb86` and `413dc33af787be8e472297b081273f87f7eabff8`. Post-correction Ruff rerun remains pending. This supersedes any earlier blanket statement that the current T3 source tree has passed the targeted Ruff gate. Full Backend, Flutter/Desktop, live WebView and overall COC-001 acceptance remain separate.
+The developer reran the exact 12-module Backend unittest selection on macOS/Python 3.14.6: **150 tests, OK**. The targeted Ruff command over the 10 T3 source/test files reported **All checks passed!** after the two import-only corrections committed as `c9694bf1a073703525a0dc14c3636a0e6f33bb86` and `413dc33af787be8e472297b081273f87f7eabff8`. `python -m compileall -q agent api tests` completed without diagnostics. This closes the focused T3 local-validation gate. It does not establish full Backend validation, Flutter/Desktop validation, live WebView behavior or overall COC-001 acceptance.
 
 ---
 
