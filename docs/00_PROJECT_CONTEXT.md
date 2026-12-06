@@ -2775,3 +2775,8 @@ Developer-reported Apple Silicon macOS / CPython 3.14 run from `backend/`: `pyth
 ## 2026-12-06 — Diffusers XPC helper diagnostic validation completed
 
 The bounded 4 KiB Helper stderr diagnostic change and newline-fixture correction now have developer-reported local focused validation: **22 unittest tests passed** in 7.124s; targeted Ruff returned `All checks passed!`; targeted compileall completed without diagnostics. This closes only the Backend adapter unit/lint/compile gate. Live signed XPC execution, actual wheel installation, Runtime activation, `torch`/`diffusers` imports, MPS inference and image generation remain unvalidated. See `docs/history/VALIDATION_LOG.md` and `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
+
+
+### Computer Use Provider ID validation follow-up — 2026-12-06
+
+A Debug Desktop Computer Use request failed during trusted capability profile composition, before inference, because the profile's Provider ID validator allowed only 64 characters while the Provider API allows 100. The developer's four configured GGUF IDs measured 31, 73, 69 and 71 characters; the three longer IDs triggered the rejection. `provider_tool_capabilities.py` now allows Provider IDs up to 100 characters while preserving the canonical lowercase character set and a separate 64-character adapter ID limit. Regression tests cover observed long IDs and 100/101-character boundaries. No configured IDs or Session/fingerprint bindings were altered. Source/test commits: `d433cebd51373febbd9401ac58d2ca6dbf854002`, `69a5738cb78ac41a5462ecf21b6c06c7697f8800`. Local validation and live Debug Desktop retest are pending; Computer Use remains unaccepted end-to-end.
