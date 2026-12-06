@@ -24,6 +24,17 @@ from agent.inference.gguf_vision_inference import GGUFVisionInferenceService
 class GGUFComputerUseInferenceError(RuntimeError):
     """A GGUF Computer Use completion could not be completed safely."""
 
+    def __init__(
+        self,
+        reason: str,
+        *,
+        upstream_status: int | None = None,
+        upstream_error: str | None = None,
+    ) -> None:
+        super().__init__(reason)
+        self.upstream_status = upstream_status
+        self.upstream_error = upstream_error
+
 
 class GGUFComputerUseInferenceService:
     """One bounded llama-server lease per active local GGUF Tool interaction."""
@@ -325,14 +336,39 @@ class GGUFComputerUseInferenceService:
                         },
                         timeout=httpx.Timeout(self._generation_timeout),
                     ) as response:
-                        response.raise_for_status()
                         response_body = bytearray()
                         async for chunk in response.aiter_bytes():
                             if len(response_body) + len(chunk) > self._MAX_RESPONSE_BYTES:
+                                if response.is_error:
+                                    raise GGUFComputerUseInferenceError(
+                                        "gguf_tool_completion_failed",
+                                        upstream_status=response.status_code,
+                                        upstream_error="error_response_too_large",
+                                    )
                                 raise GGUFComputerUseInferenceError(
                                     "invalid_llama_server_response"
                                 )
                             response_body.extend(chunk)
+                        if response.is_error:
+                            upstream_error = "unavailable"
+                            try:
+                                error_payload = json.loads(response_body.decode("utf-8"))
+                                error_object = (
+                                    error_payload.get("error")
+                                    if isinstance(error_payload, dict)
+                                    else None
+                                )
+                                if isinstance(error_object, dict):
+                                    detail = error_object.get("message") or error_object.get("type")
+                                    if isinstance(detail, str) and detail.strip():
+                                        upstream_error = " ".join(detail.split())[:512]
+                            except (UnicodeDecodeError, json.JSONDecodeError):
+                                upstream_error = "non_json_error_response"
+                            raise GGUFComputerUseInferenceError(
+                                "gguf_tool_completion_failed",
+                                upstream_status=response.status_code,
+                                upstream_error=upstream_error,
+                            )
                     try:
                         payload = json.loads(response_body.decode("utf-8"))
                     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
