@@ -2,6 +2,8 @@
 
 **Change:** the existing explicit-consent package_type=gguf downloader now runs GGUFCompatibilityInspector after the unchanged GGUFMetadataParser validation for each .gguf artifact. The completion marker/task result includes tensor name, dimensions, raw type/label, offset, type histogram and bounded tokenizer fingerprints/special-token/template digests. The serialized inventory is capped at 16 MiB. Inspector/report-bound failures raise a stable package error and prevent completion-marker publication. Existing completion status and ready=false / generation_enabled=false behavior are preserved.
 
+**Source commits:** downloader integration `4c3d1fe0d43cd7f973e1490bc7164569b55b6dae`; synthetic integration tests `76d23c26cc7f57709997e33e8ee57a69d0fe68ef`. Documentation sync commits are recorded in the Git history.
+
 **Regression source:** backend/tests/test_gguf_package_compatibility_integration.py covers successful inventory persistence and duplicate tensor-name rejection before completion-marker publication. The tests use in-memory httpx.MockTransport and synthetic GGUF bytes; they do not download a real model.
 
 **Local validation — NOT RUN by this source-editing environment:**
