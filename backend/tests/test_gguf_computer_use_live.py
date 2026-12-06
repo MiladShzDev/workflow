@@ -2,9 +2,10 @@
 
 Set MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER and
 MYAGENT_GGUF_COMPUTER_USE_MODEL to run against the existing local server and
-real GGUF. The live model check verifies prompt-guided generation for the positive case;
-MyAgent's independent rejection of unknown Tools is exercised with a deterministic
-synthetic response because unconstrained text completion cannot guarantee prompt obedience.
+real GGUF. The live model check verifies prompt-guided generation for the positive
+case; MyAgent's independent rejection of unknown Tools is exercised with a
+deterministic synthetic response because unconstrained text completion cannot
+guarantee prompt obedience.
 """
 from __future__ import annotations
 
