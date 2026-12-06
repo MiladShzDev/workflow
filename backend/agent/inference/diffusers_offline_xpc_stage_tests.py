@@ -467,7 +467,7 @@ print(json.dumps({{"schema_version": 1, "stage_id": sys.argv[2], "status": "veri
             )
         self.assertEqual(result.entry_count, 2)
         self.assertEqual(result.total_bytes, 6)
-        self.assertEqual(result.runtime_path, Path(tempfile.gettempdir()) / f"myagent-offline-runtime-output-{request_id}" / "venv")
+        self.assertEqual(result.runtime_path, Path(tempfile.gettempdir()) / f"myagent-offline-runtime-output-{request_id}" / "offline-runtime-output" / stage_id / "venv")
         self.assertEqual((result.runtime_path / "bin/python").read_bytes(), b"python")
         self.assertEqual((result.runtime_path / "bin/python").stat().st_mode & 0o777, 0o755)
         client.discard_runtime_output(request_data, stage_id)
