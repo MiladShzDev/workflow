@@ -53,7 +53,17 @@ python -m scripts.inspect_gguf_chat_template \\
   --output-template "/path/to/gemma-3-4b-it-q4_0.chat-template.txt"
 \`\`\`
 
-Review both outputs as data only. Do not execute Jinja, treat the GGUF tokenizer label as proof of canonical Gemma parity, or infer missing merges/added-token data. Local validation from backend/ is pending. Required commands:\n\n```bash\npython -m unittest tests.test_gguf_metadata_parser\nruff check agent/inference/gguf_parser.py scripts/inspect_gguf_tokenizer.py tests/test_gguf_metadata_parser.py\npython -m compileall -q agent/inference/gguf_parser.py scripts/inspect_gguf_tokenizer.py tests/test_gguf_metadata_parser.py\n```\n\nNo validation PASS is claimed until these commands run on the developer macOS environment.
+Review both outputs as data only. Do not execute Jinja, treat the GGUF tokenizer label as proof of canonical Gemma parity, or infer missing merges/added-token data.
+
+Local validation from backend/ is pending. Required commands:
+
+```bash
+python -m unittest tests.test_gguf_metadata_parser
+ruff check agent/inference/gguf_parser.py scripts/inspect_gguf_tokenizer.py tests/test_gguf_metadata_parser.py
+python -m compileall -q agent/inference/gguf_parser.py scripts/inspect_gguf_tokenizer.py tests/test_gguf_metadata_parser.py
+```
+
+No validation PASS is claimed until these commands run on the developer macOS environment.
 
 ## Remaining work
 
