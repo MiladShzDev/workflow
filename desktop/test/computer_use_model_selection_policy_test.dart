@@ -22,6 +22,7 @@ void main() {
         if (modelKind != null) 'model_kind': modelKind,
         if (modelPath != null) 'model_path': modelPath,
         if (modelPath != null) 'computer_use_tool_body': {'model_path': modelPath},
+        if (modelPath != null) 'body': {'model_path': modelPath},
         if (adapter != null) 'computer_use_tool_adapter': adapter,
       },
     };

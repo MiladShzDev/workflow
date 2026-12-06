@@ -101,6 +101,8 @@ class ConfiguredProviderToolDiscoveryAdapter:
                 if (
                     not isinstance(configuration.get("model_path"), str)
                     or not isinstance(tool_body, Mapping)
+                    or not isinstance(configuration.get("body"), Mapping)
+                    or configuration["body"].get("model_path") != configuration.get("model_path")
                     or tool_body.get("model_path") != configuration.get("model_path")
                     or tool_body.get("mmproj_path") != configuration.get("mmproj_path")
                 ):

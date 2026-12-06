@@ -42,7 +42,10 @@ class ComputerUseModelSelectionPolicy {
       if (type == 'local' && modelKind == 'gguf') {
         final modelPath = configuration['model_path'];
         final toolBody = configuration['computer_use_tool_body'];
+        final normalBody = configuration['body'];
         if (modelPath is! String ||
+            normalBody is! Map ||
+            normalBody['model_path'] != modelPath ||
             toolBody is! Map ||
             toolBody['model_path'] != modelPath ||
             toolBody['mmproj_path'] != configuration['mmproj_path']) {
