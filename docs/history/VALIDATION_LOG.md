@@ -1,3 +1,31 @@
+## 2026-12-06 — CU-GGUF.2 source implementation (VALIDATION PENDING)
+
+**Source commits:** `0be648428334bdd7692026fea27166ba8e8c5c76`, `493e3f0402950c00f85e59d37716f77610a7c047`, `3a2c18f39374fa2157059c3ca86683d7d4c9243e`, `3cc61a5e56cc150af1d79be52e2219235273e929`, `70a9858d3106f650f0b675c38c2a1a56d50e784d`, `b7e503d486f895450b9ccdd347566677c845a422`, `9a810e7a163fff0277a36abdbfbd2e6454c3877c`, `3c9a60d6a0bf65ebbbdae41790d985bf717a7bc2`.
+
+**Implemented:** GGUF llama-server constrained structured-output service and API route; local protocol/adapter mapping; exact GGUF model identity and tool endpoint configuration; Desktop primary model selection; resolver/discovery/HTTP transport checks; backend and desktop regression coverage.
+
+**Commands not executed in this environment:** no local pytest, Ruff, compileall, Flutter test, Dart format or Flutter analyzer command was run. Therefore status is **SOURCE COMMITTED — VALIDATION PENDING**, not PASS.
+
+**Developer validation commands:**
+
+Backend (run from `backend/`):
+```bash
+python -m pytest tests/test_gguf_computer_use_inference.py tests/test_provider_tool_capability_profile_resolver.py tests/test_provider_runtime_factory.py -q
+ruff check agent/inference/gguf_computer_use_inference.py agent/computer_use/provider_tool_capability_profile_resolver.py agent/computer_use/provider_tool_discovery_adapters.py agent/providers/http.py agent/provider_capability_matrix.py api/native_inference.py tests/test_gguf_computer_use_inference.py tests/test_provider_tool_capability_profile_resolver.py tests/test_provider_runtime_factory.py
+python -m compileall -q agent/inference/gguf_computer_use_inference.py agent/computer_use/provider_tool_capability_profile_resolver.py agent/computer_use/provider_tool_discovery_adapters.py agent/providers/http.py agent/provider_capability_matrix.py api/native_inference.py
+```
+
+Desktop (run from `desktop/`):
+```bash
+flutter test test/computer_use_model_selection_policy_test.dart test/computer_use_tool_route_policy_test.dart test/services/provider_definition_service_test.dart
+dart format --output=none --set-exit-if-changed lib/models/computer_use_model_selection_policy.dart lib/models/computer_use_tool_route_policy.dart lib/services/provider_definition_service.dart test/computer_use_model_selection_policy_test.dart test/computer_use_tool_route_policy_test.dart test/services/provider_definition_service_test.dart
+flutter analyze
+```
+
+A successful mocked test run is not real-model acceptance. After local tests pass, a real GGUF Computer Use smoke test with a verified bundled llama-server, an eligible text/chat GGUF checkpoint and (where applicable) its exact mmproj is still required. Visual screenshot payload integration is not claimed by this slice.
+
+---
+
 ## 2026-12-05 — ADR-080 CU-I.8 focused local validation PASS (developer-reported)
 
 **Environment:** macOS, Python virtual environment; commands executed from `backend/`. Evidence was supplied by the developer and was not independently executed in this documentation environment.

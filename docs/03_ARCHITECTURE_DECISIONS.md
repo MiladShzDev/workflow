@@ -6911,3 +6911,37 @@ Chat renders markers as inline `AnswerImageView` widgets at the recorded size (s
 ### Status
 
 Backend source and tests (`backend/tests/test_answer_image_store.py`) pass locally in the repository environment; Desktop source and tests are committed but not run; live Provider acceptance pending.
+
+
+## ADR-136 — Local GGUF Computer Use through CU-I constrained structured output (2026-12-06)
+
+### Decision
+
+Local GGUF Providers that declare the Text & conversation specialty may use the reviewed `llama_cpp_chat_completions` protocol, mapped to the existing `openai_chat_completions_v1` adapter pair in **structured-output mode only**. The Backend projects the already-negotiated, Backend-owned Tool Registry into the existing strict JSON Schema envelope. A new GGUF Computer Use inference service starts the verified bundled `llama-server` for one interaction, binds it to loopback with a random API key, sends the exact model and constrained response format, and terminates/reaps the child on every exit path. The server lease is process-wide and limited to one active GGUF Tool turn.
+
+### Context
+
+The ordinary GGUF text path uses `llama-cli`, which does not implement the OpenAI Chat Completions Tool request/response transport. The existing GGUF Vision path starts `llama-server` for one image request but does not expose Tool Calling. CU-I already owns Tool discovery, request/response contracts, provenance, admission, trusted consumption and continuation; a second dispatcher or an untrusted model-supplied Tool list would violate those boundaries.
+
+### Rationale
+
+Strict structured output uses the existing CU-I OpenAI-compatible response decoder and JSON Schema contract, avoiding dependence on each GGUF checkpoint's native function-call template. The server is used only as an inference transport. It cannot execute Tools, approve Operations or access Workspace. Model path and optional mmproj remain bound to the exact Local Provider configuration and package; server startup is allowed only from the verified bundled executable.
+
+### Security and lifecycle
+
+- Only local Provider type + `model_kind=gguf` + exact `llama_cpp_chat_completions` protocol maps to the adapter; an Ollama protocol spoof is rejected.
+- The model ID is bound to the immutable Session destination and Provider fingerprint.
+- The Backend supplies the strict JSON Schema and owns all advertised Tool definitions; incoming response text remains untrusted and must pass CU-I response decoding and Request-bound admission.
+- llama-server binds only to `127.0.0.1`, uses a per-request random API key, disables proxy environment inheritance, and is terminated/reaped after success, error or cancellation.
+- A process-wide one-slot lease bounds model-server resource use. No automatic retry or fallback is introduced.
+- Missing server verification, invalid model/projector paths, malformed schemas, timeout, cancellation and resource contention fail closed.
+- The text transport does not add screenshot bytes or widen the existing visual-evidence disclosure policy.
+
+### Consequences
+
+New GGUF Providers created through Desktop carry the exact model ID, protocol, adapter, structured-output mode and dedicated same-origin Backend Tool endpoint. Ordinary GGUF generation remains unchanged. GGUF Providers become eligible for primary Computer Use selection when their existing text/chat capability is present. They are not enabled as optional mediators by this decision. Runtime-level JSON-schema support and each checkpoint's ability to produce useful valid intents still require local testing; transport compatibility is not a quality guarantee.
+
+### Status
+
+Source implementation and regression tests are committed to `main`. Local Backend/Flutter validation and real-model Computer Use acceptance are **PENDING**. This ADR does not claim full CU-GGUF or CU-H acceptance.
+
