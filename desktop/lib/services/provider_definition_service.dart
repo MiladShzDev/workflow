@@ -432,7 +432,11 @@ class ProviderDefinitionService {
   }) async {
     final normalizedId = modelId.trim();
     final normalizedPath = modelPath.trim();
-    if (normalizedId.isEmpty || normalizedId.length > 512 || normalizedPath.isEmpty) {
+    if (
+      normalizedId.isEmpty ||
+      normalizedId.length > 512 ||
+      normalizedPath.isEmpty
+    ) {
       throw ArgumentError('A model identifier and absolute file path are required.');
     }
     if (!File(normalizedPath).isAbsolute) {
