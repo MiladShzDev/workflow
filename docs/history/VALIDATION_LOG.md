@@ -5552,3 +5552,17 @@ cd desktop && xcodebuild -project macos/Runner.xcodeproj -scheme Runner -destina
 **Status:** DRX-01.2 focused Runner scheme build/XCTest **PASS (developer-reported)**. DRX-01.3 Backend pytest/Ruff/compileall remain pending; signed end-to-end/runtime acceptance remains open. Evidence supplied by the developer on 2026-12-06; commands were not executed by the documentation environment.
 
 ---
+
+
+## 2026-12-06 — DRX-01.4 regression additions (LOCAL VALIDATION PENDING)
+
+Source-only regression additions on `main` cover truncated Runtime Output frame prefixes, streamed per-file SHA-256 mismatch, and trailing bytes, with assertions that the request-owned Backend temporary output tree is removed on failure. Existing focused tests cover successful wheel transfer/Runtime Output reconstruction, App Group access prohibition, Helper failure and stage discard, manifest/path rejection, truncated payload, timeout and cancellation. RunnerTests cover bounded framing, exact EOF and wheel inventory.
+
+**Required local validation from `backend/`:**
+```bash
+python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v
+ruff check agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py
+python -m compileall -q agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py
+```
+
+**Result:** not run in this environment. No PASS is recorded. Run these against the current `main` HEAD and report the exact output before marking DRX-01.4 validation complete. Signed Runner→Helper→XPC smoke and real Diffusers installation are separate runtime acceptance gates.
