@@ -30,7 +30,7 @@ Review the complete extracted template, not just grep output. Confirm whether th
 python -m pytest tests/test_gguf_computer_use_live.py -q -rs
 ```
 
-Set MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER to the isolated candidate executable and MYAGENT_GGUF_COMPUTER_USE_MODEL to the exact Gemma 3 4B IT Q4_0 file. Acceptance requires both the positive production-shaped response and the conflicting-schema negative control to pass; a skipped test is not evidence.
+Set MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER to the isolated candidate executable and MYAGENT_GGUF_COMPUTER_USE_MODEL to the exact Gemma 3 4B IT Q4_0 file. Acceptance requires both the positive response using the exact schema produced by OpenAIStructuredOutputToolResponseAdapter for the negotiated observe_application Tool, plus the conflicting-schema negative control to pass; a skipped test is not evidence.
 
 - Only after candidate acceptance, package/sign the runtime and repeat the same live test with MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER pointing inside the signed MyAgent.app. Then run desktop/macos/InferenceEngines/scripts/verify-bundle.sh /Applications/MyAgent.app and retain the exact output, bundle metadata, hashes and signatures.
 
