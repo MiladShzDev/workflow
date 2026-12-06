@@ -1,3 +1,11 @@
+## 2026-12-06 — ADR-137 embedded-tokenizer evidence limitation recorded (DOCUMENTATION SYNC; NO NEW VALIDATION CLAIM)
+
+The developer confirmed that only the selected Gemma 3 4B IT GGUF is available; the original Google tokenizer.model, tokenizer.json and config.json are not available. ADR-137 and the T1 compatibility/contract documents now record the tokenizer arrays, special-token IDs/flags and chat-template fingerprint reported by the enriched GGUF inventory, and distinguish structural inspection from canonical tokenizer parity.
+
+No local test, Ruff, compileall, converter, Core ML or ANE command was run as part of this documentation-only update. This entry is not a validation PASS. Tokenizer behavioral parity remains BLOCKED; LGCF-ANE-T1 remains PARTIAL / BLOCKED.
+
+---
+
 ## 2026-12-06 — GGUF text-completion focused validation and live-test correction (PARTIAL PASS; LIVE RETEST PENDING)
 
 **Developer-reported focused command:** the six-module pytest selection documented below completed with **38 passed, 1 non-failing warning, 17 subtests passed in 23.70s**. The warning is the installed AnyIO pytest plugin's deprecated `_pytest.python.CallSpec2` alias under CPython 3.14; it is not a project test failure.

@@ -1,3 +1,9 @@
+## 2026-12-06 — ADR-137 T1 embedded-tokenizer continuation and parity limitation
+
+T1 feasibility analysis continues using tokenizer arrays and metadata embedded in the selected Gemma 3 4B IT GGUF because the original Google tokenizer.model, tokenizer.json and model config.json are not available in the current investigation. The enriched inventory records 262,144 tokens, scores and token types; BOS=2/EOS=1/padding=0/unknown=3; add_bos_token=true; add_eos_token=false; and a chat-template fingerprint. The inventory's tokenizer_model=llama label is not evidence of canonical Gemma tokenizer equivalence. Structural/internal-consistency analysis may proceed, but exact token-ID, normalization/pre-tokenization, special-token and chat-template behavioral parity remain BLOCKED until an independently authenticated canonical reference is available. No converter or Core ML/ANE eligibility is implied.
+
+---
+
 ## 2026-12-06 — ADR-137 T1 reference model decision: Gemma 3 4B IT
 
 The selected representative reference artifact is `gemma-3-4b-it-q4_0.gguf` (Gemma 3 4B IT, `gemma3`, Q4_0 filename profile), replacing Phi-4-mini Q8_0. The developer-reported inventory and digest are recorded in the compatibility matrix. This decision selects the target for feasibility work only; it does not admit a converter, establish tokenizer behavioral parity, prove Core ML conversion or enable ANE execution. LGCF-ANE-T1 remains PARTIAL / BLOCKED.

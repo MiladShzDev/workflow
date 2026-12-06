@@ -1,3 +1,26 @@
+## 2026-12-06 — Gemma 3 4B IT embedded tokenizer evidence and source-asset limitation
+
+**Available source:** only the selected gemma-3-4b-it-q4_0.gguf artifact is available to the developer for this investigation. The original Google tokenizer.model, tokenizer.json and model config.json were not supplied. The investigation therefore continues from tokenizer data embedded in GGUF; it does not treat the absence of those external files as a blocker to structural inventory work.
+
+**Developer-generated enriched-inventory evidence:**
+
+- GGUF tokenizer model: llama; pre-tokenizer: default.
+- tokenizer.ggml.tokens: 262,144 entries, element type 8; SHA-256 0f5f28467b50e7d88480a68038cc9522ecc35035ff760a13e067c91c0994588b.
+- tokenizer.ggml.scores: 262,144 entries, element type 6; SHA-256 0165197854ff1db71b553f9fcccbfa7eae8d7ef6af5b7108dae7a2890ce8509d.
+- tokenizer.ggml.token_type: 262,144 entries, element type 5; SHA-256 79d78b4150e065afd795b84d973fa6fa37757c85d1dbb16fea32b6345b137f02.
+- Special token IDs: BOS=2, EOS=1, padding=0, unknown=3; add_bos_token=true, add_eos_token=false.
+- Chat-template SHA-256: 6d2d8fdb903d7014b50a7c1430dff8e61b21d6a861d81e196197ccd6ac855d59.
+- tokenizer_merges=null, tokenizer_added_tokens=null, huggingface_tokenizer_json_sha256=null in the supplied inventory.
+- Enriched architecture metadata source revision: c8abb2d842ab729f9a5fb819f6348fd0d62518ef.
+
+**Interpretation:** these fields permit continued analysis of the embedded vocabulary/token arrays, scores, token types, special-token configuration and template fingerprint. The tokenizer_model=llama field is only the GGUF metadata label; it does not prove equivalence with Google's canonical Gemma tokenizer. Since the canonical source assets are unavailable, independent comparison of token IDs, normalization/pre-tokenization, added/special tokens and chat-template behavior is not possible. Hashes identify the embedded arrays/template but do not establish semantic parity.
+
+**Next T1 work:** validate internal consistency and reconstruct/test only the behavior supported by the embedded GGUF metadata, while keeping canonical tokenizer parity explicitly BLOCKED. Do not invent missing merge/added-token data, infer values from the tokenizer label, or claim equivalence from matching vocabulary size alone. An independently authenticated canonical tokenizer/config reference is required to close the comparison gate.
+
+**Disposition:** embedded inventory analysis may proceed; tokenizer behavioral parity remains BLOCKED; converter and Core ML/ANE eligibility remain unapproved. LGCF-ANE-T1 remains PARTIAL / BLOCKED.
+
+---
+
 ## 2026-12-06 — Gemma 3 architecture metadata inventory implementation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The GGUF inspector and managed package report now preserve selected Gemma 3 loader metadata and the sliding-window pattern fingerprint from pinned llama.cpp revision `c8abb2d842ab729f9a5fb819f6348fd0d62518ef`. Synthetic inspector and package-marker regressions were added. No model conversion or compatibility approval is implied; LGCF-ANE-T1 remains PARTIAL / BLOCKED until local validation and the remaining converter/tokenizer/graph/Core ML gates pass.

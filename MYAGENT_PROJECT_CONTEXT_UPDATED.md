@@ -1,3 +1,9 @@
+## 2026-12-06 — ADR-137 embedded Gemma tokenizer inventory continuation (PARITY BLOCKED)
+
+Only the selected Gemma 3 4B IT GGUF is currently available; the original Google tokenizer.model, tokenizer.json and config.json are not. ADR-137, the T1 compatibility matrix and inference contract now record the embedded GGUF token/score/type arrays, their fingerprints, special-token IDs/flags and chat-template fingerprint. Structural/internal-consistency analysis may continue from this evidence. The GGUF tokenizer_model=llama label does not prove canonical Gemma tokenizer equivalence; token-ID, normalization/pre-tokenization, special-token and chat-template behavioral parity remain BLOCKED pending an independently authenticated canonical reference. No converter/Core ML/ANE acceptance is implied. This documentation-only update was not locally validated; see docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-06 — GGUF focused validation and deterministic live rejection correction (RETEST PENDING)
 
 Developer-reported focused pytest now passes **38 tests and 17 subtests**, with one non-failing AnyIO deprecation warning. The live Gemma positive completion generated `observe_application` for TextEdit and passed the production decoder and trusted Registry. The previous live test then failed because it expected unconstrained text completion to emit an arbitrary unregistered sentinel in response to a conflicting prompt; Gemma repeated the valid Tool instead. This is a test-design flaw, not evidence of a security bypass. The live harness now performs one real positive completion and checks deterministic rejection by the production decoder of a synthetic copy whose Tool name is changed to an unregistered sentinel. Commit: `a82c3d11cfcacc9e329e86770b61dfaf5796e49d`. Updated live rerun, Ruff and compileall remain pending. CU-GGUF.2 remains OPEN / BLOCKED.

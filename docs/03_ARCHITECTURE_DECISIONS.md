@@ -7046,3 +7046,14 @@ A separate bounded GGUFCompatibilityInspector now inventories tensor descriptors
 ### Status
 
 **Accepted design; LGCF-ANE-T1 remains PARTIAL / BLOCKED.** Gemma 3 is selected as the reference target, but converter feasibility, tokenizer/numerical parity, Core ML conversion/load/generation and ANE execution remain unvalidated.
+
+
+### T1 embedded-tokenizer evidence and source-asset limitation amendment (2026-12-06)
+
+**Developer-provided source availability:** the selected Gemma 3 4B IT reference currently has only the GGUF artifact available. The original Google tokenizer.model, tokenizer.json and model config.json were not supplied. T1 therefore continues using the tokenizer metadata embedded in the GGUF; absence of the original tokenizer assets is an explicit evidence limitation, not a reason to stop the inventory work.
+
+**Embedded evidence recorded from the developer-generated inventory:** tokenizer model llama, pre-tokenizer default, 262,144 token entries, 262,144 score entries and 262,144 token-type entries; BOS=2, EOS=1, padding=0 and unknown=3; add_bos_token=true, add_eos_token=false. SHA-256 fingerprints: tokens 0f5f28467b50e7d88480a68038cc9522ecc35035ff760a13e067c91c0994588b; scores 0165197854ff1db71b553f9fcccbfa7eae8d7ef6af5b7108dae7a2890ce8509d; token types 79d78b4150e065afd795b84d973fa6fa37757c85d1dbb16fea32b6345b137f02; chat template 6d2d8fdb903d7014b50a7c1430dff8e61b21d6a861d81e196197ccd6ac855d59. tokenizer_merges, tokenizer_added_tokens and huggingface_tokenizer_json_sha256 are null in the supplied inventory. Architecture metadata was enriched from pinned llama.cpp revision c8abb2d842ab729f9a5fb819f6348fd0d62518ef.
+
+**Decision / limitation:** continue structural and internal-consistency analysis using the embedded GGUF token arrays, special-token IDs/flags and template fingerprint. The tokenizer_model=llama label is descriptive GGUF metadata only; it is not proof that the artifact's tokenizer is behaviorally identical to Google's canonical tokenizer. Without an independently sourced canonical tokenizer/config reference, exact token-ID mapping, normalization/pre-tokenization parity, special-token parity and chat-template parity cannot be established. Do not mark tokenizer behavioral parity PASS or approve conversion on this evidence alone.
+
+**Status:** embedded tokenizer inventory is available for further analysis; canonical-source comparison and behavioral parity remain BLOCKED pending original tokenizer assets or another independently authenticated canonical reference. LGCF-ANE-T1 remains PARTIAL / BLOCKED.

@@ -1,3 +1,12 @@
+## 2026-12-06 — ADR-137 embedded Gemma tokenizer evidence and limitation
+
+- Recorded the developer-confirmed source constraint: only the Gemma 3 4B IT GGUF is available; original Google tokenizer.model, tokenizer.json and config.json are unavailable.
+- Added the enriched inventory's embedded token/score/type counts and fingerprints, special-token IDs/flags and chat-template fingerprint to the T1 evidence record.
+- Explicitly separated structural analysis of GGUF-embedded tokenizer data from behavioral parity against Google's canonical tokenizer. The tokenizer_model=llama metadata label is not treated as equivalence evidence.
+- Continued T1 inventory analysis; canonical tokenizer comparison remains BLOCKED. No converter, Core ML or ANE acceptance is claimed.
+- Documentation-only change; no local tests or static checks were run.
+
+---
 ## 2026-12-06 — deterministic GGUF live unknown-Tool rejection control
 
 - Corrected the opt-in live test to make one real Gemma text-completion request for the positive Tool Intent.
