@@ -175,6 +175,17 @@ class ProviderToolCapabilityProfileResolver:
                 raise ProviderToolCapabilityProfileResolverError(
                     "Local GGUF requires the reviewed llama.cpp constrained-JSON protocol"
                 )
+            if model_kind == "gguf":
+                tool_body = configuration.get("computer_use_tool_body")
+                if (
+                    not isinstance(configuration.get("model_path"), str)
+                    or not isinstance(tool_body, Mapping)
+                    or tool_body.get("model_path") != configuration.get("model_path")
+                    or tool_body.get("mmproj_path") != configuration.get("mmproj_path")
+                ):
+                    raise ProviderToolCapabilityProfileResolverError(
+                        "Local GGUF model and projector paths must match the Computer Use runtime binding"
+                    )
             if model_kind == "ollama" and protocol not in (None, "ollama_chat_v1"):
                 raise ProviderToolCapabilityProfileResolverError(
                     "Local Ollama requires the reviewed Ollama Chat protocol"

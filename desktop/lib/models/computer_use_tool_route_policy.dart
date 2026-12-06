@@ -40,6 +40,16 @@ class ComputerUseToolRoutePolicy {
         !{'ollama', 'gguf'}.contains(configuration['model_kind'])) {
       return false;
     }
+    if (type == 'local' && configuration['model_kind'] == 'gguf') {
+      final modelPath = configuration['model_path'];
+      final toolBody = configuration['computer_use_tool_body'];
+      if (modelPath is! String ||
+          toolBody is! Map ||
+          toolBody['model_path'] != modelPath ||
+          toolBody['mmproj_path'] != configuration['mmproj_path']) {
+        return false;
+      }
+    }
     final protocol = _protocol(provider, configuration);
     final expectedAdapter = switch ((type, protocol, configuration['model_kind'])) {
       ('api', 'openai_chat_completions', _) => 'openai_chat_completions_v1',

@@ -198,12 +198,18 @@ class DynamicHTTPProvider(BaseAIProvider):
             ):
                 endpoint = self._gguf_tool_endpoint(configuration)
                 tool_body = configuration.get("computer_use_tool_body", {})
-                if not isinstance(tool_body, dict):
-                    raise ValueError("GGUF computer_use_tool_body must be an object")
-                if {
-                    "messages", "tools", "stream", "response_format", "request_id"
-                }.intersection(tool_body):
-                    raise ValueError("GGUF Tool body cannot override protocol-owned fields")
+                if (
+                    not isinstance(tool_body, dict)
+                    or set(tool_body) - {
+                        "model_path", "mmproj_path", "max_tokens",
+                        "threads", "gpu_layers", "context_size",
+                    }
+                    or configuration.get("model_id") != computer_use_tool_request.model_id
+                    or tool_body.get("model_path") != configuration.get("model_path")
+                    or tool_body.get("mmproj_path") != configuration.get("mmproj_path")
+                ):
+                    raise ValueError("GGUF Tool runtime binding does not match the exact Provider model")
+                body.clear()
                 body.update(tool_body)
             configured_body_model = body.get("model")
             if configured_body_model is not None:

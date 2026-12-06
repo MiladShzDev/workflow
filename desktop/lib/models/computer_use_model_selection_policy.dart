@@ -39,6 +39,16 @@ class ComputerUseModelSelectionPolicy {
           modelKind != 'gguf') {
         return false;
       }
+      if (type == 'local' && modelKind == 'gguf') {
+        final modelPath = configuration['model_path'];
+        final toolBody = configuration['computer_use_tool_body'];
+        if (modelPath is! String ||
+            toolBody is! Map ||
+            toolBody['model_path'] != modelPath ||
+            toolBody['mmproj_path'] != configuration['mmproj_path']) {
+          return false;
+        }
+      }
       if (type == 'local' && protocol == null && modelKind == 'ollama') {
         protocol = 'ollama_chat_v1';
       }
