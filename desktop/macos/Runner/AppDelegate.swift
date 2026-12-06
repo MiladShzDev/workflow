@@ -240,6 +240,7 @@ class AppDelegate: FlutterAppDelegate {
       for wheel in wheels {
         guard let size = wheel["size_bytes"] as? NSNumber,
               size.uint64Value > 0,
+              size.uint64Value <= Self.offlineRuntimeRelayMaximumInputBytes,
               expectedPayloadBytes <= Self.offlineRuntimeRelayMaximumInputBytes - size.uint64Value else {
           fail("offline_runtime_runner_request_invalid", status: 64)
         }
@@ -342,14 +343,6 @@ class AppDelegate: FlutterAppDelegate {
       }
       do {
         try input.fileHandleForWriting.write(contentsOf: prefix)
-        let headerPrefix = UInt32(requestData.count).bigEndian
-        let prefixBytes = Data([
-          UInt8((headerPrefix >> 24) & 0xff),
-          UInt8((headerPrefix >> 16) & 0xff),
-          UInt8((headerPrefix >> 8) & 0xff),
-          UInt8(headerPrefix & 0xff),
-        ])
-        try input.fileHandleForWriting.write(contentsOf: prefixBytes)
         try input.fileHandleForWriting.write(contentsOf: requestData)
         var forwarded: UInt64 = 0
         while let chunk = try FileHandle.standardInput.read(upToCount: 64 * 1024),

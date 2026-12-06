@@ -352,8 +352,12 @@ class RunnerTests: XCTestCase {
       stdoutBytes: 1_024,
       stderrBytes: 4_096
     ))
+    XCTAssertTrue(AppDelegate.isOfflineRuntimeRelayOutputWithinLimits(
+      stdoutBytes: Int(AppDelegate.offlineRuntimeRelayMaximumOutputBytes),
+      stderrBytes: 0
+    ))
     XCTAssertFalse(AppDelegate.isOfflineRuntimeRelayOutputWithinLimits(
-      stdoutBytes: 1_025,
+      stdoutBytes: Int(AppDelegate.offlineRuntimeRelayMaximumOutputBytes + 1),
       stderrBytes: 0
     ))
     XCTAssertFalse(AppDelegate.isOfflineRuntimeRelayOutputWithinLimits(
