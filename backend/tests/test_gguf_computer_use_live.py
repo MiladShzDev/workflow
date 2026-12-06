@@ -96,8 +96,8 @@ class GGUFComputerUseLiveInteropTests(unittest.TestCase):
         server_path = Path(_SERVER or "").expanduser()
         self.assertTrue(
             server_path.is_file() and os.access(server_path, os.X_OK),
-            "MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER must point to the existing "
-            "existing llama-server executable selected for this local run.",
+            "MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER must point to an existing "
+            "llama-server executable selected for this local run.",
         )
         self.assertTrue(
             model_path.is_file(),
