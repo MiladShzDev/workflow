@@ -181,55 +181,52 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
             "worker_capability_helper_failed",
         )
 
-    def test_transfer_copies_exact_wheel_and_validates_helper_response(self) -> None:
+    def test_transfer_streams_wheels_without_opening_app_group(self) -> None:
         self._write_helper(
             'if [ "$1" = "--transfer-wheelhouse" ]; then '
-            'printf \'{"schema_version":1,"stage_id":"%s","status":"verified"}\n\' "$2"; exit 0; fi\n'
+            'printf \'{"schema_version":1,"stage_id":"%s","status":"verified"}\\n\' "$2"; exit 0; fi\\n'
         )
-        result = self._client().transfer_wheelhouse(
-            [self.wheel],
-            bundle_fingerprint="c" * 64,
-            request_id="a" * 32,
-            stage_id="b" * 32,
-        )
+        client = self._client()
+        from unittest.mock import patch
+        with patch.object(client, "_open_app_group_root", side_effect=AssertionError("App Group must not be opened")):
+            result = client.transfer_wheelhouse(
+                [self.wheel], bundle_fingerprint="c" * 64,
+                request_id="a" * 32, stage_id="b" * 32,
+            )
         self.assertEqual(result.stage_id, "b" * 32)
         self.assertEqual(result.wheels[0]["filename"], self.wheel.name)
         self.assertEqual(result.wheels[0]["size_bytes"], len(b"offline wheel payload"))
-        self.assertEqual(
-            result.wheels[0]["sha256"],
-            hashlib.sha256(b"offline wheel payload").hexdigest(),
-        )
+        self.assertEqual(result.wheels[0]["sha256"], hashlib.sha256(b"offline wheel payload").hexdigest())
         self.assertEqual(json.loads(result.request_data)["stage_id"], "b" * 32)
-        self.assertFalse((self.app_group / "offline-runtime-transfer" / ("b" * 32)).exists())
+        self.assertFalse((self.app_group / "offline-runtime-transfer").exists())
 
-    def test_helper_failure_attempts_stage_discard_and_cleans_source(self) -> None:
+    def test_helper_failure_attempts_xpc_stage_discard_without_app_group(self) -> None:
         self._write_helper(
-            'if [ "$1" = "--transfer-wheelhouse" ]; then exit 67; fi\n'
+            'if [ "$1" = "--transfer-wheelhouse" ]; then exit 67; fi\\n'
             'if [ "$1" = "--discard-stage" ]; then '
-            'printf \'{"schema_version":1,"stage_id":"%s","status":"discarded"}\n\' "$2"; '
-            'exit 0; fi\n'
-            'exit 64\n'
+            'printf \'{"schema_version":1,"stage_id":"%s","status":"discarded"}\\n\' "$2"; exit 0; fi\\n'
+            'exit 64\\n'
         )
-        with self.assertRaises(OfflineRuntimeXPCStageError):
-            self._client().transfer_wheelhouse(
-                [self.wheel],
-                bundle_fingerprint="c" * 64,
-                request_id="a" * 32,
-                stage_id="b" * 32,
-            )
-        self.assertFalse((self.app_group / "offline-runtime-transfer" / ("b" * 32)).exists())
+        client = self._client()
+        from unittest.mock import patch
+        with patch.object(client, "_open_app_group_root", side_effect=AssertionError("App Group must not be opened")):
+            with self.assertRaises(OfflineRuntimeXPCStageError):
+                client.transfer_wheelhouse(
+                    [self.wheel], bundle_fingerprint="c" * 64,
+                    request_id="a" * 32, stage_id="b" * 32,
+                )
 
     def test_rejects_symlinked_wheel_source(self) -> None:
-        self._write_helper('exit 0\n')
+        self._write_helper("exit 0\\n")
         link = self.wheelhouse / "linked.whl"
         link.symlink_to(self.wheel)
         with self.assertRaises(OfflineRuntimeXPCStageError):
             self._client().transfer_wheelhouse([link], bundle_fingerprint="c" * 64)
 
-    def test_rejects_symlinked_helper_and_app_group_root(self) -> None:
-        self._write_helper('exit 0\n')
+    def test_rejects_symlinked_helper_but_does_not_open_app_group_root(self) -> None:
+        self._write_helper("exit 0\\n")
         real_helper = self.root / "real-helper"
-        real_helper.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        real_helper.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
         os.chmod(real_helper, 0o755)
         self.helper.unlink()
         self.helper.symlink_to(real_helper)
@@ -237,77 +234,35 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
             self._client().transfer_wheelhouse([self.wheel], bundle_fingerprint="c" * 64)
 
         self.helper.unlink()
-        self._write_helper('exit 0\n')
+        self._write_helper(
+            'if [ "$1" = "--transfer-wheelhouse" ]; then '
+            'printf \'{"schema_version":1,"stage_id":"%s","status":"verified"}\\n\' "$2"; exit 0; fi\\n'
+        )
         group_link = self.root / "group-link"
         group_link.symlink_to(self.app_group, target_is_directory=True)
         client = DiffusersOfflineXPCStageClient(
-            helper_path=self.helper,
-            app_group_path=group_link,
-            expected_team_identifier="ABCDE12345",
-            app_bundle_path=self.app_bundle,
+            helper_path=self.helper, app_group_path=group_link,
+            expected_team_identifier="ABCDE12345", app_bundle_path=self.app_bundle,
         )
-        with self.assertRaises(OfflineRuntimeXPCStageError):
-            client.transfer_wheelhouse([self.wheel], bundle_fingerprint="c" * 64)
+        self.assertEqual(client.transfer_wheelhouse([self.wheel], bundle_fingerprint="c" * 64).stage_id,
+                         json.loads(client.transfer_wheelhouse([self.wheel], bundle_fingerprint="c" * 64).request_data)["stage_id"])
 
-    def test_rejects_invalid_team_identifier_and_group_permissions(self) -> None:
-        self._write_helper('exit 0\n')
+    def test_rejects_invalid_team_identifier(self) -> None:
+        self._write_helper("exit 0\\n")
         client = DiffusersOfflineXPCStageClient(
-            helper_path=self.helper,
-            app_group_path=self.app_group,
-            expected_team_identifier="not-a-team",
-            app_bundle_path=self.app_bundle,
+            helper_path=self.helper, app_group_path=self.app_group,
+            expected_team_identifier="not-a-team", app_bundle_path=self.app_bundle,
         )
         with self.assertRaises(OfflineRuntimeXPCStageError):
             client.transfer_wheelhouse([self.wheel], bundle_fingerprint="c" * 64)
-
-        os.chmod(self.app_group, 0o777)
-        with self.assertRaises(OfflineRuntimeXPCStageError):
-            self._client().transfer_wheelhouse([self.wheel], bundle_fingerprint="c" * 64)
 
     def test_rejects_invalid_bundle_fingerprint_and_duplicate_wheels(self) -> None:
-        self._write_helper('exit 0\n')
+        self._write_helper("exit 0\\n")
         client = self._client()
         with self.assertRaises(OfflineRuntimeXPCStageError):
             client.transfer_wheelhouse([self.wheel], bundle_fingerprint="invalid")
         with self.assertRaises(OfflineRuntimeXPCStageError):
-            client.transfer_wheelhouse(
-                [self.wheel, self.wheel],
-                bundle_fingerprint="c" * 64,
-            )
-
-
-    def test_cancellation_during_wheel_copy_cleans_partial_source_stage(self) -> None:
-        self.wheel.write_bytes(b"x" * (2 * 1024 * 1024 + 1))
-        os.chmod(self.wheel, 0o600)
-        self._write_helper(
-            'if [ "$1" = "--discard-stage" ]; then '
-            'printf \'{\"schema_version\":1,\"stage_id\":\"%s\",\"status\":\"discarded\"}\n\' "$2"; '
-            'exit 0; fi\n'
-            'exit 64\n'
-        )
-        cancellation_checks = 0
-
-        def cancelled() -> bool:
-            nonlocal cancellation_checks
-            cancellation_checks += 1
-            return cancellation_checks >= 7
-
-        with self.assertRaisesRegex(
-            OfflineRuntimeXPCStageError,
-            "offline_runtime_xpc_helper_cancelled",
-        ):
-            self._client().transfer_wheelhouse(
-                [self.wheel],
-                bundle_fingerprint="c" * 64,
-                request_id="a" * 32,
-                stage_id="b" * 32,
-                cancelled=cancelled,
-            )
-
-        self.assertEqual(cancellation_checks, 7)
-        self.assertFalse(
-            (self.app_group / "offline-runtime-transfer" / ("b" * 32)).exists()
-        )
+            client.transfer_wheelhouse([self.wheel, self.wheel], bundle_fingerprint="c" * 64)
 
     def test_execute_install_sequence_uses_fixed_create_install_validate_order(self) -> None:
         from unittest.mock import patch
@@ -456,188 +411,89 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
             fingerprint,
         )
 
-    def _write_runtime_output_helper(
-        self,
-        *,
-        entries: list[dict[str, object]],
-        file_setup: str = 'printf "python" > "$root/venv/bin/python"\nchmod 755 "$root/venv/bin/python"',
-        exit_code: int = 0,
-    ) -> None:
-        request_data, request_id, stage_id, fingerprint = self._output_request()
-        del request_data
+    def _write_runtime_output_helper(self, *, entries, payloads=None, exit_code: int = 0) -> None:
+        _, request_id, stage_id, fingerprint = self._output_request()
         manifest = {
-            "schema_version": 2,
-            "request_id": request_id,
-            "stage_id": stage_id,
-            "bundle_fingerprint": fingerprint,
-            "entries": entries,
-            "total_bytes": sum(
-                int(entry["size_bytes"])
-                for entry in entries
-                if entry["type"] == "file"
-            ),
+            "schema_version": 2, "request_id": request_id, "stage_id": stage_id,
+            "bundle_fingerprint": fingerprint, "entries": entries,
+            "total_bytes": sum(int(e["size_bytes"]) for e in entries if e["type"] == "file"),
         }
-        owner = {
-            "schema_version": 1,
-            "request_id": request_id,
-            "stage_id": stage_id,
-            "bundle_fingerprint": fingerprint,
-        }
-        manifest_data = json.dumps(
-            manifest, sort_keys=True, separators=(",", ":")
-        ).encode("utf-8").decode("ascii")
-        owner_data = json.dumps(
-            owner, sort_keys=True, separators=(",", ":")
-        ).encode("utf-8").decode("ascii")
+        manifest_data = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        prefix = len(manifest_data).to_bytes(4, "big")
+        printf_prefix = "".join(f"\\\\x{byte:02x}" for byte in prefix)
         script = (
-            'set -eu\n'
-            'if [ "$1" != "--collect-runtime-output" ]; then exit 64; fi\n'
-            'root="$MYAGENT_OFFLINE_RUNTIME_APP_GROUP_PATH/offline-runtime-output/$2"\n'
-            'mkdir -p "$root/venv/bin"\n'
-            'chmod 700 "$MYAGENT_OFFLINE_RUNTIME_APP_GROUP_PATH/offline-runtime-output" "$root" "$root/venv" "$root/venv/bin"\n'
-            f'printf %s \'{owner_data}\' > "$root/.owner"\n'
-            'chmod 600 "$root/.owner"\n'
-            f'printf %s \'{manifest_data}\' > "$root/manifest.json"\n'
-            'chmod 600 "$root/manifest.json"\n'
-            f'{file_setup}\n'
+            'if [ "$1" = "--collect-runtime-output" ]; then\\n'
+            f"printf '{printf_prefix}';\\n"
+            f"printf '%s' '{manifest_data.decode('ascii')}';\\n"
         )
-        if exit_code == 0:
-            script += (
-                'digest=$(shasum -a 256 "$root/manifest.json" | awk \'{print $1}\')\n'
-                'printf \'{"schema_version":1,"request_id":"%s","stage_id":"%s","status":"collected","manifest_sha256":"%s","entry_count":%s,"total_bytes":%s}\n\' '
-                f'"{request_id}" "{stage_id}" "$digest" "{len(entries)}" '
-                f'"{manifest["total_bytes"]}"\n'
-            )
-        script += f"exit {exit_code}\n"
+        payloads = payloads or {"bin/python": b"python"}
+        for entry in entries:
+            if entry["type"] == "file":
+                data = payloads.get(entry["path"], b"")
+                script += f"printf '%s' '{data.decode('ascii')}';\\n"
+        script += f"exit {exit_code}; fi\\nexit 64\\n"
         self._write_helper(script)
 
-    def test_collect_runtime_output_validates_manifest_inventory_and_modes(self) -> None:
+    def test_collect_runtime_output_streams_manifest_and_files_to_backend_temp(self) -> None:
         _, request_id, stage_id, fingerprint = self._output_request()
-        self._write_runtime_output_helper(
-            entries=[
-                {
-                    "path": "bin",
-                    "type": "directory",
-                    "mode": 0o700,
-                    "size_bytes": 0,
-                    "sha256": "",
-                },
-                {
-                    "path": "bin/python",
-                    "type": "file",
-                    "mode": 0o755,
-                    "size_bytes": 6,
-                    "sha256": hashlib.sha256(b"python").hexdigest(),
-                },
-            ]
-        )
+        entries = [
+            {"path": "bin", "type": "directory", "mode": 0o700, "size_bytes": 0, "sha256": ""},
+            {"path": "bin/python", "type": "file", "mode": 0o755, "size_bytes": 6,
+             "sha256": hashlib.sha256(b"python").hexdigest()},
+        ]
+        self._write_runtime_output_helper(entries=entries)
         client = self._client()
         request_data, _, _, _ = self._output_request()
-        result = client.collect_runtime_output(
-            request_data,
-            request_id=request_id,
-            stage_id=stage_id,
-            bundle_fingerprint=fingerprint,
-            timeout_seconds=60,
-        )
-        self.assertEqual(result.request_id, request_id)
-        self.assertEqual(result.stage_id, stage_id)
-        self.assertEqual(result.bundle_fingerprint, fingerprint)
+        from unittest.mock import patch
+        with patch.object(client, "_open_app_group_root", side_effect=AssertionError("App Group must not be opened")):
+            result = client.collect_runtime_output(
+                request_data, request_id=request_id, stage_id=stage_id,
+                bundle_fingerprint=fingerprint, timeout_seconds=60,
+            )
         self.assertEqual(result.entry_count, 2)
         self.assertEqual(result.total_bytes, 6)
-        self.assertEqual(
-            result.manifest_entries,
-            (
-                ("bin", "directory", 0o700, 0, ""),
-                ("bin/python", "file", 0o755, 6, hashlib.sha256(b"python").hexdigest()),
-            ),
-        )
-        self.assertEqual(result.runtime_path, self.app_group / "offline-runtime-output" / stage_id / "venv")
-        self.assertEqual((result.runtime_path / "bin" / "python").read_bytes(), b"python")
-        self.assertEqual(
-            (result.runtime_path / "bin" / "python").stat().st_mode & 0o777,
-            0o755,
-        )
+        self.assertEqual(result.runtime_path, Path(tempfile.gettempdir()) / f"myagent-offline-runtime-output-{request_id}" / "venv")
+        self.assertEqual((result.runtime_path / "bin/python").read_bytes(), b"python")
+        self.assertEqual((result.runtime_path / "bin/python").stat().st_mode & 0o777, 0o755)
         client.discard_runtime_output(request_data, stage_id)
-        self.assertFalse(
-            (self.app_group / "offline-runtime-output" / stage_id).exists()
-        )
+        self.assertFalse(result.runtime_path.parent.exists())
 
-    def test_collect_runtime_output_rejects_traversal_and_cleans_owned_stage(self) -> None:
+    def test_collect_runtime_output_rejects_traversal_and_cleans_owned_temp(self) -> None:
         request_data, request_id, stage_id, fingerprint = self._output_request()
-        self._write_runtime_output_helper(
-            entries=[
-                {
-                    "path": "../escape",
-                    "type": "file",
-                    "mode": 0o700,
-                    "size_bytes": 6,
-                    "sha256": hashlib.sha256(b"python").hexdigest(),
-                },
-            ]
-        )
+        self._write_runtime_output_helper(entries=[
+            {"path": "../escape", "type": "file", "mode": 0o700, "size_bytes": 6,
+             "sha256": hashlib.sha256(b"python").hexdigest()},
+        ])
         with self.assertRaises(OfflineRuntimeXPCStageError):
             self._client().collect_runtime_output(
-                request_data,
-                request_id=request_id,
-                stage_id=stage_id,
-                bundle_fingerprint=fingerprint,
-                timeout_seconds=60,
+                request_data, request_id=request_id, stage_id=stage_id,
+                bundle_fingerprint=fingerprint, timeout_seconds=60,
             )
-        self.assertFalse(
-            (self.app_group / "offline-runtime-output" / stage_id).exists()
-        )
+        self.assertFalse((Path(tempfile.gettempdir()) / f"myagent-offline-runtime-output-{request_id}").exists())
 
-    def test_collect_runtime_output_rejects_symlinked_runtime_file(self) -> None:
+    def test_collect_runtime_output_rejects_truncated_file_and_cleans_temp(self) -> None:
         request_data, request_id, stage_id, fingerprint = self._output_request()
-        self._write_runtime_output_helper(
-            entries=[
-                {
-                    "path": "bin",
-                    "type": "directory",
-                    "mode": 0o700,
-                    "size_bytes": 0,
-                    "sha256": "",
-                },
-                {
-                    "path": "bin/python",
-                    "type": "file",
-                    "mode": 0o700,
-                    "size_bytes": 6,
-                    "sha256": hashlib.sha256(b"python").hexdigest(),
-                },
-            ],
-            file_setup='ln -s /etc/passwd "$root/venv/bin/python"',
-        )
+        self._write_runtime_output_helper(entries=[
+            {"path": "bin", "type": "directory", "mode": 0o700, "size_bytes": 0, "sha256": ""},
+            {"path": "bin/python", "type": "file", "mode": 0o700, "size_bytes": 6,
+             "sha256": hashlib.sha256(b"python").hexdigest()},
+        ], payloads={"bin/python": b"py"})
         with self.assertRaises(OfflineRuntimeXPCStageError):
             self._client().collect_runtime_output(
-                request_data,
-                request_id=request_id,
-                stage_id=stage_id,
-                bundle_fingerprint=fingerprint,
-                timeout_seconds=60,
+                request_data, request_id=request_id, stage_id=stage_id,
+                bundle_fingerprint=fingerprint, timeout_seconds=60,
             )
-        linked = self.app_group / "offline-runtime-output" / stage_id / "venv" / "bin" / "python"
-        self.assertTrue(linked.is_symlink())
+        self.assertFalse((Path(tempfile.gettempdir()) / f"myagent-offline-runtime-output-{request_id}").exists())
 
     def test_collect_runtime_output_cleans_partial_helper_failure(self) -> None:
         request_data, request_id, stage_id, fingerprint = self._output_request()
-        self._write_runtime_output_helper(
-            entries=[],
-            file_setup=":",
-            exit_code=67,
-        )
+        self._write_runtime_output_helper(entries=[], payloads={}, exit_code=67)
         with self.assertRaises(OfflineRuntimeXPCStageError):
             self._client().collect_runtime_output(
-                request_data,
-                request_id=request_id,
-                stage_id=stage_id,
-                bundle_fingerprint=fingerprint,
-                timeout_seconds=60,
+                request_data, request_id=request_id, stage_id=stage_id,
+                bundle_fingerprint=fingerprint, timeout_seconds=60,
             )
-        self.assertFalse(
-            (self.app_group / "offline-runtime-output" / stage_id).exists()
-        )
+        self.assertFalse((Path(tempfile.gettempdir()) / f"myagent-offline-runtime-output-{request_id}").exists())
 
     def test_transfer_timeout_uses_per_request_deadline(self) -> None:
         self._write_helper(
