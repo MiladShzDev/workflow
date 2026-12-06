@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import struct
 from collections import Counter
 from dataclasses import dataclass
@@ -23,6 +24,20 @@ GGML_TYPES = {
 # (elements per block, bytes per block), aligned with upstream GGML type traits.
 # Unknown/deprecated codes deliberately remain unmeasurable.
 GGML_LAYOUT_SOURCE_REVISION = "c8abb2d842ab729f9a5fb819f6348fd0d62518ef"
+GEMMA3_METADATA_SOURCE_REVISION = "c8abb2d842ab729f9a5fb819f6348fd0d62518ef"
+# Gemma 3 metadata consumed by the pinned llama.cpp loader/writer.
+# Inventory evidence only; this table is not a conversion allowlist.
+GEMMA3_NUMERIC_METADATA_KEYS = {
+    "gemma3.context_length", "gemma3.embedding_length", "gemma3.block_count",
+    "gemma3.feed_forward_length", "gemma3.attention.head_count",
+    "gemma3.attention.head_count_kv", "gemma3.attention.key_length",
+    "gemma3.attention.value_length", "gemma3.attention.layer_norm_rms_epsilon",
+    "gemma3.attention.sliding_window", "gemma3.rope.dimension_count",
+    "gemma3.rope.dimension_count_swa", "gemma3.rope.freq_base",
+    "gemma3.rope.freq_base_swa", "gemma3.final_logit_softcapping",
+}
+GEMMA3_ARRAY_METADATA_KEYS = {"gemma3.attention.sliding_window_pattern"}
+GEMMA3_METADATA_KEYS = GEMMA3_NUMERIC_METADATA_KEYS | GEMMA3_ARRAY_METADATA_KEYS
 GGML_BLOCK_LAYOUTS = {
     0: (1, 4), 1: (1, 2), 2: (32, 18), 3: (32, 20),
     6: (32, 22), 7: (32, 24), 8: (32, 34), 9: (32, 36),
@@ -69,6 +84,8 @@ class GGUFCompatibilityInventory:
     tensor_payload_layout_complete: bool
     tensor_payload_unknown_type_codes: tuple[int, ...]
     ggml_layout_source_revision: str
+    architecture_metadata: tuple[tuple[str, int | float | GGUFArrayFingerprint], ...]
+    architecture_metadata_source_revision: str | None
     tokenizer_model: str | None
     tokenizer_pre: str | None
     tokenizer_tokens: GGUFArrayFingerprint | None
@@ -199,10 +216,12 @@ class GGUFCompatibilityInspector:
 
         values: dict[str, object] = {}
         seen: set[str] = set()
-        capture_keys = self.STRING_ARRAYS | set(self.ARRAY_TYPES)
-        wanted = self.STRING_KEYS | self.BOOL_KEYS | set(self.SPECIAL_IDS) | {
-            "general.file_type", "general.alignment", *capture_keys,
-        }
+        capture_keys = self.STRING_ARRAYS | set(self.ARRAY_TYPES) | GEMMA3_ARRAY_METADATA_KEYS
+        wanted = (
+            self.STRING_KEYS | self.BOOL_KEYS | set(self.SPECIAL_IDS)
+            | GEMMA3_METADATA_KEYS
+            | {"general.file_type", "general.alignment", *capture_keys}
+        )
         for _ in range(key_count):
             key = meta.string(65_535)
             if key in seen:
@@ -212,6 +231,8 @@ class GGUFCompatibilityInspector:
             value = self._value(meta, value_type, capture=key in capture_keys)
             if key in wanted:
                 self._validate_value(key, value)
+                if key in GEMMA3_METADATA_KEYS:
+                    self._validate_gemma3_value(key, value)
                 values[key] = value
 
         alignment = values.get("general.alignment", 32)
@@ -310,6 +331,15 @@ class GGUFCompatibilityInspector:
             tensor_payload_layout_complete=not unknown_types,
             tensor_payload_unknown_type_codes=tuple(sorted(unknown_types)),
             ggml_layout_source_revision=GGML_LAYOUT_SOURCE_REVISION,
+            architecture_metadata=tuple(
+                (key, values[key]) for key in sorted(GEMMA3_METADATA_KEYS)
+                if key in values and isinstance(values[key], (int, float, GGUFArrayFingerprint))
+                and not isinstance(values[key], bool)
+            ),
+            architecture_metadata_source_revision=(
+                GEMMA3_METADATA_SOURCE_REVISION
+                if self._str(values, "general.architecture") == "gemma3" else None
+            ),
             tokenizer_model=self._str(values, "tokenizer.ggml.model"),
             tokenizer_pre=self._str(values, "tokenizer.ggml.pre"),
             tokenizer_tokens=fingerprints["tokenizer.ggml.tokens"],
@@ -345,6 +375,26 @@ class GGUFCompatibilityInspector:
                 self._value(reader, element_type, depth + 1, digest=hasher)
             return GGUFArrayFingerprint(count, element_type, hasher.hexdigest()) if capture else count
         raise GGUFCompatibilityInspectionError(f"Unsupported GGUF metadata value type: {kind}")
+
+    @staticmethod
+    def _validate_gemma3_value(key: str, value: object) -> None:
+        if key in GEMMA3_NUMERIC_METADATA_KEYS:
+            if (
+                isinstance(value, bool) or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+            ):
+                raise GGUFCompatibilityInspectionError(
+                    f"{key} must be a finite numeric GGUF scalar"
+                )
+            if key != "gemma3.attention.layer_norm_rms_epsilon" and value <= 0:
+                raise GGUFCompatibilityInspectionError(f"{key} must be positive")
+            return
+        if key in GEMMA3_ARRAY_METADATA_KEYS and (
+            not isinstance(value, GGUFArrayFingerprint) or value.element_type != 7
+        ):
+            raise GGUFCompatibilityInspectionError(
+                f"{key} must be a boolean array"
+            )
 
     def _validate_value(self, key: str, value: object) -> None:
         if key in self.STRING_KEYS and not isinstance(value, str):
