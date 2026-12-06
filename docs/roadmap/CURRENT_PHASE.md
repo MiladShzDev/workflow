@@ -1,3 +1,9 @@
+## 2026-12-06 — LGCF-ANE-T1 managed GGUF compatibility inventory integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing consent-gated package_type=gguf downloader now runs GGUFCompatibilityInspector after the unchanged GGUFMetadataParser gate. It persists a serialized tensor/tokenizer inventory (16 MiB maximum) with each GGUF metadata entry in the completion marker and task result. Inspection/report-bound failures prevent completion-marker publication. Synthetic regressions cover persistence and duplicate-tensor rejection. No model is downloaded by this change; no family/converter is approved and ready/generation remain false. Local Backend pytest, Ruff and compileall have not been run in this environment. See the LGCF-ANE-T1 matrix and validation log.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 bounded inspector implementation and converter source review (PARTIAL / BLOCKED)
 
 Added the separate GGUFCompatibilityInspector plus 10 focused synthetic-fixture tests. It inventories tensor names/shapes/type codes/offsets and fingerprints tokenizer arrays, special IDs and chat-template metadata without reading tensor payloads or modifying the existing metadata parser. Local scratch-harness unittest (10 tests) and compileall passed; Ruff was unavailable and the project Backend virtual environment was not present in the scratch runtime.
