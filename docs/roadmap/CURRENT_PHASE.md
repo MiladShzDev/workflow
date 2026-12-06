@@ -1,3 +1,15 @@
+## 2026-12-06 — LGCF-ANE-T1 Gemma 3 architecture metadata inventory (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** extended `GGUFCompatibilityInspector` with a selected Gemma 3 architecture metadata inventory based on the pinned llama.cpp snapshot `c8abb2d842ab729f9a5fb819f6348fd0d62518ef`. Captured fields cover context/embedding/block/feed-forward dimensions, attention head/key/value dimensions, RMS epsilon, sliding-window settings, RoPE dimensions/frequencies and final-logit soft-capping. The sliding-window pattern supports the upstream scalar form or a boolean-array fingerprint. The managed package report and completion marker persist these values and the source revision.
+
+**Regression source:** added synthetic inspector tests for scalar/array metadata, scalar sliding-window pattern and non-finite metadata rejection, plus a package completion-marker persistence test.
+
+**Validation:** not run in this documentation/GitHub environment. Developer-local pytest, Ruff and compileall are required before this slice can be marked PASS. No real Gemma model was downloaded or converted by this change. T1 remains PARTIAL / BLOCKED; no converter, tokenizer parity, Core ML load/generation or ANE execution is approved.
+
+**Next bounded action:** run the focused commands listed in the handoff for this batch, then use the actual developer-local Gemma inventory to compare all architecture metadata and tensor descriptors against the pinned model-loader implementation before selecting a converter.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 bounded GGUF inventory focused local validation PASS (developer-reported)
 
 **Environment:** developer-local macOS host, CPython 3.14 virtual environment; commands executed from `backend/`.
