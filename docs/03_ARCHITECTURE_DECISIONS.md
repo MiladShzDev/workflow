@@ -6917,7 +6917,7 @@ Backend source and tests (`backend/tests/test_answer_image_store.py`) pass local
 
 ### Decision
 
-Local GGUF Providers that declare the Text & conversation specialty may use the reviewed `llama_cpp_chat_completions` protocol, mapped to the existing `openai_chat_completions_v1` adapter pair in **structured-output mode only**. The Backend projects the already-negotiated, Backend-owned Tool Registry into the existing strict JSON Schema envelope. A new GGUF Computer Use inference service starts the verified bundled `llama-server` for one interaction, binds it to loopback with a random API key, sends the exact model and constrained response format, and terminates/reaps the child on every exit path. The server lease is process-wide and limited to one active GGUF Tool turn.
+Local GGUF Providers that declare the Text & conversation specialty may use the reviewed `llama_cpp_chat_completions` protocol, mapped to the existing `openai_chat_completions_v1` adapter pair in **structured-output mode only**. The Backend projects the already-negotiated, Backend-owned Tool Registry into the existing strict JSON Schema envelope. A new GGUF Computer Use inference service starts the verified bundled `llama-server` for one interaction, binds it to a unique private Unix-domain socket (UDS) path ending in `.sock`, authenticates with a per-interaction random API key, sends the exact model and constrained response format, and terminates/reaps the child on every exit path. The pinned llama.cpp revision documents `--host` as accepting UNIX socket paths; HTTPX connects through that socket and no TCP port is opened. The server lease is process-wide and limited to one active GGUF Tool turn.
 
 ### Context
 
@@ -6932,7 +6932,7 @@ Strict structured output uses the existing CU-I OpenAI-compatible response decod
 - Only local Provider type + `model_kind=gguf` + exact `llama_cpp_chat_completions` protocol maps to the adapter; an Ollama protocol spoof is rejected.
 - The model ID is bound to the immutable Session destination and Provider fingerprint. The Provider endpoint is pinned to the exact Backend loopback origin/path; the model path must match across the Provider's top-level model binding, ordinary inference body and Computer Use body, and the optional mmproj path must match in both configuration locations.
 - The Backend supplies the strict JSON Schema and owns all advertised Tool definitions; incoming response text remains untrusted and must pass CU-I response decoding and Request-bound admission.
-- llama-server binds only to `127.0.0.1`, uses a per-request random API key, disables proxy environment inheritance, and is terminated/reaped after success, error or cancellation.
+- llama-server binds only to a unique private UDS socket under a mode-restricted temporary directory; the socket path is passed through `--host` and HTTPX uses `AsyncHTTPTransport(uds=...)`. No TCP listener or ephemeral TCP port probe is used. A per-request random API key remains enabled, proxy environment inheritance is disabled, and the child is terminated/reaped before the socket directory is removed on success, error or cancellation.
 - A process-wide one-slot lease bounds model-server resource use. No automatic retry or fallback is introduced.
 - Missing server verification, invalid model/projector paths, malformed schemas, timeout, cancellation and resource contention fail closed.
 - The text transport does not add screenshot bytes or widen the existing visual-evidence disclosure policy.
