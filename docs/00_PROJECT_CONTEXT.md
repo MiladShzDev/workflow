@@ -1,3 +1,9 @@
+## 2026-12-06 — Provider API admission and Request State test-contract corrections (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Aligned the Provider API admission test double with the production `RequestStateManager.create(..., memory_owner_scope=...)` contract and added an assertion that Provider Panel requests remain Ephemeral. Corrected Request State regression fixtures to use unique Request IDs within the shared isolated test store and aligned malformed-state expectations with the exact built-in-dict and identity-comparison fences already enforced by production. No Production lifecycle, cancellation, admission, ownership or security behavior was changed. Local focused pytest/Ruff validation is pending; no PASS is claimed.
+
+Source commits: `320124dc99d1c59dd8cac760cde3d685b5c8e28a`, `526950b63678d7d248eaf10ea02fb325cf31b7c8`, `97e18428becbc642abcae105a4e1170fd6b00e76`.
+
 ## 2026-12-06 — CU-GGUF.2: existing and new GGUF Providers enabled for CU-I (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 New Local GGUF Providers are registered with the reviewed `llama_cpp_chat_completions` protocol and CU-I strict structured-output mode. Before Chat or Settings presents providers, Desktop automatically upgrades each eligible legacy GGUF provider in place only when its Provider type, canonical GGUF endpoint and model package path match. The upgrade preserves the Provider ID and package path, adds the exact model ID/protocol/adapter/tool endpoint, and synchronizes the optional mmproj and text/vision capabilities. A different model path or non-GGUF Provider is not overwritten.

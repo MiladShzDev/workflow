@@ -1,3 +1,9 @@
+## 2026-12-06 — Provider API admission and Request State test-contract corrections (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Aligned the Provider API admission test double with the production `RequestStateManager.create(..., memory_owner_scope=...)` contract and added an assertion that Provider Panel requests remain Ephemeral. Corrected Request State regression fixtures to use unique Request IDs within the shared isolated test store and aligned malformed-state expectations with the exact built-in-dict and identity-comparison fences already enforced by production. No Production lifecycle, cancellation, admission, ownership or security behavior was changed. Local focused pytest/Ruff validation is pending; no PASS is claimed.
+
+Source commits: `320124dc99d1c59dd8cac760cde3d685b5c8e28a`, `526950b63678d7d248eaf10ea02fb325cf31b7c8`, `97e18428becbc642abcae105a4e1170fd6b00e76`.
+
 ## 2026-12-06 — Diffusers post-approval failure diagnostics (FOCUSED LOCAL VALIDATION PASS; REAL INSTALL PENDING)
 
 Developer-reported local validation from `backend/`: `python -m pytest tests/test_runtime_consent_provider.py -q` — 41 passed, 7 subtests passed, one non-failing AnyIO PytestRemovedIn10Warning; `ruff check agent/inference/runtime_consent_provider.py tests/test_runtime_consent_provider.py` — All checks passed. Targeted compileall and full Backend suite have not been run.

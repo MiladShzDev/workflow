@@ -1,3 +1,22 @@
+## 2026-12-06 — Provider API admission / Request State test-contract corrections (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Source commits:** `320124dc99d1c59dd8cac760cde3d685b5c8e28a`, `526950b63678d7d248eaf10ea02fb325cf31b7c8`, `97e18428becbc642abcae105a4e1170fd6b00e76`.
+
+**Implemented:** the Provider API test fake now accepts the production keyword-only `memory_owner_scope` argument and asserts the Provider Panel request is Ephemeral. Request State fixtures now use unique IDs across managers sharing the test's isolated RequestStore. Tests for malformed mapping subclasses now assert the existing exact-built-in-dict rejection behavior without invoking untrusted accessors; Request identity comparison and lifecycle fences remain unchanged.
+
+**Validation pending (developer-local, from `backend/`):**
+```bash
+python -m pytest -vv --tb=long tests/test_provider_api_admission.py
+python -m pytest -vv --tb=long tests/test_request_state_response_contract.py -k "feedback_claim_and_dispatch_require_builtin_lifecycle_state or feedback_claim_transition_rejects_untrusted_identity_values_without_comparison or feedback_dispatch_admission_rejects_untrusted_claim_values_without_comparison or terminal_cleanup_retry or terminal_reconciliation or snapshot_requests"
+ruff check tests/test_provider_api_admission.py tests/test_request_state_response_contract.py
+```
+
+**Result:** not run in this environment. No PASS is claimed. Production code was not changed in this batch.
+
+---
+
+## 2026-12-06 — Provider API admission and Request State test-contract corrections (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
 ## 2026-12-06 — Diffusers post-approval failure diagnostics focused validation PASS (developer-reported)
 
 **Environment:** macOS, Python 3.14 virtual environment; commands executed from `backend/`.
