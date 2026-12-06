@@ -205,6 +205,39 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
         process.terminate.assert_called_once()
         process.wait.assert_awaited_once()
 
+    def test_kills_and_reaps_server_when_graceful_termination_times_out(self):
+        class _UnresponsiveProcess(_Process):
+            def _terminate(self):
+                # Simulate a child that ignores SIGTERM.
+                return None
+
+        process = _UnresponsiveProcess()
+        process.wait = AsyncMock(side_effect=[TimeoutError(), None])
+        client = _Client()
+        with (
+            patch(
+                "agent.inference.gguf_computer_use_inference.asyncio.create_subprocess_exec",
+                new=AsyncMock(return_value=process),
+            ),
+            patch(
+                "agent.inference.gguf_computer_use_inference.httpx.AsyncClient",
+                return_value=client,
+            ),
+        ):
+            result = asyncio.run(
+                GGUFComputerUseInferenceService(self.executable).complete(
+                    model_path=str(self.model),
+                    model_id="text-model-q4.gguf",
+                    messages=[{"role": "user", "content": "Open TextEdit"}],
+                    response_format=self.response_format,
+                )
+            )
+
+        self.assertEqual(result["choices"][0]["finish_reason"], "stop")
+        process.terminate.assert_called_once()
+        process.kill.assert_called_once()
+        self.assertEqual(process.wait.await_count, 2)
+
     def test_rejects_non_user_or_multi_message_input(self):
         with self.assertRaisesRegex(GGUFComputerUseInferenceError, "invalid_messages"):
             asyncio.run(
