@@ -1,3 +1,13 @@
+## 2026-12-06 — CU-GGUF.2 UDS transport fixture focused pytest PASS
+
+- Developer-reported macOS focused pytest: **1 passed** for the previously failing AsyncClient/UDS transport regression.
+- Developer-reported API + inference regression selection: **12 passed, 5 subtests passed, 0 failures**.
+- One non-failing AnyIO `PytestRemovedIn10Warning` remains; Ruff/compileall were not rerun in the latest supplied output.
+- This closes the focused pytest gate for the corrected test double only. Full Backend validation and live packaged llama-server/real-GGUF interoperability remain open.
+- Evidence and exact commands: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — DRX-01.2 Helper stream adapter source implemented (LOCAL VALIDATION PENDING)
 
 - Replaced Helper's whole-stdin JSON/App Group wheel-stage lookup with a bounded 4-byte big-endian framed request and sequential 256 KiB maximum reads forwarded through the existing XPC prepare/write/verify methods.
