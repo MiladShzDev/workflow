@@ -22,6 +22,7 @@ GGML_TYPES = {
 # (elements per block, bytes per block), aligned with upstream GGML type traits.
 # Unknown/deprecated codes deliberately remain unmeasurable.
 GGML_LAYOUT_SOURCE_REVISION = "c8abb2d842ab729f9a5fb819f6348fd0d62518ef"
+_GGUF_FIXED_HEADER_BYTES = 24  # magic + version + tensor count + metadata count
 GGML_BLOCK_LAYOUTS = {
     0: (1, 4), 1: (1, 2), 2: (32, 18), 3: (32, 20),
     6: (32, 22), 7: (32, 24), 8: (32, 34), 9: (32, 36),
@@ -240,7 +241,10 @@ class GGUFCompatibilityInspector:
             tensors.append(GGUFTensorInfo(name, dimensions, type_code, offset))
             type_counts[type_code] += 1
 
-        data_offset = self._align(meta.bytes_read + info.bytes_read, alignment)
+        data_offset = self._align(
+            _GGUF_FIXED_HEADER_BYTES + meta.bytes_read + info.bytes_read,
+            alignment,
+        )
         data_size = file_size - data_offset
         if data_size < 0:
             raise GGUFCompatibilityInspectionError("GGUF tensor inventory exceeds the file size")
