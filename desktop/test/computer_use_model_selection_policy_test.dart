@@ -146,6 +146,38 @@ void main() {
     expect(eligible, isEmpty);
   });
 
+  test('new Task gate rejects GGUF even with a spoofed Ollama protocol', () {
+    final ggufProtocol = provider(
+      id: 'local-gguf-protocol',
+      type: 'local',
+      protocol: 'gguf',
+      modelId: 'gemma-3-4b-it-q4_0.gguf',
+    );
+    final ggufSpoofedProtocol = {
+      ...provider(
+        id: 'local-gguf-spoofed',
+        type: 'local',
+        protocol: 'ollama_chat_v1',
+        modelId: 'gemma-3-4b-it-q4_0.gguf',
+      ),
+      'configuration': {
+        'protocol': 'ollama_chat_v1',
+        'model_kind': 'gguf',
+        'model_id': 'gemma-3-4b-it-q4_0.gguf',
+      },
+    };
+    final ollama = provider(
+      id: 'local-ollama',
+      type: 'local',
+      protocol: 'ollama_chat_v1',
+      modelId: 'gemma3:4b',
+    );
+
+    expect(ComputerUseModelSelectionPolicy.isEligibleForNewTask(ggufProtocol), isFalse);
+    expect(ComputerUseModelSelectionPolicy.isEligibleForNewTask(ggufSpoofedProtocol), isFalse);
+    expect(ComputerUseModelSelectionPolicy.isEligibleForNewTask(ollama), isTrue);
+  });
+
   test('unselected providers are never returned', () {
     final selected = provider(
       id: 'api-openai',

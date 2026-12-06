@@ -4,6 +4,18 @@
 class ComputerUseModelSelectionPolicy {
   ComputerUseModelSelectionPolicy._();
 
+  /// Fail-closed gate for the canonical Task-level Computer Use entry point.
+  ///
+  /// This deliberately does not govern persisted Operation continuation.
+  static bool isEligibleForNewTask(Map<String, dynamic> provider) {
+    final id = provider['id']?.toString();
+    if (id == null || id.trim().isEmpty) return false;
+    return selectedEligibleProviders(
+      providers: [provider],
+      selectedProviderIds: {id},
+    ).length == 1;
+  }
+
   static List<Map<String, dynamic>> selectedEligibleProviders({
     required List<Map<String, dynamic>> providers,
     required Set<String> selectedProviderIds,

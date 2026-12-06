@@ -23,6 +23,7 @@ import 'models/chat_attachment_policy.dart';
 import 'models/chat_image_task_policy.dart';
 import 'models/local_inference_error_policy.dart';
 import 'models/computer_use_model_selection_policy.dart';
+import 'models/computer_use_operation_model_binding.dart';
 import 'services/native_inference_service.dart';
 import 'services/native_inference_tuning_settings.dart';
 import 'services/chat_image_asset_service.dart';
@@ -1249,36 +1250,19 @@ class _AgentShellState extends State<AgentShell> {
         'The exact approved provider is unavailable.',
       );
     }
-    final isLocalProvider = selectedProvider['provider_type'] == 'local';
-    final isApiProvider = selectedProvider['provider_type'] == 'api';
-    if (!isLocalProvider && !isApiProvider) {
-      throw const FormatException(
-        'This provider cannot continue Computer Use Operations.',
-      );
-    }
-    final modelKind = isLocalProvider
-        ? configuration['model_kind']?.toString() ?? ''
-        : '';
-    if (isLocalProvider && modelKind != 'ollama' && modelKind != 'gguf') {
-      throw const FormatException(
-        'Operation continuation requires the original Local model.',
-      );
-    }
-    final modelPath = isLocalProvider
-        ? configuration['model_path']?.toString() ?? ''
-        : '';
-    final body = configuration['body'];
-    final configuredModelId = isLocalProvider
-        ? modelKind == 'gguf'
-              ? modelPath.split('/').last
-              : configuration['model_id']?.toString() ?? ''
-        : configuration['model_id']?.toString() ??
-              (body is Map ? body['model']?.toString() ?? '' : '');
-    if (configuredModelId != modelId) {
+    final modelBinding = ComputerUseOperationModelBinding.resolve(
+      operation: operation,
+      provider: selectedProvider,
+    );
+    if (modelBinding == null) {
       throw const FormatException(
         'The approved provider/model identity changed.',
       );
     }
+    final isLocalProvider = modelBinding.isLocalProvider;
+    final isApiProvider = modelBinding.isApiProvider;
+    final modelKind = modelBinding.modelKind;
+    final modelPath = modelBinding.modelPath;
 
     final visual = envelope is Map ? envelope['visual_observation'] : null;
     final captureConsent = visual is Map ? visual['desktop_consent'] : null;
@@ -2562,6 +2546,18 @@ class _AgentShellState extends State<AgentShell> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Selected Provider identity is invalid.')),
+        );
+      }
+      return;
+    }
+    if (!ComputerUseModelSelectionPolicy.isEligibleForNewTask(provider)) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'The selected model is not eligible for new Computer Use Tasks.',
+            ),
+          ),
         );
       }
       return;
