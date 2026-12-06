@@ -1,3 +1,19 @@
+## 2026-12-06 — ADR-138 acceptance tooling implemented (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** continued CU-GGUF.2 under ADR-138 without changing the llama.cpp source pin, build lock, bundled manifest, verifier pin, strict schema or public error contract.
+
+**Source changes:**
+- Added bounded extraction of the selected GGUF tokenizer.chat_template as inert text, with a 256 KiB cap, digest and a standalone no-overwrite inspection command. The template is never evaluated.
+- Added parser regressions for exact template extraction/digest and missing, wrong-type and oversized metadata rejection.
+- Extended the opt-in real-runtime Computer Use test with a positive constrained response and a conflicting-schema negative control. The control asks for observe_application while allowing only a sentinel Tool name, so a server that silently discards the schema should fail the test.
+- Added the ADR-138 local inspection, candidate-build, live-test and signed-app verification procedure to docs/protocols/LOCAL_GGUF_INFERENCE.md.
+
+**Validation status:** no local pytest, Ruff, compileall, candidate build, live model request, signature or app-bundle verification was run by this implementation session. All are **PENDING**. The previously supplied live run against the old pinned runtime remains **FAIL** at sampler initialization (HTTP 400); the new positive/negative live harness has not yet been run.
+
+**Disposition:** source implementation committed; ADR-138 acceptance remains **BLOCKED**. The current llama.cpp pin 620d2225cc436ab0b001e3200e590e3b286ef9ab and all bundle pin/manifest/verifier artifacts remain unchanged. No schema relaxation, unconstrained retry or runtime promotion was introduced.
+
+---
+
 ## 2026-12-06 — ADR-137 / LGCF-ANE-T1 Gemma 3 GGUF inventory focused validation PASS (developer-reported)
 
 **Environment:** developer-local macOS host, CPython 3.14 virtual environment; commands executed from `backend/`.
