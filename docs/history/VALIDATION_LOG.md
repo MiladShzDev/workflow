@@ -6,7 +6,7 @@
 
 **Added coverage:** unexpected-field rejection before runtime verification; fail-closed behavior when the bundled runtime is unverified or has no verified `llama-server`; exact model/messages/response-format/tuning/mmproj forwarding after verification; stable HTTP status/reason-code mapping for invalid input, missing model, timeout, runtime-busy and process-start failures; and service cleanup escalation when a child ignores graceful termination (SIGTERM → SIGKILL → wait/reap).
 
-**Source commits:** API boundary tests `8ec2daf21d11ce0dc24033291b8cd3b01f88e572`; process cleanup escalation test `dba0440810c3da9b00f977f3ef12da1f68ea8410`.
+**Source commits:** API boundary tests `8ec2daf21d11ce0dc24033291b8cd3b01f88e572`; process cleanup escalation test `dba0440810c3da9b00f977f3ef12da1f68ea8410`; import-order correction `184cfd7834e10600477df09f152f4997e348347`.
 
 **Local command — NOT RUN by this environment:**
 
