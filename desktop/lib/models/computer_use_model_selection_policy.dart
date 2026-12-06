@@ -40,6 +40,10 @@ class ComputerUseModelSelectionPolicy {
         return false;
       }
       if (type == 'local' && modelKind == 'gguf') {
+        if (provider['endpoint'] !=
+            'http://127.0.0.1:8765/api/v1/native-inference/gguf/generate') {
+          return false;
+        }
         final modelPath = configuration['model_path'];
         final toolBody = configuration['computer_use_tool_body'];
         final normalBody = configuration['body'];

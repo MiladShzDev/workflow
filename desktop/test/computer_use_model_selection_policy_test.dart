@@ -11,10 +11,12 @@ void main() {
     String? adapter,
     String? modelKind,
     String? modelPath,
+    String? endpoint,
   }) {
     return {
       'id': id,
       'provider_type': type,
+      if (endpoint != null) 'endpoint': endpoint,
       'capabilities': capabilities,
       'configuration': {
         'protocol': protocol,
@@ -50,6 +52,7 @@ void main() {
         modelId: 'model.gguf',
         modelKind: 'gguf',
         modelPath: '/models/model.gguf',
+        endpoint: 'http://127.0.0.1:8765/api/v1/native-inference/gguf/generate',
       ),
       provider(
         id: 'api-anthropic-vision',
@@ -163,6 +166,7 @@ void main() {
       modelId: 'gemma-3-4b-it-q4_0.gguf',
       modelKind: 'gguf',
       modelPath: '/models/gemma-3-4b-it-q4_0.gguf',
+      endpoint: 'http://127.0.0.1:8765/api/v1/native-inference/gguf/generate',
     );
     final ggufSpoofedProtocol = {
       ...provider(

@@ -7,6 +7,7 @@ Map<String, dynamic> _provider({
   String type = 'api',
   String protocol = 'openai_chat_completions',
   String model = 'model-a',
+  String? endpoint,
   List<String> capabilities = const ['chat'],
   Map<String, dynamic>? extraConfiguration,
 }) {
@@ -14,6 +15,7 @@ Map<String, dynamic> _provider({
     'id': id,
     'display_name': id,
     'provider_type': type,
+    if (endpoint != null) 'endpoint': endpoint,
     'enabled': true,
     'capabilities': capabilities,
     'configuration': {
@@ -50,6 +52,7 @@ void main() {
         type: 'local',
         protocol: 'llama_cpp_chat_completions',
         model: 'gemma-main.gguf',
+        endpoint: 'http://127.0.0.1:8765/api/v1/native-inference/gguf/generate',
         extraConfiguration: {
           'model_kind': 'gguf',
           'model_path': '/models/gemma-main.gguf',

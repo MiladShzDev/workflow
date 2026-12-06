@@ -97,6 +97,8 @@ class ConfiguredProviderToolDiscoveryAdapter:
                     "Local GGUF requires the reviewed llama.cpp constrained-JSON protocol"
                 )
             if model_kind == "gguf":
+                if definition.endpoint != "http://127.0.0.1:8765/api/v1/native-inference/gguf/generate":
+                    raise ValueError("Local GGUF must use the canonical loopback inference endpoint")
                 tool_body = configuration.get("computer_use_tool_body")
                 if (
                     not isinstance(configuration.get("model_path"), str)

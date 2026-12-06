@@ -283,6 +283,7 @@ class ProviderToolDiscoveryAdapterTests(unittest.IsolatedAsyncioTestCase):
             id="local-gguf",
             enabled=True,
             provider_type="local",
+            endpoint="http://127.0.0.1:8765/api/v1/native-inference/gguf/generate",
             configuration={
                 "protocol": "llama_cpp_chat_completions",
                 "model_kind": "gguf",

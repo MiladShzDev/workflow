@@ -75,7 +75,8 @@ class DynamicHTTPProvider(BaseAIProvider):
         """Resolve the same-origin Backend GGUF Tool endpoint."""
         base = urlsplit(self.definition.endpoint or "")
         if (
-            base.scheme not in {"http", "https"}
+            base.scheme != "http"
+            or base.netloc != "127.0.0.1:8765"
             or not base.hostname
             or base.username is not None
             or base.password is not None
