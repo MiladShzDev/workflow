@@ -3,6 +3,7 @@
 - Added bounded capture of selected Gemma 3 dimensions, attention, sliding-window, RoPE and logit-soft-capping metadata using pinned llama.cpp revision `c8abb2d842ab729f9a5fb819f6348fd0d62518ef`.
 - Persisted the architecture metadata and sliding-window pattern fingerprint in managed GGUF package compatibility reports.
 - Added synthetic inspector and package-marker regressions.
+- Source/test commit: `33cc2531a5bfb0243c814e1bb0696ff449d0e8da`.
 - Local pytest/Ruff/compileall are pending; no Core ML conversion, tokenizer parity, generation or ANE validation is claimed. T1 remains PARTIAL / BLOCKED.
 
 ---
