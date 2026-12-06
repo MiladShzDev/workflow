@@ -1,3 +1,13 @@
+## 2026-12-06 — CU-GGUF.2 focused Backend + Desktop regression validation PASS
+
+- Backend focused pytest: **50 passed, 7 subtests passed**; targeted Ruff passed; targeted compileall completed without diagnostics.
+- Desktop focused Flutter regression suite: **44 tests passed**; targeted analyzer: **No issues found**; `git diff --check`: no diagnostics.
+- Desktop source corrections include the post-await widget lifecycle guard and null-aware test fixture maps.
+- This is focused regression validation only. Dart formatting was not reported; full Backend/Desktop suites, live llama-server/real-model interoperability and overall Computer Use acceptance remain open.
+- Exact commands, warnings and limitations: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 focused Backend validation PASS
 
 - Developer-local focused pytest: **50 passed, 7 subtests passed** across GGUF inference, Provider Tool capability profile resolution/negotiation, and Provider runtime factory.
