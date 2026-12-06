@@ -1,3 +1,11 @@
+## 2026-12-06 — ADR-137 / LGCF-ANE hybrid GGUF and Core ML contract registered
+
+- Added the Local GGUF to Core ML / Apple Neural Engine Inference Contract, preserving Native GGUF CPU/Metal and defining a separate model-specific Core ML derived-artifact route.
+- Recorded ADR-137 and implementation tasks LGCF-ANE-T1 through LGCF-ANE-T8 in the architecture decision, roadmap and project context indexes.
+- This is documentation/design registration only. No inference source code, converter, Core ML adapter or UI behavior was implemented.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2: existing and new GGUF Providers enabled for CU-I (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 New Local GGUF Providers are registered with the reviewed `llama_cpp_chat_completions` protocol and CU-I strict structured-output mode. Before Chat or Settings presents providers, Desktop automatically upgrades each eligible legacy GGUF provider in place only when its Provider type, canonical GGUF endpoint and model package path match. The upgrade preserves the Provider ID and package path, adds the exact model ID/protocol/adapter/tool endpoint, and synchronizes the optional mmproj and text/vision capabilities. A different model path or non-GGUF Provider is not overwritten.
