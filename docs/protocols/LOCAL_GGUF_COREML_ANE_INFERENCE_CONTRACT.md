@@ -1,3 +1,9 @@
+## 2026-12-06 — ADR-137 T1 reference model decision: Gemma 3 4B IT
+
+The selected representative reference artifact is `gemma-3-4b-it-q4_0.gguf` (Gemma 3 4B IT, `gemma3`, Q4_0 filename profile), replacing Phi-4-mini Q8_0. The developer-reported inventory and digest are recorded in the compatibility matrix. This decision selects the target for feasibility work only; it does not admit a converter, establish tokenizer behavioral parity, prove Core ML conversion or enable ANE execution. LGCF-ANE-T1 remains PARTIAL / BLOCKED.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 bounded GGUF inventory focused local validation PASS (developer-reported)
 
 **Environment:** developer-local macOS host, CPython 3.14 virtual environment; commands executed from `backend/`.
@@ -153,7 +159,8 @@ Tasks are ordered to reduce architectural and model-compatibility risk. Each tas
 - The existing managed package_type=gguf acquisition now runs GGUFCompatibilityInspector after the legacy parser gate, persists the bounded descriptor/tokenizer inventory in the completion marker, and fails closed before marker publication if inspection fails. This does not initiate a download, approve a model, or enable inference.
 - Deliverable: reviewed compatibility matrix, synthetic acquisition/inventory integration regressions, representative real-artifact evidence and explicit unsupported-model rejection.
 - The inspector does not read tensor payload bytes or alter the existing GGUFMetadataParser. It computes expected storage extents only for known GGML type/block layouts pinned to an immutable upstream revision, rejects measurable out-of-bounds/overlapping ranges, and reports unknown types as incomplete rather than guessing. This remains inventory evidence, not conversion eligibility. See docs/backend/GGUF_COMPATIBILITY_INSPECTOR.md.
-- Corrected exploratory candidate: bartowski/microsoft_Phi-4-mini-instruct-GGUF, file microsoft_Phi-4-mini-instruct-Q8_0.gguf, immutable file commit a77779a2c9afa2596e34e5bef6518e1bea6ee408, reported SHA-256 a12f242c4ee379b9da91673e5d78b30bfacfe4fd86a0b2259d2ecad5d93cb6c7; artifact bytes/digest remain unverified locally.
+- **Selected LGCF-ANE-T1 reference model:** Gemma 3 4B IT, local GGUF artifact `gemma-3-4b-it-q4_0.gguf`, architecture `gemma3`, Q4_0 filename profile. Developer-reported artifact SHA-256 `76aed0a8285b83102f18b5d60e53c70d09eb4e9917a20ce8956bd546452b56e2`, size 3,155,051,328 bytes; the inventory reports 444 tensors (F32:205, F16:1, Q4_0:238), complete known tensor layout, no unknown type codes, tokenizer metadata model `llama`, vocabulary 262,144, BOS=2/EOS=1/padding=0/unknown=3. These are developer-reported observations, not independently verified by this documentation environment. Model selection does not approve the architecture/quantization for conversion or any converter.
+- The previous Phi-4-mini Q8_0 candidate is superseded and is no longer the LGCF-ANE-T1 reference model; its earlier research remains historical only.
 - External converter review target videlalvaro/ane-book@3cf5969eda414832e0cb6c58e3372400fc3c6277 has an MIT license but is NOT approved: unbounded custom GGUF parsing, unbounded array materialization, model-dimension fallbacks, incomplete tensor-type coverage, and no reviewed dependency lock.
 - T1 remains PARTIAL / BLOCKED until the exact artifact is inspected locally, converter safety/dependency gaps are resolved or a reviewed replacement is selected, and Apple Silicon conversion plus numerical/tokenizer/generation parity evidence is complete.
 
