@@ -43,7 +43,8 @@ def _gguf_fixture(
     tensors = [_gguf_tensor("token_embd.weight", 0)]
     if duplicate_tensor_names:
         tensors.append(_gguf_tensor("token_embd.weight", 32))
-    header = b"GGUF" + struct.pack("<IQQ", 3, len(tensors), 1) + metadata
+    metadata_count = 3 if architecture == "gemma3" else 1
+    header = b"GGUF" + struct.pack("<IQQ", 3, len(tensors), metadata_count) + metadata
     descriptors = b"".join(tensors)
     unaligned = len(header) + len(descriptors)
     data_offset = (unaligned + 31) // 32 * 32
