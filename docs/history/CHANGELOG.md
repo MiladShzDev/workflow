@@ -5368,3 +5368,10 @@ Developer-reported targeted Ruff rerun from `backend/` reports **All checks pass
 - Targeted `flutter analyze` completed with **86 info-level findings** and no error-/warning-level diagnostics in the supplied output. These are informational lints, not an analyzer-clean result.
 - Dart format validation was not included and remains pending. This focused validation does not establish signed XPC Worker capability acceptance or end-to-end Diffusers installation; the backend install gate remains fail-closed pending macOS XPC acceptance.
 
+
+
+## 2026-12-05 — CU-GGUF-1 Legacy Operation / new Task boundary (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+New Composer Computer Use Task submission now performs an independent fail-closed eligibility check at `_sendComputerUseTaskPrompt`, in addition to the model-selection projection. Local GGUF remains ineligible for new Task-level Tool transport, including when a GGUF Provider is mislabeled with the Ollama protocol. Persisted Operation continuation is separate: the new binding policy accepts an existing Local GGUF Operation only when its immutable Provider ID and model ID match the configured Provider ID and GGUF model-path basename. The shared Operation service/runner, approval, digest, Action admission and Backend execution boundaries remain unchanged. GGUF continuation remains text-only; no Tool adapter, fallback or new execution capability is added.
+
+Focused regression source covers new-Task GGUF rejection (including protocol spoofing), exact persisted GGUF Provider/model binding, and rejection of changed or missing identities. Developer-local Flutter tests, formatter, analyzer and `git diff --check` have NOT been run in this environment. CU-GGUF-1 is SOURCE IMPLEMENTED — VALIDATION PENDING, not PASS. See `docs/desktop/CU_GGUF_1_LEGACY_TASK_BOUNDARY.md`.

@@ -5286,3 +5286,10 @@ Developer-local Backend evidence is now complete for the focused route-diagnosti
 
 The duplicate method block at the end of `desktop/lib/services/native_inference_service.dart` has been removed on `main` (source commit `65576f6db070a9ba459b20cf1008e025ab2b4c02`). Developer-reported focused Flutter tests passed: **150 tests**. Targeted analyzer completed with 86 info-level diagnostics and no error-/warning-level diagnostics in the supplied output. Dart format validation remains pending; this is not a zero-lint analyzer result. macOS signed XPC Worker capability acceptance and end-to-end Diffusers wheel acquisition, SHA-256 verification and installation remain unaccepted. Backend installability stays fail-closed until XPC acceptance passes. See `docs/history/VALIDATION_LOG.md`.
 
+
+
+## 2026-12-05 — CU-GGUF-1 Legacy Operation / new Task boundary (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+New Composer Computer Use Task submission now performs an independent fail-closed eligibility check at `_sendComputerUseTaskPrompt`, in addition to the model-selection projection. Local GGUF remains ineligible for new Task-level Tool transport, including when a GGUF Provider is mislabeled with the Ollama protocol. Persisted Operation continuation is separate: the new binding policy accepts an existing Local GGUF Operation only when its immutable Provider ID and model ID match the configured Provider ID and GGUF model-path basename. The shared Operation service/runner, approval, digest, Action admission and Backend execution boundaries remain unchanged. GGUF continuation remains text-only; no Tool adapter, fallback or new execution capability is added.
+
+Focused regression source covers new-Task GGUF rejection (including protocol spoofing), exact persisted GGUF Provider/model binding, and rejection of changed or missing identities. Developer-local Flutter tests, formatter, analyzer and `git diff --check` have NOT been run in this environment. CU-GGUF-1 is SOURCE IMPLEMENTED — VALIDATION PENDING, not PASS. See `docs/desktop/CU_GGUF_1_LEGACY_TASK_BOUNDARY.md`.

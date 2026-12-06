@@ -2431,3 +2431,10 @@ Developer-local Backend evidence is now complete for the focused route-diagnosti
 
 The duplicate tail in `desktop/lib/services/native_inference_service.dart` was removed in source commit `65576f6db070a9ba459b20cf1008e025ab2b4c02`. Developer-reported focused Flutter tests for NativeInferenceService and bundled inference engine UI: **150 passed**. Targeted analyzer completed with 86 info-level diagnostics and no error-/warning-level diagnostics in the supplied output; Dart format validation remains pending. This closes only the focused Flutter test gate. macOS signed XPC Worker capability acceptance, sandbox/network-denial acceptance and end-to-end Diffusers download/hash/install remain open; backend installability remains fail-closed. Exact evidence is in `docs/history/VALIDATION_LOG.md`.
 
+
+
+## 2026-12-05 — CU-GGUF-1 Legacy Operation / new Task boundary (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+New Composer Computer Use Task submission now performs an independent fail-closed eligibility check at `_sendComputerUseTaskPrompt`, in addition to the model-selection projection. Local GGUF remains ineligible for new Task-level Tool transport, including when a GGUF Provider is mislabeled with the Ollama protocol. Persisted Operation continuation is separate: the new binding policy accepts an existing Local GGUF Operation only when its immutable Provider ID and model ID match the configured Provider ID and GGUF model-path basename. The shared Operation service/runner, approval, digest, Action admission and Backend execution boundaries remain unchanged. GGUF continuation remains text-only; no Tool adapter, fallback or new execution capability is added.
+
+Focused regression source covers new-Task GGUF rejection (including protocol spoofing), exact persisted GGUF Provider/model binding, and rejection of changed or missing identities. Developer-local Flutter tests, formatter, analyzer and `git diff --check` have NOT been run in this environment. CU-GGUF-1 is SOURCE IMPLEMENTED — VALIDATION PENDING, not PASS. See `docs/desktop/CU_GGUF_1_LEGACY_TASK_BOUNDARY.md`.
