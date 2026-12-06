@@ -1,3 +1,13 @@
+## 2026-12-06 — GGUF-only normalization for standalone JSON fences
+
+- Added bounded normalization in `GGUFTextCompletionAdapter` for exactly one complete standalone ```json fence returned by text-only GGUF models.
+- Added explicit prompt guidance against Markdown fences.
+- Kept the shared Provider response decoder strict; prose, other fence labels, incomplete fences and malformed content are not repaired or admitted.
+- Added unit regression coverage for accepted and rejected fence forms.
+- Trigger: live Gemma 3 4B IT produced the expected Tool Intent inside a Markdown fence; the strict decoder rejected it as non-JSON.
+- Validation of this follow-up and a repeated live run are pending.
+
+---
 ## 2026-12-06 — ADR-138: GGUF Computer Use moved to prompt-guided text completion
 
 - Replaced the requirement for engine-side JSON Schema/grammar generation with ordinary chat completion on the existing unmodified llama-server.
