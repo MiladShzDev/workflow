@@ -43,6 +43,17 @@ class DiffusersOfflineIsolationError(RuntimeError):
 _SANDBOX_EXEC = Path("/usr/bin/sandbox-exec")
 _TRUE = Path("/usr/bin/true")
 _MAX_TIMEOUT_SECONDS = 600
+_MAX_PREFLIGHT_STDERR_BYTES = 8192
+
+
+def _bounded_stderr_excerpt(value: bytes | str | None) -> str | None:
+    """Retain a small diagnostic excerpt without exposing unbounded output."""
+    if value is None:
+        return None
+    raw = value.encode("utf-8", errors="replace") if isinstance(value, str) else value
+    if not isinstance(raw, bytes) or not raw:
+        return None
+    return raw[:_MAX_PREFLIGHT_STDERR_BYTES].decode("utf-8", errors="replace")
 
 
 def _validated_stage_root(value: str | os.PathLike[str]) -> Path:
@@ -442,23 +453,29 @@ class DiffusersOfflineSandboxRunner:
                 ],
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.DEVNULL,
-                stderr=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
                 env={"PATH": os.defpath, "HOME": str(stage), "TMPDIR": str(stage)},
                 shell=False,
                 check=False,
                 timeout=10,
                 cwd=stage,
             )
-        except (OSError, subprocess.TimeoutExpired) as exc:
+        except subprocess.TimeoutExpired as exc:
+            raise DiffusersOfflineIsolationError(
+                "diffusers_offline_isolation_preflight_failed",
+                stderr_excerpt=_bounded_stderr_excerpt(exc.stderr),
+            ) from exc
+        except OSError as exc:
             raise DiffusersOfflineIsolationError(
                 "diffusers_offline_isolation_preflight_failed"
             ) from exc
         if completed.returncode != 0:
-            # Preserve a stable public reason while exposing bounded process
-            # metadata to callers/tests (e.g. SIGABRT on unsupported hosts).
+            # Preserve the stable failure code and signal while retaining a
+            # bounded sandbox-exec diagnostic for local investigation.
             raise DiffusersOfflineIsolationError(
                 "diffusers_offline_isolation_preflight_failed",
                 returncode=completed.returncode,
+                stderr_excerpt=_bounded_stderr_excerpt(completed.stderr),
             )
 
     @classmethod

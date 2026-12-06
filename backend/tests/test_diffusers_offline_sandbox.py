@@ -239,7 +239,9 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
             patch("agent.inference.diffusers_offline_sandbox.os.access", return_value=True),
             patch(
                 "agent.inference.diffusers_offline_sandbox.subprocess.run",
-                return_value=CompletedProcess([], -6),
+                return_value=CompletedProcess(
+                    [], -6, stderr=b"sandbox-exec: profile startup aborted"
+                ),
             ),
         ):
             sandbox.is_file.return_value = True
@@ -252,6 +254,28 @@ class DiffusersOfflineSandboxRunnerTests(unittest.TestCase):
 
         self.assertEqual(raised.exception.returncode, -6)
         self.assertEqual(raised.exception.signal_name, "SIGABRT")
+        self.assertEqual(
+            raised.exception.stderr_excerpt,
+            "sandbox-exec: profile startup aborted",
+        )
+
+    def test_preflight_stderr_excerpt_is_bounded(self):
+        with (
+            patch("sys.platform", "darwin"),
+            patch("agent.inference.diffusers_offline_sandbox._SANDBOX_EXEC") as sandbox,
+            patch("agent.inference.diffusers_offline_sandbox._TRUE") as true,
+            patch("agent.inference.diffusers_offline_sandbox.os.access", return_value=True),
+            patch(
+                "agent.inference.diffusers_offline_sandbox.subprocess.run",
+                return_value=CompletedProcess([], -1, stderr=b"x" * 9000),
+            ),
+        ):
+            sandbox.is_file.return_value = True
+            true.is_file.return_value = True
+            with self.assertRaises(DiffusersOfflineIsolationError) as raised:
+                DiffusersOfflineSandboxRunner.preflight(self.stage)
+
+        self.assertEqual(len(raised.exception.stderr_excerpt or ""), 8192)
 
     def test_preflight_uses_the_same_python_read_policy_as_payload_commands(self):
         with (
