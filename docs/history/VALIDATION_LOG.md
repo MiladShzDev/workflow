@@ -1,3 +1,18 @@
+## 2026-12-06 — ADR-137 bounded tokenizer extraction local validation PASS (DEVELOPER-REPORTED; TOKEN REVIEW PENDING)
+
+From backend/ on developer-local macOS / CPython 3.14:
+- `python -m unittest tests.test_gguf_metadata_parser`: **10 tests passed**.
+- Targeted Ruff over the parser, tokenizer inspector CLI and parser tests: **All checks passed!**
+- Targeted compileall over the same three files: exited successfully without diagnostics.
+- `scripts.inspect_gguf_tokenizer` against the selected Gemma 3 4B IT Q4_0 GGUF wrote a 1,461-byte JSON sample containing 16 initial vocabulary entries and 4 special-token entries; reported vocabulary count 262,144.
+- `scripts.inspect_gguf_chat_template` extracted the inert 1,322-byte UTF-8 chat template; SHA-256 `6d2d8fdb903d7014b50a7c1430dff8e61b21d6a861d81e196197ccd6ac855d59`, matching the previously inventoried fingerprint. The command reported zero literal `json_schema` mentions; this is a textual observation only.
+
+This closes the local parser regression, lint, compile and real-GGUF extraction-tool execution gates for this bounded batch. The sample JSON and template text have not yet been reviewed in this conversation. No tokenization execution, canonical Google tokenizer comparison, provenance/license verification, converter selection, Core ML conversion/load/generation parity or ANE execution is established. The original tokenizer.model, tokenizer.json and config.json remain unavailable. LGCF-ANE-T1 remains **PARTIAL / BLOCKED**.
+
+Exact commands were supplied by the developer in the conversation. Evidence is developer-reported; no claim is made that this documentation environment independently ran the commands or accessed the model volume.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 focused static checks PASS (DEVELOPER-REPORTED; APP RUNTIME GATE OPEN)
 
 After fast-forwarding the local checkout to origin/main, the developer ran targeted Ruff checks and Python compileall from backend/ against:
