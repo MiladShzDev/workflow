@@ -1,3 +1,43 @@
+## ADR-138 operational acceptance gate — source tooling committed; local validation pending
+
+The ADR-138 decision now has two concrete source-level instruments:
+
+1. backend/scripts/inspect_gguf_chat_template.py extracts the selected GGUF tokenizer.chat_template as bounded inert UTF-8 text (maximum 256 KiB), writes it to a new private file, and reports its SHA-256 and literal json_schema mention count. It does not execute Jinja, import model code, read tensor payloads, or treat a string match as proof of schema handling.
+2. backend/tests/test_gguf_computer_use_live.py now runs a positive strict-schema case and a conflicting-schema negative control. The negative control asks for observe_application while the closed strict schema permits only myagent_schema_enforcement_sentinel; the test requires the constrained sentinel result. If the server silently drops the schema, the control is expected to fail.
+
+### Local template inspection
+
+From backend/ on the developer's macOS host:
+
+```bash
+mkdir -p /tmp/myagent-adr138
+python -m scripts.inspect_gguf_chat_template \
+  --model "$MYAGENT_GGUF_COMPUTER_USE_MODEL" \
+  --output-template /tmp/myagent-adr138/gemma-3-chat-template.jinja
+grep -n -C 3 'json_schema' /tmp/myagent-adr138/gemma-3-chat-template.jinja
+```
+
+Review the complete extracted template, not just grep output. Confirm whether the template consumes the json_schema input and how the constrained output is produced. The mention count is only a navigation aid: comments, dead branches or unrelated text are not evidence of schema application. Do not evaluate the template as executable code.
+
+### Candidate source/build and live gates
+
+- Build the candidate in an isolated llama.cpp source/build directory. Do not modify the current build lock, manifest, bundled verifier or app resources during this experiment.
+- Record the exact 40-character source commit, clean checkout state, recursive submodule gitlinks, CMake cache/toolchain evidence, build configuration, produced artifact hashes, dependency closure, SBOM and license notices. Existing tools are scripts.build_llama_cpp_runtime, scripts.audit_llama_cpp_build, the build-lock and the release runbook. Their reports explicitly do not claim source/artifact linkage unless the build evidence establishes it.
+- Inspect the candidate's actual chat-template parser path at the same immutable source revision. Verify that the schema is consumed and that a missing template grammar cannot silently clear the strict constraint.
+- Run the live test against the isolated candidate first:
+
+```bash
+python -m pytest tests/test_gguf_computer_use_live.py -q -rs
+```
+
+Set MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER to the isolated candidate executable and MYAGENT_GGUF_COMPUTER_USE_MODEL to the exact Gemma 3 4B IT Q4_0 file. Acceptance requires both the positive production-shaped response and the conflicting-schema negative control to pass; a skipped test is not evidence.
+
+- Only after candidate acceptance, package/sign the runtime and repeat the same live test with MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER pointing inside the signed MyAgent.app. Then run desktop/macos/InferenceEngines/scripts/verify-bundle.sh /Applications/MyAgent.app and retain the exact output, bundle metadata, hashes and signatures.
+
+**Current disposition:** implementation source is committed, but no local validation or candidate strict-schema success is claimed by this commit. The last supplied live evidence is still HTTP 400 during sampler initialization on the old pinned revision. The current source pin 620d2225cc436ab0b001e3200e590e3b286ef9ab remains unchanged; CU-GGUF.2 remains **OPEN / BLOCKED**. Do not weaken strict: true, add an unconstrained retry, or promote a candidate build on the basis of parseable JSON alone.
+
+---
+
 ## 2026-12-06 — Upstream llama.cpp schema patch reviewed; pin update held pending Gemma proof
 
 A source-level review of upstream [PR #31862](https://github.com/ggml-org/llama.cpp/pull/31862), merge commit `57577675aaefbc37119e7246f526843af2f44836`, narrows the next experiment but does **not** yet justify changing the project pin.
