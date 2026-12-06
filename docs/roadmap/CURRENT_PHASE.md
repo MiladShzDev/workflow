@@ -4,7 +4,15 @@
 
 **Regression source:** added synthetic inspector tests for scalar/array metadata, scalar sliding-window pattern and non-finite metadata rejection, plus a package completion-marker persistence test.
 
-**Validation:** not run in this documentation/GitHub environment. Developer-local pytest, Ruff and compileall are required before this slice can be marked PASS. No real Gemma model was downloaded or converted by this change. T1 remains PARTIAL / BLOCKED; no converter, tokenizer parity, Core ML load/generation or ANE execution is approved.
+**Validation:** not run in this documentation/GitHub environment. A local clone attempt failed because the runtime could not resolve github.com; no pytest/Ruff/compileall result is claimed. Run from `backend/`:
+
+```bash
+python -m pytest tests/test_gguf_compatibility_inspector.py tests/test_gguf_package_compatibility_integration.py -q
+ruff check agent/inference/gguf_compatibility_inspector.py agent/inference/model_package_downloader.py tests/test_gguf_compatibility_inspector.py tests/test_gguf_package_compatibility_integration.py
+python -m compileall -q agent/inference/gguf_compatibility_inspector.py agent/inference/model_package_downloader.py tests/test_gguf_compatibility_inspector.py tests/test_gguf_package_compatibility_integration.py
+```
+
+No real Gemma model was downloaded or converted by this change. T1 remains PARTIAL / BLOCKED; no converter, tokenizer parity, Core ML load/generation or ANE execution is approved.
 
 **Next bounded action:** run the focused commands listed in the handoff for this batch, then use the actual developer-local Gemma inventory to compare all architecture metadata and tensor descriptors against the pinned model-loader implementation before selecting a converter.
 
