@@ -18,6 +18,22 @@ GGML_TYPES = {
     40: "NVFP4", 41: "Q1_0", 42: "Q2_0", 43: "F8_E4M3",
 }
 
+# (elements per block, bytes per block), aligned with llama.cpp GGML type traits.
+# Unknown/deprecated codes deliberately remain unmeasurable.
+GGML_BLOCK_LAYOUTS = {
+    0: (1, 4), 1: (1, 2), 2: (32, 18), 3: (32, 20),
+    6: (32, 22), 7: (32, 24), 8: (32, 34), 9: (32, 36),
+    10: (256, 84), 11: (256, 110), 12: (256, 144),
+    13: (256, 176), 14: (256, 210), 15: (256, 292),
+    16: (256, 66), 17: (256, 74), 18: (256, 98),
+    19: (256, 50), 20: (32, 18), 21: (256, 110),
+    22: (256, 82), 23: (256, 136), 24: (1, 1),
+    25: (1, 2), 26: (1, 4), 27: (1, 8), 28: (1, 8),
+    29: (256, 56), 30: (1, 2), 34: (256, 54),
+    35: (256, 66), 39: (32, 17), 40: (64, 36),
+    41: (128, 18), 42: (64, 18), 43: (1, 1),
+}
+
 
 @dataclass(frozen=True, slots=True)
 class GGUFTensorInfo:
@@ -25,6 +41,7 @@ class GGUFTensorInfo:
     dimensions: tuple[int, ...]
     type_code: int
     offset: int
+    storage_size_bytes: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,6 +63,8 @@ class GGUFCompatibilityInventory:
     tensor_data_offset: int
     tensors: tuple[GGUFTensorInfo, ...]
     tensor_type_counts: tuple[tuple[int, int], ...]
+    tensor_payload_layout_complete: bool
+    tensor_payload_unknown_type_codes: tuple[int, ...]
     tokenizer_model: str | None
     tokenizer_pre: str | None
     tokenizer_tokens: GGUFArrayFingerprint | None
@@ -222,8 +241,50 @@ class GGUFCompatibilityInspector:
         data_size = file_size - data_offset
         if data_size < 0:
             raise GGUFCompatibilityInspectionError("GGUF tensor inventory exceeds the file size")
-        if any(t.offset >= data_size for t in tensors):
-            raise GGUFCompatibilityInspectionError("GGUF tensor offset is outside the tensor data region")
+
+        measured: list[GGUFTensorInfo] = []
+        unknown_types: set[int] = set()
+        occupied: list[tuple[int, int]] = []
+        for tensor in tensors:
+            layout = GGML_BLOCK_LAYOUTS.get(tensor.type_code)
+            if layout is None:
+                unknown_types.add(tensor.type_code)
+                if tensor.offset >= data_size:
+                    raise GGUFCompatibilityInspectionError(
+                        "GGUF tensor offset is outside the tensor data region"
+                    )
+                measured.append(tensor)
+                continue
+            block_elements, block_bytes = layout
+            first_dimension = tensor.dimensions[0]
+            if first_dimension % block_elements:
+                raise GGUFCompatibilityInspectionError(
+                    "GGUF tensor dimension is not divisible by its GGML block size"
+                )
+            rows = 1
+            for dimension in tensor.dimensions[1:]:
+                rows *= dimension
+            storage_size = (first_dimension // block_elements) * block_bytes * rows
+            end = tensor.offset + storage_size
+            if storage_size <= 0 or end > data_size:
+                raise GGUFCompatibilityInspectionError(
+                    "GGUF tensor storage range exceeds the tensor data region"
+                )
+            occupied.append((tensor.offset, end))
+            measured.append(
+                GGUFTensorInfo(
+                    tensor.name, tensor.dimensions, tensor.type_code,
+                    tensor.offset, storage_size,
+                )
+            )
+
+        occupied.sort()
+        for previous, current in zip(occupied, occupied[1:]):
+            if previous[1] > current[0]:
+                raise GGUFCompatibilityInspectionError(
+                    "GGUF tensor storage ranges overlap"
+                )
+        tensors = measured
 
         arrays = {key: values.get(key) for key in capture_keys}
         fingerprints = {
@@ -240,6 +301,8 @@ class GGUFCompatibilityInspector:
             file_type=self._int(values, "general.file_type"), alignment=alignment,
             tensor_data_offset=data_offset, tensors=tuple(tensors),
             tensor_type_counts=tuple(sorted(type_counts.items())),
+            tensor_payload_layout_complete=not unknown_types,
+            tensor_payload_unknown_type_codes=tuple(sorted(unknown_types)),
             tokenizer_model=self._str(values, "tokenizer.ggml.model"),
             tokenizer_pre=self._str(values, "tokenizer.ggml.pre"),
             tokenizer_tokens=fingerprints["tokenizer.ggml.tokens"],
