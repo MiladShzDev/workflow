@@ -1,3 +1,11 @@
+## 2026-12-06 — ADR-138 live Gemma test reproduces grammar sampler prefix mismatch
+
+- Developer reran the opt-in live test with valid model/server paths; it ran (not skipped) and failed on the positive completion with HTTP 400 before token generation.
+- Server stderr: grammar root expects `<start_of_turn>model\n`, while the actual generation prompt is `<start_of_turn>model `; `common_sampler_init` cannot initialize the grammar sampler.
+- The negative schema control was not reached. This is a runtime/template compatibility failure, not strict-schema acceptance.
+- Next: isolated upstream PR #31862 candidate build and parser/template review, followed by both live controls. No pin promotion; CU-GGUF.2 remains blocked.
+
+---
 ## 2026-12-06 — ADR-138 developer Ruff and inert Gemma template extraction evidence
 
 - Developer-reported targeted Ruff rerun: **All checks passed!** after the parser scalar table ClassVar correction.
