@@ -416,6 +416,22 @@ class ProviderDefinitionService {
     } else {
       capabilities.addAll({'vision', 'image-input'});
     }
+    final rawProfile = configuration['capability_profile'];
+    if (rawProfile is Map && rawProfile['capabilities'] is List) {
+      final profile = Map<String, dynamic>.from(rawProfile);
+      final profileCapabilities = <String>{
+        ...(rawProfile['capabilities'] as List).whereType<String>(),
+        'chat',
+        'text-generation',
+      };
+      if (selectedProjector == null) {
+        profileCapabilities.removeAll({'vision', 'image-input'});
+      } else {
+        profileCapabilities.addAll({'vision', 'image-input'});
+      }
+      profile['capabilities'] = profileCapabilities.toList(growable: false);
+      configuration['capability_profile'] = profile;
+    }
     return update(
       id,
       endpoint: inferenceEndpoint,
@@ -450,6 +466,14 @@ class ProviderDefinitionService {
           .trim();
       final toolBody = configuration['computer_use_tool_body'];
       final normalBody = configuration['body'];
+      final providerCapabilities = provider['capabilities'] is List
+          ? (provider['capabilities'] as List).whereType<String>().toSet()
+          : <String>{};
+      final profile = configuration['capability_profile'];
+      final profileCapabilities =
+          profile is Map && profile['capabilities'] is List
+              ? (profile['capabilities'] as List).whereType<String>().toSet()
+              : null;
       final alreadyUpgraded =
           configuration['protocol'] == 'llama_cpp_chat_completions' &&
           configuration['computer_use_tool_adapter'] ==
@@ -467,7 +491,12 @@ class ProviderDefinitionService {
           toolBody['model_path'] == modelPath &&
           toolBody['mmproj_path'] == configuration['mmproj_path'] &&
           normalBody is Map &&
-          normalBody['model_path'] == modelPath;
+          normalBody['model_path'] == modelPath &&
+          providerCapabilities.contains('chat') &&
+          providerCapabilities.contains('text-generation') &&
+          (profileCapabilities == null ||
+              (profileCapabilities.contains('chat') &&
+                  profileCapabilities.contains('text-generation')));
       if (alreadyUpgraded ||
           modelPath == null ||
           modelPath.isEmpty ||
