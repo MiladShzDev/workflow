@@ -1,3 +1,9 @@
+## 2026-12-06 — DRX-01.3 Backend stream integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Backend Diffusers wheel transfer and Runtime Output collection now use the DRX-01.1/01.2 framed Runner/Helper stream rather than Backend App Group filesystem access. Wheel inventory/source hashes are revalidated while streaming; input is bounded to the 2 GiB aggregate. Runtime Output is received through a disk-backed bounded stream, manifest/hash/path validated, and reconstructed only in a Backend-owned private temp tree with owner-bound cleanup. Focused regression source is updated. Local Backend pytest/Ruff/compileall are pending; no PASS, signed end-to-end XPC smoke or real Diffusers installation is claimed. Details: docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md (DRX-01.3) and docs/history/CHANGELOG.md.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 real llama-server/real-GGUF smoke harness (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added opt-in `backend/tests/test_gguf_computer_use_live.py`. With explicit executable and model paths, it exercises the production service against the supplied real llama-server and GGUF, including server startup/readiness, private UDS binding, HTTPX UDS transport, API-key authentication, strict JSON Schema completion, response decoding, and process/socket cleanup. It skips when the two required environment variables are absent; a skipped test is not acceptance evidence. The test does not download model data.
