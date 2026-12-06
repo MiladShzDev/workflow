@@ -1,3 +1,22 @@
+## 2026-12-06 — LGCF-ANE-T1 managed GGUF compatibility integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Change:** the existing explicit-consent package_type=gguf downloader now runs GGUFCompatibilityInspector after the unchanged GGUFMetadataParser validation for each .gguf artifact. The completion marker/task result includes tensor name, dimensions, raw type/label, offset, type histogram and bounded tokenizer fingerprints/special-token/template digests. The serialized inventory is capped at 16 MiB. Inspector/report-bound failures raise a stable package error and prevent completion-marker publication. Existing completion status and ready=false / generation_enabled=false behavior are preserved.
+
+**Regression source:** backend/tests/test_gguf_package_compatibility_integration.py covers successful inventory persistence and duplicate tensor-name rejection before completion-marker publication. The tests use in-memory httpx.MockTransport and synthetic GGUF bytes; they do not download a real model.
+
+**Local validation — NOT RUN by this source-editing environment:**
+
+```bash
+cd backend
+python -m pytest tests/test_gguf_compatibility_inspector.py tests/test_gguf_package_compatibility_integration.py tests/test_hugging_face_model_package_download.py -q
+ruff check agent/inference/model_package_downloader.py tests/test_gguf_package_compatibility_integration.py
+python -m compileall -q agent/inference/model_package_downloader.py tests/test_gguf_package_compatibility_integration.py
+```
+
+No local PASS is claimed. Real-model inspection, converter approval, Core ML load/generation and ANE placement remain unverified. No model download was initiated by this change.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 UDS transport fixture focused pytest PASS (developer-reported)
 
 **Environment:** developer-local macOS host, CPython 3.14 virtual environment; commands executed from `backend/`.
