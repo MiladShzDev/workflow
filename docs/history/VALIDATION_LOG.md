@@ -1,3 +1,15 @@
+## 2026-12-06 — ADR-137 / LGCF-ANE contract documentation consistency check
+
+**Scope:** documentation-only registration of the Local GGUF to Core ML / Apple Neural Engine Inference Contract, ADR-137, roadmap tasks LGCF-ANE-T1 through LGCF-ANE-T8, and project context indexes.
+
+**Checks performed:** fetched the contract and updated documentation from the feature branch; confirmed the contract contains all 13 numbered sections, both route identifiers (native_gguf and coreml_all), and all eight task identifiers. Confirmed ADR-137 and the contract path are referenced by the architecture decisions, current phase, project context and root context index.
+
+**Result:** documentation presence and cross-reference consistency check PASS.
+
+**Not run / not claimed:** Flutter formatting, Flutter tests, analyzer, native macOS build/XCTest, Core ML conversion, Apple Silicon model-backed inference, performance tests or ANE utilization. No source implementation exists in this documentation-only batch. The implementation acceptance gates remain open.
+
+---
+
 ## 2026-12-06 — Diffusers post-approval failure diagnostics focused validation PASS (developer-reported)
 
 **Environment:** macOS, Python 3.14 virtual environment; commands executed from `backend/`.

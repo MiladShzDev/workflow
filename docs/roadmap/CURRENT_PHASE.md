@@ -1,3 +1,27 @@
+## 2026-12-06 — LGCF-ANE: Local GGUF / Core ML hybrid inference (PLANNED; SOURCE NOT IMPLEMENTED)
+
+**Contract:** docs/protocols/LOCAL_GGUF_COREML_ANE_INFERENCE_CONTRACT.md  
+**Architecture decision:** ADR-137  
+**Status:** Accepted design; implementation not started. This is a planned workstream, not a claim that ANE/Core ML inference is available.
+
+Execution routes:
+- native_gguf: existing GGUF + llama.cpp CPU/Metal path.
+- coreml_all: model-specific conversion to a separately identified Core ML artifact, then Core ML execution requesting MLComputeUnits.all.
+
+Ordered tasks:
+1. **LGCF-ANE-T1 — Compatibility and feasibility matrix:** select the first supported model family, validate converter/toolchain, tokenizer, operators and quantization constraints.
+2. **LGCF-ANE-T2 — Core ML artifact and conversion lifecycle:** source-digest-bound manifest, bounded conversion, cancellation, cleanup and artifact validation.
+3. **LGCF-ANE-T3 — Native Core ML inference adapter:** typed native boundary, model loading/generation, compute-unit request and macOS XCTest.
+4. **LGCF-ANE-T4 — Capability detection and route resolver:** Apple Silicon/Core ML readiness, deterministic Auto, explicit-route fail-closed behavior.
+5. **LGCF-ANE-T5 — Persisted tuning and Desktop UI:** backward-compatible settings migration, route selection and accurate availability/validation states.
+6. **LGCF-ANE-T6 — Inference dispatch integration:** preserve Native GGUF and Ollama boundaries; propagate route, artifact identity, cancellation and diagnostics.
+7. **LGCF-ANE-T7 — Apple Silicon acceptance and performance:** local Flutter/native tests, real model-backed smoke, latency/throughput/memory evidence.
+8. **LGCF-ANE-T8 — Documentation and release readiness:** sync user docs/context/roadmap/changelog/validation and gate default enablement.
+
+Acceptance must not infer ANE utilization from MLComputeUnits.all; Core ML controls placement. Universal GGUF conversion, ANE-only execution and guaranteed simultaneous use of all three compute units are not promised.
+
+---
+
 ## 2026-12-05 — ADR-080 CU-I.8 focused local validation PASS (developer-reported)
 
 The focused Backend route-integration suite now passes locally: **39 pytest cases passed, 9 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning`. The five-file targeted Ruff selection reports **All checks passed!** after the import-only correction; targeted compileall completed without diagnostics. Test contract correction: `54431bdec2920c416429eb63fc2dbc3befec99d6`; Ruff formatting correction: `1bd4572f315434ef290e0f3124e767e8f9246e60`.

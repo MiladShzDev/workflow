@@ -6951,3 +6951,35 @@ Before Chat or Settings presents providers, Desktop automatically upgrades each 
 
 Source implementation and regression tests are committed to `main`. Local Backend/Flutter validation and real-model Computer Use acceptance are **PENDING**. This ADR does not claim full CU-GGUF or CU-H acceptance.
 
+
+
+## ADR-137 — Hybrid GGUF and Core ML Inference on Apple Silicon
+
+### Decision
+
+Introduce a separately selectable Core ML execution route for eligible GGUF-origin text-generation models while preserving the existing direct GGUF llama.cpp CPU/Metal route. The Core ML route MUST operate on a separately identified, validated derived artifact produced by a bounded, model-specific conversion workflow; GGUF itself is not directly executable by ANE.
+
+The Core ML adapter requests MLComputeUnits.all by default. This is permission for Core ML/OS scheduling across available CPU, GPU and Neural Engine resources, not a guarantee that every unit is used simultaneously or that ANE is selected for every model. The application MUST NOT claim ANE utilization without actual supported evidence.
+
+Explicit Core ML selection fails closed when host, model conversion, artifact or runtime prerequisites are unavailable. Auto selection may choose Core ML only when its derived artifact and runtime are validated; otherwise it may use Native GGUF with route disclosure. Existing Ollama behavior and saved Native GGUF settings remain backward-compatible.
+
+### Context
+
+Local AI Setup currently exposes Native GGUF tuning for auto, cpu and gpu; the direct path applies CPU thread and GPU-layer options to llama.cpp. No Core ML conversion/execution adapter is established in the inspected implementation. Apple Neural Engine access requires a Core ML-compatible model and does not arise by changing the GGUF hardware dropdown.
+
+### Rationale
+
+This design preserves the working GGUF execution path, isolates model-specific conversion risk, provides a truthful compute-unit contract, and allows Core ML to schedule supported work across CPU/GPU/ANE without promising unsupported device partitioning. It also makes conversion eligibility, artifact provenance, runtime readiness and actual inference separate observable states.
+
+### Consequences
+
+- A new protocol is defined in docs/protocols/LOCAL_GGUF_COREML_ANE_INFERENCE_CONTRACT.md.
+- Implementation is divided into LGCF-ANE-T1 through LGCF-ANE-T8.
+- Initial scope is Apple Silicon macOS text generation for explicitly validated model families only.
+- Core ML artifacts are derived and independently identified; original GGUF packages remain intact.
+- Existing GGUF CPU/Metal and Ollama behavior must remain regression-compatible.
+- Real Apple Silicon model-backed acceptance and local validation are mandatory before enabling the route by default.
+
+### Status
+
+**Accepted design; implementation not started.** No source implementation, local validation PASS, ANE utilization or performance improvement is claimed.

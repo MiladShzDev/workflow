@@ -1,3 +1,9 @@
+## 2026-12-06 — ADR-137: Local GGUF → Core ML / ANE hybrid inference contract registered
+
+The design contract is docs/protocols/LOCAL_GGUF_COREML_ANE_INFERENCE_CONTRACT.md. It defines the preserved Native GGUF CPU/Metal route and a separate model-specific Core ML route over validated derived artifacts, with MLComputeUnits.all requested without promising actual simultaneous CPU/GPU/ANE use. Implementation tasks LGCF-ANE-T1 through LGCF-ANE-T8 are planned; source implementation and local Apple Silicon acceptance have not started. See ADR-137 and docs/roadmap/CURRENT_PHASE.md.
+
+---
+
 ## 2026-12-06 — Diffusers post-approval failure diagnostics (FOCUSED LOCAL VALIDATION PASS; REAL INSTALL PENDING)
 
 Developer-reported local validation from `backend/`: `python -m pytest tests/test_runtime_consent_provider.py -q` — 41 passed, 7 subtests passed, one non-failing AnyIO PytestRemovedIn10Warning; `ruff check agent/inference/runtime_consent_provider.py tests/test_runtime_consent_provider.py` — All checks passed. Targeted compileall and full Backend suite have not been run.
