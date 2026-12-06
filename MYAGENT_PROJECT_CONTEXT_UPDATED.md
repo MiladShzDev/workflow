@@ -1,3 +1,9 @@
+## 2026-12-06 — CU-GGUF.2 UDS transport test-double correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Corrected the inference regression fixture to capture httpx.AsyncClient constructor arguments through a factory side effect. The test now verifies the exact UDS transport passed to the client without changing production inference behavior. Source commit: c3eb53d6ce756fd59d3e2814db69fe94cec8e685. Developer-local focused pytest/Ruff/compileall remain pending; real llama-server/real-GGUF acceptance remains open. See docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-06 — DRX-01.1 Runner streaming relay local validation PASS
 
 Developer-reported macOS command `cd desktop && xcodebuild -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS' test` completed with `** TEST SUCCEEDED **`. The full RunnerTests suite passed, including DRX-01.1 framing, input-bound and output-limit regressions. Validation evidence and scope limitations are recorded in `docs/history/VALIDATION_LOG.md`; the changelog is updated. This closes only the focused Runner XCTest gate. DRX-01.2 Helper stream adaptation and the remaining DRX-01 work are pending; live signed XPC streaming and real Diffusers installation are not validated.
