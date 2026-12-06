@@ -17,6 +17,7 @@ from agent.inference.runtime_catalog import RuntimeCatalogCandidate
 from agent.inference.runtime_consent_provider import (
     RuntimeConsentCandidateProvider,
     RuntimeConsentCandidateProviderError,
+    _safe_runtime_install_failure_code,
 )
 from agent.inference.runtime_consent_workflow import RuntimeConsentIdentity
 from agent.inference.runtime_packages import PlatformTarget
@@ -24,6 +25,33 @@ from tests.test_runtime_consent_workflow import direct_upstream_review
 
 
 class RuntimeConsentCandidateProviderTests(unittest.TestCase):
+    def test_safe_diffusers_install_failure_code_preserves_allowlisted_reason(self):
+        for reason in (
+            "diffusers_wheelhouse_storage_unavailable",
+            "offline_runtime_xpc_helper_unavailable",
+            "runtime_upstream_download_failed",
+        ):
+            with self.subTest(reason=reason):
+                self.assertEqual(
+                    _safe_runtime_install_failure_code(RuntimeError(reason)),
+                    reason,
+                )
+
+    def test_safe_diffusers_install_failure_code_redacts_untrusted_exception_text(self):
+        self.assertEqual(
+            _safe_runtime_install_failure_code(
+                RuntimeError("/Users/private/path with token=secret")
+            ),
+            "runtime_install_failed_after_approval_consumed",
+        )
+
+    def test_safe_diffusers_install_failure_code_follows_exception_chain(self):
+        outer = RuntimeError("opaque wrapper")
+        outer.__cause__ = RuntimeError("diffusers_wheelhouse_acquisition_timeout")
+        self.assertEqual(
+            _safe_runtime_install_failure_code(outer),
+            "diffusers_wheelhouse_acquisition_timeout",
+        )
     def test_diffusers_candidate_accepts_linux_cuda_and_macos_arm64_metal(self):
         python_environment = SimpleNamespace(
             implementation="cpython",
