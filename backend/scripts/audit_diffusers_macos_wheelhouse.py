@@ -323,9 +323,13 @@ def _macho_magic(archive: ZipFile, info) -> bool:
 
 
 def _otool_list_values(output: str) -> list[str]:
+    """Extract otool -L/-D entries, excluding per-slice universal-binary headers."""
     values = []
     for line in output.splitlines()[1:]:
-        value = line.strip().split(" (compatibility version", 1)[0]
+        value = line.strip()
+        if not value or re.fullmatch(r".+ \\(architecture [^)]+\\):", value):
+            continue
+        value = value.split(" (compatibility version", 1)[0].strip()
         if value:
             values.append(value)
     return values
@@ -441,6 +445,51 @@ def _resolve_native_dependency(
                 "resolved_member": candidate.resolve().relative_to(wheel_root.resolve()).as_posix(),
             }
     return {"dependency": dependency, "status": "unresolved"}
+
+
+def _inspect_native_payloads(native_files: list[tuple], staging: Path) -> tuple[list[dict], list[dict]]:
+    """Extract every Mach-O member before resolving any intra-wheel references.
+
+    A dependency can appear later in ZIP member order than its consumer. A
+    single extract-and-resolve pass therefore creates false unresolved results.
+    """
+    extracted_files = []
+    for wheel_name, member_name, wheel_path, info in native_files:
+        extracted = staging.joinpath(
+            "native", wheel_name, *PurePosixPath(member_name).parts
+        )
+        extracted.parent.mkdir(parents=True, exist_ok=True)
+        with (
+            ZipFile(wheel_path) as wheel,
+            wheel.open(info) as source,
+            extracted.open("xb") as native_output,
+        ):
+            shutil.copyfileobj(source, native_output, 1024 * 1024)
+        extracted_files.append((wheel_name, member_name, extracted))
+
+    native_results = []
+    unresolved = []
+    for wheel_name, member_name, extracted in extracted_files:
+        wheel_root = staging.joinpath("native", wheel_name)
+        result = _inspect_native_binary(extracted)
+        result["wheel"] = wheel_name
+        result["member"] = member_name
+        resolutions = [
+            _resolve_native_dependency(
+                dependency, extracted, wheel_root, result["rpaths"]
+            )
+            for dependency in result["dependencies"]
+        ]
+        result["dependency_resolution"] = resolutions
+        for resolution in resolutions:
+            if resolution["status"] == "unresolved":
+                unresolved.append({
+                    "wheel": wheel_name,
+                    "binary": member_name,
+                    "dependency": resolution["dependency"],
+                })
+        native_results.append(result)
+    return native_results, unresolved
 
 
 def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir: Path) -> dict:
@@ -625,30 +674,9 @@ def audit(archive_path: Path, audit_path: Path, resolver_path: Path, output_dir:
             if verified_wheelhouse_bytes != audit_doc.get("wheelhouse_size_bytes"):
                 raise DiffusersWheelhouseAuditError("wheelhouse_total_size_mismatch")
 
-        native_results = []
-        unresolved = []
-        for wheel_name, member_name, wheel_path, info in native_files:
-            safe_parts = PurePosixPath(member_name)
-            extracted = staging.joinpath("native", wheel_name, *safe_parts.parts)
-            extracted.parent.mkdir(parents=True, exist_ok=True)
-            with ZipFile(wheel_path) as wheel, wheel.open(info) as source, extracted.open("xb") as native_output:
-                shutil.copyfileobj(source, native_output, 1024 * 1024)
-            wheel_root = staging.joinpath("native", wheel_name)
-            result = _inspect_native_binary(extracted)
-            result["wheel"] = wheel_name
-            result["member"] = member_name
-            resolutions = [
-                _resolve_native_dependency(dependency, extracted, wheel_root, result["rpaths"])
-                for dependency in result["dependencies"]
-            ]
-            result["dependency_resolution"] = resolutions
-            for resolution in resolutions:
-                if resolution["status"] == "unresolved":
-                    unresolved.append({
-                        "wheel": wheel_name, "binary": member_name,
-                        "dependency": resolution["dependency"],
-                    })
-            native_results.append(result)
+        native_results, unresolved = _inspect_native_payloads(
+            native_files, staging
+        )
 
         native_status = "no_macho_payload_detected" if not native_results else (
             "dependencies_resolved" if all(

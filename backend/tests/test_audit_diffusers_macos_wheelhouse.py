@@ -13,7 +13,9 @@ from scripts.audit_diffusers_macos_wheelhouse import (
     DiffusersWheelhouseAuditError,
     _dependency_relationships,
     _inspect_native_binary,
+    _inspect_native_payloads,
     _license_inventory,
+    _otool_list_values,
     _otool_rpaths,
     _resolve_native_dependency,
     _safe_member,
@@ -304,6 +306,66 @@ class DiffusersWheelhouseAuditTests(unittest.TestCase):
             result = _inspect_native_binary(Path("/tmp/libomp.dylib"))
         self.assertEqual(result["install_id"], "/opt/llvm-openmp/lib/libomp.dylib")
         self.assertEqual(result["dependencies"], ["/usr/lib/libSystem.B.dylib"])
+
+    def test_otool_list_values_skips_universal_architecture_headers(self) -> None:
+        output = (
+            "binary:\\n"
+            "    /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1.0.0)\\n"
+            "binary (architecture x86_64):\\n"
+            "    /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1.0.0)\\n"
+            "binary (architecture arm64):\\n"
+            "    /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1.0.0)\\n"
+        )
+        self.assertEqual(
+            _otool_list_values(output),
+            ["/usr/lib/libSystem.B.dylib"] * 3,
+        )
+
+    def test_native_dependencies_resolve_independent_of_wheel_member_order(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            wheel_path = root / "demo.whl"
+            extension_member = "PIL/_imaging.so"
+            library_member = "PIL/.dylibs/libjpeg.dylib"
+            with ZipFile(wheel_path, "w") as wheel:
+                # The consumer intentionally precedes its linked library.
+                wheel.writestr(extension_member, b"\\xfe\\xed\\xfa\\xcfextension")
+                wheel.writestr(library_member, b"\\xfe\\xed\\xfa\\xcfdependency")
+            with ZipFile(wheel_path) as wheel:
+                native_files = [
+                    ("demo.whl", extension_member, wheel_path, wheel.getinfo(extension_member)),
+                    ("demo.whl", library_member, wheel_path, wheel.getinfo(library_member)),
+                ]
+                def inspect(path: Path) -> dict:
+                    if path.name == "_imaging.so":
+                        return {
+                            "path": path.name, "status": "inspected",
+                            "dependencies": ["@loader_path/.dylibs/libjpeg.dylib"],
+                            "install_id": None, "rpaths": [], "architectures": ["arm64"],
+                        }
+                    return {
+                        "path": path.name, "status": "inspected",
+                        "dependencies": [], "install_id": "@rpath/libjpeg.dylib",
+                        "rpaths": [], "architectures": ["arm64"],
+                    }
+
+                with patch(
+                    "scripts.audit_diffusers_macos_wheelhouse._inspect_native_binary",
+                    side_effect=inspect,
+                ):
+                    results, unresolved = _inspect_native_payloads(
+                        native_files, root / "staging"
+                    )
+
+        self.assertEqual(unresolved, [])
+        self.assertEqual(
+            results[0]["dependency_resolution"],
+            [{
+                "dependency": "@loader_path/.dylibs/libjpeg.dylib",
+                "status": "bundled",
+                "resolved_member": library_member,
+            }],
+        )
 
     def test_otool_rpaths_extract_lc_rpath_values(self) -> None:
         output = (
