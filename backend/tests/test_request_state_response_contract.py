@@ -311,7 +311,7 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         self.assertEqual(callback.call_count, 2)
         self.assertNotIn(request_id, manager._terminal_cleanup_pending)
 
-    def test_terminal_reconciliation_isolates_unreadable_snapshot_fields(self):
+    def test_terminal_reconciliation_rejects_non_builtin_snapshot_state(self):
         broken_id = "request-terminal-reconcile-snapshot-unreadable"
         valid_id = "request-terminal-reconcile-snapshot-valid"
         manager = RequestStateManager()
@@ -334,10 +334,11 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
             ))
 
         class UnreadableSnapshot(dict):
+            accessor_called = False
+
             def get(self, key, default=None):
-                if key == "request_id":
-                    raise RuntimeError("private snapshot field")
-                return super().get(key, default)
+                self.accessor_called = True
+                raise RuntimeError("untrusted snapshot accessor must not run")
 
         with manager._computer_use_admission_lock:
             manager.requests[broken_id] = UnreadableSnapshot(
@@ -350,14 +351,14 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
             self.assertEqual(manager.reconcile_terminal_requests(), 1)
 
         callback.assert_called_once_with(valid_id)
-        self.assertIn(broken_id, manager._terminal_cleanup_pending)
+        self.assertNotIn(broken_id, manager._terminal_cleanup_pending)
+        self.assertFalse(manager.requests[broken_id].accessor_called)
         output = "\\n".join(captured.output)
-        self.assertIn("REQUEST_TERMINAL_RECONCILIATION_CANDIDATE_READ_FAILED", output)
-        self.assertIn("request_id=unavailable", output)
-        self.assertIn("RuntimeError", output)
-        self.assertNotIn("private snapshot field", output)
+        self.assertIn("REQUEST_SNAPSHOT_INVALID_STATE", output)
+        self.assertNotIn("REQUEST_TERMINAL_RECONCILIATION_CANDIDATE_READ_FAILED", output)
+        self.assertNotIn("untrusted snapshot accessor must not run", output)
 
-    def test_terminal_reconciliation_isolates_unreadable_live_candidate_fields(self):
+    def test_terminal_reconciliation_rejects_non_builtin_live_candidate_state(self):
         broken_id = "request-terminal-reconcile-live-unreadable"
         valid_id = "request-terminal-reconcile-live-valid"
         manager = RequestStateManager()
@@ -380,10 +381,11 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
             ))
 
         class UnreadableLiveRequest(dict):
+            accessor_called = False
+
             def get(self, key, default=None):
-                if key == "status":
-                    raise RuntimeError("private live field")
-                return super().get(key, default)
+                self.accessor_called = True
+                raise RuntimeError("untrusted live accessor must not run")
 
         snapshot_requests = manager.snapshot_requests
 
@@ -408,12 +410,13 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
             self.assertEqual(manager.reconcile_terminal_requests(), 1)
 
         callback.assert_called_once_with(valid_id)
-        self.assertIn(broken_id, manager._terminal_cleanup_pending)
+        self.assertNotIn(broken_id, manager._terminal_cleanup_pending)
+        self.assertFalse(manager.requests[broken_id].accessor_called)
         output = "\\n".join(captured.output)
-        self.assertIn("REQUEST_TERMINAL_RECONCILIATION_CANDIDATE_READ_FAILED", output)
+        self.assertIn("REQUEST_TERMINAL_RECONCILIATION_IDENTITY_OR_STATE_MISMATCH", output)
         self.assertIn(broken_id, output)
-        self.assertIn("RuntimeError", output)
-        self.assertNotIn("private live field", output)
+        self.assertNotIn("REQUEST_TERMINAL_RECONCILIATION_CANDIDATE_READ_FAILED", output)
+        self.assertNotIn("untrusted live accessor must not run", output)
 
     def test_terminal_reconciliation_revalidates_live_request_after_snapshot(self):
         manager = RequestStateManager()
@@ -1570,11 +1573,14 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
             def get(self, key, default=None):
                 raise AssertionError("untrusted Request mapping accessed")
 
-        request_id = "request-feedback-lifecycle-types"
+        request_sequence = 0
         operation_id = "a" * 32
         feedback_digest = "d" * 64
 
         def create_scoped_request():
+            nonlocal request_sequence
+            request_id = f"request-feedback-lifecycle-types-{request_sequence}"
+            request_sequence += 1
             manager = RequestStateManager()
             manager.create(
                 request_id,
@@ -1595,39 +1601,39 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
                 provider_id="provider-a",
                 model_id="model-a",
             ))
-            return manager
+            return manager, request_id
 
         for field in ("status",):
             with self.subTest(boundary="claim", field=field):
-                manager = create_scoped_request()
-                manager.requests[request_id][field] = StringSubclass("awaiting_computer_use")
+                manager, scoped_request_id = create_scoped_request()
+                manager.requests[scoped_request_id][field] = StringSubclass("awaiting_computer_use")
                 with patch.object(manager.store, "save", wraps=manager.store.save) as save:
                     self.assertFalse(manager.release_operation_scope_and_prepare_computer_use_feedback(
-                        request_id,
+                        scoped_request_id,
                         operation_id=operation_id,
                         feedback_digest=feedback_digest,
                     ))
                     save.assert_not_called()
 
-        manager = create_scoped_request()
-        manager.requests[request_id] = DictSubclass(manager.requests[request_id])
+        manager, scoped_request_id = create_scoped_request()
+        manager.requests[scoped_request_id] = DictSubclass(manager.requests[scoped_request_id])
         self.assertFalse(manager.release_operation_scope_and_prepare_computer_use_feedback(
-            request_id,
+            scoped_request_id,
             operation_id=operation_id,
             feedback_digest=feedback_digest,
         ))
 
-        manager = create_scoped_request()
-        manager.requests[request_id]["computer_use_execution_admitted"] = True
+        manager, scoped_request_id = create_scoped_request()
+        manager.requests[scoped_request_id]["computer_use_execution_admitted"] = True
         self.assertFalse(manager.release_operation_scope_and_prepare_computer_use_feedback(
-            request_id,
+            scoped_request_id,
             operation_id=operation_id,
             feedback_digest=feedback_digest,
         ))
 
-        manager = create_scoped_request()
+        manager, scoped_request_id = create_scoped_request()
         self.assertTrue(manager.release_operation_scope_and_prepare_computer_use_feedback(
-            request_id,
+            scoped_request_id,
             operation_id=operation_id,
             feedback_digest=feedback_digest,
         ))
@@ -1638,22 +1644,22 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
             ("computer_use_execution_admitted", True),
         ):
             with self.subTest(boundary="worker-admission", field=field):
-                manager.requests[request_id][field] = value
+                manager.requests[scoped_request_id][field] = value
                 self.assertIsNone(manager.run_computer_use_feedback_dispatch_admission(
-                    request_id,
+                    scoped_request_id,
                     operation_id=operation_id,
                     feedback_digest=feedback_digest,
                     admission=admission,
                 ))
                 admission.assert_not_called()
-                manager.requests[request_id][field] = (
+                manager.requests[scoped_request_id][field] = (
                     False if field == "computer_use_execution_admitted"
                     else "queued"
                 )
 
-        manager.requests[request_id] = DictSubclass(manager.requests[request_id])
+        manager.requests[scoped_request_id] = DictSubclass(manager.requests[scoped_request_id])
         self.assertIsNone(manager.run_computer_use_feedback_dispatch_admission(
-            request_id,
+            scoped_request_id,
             operation_id=operation_id,
             feedback_digest=feedback_digest,
             admission=admission,
@@ -1672,7 +1678,6 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
                 self.compared = True
                 raise RuntimeError("custom inequality executed")
 
-        request_id = "request-feedback-claim-exact-identity"
         operation_id = "a" * 32
         fields = (
             "request_id",
@@ -1681,9 +1686,9 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         )
         for field in fields:
             with self.subTest(field=field):
+                request_id = f"request-feedback-claim-exact-identity-{field}"
                 manager = RequestStateManager()
                 manager.create(
-                    request_id,
                     "provider-a",
                     "Open Calculator",
                     computer_use_enabled=True,
@@ -1724,7 +1729,6 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
                 self.compared = True
                 raise RuntimeError("custom inequality executed")
 
-        request_id = "request-feedback-dispatch-exact-identity"
         operation_id = "b" * 32
         feedback_digest = "e" * 64
         fields = (
@@ -1734,6 +1738,7 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         )
         for field in fields:
             with self.subTest(field=field):
+                request_id = f"request-feedback-dispatch-exact-identity-{field}"
                 manager = RequestStateManager()
                 manager.create(
                     request_id,
@@ -1881,7 +1886,7 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
                     "Invalid execution response",
                 )
 
-    def test_snapshot_requests_rejects_invalid_keys_and_embedded_identity_drift(self):
+    def test_snapshot_requests_rejects_invalid_keys_identity_drift_and_non_builtin_state(self):
         manager = RequestStateManager()
         valid_id = "snapshot-valid-request"
         mismatch_key = "snapshot-mismatched-key"
@@ -1908,9 +1913,9 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         self.assertEqual([item["request_id"] for item in snapshots], [valid_id])
         output = "\\n".join(captured.output)
         self.assertIn("REQUEST_SNAPSHOT_IDENTITY_MISMATCH", output)
-        self.assertIn("REQUEST_SNAPSHOT_IDENTITY_READ_FAILED", output)
+        self.assertIn("REQUEST_SNAPSHOT_INVALID_STATE", output)
+        self.assertNotIn("REQUEST_SNAPSHOT_IDENTITY_READ_FAILED", output)
         self.assertIn("REQUEST_SNAPSHOT_INVALID_KEY", output)
-        self.assertIn("RuntimeError", output)
         self.assertNotIn("private identity accessor detail", output)
 
     def test_snapshot_requests_rejects_non_string_identity_without_comparison(self):
