@@ -36,7 +36,8 @@ class ComputerUseToolRoutePolicy {
     if (configuration == null || exactModelId(provider) == null) return false;
 
     final type = provider['provider_type'];
-    if (type == 'local' && configuration['model_kind'] != 'ollama') {
+    if (type == 'local' &&
+        !{'ollama', 'gguf'}.contains(configuration['model_kind'])) {
       return false;
     }
     final protocol = _protocol(provider, configuration);
@@ -72,7 +73,8 @@ class ComputerUseToolRoutePolicy {
     final configuration = _configuration(provider);
     if (configuration == null || exactModelId(provider) == null) return false;
     final type = provider['provider_type'];
-    if (type == 'local' && configuration['model_kind'] != 'ollama') {
+    if (type == 'local' &&
+        !{'ollama', 'gguf'}.contains(configuration['model_kind'])) {
       return false;
     }
     final protocol = _protocol(provider, configuration);

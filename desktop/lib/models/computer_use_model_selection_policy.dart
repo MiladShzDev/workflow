@@ -33,7 +33,10 @@ class ComputerUseModelSelectionPolicy {
               configuration['vision_protocol'])
           ?.toString();
       final modelKind = configuration['model_kind']?.toString();
-      if (type == 'local' && modelKind != null && modelKind != 'ollama') {
+      if (type == 'local' &&
+          modelKind != null &&
+          modelKind != 'ollama' &&
+          modelKind != 'gguf') {
         return false;
       }
       if (type == 'local' && protocol == null && modelKind == 'ollama') {
@@ -46,6 +49,8 @@ class ComputerUseModelSelectionPolicy {
         ('api', 'gemini_generate_content', _) =>
           'gemini_generate_content_v1',
         ('local', 'ollama_chat_v1', _) => 'ollama_chat_v1',
+        ('local', 'llama_cpp_chat_completions', 'gguf') =>
+          'openai_chat_completions_v1',
         ('local', null, 'ollama') => 'ollama_chat_v1',
         _ => null,
       };

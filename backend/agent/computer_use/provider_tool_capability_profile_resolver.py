@@ -128,7 +128,7 @@ class ProviderToolCapabilityProfileResolver:
             )
         if (
             definition.provider_type is ProviderType.LOCAL
-            and configuration.get("model_kind") not in (None, "ollama")
+            and configuration.get("model_kind") not in (None, "ollama", "gguf")
         ):
             raise ProviderToolCapabilityProfileResolverError(
                 "Local Computer Use Tool transport currently supports Ollama only"

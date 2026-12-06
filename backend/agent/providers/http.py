@@ -71,6 +71,39 @@ class DynamicHTTPProvider(BaseAIProvider):
         return urlunsplit(candidate)
 
 
+    def _gguf_tool_endpoint(self, configuration: Any) -> str:
+        """Resolve the same-origin Backend GGUF Tool endpoint."""
+        base = urlsplit(self.definition.endpoint or "")
+        if (
+            base.scheme not in {"http", "https"}
+            or not base.hostname
+            or base.username is not None
+            or base.password is not None
+            or base.query
+            or base.fragment
+            or base.path.rstrip("/") != "/api/v1/native-inference/gguf/generate"
+        ):
+            raise ValueError("GGUF Tool transport requires the canonical local inference endpoint")
+        configured = configuration.get("computer_use_tool_endpoint")
+        expected_path = "/api/v1/native-inference/gguf/computer-use"
+        if configured is None:
+            candidate = base._replace(path=expected_path)
+        else:
+            if not isinstance(configured, str) or not configured.strip():
+                raise ValueError("computer_use_tool_endpoint must be a non-empty URL")
+            candidate = urlsplit(configured)
+            if (
+                candidate.scheme != base.scheme
+                or candidate.netloc != base.netloc
+                or candidate.path.rstrip("/") != expected_path
+                or candidate.query
+                or candidate.fragment
+                or candidate.username is not None
+                or candidate.password is not None
+            ):
+                raise ValueError("GGUF Tool endpoint must be the same-origin canonical Backend path")
+        return urlunsplit(candidate)
+
     def status(self) -> dict[str, Any]:
         base = super().status()
         base["connected"] = self.definition.enabled and self.definition.endpoint is not None
@@ -120,7 +153,7 @@ class DynamicHTTPProvider(BaseAIProvider):
                     raise ValueError("Local Ollama requires the reviewed Ollama Chat protocol")
             if (
                 str(self.definition.provider_type) == "local"
-                and configuration.get("model_kind") not in (None, "ollama")
+                and configuration.get("model_kind") not in (None, "ollama", "gguf")
             ):
                 raise ValueError("Local Computer Use Tool transport currently supports Ollama only")
             if (
@@ -150,6 +183,17 @@ class DynamicHTTPProvider(BaseAIProvider):
                 raise ValueError("Provider Tool mode does not match the trusted configured route")
             if adapter_id == "ollama_chat_v1":
                 endpoint = self._ollama_tool_endpoint(configuration)
+            elif (
+                str(self.definition.provider_type) == "local"
+                and configuration.get("model_kind") == "gguf"
+            ):
+                endpoint = self._gguf_tool_endpoint(configuration)
+                tool_body = configuration.get("computer_use_tool_body", {})
+                if not isinstance(tool_body, dict):
+                    raise ValueError("GGUF computer_use_tool_body must be an object")
+                if {"messages", "tools", "stream", "response_format", "request_id"}.intersection(tool_body):
+                    raise ValueError("GGUF Tool body cannot override protocol-owned fields")
+                body.update(tool_body)
             configured_body_model = body.get("model")
             if configured_body_model is not None:
                 if configured_body_model != computer_use_tool_request.model_id:

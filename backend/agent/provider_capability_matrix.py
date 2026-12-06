@@ -21,7 +21,7 @@ _TOOL_ADAPTERS_BY_PROVIDER_TYPE = MappingProxyType({
         "anthropic_messages_v1",
         "gemini_generate_content_v1",
     }),
-    "local": frozenset({"ollama_chat_v1"}),
+    "local": frozenset({"ollama_chat_v1", "openai_chat_completions_v1"}),
     "web": frozenset(),
     "custom": frozenset(),
 })
@@ -31,6 +31,7 @@ _TOOL_ADAPTER_BY_PROTOCOL = MappingProxyType({
     ("api", "anthropic_messages"): "anthropic_messages_v1",
     ("api", "gemini_generate_content"): "gemini_generate_content_v1",
     ("local", "ollama_chat_v1"): "ollama_chat_v1",
+    ("local", "llama_cpp_chat_completions"): "openai_chat_completions_v1",
 })
 
 
