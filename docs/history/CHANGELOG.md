@@ -1,3 +1,14 @@
+## 2026-12-06 — CU-GGUF.2 focused Desktop validation PASS
+
+- Developer-local Flutter regression selection: **44 tests passed** across model selection policy, operation/model binding, operation service and operation runner.
+- Targeted `flutter analyze`: **No issues found** across the five requested Dart files.
+- `git diff --check`: completed without diagnostics.
+- The Desktop source fixes cover the post-await mounted guard and null-aware test fixture map entries.
+- A Dart formatter run was not included in the evidence; full Backend/Desktop suites, live llama-server/model interoperability and overall Computer Use acceptance remain open.
+- Detailed commands, output and source commits are recorded in `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 bounded GGUF compatibility inventory
 
 - Added GGUFCompatibilityInspector as a separate bounded inventory; existing GGUFMetadataParser remains unchanged.
