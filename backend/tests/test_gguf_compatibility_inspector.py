@@ -134,6 +134,19 @@ class GGUFCompatibilityInspectorTests(unittest.TestCase):
             6,
         )
 
+    def test_rejects_float_for_integer_gemma3_dimension(self):
+        metadata = [
+            _string("general.architecture") + struct.pack("<I", 8) + _string("gemma3"),
+            _scalar("gemma3.block_count", 6, "<f", 26.0),
+        ]
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "model.gguf"
+            path.write_bytes(_fixture(metadata, []))
+            with self.assertRaisesRegex(
+                GGUFCompatibilityInspectionError, "invalid GGUF scalar type"
+            ):
+                GGUFCompatibilityInspector().inspect(path)
+
     def test_rejects_non_finite_gemma3_architecture_metadata(self):
         metadata = [
             _string("general.architecture") + struct.pack("<I", 8) + _string("gemma3"),
@@ -143,7 +156,7 @@ class GGUFCompatibilityInspectorTests(unittest.TestCase):
             path = Path(temp) / "model.gguf"
             path.write_bytes(_fixture(metadata, []))
             with self.assertRaisesRegex(
-                GGUFCompatibilityInspectionError, "finite numeric"
+                GGUFCompatibilityInspectionError, "non-finite value"
             ):
                 GGUFCompatibilityInspector().inspect(path)
 
