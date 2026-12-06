@@ -3,7 +3,6 @@
 Dynamic HTTP Provider failures now preserve only HTTP status and a bounded stable API error code; ProviderBridge surfaces these safe fields instead of the generic execution-failed message. Regression tests cover extraction, unsafe-code rejection and bridge propagation. No raw response body or sensitive request/transport data is exposed. Local pytest/Ruff/compileall and a Debug Desktop retest remain pending; the previous Computer Use HTTP 422 cause is still unknown.
 
 ---
----
 
 ## 2026-12-06 — CU-GGUF.2 targeted static checks PASS (DEVELOPER-REPORTED; APP RUNTIME GATE OPEN)
 
