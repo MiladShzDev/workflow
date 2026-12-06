@@ -156,14 +156,16 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
         process.terminate.assert_called_once()
 
     def test_rejects_non_strict_or_unbounded_response_schema_before_spawn(self):
-        with patch(
-            "agent.inference.gguf_computer_use_inference.asyncio.create_subprocess_exec",
-            new=AsyncMock(),
-        ) as spawn:
-            with self.assertRaisesRegex(
+        with (
+            patch(
+                "agent.inference.gguf_computer_use_inference.asyncio.create_subprocess_exec",
+                new=AsyncMock(),
+            ) as spawn,
+            self.assertRaisesRegex(
                 GGUFComputerUseInferenceError, "invalid_response_format"
-            ):
-                asyncio.run(
+            ),
+        ):
+            asyncio.run(
                     GGUFComputerUseInferenceService(self.executable).complete(
                         model_path=str(self.model),
                         model_id="text-model-q4.gguf",
