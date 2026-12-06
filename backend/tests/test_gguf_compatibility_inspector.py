@@ -72,10 +72,9 @@ class GGUFCompatibilityInspectorTests(unittest.TestCase):
             _tensor("token_embd.weight", (32, 32), 8, 0),
             _tensor("blk.0.attn_q.weight", (32, 32), 1, 2048),
         ]
+        payload = _fixture(metadata, tensors, tensor_data_bytes=4096)
         with TemporaryDirectory() as temp:
-            result = self._inspect(
-                Path(temp), _fixture(metadata, tensors, tensor_data_bytes=4096)
-            )
+            result = self._inspect(Path(temp), payload)
         self.assertEqual(result.architecture, "phi3")
         self.assertEqual(result.model_name, "Phi candidate")
         self.assertEqual(result.tensor_count, 2)
@@ -90,6 +89,7 @@ class GGUFCompatibilityInspectorTests(unittest.TestCase):
         self.assertEqual(dict(result.special_token_ids)["eos"], 2)
         self.assertIsNotNone(result.chat_template_sha256)
         self.assertEqual(result.tensor_data_offset % 32, 0)
+        self.assertEqual(result.tensor_data_offset, len(payload) - 4096)
 
     def test_tokenizer_vocab_fingerprint_is_deterministic(self):
         metadata = [_string_array("tokenizer.ggml.tokens", ["a", "b"])]
