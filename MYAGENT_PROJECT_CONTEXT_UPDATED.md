@@ -5714,3 +5714,8 @@ The Backend XPC-stage adapter now retains at most 4 KiB of Helper stderr while d
 ## 2026-12-06 — Diffusers XPC helper diagnostic validation completed
 
 The bounded 4 KiB Helper stderr diagnostic change and newline-fixture correction now have developer-reported local focused validation: **22 unittest tests passed** in 7.124s; targeted Ruff returned `All checks passed!`; targeted compileall completed without diagnostics. This closes only the Backend adapter unit/lint/compile gate. Live signed XPC execution, actual wheel installation, Runtime activation, `torch`/`diffusers` imports, MPS inference and image generation remain unvalidated. See `docs/history/VALIDATION_LOG.md` and `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
+
+
+## Computer Use Provider ID validation follow-up — 2026-12-06
+
+The Debug Desktop failure `provider_id is invalid` was caused by a concrete length-contract mismatch: Provider API IDs allow up to 100 characters, but the trusted Computer Use capability profile allowed only 64. The four developer-reported GGUF Provider IDs have lengths 31, 73, 69 and 71; three were rejected. The profile now accepts canonical Provider IDs up to 100 characters while adapter IDs remain independently limited to 64. Added regression coverage for the reported long-form IDs, 100/101-character boundaries, invalid characters and adapter bound. No persisted Provider ID, Session destination binding, fingerprint, model configuration or inference engine was changed. Commits: `d433cebd51373febbd9401ac58d2ca6dbf854002`, `69a5738cb78ac41a5462ecf21b6c06c7697f8800`. Local tests/static checks and live Debug Desktop retest are pending; do not mark Computer Use or CU-GGUF.2 fully accepted.
