@@ -482,6 +482,10 @@ def _compatibility_inventory_payload(
         "alignment": inventory.alignment,
         "tensor_data_offset": inventory.tensor_data_offset,
         "tensor_count": inventory.tensor_count,
+        "tensor_payload_layout_complete": inventory.tensor_payload_layout_complete,
+        "tensor_payload_unknown_type_codes": list(
+            inventory.tensor_payload_unknown_type_codes
+        ),
         "tensors": [
             {
                 "name": tensor.name,
@@ -489,6 +493,7 @@ def _compatibility_inventory_payload(
                 "type_code": tensor.type_code,
                 "type_label": labels.get(tensor.type_code, f"UNKNOWN_{tensor.type_code}"),
                 "offset": tensor.offset,
+                "storage_size_bytes": tensor.storage_size_bytes,
             }
             for tensor in inventory.tensors
         ],
