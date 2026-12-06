@@ -483,6 +483,7 @@ def _compatibility_inventory_payload(
         "tensor_data_offset": inventory.tensor_data_offset,
         "tensor_count": inventory.tensor_count,
         "tensor_payload_layout_complete": inventory.tensor_payload_layout_complete,
+        "ggml_layout_source_revision": inventory.ggml_layout_source_revision,
         "tensor_payload_unknown_type_codes": list(
             inventory.tensor_payload_unknown_type_codes
         ),
