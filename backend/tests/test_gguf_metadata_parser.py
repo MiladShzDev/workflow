@@ -42,6 +42,47 @@ class GGUFMetadataParserTests(unittest.TestCase):
             self.assertEqual(result.block_count, 32)
             self.assertEqual(result.file_type, 15)
 
+    def test_extracts_embedded_chat_template_as_inert_text_with_digest(self):
+        import hashlib
+
+        template = "{% if json_schema %}{{ json_schema }}{% endif %}"
+        entry = (
+            _gguf_string("tokenizer.chat_template")
+            + struct.pack("<I", 8)
+            + _gguf_string(template)
+        )
+        with TemporaryDirectory() as temp:
+            path = self._write_model(Path(temp), entry, 1)
+            result = GGUFMetadataParser().extract_chat_template(path)
+        self.assertEqual(result.template, template)
+        self.assertEqual(result.utf8_bytes, len(template.encode("utf-8")))
+        self.assertEqual(
+            result.sha256, hashlib.sha256(template.encode("utf-8")).hexdigest()
+        )
+
+    def test_chat_template_extraction_rejects_missing_wrong_type_and_oversized_value(self):
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            missing = self._write_model(root, b"", 0)
+            with self.assertRaisesRegex(GGUFParseError, "unavailable"):
+                GGUFMetadataParser().extract_chat_template(missing)
+
+            wrong_type_entry = _gguf_scalar(
+                "tokenizer.chat_template", 4, "<I", 1
+            )
+            wrong_type = self._write_model(root, wrong_type_entry, 1)
+            with self.assertRaisesRegex(GGUFParseError, "must be a GGUF string"):
+                GGUFMetadataParser().extract_chat_template(wrong_type)
+
+            oversized_entry = (
+                _gguf_string("tokenizer.chat_template")
+                + struct.pack("<I", 8)
+                + _gguf_string("x" * (GGUFMetadataParser.MAX_CHAT_TEMPLATE_BYTES + 1))
+            )
+            oversized = self._write_model(root, oversized_entry, 1)
+            with self.assertRaisesRegex(GGUFParseError, "length limit"):
+                GGUFMetadataParser().extract_chat_template(oversized)
+
     def test_rejects_bad_magic_and_unsupported_version(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)
