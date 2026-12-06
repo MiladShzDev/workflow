@@ -9,8 +9,8 @@ import json
 import os
 import sys
 import tempfile
-from pathlib import Path
 from collections.abc import Sequence
+from pathlib import Path
 
 from agent.inference.gguf_parser import GGUFMetadataParser, GGUFParseError
 
