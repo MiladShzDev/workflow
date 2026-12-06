@@ -81,8 +81,8 @@ class ComputerUseToolRoutePolicy {
     if (type == 'api') return _apiProtocols.contains(protocol);
     final modelKind = configuration['model_kind'];
     return type == 'local' &&
-        ((protocol == 'ollama_chat_v1' && modelKind == 'ollama') ||
-            (protocol == 'llama_cpp_chat_completions' && modelKind == 'gguf'));
+        protocol == 'ollama_chat_v1' &&
+        modelKind == 'ollama';
   }
 
   static String displayName(Map<String, dynamic> provider) {

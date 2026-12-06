@@ -9,6 +9,7 @@ void main() {
     required String modelId,
     List<String> capabilities = const ['chat', 'text-generation'],
     String? adapter,
+    String? modelKind,
   }) {
     return {
       'id': id,
@@ -17,6 +18,7 @@ void main() {
       'configuration': {
         'protocol': protocol,
         'model_id': modelId,
+        if (modelKind != null) 'model_kind': modelKind,
         if (adapter != null) 'computer_use_tool_adapter': adapter,
       },
     };
@@ -40,8 +42,9 @@ void main() {
       provider(
         id: 'local-gguf',
         type: 'local',
-        protocol: 'gguf',
+        protocol: 'llama_cpp_chat_completions',
         modelId: 'model.gguf',
+        modelKind: 'gguf',
       ),
       provider(
         id: 'api-anthropic-vision',
@@ -78,6 +81,7 @@ void main() {
       [
         'api-openai-model-a',
         'local-ollama-model-b',
+        'local-gguf',
         'api-anthropic-vision',
         'api-gemini-vision',
       ],
@@ -146,12 +150,13 @@ void main() {
     expect(eligible, isEmpty);
   });
 
-  test('new Task gate rejects GGUF even with a spoofed Ollama protocol', () {
+  test('new Task gate accepts reviewed GGUF and rejects Ollama protocol spoofing', () {
     final ggufProtocol = provider(
       id: 'local-gguf-protocol',
       type: 'local',
-      protocol: 'gguf',
+      protocol: 'llama_cpp_chat_completions',
       modelId: 'gemma-3-4b-it-q4_0.gguf',
+      modelKind: 'gguf',
     );
     final ggufSpoofedProtocol = {
       ...provider(
@@ -175,7 +180,7 @@ void main() {
 
     expect(
       ComputerUseModelSelectionPolicy.isEligibleForNewTask(ggufProtocol),
-      isFalse,
+      isTrue,
     );
     expect(
       ComputerUseModelSelectionPolicy.isEligibleForNewTask(

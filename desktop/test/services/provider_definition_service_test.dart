@@ -68,6 +68,19 @@ void main() {
         expect(body['configuration'], {
           'model_kind': 'gguf',
           'model_path': model.path,
+          'model_id': 'Gemma 3 4B',
+          'protocol': 'llama_cpp_chat_completions',
+          'computer_use_tool_adapter': 'openai_chat_completions_v1',
+          'computer_use_tool_mode': 'structured_output',
+          'computer_use_tool_endpoint':
+              'http://127.0.0.1:8765/api/v1/native-inference/gguf/computer-use',
+          'computer_use_tool_body': {
+            'model_path': model.path,
+            'max_tokens': 512,
+            'threads': 4,
+            'gpu_layers': 0,
+            'context_size': 4096,
+          },
           'body': {
             'model_path': model.path,
             'max_tokens': 512,

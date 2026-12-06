@@ -349,6 +349,7 @@ class ProviderDefinitionService {
       configuration: {
         'model_kind': 'gguf',
         'model_path': normalizedPath,
+        ...?(detectedProjector == null ? null : {'mmproj_path': detectedProjector}),
         'model_id': normalizedId,
         'protocol': 'llama_cpp_chat_completions',
         'computer_use_tool_adapter': 'openai_chat_completions_v1',

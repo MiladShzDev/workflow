@@ -403,6 +403,71 @@ class DynamicHTTPProviderTests(unittest.IsolatedAsyncioTestCase):
             "http://127.0.0.1:11434/api/chat",
         )
 
+    async def test_local_gguf_uses_backend_constrained_json_tool_endpoint(self):
+        definition = ProviderDefinition(
+            id="local-gguf",
+            display_name="Local GGUF",
+            provider_type=ProviderType.LOCAL,
+            endpoint="http://127.0.0.1:8765/api/v1/native-inference/gguf/generate",
+            configuration={
+                "protocol": "llama_cpp_chat_completions",
+                "model_kind": "gguf",
+                "model_id": "gemma-main.gguf",
+                "computer_use_tool_adapter": "openai_chat_completions_v1",
+                "computer_use_tool_mode": "structured_output",
+                "computer_use_tool_endpoint": "http://127.0.0.1:8765/api/v1/native-inference/gguf/computer-use",
+                "computer_use_tool_body": {
+                    "model_path": "/models/gemma-main.gguf",
+                    "threads": 4,
+                    "gpu_layers": 0,
+                    "context_size": 4096,
+                },
+                "body": {"model_path": "/models/gemma-main.gguf", "max_tokens": 512},
+            },
+        )
+        provider = DynamicHTTPProvider(definition)
+        response_format = {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "myagent_tool_intent_v1",
+                "strict": True,
+                "schema": {
+                    "type": "object",
+                    "properties": {"intent": {"anyOf": [{"type": "null"}]}},
+                    "required": ["intent"],
+                    "additionalProperties": False,
+                },
+            },
+        }
+        request = ProviderToolTransportRequest(
+            adapter_id="openai_chat_completions_v1",
+            model_id="gemma-main.gguf",
+            tool_declarations=(),
+            tool_call_mode="structured_output",
+            response_format=response_format,
+        )
+        response = Mock()
+        response.raise_for_status = Mock()
+        response.json = lambda: {"choices": [{"message": {"content": '{"intent":null}'}}]}
+        client = AsyncMock()
+        client.__aenter__.return_value = client
+        client.__aexit__.return_value = False
+        client.post.return_value = response
+
+        with patch("agent.providers.http.httpx.AsyncClient", return_value=client):
+            await provider.send("Open TextEdit", "request-gguf", computer_use_tool_request=request)
+
+        self.assertEqual(
+            client.post.await_args.args[0],
+            "http://127.0.0.1:8765/api/v1/native-inference/gguf/computer-use",
+        )
+        payload = client.post.await_args.kwargs["json"]
+        self.assertEqual(payload["model"], "gemma-main.gguf")
+        self.assertEqual(payload["model_path"], "/models/gemma-main.gguf")
+        self.assertEqual(payload["request_id"], "request-gguf")
+        self.assertEqual(payload["response_format"], response_format)
+        self.assertFalse(payload["stream"])
+
     async def test_local_ollama_tool_endpoint_cannot_change_origin(self):
         definition = ProviderDefinition(
             id="local-ollama",

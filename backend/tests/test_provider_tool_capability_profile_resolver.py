@@ -213,6 +213,29 @@ class ProviderToolCapabilityProfileResolverTests(unittest.TestCase):
                 ),
             })
 
+    def test_local_gguf_resolves_through_structured_openai_compatible_transport(self):
+        gguf = _provider(
+            provider_type=ProviderType.LOCAL,
+            endpoint="http://127.0.0.1:8765/api/v1/native-inference/gguf/generate",
+            configuration={
+                "protocol": "llama_cpp_chat_completions",
+                "model_kind": "gguf",
+                "model_id": "gemma-3-4b-it-q4_0.gguf",
+                "computer_use_tool_adapter": "openai_chat_completions_v1",
+                "computer_use_tool_mode": "structured_output",
+            },
+        )
+        profile = self._resolver(gguf).resolve({
+            **self.session,
+            "provider_id": gguf.id,
+            "model_id": "gemma-3-4b-it-q4_0.gguf",
+            "provider_fingerprint": build_provider_fingerprint(
+                gguf, "gemma-3-4b-it-q4_0.gguf"
+            ),
+        })
+        self.assertEqual(profile.adapter_id, "openai_chat_completions_v1")
+        self.assertEqual(profile.tool_call_mode, "structured_output")
+
     def test_api_protocols_resolve_without_exact_model_adapter_declarations(self):
         for protocol, adapter_id in (
             ("anthropic_messages", "anthropic_messages_v1"),

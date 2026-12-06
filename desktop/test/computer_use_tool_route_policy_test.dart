@@ -44,6 +44,22 @@ void main() {
       );
     });
 
+    test('accepts GGUF through the reviewed constrained-JSON route', () {
+      final gguf = _provider(
+        id: 'local-gguf',
+        type: 'local',
+        protocol: 'llama_cpp_chat_completions',
+        model: 'gemma-main.gguf',
+        extraConfiguration: {
+          'model_kind': 'gguf',
+          'computer_use_tool_adapter': 'openai_chat_completions_v1',
+          'computer_use_tool_mode': 'structured_output',
+        },
+      );
+      expect(ComputerUseToolRoutePolicy.isEligiblePrimary(gguf), isTrue);
+      expect(ComputerUseToolRoutePolicy.isEligibleMediator(gguf), isFalse);
+    });
+
     test('accepts structured output only with OpenAI Chat Completions', () {
       expect(
         ComputerUseToolRoutePolicy.isEligiblePrimary(
