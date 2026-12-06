@@ -1,6 +1,6 @@
-## 2026-12-06 — Diffusers review-card overflow correction (LOCAL RETEST PENDING)
+## 2026-12-06 — Diffusers review-card overflow correction (FOCUSED FLUTTER SUITE PASS)
 
-The expanded Diffusers candidate review card height was increased from 450 px to 456 px to address a developer-reported 2 px bottom RenderFlex overflow reproduced by both the PyPI and offline-bundle locked-review Widget tests. This is a layout-only correction; installation eligibility, security review, consent, and XPC isolation behavior are unchanged. The source update is committed; local Flutter retest, formatter and analyzer evidence remain pending. See docs/history/VALIDATION_LOG.md.
+The expanded Diffusers candidate review card uses a 456 px height; ordinary cards retain their 300 px height and 100 px activity region. Developer-reported local macOS validation from `desktop/` passed **154 tests** with `flutter test test/native_inference_service_test.dart test/bundled_inference_engines_section_test.dart --reporter expanded`. The output ended with `All tests passed!` and showed no RenderFlex overflow. This closes the focused service/Widget regression suite only. Dart format, targeted analyzer, packaged-app/XPC installation and real Diffusers runtime acceptance remain open. Exact evidence: docs/history/VALIDATION_LOG.md.
 
 ---
 
