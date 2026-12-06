@@ -636,7 +636,7 @@ class _BundledInferenceEnginesSectionState
               ),
               const Spacer(),
               SizedBox(
-                height: expandedDiffusersReview ? 258 : 108,
+                height: expandedDiffusersReview ? 258 : 100,
                 width: double.infinity,
                 child: Align(
                   alignment: Alignment.topLeft,
