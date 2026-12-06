@@ -16,7 +16,7 @@ The live test now checks that the configured server path is an existing executab
 ## 2026-12-06 — LGCF-ANE-T1 GGML tensor storage layout inventory
 
 - Added pinned GGML block-layout metadata for recognized scalar and quantized tensor types.
-- Inspector computes expected storage byte lengths from tensor dimensions and block layouts, validates block divisibility, known data-region bounds and overlap between measurable ranges.
+- Inspector computes expected storage byte lengths from tensor dimensions and block layouts, derives the aligned data-section start from the complete fixed GGUF header, validates block divisibility, known data-region bounds and overlap between measurable ranges.
 - Unknown/deprecated tensor type codes remain represented without guessed sizes and explicitly mark the inventory layout incomplete.
 - Managed GGUF package completion marker/task inventory now persists storage byte lengths and layout-completeness fields.
 - Added synthetic inspector and managed-download integration regressions. Developer-local pytest/Ruff/compileall are pending; no real GGUF, conversion, Core ML runtime or ANE acceptance is claimed. See `docs/history/VALIDATION_LOG.md` and the LGCF-ANE-T1 compatibility matrix.
