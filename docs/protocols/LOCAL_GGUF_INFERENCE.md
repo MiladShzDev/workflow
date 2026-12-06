@@ -297,3 +297,8 @@ The Computer Use llama-server now binds to a unique .sock path in a private /tmp
 ## 2026-12-06 — CU-GGUF.2 opt-in server diagnostics
 
 The live acceptance harness can opt into bounded llama-server diagnostics. In this mode, the child receives --log-verbosity 1; stderr is continuously drained to prevent pipe backpressure, while only the latest 8 KiB are retained in memory. The live test includes this bounded tail when a completion fails. Production calls do not enable the option and continue to discard server stderr. The public inference failure reason remains stable and does not expose diagnostic content. Local validation of this change remains pending.
+
+
+## 2026-12-06 — CU-GGUF.2 API-key binding unit regression
+
+The inference-service unit test now checks that the generated per-process API key meets the minimum length assertion and that the exact same value is sent as the HTTP Bearer Authorization credential. Developer-reported local pytest result: **9 passed** for `tests/test_gguf_computer_use_inference.py`; one non-failing AnyIO CallSpec2 deprecation warning. This is mocked unit coverage only. It does not establish live server authentication, UDS interoperability, strict-schema enforcement or model-backed completion. ADR-138 acceptance remains blocked on the exact candidate runtime's positive and conflicting-schema negative live tests.
