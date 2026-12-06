@@ -1,3 +1,16 @@
+## 2026-12-06 — Developer local validation of ADR-138 tooling
+
+**Environment:** macOS, CPython 3.14 virtual environment; results supplied by the developer.
+
+- Focused pytest: **21 passed, 1 skipped, 1 warning, 5 subtests passed (0.51s)**. The live llama-server test was skipped because at least one of `MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER` / `MYAGENT_GGUF_COMPUTER_USE_MODEL` was unset or empty. The warning is the existing third-party AnyIO use of the deprecated pytest `CallSpec2` alias.
+- Targeted Ruff: **FAILED** on `RUF012` for the parser's class-level scalar lookup table. Source correction committed as `fbe4d06d1a6d15734162a0cb81760a5b0faf2de7` using a `ClassVar` annotation. Ruff rerun is pending.
+- Targeted compileall: completed without diagnostics.
+- Chat-template extraction: **NOT RUN**. The command received a path without the `.gguf` suffix, consistent with the model environment variable expanding to an empty or incorrect value. No template output or schema-use evidence was produced.
+
+**Disposition:** parser/unit source checks are encouraging, but the live strict-schema acceptance remains untested and CU-GGUF.2 remains OPEN / BLOCKED. Next actions: rerun Ruff, set and verify the exact model and server paths in the current shell, extract/review the Gemma template, then run the live positive/negative strict-schema gate against an isolated candidate and finally the signed app-bundled runtime.
+
+---
+
 ## 2026-12-06 — ADR-138 acceptance tooling implemented (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:** continued CU-GGUF.2 under ADR-138 without changing the llama.cpp source pin, build lock, bundled manifest, verifier pin, strict schema or public error contract.
