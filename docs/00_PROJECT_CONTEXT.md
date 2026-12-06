@@ -1,3 +1,7 @@
+## 2026-12-06 — Provider API Admission + Request State focused validation PASS
+
+Developer-local macOS/Python 3.14.6 validation from `backend/`: Provider API Admission **6 passed / 2 subtests**; Request State response contract **55 passed / 13 subtests**; targeted Ruff **All checks passed**. Each pytest process emitted one non-failing AnyIO PytestRemovedIn10Warning. This closes only the focused test-contract batch; full Backend validation remains open. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-06 — LGCF-ANE-T1 compatibility feasibility inventory (PARTIAL / BLOCKED)
 
 Registered ADR-137 and LGCF-ANE-1 on main and added `docs/protocols/LOCAL_GGUF_COREML_ANE_COMPATIBILITY_MATRIX.md`. The current GGUF parser reads bounded header metadata only; it does not inspect tensor-level quantization/layout, tokenizer vocabulary/special tokens/chat template, or model operators. Official Core ML Tools inputs are TensorFlow/PyTorch graph/model forms; no exact-GGUF converter is pinned or verified in this repository. `llama` is exploratory only; no representative model, quantization profile, tokenizer profile, converter or conversion fixture is approved. T1 remains PARTIAL / BLOCKED. Local tests and Apple Silicon conversion smoke were not run.
