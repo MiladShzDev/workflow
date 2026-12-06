@@ -2,7 +2,9 @@
 
 **Scope:** extended `GGUFCompatibilityInspector` with a selected Gemma 3 architecture metadata inventory based on the pinned llama.cpp snapshot `c8abb2d842ab729f9a5fb819f6348fd0d62518ef`. Captured fields cover context/embedding/block/feed-forward dimensions, attention head/key/value dimensions, RMS epsilon, sliding-window settings, RoPE dimensions/frequencies and final-logit soft-capping. The sliding-window pattern supports the upstream scalar form or a boolean-array fingerprint. The managed package report and completion marker persist these values and the source revision.
 
-**Regression source:** added synthetic inspector tests for scalar/array metadata, scalar sliding-window pattern and non-finite metadata rejection, plus a package completion-marker persistence test.
+**Regression source:** added synthetic inspector tests for scalar/array metadata, scalar sliding-window pattern, disabled sliding-window semantics, strict scalar types, non-finite values and empty-pattern rejection, plus a package completion-marker persistence test.
+
+**Source/test commit:** `33cc2531a5bfb0243c814e1bb0696ff449d0e8da` (all preceding implementation/test commits are ancestors on `main`).
 
 **Validation:** not run in this documentation/GitHub environment. A local clone attempt failed because the runtime could not resolve github.com; no pytest/Ruff/compileall result is claimed. Run from `backend/`:
 
