@@ -1,3 +1,13 @@
+## 2026-12-06 — CU-GGUF.2 upstream fix review and runtime pin hold
+
+- Reviewed upstream llama.cpp PR #31862 / merge commit `57577675aaefbc37119e7246f526843af2f44836`.
+- The patch passes JSON Schema through chat-template parsing but clears output-format grammar when the template returns no grammar text. Therefore it may resolve the sampler crash only when the selected Gemma 3 template consumes the schema; otherwise strict enforcement may be absent.
+- The merge commit is 1,184 commits ahead of the existing pin. A string-only pin bump is not safe.
+- Kept build lock, bundled manifest, verifier and fixtures on the existing revision. No strict-schema relaxation or unconstrained retry added.
+- Next gate: isolated candidate build, exact Gemma template inspection, real strict-schema live pass and negative enforcement control. CU-GGUF.2 remains BLOCKED.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 Gemma 3 architecture metadata inventory
 
 - Added bounded capture of selected Gemma 3 dimensions, attention, sliding-window, RoPE and logit-soft-capping metadata using pinned llama.cpp revision `c8abb2d842ab729f9a5fb819f6348fd0d62518ef`.
