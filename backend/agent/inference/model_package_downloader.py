@@ -22,6 +22,7 @@ from urllib.parse import quote, urljoin, urlsplit
 import httpx
 
 from agent.inference.gguf_compatibility_inspector import (
+    GGML_TYPES,
     GGUFCompatibilityInspector,
     GGUFCompatibilityInventory,
 )
@@ -463,7 +464,10 @@ def _compatibility_inventory_payload(
     inventory: GGUFCompatibilityInventory,
 ) -> dict[str, Any]:
     """Serialize a bounded, non-authoritative GGUF compatibility inventory."""
-    labels = dict(inventory.tensor_type_labels)
+    labels = {
+        code: GGML_TYPES.get(code, f"UNKNOWN_{code}")
+        for code, _ in inventory.tensor_type_counts
+    }
 
     def fingerprint(value):
         if value is None:

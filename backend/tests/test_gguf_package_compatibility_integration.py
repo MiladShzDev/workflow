@@ -76,6 +76,7 @@ class GGUFPackageCompatibilityIntegrationTests(unittest.TestCase):
             self.assertEqual(report["architecture"], "llama")
             self.assertEqual(report["tensor_count"], 1)
             self.assertEqual(report["tensors"][0]["name"], "token_embd.weight")
+            self.assertEqual(report["tensors"][0]["type_label"], "F32")
             self.assertEqual(report["tensor_type_counts"][0]["type_label"], "F32")
             self.assertTrue(report["tensor_payload_layout_complete"])
             self.assertEqual(

@@ -1,6 +1,6 @@
 # GGUF Compatibility Inspector
 
-**Status:** Source correction committed; developer-local pytest/Ruff revalidation pending (compileall passed on the pre-correction source). Real-model inspection and Apple Silicon conversion validation remain pending.  
+**Status:** GGML type-label serialization correction committed; developer-local pytest/Ruff/compileall revalidation pending. Real-model inspection and Apple Silicon conversion validation remain pending.  
 **Contract:** LGCF-ANE-1 / LGCF-ANE-T1
 
 ## Purpose and boundary
