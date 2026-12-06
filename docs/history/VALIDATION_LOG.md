@@ -1,3 +1,24 @@
+## 2026-12-06 — ADR-137 / LGCF-ANE-T1 Gemma 3 GGUF inventory focused validation PASS (developer-reported)
+
+**Environment:** developer-local macOS host, CPython 3.14 virtual environment; commands executed from `backend/`.
+
+**Exact commands:**
+```bash
+python -m pytest tests/test_gguf_compatibility_inspector.py tests/test_gguf_package_compatibility_integration.py -q
+ruff check agent/inference/gguf_compatibility_inspector.py agent/inference/model_package_downloader.py tests/test_gguf_compatibility_inspector.py tests/test_gguf_package_compatibility_integration.py
+python -m compileall -q agent/inference/gguf_compatibility_inspector.py agent/inference/model_package_downloader.py tests/test_gguf_compatibility_inspector.py tests/test_gguf_package_compatibility_integration.py
+```
+
+**Reported results:**
+- Pytest: **23 passed, 6 subtests passed in 0.24s**.
+- Ruff: **All checks passed!**
+- Compileall: completed without diagnostics.
+- One non-failing warning: AnyIO's `PytestRemovedIn10Warning` for the deprecated `_pytest.python.CallSpec2` alias. The warning originates in the installed third-party pytest plugin, not the changed project files.
+
+**Disposition:** the focused Gemma 3 architecture-metadata inspector and managed-package integration regression, targeted lint and bytecode-compilation gates are **PASS (developer-reported)**. The commands were run by the developer on the local checkout; this documentation environment did not independently execute them. This evidence does not establish model provenance/license, converter feasibility, tokenizer behavioral parity, Core ML conversion/load/generation, numerical parity, or ANE execution. LGCF-ANE-T1 remains **PARTIAL / BLOCKED** pending the real Gemma tensor/architecture reconciliation and subsequent conversion/runtime gates.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 upstream patch review (DOCUMENTATION / SOURCE REVIEW ONLY; NO RUNTIME VALIDATION)
 
 **Repository baseline:** current `main` source pin remains `620d2225cc436ab0b001e3200e590e3b286ef9ab`.
