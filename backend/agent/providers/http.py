@@ -82,7 +82,7 @@ class DynamicHTTPProvider(BaseAIProvider):
             or base.password is not None
             or base.query
             or base.fragment
-            or base.path.rstrip("/") != "/api/v1/native-inference/gguf/generate"
+            or base.path != "/api/v1/native-inference/gguf/generate"
         ):
             raise ValueError("GGUF Tool transport requires the canonical local inference endpoint")
         configured = configuration.get("computer_use_tool_endpoint")
@@ -96,7 +96,7 @@ class DynamicHTTPProvider(BaseAIProvider):
             if (
                 candidate.scheme != base.scheme
                 or candidate.netloc != base.netloc
-                or candidate.path.rstrip("/") != expected_path
+                or candidate.path != expected_path
                 or candidate.query
                 or candidate.fragment
                 or candidate.username is not None
