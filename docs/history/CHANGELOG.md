@@ -5935,3 +5935,8 @@ Added regression coverage for truncated Runtime Output framing, streamed file di
 - Developer-reported targeted Ruff check passed (`All checks passed!`) for the XPC stage adapter and its tests.
 - Targeted `compileall` completed without diagnostics.
 - Combined with the 22-test focused unittest PASS, this closes the focused Backend adapter unit/lint/compile gate only; live XPC Worker installation, imports, MPS inference and image generation remain unvalidated.
+
+
+## 2026-12-06 — Computer Use Provider ID compatibility fix
+
+Aligned trusted Provider capability profile validation with the Provider API's 100-character ID limit. Provider IDs retain the lowercase canonical character set; adapter IDs retain their separate 64-character bound. Added regression coverage for observed long GGUF IDs and boundary/rejection cases. Existing Provider IDs, Session destination identity, fingerprints, runtime configuration and inference engines are unchanged. Local validation and live Debug Desktop retest are pending.
