@@ -1,3 +1,18 @@
+## 2026-12-06 — Diffusers review-card overflow regression validation PASS (DEVELOPER-REPORTED)
+
+**Validated revision:** `86a5433f77f40ee99d92f3abb692cb5355a4727c` on `main`.
+
+**Command (from `desktop/`):**
+```bash
+flutter test test/native_inference_service_test.dart test/bundled_inference_engines_section_test.dart --reporter expanded
+```
+
+**Reported result:** `All tests passed!` — **154 tests passed** across the two selected test files. The run includes the Diffusers local offline-bundle selection route and the PyPI/offline-bundle locked review-card Widget cases. No RenderFlex overflow or test failure appeared in the supplied output.
+
+The validated layout keeps the expanded Diffusers review card at 456 px and reserves a 100 px activity region for ordinary cards; the test suite confirms the tested UI states render without overflow. This is focused Flutter regression evidence only. Dart format validation, targeted `flutter analyze`, macOS packaged-app runtime acceptance, XPC installation, Diffusers/Torch imports, MPS inference and image generation were **not** part of this run and remain separate gates.
+
+Evidence is developer-reported from the exact command/output supplied in the conversation; this documentation update did not execute local Flutter commands.
+
 ## 2026-12-01 — ADR-127 Provider WebView image-output transfer (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 Added request-correlated fresh assistant-node image capture in `webview_bridge_service.dart`, bounded JPEG/PNG/WebP byte extraction, and authenticated upload through `ChatImageAssetService.createProviderOutput` to `POST /api/v1/chat-assets/provider-output`. The bridge returns only opaque asset IDs to Backend. Backend derives conversation ownership, validates the active Request and capture generation, and ProviderBridge verifies the asset references before adding transcript markers.
