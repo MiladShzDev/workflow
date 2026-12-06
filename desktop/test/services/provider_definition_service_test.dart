@@ -97,6 +97,45 @@ void main() {
     expect(result['id'], 'local-gguf-gemma-3-4b');
   });
 
+  test('configureLocalGgufComputerUse upgrades only the exact existing package', () async {
+    final directory = await Directory.systemTemp.createTemp('gguf-cu-upgrade-');
+    addTearDown(() => directory.delete(recursive: true));
+    final model = File('${directory.path}/gemma-main.gguf');
+    await model.writeAsBytes([1, 2, 3]);
+
+    ProviderDefinitionService.setHttpClient(
+      MockClient((request) async {
+        expect(request.method, 'PATCH');
+        expect(request.url.path, '/api/v1/provider-definitions/local-gguf');
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['endpoint'],
+            'http://127.0.0.1:8765/api/v1/native-inference/gguf/generate');
+        expect(body['configuration']['protocol'], 'llama_cpp_chat_completions');
+        expect(body['configuration']['model_id'], 'Gemma 3 4B');
+        expect(body['configuration']['computer_use_tool_mode'], 'structured_output');
+        expect(body['capabilities'], containsAll(['chat', 'text-generation']));
+        return http.Response(jsonEncode({'id': 'local-gguf'}), 200);
+      }),
+    );
+
+    await ProviderDefinitionService.configureLocalGgufComputerUse(
+      provider: {
+        'id': 'local-gguf',
+        'provider_type': 'local',
+        'endpoint':
+            'http://127.0.0.1:8765/api/v1/native-inference/gguf/generate',
+        'capabilities': ['chat', 'text-generation'],
+        'configuration': {
+          'model_kind': 'gguf',
+          'model_path': model.path,
+          'body': {'model_path': model.path, 'max_tokens': 512},
+        },
+      },
+      modelId: 'Gemma 3 4B',
+      modelPath: model.path,
+    );
+  });
+
   test('createLocalGguf rejects projector sidecars and relative paths', () async {
     await expectLater(
       ProviderDefinitionService.createLocalGguf(

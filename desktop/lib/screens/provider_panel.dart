@@ -984,9 +984,31 @@ class _ProviderPanelState extends State<ProviderPanel> {
     searchController.dispose();
     if (!mounted || choice == null) return;
     final id = choice['id'] as String;
-    if (_definition(id) != null) { _showError('This local model is already configured. Remove the existing provider or choose a different model.'); return; }
+    final config = Map<String, dynamic>.from(choice['configuration'] as Map);
+    final existing = _definition(id);
+    if (existing != null) {
+      if (config['model_kind'] == 'gguf' &&
+          existing['configuration'] is Map &&
+          (existing['configuration'] as Map)['model_kind'] == 'gguf') {
+        try {
+          await ProviderDefinitionService.configureLocalGgufComputerUse(
+            provider: existing,
+            modelId: choice['display_name'] as String,
+            modelPath: config['model_path'] as String,
+            projectorPath: config['mmproj_path']?.toString(),
+          );
+          await loadProviders();
+          final upgraded = _definition(id);
+          if (upgraded != null) await selectProvider(upgraded);
+        } catch (error) {
+          if (mounted) _showError(error.toString());
+        }
+        return;
+      }
+      _showError('This local model is already configured. Remove the existing provider or choose a different model.');
+      return;
+    }
     try {
-      final config = Map<String, dynamic>.from(choice['configuration'] as Map);
       if (config['model_kind'] == 'gguf') {
         await ProviderDefinitionService.createLocalGguf(
           modelId: choice['display_name'] as String,

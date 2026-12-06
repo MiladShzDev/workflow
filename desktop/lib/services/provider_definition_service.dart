@@ -308,6 +308,111 @@ class ProviderDefinitionService {
     provider['capabilities'] = capabilities;
   }
 
+  /// Upgrades an existing, exact local GGUF Provider to the reviewed CU-I
+  /// constrained-output route without changing its model package identity.
+  static Future<Map<String, dynamic>> configureLocalGgufComputerUse({
+    required Map<String, dynamic> provider,
+    required String modelId,
+    required String modelPath,
+    String? projectorPath,
+  }) async {
+    final id = provider['id'];
+    final normalizedId = modelId.trim();
+    final normalizedPath = modelPath.trim();
+    const inferenceEndpoint =
+        'http://127.0.0.1:8765/api/v1/native-inference/gguf/generate';
+    if (id is! String ||
+        id.trim().isEmpty ||
+        provider['provider_type'] != 'local' ||
+        provider['endpoint'] != inferenceEndpoint ||
+        normalizedId.isEmpty ||
+        normalizedPath.isEmpty ||
+        !File(normalizedPath).isAbsolute) {
+      throw ArgumentError('The existing Provider is not an exact local GGUF destination.');
+    }
+    final rawConfiguration = provider['configuration'];
+    if (rawConfiguration is! Map ||
+        rawConfiguration['model_kind'] != 'gguf') {
+      throw ArgumentError('Only an existing GGUF Provider can be upgraded.');
+    }
+    final configuration = Map<String, dynamic>.from(rawConfiguration);
+    final existingPath = (configuration['model_path'] ??
+            (configuration['body'] is Map
+                ? (configuration['body'] as Map)['model_path']
+                : null))
+        ?.toString()
+        .trim();
+    if (existingPath == null || existingPath != normalizedPath) {
+      throw ArgumentError(
+        'The selected model path does not match the existing Provider identity.',
+      );
+    }
+    final filename = normalizedPath.split(Platform.pathSeparator).last;
+    if (GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(filename)) {
+      throw ArgumentError('A multimodal projector is not a standalone chat model.');
+    }
+
+    final configuredProjector = projectorPath?.trim().isNotEmpty == true
+        ? projectorPath!.trim()
+        : configuration['mmproj_path']?.toString();
+    final selectedProjector = configuredProjector?.isNotEmpty == true
+        ? configuredProjector
+        : findAdjacentProjectorPath(normalizedPath);
+    if (selectedProjector != null &&
+        !isProjectorPathInPackage(normalizedPath, selectedProjector)) {
+      throw ArgumentError(
+        'The selected mmproj sidecar must be a readable GGUF projector inside the exact model package.',
+      );
+    }
+
+    configuration
+      ..['model_path'] = normalizedPath
+      ..['model_id'] = normalizedId
+      ..['protocol'] = 'llama_cpp_chat_completions'
+      ..['computer_use_tool_adapter'] = 'openai_chat_completions_v1'
+      ..['computer_use_tool_mode'] = 'structured_output'
+      ..['computer_use_tool_endpoint'] =
+          'http://127.0.0.1:8765/api/v1/native-inference/gguf/computer-use';
+    if (selectedProjector == null) {
+      configuration.remove('mmproj_path');
+    } else {
+      configuration['mmproj_path'] = selectedProjector;
+    }
+    configuration['computer_use_tool_body'] = {
+      'model_path': normalizedPath,
+      ...?(selectedProjector == null ? null : {'mmproj_path': selectedProjector}),
+      'max_tokens': 512,
+      'threads': 4,
+      'gpu_layers': 0,
+      'context_size': 4096,
+    };
+    final body = configuration['body'] is Map
+        ? Map<String, dynamic>.from(configuration['body'] as Map)
+        : <String, dynamic>{};
+    body
+      ..['model_path'] = normalizedPath
+      ..putIfAbsent('max_tokens', () => 512);
+    configuration['body'] = body;
+
+    final capabilities = <String>{
+      if (provider['capabilities'] is List)
+        ...(provider['capabilities'] as List).whereType<String>(),
+      'chat',
+      'text-generation',
+    };
+    if (selectedProjector == null) {
+      capabilities.removeAll({'vision', 'image-input'});
+    } else {
+      capabilities.addAll({'vision', 'image-input'});
+    }
+    return update(
+      id,
+      endpoint: inferenceEndpoint,
+      capabilities: capabilities.toList(growable: false),
+      configuration: configuration,
+    );
+  }
+
   static Future<Map<String, dynamic>> createLocalGguf({
     required String modelId,
     required String modelPath,
