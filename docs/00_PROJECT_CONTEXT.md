@@ -1,3 +1,9 @@
+## 2026-12-06 — CU-GGUF.2 API boundary + process cleanup regression source (LOCAL VALIDATION PENDING)
+
+Added focused Backend tests for the GGUF Computer Use inference API's allowlist, verified-runtime/server fail-closed boundary, exact service argument forwarding and error mapping. Added a process cleanup escalation regression for an unresponsive llama-server child (SIGTERM timeout → SIGKILL → reap). Source commits: `8ec2daf21d11ce0dc24033291b8cd3b01f88e572`, `dba0440810c3da9b00f977f3ef12da1f68ea8410`, `184cfd7834e10600477df09f152f4997e348347`. Developer-local pytest/Ruff/compileall have not been run for this new batch; no PASS is claimed. Exact commands: `docs/history/VALIDATION_LOG.md`. Real packaged llama-server/model acceptance remains open.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 focused Backend + Desktop regression validation PASS
 
 - Backend focused pytest: **50 passed, 7 subtests passed**; targeted Ruff passed; targeted compileall completed without diagnostics.
