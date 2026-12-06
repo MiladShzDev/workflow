@@ -1,3 +1,12 @@
+## 2026-12-06 — CU-GGUF.2 Native API boundary regression coverage
+
+- Added `backend/tests/test_gguf_computer_use_api.py` for the GGUF Computer Use inference endpoint.
+- Coverage includes strict payload allowlisting, fail-closed runtime/server verification, exact service argument forwarding, and stable error-to-HTTP mapping.
+- Source commit: `8ec2daf21d11ce0dc24033291b8cd3b01f88e572`.
+- Developer-local pytest, Ruff and compileall are pending; no validation PASS or live model acceptance is claimed.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 focused Desktop validation PASS
 
 - Developer-local Flutter regression selection: **44 tests passed** across model selection policy, operation/model binding, operation service and operation runner.
