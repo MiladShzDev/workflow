@@ -2473,3 +2473,8 @@ The duplicate tail in `desktop/lib/services/native_inference_service.dart` was r
 New Composer Computer Use Task submission now performs an independent fail-closed eligibility check at `_sendComputerUseTaskPrompt`, in addition to the model-selection projection. Local GGUF remains ineligible for new Task-level Tool transport, including when a GGUF Provider is mislabeled with the Ollama protocol. Persisted Operation continuation is separate: the new binding policy accepts an existing Local GGUF Operation only when its immutable Provider ID and model ID match the configured Provider ID and GGUF model-path basename. The shared Operation service/runner, approval, digest, Action admission and Backend execution boundaries remain unchanged. GGUF continuation remains text-only; no Tool adapter, fallback or new execution capability is added.
 
 Focused regression source covers new-Task GGUF rejection (including protocol spoofing), exact persisted GGUF Provider/model binding, and rejection of changed or missing identities. Developer-local Flutter tests, formatter, analyzer and `git diff --check` have NOT been run in this environment. CU-GGUF-1 is SOURCE IMPLEMENTED — VALIDATION PENDING, not PASS. See `docs/desktop/CU_GGUF_1_LEGACY_TASK_BOUNDARY.md`.
+
+
+## CU-GGUF.2 focused API/process-cleanup validation — 2026-12-06
+
+Developer-reported local validation: focused pytest **10 passed, 5 subtests passed**, targeted Ruff **PASS**, and targeted compileall completed without diagnostics. One non-failing AnyIO deprecation warning was emitted. These results close only the focused API-boundary/process-cleanup regression gate; they do not prove full Backend acceptance or live llama-server/real-GGUF interoperability. See `docs/history/VALIDATION_LOG.md`.

@@ -5158,3 +5158,39 @@ xcodebuild test \
 New Composer Computer Use Task submission now performs an independent fail-closed eligibility check at `_sendComputerUseTaskPrompt`, in addition to the model-selection projection. Local GGUF remains ineligible for new Task-level Tool transport, including when a GGUF Provider is mislabeled with the Ollama protocol. Persisted Operation continuation is separate: the new binding policy accepts an existing Local GGUF Operation only when its immutable Provider ID and model ID match the configured Provider ID and GGUF model-path basename. The shared Operation service/runner, approval, digest, Action admission and Backend execution boundaries remain unchanged. GGUF continuation remains text-only; no Tool adapter, fallback or new execution capability is added.
 
 Focused regression source covers new-Task GGUF rejection (including protocol spoofing), exact persisted GGUF Provider/model binding, and rejection of changed or missing identities. Developer-local Flutter tests, formatter, analyzer and `git diff --check` have NOT been run in this environment. CU-GGUF-1 is SOURCE IMPLEMENTED — VALIDATION PENDING, not PASS. See `docs/desktop/CU_GGUF_1_LEGACY_TASK_BOUNDARY.md`.
+
+
+## 2026-12-06 — CU-GGUF.2 Native API boundary + process cleanup focused local validation PASS (developer-reported)
+
+**Environment:** macOS, CPython 3.14, project-local `.venv`; commands executed from `backend/`.
+
+**Commands and results:**
+
+```bash
+python -m pytest \
+  tests/test_gguf_computer_use_api.py \
+  tests/test_gguf_computer_use_inference.py -q
+```
+Result: **10 passed, 5 subtests passed, 0 failures** (0.34s). One non-failing third-party AnyIO `PytestRemovedIn10Warning` was emitted because the installed plugin imports the deprecated `CallSpec2` alias.
+
+```bash
+ruff check \
+  agent/inference/gguf_computer_use_inference.py \
+  tests/test_gguf_computer_use_api.py \
+  tests/test_gguf_computer_use_inference.py
+```
+Result: **PASS — All checks passed!**
+
+```bash
+python -m compileall -q \
+  agent/inference/gguf_computer_use_inference.py \
+  tests/test_gguf_computer_use_api.py \
+  tests/test_gguf_computer_use_inference.py
+```
+Result: completed without diagnostics (**PASS**).
+
+**Coverage scope:** API boundary validation/rejection and fail-closed runtime checks; exact verified-service delegation and HTTP error mapping; process termination escalation/reaping regression. The supplied pytest output confirms 10 tests and 5 subtests passed. The warning is informational and did not fail pytest.
+
+**Status:** the previously pending focused CU-GGUF.2 API-boundary/process-cleanup regression batch is now **PASS** for developer-local pytest, targeted Ruff and targeted compileall on the reported local source state. This evidence does not establish full Backend suite acceptance, live llama-server/real-GGUF interoperability, or end-to-end Computer Use acceptance.
+
+Evidence supplied by the developer on 2026-12-06; commands were executed locally by the developer and not by the documentation environment.

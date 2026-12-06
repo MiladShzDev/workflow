@@ -5350,3 +5350,8 @@ The Direct PyPI Diffusers approval request now uses a 180-second client deadline
 ## 2026-12-06 — Offline Runtime Runner relay pipe draining (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 The Runner now drains helper stdout and stderr concurrently while the helper process is running. This removes the prior wait-before-read pipe deadlock condition. Captured output remains bounded to 1 KiB stdout and 4 KiB stderr; bytes beyond either cap trigger helper termination while the pipes continue to drain/discard. The drain phase has a bounded post-exit wait and fails closed if EOF is not observed. RunnerTests adds inclusive-boundary and negative-size regression coverage for the output limits. This is a relay transport hardening prerequisite only: it does not yet move Backend wheel staging, runtime-output collection, or cleanup out of direct App Group filesystem access. XPC execution/install gates remain unchanged and disabled. macOS XCTest/build validation is pending.
+
+
+## CU-GGUF.2 focused API/process-cleanup validation update — 2026-12-06
+
+Developer-reported local macOS/Python 3.14 evidence now closes the previously pending focused API-boundary and child-process cleanup regression checks: **10 pytest tests and 5 subtests passed**, targeted Ruff reports **All checks passed!**, and targeted compileall completed without diagnostics. A single non-failing AnyIO `PytestRemovedIn10Warning` was emitted. This is focused validation only; full Backend suite, live llama-server with a real GGUF model, and integrated Computer Use acceptance remain outstanding. Exact commands and scope are recorded in `docs/history/VALIDATION_LOG.md`.
