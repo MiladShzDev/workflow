@@ -5482,3 +5482,21 @@ Evidence supplied by the developer on 2026-12-06; commands were executed locally
 **Source commits:** 671240b53f6be3156374cf8961c6230a3f18ee2d; test fixture correction d6e6cfed917492afbd0415855e6fa94b84a49f91.
 
 **Local validation — NOT RUN in this environment.** Run the focused pytest/Ruff/compileall commands recorded below after syncing main. Real bundled llama-server compatibility with Unix sockets remains a required macOS runtime check. No live runtime PASS is claimed.
+
+
+## 2026-12-06 — DRX-01.2 Helper stream adapter Runner scheme validation PASS (developer-reported)
+
+**Environment:** developer-local macOS host, Xcode Runner scheme, destination `platform=macOS`.
+
+**Command:**
+```bash
+cd desktop && xcodebuild -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS' test
+```
+
+**Result:** supplied Xcode test output ends with **`TEST SUCCEEDED`**. RunnerTests passed, including `testOfflineRuntimeHelperStreamFramingUsesBoundedBigEndianLengths`, `testOfflineRuntimeHelperStreamWheelPayloadUsesExactDeclaredInventory`, `testOfflineRuntimeRelayHeaderLengthUsesBoundedBigEndianPrefix`, command-specific/exact-EOF bounds and Runtime Output limit regressions. The complete RunnerTests suite in the supplied output passed.
+
+**Scope and limits:** confirms the Runner scheme build and XCTest coverage for DRX-01.1/01.2 shared framing and Helper compilation at this revision. It does not validate Backend DRX-01.3, a signed live Runner→Helper→XPC transfer, Runtime Output over actual XPC, or real Diffusers installation.
+
+**Status:** DRX-01.2 focused Runner scheme build/XCTest **PASS (developer-reported)**. DRX-01.3 Backend pytest/Ruff/compileall remain pending; signed end-to-end/runtime acceptance remains open. Evidence supplied by the developer on 2026-12-06; commands were not executed by the documentation environment.
+
+---
