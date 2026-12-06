@@ -505,7 +505,7 @@ class _BundledInferenceEnginesSectionState
     }
 
     return SizedBox(
-      height: expandedDiffusersReview ? 450 : 300,
+      height: expandedDiffusersReview ? 456 : 300,
       child: Card(
         key: ValueKey('runtime-engine-card-$repository'),
         color: MyAgentTokens.surfaceRaised,
