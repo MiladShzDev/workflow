@@ -155,7 +155,7 @@ class DynamicHTTPProvider(BaseAIProvider):
                 str(self.definition.provider_type) == "local"
                 and configuration.get("model_kind") not in (None, "ollama", "gguf")
             ):
-                raise ValueError("Local Computer Use Tool transport currently supports Ollama only")
+                raise ValueError("Local Computer Use Tool transport supports reviewed Ollama and GGUF protocols")
             if (
                 str(self.definition.provider_type) == "local"
                 and protocol is None

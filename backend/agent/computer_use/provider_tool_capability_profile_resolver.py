@@ -131,7 +131,7 @@ class ProviderToolCapabilityProfileResolver:
             and configuration.get("model_kind") not in (None, "ollama", "gguf")
         ):
             raise ProviderToolCapabilityProfileResolverError(
-                "Local Computer Use Tool transport currently supports Ollama only"
+                "Local Computer Use Tool transport supports reviewed Ollama and GGUF protocols"
             )
         body = configuration.get("body")
         configured_models = {

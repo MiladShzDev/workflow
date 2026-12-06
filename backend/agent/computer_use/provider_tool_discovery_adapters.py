@@ -83,7 +83,7 @@ class ConfiguredProviderToolDiscoveryAdapter:
             str(definition.provider_type) == "local"
             and configuration.get("model_kind") not in (None, "ollama", "gguf")
         ):
-            raise ValueError("Local Computer Use Tool transport currently supports Ollama only")
+            raise ValueError("Local Computer Use Tool transport supports reviewed Ollama and GGUF protocols")
         protocol = configuration.get("protocol") or configuration.get("vision_protocol")
         if str(definition.provider_type) == "local":
             model_kind = configuration.get("model_kind")

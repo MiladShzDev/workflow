@@ -290,7 +290,7 @@ class GGUFComputerUseInferenceService:
             if (
                 not isinstance(content, str)
                 or not content.strip()
-                or len(content) > self._MAX_RESPONSE_CHARS
+                or len(content.encode("utf-8")) > self._MAX_RESPONSE_CHARS
             ):
                 raise GGUFComputerUseInferenceError("invalid_llama_server_response")
             return payload
