@@ -85,7 +85,7 @@ class _WheelSource:
 
 
 class DiffusersOfflineXPCStageClient:
-    """Copies a verified wheelhouse into App Group staging and invokes the signed XPC helper."""
+    """Streams verified wheel sources and XPC Runtime Output through the signed Runner relay."""
 
     def __init__(
         self,
@@ -644,21 +644,33 @@ class DiffusersOfflineXPCStageClient:
             os.mkdir(output_root, 0o700)
         except FileExistsError as exc:
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_output_root_exists") from exc
-        os.chmod(output_root, 0o700)
-        owner = {
-            "schema_version": 1, "request_id": request_id,
-            "stage_id": stage_id, "bundle_fingerprint": bundle_fingerprint,
-        }
-        owner_data = json.dumps(owner, sort_keys=True, separators=(",", ":")).encode("ascii")
-        owner_fd = os.open(
-            output_root / _OUTPUT_OWNER_NAME,
-            os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600,
-        )
         try:
-            os.write(owner_fd, owner_data)
-            os.fsync(owner_fd)
-        finally:
-            os.close(owner_fd)
+            os.chmod(output_root, 0o700)
+            owner = {
+                "schema_version": 1, "request_id": request_id,
+                "stage_id": stage_id, "bundle_fingerprint": bundle_fingerprint,
+            }
+            owner_data = json.dumps(owner, sort_keys=True, separators=(",", ":")).encode("ascii")
+            owner_fd = os.open(
+                output_root / _OUTPUT_OWNER_NAME,
+                os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600,
+            )
+            try:
+                view = memoryview(owner_data)
+                while view:
+                    written = os.write(owner_fd, view)
+                    if written <= 0:
+                        raise OSError("owner marker write failed")
+                    view = view[written:]
+                os.fsync(owner_fd)
+            finally:
+                os.close(owner_fd)
+        except Exception as exc:
+            try:
+                shutil.rmtree(output_root)
+            except OSError:
+                pass
+            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_output_root_setup_failed") from exc
 
         try:
             with tempfile.TemporaryFile(mode="w+b") as spool:
