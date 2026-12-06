@@ -3138,6 +3138,7 @@ async def computer_use_with_local_gguf(
                     "model_path_must_be_absolute_and_not_symlink",
                     "model_file_size_out_of_bounds",
                     "auxiliary_gguf_artifact_not_runnable",
+                    "unsupported_model_format",
                 } else 404 if code in {
                     "model_file_unavailable", "model_file_not_readable",
                 } else 504 if code in {
