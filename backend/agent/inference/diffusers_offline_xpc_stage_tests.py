@@ -244,8 +244,8 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
             helper_path=self.helper, app_group_path=group_link,
             expected_team_identifier="ABCDE12345", app_bundle_path=self.app_bundle,
         )
-        self.assertEqual(client.transfer_wheelhouse([self.wheel], bundle_fingerprint="c" * 64).stage_id,
-                         json.loads(client.transfer_wheelhouse([self.wheel], bundle_fingerprint="c" * 64).request_data)["stage_id"])
+        result = client.transfer_wheelhouse([self.wheel], bundle_fingerprint="c" * 64)
+        self.assertEqual(result.stage_id, json.loads(result.request_data)["stage_id"])
 
     def test_rejects_invalid_team_identifier(self) -> None:
         self._write_helper("exit 0\\n")
@@ -420,7 +420,7 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         }
         manifest_data = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
         prefix = len(manifest_data).to_bytes(4, "big")
-        printf_prefix = "".join(f"\\\\x{byte:02x}" for byte in prefix)
+        printf_prefix = "".join(f"\\x{byte:02x}" for byte in prefix)
         script = (
             'if [ "$1" = "--collect-runtime-output" ]; then\\n'
             f"printf '{printf_prefix}';\\n"
