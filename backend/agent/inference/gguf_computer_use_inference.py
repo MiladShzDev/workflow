@@ -165,6 +165,37 @@ class GGUFComputerUseInferenceService:
             validate_closed_schema(variant["properties"].get("arguments"))
         return value
 
+    @staticmethod
+    async def _stop_process(process: asyncio.subprocess.Process) -> None:
+        """Terminate, escalate and reap a child without leaking it on cancellation."""
+        if process.returncode is not None:
+            return
+        try:
+            process.terminate()
+        except ProcessLookupError:
+            pass
+        try:
+            await asyncio.wait_for(process.wait(), timeout=5)
+        except TimeoutError:
+            if process.returncode is None:
+                try:
+                    process.kill()
+                except ProcessLookupError:
+                    pass
+                await process.wait()
+
+    @staticmethod
+    async def _await_cleanup(task: asyncio.Task[None]) -> None:
+        """Keep cleanup running if the request task receives another cancellation."""
+        current = asyncio.current_task()
+        while not task.done():
+            try:
+                await asyncio.shield(task)
+            except asyncio.CancelledError:
+                if current is not None:
+                    current.uncancel()
+        await task
+
     async def complete(
         self,
         *,
@@ -320,16 +351,8 @@ class GGUFComputerUseInferenceService:
             return payload
         finally:
             try:
-                if process is not None and process.returncode is None:
-                    try:
-                        process.terminate()
-                        await asyncio.wait_for(process.wait(), timeout=5)
-                    except (ProcessLookupError, TimeoutError):
-                        if process.returncode is None:
-                            try:
-                                process.kill()
-                            except ProcessLookupError:
-                                pass
-                            await process.wait()
+                if process is not None:
+                    cleanup = asyncio.create_task(self._stop_process(process))
+                    await self._await_cleanup(cleanup)
             finally:
                 self._capacity.release()

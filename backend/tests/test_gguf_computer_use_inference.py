@@ -238,6 +238,61 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
         process.kill.assert_called_once()
         self.assertEqual(process.wait.await_count, 2)
 
+    def test_reaps_server_when_request_is_cancelled_again_during_cleanup(self):
+        class _UnresponsiveProcess(_Process):
+            def _terminate(self):
+                return None
+
+        async def exercise():
+            process = _UnresponsiveProcess()
+            process.wait = AsyncMock(side_effect=[TimeoutError(), None])
+            client = _Client()
+
+            async def cancel_post(*args, **kwargs):
+                raise asyncio.CancelledError()
+
+            client.post = AsyncMock(side_effect=cancel_post)
+            wait_started = asyncio.Event()
+            allow_wait = asyncio.Event()
+
+            async def controlled_wait_for(awaitable, timeout):
+                wait_started.set()
+                await allow_wait.wait()
+                return await awaitable
+
+            with (
+                patch(
+                    "agent.inference.gguf_computer_use_inference.asyncio.create_subprocess_exec",
+                    new=AsyncMock(return_value=process),
+                ),
+                patch(
+                    "agent.inference.gguf_computer_use_inference.httpx.AsyncClient",
+                    return_value=client,
+                ),
+                patch(
+                    "agent.inference.gguf_computer_use_inference.asyncio.wait_for",
+                    new=controlled_wait_for,
+                ),
+            ):
+                task = asyncio.create_task(
+                    GGUFComputerUseInferenceService(self.executable).complete(
+                        model_path=str(self.model),
+                        model_id="text-model-q4.gguf",
+                        messages=[{"role": "user", "content": "Open TextEdit"}],
+                        response_format=self.response_format,
+                    )
+                )
+                await wait_started.wait()
+                task.cancel()
+                await asyncio.sleep(0)
+                allow_wait.set()
+                with self.assertRaises(asyncio.CancelledError):
+                    await task
+
+            process.terminate.assert_called_once()
+            process.kill.assert_called_once()
+            self.assertEqual(process.wait.await_count, 2)
+
     def test_rejects_non_user_or_multi_message_input(self):
         with self.assertRaisesRegex(GGUFComputerUseInferenceError, "invalid_messages"):
             asyncio.run(
