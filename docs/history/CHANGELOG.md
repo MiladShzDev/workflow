@@ -1,3 +1,13 @@
+## 2026-12-06 — COC-001 T3 local regression rerun and import-order correction
+
+- Developer-local execution of the exact 12-module Backend unittest selection completed **150 tests, OK**; targeted `compileall` completed without diagnostics.
+- The targeted Ruff run found two `I001` import-order findings in `test_request_lifecycle.py` and `test_request_worker_reliability.py`.
+- Corrected only the two test import blocks; no production code, ownership policy, lifecycle behavior or execution boundary changed.
+- Source commits: `c9694bf1a073703525a0dc14c3636a0e6f33bb86`, `413dc33af787be8e472297b081273f87f7eabff8`.
+- Developer-local Ruff rerun is pending. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — Provider API Admission and Request State focused validation PASS
 
 Developer-local macOS/Python 3.14.6 validation from `backend/` confirms:
