@@ -143,7 +143,9 @@ void main() {
     expect(calls, 2);
   });
 
-  test('lists and reads an existing GGUF Operation without Task filtering', () async {
+  test(
+    'lists and reads an existing GGUF Operation without Task filtering',
+    () async {
     final legacyOperation = {
       'operation_id': operationId,
       'status': 'awaiting_user_approval',
@@ -177,12 +179,13 @@ void main() {
       client: client,
     );
 
-    expect(records.single['provider_id'], 'legacy-local-provider');
-    expect(records.single['model_id'], 'gemma-3-4b-it-q4_0.gguf');
-    expect(records.single['status'], 'awaiting_user_approval');
-    expect(loaded['operation']['provider_id'], 'legacy-local-provider');
-    expect(loaded['operation']['model_id'], 'gemma-3-4b-it-q4_0.gguf');
-  });
+      expect(records.single['provider_id'], 'legacy-local-provider');
+      expect(records.single['model_id'], 'gemma-3-4b-it-q4_0.gguf');
+      expect(records.single['status'], 'awaiting_user_approval');
+      expect(loaded['operation']['provider_id'], 'legacy-local-provider');
+      expect(loaded['operation']['model_id'], 'gemma-3-4b-it-q4_0.gguf');
+    },
+  );
 
   test(
     'records an explicit decision against the exact approval digest',

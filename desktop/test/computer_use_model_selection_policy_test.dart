@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:myagent/models/computer_use_model_selection_policy.dart';
+import 'package:desktop/models/computer_use_model_selection_policy.dart';
 
 void main() {
   Map<String, dynamic> provider({
