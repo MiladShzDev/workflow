@@ -3080,10 +3080,12 @@ async def computer_use_with_local_gguf(
     payload: dict,
     registry: RuntimeRegistry = Depends(get_native_runtime_registry),  # noqa: B008
 ):
-    """Run one constrained Tool-intent turn on the verified bundled llama-server.
+    """Run one prompt-guided Tool-intent text completion on the verified server.
 
-    The response is only an OpenAI-compatible structured proposal. CU-I remains
-    responsible for provenance validation, durable admission and Tool execution.
+    response_format is validated by MyAgent and projected into ordinary prompt
+    text; it is deliberately not forwarded as an engine-side JSON constraint.
+    The response remains untrusted. CU-I ingress performs independent parsing,
+    trusted schema/provenance validation and Request-bound admission.
     """
     allowed = {
         "model", "model_path", "mmproj_path", "messages", "response_format",
