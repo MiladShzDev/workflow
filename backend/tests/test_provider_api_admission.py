@@ -8,10 +8,19 @@ from api import providers
 class FakeRequestManager:
     def __init__(self):
         self.created = []
+        self.memory_owner_scopes = []
         self.responses = {}
 
-    def create(self, request_id, provider, prompt):
+    def create(
+        self,
+        request_id,
+        provider,
+        prompt,
+        *,
+        memory_owner_scope=None,
+    ):
         self.created.append((request_id, provider, prompt))
+        self.memory_owner_scopes.append(memory_owner_scope)
 
     def set_response(self, request_id, response):
         self.responses[request_id] = response
@@ -112,6 +121,11 @@ class ProviderApiAdmissionTests(unittest.IsolatedAsyncioTestCase):
         )
         self.worker.submit.assert_not_awaited()
         self.assertIn(result["request_id"], self.request_manager.responses)
+        self.assertEqual(len(self.request_manager.memory_owner_scopes), 1)
+        self.assertEqual(
+            self.request_manager.memory_owner_scopes[0].to_dict(),
+            {"kind": "ephemeral", "owner_id": None},
+        )
 
     async def test_chat_and_question_intents_are_forwarded_unchanged(self):
         for kind in ("CHAT", "QUESTION"):
