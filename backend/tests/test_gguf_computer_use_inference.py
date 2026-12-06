@@ -1,0 +1,164 @@
+from __future__ import annotations
+
+import asyncio
+import tempfile
+import unittest
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
+
+from agent.inference.gguf_computer_use_inference import (
+    GGUFComputerUseInferenceError,
+    GGUFComputerUseInferenceService,
+)
+
+
+class _Process:
+    def __init__(self):
+        self.returncode = None
+        self.terminate = AsyncMock(side_effect=self._terminate)
+        self.kill = AsyncMock(side_effect=self._kill)
+        self.wait = AsyncMock()
+
+    def _terminate(self):
+        self.returncode = 0
+
+    def _kill(self):
+        self.returncode = -9
+
+
+class _Response:
+    def __init__(self, payload=None):
+        self.status_code = 200
+        self._payload = payload or {
+            "choices": [{
+                "message": {"role": "assistant", "content": '{"intent":null}'},
+                "finish_reason": "stop",
+            }]
+        }
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return self._payload
+
+
+class _Client:
+    def __init__(self, *args, **kwargs):
+        self.headers = kwargs.get("headers")
+        self.request_payload = None
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *args):
+        return False
+
+    async def get(self, url):
+        self.health_url = url
+        return SimpleNamespace(status_code=200)
+
+    async def post(self, url, *, json, timeout):
+        self.post_url = url
+        self.request_payload = json
+        return _Response()
+
+
+class GGUFComputerUseInferenceTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        root = Path(self.temp.name)
+        self.model = root / "text-model-q4.gguf"
+        self.executable = root / "llama-server"
+        self.model.write_bytes(b"model")
+        self.executable.write_bytes(b"server")
+        self.executable.chmod(0o755)
+        self.response_format = {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "computer_use_tool_intent",
+                "strict": True,
+                "schema": {
+                    "type": "object",
+                    "properties": {"intent": {"type": "string"}},
+                    "required": ["intent"],
+                    "additionalProperties": False,
+                },
+            },
+        }
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_runs_verified_server_with_constrained_json_and_reaps_process(self):
+        process = _Process()
+        client = _Client()
+        with (
+            patch(
+                "agent.inference.gguf_computer_use_inference.asyncio.create_subprocess_exec",
+                new=AsyncMock(return_value=process),
+            ) as spawn,
+            patch(
+                "agent.inference.gguf_computer_use_inference.httpx.AsyncClient",
+                return_value=client,
+            ),
+        ):
+            result = asyncio.run(
+                GGUFComputerUseInferenceService(self.executable).complete(
+                    model_path=str(self.model),
+                    model_id="text-model-q4.gguf",
+                    messages=[{"role": "user", "content": "Open TextEdit"}],
+                    response_format=self.response_format,
+                    max_tokens=96,
+                )
+            )
+
+        command = spawn.await_args.args
+        self.assertIn("--jinja", command)
+        self.assertIn("--api-key", command)
+        self.assertEqual(command[command.index("--host") + 1], "127.0.0.1")
+        self.assertEqual(
+            client.request_payload["response_format"], self.response_format
+        )
+        self.assertEqual(client.request_payload["messages"], [
+            {"role": "user", "content": "Open TextEdit"}
+        ])
+        self.assertEqual(result["choices"][0]["finish_reason"], "stop")
+        process.terminate.assert_awaited_once()
+
+    def test_rejects_non_strict_or_unbounded_response_schema_before_spawn(self):
+        with patch(
+            "agent.inference.gguf_computer_use_inference.asyncio.create_subprocess_exec",
+            new=AsyncMock(),
+        ) as spawn:
+            with self.assertRaisesRegex(
+                GGUFComputerUseInferenceError, "invalid_response_format"
+            ):
+                asyncio.run(
+                    GGUFComputerUseInferenceService(self.executable).complete(
+                        model_path=str(self.model),
+                        model_id="text-model-q4.gguf",
+                        messages=[{"role": "user", "content": "Open TextEdit"}],
+                        response_format={"type": "json_object"},
+                    )
+                )
+        spawn.assert_not_awaited()
+
+    def test_rejects_non_user_or_multi_message_input(self):
+        with self.assertRaisesRegex(GGUFComputerUseInferenceError, "invalid_messages"):
+            asyncio.run(
+                GGUFComputerUseInferenceService(self.executable).complete(
+                    model_path=str(self.model),
+                    model_id="text-model-q4.gguf",
+                    messages=[
+                        {"role": "system", "content": "hidden"},
+                        {"role": "user", "content": "task"},
+                    ],
+                    response_format=self.response_format,
+                )
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
