@@ -195,6 +195,7 @@ class GGUFComputerUseLiveInteropTests(unittest.TestCase):
         choices = result.get("choices")
         self.assertIsInstance(choices, list)
         self.assertEqual(len(choices), 1)
+        self.assertEqual(choices[0].get("finish_reason"), "stop")
         message = choices[0].get("message")
         self.assertIsInstance(message, dict)
         self.assertEqual(message.get("role"), "assistant")
