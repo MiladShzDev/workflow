@@ -1,3 +1,7 @@
+## 2026-12-06 — DRX-01.1 Runner relay focused validation
+
+Recorded developer-reported local macOS Runner scheme XCTest success (`** TEST SUCCEEDED **`) for the committed bounded streaming relay and existing Runner/XPC/Worker regression suite. The evidence and exact command are in `docs/history/VALIDATION_LOG.md`. This closes only the DRX-01.1 Runner XCTest gate; Helper stream adaptation, Backend integration, end-to-end signed XPC streaming and real Diffusers installation remain pending.
+
 ## 2026-12-06 — CU-GGUF.2 bounded response streaming
 
 - Replaced fully buffered GGUF Computer Use completion response parsing with HTTPX streaming and an 8 KiB response-body byte ceiling.
