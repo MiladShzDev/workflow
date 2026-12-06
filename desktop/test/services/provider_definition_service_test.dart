@@ -137,6 +137,68 @@ void main() {
     );
   });
 
+  test('upgradeLegacyLocalGgufProviders migrates existing provider before selection', () async {
+    final directory = await Directory.systemTemp.createTemp('gguf-cu-migrate-');
+    addTearDown(() => directory.delete(recursive: true));
+    final model = File('${directory.path}/gemma-main.gguf');
+    await model.writeAsBytes([1, 2, 3]);
+    final legacy = <String, dynamic>{
+      'id': 'local-gguf',
+      'display_name': 'Gemma 3 4B',
+      'provider_type': 'local',
+      'endpoint':
+          'http://127.0.0.1:8765/api/v1/native-inference/gguf/generate',
+      'capabilities': ['chat', 'text-generation'],
+      'enabled': true,
+      'configuration': {
+        'model_kind': 'gguf',
+        'model_path': model.path,
+        'body': {'model_path': model.path, 'max_tokens': 512},
+      },
+    };
+    Map<String, dynamic>? patch;
+    ProviderDefinitionService.setHttpClient(
+      MockClient((request) async {
+        if (request.method == 'PATCH') {
+          patch = jsonDecode(request.body) as Map<String, dynamic>;
+          return http.Response(jsonEncode({'id': 'local-gguf'}), 200);
+        }
+        if (request.method == 'GET') {
+          return http.Response(
+            jsonEncode({
+              'providers': [{
+                ...legacy,
+                'endpoint': patch!['endpoint'],
+                'capabilities': patch!['capabilities'],
+                'configuration': patch!['configuration'],
+              }],
+            }),
+            200,
+          );
+        }
+        return http.Response('{}', 405);
+      }),
+    );
+
+    final upgraded =
+        await ProviderDefinitionService.upgradeLegacyLocalGgufProviders(
+      providers: [legacy],
+    );
+
+    expect(patch?['configuration']['protocol'], 'llama_cpp_chat_completions');
+    expect(
+      patch?['configuration']['computer_use_tool_mode'],
+      'structured_output',
+    );
+    expect(patch?['configuration']['model_path'], model.path);
+    expect(
+      patch?['configuration']['computer_use_tool_body']['model_path'],
+      model.path,
+    );
+    expect(upgraded.single['configuration']['computer_use_tool_adapter'],
+        'openai_chat_completions_v1');
+  });
+
   test('createLocalGguf rejects projector sidecars and relative paths', () async {
     await expectLater(
       ProviderDefinitionService.createLocalGguf(
