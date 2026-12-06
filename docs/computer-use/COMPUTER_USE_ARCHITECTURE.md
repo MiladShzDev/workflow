@@ -1,3 +1,11 @@
+## 2026-12-06 — Local GGUF Computer Use transport amendment (ADR-138)
+
+Local GGUF Computer Use proposals now use ordinary text completion on the existing unmodified llama-server. Backend projects the trusted negotiated Tool names and closed argument contracts into bounded prompt text; it does not depend on engine-side constrained JSON generation. Model output remains untrusted and is independently parsed and validated by the existing Provider Tool response adapter and trusted Registry, then admitted through Request-bound ProviderToolResponseIngress. The existing consumer, Operation approval and Action execution path is unchanged.
+
+This is a proposal transport capability, not a new execution authority. Invalid, unnegotiated, malformed or stale intents fail closed. WebView remains unsupported. Source is committed; developer-local validation and live Gemma 3 4B IT completion are pending. Canonical decision: ADR-138; protocol: `docs/protocols/LOCAL_GGUF_INFERENCE.md`.
+
+---
+
 ## 2026-12-04 — ADR-080 CU-I.2 native route consolidation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 CU-I.2 reuses the closed native request/response adapter registry and the exact Provider-type/protocol capability resolver; no parallel adapter, router, admission ledger or dispatcher was added. Expanded `backend/tests/test_provider_tool_response_ingress_provenance.py` to exercise all four reviewed request projections and matching response decoders through Backend-built `ProviderToolIntent` provenance and the existing Request-bound admission seam: OpenAI Chat Completions, Anthropic Messages, Gemini GenerateContent and Ollama Chat. Existing `DynamicHTTPProvider` transport regressions cover the four protocol-specific wire projections; existing ProviderBridge/RequestWorker/TrustedProviderToolConsumer code remains the only production route from typed transport to admitted Tool consumption. The test addition does not claim a live Provider call or full all-four desktop/macOS acceptance.
