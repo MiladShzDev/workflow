@@ -997,7 +997,9 @@ class _ProviderPanelState extends State<ProviderPanel> {
             modelPath: config['model_path'] as String,
             projectorPath: config['mmproj_path']?.toString(),
           );
+          if (!mounted) return;
           await loadProviders();
+          if (!mounted) return;
           final upgraded = _definition(id);
           if (upgraded != null) await selectProvider(upgraded);
         } catch (error) {
