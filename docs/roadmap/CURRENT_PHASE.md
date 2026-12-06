@@ -1,3 +1,9 @@
+## 2026-12-06 — LGCF-ANE-T1 known GGML tensor storage layout inventory (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Extended GGUFCompatibilityInspector with a pinned known-GGML block-layout table, expected tensor storage byte calculation, block-dimension checks, known-range bounds and overlap rejection. Unknown/deprecated codes remain unmeasurable and mark the inventory incomplete. The managed package completion report persists these fields. Added inspector and integration regressions. Local pytest/Ruff/compileall are pending; real model artifact inspection and converter feasibility remain blocked. See `docs/protocols/LOCAL_GGUF_COREML_ANE_COMPATIBILITY_MATRIX.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 managed GGUF compatibility inventory integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The existing consent-gated package_type=gguf downloader now runs GGUFCompatibilityInspector after the unchanged GGUFMetadataParser gate. It persists a serialized tensor/tokenizer inventory (16 MiB maximum) with each GGUF metadata entry in the completion marker and task result. Inspection/report-bound failures prevent completion-marker publication. Synthetic regressions cover persistence and duplicate-tensor rejection. No model is downloaded by this change; no family/converter is approved and ready/generation remain false. Local Backend pytest, Ruff and compileall have not been run in this environment. See the LGCF-ANE-T1 matrix and validation log.
