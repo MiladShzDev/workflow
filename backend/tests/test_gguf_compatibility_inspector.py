@@ -91,6 +91,62 @@ class GGUFCompatibilityInspectorTests(unittest.TestCase):
         self.assertEqual(result.tensor_data_offset % 32, 0)
         self.assertEqual(result.tensor_data_offset, len(payload) - 4096)
 
+    def test_captures_gemma3_architecture_metadata_and_swa_pattern(self):
+        metadata = [
+            _string("general.architecture") + struct.pack("<I", 8) + _string("gemma3"),
+            _scalar("gemma3.context_length", 4, "<I", 32768),
+            _scalar("gemma3.embedding_length", 4, "<I", 2560),
+            _scalar("gemma3.block_count", 4, "<I", 26),
+            _scalar("gemma3.attention.layer_norm_rms_epsilon", 6, "<f", 1e-6),
+            _scalar("gemma3.attention.sliding_window", 4, "<I", 1024),
+            _array(
+                "gemma3.attention.sliding_window_pattern", 7,
+                [b"\\x01", b"\\x00", b"\\x01"],
+            ),
+        ]
+        with TemporaryDirectory() as temp:
+            result = self._inspect(Path(temp), _fixture(metadata, []))
+        values = dict(result.architecture_metadata)
+        self.assertEqual(result.architecture_metadata_source_revision,
+                         "c8abb2d842ab729f9a5fb819f6348fd0d62518ef")
+        self.assertEqual(values["gemma3.context_length"], 32768)
+        self.assertEqual(values["gemma3.embedding_length"], 2560)
+        self.assertEqual(values["gemma3.block_count"], 26)
+        self.assertEqual(values["gemma3.attention.sliding_window"], 1024)
+        self.assertEqual(
+            values["gemma3.attention.sliding_window_pattern"].element_count, 3
+        )
+        self.assertEqual(
+            values["gemma3.attention.sliding_window_pattern"].element_type, 7
+        )
+
+    def test_accepts_gemma3_scalar_sliding_window_pattern(self):
+        metadata = [
+            _string("general.architecture") + struct.pack("<I", 8) + _string("gemma3"),
+            _scalar("gemma3.attention.sliding_window_pattern", 4, "<I", 6),
+        ]
+        with TemporaryDirectory() as temp:
+            result = self._inspect(Path(temp), _fixture(metadata, []))
+        self.assertEqual(
+            dict(result.architecture_metadata)[
+                "gemma3.attention.sliding_window_pattern"
+            ],
+            6,
+        )
+
+    def test_rejects_non_finite_gemma3_architecture_metadata(self):
+        metadata = [
+            _string("general.architecture") + struct.pack("<I", 8) + _string("gemma3"),
+            _scalar("gemma3.attention.layer_norm_rms_epsilon", 6, "<f", float("nan")),
+        ]
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "model.gguf"
+            path.write_bytes(_fixture(metadata, []))
+            with self.assertRaisesRegex(
+                GGUFCompatibilityInspectionError, "finite numeric"
+            ):
+                GGUFCompatibilityInspector().inspect(path)
+
     def test_tokenizer_vocab_fingerprint_is_deterministic(self):
         metadata = [_string_array("tokenizer.ggml.tokens", ["a", "b"])]
         with TemporaryDirectory() as temp:
