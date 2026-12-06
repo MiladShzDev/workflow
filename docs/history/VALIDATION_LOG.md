@@ -5578,3 +5578,10 @@ python -m compileall -q agent/inference/diffusers_offline_xpc_stage.py agent/inf
 ```
 
 **Result:** not run in this environment. No PASS is recorded. Run these against the current `main` HEAD and report the exact output before marking DRX-01.4 validation complete. Signed Runner→Helper→XPC smoke and real Diffusers installation are separate runtime acceptance gates.
+
+
+## 2026-12-06 — DRX-01.4 first local run: one regression fixture correction (REVALIDATION PENDING)
+
+Developer ran the focused Backend unittest selection on macOS: **21 tests run, 20 passed, 1 failed**. The failure was `test_collect_runtime_output_rejects_trailing_bytes_and_cleans_temp`: the fixture supplied an empty `entries` list, which is invalid under the existing manifest contract (manifest requires at least one entry), so collection correctly failed with `offline_runtime_xpc_output_manifest_invalid` before reaching the intended trailing-byte assertion. Targeted Ruff reported **All checks passed!** and compileall completed without diagnostics.
+
+Corrected the test fixture to include a valid `bin` directory entry, so the stream should pass manifest validation and then reach the appended `EXTRA` bytes. Source fix commit: `ef54a487f8448acd34c792e5b51d6cd520130f4d`. This correction has not yet been rerun locally. Do not mark DRX-01.4 PASS until the focused unittest selection, Ruff and compileall are rerun on this updated `main` HEAD and all pass.
