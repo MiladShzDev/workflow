@@ -1,3 +1,11 @@
+## 2026-12-06 — CU-GGUF.2 upstream patch reviewed; pin update held (NOT ACCEPTED)
+
+The upstream llama.cpp PR #31862 is not yet proven to preserve strict JSON Schema enforcement for the selected Gemma 3 4B IT model. Its chat-template path clears output-format grammar when the template returns no grammar text; a template that does not consume the `json_schema` input may therefore lose the constraint. The candidate merge commit is 1,184 commits ahead of the current pin. No source pin, build lock, bundled manifest or verifier change has been made. Next gate: isolated candidate build, inspect the exact Gemma template, run strict-schema positive and negative controls, and verify the rebuilt signed app-bundle runtime. CU-GGUF.2 remains OPEN / BLOCKED.
+
+Canonical details: ADR-138 in `docs/03_ARCHITECTURE_DECISIONS.md`; `docs/protocols/LOCAL_GGUF_INFERENCE.md`; evidence in `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 Gemma 3 architecture metadata inventory (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The bounded GGUF inspector now captures selected Gemma 3 architecture metadata and a sliding-window pattern fingerprint from pinned llama.cpp revision `c8abb2d842ab729f9a5fb819f6348fd0d62518ef`. Managed package compatibility reports/completion markers persist these fields. Synthetic regressions were added; local pytest/Ruff/compileall remain pending. Source/test commit: `33cc2531a5bfb0243c814e1bb0696ff449d0e8da`. This is inventory-only and does not approve a converter or Core ML/ANE execution. LGCF-ANE-T1 remains PARTIAL / BLOCKED. See `docs/backend/GGUF_COMPATIBILITY_INSPECTOR.md` and the compatibility matrix.
