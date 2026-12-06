@@ -31,7 +31,7 @@ class GGUFComputerUseInferenceService:
     _capacity = threading.BoundedSemaphore(1)
     _MAX_MESSAGE_CHARS = 100_000
     _MAX_SCHEMA_BYTES = 64 * 1024
-    _MAX_RESPONSE_CHARS = 8 * 1024
+    _MAX_RESPONSE_BYTES = 8 * 1024
 
     def __init__(
         self,
@@ -313,7 +313,8 @@ class GGUFComputerUseInferenceService:
                     raise GGUFComputerUseInferenceError("llama_server_start_timeout")
 
                 try:
-                    response = await client.post(
+                    async with client.stream(
+                        "POST",
                         f"{base_url}/v1/chat/completions",
                         json={
                             "model": model_id,
@@ -323,12 +324,24 @@ class GGUFComputerUseInferenceService:
                             "response_format": normalized_format,
                         },
                         timeout=httpx.Timeout(self._generation_timeout),
-                    )
-                    response.raise_for_status()
-                    payload = response.json()
+                    ) as response:
+                        response.raise_for_status()
+                        response_body = bytearray()
+                        async for chunk in response.aiter_bytes():
+                            if len(response_body) + len(chunk) > self._MAX_RESPONSE_BYTES:
+                                raise GGUFComputerUseInferenceError(
+                                    "invalid_llama_server_response"
+                                )
+                            response_body.extend(chunk)
+                    try:
+                        payload = json.loads(response_body.decode("utf-8"))
+                    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                        raise GGUFComputerUseInferenceError(
+                            "invalid_llama_server_response"
+                        ) from exc
                 except httpx.TimeoutException as exc:
                     raise GGUFComputerUseInferenceError("inference_timeout") from exc
-                except (httpx.HTTPError, ValueError) as exc:
+                except httpx.HTTPError as exc:
                     raise GGUFComputerUseInferenceError("gguf_tool_completion_failed") from exc
 
             choices = payload.get("choices") if isinstance(payload, dict) else None
@@ -345,7 +358,7 @@ class GGUFComputerUseInferenceService:
             if (
                 not isinstance(content, str)
                 or not content.strip()
-                or content_size > self._MAX_RESPONSE_CHARS
+                or content_size > self._MAX_RESPONSE_BYTES
             ):
                 raise GGUFComputerUseInferenceError("invalid_llama_server_response")
             return payload

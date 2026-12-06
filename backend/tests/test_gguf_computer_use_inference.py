@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -28,7 +29,7 @@ class _Process:
 
 
 class _Response:
-    def __init__(self, payload=None):
+    def __init__(self, payload=None, *, chunks=None):
         self.status_code = 200
         self._payload = payload or {
             "choices": [{
@@ -43,12 +44,22 @@ class _Response:
                 "finish_reason": "stop",
             }]
         }
+        self._chunks = chunks or [json.dumps(self._payload).encode("utf-8")]
+        self.chunks_read = 0
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *args):
+        return False
 
     def raise_for_status(self):
         return None
 
-    def json(self):
-        return self._payload
+    async def aiter_bytes(self):
+        for chunk in self._chunks:
+            self.chunks_read += 1
+            yield chunk
 
 
 class _Client:
@@ -66,10 +77,11 @@ class _Client:
         self.health_url = url
         return SimpleNamespace(status_code=200)
 
-    async def post(self, url, *, json, timeout):
+    def stream(self, method, url, *, json, timeout):
+        self.method = method
         self.post_url = url
         self.request_payload = json
-        return _Response()
+        return getattr(self, "response", _Response())
 
 
 class GGUFComputerUseInferenceTests(unittest.TestCase):
@@ -179,10 +191,7 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
         process = _Process()
         client = _Client()
 
-        async def cancel_post(*args, **kwargs):
-            raise asyncio.CancelledError()
-
-        client.post = AsyncMock(side_effect=cancel_post)
+        client.stream = Mock(side_effect=asyncio.CancelledError())
         with (
             patch(
                 "agent.inference.gguf_computer_use_inference.asyncio.create_subprocess_exec",
@@ -248,10 +257,7 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
             process.wait = AsyncMock(side_effect=[TimeoutError(), None])
             client = _Client()
 
-            async def cancel_post(*args, **kwargs):
-                raise asyncio.CancelledError()
-
-            client.post = AsyncMock(side_effect=cancel_post)
+            client.stream = Mock(side_effect=asyncio.CancelledError())
             wait_started = asyncio.Event()
             allow_wait = asyncio.Event()
 
@@ -292,6 +298,37 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
             process.terminate.assert_called_once()
             process.kill.assert_called_once()
             self.assertEqual(process.wait.await_count, 2)
+
+    def test_rejects_oversized_streamed_response_before_buffering_remainder(self):
+        process = _Process()
+        client = _Client()
+        client.response = _Response(
+            chunks=[b"a" * 4096, b"b" * 4096, b"c", b"unread"]
+        )
+        with (
+            patch(
+                "agent.inference.gguf_computer_use_inference.asyncio.create_subprocess_exec",
+                new=AsyncMock(return_value=process),
+            ),
+            patch(
+                "agent.inference.gguf_computer_use_inference.httpx.AsyncClient",
+                return_value=client,
+            ),
+            self.assertRaisesRegex(
+                GGUFComputerUseInferenceError, "invalid_llama_server_response"
+            ),
+        ):
+            asyncio.run(
+                GGUFComputerUseInferenceService(self.executable).complete(
+                    model_path=str(self.model),
+                    model_id="text-model-q4.gguf",
+                    messages=[{"role": "user", "content": "Open TextEdit"}],
+                    response_format=self.response_format,
+                )
+            )
+
+        self.assertEqual(client.response.chunks_read, 3)
+        process.terminate.assert_called_once()
 
     def test_rejects_non_user_or_multi_message_input(self):
         with self.assertRaisesRegex(GGUFComputerUseInferenceError, "invalid_messages"):
