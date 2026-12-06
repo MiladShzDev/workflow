@@ -5832,3 +5832,10 @@ Added regression coverage for truncated Runtime Output framing, streamed file di
 - Added an opt-in diagnostic mode for the real-runtime acceptance test. It drains llama-server stderr continuously and retains only an 8 KiB in-memory tail; the pinned llama.cpp build is asked to emit error-level messages only.
 - The normal production path remains unchanged: no diagnostic flag, no stderr pipe, and no diagnostic text in the public error contract.
 - The live test reports the bounded server log tail alongside the stable inference failure reason. A regression verifies continuous stderr draining, the 8 KiB tail bound, and that production inference leaves stderr capture disabled. Local regression/Ruff/compileall validation is pending; no live completion PASS is claimed.
+
+
+## 2026-12-06 — CU-GGUF.2 API-key binding regression
+
+- Added a focused inference-service regression asserting the generated per-process API key meets its minimum length and is reused exactly in the HTTP Bearer Authorization header.
+- Developer-reported local pytest: **9 passed**; one non-failing AnyIO deprecation warning.
+- Validation is limited to mocked unit coverage. Live authentication, UDS, strict-schema enforcement and real Gemma 3 completion remain open under ADR-138.
