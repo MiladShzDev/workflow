@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 from agent.inference.gguf_computer_use_inference import (
     GGUFComputerUseInferenceError,
@@ -16,8 +16,8 @@ from agent.inference.gguf_computer_use_inference import (
 class _Process:
     def __init__(self):
         self.returncode = None
-        self.terminate = AsyncMock(side_effect=self._terminate)
-        self.kill = AsyncMock(side_effect=self._kill)
+        self.terminate = Mock(side_effect=self._terminate)
+        self.kill = Mock(side_effect=self._kill)
         self.wait = AsyncMock()
 
     def _terminate(self):
@@ -153,7 +153,7 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
             {"role": "user", "content": "Open TextEdit"}
         ])
         self.assertEqual(result["choices"][0]["finish_reason"], "stop")
-        process.terminate.assert_awaited_once()
+        process.terminate.assert_called_once()
 
     def test_rejects_non_strict_or_unbounded_response_schema_before_spawn(self):
         with patch(
