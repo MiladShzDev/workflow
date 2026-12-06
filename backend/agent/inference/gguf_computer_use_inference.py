@@ -318,15 +318,13 @@ class GGUFComputerUseInferenceService:
             ):
                 raise GGUFComputerUseInferenceError("invalid_llama_server_response")
             return payload
-        except asyncio.CancelledError:
-            raise
         finally:
             try:
                 if process is not None and process.returncode is None:
                     try:
                         process.terminate()
                         await asyncio.wait_for(process.wait(), timeout=5)
-                    except (ProcessLookupError, asyncio.TimeoutError):
+                    except (ProcessLookupError, TimeoutError):
                         if process.returncode is None:
                             try:
                                 process.kill()
