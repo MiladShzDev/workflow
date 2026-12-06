@@ -4,7 +4,7 @@
 - Replaced Helper's App Group Runtime Output materialization with a framed manifest followed by manifest-ordered file bytes streamed from existing XPC output-chunk reads; per-file SHA-256 is checked before successful exit.
 - Removed Helper-side App Group wheel source and Runtime Output staging/materialization code; XPC StageStore/Worker and all security gates remain unchanged.
 - Added shared bounded framing/aggregate-payload helpers and RunnerTests regressions.
-- Source commits: `cfa41ac3b135a71326e5a61f99d95b9e8cca5759`, `6a49c9f9ee57093aec9f91a32b71aeca522289f3`, `b6ce73bd088a3a91a94da13735e12794dfc7ed1a`.
+- Source commits: `cfa41ac3b135a71326e5a61f99d95b9e8cca5759`, helper cleanup `c6ad8e12e6c3c6102527c43fb3d955b8ddbed367`, `6a49c9f9ee57093aec9f91a32b71aeca522289f3`, `b6ce73bd088a3a91a94da13735e12794dfc7ed1a`.
 - Local macOS build/XCTest pending. Backend integration and signed end-to-end XPC smoke remain pending.
 
 ---
