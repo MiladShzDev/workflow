@@ -400,6 +400,7 @@ class GGUFComputerUseInferenceService:
                                         upstream_error = " ".join(detail.split())[:512]
                             except (UnicodeDecodeError, json.JSONDecodeError):
                                 upstream_error = "non_json_error_response"
+                            await asyncio.sleep(0.05)
                             raise GGUFComputerUseInferenceError(
                                 "gguf_tool_completion_failed",
                                 upstream_status=response.status_code,
