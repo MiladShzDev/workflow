@@ -3075,6 +3075,82 @@ async def generate_with_local_gguf_vision(
     return await _run_registered_local_inference(request_id, run_inference)
 
 
+
+@router.post("/gguf/computer-use")
+async def computer_use_with_local_gguf(
+    payload: dict,
+    request: Request,
+    registry: RuntimeRegistry = Depends(get_native_runtime_registry),  # noqa: B008
+):
+    """Run one constrained Tool-intent turn on the verified bundled llama-server.
+
+    The response is only an OpenAI-compatible structured proposal. CU-I remains
+    responsible for provenance validation, durable admission and Tool execution.
+    """
+    allowed = {
+        "model", "model_path", "mmproj_path", "messages", "response_format",
+        "max_tokens", "threads", "gpu_layers", "context_size", "request_id",
+    }
+    if (
+        not isinstance(payload, dict)
+        or set(payload) - allowed
+        or not {"model", "model_path", "messages", "response_format"}.issubset(payload)
+        or not isinstance(payload.get("model"), str)
+        or not payload["model"].strip()
+        or len(payload["model"]) > 512
+        or not isinstance(payload.get("request_id"), str)
+        or not payload["request_id"].strip()
+        or len(payload["request_id"]) > 256
+    ):
+        raise HTTPException(
+            status_code=422, detail={"code": "INVALID_GGUF_COMPUTER_USE_REQUEST"}
+        )
+
+    verification = _verify_bundled_runtime(registry)
+    if not verification.verified:
+        raise HTTPException(status_code=503, detail={"code": "BUNDLED_RUNTIME_NOT_VERIFIED"})
+    server_executable = getattr(verification, "vision_executable_path", None)
+    if server_executable is None:
+        raise HTTPException(status_code=503, detail={"code": "LLAMA_SERVER_NOT_VERIFIED"})
+
+    from agent.inference.gguf_computer_use_inference import (
+        GGUFComputerUseInferenceError,
+        GGUFComputerUseInferenceService,
+    )
+
+    async def run_inference():
+        try:
+            result = await GGUFComputerUseInferenceService(server_executable).complete(
+                model_path=payload["model_path"],
+                model_id=payload["model"],
+                messages=payload["messages"],
+                response_format=payload["response_format"],
+                max_tokens=payload.get("max_tokens", 512),
+                threads=payload.get("threads", 4),
+                gpu_layers=payload.get("gpu_layers", 0),
+                context_size=payload.get("context_size", 4096),
+                mmproj_path=payload.get("mmproj_path"),
+            )
+        except GGUFComputerUseInferenceError as exc:
+            code = str(exc)
+            status_code = (
+                422 if code.startswith("invalid_") or code in {
+                    "mmproj_path_unsafe", "response_format_too_large",
+                } else 504 if code in {
+                    "inference_timeout", "llama_server_start_timeout",
+                } else 409 if code == "gguf_tool_runtime_busy" else 503
+            )
+            raise HTTPException(
+                status_code=status_code,
+                detail={"code": code.upper()},
+            ) from exc
+        return result
+
+    # ProviderBridge owns the active Request lifecycle. ASGI cancellation
+    # propagates into this call and the service always terminates/reaps llama-server.
+    return await run_inference()
+
+
 @router.get("/hugging-face/review")
 async def review_hugging_face_model(
     repo_id: str = Query(..., min_length=3, max_length=193),
