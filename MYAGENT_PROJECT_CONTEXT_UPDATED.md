@@ -1,3 +1,10 @@
+## 2026-12-06 — Provider HTTP diagnostics implemented (LOCAL VALIDATION PENDING)
+
+Dynamic HTTP Provider failures now preserve only HTTP status and a bounded stable API error code; ProviderBridge surfaces these safe fields instead of the generic execution-failed message. Regression tests cover extraction, unsafe-code rejection and bridge propagation. No raw response body or sensitive request/transport data is exposed. Local pytest/Ruff/compileall and a Debug Desktop retest remain pending; the previous Computer Use HTTP 422 cause is still unknown.
+
+---
+---
+
 ## 2026-12-06 — ADR-137 bounded tokenizer extraction local validation PASS (DEVELOPER-REPORTED; TOKEN REVIEW PENDING)
 
 The developer reports local macOS validation from `backend/`: 10 tests passed in `tests.test_gguf_metadata_parser`; targeted Ruff reported **All checks passed!**; targeted compileall exited without diagnostics. The bounded tokenizer CLI successfully wrote a 1,461-byte sample containing 16 initial vocabulary entries and 4 special-token entries from the selected Gemma 3 4B IT Q4_0 GGUF (vocabulary 262,144). The inert chat-template CLI extracted 1,322 UTF-8 bytes with SHA-256 `6d2d8fdb903d7014b50a7c1430dff8e61b21d6a861d81e196197ccd6ac855d59`, matching the inventoried fingerprint; the template was not executed.
