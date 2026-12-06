@@ -1,3 +1,18 @@
+## 2026-12-06 — Request State focused rerun: five test-fixture corrections (SOURCE COMMITTED; LOCAL RERUN PENDING)
+
+Developer-reported macOS/Python 3.14 validation from `backend/`:
+- `python -m pytest -vv --tb=long tests/test_provider_api_admission.py`: **6 passed, 2 subtests passed**, one non-failing AnyIO `PytestRemovedIn10Warning`.
+- `python -m pytest -vv --tb=long tests/test_request_state_response_contract.py`: **50 passed, 5 failed, 13 subtests passed**, one non-failing AnyIO warning.
+- `ruff check tests/test_provider_api_admission.py tests/test_request_state_response_contract.py`: **All checks passed!**
+
+Failure analysis and source correction in `f53f9b16af689d51551f2eceb75361213281a16a`:
+- Snapshot test now checks manager-owned state presence directly rather than calling `get()`, whose documented isolation contract deep-copies and therefore must fail for the deliberately uncopyable fixture.
+- Cleanup test now expects the exact built-in-dict fence to reject a dict subclass before its custom accessor can execute; it no longer expects an unreachable candidate-read exception.
+- Cleanup/reconciliation callback mocks are reset after fixture setup so assertions count only callbacks from the operation under test, not the initial terminal transitions.
+- No Production code or security/lifecycle fence was changed.
+
+**Current status:** correction source is committed; rerun of both focused pytest commands and Ruff is pending. The earlier Request State run remains recorded as **FAIL (5)**; no PASS is claimed for the corrected source until developer-local rerun evidence is supplied.
+
 ## 2026-12-06 — Provider API admission and Request State test-contract corrections (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Aligned the Provider API admission test double with the production `RequestStateManager.create(..., memory_owner_scope=...)` contract and added an assertion that Provider Panel requests remain Ephemeral. Corrected Request State regression fixtures to use unique Request IDs within the shared isolated test store and aligned malformed-state expectations with the exact built-in-dict and identity-comparison fences already enforced by production. No Production lifecycle, cancellation, admission, ownership or security behavior was changed. Local focused pytest/Ruff validation is pending; no PASS is claimed.
