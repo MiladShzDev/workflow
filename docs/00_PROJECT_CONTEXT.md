@@ -1,3 +1,9 @@
+## 2026-12-06 — LGCF-ANE-T1 managed GGUF inventory integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The consent-gated GGUF package downloader now runs the bounded compatibility inspector after the existing metadata parser and persists the tensor/tokenizer inventory in its completion marker. Inspection/report-bound errors fail closed; the model remains non-ready and generation-disabled. Synthetic acquisition regressions were added; no model download was initiated. Local pytest/Ruff/compileall remain pending. See the LGCF-ANE-1 contract, compatibility matrix and validation log.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 UDS transport fixture focused pytest PASS
 
 Developer-reported macOS Backend pytest now passes for the corrected HTTPX client-factory test double: the previously failing focused regression reports **1 passed**, and the combined GGUF Computer Use API/inference selection reports **12 passed, 5 subtests passed, 0 failures**. One non-failing AnyIO `PytestRemovedIn10Warning` remains. This closes only the focused pytest gate; Ruff/compileall are not newly evidenced in this run, and full Backend plus live packaged llama-server/real-GGUF interoperability remain outstanding. CU-GGUF.2 is not fully accepted. See `docs/history/VALIDATION_LOG.md`.
