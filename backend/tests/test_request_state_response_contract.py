@@ -666,12 +666,15 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
                     raise RuntimeError("private terminal state detail")
                 return super().get(key, default)
 
+        # Custom mappings are rejected by the exact built-in-dict fence before
+        # any caller-controlled accessor can execute.
         manager.requests[broken_id] = UnreadableTerminalState(
             manager.requests[broken_id]
         )
         callback = Mock()
         manager._on_terminal = callback
         manager._terminal_cleanup_pending.update({broken_id, valid_id})
+        callback.reset_mock()
 
         with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
             self.assertEqual(manager.retry_terminal_cleanup(), 1)
@@ -680,9 +683,9 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         self.assertIn(broken_id, manager._terminal_cleanup_pending)
         self.assertNotIn(valid_id, manager._terminal_cleanup_pending)
         output = "\\n".join(captured.output)
-        self.assertIn("REQUEST_TERMINAL_CLEANUP_CANDIDATE_READ_FAILED", output)
+        self.assertIn("REQUEST_TERMINAL_CLEANUP_STATE_INVALID", output)
         self.assertIn(broken_id, output)
-        self.assertIn("RuntimeError", output)
+        self.assertIn("UnreadableTerminalState", output)
         self.assertNotIn("private terminal state detail", output)
         self.assertEqual(dict.__getitem__(manager.requests[broken_id], "status"), "failed")
 
@@ -780,6 +783,7 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         with manager._computer_use_admission_lock:
             manager.requests[broken_id]["request_id"] = bomb
             manager._terminal_cleanup_pending.update({broken_id, valid_id})
+        callback.reset_mock()
 
         with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
             self.assertEqual(manager.retry_terminal_cleanup(), 1)
@@ -839,6 +843,7 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
             manager._terminal_cleanup_pending.update(
                 {broken_mapping_id, broken_status_id, valid_id}
             )
+        callback.reset_mock()
 
         with self.assertLogs("agent.core.request_state", level="ERROR") as captured:
             self.assertEqual(manager.retry_terminal_cleanup(), 1)
@@ -896,6 +901,7 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
                 manager.requests[broken_id]["status"] = bomb
             return snapshots
 
+        callback.reset_mock()
         with (
             patch.object(manager, "snapshot_requests", side_effect=corrupt_live_status),
             self.assertLogs("agent.core.request_state", level="ERROR") as captured,
@@ -1452,7 +1458,10 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
         self.assertIn("RuntimeError", output)
         self.assertNotIn("private snapshot payload", output)
         self.assertIsNotNone(manager.get(valid_id))
-        self.assertIsNotNone(manager.get(broken_id))
+        # get() deliberately deep-copies state; inspect the manager-owned
+        # mapping directly because this fixture contains an uncopyable value.
+        self.assertIn(broken_id, manager.requests)
+        self.assertIs(type(manager.requests[broken_id]), dict)
 
     def test_feedback_dispatch_admission_holds_cancellation_lock_until_task_registration(self):
         manager = RequestStateManager()
