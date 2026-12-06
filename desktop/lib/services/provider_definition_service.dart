@@ -337,6 +337,24 @@ class ProviderDefinitionService {
       throw ArgumentError('Only an existing GGUF Provider can be upgraded.');
     }
     final configuration = Map<String, dynamic>.from(rawConfiguration);
+    final existingCapabilities = provider['capabilities'] is List
+        ? (provider['capabilities'] as List).whereType<String>().toSet()
+        : <String>{};
+    final existingProfile = configuration['capability_profile'];
+    final existingProfileCapabilities =
+        existingProfile is Map && existingProfile['capabilities'] is List
+            ? (existingProfile['capabilities'] as List)
+                .whereType<String>()
+                .toSet()
+            : <String>{};
+    if (!existingCapabilities.contains('chat') &&
+        !existingCapabilities.contains('text-generation') &&
+        !existingProfileCapabilities.contains('chat') &&
+        !existingProfileCapabilities.contains('text-generation')) {
+      throw ArgumentError(
+        'Only GGUF Providers already classified for text or conversation can be upgraded.',
+      );
+    }
     final configuredBody = configuration['body'];
     if (configuration['model_path'] is String &&
         configuredBody is Map &&
@@ -474,6 +492,11 @@ class ProviderDefinitionService {
           profile is Map && profile['capabilities'] is List
               ? (profile['capabilities'] as List).whereType<String>().toSet()
               : null;
+      final hasTextCapability = providerCapabilities.contains('chat') ||
+          providerCapabilities.contains('text-generation') ||
+          (profileCapabilities?.contains('chat') ?? false) ||
+          (profileCapabilities?.contains('text-generation') ?? false);
+      if (!hasTextCapability) continue;
       final alreadyUpgraded =
           configuration['protocol'] == 'llama_cpp_chat_completions' &&
           configuration['computer_use_tool_adapter'] ==
