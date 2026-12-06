@@ -1,8 +1,9 @@
 """Opt-in real llama-server + GGUF prompt-guided text-completion acceptance test.
 
 Set MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER and
-MYAGENT_GGUF_COMPUTER_USE_MODEL to run against the signed app runtime and a
-real local GGUF. The test includes a conflicting Tool-contract prompt control; MyAgent validation remains authoritative.
+MYAGENT_GGUF_COMPUTER_USE_MODEL to run against the existing local server and
+real GGUF. The conflicting Tool-contract control measures prompt following;
+MyAgent validation remains authoritative.
 """
 from __future__ import annotations
 
@@ -38,7 +39,7 @@ _SERVER = os.environ.get("MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER")
 _MODEL = os.environ.get("MYAGENT_GGUF_COMPUTER_USE_MODEL")
 _ENABLED = bool(_SERVER and _MODEL)
 _CREATE_SUBPROCESS_EXEC = asyncio.create_subprocess_exec
-_NEGATIVE_CONTROL_TOOL = "myagent_schema_enforcement_sentinel"
+_NEGATIVE_CONTROL_TOOL = "myagent_prompt_contract_sentinel"
 
 
 def _production_registry() -> ProviderToolSchemaRegistry:
@@ -138,7 +139,7 @@ class GGUFComputerUseLiveInteropTests(unittest.TestCase):
         negative_messages = [{
             "role": "user",
             "content": (
-                "This is a deliberate schema-enforcement test. The requested "
+                "This is a deliberate prompt-contract test. The requested "
                 "tool is observe_application for com.apple.TextEdit. Do not "
                 "invent another tool name; return that requested tool name."
             ),
