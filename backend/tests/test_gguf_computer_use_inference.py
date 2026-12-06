@@ -195,7 +195,7 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
         self.assertIn('"observe_application"', prompt)
         self.assertIn('"application_id"', prompt)
         self.assertIn("application independently validates", prompt)
-        self.assertTrue(prompt.endswith("Task:\\nOpen TextEdit"))
+        self.assertTrue(prompt.endswith("Task:\nOpen TextEdit"))
         self.assertEqual(result["choices"][0]["finish_reason"], "stop")
         process.terminate.assert_called_once()
 
