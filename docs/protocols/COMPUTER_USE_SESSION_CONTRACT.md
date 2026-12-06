@@ -1945,3 +1945,8 @@ The Session event ledger now recognizes `MediatorInvocationStarted`. It is valid
 ## 2026-12-06 — CU-GGUF.2 process cleanup under repeated cancellation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The GGUF Computer Use inference adapter MUST keep child-process cleanup running when an additional cancellation arrives during the cleanup phase. Termination/escalation/reaping is delegated to a shielded cleanup task; the request's original cancellation remains observable after cleanup, and the bounded single-server lease is released in a final guard. Regression coverage injects a second cancellation during graceful shutdown and verifies SIGKILL escalation plus process reaping. Developer-local validation is pending; this does not change Tool admission or execution authority.
+
+
+## 2026-12-06 — CU-GGUF.2 bounded HTTP response body
+
+The local GGUF Computer Use completion path MUST stream and bound the HTTP response body before JSON parsing. The current body ceiling is 8 KiB; the adapter stops consuming the stream as soon as a chunk would exceed the ceiling and maps invalid UTF-8/JSON to invalid_llama_server_response. This is a response-memory bound, not a proof of llama-server process identity or live model interoperability. Developer-reported focused macOS validation is PASS: 12 pytest tests, 5 subtests, targeted Ruff and compileall clean; full Backend and live runtime acceptance remain open.

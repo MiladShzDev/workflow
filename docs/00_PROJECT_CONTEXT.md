@@ -2484,3 +2484,8 @@ Focused regression source covers new-Task GGUF rejection (including protocol spo
 ## CU-GGUF.2 focused API/process-cleanup validation — 2026-12-06
 
 Developer-reported local validation: focused pytest **10 passed, 5 subtests passed**, targeted Ruff **PASS**, and targeted compileall completed without diagnostics. One non-failing AnyIO deprecation warning was emitted. These results close only the focused API-boundary/process-cleanup regression gate; they do not prove full Backend acceptance or live llama-server/real-GGUF interoperability. See `docs/history/VALIDATION_LOG.md`.
+
+
+## CU-GGUF.2 focused streaming/process lifecycle validation — 2026-12-06
+
+Developer-reported macOS validation: **12 focused pytest tests and 5 subtests passed**, targeted Ruff passed, and targeted compileall completed without diagnostics. This covers the API boundary, cancellation-resilient child cleanup, and the bounded 8 KiB streamed response regression. One non-failing AnyIO CallSpec2 deprecation warning was emitted. Full Backend and live llama-server/real-GGUF acceptance remain open. See docs/history/VALIDATION_LOG.md.

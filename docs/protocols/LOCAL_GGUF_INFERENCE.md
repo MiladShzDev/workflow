@@ -194,3 +194,8 @@ macOS profiling queries system_profiler -json SPDisplaysDataType with a timeout.
 ## 2026-12-06 — CU-GGUF.2 cancellation-resilient process cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Computer Use llama-server child cleanup runs as a shielded task. Repeated request cancellation during graceful termination no longer interrupts escalation/reaping; the original cancellation is propagated after cleanup, and the single-server capacity lease is released in a final guard. A regression covers a second cancellation during the graceful wait followed by SIGKILL and reap. Local pytest/Ruff/compileall remain pending; live llama-server/model acceptance remains separate.
+
+
+## 2026-12-06 — CU-GGUF.2 bounded completion response and focused validation
+
+The Computer Use llama-server completion response is now read through HTTPX streaming with an 8 KiB maximum body size enforced before JSON parsing. Oversized responses stop being read immediately; invalid UTF-8/JSON fails closed. Developer-reported focused macOS validation: **12 pytest tests, 5 subtests passed**, targeted Ruff clean, targeted compileall clean; one non-failing AnyIO deprecation warning. Full Backend and real-model runtime acceptance remain separate.

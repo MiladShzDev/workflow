@@ -5383,3 +5383,8 @@ Developer-reported local macOS/Python 3.14 evidence now closes the previously pe
 ## CU-GGUF.2 process-cleanup hardening — 2026-12-06
 
 A source audit identified that a second cancellation during the cleanup await could interrupt llama-server termination/reaping. The service now runs cleanup in a shielded task, consumes repeated cancellation only while cleanup completes, and retains final capacity release. A focused regression covers the second-cancellation/SIGKILL/reap path. Source is committed; developer-local pytest/Ruff/compileall are pending. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-06 — CU-GGUF.2 bounded response streaming validation
+
+The GGUF Computer Use completion adapter now streams the HTTP response and enforces an 8 KiB body ceiling before JSON parsing, stopping as soon as the limit is exceeded. Developer-reported macOS validation closes the focused API/inference selection: **12 pytest tests, 5 subtests**, Ruff clean, and compileall clean; one non-failing AnyIO deprecation warning remains. Full Backend and real llama-server/real-GGUF acceptance are still open. See docs/history/VALIDATION_LOG.md.

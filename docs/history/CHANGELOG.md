@@ -5532,3 +5532,8 @@ The GGUF Computer Use inference service now shields child-process termination/es
 ## 2026-12-06 — DRX-01.1 Runner streaming relay source
 
 Implemented the Runner side of the bounded streaming transport: four-byte big-endian request framing, bounded header parsing, 64 KiB payload forwarding, exact declared wheelhouse byte-count enforcement, command-specific input bounds, direct bounded stdout streaming, and concurrent bounded stderr draining. Existing fixed Helper command allowlist, Team ID/App Group checks, Helper signature verification, exact stage ID validation and timeout/termination behavior are retained. Added focused Runner XCTest source for frame parsing and stream bounds. The Helper and Backend protocol adapters are subsequent DRX-01 tasks; end-to-end transfer is not yet operational. Local macOS build and Runner XCTest are pending; no PASS is claimed.
+
+
+## 2026-12-06 — CU-GGUF.2 bounded response streaming and local validation
+
+Completion responses are now consumed through HTTPX streaming and capped at 8 KiB before JSON parsing; an oversized chunk is rejected without reading the remainder. Invalid UTF-8/JSON maps to the stable invalid-response error. Developer-reported macOS focused validation: **12 pytest tests and 5 subtests passed**, targeted Ruff passed, and targeted compileall completed without diagnostics. One non-failing AnyIO CallSpec2 deprecation warning remains. Full Backend and live llama-server/real-GGUF acceptance remain open. See docs/history/VALIDATION_LOG.md.

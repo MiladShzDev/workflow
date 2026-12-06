@@ -5277,3 +5277,39 @@ python -m compileall -q agent/inference/gguf_computer_use_inference.py tests/tes
 ```
 
 **Status:** source and regression are committed; local pytest/Ruff/compileall are pending. This change does not establish live llama-server/real-GGUF interoperability or overall Computer Use acceptance.
+
+
+## 2026-12-06 — CU-GGUF.2 bounded response streaming + repeated-cancellation cleanup focused validation PASS (developer-reported)
+
+**Environment:** macOS, CPython 3.14, project-local .venv; commands executed from backend/.
+
+**Commands and results:**
+
+```bash
+python -m pytest \
+  tests/test_gguf_computer_use_api.py \
+  tests/test_gguf_computer_use_inference.py -q
+```
+Result: **12 passed, 5 subtests passed, 0 failures** (0.35s). One non-failing AnyIO PytestRemovedIn10Warning was emitted for the deprecated _pytest.python.CallSpec2 alias.
+
+```bash
+ruff check \
+  agent/inference/gguf_computer_use_inference.py \
+  tests/test_gguf_computer_use_api.py \
+  tests/test_gguf_computer_use_inference.py
+```
+Result: **PASS — All checks passed!**
+
+```bash
+python -m compileall -q \
+  agent/inference/gguf_computer_use_inference.py \
+  tests/test_gguf_computer_use_api.py \
+  tests/test_gguf_computer_use_inference.py
+```
+Result: completed without diagnostics (**PASS**).
+
+**Coverage scope:** API boundary, child-process cleanup including repeated cancellation, bounded HTTP response streaming, early rejection before buffering bytes beyond the 8 KiB ceiling, and targeted static checks. This latest 12-test run supersedes the earlier 10-test focused count for the same API/process scope and validates the streaming regression as well.
+
+**Status:** focused local pytest/Ruff/compileall PASS for the reported source revision. Full Backend suite, live llama-server with a real GGUF model, and integrated Computer Use acceptance remain open. No live runtime PASS is claimed.
+
+Evidence supplied by the developer on 2026-12-06; commands were executed locally by the developer, not by the documentation environment.
