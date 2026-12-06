@@ -1,3 +1,13 @@
+## 2026-12-06 — LGCF-ANE-T1 Gemma 3 inventory focused local validation PASS (developer-reported)
+
+The focused inspector/package integration pytest passed: **23 passed, 6 subtests passed in 0.24s**. Targeted Ruff reports **All checks passed!** and targeted compileall completed without diagnostics. One non-failing AnyIO `PytestRemovedIn10Warning` for the deprecated `CallSpec2` alias was emitted. Exact commands and evidence classification are recorded in `docs/history/VALIDATION_LOG.md`.
+
+**Status:** focused synthetic inventory, package-persistence, lint and compile gates are PASS (developer-reported). This does not close the real-model architecture/tensor reconciliation, converter feasibility, tokenizer behavioral parity, Core ML conversion/load/generation or ANE execution gates. LGCF-ANE-T1 remains **PARTIAL / BLOCKED**.
+
+**Next bounded action:** use the enriched inventory from the actual Gemma 3 4B IT artifact to reconcile every tensor descriptor and captured architecture field against the pinned Gemma 3 loader/converter implementation. Do not select or execute a converter until provenance, source revision, dependency and complete tensor/graph mapping have been reviewed.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 Gemma 3 architecture metadata inventory (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:** extended `GGUFCompatibilityInspector` with a selected Gemma 3 architecture metadata inventory based on the pinned llama.cpp snapshot `c8abb2d842ab729f9a5fb819f6348fd0d62518ef`. Captured fields cover context/embedding/block/feed-forward dimensions, attention head/key/value dimensions, RMS epsilon, sliding-window settings, RoPE dimensions/frequencies and final-logit soft-capping. The sliding-window pattern supports the upstream scalar form or a boolean-array fingerprint. The managed package report and completion marker persist these values and the source revision.
