@@ -1,3 +1,12 @@
+## 2026-12-06 — DRX-01.2 Runner scheme validation PASS (developer-reported)
+
+- Developer-reported macOS Runner scheme command completed with `** TEST SUCCEEDED **`.
+- RunnerTests passed, including bounded big-endian Helper framing, exact declared wheel inventory, exact-EOF and Runtime Output bounds regressions.
+- This validates the Runner scheme build/XCTest only; Backend DRX-01.3 validation, signed end-to-end XPC smoke and real Diffusers installation remain pending.
+- Exact command and evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 GGML tensor storage layout inventory
 
 - Added pinned GGML block-layout metadata for recognized scalar and quantized tensor types.
