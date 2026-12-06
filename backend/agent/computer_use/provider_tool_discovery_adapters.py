@@ -68,7 +68,7 @@ class ConfiguredProviderToolDiscoveryAdapter:
             or not provider_id.strip()
             or not isinstance(model_id, str)
             or not model_id.strip()
-            or len(model_id) > 128
+            or len(model_id) > 512
         ):
             raise ValueError("Provider/model discovery binding is invalid")
         definition = self._provider_registry.get(provider_id)
