@@ -61,6 +61,8 @@ def _safe_runtime_install_failure_code(error: BaseException) -> str:
     """Retain a stable internal reason code without exposing exception details."""
     allowed_prefixes = (
         "llama_cpp_",
+        "diffusers_",
+        "offline_runtime_",
         "runtime_upstream_",
         "runtime_install_",
         "runtime_operation_",
