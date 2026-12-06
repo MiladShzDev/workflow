@@ -1,3 +1,10 @@
+## 2026-12-06 — Provider HTTP diagnostics implemented (LOCAL VALIDATION PENDING)
+
+Dynamic HTTP Provider failures now preserve only HTTP status and a bounded stable API error code; ProviderBridge surfaces these safe fields instead of the generic execution-failed message. Regression tests cover extraction, unsafe-code rejection and bridge propagation. No raw response body or sensitive request/transport data is exposed. Local pytest/Ruff/compileall and a Debug Desktop retest remain pending; the previous Computer Use HTTP 422 cause is still unknown.
+
+---
+---
+
 ## 2026-12-06 — CU-GGUF.2 targeted static checks PASS (DEVELOPER-REPORTED; APP RUNTIME GATE OPEN)
 
 After fast-forwarding to main, the developer ran targeted Ruff over the GGUF Computer Use inference module, native inference API and the two GGUF Computer Use inference/live test modules: **All checks passed!** Targeted compileall for the inference module and native inference API also exited successfully without diagnostics. Together with the previously recorded real Gemma live test (**1 passed**) and six-module integration suite (**38 passed, 17 subtests passed**), the targeted CU-GGUF.2 developer-local checks are green.
