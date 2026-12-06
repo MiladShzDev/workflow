@@ -1,3 +1,26 @@
+## 2026-12-06 — CU-GGUF.2 bounded response streaming source (LOCAL VALIDATION PENDING)
+
+**Finding:** the Computer Use inference adapter previously called `response.json()` on a fully buffered HTTP response and only checked the assistant content size after parsing. The content check therefore did not bound memory consumed by an oversized or malformed server response.
+
+**Change:** switched the completion request to HTTPX streaming, accumulated decoded response bytes only while the total remains at or below 8 KiB, and rejected an over-limit body before reading further chunks. JSON decoding now occurs only after the bounded body is complete; invalid UTF-8/JSON maps to the existing stable `invalid_llama_server_response` reason. The assistant content retains its independent 8 KiB byte ceiling. Process cleanup and the single-server capacity lease remain in the existing `finally` path.
+
+**Regression:** added a chunked oversized-response test that proves the reader stops at the first chunk crossing the 8 KiB ceiling and still reaps the child process. Updated the HTTP test double to exercise the streaming API; cancellation regressions now cancel the streaming request.
+
+**Source commit:** cbcd12deb29e96b8f769cf40b14ae4bcb26f3a73.
+
+**Local validation — NOT RUN by this environment:**
+
+```bash
+cd backend
+python -m pytest tests/test_gguf_computer_use_api.py tests/test_gguf_computer_use_inference.py -q
+ruff check agent/inference/gguf_computer_use_inference.py tests/test_gguf_computer_use_api.py tests/test_gguf_computer_use_inference.py
+python -m compileall -q agent/inference/gguf_computer_use_inference.py tests/test_gguf_computer_use_api.py tests/test_gguf_computer_use_inference.py
+```
+
+**Status:** source and regression are committed; local pytest/Ruff/compileall are **PENDING**. This does not establish live llama-server/real-GGUF interoperability or overall Computer Use acceptance.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 repeated-cancellation cleanup focused Backend validation PASS (developer-reported)
 
 **Environment:** macOS, CPython 3.14, local virtual environment; commands executed from `backend/`.

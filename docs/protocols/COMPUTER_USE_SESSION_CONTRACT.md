@@ -1,3 +1,9 @@
+## 2026-12-06 — CU-GGUF.2 bounded completion-response streaming (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The local GGUF Computer Use completion transport now reads the HTTP response through HTTPX streaming with an 8 KiB decoded-body ceiling. It stops consuming the response when the accumulated body crosses that bound, parses JSON only after bounded collection, and maps invalid UTF-8/JSON to the existing invalid-response error. The assistant content limit remains independently enforced, and all error paths retain the existing child-process cleanup/capacity-release guard. A regression verifies overflow short-circuiting and process reaping. Source commit: cbcd12deb29e96b8f769cf40b14ae4bcb26f3a73. Local validation is pending; this change does not establish live llama-server/real-GGUF acceptance.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 repeated-cancellation cleanup focused Backend validation PASS
 
 Developer-reported local Backend regression evidence:

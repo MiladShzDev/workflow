@@ -1,3 +1,9 @@
+## 2026-12-06 — CU-GGUF.2 bounded response streaming (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The GGUF Computer Use completion adapter now consumes the llama-server response through HTTPX streaming and enforces an 8 KiB decoded response-body limit before JSON parsing. It stops reading immediately when the accumulated body exceeds the limit, maps malformed UTF-8/JSON to the existing stable invalid-response reason, and retains the separate assistant-content byte ceiling. A regression verifies early stream termination and process cleanup; cancellation test doubles now use the streaming API. Source commit: cbcd12deb29e96b8f769cf40b14ae4bcb26f3a73. Local Backend pytest/Ruff/compileall remain pending; live llama-server/real-model acceptance remains open. See `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — DRX-01.1 Runner streaming relay source implemented (LOCAL VALIDATION PENDING)
 
 Implemented the Runner-side bounded streaming relay in `desktop/macos/Runner/AppDelegate.swift`: four-byte big-endian header framing, 64 KiB stdin forwarding, exact aggregate wheel payload length enforcement (2 GiB maximum), command-specific zero-payload enforcement, direct stdout streaming under the existing Runtime Output/manifest-derived cap, concurrent stderr draining (4 KiB), and preservation of fixed helper/signature/Team ID/App Group/stage-ID/timeout controls. Added Runner XCTest coverage for frame-length parsing and input/output bounds in `desktop/macos/RunnerTests/RunnerTests.swift`. The Helper still needs DRX-01.2 framing support, so this is not yet end-to-end operational. Local macOS build/XCTest pending; no PASS claimed.

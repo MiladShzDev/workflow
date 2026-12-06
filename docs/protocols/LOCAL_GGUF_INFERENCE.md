@@ -1,3 +1,9 @@
+## 2026-12-06 — CU-GGUF.2 bounded completion-response streaming (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Computer Use llama-server completion request now uses HTTPX streaming rather than buffering the complete response through `response.json()`. The adapter enforces an 8 KiB decoded response-body ceiling while consuming chunks and rejects the response as soon as the ceiling is crossed, before JSON parsing. Invalid UTF-8/JSON is mapped to `invalid_llama_server_response`; the assistant content retains its own 8 KiB byte ceiling. The new regression checks that no later chunks are consumed after overflow and that process cleanup still runs. Source commit: cbcd12deb29e96b8f769cf40b14ae4bcb26f3a73. Local pytest/Ruff/compileall remain pending; live llama-server/model acceptance remains separate.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 repeated-cancellation cleanup focused Backend validation PASS
 
 Developer-reported macOS validation from backend/:

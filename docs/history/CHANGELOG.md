@@ -1,3 +1,13 @@
+## 2026-12-06 — CU-GGUF.2 bounded response streaming
+
+- Replaced fully buffered GGUF Computer Use completion response parsing with HTTPX streaming and an 8 KiB response-body byte ceiling.
+- Rejects oversized bodies as soon as the accumulated decoded bytes cross the ceiling; JSON parsing occurs only after the bounded body has been collected.
+- Added a regression proving that the stream is not consumed further after the limit is crossed and that the server process is still cleaned up.
+- Updated streaming/cancellation test doubles to use HTTPX's streaming request interface.
+- Source commit: cbcd12deb29e96b8f769cf40b14ae4bcb26f3a73. Developer-local pytest, Ruff and compileall are pending; no PASS is claimed.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 repeated-cancellation cleanup validation PASS
 
 - Developer-local focused Backend regression: **11 pytest tests passed, 5 subtests passed**, including the second-cancellation-during-cleanup process-reaping regression.
