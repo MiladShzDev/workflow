@@ -1739,3 +1739,8 @@ The developer's first focused Flutter run failed in the Widget test because the 
 ## 2026-12-05 — CU-I.7 Backend focused validation checkpoint
 
 Developer-local Backend evidence is now complete for the focused route-diagnostics slice: pytest **53 passed, 8 subtests passed** (one non-failing third-party warning), targeted Ruff **All checks passed!** after the comment-only RUF100 correction, and targeted compileall completed without diagnostics. Pytest/compileall preceded that comment-only correction; Ruff was rerun afterward. This is focused Backend validation only. Desktop Task Execution Viewer tests/formatter/analyzer, integrated/live routing, and full ADR-080/CU-H acceptance remain open. Detailed commands and scope are in `docs/history/VALIDATION_LOG.md`.
+
+
+### Computer Use Provider ID contract correction — 2026-12-06
+
+The Debug Desktop capability-negotiation blocker was identified as a Provider ID length mismatch (trusted profile max 64 vs Provider API max 100). The trusted profile now accepts canonical Provider IDs up to 100 while keeping adapter IDs capped at 64; regression tests cover the long configured GGUF IDs and boundaries. No persisted IDs or runtime bindings were rewritten. Commits: `d433cebd51373febbd9401ac58d2ca6dbf854002`, `69a5738cb78ac41a5462ecf21b6c06c7697f8800`. Local validation and live Debug Desktop retest remain required; phase is not closed.
