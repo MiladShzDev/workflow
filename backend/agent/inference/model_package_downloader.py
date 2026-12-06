@@ -482,6 +482,14 @@ def _compatibility_inventory_payload(
         "version": inventory.version,
         "file_size_bytes": inventory.file_size_bytes,
         "architecture": inventory.architecture,
+        "architecture_metadata_source_revision": inventory.architecture_metadata_source_revision,
+        "architecture_metadata": {
+            key: (
+                fingerprint(value)
+                if isinstance(value, GGUFArrayFingerprint) else value
+            )
+            for key, value in inventory.architecture_metadata
+        },
         "model_name": inventory.model_name,
         "alignment": inventory.alignment,
         "tensor_data_offset": inventory.tensor_data_offset,
