@@ -1,3 +1,9 @@
+## 2026-12-06 — CU-GGUF.2 UDS transport fixture focused pytest PASS
+
+Developer-reported macOS Backend pytest now passes for the corrected HTTPX client-factory test double: the previously failing focused regression reports **1 passed**, and the combined GGUF Computer Use API/inference selection reports **12 passed, 5 subtests passed, 0 failures**. One non-failing AnyIO `PytestRemovedIn10Warning` remains. This closes only the focused pytest gate; Ruff/compileall are not newly evidenced in this run, and full Backend plus live packaged llama-server/real-GGUF interoperability remain outstanding. CU-GGUF.2 is not fully accepted. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — DRX-01.2 Helper stream adapter source implemented (LOCAL VALIDATION PENDING)
 
 The signed OfflineRuntimeClient now consumes the Runner's bounded big-endian request frame, streams wheel payload bytes in bounded chunks through the existing XPC prepare/write/verify APIs, enforces exact EOF and attempts XPC stage discard on transfer failure. Runtime Output collection now emits a framed validated manifest followed by manifest-ordered file bytes read through existing XPC chunk APIs, verifying per-file SHA-256 while streaming. Helper-side App Group wheel source and output materialization code has been removed. Shared framing/aggregate-payload helpers and RunnerTests regressions were added. Source commits: `cfa41ac3b135a71326e5a61f99d95b9e8cca5759`, helper cleanup `c6ad8e12e6c3c6102527c43fb3d955b8ddbed367`, `6a49c9f9ee57093aec9f91a32b71aeca522289f3`, `b6ce73bd088a3a91a94da13735e12794dfc7ed1a`. Local macOS build/XCTest is pending. DRX-01.3 Backend integration remains necessary before the combined protocol is operational; signed live XPC streaming and real Diffusers installation are not validated.
