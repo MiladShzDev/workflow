@@ -1,6 +1,23 @@
+## 2026-12-06 — LGCF-ANE-T1 bounded GGUF inventory focused local validation PASS (developer-reported)
+
+**Environment:** developer-local macOS host, CPython 3.14 virtual environment; commands executed from `backend/`.
+
+**Exact commands:**
+```bash
+python -m pytest tests/test_gguf_compatibility_inspector.py tests/test_gguf_package_compatibility_integration.py -q
+ruff check agent/inference/gguf_compatibility_inspector.py agent/inference/model_package_downloader.py tests/test_gguf_compatibility_inspector.py tests/test_gguf_package_compatibility_integration.py
+python -m compileall -q agent/inference/gguf_compatibility_inspector.py agent/inference/model_package_downloader.py tests/test_gguf_compatibility_inspector.py tests/test_gguf_package_compatibility_integration.py
+```
+
+**Reported result:** pytest **16 passed, 1 warning, 6 subtests passed in 0.15s**; Ruff **All checks passed!**; compileall completed with no diagnostics. The sole warning is the third-party AnyIO `PytestRemovedIn10Warning` for the deprecated `_pytest.python.CallSpec2` alias; it is non-failing and outside the changed project files.
+
+**Scope:** closes the focused synthetic GGUF inspector/package-inventory pytest, targeted Ruff and compileall gate for the committed implementation, including tensor-data offset accounting, known GGML storage extents, unknown-type handling, serialized type labels and completion-marker persistence. Evidence is developer-reported; commands were not executed by the documentation environment. This does not establish inspection of a real model artifact, converter feasibility, Core ML conversion, model loading, inference, or ANE execution. LGCF-ANE-T1 remains PARTIAL / BLOCKED pending the separately documented real-artifact and converter feasibility gates.
+
+---
+
 # GGUF Compatibility Inspector
 
-**Status:** GGML type-label serialization correction committed; developer-local pytest/Ruff/compileall revalidation pending. Real-model inspection and Apple Silicon conversion validation remain pending.  
+**Status:** Focused synthetic pytest/Ruff/compileall validation PASS (developer-reported). Real-model inspection and Apple Silicon conversion validation remain pending.  
 **Contract:** LGCF-ANE-1 / LGCF-ANE-T1
 
 ## Purpose and boundary
