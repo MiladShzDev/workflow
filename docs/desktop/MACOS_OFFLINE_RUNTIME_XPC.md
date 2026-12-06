@@ -599,3 +599,14 @@ python -m compileall -q agent/inference/diffusers_offline_xpc_stage.py agent/inf
 ```
 
 Developer-reported local result: **21 unittest tests, OK**; targeted Ruff **All checks passed!**; targeted compileall completed without diagnostics. The result closes the focused Backend regression/lint/compile gate for DRX-01.4. Runner scheme build/XCTest remains a separate macOS validation command; signed end-to-end XPC transfer and real installation remain separate runtime acceptance gates. See `docs/history/VALIDATION_LOG.md`.
+
+### DRX-01.5 — Contract, architecture/context sync and delivery (DOCUMENTATION COMPLETE)
+
+The implementation and source-level validation state for DRX-01.1 through DRX-01.4 is now reflected in this contract and the project records:
+
+- Backend wheel transfer and Runtime Output collection use the bounded Runner/Helper stream; Backend owns and cleans only its private Runtime Output staging tree.
+- The Runner remains the only launcher of the sandbox-inheriting OfflineRuntimeClient. Existing XPC StageStore/Worker validation remains authoritative.
+- The 21-test Backend regression selection, targeted Ruff and compileall are developer-reported PASS evidence in `docs/history/VALIDATION_LOG.md`. Runner scheme/XCTest PASS evidence for the framing/relay work is also recorded there.
+- Focused local commands are the DRX-01.4 commands above and the Runner command recorded under DRX-01.1/01.2.
+
+**Delivery boundary:** DRX-01.5 closes contract/documentation synchronization and source-batch delivery. It does not claim a signed end-to-end Runner→Helper→XPC transfer, successful real Diffusers installation, Runtime activation, or Release/Profile Worker execution. Those remain separate runtime acceptance gates and execution remains fail-closed under the existing capability policy.
