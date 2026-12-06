@@ -72,7 +72,7 @@ python -m compileall -q \
   api/native_inference.py
 ```
 
-**Current status:** source implementation committed; developer-local pytest/Ruff/compileall and real Gemma live completion are pending. The previous strict-engine-schema candidate-build instructions below are historical evidence for the superseded decision and are not current acceptance requirements. Signed app-bundle verification remains a separate release gate; developer-candidate execution must not be reported as signed-app acceptance.
+**Current status:** source implementation committed. Developer-reported focused pytest passed 38 tests and 17 subtests on the prior live-test harness. The real Gemma positive completion passed the production decoder and Registry, but that run ended on the old conflicting-prompt sentinel assertion. The corrected live test is committed; its rerun, plus Ruff and compileall, remain pending. The previous strict-engine-schema candidate-build instructions below are historical evidence for the superseded decision and are not current acceptance requirements. Signed app-bundle verification remains a separate release gate; developer-candidate execution must not be reported as signed-app acceptance.
 
 ---
 
