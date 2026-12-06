@@ -5,6 +5,13 @@ from agent.inference.bundled_runtime_inference_adapters import (
     RuntimeInferenceAdapterUnavailableError,
     build_bundled_runtime_inference_adapters,
 )
+from agent.inference.gguf_compatibility_inspector import (
+    GGUFArrayFingerprint,
+    GGUFCompatibilityInspectionError,
+    GGUFCompatibilityInspector,
+    GGUFCompatibilityInventory,
+    GGUFTensorInfo,
+)
 from agent.inference.gguf_parser import GGUFMetadata, GGUFMetadataParser, GGUFParseError
 from agent.inference.gguf_planning import GGUFPlanningResult, GGUFPlanningService
 from agent.inference.inspector import ModelInspector
@@ -102,6 +109,11 @@ __all__ = [
     "CapabilityRequirement",
     "CompatibilityStatus",
     "DurableManifestReplayStore",
+    "GGUFArrayFingerprint",
+    "GGUFCompatibilityInspectionError",
+    "GGUFCompatibilityInspector",
+    "GGUFCompatibilityInventory",
+    "GGUFTensorInfo",
     "GGUFMetadata",
     "GGUFMetadataParser",
     "GGUFParseError",

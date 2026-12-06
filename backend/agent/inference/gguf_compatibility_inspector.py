@@ -1,0 +1,317 @@
+"""Bounded GGUF tensor/tokenizer inventory; never reads tensor payloads."""
+from __future__ import annotations
+
+import hashlib
+import struct
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
+from typing import BinaryIO
+
+GGML_TYPES = {
+    0: "F32", 1: "F16", 2: "Q4_0", 3: "Q4_1", 6: "Q5_0", 7: "Q5_1",
+    8: "Q8_0", 9: "Q8_1", 10: "Q2_K", 11: "Q3_K", 12: "Q4_K",
+    13: "Q5_K", 14: "Q6_K", 15: "Q8_K", 16: "IQ2_XXS", 17: "IQ2_XS",
+    18: "IQ3_XXS", 19: "IQ1_S", 20: "IQ4_NL", 21: "IQ3_S", 22: "IQ2_S",
+    23: "IQ4_XS", 24: "I8", 25: "I16", 26: "I32", 27: "I64", 28: "F64",
+    29: "IQ1_M", 30: "BF16", 34: "TQ1_0", 35: "TQ2_0", 39: "MXFP4",
+    40: "NVFP4", 41: "Q1_0", 42: "Q2_0", 43: "F8_E4M3",
+}
+
+
+@dataclass(frozen=True, slots=True)
+class GGUFTensorInfo:
+    name: str
+    dimensions: tuple[int, ...]
+    type_code: int
+    offset: int
+
+
+@dataclass(frozen=True, slots=True)
+class GGUFArrayFingerprint:
+    element_count: int
+    element_type: int
+    sha256: str
+
+
+@dataclass(frozen=True, slots=True)
+class GGUFCompatibilityInventory:
+    path: str
+    file_size_bytes: int
+    version: int
+    architecture: str | None
+    model_name: str | None
+    file_type: int | None
+    alignment: int
+    tensor_data_offset: int
+    tensors: tuple[GGUFTensorInfo, ...]
+    tensor_type_counts: tuple[tuple[int, int], ...]
+    tokenizer_model: str | None
+    tokenizer_pre: str | None
+    tokenizer_tokens: GGUFArrayFingerprint | None
+    tokenizer_scores: GGUFArrayFingerprint | None
+    tokenizer_token_types: GGUFArrayFingerprint | None
+    tokenizer_merges: GGUFArrayFingerprint | None
+    tokenizer_added_tokens: GGUFArrayFingerprint | None
+    special_token_ids: tuple[tuple[str, int], ...]
+    add_bos_token: bool | None
+    add_eos_token: bool | None
+    chat_template_sha256: str | None
+    huggingface_tokenizer_json_sha256: str | None
+
+    @property
+    def tensor_count(self) -> int:
+        return len(self.tensors)
+
+    @property
+    def tensor_type_labels(self) -> tuple[tuple[str, int], ...]:
+        return tuple((GGML_TYPES.get(code, f"UNKNOWN_{code}"), count) for code, count in self.tensor_type_counts)
+
+    @property
+    def tokenizer_vocab_count(self) -> int | None:
+        return self.tokenizer_tokens.element_count if self.tokenizer_tokens else None
+
+    @property
+    def tokenizer_arrays_consistent(self) -> bool | None:
+        if self.tokenizer_tokens is None:
+            return None
+        expected = self.tokenizer_tokens.element_count
+        arrays = (self.tokenizer_scores, self.tokenizer_token_types)
+        return all(array is None or array.element_count == expected for array in arrays)
+
+    @property
+    def tokenizer_special_ids_in_range(self) -> bool | None:
+        count = self.tokenizer_vocab_count
+        if count is None or not self.special_token_ids:
+            return None
+        return all(0 <= token_id < count for _, token_id in self.special_token_ids)
+
+
+class GGUFCompatibilityInspectionError(ValueError):
+    """Malformed or over-budget GGUF compatibility inventory."""
+
+
+class _Reader:
+    def __init__(self, handle: BinaryIO, budget: int):
+        self.handle, self.budget, self.bytes_read = handle, budget, 0
+
+    def read(self, size: int, digest=None) -> bytes:
+        if size < 0 or self.bytes_read + size > self.budget:
+            raise GGUFCompatibilityInspectionError("GGUF header exceeds the configured read budget")
+        data = self.handle.read(size)
+        self.bytes_read += len(data)
+        if len(data) != size:
+            raise GGUFCompatibilityInspectionError("GGUF file is truncated")
+        if digest is not None:
+            digest.update(data)
+        return data
+
+    def unpack(self, fmt: str, digest=None) -> tuple:
+        return struct.unpack(fmt, self.read(struct.calcsize(fmt), digest))
+
+    def string(self, limit: int, digest=None) -> str:
+        (size,) = self.unpack("<Q", digest)
+        if size > limit:
+            raise GGUFCompatibilityInspectionError("GGUF string exceeds the configured length limit")
+        try:
+            return self.read(size, digest).decode("utf-8")
+        except UnicodeDecodeError as exc:
+            raise GGUFCompatibilityInspectionError("GGUF metadata contains invalid UTF-8") from exc
+
+
+class GGUFCompatibilityInspector:
+    """Read bounded metadata and tensor descriptors, but never model weights."""
+    MAX_METADATA_BYTES = 16 * 1024 * 1024
+    MAX_TENSOR_INFO_BYTES = 32 * 1024 * 1024
+    MAX_METADATA_KEYS = 4096
+    MAX_TENSORS = 100_000
+    MAX_STRING_BYTES = 1024 * 1024
+    MAX_ARRAY_ELEMENTS = 1_000_000
+    MAX_DIMENSIONS = 4
+    MAX_ALIGNMENT = 4096
+    SCALARS = {
+        0: "<B", 1: "<b", 2: "<H", 3: "<h", 4: "<I", 5: "<i",
+        6: "<f", 7: "<?", 10: "<Q", 11: "<q", 12: "<d",
+    }
+    STRING_ARRAYS = {"tokenizer.ggml.tokens", "tokenizer.ggml.merges", "tokenizer.ggml.added_tokens"}
+    ARRAY_TYPES = {"tokenizer.ggml.scores": 6, "tokenizer.ggml.token_type": 5}
+    SPECIAL_IDS = {
+        "tokenizer.ggml.bos_token_id": "bos", "tokenizer.ggml.eos_token_id": "eos",
+        "tokenizer.ggml.unknown_token_id": "unknown", "tokenizer.ggml.separator_token_id": "separator",
+        "tokenizer.ggml.padding_token_id": "padding",
+    }
+    STRING_KEYS = {
+        "general.architecture", "general.name", "tokenizer.ggml.model", "tokenizer.ggml.pre",
+        "tokenizer.chat_template", "tokenizer.huggingface.json",
+    }
+    BOOL_KEYS = {"tokenizer.ggml.add_bos_token", "tokenizer.ggml.add_eos_token"}
+
+    def inspect(self, path: str | Path) -> GGUFCompatibilityInventory:
+        source = Path(path).expanduser()
+        if source.suffix.lower() != ".gguf":
+            raise GGUFCompatibilityInspectionError("GGUF file must use the .gguf suffix")
+        try:
+            if source.is_symlink() or not source.is_file():
+                raise GGUFCompatibilityInspectionError("GGUF path must be a regular, non-symlink file")
+            size = source.stat().st_size
+            if size < 24:
+                raise GGUFCompatibilityInspectionError("GGUF file is too small to contain a complete header")
+            with source.open("rb") as handle:
+                return self._inspect_handle(source, size, handle)
+        except OSError as exc:
+            raise GGUFCompatibilityInspectionError("GGUF file could not be read") from exc
+
+    def _inspect_handle(self, path: Path, file_size: int, handle: BinaryIO) -> GGUFCompatibilityInventory:
+        meta = _Reader(handle, self.MAX_METADATA_BYTES)
+        if meta.read(4) != b"GGUF":
+            raise GGUFCompatibilityInspectionError("GGUF magic header is invalid")
+        (version,) = meta.unpack("<I")
+        if version not in (2, 3):
+            raise GGUFCompatibilityInspectionError("Unsupported GGUF version")
+        tensor_count, key_count = meta.unpack("<QQ")
+        if tensor_count > self.MAX_TENSORS:
+            raise GGUFCompatibilityInspectionError("GGUF tensor count exceeds the inspection limit")
+        if key_count > self.MAX_METADATA_KEYS:
+            raise GGUFCompatibilityInspectionError("GGUF metadata key count exceeds the inspection limit")
+
+        values: dict[str, object] = {}
+        seen: set[str] = set()
+        capture_keys = self.STRING_ARRAYS | set(self.ARRAY_TYPES)
+        wanted = self.STRING_KEYS | self.BOOL_KEYS | set(self.SPECIAL_IDS) | {
+            "general.file_type", "general.alignment", *capture_keys,
+        }
+        for _ in range(key_count):
+            key = meta.string(65_535)
+            if key in seen:
+                raise GGUFCompatibilityInspectionError("GGUF metadata contains a duplicate key")
+            seen.add(key)
+            (value_type,) = meta.unpack("<I")
+            value = self._value(meta, value_type, capture=key in capture_keys)
+            if key in wanted:
+                self._validate_value(key, value)
+                values[key] = value
+
+        alignment = values.get("general.alignment", 32)
+        if isinstance(alignment, bool) or not isinstance(alignment, int) or not 1 <= alignment <= self.MAX_ALIGNMENT:
+            raise GGUFCompatibilityInspectionError("GGUF alignment metadata is invalid")
+        if alignment & (alignment - 1):
+            raise GGUFCompatibilityInspectionError("GGUF alignment must be a power of two")
+
+        info = _Reader(handle, self.MAX_TENSOR_INFO_BYTES)
+        tensors: list[GGUFTensorInfo] = []
+        names: set[str] = set()
+        type_counts: Counter[int] = Counter()
+        for _ in range(tensor_count):
+            name = info.string(64)
+            if name in names:
+                raise GGUFCompatibilityInspectionError("GGUF tensor inventory contains a duplicate name")
+            names.add(name)
+            (rank,) = info.unpack("<I")
+            if not 1 <= rank <= self.MAX_DIMENSIONS:
+                raise GGUFCompatibilityInspectionError("GGUF tensor dimension count is unsupported")
+            dimensions = tuple(info.unpack("<Q")[0] for _ in range(rank))
+            if any(d == 0 for d in dimensions):
+                raise GGUFCompatibilityInspectionError("GGUF tensor dimensions must be positive")
+            type_code, offset = info.unpack("<IQ")
+            if offset % alignment:
+                raise GGUFCompatibilityInspectionError("GGUF tensor offset violates declared alignment")
+            tensors.append(GGUFTensorInfo(name, dimensions, type_code, offset))
+            type_counts[type_code] += 1
+
+        data_offset = self._align(meta.bytes_read + info.bytes_read, alignment)
+        data_size = file_size - data_offset
+        if data_size < 0:
+            raise GGUFCompatibilityInspectionError("GGUF tensor inventory exceeds the file size")
+        if any(t.offset >= data_size for t in tensors):
+            raise GGUFCompatibilityInspectionError("GGUF tensor offset is outside the tensor data region")
+
+        arrays = {key: values.get(key) for key in capture_keys}
+        fingerprints = {
+            key: value if isinstance(value, GGUFArrayFingerprint) else None
+            for key, value in arrays.items()
+        }
+        special = tuple(sorted(
+            (name, value) for key, name in self.SPECIAL_IDS.items()
+            if isinstance((value := values.get(key)), int) and not isinstance(value, bool)
+        ))
+        return GGUFCompatibilityInventory(
+            path=str(path.resolve()), file_size_bytes=file_size, version=version,
+            architecture=self._str(values, "general.architecture"), model_name=self._str(values, "general.name"),
+            file_type=self._int(values, "general.file_type"), alignment=alignment,
+            tensor_data_offset=data_offset, tensors=tuple(tensors),
+            tensor_type_counts=tuple(sorted(type_counts.items())),
+            tokenizer_model=self._str(values, "tokenizer.ggml.model"),
+            tokenizer_pre=self._str(values, "tokenizer.ggml.pre"),
+            tokenizer_tokens=fingerprints["tokenizer.ggml.tokens"],
+            tokenizer_scores=fingerprints["tokenizer.ggml.scores"],
+            tokenizer_token_types=fingerprints["tokenizer.ggml.token_type"],
+            tokenizer_merges=fingerprints["tokenizer.ggml.merges"],
+            tokenizer_added_tokens=fingerprints["tokenizer.ggml.added_tokens"], special_token_ids=special,
+            add_bos_token=self._bool(values, "tokenizer.ggml.add_bos_token"),
+            add_eos_token=self._bool(values, "tokenizer.ggml.add_eos_token"),
+            chat_template_sha256=self._string_hash(values, "tokenizer.chat_template"),
+            huggingface_tokenizer_json_sha256=self._string_hash(values, "tokenizer.huggingface.json"),
+        )
+
+    def _value(self, reader: _Reader, kind: int, depth: int = 0, *, capture: bool = False, digest=None):
+        if depth > 2:
+            raise GGUFCompatibilityInspectionError("Nested GGUF arrays exceed the supported depth")
+        if kind in self.SCALARS:
+            fmt = self.SCALARS[kind]
+            raw = reader.read(struct.calcsize(fmt), digest)
+            if kind == 7 and raw not in (b"\x00", b"\x01"):
+                raise GGUFCompatibilityInspectionError("GGUF boolean metadata must be encoded as 0 or 1")
+            return struct.unpack(fmt, raw)[0]
+        if kind == 8:
+            return reader.string(self.MAX_STRING_BYTES, digest)
+        if kind == 9:
+            element_type, count = reader.unpack("<IQ", digest)
+            if count > self.MAX_ARRAY_ELEMENTS:
+                raise GGUFCompatibilityInspectionError("GGUF metadata array exceeds the element limit")
+            hasher = hashlib.sha256() if capture else digest
+            if capture:
+                hasher.update(struct.pack("<IQ", element_type, count))
+            for _ in range(count):
+                self._value(reader, element_type, depth + 1, digest=hasher)
+            return GGUFArrayFingerprint(count, element_type, hasher.hexdigest()) if capture else count
+        raise GGUFCompatibilityInspectionError(f"Unsupported GGUF metadata value type: {kind}")
+
+    def _validate_value(self, key: str, value: object) -> None:
+        if key in self.STRING_KEYS and not isinstance(value, str):
+            raise GGUFCompatibilityInspectionError(f"{key} must be a GGUF string")
+        if key in self.BOOL_KEYS and not isinstance(value, bool):
+            raise GGUFCompatibilityInspectionError(f"{key} must be a GGUF boolean")
+        if key in {"general.file_type", "general.alignment", *self.SPECIAL_IDS} and (
+            isinstance(value, bool) or not isinstance(value, int)
+        ):
+            raise GGUFCompatibilityInspectionError(f"{key} must be a GGUF integer")
+        if key in self.STRING_ARRAYS | set(self.ARRAY_TYPES):
+            if not isinstance(value, GGUFArrayFingerprint):
+                raise GGUFCompatibilityInspectionError(f"{key} must be a GGUF array")
+            expected = 8 if key in self.STRING_ARRAYS else self.ARRAY_TYPES[key]
+            if value.element_type != expected:
+                raise GGUFCompatibilityInspectionError(f"{key} has an invalid GGUF array element type")
+
+    @staticmethod
+    def _align(value: int, alignment: int) -> int:
+        return value + (alignment - value % alignment) % alignment
+
+    @staticmethod
+    def _str(values: dict[str, object], key: str) -> str | None:
+        value = values.get(key)
+        return value if isinstance(value, str) else None
+
+    @staticmethod
+    def _int(values: dict[str, object], key: str) -> int | None:
+        value = values.get(key)
+        return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+    @staticmethod
+    def _bool(values: dict[str, object], key: str) -> bool | None:
+        value = values.get(key)
+        return value if isinstance(value, bool) else None
+
+    @staticmethod
+    def _string_hash(values: dict[str, object], key: str) -> str | None:
+        value = values.get(key)
+        return hashlib.sha256(value.encode("utf-8")).hexdigest() if isinstance(value, str) else None
