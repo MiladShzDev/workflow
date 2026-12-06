@@ -1,3 +1,8 @@
+## 2026-12-06 — DRX-01 Diffusers XPC streaming-boundary batch registered (IMPLEMENTATION NOT STARTED)
+
+Registered the bounded implementation contract for removing Backend's direct App Group filesystem dependency from Diffusers wheel transfer and Runtime Output collection. The batch reuses the existing Runner relay, OfflineRuntimeClient XPC APIs, Worker staging/output and validation gates; it does not redesign XPC or relax sandbox/entitlements. Five tasks: DRX-01.1 Runner streaming relay; DRX-01.2 Helper stream adapter; DRX-01.3 Backend stream integration; DRX-01.4 focused Backend/Runner regression coverage; DRX-01.5 documentation, local validation evidence and delivery. Contract: docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md, section “DRX-01 — Diffusers XPC streaming-boundary closure”. Source implementation and local validation have not started; no PASS is claimed.
+
+---
 ## 2026-12-06 — CU-GGUF.2 API boundary regression source added (LOCAL VALIDATION PENDING)
 
 Added `backend/tests/test_gguf_computer_use_api.py` covering strict request-field rejection, fail-closed bundled runtime and llama-server verification, exact inference-option forwarding, and stable HTTP error mapping. Extended `backend/tests/test_gguf_computer_use_inference.py` with graceful-termination timeout escalation coverage (SIGTERM → SIGKILL → reap). Source commits: `8ec2daf21d11ce0dc24033291b8cd3b01f88e572`, `dba0440810c3da9b00f977f3ef12da1f68ea8410`, `184cfd7834e10600477df09f152f4997e348347`. These new tests have not been executed in the developer's local Backend environment; no PASS is claimed. Run the exact command recorded in `docs/history/VALIDATION_LOG.md`. Real llama-server/model acceptance remains open.
