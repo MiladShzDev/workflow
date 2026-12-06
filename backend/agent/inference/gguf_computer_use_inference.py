@@ -1,0 +1,256 @@
+"""GGUF Computer Use inference through the verified bundled llama-server.
+
+The service exposes only an OpenAI-compatible constrained-JSON completion. It
+never executes Tools: the existing CU-I response ingress validates the model
+proposal and sends it through the normal Request-bound admission path.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import secrets
+import socket
+import threading
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlsplit
+
+import httpx
+
+from agent.inference.gguf_inference import GGUFInferenceError, GGUFInferenceService
+from agent.inference.gguf_vision_inference import GGUFVisionInferenceService
+
+
+class GGUFComputerUseInferenceError(RuntimeError):
+    """A GGUF Computer Use completion could not be completed safely."""
+
+
+class GGUFComputerUseInferenceService:
+    """One bounded llama-server lease per active local GGUF Tool interaction."""
+
+    _capacity = threading.BoundedSemaphore(1)
+    _MAX_MESSAGES = 1
+    _MAX_MESSAGE_CHARS = 100_000
+    _MAX_SCHEMA_BYTES = 64 * 1024
+    _MAX_RESPONSE_CHARS = 16 * 1024
+
+    def __init__(
+        self,
+        executable_path: str | Path | None,
+        *,
+        startup_timeout_seconds: float = 60.0,
+        generation_timeout_seconds: float = 180.0,
+    ) -> None:
+        if not 1 <= startup_timeout_seconds <= 120:
+            raise ValueError("invalid_gguf_tool_startup_timeout")
+        if not 1 <= generation_timeout_seconds <= 300:
+            raise ValueError("invalid_gguf_tool_generation_timeout")
+        self._executable_path = executable_path
+        self._startup_timeout = startup_timeout_seconds
+        self._generation_timeout = generation_timeout_seconds
+
+    @staticmethod
+    def _port() -> int:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
+            listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 0)
+            listener.bind(("127.0.0.1", 0))
+            return int(listener.getsockname()[1])
+
+    @staticmethod
+    def _validate_messages(value: Any) -> list[dict[str, str]]:
+        if not isinstance(value, list) or len(value) != 1:
+            raise GGUFComputerUseInferenceError("invalid_messages")
+        message = value[0]
+        if (
+            not isinstance(message, dict)
+            or set(message) != {"role", "content"}
+            or message.get("role") != "user"
+            or not isinstance(message.get("content"), str)
+            or not message["content"].strip()
+            or len(message["content"]) > GGUFComputerUseInferenceService._MAX_MESSAGE_CHARS
+            or "\x00" in message["content"]
+        ):
+            raise GGUFComputerUseInferenceError("invalid_messages")
+        return [{"role": "user", "content": message["content"]}]
+
+    @classmethod
+    def _validate_response_format(cls, value: Any) -> dict[str, Any]:
+        if not isinstance(value, dict) or set(value) != {"type", "json_schema"}:
+            raise GGUFComputerUseInferenceError("invalid_response_format")
+        schema = value.get("json_schema")
+        if (
+            value.get("type") != "json_schema"
+            or not isinstance(schema, dict)
+            or set(schema) != {"name", "strict", "schema"}
+            or not isinstance(schema.get("name"), str)
+            or not schema["name"]
+            or len(schema["name"]) > 64
+            or schema.get("strict") is not True
+            or not isinstance(schema.get("schema"), dict)
+            or schema["schema"].get("type") != "object"
+            or schema["schema"].get("additionalProperties") is not False
+        ):
+            raise GGUFComputerUseInferenceError("invalid_response_format")
+        try:
+            encoded = json.dumps(
+                value, ensure_ascii=False, sort_keys=True,
+                separators=(",", ":"), allow_nan=False,
+            ).encode("utf-8")
+        except (TypeError, ValueError, UnicodeError, RecursionError) as exc:
+            raise GGUFComputerUseInferenceError("invalid_response_format") from exc
+        if len(encoded) > cls._MAX_SCHEMA_BYTES:
+            raise GGUFComputerUseInferenceError("response_format_too_large")
+        return value
+
+    async def complete(
+        self,
+        *,
+        model_path: Any,
+        model_id: Any,
+        messages: Any,
+        response_format: Any,
+        max_tokens: Any = 512,
+        threads: Any = 4,
+        gpu_layers: Any = 0,
+        context_size: Any = 4096,
+        mmproj_path: Any = None,
+    ) -> dict[str, Any]:
+        if not isinstance(model_id, str) or not model_id.strip() or len(model_id) > 512:
+            raise GGUFComputerUseInferenceError("invalid_model_id")
+        normalized_messages = self._validate_messages(messages)
+        normalized_format = self._validate_response_format(response_format)
+        try:
+            model, _ = GGUFInferenceService._validate_model_path(model_path)
+        except GGUFInferenceError as exc:
+            raise GGUFComputerUseInferenceError(str(exc)) from exc
+        if (
+            isinstance(max_tokens, bool) or not isinstance(max_tokens, int)
+            or not 1 <= max_tokens <= 2048
+        ):
+            raise GGUFComputerUseInferenceError("invalid_max_tokens")
+        if isinstance(threads, bool) or not isinstance(threads, int) or not 1 <= threads <= 64:
+            raise GGUFComputerUseInferenceError("invalid_threads")
+        if isinstance(gpu_layers, bool) or not isinstance(gpu_layers, int) or not 0 <= gpu_layers <= 999:
+            raise GGUFComputerUseInferenceError("invalid_gpu_layers")
+        if isinstance(context_size, bool) or not isinstance(context_size, int) or not 512 <= context_size <= 32768:
+            raise GGUFComputerUseInferenceError("invalid_context_size")
+
+        projector = None
+        if mmproj_path is not None:
+            try:
+                projector, _ = GGUFVisionInferenceService._resolve_projector(
+                    model, mmproj_path
+                )
+            except Exception as exc:
+                raise GGUFComputerUseInferenceError("mmproj_path_unsafe") from exc
+
+        raw_executable = self._executable_path
+        if not isinstance(raw_executable, (str, Path)) or not str(raw_executable).strip():
+            raise GGUFComputerUseInferenceError("llama_server_not_verified")
+        executable = Path(raw_executable)
+        if executable.is_symlink():
+            raise GGUFComputerUseInferenceError("llama_server_not_verified")
+        try:
+            executable = executable.resolve(strict=True)
+        except (OSError, RuntimeError, ValueError) as exc:
+            raise GGUFComputerUseInferenceError("llama_server_not_verified") from exc
+        if not executable.is_file() or not os.access(executable, os.X_OK):
+            raise GGUFComputerUseInferenceError("llama_server_not_verified")
+
+        if not self._capacity.acquire(blocking=False):
+            raise GGUFComputerUseInferenceError("gguf_tool_runtime_busy")
+        process: asyncio.subprocess.Process | None = None
+        try:
+            port = self._port()
+            api_key = secrets.token_urlsafe(32)
+            base_url = f"http://127.0.0.1:{port}"
+            command = [
+                str(executable), "--model", str(model),
+                "--host", "127.0.0.1", "--port", str(port),
+                "--ctx-size", str(context_size), "--threads", str(threads),
+                "--n-gpu-layers", str(gpu_layers), "--parallel", "1",
+                "--jinja", "--api-key", api_key,
+            ]
+            if projector is not None:
+                command.extend(["--mmproj", str(projector)])
+            try:
+                process = await asyncio.create_subprocess_exec(
+                    *command,
+                    stdin=asyncio.subprocess.DEVNULL,
+                    stdout=asyncio.subprocess.DEVNULL,
+                    stderr=asyncio.subprocess.DEVNULL,
+                    env={
+                        **{
+                            key: os.environ[key]
+                            for key in ("PATH", "HOME", "TMPDIR", "LANG", "LC_ALL")
+                            if key in os.environ
+                        },
+                        "NO_COLOR": "1",
+                    },
+                )
+            except (OSError, ValueError) as exc:
+                raise GGUFComputerUseInferenceError("llama_server_start_failed") from exc
+
+            async with httpx.AsyncClient(
+                timeout=httpx.Timeout(5.0),
+                trust_env=False,
+                headers={"Authorization": f"Bearer {api_key}"},
+            ) as client:
+                deadline = asyncio.get_running_loop().time() + self._startup_timeout
+                while asyncio.get_running_loop().time() < deadline:
+                    if process.returncode is not None:
+                        raise GGUFComputerUseInferenceError("llama_server_start_failed")
+                    try:
+                        health = await client.get(f"{base_url}/health")
+                        if health.status_code == 200:
+                            break
+                    except httpx.HTTPError:
+                        pass
+                    await asyncio.sleep(0.25)
+                else:
+                    raise GGUFComputerUseInferenceError("llama_server_start_timeout")
+
+                try:
+                    response = await client.post(
+                        f"{base_url}/v1/chat/completions",
+                        json={
+                            "model": model_id,
+                            "messages": normalized_messages,
+                            "max_tokens": max_tokens,
+                            "stream": False,
+                            "response_format": normalized_format,
+                        },
+                        timeout=httpx.Timeout(self._generation_timeout),
+                    )
+                    response.raise_for_status()
+                    payload = response.json()
+                except httpx.TimeoutException as exc:
+                    raise GGUFComputerUseInferenceError("inference_timeout") from exc
+                except (httpx.HTTPError, ValueError) as exc:
+                    raise GGUFComputerUseInferenceError("gguf_tool_completion_failed") from exc
+
+            choices = payload.get("choices") if isinstance(payload, dict) else None
+            if not isinstance(choices, list) or len(choices) != 1:
+                raise GGUFComputerUseInferenceError("invalid_llama_server_response")
+            message = choices[0].get("message") if isinstance(choices[0], dict) else None
+            content = message.get("content") if isinstance(message, dict) else None
+            if (
+                not isinstance(content, str)
+                or not content.strip()
+                or len(content) > self._MAX_RESPONSE_CHARS
+            ):
+                raise GGUFComputerUseInferenceError("invalid_llama_server_response")
+            return payload
+        except asyncio.CancelledError:
+            raise
+        finally:
+            if process is not None and process.returncode is None:
+                try:
+                    process.terminate()
+                    await asyncio.wait_for(process.wait(), timeout=5)
+                except (ProcessLookupError, asyncio.TimeoutError):
+                    if process.returncode is None:
+                        process.kill()
+                        await process.wait()
+            self._capacity.release()
