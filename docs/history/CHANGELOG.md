@@ -5734,3 +5734,9 @@ Added regression coverage for truncated Runtime Output framing, streamed file di
 - Added the DRX-01 data-ownership and transport boundary to `docs/02_SYSTEM_ARCHITECTURE.md`, and refreshed the project context records.
 - Recorded developer-reported Backend validation (**21 unittest tests**, Ruff passed, compileall without diagnostics) in `docs/history/VALIDATION_LOG.md`; Runner scheme/XCTest evidence remains separately scoped.
 - DRX-01.5 is documentation/delivery completion, not a new runtime capability. Signed live XPC transfer and real Diffusers installation remain unvalidated acceptance gates.
+
+## 2026-12-06 — CU-GGUF.2 opt-in bounded llama-server diagnostics
+
+- Added an opt-in diagnostic mode for the real-runtime acceptance test. It drains llama-server stderr continuously and retains only an 8 KiB in-memory tail; the pinned llama.cpp build is asked to emit error-level messages only.
+- The normal production path remains unchanged: no diagnostic flag, no stderr pipe, and no diagnostic text in the public error contract.
+- The live test reports the bounded server log tail alongside the stable inference failure reason. Local regression/Ruff/compileall validation is pending; no live completion PASS is claimed.
