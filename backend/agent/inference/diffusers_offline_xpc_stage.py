@@ -623,156 +623,239 @@ class DiffusersOfflineXPCStageClient:
             ) from errors[0]
 
     def collect_runtime_output(
-        self,
-        request_data: bytes,
-        *,
-        request_id: str,
-        stage_id: str,
-        bundle_fingerprint: str,
-        timeout_seconds: int = 900,
+        self, request_data: bytes, *, request_id: str, stage_id: str,
+        bundle_fingerprint: str, timeout_seconds: int = 900,
         cancelled: Callable[[], bool] | None = None,
     ) -> OfflineRuntimeXPCOutputResult:
         request = self._decode_validate_request(
-            request_data,
-            request_id=request_id,
-            stage_id=stage_id,
+            request_data, request_id=request_id, stage_id=stage_id,
             bundle_fingerprint=bundle_fingerprint,
         )
-        if (
-            type(timeout_seconds) is not int
-            or not 1 <= timeout_seconds <= 1800
-            or timeout_seconds != request["timeout_seconds"]
-        ):
+        if (type(timeout_seconds) is not int or not 1 <= timeout_seconds <= 1800
+            or timeout_seconds != request["timeout_seconds"]):
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_timeout")
         self._validate_helper()
-        root_fd = self._open_app_group_root()
-        transfer_fd = -1
-        stage_fd = -1
+        output_root = Path(tempfile.gettempdir()) / f"myagent-offline-runtime-output-{request_id}"
         try:
-            result = self._invoke_helper(
-                "--collect-runtime-output",
-                stage_id,
-                request_data,
-                timeout_seconds=timeout_seconds,
-                cancelled=cancelled,
-            )
-            response = self._decode_output_helper_response(
-                result,
-                request_id=request_id,
-                stage_id=stage_id,
-            )
-            transfer_fd = self._open_private_directory_at(root_fd, _OUTPUT_DIRECTORY)
-            stage_fd = self._open_private_directory_at(transfer_fd, stage_id)
-            owner_data = self._read_output_regular_file(
-                stage_fd,
-                _OUTPUT_OWNER_NAME,
-                maximum_bytes=4096,
-                expected_mode=0o600,
-            )
-            owner = json.loads(
-                owner_data.decode("utf-8"),
-                object_pairs_hook=self._unique_json_object,
-            )
-            if (
-                not isinstance(owner, dict)
-                or set(owner) != {
-                    "schema_version", "request_id", "stage_id", "bundle_fingerprint",
-                }
-                or type(owner.get("schema_version")) is not int
-                or owner["schema_version"] != 1
-                or owner.get("request_id") != request_id
-                or owner.get("stage_id") != stage_id
-                or owner.get("bundle_fingerprint") != bundle_fingerprint
-            ):
-                raise OfflineRuntimeXPCStageError(
-                    "offline_runtime_xpc_output_owner_mismatch"
+            os.mkdir(output_root, 0o700)
+        except FileExistsError as exc:
+            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_output_root_exists") from exc
+        os.chmod(output_root, 0o700)
+        owner = {
+            "schema_version": 1, "request_id": request_id,
+            "stage_id": stage_id, "bundle_fingerprint": bundle_fingerprint,
+        }
+        owner_data = json.dumps(owner, sort_keys=True, separators=(",", ":")).encode("ascii")
+        owner_fd = os.open(
+            output_root / _OUTPUT_OWNER_NAME,
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600,
+        )
+        try:
+            os.write(owner_fd, owner_data)
+            os.fsync(owner_fd)
+        finally:
+            os.close(owner_fd)
+
+        try:
+            with tempfile.TemporaryFile(mode="w+b") as spool:
+                result = self._invoke_helper(
+                    "--collect-runtime-output", stage_id, request_data,
+                    timeout_seconds=timeout_seconds, cancelled=cancelled,
+                    stdout_sink=spool,
+                    stdout_limit=_MAX_OUTPUT_BYTES + _MAX_OUTPUT_MANIFEST_BYTES + 4,
                 )
-            manifest_data = self._read_output_regular_file(
-                stage_fd,
-                _OUTPUT_MANIFEST_NAME,
-                maximum_bytes=_MAX_OUTPUT_MANIFEST_BYTES,
-                expected_mode=0o600,
-            )
-            manifest_digest = hashlib.sha256(manifest_data).hexdigest()
-            if manifest_digest != response["manifest_sha256"]:
-                raise OfflineRuntimeXPCStageError("offline_runtime_xpc_output_manifest_digest_mismatch")
-            payload = self._decode_output_manifest(
-                manifest_data,
-                request=request,
-                response=response,
-            )
-            self._verify_output_inventory(stage_fd, payload)
-            runtime_path = (
-                self._app_group_path / _OUTPUT_DIRECTORY / stage_id / "venv"
-            )
-            return OfflineRuntimeXPCOutputResult(
-                request_id=request_id,
-                stage_id=stage_id,
-                bundle_fingerprint=bundle_fingerprint,
-                manifest_sha256=manifest_digest,
-                entry_count=len(payload["entries"]),
-                total_bytes=payload["total_bytes"],
-                manifest_entries=tuple(
-                    (
-                        entry["path"],
-                        entry["type"],
-                        entry["mode"],
-                        entry["size_bytes"],
-                        entry["sha256"],
-                    )
-                    for entry in payload["entries"]
-                ),
-                runtime_path=runtime_path,
-            )
-        except Exception as exc:
-            if transfer_fd < 0:
+                if result.returncode != 0:
+                    raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_rejected")
+                spool.seek(0)
+                prefix = spool.read(4)
+                if len(prefix) != 4:
+                    raise OfflineRuntimeXPCStageError("offline_runtime_xpc_output_frame_truncated")
+                manifest_length = struct.unpack(">I", prefix)[0]
+                if not 1 <= manifest_length <= _MAX_OUTPUT_MANIFEST_BYTES:
+                    raise OfflineRuntimeXPCStageError("offline_runtime_xpc_output_manifest_too_large")
+                manifest_data = spool.read(manifest_length)
+                if len(manifest_data) != manifest_length:
+                    raise OfflineRuntimeXPCStageError("offline_runtime_xpc_output_manifest_truncated")
                 try:
-                    transfer_fd = self._open_private_directory_at(
-                        root_fd,
-                        _OUTPUT_DIRECTORY,
+                    raw_manifest = json.loads(
+                        manifest_data.decode("utf-8"), object_pairs_hook=self._unique_json_object,
                     )
-                except OfflineRuntimeXPCStageError:
-                    transfer_fd = -1
-            if transfer_fd >= 0:
-                self._remove_output_stage_for_request(
-                    transfer_fd,
-                    stage_id,
-                    request_data,
+                except (UnicodeDecodeError, json.JSONDecodeError, ValueError, RecursionError) as exc:
+                    raise OfflineRuntimeXPCStageError("offline_runtime_xpc_output_manifest_invalid") from exc
+                if not isinstance(raw_manifest, dict) or not isinstance(raw_manifest.get("entries"), list):
+                    raise OfflineRuntimeXPCStageError("offline_runtime_xpc_output_manifest_invalid")
+                response = {
+                    "entry_count": len(raw_manifest["entries"]),
+                    "total_bytes": raw_manifest.get("total_bytes"),
+                }
+                manifest = self._decode_output_manifest(manifest_data, request=request, response=response)
+                manifest_digest = hashlib.sha256(manifest_data).hexdigest()
+                manifest_path = output_root / _OUTPUT_MANIFEST_NAME
+                manifest_fd = os.open(
+                    manifest_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600,
                 )
+                try:
+                    os.write(manifest_fd, manifest_data)
+                    os.fsync(manifest_fd)
+                finally:
+                    os.close(manifest_fd)
+
+                runtime_path = output_root / "venv"
+                os.mkdir(runtime_path, 0o700)
+                root_fd = os.open(
+                    runtime_path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0),
+                )
+                try:
+                    dirs = sorted(
+                        (e for e in manifest["entries"] if e["type"] == "directory"),
+                        key=lambda e: (e["path"].count("/"), e["path"]),
+                    )
+                    files = (e for e in manifest["entries"] if e["type"] == "file")
+                    for entry in dirs:
+                        self._create_output_directory(root_fd, entry["path"])
+                    for entry in files:
+                        self._write_streamed_output_file(root_fd, entry, spool, cancelled=cancelled)
+                    for entry in reversed(dirs):
+                        parent_fd, name = self._open_output_parent(root_fd, entry["path"], create=False)
+                        try:
+                            fd = os.open(
+                                name, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0),
+                                dir_fd=parent_fd,
+                            )
+                            try:
+                                os.fchmod(fd, entry["mode"])
+                                os.fsync(fd)
+                            finally:
+                                os.close(fd)
+                        finally:
+                            os.close(parent_fd)
+                    os.fsync(root_fd)
+                finally:
+                    os.close(root_fd)
+                if spool.read(1):
+                    raise OfflineRuntimeXPCStageError("offline_runtime_xpc_output_trailing_bytes")
+                return OfflineRuntimeXPCOutputResult(
+                    request_id=request_id, stage_id=stage_id,
+                    bundle_fingerprint=bundle_fingerprint, manifest_sha256=manifest_digest,
+                    entry_count=len(manifest["entries"]), total_bytes=manifest["total_bytes"],
+                    manifest_entries=tuple(
+                        (e["path"], e["type"], e["mode"], e["size_bytes"], e["sha256"])
+                        for e in manifest["entries"]
+                    ),
+                    runtime_path=runtime_path,
+                )
+        except Exception as exc:
+            self._remove_backend_output_root(output_root, request_id, stage_id, bundle_fingerprint)
             if isinstance(exc, OfflineRuntimeXPCStageError):
                 raise
-            raise OfflineRuntimeXPCStageError(
-                "offline_runtime_xpc_output_collection_failed"
-            ) from exc
+            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_output_collection_failed") from exc
+
+    @classmethod
+    def _open_output_parent(cls, root_fd: int, relative_path: str, *, create: bool) -> tuple[int, str]:
+        parts = relative_path.split("/")
+        parent_fd = os.dup(root_fd)
+        try:
+            for part in parts[:-1]:
+                if create:
+                    try:
+                        os.mkdir(part, 0o700, dir_fd=parent_fd)
+                    except FileExistsError:
+                        pass
+                child_fd = os.open(
+                    part, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0),
+                    dir_fd=parent_fd,
+                )
+                meta = os.fstat(child_fd)
+                if not stat.S_ISDIR(meta.st_mode) or meta.st_uid != os.geteuid():
+                    os.close(child_fd)
+                    raise OfflineRuntimeXPCStageError("offline_runtime_xpc_output_directory_untrusted")
+                os.close(parent_fd)
+                parent_fd = child_fd
+            return parent_fd, parts[-1]
+        except Exception:
+            os.close(parent_fd)
+            raise
+
+    @classmethod
+    def _create_output_directory(cls, root_fd: int, relative_path: str) -> None:
+        parent_fd, name = cls._open_output_parent(root_fd, relative_path, create=True)
+        try:
+            try:
+                os.mkdir(name, 0o700, dir_fd=parent_fd)
+            except FileExistsError:
+                meta = os.stat(name, dir_fd=parent_fd, follow_symlinks=False)
+                if not stat.S_ISDIR(meta.st_mode):
+                    raise OfflineRuntimeXPCStageError("offline_runtime_xpc_output_entry_type_mismatch")
         finally:
-            if stage_fd >= 0:
-                os.close(stage_fd)
-            if transfer_fd >= 0:
-                os.close(transfer_fd)
-            os.close(root_fd)
+            os.close(parent_fd)
+
+    @classmethod
+    def _write_streamed_output_file(cls, root_fd: int, entry: dict[str, Any], spool, *, cancelled=None) -> None:
+        parent_fd, name = cls._open_output_parent(root_fd, entry["path"], create=False)
+        fd = -1
+        try:
+            fd = os.open(
+                name, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0),
+                0o600, dir_fd=parent_fd,
+            )
+            digest = hashlib.sha256()
+            remaining = entry["size_bytes"]
+            while remaining:
+                if cancelled is not None:
+                    cls._check_cancelled(cancelled)
+                chunk = spool.read(min(_COPY_CHUNK_BYTES, remaining))
+                if not chunk:
+                    raise OfflineRuntimeXPCStageError("offline_runtime_xpc_output_file_truncated")
+                digest.update(chunk)
+                view = memoryview(chunk)
+                while view:
+                    written = os.write(fd, view)
+                    if written <= 0:
+                        raise OfflineRuntimeXPCStageError("offline_runtime_xpc_output_file_write_failed")
+                    view = view[written:]
+                remaining -= len(chunk)
+            if digest.hexdigest() != entry["sha256"]:
+                raise OfflineRuntimeXPCStageError("offline_runtime_xpc_output_entry_digest_mismatch")
+            os.fchmod(fd, entry["mode"])
+            os.fsync(fd)
+            meta = os.fstat(fd)
+            if (not stat.S_ISREG(meta.st_mode) or meta.st_uid != os.geteuid()
+                or meta.st_nlink != 1 or meta.st_size != entry["size_bytes"]
+                or stat.S_IMODE(meta.st_mode) != entry["mode"]):
+                raise OfflineRuntimeXPCStageError("offline_runtime_xpc_output_entry_untrusted")
+        finally:
+            if fd >= 0:
+                os.close(fd)
+            os.close(parent_fd)
+
+    @staticmethod
+    def _remove_backend_output_root(root: Path, request_id: str, stage_id: str, fingerprint: str) -> None:
+        try:
+            meta = os.lstat(root)
+            if not stat.S_ISDIR(meta.st_mode) or meta.st_uid != os.geteuid() or stat.S_IMODE(meta.st_mode) != 0o700:
+                return
+            fd = os.open(root / _OUTPUT_OWNER_NAME, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+            try:
+                owner_meta = os.fstat(fd)
+                if not stat.S_ISREG(owner_meta.st_mode) or owner_meta.st_nlink != 1 or owner_meta.st_size > 4096:
+                    return
+                owner = json.loads(os.read(fd, 4097).decode("utf-8"), object_pairs_hook=DiffusersOfflineXPCStageClient._unique_json_object)
+            finally:
+                os.close(fd)
+            if owner != {"schema_version": 1, "request_id": request_id, "stage_id": stage_id, "bundle_fingerprint": fingerprint}:
+                return
+            shutil.rmtree(root)
+        except (OSError, ValueError, UnicodeDecodeError, json.JSONDecodeError):
+            return
 
     def discard_runtime_output(self, request_data: bytes, stage_id: str) -> None:
-        self._decode_validate_request(
-            request_data,
-            request_id=None,
-            stage_id=stage_id,
-            bundle_fingerprint=None,
+        request = self._decode_validate_request(
+            request_data, request_id=None, stage_id=stage_id, bundle_fingerprint=None,
         )
-        root_fd = self._open_app_group_root()
-        transfer_fd = -1
-        try:
-            transfer_fd = self._open_private_directory_at(root_fd, _OUTPUT_DIRECTORY)
-            self._remove_output_stage_for_request(transfer_fd, stage_id, request_data)
-        except OfflineRuntimeXPCStageError:
-            raise
-        except OSError as exc:
-            raise OfflineRuntimeXPCStageError(
-                "offline_runtime_xpc_output_cleanup_failed"
-            ) from exc
-        finally:
-            if transfer_fd >= 0:
-                os.close(transfer_fd)
-            os.close(root_fd)
+        root = Path(tempfile.gettempdir()) / f"myagent-offline-runtime-output-{request['request_id']}"
+        self._remove_backend_output_root(
+            root, request["request_id"], stage_id, request["bundle_fingerprint"],
+        )
 
     @staticmethod
     def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
