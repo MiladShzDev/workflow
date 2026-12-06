@@ -60,7 +60,7 @@ class ProviderHTTPErrorContractTests(unittest.TestCase):
 
     def test_rejects_untrusted_or_unbounded_error_code(self):
         response = _Response(422, {
-            "detail": {"code": "INVALID\n/Users/private/model.gguf"}
+            "detail": {"code": "INVALID/Users/private/model.gguf"}
         })
         with (
             patch("agent.providers.http.httpx.AsyncClient", return_value=_Client(response)),
