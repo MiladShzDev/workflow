@@ -2,12 +2,12 @@
 
 **Contract:** LGCF-ANE-1  
 **Architecture decision:** ADR-137  
-**Status:** PARTIAL / BLOCKED — inventory and rejection policy documented; no model family admitted  
+**Status:** PARTIAL / BLOCKED — bounded inspector implemented; no model family or converter admitted  
 **Date:** 2026-12-06
 
 ## 1. Decision summary
 
-The repository does not yet provide enough source-model metadata or a verified conversion path to admit any GGUF-origin model for Core ML conversion. The bounded GGUF parser does not inspect tensor payloads, per-tensor quantization layouts, tokenizer vocabularies, special-token IDs, chat templates, or an executable model graph.
+The repository now has a separate bounded inspector for GGUF tensor descriptors and tokenizer metadata fingerprints. This closes part of the T1 inventory gap, but it does not inspect tensor payload bytes, derive exact tensor storage sizes, reconstruct an executable graph, or prove tokenizer/model semantics. No verified conversion path is admitted.
 
 Apple Core ML Tools Unified Conversion API documents TensorFlow and PyTorch graph/model inputs (including TorchScript and ExportedProgram), not GGUF as a source format. Core ML Tools alone is therefore not a GGUF-to-Core-ML converter. A reviewed bridge from the exact GGUF artifact to a supported source representation, preserving semantics and provenance, is missing.
 
@@ -19,13 +19,17 @@ Source: `backend/agent/inference/gguf_parser.py`
 Tests: `backend/tests/test_gguf_metadata_parser.py`  
 Domain documentation: `docs/backend/GGUF_METADATA_PARSER.md`
 
-The parser:
-- Accepts GGUF versions 2 and 3.
-- Reads at most 8 MiB of header/metadata, up to 4,096 metadata keys, 1 MiB strings and 1,000,000 array elements.
-- Rejects symlink/non-regular paths, malformed/truncated metadata, unsupported value types and unsupported versions.
-- Never reads tensor payloads.
-- Extracts only `general.architecture`, `general.name`, `llama.context_length`, `llama.block_count`, `llama.embedding_length`, `general.file_type`, and `tokenizer.ggml.model`.
-- Exposes tensor count and metadata key count, but not tensor names, shapes, tensor-level types, or quantization variants.
+The existing GGUFMetadataParser remains unchanged and continues to read only selected bounded metadata (8 MiB budget); it does not inspect tensor descriptors.
+
+The new GGUFCompatibilityInspector is separate and:
+- Accepts GGUF versions 2 and 3, with a 16 MiB metadata budget and 32 MiB tensor-info budget.
+- Limits metadata keys to 4,096, tensor descriptors to 100,000, strings to 1 MiB, arrays to 1,000,000 elements and tensor rank to four.
+- Rejects symlink/non-regular paths, duplicate metadata keys/tensor names, invalid alignment, malformed/truncated metadata, invalid tokenizer-array element types and out-of-range tensor offsets.
+- Inventories each tensor name, dimensions, raw GGML type code and relative offset; returns a per-type histogram/label list.
+- Fingerprints tokenizer tokens, scores, types, merges and added tokens; captures tokenizer model/pre-tokenizer, special-token IDs, BOS/EOS flags, chat-template digest and embedded HF tokenizer JSON digest.
+- Never reads tensor payloads. It does not calculate tensor storage lengths or validate overlap/content of weight data.
+
+This is bounded compatibility inventory, not conversion eligibility or model validation.
 
 This is adequate for bounded inspection/planning; it is not a conversion-eligibility inspector.
 
@@ -37,9 +41,9 @@ This is adequate for bounded inspection/planning; it is not a conversion-eligibi
 | GGUF container | Parser supports v2/v3 and bounded metadata only | Container recognition does not provide a Core ML source graph | INSPECTABLE, NOT CONVERTIBLE |
 | Architecture | `general.architecture` string; no converter allowlist | Architecture-specific graph/export support must be proven | UNKNOWN; llama exploratory |
 | Model-family variants | Parser's context/block/embedding keys are hard-coded to `llama.*` | Llama-derived architecture IDs are not interchangeable by assumption | UNKNOWN |
-| Quantization | `general.file_type` integer only; no tensor-level inspection | File-level enum cannot prove per-tensor quantization/layout or numeric fidelity | BLOCKED |
-| Tokenizer | `tokenizer.ggml.model` string only | Vocabulary, merges, added tokens, token IDs, BOS/EOS, special tokens and chat template are unverified | BLOCKED |
-| Operators / graph | Parser does not inspect tensors or build an operator graph | Core ML MIL/operator coverage cannot be assessed | BLOCKED |
+| Quantization | Inspector reports each tensor's raw GGML type code and histogram; payload bytes/block lengths are not read | Exact per-tensor storage validity, mixed-layout semantics and numerical fidelity remain unproven | PARTIALLY INSPECTABLE; BLOCKED |
+| Tokenizer | Inspector fingerprints tokens/scores/types/merges/added tokens and records model/pre, special IDs, BOS/EOS flags and template/embedded JSON digests | Fingerprints do not prove tokenizer implementation behavior, external tokenizer equivalence or prompt-generation parity | PARTIALLY INSPECTABLE; BLOCKED |
+| Operators / graph | Tensor descriptors are inventoried; GGUF does not supply an executable graph in this path | Architecture-specific graph reconstruction and Core ML MIL/operator coverage remain unproven | BLOCKED |
 | Source weights / provenance | Local GGUF artifact identity; no validated inverse/export bridge | Converting unrelated upstream PyTorch weights is not conversion of the exact selected GGUF | BLOCKED |
 | Converter | No GGUF-to-Core-ML converter pinned or registered | Core ML Tools alone consumes TensorFlow/PyTorch graph forms | BLOCKED |
 | Conversion fixture | Existing parser fixtures are synthetic header-only GGUF files | No real conversion fixture or output package exists | NOT AVAILABLE |
@@ -48,13 +52,16 @@ This is adequate for bounded inspection/planning; it is not a conversion-eligibi
 
 ## 4. Initial candidate policy
 
-- **Exploratory family:** GGUF architecture `llama` only.
+- **Exploratory family:** Phi-4-mini-instruct / GGUF architecture metadata expected to identify a Phi-3-family implementation; exact artifact metadata is not yet inspected.
 - **Approved families:** none.
-- **Representative model:** not selected.
+- **Representative candidate (not admitted):** bartowski/microsoft_Phi-4-mini-instruct-GGUF, file microsoft_Phi-4-mini-instruct-Q8_0.gguf.
+- **Reported artifact identity:** file commit a77779a2c9afa2596e34e5bef6518e1bea6ee408; size 4,084,611,456 bytes; SHA-256 a12f242c4ee379b9da91673e5d78b30bfacfe4fd86a0b2259d2ecad5d93cb6c7. This is source-page metadata only; bytes and digest have not been locally verified.
 - **Approved quantizations/tokenizer profiles/operator layouts:** none.
-- **Pinned converter/toolchain:** none.
+- **Pinned converter review target (not approved):** videlalvaro/ane-book@3cf5969eda414832e0cb6c58e3372400fc3c6277, MIT license.
 
-A model may be selected only after conversion is demonstrated against the exact GGUF source artifact. Evidence must bind source identity and SHA-256, GGUF version, precise architecture variant, tensor-level quantization, tokenizer assets/IDs/template, converter source revision and dependencies, conversion options, Core ML package digest, target macOS/Xcode versions and deterministic generation comparison. An upstream HF checkpoint with similar branding is not an acceptable substitute unless equivalence and provenance are independently proven.
+The earlier unsloth/Phi-4-mini-instruct-GGUF candidate recorded in the initial research note is superseded: the external converter's Phi-4-mini model README explicitly points to the bartowski repository and the differently named Q8_0 file above. The converter snapshot has an immutable commit and an MIT license, but source review found unsafe/unbounded GGUF parsing, architecture fallbacks, partial tensor-type handling and no pinned dependency lock in the reviewed root. It is not approved for use.
+
+A model may be selected only after the exact GGUF bytes and SHA-256 are verified, the new inspector inventories that artifact, tensor byte sizes/layouts and architecture variant are reconciled, tokenizer fingerprints and behavior are compared, and a reviewed converter/toolchain produces a Core ML artifact with deterministic parity. An upstream HF checkpoint with similar branding is not an acceptable substitute.
 
 ## 5. Proposed stable rejection reason codes
 
@@ -92,53 +99,67 @@ The llama.cpp architecture guide documents its own GGUF conversion and graph/bac
 ## 7. Evidence required to close T1
 
 1. Select one exact text-generation GGUF model and immutable digest; identify architecture variant and license/provenance.
-2. Add a separate bounded inspector for tokenizer identity/assets, special-token IDs, chat template, tensor names/shapes/types and quantization layout. Do not weaken the current parser or read arbitrary unbounded tensor data.
+2. Implement a separate bounded inspector for tokenizer identity/assets, special-token IDs, chat template, tensor names/shapes/types and quantization layout. **Source implemented** in backend/agent/inference/gguf_compatibility_inspector.py; synthetic tests cover its safety and inventory contract. Real-model inspection and payload-size/layout verification remain pending.
 3. Identify a fixed, reviewed converter that consumes the exact GGUF artifact (or a rigorously verified derivative); pin immutable source revision and dependencies.
 4. Demonstrate operator/tensor-layout compatibility and deterministic rejection of unsupported features.
 5. Produce a conversion fixture and `.mlpackage` on Apple Silicon macOS without modifying source GGUF.
 6. Verify tokenizer and generation equivalence against Native GGUF on fixed prompts and documented tolerances.
 7. Record model load/generation smoke. ANE use remains unknown unless supported telemetry proves it.
 
-## 8. External converter feasibility evidence (exploratory; not approved)
+## 8. External converter feasibility evidence and source review (not approved)
 
-### 8.1 Candidate implementation
+### 8.1 Immutable source snapshot and license
 
-Public research identified `videlalvaro/ane-book` as a model-specific GGUF-to-Core-ML/ANE porting implementation. Its published Phi-4-mini workflow identifies the input as `Phi-4-mini-instruct.Q8_0.gguf` and describes these steps:
+- Repository: videlalvaro/ane-book
+- Reviewed commit: 3cf5969eda414832e0cb6c58e3372400fc3c6277
+- License file: MIT, copyright Alvaro Videla (2026)
+- Relevant files: converters/gguf_to_ane.py, converters/phi4_mini_rangedim_export_shard.py, models/phi4-mini/README.md, models/phi4-mini/phi4mini_runtime_meta.json, book/02-porting-recipe.md
 
-1. Read GGUF metadata and tensor inventory using the GGUF reader.
-2. Reconstruct the model's PyTorch graph with model-specific tensor-name/shape mapping.
-3. Dequantize Q8_0 blocks before assigning weights to the reconstructed graph.
-4. Convert graph shards to Core ML `mlprogram` with Core ML Tools 9.
-5. Compile packages with Xcode's `coremlcompiler`, then validate compute placement and numerical parity against a reference implementation.
+The pinned snapshot is suitable for reproducible further review, but it is **not approved as a MYAGENT converter** and no source was copied or executed.
 
-This is a bespoke model port, not a generic GGUF importer. The source project README reports a Phi-4-mini Q8_0 conversion workflow and macOS 15 / Xcode 16 / Core ML Tools 9 environment. These are third-party claims and have not been independently reproduced in MYAGENT.
-
-### 8.2 First controlled spike candidate (not admitted)
+### 8.2 Concrete Phi-4-mini Q8_0 artifact lead (not admitted)
 
 | Field | Candidate | Evidence / limitation |
 |---|---|---|
-| Model family | Microsoft Phi-4-mini-instruct (Phi-3-compatible GGUF architecture metadata) | External converter publishes a Phi-4-mini-specific path; does not prove all Phi-3/Phi-4 variants |
-| Artifact | `unsloth/Phi-4-mini-instruct-GGUF` / `Phi-4-mini-instruct.Q8_0.gguf` | Hugging Face file page reports revision `78eb92a` and SHA-256 `26188c6050d525376a88b04514c236c5e28a36730f1e936f2a00314212b7ba42`; bytes/digest not locally verified |
-| Quantization | Q8_0 only | External recipe explicitly dequantizes Q8_0; no Q4/Q5/Q6 or mixed-layout approval |
-| Tokenizer | Phi-4-mini tokenizer and chat template | Not compared against GGUF metadata/token IDs/special tokens/template in a local fixture |
-| Converter candidate | `videlalvaro/ane-book` Phi-4-mini-specific scripts | Public repository currently referenced by mutable `main`; immutable commit, full source review, dependency lock and license compatibility check remain outstanding |
-| Core ML toolchain candidate | Xcode 16 / macOS 15 / Core ML Tools 9 | External recipe's stated environment only; exact Xcode build, Python runtime and package hashes are not pinned |
-| Status | EXPLORATORY ONLY | No model family, quantization or converter is approved for product use |
+| Model family | Microsoft Phi-4-mini-instruct; GGUF card identifies phi3 architecture | Does not establish compatibility of every Phi-3-family variant |
+| Artifact | bartowski/microsoft_Phi-4-mini-instruct-GGUF / microsoft_Phi-4-mini-instruct-Q8_0.gguf | File commit a77779a2c9afa2596e34e5bef6518e1bea6ee408; 4,084,611,456 bytes; reported SHA-256 a12f242c4ee379b9da91673e5d78b30bfacfe4fd86a0b2259d2ecad5d93cb6c7; not downloaded/rehashed locally |
+| Quantization | Q8_0 file label | Tensor-level mix/layout must be read from the exact artifact; Q8_0 filename alone is not proof every tensor is Q8_0 |
+| Tokenizer | Phi-4-mini GGUF tokenizer/template | Not inspected on the actual file; tokenizer parity not run |
+| Converter | videlalvaro/ane-book@3cf5969eda414832e0cb6c58e3372400fc3c6277 | Immutable revision and MIT license inspected; rejected for adoption pending hardening and dependency pinning |
+| Toolchain | README says macOS 15+, Xcode 16+, Core ML Tools 9 and Xcode Python | Exact versions/builds and dependency hashes are not pinned |
+| Status | EXPLORATORY ONLY | No model family, quantization or converter is approved |
 
-### 8.3 Feasibility constraints discovered
+### 8.3 Review findings that block adoption
 
-- Apple's Unified Conversion API lists TensorFlow and PyTorch graph/model representations (including TorchScript and ExportedProgram) as source inputs; it does not list GGUF. The conversion bridge therefore includes architecture-specific graph reconstruction and exact tensor mapping, not merely a call to `coremltools.convert(GGUF)`.
-- The external recipe's Q8_0 dequantization is quantization-specific. It cannot be used as evidence for other GGUF tensor types, mixed tensor layouts or arbitrary model variants.
-- Successful package compilation alone is insufficient. The spike must prove tensor mapping, tokenizer/chat-template identity, deterministic logits/token parity against the exact source GGUF, package load, generation and supported compute-plan evidence.
-- The published recipe's ANE placement claims are not adopted as MYAGENT acceptance criteria. MYAGENT's ADR-137 contract continues to request `MLComputeUnits.all` and must report observed placement only when supported telemetry establishes it.
-- The external converter's source revision and dependencies have not yet been pinned or reviewed. Do not vendor or execute it in production paths before source/security/license review.
+1. The converter's GGUFModel parser uses a custom reader without comparable byte/count budgets, strict short-read checks or tensor-info bounds; metadata arrays are materialized as Python lists. This is not acceptable for untrusted model input without a hardened parsing boundary.
+2. GGUFModel.config supplies fallback architecture dimensions and tokenizer IDs when metadata is absent. Silent fallback can build a structurally plausible but semantically incorrect model; MYAGENT requires explicit required metadata and fail-closed rejection.
+3. The reviewed get_tensor implementation handles only a subset of GGML tensor type codes (F32, F16, Q8_0, Q4_K, Q6_K and Q1_0 branches). This does not establish support for all tensors in the selected artifact or for mixed quantization.
+4. The Phi model README distinguishes a 32-head / 96-dimension-head / 100,352-vocabulary export profile from a checked-in runtime manifest with 24 heads / 128-dimension-head / 200,064 vocabulary. The README says these profiles must not be mixed. The exact candidate GGUF must be inspected before selecting a graph profile.
+5. The reviewed repository root does not expose a dependency lock for the converter path. The Phi export script imports NumPy, PyTorch and Core ML Tools and invokes xcrun coremlcompiler; exact Python packages, Xcode build and toolchain hashes are not pinned.
+6. The external project's ANE-residency and performance statements remain third-party claims. They are not MYAGENT validation evidence and do not replace ADR-137's MLComputeUnits.all request/observed-placement distinction.
 
-### 8.4 Stable rejection reason-code baseline
+### 8.4 Core ML boundary and acceptance
 
-The matrix's proposed reason codes are retained as the T1 baseline for review. They remain documentation identifiers only; they are not runtime constants or public API responses until reconciled with the Backend error taxonomy in a later contract review. In particular, the first spike must deterministically distinguish unsupported host, architecture/variant, tensor quantization/layout, tokenizer contract, operator graph, provenance, converter pinning, missing fixture and failed conversion smoke.
+Apple's Unified Conversion API lists TensorFlow/PyTorch graph/model representations (including TorchScript and ExportedProgram), not GGUF. A model-specific bridge must reconstruct the graph and map the exact GGUF tensors. The first spike must prove source identity, tensor mapping, tokenizer/chat-template identity, numerical/logit parity, Core ML package load and generation against the same source GGUF. ANE use remains unknown unless supported telemetry proves it.
+
+### 8.5 Stable rejection reason-code baseline
+
+The reason codes in Section 5 remain documentation proposals, not runtime constants or public API responses. Reconcile them with the Backend error taxonomy before any runtime route or converter API is added.
 
 ## 9. Next bounded action
 
-Do not start T2 artifact lifecycle or T3 native adapter. Run a time-boxed, isolated Apple Silicon feasibility spike for the Phi-4-mini Q8_0 candidate above. First pin an immutable converter commit and dependency set, review its source/license/security posture, and verify the exact GGUF artifact digest. Then inspect tokenizer/tensor metadata and run one deterministic conversion plus source-vs-Core-ML numerical/generation comparison. If any of those gates cannot be satisfied, retain the blocked status and revise ADR-137/contract scope before implementation rather than substituting an upstream checkpoint or another quantization silently.
+1. Acquire the exact bartowski GGUF file only through the approved local model-acquisition workflow; verify the downloaded byte count and SHA-256 against Section 4 before parsing.
+2. Run GGUFCompatibilityInspector on that exact artifact and save a bounded inventory fixture (tensor names/shapes/types, tokenizer fingerprints, special IDs and template digest) without retaining model payload bytes in test fixtures.
+3. Compare every tensor type/name/shape against the pinned converter's supported mapping and explicitly reject any unsupported/mixed layout. Resolve the two documented Phi shape profiles from the GGUF metadata rather than README defaults.
+4. Do not execute the external converter until its parser is replaced/hardened, architecture defaults are removed, dependency versions are locked and source/license/security review is complete.
+5. On Apple Silicon, run one isolated conversion and compare deterministic logits/tokenizer/generation against Native GGUF using the exact same source artifact. Package compile alone is not acceptance.
 
-**Acceptance:** T1 is PARTIAL / BLOCKED. Phi-4-mini Q8_0 is an exploratory spike candidate only; no Core ML model family is supported, no converter is approved or immutably pinned, no MYAGENT conversion fixture exists, and no local conversion/model-load/generation or ANE execution/performance claim is made.
+**Acceptance:** T1 remains PARTIAL / BLOCKED. The inspector implementation and converter source review are complete as source/research work only. No exact model file was downloaded/inspected locally, no converter is approved, no conversion fixture/package exists, and no Core ML load/generation or ANE claim is made.
+
+## 10. MYAGENT bounded inspector implementation
+
+Source: backend/agent/inference/gguf_compatibility_inspector.py  
+Tests: backend/tests/test_gguf_compatibility_inspector.py  
+Detailed contract: docs/backend/GGUF_COMPATIBILITY_INSPECTOR.md
+
+The inspector is separate from the existing metadata parser and is exported through agent.inference. It reads only header metadata and tensor descriptors, applies independent metadata/tensor-info byte budgets, and returns immutable tensor inventory and tokenizer fingerprints. It deliberately does not calculate quantized tensor byte lengths or deserialize weight payloads. A successful inspection is not a compatibility approval.

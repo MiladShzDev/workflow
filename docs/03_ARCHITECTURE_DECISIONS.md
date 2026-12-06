@@ -6981,10 +6981,14 @@ The design preserves the working GGUF path, isolates model-specific conversion r
 - Existing GGUF CPU/Metal and Ollama behavior must remain regression-compatible.
 - Real Apple Silicon model-backed acceptance and local validation are mandatory before enabling the route by default.
 
-### T1 feasibility research update (2026-12-06)
+### T1 feasibility research and inspector update (2026-12-06)
 
-A public model-specific Phi-4-mini Q8_0 GGUF-to-Core-ML porting project has been identified as an exploratory feasibility lead. It reconstructs a PyTorch graph from GGUF weights and uses Core ML Tools; it is not an official or general GGUF importer. The external converter is not immutably pinned or source-reviewed, and the exact model artifact, tokenizer, quantization mapping and conversion parity have not been validated locally. This research does not change the decision boundary or approve a model family.
+A separate bounded GGUFCompatibilityInspector now inventories tensor descriptors and fingerprints GGUF tokenizer arrays/template metadata without reading tensor payloads or changing the existing metadata parser. This is inspection evidence only; it does not establish tensor byte lengths, graph/operator support, tokenizer runtime behavior or model equivalence.
+
+The Phi-4-mini Q8_0 candidate is corrected to the artifact referenced by the external model project: bartowski/microsoft_Phi-4-mini-instruct-GGUF, file microsoft_Phi-4-mini-instruct-Q8_0.gguf, file commit a77779a2c9afa2596e34e5bef6518e1bea6ee408, reported SHA-256 a12f242c4ee379b9da91673e5d78b30bfacfe4fd86a0b2259d2ecad5d93cb6c7. The file has not been downloaded or locally rehashed.
+
+The external converter review target is pinned to videlalvaro/ane-book@3cf5969eda414832e0cb6c58e3372400fc3c6277 and has an MIT license. It remains rejected for adoption pending remediation/review: its in-repository GGUF reader is unbounded, materializes metadata arrays, uses fallback model dimensions, and supports only a subset of tensor types. The project documentation also identifies two different Phi-4-mini dimension/manifest profiles. No external code is copied or executed.
 
 ### Status
 
-**Accepted design; LGCF-ANE-T1 is PARTIAL / BLOCKED.** Phi-4-mini Q8_0 is an exploratory spike candidate only. No exact model/quantization profile, tokenizer profile, converter/toolchain or MYAGENT conversion fixture has been accepted. No source/runtime implementation or local validation PASS is claimed.
+**Accepted design; LGCF-ANE-T1 is PARTIAL / BLOCKED.** The inspector implementation is source-complete for bounded descriptor/tokenizer inventory, but no real GGUF has been inspected, no converter is approved, and no model/quantization profile or conversion fixture is admitted. No conversion, parity, generation, Core ML load or ANE validation is claimed.

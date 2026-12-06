@@ -1,3 +1,19 @@
+## 2026-12-06 — LGCF-ANE-T1 bounded compatibility inspector focused validation
+
+**Environment:** CPython 3.13.5, isolated local scratch harness at /mnt/data/lgcf_t1/backend; this was not the repository's developer Backend virtual environment.
+
+**Commands and results:**
+- python -m unittest tests.test_gguf_compatibility_inspector -v — **10 tests passed**.
+- python -m compileall -q agent tests — completed without diagnostics.
+- A local source check verified no Python line exceeds 120 characters.
+- ruff check — **NOT RUN**; Ruff is not installed in the scratch environment.
+
+**Coverage:** tensor descriptor extraction; raw tensor-type histogram; tokenizer token-array fingerprint; special-token IDs and template digest; duplicate tensor names/metadata keys; invalid alignment/offset; excessive tensor count; tokenizer array type/cardinality; invalid boolean; out-of-range special IDs; symlink and suffix rejection.
+
+**Limitations:** synthetic fixtures only. The repository's full Backend suite, existing parser regression modules, Ruff, real GGUF acquisition/hash, real-model inspection, converter execution, Core ML load/generation, numerical parity and ANE residency were not run. This does not establish real-artifact compatibility or close LGCF-ANE-T1.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 focused Backend validation PASS (developer-reported)
 
 **Environment:** macOS, CPython 3.14.6, local virtual environment; commands executed from `backend/`.
