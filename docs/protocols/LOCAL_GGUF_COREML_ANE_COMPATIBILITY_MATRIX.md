@@ -1,3 +1,9 @@
+## 2026-12-06 — Gemma 3 architecture metadata inventory implementation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The GGUF inspector and managed package report now preserve selected Gemma 3 loader metadata and the sliding-window pattern fingerprint from pinned llama.cpp revision `c8abb2d842ab729f9a5fb819f6348fd0d62518ef`. Synthetic inspector and package-marker regressions were added. No model conversion or compatibility approval is implied; LGCF-ANE-T1 remains PARTIAL / BLOCKED until local validation and the remaining converter/tokenizer/graph/Core ML gates pass.
+
+---
+
 ## 2026-12-06 — Gemma 3 4B IT selected as LGCF-ANE-T1 reference model
 
 Gemma 3 4B IT Q4_0 replaces Phi-4-mini Q8_0 as the sole selected T1 reference target. The developer-reported GGUF inventory remains observational evidence; no converter, conversion profile, tokenizer parity, Core ML load or ANE execution is approved. T1 remains PARTIAL / BLOCKED.
@@ -97,7 +103,7 @@ This is adequate for bounded inspection/planning; it is not a conversion-eligibi
 |---|---|---|---|
 | Host platform | Apple Silicon macOS scope; no Core ML adapter or host probe | Requires native macOS integration and target-host validation | BLOCKED |
 | GGUF container | Parser supports v2/v3 and bounded metadata only | Container recognition does not provide a Core ML source graph | INSPECTABLE, NOT CONVERTIBLE |
-| Architecture | Selected artifact reports `gemma3`; parser's limited model-specific keys are not proof of Gemma support | Gemma 3 graph reconstruction, operator coverage and exact tensor mapping must be proven | SELECTED TARGET; CONVERSION UNKNOWN / BLOCKED |
+| Architecture | Inspector now inventories a selected Gemma 3 metadata set (dimensions, attention, sliding-window and RoPE fields) against pinned llama.cpp snapshot `c8abb2d842ab729f9a5fb819f6348fd0d62518ef`; tensor descriptors remain separate | Metadata presence does not prove architecture variant correctness, graph reconstruction, operator coverage or tensor mapping | PARTIALLY INVENTORIED; CONVERSION UNKNOWN / BLOCKED |
 | Model-family variants | Selected GGUF reports `gemma3`; existing parser has limited `llama.*` keys | Gemma 3 variant-specific dimensions, attention/positioning and graph semantics require exact inspection | UNKNOWN / BLOCKED |
 | Quantization | Inspector reports raw GGML type codes/histogram and computes expected byte extents for known block layouts; unknown codes remain unmeasurable | Payload contents, mixed-layout semantics, numerical fidelity and converter acceptance remain unproven | PARTIALLY INSPECTABLE; BLOCKED |
 | Tokenizer | Inspector fingerprints tokens/scores/types/merges/added tokens and records model/pre, special IDs, BOS/EOS flags and template/embedded JSON digests | Fingerprints do not prove tokenizer implementation behavior, external tokenizer equivalence or prompt-generation parity | PARTIALLY INSPECTABLE; BLOCKED |
@@ -120,7 +126,9 @@ This is adequate for bounded inspection/planning; it is not a conversion-eligibi
 
 The previous Phi-4-mini Q8_0 candidate is superseded and must not be treated as the current T1 target. Its model-specific converter research below is retained only as historical evidence and is not evidence for Gemma 3. The previously reviewed `videlalvaro/ane-book` Phi-4 converter snapshot remains unapproved and is not assumed to support Gemma 3.
 
-The selection does not waive the acceptance gates: verify exact artifact bytes and provenance, reconcile all tensor names/shapes/types and architecture metadata, compare tokenizer behavior and chat-template semantics, identify a reviewed Gemma 3 graph reconstruction/conversion path, pin dependencies/toolchain, then demonstrate numerical/logit and generation parity plus Core ML load on Apple Silicon. A similarly named upstream checkpoint is not a substitute for the selected GGUF source artifact.
+The inspector now persists the selected Gemma 3 architecture metadata values and a fingerprint for the sliding-window pattern, sourced from the pinned llama.cpp revision. This narrows the inventory gap but is not a model-profile validator and does not certify all required metadata or model dimensions.
+
+The selection does not waive the acceptance gates: verify exact artifact bytes and provenance, reconcile all tensor names/shapes/types and complete architecture metadata, compare tokenizer behavior and chat-template semantics, identify a reviewed Gemma 3 graph reconstruction/conversion path, pin dependencies/toolchain, then demonstrate numerical/logit and generation parity plus Core ML load on Apple Silicon. A similarly named upstream checkpoint is not a substitute for the selected GGUF source artifact.
 
 ## 5. Proposed stable rejection reason codes
 
