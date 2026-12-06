@@ -3135,7 +3135,8 @@ async def computer_use_with_local_gguf(
             code = str(exc)
             status_code = (
                 422 if code.startswith("invalid_") or code in {
-                    "mmproj_path_unsafe", "response_format_too_large", "tool_intent_prompt_too_large",
+                    "mmproj_path_unsafe", "response_format_too_large",
+                    "tool_intent_prompt_too_large",
                     "model_path_must_be_absolute_and_not_symlink",
                     "model_file_size_out_of_bounds",
                     "auxiliary_gguf_artifact_not_runnable",
