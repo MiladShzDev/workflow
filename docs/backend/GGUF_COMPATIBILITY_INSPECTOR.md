@@ -1,3 +1,11 @@
+## 2026-12-06 — Gemma 3 architecture metadata inventory added (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The bounded inspector now captures a selected Gemma 3 metadata set used by the pinned llama.cpp Gemma 3 loader/writer snapshot `c8abb2d842ab729f9a5fb819f6348fd0d62518ef`: core dimensions, attention head/key/value dimensions, RMS epsilon, sliding-window configuration, RoPE dimensions/frequencies and final-logit soft-capping. The sliding-window pattern is retained as a bounded type/count/SHA-256 fingerprint for boolean arrays; the supported scalar pattern form is retained as a scalar. Values are persisted in the managed GGUF package compatibility report and completion marker.
+
+This is architecture metadata inventory only. It does not validate the complete Gemma 3 metadata schema, tensor-to-operator mapping, graph reconstruction, Q4_0 numerical decoding, tokenizer behavior, Core ML conversion or ANE execution. The selected metadata list is pinned to the source revision above and must be expanded only with reviewed upstream evidence. Local pytest/Ruff/compileall for this batch are pending.
+
+---
+
 ## 2026-12-06 — Developer-reported real Gemma 3 4B IT GGUF inventory (OBSERVATION ONLY; NOT T1 ACCEPTANCE)
 
 A developer-local artifact inspection was supplied for `gemma-3-4b-it-q4_0.gguf`. The script compared the computed SHA-256 with the expected digest, inspected the GGUF with `GGUFCompatibilityInspector`, checked that file size and modification time did not change during inspection, and exported a JSON inventory.
