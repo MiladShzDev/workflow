@@ -480,7 +480,7 @@ The Backend receiver invokes the signed helper with an exact argument list, vali
 
 ---
 
-## DRX-01 — Diffusers XPC streaming-boundary closure (IMPLEMENTATION CONTRACT; NOT STARTED)
+## DRX-01 — Diffusers XPC streaming-boundary closure (IMPLEMENTATION IN PROGRESS)
 
 **Objective**
 
@@ -496,6 +496,16 @@ The Backend can inspect the App Group directory metadata but cannot open the dir
 - Runtime output: existing XPC runtimeOutputManifest / readRuntimeOutputChunk APIs → OfflineRuntimeClient stdout stream → Runner stdout stream → Backend-owned private temporary output tree, followed by the existing strict manifest/inventory/hash validation.
 - Stage cleanup: Backend request → Runner → Helper → existing XPC discardStage.
 - Runtime-output cleanup: Backend removes only its own private temporary output tree. No App Group output directory is created or read by Backend.
+
+### Confirmed stream framing
+
+The DRX-01.1 Runner relay and DRX-01.2 Helper use the following byte-level contract:
+
+- Both directions begin with a four-byte unsigned big-endian header length followed by exactly that many JSON bytes. Input request headers are limited to 64 KiB; the output header is the exact validated Runtime Output manifest and is limited to 8 MiB.
+- Wheel transfer input then contains the raw wheel bytes concatenated in the exact sorted `request.wheels` descriptor order. Each descriptor's `size_bytes` determines its exact byte range. The aggregate is limited to the existing 2 GiB wheelhouse maximum. Helper reads and forwards at most 256 KiB per XPC `writeWheelChunk` call; XPC StageStore remains authoritative for sequential offsets, exact per-wheel size and SHA-256. EOF must follow the exact aggregate payload; truncation and trailing bytes fail closed.
+- Non-transfer commands have no binary input payload and must reach EOF immediately after the JSON header.
+- Runtime Output collection emits the four-byte length prefix, the exact XPC manifest bytes, then file contents concatenated in manifest entry order. Directory entries contribute no bytes. Each file contributes exactly its declared `size_bytes`; Helper streams at most 256 KiB per XPC read and verifies the streamed SHA-256 before reporting success. The manifest's existing 8 GiB aggregate file-byte ceiling and 8 MiB manifest ceiling align with Runner's aggregate stdout limit.
+- A partial output stream is not a successful result: Helper exits nonzero on any later XPC, length or digest failure. The Backend receiver must discard its own partial temporary tree unless the complete stream and all manifest/file checks succeed.
 
 **Bounded task list**
 
@@ -546,4 +556,17 @@ Additional files may be changed only when the inspected call graph or shared pro
 
 The Runner relay now accepts a four-byte big-endian length-prefixed, bounded JSON request header followed by an optional binary payload. It validates the header length, request schema/stage identity/timeout and command-specific payload bounds before launching the fixed signed Helper. Wheel input is forwarded in bounded 64 KiB reads and must match the aggregate declared wheel sizes exactly (maximum 2 GiB); non-transfer commands accept no payload. Helper stdout is streamed directly to the Backend-facing stdout without whole-response buffering, with an aggregate cap derived from the existing 8 GiB Runtime Output and 8 MiB manifest limits plus the bounded response envelope. stderr remains concurrently drained and capped at 4 KiB. Existing Team ID, App Group, helper path/signature, command allowlist, stage-ID, timeout and process-termination checks remain enforced.
 
-This is DRX-01.1 only. The Helper still expects its previous request format until DRX-01.2 is implemented; therefore the end-to-end stream protocol is not yet operational. Local macOS build and Runner XCTest are pending. No runtime acceptance or full DRX-01 completion is claimed.
+This is DRX-01.1 only. The focused Runner scheme XCTest completed with developer-reported `** TEST SUCCEEDED **`; see `docs/history/VALIDATION_LOG.md`. It does not validate the Helper or live signed-XPC transfer. No runtime acceptance or full DRX-01 completion is claimed.
+
+
+### DRX-01.2 — Helper stream adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Reworked `desktop/macos/OfflineRuntimeClient/OfflineRuntimeClient.swift` to consume the Runner's four-byte big-endian framed request instead of reading a whole unframed JSON stdin body. For `--transfer-wheelhouse`, it validates the decoded request and stage ID, calls the existing XPC `prepareStage`, reads each declared wheel sequentially in bounded chunks (at most the existing 256 KiB XPC chunk size), calls `writeWheelChunk`, requires exact EOF after the descriptor inventory, then calls `verifyStage`. Any failure after stage preparation attempts the existing XPC `discardStage`; StageStore remains authoritative for offsets, sizes, inventory and SHA-256.
+
+For `--collect-runtime-output`, Helper requires empty stdin after the framed request, retrieves and validates the existing XPC manifest, emits a four-byte big-endian manifest length plus the exact manifest bytes, then streams file contents in manifest order using the existing `readRuntimeOutputChunk` API. It verifies each file's SHA-256 while streaming and emits no App Group staging tree. The old Helper-side `openSourceStage`, `openOutputStage`, transfer-directory creation, output materialization and cleanup code has been removed. No XPC method, Worker implementation, entitlement or sandbox policy was changed.
+
+The shared `OfflineRuntimeStreamProtocol` in `OfflineRuntimeWorkerProtocol.swift` now owns bounded frame-length/prefix helpers and exact aggregate wheel-payload calculation; RunnerTests cover big-endian framing limits, output-header limits, exact declared wheel inventory and the no-wheel command case.
+
+**Source commits:** Helper adapter `cfa41ac3b135a71326e5a61f99d95b9e8cca5759`; shared framing primitives `6a49c9f9ee57093aec9f91a32b71aeca522289f3`; RunnerTests regressions `b6ce73bd088a3a91a94da13735e12794dfc7ed1a`.
+
+**Validation pending:** developer-local macOS Runner scheme build/XCTest must compile the standalone Helper target and run the new shared framing regressions. Signed Runner→Helper→XPC streaming and real Diffusers installation remain separate acceptance gates. Backend still sends the previous request form until DRX-01.3, so do not treat the combined stream as operational yet.
