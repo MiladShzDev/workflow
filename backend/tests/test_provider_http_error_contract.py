@@ -72,6 +72,20 @@ class ProviderHTTPErrorContractTests(unittest.TestCase):
         self.assertEqual(raised.exception.status_code, 422)
         self.assertIsNone(raised.exception.error_code)
 
+    def test_ignores_error_envelopes_larger_than_the_diagnostic_limit(self):
+        response = _Response(422, {
+            "detail": {"code": "INVALID_GGUF_COMPUTER_USE_REQUEST"}
+        })
+        response.content = b"x" * 4_097
+        with (
+            patch("agent.providers.http.httpx.AsyncClient", return_value=_Client(response)),
+            self.assertRaises(ProviderHTTPStatusError) as raised,
+        ):
+            asyncio.run(self._provider().send("prompt", "request-large-error"))
+
+        self.assertEqual(raised.exception.status_code, 422)
+        self.assertIsNone(raised.exception.error_code)
+
     def test_bridge_returns_safe_http_status_and_code_instead_of_generic_failure(self):
         class _Provider:
             name = "local-test-provider"
