@@ -18,8 +18,10 @@ GGML_TYPES = {
     40: "NVFP4", 41: "Q1_0", 42: "Q2_0", 43: "F8_E4M3",
 }
 
-# (elements per block, bytes per block), aligned with llama.cpp GGML type traits.
+# Snapshot used for this table: ggml-org/llama.cpp c8abb2d842ab729f9a5fb819f6348fd0d62518ef.
+# (elements per block, bytes per block), aligned with upstream GGML type traits.
 # Unknown/deprecated codes deliberately remain unmeasurable.
+GGML_LAYOUT_SOURCE_REVISION = "c8abb2d842ab729f9a5fb819f6348fd0d62518ef"
 GGML_BLOCK_LAYOUTS = {
     0: (1, 4), 1: (1, 2), 2: (32, 18), 3: (32, 20),
     6: (32, 22), 7: (32, 24), 8: (32, 34), 9: (32, 36),
