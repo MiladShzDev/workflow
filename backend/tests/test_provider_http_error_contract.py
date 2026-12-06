@@ -1,17 +1,18 @@
 import asyncio
+import json
 import unittest
 from unittest.mock import patch
 
 from agent.execution.provider_bridge import ProviderBridge
 from agent.providers.http import DynamicHTTPProvider, ProviderHTTPStatusError
 from agent.providers.models import ProviderDefinition, ProviderType
-from agent.router.provider_registry import init_registry
 
 
 class _Response:
     def __init__(self, status_code, payload):
         self.status_code = status_code
         self._payload = payload
+        self.content = json.dumps(payload).encode("utf-8")
 
     def json(self):
         return self._payload
@@ -83,14 +84,12 @@ class ProviderHTTPErrorContractTests(unittest.TestCase):
                     422, "INVALID_GGUF_COMPUTER_USE_REQUEST"
                 )
 
-        class _Manager:
-            def get(self, name):
-                return _Provider() if name == "local-test-provider" else None
-
-        init_registry(_Manager())
-        result = asyncio.run(ProviderBridge().execute(
-            "local-test-provider", "observation-only request", "request-http-diagnostic"
-        ))
+        with patch(
+            "agent.execution.provider_bridge.get_provider", return_value=_Provider()
+        ):
+            result = asyncio.run(ProviderBridge().execute(
+                "local-test-provider", "observation-only request", "request-http-diagnostic"
+            ))
 
         self.assertFalse(result["success"])
         self.assertEqual(
