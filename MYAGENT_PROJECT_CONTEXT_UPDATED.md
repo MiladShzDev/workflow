@@ -1,3 +1,13 @@
+## 2026-12-06 — GGUF live Gemma fenced-JSON correction (RETEST PENDING)
+
+Developer's local run: 34 passed, 1 failed, 15 subtests passed in the focused suite; Ruff and compileall passed. The sole live failure was the model wrapping its otherwise expected Tool Intent JSON in one standalone ```json Markdown fence. The unchanged strict Provider decoder rejected that wrapper.
+
+Committed correction: GGUF-only response normalization removes exactly one complete standalone JSON fence before the unchanged decoder. It does not repair JSON or accept preambles/trailing prose, other fence labels, incomplete wrappers or embedded fences. Prompt now explicitly forbids Markdown formatting. Added unit tests for allow/reject cases. No shared decoder, trusted Registry, Request-bound admission or execution behavior is weakened.
+
+Retest is pending; do not mark CU-GGUF.2 validated until focused pytest, Ruff, compileall and the repeated live Gemma run pass. See `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — ADR-138 architecture revised to ordinary GGUF text completion (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 The GGUF Computer Use path now uses ordinary chat completion on the existing unmodified llama-server. MyAgent validates the trusted Tool Intent contract, projects allowed Tool names and closed argument schemas into bounded prompt text, and does not send an engine-side `response_format`/grammar constraint. The raw assistant response remains untrusted and must pass the existing response decoder, trusted Tool Schema Registry, Request/Session provenance and Request-bound admission before the existing consumer/approval/action path can proceed.
