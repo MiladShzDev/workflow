@@ -1,3 +1,11 @@
+## 2026-12-06 — ADR-137 T1 reference-model decision: Gemma 3 4B IT (SELECTED; FEASIBILITY BLOCKED)
+
+Gemma 3 4B IT, represented by the developer-inspected `gemma-3-4b-it-q4_0.gguf`, is now the sole LGCF-ANE-T1 reference target and replaces Phi-4-mini Q8_0. Reported SHA-256: `76aed0a8285b83102f18b5d60e53c70d09eb4e9917a20ce8956bd546452b56e2`; reported size: 3,155,051,328 bytes; architecture: `gemma3`; 444 tensors (F32:205, F16:1, Q4_0:238). The inventory and digest are developer-reported and not independently re-hashed in this documentation environment. This selection is not converter or Core ML approval. Tokenizer metadata `llama` does not prove behavioral equivalence. No converter/profile is approved; LGCF-ANE-T1 remains PARTIAL / BLOCKED pending Gemma-specific graph, tokenizer, numerical parity and Apple Silicon conversion/load/generation evidence.
+
+See `docs/protocols/LOCAL_GGUF_COREML_ANE_COMPATIBILITY_MATRIX.md` and ADR-137 in `docs/03_ARCHITECTURE_DECISIONS.md`.
+
+---
+
 ## 2026-12-06 — DRX-01.5 documentation and delivery complete (FOCUSED SOURCE VALIDATION PASS; LIVE RUNTIME ACCEPTANCE OPEN)
 
 DRX-01.1 through DRX-01.4 are implemented on `main`: Runner bounded streaming relay, Helper XPC stream adapter, Backend wheel/Runtime Output streaming integration, and focused regression coverage. DRX-01.5 synchronizes the detailed contract, system architecture, project context, changelog and validation evidence. Backend local macOS validation reported by the developer: **21 unittest tests passed**, targeted Ruff passed, and targeted compileall completed without diagnostics. Runner scheme/XCTest PASS evidence for the relay/framing work is recorded separately. Backend no longer directly accesses App Group stage/output files in these two data paths; wheel bytes use Runner/Helper/XPC and Runtime Output is reconstructed only in Backend-owned private temporary storage after strict validation. Signed end-to-end Runner→Helper→XPC streaming and a real Diffusers installation remain unvalidated; no runtime/install acceptance is inferred. See `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md` and `docs/history/VALIDATION_LOG.md`.
