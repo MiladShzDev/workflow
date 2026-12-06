@@ -1,3 +1,14 @@
+## 2026-12-06 — CU-GGUF.2 focused Backend validation PASS (pytest/Ruff/compileall)
+
+- Developer-reported macOS focused pytest: **1 passed** for the previously failing UDS transport regression; combined API/inference selection: **12 passed, 5 subtests passed, 0 failures**.
+- Targeted Ruff: **All checks passed!**
+- Targeted compileall: completed without diagnostics.
+- Pytest emitted one non-failing AnyIO `PytestRemovedIn10Warning` for the deprecated CallSpec2 alias.
+- This closes the focused pytest/lint/compile gates only. Full Backend validation and live packaged llama-server + real-GGUF interoperability remain outstanding; no full CU-GGUF.2 acceptance is claimed.
+- Exact commands and developer-reported evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 managed GGUF compatibility inventory integration
 
 - Wired the bounded GGUFCompatibilityInspector into the existing explicit-consent GGUF package acquisition path after the unchanged metadata-parser gate.
