@@ -309,12 +309,12 @@ class DiffusersWheelhouseAuditTests(unittest.TestCase):
 
     def test_otool_list_values_skips_universal_architecture_headers(self) -> None:
         output = (
-            "binary:\\n"
-            "    /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1.0.0)\\n"
-            "binary (architecture x86_64):\\n"
-            "    /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1.0.0)\\n"
-            "binary (architecture arm64):\\n"
-            "    /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1.0.0)\\n"
+            "binary:\n"
+            "    /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1.0.0)\n"
+            "binary (architecture x86_64):\n"
+            "    /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1.0.0)\n"
+            "binary (architecture arm64):\n"
+            "    /usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1.0.0)\n"
         )
         self.assertEqual(
             _otool_list_values(output),
@@ -329,8 +329,8 @@ class DiffusersWheelhouseAuditTests(unittest.TestCase):
             library_member = "PIL/.dylibs/libjpeg.dylib"
             with ZipFile(wheel_path, "w") as wheel:
                 # The consumer intentionally precedes its linked library.
-                wheel.writestr(extension_member, b"\\xfe\\xed\\xfa\\xcfextension")
-                wheel.writestr(library_member, b"\\xfe\\xed\\xfa\\xcfdependency")
+                wheel.writestr(extension_member, b"\xfe\xed\xfa\xcfextension")
+                wheel.writestr(library_member, b"\xfe\xed\xfa\xcfdependency")
             with ZipFile(wheel_path) as wheel:
                 native_files = [
                     ("demo.whl", extension_member, wheel_path, wheel.getinfo(extension_member)),
