@@ -336,6 +336,15 @@ class ProviderDefinitionService {
       throw ArgumentError('Only an existing GGUF Provider can be upgraded.');
     }
     final configuration = Map<String, dynamic>.from(rawConfiguration);
+    final configuredBody = configuration['body'];
+    if (configuration['model_path'] is String &&
+        configuredBody is Map &&
+        configuredBody['model_path'] is String &&
+        configuredBody['model_path'] != configuration['model_path']) {
+      throw ArgumentError(
+        'The existing Provider inference path does not match its model identity.',
+      );
+    }
     final existingPath = (configuration['model_path'] ??
             (configuration['body'] is Map
                 ? (configuration['body'] as Map)['model_path']

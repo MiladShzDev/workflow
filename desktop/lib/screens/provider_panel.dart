@@ -1161,7 +1161,59 @@ class _ProviderPanelState extends State<ProviderPanel> {
       loadError = null;
     });
     try {
-      final responseProviders = await ProviderDefinitionService.list();
+      var responseProviders = await ProviderDefinitionService.list();
+      var upgradedLegacyGguf = false;
+      for (final provider in responseProviders) {
+        final rawConfiguration = provider['configuration'];
+        if (provider['provider_type'] != 'local' ||
+            rawConfiguration is! Map ||
+            rawConfiguration['model_kind'] != 'gguf') {
+          continue;
+        }
+        final configuration = Map<String, dynamic>.from(rawConfiguration);
+        final modelPath = (configuration['model_path'] ??
+                (configuration['body'] is Map
+                    ? (configuration['body'] as Map)['model_path']
+                    : null))
+            ?.toString()
+            .trim();
+        final modelId = (configuration['model_id'] ??
+                provider['display_name'])
+            ?.toString()
+            .trim();
+        final toolBody = configuration['computer_use_tool_body'];
+        final normalBody = configuration['body'];
+        final alreadyUpgraded =
+            configuration['protocol'] == 'llama_cpp_chat_completions' &&
+            configuration['computer_use_tool_adapter'] ==
+                'openai_chat_completions_v1' &&
+            configuration['computer_use_tool_mode'] == 'structured_output' &&
+            configuration['timeout_seconds'] == 300 &&
+            modelPath != null &&
+            toolBody is Map &&
+            toolBody['model_path'] == modelPath &&
+            normalBody is Map &&
+            normalBody['model_path'] == modelPath;
+        if (alreadyUpgraded || modelPath == null || modelPath.isEmpty ||
+            modelId == null || modelId.isEmpty) {
+          continue;
+        }
+        try {
+          await ProviderDefinitionService.configureLocalGgufComputerUse(
+            provider: provider,
+            modelId: modelId,
+            modelPath: modelPath,
+            projectorPath: configuration['mmproj_path']?.toString(),
+          );
+          upgradedLegacyGguf = true;
+        } catch (_) {
+          // A non-canonical endpoint, mismatched package path or unsafe
+          // projector remains unchanged and therefore ineligible.
+        }
+      }
+      if (upgradedLegacyGguf) {
+        responseProviders = await ProviderDefinitionService.list();
+      }
       final loaded = responseProviders.where((provider) {
         final configuration = provider['configuration'];
         return !(configuration is Map &&
