@@ -1,3 +1,21 @@
+## 2026-12-06 — CU-GGUF.2 upstream patch review (DOCUMENTATION / SOURCE REVIEW ONLY; NO RUNTIME VALIDATION)
+
+**Repository baseline:** current `main` source pin remains `620d2225cc436ab0b001e3200e590e3b286ef9ab`.
+
+**Evidence reviewed:**
+- Upstream llama.cpp PR [#31862](https://github.com/ggml-org/llama.cpp/pull/31862), merge commit `57577675aaefbc37119e7246f526843af2f44836`.
+- Exact upstream merge diff: stores JSON Schema for chat-template parsing and clears output-format grammar when the template returns no grammar text.
+- GitHub commit comparison: project pin is the merge base; candidate merge commit is **1,184 commits ahead**.
+- Current project lock/manifest/verifier all pin the old revision; the source lock is explicitly `PINNED_BASELINE_NOT_BUILD_VALIDATED`.
+
+**Finding:** the upstream change may fix the observed grammar-prefill crash when the model chat template consumes the JSON Schema input. If the selected Gemma 3 template does not consume that input, the changed path may clear the output-format grammar, which would remove the constraint rather than prove strict generation. The exact embedded template has not yet been tested with a candidate built from the merge commit.
+
+**Disposition:** no pin, manifest, verifier or build-lock change made. No candidate build, real-model completion or schema-enforcement result is claimed. The existing developer-reported focused API/inference pytest (14 passed, 5 subtests), Ruff and compileall evidence remains valid only for the already-tested MYAGENT source state. The latest live GGUF test remains **FAIL** (HTTP 400 sampler initialization); CU-GGUF.2 remains **BLOCKED / NOT ACCEPTED**.
+
+**Next validation required:** isolated candidate build; inspect exact Gemma template behavior; live strict-schema positive case plus a negative schema-enforcement control; then packaged signed-bundle verification. No local command was run for this source-review-only documentation batch.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 focused validation PASS; live runtime blocked by upstream grammar-prefill defect
 
 **Developer-reported local environment:** macOS, CPython 3.14 virtual environment, commands executed from `backend/`.
