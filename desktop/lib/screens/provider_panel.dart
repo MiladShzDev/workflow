@@ -1162,6 +1162,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
     });
     try {
       var responseProviders = await ProviderDefinitionService.list();
+      if (!mounted) return;
       var upgradedLegacyGguf = false;
       for (final provider in responseProviders) {
         final rawConfiguration = provider['configuration'];
@@ -1189,9 +1190,16 @@ class _ProviderPanelState extends State<ProviderPanel> {
                 'openai_chat_completions_v1' &&
             configuration['computer_use_tool_mode'] == 'structured_output' &&
             configuration['timeout_seconds'] == 300 &&
+            configuration['model_id'] == modelId &&
+            configuration['model_path'] == modelPath &&
+            provider['endpoint'] ==
+                'http://127.0.0.1:8765/api/v1/native-inference/gguf/generate' &&
+            configuration['computer_use_tool_endpoint'] ==
+                'http://127.0.0.1:8765/api/v1/native-inference/gguf/computer-use' &&
             modelPath != null &&
             toolBody is Map &&
             toolBody['model_path'] == modelPath &&
+            toolBody['mmproj_path'] == configuration['mmproj_path'] &&
             normalBody is Map &&
             normalBody['model_path'] == modelPath;
         if (alreadyUpgraded || modelPath == null || modelPath.isEmpty ||
@@ -1206,6 +1214,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
             projectorPath: configuration['mmproj_path']?.toString(),
           );
           upgradedLegacyGguf = true;
+          if (!mounted) return;
         } catch (_) {
           // A non-canonical endpoint, mismatched package path or unsafe
           // projector remains unchanged and therefore ineligible.
