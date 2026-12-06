@@ -1,3 +1,11 @@
+## 2026-12-06 — CU-GGUF.2 Native API boundary regression coverage (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `backend/tests/test_gguf_computer_use_api.py` to exercise the API boundary for `POST /api/v1/native-inference/gguf/computer-use`: request allowlisting, verified-runtime and verified-server fail-closed behavior, exact forwarding of model identity/messages/strict response format/tuning/projector, and stable HTTP error mapping. Source commit: `8ec2daf21d11ce0dc24033291b8cd3b01f88e572`.
+
+The test source has not yet been executed in the developer-local Backend environment. Exact pytest/Ruff/compileall commands and their pending status are recorded in `docs/history/VALIDATION_LOG.md`. This is source-level regression coverage only; real packaged llama-server/model interoperability remains unverified.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 focused Backend + Desktop regression validation
 
 Developer-reported focused validation is now available on both sides of the local GGUF Computer Use route:
