@@ -5504,3 +5504,8 @@ The GGUF Computer Use completion adapter now streams the HTTP response and enfor
 ## 2026-12-06 — CU-GGUF.2 TCP port race removed
 
 The GGUF Computer Use runtime no longer probes and releases an ephemeral TCP port before process startup. It uses a private, unique Unix socket path and HTTPX UDS transport instead; the private directory is removed only after child cleanup. A focused regression checks that no TCP port is passed and the client is bound to the exact socket. Local validation and compatibility with the actual bundled llama-server remain pending.
+
+
+## 2026-12-06 — DRX-01.4 focused regression source committed
+
+Backend tests now explicitly reject truncated Runtime Output frame prefixes, streamed file digest mismatches, and trailing bytes, and assert cleanup of the request-owned private output tree. Existing Backend and Runner regression coverage includes successful stream transfer, App Group access prohibition, bounded framing/exact EOF, manifest/path rejection, Helper failure/stage discard, timeout and cancellation. Source commits: `3f8e83db043ca787c0b2c3e8ec926ddbebbe4033`, fixture correction `27b09351754ef1771008254dfb68edee72dda484`; contract/context/changelog sync commits follow. DRX-01.4 local focused unittest/Ruff/compileall remains pending on exact main HEAD; no PASS is claimed. Signed end-to-end XPC streaming and real Diffusers installation remain unvalidated.
