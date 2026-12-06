@@ -1,3 +1,13 @@
+## 2026-12-06 — ADR-138 strict-schema acceptance tooling
+
+- Added a bounded, inert GGUF chat-template extraction API and standalone inspection command; the command writes the exact template to a new private output file and reports its SHA-256 without evaluating it.
+- Added extraction regressions for valid, missing, wrong-type and oversized template metadata.
+- Extended the real llama-server/GGUF live acceptance harness with a positive strict-schema request and a conflicting-schema negative control.
+- Documented the candidate build, template/parser review, local live test and signed app-bundle acceptance sequence.
+- No llama.cpp pin, build-lock, manifest, verifier or strict-schema behavior was changed. Local validation and candidate runtime acceptance remain pending; CU-GGUF.2 remains blocked.
+
+---
+
 ## 2026-12-06 — ADR-137 Gemma 3 inventory focused local validation PASS (developer-reported)
 
 - Focused inspector/package integration pytest: **23 passed, 6 subtests passed**.
