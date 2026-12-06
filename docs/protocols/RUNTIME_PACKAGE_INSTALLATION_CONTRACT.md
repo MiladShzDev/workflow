@@ -521,3 +521,12 @@ The Service-owned workspace records a durable single-byte state file with mode 0
 The Service launches only the embedded signed Worker at its fixed bundle path, with fixed argv, private workspace cwd, minimal fixed environment (including the Service sandbox `TMPDIR`) and bounded stdin/stdout. Worker responses are strict-schema decoded and bound to the request ID and command.
 
 **Fail-closed gate:** XPC execution remains disabled by a Service-side constant (`workerExecutionEnabled = false`), and the advertised `execution_enabled` capability remains false. This implementation does not authorize or perform package execution, output transfer, Runtime publication or activation. Target-Mac Xcode/XCTest and effective sandbox/network-confinement validation are pending for this revision.
+
+
+## 2026-12-06 — Seatbelt runner focused macOS validation update
+
+The preflight diagnostic path now captures at most 8 KiB of `sandbox-exec` stderr and retains the existing stable failure code, return code and signal name. Developer-reported Apple Silicon macOS / CPython 3.14 validation:
+- `python -m pytest tests/test_diffusers_offline_sandbox.py -q`: **17 passed**. This includes the target-host smoke that creates a private venv without pip and executes the staged Python through the production Seatbelt runner.
+- `python -m pytest tests/test_diffusers_offline_runtime_installer.py -q`: **18 passed**. This is focused regression coverage; package/Worker execution in the installer transaction test is mocked.
+
+Each command emitted one non-failing AnyIO `PytestRemovedIn10Warning`. The narrow Seatbelt host/staging-Python smoke is now validated on the target Mac, superseding the earlier `SIGABRT (-6)` status for that smoke only. No real wheel install, pip execution, network-attempt denial, Managed CPython/XPC execution, Runtime Output handoff, Registry activation or MPS inference is claimed. Keep security review and publisher/signature consent gates closed. See `docs/history/VALIDATION_LOG.md`.

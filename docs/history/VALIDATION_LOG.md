@@ -5778,3 +5778,28 @@ python -m pytest tests/test_gguf_computer_use_inference.py -q
 **Reported result:** **9 passed** in 0.20s. One non-failing third-party AnyIO `PytestRemovedIn10Warning` reports the deprecated `_pytest.python.CallSpec2` alias.
 
 **Scope:** validates the focused inference-service regression selection after adding assertions that the per-process API key is sufficiently long and that the exact generated key is bound to the HTTP Bearer Authorization header. This is a mocked service/unit-test result; it does not prove live server authentication, real UDS behavior, schema acceptance, or successful Gemma 3 generation. ADR-138 remains OPEN / BLOCKED pending the full candidate runtime and strict-schema positive/negative live gates.
+
+
+## 2026-12-06 — Diffusers macOS Seatbelt and offline Installer focused validation PASS (developer-reported)
+
+**Source revision:** `0d0d76e198bb8bc0dba21982b61d053e0d323837` (bounded Seatbelt preflight stderr diagnostics and regression coverage).
+
+**Environment:** developer-local Apple Silicon macOS host, CPython 3.14 virtual environment; commands executed from `backend/`.
+
+**Exact commands and reported results:**
+
+```bash
+python -m pytest tests/test_diffusers_offline_sandbox.py -q
+```
+
+**17 passed**, 1 non-failing AnyIO `PytestRemovedIn10Warning` (deprecated `CallSpec2` alias), 1.46s. The macOS integration case in this selection created a no-pip venv under the private stage and executed a trivial assertion using its staged Python through the Seatbelt runner.
+
+```bash
+python -m pytest tests/test_diffusers_offline_runtime_installer.py -q
+```
+
+**18 passed**, 1 non-failing AnyIO `PytestRemovedIn10Warning`, 0.19s. This validates the focused Installer regressions, including fail-closed behavior and the mocked offline install transaction; the installer test's package/Worker commands are test doubles, not a real package installation.
+
+**What this closes:** the bounded diagnostic change is locally regression-tested; the macOS Seatbelt runner can launch the host interpreter, create a private staging venv, and execute the staged interpreter for a trivial command. The focused offline Installer regression suite also passes.
+
+**What remains unproven / blocked:** real wheel installation from the user's release bundle, actual Managed CPython 3.14.10/XPC Worker execution and Runtime Output handoff, network-denial under attempted package traffic, Registry activation, `torch`/`diffusers` imports, MPS inference and generated image output. These results do not authorize bypassing the wheel-by-wheel security review, publisher/signature checks or existing fail-closed consent gates. Ruff/compileall were not run as part of the two reported commands. The AnyIO warning is non-failing and unrelated to this change.

@@ -2714,3 +2714,12 @@ The opt-in real-runtime test now captures bounded error-level llama-server stder
 ## 2026-12-06 — CU-GGUF.2 API-key binding regression validation
 
 Developer-reported macOS/Python 3.14 focused pytest for `tests/test_gguf_computer_use_inference.py`: **9 passed**; one non-failing AnyIO CallSpec2 deprecation warning. The regression asserts minimum generated API-key length and exact reuse in the HTTP Bearer Authorization header. This closes only the mocked inference-service unit-test slice; live authentication, UDS/runtime interoperability, strict Tool Intent schema enforcement and Gemma 3 completion remain unproven. ADR-138 / CU-GGUF.2 remains OPEN / BLOCKED. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/LOCAL_GGUF_INFERENCE.md`.
+
+
+## 2026-12-06 — Diffusers macOS Seatbelt focused validation update
+
+Developer-reported Apple Silicon macOS / CPython 3.14 focused pytest results on source commit `0d0d76e198bb8bc0dba21982b61d053e0d323837`:
+- `tests/test_diffusers_offline_sandbox.py`: **17 passed**, one non-failing AnyIO deprecation warning. The macOS integration case successfully created a no-pip private staging venv and executed the staged Python through the Seatbelt runner.
+- `tests/test_diffusers_offline_runtime_installer.py`: **18 passed**, one non-failing AnyIO deprecation warning. Installer package commands in these regression tests are mocked; this is not a real installation.
+
+The focused Seatbelt smoke and Installer regression gates are PASS. Real wheel installation, Managed CPython/XPC Worker execution and Runtime Output handoff, package-traffic network-denial, Registry activation, Diffusers/Torch imports and MPS image generation remain unvalidated. Security review and publisher/signature gates remain closed. Exact evidence is in `docs/history/VALIDATION_LOG.md`.

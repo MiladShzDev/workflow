@@ -762,3 +762,10 @@ Developer-reported validation after the lint correction:
 - Full native RunnerTests: **TEST SUCCEEDED**; all listed cases passed.
 
 This closes the focused source, Python regression and native Runner XCTest gates for the current orchestration slice. It does not prove a live signed Worker package run, OS-enforced sandbox/network denial, actual offline Diffusers installation, Runtime transfer through the running XPC service into Installer publication, Registry recovery/activation, or MPS inference. Batch 3 remains PARTIAL/BLOCKED; keep `workerExecutionEnabled=false` and `execution_enabled=false` until those acceptance gates are demonstrated.
+
+
+### 2026-12-06 — Seatbelt preflight diagnostics and target-host smoke validation
+
+The Seatbelt runner now retains an 8 KiB-bounded stderr excerpt when `sandbox-exec` preflight fails, while preserving the stable failure reason and process/signal metadata. The regression checks both the captured diagnostic and its size bound. Developer-reported Apple Silicon macOS / CPython 3.14 results: `tests/test_diffusers_offline_sandbox.py` **17 passed** (including the host-Python venv bootstrap and staged-Python execution smoke under Seatbelt), and `tests/test_diffusers_offline_runtime_installer.py` **18 passed**. Each run emitted one non-failing AnyIO deprecation warning.
+
+This supersedes the earlier target-host `SIGABRT (-6)` blocker for the narrow Seatbelt runner smoke: the tested host and staging Python commands now execute successfully under the production runner policy. It does NOT prove pip/wheel execution, attempted network denial, Managed CPython 3.14.10 inside the signed XPC Worker, end-to-end Runtime Output handoff, a real Diffusers installation, Registry activation or MPS inference. Installer regression commands use test doubles. Wheel security review and publisher/signature approval remain separate fail-closed gates. Batch 3 remains PARTIAL / NOT ACCEPTED for real installation. See `docs/history/VALIDATION_LOG.md`.
