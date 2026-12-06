@@ -1,10 +1,11 @@
-## 2026-12-06 — COC-001 T3 local regression rerun and import-order correction
+## 2026-12-06 — COC-001 T3 focused local validation PASS
 
-- Developer-local execution of the exact 12-module Backend unittest selection completed **150 tests, OK**; targeted `compileall` completed without diagnostics.
-- The targeted Ruff run found two `I001` import-order findings in `test_request_lifecycle.py` and `test_request_worker_reliability.py`.
-- Corrected only the two test import blocks; no production code, ownership policy, lifecycle behavior or execution boundary changed.
-- Source commits: `c9694bf1a073703525a0dc14c3636a0e6f33bb86`, `413dc33af787be8e472297b081273f87f7eabff8`.
-- Developer-local Ruff rerun is pending. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+Developer-local macOS/Python 3.14.6 validation from `backend/` confirms:
+- Exact 12-module context-ownership/RequestWorker/ExecutionEngine unittest selection: **150 tests, OK**.
+- Targeted Ruff across the 10 T3 source/test files: **All checks passed!** after two test-only import-order corrections.
+- `python -m compileall -q agent api tests`: completed without diagnostics.
+
+The focused T3 Backend validation gates are now PASS. No production behavior changed in the import-order correction. Full Backend, Flutter/Desktop, live WebView and overall COC-001 acceptance remain separate. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
 
 ---
 
