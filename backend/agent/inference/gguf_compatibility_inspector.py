@@ -3,10 +3,11 @@ from __future__ import annotations
 
 import hashlib
 import struct
+from itertools import pairwise
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
-from typing import BinaryIO
+from typing import BinaryIO, ClassVar
 
 GGML_TYPES = {
     0: "F32", 1: "F16", 2: "Q4_0", 3: "Q4_1", 6: "Q5_0", 7: "Q5_1",
@@ -22,7 +23,6 @@ GGML_TYPES = {
 # (elements per block, bytes per block), aligned with upstream GGML type traits.
 # Unknown/deprecated codes deliberately remain unmeasurable.
 GGML_LAYOUT_SOURCE_REVISION = "c8abb2d842ab729f9a5fb819f6348fd0d62518ef"
-_GGUF_FIXED_HEADER_BYTES = 24  # magic + version + tensor count + metadata count
 GGML_BLOCK_LAYOUTS = {
     0: (1, 4), 1: (1, 2), 2: (32, 18), 3: (32, 20),
     6: (32, 22), 7: (32, 24), 8: (32, 34), 9: (32, 36),
@@ -152,22 +152,22 @@ class GGUFCompatibilityInspector:
     MAX_ARRAY_ELEMENTS = 1_000_000
     MAX_DIMENSIONS = 4
     MAX_ALIGNMENT = 4096
-    SCALARS = {
+    SCALARS: ClassVar[dict[int, str]] = {
         0: "<B", 1: "<b", 2: "<H", 3: "<h", 4: "<I", 5: "<i",
         6: "<f", 7: "<?", 10: "<Q", 11: "<q", 12: "<d",
     }
-    STRING_ARRAYS = {"tokenizer.ggml.tokens", "tokenizer.ggml.merges", "tokenizer.ggml.added_tokens"}
-    ARRAY_TYPES = {"tokenizer.ggml.scores": 6, "tokenizer.ggml.token_type": 5}
-    SPECIAL_IDS = {
+    STRING_ARRAYS: ClassVar[set[str]] = {"tokenizer.ggml.tokens", "tokenizer.ggml.merges", "tokenizer.ggml.added_tokens"}
+    ARRAY_TYPES: ClassVar[dict[str, int]] = {"tokenizer.ggml.scores": 6, "tokenizer.ggml.token_type": 5}
+    SPECIAL_IDS: ClassVar[dict[str, str]] = {
         "tokenizer.ggml.bos_token_id": "bos", "tokenizer.ggml.eos_token_id": "eos",
         "tokenizer.ggml.unknown_token_id": "unknown", "tokenizer.ggml.separator_token_id": "separator",
         "tokenizer.ggml.padding_token_id": "padding",
     }
-    STRING_KEYS = {
+    STRING_KEYS: ClassVar[set[str]] = {
         "general.architecture", "general.name", "tokenizer.ggml.model", "tokenizer.ggml.pre",
         "tokenizer.chat_template", "tokenizer.huggingface.json",
     }
-    BOOL_KEYS = {"tokenizer.ggml.add_bos_token", "tokenizer.ggml.add_eos_token"}
+    BOOL_KEYS: ClassVar[set[str]] = {"tokenizer.ggml.add_bos_token", "tokenizer.ggml.add_eos_token"}
 
     def inspect(self, path: str | Path) -> GGUFCompatibilityInventory:
         source = Path(path).expanduser()
@@ -241,10 +241,9 @@ class GGUFCompatibilityInspector:
             tensors.append(GGUFTensorInfo(name, dimensions, type_code, offset))
             type_counts[type_code] += 1
 
-        data_offset = self._align(
-            _GGUF_FIXED_HEADER_BYTES + meta.bytes_read + info.bytes_read,
-            alignment,
-        )
+        # meta.bytes_read starts at byte zero and already includes the fixed
+        # 24-byte GGUF header; add tensor descriptors exactly once.
+        data_offset = self._align(meta.bytes_read + info.bytes_read, alignment)
         data_size = file_size - data_offset
         if data_size < 0:
             raise GGUFCompatibilityInspectionError("GGUF tensor inventory exceeds the file size")
@@ -286,7 +285,7 @@ class GGUFCompatibilityInspector:
             )
 
         occupied.sort()
-        for previous, current in zip(occupied, occupied[1:]):
+        for previous, current in pairwise(occupied):
             if previous[1] > current[0]:
                 raise GGUFCompatibilityInspectionError(
                     "GGUF tensor storage ranges overlap"

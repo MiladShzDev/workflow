@@ -1,8 +1,6 @@
-## 2026-12-06 — DRX-01.3 stream pump lint/resource correction (SOURCE COMMITTED; REVALIDATION PENDING)
+## 2026-12-06 — LGCF-ANE-T1 GGUF tensor-data offset and Ruff correction (SOURCE CORRECTED; LOCAL REVALIDATION PENDING)
 
-Developer-reported initial Backend command completed the focused unittest stage with **18 tests OK**, then Ruff failed on three BLE001 broad-exception findings and one SIM117 nested-context finding. Because of the `&&` chain, compileall did not run. The unittest run also emitted non-fatal unclosed subprocess pipe ResourceWarnings during cancellation/helper failure.
-
-Committed corrections: stream pump exception handling is narrowed to expected I/O/protocol errors, stdout/stderr readers close their pipe streams, and the nested regression test contexts are combined. Commits: `48f23a65edc28f6f6c4ef2fae036dafadb954479`, `cffec21ea19349aabdbd55b824642c41109a4395`. Unittest PASS is developer-reported for the pre-fix code; Ruff/compileall and post-fix warning-free validation remain pending. See `docs/history/VALIDATION_LOG.md`.
+Developer-local focused output reported **2 failed, 14 passed, 6 subtests passed**. Both failures came from the inspector adding the fixed 24-byte GGUF header twice: the metadata reader begins at file offset zero, so its `bytes_read` already includes magic, version, tensor count and metadata count. The aligned data offset now uses that absolute consumed-byte count plus tensor descriptors, counting the header exactly once. Existing exact-offset coverage exercises this boundary. Ruff's six RUF012 findings are addressed with explicit `ClassVar` annotations, and RUF007 with `itertools.pairwise`. Developer-local Ruff/pytest revalidation is pending; compileall was reported to complete without diagnostics before these corrections. No model/converter/Core ML/ANE acceptance is claimed.
 
 ---
 

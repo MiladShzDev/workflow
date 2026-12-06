@@ -1,16 +1,6 @@
-## 2026-12-06 — DRX-01.3 first Backend validation attempt (PARTIAL; LINT FAILED)
+## 2026-12-06 — LGCF-ANE-T1 GGUF tensor-data offset and Ruff correction (SOURCE CORRECTED; LOCAL REVALIDATION PENDING)
 
-Developer-reported macOS execution from `backend/`:
-
-```bash
-python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v && ruff check agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py && python -m compileall -q agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py
-```
-
-The unittest stage completed **18 tests, OK**. Ruff then reported three BLE001 broad-exception findings in the stream pumps and one SIM117 nested-context finding. Because the command is chained with `&&`, compileall did not execute. Unittest also emitted non-fatal ResourceWarnings for unclosed subprocess pipe readers during cancellation/failure paths.
-
-Source corrections were committed to `main`: stream pumps now catch only expected I/O/protocol exceptions and close stdout/stderr readers, and the nested test contexts were combined. Commits: `48f23a65edc28f6f6c4ef2fae036dafadb954479`, `cffec21ea19349aabdbd55b824642c41109a4395`.
-
-**Status:** focused unittest PASS (developer-reported); Ruff and compileall not yet confirmed after the fix. DRX-01.3 validation remains pending; signed end-to-end XPC smoke and real Diffusers installation remain separate unvalidated acceptance gates.
+Developer-local focused output reported **2 failed, 14 passed, 6 subtests passed**. Both failures came from the inspector adding the fixed 24-byte GGUF header twice: the metadata reader begins at file offset zero, so its `bytes_read` already includes magic, version, tensor count and metadata count. The aligned data offset now uses that absolute consumed-byte count plus tensor descriptors, counting the header exactly once. Existing exact-offset coverage exercises this boundary. Ruff's six RUF012 findings are addressed with explicit `ClassVar` annotations, and RUF007 with `itertools.pairwise`. Developer-local Ruff/pytest revalidation is pending; compileall was reported to complete without diagnostics before these corrections. No model/converter/Core ML/ANE acceptance is claimed.
 
 ---
 

@@ -1,11 +1,11 @@
 # GGUF Compatibility Inspector
 
-**Status:** Source implemented; the current tensor-storage-layout batch awaits developer-local pytest/Ruff/compileall. Real-model inspection and Apple Silicon conversion validation remain pending.  
+**Status:** Source correction committed; developer-local pytest/Ruff revalidation pending (compileall passed on the pre-correction source). Real-model inspection and Apple Silicon conversion validation remain pending.  
 **Contract:** LGCF-ANE-1 / LGCF-ANE-T1
 
 ## Purpose and boundary
 
-GGUFCompatibilityInspector provides the additional bounded inventory required by T1 without changing GGUFMetadataParser. It reads the GGUF header, selected metadata values and tensor-info descriptors. For recognized GGML types it derives expected tensor storage extents from a block-layout table pinned to llama.cpp revision `c8abb2d842ab729f9a5fb819f6348fd0d62518ef`, computes the aligned tensor-data section offset from the complete 24-byte fixed GGUF header plus metadata/descriptors, then validates in-region bounds and non-overlap. It never seeks into or reads tensor payload bytes, loads a model runtime, imports model-supplied code, or produces a conversion-eligibility decision.
+GGUFCompatibilityInspector provides the additional bounded inventory required by T1 without changing GGUFMetadataParser. It reads the GGUF header, selected metadata values and tensor-info descriptors. For recognized GGML types it derives expected tensor storage extents from a block-layout table pinned to llama.cpp revision `c8abb2d842ab729f9a5fb819f6348fd0d62518ef`, computes the aligned tensor-data section offset from the reader's absolute byte count (which already includes the fixed 24-byte header) plus tensor descriptors, counting the fixed header exactly once, then validates in-region bounds and non-overlap. It never seeks into or reads tensor payload bytes, loads a model runtime, imports model-supplied code, or produces a conversion-eligibility decision.
 
 The API is available from agent.inference:
 
