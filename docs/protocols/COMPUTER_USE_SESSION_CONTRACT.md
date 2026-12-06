@@ -1,3 +1,11 @@
+## 2026-12-06 — ADR-138 Local GGUF text-completion Tool proposal amendment
+
+The Local GGUF route uses ordinary chat completion with the trusted Tool Intent schema projected into prompt text. It does not send an engine-side `response_format` or require grammar/constrained decoding. The assistant response is untrusted and must pass the existing strict response decoder, trusted Tool Schema Registry, Request/Session provenance checks and ProviderToolResponseIngress Request-bound admission before the existing consumer/approval/action path. No new Tool authority, dispatcher or execution path is introduced.
+
+This supersedes earlier statements in this contract that Local GGUF has no reviewed Backend Tool transport. Implementation is committed; developer-local validation and live Gemma completion remain pending. See ADR-138 and `docs/protocols/LOCAL_GGUF_INFERENCE.md`.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 bounded completion-response streaming (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The local GGUF Computer Use completion transport now reads the HTTP response through HTTPX streaming with an 8 KiB decoded-body ceiling. It stops consuming the response when the accumulated body crosses that bound, parses JSON only after bounded collection, and maps invalid UTF-8/JSON to the existing invalid-response error. The assistant content limit remains independently enforced, and all error paths retain the existing child-process cleanup/capacity-release guard. A regression verifies overflow short-circuiting and process reaping. Source commit: cbcd12deb29e96b8f769cf40b14ae4bcb26f3a73. Local validation is pending; this change does not establish live llama-server/real-GGUF acceptance.
