@@ -278,6 +278,51 @@ class ProviderToolDiscoveryAdapterTests(unittest.IsolatedAsyncioTestCase):
             },
         )
 
+    async def test_openai_structured_adapter_discovers_tools_for_local_gguf(self):
+        definition = SimpleNamespace(
+            id="local-gguf",
+            enabled=True,
+            provider_type="local",
+            configuration={
+                "protocol": "llama_cpp_chat_completions",
+                "model_kind": "gguf",
+                "model_id": "gemma-main.gguf",
+                "computer_use_tool_adapter": "openai_chat_completions_v1",
+                "computer_use_tool_mode": "structured_output",
+            },
+        )
+        provider_registry = SimpleNamespace(
+            get=lambda provider_id: definition if provider_id == "local-gguf" else None
+        )
+        tool_registry = ProviderToolSchemaRegistry((
+            ProviderToolDefinition.from_trusted(
+                name="observe_application",
+                description="Observe one application",
+                input_schema={
+                    "type": "object",
+                    "properties": {"application_id": {"type": "string"}},
+                    "required": ["application_id"],
+                    "additionalProperties": False,
+                },
+            ),
+        ))
+        adapter = OpenAIChatCompletionsToolDiscoveryAdapter(
+            provider_registry=provider_registry,
+            tool_registry=tool_registry,
+        )
+
+        result = await adapter.discover_tool_capabilities(
+            provider_id="local-gguf", model_id="gemma-main.gguf"
+        )
+
+        self.assertEqual(
+            result,
+            {
+                "schema_version": "1.0",
+                "tools": [{"name": "observe_application", "schema_version": "1.0"}],
+            },
+        )
+
     async def test_ollama_adapter_rejects_provider_adapter_mismatch(self):
         adapter = OllamaChatToolDiscoveryAdapter(
             provider_registry=self._registry(adapter_id="openai_chat_completions_v1")
