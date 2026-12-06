@@ -347,6 +347,25 @@ class RunnerTests: XCTestCase {
     ]))
   }
 
+  func testOfflineRuntimeRelayOutputLimitsAreInclusiveAndRejectNegativeSizes() {
+    XCTAssertTrue(AppDelegate.isOfflineRuntimeRelayOutputWithinLimits(
+      stdoutBytes: 1_024,
+      stderrBytes: 4_096
+    ))
+    XCTAssertFalse(AppDelegate.isOfflineRuntimeRelayOutputWithinLimits(
+      stdoutBytes: 1_025,
+      stderrBytes: 0
+    ))
+    XCTAssertFalse(AppDelegate.isOfflineRuntimeRelayOutputWithinLimits(
+      stdoutBytes: 0,
+      stderrBytes: 4_097
+    ))
+    XCTAssertFalse(AppDelegate.isOfflineRuntimeRelayOutputWithinLimits(
+      stdoutBytes: -1,
+      stderrBytes: 0
+    ))
+  }
+
   func testOfflineRuntimeHelperRelayInvocationAllowsOnlyFixedCommandsAndStageIDs() {
     let executable = "/Applications/MyAgent.app/Contents/MacOS/desktop"
     for command in [
