@@ -551,7 +551,7 @@ Additional files may be changed only when the inspected call graph or shared pro
 - Focused Backend pytest/Ruff/compile checks and macOS Runner XCTest/build pass on the developer's local machine.
 - Actual signed Runner/Helper XPC smoke and a real Diffusers installation remain separate runtime acceptance evidence; they are not inferred from source tests.
 
-**Status:** DRX-01.1 through DRX-01.3 source implemented; DRX-01.4 focused Backend regression source added; DRX-01.5 contract/documentation sync completed. DRX-01.1 Runner XCTest has developer-reported PASS evidence in the Validation Log. DRX-01.2/01.3 local validation remains pending; no PASS is claimed for the latest Backend integration. The signed end-to-end stream and real Diffusers installation remain unvalidated.
+**Status:** DRX-01.1 through DRX-01.3 source implemented; DRX-01.4 focused Backend regression source added; DRX-01.5 contract/documentation sync completed. DRX-01.1 Runner XCTest has developer-reported PASS evidence in the Validation Log. DRX-01.2 Runner scheme build/XCTest has developer-reported PASS evidence in the Validation Log. DRX-01.3 Backend pytest/Ruff/compileall remain pending; no PASS is claimed for the latest Backend integration. The signed end-to-end stream and real Diffusers installation remain unvalidated.
 
 ### DRX-01.1 — Runner streaming relay (SOURCE IMPLEMENTED; RUNNER XTEST PASS, DEVELOPER-REPORTED)
 
@@ -560,7 +560,7 @@ The Runner relay now accepts a four-byte big-endian length-prefixed, bounded JSO
 This is DRX-01.1 only. The focused Runner scheme XCTest completed with developer-reported `** TEST SUCCEEDED **`; see `docs/history/VALIDATION_LOG.md`. It does not validate the Helper or live signed-XPC transfer. No runtime acceptance or full DRX-01 completion is claimed.
 
 
-### DRX-01.2 — Helper stream adapter (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+### DRX-01.2 — Helper stream adapter (SOURCE IMPLEMENTED; RUNNER SCHEME XTEST PASS, DEVELOPER-REPORTED)
 
 Reworked `desktop/macos/OfflineRuntimeClient/OfflineRuntimeClient.swift` to consume the Runner's four-byte big-endian framed request instead of reading a whole unframed JSON stdin body. For `--transfer-wheelhouse`, it validates the decoded request and stage ID, calls the existing XPC `prepareStage`, reads each declared wheel sequentially in bounded chunks (at most the existing 256 KiB XPC chunk size), calls `writeWheelChunk`, requires exact EOF after the descriptor inventory, then calls `verifyStage`. Any failure after stage preparation attempts the existing XPC `discardStage`; StageStore remains authoritative for offsets, sizes, inventory and SHA-256.
 
