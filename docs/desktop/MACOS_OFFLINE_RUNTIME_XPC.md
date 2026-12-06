@@ -583,13 +583,4 @@ collect_runtime_output receives the framed manifest and manifest-ordered file by
 
 Focused regression source now covers successful streamed wheel transfer, no App Group open, helper-failure stage discard, private Runtime Output reconstruction/modes, traversal rejection, truncated file cleanup, and partial Helper failure cleanup. Runner/XPC/Worker APIs and entitlements were not changed by DRX-01.3.
 
-Local validation pending:
-
-```bash
-cd backend
-python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v
-ruff check agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py
-python -m compileall -q agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py
-```
-
-No local PASS is claimed. Source commits include 37118b1af35a612bdfd93a29d6059d33ed332634, 3987b10d40328b2018c3026cf8ce4ff7b349f159, e3333fc93717ee6699d4c015c79a8dccd056c89a, 0f76427c6043cafeb54600058def14de0449b35c, ac0216a4502c3a7aae02ad11bc930c0644646a32, and follow-up bounds/fixture hardening commits. This does not establish signed Runner→Helper→XPC streaming or a real Diffusers install.
+Initial developer-reported Backend validation: the focused unittest stage passed **18 tests**, but Ruff then failed on three BLE001 stream-pump catches and one SIM117 nested test context. The chained compileall did not run. The unittest emitted non-fatal unclosed pipe ResourceWarnings on cancellation/helper-failure paths. Source fixes for narrow exception handling, reader pipe closure and the nested test context are committed; post-fix Ruff/compileall and warning-free unittest revalidation are pending. See `docs/history/VALIDATION_LOG.md`. Source commits include 37118b1af35a612bdfd93a29d6059d33ed332634, 3987b10d40328b2018c3026cf8ce4ff7b349f159, e3333fc93717ee6699d4c015c79a8dccd056c89a, 0f76427c6043cafeb54600058def14de0449b35c, ac0216a4502c3a7aae02ad11bc930c0644646a32, and follow-up bounds/fixture hardening commits. This does not establish signed Runner→Helper→XPC streaming or a real Diffusers install.
