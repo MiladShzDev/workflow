@@ -1,3 +1,7 @@
+## 2026-12-06 — DRX-01.2 Helper stream adapter source implemented (LOCAL VALIDATION PENDING)
+
+The signed OfflineRuntimeClient now consumes the Runner's bounded big-endian request frame, streams wheel payload bytes in bounded chunks through the existing XPC prepare/write/verify APIs, enforces exact EOF and attempts XPC stage discard on transfer failure. Runtime Output collection now emits a framed validated manifest followed by manifest-ordered file bytes read through existing XPC chunk APIs, verifying per-file SHA-256 while streaming. Helper-side App Group wheel source and output materialization code has been removed. Shared framing/aggregate-payload helpers and RunnerTests regressions were added. Source commits: `cfa41ac3b135a71326e5a61f99d95b9e8cca5759`, `6a49c9f9ee57093aec9f91a32b71aeca522289f3`, `b6ce73bd088a3a91a94da13735e12794dfc7ed1a`. Local macOS build/XCTest is pending. DRX-01.3 Backend integration remains necessary before the combined protocol is operational; signed live XPC streaming and real Diffusers installation are not validated.
+
 ## 2026-12-06 — CU-GGUF.2 UDS transport regression fixture correction (LOCAL VALIDATION PENDING)
 
 Corrected the inference regression's HTTPX test double: the test now constructs _Client through a factory side effect and inspects the actual AsyncClient call arguments, verifying that the UDS transport is injected. Production code is unchanged. Source commit: c3eb53d6ce756fd59d3e2814db69fe94cec8e685. Focused local pytest/Ruff/compileall are pending; real llama-server/model interoperability remains open.
