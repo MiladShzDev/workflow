@@ -23,6 +23,7 @@ import httpx
 
 from agent.inference.gguf_compatibility_inspector import (
     GGML_TYPES,
+    GGUFArrayFingerprint,
     GGUFCompatibilityInspector,
     GGUFCompatibilityInventory,
 )
