@@ -18,7 +18,6 @@ from agent.inference.gguf_computer_use_inference import (
     GGUFComputerUseInferenceService,
 )
 
-
 _SERVER = os.environ.get("MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER")
 _MODEL = os.environ.get("MYAGENT_GGUF_COMPUTER_USE_MODEL")
 _ENABLED = bool(_SERVER and _MODEL)
