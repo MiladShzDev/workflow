@@ -1196,3 +1196,50 @@ enum OfflineRuntimeWorkerProtocol {
     }
   }
 }
+
+
+enum OfflineRuntimeStreamProtocol {
+  static let maximumInputHeaderBytes = OfflineRuntimeWorkerProtocol.maximumRequestBytes
+  static let maximumOutputHeaderBytes =
+    OfflineRuntimeWorkerProtocol.maximumRuntimeOutputManifestBytes
+
+  static func headerLength(prefix: Data, maximum: Int) -> Int? {
+    guard prefix.count == 4, maximum > 0 else { return nil }
+    let bytes = [UInt8](prefix)
+    let length = (UInt32(bytes[0]) << 24)
+      | (UInt32(bytes[1]) << 16)
+      | (UInt32(bytes[2]) << 8)
+      | UInt32(bytes[3])
+    guard length > 0, UInt64(length) <= UInt64(maximum) else { return nil }
+    return Int(length)
+  }
+
+  static func headerPrefix(length: Int, maximum: Int) -> Data? {
+    guard length > 0, length <= maximum, UInt64(length) <= UInt64(UInt32.max) else {
+      return nil
+    }
+    let value = UInt32(length)
+    return Data([
+      UInt8((value >> 24) & 0xff),
+      UInt8((value >> 16) & 0xff),
+      UInt8((value >> 8) & 0xff),
+      UInt8(value & 0xff),
+    ])
+  }
+
+  static func expectedWheelPayloadBytes(
+    request: OfflineRuntimeWorkerProtocol.Request
+  ) -> UInt64? {
+    guard request.command == .installWheels, !request.wheels.isEmpty else { return nil }
+    var total: UInt64 = 0
+    for wheel in request.wheels {
+      let (next, overflow) = total.addingReportingOverflow(wheel.sizeBytes)
+      guard !overflow,
+            next <= OfflineRuntimeWorkerProtocol.maximumWheelhouseSizeBytes else {
+        return nil
+      }
+      total = next
+    }
+    return total
+  }
+}
