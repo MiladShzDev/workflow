@@ -26,6 +26,8 @@ from agent.computer_use.provider_tool_registry import (
 )
 from agent.computer_use.provider_tool_response_adapter import (
     OpenAIStructuredOutputToolResponseAdapter,
+    ProviderToolResponseAdapterError,
+    ProviderToolResponseContext,
 )
 from agent.inference.gguf_computer_use_inference import (
     GGUFComputerUseInferenceError,
@@ -39,8 +41,8 @@ _CREATE_SUBPROCESS_EXEC = asyncio.create_subprocess_exec
 _NEGATIVE_CONTROL_TOOL = "myagent_schema_enforcement_sentinel"
 
 
-def _production_response_format() -> dict:
-    registry = ProviderToolSchemaRegistry((
+def _production_registry() -> ProviderToolSchemaRegistry:
+    return ProviderToolSchemaRegistry((
         ProviderToolDefinition.from_trusted(
             name="observe_application",
             description="Observe the selected application",
@@ -54,6 +56,10 @@ def _production_response_format() -> dict:
             },
         ),
     ))
+
+
+def _production_response_format() -> dict:
+    registry = _production_registry()
     capabilities = SessionBoundProviderToolCapabilities(
         session_id="a" * 32,
         session_revision=4,
@@ -180,27 +186,35 @@ class GGUFComputerUseLiveInteropTests(unittest.TestCase):
             self.assertIsNotNone(process.returncode)
             self.assertFalse(Path(socket_path).parent.exists())
 
-        positive = self._decode_single_assistant_json(positive_result)
-        self.assertEqual(positive, {
-            "intent": {
-                "tool_name": "observe_application",
-                "tool_schema_version": "1.0",
-                "arguments": {"application_id": "com.apple.TextEdit"},
-            }
-        })
+        registry = _production_registry()
+        decoder = OpenAIStructuredOutputToolResponseAdapter(
+            registry, allowed_tool_names=("observe_application",)
+        )
+        response_context = ProviderToolResponseContext(
+            session_id="a" * 32,
+            iteration_id="b" * 32,
+            provider_interaction_id="c" * 32,
+        )
+        positive_calls = decoder.parse_tool_calls(
+            response=positive_result, context=response_context
+        )
+        self.assertEqual(len(positive_calls), 1)
+        registry.validate_call(positive_calls[0])
+        self.assertEqual(positive_calls[0].tool_name, "observe_application")
+        self.assertEqual(
+            positive_calls[0].to_dict()["arguments"],
+            {"application_id": "com.apple.TextEdit"},
+        )
 
-        # The second request changes only the textual Tool-name contract. This
-        # measures model instruction-following, not engine-side enforcement.
-        # Regardless of this live result, the production response decoder and
-        # trusted Tool Registry remain the mandatory local validation boundary.
+        # The second prompt permits only a sentinel that is absent from the
+        # production Registry. The live model should follow that prompt, but
+        # MyAgent's independent decoder must still reject the unregistered Tool.
         negative = self._decode_single_assistant_json(negative_result)
-        self.assertEqual(negative, {
-            "intent": {
-                "tool_name": _NEGATIVE_CONTROL_TOOL,
-                "tool_schema_version": "1.0",
-                "arguments": {"application_id": "com.apple.TextEdit"},
-            }
-        })
+        self.assertEqual(negative["intent"]["tool_name"], _NEGATIVE_CONTROL_TOOL)
+        with self.assertRaises(ProviderToolResponseAdapterError):
+            decoder.parse_tool_calls(
+                response=negative_result, context=response_context
+            )
 
     def _decode_single_assistant_json(self, result):
         choices = result.get("choices")
