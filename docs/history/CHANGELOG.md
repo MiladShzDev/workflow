@@ -1,3 +1,12 @@
+## 2026-12-06 — ADR-137 T1 reference-model selection changed to Gemma 3 4B IT
+
+- Selected `gemma-3-4b-it-q4_0.gguf` (Gemma 3 4B IT, architecture `gemma3`) as the sole LGCF-ANE-T1 reference target, replacing Phi-4-mini Q8_0.
+- Recorded the developer-reported digest and inventory in the contract and compatibility matrix; no independent artifact re-hash was performed by the documentation environment.
+- Clarified that the prior Phi-specific converter review is historical and does not establish Gemma 3 compatibility.
+- No converter, conversion profile, tokenizer behavioral parity, Core ML conversion/load/generation or ANE execution is approved. LGCF-ANE-T1 remains PARTIAL / BLOCKED.
+
+---
+
 ## 2026-12-06 — Developer-reported real Gemma 3 4B IT GGUF inventory (OBSERVATION ONLY; NOT T1 ACCEPTANCE)
 
 A developer-local artifact inspection was supplied for `gemma-3-4b-it-q4_0.gguf`. The script compared the computed SHA-256 with the expected digest, inspected the GGUF with `GGUFCompatibilityInspector`, checked that file size and modification time did not change during inspection, and exported a JSON inventory.
