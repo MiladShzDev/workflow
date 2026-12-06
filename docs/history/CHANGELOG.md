@@ -5727,3 +5727,10 @@ Added regression coverage for truncated Runtime Output framing, streamed file di
 - Developer-reported macOS focused Backend validation passed: **21 unittest tests**, targeted Ruff **All checks passed!**, and targeted compileall completed without diagnostics.
 - The passing regression selection includes truncated output framing, streamed file digest mismatch, trailing bytes, and temporary-output cleanup.
 - Signed Runner/Helper/XPC end-to-end streaming and real Diffusers installation remain separate, unvalidated runtime acceptance gates.
+
+## 2026-12-06 — DRX-01.5 contract/docs and delivery synchronization
+
+- Synchronized the DRX-01 contract with the implemented Runner → Helper → XPC bounded stream and Backend-owned Runtime Output reconstruction/cleanup behavior.
+- Added the DRX-01 data-ownership and transport boundary to `docs/02_SYSTEM_ARCHITECTURE.md`, and refreshed the project context records.
+- Recorded developer-reported Backend validation (**21 unittest tests**, Ruff passed, compileall without diagnostics) in `docs/history/VALIDATION_LOG.md`; Runner scheme/XCTest evidence remains separately scoped.
+- DRX-01.5 is documentation/delivery completion, not a new runtime capability. Signed live XPC transfer and real Diffusers installation remain unvalidated acceptance gates.
