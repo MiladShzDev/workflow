@@ -1,3 +1,9 @@
+## 2026-12-06 — LGCF-ANE-T1 known GGML tensor storage layout inventory (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+GGUFCompatibilityInspector now derives expected storage byte lengths for known GGML types from a pinned upstream layout revision, validates block divisibility and known tensor data-region bounds/overlaps, and explicitly marks unknown types as incomplete. Managed package reports persist storage sizes and layout status. Synthetic tests were added; local pytest/Ruff/compileall remain pending. No real-model, converter, Core ML or ANE acceptance is claimed. See `docs/backend/GGUF_COMPATIBILITY_INSPECTOR.md`, the compatibility matrix and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — DRX-01.3 Backend stream integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 Backend Diffusers wheel transfer and Runtime Output collection now use the DRX-01.1/01.2 framed Runner/Helper stream rather than Backend App Group filesystem access. Wheel inventory/source hashes are revalidated while streaming; input is bounded to the 2 GiB aggregate. Runtime Output is received through a disk-backed bounded stream, manifest/hash/path validated, and reconstructed only in a Backend-owned private temp tree with owner-bound cleanup. Focused regression source is updated. Local Backend pytest/Ruff/compileall are pending; no PASS, signed end-to-end XPC smoke or real Diffusers installation is claimed. Details: docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md (DRX-01.3) and docs/history/CHANGELOG.md.
