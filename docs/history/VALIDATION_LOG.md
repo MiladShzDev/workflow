@@ -1,3 +1,36 @@
+## 2026-12-06 — ADR-138 text-completion source batch (SOURCE COMMITTED; LOCAL VALIDATION NOT RUN)
+
+**Scope:** Backend GGUF Tool Intent prompt projection; removal of engine-side constrained JSON response format; revised ADR-138 and local GGUF protocol; updated inference and live test expectations.
+
+**Source evidence:** committed on `main` in the source commits recorded in the recent commit history. The inference request body no longer sends `response_format`; the validated Tool Intent schema is rendered into bounded prompt text by `GGUFTextCompletionAdapter`. The endpoint still accepts the trusted response-format contract as Backend input so it can validate and project that schema. The model response remains untrusted and must pass the existing Provider response adapter, trusted Tool Schema Registry and Request-bound ProviderToolResponseIngress.
+
+**Validation status:** NOT RUN in this environment. No pytest, Ruff, compileall, live Gemma completion, end-to-end admission or signed app-bundle PASS is claimed.
+
+**Required developer-local commands** (from `backend/`):
+
+```bash
+python -m pytest \
+  tests/test_gguf_computer_use_api.py \
+  tests/test_gguf_computer_use_inference.py \
+  tests/test_gguf_computer_use_live.py \
+  tests/test_provider_tool_structured_output.py \
+  tests/test_provider_tool_response_ingress_provenance.py \
+  -q -rs
+
+ruff check agent/inference/gguf_computer_use_inference.py \
+  api/native_inference.py \
+  tests/test_gguf_computer_use_inference.py \
+  tests/test_gguf_computer_use_live.py
+
+python -m compileall -q \
+  agent/inference/gguf_computer_use_inference.py \
+  api/native_inference.py
+```
+
+Then run the opt-in live test against the same existing local llama-server and Gemma 3 4B IT GGUF using the environment variables documented in `docs/protocols/LOCAL_GGUF_INFERENCE.md`. A successful completion proves text-generation interoperability only; integrated Request-bound admission must be covered by the focused ingress tests. CU-GGUF.2 remains OPEN / BLOCKED until evidence is supplied.
+
+---
+
 ## 2026-12-06 — ADR-138 pinned developer candidate binary identity confirmed (IDENTITY PASS; RUNTIME GATE STILL BLOCKED)
 
 The developer supplied the exact local binary version and SHA-256 for the executable used in the live Gemma test:
