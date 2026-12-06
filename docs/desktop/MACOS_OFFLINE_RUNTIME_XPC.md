@@ -477,3 +477,67 @@ The signed `OfflineRuntimeClient --collect-runtime-output <stage-id>` path is ad
 The Backend receiver invokes the signed helper with an exact argument list, validates the bounded helper response and owner marker, rejects duplicate JSON keys/unknown fields/traversal, revalidates the manifest identity and bounds, and walks the actual tree descriptor-relatively to compare exact inventory, ownership, file type, link count, mode, size and digest. Partial output is cleaned only when the exact owner marker matches; unknown/symlinked content is retained rather than followed or destructively removed. The receiver currently returns a verified App Group Runtime path; copying into Installer-owned staging and the existing Installer publication transaction are the next integration slice.
 
 **Gate:** `workerExecutionEnabled=false` and `execution_enabled=false` remain unchanged. The source does not establish live signed-XPC transfer, effective sandbox/network denial, Installer integration, real offline installation or Registry publication. Local macOS build/XCTest and focused Python validation for this new receiver are pending. Batch 3 remains PARTIAL/BLOCKED.
+
+---
+
+## DRX-01 — Diffusers XPC streaming-boundary closure (IMPLEMENTATION CONTRACT; NOT STARTED)
+
+**Objective**
+
+Remove the Backend's direct filesystem dependency on the signed App Group for Diffusers wheel transfer and Runtime Output collection. Reuse the existing signed Runner relay, OfflineRuntimeClient XPC client APIs, Worker staging/output APIs, manifest validation and installation gates. This is a bounded integration correction, not an XPC/Worker redesign.
+
+**Observed failure motivating this batch**
+
+The Backend can inspect the App Group directory metadata but cannot open the directory from its unsandboxed process (PermissionError at open with O_DIRECTORY and O_NOFOLLOW). This is an execution-boundary mismatch, not a POSIX mode defect. Do not change directory permissions or entitlements to make Backend access succeed.
+
+**Target data flow**
+
+- Wheel input: Backend-owned verified wheel sources → Runner stdin stream → sandbox-inheriting OfflineRuntimeClient → existing XPC prepareStage / writeWheelChunk / verifyStage APIs.
+- Runtime output: existing XPC runtimeOutputManifest / readRuntimeOutputChunk APIs → OfflineRuntimeClient stdout stream → Runner stdout stream → Backend-owned private temporary output tree, followed by the existing strict manifest/inventory/hash validation.
+- Stage cleanup: Backend request → Runner → Helper → existing XPC discardStage.
+- Runtime-output cleanup: Backend removes only its own private temporary output tree. No App Group output directory is created or read by Backend.
+
+**Bounded task list**
+
+| Task | Name | Scope / completion condition |
+|---|---|---|
+| DRX-01.1 | Runner streaming relay | Extend the existing fixed-command Runner relay to parse a bounded request envelope and concurrently pump stdin to Helper while draining stdout/stderr. Preserve fixed command allowlist, exact stage-ID validation, timeout, cancellation/termination, output bounds and fail-closed behavior. |
+| DRX-01.2 | Helper stream adapter | Adapt existing transfer and collection commands to consume/produce the stream and call the existing XPC APIs. Do not replace XPC staging, chunk verification, manifest generation or Worker logic. Remove App Group file staging/materialization from these two data paths only. |
+| DRX-01.3 | Backend stream integration | Replace App Group directory open/copy/read operations in transfer_wheelhouse and collect_runtime_output with Runner streaming. Keep wheel source inspection, request/response validation, manifest validation and Installer-facing result semantics. Store received output only in Backend-owned private temporary storage. |
+| DRX-01.4 | Focused regression coverage | Extend the existing Backend and Runner test suites for successful bidirectional streaming, malformed/truncated framing, bounds, hash/manifest rejection, EOF, timeout, cancellation, helper failure and cleanup. Add a regression proving these Backend paths do not open the App Group. |
+| DRX-01.5 | Contract/docs and delivery | Update this contract and the relevant architecture/context/changelog records to match implemented behavior. Provide focused local validation commands; record PASS in Validation Log only after developer-reported evidence. Commit the bounded batch on main. |
+
+**Implementation boundaries / invariants**
+
+1. Before editing, re-read the current implementations and tests for diffusers_offline_xpc_stage.py, Runner AppDelegate.swift, OfflineRuntimeClient.swift, OfflineRuntimeService.swift, OfflineRuntimeStageStore.swift, Worker protocol, and this contract. The current repository code is authoritative.
+2. Reuse existing XPC methods and existing protocol limits wherever they satisfy the stream. Introduce only the minimum framing needed to distinguish the bounded control envelope from the binary payload; specify exact framing and limits in code/tests and this document when confirmed.
+3. No unbounded whole-payload buffering. Stream in bounded chunks and apply aggregate input/output limits before accepting data.
+4. Preserve SHA-256, exact wheel inventory, manifest identity, safe relative paths, file type/mode/size checks, no-follow semantics, ownership and link-count checks already enforced by the current contract.
+5. Keep Runner's stdout/stderr concurrently drained to avoid pipe deadlock. A pipe overflow, malformed frame, unexpected EOF, timeout or cancellation must terminate the operation and fail closed.
+6. Keep fixed commands and argument allowlists. No arbitrary command, path, environment, entitlement or sandbox relaxation; no direct Helper launch from Backend.
+7. Do not weaken consent consumption, capability recheck, Worker execution gates, network restrictions, installation transaction or Registry publication policy.
+8. Preserve caller-facing result types and Installer integration unless repository inspection proves a narrowly scoped contract adjustment is required.
+9. Do not claim real macOS XPC/install acceptance from unit tests alone.
+
+**In scope files**
+
+- desktop/macos/Runner/AppDelegate.swift
+- desktop/macos/RunnerTests/RunnerTests.swift
+- desktop/macos/OfflineRuntimeClient/OfflineRuntimeClient.swift
+- backend/agent/inference/diffusers_offline_xpc_stage.py
+- backend/agent/inference/diffusers_offline_xpc_stage_tests.py
+- This document and the directly relevant project context/changelog records.
+
+Additional files may be changed only when the inspected call graph or shared protocol requires it; unrelated refactoring is excluded.
+
+**Acceptance criteria**
+
+- Backend transfer and collection paths never open, enumerate, create, read or delete App Group files/directories.
+- Wheel bytes reach the existing XPC stage through Runner and Helper streaming; XPC verification remains authoritative before install.
+- Runtime output reaches Backend through Runner streaming and is reconstructed only in Backend-owned private storage after strict validation.
+- Stage discard remains XPC-owned; Backend cleanup is limited to Backend-owned temporary files.
+- Existing security, bounds, cancellation, timeout and fail-closed invariants remain intact.
+- Focused Backend pytest/Ruff/compile checks and macOS Runner XCTest/build pass on the developer's local machine.
+- Actual signed Runner/Helper XPC smoke and a real Diffusers installation remain separate runtime acceptance evidence; they are not inferred from source tests.
+
+**Status:** Contract registered; implementation not started. No validation PASS is claimed.
