@@ -1,3 +1,14 @@
+## 2026-12-06 — Diffusers Offline Runtime XPC streaming data boundary (DRX-01)
+
+The Diffusers offline-install transport keeps execution authority in the signed macOS Runner → inherited OfflineRuntimeClient → existing XPC Service/Worker chain while moving bulk data across bounded streams instead of Backend App Group filesystem access.
+
+- **Wheel input ownership:** Backend inspects and hashes the exact wheel inventory, then streams the framed request and wheel bytes to Runner. Runner launches only the fixed signed Helper operation; Helper forwards bounded chunks through the existing XPC stage APIs, where StageStore remains authoritative for inventory, offsets, sizes and digests.
+- **Runtime Output ownership:** Helper streams the validated manifest and manifest-ordered file bytes through XPC/Runner stdout. Backend receives into a bounded disk spool, validates request/manifest identity, paths, modes, inventory, lengths and hashes, then reconstructs only in Backend-owned private temporary storage.
+- **Cleanup ownership:** failed transfer cleanup/discard remains XPC-stage-owned through the fixed relay; Runtime Output cleanup is restricted to the exact Backend-owned request tree. Backend does not open, enumerate, create, read or delete App Group stage/output paths.
+- **Transport invariants:** four-byte big-endian length prefixes, bounded JSON headers, exact wheel payload/EOF, bounded chunking, aggregate limits, concurrent pipe draining, timeout/cancellation termination and fail-closed partial-output cleanup.
+
+This is a data-transport boundary using the existing signed XPC and Worker design, not a new execution authority or a relaxation of sandbox, entitlement, consent, capability, network or Registry gates. Source-level focused Runner and Backend validation is recorded in `docs/history/VALIDATION_LOG.md`; signed live XPC transfer and a real Diffusers installation remain unvalidated runtime acceptance gates. Contract: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
+ 
 ## 2026-12-03 — COC-001 T3 Backend context projection
 
 The Backend context-selection boundary is centralized in MemoryContextProjection and driven by the typed MemoryOwnerScope persisted in Request state. TaskRunner may construct a bounded ConversationStore prompt projection only for a definitively response-only CHAT/QUESTION turn in Conversation scope; the exact Conversation ID is verified and the transcript is not used for TASK/PROJECT routing or action authorization. The projected provider_prompt is passed transiently through RequestWorker and ExecutionEngine separately from the original task, so Request metadata, local routing/capability selection, event metadata and response envelopes retain the original user request.
