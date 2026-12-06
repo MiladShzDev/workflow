@@ -1,3 +1,9 @@
+## 2026-12-06 — GGUF focused suite PASS; corrected live harness awaiting retest
+
+Developer-reported focused pytest passes **38 tests and 17 subtests** (one non-failing AnyIO warning). The real Gemma positive Tool Intent was generated and passed the production decoder and trusted Registry. The former live negative control incorrectly required an unconstrained model to obey a conflicting prompt and emit an arbitrary sentinel. The harness now checks the same security property deterministically by mutating a copy of the live response to an unregistered Tool and asserting decoder rejection. Test commit: `a82c3d11cfcacc9e329e86770b61dfaf5796e49d`. Rerun the updated live test, Ruff and compileall before changing CU-GGUF.2 status; integrated Request-bound admission and signed app-bundle acceptance remain separate gates.
+
+---
+
 ## 2026-12-06 — Gemma fenced-JSON follow-up (RETEST PENDING)
 
 The developer's first real Gemma run produced the expected Tool Intent wrapped in a standalone ```json fence. The strict shared decoder correctly rejected the wrapper. A narrowly-scoped GGUF boundary normalizer now removes only one complete standalone JSON fence; it does not repair JSON or accept surrounding prose/other fence forms. Added unit regression tests. Retest the focused Backend suite and live Gemma test before changing CU-GGUF.2 status. See ADR-138 and `docs/protocols/LOCAL_GGUF_INFERENCE.md`.
