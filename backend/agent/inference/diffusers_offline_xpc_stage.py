@@ -857,7 +857,7 @@ class DiffusersOfflineXPCStageClient:
             fd = os.open(root / _OUTPUT_OWNER_NAME, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
             try:
                 owner_meta = os.fstat(fd)
-                if not stat.S_ISREG(owner_meta.st_mode) or owner_meta.st_nlink != 1 or owner_meta.st_size > 4096:
+                if (not stat.S_ISREG(owner_meta.st_mode) or owner_meta.st_uid != os.geteuid()\n                    or owner_meta.st_nlink != 1 or stat.S_IMODE(owner_meta.st_mode) != 0o600\n                    or owner_meta.st_size > 4096):
                     return
                 owner = json.loads(os.read(fd, 4097).decode("utf-8"), object_pairs_hook=DiffusersOfflineXPCStageClient._unique_json_object)
             finally:
