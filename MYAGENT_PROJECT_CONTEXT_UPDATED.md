@@ -1,3 +1,9 @@
+## 2026-12-06 — CU-GGUF.2 live request diagnostic correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+The developer's first real Gemma 3 4B IT Q4_0 run reached the candidate llama-server's private-UDS health endpoint, then the chat-completions request returned HTTP 400. The focused API/inference selection reported 12 passed, 1 failed, 5 subtests passed; Ruff found an import-order issue in the live test; compileall completed without diagnostics. The inference adapter now reads upstream error bodies within the existing 8 KiB cap and attaches status plus a normalized 512-character maximum diagnostic to the internal exception. Public API errors remain the stable `gguf_tool_completion_failed` code and do not expose server text. The live test reports bounded details, and a regression checks extraction plus child cleanup. Commits: `764b288c8745aec570325b6b95993c8a86da807e`, `f1caca5785f0677594daeec6e0b8da45d46b659a`, `5ede0b6a0b8313eeb5ed9c0894c690c58b25a44d`. Local revalidation and successful strict-schema live completion remain pending.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 bounded GGUF inventory focused local validation PASS (developer-reported)
 
 **Environment:** developer-local macOS host, CPython 3.14 virtual environment; commands executed from `backend/`.
