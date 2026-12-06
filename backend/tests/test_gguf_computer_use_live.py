@@ -9,11 +9,12 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-from pathlib import Path
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from agent.inference.gguf_computer_use_inference import (
+    GGUFComputerUseInferenceError,
     GGUFComputerUseInferenceService,
 )
 
@@ -117,27 +118,34 @@ class GGUFComputerUseLiveInteropTests(unittest.TestCase):
             "agent.inference.gguf_computer_use_inference.asyncio.create_subprocess_exec",
             new=capture_server,
         ):
-            result = asyncio.run(
-                service.complete(
-                    model_path=str(model_path),
-                    model_id=model_id,
-                    messages=[
-                        {
-                            "role": "user",
-                            "content": (
-                                "Return the only schema-valid intent. Call "
-                                "observe_application for com.apple.TextEdit. "
-                                "Return JSON only."
-                            ),
-                        }
-                    ],
-                    response_format=response_format,
-                    max_tokens=128,
-                    threads=threads,
-                    gpu_layers=gpu_layers,
-                    context_size=context_size,
+            try:
+                result = asyncio.run(
+                    service.complete(
+                        model_path=str(model_path),
+                        model_id=model_id,
+                        messages=[
+                            {
+                                "role": "user",
+                                "content": (
+                                    "Return the only schema-valid intent. Call "
+                                    "observe_application for com.apple.TextEdit. "
+                                    "Return JSON only."
+                                ),
+                            }
+                        ],
+                        response_format=response_format,
+                        max_tokens=128,
+                        threads=threads,
+                        gpu_layers=gpu_layers,
+                        context_size=context_size,
+                    )
                 )
-            )
+            except GGUFComputerUseInferenceError as exc:
+                self.fail(
+                    "live llama-server completion failed: "
+                    f"reason={exc}; upstream_status={exc.upstream_status}; "
+                    f"upstream_error={exc.upstream_error}"
+                )
 
         self.assertEqual(len(spawned), 1)
         command, process = spawned[0]
