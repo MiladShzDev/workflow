@@ -5,9 +5,41 @@
 **Scope:** CU-GGUF.2 local GGUF Computer Use inference, Provider Tool capability profile resolution/negotiation, and Provider runtime factory.
 
 **Commands and evidence:**
-- `python -m pytest tests/test_gguf_computer_use_inference.py tests/test_provider_tool_capability_profile_resolver.py tests/test_provider_tool_capability_negotiation.py tests/test_provider_runtime_factory.py -q` — **50 passed, 7 subtests passed, 0 failures** (0.28s).
-- Targeted `ruff check` over the 10 related implementation/test files — **PASS: All checks passed!** on the final lint-only corrections.
-- `python -m compileall -q` over the six targeted implementation modules — completed without diagnostics (**PASS**).
+
+```bash
+python -m pytest \
+  tests/test_gguf_computer_use_inference.py \
+  tests/test_provider_tool_capability_profile_resolver.py \
+  tests/test_provider_tool_capability_negotiation.py \
+  tests/test_provider_runtime_factory.py -q
+```
+Result: **50 passed, 7 subtests passed, 0 failures** (0.28s).
+
+```bash
+ruff check \
+  agent/inference/gguf_computer_use_inference.py \
+  agent/computer_use/provider_tool_capability_profile_resolver.py \
+  agent/computer_use/provider_tool_discovery_adapters.py \
+  agent/providers/http.py \
+  agent/provider_capability_matrix.py \
+  api/native_inference.py \
+  tests/test_gguf_computer_use_inference.py \
+  tests/test_provider_tool_capability_profile_resolver.py \
+  tests/test_provider_tool_capability_negotiation.py \
+  tests/test_provider_runtime_factory.py
+```
+Result: **PASS — All checks passed!** on the final lint-only corrections.
+
+```bash
+python -m compileall -q \
+  agent/inference/gguf_computer_use_inference.py \
+  agent/computer_use/provider_tool_capability_profile_resolver.py \
+  agent/computer_use/provider_tool_discovery_adapters.py \
+  agent/providers/http.py \
+  agent/provider_capability_matrix.py \
+  api/native_inference.py
+```
+Result: completed without diagnostics (**PASS**).
 
 The pytest and compileall commands were run immediately before the final two lint-only edits (module import spacing and removal of an unused test import); the final Ruff rerun was performed after those edits. Those two edits do not change runtime behavior. Pytest emitted one non-failing third-party AnyIO `PytestRemovedIn10Warning` because its plugin imports the deprecated `CallSpec2` alias.
 
