@@ -5517,3 +5517,8 @@ Developer-reported macOS/Python 3.14 local validation for the new native GGUF Co
 ## 2026-12-06 — CU-GGUF.2 cancellation-resilient process cleanup
 
 The GGUF Computer Use inference service now shields child-process termination/escalation/reaping from repeated request cancellation. Added a regression for a second cancellation during graceful shutdown and verified intended original cancellation propagation. Source committed; developer-local pytest, Ruff and compileall are pending. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-06 — DRX-01.1 Runner streaming relay source
+
+Implemented the Runner side of the bounded streaming transport: four-byte big-endian request framing, bounded header parsing, 64 KiB payload forwarding, exact declared wheelhouse byte-count enforcement, command-specific input bounds, direct bounded stdout streaming, and concurrent bounded stderr draining. Existing fixed Helper command allowlist, Team ID/App Group checks, Helper signature verification, exact stage ID validation and timeout/termination behavior are retained. Added focused Runner XCTest source for frame parsing and stream bounds. The Helper and Backend protocol adapters are subsequent DRX-01 tasks; end-to-end transfer is not yet operational. Local macOS build and Runner XCTest are pending; no PASS is claimed.

@@ -540,7 +540,7 @@ Additional files may be changed only when the inspected call graph or shared pro
 - Focused Backend pytest/Ruff/compile checks and macOS Runner XCTest/build pass on the developer's local machine.
 - Actual signed Runner/Helper XPC smoke and a real Diffusers installation remain separate runtime acceptance evidence; they are not inferred from source tests.
 
-**Status:** Contract registered; implementation not started. No validation PASS is claimed.
+**Status:** DRX-01.1 source implemented; DRX-01.2 through DRX-01.5 remain pending. Local validation is pending; no validation PASS is claimed.
 
 ### DRX-01.1 — Runner streaming relay (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
