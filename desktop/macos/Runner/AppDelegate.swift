@@ -77,6 +77,14 @@ class AppDelegate: FlutterAppDelegate {
       }
     }
   }
+  static func isOfflineRuntimeRelayOutputWithinLimits(
+    stdoutBytes: Int,
+    stderrBytes: Int
+  ) -> Bool {
+    stdoutBytes >= 0 && stdoutBytes <= 1_024
+      && stderrBytes >= 0 && stderrBytes <= 4_096
+  }
+
   static func isOfflineRuntimeHelperRelayInvocation(_ arguments: [String]) -> Bool {
     guard arguments.count == 4, arguments[1] == "--offline-runtime-helper" else {
       return false
@@ -197,6 +205,58 @@ class AppDelegate: FlutterAppDelegate {
     ]
 
     let exited = DispatchSemaphore(value: 0)
+    let outputDrained = DispatchGroup()
+    let outputLock = NSLock()
+    var stdoutData = Data()
+    var stderrData = Data()
+    var outputExceeded = false
+
+    // Drain both pipes while the helper is running. Waiting for process exit
+    // before reading either pipe can deadlock when a child fills a pipe.
+    // Keep only the protocol limits in memory and continue draining/discarding
+    // after overflow so the child cannot block on a full pipe.
+    outputDrained.enter()
+    output.fileHandleForReading.readabilityHandler = { handle in
+      let chunk = handle.availableData
+      if chunk.isEmpty {
+        handle.readabilityHandler = nil
+        outputDrained.leave()
+        return
+      }
+      outputLock.lock()
+      if chunk.count > 1_024 || stdoutData.count > 1_024 - chunk.count {
+        outputExceeded = true
+      } else if !outputExceeded {
+        stdoutData.append(chunk)
+      }
+      let shouldTerminate = outputExceeded
+      outputLock.unlock()
+      if shouldTerminate && process.isRunning {
+        process.terminate()
+      }
+    }
+
+    outputDrained.enter()
+    errors.fileHandleForReading.readabilityHandler = { handle in
+      let chunk = handle.availableData
+      if chunk.isEmpty {
+        handle.readabilityHandler = nil
+        outputDrained.leave()
+        return
+      }
+      outputLock.lock()
+      if chunk.count > 4_096 || stderrData.count > 4_096 - chunk.count {
+        outputExceeded = true
+      } else if !outputExceeded {
+        stderrData.append(chunk)
+      }
+      let shouldTerminate = outputExceeded
+      outputLock.unlock()
+      if shouldTerminate && process.isRunning {
+        process.terminate()
+      }
+    }
+
     process.terminationHandler = { _ in exited.signal() }
     do {
       try process.run()
@@ -215,10 +275,22 @@ class AppDelegate: FlutterAppDelegate {
       }
       fail("offline_runtime_runner_helper_timeout", status: 70)
     }
+    guard outputDrained.wait(timeout: .now() + .seconds(2)) == .success else {
+      output.fileHandleForReading.readabilityHandler = nil
+      errors.fileHandleForReading.readabilityHandler = nil
+      fail("offline_runtime_runner_helper_output_unavailable", status: 70)
+    }
 
-    let stdout = output.fileHandleForReading.readDataToEndOfFile()
-    let stderr = errors.fileHandleForReading.readDataToEndOfFile()
-    guard stdout.count <= 1_024, stderr.count <= 4_096 else {
+    outputLock.lock()
+    let stdout = stdoutData
+    let stderr = stderrData
+    let exceeded = outputExceeded
+    outputLock.unlock()
+    guard !exceeded,
+          Self.isOfflineRuntimeRelayOutputWithinLimits(
+            stdoutBytes: stdout.count,
+            stderrBytes: stderr.count
+          ) else {
       fail("offline_runtime_runner_helper_output_too_large", status: 70)
     }
     if !stdout.isEmpty {
