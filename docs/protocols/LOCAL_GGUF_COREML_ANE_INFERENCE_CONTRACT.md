@@ -127,8 +127,9 @@ Tasks are ordered to reduce architectural and model-compatibility risk. Each tas
 - Select one initial text-generation model family and one representative test model.
 - Verify conversion feasibility, tokenizer compatibility, supported operators and quantization constraints.
 - Define fixed converter/toolchain versions and explicit rejection reason codes.
-- Deliverable: reviewed compatibility matrix and conversion fixture; no generic support claim.
-- A separate bounded GGUFCompatibilityInspector is implemented for tensor descriptor inventory and tokenizer-array/template fingerprints; it does not read tensor payloads or alter the existing GGUFMetadataParser. See docs/backend/GGUF_COMPATIBILITY_INSPECTOR.md.
+- The existing managed package_type=gguf acquisition now runs GGUFCompatibilityInspector after the legacy parser gate, persists the bounded descriptor/tokenizer inventory in the completion marker, and fails closed before marker publication if inspection fails. This does not initiate a download, approve a model, or enable inference.
+- Deliverable: reviewed compatibility matrix, synthetic acquisition/inventory integration regressions, representative real-artifact evidence and explicit unsupported-model rejection.
+- The inspector does not read tensor payloads or alter the existing GGUFMetadataParser. See docs/backend/GGUF_COMPATIBILITY_INSPECTOR.md.
 - Corrected exploratory candidate: bartowski/microsoft_Phi-4-mini-instruct-GGUF, file microsoft_Phi-4-mini-instruct-Q8_0.gguf, immutable file commit a77779a2c9afa2596e34e5bef6518e1bea6ee408, reported SHA-256 a12f242c4ee379b9da91673e5d78b30bfacfe4fd86a0b2259d2ecad5d93cb6c7; artifact bytes/digest remain unverified locally.
 - External converter review target videlalvaro/ane-book@3cf5969eda414832e0cb6c58e3372400fc3c6277 has an MIT license but is NOT approved: unbounded custom GGUF parsing, unbounded array materialization, model-dimension fallbacks, incomplete tensor-type coverage, and no reviewed dependency lock.
 - T1 remains PARTIAL / BLOCKED until the exact artifact is inspected locally, converter safety/dependency gaps are resolved or a reviewed replacement is selected, and Apple Silicon conversion plus numerical/tokenizer/generation parity evidence is complete.
