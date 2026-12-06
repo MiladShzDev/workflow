@@ -5704,3 +5704,9 @@ Removed the ephemeral TCP port probe and its port-squatting/TOCTOU window. The C
 ## 2026-12-06 — DRX-01.4 focused regression source
 
 Added regression coverage for truncated Runtime Output framing, streamed file digest mismatch and trailing bytes, including fail-closed error assertions and request-owned temporary output cleanup. Existing Backend and Runner tests cover successful stream paths, App Group isolation, bounded framing/inventory, helper failure/discard, manifest/path validation, timeout and cancellation. Test fixture escaping was corrected in a follow-up commit. Source is committed on `main`; local focused unittest/Ruff/compileall validation is pending and no PASS is claimed.
+
+## 2026-12-06 — DRX-01.4 Backend regression validation
+
+- Developer-reported macOS focused Backend validation passed: **21 unittest tests**, targeted Ruff **All checks passed!**, and targeted compileall completed without diagnostics.
+- The passing regression selection includes truncated output framing, streamed file digest mismatch, trailing bytes, and temporary-output cleanup.
+- Signed Runner/Helper/XPC end-to-end streaming and real Diffusers installation remain separate, unvalidated runtime acceptance gates.
