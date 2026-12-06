@@ -1,3 +1,18 @@
+## 2026-12-06 — CU-GGUF.2 focused static checks PASS (DEVELOPER-REPORTED; APP RUNTIME GATE OPEN)
+
+After fast-forwarding the local checkout to origin/main, the developer ran targeted Ruff checks and Python compileall from backend/ against:
+- agent/inference/gguf_computer_use_inference.py
+- api/native_inference.py
+- tests/test_gguf_computer_use_inference.py
+- tests/test_gguf_computer_use_live.py (Ruff)
+- agent/inference/gguf_computer_use_inference.py and api/native_inference.py (compileall)
+
+**Reported result:** Ruff: **All checks passed!**; compileall: exited successfully with no diagnostics. Combined with the previously recorded real Gemma live test (1 passed) and focused integration selection (38 passed, 17 subtests passed), the targeted CU-GGUF.2 developer-local pytest/static-check gates are PASS.
+
+**Scope note:** these static checks cover the explicitly listed files only. The fast-forward also introduced separate GGUF metadata parser and Diffusers XPC changes; this run is not evidence that those new files or their tests were validated. The local llama-server remains a developer candidate, not the signed /Applications/MyAgent.app runtime. Packaged/signed-app runtime verification and broader release acceptance remain open; CU-GGUF.2 is not declared fully closed.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 focused + real-model live validation PASS (DEVELOPER-REPORTED; RELEASE GATES OPEN)
 
 **Environment:** developer-local Apple Silicon macOS, CPython 3.14 virtual environment; commands executed from backend/ against the existing Gemma 3 4B IT Q4_0 GGUF and previously identified local llama-server candidate. No inference-engine source or binary was changed by this validation.
