@@ -252,7 +252,14 @@ class DynamicHTTPProvider(BaseAIProvider):
         if timeout <= 0 or timeout > 300:
             raise ValueError("configuration.timeout_seconds must be between 0 and 300")
 
-        async with httpx.AsyncClient(timeout=timeout) as client:
+        client_options: dict[str, Any] = {"timeout": timeout}
+        if (
+            computer_use_tool_request is not None
+            and str(self.definition.provider_type) == "local"
+            and configuration.get("model_kind") == "gguf"
+        ):
+            client_options["trust_env"] = False
+        async with httpx.AsyncClient(**client_options) as client:
             response = await client.post(
                 endpoint,
                 headers=headers,

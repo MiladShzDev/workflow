@@ -297,12 +297,17 @@ class GGUFComputerUseInferenceService:
         except asyncio.CancelledError:
             raise
         finally:
-            if process is not None and process.returncode is None:
-                try:
-                    process.terminate()
-                    await asyncio.wait_for(process.wait(), timeout=5)
-                except (ProcessLookupError, asyncio.TimeoutError):
-                    if process.returncode is None:
-                        process.kill()
-                        await process.wait()
-            self._capacity.release()
+            try:
+                if process is not None and process.returncode is None:
+                    try:
+                        process.terminate()
+                        await asyncio.wait_for(process.wait(), timeout=5)
+                    except (ProcessLookupError, asyncio.TimeoutError):
+                        if process.returncode is None:
+                            try:
+                                process.kill()
+                            except ProcessLookupError:
+                                pass
+                            await process.wait()
+            finally:
+                self._capacity.release()
