@@ -1,3 +1,13 @@
+## 2026-12-06 — CU-GGUF.2 ADR-138 text-completion architecture (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The GGUF Computer Use transport no longer depends on llama.cpp constrained JSON/grammar generation. Backend validates the trusted Tool Intent contract, projects the allowed Tool names and closed argument schemas into bounded prompt text, and sends ordinary chat completion to the existing unmodified llama-server. The assistant response remains untrusted and must pass the existing response decoder, trusted Tool Schema Registry, Request/Session provenance and Request-bound admission before the existing consumer/approval/action path.
+
+No inference-engine source, pin, build lock, bundled manifest, verifier, custom fork or replacement binary changed. The previous strict-engine-schema acceptance gate is superseded. Developer-local pytest/Ruff/compileall and real Gemma 3 4B IT live completion remain pending; no PASS is claimed.
+
+**Next bounded action:** run the focused Backend commands in `docs/protocols/LOCAL_GGUF_INFERENCE.md`, fix any regressions, then run the live text-completion test against the same existing llama-server and Gemma GGUF. Record exact local output in Validation Log. CU-GGUF.2 remains OPEN / BLOCKED until evidence is accepted.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 ADR-138 acceptance tooling implemented (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The ADR-138 gate now has bounded inert GGUF chat-template extraction and a real-runtime live harness with positive and conflicting-schema negative controls. This is supporting acceptance tooling, not a runtime fix or phase acceptance. The pinned llama.cpp revision, build lock, manifest and verifier remain unchanged. Local parser tests/lint/compile, candidate build, Gemma template/parser review, live positive/negative controls and signed app-bundle verification remain pending. CU-GGUF.2 remains OPEN / BLOCKED.
