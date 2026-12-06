@@ -1,3 +1,20 @@
+## 2026-12-06 — Developer-reported real Gemma 3 4B IT GGUF inventory (OBSERVATION ONLY; NOT T1 ACCEPTANCE)
+
+A developer-local artifact inspection was supplied for `gemma-3-4b-it-q4_0.gguf`. The script compared the computed SHA-256 with the expected digest, inspected the GGUF with `GGUFCompatibilityInspector`, checked that file size and modification time did not change during inspection, and exported a JSON inventory.
+
+- SHA-256: `76aed0a8285b83102f18b5d60e53c70d09eb4e9917a20ce8956bd546452b56e2` (matched the developer-provided expected digest).
+- File size: 3,155,051,328 bytes; GGUF version 3; architecture `gemma3`.
+- Tensor inventory: 444 tensors — F32: 205, F16: 1, Q4_0: 238.
+- Tensor payload layout: complete according to the inspector; unknown type codes: none.
+- Tokenizer metadata: model `llama`, pre-tokenizer `default`, vocabulary count 262,144; BOS=2, EOS=1, padding=0, unknown=3.
+- Inventory JSON was written to the developer's external model volume as `gemma-3-4b-it-q4_0.inventory.json`.
+
+**Evidence classification:** developer-reported local output; the documentation environment did not independently access or re-hash the model file. This artifact is Gemma 3, not the Phi-4-mini Q8_0 exploratory candidate currently described in this matrix. The inventory does not establish model provenance/license, converter compatibility, tokenizer behavioral parity, operator/graph reconstruction, Core ML conversion, model loading, generation parity, or ANE execution. The `tokenizer_model=llama` field is recorded as GGUF metadata only and must not be interpreted as proof of tokenizer equivalence.
+
+**Disposition:** real-artifact inventory evidence is now available for this Gemma 3 file, but it is not an admitted T1 representative model. No architecture/quantization profile or converter is approved; LGCF-ANE-T1 remains PARTIAL / BLOCKED.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 live inference rejection diagnostics (SOURCE CORRECTED; LOCAL REVALIDATION PENDING)
 
 Developer-reported live run with the candidate macOS ARM64 llama-server (`0.7.0-dev`, build `11669`, llama.cpp commit `620d2225c`) and the real Gemma 3 4B IT Q4_0 GGUF passed model-file preflight and server readiness over the private UDS, then received HTTP **400 Bad Request** from `/v1/chat/completions`. The focused API/inference tests reported **12 passed, 1 failed, 5 subtests passed**; the live interoperability case failed at completion. Ruff reported one I001 import-order issue in the live test; targeted compileall completed without diagnostics. AnyIO emitted one non-failing `PytestRemovedIn10Warning`.
