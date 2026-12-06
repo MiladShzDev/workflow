@@ -1,3 +1,25 @@
+## 2026-12-06 — LGCF-ANE-T1 known GGML tensor storage layout inventory (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Change:** GGUFCompatibilityInspector now derives expected storage byte lengths for the GGML type/block layouts pinned to `ggml-org/llama.cpp@c8abb2d842ab729f9a5fb819f6348fd0d62518ef`. It validates block-dimension divisibility, known tensor range bounds and overlap between measurable ranges. Unknown/deprecated type codes remain visible with null storage size and make `tensor_payload_layout_complete=false`; no guessed size is used. Managed package inventory now persists each known `storage_size_bytes`, layout completeness and unknown type codes. Tensor payload bytes are still not read or dequantized, and no conversion eligibility/readiness is inferred.
+
+**Source commits:** Inspector `161ad56daddfce0dcfb2fcb6bcc4612ac848f08b`; focused tests `42bc56866c68d24c3d2808ac70f89c930414a192`; downloader serialization `ff44d2bc1fb8efbaf5f022542b981c995cf12035`; integration assertion `ccd3bd8aef68d4e64fabe23d7c198cd45cbbef9d`; diagnostic compatibility correction `cfb0fd46d26756f3da845acca699f6e18138a02c`; upstream layout revision pin `88c294bcd993fa13317a9e1a33aa4f90793a8f70`.
+
+**Focused regression source:** `backend/tests/test_gguf_compatibility_inspector.py` now contains 14 test cases, including exact Q8_0/F16 extent calculation, out-of-bounds ranges, overlapping ranges, invalid block dimensions and unknown-type incomplete reporting. `backend/tests/test_gguf_package_compatibility_integration.py` additionally asserts that the managed completion inventory persists the new layout fields.
+
+**Developer-local validation — PENDING; no PASS is claimed by this source-editing environment:**
+
+Run from `backend/`:
+
+```bash
+python -m pytest tests/test_gguf_compatibility_inspector.py tests/test_gguf_package_compatibility_integration.py -q
+ruff check agent/inference/gguf_compatibility_inspector.py agent/inference/model_package_downloader.py tests/test_gguf_compatibility_inspector.py tests/test_gguf_package_compatibility_integration.py
+python -m compileall -q agent/inference/gguf_compatibility_inspector.py agent/inference/model_package_downloader.py tests/test_gguf_compatibility_inspector.py tests/test_gguf_package_compatibility_integration.py
+```
+
+**Status:** Source and documentation are committed to `main`; developer-local pytest/Ruff/compileall are pending. Real-model inventory, exact artifact digest verification, converter admission, Core ML load/generation and ANE placement remain unverified. This batch does not close LGCF-ANE-T1.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 real llama-server/real-GGUF smoke harness (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added opt-in `backend/tests/test_gguf_computer_use_live.py`. With explicit executable and model paths, it exercises the production service against the supplied real llama-server and GGUF, including server startup/readiness, private UDS binding, HTTPX UDS transport, API-key authentication, strict JSON Schema completion, response decoding, and process/socket cleanup. It skips when the two required environment variables are absent; a skipped test is not acceptance evidence. The test does not download model data.
