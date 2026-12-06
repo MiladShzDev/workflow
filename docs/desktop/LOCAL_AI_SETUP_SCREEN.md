@@ -1,3 +1,15 @@
+## 2026-12-06 — CU-GGUF.2 focused Desktop regression validation PASS
+
+Developer-reported macOS Flutter validation after the Desktop source corrections:
+- The focused model-selection, operation/model-binding, operation-service and operation-runner suite passed: **44 tests**.
+- Targeted analyzer over `main.dart`, the model-selection and operation/model-binding models, and their direct tests reported **No issues found**.
+- `git diff --check` completed without diagnostics.
+- A Dart formatter invocation was not reported. This validates the focused Desktop regression surface only; broader Desktop coverage and live llama-server/model interoperability remain outstanding.
+
+Exact commands and evidence: `docs/history/VALIDATION_LOG.md`. Source fixes: `066813d5`, `26944400`, `7d75f1a9`.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2: existing and new GGUF Providers enabled for CU-I (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 New Local GGUF Providers are registered with the reviewed `llama_cpp_chat_completions` protocol and CU-I strict structured-output mode. Before Chat or Settings presents providers, Desktop automatically upgrades each eligible legacy GGUF provider in place only when its Provider type, canonical GGUF endpoint and model package path match. The upgrade preserves the Provider ID and package path, adds the exact model ID/protocol/adapter/tool endpoint, and synchronizes the optional mmproj and text/vision capabilities. A different model path or non-GGUF Provider is not overwritten.
