@@ -1,10 +1,17 @@
-## 2026-12-06 — Diffusers review-card layout overflow correction (SOURCE UPDATED; LOCAL RETEST PENDING)
+## 2026-12-06 — Diffusers review-card overflow regression validation PASS (DEVELOPER-REPORTED)
 
-Developer-reported Flutter Widget tests exposed a 2.0 px bottom RenderFlex overflow in the expanded Diffusers review card. Both the PyPI review-lock and imported offline-bundle review-lock tests reproduced the same layout failure at the card content Column; their assertions still confirmed the install actions remain locked. The card's expanded height was increased from 450 px to 456 px, preserving its content and all install/security gates while adding 6 px of layout headroom. The existing two Widget tests are the direct regression selection. Local Flutter retest, Dart format and targeted analyzer have not yet been run; no PASS is claimed.
+**Validated revision:** `86a5433f77f40ee99d92f3abb692cb5355a4727c` on `main`.
 
-Pending commands from desktop/: flutter test test/bundled_inference_engines_section_test.dart; dart format --output=none --set-exit-if-changed lib/screens/bundled_inference_engines_section.dart; flutter analyze lib/screens/bundled_inference_engines_section.dart.
+**Command (from `desktop/`):**
+```bash
+flutter test test/native_inference_service_test.dart test/bundled_inference_engines_section_test.dart --reporter expanded
+```
 
----
+**Reported result:** `All tests passed!` — **154 tests passed** across the two selected test files. The run includes the Diffusers local offline-bundle selection route and the PyPI/offline-bundle locked review-card Widget cases. No RenderFlex overflow or test failure appeared in the supplied output.
+
+The validated layout keeps the expanded Diffusers review card at 456 px and reserves a 100 px activity region for ordinary cards; the test suite confirms the tested UI states render without overflow. This is focused Flutter regression evidence only. Dart format validation, targeted `flutter analyze`, macOS packaged-app runtime acceptance, XPC installation, Diffusers/Torch imports, MPS inference and image generation were **not** part of this run and remain separate gates.
+
+Evidence is developer-reported from the exact command/output supplied in the conversation; this documentation update did not execute local Flutter commands.
 
 ## 2026-12-06 — Provider HTTP failure diagnostics (SOURCE + REGRESSION ADDED; LOCAL VALIDATION PENDING)
 
