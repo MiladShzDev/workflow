@@ -1,3 +1,11 @@
+## 2026-12-06 — live Gemma positive path and deterministic unknown-Tool rejection
+
+The developer-reported focused Backend suite now passes **38 tests and 17 subtests** (one non-failing AnyIO deprecation warning). The real Gemma live request also generated the expected positive `observe_application` intent, which passed the production response decoder and trusted Registry. The live test then failed because it expected a second unconstrained completion to emit an arbitrary unregistered sentinel Tool; Gemma instead repeated the valid Tool. This is not a security-boundary bypass: prompt obedience is not guaranteed by ordinary text completion.
+
+The live harness has been corrected to make only one real model request, then derive a deterministic adversarial response by changing that returned envelope's Tool name to the unregistered sentinel. The unchanged production decoder must reject it. This separates real-model positive interoperability from deterministic local unknown-Tool rejection; it does not claim the model obeys a conflicting prompt or that the engine enforces a schema. The updated live test is committed; rerun it, Ruff and compileall locally.
+
+---
+
 ## 2026-12-06 — bounded JSON Markdown fence normalization
 
 The live Gemma 3 4B IT run successfully returned the expected Tool Intent content but wrapped it in one standalone ```json Markdown fence. The generic Provider response decoder correctly rejected that non-JSON wrapper. The GGUF-only text-completion boundary now performs narrowly-scoped transport normalization: it removes exactly one complete, standalone ```json fence and passes only the inner content to the unchanged strict decoder.
@@ -42,7 +50,7 @@ MYAGENT_GGUF_COMPUTER_USE_MODEL="/absolute/path/to/gemma-3-4b-it-q4_0.gguf" \
 python -m pytest tests/test_gguf_computer_use_live.py -q -rs
 ```
 
-The test performs a normal text completion with the production Tool Intent contract and a second prompt with a conflicting Tool-name contract. This is evidence of actual model instruction-following only; it is not evidence of engine-side schema enforcement. The production response decoder and trusted Tool Registry remain authoritative and must reject any non-conforming response before Request-bound admission.
+The test performs one real text completion with the production Tool Intent contract and verifies that the positive result passes the production response decoder and trusted Registry. It then derives a deterministic adversarial envelope from that live response by replacing the Tool name with an unregistered sentinel, and verifies that the same decoder rejects it. The synthetic negative case tests MyAgent's fail-closed boundary; it is not a second model completion, a conflicting-prompt obedience test, or evidence of engine-side schema enforcement. Request-bound admission remains a separate ingress integration gate.
 
 ## Validation commands
 
