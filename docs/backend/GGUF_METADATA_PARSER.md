@@ -72,3 +72,12 @@ Then smoke-test with a real GGUF model and a verified llama.cpp build on macOS b
 ## Related T1 compatibility inventory
 
 The existing parser remains metadata-only. For the separate tensor-descriptor/tokenizer fingerprint inventory used by ADR-137 LGCF-ANE-T1, see docs/backend/GGUF_COMPATIBILITY_INSPECTOR.md. The compatibility inspector does not replace this parser and does not read tensor payloads.
+
+
+## ADR-138 — bounded inert chat-template extraction
+
+GGUFMetadataParser.extract_chat_template(path) extracts only the tokenizer.chat_template metadata string into a dedicated immutable result containing the resolved model path, GGUF version, exact template text, UTF-8 byte count and SHA-256 digest. It enforces the existing 8 MiB metadata budget, the metadata-key/string bounds, and an additional 256 KiB chat-template ceiling. Missing, duplicate, wrong-type, malformed or oversized template metadata fails closed.
+
+The standalone command python -m scripts.inspect_gguf_chat_template writes the exact template to a new output file (no overwrite; mode 0600 on POSIX) and reports the digest. The template is treated strictly as inert text: no Jinja evaluation, model-code import, runtime launch or tensor-payload read occurs. A literal json_schema match is a review aid only and does not prove that the candidate llama.cpp parser applies the schema.
+
+Focused regressions are in backend/tests/test_gguf_metadata_parser.py. Local pytest/Ruff/compileall evidence for this addition is pending.
