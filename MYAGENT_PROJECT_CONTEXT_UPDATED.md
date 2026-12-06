@@ -1,3 +1,11 @@
+## 2026-12-06 — Diffusers install failure diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The approved Direct PyPI Diffusers install path now preserves only bounded allowlisted failure reason codes across the post-consent acquisition/XPC boundary instead of collapsing every exception to `RUNTIME_INSTALL_FAILED_AFTER_APPROVAL_CONSUMED`. The allowlist includes Diffusers wheelhouse and Offline Runtime XPC reason namespaces; arbitrary exception text, paths and secrets remain redacted. Regression tests cover direct reason preservation, exception-chain traversal and fallback redaction. This is diagnostic visibility only: no retry, consent, trust, download, sandbox, execution or publication gate is relaxed. The currently failed operation cannot be retroactively diagnosed; a fresh explicit approval will be required to exercise the corrected path after local validation. Backend pytest/Ruff/compileall remain pending.
+
+Source commits: `ac65b5fef013448cb8f413a8e197addf72800bf1`, `157bcba4ee62b88c99b334ce5f58b5cbb2364fe9`, `71dd22ce62d2bf43cf37e190cab6d96e78d296ab`.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2: existing and new GGUF Providers enabled for CU-I (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 New Local GGUF Providers are registered with the reviewed `llama_cpp_chat_completions` protocol and CU-I strict structured-output mode. Before Chat or Settings presents providers, Desktop automatically upgrades each eligible legacy GGUF provider in place only when its Provider type, canonical GGUF endpoint and model package path match. The upgrade preserves the Provider ID and package path, adds the exact model ID/protocol/adapter/tool endpoint, and synchronizes the optional mmproj and text/vision capabilities. A different model path or non-GGUF Provider is not overwritten.
