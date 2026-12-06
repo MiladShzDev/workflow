@@ -1,3 +1,14 @@
+## 2026-12-06 — CU-GGUF.2 focused Backend validation PASS
+
+- Developer-local focused pytest: **50 passed, 7 subtests passed** across GGUF inference, Provider Tool capability profile resolution/negotiation, and Provider runtime factory.
+- Targeted Ruff: **All checks passed** after the final import-spacing and unused-import corrections.
+- Targeted compileall: completed without diagnostics.
+- Recorded the non-failing AnyIO pytest deprecation warning and the exact validation sequencing in `docs/history/VALIDATION_LOG.md`.
+- The batch contains narrow input-type/error-handling, cancellation cleanup, timeout compatibility and lint/test-maintenance corrections; it does not broaden protocol or execution authority.
+- Full Backend, Desktop/Flutter and end-to-end Computer Use acceptance remain outstanding.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 converter feasibility research (EXPLORATORY; NOT ACCEPTED)
 
 A public model-specific GGUF-to-Core-ML/ANE porting implementation was identified in `videlalvaro/ane-book`. Its published Phi-4-mini path names a `Phi-4-mini-instruct.Q8_0.gguf` input and describes architecture-specific weight extraction/dequantization, PyTorch graph reconstruction, Core ML Tools 9 conversion, package compilation, residency checks and numerical golden comparison. This is evidence that a bespoke conversion path is technically plausible for one tightly scoped model profile; it is **not** an official/general GGUF importer and is not yet an MYAGENT-approved converter. The external repository's mutable `main` was not pinned to an immutable commit and its converter source/dependencies were not independently reviewed or run.
