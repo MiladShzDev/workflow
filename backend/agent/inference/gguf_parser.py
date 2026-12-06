@@ -6,7 +6,7 @@ import hashlib
 import struct
 from dataclasses import dataclass
 from pathlib import Path
-from typing import BinaryIO
+from typing import BinaryIO, ClassVar
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,7 +80,7 @@ class GGUFMetadataParser:
     MAX_ARRAY_ELEMENTS = 1_000_000
     MAX_TENSORS = 10_000_000
 
-    _SCALARS = {
+    _SCALARS: ClassVar[dict[int, tuple[str, type]]] = {
         0: ("<B", int), 1: ("<b", int), 2: ("<H", int), 3: ("<h", int),
         4: ("<I", int), 5: ("<i", int), 6: ("<f", float),
         7: ("<?", bool), 10: ("<Q", int), 11: ("<q", int), 12: ("<d", float),
