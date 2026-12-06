@@ -35,13 +35,19 @@ def _tensor(name: str, dimensions: tuple[int, ...], type_code: int, offset: int)
     )
 
 
-def _fixture(metadata: list[bytes], tensors: list[bytes], *, version: int = 3) -> bytes:
+def _fixture(
+    metadata: list[bytes], tensors: list[bytes], *, version: int = 3,
+    tensor_data_bytes: int = 64,
+) -> bytes:
     metadata_bytes = b"".join(metadata)
     header = b"GGUF" + struct.pack("<IQQ", version, len(tensors), len(metadata)) + metadata_bytes
     tensor_info = b"".join(tensors)
     unaligned = len(header) + len(tensor_info)
     data_start = (unaligned + 31) // 32 * 32
-    return header + tensor_info + b"\x00" * (data_start - unaligned) + b"\x00" * 64
+    return (
+        header + tensor_info + b"\x00" * (data_start - unaligned)
+        + b"\x00" * tensor_data_bytes
+    )
 
 
 class GGUFCompatibilityInspectorTests(unittest.TestCase):
@@ -63,16 +69,21 @@ class GGUFCompatibilityInspectorTests(unittest.TestCase):
             _string("tokenizer.chat_template") + struct.pack("<I", 8) + _string("{{ messages }}"),
         ]
         tensors = [
-            _tensor("token_embd.weight", (32000, 3072), 8, 0),
-            _tensor("blk.0.attn_q.weight", (3072, 3072), 1, 32),
+            _tensor("token_embd.weight", (32, 32), 8, 0),
+            _tensor("blk.0.attn_q.weight", (32, 32), 1, 2048),
         ]
         with TemporaryDirectory() as temp:
-            result = self._inspect(Path(temp), _fixture(metadata, tensors))
+            result = self._inspect(
+                Path(temp), _fixture(metadata, tensors, tensor_data_bytes=4096)
+            )
         self.assertEqual(result.architecture, "phi3")
         self.assertEqual(result.model_name, "Phi candidate")
         self.assertEqual(result.tensor_count, 2)
         self.assertEqual(result.tensors[0].name, "token_embd.weight")
-        self.assertEqual(result.tensors[0].dimensions, (32000, 3072))
+        self.assertEqual(result.tensors[0].dimensions, (32, 32))
+        self.assertEqual(result.tensors[0].storage_size_bytes, 1088)
+        self.assertEqual(result.tensors[1].storage_size_bytes, 2048)
+        self.assertTrue(result.tensor_payload_layout_complete)
         self.assertEqual(result.tensor_type_counts, ((1, 1), (8, 1)))
         self.assertEqual(result.tokenizer_vocab_count, 3)
         self.assertEqual(dict(result.special_token_ids)["bos"], 1)
@@ -173,6 +184,48 @@ class GGUFCompatibilityInspectorTests(unittest.TestCase):
             wrong_suffix.write_bytes(_fixture([], []))
             with self.assertRaisesRegex(GGUFCompatibilityInspectionError, "suffix"):
                 GGUFCompatibilityInspector().inspect(wrong_suffix)
+
+
+    def test_rejects_tensor_storage_outside_data_region(self):
+        tensor = _tensor("too_large", (32, 32), 8, 0)
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "model.gguf"
+            path.write_bytes(_fixture([], [tensor], tensor_data_bytes=64))
+            with self.assertRaisesRegex(
+                GGUFCompatibilityInspectionError, "storage range exceeds"
+            ):
+                GGUFCompatibilityInspector().inspect(path)
+
+    def test_rejects_overlapping_tensor_storage_ranges(self):
+        tensors = [
+            _tensor("first", (32,), 8, 0),
+            _tensor("second", (32,), 8, 0),
+        ]
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "model.gguf"
+            path.write_bytes(_fixture([], tensors, tensor_data_bytes=128))
+            with self.assertRaisesRegex(
+                GGUFCompatibilityInspectionError, "storage ranges overlap"
+            ):
+                GGUFCompatibilityInspector().inspect(path)
+
+    def test_rejects_quantized_dimensions_not_divisible_by_block_size(self):
+        tensor = _tensor("bad_q8", (31,), 8, 0)
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "model.gguf"
+            path.write_bytes(_fixture([], [tensor]))
+            with self.assertRaisesRegex(
+                GGUFCompatibilityInspectionError, "not divisible"
+            ):
+                GGUFCompatibilityInspector().inspect(path)
+
+    def test_unknown_tensor_type_is_reported_without_claiming_complete_layout(self):
+        tensor = _tensor("future_type", (8,), 44, 0)
+        with TemporaryDirectory() as temp:
+            result = self._inspect(Path(temp), _fixture([], [tensor]))
+        self.assertFalse(result.tensor_payload_layout_complete)
+        self.assertEqual(result.tensor_payload_unknown_type_codes, (44,))
+        self.assertIsNone(result.tensors[0].storage_size_bytes)
 
 
 if __name__ == "__main__":
