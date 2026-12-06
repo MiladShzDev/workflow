@@ -5633,3 +5633,7 @@ Developer-reported Apple Silicon macOS / CPython 3.14 focused pytest results on 
 - `tests/test_diffusers_offline_runtime_installer.py`: **18 passed**, one non-failing AnyIO deprecation warning. Installer package commands in these regression tests are mocked; this is not a real installation.
 
 The focused Seatbelt smoke and Installer regression gates are PASS. Real wheel installation, Managed CPython/XPC Worker execution and Runtime Output handoff, package-traffic network-denial, Registry activation, Diffusers/Torch imports and MPS image generation remain unvalidated. Security review and publisher/signature gates remain closed. Exact evidence is in `docs/history/VALIDATION_LOG.md`.
+
+## 2026-12-06 — Diffusers XPC stage adapter focused validation
+
+Developer-reported Apple Silicon macOS / CPython 3.14 run from `backend/`: `python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v` completed with **21 tests, OK** in 7.594s and no warnings. Coverage includes streamed wheel transfer, fixed Worker command order, capability-probe checks, cancellation/cleanup, Runtime Output streaming and rejection of digest mismatch, truncation, trailing bytes and traversal. This closes the focused Backend XPC-stage adapter unittest gate only. It is not a live signed XPC Worker execution or real installation; actual wheel installation, network-denial under package traffic, Registry activation, Diffusers/Torch imports and MPS image generation remain unvalidated. See `docs/history/VALIDATION_LOG.md`.

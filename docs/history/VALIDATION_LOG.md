@@ -5803,3 +5803,20 @@ python -m pytest tests/test_diffusers_offline_runtime_installer.py -q
 **What this closes:** the bounded diagnostic change is locally regression-tested; the macOS Seatbelt runner can launch the host interpreter, create a private staging venv, and execute the staged interpreter for a trivial command. The focused offline Installer regression suite also passes.
 
 **What remains unproven / blocked:** real wheel installation from the user's release bundle, actual Managed CPython 3.14.10/XPC Worker execution and Runtime Output handoff, network-denial under attempted package traffic, Registry activation, `torch`/`diffusers` imports, MPS inference and generated image output. These results do not authorize bypassing the wheel-by-wheel security review, publisher/signature checks or existing fail-closed consent gates. Ruff/compileall were not run as part of the two reported commands. The AnyIO warning is non-failing and unrelated to this change.
+
+## 2026-12-06 — Diffusers offline XPC stage adapter focused validation PASS (developer-reported)
+
+**Source baseline:** `f6cd66eaf66018d9d9d7d570db0d6c85b71e1e1d` (documentation-only commit following the Seatbelt and Installer focused validation).
+
+**Environment:** developer-local Apple Silicon macOS host, active CPython 3.14 virtual environment; command executed from `backend/`.
+
+**Exact command:**
+```bash
+python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v
+```
+
+**Reported result:** `Ran 21 tests in 7.594s` / `OK`; all 21 tests passed, with no warnings reported.
+
+**Coverage represented by this focused suite:** wheel transfer without Backend access to the App Group, rejection of symlinked wheel/helper inputs, duplicate or invalid wheel identities and transferred-wheel drift, fixed `create_environment → install_wheels → validate_environment` sequencing, request deadlines, cancellation and cleanup, capability-probe validation, and Runtime Output streaming with digest, truncation, trailing-byte and path-traversal rejection plus temporary-tree cleanup.
+
+**Scope boundary:** this is the Backend XPC-stage adapter unittest suite. It validates protocol handling and mocked/fake transport behavior; it does not demonstrate a live signed Runner→Helper→XPC Service session, actual Worker package execution, OS-enforced network denial during pip, installation from the user's release bundle, Runtime publication/Registry activation, `torch`/`diffusers` imports, MPS inference or image generation. Keep the existing execution, security-review and publisher/signature consent gates fail-closed. The prior 17-test Seatbelt smoke and 18-test Installer regression results remain separate focused gates; none of these test suites is end-to-end installation acceptance.

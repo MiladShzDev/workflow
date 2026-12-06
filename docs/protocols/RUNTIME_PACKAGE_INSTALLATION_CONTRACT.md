@@ -530,3 +530,9 @@ The preflight diagnostic path now captures at most 8 KiB of `sandbox-exec` stder
 - `python -m pytest tests/test_diffusers_offline_runtime_installer.py -q`: **18 passed**. This is focused regression coverage; package/Worker execution in the installer transaction test is mocked.
 
 Each command emitted one non-failing AnyIO `PytestRemovedIn10Warning`. The narrow Seatbelt host/staging-Python smoke is now validated on the target Mac, superseding the earlier `SIGABRT (-6)` status for that smoke only. No real wheel install, pip execution, network-attempt denial, Managed CPython/XPC execution, Runtime Output handoff, Registry activation or MPS inference is claimed. Keep security review and publisher/signature consent gates closed. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-12-06 — Backend XPC stage adapter focused unittest validation
+
+Developer-reported Apple Silicon macOS / CPython 3.14 result from `backend/`: `python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v` — **21 tests passed** in 7.594s (`OK`), no warnings. The suite exercises Backend-side wheel transfer, exact wheel identity/drift checks, fixed Worker command sequence, capability-probe validation, cancellation and cleanup, and Runtime Output stream integrity/path validation.
+
+This validates the Backend adapter's focused unittest contract, not the live signed XPC Service/Worker path. No actual package installation, pip network-denial attempt, Runtime publication/Registry activation, Diffusers/Torch import or MPS inference is claimed. Preserve the existing fail-closed execution and security-review gates. See `docs/history/VALIDATION_LOG.md`.
