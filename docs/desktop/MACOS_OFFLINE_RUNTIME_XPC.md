@@ -534,6 +534,7 @@ The DRX-01.1 Runner relay and DRX-01.2 Helper use the following byte-level contr
 - desktop/macos/Runner/AppDelegate.swift
 - desktop/macos/RunnerTests/RunnerTests.swift
 - desktop/macos/OfflineRuntimeClient/OfflineRuntimeClient.swift
+- desktop/macos/OfflineRuntimeWorker/OfflineRuntimeWorkerProtocol.swift (shared framing primitives)
 - backend/agent/inference/diffusers_offline_xpc_stage.py
 - backend/agent/inference/diffusers_offline_xpc_stage_tests.py
 - This document and the directly relevant project context/changelog records.
@@ -550,9 +551,9 @@ Additional files may be changed only when the inspected call graph or shared pro
 - Focused Backend pytest/Ruff/compile checks and macOS Runner XCTest/build pass on the developer's local machine.
 - Actual signed Runner/Helper XPC smoke and a real Diffusers installation remain separate runtime acceptance evidence; they are not inferred from source tests.
 
-**Status:** DRX-01.1 source implemented; DRX-01.2 through DRX-01.5 remain pending. Local validation is pending; no validation PASS is claimed.
+**Status:** DRX-01.1 and DRX-01.2 source implemented; DRX-01.3 through DRX-01.5 remain pending. DRX-01.1 Runner XCTest has developer-reported PASS evidence in the Validation Log. DRX-01.2 local macOS build/XCTest is pending; no DRX-01.2 validation PASS is claimed. The end-to-end stream is not operational until DRX-01.3 Backend integration is complete.
 
-### DRX-01.1 — Runner streaming relay (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+### DRX-01.1 — Runner streaming relay (SOURCE IMPLEMENTED; RUNNER XTEST PASS, DEVELOPER-REPORTED)
 
 The Runner relay now accepts a four-byte big-endian length-prefixed, bounded JSON request header followed by an optional binary payload. It validates the header length, request schema/stage identity/timeout and command-specific payload bounds before launching the fixed signed Helper. Wheel input is forwarded in bounded 64 KiB reads and must match the aggregate declared wheel sizes exactly (maximum 2 GiB); non-transfer commands accept no payload. Helper stdout is streamed directly to the Backend-facing stdout without whole-response buffering, with an aggregate cap derived from the existing 8 GiB Runtime Output and 8 MiB manifest limits plus the bounded response envelope. stderr remains concurrently drained and capped at 4 KiB. Existing Team ID, App Group, helper path/signature, command allowlist, stage-ID, timeout and process-termination checks remain enforced.
 
