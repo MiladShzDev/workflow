@@ -174,6 +174,8 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
         self.assertIs(spawn.await_args.kwargs["stderr"], asyncio.subprocess.DEVNULL)
         self.assertIn("--jinja", command)
         self.assertIn("--api-key", command)
+        api_key = command[command.index("--api-key") + 1]
+        self.assertGreaterEqual(len(api_key), 40)
         socket_path = command[command.index("--host") + 1]
         self.assertTrue(socket_path.endswith(".sock"))
         self.assertTrue(socket_path.startswith("/tmp/myagent-"))
@@ -182,6 +184,9 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
         client_factory.assert_called_once()
         self.assertIs(client_factory.call_args.kwargs["transport"], transport)
         client = clients[0]
+        self.assertEqual(
+            client.headers, {"Authorization": f"Bearer {api_key}"}
+        )
         self.assertFalse(Path(socket_path).parent.exists())
         self.assertEqual(
             client.request_payload["response_format"], self.response_format
