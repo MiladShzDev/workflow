@@ -134,6 +134,19 @@ class GGUFCompatibilityInspectorTests(unittest.TestCase):
             6,
         )
 
+    def test_rejects_empty_gemma3_sliding_window_pattern(self):
+        metadata = [
+            _string("general.architecture") + struct.pack("<I", 8) + _string("gemma3"),
+            _array("gemma3.attention.sliding_window_pattern", 7, []),
+        ]
+        with TemporaryDirectory() as temp:
+            path = Path(temp) / "model.gguf"
+            path.write_bytes(_fixture(metadata, []))
+            with self.assertRaisesRegex(
+                GGUFCompatibilityInspectionError, "positive scalar or boolean array"
+            ):
+                GGUFCompatibilityInspector().inspect(path)
+
     def test_rejects_float_for_integer_gemma3_dimension(self):
         metadata = [
             _string("general.architecture") + struct.pack("<I", 8) + _string("gemma3"),
