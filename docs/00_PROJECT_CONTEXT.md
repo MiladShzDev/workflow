@@ -1,3 +1,9 @@
+## 2026-12-06 — CU-GGUF.2 real-model live request reached llama-server; completion rejected (SOURCE DIAGNOSTICS CORRECTED; REVALIDATION PENDING)
+
+Developer-reported macOS run used the candidate ARM64 llama-server build `11669` at pinned llama.cpp commit `620d2225c` and the local Gemma 3 4B IT Q4_0 GGUF. The live test passed path preflight and server health readiness over private UDS, but `/v1/chat/completions` returned HTTP 400. Combined focused pytest: 12 passed, 1 failed, 5 subtests passed; Ruff found one import-order issue; compileall completed without diagnostics. The inference adapter/test now retain and display bounded upstream rejection diagnostics without changing the public stable error code. A new regression covers diagnostic extraction and process reaping. Source commits: `764b288c8745aec570325b6b95993c8a86da807e`, `f1caca5785f0677594daeec6e0b8da45d46b659a`, `5ede0b6a0b8313eeb5ed9c0894c690c58b25a44d`. Developer-local revalidation is pending; CU-GGUF.2 live acceptance remains open.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 bounded GGUF inventory focused local validation PASS (developer-reported)
 
 **Environment:** developer-local macOS host, CPython 3.14 virtual environment; commands executed from `backend/`.
