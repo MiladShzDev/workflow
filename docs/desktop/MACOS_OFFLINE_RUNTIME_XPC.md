@@ -1,3 +1,7 @@
+## Runner capability stdout contract
+
+Flutter Debug Runner may print its standard Dart VM-service localhost banner before the capability JSON. Backend accepts only that exact bounded banner as the first stdout line and still requires exactly one valid capability JSON line afterward; any other stdout noise is rejected. This keeps the diagnostic machine-readable without weakening the capability schema or execution gate.
+
 ## 2026-12-05 — Runner-owned XPC helper relay (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The source-checkout Backend no longer launches the inheriting `OfflineRuntimeClient` process itself. It invokes the signed app's Runner executable for the read-only capability probe and fixed helper operations. Runner validates the fixed command set, stage ID, bounded request size, signed-bundle helper path and App Group container, then launches the helper from inside its own App Sandbox. This restores the required sandbox-inheritance parent relationship. The Backend's existing wheel hashing/copying, request validation, timeout/cancellation, output-manifest verification and Installer transaction remain the owner of their respective boundaries.
