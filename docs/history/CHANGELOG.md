@@ -1,3 +1,14 @@
+## 2026-12-06 — ADR-138: GGUF Computer Use moved to prompt-guided text completion
+
+- Replaced the requirement for engine-side JSON Schema/grammar generation with ordinary chat completion on the existing unmodified llama-server.
+- Added Backend `GGUFTextCompletionAdapter` to project the trusted Tool Intent schema into bounded prompt text.
+- Removed the engine-side `response_format` field from the llama-server chat-completion request.
+- Kept the existing response decoder, trusted Tool Schema Registry, ProviderToolResponseIngress, Request-bound admission, TrustedProviderToolConsumer, Operation approval and Action execution as the mandatory trust/execution path.
+- Updated the API contract description, inference regression expectation and live Gemma test framing.
+- No llama.cpp source/pin/build-lock/manifest/verifier changes and no custom engine fork.
+- Developer-local pytest/Ruff/compileall and live Gemma 3 4B IT completion remain pending; no validation PASS or signed app-bundle acceptance is claimed.
+
+---
 ## 2026-12-06 — ADR-138 pinned developer candidate binary identity confirmed (IDENTITY PASS; RUNTIME GATE STILL BLOCKED)
 
 The developer supplied the exact local binary version and SHA-256 for the executable used in the live Gemma test:
