@@ -9,8 +9,8 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import unittest
 from pathlib import Path
+import unittest
 from unittest.mock import patch
 
 from agent.inference.gguf_computer_use_inference import (
