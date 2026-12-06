@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 import struct
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,6 +17,18 @@ class GGUFChatTemplate:
     template: str
     sha256: str
     utf8_bytes: int
+
+
+@dataclass(frozen=True, slots=True)
+class GGUFTokenizerSample:
+    path: str
+    version: int
+    tokenizer_model: str | None
+    vocab_count: int
+    token_samples: tuple[tuple[int, str], ...]
+    special_token_ids: tuple[tuple[str, int], ...]
+    add_bos_token: bool | None
+    add_eos_token: bool | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -52,6 +65,15 @@ class _BoundedReader:
             raise GGUFParseError("GGUF file is truncated")
         return data
 
+    def skip(self, size: int) -> None:
+        if size < 0 or self.bytes_read + size > self._max_bytes:
+            raise GGUFParseError("GGUF metadata exceeds the configured read budget")
+        remaining = size
+        while remaining:
+            chunk = min(remaining, 64 * 1024)
+            self.read(chunk)
+            remaining -= chunk
+
     def unpack(self, fmt: str) -> tuple:
         return struct.unpack(fmt, self.read(struct.calcsize(fmt)))
 
@@ -77,6 +99,8 @@ class GGUFMetadataParser:
     MAX_METADATA_KEYS = 4096
     MAX_STRING_BYTES = 1024 * 1024
     MAX_CHAT_TEMPLATE_BYTES = 256 * 1024
+    MAX_TOKEN_SAMPLE_BYTES = 4096
+    MAX_TOKEN_SAMPLES = 64
     MAX_ARRAY_ELEMENTS = 1_000_000
     MAX_TENSORS = 10_000_000
 
@@ -149,6 +173,165 @@ class GGUFMetadataParser:
                 )
         except OSError as exc:
             raise GGUFParseError("GGUF file could not be read") from exc
+
+    def extract_tokenizer_sample(
+        self, path: str | Path, sample_ids: tuple[int, ...] | list[int] = ()
+    ) -> GGUFTokenizerSample:
+        """Extract a bounded set of vocabulary strings and special-token strings.
+
+        The vocabulary array is streamed twice so special-token IDs may appear
+        after it in GGUF metadata. Only selected strings are retained in memory.
+        Tensor payloads and chat-template code are never read or executed.
+        """
+        model_path = Path(path).expanduser()
+        if model_path.suffix.lower() != ".gguf":
+            raise GGUFParseError("GGUF file must use the .gguf suffix")
+        if len(sample_ids) > self.MAX_TOKEN_SAMPLES - 16:
+            raise GGUFParseError("Too many explicit tokenizer sample IDs")
+        if any(
+            not isinstance(token_id, int) or isinstance(token_id, bool) or token_id < 0
+            for token_id in sample_ids
+        ):
+            raise GGUFParseError("Tokenizer sample IDs must be non-negative integers")
+        try:
+            if model_path.is_symlink() or not model_path.is_file():
+                raise GGUFParseError("GGUF path must be a regular, non-symlink file")
+            if model_path.stat().st_size < 24:
+                raise GGUFParseError("GGUF file is too small to contain a complete header")
+            with model_path.open("rb") as handle:
+                before = os.fstat(handle.fileno())
+                first = self._read_tokenizer_metadata(handle, capture_ids=None)
+                special_ids = dict(first["special_token_ids"])
+                if any(token_id >= first["vocab_count"] for token_id in sample_ids):
+                    raise GGUFParseError("Requested tokenizer sample ID is outside the vocabulary")
+                requested_ids = set(range(min(16, first["vocab_count"]))) | set(sample_ids)
+                if any(
+                    token_id < 0 or token_id >= first["vocab_count"]
+                    for token_id in special_ids.values()
+                ):
+                    raise GGUFParseError("GGUF special-token ID is outside the vocabulary")
+                capture_ids = requested_ids | set(special_ids.values())
+                if len(capture_ids) > self.MAX_TOKEN_SAMPLES:
+                    raise GGUFParseError("Tokenizer sample exceeds the configured item limit")
+                handle.seek(0)
+                second = self._read_tokenizer_metadata(handle, capture_ids=capture_ids)
+                after = os.fstat(handle.fileno())
+                identity_before = (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns)
+                identity_after = (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
+                if identity_before != identity_after:
+                    raise GGUFParseError("GGUF file changed during tokenizer inspection")
+                if any(
+                    first[key] != second[key]
+                    for key in (
+                        "special_token_ids", "vocab_count", "tokenizer_model",
+                        "add_bos_token", "add_eos_token", "version",
+                    )
+                ):
+                    raise GGUFParseError("GGUF tokenizer metadata changed during inspection")
+                samples = second["token_samples"]
+                if set(samples) != capture_ids:
+                    raise GGUFParseError("GGUF tokenizer sample extraction was incomplete")
+                return GGUFTokenizerSample(
+                    path=str(model_path.resolve()),
+                    version=second["version"],
+                    tokenizer_model=second["tokenizer_model"],
+                    vocab_count=second["vocab_count"],
+                    token_samples=tuple(sorted(samples.items())),
+                    special_token_ids=second["special_token_ids"],
+                    add_bos_token=second["add_bos_token"],
+                    add_eos_token=second["add_eos_token"],
+                )
+        except OSError as exc:
+            raise GGUFParseError("GGUF file could not be read") from exc
+
+    def _read_tokenizer_metadata(
+        self, handle: BinaryIO, capture_ids: set[int] | None
+    ) -> dict[str, object]:
+        reader = _BoundedReader(handle, self.MAX_METADATA_BYTES)
+        if reader.read(4) != self.MAGIC:
+            raise GGUFParseError("GGUF magic header is invalid")
+        (version,) = reader.unpack("<I")
+        if version not in (2, 3):
+            raise GGUFParseError("Unsupported GGUF version")
+        tensor_count, metadata_count = reader.unpack("<QQ")
+        if tensor_count > self.MAX_TENSORS:
+            raise GGUFParseError("GGUF tensor count exceeds the safety limit")
+        if metadata_count > self.MAX_METADATA_KEYS:
+            raise GGUFParseError("GGUF metadata key count exceeds the safety limit")
+
+        special_keys = {
+            "tokenizer.ggml.bos_token_id": "bos",
+            "tokenizer.ggml.eos_token_id": "eos",
+            "tokenizer.ggml.unknown_token_id": "unknown",
+            "tokenizer.ggml.separator_token_id": "separator",
+            "tokenizer.ggml.padding_token_id": "padding",
+        }
+        special_ids: dict[str, int] = {}
+        selected: dict[str, object] = {}
+        token_samples: dict[int, str] = {}
+        vocab_count = None
+        seen: set[str] = set()
+        for _ in range(metadata_count):
+            key = reader.string(self.MAX_STRING_BYTES)
+            if key in seen:
+                raise GGUFParseError("GGUF metadata contains a duplicate key")
+            seen.add(key)
+            (value_type,) = reader.unpack("<I")
+            if key == "tokenizer.ggml.tokens":
+                if value_type != 9:
+                    raise GGUFParseError("tokenizer.ggml.tokens must be a GGUF array")
+                vocab_count, token_samples = self._read_token_array(reader, capture_ids)
+                continue
+            value = self._read_value(reader, value_type, 0)
+            if key in special_keys:
+                if not isinstance(value, int) or isinstance(value, bool):
+                    raise GGUFParseError("GGUF special-token IDs must be integers")
+                special_ids[special_keys[key]] = value
+            elif key == "tokenizer.ggml.model":
+                if not isinstance(value, str):
+                    raise GGUFParseError("tokenizer.ggml.model must be a GGUF string")
+                selected["tokenizer_model"] = value
+            elif key in ("tokenizer.ggml.add_bos_token", "tokenizer.ggml.add_eos_token"):
+                if not isinstance(value, bool):
+                    raise GGUFParseError("GGUF add-token flags must be booleans")
+                selected[key] = value
+
+        if vocab_count is None:
+            raise GGUFParseError("GGUF tokenizer vocabulary is unavailable")
+        return {
+            "version": version,
+            "vocab_count": vocab_count,
+            "token_samples": token_samples,
+            "special_token_ids": tuple(sorted(special_ids.items())),
+            "tokenizer_model": selected.get("tokenizer_model"),
+            "add_bos_token": selected.get("tokenizer.ggml.add_bos_token"),
+            "add_eos_token": selected.get("tokenizer.ggml.add_eos_token"),
+        }
+
+    def _read_token_array(
+        self, reader: _BoundedReader, capture_ids: set[int] | None
+    ) -> tuple[int, dict[int, str]]:
+        (element_type,) = reader.unpack("<I")
+        (count,) = reader.unpack("<Q")
+        if count > self.MAX_ARRAY_ELEMENTS:
+            raise GGUFParseError("GGUF tokenizer vocabulary exceeds the element limit")
+        if element_type != 8:
+            raise GGUFParseError("GGUF tokenizer vocabulary must contain strings")
+        samples: dict[int, str] = {}
+        for index in range(count):
+            (length,) = reader.unpack("<Q")
+            if length > self.MAX_STRING_BYTES:
+                raise GGUFParseError("GGUF tokenizer token exceeds the string length limit")
+            if capture_ids is not None and index in capture_ids:
+                if length > self.MAX_TOKEN_SAMPLE_BYTES:
+                    raise GGUFParseError("Selected GGUF tokenizer token exceeds the sample byte limit")
+                try:
+                    samples[index] = reader.read(length).decode("utf-8")
+                except UnicodeDecodeError as exc:
+                    raise GGUFParseError("GGUF tokenizer token contains invalid UTF-8") from exc
+            else:
+                reader.skip(length)
+        return count, samples
 
     def _parse_handle(self, path: Path, handle: BinaryIO) -> GGUFMetadata:
         reader = _BoundedReader(handle, self.MAX_METADATA_BYTES)

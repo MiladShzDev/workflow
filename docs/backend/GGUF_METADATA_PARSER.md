@@ -31,6 +31,30 @@ python -m unittest tests.test_gguf_metadata_parser tests.test_native_inference_f
 
 Record the actual local command output in `docs/history/VALIDATION_LOG.md`. Do not treat source changes or automated remote checks as local validation evidence.
 
+## ADR-137 — bounded tokenizer sample extraction
+
+GGUFMetadataParser.extract_tokenizer_sample(path, sample_ids=()) streams the embedded tokenizer vocabulary twice and retains only the first 16 entries, explicitly requested IDs and the special-token IDs declared in GGUF metadata. It returns exact token strings, vocabulary count, tokenizer model label, special-token IDs and add-BOS/add-EOS flags. The extractor enforces the existing 8 MiB metadata budget, 1 MiB per-string limit, 4 KiB per retained token, 64 retained entries and a 1,000,000-element array ceiling. It rejects duplicate metadata keys, non-string token arrays, invalid UTF-8, out-of-range requested/special IDs and a file that changes during inspection. It never reads tensor payloads or evaluates the chat template.
+
+The command writes a new JSON file with mode 0600 on POSIX and refuses to overwrite an existing destination:
+
+\`\`\`bash
+python -m scripts.inspect_gguf_tokenizer \\
+  --model "/path/to/gemma-3-4b-it-q4_0.gguf" \\
+  --output-json "/path/to/gemma-3-4b-it-q4_0.tokenizer-sample.json" \\
+  --token-id 100 \\
+  --token-id 1000
+\`\`\`
+
+The first 16 vocabulary entries and all available special-token strings are included automatically. Add further IDs only when investigating a particular token. The separate inert chat-template command remains:
+
+\`\`\`bash
+python -m scripts.inspect_gguf_chat_template \\
+  --model "/path/to/gemma-3-4b-it-q4_0.gguf" \\
+  --output-template "/path/to/gemma-3-4b-it-q4_0.chat-template.txt"
+\`\`\`
+
+Review both outputs as data only. Do not execute Jinja, treat the GGUF tokenizer label as proof of canonical Gemma parity, or infer missing merges/added-token data. Local validation from backend/ is pending. Required commands:\n\n```bash\npython -m unittest tests.test_gguf_metadata_parser\nruff check agent/inference/gguf_parser.py scripts/inspect_gguf_tokenizer.py tests/test_gguf_metadata_parser.py\npython -m compileall -q agent/inference/gguf_parser.py scripts/inspect_gguf_tokenizer.py tests/test_gguf_metadata_parser.py\n```\n\nNo validation PASS is claimed until these commands run on the developer macOS environment.
+
 ## Remaining work
 
 - Validate against representative real GGUF files and the GGUF specification.

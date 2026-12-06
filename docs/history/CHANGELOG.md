@@ -1,3 +1,13 @@
+## 2026-12-06 — ADR-137 bounded GGUF tokenizer sample extraction (SOURCE + REGRESSION ADDED; LOCAL VALIDATION PENDING)
+
+- Added streaming extraction of the first 16 vocabulary entries, caller-selected token IDs and special-token strings referenced by GGUF metadata.
+- Added strict bounds for metadata bytes, token string bytes, retained sample count and vocabulary array size; duplicate keys, malformed token arrays, invalid UTF-8 and out-of-range IDs fail closed.
+- Added a standalone JSON export command that refuses overwrite and writes mode 0600 on POSIX. The chat template remains a separate inert-text extraction; neither template nor tensor payload is executed/read.
+- Added synthetic parser regressions for sample selection, special-token extraction and invalid IDs/array types.
+- Local pytest/unittest, Ruff and compileall have not been run in the developer macOS environment. LGCF-ANE-T1 remains PARTIAL / BLOCKED; canonical tokenizer parity is not claimed.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 real Gemma live + focused integration validation PASS
 
 - Developer-reported live Gemma 3 4B IT test: **1 passed in 19.62s**. The positive real text-completion request and deterministic unregistered-Tool rejection control both passed.

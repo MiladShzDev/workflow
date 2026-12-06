@@ -82,6 +82,75 @@ class GGUFMetadataParserTests(unittest.TestCase):
             with self.assertRaisesRegex(GGUFParseError, "length limit"):
                 GGUFMetadataParser().extract_chat_template(oversized)
 
+    def test_extracts_bounded_tokenizer_samples_and_special_tokens(self):
+        tokens = ["<pad>", "<bos>", "<eos>", "<unk>", "hello", "world"]
+        entries = [
+            _gguf_string("tokenizer.ggml.tokens")
+            + struct.pack("<I", 9)
+            + struct.pack("<IQ", 8, len(tokens))
+            + b"".join(_gguf_string(token) for token in tokens),
+            _gguf_string("tokenizer.ggml.model")
+            + struct.pack("<I", 8)
+            + _gguf_string("llama"),
+            _gguf_scalar("tokenizer.ggml.bos_token_id", 4, "<I", 1),
+            _gguf_scalar("tokenizer.ggml.eos_token_id", 4, "<I", 2),
+            _gguf_scalar("tokenizer.ggml.unknown_token_id", 4, "<I", 3),
+            _gguf_scalar("tokenizer.ggml.padding_token_id", 4, "<I", 0),
+            _gguf_string("tokenizer.ggml.add_bos_token")
+            + struct.pack("<I", 7) + b"\x01",
+            _gguf_string("tokenizer.ggml.add_eos_token")
+            + struct.pack("<I", 7) + b"\x00",
+        ]
+        with TemporaryDirectory() as temp:
+            path = self._write_model(Path(temp), b"".join(entries), len(entries))
+            result = GGUFMetadataParser().extract_tokenizer_sample(path, [5])
+        self.assertEqual(result.tokenizer_model, "llama")
+        self.assertEqual(result.vocab_count, len(tokens))
+        self.assertEqual(dict(result.token_samples), {
+            0: "<pad>", 1: "<bos>", 2: "<eos>", 3: "<unk>",
+            4: "hello", 5: "world",
+        })
+        self.assertEqual(dict(result.special_token_ids), {
+            "bos": 1, "eos": 2, "padding": 0, "unknown": 3,
+        })
+        self.assertTrue(result.add_bos_token)
+        self.assertFalse(result.add_eos_token)
+
+    def test_tokenizer_sample_rejects_out_of_range_ids_and_wrong_array_type(self):
+        tokens = ["a", "b"]
+        entry = (
+            _gguf_string("tokenizer.ggml.tokens")
+            + struct.pack("<I", 9) + struct.pack("<IQ", 8, 2)
+            + b"".join(_gguf_string(token) for token in tokens)
+        )
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            path = self._write_model(root, entry, 1)
+            with self.assertRaisesRegex(GGUFParseError, "outside the vocabulary"):
+                GGUFMetadataParser().extract_tokenizer_sample(path, [2])
+
+            wrong = (
+                _gguf_string("tokenizer.ggml.tokens")
+                + struct.pack("<I", 9) + struct.pack("<IQ", 6, 1)
+                + struct.pack("<f", 0.5)
+            )
+            wrong_path = self._write_model(root, wrong, 1)
+            with self.assertRaisesRegex(GGUFParseError, "must contain strings"):
+                GGUFMetadataParser().extract_tokenizer_sample(wrong_path)
+
+    def test_tokenizer_sample_rejects_out_of_range_special_id(self):
+        tokens = ["a", "b"]
+        entries = [
+            _gguf_string("tokenizer.ggml.tokens") + struct.pack("<I", 9)
+            + struct.pack("<IQ", 8, 2)
+            + b"".join(_gguf_string(token) for token in tokens),
+            _gguf_scalar("tokenizer.ggml.bos_token_id", 4, "<I", 9),
+        ]
+        with TemporaryDirectory() as temp:
+            path = self._write_model(Path(temp), b"".join(entries), len(entries))
+            with self.assertRaisesRegex(GGUFParseError, "special-token ID"):
+                GGUFMetadataParser().extract_tokenizer_sample(path)
+
     def test_rejects_bad_magic_and_unsupported_version(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)
