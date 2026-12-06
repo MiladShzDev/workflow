@@ -1,3 +1,14 @@
+## 2026-12-06 — Correct Request State regression fixtures after local diagnostics
+
+- Corrected the uncopyable snapshot fixture to inspect manager-owned state without invoking the deep-copying public getter.
+- Aligned the custom-mapping cleanup test with the existing exact built-in-dict rejection boundary; custom mapping accessors remain unexecuted.
+- Reset cleanup/reconciliation callback mocks after initial terminalization so each assertion measures only the retry/reconciliation operation.
+- No Production lifecycle, cancellation, ownership, admission or security behavior changed.
+- Test source commit: `f53f9b16af689d51551f2eceb75361213281a16a`.
+- Developer rerun of the two focused pytest files and targeted Ruff is pending; prior run recorded 50 passed / 5 failed for Request State and 6 passed for Provider API.
+
+---
+
 ## 2026-12-06 — Provider API admission and Request State test-contract corrections (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Aligned the Provider API admission test double with the production `RequestStateManager.create(..., memory_owner_scope=...)` contract and added an assertion that Provider Panel requests remain Ephemeral. Corrected Request State regression fixtures to use unique Request IDs within the shared isolated test store and aligned malformed-state expectations with the exact built-in-dict and identity-comparison fences already enforced by production. No Production lifecycle, cancellation, admission, ownership or security behavior was changed. Local focused pytest/Ruff validation is pending; no PASS is claimed.
