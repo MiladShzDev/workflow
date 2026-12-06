@@ -1913,6 +1913,7 @@ class DiffusersOfflineXPCStageClient:
         stdout_size = 0
         stdout_overflow = False
         stderr_size = 0
+        stderr_capture = bytearray()
 
         def write_input() -> None:
             try:
@@ -1960,6 +1961,8 @@ class DiffusersOfflineXPCStageClient:
                     if not chunk:
                         break
                     stderr_size += len(chunk)
+                    if len(stderr_capture) < 4096:
+                        stderr_capture.extend(chunk[:4096 - len(stderr_capture)])
             except OSError as exc:
                 reader_errors.append(exc)
             finally:
@@ -2027,10 +2030,26 @@ class DiffusersOfflineXPCStageClient:
             error = writer_errors[0]
             if isinstance(error, OfflineRuntimeXPCStageError):
                 raise error
+            diagnostic = self._safe_helper_stderr_diagnostic_code(bytes(stderr_capture))
+            if diagnostic is not None:
+                raise OfflineRuntimeXPCStageError(diagnostic) from error
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_stream_write_failed") from error
         if stdout_sink is not None:
             stdout_sink.flush()
         return subprocess.CompletedProcess(args, process.returncode, b"".join(stdout_parts), b"")
+
+    @staticmethod
+    def _safe_helper_stderr_diagnostic_code(stderr: bytes) -> str | None:
+        """Return only a fixed, non-sensitive diagnostic token emitted by Runner/Helper."""
+        if not isinstance(stderr, bytes) or len(stderr) > 4096:
+            return None
+        for raw_line in stderr.decode("ascii", errors="ignore").splitlines():
+            line = raw_line.strip()
+            if re.fullmatch(r"offline_runtime_runner_[a-z0-9_]{1,80}", line):
+                return "offline_runtime_xpc_" + line.removeprefix("offline_runtime_runner_")
+            if line == "xpc_stage_transfer_failed":
+                return "offline_runtime_xpc_worker_stage_transfer_failed"
+        return None
 
     @staticmethod
     def _terminate_process_group(process: subprocess.Popen[bytes]) -> None:

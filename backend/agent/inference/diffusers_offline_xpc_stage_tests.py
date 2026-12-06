@@ -215,6 +215,19 @@ print(json.dumps({{"schema_version": 1, "stage_id": sys.argv[2], "status": "veri
         self.assertEqual(json.loads(result.request_data)["stage_id"], "b" * 32)
         self.assertFalse((self.app_group / "offline-runtime-transfer").exists())
 
+    def test_helper_stderr_diagnostic_is_reduced_to_allowlisted_code(self) -> None:
+        classify = DiffusersOfflineXPCStageClient._safe_helper_stderr_diagnostic_code
+        self.assertEqual(
+            classify(b"offline_runtime_runner_container_unavailable\\n"),
+            "offline_runtime_xpc_container_unavailable",
+        )
+        self.assertEqual(
+            classify(b"xpc_stage_transfer_failed\\n"),
+            "offline_runtime_xpc_worker_stage_transfer_failed",
+        )
+        self.assertIsNone(classify(b"/Users/milad/private/path\\n"))
+        self.assertIsNone(classify(b"offline_runtime_runner_bad code\\n"))
+
     def test_helper_failure_attempts_xpc_stage_discard_without_app_group(self) -> None:
         self._write_helper(
             'if [ "$1" = "--transfer-wheelhouse" ]; then exit 67; fi\n'
