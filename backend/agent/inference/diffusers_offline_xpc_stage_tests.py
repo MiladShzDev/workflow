@@ -570,5 +570,67 @@ print(json.dumps({{"schema_version": 1, "stage_id": sys.argv[2], "status": "veri
         )
 
 
+    def test_collect_runtime_output_rejects_truncated_frame_prefix_and_cleans_temp(self) -> None:
+        request_data, request_id, stage_id, fingerprint = self._output_request()
+        self._write_helper(
+            'if [ "$1" = "--collect-runtime-output" ]; then '
+            "printf '\\\\001\\\\002'; exit 0; fi\\n"
+            "exit 64\\n"
+        )
+        with self.assertRaisesRegex(
+            OfflineRuntimeXPCStageError,
+            "offline_runtime_xpc_output_frame_truncated",
+        ):
+            self._client().collect_runtime_output(
+                request_data, request_id=request_id, stage_id=stage_id,
+                bundle_fingerprint=fingerprint, timeout_seconds=60,
+            )
+        self.assertFalse(
+            (Path(tempfile.gettempdir()) / f"myagent-offline-runtime-output-{request_id}").exists()
+        )
+
+    def test_collect_runtime_output_rejects_file_digest_mismatch_and_cleans_temp(self) -> None:
+        request_data, request_id, stage_id, fingerprint = self._output_request()
+        self._write_runtime_output_helper(entries=[
+            {"path": "bin", "type": "directory", "mode": 0o700, "size_bytes": 0, "sha256": ""},
+            {"path": "bin/python", "type": "file", "mode": 0o700, "size_bytes": 6,
+             "sha256": hashlib.sha256(b"python").hexdigest()},
+        ], payloads={"bin/python": b"pyth0n"})
+        with self.assertRaises(OfflineRuntimeXPCStageError):
+            self._client().collect_runtime_output(
+                request_data, request_id=request_id, stage_id=stage_id,
+                bundle_fingerprint=fingerprint, timeout_seconds=60,
+            )
+        self.assertFalse(
+            (Path(tempfile.gettempdir()) / f"myagent-offline-runtime-output-{request_id}").exists()
+        )
+
+    def test_collect_runtime_output_rejects_trailing_bytes_and_cleans_temp(self) -> None:
+        request_data, request_id, stage_id, fingerprint = self._output_request()
+        manifest = {
+            "schema_version": 2, "request_id": request_id, "stage_id": stage_id,
+            "bundle_fingerprint": fingerprint, "entries": [], "total_bytes": 0,
+        }
+        manifest_data = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("ascii")
+        prefix = len(manifest_data).to_bytes(4, "big")
+        printf_prefix = "".join(f"\\\\{byte:03o}" for byte in prefix)
+        self._write_helper(
+            'if [ "$1" = "--collect-runtime-output" ]; then\\n'
+            f"printf '{printf_prefix}';\\n"
+            f"printf '%s' '{manifest_data.decode('ascii')}';\\n"
+            "printf 'EXTRA'; exit 0; fi\\nexit 64\\n"
+        )
+        with self.assertRaisesRegex(
+            OfflineRuntimeXPCStageError,
+            "offline_runtime_xpc_output_trailing_bytes",
+        ):
+            self._client().collect_runtime_output(
+                request_data, request_id=request_id, stage_id=stage_id,
+                bundle_fingerprint=fingerprint, timeout_seconds=60,
+            )
+        self.assertFalse(
+            (Path(tempfile.gettempdir()) / f"myagent-offline-runtime-output-{request_id}").exists()
+        )
+
 if __name__ == "__main__":
     unittest.main()
