@@ -30,10 +30,12 @@ class GGUFComputerUseInferenceError(RuntimeError):
         *,
         upstream_status: int | None = None,
         upstream_error: str | None = None,
+        server_diagnostics: str | None = None,
     ) -> None:
         super().__init__(reason)
         self.upstream_status = upstream_status
         self.upstream_error = upstream_error
+        self.server_diagnostics = server_diagnostics
 
 
 class GGUFComputerUseInferenceService:
@@ -50,6 +52,7 @@ class GGUFComputerUseInferenceService:
         *,
         startup_timeout_seconds: float = 120.0,
         generation_timeout_seconds: float = 300.0,
+        capture_server_diagnostics: bool = False,
     ) -> None:
         if not 1 <= startup_timeout_seconds <= 120:
             raise ValueError("invalid_gguf_tool_startup_timeout")
@@ -58,6 +61,22 @@ class GGUFComputerUseInferenceService:
         self._executable_path = executable_path
         self._startup_timeout = startup_timeout_seconds
         self._generation_timeout = generation_timeout_seconds
+        self._capture_server_diagnostics = capture_server_diagnostics
+
+    @staticmethod
+    def _read_bounded_server_diagnostics(path: Path, limit: int = 8192) -> str | None:
+        """Read only the bounded tail of a private llama-server diagnostic log."""
+        try:
+            with path.open("rb") as stream:
+                stream.seek(0, os.SEEK_END)
+                size = stream.tell()
+                stream.seek(max(0, size - limit))
+                raw = stream.read(limit)
+        except OSError:
+            return None
+        if not raw:
+            return None
+        return " ".join(raw.decode("utf-8", errors="replace").split())[-limit:]
 
     @staticmethod
     def _validate_messages(value: Any) -> list[dict[str, str]]:
@@ -274,6 +293,11 @@ class GGUFComputerUseInferenceService:
                 prefix="myagent-", dir="/tmp"
             )
             socket_path = Path(socket_directory.name) / "llama-server.sock"
+            diagnostic_log_path = (
+                Path(socket_directory.name) / "llama-server.log"
+                if self._capture_server_diagnostics
+                else None
+            )
             api_key = secrets.token_urlsafe(32)
             base_url = "http://localhost"
             command = [
@@ -285,6 +309,11 @@ class GGUFComputerUseInferenceService:
             ]
             if projector is not None:
                 command.extend(["--mmproj", str(projector)])
+            if diagnostic_log_path is not None:
+                command.extend([
+                    "--log-file", str(diagnostic_log_path),
+                    "--log-verbosity", "3",
+                ])
             try:
                 process = await asyncio.create_subprocess_exec(
                     *command,
@@ -368,6 +397,11 @@ class GGUFComputerUseInferenceService:
                                 "gguf_tool_completion_failed",
                                 upstream_status=response.status_code,
                                 upstream_error=upstream_error,
+                                server_diagnostics=(
+                                    self._read_bounded_server_diagnostics(diagnostic_log_path)
+                                    if diagnostic_log_path is not None
+                                    else None
+                                ),
                             )
                     try:
                         payload = json.loads(response_body.decode("utf-8"))
