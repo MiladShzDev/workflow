@@ -128,7 +128,10 @@ Tasks are ordered to reduce architectural and model-compatibility risk. Each tas
 - Verify conversion feasibility, tokenizer compatibility, supported operators and quantization constraints.
 - Define fixed converter/toolchain versions and explicit rejection reason codes.
 - Deliverable: reviewed compatibility matrix and conversion fixture; no generic support claim.
-- Current research disposition: Phi-4-mini-instruct Q8_0 is identified only as an exploratory spike candidate based on a public model-specific porting project; neither the model artifact nor converter is approved. T1 remains PARTIAL / BLOCKED until immutable converter/dependency pinning, source review, exact artifact verification, local conversion and numerical/tokenizer parity evidence are complete.
+- A separate bounded GGUFCompatibilityInspector is implemented for tensor descriptor inventory and tokenizer-array/template fingerprints; it does not read tensor payloads or alter the existing GGUFMetadataParser. See docs/backend/GGUF_COMPATIBILITY_INSPECTOR.md.
+- Corrected exploratory candidate: bartowski/microsoft_Phi-4-mini-instruct-GGUF, file microsoft_Phi-4-mini-instruct-Q8_0.gguf, immutable file commit a77779a2c9afa2596e34e5bef6518e1bea6ee408, reported SHA-256 a12f242c4ee379b9da91673e5d78b30bfacfe4fd86a0b2259d2ecad5d93cb6c7; artifact bytes/digest remain unverified locally.
+- External converter review target videlalvaro/ane-book@3cf5969eda414832e0cb6c58e3372400fc3c6277 has an MIT license but is NOT approved: unbounded custom GGUF parsing, unbounded array materialization, model-dimension fallbacks, incomplete tensor-type coverage, and no reviewed dependency lock.
+- T1 remains PARTIAL / BLOCKED until the exact artifact is inspected locally, converter safety/dependency gaps are resolved or a reviewed replacement is selected, and Apple Silicon conversion plus numerical/tokenizer/generation parity evidence is complete.
 
 ### LGCF-ANE-T2 — Core ML artifact and conversion lifecycle
 - Define a typed derived-artifact manifest bound to source digest and converter version.
