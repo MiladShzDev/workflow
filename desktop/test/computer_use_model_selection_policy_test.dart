@@ -23,8 +23,8 @@ void main() {
         'model_id': modelId,
         'model_kind': ?modelKind,
         'model_path': ?modelPath,
-        'computer_use_tool_body': ?modelPath == null ? null : {'model_path': modelPath},
-        'body': ?modelPath == null ? null : {'model_path': modelPath},
+        'computer_use_tool_body': ?(modelPath == null ? null : {'model_path': modelPath}),
+        'body': ?(modelPath == null ? null : {'model_path': modelPath}),
         'computer_use_tool_adapter': ?adapter,
       },
     };
