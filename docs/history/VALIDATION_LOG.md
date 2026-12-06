@@ -1,3 +1,16 @@
+## 2026-12-06 — ADR-138 live Gemma completion re-run reproduces grammar/prompt prefix failure (FAIL; candidate gate not reached)
+
+**Environment:** developer-reported macOS, CPython 3.14.6; live opt-in test ran with both model and server environment variables set. The selected Gemma 3 4B IT Q4_0 GGUF and executable passed file/executable preflight. The test collected and ran (not skipped).
+
+**Result:** `tests/test_gguf_computer_use_live.py::GGUFComputerUseLiveInteropTests::test_packaged_server_enforces_strict_schema_over_private_uds` **FAILED** after 30.37s; 1 warning from the installed AnyIO pytest plugin (`CallSpec2` deprecation). The server reached health readiness over private UDS and accepted the chat-completion request, but returned HTTP **400** before token generation: `Failed to initialize samplers: std::exception`.
+
+**Bounded stderr evidence:** `common_sampler_init: error initializing grammar sampler`. The generated grammar root requires the model prefix `<start_of_turn>model\n`, while the actual generation prompt is `<start_of_turn>model ` (trailing space). The prompt prefix therefore does not match the grammar's required prefix and sampler initialization aborts. The positive case failed first; the conflicting-schema negative control did not execute.
+
+**Interpretation:** the missing environment variables from the earlier skipped run are resolved. This reproduces the old pinned-runtime Gemma chat-template / output-format grammar prefill incompatibility. It is not a schema-enforcement pass, and it provides no evidence that the negative control is effective. The selected template extraction reported zero literal `json_schema` mentions; that observation is consistent with investigating the upstream parser/template path but does not alone prove schema is ignored.
+
+**Disposition:** live gate **FAIL** on the tested developer candidate; CU-GGUF.2 / ADR-138 remains **OPEN / BLOCKED**. No strict-schema relaxation, unconstrained retry, source pin promotion, build-lock/manifest/verifier edit or signed app acceptance. Next: preserve the current artifact; build upstream PR #31862 merge commit `57577675aaefbc37119e7246f526843af2f44836` in an isolated source/build tree, inspect its exact Gemma template/parser behavior, and rerun both live controls. Record source commit, recursive submodules, toolchain/build configuration and artifact hashes. Do not describe the local candidate as the signed packaged runtime.
+
+---
 ## 2026-12-06 — ADR-138 developer Ruff and GGUF template extraction follow-up (PARTIAL PASS; LIVE GATE PENDING)
 
 **Environment:** developer-reported macOS, CPython 3.14 virtual environment; commands executed from backend/.
