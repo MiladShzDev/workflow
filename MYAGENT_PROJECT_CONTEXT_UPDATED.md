@@ -1,3 +1,19 @@
+## 2026-12-06 — ADR-138 architecture revised to ordinary GGUF text completion (SOURCE IMPLEMENTED; VALIDATION PENDING)
+
+The GGUF Computer Use path now uses ordinary chat completion on the existing unmodified llama-server. MyAgent validates the trusted Tool Intent contract, projects allowed Tool names and closed argument schemas into bounded prompt text, and does not send an engine-side `response_format`/grammar constraint. The raw assistant response remains untrusted and must pass the existing response decoder, trusted Tool Schema Registry, Request/Session provenance and Request-bound admission before the existing consumer/approval/action path can proceed.
+
+Backend source changes are committed:
+- `backend/agent/inference/gguf_computer_use_inference.py` — `GGUFTextCompletionAdapter` prompt projection and no engine-side response_format.
+- `backend/api/native_inference.py` — endpoint contract documentation.
+- `backend/tests/test_gguf_computer_use_inference.py` and `backend/tests/test_gguf_computer_use_live.py` — text-completion transport/live-test expectations.
+- ADR-138 and `docs/protocols/LOCAL_GGUF_INFERENCE.md` — revised decision and acceptance steps.
+
+No inference-engine source/pin/build/manifest/verifier change, custom fork or replacement binary. Existing Gemma 3 4B IT and the already-selected llama-server remain the live target. Local pytest/Ruff/compileall and real-model live test have not yet been run after this change; no validation PASS is claimed. CU-GGUF.2 remains OPEN / BLOCKED pending developer-local evidence and integrated admission regression.
+
+Canonical details: `docs/03_ARCHITECTURE_DECISIONS.md` (ADR-138), `docs/protocols/LOCAL_GGUF_INFERENCE.md`, `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — ADR-138 pinned developer candidate binary identity confirmed (IDENTITY PASS; RUNTIME GATE STILL BLOCKED)
 
 The developer supplied the exact local binary version and SHA-256 for the executable used in the live Gemma test:
