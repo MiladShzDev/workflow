@@ -29,10 +29,9 @@ class GGUFComputerUseInferenceService:
     """One bounded llama-server lease per active local GGUF Tool interaction."""
 
     _capacity = threading.BoundedSemaphore(1)
-    _MAX_MESSAGES = 1
     _MAX_MESSAGE_CHARS = 100_000
     _MAX_SCHEMA_BYTES = 64 * 1024
-    _MAX_RESPONSE_CHARS = 16 * 1024
+    _MAX_RESPONSE_CHARS = 8 * 1024
 
     def __init__(
         self,
@@ -77,6 +76,16 @@ class GGUFComputerUseInferenceService:
     def _validate_response_format(cls, value: Any) -> dict[str, Any]:
         if not isinstance(value, dict) or set(value) != {"type", "json_schema"}:
             raise GGUFComputerUseInferenceError("invalid_response_format")
+        try:
+            encoded = json.dumps(
+                value, ensure_ascii=False, sort_keys=True,
+                separators=(",", ":"), allow_nan=False,
+            ).encode("utf-8")
+        except (TypeError, ValueError, UnicodeError, RecursionError) as exc:
+            raise GGUFComputerUseInferenceError("invalid_response_format") from exc
+        if len(encoded) > cls._MAX_SCHEMA_BYTES:
+            raise GGUFComputerUseInferenceError("response_format_too_large")
+
         schema = value.get("json_schema")
         root = schema.get("schema") if isinstance(schema, dict) else None
         intent_schema = (
@@ -84,7 +93,11 @@ class GGUFComputerUseInferenceService:
             if isinstance(root, dict) and isinstance(root.get("properties"), dict)
             else None
         )
-        variants = intent_schema.get("anyOf") if isinstance(intent_schema, dict) else None
+        variants = (
+            intent_schema.get("anyOf")
+            if isinstance(intent_schema, dict) and set(intent_schema) == {"anyOf"}
+            else None
+        )
         if (
             value.get("type") != "json_schema"
             or not isinstance(schema, dict)
@@ -94,6 +107,8 @@ class GGUFComputerUseInferenceService:
             or not isinstance(root, dict)
             or set(root) != {"type", "properties", "required", "additionalProperties"}
             or root.get("type") != "object"
+            or not isinstance(root.get("properties"), dict)
+            or set(root["properties"]) != {"intent"}
             or root.get("required") != ["intent"]
             or root.get("additionalProperties") is not False
             or not isinstance(variants, list)
@@ -137,22 +152,17 @@ class GGUFComputerUseInferenceService:
                     "tool_name", "tool_schema_version", "arguments"
                 }
                 or not isinstance(variant["properties"].get("tool_name"), dict)
+                or variant["properties"]["tool_name"].get("type") != "string"
                 or not isinstance(variant["properties"]["tool_name"].get("enum"), list)
                 or len(variant["properties"]["tool_name"]["enum"]) != 1
                 or not isinstance(variant["properties"].get("tool_schema_version"), dict)
+                or variant["properties"]["tool_schema_version"].get("type") != "string"
                 or variant["properties"]["tool_schema_version"].get("enum") != ["1.0"]
+                or not isinstance(variant["properties"].get("arguments"), dict)
+                or variant["properties"]["arguments"].get("type") != "object"
             ):
                 raise GGUFComputerUseInferenceError("invalid_response_format")
             validate_closed_schema(variant["properties"].get("arguments"))
-        try:
-            encoded = json.dumps(
-                value, ensure_ascii=False, sort_keys=True,
-                separators=(",", ":"), allow_nan=False,
-            ).encode("utf-8")
-        except (TypeError, ValueError, UnicodeError, RecursionError) as exc:
-            raise GGUFComputerUseInferenceError("invalid_response_format") from exc
-        if len(encoded) > cls._MAX_SCHEMA_BYTES:
-            raise GGUFComputerUseInferenceError("response_format_too_large")
         return value
 
     async def complete(
@@ -295,10 +305,16 @@ class GGUFComputerUseInferenceService:
                 raise GGUFComputerUseInferenceError("invalid_llama_server_response")
             message = choices[0].get("message") if isinstance(choices[0], dict) else None
             content = message.get("content") if isinstance(message, dict) else None
+            try:
+                content_size = len(content.encode("utf-8")) if isinstance(content, str) else 0
+            except UnicodeEncodeError as exc:
+                raise GGUFComputerUseInferenceError(
+                    "invalid_llama_server_response"
+                ) from exc
             if (
                 not isinstance(content, str)
                 or not content.strip()
-                or len(content.encode("utf-8")) > self._MAX_RESPONSE_CHARS
+                or content_size > self._MAX_RESPONSE_CHARS
             ):
                 raise GGUFComputerUseInferenceError("invalid_llama_server_response")
             return payload

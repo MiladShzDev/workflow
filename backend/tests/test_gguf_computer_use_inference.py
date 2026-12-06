@@ -173,6 +173,36 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
                 )
         spawn.assert_not_awaited()
 
+    def test_cancellation_terminates_and_reaps_server(self):
+        process = _Process()
+        client = _Client()
+
+        async def cancel_post(*args, **kwargs):
+            raise asyncio.CancelledError()
+
+        client.post = AsyncMock(side_effect=cancel_post)
+        with (
+            patch(
+                "agent.inference.gguf_computer_use_inference.asyncio.create_subprocess_exec",
+                new=AsyncMock(return_value=process),
+            ),
+            patch(
+                "agent.inference.gguf_computer_use_inference.httpx.AsyncClient",
+                return_value=client,
+            ),
+            self.assertRaises(asyncio.CancelledError),
+        ):
+            asyncio.run(
+                GGUFComputerUseInferenceService(self.executable).complete(
+                    model_path=str(self.model),
+                    model_id="text-model-q4.gguf",
+                    messages=[{"role": "user", "content": "Open TextEdit"}],
+                    response_format=self.response_format,
+                )
+            )
+        process.terminate.assert_awaited_once()
+        process.wait.assert_awaited_once()
+
     def test_rejects_non_user_or_multi_message_input(self):
         with self.assertRaisesRegex(GGUFComputerUseInferenceError, "invalid_messages"):
             asyncio.run(
