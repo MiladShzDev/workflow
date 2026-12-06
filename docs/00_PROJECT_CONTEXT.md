@@ -2599,3 +2599,10 @@ Developer-reported macOS validation: **12 focused pytest tests and 5 subtests pa
 ## CU-GGUF.2 private local transport — 2026-12-06
 
 The inference adapter now uses a per-invocation Unix-domain socket in a private temporary directory instead of selecting an ephemeral TCP port. This removes the free-port probe/bind race and prevents an unrelated local TCP listener from receiving the completion request. HTTPX is explicitly bound to that socket; the directory survives until child-process reaping. Source/regression committed; local tests and real bundled runtime compatibility remain pending. See docs/history/VALIDATION_LOG.md.
+
+
+## 2026-12-06 — DRX-01.4 focused regression coverage (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added Backend Runtime Output regressions for truncated framing, per-file SHA-256 mismatch, and trailing stream bytes, each asserting fail-closed behavior and cleanup of the request-owned private temporary tree. Existing tests cover streamed wheel transfer, App Group access prohibition, stage discard on Helper failure, manifest traversal, truncated file data, partial Helper failure, timeout and cancellation. RunnerTests already cover bounded framing, exact input EOF, declared wheel inventory and output limits. Latest test source commits: `3f8e83db043ca787c0b2c3e8ec926ddbebbe4033` and fixture correction `27b09351754ef1771008254dfb68edee72dda484`.
+
+Focused Backend unittest/Ruff/compileall must be rerun locally on exact main HEAD; no PASS is claimed for the new tests. Signed end-to-end Runner→Helper→XPC streaming and real Diffusers installation remain unvalidated.
