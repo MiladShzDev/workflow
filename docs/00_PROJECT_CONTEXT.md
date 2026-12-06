@@ -1,3 +1,13 @@
+## 2026-12-06 — ADR-138 acceptance tooling source implemented; local validation pending
+
+CU-GGUF.2 remains the active Computer Use workstream. ADR-138 is now operationalized in source through bounded inert extraction of the selected GGUF chat template and a live positive/negative strict-schema acceptance harness. The template extraction is diagnostic only and never executes model-supplied Jinja. The negative control conflicts the requested Tool with the only Tool permitted by the strict schema, detecting a server path that silently drops the constraint.
+
+No llama.cpp source pin, build lock, bundled manifest or verifier was advanced. Local parser pytest/Ruff/compileall, isolated candidate build, actual Gemma template/parser review, live positive/negative model run and signed app-bundle verification are pending. The last developer-reported real-model run against the old pin still failed at grammar sampler initialization (HTTP 400). CU-GGUF.2 remains **OPEN / BLOCKED**; strict mode and fail-closed behavior are unchanged.
+
+Canonical procedure: docs/protocols/LOCAL_GGUF_INFERENCE.md; decision: ADR-138 in docs/03_ARCHITECTURE_DECISIONS.md; evidence: docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-06 — ADR-137 Gemma 3 inventory focused validation PASS (developer-reported)
 
 The developer reports local macOS/Python 3.14 focused validation from `backend/`: **23 pytest cases passed, 6 subtests passed in 0.24s**; targeted Ruff **All checks passed!**; targeted compileall completed without diagnostics. One non-failing AnyIO `PytestRemovedIn10Warning` for the deprecated `CallSpec2` alias remains. This closes only the focused inspector/package inventory synthetic regression, lint and compile gates. Real Gemma architecture/tensor reconciliation, converter feasibility, tokenizer behavioral parity, Core ML conversion/load/generation and ANE execution remain unaccepted. LGCF-ANE-T1 remains **PARTIAL / BLOCKED**. Exact commands: `docs/history/VALIDATION_LOG.md`.
