@@ -1,6 +1,6 @@
 ## 2026-12-06 — CU-GGUF.2 API boundary regression source added (LOCAL VALIDATION PENDING)
 
-Added `backend/tests/test_gguf_computer_use_api.py` covering strict request-field rejection, fail-closed bundled runtime and llama-server verification, exact inference-option forwarding, and stable HTTP error mapping. Extended `backend/tests/test_gguf_computer_use_inference.py` with graceful-termination timeout escalation coverage (SIGTERM → SIGKILL → reap). Source commits: `8ec2daf21d11ce0dc24033291b8cd3b01f88e572`, `dba0440810c3da9b00f977f3ef12da1f68ea8410`. These new tests have not been executed in the developer's local Backend environment; no PASS is claimed. Run the exact command recorded in `docs/history/VALIDATION_LOG.md`. Real llama-server/model acceptance remains open.
+Added `backend/tests/test_gguf_computer_use_api.py` covering strict request-field rejection, fail-closed bundled runtime and llama-server verification, exact inference-option forwarding, and stable HTTP error mapping. Extended `backend/tests/test_gguf_computer_use_inference.py` with graceful-termination timeout escalation coverage (SIGTERM → SIGKILL → reap). Source commits: `8ec2daf21d11ce0dc24033291b8cd3b01f88e572`, `dba0440810c3da9b00f977f3ef12da1f68ea8410`, `184cfd7834e10600477df09f152f4997e348347`. These new tests have not been executed in the developer's local Backend environment; no PASS is claimed. Run the exact command recorded in `docs/history/VALIDATION_LOG.md`. Real llama-server/model acceptance remains open.
 
 ---
 
