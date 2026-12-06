@@ -1,3 +1,18 @@
+## 2026-12-06 — DRX-01.5 contract/docs and delivery complete (FOCUSED SOURCE VALIDATION PASS; LIVE RUNTIME ACCEPTANCE OPEN)
+
+DRX-01.1 through DRX-01.4 are implemented on `main`; DRX-01.5 documentation/delivery synchronization is complete. The Runner relays bounded framed streams to the sandbox-inheriting OfflineRuntimeClient; Helper uses the existing XPC stage and Runtime Output APIs; Backend streams wheel input and reconstructs validated Runtime Output only in Backend-owned private temporary storage. Backend does not directly access App Group stage/output files in these two paths. Developer-reported local Backend evidence: **21 unittest tests passed**, targeted Ruff passed, targeted compileall completed without diagnostics. Runner scheme/XCTest evidence for the relay/framing work is separately recorded in the Validation Log.
+
+Documentation commits:
+- Contract: `156500465a4bc72bf2e802e13819660a3e499ab8`
+- System architecture: `230546b7d0d0c0f595fdd2178deeccb58de05b36`
+- Project context: `ca911a09b442c1ac117952515ab01a092ccb7471`
+- Changelog: `a492a34f793108f1396dfeb00de159ee387ed782`
+- Backend validation evidence was recorded in Validation Log commit `7997332bfb1743b6c512b426b6b50e37878e1710`.
+
+This supersedes earlier DRX-01 entries in this context that described implementation or focused validation as pending. Signed end-to-end Runner→Helper→XPC streaming and a real Diffusers installation remain unvalidated runtime acceptance gates; no installation, activation or Release/Profile execution acceptance is claimed. Canonical contract: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
+
+---
+
 ## 2026-12-06 — Developer-reported real Gemma 3 4B IT GGUF inventory (OBSERVATION ONLY; NOT T1 ACCEPTANCE)
 
 A developer-local artifact inspection was supplied for `gemma-3-4b-it-q4_0.gguf`. The script compared the computed SHA-256 with the expected digest, inspected the GGUF with `GGUFCompatibilityInspector`, checked that file size and modification time did not change during inspection, and exported a JSON inventory.
