@@ -104,6 +104,7 @@ class NativeInferenceService {
       {'accessToken': accessToken},
     );
   }
+
   /// Canonical, versioned-by-source Computer Use output contract supplied to supported models.
   /// Provider output remains untrusted; Backend ActionProtocol/intent validation is authoritative.
   static const String computerUseOutputContract = r'''
@@ -420,9 +421,7 @@ Fresh local AX evidence:
   }
 
   static Future<Map<String, List<Map<String, dynamic>>>>
-      listManagedModelInventory({
-    http.Client? client,
-  }) async {
+  listManagedModelInventory({http.Client? client}) async {
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
@@ -456,27 +455,29 @@ Fresh local AX evidence:
         if (rawEntries is! List) {
           throw FormatException('Managed model response omitted $key.');
         }
-        return rawEntries.map((raw) {
-          if (raw is! Map) {
-            throw FormatException('Managed $key entry is malformed.');
-          }
-          final entry = Map<String, dynamic>.from(raw);
-          if (entry['model_id'] is! String ||
-              (entry['model_id'] as String).trim().isEmpty ||
-              entry['path'] is! String ||
-              (entry['path'] as String).trim().isEmpty) {
-            throw FormatException('Managed $key identity is missing.');
-          }
-          if (requirePackageAssociation &&
-              (entry['artifact_type'] != 'mmproj' ||
-                  entry['filename'] is! String ||
-                  entry['package_model_ids'] is! List)) {
-            throw const FormatException(
-              'Managed projector package association is malformed.',
-            );
-          }
-          return entry;
-        }).toList(growable: false);
+        return rawEntries
+            .map((raw) {
+              if (raw is! Map) {
+                throw FormatException('Managed $key entry is malformed.');
+              }
+              final entry = Map<String, dynamic>.from(raw);
+              if (entry['model_id'] is! String ||
+                  (entry['model_id'] as String).trim().isEmpty ||
+                  entry['path'] is! String ||
+                  (entry['path'] as String).trim().isEmpty) {
+                throw FormatException('Managed $key identity is missing.');
+              }
+              if (requirePackageAssociation &&
+                  (entry['artifact_type'] != 'mmproj' ||
+                      entry['filename'] is! String ||
+                      entry['package_model_ids'] is! List)) {
+                throw const FormatException(
+                  'Managed projector package association is malformed.',
+                );
+              }
+              return entry;
+            })
+            .toList(growable: false);
       }
 
       return {
@@ -493,10 +494,8 @@ Fresh local AX evidence:
 
   /// Backward-compatible alias for callers that still use the legacy name.
   static Future<Map<String, List<Map<String, dynamic>>>>
-      listManagedGgufInventory({
-    http.Client? client,
-  }) =>
-          listManagedModelInventory(client: client);
+  listManagedGgufInventory({http.Client? client}) =>
+      listManagedModelInventory(client: client);
 
   static Future<List<Map<String, dynamic>>> listManagedModels({
     http.Client? client,
@@ -508,8 +507,7 @@ Fresh local AX evidence:
   /// Backward-compatible alias; the endpoint now returns generic model formats.
   static Future<List<Map<String, dynamic>>> listManagedGgufModels({
     http.Client? client,
-  }) =>
-      listManagedModels(client: client);
+  }) => listManagedModels(client: client);
 
   static Future<List<Map<String, dynamic>>> listManagedWhisperModels({
     http.Client? client,
@@ -562,12 +560,12 @@ Fresh local AX evidence:
     http.Client? client,
   }) async {
     final suffix = audioFile.path.toLowerCase();
-    final validLanguage = language == 'auto' ||
+    final validLanguage =
+        language == 'auto' ||
         ((language.length == 2 || language.length == 3) &&
             language.codeUnits.every(
               (unit) =>
-                  (unit >= 65 && unit <= 90) ||
-                  (unit >= 97 && unit <= 122),
+                  (unit >= 65 && unit <= 90) || (unit >= 97 && unit <= 122),
             ));
     if (modelId.trim().isEmpty ||
         modelId.length > 1024 ||
@@ -1890,7 +1888,12 @@ Fresh local AX evidence:
   }) async {
     if (!RegExp(r'^[0-9a-f]{40}$').hasMatch(revision) ||
         repoId.trim().isEmpty ||
-        !const {'gguf', 'mlx_image', 'model_package', 'whisper_cpp'}.contains(packageType) ||
+        !const {
+          'gguf',
+          'mlx_image',
+          'model_package',
+          'whisper_cpp',
+        }.contains(packageType) ||
         files.isEmpty ||
         files.length > 256) {
       throw ArgumentError(
@@ -1969,9 +1972,9 @@ Fresh local AX evidence:
 
   static bool _isPinnedImageRevision(String revision) =>
       revision.length == 40 &&
-      revision.codeUnits.every((unit) =>
-          (unit >= 48 && unit <= 57) ||
-          (unit >= 97 && unit <= 102));
+      revision.codeUnits.every(
+        (unit) => (unit >= 48 && unit <= 57) || (unit >= 97 && unit <= 102),
+      );
 
   static Future<List<Map<String, dynamic>>> listImageGenerationProviders({
     http.Client? client,
@@ -1981,7 +1984,9 @@ Fresh local AX evidence:
     try {
       final response = await requestClient
           .get(
-            Uri.parse('http://127.0.0.1:8765/api/v1/image-generation/providers'),
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/image-generation/providers',
+            ),
             headers: LocalBackendAuth.headers(),
           )
           .timeout(const Duration(seconds: 15));
@@ -2089,11 +2094,11 @@ Fresh local AX evidence:
       };
       final response = method == 'POST'
           ? await requestClient
-              .post(uri, headers: headers, body: jsonEncode(body))
-              .timeout(const Duration(seconds: 30))
+                .post(uri, headers: headers, body: jsonEncode(body))
+                .timeout(const Duration(seconds: 30))
           : await requestClient
-              .patch(uri, headers: headers, body: jsonEncode(body))
-              .timeout(const Duration(seconds: 30));
+                .patch(uri, headers: headers, body: jsonEncode(body))
+                .timeout(const Duration(seconds: 30));
       final decoded = jsonDecode(response.body);
       if (response.statusCode < 200 ||
           response.statusCode >= 300 ||
@@ -2101,7 +2106,8 @@ Fresh local AX evidence:
           decoded['provider'] is! Map) {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : detail;
-        final reason = code?.toString() ?? 'HTTP ' + response.statusCode.toString();
+        final reason =
+            code?.toString() ?? 'HTTP ' + response.statusCode.toString();
         throw StateError('Image Provider operation failed: ' + reason);
       }
       return Map<String, dynamic>.from(decoded['provider'] as Map);
@@ -2142,7 +2148,8 @@ Fresh local AX evidence:
           decoded['model_loaded'] != false) {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
-        final reason = code?.toString() ?? 'HTTP ' + response.statusCode.toString();
+        final reason =
+            code?.toString() ?? 'HTTP ' + response.statusCode.toString();
         throw StateError('Could not activate image model: ' + reason);
       }
       return decoded;
@@ -2160,7 +2167,9 @@ Fresh local AX evidence:
         requestId.length > 128 ||
         conversationId.trim().isEmpty ||
         conversationId.length > 128) {
-      throw ArgumentError('Image progress requires exact request and conversation IDs.');
+      throw ArgumentError(
+        'Image progress requires exact request and conversation IDs.',
+      );
     }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
@@ -2611,7 +2620,8 @@ Fresh local AX evidence:
     }
     final normalized = path.trim();
     final absolute = Platform.isWindows
-        ? RegExp(r'^[A-Za-z]:[\\/]').hasMatch(normalized) || normalized.startsWith(r'\\\\')
+        ? RegExp(r'^[A-Za-z]:[\\/]').hasMatch(normalized) ||
+              normalized.startsWith(r'\\\\')
         : normalized.startsWith('/');
     if (normalized.isEmpty || normalized.length > 4096 || !absolute) {
       throw ArgumentError('Enter an absolute, existing directory path.');
@@ -2619,24 +2629,35 @@ Fresh local AX evidence:
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/storage/location');
-      final response = await requestClient.post(
-        uri,
-        headers: const {'content-type': 'application/json'},
-        body: jsonEncode({storageKind: normalized}),
-      ).timeout(const Duration(seconds: 15));
+      final uri = Uri.parse(
+        'http://127.0.0.1:8765/api/v1/native-inference/storage/location',
+      );
+      final response = await requestClient
+          .post(
+            uri,
+            headers: const {'content-type': 'application/json'},
+            body: jsonEncode({storageKind: normalized}),
+          )
+          .timeout(const Duration(seconds: 15));
       final decoded = jsonDecode(response.body);
       if (decoded is! Map<String, dynamic>) {
-        throw const FormatException('Managed storage response must be a JSON object.');
+        throw const FormatException(
+          'Managed storage response must be a JSON object.',
+        );
       }
       if (response.statusCode != 200) {
         final detail = decoded['detail'];
         final code = detail is Map ? detail['code'] : null;
-        throw Exception('Storage location update failed: ${code ?? 'HTTP_${response.statusCode}'}');
+        throw Exception(
+          'Storage location update failed: ${code ?? 'HTTP_${response.statusCode}'}',
+        );
       }
       if (decoded['status'] != 'storage_location_updated' ||
-          decoded['storage_kind'] != storageKind || decoded['files_moved'] != false) {
-        throw const FormatException('Storage location response violates the no-move contract.');
+          decoded['storage_kind'] != storageKind ||
+          decoded['files_moved'] != false) {
+        throw const FormatException(
+          'Storage location response violates the no-move contract.',
+        );
       }
       return decoded;
     } finally {
@@ -2731,9 +2752,13 @@ Fresh local AX evidence:
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final response = await requestClient.get(
-        Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/models/local-packages'),
-      ).timeout(const Duration(seconds: 30));
+      final response = await requestClient
+          .get(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/models/local-packages',
+            ),
+          )
+          .timeout(const Duration(seconds: 30));
       final decoded = jsonDecode(response.body);
       if (decoded is! Map<String, dynamic> ||
           response.statusCode != 200 ||
@@ -2741,7 +2766,9 @@ Fresh local AX evidence:
           decoded['generation_enabled'] != false ||
           decoded['packages'] is! List ||
           decoded['folders'] is! List) {
-        throw const FormatException('Managed local package inventory response is invalid.');
+        throw const FormatException(
+          'Managed local package inventory response is invalid.',
+        );
       }
       return decoded;
     } finally {
@@ -2754,16 +2781,21 @@ Fresh local AX evidence:
     required String archiveName,
     http.Client? client,
   }) async {
-    if (archiveName.trim().isEmpty || !archiveName.toLowerCase().endsWith('.zip')) {
+    if (archiveName.trim().isEmpty ||
+        !archiveName.toLowerCase().endsWith('.zip')) {
       throw ArgumentError('A ZIP model package archive is required.');
     }
     final file = File(archivePath);
     if (!await file.exists()) {
-      throw ArgumentError('The selected model package archive is no longer available.');
+      throw ArgumentError(
+        'The selected model package archive is no longer available.',
+      );
     }
     final length = await file.length();
     if (length < 1 || length > 64 * 1024 * 1024 * 1024) {
-      throw ArgumentError('The model package archive must be between 1 byte and 64 GiB.');
+      throw ArgumentError(
+        'The model package archive must be between 1 byte and 64 GiB.',
+      );
     }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
@@ -2776,13 +2808,17 @@ Fresh local AX evidence:
         'content-type': 'application/zip',
         'content-length': '$length',
       });
-      final responseFuture = requestClient.send(request).timeout(const Duration(hours: 2));
+      final responseFuture = requestClient
+          .send(request)
+          .timeout(const Duration(hours: 2));
       await request.sink.addStream(file.openRead());
       await request.sink.close();
       final response = await responseFuture;
       final decoded = jsonDecode(await response.stream.bytesToString());
       if (decoded is! Map<String, dynamic>) {
-        throw const FormatException('Local model package import response must be a JSON object.');
+        throw const FormatException(
+          'Local model package import response must be a JSON object.',
+        );
       }
       final package = decoded['package'];
       if (response.statusCode != 201 ||
@@ -2796,7 +2832,9 @@ Fresh local AX evidence:
           decoded['source_file_deleted'] != false) {
         final detail = decoded['detail'];
         final code = detail is Map ? detail['code'] : null;
-        throw Exception('Local model package import failed: ${code?.toString() ?? 'HTTP_${response.statusCode}'}');
+        throw Exception(
+          'Local model package import failed: ${code?.toString() ?? 'HTTP_${response.statusCode}'}',
+        );
       }
       return decoded;
     } finally {
@@ -2876,32 +2914,41 @@ Fresh local AX evidence:
     http.Client? client,
   }) async {
     final sourceScoped = sourceKind != null;
-    final validTask = task == null ||
+    final validTask =
+        task == null ||
         (task.trim().isNotEmpty &&
             task.length <= 128 &&
             RegExp(r'^[a-z][a-z0-9._-]{0,127}$').hasMatch(task));
-    final validModelId = modelId != null &&
+    final validModelId =
+        modelId != null &&
         modelId.trim() == modelId &&
         modelId.isNotEmpty &&
         modelId.length <= 512;
-    final validSource = !sourceScoped ||
+    final validSource =
+        !sourceScoped ||
         (const {'hugging_face', 'ollama', 'local_file'}.contains(sourceKind) &&
             validModelId &&
             (sourceKind != 'hugging_face' || revision != null) &&
             (sourceKind != 'local_file' ||
                 (revision == null && artifactId == null)));
     final validLegacy = sourceScoped || ((modelId == null) == (task == null));
-    final validRuntimeId = runtimeId == null ||
+    final validRuntimeId =
+        runtimeId == null ||
         (runtimeId.trim() == runtimeId &&
             RegExp(r'^[a-z0-9][a-z0-9._-]{0,127}$').hasMatch(runtimeId));
-    final validArtifactId = artifactId == null ||
+    final validArtifactId =
+        artifactId == null ||
         (artifactId.trim() == artifactId &&
             artifactId.length <= 512 &&
             !artifactId.startsWith('/') &&
             !artifactId.contains(String.fromCharCode(92)) &&
-            artifactId.split('/').every(
-                (part) => part.isNotEmpty && part != '.' && part != '..'));
-    final validRevision = revision == null ||
+            artifactId
+                .split('/')
+                .every(
+                  (part) => part.isNotEmpty && part != '.' && part != '..',
+                ));
+    final validRevision =
+        revision == null ||
         (revision.trim() == revision &&
             RegExp(r'^[A-Za-z0-9:_-]{1,71}$').hasMatch(revision));
     if (!validTask ||
@@ -2912,7 +2959,9 @@ Fresh local AX evidence:
         !validRevision ||
         !validRuntimeId ||
         (!sourceScoped && (revision != null || artifactId != null))) {
-      throw ArgumentError('The Runtime review model/source selector is invalid.');
+      throw ArgumentError(
+        'The Runtime review model/source selector is invalid.',
+      );
     }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
@@ -2966,20 +3015,22 @@ Fresh local AX evidence:
       final candidates = <Map<String, dynamic>>[];
       bool validDirectArtifacts(Object? value) {
         if (value is! List || value.isEmpty || value.length > 128) return false;
-        return value.every((item) =>
-            item is Map<String, dynamic> &&
-            item['project'] is String &&
-            item['version'] is String &&
-            item['filename'] is String &&
-            item['artifact_url'] is String &&
-            (item['artifact_url'] as String).startsWith(
-              'https://files.pythonhosted.org/',
-            ) &&
-            item['size_bytes'] is int &&
-            (item['size_bytes'] as int) > 0 &&
-            item['sha256'] is String &&
-            _sha256Pattern.hasMatch(item['sha256'] as String) &&
-            item['digest_source'] == 'pypi_release_metadata_unverified');
+        return value.every(
+          (item) =>
+              item is Map<String, dynamic> &&
+              item['project'] is String &&
+              item['version'] is String &&
+              item['filename'] is String &&
+              item['artifact_url'] is String &&
+              (item['artifact_url'] as String).startsWith(
+                'https://files.pythonhosted.org/',
+              ) &&
+              item['size_bytes'] is int &&
+              (item['size_bytes'] as int) > 0 &&
+              item['sha256'] is String &&
+              _sha256Pattern.hasMatch(item['sha256'] as String) &&
+              item['digest_source'] == 'pypi_release_metadata_unverified',
+        );
       }
 
       for (final raw in decoded['candidates'] as List) {
@@ -2991,7 +3042,8 @@ Fresh local AX evidence:
         final directUpstream = raw['source_kind'] == 'direct_upstream_pypi';
         final directRelease = raw['source_kind'] == 'direct_upstream_release';
         final directTarget = raw['target'];
-        final directTargetValid = !(directUpstream || directRelease) ||
+        final directTargetValid =
+            !(directUpstream || directRelease) ||
             (directTarget is List &&
                 directTarget.length == 4 &&
                 ((raw['runtime_id'] == 'openvino' &&
@@ -3016,71 +3068,77 @@ Fresh local AX evidence:
                         directTarget[3] == 'macos-arm64')));
         final manifestIdentityValid = directUpstream
             ? raw['manifest_sequence'] == null &&
-                raw['manifest_sha256'] == null &&
-                raw['upstream_source'] == 'https://pypi.org' &&
-                raw['wheelhouse_fingerprint'] is String &&
-                _sha256Pattern.hasMatch(raw['wheelhouse_fingerprint'] as String) &&
-                raw['python_version'] is String &&
-                const {'3.11', '3.12', '3.13', '3.14'}
-                    .contains(raw['python_version'])
+                  raw['manifest_sha256'] == null &&
+                  raw['upstream_source'] == 'https://pypi.org' &&
+                  raw['wheelhouse_fingerprint'] is String &&
+                  _sha256Pattern.hasMatch(
+                    raw['wheelhouse_fingerprint'] as String,
+                  ) &&
+                  raw['python_version'] is String &&
+                  const {
+                    '3.11',
+                    '3.12',
+                    '3.13',
+                    '3.14',
+                  }.contains(raw['python_version'])
             : directRelease
-                ? raw['manifest_sequence'] == null &&
-                    raw['manifest_sha256'] == null &&
-                    raw['upstream_source'] ==
-                        'https://github.com/ggml-org/llama.cpp' &&
-                    raw['release_repository'] == 'ggml-org/llama.cpp' &&
-                    raw['release_tag'] is String &&
-                    raw['release_tag'] == raw['version'] &&
-                    raw['asset_name'] is String &&
-                    (raw['asset_name'] as String).isNotEmpty &&
-                    raw['asset_url'] is String &&
-                    (raw['asset_url'] as String).startsWith(
-                      'https://github.com/ggml-org/llama.cpp/releases/download/${raw['release_tag']}/',
-                    ) &&
-                    raw['asset_size_bytes'] is int &&
-                    (raw['asset_size_bytes'] as int) > 0 &&
-                    (raw['publisher_sha256'] == null ||
-                        (raw['publisher_sha256'] is String &&
-                            _sha256Pattern.hasMatch(
-                              raw['publisher_sha256'] as String,
-                            )))
-                : raw['source_kind'] == null &&
-                    raw['manifest_sequence'] is int &&
-                    raw['manifest_sha256'] is String &&
-                    _sha256Pattern.hasMatch(raw['manifest_sha256'] as String);
+            ? raw['manifest_sequence'] == null &&
+                  raw['manifest_sha256'] == null &&
+                  raw['upstream_source'] ==
+                      'https://github.com/ggml-org/llama.cpp' &&
+                  raw['release_repository'] == 'ggml-org/llama.cpp' &&
+                  raw['release_tag'] is String &&
+                  raw['release_tag'] == raw['version'] &&
+                  raw['asset_name'] is String &&
+                  (raw['asset_name'] as String).isNotEmpty &&
+                  raw['asset_url'] is String &&
+                  (raw['asset_url'] as String).startsWith(
+                    'https://github.com/ggml-org/llama.cpp/releases/download/${raw['release_tag']}/',
+                  ) &&
+                  raw['asset_size_bytes'] is int &&
+                  (raw['asset_size_bytes'] as int) > 0 &&
+                  (raw['publisher_sha256'] == null ||
+                      (raw['publisher_sha256'] is String &&
+                          _sha256Pattern.hasMatch(
+                            raw['publisher_sha256'] as String,
+                          )))
+            : raw['source_kind'] == null &&
+                  raw['manifest_sequence'] is int &&
+                  raw['manifest_sha256'] is String &&
+                  _sha256Pattern.hasMatch(raw['manifest_sha256'] as String);
         final packageIdentityValid = directUpstream
             ? raw['package_sha256'] == null &&
-                raw['artifact_url'] == null &&
-                validDirectArtifacts(raw['package_artifacts']) &&
-                raw['trust_status'] == 'pypi_release_metadata_only' &&
-                raw['publisher_identity_verified'] == false &&
-                raw['signed_candidate_bound'] == false &&
-                raw['installation_status'] == 'not_installed'
+                  raw['artifact_url'] == null &&
+                  validDirectArtifacts(raw['package_artifacts']) &&
+                  raw['trust_status'] == 'pypi_release_metadata_only' &&
+                  raw['publisher_identity_verified'] == false &&
+                  raw['signed_candidate_bound'] == false &&
+                  raw['installation_status'] == 'not_installed'
             : directRelease
-                ? raw['package_sha256'] == null &&
-                    raw['artifact_url'] == raw['asset_url'] &&
-                    raw['package_size_bytes'] == raw['asset_size_bytes'] &&
-                    raw['package_artifacts'] is List &&
-                    (raw['package_artifacts'] as List).isEmpty &&
-                    raw['trust_status'] == 'upstream_release_metadata_only' &&
-                    raw['publisher_identity_verified'] == false &&
-                    raw['signed_candidate_bound'] == false &&
-                    raw['installation_status'] == 'not_installed'
-                : raw['package_sha256'] is String &&
-                    _sha256Pattern.hasMatch(raw['package_sha256'] as String) &&
-                    raw['artifact_url'] is String &&
-                    raw['package_artifacts'] is List &&
-                    (raw['package_artifacts'] as List).isEmpty;
+            ? raw['package_sha256'] == null &&
+                  raw['artifact_url'] == raw['asset_url'] &&
+                  raw['package_size_bytes'] == raw['asset_size_bytes'] &&
+                  raw['package_artifacts'] is List &&
+                  (raw['package_artifacts'] as List).isEmpty &&
+                  raw['trust_status'] == 'upstream_release_metadata_only' &&
+                  raw['publisher_identity_verified'] == false &&
+                  raw['signed_candidate_bound'] == false &&
+                  raw['installation_status'] == 'not_installed'
+            : raw['package_sha256'] is String &&
+                  _sha256Pattern.hasMatch(raw['package_sha256'] as String) &&
+                  raw['artifact_url'] is String &&
+                  raw['package_artifacts'] is List &&
+                  (raw['package_artifacts'] as List).isEmpty;
         final reviewStateValid = directUpstream
             ? raw['review_metadata_complete'] == false &&
-                (raw['installable'] == true ||
-                    (raw['runtime_id'] == 'diffusers' &&
-                        raw['installable'] == false))
+                  (raw['installable'] == true ||
+                      (raw['runtime_id'] == 'diffusers' &&
+                          raw['installable'] == false))
             : directRelease
-                ? raw['review_metadata_complete'] == false &&
-                    raw['installable'] == true
-                : raw['review_metadata_complete'] == true &&
-                    raw['installable'] == true;
+            ? raw['review_metadata_complete'] == false &&
+                  raw['installable'] == true
+            : raw['review_metadata_complete'] == true &&
+                  raw['installable'] == true;
         final invalidFields = <String>[
           if (raw['review_id'] is! String ||
               !_opaqueIdPattern.hasMatch(raw['review_id'] as String))
@@ -3111,8 +3169,9 @@ Fresh local AX evidence:
           if (raw['runtime_id'] == 'diffusers' &&
               directUpstream &&
               (raw['xpc_readiness_code'] is! String ||
-                  !RegExp(r'^[a-z][a-z0-9_]{0,95}(?![\s\S])')
-                      .hasMatch(raw['xpc_readiness_code'] as String)))
+                  !RegExp(
+                    r'^[a-z][a-z0-9_]{0,95}(?![\s\S])',
+                  ).hasMatch(raw['xpc_readiness_code'] as String)))
             'xpc_readiness_code',
           if (raw['activation_started'] != false) 'activation_started',
         ];
@@ -3129,6 +3188,7 @@ Fresh local AX evidence:
       if (ownsClient) requestClient.close();
     }
   }
+
   /// Resolves and byte-verifies the exact MLX-LM wheelhouse for this host.
   /// This prepares reviewed artifacts only; installation still requires the
   /// candidate-bound Runtime consent decision.
@@ -3159,9 +3219,7 @@ Fresh local AX evidence:
         final code = detail is Map ? detail['code'] : null;
         final diagnostic = <String>[];
         final project = detail is Map ? detail['project'] : null;
-        final observedBytes = detail is Map
-            ? detail['observed_bytes']
-            : null;
+        final observedBytes = detail is Map ? detail['observed_bytes'] : null;
         final limitBytes = detail is Map ? detail['limit_bytes'] : null;
         if (project is String && project.isNotEmpty) {
           diagnostic.add('dependency=$project');
@@ -3172,8 +3230,9 @@ Fresh local AX evidence:
         if (limitBytes is num) {
           diagnostic.add('limit_bytes=${limitBytes.toInt()}');
         }
-        final diagnosticSuffix =
-            diagnostic.isEmpty ? '' : ' (${diagnostic.join(', ')})';
+        final diagnosticSuffix = diagnostic.isEmpty
+            ? ''
+            : ' (${diagnostic.join(', ')})';
         throw StateError(
           'MLX-LM release review failed: ${code ?? 'HTTP_${reviewResponse.statusCode}'}'
           '$diagnosticSuffix.',
@@ -3239,10 +3298,7 @@ Fresh local AX evidence:
           'MLX-LM acquisition response violates the byte-verification and provenance contract.',
         );
       }
-      return {
-        'release_set': releaseSet,
-        'wheelhouse': wheelhouse,
-      };
+      return {'release_set': releaseSet, 'wheelhouse': wheelhouse};
     } finally {
       if (ownsClient) requestClient.close();
     }
@@ -3258,10 +3314,7 @@ Fresh local AX evidence:
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      await prepareMlxLmRuntime(
-        client: requestClient,
-        onProgress: onProgress,
-      );
+      await prepareMlxLmRuntime(client: requestClient, onProgress: onProgress);
       onProgress?.call(
         'Revalidating the exact MLX-LM candidate before installation.',
       );
@@ -3269,18 +3322,20 @@ Fresh local AX evidence:
         runtimeId: 'mlx-lm',
         client: requestClient,
       );
-      final exactCandidates = candidates.where((candidate) {
-        final target = candidate['target'];
-        return candidate['source_kind'] == 'direct_upstream_pypi' &&
-            candidate['runtime_id'] == 'mlx-lm' &&
-            candidate['installable'] == true &&
-            target is List &&
-            target.length == 4 &&
-            target[0] == 'darwin' &&
-            target[1] == 'arm64' &&
-            target[2] == 'metal' &&
-            target[3] == 'macos-arm64';
-      }).toList(growable: false);
+      final exactCandidates = candidates
+          .where((candidate) {
+            final target = candidate['target'];
+            return candidate['source_kind'] == 'direct_upstream_pypi' &&
+                candidate['runtime_id'] == 'mlx-lm' &&
+                candidate['installable'] == true &&
+                target is List &&
+                target.length == 4 &&
+                target[0] == 'darwin' &&
+                target[1] == 'arm64' &&
+                target[2] == 'metal' &&
+                target[3] == 'macos-arm64';
+          })
+          .toList(growable: false);
       if (exactCandidates.length != 1) {
         throw StateError(
           'MLX-LM review must resolve to exactly one installable Apple Silicon Metal candidate.',
@@ -3298,9 +3353,7 @@ Fresh local AX evidence:
           'MLX-LM candidate review omitted its server-issued review ID.',
         );
       }
-      onProgress?.call(
-        'Starting the managed MLX-LM installation operation.',
-      );
+      onProgress?.call('Starting the managed MLX-LM installation operation.');
       final result = await decideRuntimeCandidate(
         reviewId: reviewId,
         action: 'approve',
@@ -3329,42 +3382,65 @@ Fresh local AX evidence:
     int contextSize = 4096,
     http.Client? client,
   }) async {
-    if (modelId.trim().isEmpty || modelId.length > 512 ||
-        prompt.trim().isEmpty || prompt.length > 100000 ||
+    if (modelId.trim().isEmpty ||
+        modelId.length > 512 ||
+        prompt.trim().isEmpty ||
+        prompt.length > 100000 ||
         prompt.contains(String.fromCharCode(0)) ||
-        (task != null && (task.trim().isEmpty || task.length > 128 ||
-            !RegExp(r'^[a-z][a-z0-9._-]{0,127}').hasMatch(task) ||
-            RegExp(r'[^a-z0-9._-]').hasMatch(task)))) {
-      throw ArgumentError('A valid managed model, prompt and optional task are required.');
+        (task != null &&
+            (task.trim().isEmpty ||
+                task.length > 128 ||
+                !RegExp(r'^[a-z][a-z0-9._-]{0,127}').hasMatch(task) ||
+                RegExp(r'[^a-z0-9._-]').hasMatch(task)))) {
+      throw ArgumentError(
+        'A valid managed model, prompt and optional task are required.',
+      );
     }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final response = await requestClient.post(
-        Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/models/generate-managed'),
-        headers: LocalBackendAuth.headers({'content-type': 'application/json'}),
-        body: jsonEncode({
-          'model_id': modelId, 'prompt': prompt,
-          if (task != null) 'task': task,
-          'max_tokens': maxTokens, 'threads': threads,
-          'gpu_layers': gpuLayers, 'context_size': contextSize,
-        }),
-      ).timeout(const Duration(minutes: 5));
+      final response = await requestClient
+          .post(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/models/generate-managed',
+            ),
+            headers: LocalBackendAuth.headers({
+              'content-type': 'application/json',
+            }),
+            body: jsonEncode({
+              'model_id': modelId,
+              'prompt': prompt,
+              if (task != null) 'task': task,
+              'max_tokens': maxTokens,
+              'threads': threads,
+              'gpu_layers': gpuLayers,
+              'context_size': contextSize,
+            }),
+          )
+          .timeout(const Duration(minutes: 5));
       final decoded = jsonDecode(response.body);
-      if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
-          decoded['status'] != 'completed' || decoded['runtime_source'] != 'managed' ||
-          decoded['model_id'] != modelId || decoded['runtime_id'] is! String ||
-          decoded['runtime_version'] is! String || decoded['response'] is! String) {
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['status'] != 'completed' ||
+          decoded['runtime_source'] != 'managed' ||
+          decoded['model_id'] != modelId ||
+          decoded['runtime_id'] is! String ||
+          decoded['runtime_version'] is! String ||
+          decoded['response'] is! String) {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
-        throw FormatException('Managed model inference failed: ' +
-            (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) + '.');
+        throw FormatException(
+          'Managed model inference failed: ' +
+              (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) +
+              '.',
+        );
       }
       return Map<String, dynamic>.from(decoded);
     } finally {
       if (ownsClient) requestClient.close();
     }
   }
+
   static Future<Map<String, dynamic>> inspectModelRuntimeCompatibility({
     required String modelId,
     String? task,
@@ -3373,13 +3449,18 @@ Fresh local AX evidence:
     String? artifactId,
     http.Client? client,
   }) async {
-    if (modelId.trim().isEmpty || modelId.length > 512 ||
+    if (modelId.trim().isEmpty ||
+        modelId.length > 512 ||
         (task != null &&
             (task.trim().isEmpty ||
                 task.length > 128 ||
                 !RegExp(r'^[a-z][a-z0-9._-]{0,127}$').hasMatch(task))) ||
         (sourceKind != null &&
-            !const {'hugging_face', 'ollama', 'local_file'}.contains(sourceKind)) ||
+            !const {
+              'hugging_face',
+              'ollama',
+              'local_file',
+            }.contains(sourceKind)) ||
         (revision != null &&
             (revision.trim().isEmpty ||
                 revision.length > 71 ||
@@ -3389,8 +3470,11 @@ Fresh local AX evidence:
                 artifactId.length > 512 ||
                 artifactId.startsWith('/') ||
                 artifactId.contains('\\') ||
-                artifactId.split('/').any((part) =>
-                    part.isEmpty || part == '.' || part == '..'))) ||
+                artifactId
+                    .split('/')
+                    .any(
+                      (part) => part.isEmpty || part == '.' || part == '..',
+                    ))) ||
         (sourceKind == 'hugging_face' && revision == null) ||
         (sourceKind == 'local_file' &&
             (revision != null || artifactId != null))) {
@@ -3401,21 +3485,26 @@ Fresh local AX evidence:
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final response = await requestClient.post(
-        Uri.parse(
-          'http://127.0.0.1:8765/api/v1/native-inference/models/runtime-compatibility',
-        ),
-        headers: LocalBackendAuth.headers({'content-type': 'application/json'}),
-        body: jsonEncode({
-          'model_id': modelId,
-          if (task != null) 'task': task,
-          if (sourceKind != null) 'source_kind': sourceKind,
-          if (revision != null) 'revision': revision,
-          if (artifactId != null) 'artifact_id': artifactId,
-        }),
-      ).timeout(const Duration(seconds: 30));
+      final response = await requestClient
+          .post(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/models/runtime-compatibility',
+            ),
+            headers: LocalBackendAuth.headers({
+              'content-type': 'application/json',
+            }),
+            body: jsonEncode({
+              'model_id': modelId,
+              if (task != null) 'task': task,
+              if (sourceKind != null) 'source_kind': sourceKind,
+              if (revision != null) 'revision': revision,
+              if (artifactId != null) 'artifact_id': artifactId,
+            }),
+          )
+          .timeout(const Duration(seconds: 30));
       final decoded = jsonDecode(response.body);
-      final validRecommendationStatus = decoded is Map<String, dynamic> &&
+      final validRecommendationStatus =
+          decoded is Map<String, dynamic> &&
           (decoded['recommendation_status'] == null ||
               const {
                 'compatible',
@@ -3423,7 +3512,8 @@ Fresh local AX evidence:
                 'unknown',
                 'requirements_incomplete',
               }.contains(decoded['recommendation_status']));
-      final validSourceIdentity = decoded is Map<String, dynamic> &&
+      final validSourceIdentity =
+          decoded is Map<String, dynamic> &&
           (sourceKind == null ||
               (decoded['source_identity'] is Map &&
                   decoded['source_identity']['source_kind'] == sourceKind &&
@@ -3456,7 +3546,6 @@ Fresh local AX evidence:
     }
   }
 
-
   /// Imports and reviews one locally selected Diffusers release bundle.
   ///
   /// The Backend independently copies and verifies the archive. This method
@@ -3466,33 +3555,55 @@ Fresh local AX evidence:
     required String archivePath,
     http.Client? client,
   }) async {
-    if (archivePath.trim() != archivePath || archivePath.isEmpty ||
-        archivePath.length > 4096 || !archivePath.startsWith('/') ||
+    if (archivePath.trim() != archivePath ||
+        archivePath.isEmpty ||
+        archivePath.length > 4096 ||
+        !archivePath.startsWith('/') ||
         archivePath.contains(String.fromCharCode(0)) ||
         !archivePath.toLowerCase().endsWith('.zip')) {
-      throw ArgumentError('A valid local Diffusers release ZIP path is required.');
+      throw ArgumentError(
+        'A valid local Diffusers release ZIP path is required.',
+      );
     }
-    final entityType = await FileSystemEntity.type(archivePath, followLinks: false);
+    final entityType = await FileSystemEntity.type(
+      archivePath,
+      followLinks: false,
+    );
     if (entityType != FileSystemEntityType.file) {
-      throw ArgumentError('The selected Diffusers bundle must be a regular non-symlink file.');
+      throw ArgumentError(
+        'The selected Diffusers bundle must be a regular non-symlink file.',
+      );
     }
     final archive = File(archivePath);
     final archiveSize = await archive.length();
     const maxArchiveBytes = 1024 * 1024 * 1024 + 16 * 1024 * 1024;
     if (archiveSize < 1 || archiveSize > maxArchiveBytes) {
-      throw ArgumentError('The selected Diffusers bundle exceeds the archive size limit.');
+      throw ArgumentError(
+        'The selected Diffusers bundle exceeds the archive size limit.',
+      );
     }
-    final archiveSha256 = (await archive.openRead().transform(sha256).first).toString();
+    final archiveSha256 = (await archive.openRead().transform(sha256).first)
+        .toString();
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final response = await requestClient.post(
-        Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/runtime-consent/diffusers-offline-bundle-review'),
-        headers: LocalBackendAuth.headers({'content-type': 'application/json'}),
-        body: jsonEncode({'archive_path': archivePath, 'archive_sha256': archiveSha256}),
-      ).timeout(const Duration(minutes: 3));
+      final response = await requestClient
+          .post(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/runtime-consent/diffusers-offline-bundle-review',
+            ),
+            headers: LocalBackendAuth.headers({
+              'content-type': 'application/json',
+            }),
+            body: jsonEncode({
+              'archive_path': archivePath,
+              'archive_sha256': archiveSha256,
+            }),
+          )
+          .timeout(const Duration(minutes: 3));
       final decoded = jsonDecode(response.body);
-      if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
           decoded['consent_required'] != true ||
           decoded['download_started'] != false ||
           decoded['install_started'] != false ||
@@ -3501,21 +3612,30 @@ Fresh local AX evidence:
           (decoded['candidates'] as List).length != 1) {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
-        throw FormatException('Diffusers offline bundle review failed: ' +
-            (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) + '.');
+        throw FormatException(
+          'Diffusers offline bundle review failed: ' +
+              (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) +
+              '.',
+        );
       }
       final raw = (decoded['candidates'] as List).single;
       final target = raw is Map ? raw['target'] : null;
       final digestPattern = RegExp(r'^[0-9a-f]{64}$');
-      final validCandidate = raw is Map<String, dynamic> &&
-          RegExp(r'^[0-9a-f]{32}$').hasMatch(raw['review_id'] is String ? raw['review_id'] as String : '') &&
+      final validCandidate =
+          raw is Map<String, dynamic> &&
+          RegExp(r'^[0-9a-f]{32}$').hasMatch(
+            raw['review_id'] is String ? raw['review_id'] as String : '',
+          ) &&
           raw['source_kind'] == 'offline_bundle' &&
           raw['runtime_id'] == 'diffusers' &&
           raw['python_version'] == '3.14' &&
           raw['version'] == '0.43.0' &&
-          target is List && target.length == 4 &&
-          target[0] == 'darwin' && target[1] == 'arm64' &&
-          target[2] == 'metal' && target[3] == 'macos-arm64' &&
+          target is List &&
+          target.length == 4 &&
+          target[0] == 'darwin' &&
+          target[1] == 'arm64' &&
+          target[2] == 'metal' &&
+          target[3] == 'macos-arm64' &&
           raw['candidate_fingerprint'] is String &&
           digestPattern.hasMatch(raw['candidate_fingerprint'] as String) &&
           raw['bundle_fingerprint'] is String &&
@@ -3527,10 +3647,14 @@ Fresh local AX evidence:
           raw['signed_candidate_bound'] == false &&
           raw['security_review_status'] == 'not_approved' &&
           raw['execution_isolation_status'] == 'preflight_required' &&
-          raw['approval_ready'] == false && raw['installable'] == false &&
-          raw['download_started'] == false && raw['activation_started'] == false;
+          raw['approval_ready'] == false &&
+          raw['installable'] == false &&
+          raw['download_started'] == false &&
+          raw['activation_started'] == false;
       if (!validCandidate) {
-        throw const FormatException('Diffusers offline review response violates the source-bound fail-closed contract.');
+        throw const FormatException(
+          'Diffusers offline review response violates the source-bound fail-closed contract.',
+        );
       }
       return Map<String, dynamic>.from(raw as Map);
     } finally {
@@ -3547,7 +3671,9 @@ Fresh local AX evidence:
   }) async {
     if (!RegExp(r'^[0-9a-f]{32}$').hasMatch(reviewId) ||
         !const {'approve', 'decline', 'defer'}.contains(action)) {
-      throw ArgumentError('A valid runtime review ID and decision are required.');
+      throw ArgumentError(
+        'A valid runtime review ID and decision are required.',
+      );
     }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
@@ -3571,7 +3697,8 @@ Fresh local AX evidence:
       final operationId = decoded is Map<String, dynamic>
           ? decoded['operation_id']
           : null;
-      final installStarted = action == 'approve' &&
+      final installStarted =
+          action == 'approve' &&
           response.statusCode == 202 &&
           decoded is Map<String, dynamic> &&
           decoded['status'] == 'installing' &&
@@ -3583,7 +3710,8 @@ Fresh local AX evidence:
           decoded['download_started'] == false &&
           decoded['install_started'] == false &&
           decoded['activation_started'] == false;
-      final nonInstallingResultValid = decoded is Map<String, dynamic> &&
+      final nonInstallingResultValid =
+          decoded is Map<String, dynamic> &&
           response.statusCode == 200 &&
           ((action != 'approve' && decoded['status'] == action) ||
               decoded['status'] == 'review_required') &&
@@ -3751,7 +3879,8 @@ Fresh local AX evidence:
       final installed = decoded is Map<String, dynamic>
           ? decoded['installed_runtimes']
           : null;
-      final installedValid = installed is List &&
+      final installedValid =
+          installed is List &&
           installed.length <= 256 &&
           installed.every(
             (item) =>
@@ -3798,7 +3927,8 @@ Fresh local AX evidence:
       final installed = decoded is Map<String, dynamic>
           ? decoded['installed_runtimes']
           : null;
-      final installedValid = installed is List &&
+      final installedValid =
+          installed is List &&
           installed.length <= 256 &&
           installed.every(
             (item) =>
@@ -3817,8 +3947,12 @@ Fresh local AX evidence:
           !installedValid ||
           decoded['rollback_available'] is! bool ||
           decoded['recovery_status'] is! String ||
-          !const {'active', 'rolled_back', 'deactivated', 'not_run'}
-              .contains(decoded['recovery_status'])) {
+          !const {
+            'active',
+            'rolled_back',
+            'deactivated',
+            'not_run',
+          }.contains(decoded['recovery_status'])) {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
         throw FormatException(
@@ -4285,6 +4419,7 @@ Fresh local AX evidence:
       if (ownsClient) requestClient.close();
     }
   }
+
   static Future<Map<String, dynamic>> searchRuntimeEngines({
     required String modelId,
     required String sourceKind,
@@ -4298,16 +4433,22 @@ Fresh local AX evidence:
         modelId.length > 512 ||
         !const {'hugging_face', 'ollama', 'local_file'}.contains(sourceKind) ||
         (revision != null &&
-            (revision.trim().isEmpty || revision.length > 71 ||
+            (revision.trim().isEmpty ||
+                revision.length > 71 ||
                 !RegExp(r'^[a-zA-Z0-9:_-]+$').hasMatch(revision))) ||
         (artifactId != null &&
-            (artifactId.trim().isEmpty || artifactId.length > 512 ||
-                artifactId.startsWith('/') || artifactId.contains('\\') ||
-                artifactId.split('/').any(
-                  (part) => part.isEmpty || part == '.' || part == '..',
-                ))) ||
+            (artifactId.trim().isEmpty ||
+                artifactId.length > 512 ||
+                artifactId.startsWith('/') ||
+                artifactId.contains('\\') ||
+                artifactId
+                    .split('/')
+                    .any(
+                      (part) => part.isEmpty || part == '.' || part == '..',
+                    ))) ||
         (task != null &&
-            (task.trim().isEmpty || task.length > 128 ||
+            (task.trim().isEmpty ||
+                task.length > 128 ||
                 !RegExp(r'^[a-z][a-z0-9._-]{0,127}$').hasMatch(task))) ||
         query.length > 100 ||
         query.contains(RegExp(r'[\x00-\x1f]'))) {
@@ -4363,7 +4504,9 @@ Fresh local AX evidence:
             raw['name'] is! String ||
             raw['source_url'] is! String ||
             !((raw['source_url'] as String).startsWith('https://github.com/') ||
-                (raw['source_url'] as String).startsWith('https://formulae.brew.sh/formula/')) ||
+                (raw['source_url'] as String).startsWith(
+                  'https://formulae.brew.sh/formula/',
+                )) ||
             raw['source_verified'] is! bool ||
             raw['installable'] is! bool ||
             (raw['installable'] == true &&
@@ -4398,28 +4541,47 @@ Fresh local AX evidence:
     http.Client? client,
   }) async {
     final parts = repository.split('/');
-    if (parts.length != 2 || parts.any((part) => part.isEmpty || part.length > 100 || part.contains(RegExp(r'[^A-Za-z0-9_.-]')))) {
+    if (parts.length != 2 ||
+        parts.any(
+          (part) =>
+              part.isEmpty ||
+              part.length > 100 ||
+              part.contains(RegExp(r'[^A-Za-z0-9_.-]')),
+        )) {
       throw ArgumentError('An exact official Runtime repository is required.');
     }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final response = await requestClient.get(
-        Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/runtime-discovery/releases/review')
-            .replace(queryParameters: {'repository': repository}),
-        headers: LocalBackendAuth.headers(),
-      ).timeout(const Duration(seconds: 45));
+      final response = await requestClient
+          .get(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/runtime-discovery/releases/review',
+            ).replace(queryParameters: {'repository': repository}),
+            headers: LocalBackendAuth.headers(),
+          )
+          .timeout(const Duration(seconds: 45));
       final decoded = jsonDecode(response.body);
       final review = decoded is Map<String, dynamic> ? decoded['review'] : null;
-      if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
-          decoded['status'] != 'review_required' || review is! Map<String, dynamic> ||
-          review['repository'] != repository || review['review_fingerprint'] is! String ||
-          !RegExp(r'^[0-9a-f]{64}$').hasMatch(review['review_fingerprint'] as String) ||
-          review['installable'] != false || review['installation_status'] != 'not_installed' ||
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['status'] != 'review_required' ||
+          review is! Map<String, dynamic> ||
+          review['repository'] != repository ||
+          review['review_fingerprint'] is! String ||
+          !RegExp(
+            r'^[0-9a-f]{64}$',
+          ).hasMatch(review['review_fingerprint'] as String) ||
+          review['installable'] != false ||
+          review['installation_status'] != 'not_installed' ||
           review['trust_status'] != 'upstream_release_metadata_only') {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
-        throw FormatException('Official Runtime review failed: ' + (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) + '.');
+        throw FormatException(
+          'Official Runtime review failed: ' +
+              (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) +
+              '.',
+        );
       }
       return Map<String, dynamic>.from(review);
     } finally {
@@ -4434,40 +4596,74 @@ Fresh local AX evidence:
     http.Client? client,
   }) async {
     final parts = repository.split('/');
-    if (parts.length != 2 || parts.any((part) => part.isEmpty || part.length > 100 || part.contains(RegExp(r'[^A-Za-z0-9_.-]'))) ||
-        !RegExp(r'^[0-9a-f]{64}$').hasMatch(reviewFingerprint) || consent != true) {
-      throw ArgumentError('An exact reviewed Runtime release and explicit consent are required.');
+    if (parts.length != 2 ||
+        parts.any(
+          (part) =>
+              part.isEmpty ||
+              part.length > 100 ||
+              part.contains(RegExp(r'[^A-Za-z0-9_.-]')),
+        ) ||
+        !RegExp(r'^[0-9a-f]{64}$').hasMatch(reviewFingerprint) ||
+        consent != true) {
+      throw ArgumentError(
+        'An exact reviewed Runtime release and explicit consent are required.',
+      );
     }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final response = await requestClient.post(
-        Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/runtime-discovery/releases/acquire')
-            .replace(queryParameters: {'repository': repository}),
-        headers: {...LocalBackendAuth.headers(), 'Content-Type': 'application/json'},
-        body: jsonEncode({'consent': consent, 'review_fingerprint': reviewFingerprint}),
-      ).timeout(const Duration(minutes: 20));
+      final response = await requestClient
+          .post(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/runtime-discovery/releases/acquire',
+            ).replace(queryParameters: {'repository': repository}),
+            headers: {
+              ...LocalBackendAuth.headers(),
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode({
+              'consent': consent,
+              'review_fingerprint': reviewFingerprint,
+            }),
+          )
+          .timeout(const Duration(minutes: 20));
       final decoded = jsonDecode(response.body);
       final asset = decoded is Map<String, dynamic> ? decoded['asset'] : null;
       final review = decoded is Map<String, dynamic> ? decoded['review'] : null;
-      if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
-          decoded['status'] != 'downloaded' || decoded['installation_status'] != 'not_installed' ||
-          asset is! Map<String, dynamic> || asset['repository'] != repository ||
-          asset['path'] is! String || (asset['path'] as String).isEmpty ||
-          asset['sha256'] is! String || !RegExp(r'^[0-9a-f]{64}$').hasMatch(asset['sha256'] as String) ||
-          asset['publisher_digest_status'] is! String || review is! Map<String, dynamic> ||
-          review['review_fingerprint'] != reviewFingerprint || review['installable'] != false ||
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['status'] != 'downloaded' ||
+          decoded['installation_status'] != 'not_installed' ||
+          asset is! Map<String, dynamic> ||
+          asset['repository'] != repository ||
+          asset['path'] is! String ||
+          (asset['path'] as String).isEmpty ||
+          asset['sha256'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(asset['sha256'] as String) ||
+          asset['publisher_digest_status'] is! String ||
+          review is! Map<String, dynamic> ||
+          review['review_fingerprint'] != reviewFingerprint ||
+          review['installable'] != false ||
           review['installation_status'] != 'not_installed') {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
-        throw FormatException('Official Runtime acquisition failed: ' + (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) + '.');
+        throw FormatException(
+          'Official Runtime acquisition failed: ' +
+              (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) +
+              '.',
+        );
       }
-      return {'status': 'downloaded', 'installation_status': 'not_installed',
-        'asset': Map<String, dynamic>.from(asset), 'review': Map<String, dynamic>.from(review)};
+      return {
+        'status': 'downloaded',
+        'installation_status': 'not_installed',
+        'asset': Map<String, dynamic>.from(asset),
+        'review': Map<String, dynamic>.from(review),
+      };
     } finally {
       if (ownsClient) requestClient.close();
     }
   }
+
   /// Extension records are normalized for the shared Desktop list but remain
   /// explicitly unverified and non-installable until the separate trust bridge
   /// binds them to a signed UMRMP candidate.
@@ -4505,10 +4701,9 @@ Fresh local AX evidence:
             .get(
               Uri.parse(
                 'http://127.0.0.1:8765/api/v1/runtime-extensions/discovery',
-              ).replace(queryParameters: {
-                'q': query.trim(),
-                'limit_per_source': '20',
-              }),
+              ).replace(
+                queryParameters: {'q': query.trim(), 'limit_per_source': '20'},
+              ),
               headers: LocalBackendAuth.headers(),
             )
             .timeout(const Duration(seconds: 20));
@@ -4549,7 +4744,7 @@ Fresh local AX evidence:
             'discovery_origin': 'runtime_extension',
             'installability_reason_code':
                 raw['installability_reason_code'] ??
-                    'DESCRIPTOR_SIGNATURE_AND_UMRMP_CANDIDATE_REQUIRED',
+                'DESCRIPTOR_SIGNATURE_AND_UMRMP_CANDIDATE_REQUIRED',
           });
         }
         sourceStatus['runtime_extension_discovery'] = 'available';
@@ -4578,10 +4773,14 @@ Fresh local AX evidence:
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final response = await requestClient.get(
-        Uri.parse('http://127.0.0.1:8765/api/v1/runtime-extensions/consent/status'),
-        headers: LocalBackendAuth.headers(),
-      ).timeout(const Duration(seconds: 10));
+      final response = await requestClient
+          .get(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/runtime-extensions/consent/status',
+            ),
+            headers: LocalBackendAuth.headers(),
+          )
+          .timeout(const Duration(seconds: 10));
       final decoded = jsonDecode(response.body);
       if (response.statusCode != 200 ||
           decoded is! Map<String, dynamic> ||
@@ -4589,7 +4788,9 @@ Fresh local AX evidence:
           decoded['consent_enabled'] is! bool ||
           decoded['state_store_available'] is! bool ||
           decoded['supported_capabilities'] is! List) {
-        throw const FormatException('Runtime Extension trust status is invalid.');
+        throw const FormatException(
+          'Runtime Extension trust status is invalid.',
+        );
       }
       return Map<String, dynamic>.from(decoded);
     } finally {
@@ -4603,10 +4804,14 @@ Fresh local AX evidence:
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final response = await requestClient.get(
-        Uri.parse('http://127.0.0.1:8765/api/v1/runtime-extensions/consent/grants'),
-        headers: LocalBackendAuth.headers(),
-      ).timeout(const Duration(seconds: 10));
+      final response = await requestClient
+          .get(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/runtime-extensions/consent/grants',
+            ),
+            headers: LocalBackendAuth.headers(),
+          )
+          .timeout(const Duration(seconds: 10));
       final decoded = jsonDecode(response.body);
       if (response.statusCode != 200 ||
           decoded is! Map<String, dynamic> ||
@@ -4625,10 +4830,14 @@ Fresh local AX evidence:
             raw['publisher_id'] is! String ||
             raw['signing_key_id'] is! String ||
             raw['module_sha256'] is! String ||
-            !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['module_sha256'] as String) ||
+            !RegExp(
+              r'^[0-9a-f]{64}$',
+            ).hasMatch(raw['module_sha256'] as String) ||
             raw['capabilities'] is! List ||
             (raw['capabilities'] as List).any((value) => value is! String)) {
-          throw const FormatException('Runtime Extension grant record is invalid.');
+          throw const FormatException(
+            'Runtime Extension grant record is invalid.',
+          );
         }
         grants.add(Map<String, dynamic>.from(raw));
       }
@@ -4656,24 +4865,33 @@ Fresh local AX evidence:
         !RegExp(r'^[0-9a-f]{64}$').hasMatch(moduleSha256) ||
         capability.trim().isEmpty ||
         capability.length > 128) {
-      throw ArgumentError('An exact Runtime Extension grant identity is required.');
+      throw ArgumentError(
+        'An exact Runtime Extension grant identity is required.',
+      );
     }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final response = await requestClient.post(
-        Uri.parse('http://127.0.0.1:8765/api/v1/runtime-extensions/consent/revoke-capability'),
-        headers: LocalBackendAuth.headers({'content-type': 'application/json'}),
-        body: jsonEncode({
-          'extension_id': extensionId,
-          'version': version,
-          'publisher_id': publisherId,
-          'signing_key_id': signingKeyId,
-          'module_sha256': moduleSha256,
-          'capability': capability,
-          'reason': 'User withdrew permission in the Desktop Runtime Extension consent screen.',
-        }),
-      ).timeout(const Duration(seconds: 20));
+      final response = await requestClient
+          .post(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/runtime-extensions/consent/revoke-capability',
+            ),
+            headers: LocalBackendAuth.headers({
+              'content-type': 'application/json',
+            }),
+            body: jsonEncode({
+              'extension_id': extensionId,
+              'version': version,
+              'publisher_id': publisherId,
+              'signing_key_id': signingKeyId,
+              'module_sha256': moduleSha256,
+              'capability': capability,
+              'reason':
+                  'User withdrew permission in the Desktop Runtime Extension consent screen.',
+            }),
+          )
+          .timeout(const Duration(seconds: 20));
       final decoded = jsonDecode(response.body);
       if (response.statusCode != 200 ||
           decoded is! Map<String, dynamic> ||
@@ -4707,13 +4925,17 @@ Fresh local AX evidence:
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final response = await requestClient.post(
-        Uri.parse('http://127.0.0.1:8765/api/v1/runtime-extensions/consent/review'),
-        headers: LocalBackendAuth.headers({
-          'content-type': 'application/vnd.myagent.runtime-extension+zip',
-        }),
-        body: archiveBytes,
-      ).timeout(const Duration(minutes: 2));
+      final response = await requestClient
+          .post(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/runtime-extensions/consent/review',
+            ),
+            headers: LocalBackendAuth.headers({
+              'content-type': 'application/vnd.myagent.runtime-extension+zip',
+            }),
+            body: archiveBytes,
+          )
+          .timeout(const Duration(minutes: 2));
       final decoded = jsonDecode(response.body);
       if (response.statusCode != 200 ||
           decoded is! Map<String, dynamic> ||
@@ -4724,16 +4946,24 @@ Fresh local AX evidence:
           decoded['publisher_id'] is! String ||
           decoded['signing_key_id'] is! String ||
           decoded['module_sha256'] is! String ||
-          !RegExp(r'^[0-9a-f]{64}$').hasMatch(decoded['module_sha256'] as String) ||
+          !RegExp(
+            r'^[0-9a-f]{64}$',
+          ).hasMatch(decoded['module_sha256'] as String) ||
           decoded['module_size_bytes'] is! int ||
           (decoded['module_size_bytes'] as int) < 1 ||
           decoded['abi'] is! String ||
           decoded['requested_capabilities'] is! List ||
-          (decoded['requested_capabilities'] as List).any((value) => value is! String) ||
+          (decoded['requested_capabilities'] as List).any(
+            (value) => value is! String,
+          ) ||
           decoded['grantable_capabilities'] is! List ||
-          (decoded['grantable_capabilities'] as List).any((value) => value is! String) ||
+          (decoded['grantable_capabilities'] as List).any(
+            (value) => value is! String,
+          ) ||
           decoded['unsupported_capabilities'] is! List ||
-          (decoded['unsupported_capabilities'] as List).any((value) => value is! String) ||
+          (decoded['unsupported_capabilities'] as List).any(
+            (value) => value is! String,
+          ) ||
           decoded['expires_at'] is! String ||
           decoded['signature_verified'] != true ||
           decoded['module_digest_verified'] != true ||
@@ -4766,13 +4996,15 @@ Fresh local AX evidence:
         !const {'approve', 'decline'}.contains(action) ||
         !acknowledgedIdentity ||
         capabilities.length != uniqueCapabilities.length ||
-        capabilities.any((value) =>
-            value.trim().isEmpty ||
-            value.length > 128 ||
-            !const {
-              'inference.custom_protocol',
-              'inference.model_adapter',
-            }.contains(value)) ||
+        capabilities.any(
+          (value) =>
+              value.trim().isEmpty ||
+              value.length > 128 ||
+              !const {
+                'inference.custom_protocol',
+                'inference.model_adapter',
+              }.contains(value),
+        ) ||
         (action == 'approve' && capabilities.isEmpty) ||
         (action == 'decline' && capabilities.isNotEmpty)) {
       throw ArgumentError(
@@ -4783,18 +5015,22 @@ Fresh local AX evidence:
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final response = await requestClient.post(
-        Uri.parse('http://127.0.0.1:8765/api/v1/runtime-extensions/consent/decisions'),
-        headers: LocalBackendAuth.headers({
-          'content-type': 'application/json',
-        }),
-        body: jsonEncode({
-          'review_id': reviewId,
-          'action': action,
-          'capabilities': capabilities,
-          'acknowledged_identity': acknowledgedIdentity,
-        }),
-      ).timeout(const Duration(seconds: 20));
+      final response = await requestClient
+          .post(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/runtime-extensions/consent/decisions',
+            ),
+            headers: LocalBackendAuth.headers({
+              'content-type': 'application/json',
+            }),
+            body: jsonEncode({
+              'review_id': reviewId,
+              'action': action,
+              'capabilities': capabilities,
+              'acknowledged_identity': acknowledgedIdentity,
+            }),
+          )
+          .timeout(const Duration(seconds: 20));
       final decoded = jsonDecode(response.body);
       final expectedStatus = action == 'approve' ? 'approved' : 'declined';
       if (response.statusCode != 200 ||
@@ -4805,9 +5041,13 @@ Fresh local AX evidence:
           decoded['publisher_id'] is! String ||
           decoded['signing_key_id'] is! String ||
           decoded['module_sha256'] is! String ||
-          !RegExp(r'^[0-9a-f]{64}$').hasMatch(decoded['module_sha256'] as String) ||
+          !RegExp(
+            r'^[0-9a-f]{64}$',
+          ).hasMatch(decoded['module_sha256'] as String) ||
           decoded['granted_capabilities'] is! List ||
-          (decoded['granted_capabilities'] as List).any((value) => value is! String) ||
+          (decoded['granted_capabilities'] as List).any(
+            (value) => value is! String,
+          ) ||
           decoded['consent_persisted'] != true ||
           decoded['execution_started'] != false ||
           decoded['installation_started'] != false ||
@@ -4825,5 +5065,4 @@ Fresh local AX evidence:
       if (ownsClient) requestClient.close();
     }
   }
-
 }

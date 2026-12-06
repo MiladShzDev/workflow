@@ -584,6 +584,327 @@
         }
       ],
       "updated_at": "2026-09-10T00:59:27.864868+00:00"
+    },
+    {
+      "task": "say hello",
+      "time": "2026-12-03T11:29:14.970830+00:00",
+      "status": "failed",
+      "message": "provider execution failed",
+      "result": {
+        "success": false,
+        "provider": "chatgpt",
+        "request_id": "61739a54-dd96-4e12-90ff-5ff70a8b1233",
+        "reason": "outbound_prompt_mismatch",
+        "result": "",
+        "actions": [],
+        "metadata": {},
+        "raw": {
+          "success": false,
+          "provider": "chatgpt",
+          "request_id": "61739a54-dd96-4e12-90ff-5ff70a8b1233",
+          "reason": "outbound_prompt_mismatch",
+          "response": ""
+        },
+        "semantic": null
+      },
+      "actions": [],
+      "updated_at": "2026-12-03T11:29:15.719552+00:00"
+    },
+    {
+      "task": "Create both Batch 25.7 acceptance artifacts with their exact required contents.",
+      "time": "2026-12-04T18:24:35.723394+00:00",
+      "status": "completed",
+      "message": "local execution completed",
+      "result": {
+        "success": true,
+        "provider": "local",
+        "result": "",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: Batch25Acceptance/README.md",
+            "data": {
+              "path": "Batch25Acceptance/README.md"
+            }
+          },
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: Batch25Acceptance/acceptance.txt",
+            "data": {
+              "path": "Batch25Acceptance/acceptance.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": null,
+        "semantic": {
+          "intent": "create_file",
+          "requires_execution": true,
+          "operations": [
+            {
+              "name": "create_file",
+              "parameters": {
+                "path": "Batch25Acceptance/README.md",
+                "content": "Batch 25.7 acceptance artifact."
+              }
+            },
+            {
+              "name": "create_file",
+              "parameters": {
+                "path": "Batch25Acceptance/acceptance.txt",
+                "content": "PROJECT_E2E_OK"
+              }
+            }
+          ],
+          "explanation": "",
+          "metadata": {
+            "intent_resolution": "local_literal"
+          }
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: Batch25Acceptance/README.md",
+          "data": {
+            "path": "Batch25Acceptance/README.md"
+          }
+        },
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: Batch25Acceptance/acceptance.txt",
+          "data": {
+            "path": "Batch25Acceptance/acceptance.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-12-04T18:24:35.725801+00:00"
+    },
+    {
+      "task": "Create both Batch 25.7 acceptance artifacts with their exact required contents.",
+      "time": "2026-12-06T09:54:16.754791+00:00",
+      "status": "completed",
+      "message": "local execution completed",
+      "result": {
+        "success": true,
+        "provider": "local",
+        "result": "",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: Batch25Acceptance/README.md",
+            "data": {
+              "path": "Batch25Acceptance/README.md"
+            }
+          },
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: Batch25Acceptance/acceptance.txt",
+            "data": {
+              "path": "Batch25Acceptance/acceptance.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": null,
+        "semantic": {
+          "intent": "create_file",
+          "requires_execution": true,
+          "operations": [
+            {
+              "name": "create_file",
+              "parameters": {
+                "path": "Batch25Acceptance/README.md",
+                "content": "Batch 25.7 acceptance artifact."
+              }
+            },
+            {
+              "name": "create_file",
+              "parameters": {
+                "path": "Batch25Acceptance/acceptance.txt",
+                "content": "PROJECT_E2E_OK"
+              }
+            }
+          ],
+          "explanation": "",
+          "metadata": {
+            "intent_resolution": "local_literal"
+          }
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: Batch25Acceptance/README.md",
+          "data": {
+            "path": "Batch25Acceptance/README.md"
+          }
+        },
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: Batch25Acceptance/acceptance.txt",
+          "data": {
+            "path": "Batch25Acceptance/acceptance.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-12-06T09:54:16.756873+00:00"
+    },
+    {
+      "task": "Create both Batch 25.7 acceptance artifacts with their exact required contents.",
+      "time": "2026-12-06T09:56:48.923166+00:00",
+      "status": "completed",
+      "message": "local execution completed",
+      "result": {
+        "success": true,
+        "provider": "local",
+        "result": "",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: Batch25Acceptance/README.md",
+            "data": {
+              "path": "Batch25Acceptance/README.md"
+            }
+          },
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: Batch25Acceptance/acceptance.txt",
+            "data": {
+              "path": "Batch25Acceptance/acceptance.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": null,
+        "semantic": {
+          "intent": "create_file",
+          "requires_execution": true,
+          "operations": [
+            {
+              "name": "create_file",
+              "parameters": {
+                "path": "Batch25Acceptance/README.md",
+                "content": "Batch 25.7 acceptance artifact."
+              }
+            },
+            {
+              "name": "create_file",
+              "parameters": {
+                "path": "Batch25Acceptance/acceptance.txt",
+                "content": "PROJECT_E2E_OK"
+              }
+            }
+          ],
+          "explanation": "",
+          "metadata": {
+            "intent_resolution": "local_literal"
+          }
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: Batch25Acceptance/README.md",
+          "data": {
+            "path": "Batch25Acceptance/README.md"
+          }
+        },
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: Batch25Acceptance/acceptance.txt",
+          "data": {
+            "path": "Batch25Acceptance/acceptance.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-12-06T09:56:48.925826+00:00"
+    },
+    {
+      "task": "Create both Batch 25.7 acceptance artifacts with their exact required contents.",
+      "time": "2026-12-06T09:57:57.726689+00:00",
+      "status": "completed",
+      "message": "local execution completed",
+      "result": {
+        "success": true,
+        "provider": "local",
+        "result": "",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: Batch25Acceptance/README.md",
+            "data": {
+              "path": "Batch25Acceptance/README.md"
+            }
+          },
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: Batch25Acceptance/acceptance.txt",
+            "data": {
+              "path": "Batch25Acceptance/acceptance.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": null,
+        "semantic": {
+          "intent": "create_file",
+          "requires_execution": true,
+          "operations": [
+            {
+              "name": "create_file",
+              "parameters": {
+                "path": "Batch25Acceptance/README.md",
+                "content": "Batch 25.7 acceptance artifact."
+              }
+            },
+            {
+              "name": "create_file",
+              "parameters": {
+                "path": "Batch25Acceptance/acceptance.txt",
+                "content": "PROJECT_E2E_OK"
+              }
+            }
+          ],
+          "explanation": "",
+          "metadata": {
+            "intent_resolution": "local_literal"
+          }
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: Batch25Acceptance/README.md",
+          "data": {
+            "path": "Batch25Acceptance/README.md"
+          }
+        },
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: Batch25Acceptance/acceptance.txt",
+          "data": {
+            "path": "Batch25Acceptance/acceptance.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-12-06T09:57:57.729126+00:00"
     }
   ],
   "decisions": [
@@ -594,6 +915,38 @@
     {
       "decision": "action executed: create_file",
       "time": "2026-09-10T00:59:27.864455+00:00"
+    },
+    {
+      "decision": "action executed: create_file",
+      "time": "2026-12-04T18:24:35.725250+00:00"
+    },
+    {
+      "decision": "action executed: create_file",
+      "time": "2026-12-04T18:24:35.725534+00:00"
+    },
+    {
+      "decision": "action executed: create_file",
+      "time": "2026-12-06T09:54:16.756391+00:00"
+    },
+    {
+      "decision": "action executed: create_file",
+      "time": "2026-12-06T09:54:16.756632+00:00"
+    },
+    {
+      "decision": "action executed: create_file",
+      "time": "2026-12-06T09:56:48.925074+00:00"
+    },
+    {
+      "decision": "action executed: create_file",
+      "time": "2026-12-06T09:56:48.925385+00:00"
+    },
+    {
+      "decision": "action executed: create_file",
+      "time": "2026-12-06T09:57:57.728506+00:00"
+    },
+    {
+      "decision": "action executed: create_file",
+      "time": "2026-12-06T09:57:57.728827+00:00"
     }
   ],
   "files_changed": [
@@ -606,6 +959,46 @@
       "file": "practical_test.txt",
       "action": "create_file",
       "time": "2026-09-10T00:59:27.863963+00:00"
+    },
+    {
+      "file": "Batch25Acceptance/README.md",
+      "action": "create_file",
+      "time": "2026-12-04T18:24:35.725086+00:00"
+    },
+    {
+      "file": "Batch25Acceptance/acceptance.txt",
+      "action": "create_file",
+      "time": "2026-12-04T18:24:35.725393+00:00"
+    },
+    {
+      "file": "Batch25Acceptance/README.md",
+      "action": "create_file",
+      "time": "2026-12-06T09:54:16.756234+00:00"
+    },
+    {
+      "file": "Batch25Acceptance/acceptance.txt",
+      "action": "create_file",
+      "time": "2026-12-06T09:54:16.756515+00:00"
+    },
+    {
+      "file": "Batch25Acceptance/README.md",
+      "action": "create_file",
+      "time": "2026-12-06T09:56:48.924879+00:00"
+    },
+    {
+      "file": "Batch25Acceptance/acceptance.txt",
+      "action": "create_file",
+      "time": "2026-12-06T09:56:48.925242+00:00"
+    },
+    {
+      "file": "Batch25Acceptance/README.md",
+      "action": "create_file",
+      "time": "2026-12-06T09:57:57.728316+00:00"
+    },
+    {
+      "file": "Batch25Acceptance/acceptance.txt",
+      "action": "create_file",
+      "time": "2026-12-06T09:57:57.728669+00:00"
     }
   ],
   "provider_history": [
@@ -618,7 +1011,32 @@
       "provider": "local",
       "event": "completed",
       "time": "2026-09-10T00:59:27.865211+00:00"
+    },
+    {
+      "provider": "chatgpt",
+      "event": "execution_started",
+      "time": "2026-12-03T11:29:14.973315+00:00"
+    },
+    {
+      "provider": "local",
+      "event": "completed",
+      "time": "2026-12-04T18:24:35.725660+00:00"
+    },
+    {
+      "provider": "local",
+      "event": "completed",
+      "time": "2026-12-06T09:54:16.756745+00:00"
+    },
+    {
+      "provider": "local",
+      "event": "completed",
+      "time": "2026-12-06T09:56:48.925608+00:00"
+    },
+    {
+      "provider": "local",
+      "event": "completed",
+      "time": "2026-12-06T09:57:57.728974+00:00"
     }
   ],
-  "updated_at": "2026-09-10T00:59:27.865215+00:00"
+  "updated_at": "2026-12-06T09:57:57.729128+00:00"
 }

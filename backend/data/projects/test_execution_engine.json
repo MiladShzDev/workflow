@@ -1872,9 +1872,142 @@
         }
       ],
       "updated_at": "2026-09-10T06:47:31.680635+00:00"
+    },
+    {
+      "task": "فایل test_engine.txt را با محتوای \"hello\" بساز",
+      "time": "2026-12-04T18:24:36.138426+00:00",
+      "status": "completed",
+      "message": "local execution completed",
+      "result": {
+        "success": true,
+        "provider": "local",
+        "result": "",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "created",
+            "data": {
+              "path": "test_engine.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": null,
+        "semantic": {
+          "intent": "file_operation",
+          "requires_execution": true,
+          "operations": [
+            {
+              "name": "create_file",
+              "parameters": {
+                "path": "test_engine.txt",
+                "content": "hello"
+              }
+            }
+          ],
+          "explanation": "فایل test_engine.txt را با محتوای \"hello\" بساز",
+          "metadata": {
+            "language": "unknown",
+            "intent_resolution": "local_literal",
+            "intent_graph": [
+              {
+                "kind": "create_file",
+                "parameters": {
+                  "path": "test_engine.txt",
+                  "content": "hello"
+                }
+              }
+            ],
+            "confidence": 1.0
+          }
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "created",
+          "data": {
+            "path": "test_engine.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-12-04T18:24:36.140351+00:00"
+    },
+    {
+      "task": "فایل test_engine.txt را با محتوای \"hello\" بساز",
+      "time": "2026-12-06T09:54:17.179239+00:00",
+      "status": "completed",
+      "message": "local execution completed",
+      "result": {
+        "success": true,
+        "provider": "local",
+        "result": "",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "created",
+            "data": {
+              "path": "test_engine.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": null,
+        "semantic": {
+          "intent": "file_operation",
+          "requires_execution": true,
+          "operations": [
+            {
+              "name": "create_file",
+              "parameters": {
+                "path": "test_engine.txt",
+                "content": "hello"
+              }
+            }
+          ],
+          "explanation": "فایل test_engine.txt را با محتوای \"hello\" بساز",
+          "metadata": {
+            "language": "unknown",
+            "intent_resolution": "local_literal",
+            "intent_graph": [
+              {
+                "kind": "create_file",
+                "parameters": {
+                  "path": "test_engine.txt",
+                  "content": "hello"
+                }
+              }
+            ],
+            "confidence": 1.0
+          }
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "created",
+          "data": {
+            "path": "test_engine.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-12-06T09:54:17.180901+00:00"
     }
   ],
-  "decisions": [],
+  "decisions": [
+    {
+      "decision": "action executed: create_file",
+      "time": "2026-12-04T18:24:36.139869+00:00"
+    },
+    {
+      "decision": "action executed: create_file",
+      "time": "2026-12-06T09:54:17.180390+00:00"
+    }
+  ],
   "files_changed": [
     {
       "file": "test_engine.txt",
@@ -2120,8 +2253,29 @@
       "file": "test_engine.txt",
       "action": "create_file",
       "time": "2026-09-10T06:47:31.680389+00:00"
+    },
+    {
+      "file": "test_engine.txt",
+      "action": "create_file",
+      "time": "2026-12-04T18:24:36.139593+00:00"
+    },
+    {
+      "file": "test_engine.txt",
+      "action": "create_file",
+      "time": "2026-12-06T09:54:17.180126+00:00"
     }
   ],
-  "provider_history": [],
-  "updated_at": "2026-09-10T06:47:31.680638+00:00"
+  "provider_history": [
+    {
+      "provider": "local",
+      "event": "completed",
+      "time": "2026-12-04T18:24:36.140114+00:00"
+    },
+    {
+      "provider": "local",
+      "event": "completed",
+      "time": "2026-12-06T09:54:17.180631+00:00"
+    }
+  ],
+  "updated_at": "2026-12-06T09:54:17.180904+00:00"
 }

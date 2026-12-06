@@ -22,7 +22,6 @@ class NativeInferenceScreen extends StatefulWidget {
 
   @override
   State<NativeInferenceScreen> createState() => _NativeInferenceScreenState();
-
 }
 
 class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
@@ -69,8 +68,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   final Set<String> _acceptedHuggingFaceGates = {};
   String? _pendingHuggingFaceDetailRepo;
   String? _pendingHuggingFaceDownloadRepo;
-  final TextEditingController _catalogQueryController = TextEditingController(text: 'small instruct');
-  final TextEditingController _ollamaPullController = TextEditingController(text: 'qwen2.5:0.5b');
+  final TextEditingController _catalogQueryController = TextEditingController(
+    text: 'small instruct',
+  );
+  final TextEditingController _ollamaPullController = TextEditingController(
+    text: 'qwen2.5:0.5b',
+  );
   bool _pullingOllamaModel = false;
   String? _ollamaPullMessage;
   String? _ollamaPullError;
@@ -81,12 +84,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   bool _showDeviceMatchOnly = false;
   String _discoverySort = 'default';
   String? _selectedTaskSpecialty;
-  List<String> get _discoveryTaskSpecialties => _onlineModels
-      .map(ModelCatalogPresentation.taskLabel)
-      .where((label) => label.isNotEmpty && label != 'Task unspecified')
-      .toSet()
-      .toList()
-    ..sort((left, right) => left.toLowerCase().compareTo(right.toLowerCase()));
+  List<String> get _discoveryTaskSpecialties =>
+      _onlineModels
+          .map(ModelCatalogPresentation.taskLabel)
+          .where((label) => label.isNotEmpty && label != 'Task unspecified')
+          .toSet()
+          .toList()
+        ..sort(
+          (left, right) => left.toLowerCase().compareTo(right.toLowerCase()),
+        );
   List<Map<String, dynamic>> _onlineModels = const [];
   List<Map<String, dynamic>> _recommendedModels = const [];
   Map<String, dynamic>? _onlineModelDetail;
@@ -184,29 +190,32 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
     final modelMetadata = model['model_metadata'];
     final artifactMetadata = model['metadata'];
-    final rawFormat = model['format'] ??
+    final rawFormat =
+        model['format'] ??
         (modelMetadata is Map ? modelMetadata['format'] : null) ??
         (artifactMetadata is Map ? artifactMetadata['format'] : null);
     if (rawFormat is! String || rawFormat.trim().isEmpty) return null;
-    final rawTask = model['task'] ??
+    final rawTask =
+        model['task'] ??
         model['pipeline_tag'] ??
         model['task_label'] ??
         (modelMetadata is Map
             ? modelMetadata['task'] ??
-                modelMetadata['pipeline_tag'] ??
-                modelMetadata['task_label']
+                  modelMetadata['pipeline_tag'] ??
+                  modelMetadata['task_label']
             : null) ??
         (artifactMetadata is Map
             ? artifactMetadata['task'] ??
-                artifactMetadata['pipeline_tag'] ??
-                artifactMetadata['task_label']
+                  artifactMetadata['pipeline_tag'] ??
+                  artifactMetadata['task_label']
             : null);
-    final rawArchitecture = model['architecture'] ??
+    final rawArchitecture =
+        model['architecture'] ??
         (artifactMetadata is Map ? artifactMetadata['architecture'] : null) ??
         (modelMetadata is Map
             ? modelMetadata['architectures'] ??
-                modelMetadata['architecture'] ??
-                modelMetadata['model_type']
+                  modelMetadata['architecture'] ??
+                  modelMetadata['model_type']
             : null);
     return RuntimeEngineCatalog.runtimeIdForModel(
       _runtimeEngineCatalog,
@@ -251,27 +260,31 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       });
     } catch (exception) {
       if (!mounted) return;
-      setState(() => _tuningError =
-          'Could not load saved hardware settings: $exception');
+      setState(
+        () =>
+            _tuningError = 'Could not load saved hardware settings: $exception',
+      );
     } finally {
       if (mounted) setState(() => _loadingTuning = false);
     }
   }
 
-  NativeInferenceTuningSettings _currentTuning({required bool metalSupported}) =>
-      NativeInferenceTuningSettings(
-        hardwareTarget: _hardwareTarget,
-        cpuBudgetPercent: _hardwareBudgetPercent,
-        gpuLayers: _gpuLayers,
-        contextSize: _contextSize,
-        responseProfile: _responseProfile,
-        metalSupported: metalSupported,
-      );
+  NativeInferenceTuningSettings _currentTuning({
+    required bool metalSupported,
+  }) => NativeInferenceTuningSettings(
+    hardwareTarget: _hardwareTarget,
+    cpuBudgetPercent: _hardwareBudgetPercent,
+    gpuLayers: _gpuLayers,
+    contextSize: _contextSize,
+    responseProfile: _responseProfile,
+    metalSupported: metalSupported,
+  );
 
   bool _hasUnsavedTuningChanges({required bool metalSupported}) =>
       _tuningError != null ||
-      !_currentTuning(metalSupported: metalSupported)
-          .hasSameValues(_savedTuning);
+      !_currentTuning(
+        metalSupported: metalSupported,
+      ).hasSameValues(_savedTuning);
 
   Future<void> _saveHardwareTuning({required bool metalSupported}) async {
     if (_savingTuning || _loadingTuning) return;
@@ -286,11 +299,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (!mounted) return;
       setState(() {
         _savedTuning = settings;
-        _tuningMessage = 'Settings saved. They will apply to the next GGUF request.';
+        _tuningMessage =
+            'Settings saved. They will apply to the next GGUF request.';
       });
     } catch (exception) {
       if (mounted) {
-        setState(() => _tuningError = 'Could not save hardware settings: $exception');
+        setState(
+          () => _tuningError = 'Could not save hardware settings: $exception',
+        );
       }
     } finally {
       if (mounted) setState(() => _savingTuning = false);
@@ -350,9 +366,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-  Future<void> _activateInstalledRuntime(
-    Map<String, dynamic> candidate,
-  ) async {
+  Future<void> _activateInstalledRuntime(Map<String, dynamic> candidate) async {
     if (_runtimeActivationBusy) return;
     final runtimeId = candidate['runtime_id'];
     final version = candidate['version'];
@@ -500,9 +514,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final sourceKind = _runtimeHandoffSourceKind;
     final revision = _runtimeHandoffRevision;
     final artifactId = _runtimeHandoffArtifactId;
-    final compatibilityModelId =
-        sourceKind == null ? modelId : sourceModelId;
-    if (modelId == null || modelId.trim().isEmpty ||
+    final compatibilityModelId = sourceKind == null ? modelId : sourceModelId;
+    if (modelId == null ||
+        modelId.trim().isEmpty ||
         compatibilityModelId == null ||
         compatibilityModelId.trim().isEmpty ||
         (sourceKind != null && sourceModelId == null) ||
@@ -524,13 +538,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeConsentMessage = null;
     });
     try {
-      final result = await NativeInferenceService.inspectModelRuntimeCompatibility(
-        modelId: compatibilityModelId,
-        task: task,
-        sourceKind: sourceKind,
-        revision: _runtimeHandoffRevision,
-        artifactId: _runtimeHandoffArtifactId,
-      );
+      final result =
+          await NativeInferenceService.inspectModelRuntimeCompatibility(
+            modelId: compatibilityModelId,
+            task: task,
+            sourceKind: sourceKind,
+            revision: _runtimeHandoffRevision,
+            artifactId: _runtimeHandoffArtifactId,
+          );
       if (!mounted ||
           _runtimeHandoffModelId != modelId ||
           _runtimeHandoffTask != task ||
@@ -545,17 +560,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _runtimeConsentMessage = result['model_ready'] == true
             ? 'Model Ready: the active Runtime, signed candidate identity, host target and registered inference adapter match this model.'
             : result['recommendation_status'] == 'compatible' &&
-                    result['installable'] == true
-                ? 'A signed Runtime candidate and registered inference adapter match this model. Review its exact package, install it and activate it to make the model ready.'
-                : result['recommendation_status'] == 'incompatible'
-                    ? 'The inspected model requirements do not match any signed Runtime candidate for this host. Installation is disabled.'
-                    : result['recommendation_status'] == 'unknown'
-                        ? 'Runtime compatibility is unknown because the trusted catalog or supported source evidence is unavailable. No recommendation is made.'
-                        : result['recommendation_status'] == 'requirements_incomplete'
-                            ? 'Model requirements are incomplete. MYAGENT will not infer a task, architecture or runtime requirement.'
-                            : result['readiness'] == 'runtime_inference_adapter_unavailable'
-                                ? 'A signed Runtime may match the model, but this application has no trusted inference adapter registered for it. Installation is withheld.'
-                                : 'No compatible installable signed Runtime is verified for this model. Installation is disabled.';
+                  result['installable'] == true
+            ? 'A signed Runtime candidate and registered inference adapter match this model. Review its exact package, install it and activate it to make the model ready.'
+            : result['recommendation_status'] == 'incompatible'
+            ? 'The inspected model requirements do not match any signed Runtime candidate for this host. Installation is disabled.'
+            : result['recommendation_status'] == 'unknown'
+            ? 'Runtime compatibility is unknown because the trusted catalog or supported source evidence is unavailable. No recommendation is made.'
+            : result['recommendation_status'] == 'requirements_incomplete'
+            ? 'Model requirements are incomplete. MYAGENT will not infer a task, architecture or runtime requirement.'
+            : result['readiness'] == 'runtime_inference_adapter_unavailable'
+            ? 'A signed Runtime may match the model, but this application has no trusted inference adapter registered for it. Installation is withheld.'
+            : 'No compatible installable signed Runtime is verified for this model. Installation is disabled.';
       });
     } catch (exception) {
       if (!mounted) return;
@@ -568,10 +583,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   bool _hasInstallableRuntimeCandidate({String? runtimeId}) {
     final rawCandidates = _runtimeCompatibility?['candidates'];
     if (rawCandidates is! List) return false;
-    return rawCandidates.whereType<Map>().any((candidate) =>
-        candidate['installable'] == true &&
-        candidate['inference_adapter_available'] == true &&
-        (runtimeId == null || candidate['runtime_id'] == runtimeId));
+    return rawCandidates.whereType<Map>().any(
+      (candidate) =>
+          candidate['installable'] == true &&
+          candidate['inference_adapter_available'] == true &&
+          (runtimeId == null || candidate['runtime_id'] == runtimeId),
+    );
   }
 
   Set<String> _installableRuntimeIds() {
@@ -579,10 +596,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (rawCandidates is! List) return const {};
     return rawCandidates
         .whereType<Map>()
-        .where((candidate) =>
-            candidate['installable'] == true &&
-            candidate['inference_adapter_available'] == true &&
-            candidate['runtime_id'] is String)
+        .where(
+          (candidate) =>
+              candidate['installable'] == true &&
+              candidate['inference_adapter_available'] == true &&
+              candidate['runtime_id'] is String,
+        )
         .map((candidate) => candidate['runtime_id'] as String)
         .toSet();
   }
@@ -599,13 +618,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Future<void> _reviewRuntimeCandidates({String? runtimeId}) async {
     if (_reviewingRuntimeCandidates) return;
     if (runtimeId == 'llama.cpp-cli' && _runtimeHandoffModelId == null) {
-      final standaloneReviewScope = jsonEncode([
-        'legacy',
-        '',
-        '',
-        '',
-        '',
-      ]);
+      final standaloneReviewScope = jsonEncode(['legacy', '', '', '', '']);
       setState(() {
         _reviewingRuntimeCandidates = true;
         _runtimeConsentError = null;
@@ -619,27 +632,33 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         final reviewed = await NativeInferenceService.reviewRuntimeCandidates(
           runtimeId: runtimeId,
         );
-        final matchingTarget = reviewed.where((candidate) {
-          final target = candidate['target'];
-          return candidate['runtime_id'] == runtimeId &&
-              candidate['installable'] == true &&
-              target is List &&
-              target.length == 4 &&
-              target[0] == 'darwin' &&
-              target[1] == 'arm64' &&
-              target[2] == 'metal' &&
-              target[3] == 'macos-arm64';
-        }).toList(growable: false);
+        final matchingTarget = reviewed
+            .where((candidate) {
+              final target = candidate['target'];
+              return candidate['runtime_id'] == runtimeId &&
+                  candidate['installable'] == true &&
+                  target is List &&
+                  target.length == 4 &&
+                  target[0] == 'darwin' &&
+                  target[1] == 'arm64' &&
+                  target[2] == 'metal' &&
+                  target[3] == 'macos-arm64';
+            })
+            .toList(growable: false);
         final directReleaseCandidates = matchingTarget
-            .where((candidate) =>
-                candidate['source_kind'] == 'direct_upstream_release')
+            .where(
+              (candidate) =>
+                  candidate['source_kind'] == 'direct_upstream_release',
+            )
             .toList(growable: false);
         final candidates = directReleaseCandidates.isNotEmpty
             ? directReleaseCandidates
             : matchingTarget
-                .where((candidate) =>
-                    candidate['source_kind'] == 'signed_manifest_v2')
-                .toList(growable: false);
+                  .where(
+                    (candidate) =>
+                        candidate['source_kind'] == 'signed_manifest_v2',
+                  )
+                  .toList(growable: false);
         if (!mounted) return;
         setState(() {
           _runtimeConsentReviewModelId = standaloneReviewScope;
@@ -649,11 +668,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               : const [];
           _runtimeConsentMessage = candidates.length == 1
               ? candidates.single['source_kind'] == 'direct_upstream_release'
-                  ? 'The official llama.cpp GitHub Release archive for this Mac is ready for review. Selecting Install is the one-time consent; the Runtime remains inactive after installation.'
-                  : 'A signed llama.cpp candidate for this Mac is ready for review. Approval starts the managed download and installation; activation remains separate.'
+                    ? 'The official llama.cpp GitHub Release archive for this Mac is ready for review. Selecting Install is the one-time consent; the Runtime remains inactive after installation.'
+                    : 'A signed llama.cpp candidate for this Mac is ready for review. Approval starts the managed download and installation; activation remains separate.'
               : candidates.isEmpty
-                  ? 'No trusted, installable llama.cpp release candidate is currently available for macOS arm64/Metal. No download can start without an exact official release candidate.'
-                  : 'More than one installable llama.cpp candidate matched this host. The operation is withheld until the release selection is unambiguous.';
+              ? 'No trusted, installable llama.cpp release candidate is currently available for macOS arm64/Metal. No download can start without an exact official release candidate.'
+              : 'More than one installable llama.cpp candidate matched this host. The operation is withheld until the release selection is unambiguous.';
         });
       } catch (exception) {
         if (!mounted) return;
@@ -673,8 +692,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (reviewModelId == null ||
         reviewModelId.trim().isEmpty ||
         (sourceKind == null && task == null)) {
-      setState(() => _runtimeConsentError =
-          'Select a downloaded model with an exact source identity before reviewing installable Runtime candidates.');
+      setState(
+        () => _runtimeConsentError =
+            'Select a downloaded model with an exact source identity before reviewing installable Runtime candidates.',
+      );
       return;
     }
     if (!_hasInstallableRuntimeCandidate(runtimeId: runtimeId)) {
@@ -688,8 +709,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeHandoffArtifactId != artifactId ||
           !_hasInstallableRuntimeCandidate(runtimeId: runtimeId)) {
         if (mounted) {
-          setState(() => _runtimeConsentError =
-              'No compatible, installable and adapter-backed signed candidate is available for this engine and model.');
+          setState(
+            () => _runtimeConsentError =
+                'No compatible, installable and adapter-backed signed candidate is available for this engine and model.',
+          );
         }
         return;
       }
@@ -711,17 +734,20 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeConsentCandidates = const [];
     });
     try {
-      final reviewedCandidates = await NativeInferenceService.reviewRuntimeCandidates(
-        modelId: reviewModelId,
-        task: task,
-        sourceKind: sourceKind,
-        revision: revision,
-        artifactId: artifactId,
-      );
+      final reviewedCandidates =
+          await NativeInferenceService.reviewRuntimeCandidates(
+            modelId: reviewModelId,
+            task: task,
+            sourceKind: sourceKind,
+            revision: revision,
+            artifactId: artifactId,
+          );
       final candidates = reviewedCandidates
-          .where((candidate) =>
-              (runtimeId == null || candidate['runtime_id'] == runtimeId) &&
-              candidate['installable'] == true)
+          .where(
+            (candidate) =>
+                (runtimeId == null || candidate['runtime_id'] == runtimeId) &&
+                candidate['installable'] == true,
+          )
           .toList(growable: false);
       if (!mounted ||
           _runtimeHandoffModelId != modelId ||
@@ -739,11 +765,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _runtimeConsentCandidates = candidates;
         _runtimeConsentMessage = candidates.isEmpty
             ? 'No exact installable Runtime candidate is available for this model source.'
-            : candidates.every((item) => item['source_kind'] == 'direct_upstream_pypi')
-                ? 'The exact PyPI wheelhouse and every wheel digest are bound to this review. Selecting Install is the explicit consent to install it offline.'
-                : candidates.every((item) => item['source_kind'] == 'direct_upstream_release')
-                    ? 'The exact official llama.cpp GitHub Release and macOS arm64 archive are bound to this review. Publisher authenticity is not claimed unless GitHub supplies a matching SHA-256 digest.'
-                    : 'The exact signed candidate, immutable artifact and dependency closure are bound. Explicit approval is still required before installation.';
+            : candidates.every(
+                (item) => item['source_kind'] == 'direct_upstream_pypi',
+              )
+            ? 'The exact PyPI wheelhouse and every wheel digest are bound to this review. Selecting Install is the explicit consent to install it offline.'
+            : candidates.every(
+                (item) => item['source_kind'] == 'direct_upstream_release',
+              )
+            ? 'The exact official llama.cpp GitHub Release and macOS arm64 archive are bound to this review. Publisher authenticity is not claimed unless GitHub supplies a matching SHA-256 digest.'
+            : 'The exact signed candidate, immutable artifact and dependency closure are bound. Explicit approval is still required before installation.';
       });
     } catch (exception) {
       if (!mounted) return;
@@ -752,11 +782,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (mounted) setState(() => _reviewingRuntimeCandidates = false);
     }
   }
+
   Future<void> _reviewDiffusersRuntime() async {
     if (_reviewingRuntimeCandidates) return;
     if (!Platform.isMacOS) {
-      setState(() => _runtimeConsentError =
-          'Offline Diffusers bundles are currently supported only on Apple Silicon macOS.');
+      setState(
+        () => _runtimeConsentError =
+            'Offline Diffusers bundles are currently supported only on Apple Silicon macOS.',
+      );
       return;
     }
     setState(() {
@@ -773,33 +806,50 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       final selection = await FilePicker.pickFile(type: FileType.any);
       if (selection == null || !mounted) return;
       final sourcePath = selection.path;
-      if (sourcePath == null || sourcePath.trim().isEmpty ||
+      if (sourcePath == null ||
+          sourcePath.trim().isEmpty ||
           !sourcePath.toLowerCase().endsWith('.zip')) {
         throw StateError('Select the Diffusers release-bundle ZIP file.');
       }
-      final sourceType = await FileSystemEntity.type(sourcePath, followLinks: false);
+      final sourceType = await FileSystemEntity.type(
+        sourcePath,
+        followLinks: false,
+      );
       if (sourceType != FileSystemEntityType.file) {
-        throw StateError('The selected release bundle must be a regular file, not a symbolic link or special file.');
+        throw StateError(
+          'The selected release bundle must be a regular file, not a symbolic link or special file.',
+        );
       }
       final source = File(sourcePath);
       final sourceSize = await source.length();
       const maxArchiveBytes = 1024 * 1024 * 1024 + 16 * 1024 * 1024;
       if (sourceSize < 1 || sourceSize > maxArchiveBytes) {
-        throw StateError('The selected release bundle exceeds the 1 GiB archive limit.');
+        throw StateError(
+          'The selected release bundle exceeds the 1 GiB archive limit.',
+        );
       }
-      temporaryDirectory = await Directory.systemTemp.createTemp('myagent-diffusers-offline-bundle-');
-      final stagedArchive = File('${temporaryDirectory.path}/selected-diffusers-release.zip');
-      await source.copy(stagedArchive.path);
-      final candidate = await NativeInferenceService.reviewDiffusersOfflineBundle(
-        archivePath: stagedArchive.path,
+      temporaryDirectory = await Directory.systemTemp.createTemp(
+        'myagent-diffusers-offline-bundle-',
       );
+      final stagedArchive = File(
+        '${temporaryDirectory.path}/selected-diffusers-release.zip',
+      );
+      await source.copy(stagedArchive.path);
+      final candidate =
+          await NativeInferenceService.reviewDiffusersOfflineBundle(
+            archivePath: stagedArchive.path,
+          );
       if (!mounted) return;
       setState(() {
-        _runtimeConsentReviewModelId = jsonEncode(['standalone-offline-bundle', 'diffusers']);
+        _runtimeConsentReviewModelId = jsonEncode([
+          'standalone-offline-bundle',
+          'diffusers',
+        ]);
         _runtimeConsentReviewTask = null;
         _runtimeConsentRuntimeFilter = 'diffusers';
         _runtimeConsentCandidates = [candidate];
-        _runtimeConsentMessage = 'Offline bundle integrity verified and copied into private app storage. Installation remains locked until wheel-by-wheel security review is approved and the macOS deny-network isolation preflight passes.';
+        _runtimeConsentMessage =
+            'Offline bundle integrity verified and copied into private app storage. Installation remains locked until wheel-by-wheel security review is approved and the macOS deny-network isolation preflight passes.';
       });
     } catch (exception) {
       if (!mounted) return;
@@ -834,10 +884,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         runtimeId: 'openvino',
       );
       final candidates = reviewed
-          .where((candidate) =>
-              candidate['source_kind'] == 'direct_upstream_pypi' &&
-              candidate['runtime_id'] == 'openvino' &&
-              candidate['installable'] == true)
+          .where(
+            (candidate) =>
+                candidate['source_kind'] == 'direct_upstream_pypi' &&
+                candidate['runtime_id'] == 'openvino' &&
+                candidate['installable'] == true,
+          )
           .toList(growable: false);
       if (!mounted) return;
       setState(() {
@@ -863,8 +915,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     setState(() {
       _reviewingRuntimeCandidates = true;
       _runtimeConsentError = null;
-      _runtimeConsentMessage =
-          'Preparing the MLX-LM PyPI dependency review.';
+      _runtimeConsentMessage = 'Preparing the MLX-LM PyPI dependency review.';
       _runtimeConsentRuntimeFilter = 'mlx-lm';
       _runtimeConsentCandidates = const [];
     });
@@ -901,7 +952,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     String action,
   ) async {
     final reviewId = candidate['review_id'];
-    if (reviewId is! String || _runtimeConsentPending.contains(reviewId)) return;
+    if (reviewId is! String || _runtimeConsentPending.contains(reviewId))
+      return;
     final currentReviewScope = jsonEncode([
       _runtimeHandoffSourceKind ?? 'legacy',
       (_runtimeHandoffSourceKind == null
@@ -912,7 +964,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _runtimeHandoffArtifactId ?? '',
       _runtimeHandoffTask ?? '',
     ]);
-    final directUpstream = candidate['source_kind'] == 'direct_upstream_pypi' ||
+    final directUpstream =
+        candidate['source_kind'] == 'direct_upstream_pypi' ||
         candidate['source_kind'] == 'direct_upstream_release';
     final standaloneLlamaCandidate =
         _runtimeHandoffModelId == null &&
@@ -992,15 +1045,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _runtimeConsentMessage = result['status'] == 'installing'
             ? 'Installation operation started. Progress and cancellation are available below.'
             : result['status'] == 'review_required'
-                ? 'Candidate changed or expired. Review the current candidate again.'
-                : result['status'] == 'decline'
-                    ? 'Candidate declined. No download or installation was started.'
-                    : 'Candidate deferred. No download or installation was started.';
+            ? 'Candidate changed or expired. Review the current candidate again.'
+            : result['status'] == 'decline'
+            ? 'Candidate declined. No download or installation was started.'
+            : 'Candidate deferred. No download or installation was started.';
       });
       if (result['status'] == 'installing') {
         final operationId = result['operation_id'];
         if (operationId is! String) {
-          throw const FormatException('Runtime install response omitted its operation ID.');
+          throw const FormatException(
+            'Runtime install response omitted its operation ID.',
+          );
         }
         await _followRuntimeInstallOperation(operationId);
       }
@@ -1016,7 +1071,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Future<void> _restoreRuntimeInstallOperation() async {
     try {
-      final operation = await NativeInferenceService.getLatestRuntimeInstallOperation();
+      final operation =
+          await NativeInferenceService.getLatestRuntimeInstallOperation();
       if (!mounted || operation == null) return;
 
       // A terminal result belongs to a previous user-initiated attempt. Do not
@@ -1071,13 +1127,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           await _refreshRuntimeActivationStatus();
         } else if (state == 'cancelled') {
           if (mounted) {
-            setState(() => _runtimeConsentMessage =
-                'Runtime installation cancelled. Any incomplete staging was handled by the installer recovery rules.');
+            setState(
+              () => _runtimeConsentMessage =
+                  'Runtime installation cancelled. Any incomplete staging was handled by the installer recovery rules.',
+            );
           }
         } else if (state == 'failed') {
           if (mounted) {
-            setState(() => _runtimeConsentError =
-                'Runtime installation failed: ${operation['error_code'] ?? 'RUNTIME_INSTALL_FAILED'}');
+            setState(
+              () => _runtimeConsentError =
+                  'Runtime installation failed: ${operation['error_code'] ?? 'RUNTIME_INSTALL_FAILED'}',
+            );
           }
         }
         return;
@@ -1091,9 +1151,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (operationId is! String || _runtimeInstallCancelling) return;
     setState(() => _runtimeInstallCancelling = true);
     try {
-      final operation = await NativeInferenceService.cancelRuntimeInstallOperation(
-        operationId: operationId,
-      );
+      final operation =
+          await NativeInferenceService.cancelRuntimeInstallOperation(
+            operationId: operationId,
+          );
       if (mounted) setState(() => _runtimeInstallOperation = operation);
     } catch (exception) {
       if (mounted) setState(() => _runtimeConsentError = exception.toString());
@@ -1143,7 +1204,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Future<void> _refreshHuggingFaceCredentialStatus() async {
     try {
-      final configured = await NativeInferenceService.getHuggingFaceCredentialStatus();
+      final configured =
+          await NativeInferenceService.getHuggingFaceCredentialStatus();
       if (mounted) {
         setState(() {
           _huggingFaceTokenConfigured = configured;
@@ -1245,7 +1307,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Future<void> _refreshManagedLocalPackages() async {
     try {
-      final result = await NativeInferenceService.listManagedLocalModelPackages();
+      final result =
+          await NativeInferenceService.listManagedLocalModelPackages();
       final rawPackages = result['packages'];
       final rawFolders = result['folders'];
       if (!mounted || rawPackages is! List || rawFolders is! List) return;
@@ -1253,10 +1316,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _localModelImportError = null;
         final importedPackages = rawPackages.whereType<Map>().map((item) {
           final package = Map<String, dynamic>.from(item);
-          final packageId = package['package_id']?.toString() ?? 'local-package';
+          final packageId =
+              package['package_id']?.toString() ?? 'local-package';
           final fileCount = package['file_count'] ?? 0;
           final size = package['total_size_bytes'] ?? 0;
-          final capabilities = (package['detected_capabilities'] as List?)
+          final capabilities =
+              (package['detected_capabilities'] as List?)
                   ?.whereType<String>()
                   .toList(growable: false) ??
               const <String>[];
@@ -1270,7 +1335,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             'size_bytes': size,
             'format': 'local package',
             'artifact_type': 'local_package',
-            'description': 'Imported local package · $fileCount files · $specialty. Runtime compatibility has not been verified.',
+            'description':
+                'Imported local package · $fileCount files · $specialty. Runtime compatibility has not been verified.',
             'source_kind': 'Imported from this computer',
           };
         });
@@ -1280,7 +1346,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           final fileCount = folder['file_count'] ?? 0;
           final size = folder['total_size_bytes'] ?? 0;
           final complete = folder['inventory_complete'] == true;
-          final capabilities = (folder['detected_capabilities'] as List?)
+          final capabilities =
+              (folder['detected_capabilities'] as List?)
                   ?.whereType<String>()
                   .toList(growable: false) ??
               const <String>[];
@@ -1300,13 +1367,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             'source_kind': 'Copied into MYAGENT model storage',
           };
         });
-        _managedLocalPackages = [
-          ...importedPackages,
-          ...discoveredFolders,
-        ];
+        _managedLocalPackages = [...importedPackages, ...discoveredFolders];
       });
     } catch (exception) {
-      if (mounted) setState(() => _localModelImportError = exception.toString());
+      if (mounted)
+        setState(() => _localModelImportError = exception.toString());
     }
   }
 
@@ -1334,7 +1399,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   Future<void> _editManagedStoragePath() async {
-    if (_editingStoragePath || _settingUpStorage || _importingLocalModel) return;
+    if (_editingStoragePath || _settingUpStorage || _importingLocalModel)
+      return;
     final currentPath = _managedStorage?['model_root'];
     final controller = TextEditingController(
       text: currentPath is String ? currentPath : '',
@@ -1353,7 +1419,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               autocorrect: false,
               decoration: const InputDecoration(
                 labelText: 'Existing absolute directory',
-                helperText: 'The backend validates safety and write access. Existing files are not moved.',
+                helperText:
+                    'The backend validates safety and write access. Existing files are not moved.',
                 border: OutlineInputBorder(),
               ),
             ),
@@ -1364,7 +1431,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               child: const Text('Cancel'),
             ),
             FilledButton(
-              onPressed: () => Navigator.of(dialogContext).pop(controller.text.trim()),
+              onPressed: () =>
+                  Navigator.of(dialogContext).pop(controller.text.trim()),
               child: const Text('Validate and save'),
             ),
           ],
@@ -1383,7 +1451,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (!mounted) return;
       setState(() {
         _managedStorage = result;
-        _storageMessage = 'Model location updated. Existing files were not moved.';
+        _storageMessage =
+            'Model location updated. Existing files were not moved.';
       });
       await _refreshManagedModels();
     } catch (exception) {
@@ -1412,8 +1481,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             'Choose a model file or a complete model folder. The original source will remain untouched.',
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cancel')),
-            TextButton(onPressed: () => Navigator.of(dialogContext).pop('file'), child: const Text('Choose file')),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop('file'),
+              child: const Text('Choose file'),
+            ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop('folder'),
               child: const Text('Choose folder'),
@@ -1434,48 +1509,79 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       }
       if (sourcePath == null || sourcePath.trim().isEmpty) return;
 
-      final entityType = await FileSystemEntity.type(sourcePath, followLinks: false);
+      final entityType = await FileSystemEntity.type(
+        sourcePath,
+        followLinks: false,
+      );
       if (entityType == FileSystemEntityType.link ||
-          (entityType != FileSystemEntityType.file && entityType != FileSystemEntityType.directory)) {
+          (entityType != FileSystemEntityType.file &&
+              entityType != FileSystemEntityType.directory)) {
         throw StateError(
           'The selected source must be a regular file or directory, not a symbolic link or special file.',
         );
       }
       if (entityType == FileSystemEntityType.directory) {
-        await for (final entry in Directory(sourcePath).list(recursive: true, followLinks: false)) {
-          final type = await FileSystemEntity.type(entry.path, followLinks: false);
+        await for (final entry in Directory(
+          sourcePath,
+        ).list(recursive: true, followLinks: false)) {
+          final type = await FileSystemEntity.type(
+            entry.path,
+            followLinks: false,
+          );
           if (type == FileSystemEntityType.link ||
-              (type != FileSystemEntityType.file && type != FileSystemEntityType.directory)) {
-            throw StateError('The selected model folder contains a symbolic link or unsupported filesystem entry.');
+              (type != FileSystemEntityType.file &&
+                  type != FileSystemEntityType.directory)) {
+            throw StateError(
+              'The selected model folder contains a symbolic link or unsupported filesystem entry.',
+            );
           }
         }
       }
 
       if (!Platform.isMacOS) {
-        throw UnsupportedError('Folder/file packaging currently requires macOS Finder tooling.');
+        throw UnsupportedError(
+          'Folder/file packaging currently requires macOS Finder tooling.',
+        );
       }
       final managedModelRoot = _managedStorage?['model_root'];
       if (managedModelRoot is! String || managedModelRoot.trim().isEmpty) {
         throw StateError('Managed model storage is not ready.');
       }
       if (entityType == FileSystemEntityType.directory) {
-        final sourceCanonical = await Directory(sourcePath).resolveSymbolicLinks();
-        final managedCanonical = await Directory(managedModelRoot).resolveSymbolicLinks();
+        final sourceCanonical = await Directory(
+          sourcePath,
+        ).resolveSymbolicLinks();
+        final managedCanonical = await Directory(
+          managedModelRoot,
+        ).resolveSymbolicLinks();
         if (managedCanonical == sourceCanonical ||
-            managedCanonical.startsWith('$sourceCanonical${Platform.pathSeparator}')) {
-          throw StateError('Choose a model folder that does not contain MYAGENT managed model storage.');
+            managedCanonical.startsWith(
+              '$sourceCanonical${Platform.pathSeparator}',
+            )) {
+          throw StateError(
+            'Choose a model folder that does not contain MYAGENT managed model storage.',
+          );
         }
       }
       managedStorageAccessToken =
           await NativeInferenceService.beginManagedModelStorageAccess(
-        expectedPath: managedModelRoot,
-      );
+            expectedPath: managedModelRoot,
+          );
       if (managedStorageAccessToken == null) return;
-      temporaryDirectory = await Directory(managedModelRoot).createTemp('.myagent-local-model-import-');
-      final sourceName = sourcePath.split(Platform.pathSeparator).where((part) => part.isNotEmpty).last;
-      final normalizedName = sourceName.replaceAll(RegExp(r'[^A-Za-z0-9._ -]'), '_').trim();
+      temporaryDirectory = await Directory(
+        managedModelRoot,
+      ).createTemp('.myagent-local-model-import-');
+      final sourceName = sourcePath
+          .split(Platform.pathSeparator)
+          .where((part) => part.isNotEmpty)
+          .last;
+      final normalizedName = sourceName
+          .replaceAll(RegExp(r'[^A-Za-z0-9._ -]'), '_')
+          .trim();
       final safeName = normalizedName.isEmpty ? 'model' : normalizedName;
-      final archiveBaseName = safeName.length > 180 ? safeName.substring(0, 180) : safeName;
+      final archiveBaseName = safeName.length > 180
+          ? safeName.substring(0, 180)
+          : safeName;
       final archiveName = '$archiveBaseName.zip';
       final archivePath = '${temporaryDirectory.path}/$archiveName';
       final archiveArguments = <String>['-c', '-k', '--norsrc'];
@@ -1490,10 +1596,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           '${process.stderr.toString().trim()}',
         );
       }
-      final archiveValidation = await Process.run(
-        '/usr/bin/unzip',
-        ['-t', archivePath],
-      );
+      final archiveValidation = await Process.run('/usr/bin/unzip', [
+        '-t',
+        archivePath,
+      ]);
       if (archiveValidation.exitCode != 0) {
         final diagnostic = [
           archiveValidation.stdout.toString().trim(),
@@ -1529,20 +1635,27 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       });
       await _refreshManagedModels();
       await _refreshManagedLocalPackages();
-      final importedModels = _managedModels.where(
-        (model) => model['model_id'] is String &&
-            !existingModelIds.contains(model['model_id']),
-      ).toList(growable: false);
+      final importedModels = _managedModels
+          .where(
+            (model) =>
+                model['model_id'] is String &&
+                !existingModelIds.contains(model['model_id']),
+          )
+          .toList(growable: false);
       if (mounted && importedModels.length == 1) {
         setState(() {
           _runtimeHandoffModelId = importedModels.single['model_id'] as String;
-          _runtimeHandoffSourceModelId = importedModels.single['model_id'] as String;
+          _runtimeHandoffSourceModelId =
+              importedModels.single['model_id'] as String;
           _runtimeHandoffSourceKind = 'local_file';
           _runtimeHandoffRevision = null;
           _runtimeHandoffArtifactId = null;
           final modelMetadata = package['model_metadata'];
-          final pipelineTag = modelMetadata is Map ? modelMetadata['pipeline_tag'] : null;
-          _runtimeHandoffTask = pipelineTag is String && pipelineTag.trim().isNotEmpty
+          final pipelineTag = modelMetadata is Map
+              ? modelMetadata['pipeline_tag']
+              : null;
+          _runtimeHandoffTask =
+              pipelineTag is String && pipelineTag.trim().isNotEmpty
               ? pipelineTag.trim().toLowerCase()
               : null;
           _runtimeCompatibility = null;
@@ -1554,7 +1667,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         await _checkRuntimeCompatibility();
       }
     } catch (exception) {
-      if (mounted) setState(() => _localModelImportError = exception.toString());
+      if (mounted)
+        setState(() => _localModelImportError = exception.toString());
     } finally {
       try {
         if (temporaryDirectory != null && await temporaryDirectory.exists()) {
@@ -1580,46 +1694,97 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final configured = _managedStorage?['storage_configured'] == true;
     final ready = _managedStorage?['model_root_ready'] == true;
     final setupRequired = _managedStorage?['setup_required'] != false;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const Text(
-        'Model files use a dedicated local folder. Changing its location affects future model operations only; existing files are not moved.',
-        style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 14, height: 1.35),
-      ),
-      const SizedBox(height: 24),
-      _statusRow('Model storage', ready ? 'Ready' : 'Not initialized',
-          color: ready ? MyAgentTokens.success : MyAgentTokens.warning),
-      if (_managedStorage?['model_root'] is String)
-        _statusRow('Model location', _managedStorage!['model_root'] as String),
-      if (_storageError != null) Text(_storageError!, style: const TextStyle(color: MyAgentTokens.danger)),
-      if (_storageMessage != null) Text(_storageMessage!, style: const TextStyle(color: MyAgentTokens.success)),
-      const SizedBox(height: 12),
-      Wrap(spacing: 18, runSpacing: 6, children: [
-        FilledButton.icon(
-          key: const ValueKey<String>('native-inference-edit-managed-storage'),
-          onPressed: _editingStoragePath || _settingUpStorage || !configured ? null : _editManagedStoragePath,
-          icon: _editingStoragePath
-              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.edit_location_alt_outlined),
-          label: Text(_editingStoragePath ? 'Validating location…' : 'Edit model location'),
-        ),
-        TextButton.icon(
-          key: const ValueKey<String>('native-inference-setup-managed-storage'),
-          onPressed: _settingUpStorage || !configured || !setupRequired ? null : _setupManagedStorage,
-          icon: _settingUpStorage
-              ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.folder_open, size: 18),
-          label: Text(_settingUpStorage ? 'Preparing private storage…' : setupRequired ? 'Set up storage' : 'Storage ready'),
-        ),
-      ]),
-      if (!configured)
-        const Padding(
-          padding: EdgeInsets.only(top: 8),
-          child: Text(
-            'The platform launcher has not supplied a safe application storage root. Setup is blocked; no fallback path will be guessed.',
-            style: TextStyle(color: MyAgentTokens.warning),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text(
+          'Model files use a dedicated local folder. Changing its location affects future model operations only; existing files are not moved.',
+          style: TextStyle(
+            color: MyAgentTokens.textSecondary,
+            fontSize: 14,
+            height: 1.35,
           ),
         ),
-    ]);
+        const SizedBox(height: 24),
+        _statusRow(
+          'Model storage',
+          ready ? 'Ready' : 'Not initialized',
+          color: ready ? MyAgentTokens.success : MyAgentTokens.warning,
+        ),
+        if (_managedStorage?['model_root'] is String)
+          _statusRow(
+            'Model location',
+            _managedStorage!['model_root'] as String,
+          ),
+        if (_storageError != null)
+          Text(
+            _storageError!,
+            style: const TextStyle(color: MyAgentTokens.danger),
+          ),
+        if (_storageMessage != null)
+          Text(
+            _storageMessage!,
+            style: const TextStyle(color: MyAgentTokens.success),
+          ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 18,
+          runSpacing: 6,
+          children: [
+            FilledButton.icon(
+              key: const ValueKey<String>(
+                'native-inference-edit-managed-storage',
+              ),
+              onPressed: _editingStoragePath || _settingUpStorage || !configured
+                  ? null
+                  : _editManagedStoragePath,
+              icon: _editingStoragePath
+                  ? const SizedBox(
+                      width: 16,
+                      height: 16,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.edit_location_alt_outlined),
+              label: Text(
+                _editingStoragePath
+                    ? 'Validating location…'
+                    : 'Edit model location',
+              ),
+            ),
+            TextButton.icon(
+              key: const ValueKey<String>(
+                'native-inference-setup-managed-storage',
+              ),
+              onPressed: _settingUpStorage || !configured || !setupRequired
+                  ? null
+                  : _setupManagedStorage,
+              icon: _settingUpStorage
+                  ? const SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.folder_open, size: 18),
+              label: Text(
+                _settingUpStorage
+                    ? 'Preparing private storage…'
+                    : setupRequired
+                    ? 'Set up storage'
+                    : 'Storage ready',
+              ),
+            ),
+          ],
+        ),
+        if (!configured)
+          const Padding(
+            padding: EdgeInsets.only(top: 8),
+            child: Text(
+              'The platform launcher has not supplied a safe application storage root. Setup is blocked; no fallback path will be guessed.',
+              style: TextStyle(color: MyAgentTokens.warning),
+            ),
+          ),
+      ],
+    );
   }
 
   Widget _runtimeStorageSection() {
@@ -1629,37 +1794,81 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     return _section('Runtime Storage', [
       const Text(
         'Runtime engines are installed locally in this folder, independently of Model Storage. Changing it does not move or remove installed engines.',
-        style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13, height: 1.35),
+        style: TextStyle(
+          color: MyAgentTokens.textSecondary,
+          fontSize: 13,
+          height: 1.35,
+        ),
       ),
       const SizedBox(height: 10),
-      _statusRow('Runtime storage', ready ? 'Ready' : 'Not initialized',
-          color: ready ? MyAgentTokens.success : MyAgentTokens.warning),
+      _statusRow(
+        'Runtime storage',
+        ready ? 'Ready' : 'Not initialized',
+        color: ready ? MyAgentTokens.success : MyAgentTokens.warning,
+      ),
       if (_managedStorage?['runtime_root'] is String)
-        _statusRow('Runtime location', _managedStorage!['runtime_root'] as String),
-      if (_storageError != null) Text(_storageError!, style: const TextStyle(color: MyAgentTokens.danger)),
-      if (_storageMessage != null) Text(_storageMessage!, style: const TextStyle(color: MyAgentTokens.success)),
+        _statusRow(
+          'Runtime location',
+          _managedStorage!['runtime_root'] as String,
+        ),
+      if (_storageError != null)
+        Text(
+          _storageError!,
+          style: const TextStyle(color: MyAgentTokens.danger),
+        ),
+      if (_storageMessage != null)
+        Text(
+          _storageMessage!,
+          style: const TextStyle(color: MyAgentTokens.success),
+        ),
       const SizedBox(height: 10),
-      Wrap(spacing: 12, runSpacing: 6, children: [
-        OutlinedButton.icon(
-          key: const ValueKey<String>('native-inference-edit-runtime-storage'),
-          onPressed: _editingRuntimeStoragePath || _settingUpStorage || !configured ? null : _editRuntimeStoragePath,
-          icon: _editingRuntimeStoragePath
-              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
-              : const Icon(Icons.drive_file_move_outline),
-          label: Text(_editingRuntimeStoragePath ? 'Validating location…' : 'Change Runtime location'),
-        ),
-        TextButton(
-          onPressed: _settingUpStorage || !configured || !setupRequired ? null : _setupManagedStorage,
-          child: Text(setupRequired ? 'Set up storage folders' : 'Storage folders ready'),
-        ),
-      ]),
+      Wrap(
+        spacing: 12,
+        runSpacing: 6,
+        children: [
+          OutlinedButton.icon(
+            key: const ValueKey<String>(
+              'native-inference-edit-runtime-storage',
+            ),
+            onPressed:
+                _editingRuntimeStoragePath || _settingUpStorage || !configured
+                ? null
+                : _editRuntimeStoragePath,
+            icon: _editingRuntimeStoragePath
+                ? const SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.drive_file_move_outline),
+            label: Text(
+              _editingRuntimeStoragePath
+                  ? 'Validating location…'
+                  : 'Change Runtime location',
+            ),
+          ),
+          TextButton(
+            onPressed: _settingUpStorage || !configured || !setupRequired
+                ? null
+                : _setupManagedStorage,
+            child: Text(
+              setupRequired
+                  ? 'Set up storage folders'
+                  : 'Storage folders ready',
+            ),
+          ),
+        ],
+      ),
     ]);
   }
 
   Future<void> _editRuntimeStoragePath() async {
-    if (_editingRuntimeStoragePath || _settingUpStorage || _importingLocalModel) return;
+    if (_editingRuntimeStoragePath || _settingUpStorage || _importingLocalModel)
+      return;
     final current = _managedStorage?['runtime_root'];
-    final controller = TextEditingController(text: current is String ? current : '');
+    final controller = TextEditingController(
+      text: current is String ? current : '',
+    );
     String? selected;
     try {
       selected = await showDialog<String>(
@@ -1674,14 +1883,22 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               autocorrect: false,
               decoration: const InputDecoration(
                 labelText: 'Existing absolute directory',
-                helperText: 'The backend validates safety and write access. Existing Runtime files are not moved.',
+                helperText:
+                    'The backend validates safety and write access. Existing Runtime files are not moved.',
                 border: OutlineInputBorder(),
               ),
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cancel')),
-            FilledButton(onPressed: () => Navigator.of(dialogContext).pop(controller.text.trim()), child: const Text('Validate and save')),
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.of(dialogContext).pop(controller.text.trim()),
+              child: const Text('Validate and save'),
+            ),
           ],
         ),
       );
@@ -1698,7 +1915,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (!mounted) return;
       setState(() {
         _managedStorage = result;
-        _storageMessage = 'Runtime location updated. Existing engines were not moved.';
+        _storageMessage =
+            'Runtime location updated. Existing engines were not moved.';
       });
       await _refreshRuntimeActivationStatus();
     } catch (exception) {
@@ -1708,12 +1926,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (mounted) setState(() => _editingRuntimeStoragePath = false);
     }
   }
+
   void _invalidateArtifactReview() {
     if (_reviewedArtifact == null && !_downloadConsent) return;
     setState(() {
       _reviewedArtifact = null;
       _downloadConsent = false;
-      _artifactMessage = 'Artifact inputs changed. Review the source metadata again before downloading.';
+      _artifactMessage =
+          'Artifact inputs changed. Review the source metadata again before downloading.';
       _artifactError = null;
     });
   }
@@ -1750,7 +1970,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Future<void> _downloadReviewedArtifact() async {
     final review = _reviewedArtifact;
-    if (review == null || review['review_metadata_complete'] != true || !_downloadConsent || _downloadingArtifact) return;
+    if (review == null ||
+        review['review_metadata_complete'] != true ||
+        !_downloadConsent ||
+        _downloadingArtifact)
+      return;
     setState(() {
       _downloadingArtifact = true;
       _cancellingArtifactDownload = false;
@@ -1773,30 +1997,46 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (!mounted) return;
       setState(() => _activeArtifactDownloadTaskId = taskId);
       var current = task;
-      while (mounted && current['status'] is String &&
-          const {'queued', 'running', 'cancelling'}.contains(current['status'])) {
+      while (mounted &&
+          current['status'] is String &&
+          const {
+            'queued',
+            'running',
+            'cancelling',
+          }.contains(current['status'])) {
         if (current['bytes_received'] is int) {
           setState(() {
             _artifactDownloadBytesReceived = current['bytes_received'] as int;
-            _artifactDownloadTotalBytes = current['total_bytes'] is int ? current['total_bytes'] as int : null;
-            _artifactDownloadProgressPercent = current['progress_percent'] is int ? current['progress_percent'] as int : null;
+            _artifactDownloadTotalBytes = current['total_bytes'] is int
+                ? current['total_bytes'] as int
+                : null;
+            _artifactDownloadProgressPercent =
+                current['progress_percent'] is int
+                ? current['progress_percent'] as int
+                : null;
           });
         }
         await Future<void>.delayed(const Duration(milliseconds: 500));
         if (!mounted) return;
-        current = await NativeInferenceService.getHuggingFaceDownloadTask(taskId: taskId);
+        current = await NativeInferenceService.getHuggingFaceDownloadTask(
+          taskId: taskId,
+        );
       }
       if (!mounted) return;
       if (current['status'] == 'completed') {
         final result = current['result'];
-        if (result is! Map || result['status'] != 'downloaded_and_digest_verified') {
-          throw const FormatException('Completed task omitted the verified artifact result.');
+        if (result is! Map ||
+            result['status'] != 'downloaded_and_digest_verified') {
+          throw const FormatException(
+            'Completed task omitted the verified artifact result.',
+          );
         }
         final completed = Map<String, dynamic>.from(result);
         await _refreshManagedModels();
         if (!mounted) return;
         setState(() {
-          _artifactMessage = 'Download completed and SHA-256 verified. Saved '
+          _artifactMessage =
+              'Download completed and SHA-256 verified. Saved '
               '${completed['artifact_filename']} (${_humanBytes(completed['size_bytes'])}). '
               'The file is available in managed storage; runtime discovery requires a reliable task identifier in the model metadata.';
           _runtimeHandoffModelId = completed['artifact_filename'] is String
@@ -1816,11 +2056,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         });
       } else if (current['status'] == 'cancelled') {
         setState(() {
-          _artifactMessage = 'Download cancelled. The incomplete file was not added to the model library; you can retry when ready.';
+          _artifactMessage =
+              'Download cancelled. The incomplete file was not added to the model library; you can retry when ready.';
           _cancellingArtifactDownload = false;
         });
       } else {
-        throw Exception('Model download failed: ${current['error_code'] ?? current['status'] ?? 'unknown task state'}');
+        throw Exception(
+          'Model download failed: ${current['error_code'] ?? current['status'] ?? 'unknown task state'}',
+        );
       }
     } catch (exception) {
       if (!mounted) return;
@@ -1844,14 +2087,24 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _artifactError = null;
     });
     try {
-      final result = await NativeInferenceService.cancelHuggingFaceDownloadTask(taskId: taskId);
+      final result = await NativeInferenceService.cancelHuggingFaceDownloadTask(
+        taskId: taskId,
+      );
       if (!mounted) return;
       if (result['status'] == 'cancelled') {
-        setState(() => _artifactMessage = 'Cancellation confirmed by the backend.');
+        setState(
+          () => _artifactMessage = 'Cancellation confirmed by the backend.',
+        );
       } else if (result['status'] == 'completed') {
-        setState(() => _artifactMessage = 'The download completed before cancellation could take effect.');
+        setState(
+          () => _artifactMessage =
+              'The download completed before cancellation could take effect.',
+        );
       } else {
-        setState(() => _artifactMessage = 'Cancellation requested; waiting for the backend task to settle.');
+        setState(
+          () => _artifactMessage =
+              'Cancellation requested; waiting for the backend task to settle.',
+        );
       }
     } catch (exception) {
       if (!mounted) return;
@@ -1860,7 +2113,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (mounted) setState(() => _cancellingArtifactDownload = false);
     }
   }
-
 
   Future<void> _pullOllamaModel({String? modelOverride}) async {
     final model = (modelOverride ?? _ollamaPullController.text).trim();
@@ -1897,8 +2149,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         consentGranted: true,
       );
       if (!mounted) return;
-      setState(() => _ollamaPullMessage =
-          'Downloaded ${result['model_id']} into the local Ollama service. Refreshing the installed-model list.');
+      setState(
+        () => _ollamaPullMessage =
+            'Downloaded ${result['model_id']} into the local Ollama service. Refreshing the installed-model list.',
+      );
       await _refreshLocalOllamaModels();
     } catch (exception) {
       if (!mounted) return;
@@ -1911,7 +2165,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Future<void> _searchOnlineModels({int page = 0}) async {
     final query = _catalogQueryController.text.trim();
     if (query.length < 2) {
-      setState(() => _catalogError = 'Enter at least two characters to search.');
+      setState(
+        () => _catalogError = 'Enter at least two characters to search.',
+      );
       return;
     }
     if (page > 0 && query != _activeCatalogQuery) page = 0;
@@ -1933,17 +2189,22 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       String? nextCursor;
       if (_catalogSource == 'ollama') {
         results = await NativeInferenceService.searchOllamaCatalog(
-          query: query, limit: 9, offset: page * 8,
+          query: query,
+          limit: 9,
+          offset: page * 8,
         );
       } else {
         if (page >= _huggingFaceDiscoveryCursors.length) {
-          throw StateError('Hugging Face pagination cursor is unavailable. Restart the search.');
+          throw StateError(
+            'Hugging Face pagination cursor is unavailable. Restart the search.',
+          );
         }
         final response = await NativeInferenceService.searchHuggingFaceCatalog(
           query: query,
           limit: 9,
           cursor: _huggingFaceDiscoveryCursors[page],
-          task: 'all',        );
+          task: 'all',
+        );
         results = (response['models'] as List).cast<Map<String, dynamic>>();
         nextCursor = response['next_cursor'] as String?;
       }
@@ -1951,7 +2212,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         setState(() {
           if (_catalogSource == 'hugging_face') {
             if (_huggingFaceDiscoveryCursors.length > page + 1) {
-              _huggingFaceDiscoveryCursors.removeRange(page + 1, _huggingFaceDiscoveryCursors.length);
+              _huggingFaceDiscoveryCursors.removeRange(
+                page + 1,
+                _huggingFaceDiscoveryCursors.length,
+              );
             }
             if (nextCursor != null) {
               if (_huggingFaceDiscoveryCursors.length == page + 1) {
@@ -1988,15 +2252,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _pendingHuggingFaceDownloadRepo = null;
     });
     try {
-      final detail = await NativeInferenceService.getHuggingFaceCatalogDetail(repoId: repoId);
+      final detail = await NativeInferenceService.getHuggingFaceCatalogDetail(
+        repoId: repoId,
+      );
       if (mounted && _loadingOnlineDetailModelId == repoId) {
         setState(() => _onlineModelDetail = detail);
       }
     } catch (exception) {
       if (mounted && _loadingOnlineDetailModelId == repoId) {
         final rawError = exception.toString();
-        final code =
-            RegExp(r'HUGGING_FACE_[A-Z_]+').firstMatch(rawError)?.group(0);
+        final code = RegExp(
+          r'HUGGING_FACE_[A-Z_]+',
+        ).firstMatch(rawError)?.group(0);
         setState(() {
           if (code == 'HUGGING_FACE_AUTHENTICATION_REQUIRED') {
             _pendingHuggingFaceDetailRepo = repoId;
@@ -2026,7 +2293,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         : null;
     setState(() {
       _showDeviceMatchOnly = value == 'device_match';
-      _discoverySort = value == 'popular' || value == 'most_downloaded' ? value : 'default';
+      _discoverySort = value == 'popular' || value == 'most_downloaded'
+          ? value
+          : 'default';
       _selectedTaskSpecialty = selectedTask;
       if (selectedTask == 'Image generation') _catalogSource = 'hugging_face';
       _onlineModelDetail = null;
@@ -2045,10 +2314,19 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final query = _catalogQueryController.text.trim().length >= 2
         ? _catalogQueryController.text.trim()
         : 'instruct';
-    setState(() { _loadingRecommendations = true; _catalogError = null; });
+    setState(() {
+      _loadingRecommendations = true;
+      _catalogError = null;
+    });
     try {
-      final results = await NativeInferenceService.getModelRecommendations(query: query);
-      if (mounted) setState(() { _recommendedModels = results; _recommendationsPage = 0; });
+      final results = await NativeInferenceService.getModelRecommendations(
+        query: query,
+      );
+      if (mounted)
+        setState(() {
+          _recommendedModels = results;
+          _recommendationsPage = 0;
+        });
     } catch (exception) {
       if (mounted) setState(() => _catalogError = exception.toString());
     } finally {
@@ -2082,42 +2360,65 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (fitsStorage == false) return 'Not compatible';
     }
 
-    final rawCompatibility = model['compatibility_status'] ?? model['compatibility'];
+    final rawCompatibility =
+        model['compatibility_status'] ?? model['compatibility'];
     if (rawCompatibility is String) {
       final normalized = rawCompatibility.toLowerCase();
-      if (const {'compatible', 'supported', 'fits'}.contains(normalized)) return 'Compatible';
-      if (const {'incompatible', 'unsupported', 'does_not_fit'}.contains(normalized)) {
+      if (const {'compatible', 'supported', 'fits'}.contains(normalized))
+        return 'Compatible';
+      if (const {
+        'incompatible',
+        'unsupported',
+        'does_not_fit',
+      }.contains(normalized)) {
         return 'Not compatible';
       }
     }
     if (rawCompatibility is Map) {
       final state = rawCompatibility['status']?.toString().toLowerCase();
-      if (const {'compatible', 'supported', 'fits'}.contains(state)) return 'Compatible';
-      if (const {'incompatible', 'unsupported', 'does_not_fit'}.contains(state)) {
+      if (const {'compatible', 'supported', 'fits'}.contains(state))
+        return 'Compatible';
+      if (const {
+        'incompatible',
+        'unsupported',
+        'does_not_fit',
+      }.contains(state)) {
         return 'Not compatible';
       }
     }
 
-    final supportedOs = Platform.isMacOS || Platform.isWindows || Platform.isLinux;
+    final supportedOs =
+        Platform.isMacOS || Platform.isWindows || Platform.isLinux;
     if (!supportedOs) return 'Not compatible';
 
     final system = status?['system'] is Map
         ? Map<dynamic, dynamic>.from(status!['system'] as Map)
         : const <dynamic, dynamic>{};
     final totalRam = _firstPositiveInt(system, const [
-      'total_ram_bytes', 'total_memory_bytes', 'memory_total_bytes', 'ram_total_bytes',
+      'total_ram_bytes',
+      'total_memory_bytes',
+      'memory_total_bytes',
+      'ram_total_bytes',
     ]);
     final availableRam = _firstPositiveInt(system, const [
-      'available_ram_bytes', 'available_memory_bytes', 'memory_available_bytes', 'ram_available_bytes',
+      'available_ram_bytes',
+      'available_memory_bytes',
+      'memory_available_bytes',
+      'ram_available_bytes',
     ]);
-    final artifactSize = _firstPositiveInt(
-      artifact is Map ? artifact : model,
-      const ['size_bytes', 'size'],
-    ) ?? _firstPositiveInt(model, const ['size_bytes', 'size']);
+    final artifactSize =
+        _firstPositiveInt(artifact is Map ? artifact : model, const [
+          'size_bytes',
+          'size',
+        ]) ??
+        _firstPositiveInt(model, const ['size_bytes', 'size']);
     if (totalRam == null || artifactSize == null) return 'Not compatible';
 
     final usableRam = availableRam ?? (totalRam * 0.75).round();
-    final reserveRam = (totalRam ~/ 8).clamp(512 * 1024 * 1024, 2 * 1024 * 1024 * 1024);
+    final reserveRam = (totalRam ~/ 8).clamp(
+      512 * 1024 * 1024,
+      2 * 1024 * 1024 * 1024,
+    );
     final estimatedRequiredRam = (artifactSize * 1.25).round() + reserveRam;
     final normalBudget = (usableRam < (totalRam * 0.75).round()
         ? usableRam
@@ -2154,10 +2455,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               const Color(0xFF0A1D4A).withValues(alpha: 0.82),
             ],
           ),
-          border: Border.all(
-            color: accent.withValues(alpha: 0.78),
-            width: 0.9,
-          ),
+          border: Border.all(color: accent.withValues(alpha: 0.78), width: 0.9),
           borderRadius: BorderRadius.circular(999),
           boxShadow: [
             BoxShadow(
@@ -2170,11 +2468,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.memory_rounded,
-              size: 13,
-              color: accent,
-            ),
+            const Icon(Icons.memory_rounded, size: 13, color: accent),
             const SizedBox(width: 5),
             Text(
               label,
@@ -2209,7 +2503,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     const cardImageFallback = MyAgentTokens.surfaceInset;
     final pageCount = models.isEmpty ? 0 : (models.length / pageSize).ceil();
     final safePage = pageCount == 0 ? 0 : page.clamp(0, pageCount - 1).toInt();
-    final visibleModels = models.skip(safePage * pageSize).take(pageSize).toList(growable: false);
+    final visibleModels = models
+        .skip(safePage * pageSize)
+        .take(pageSize)
+        .toList(growable: false);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -2217,15 +2514,24 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         if (models.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
-            child: Text(emptyMessage, style: const TextStyle(color: MyAgentTokens.textSecondary)),
+            child: Text(
+              emptyMessage,
+              style: const TextStyle(color: MyAgentTokens.textSecondary),
+            ),
           )
         else ...[
           LayoutBuilder(
             builder: (context, constraints) {
               final width = constraints.maxWidth;
-              final columns = width >= 790 ? 4 : width >= 500 ? 2 : 1;
+              final columns = width >= 790
+                  ? 4
+                  : width >= 500
+                  ? 2
+                  : 1;
               return GridView.builder(
-                key: ValueKey<String>('model-grid-page-$safePage-${models.length}'),
+                key: ValueKey<String>(
+                  'model-grid-page-$safePage-${models.length}',
+                ),
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: visibleModels.length,
@@ -2237,8 +2543,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 ),
                 itemBuilder: (context, index) {
                   final model = visibleModels[index];
-                  final modelId = (model['model_id'] ?? model['name'] ?? 'Unknown model').toString();
-                  final displayName = (model['display_name'] ?? modelId).toString();
+                  final modelId =
+                      (model['model_id'] ?? model['name'] ?? 'Unknown model')
+                          .toString();
+                  final displayName = (model['display_name'] ?? modelId)
+                      .toString();
                   final isProjector = model['artifact_type'] == 'mmproj';
                   final compatibility = _modelCompatibility(model);
                   final compatibilityColor = switch (compatibility) {
@@ -2248,14 +2557,16 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     'Not verified' => MyAgentTokens.textSecondary,
                     _ => const Color(0xFFFF1744),
                   };
-                  final description = model['description'] is String &&
+                  final description =
+                      model['description'] is String &&
                           (model['description'] as String).trim().isNotEmpty
                       ? model['description'] as String
                       : isProjector
-                          ? 'Auxiliary multimodal projector bundled with the related text-generation package. It is not a standalone model.'
-                          : 'Description unavailable';
+                      ? 'Auxiliary multimodal projector bundled with the related text-generation package. It is not a standalone model.'
+                      : 'Description unavailable';
                   final recommendedArtifact = model['recommended_artifact'];
-                  final size = model['size_bytes'] ??
+                  final size =
+                      model['size_bytes'] ??
                       model['size'] ??
                       (recommendedArtifact is Map
                           ? recommendedArtifact['size_bytes']
@@ -2264,13 +2575,20 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   final taskLabel = isProjector
                       ? 'Vision projector'
                       : ModelCatalogPresentation.taskLabel(model);
-                  final taskTextColor = ModelCatalogPresentation.taskTextColor(taskLabel);
-                  final trustedPublisher = model['trust_tier'] == 'verified_publisher';
-                  final publisherLabel = model['publisher_label'] is String &&
+                  final taskTextColor = ModelCatalogPresentation.taskTextColor(
+                    taskLabel,
+                  );
+                  final trustedPublisher =
+                      model['trust_tier'] == 'verified_publisher';
+                  final publisherLabel =
+                      model['publisher_label'] is String &&
                           (model['publisher_label'] as String).trim().isNotEmpty
                       ? model['publisher_label'] as String
                       : 'Verified publisher';
-                  final imageUrl = model['thumbnail_url'] ?? model['image_url'] ?? model['avatar_url'];
+                  final imageUrl =
+                      model['thumbnail_url'] ??
+                      model['image_url'] ??
+                      model['avatar_url'];
 
                   return Card(
                     key: ValueKey<String>('model-card-$modelId'),
@@ -2281,7 +2599,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     clipBehavior: Clip.antiAlias,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(22),
-                      side: BorderSide(color: MyAgentTokens.glassBorder, width: 1),
+                      side: BorderSide(
+                        color: MyAgentTokens.glassBorder,
+                        width: 1,
+                      ),
                     ),
                     child: BackdropFilter(
                       filter: ImageFilter.blur(
@@ -2296,8 +2617,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                                   end: Alignment.bottomRight,
                                   colors: [
                                     Colors.white.withValues(alpha: 0.12),
-                                    MyAgentTokens.surfaceRaised.withValues(alpha: 0.38),
-                                    MyAgentTokens.primary.withValues(alpha: 0.055),
+                                    MyAgentTokens.surfaceRaised.withValues(
+                                      alpha: 0.38,
+                                    ),
+                                    MyAgentTokens.primary.withValues(
+                                      alpha: 0.055,
+                                    ),
                                   ],
                                 ),
                               )
@@ -2305,159 +2630,210 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                         child: Padding(
                           padding: const EdgeInsets.all(10),
                           child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(15),
-                            child: SizedBox(
-                              height: 94,
-                              child: imageUrl is String && imageUrl.startsWith('https://')
-                                  ? Image.network(
-                                      imageUrl,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, _, _) => _modelImageFallback(cardImageFallback, modelId),
-                                    )
-                                  : _modelImageFallback(cardImageFallback, modelId),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Text(
-                            displayName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: MyAgentTokens.textPrimary,
-                              fontWeight: FontWeight.w800,
-                              fontSize: 14,
-                            ),
-                          ),
-                          const SizedBox(height: 5),
-                          Wrap(
-                            spacing: 6,
-                            runSpacing: 5,
-                            crossAxisAlignment: WrapCrossAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: ModelCatalogPresentation.taskChipBackgroundColor(taskLabel),
-                                  border: Border.all(
-                                    color: ModelCatalogPresentation.taskChipBorderColor(taskLabel),
-                                    width: 0.8,
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(15),
+                                child: SizedBox(
+                                  height: 94,
+                                  child:
+                                      imageUrl is String &&
+                                          imageUrl.startsWith('https://')
+                                      ? Image.network(
+                                          imageUrl,
+                                          fit: BoxFit.cover,
+                                          errorBuilder: (_, _, _) =>
+                                              _modelImageFallback(
+                                                cardImageFallback,
+                                                modelId,
+                                              ),
+                                        )
+                                      : _modelImageFallback(
+                                          cardImageFallback,
+                                          modelId,
+                                        ),
+                                ),
+                              ),
+                              const SizedBox(height: 12),
+                              Text(
+                                displayName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: MyAgentTokens.textPrimary,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 14,
+                                ),
+                              ),
+                              const SizedBox(height: 5),
+                              Wrap(
+                                spacing: 6,
+                                runSpacing: 5,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                children: [
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 9,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          ModelCatalogPresentation.taskChipBackgroundColor(
+                                            taskLabel,
+                                          ),
+                                      border: Border.all(
+                                        color:
+                                            ModelCatalogPresentation.taskChipBorderColor(
+                                              taskLabel,
+                                            ),
+                                        width: 0.8,
+                                      ),
+                                      borderRadius: BorderRadius.circular(999),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color:
+                                              ModelCatalogPresentation.taskAccentColor(
+                                                taskLabel,
+                                              ).withValues(alpha: 0.18),
+                                          blurRadius: 12,
+                                          spreadRadius: 0.3,
+                                        ),
+                                      ],
+                                    ),
+                                    child: Text(
+                                      taskLabel,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        color: taskTextColor,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.12,
+                                      ),
+                                    ),
                                   ),
-                                  borderRadius: BorderRadius.circular(999),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: ModelCatalogPresentation.taskAccentColor(taskLabel)
-                                          .withValues(alpha: 0.18),
-                                      blurRadius: 12,
-                                      spreadRadius: 0.3,
+                                  if (trustedPublisher) ...[
+                                    const SizedBox(width: 5),
+                                    Tooltip(
+                                      message: publisherLabel,
+                                      child: const Icon(
+                                        Icons.verified_rounded,
+                                        size: 15,
+                                        color: Color(0xFFFFC857),
+                                      ),
                                     ),
                                   ],
-                                ),
-                                child: Text(
-                                  taskLabel,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: taskTextColor,
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.12,
-                                  ),
-                                ),
+                                  if (actionsInHeader) actionBuilder(model),
+                                ],
                               ),
-                              if (trustedPublisher) ...[
-                                const SizedBox(width: 5),
-                                Tooltip(
-                                  message: publisherLabel,
-                                  child: const Icon(
-                                    Icons.verified_rounded,
-                                    size: 15,
-                                    color: Color(0xFFFFC857),
-                                  ),
-                                ),
-                              ],
-                              if (actionsInHeader) actionBuilder(model),
-                            ],
-                          ),
-                          const SizedBox(height: 3),
-                          Expanded(
-                            child: Text(
-                              description,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: MyAgentTokens.textSecondary, fontSize: 11),
-                            ),
-                          ),
-                          Text(
-                            '$sizeLabel: ${size is num ? _humanBytes(size) : 'Not published'}',
-                            style: const TextStyle(fontSize: 11, color: MyAgentTokens.textSecondary),
-                          ),
-                          const SizedBox(height: 4),
-                          Row(
-                            children: [
-                              const Icon(Icons.download_rounded, size: 13, color: MyAgentTokens.textSecondary),
-                              const SizedBox(width: 4),
-                              Tooltip(
-                                message: 'Downloads',
-                                child: Text(
-                                  ModelCatalogPresentation.compactCount(model['downloads']),
-                                  style: const TextStyle(fontSize: 10, color: MyAgentTokens.textSecondary),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              const Icon(Icons.thumb_up_alt_outlined, size: 12, color: MyAgentTokens.textSecondary),
-                              const SizedBox(width: 4),
-                              Tooltip(
-                                message: 'Likes',
-                                child: Text(
-                                  ModelCatalogPresentation.compactCount(model['likes']),
-                                  style: const TextStyle(fontSize: 10, color: MyAgentTokens.textSecondary),
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 3),
-                          Row(
-                            children: [
+                              const SizedBox(height: 3),
                               Expanded(
                                 child: Text(
-                                  compatibility,
-                                  maxLines: 1,
+                                  description,
+                                  maxLines: 2,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
+                                  style: const TextStyle(
+                                    color: MyAgentTokens.textSecondary,
                                     fontSize: 11,
-                                    color: compatibilityColor,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 0.35,
-                                    shadows: [
-                                      Shadow(
-                                        color: compatibilityColor.withValues(alpha: 0.9),
-                                        blurRadius: 10,
-                                      ),
-                                      Shadow(
-                                        color: compatibilityColor.withValues(alpha: 0.55),
-                                        blurRadius: 18,
-                                      ),
-                                    ],
                                   ),
                                 ),
                               ),
-                              if (!actionsInHeader)
-                                Flexible(
-                                  fit: FlexFit.loose,
-                                  child: IconTheme(
-                                    data: const IconThemeData(color: MyAgentTokens.textPrimary),
-                                    child: DefaultTextStyle(
-                                      style: const TextStyle(color: MyAgentTokens.textPrimary, fontSize: 11),
-                                      child: actionBuilder(model),
+                              Text(
+                                '$sizeLabel: ${size is num ? _humanBytes(size) : 'Not published'}',
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  color: MyAgentTokens.textSecondary,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  const Icon(
+                                    Icons.download_rounded,
+                                    size: 13,
+                                    color: MyAgentTokens.textSecondary,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Tooltip(
+                                    message: 'Downloads',
+                                    child: Text(
+                                      ModelCatalogPresentation.compactCount(
+                                        model['downloads'],
+                                      ),
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        color: MyAgentTokens.textSecondary,
+                                      ),
                                     ),
                                   ),
-                                ),
+                                  const SizedBox(width: 12),
+                                  const Icon(
+                                    Icons.thumb_up_alt_outlined,
+                                    size: 12,
+                                    color: MyAgentTokens.textSecondary,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Tooltip(
+                                    message: 'Likes',
+                                    child: Text(
+                                      ModelCatalogPresentation.compactCount(
+                                        model['likes'],
+                                      ),
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        color: MyAgentTokens.textSecondary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 3),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      compatibility,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: compatibilityColor,
+                                        fontWeight: FontWeight.w900,
+                                        letterSpacing: 0.35,
+                                        shadows: [
+                                          Shadow(
+                                            color: compatibilityColor
+                                                .withValues(alpha: 0.9),
+                                            blurRadius: 10,
+                                          ),
+                                          Shadow(
+                                            color: compatibilityColor
+                                                .withValues(alpha: 0.55),
+                                            blurRadius: 18,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  if (!actionsInHeader)
+                                    Flexible(
+                                      fit: FlexFit.loose,
+                                      child: IconTheme(
+                                        data: const IconThemeData(
+                                          color: MyAgentTokens.textPrimary,
+                                        ),
+                                        child: DefaultTextStyle(
+                                          style: const TextStyle(
+                                            color: MyAgentTokens.textPrimary,
+                                            fontSize: 11,
+                                          ),
+                                          child: actionBuilder(model),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
                             ],
-                          ),
-                        ],
                           ),
                         ),
                       ),
@@ -2474,16 +2850,23 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               children: [
                 IconButton(
                   tooltip: 'Previous page',
-                  onPressed: safePage > 0 ? () => onPageChanged(safePage - 1) : null,
+                  onPressed: safePage > 0
+                      ? () => onPageChanged(safePage - 1)
+                      : null,
                   icon: const Icon(Icons.chevron_left),
                 ),
                 Text(
                   'Page ${safePage + 1} of $pageCount · ${models.length} models',
-                  style: const TextStyle(color: MyAgentTokens.textSecondary, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    color: MyAgentTokens.textSecondary,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
                 IconButton(
                   tooltip: 'Next page',
-                  onPressed: safePage + 1 < pageCount ? () => onPageChanged(safePage + 1) : null,
+                  onPressed: safePage + 1 < pageCount
+                      ? () => onPageChanged(safePage + 1)
+                      : null,
                   icon: const Icon(Icons.chevron_right),
                 ),
               ],
@@ -2512,24 +2895,29 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         .toSet();
     final cards = <Map<String, dynamic>>[
       ..._managedModels,
-      ..._imageGenerationModels.map((model) => {
-            ...model,
-            'artifact_type': 'mlx_image',
-            'format': 'MLX image model',
-            'display_name': model['display_name'] ??
-                model['repo_id']?.toString().split('/').last ??
-                'Image model',
-            'description':
-                'Specialty: Image generation & editing · Runtime activation is required before use.',
-            'source_kind': 'Downloaded image model',
-          }),
+      ..._imageGenerationModels.map(
+        (model) => {
+          ...model,
+          'artifact_type': 'mlx_image',
+          'format': 'MLX image model',
+          'display_name':
+              model['display_name'] ??
+              model['repo_id']?.toString().split('/').last ??
+              'Image model',
+          'description':
+              'Specialty: Image generation & editing · Runtime activation is required before use.',
+          'source_kind': 'Downloaded image model',
+        },
+      ),
       ..._managedLocalPackages.where(
         (model) => !imagePaths.contains(model['path']?.toString()),
       ),
       ..._managedProjectors.map((projector) {
         final packageModelIds =
-            (projector['package_model_ids'] as List?)?.whereType<String>().toList() ??
-                const <String>[];
+            (projector['package_model_ids'] as List?)
+                ?.whereType<String>()
+                .toList() ??
+            const <String>[];
         final associationLabel = packageModelIds.isEmpty
             ? 'no verified parent model association'
             : packageModelIds.join(', ');
@@ -2542,29 +2930,36 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           'source_kind': 'Managed GGUF package · auxiliary projector',
         };
       }),
-      ..._localOllamaModels.map((model) => {
-            ...model,
-            'source': {
-              'kind': 'ollama',
-              'model_id': model['model_id'],
-              'revision': model['digest'] is String &&
-                      RegExp(r'^sha256:[0-9a-fA-F]{64}$').hasMatch(model['digest'] as String)
-                  ? (model['digest'] as String).toLowerCase()
-                  : null,
-              'artifact_id': null,
-            },
-            'source_kind': 'ollama',
-            'source_label': 'Ollama installed',
-          }),
+      ..._localOllamaModels.map(
+        (model) => {
+          ...model,
+          'source': {
+            'kind': 'ollama',
+            'model_id': model['model_id'],
+            'revision':
+                model['digest'] is String &&
+                    RegExp(
+                      r'^sha256:[0-9a-fA-F]{64}$',
+                    ).hasMatch(model['digest'] as String)
+                ? (model['digest'] as String).toLowerCase()
+                : null,
+            'artifact_id': null,
+          },
+          'source_kind': 'ollama',
+          'source_label': 'Ollama installed',
+        },
+      ),
     ];
     final seen = <String>{};
-    return cards.where((model) {
-      final path = model['path']?.toString();
-      final identity = path != null && path.isNotEmpty
-          ? path
-          : model['model_id']?.toString() ?? '';
-      return identity.isNotEmpty && seen.add(identity);
-    }).toList(growable: false);
+    return cards
+        .where((model) {
+          final path = model['path']?.toString();
+          final identity = path != null && path.isNotEmpty
+              ? path
+              : model['model_id']?.toString() ?? '';
+          return identity.isNotEmpty && seen.add(identity);
+        })
+        .toList(growable: false);
   }
 
   Future<void> _openModelRuntimeDiscovery(Map<String, dynamic> model) async {
@@ -2573,21 +2968,24 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ? Map<String, dynamic>.from(model['source'] as Map)
         : <String, dynamic>{};
     final metadata = model['model_metadata'];
-    final rawTask = model['task'] ??
-        (metadata is Map ? metadata['pipeline_tag'] : null);
+    final rawTask =
+        model['task'] ?? (metadata is Map ? metadata['pipeline_tag'] : null);
     final sourceKind = source['kind'] is String
         ? source['kind'] as String
-        : const {'hugging_face', 'ollama', 'local_file'}
-                .contains(model['source_kind'])
-            ? model['source_kind'] as String
-            : 'local_file';
+        : const {
+            'hugging_face',
+            'ollama',
+            'local_file',
+          }.contains(model['source_kind'])
+        ? model['source_kind'] as String
+        : 'local_file';
     final sourceModelId = source['model_id'] is String
         ? source['model_id'] as String
         : model['source_kind'] == 'ollama'
-            ? modelId
-            : model['model_id'];
-    final rawRevision = source['revision'] ??
-        (sourceKind == 'ollama' ? model['digest'] : null);
+        ? modelId
+        : model['model_id'];
+    final rawRevision =
+        source['revision'] ?? (sourceKind == 'ollama' ? model['digest'] : null);
     final revision = rawRevision is String ? rawRevision.toLowerCase() : null;
     final artifactId = source['artifact_id'];
     if (modelId is! String ||
@@ -2637,8 +3035,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             ),
             const Spacer(),
             FilledButton.icon(
-              key: const ValueKey<String>('native-inference-import-local-model'),
-              onPressed: _importingLocalModel || !modelReady || !Platform.isMacOS
+              key: const ValueKey<String>(
+                'native-inference-import-local-model',
+              ),
+              onPressed:
+                  _importingLocalModel || !modelReady || !Platform.isMacOS
                   ? null
                   : _importLocalModel,
               icon: _importingLocalModel
@@ -2668,12 +3069,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         if (_localModelImportError != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text(_localModelImportError!, style: const TextStyle(color: MyAgentTokens.danger)),
+            child: Text(
+              _localModelImportError!,
+              style: const TextStyle(color: MyAgentTokens.danger),
+            ),
           ),
         if (_localModelImportMessage != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Text(_localModelImportMessage!, style: const TextStyle(color: MyAgentTokens.success)),
+            child: Text(
+              _localModelImportMessage!,
+              style: const TextStyle(color: MyAgentTokens.success),
+            ),
           ),
         if (_imageGenerationError != null)
           Padding(
@@ -2694,12 +3101,24 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         if (_ollamaPullMessage != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Text(_ollamaPullMessage!, style: const TextStyle(color: MyAgentTokens.success, fontWeight: FontWeight.w600)),
+            child: Text(
+              _ollamaPullMessage!,
+              style: const TextStyle(
+                color: MyAgentTokens.success,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         if (_ollamaPullError != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Text(_ollamaPullError!, style: const TextStyle(color: MyAgentTokens.danger, fontWeight: FontWeight.w600)),
+            child: Text(
+              _ollamaPullError!,
+              style: const TextStyle(
+                color: MyAgentTokens.danger,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         _modelCardsGrid(
           glassy: true,
@@ -2805,10 +3224,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     },
               style: TextButton.styleFrom(
                 visualDensity: VisualDensity.compact,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 6,
-                  vertical: 2,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
               icon: const Icon(Icons.download_rounded, size: 13),
@@ -2823,21 +3239,26 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Widget _onlineModelCatalogSection() {
     final detail = _onlineModelDetail;
     final sourceModels = _showDeviceMatchOnly
-        ? _recommendedModels.map((model) {
-            final artifact = model['recommended_artifact'] is Map
-                ? Map<String, dynamic>.from(model['recommended_artifact'] as Map)
-                : const <String, dynamic>{};
-            return <String, dynamic>{
-              ...model,
-              'size_bytes': artifact['size_bytes'],
-              'description': model['description'] is String
-                  ? model['description']
-                  : 'Recommendation is advisory; resource estimates are not a guarantee of successful execution.',
-              'compatibility_status': model['compatibility_status'] ?? 'unknown',
-              if (model['compatibility'] is Map)
-                'compatibility': model['compatibility'],
-            };
-          }).toList(growable: false)
+        ? _recommendedModels
+              .map((model) {
+                final artifact = model['recommended_artifact'] is Map
+                    ? Map<String, dynamic>.from(
+                        model['recommended_artifact'] as Map,
+                      )
+                    : const <String, dynamic>{};
+                return <String, dynamic>{
+                  ...model,
+                  'size_bytes': artifact['size_bytes'],
+                  'description': model['description'] is String
+                      ? model['description']
+                      : 'Recommendation is advisory; resource estimates are not a guarantee of successful execution.',
+                  'compatibility_status':
+                      model['compatibility_status'] ?? 'unknown',
+                  if (model['compatibility'] is Map)
+                    'compatibility': model['compatibility'],
+                };
+              })
+              .toList(growable: false)
         : _onlineModels;
     final displayedModels = ModelCatalogPresentation.filterAndSortModels(
       sourceModels,
@@ -2847,10 +3268,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final packageType = detail?['package_type'] == 'whisper_cpp'
         ? 'whisper_cpp'
         : detail?['package_type'] == 'mlx_image'
-            ? 'mlx_image'
-            : detail?['package_type'] == 'gguf'
-                ? 'gguf'
-                : 'model_package';
+        ? 'mlx_image'
+        : detail?['package_type'] == 'gguf'
+        ? 'gguf'
+        : 'model_package';
     final filesKey = switch (packageType) {
       'whisper_cpp' => 'whisper_cpp_files',
       'mlx_image' => 'image_files',
@@ -2858,372 +3279,553 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _ => 'model_files',
     };
     final files = detail?[filesKey] is List
-        ? (detail![filesKey] as List).whereType<Map>().map((raw) => Map<String, dynamic>.from(raw)).toList()
+        ? (detail![filesKey] as List)
+              .whereType<Map>()
+              .map((raw) => Map<String, dynamic>.from(raw))
+              .toList()
         : const <Map<String, dynamic>>[];
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const SizedBox(height: 2),
-      if (_catalogSource == 'hugging_face' &&
-          _huggingFaceCredentialError != null) ...[
-        Text(
-          _huggingFaceCredentialError!,
-          style: const TextStyle(color: MyAgentTokens.danger),
-        ),
-        const SizedBox(height: 8),
-      ],
-      LayoutBuilder(
-        builder: (context, constraints) => Row(
-          children: [
-            SizedBox(
-              width: constraints.maxWidth * 0.25,
-              height: 52,
-              child: TextField(
-                controller: _catalogQueryController,
-                enabled: !_searchingOnlineModels,
-                textAlignVertical: TextAlignVertical.center,
-                decoration: const InputDecoration(
-                  hintText: 'Search models…',
-                  isDense: true,
-                  contentPadding: EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 14,
-                  ),
-                ),
-                onSubmitted: (_) => _runCatalogSearch(),
-              ),
-            ),
-            const SizedBox(width: 8),
-            Tooltip(
-              message: 'Search catalog',
-              child: SizedBox(
-                width: 44,
-                height: 44,
-                child: OutlinedButton(
-                  onPressed: _searchingOnlineModels || _loadingRecommendations ? null : _runCatalogSearch,
-                  style: OutlinedButton.styleFrom(
-                    padding: EdgeInsets.zero,
-                    minimumSize: const Size(44, 44),
-                  ),
-                  child: const Icon(Icons.search, size: 20),
-                ),
-              ),
-            ),
-            const SizedBox(width: 6),
-            PopupMenuButton<String>(
-              tooltip: 'Filter and sort models',
-              onSelected: _searchingOnlineModels || _loadingRecommendations
-                  ? null
-                  : _selectDiscoveryFilter,
-              itemBuilder: (context) => <PopupMenuEntry<String>>[
-                const PopupMenuItem<String>(
-                  value: 'all',
-                  child: Text('All models'),
-                ),
-                const PopupMenuDivider(),
-                const PopupMenuItem<String>(
-                  value: 'device_match',
-                  child: ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.auto_awesome_outlined),
-                    title: Text('Device match'),
-                  ),
-                ),
-                const PopupMenuItem<String>(
-                  value: 'popular',
-                  child: ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.trending_up),
-                    title: Text('Popular'),
-                  ),
-                ),
-                const PopupMenuItem<String>(
-                  value: 'most_downloaded',
-                  child: ListTile(
-                    dense: true,
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(Icons.download_outlined),
-                    title: Text('Most downloaded'),
-                  ),
-                ),
-                const PopupMenuDivider(),
-                const PopupMenuItem<String>(
-                  enabled: false,
-                  child: Text('MODEL SPECIALTY'),
-                ),
-                ..._discoveryTaskSpecialties.map(
-                  (specialty) => PopupMenuItem<String>(
-                    value: 'task:$specialty',
-                    child: Text(specialty),
-                  ),
-                ),
-              ],
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: (_showDeviceMatchOnly || _discoverySort != 'default' ||
-                          _selectedTaskSpecialty != null)
-                      ? MyAgentTokens.surfaceInset
-                      : null,
-                  border: Border.all(
-                    color: (_showDeviceMatchOnly || _discoverySort != 'default' ||
-                            _selectedTaskSpecialty != null)
-                        ? MyAgentTokens.primary
-                        : MyAgentTokens.glassBorder,
-                  ),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: _loadingRecommendations
-                    ? const Padding(
-                        padding: EdgeInsets.all(12),
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Icon(
-                        Icons.filter_list_rounded,
-                        size: 20,
-                        color: (_showDeviceMatchOnly || _discoverySort != 'default' ||
-                                _selectedTaskSpecialty != null)
-                            ? MyAgentTokens.primary
-                            : null,
-                      ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      if (_catalogError != null) ...[
-        const SizedBox(height: 8),
-        Text(_catalogError!, style: const TextStyle(color: MyAgentTokens.danger)),
-        if (_pendingHuggingFaceGateDetail != null) ...[
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 2),
+        if (_catalogSource == 'hugging_face' &&
+            _huggingFaceCredentialError != null) ...[
+          Text(
+            _huggingFaceCredentialError!,
+            style: const TextStyle(color: MyAgentTokens.danger),
+          ),
           const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: FilledButton.icon(
-              key: const ValueKey<String>('hf-gated-model-review-retry'),
-              onPressed: _packageStartingModels.contains(
-                _pendingHuggingFaceGateDetail!['model_id'],
-              )
-                  ? null
-                  : () => _startHuggingFaceModelPackage(
-                        _pendingHuggingFaceGateDetail!,
-                        forceGatePrompt: true,
-                      ),
-              icon: const Icon(Icons.policy_outlined, size: 17),
-              label: const Text('Review Hugging Face access and retry'),
-            ),
-          ),
         ],
-      ],
-      ...[
-        const Divider(height: 24),
-        if (_showDeviceMatchOnly && _loadingRecommendations)
-          const LinearProgressIndicator(),
-        if (_showDeviceMatchOnly)
-          _modelCardsGrid(
-            glassy: true,
-            models: displayedModels,
-            page: _recommendationsPage,
-            onPageChanged: (page) => setState(() => _recommendationsPage = page),
-            emptyMessage: 'No recommended models match this search.',
-            actionBuilder: (model) {
-              final modelId = model['model_id']?.toString() ?? '';
-              return IconButton(
-                tooltip: 'View details',
-                onPressed: modelId.isEmpty ? null : () => _showOnlineModelDetail(modelId),
-                icon: const Icon(Icons.info_outline),
-              );
-            },
-          )
-        else
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final columns = constraints.maxWidth >= 790
-                  ? 4
-                  : constraints.maxWidth >= 500
-                      ? 2
-                      : 1;
-              final rows = (8 / columns).ceil();
-              final resultsHeight = rows * 286.0 + (rows - 1) * 20.0;
-              return SizedBox(
-                height: resultsHeight,
-                child: _modelCardsGrid(
-                  glassy: true,
-                  models: displayedModels,
-                  page: 0,
-                  onPageChanged: (_) {},
-                  emptyMessage: 'No discovery results. Search the selected library.',
-                  actionBuilder: (model) {
-                    final modelId = model['model_id']?.toString() ?? '';
-                    return Wrap(
-                      alignment: WrapAlignment.end,
-                      spacing: 4,
-                      children: [
-                        if (_catalogSource == 'hugging_face') ...[
-                          IconButton(
-                            tooltip: 'View model files and details',
-                            onPressed: modelId.isEmpty
-                                ? null
-                                : () => _showOnlineModelDetail(modelId),
-                            icon: const Icon(Icons.info_outline, size: 19),
-                          ),
-                          _huggingFaceCardDownloadAction(modelId),
-                        ] else
-                          IconButton(
-                            tooltip: _pullingOllamaModel
-                                ? 'Downloading model'
-                                : 'Download model',
-                            onPressed: _pullingOllamaModel || modelId.isEmpty
-                                ? null
-                                : () => _pullOllamaModel(modelOverride: modelId),
-                            icon: _pullingOllamaModel
-                                ? const SizedBox(
-                                    width: 18,
-                                    height: 18,
-                                    child: CircularProgressIndicator(strokeWidth: 2),
-                                  )
-                                : const Icon(Icons.download_rounded, size: 19),
-                          ),
-                      ],
-                    );
-                  },
-                ),
-              );
-            },
-          ),
-        if (_pullingOllamaModel || _ollamaPullError != null || _ollamaPullMessage != null) ...[
-          const SizedBox(height: 12),
-          if (_pullingOllamaModel)
-            const Row(
-              children: [
-                SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-                SizedBox(width: 10),
-                Expanded(
-                  child: Text('Downloading through the local Ollama service. Large models may take several minutes.'),
-                ),
-              ],
-            ),
-          if (_ollamaPullMessage != null)
-            Text(_ollamaPullMessage!, style: const TextStyle(color: MyAgentTokens.success, fontWeight: FontWeight.w600)),
-          if (_ollamaPullError != null)
-            Text(_ollamaPullError!, style: const TextStyle(color: MyAgentTokens.danger, fontWeight: FontWeight.w600)),
-        ],
-        if (!_showDeviceMatchOnly) ...[
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+        LayoutBuilder(
+          builder: (context, constraints) => Row(
             children: [
-              IconButton(
-                tooltip: 'Previous page',
-                onPressed: _searchingOnlineModels || _discoveryModelsPage == 0
-                    ? null
-                    : () => _searchOnlineModels(
-                          page: _discoveryModelsPage - 1,
-                        ),
-                icon: const Icon(Icons.chevron_left),
+              SizedBox(
+                width: constraints.maxWidth * 0.25,
+                height: 52,
+                child: TextField(
+                  controller: _catalogQueryController,
+                  enabled: !_searchingOnlineModels,
+                  textAlignVertical: TextAlignVertical.center,
+                  decoration: const InputDecoration(
+                    hintText: 'Search models…',
+                    isDense: true,
+                    contentPadding: EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 14,
+                    ),
+                  ),
+                  onSubmitted: (_) => _runCatalogSearch(),
+                ),
               ),
-              const SizedBox(width: 16),
-              Text(
-                'Page ${_discoveryModelsPage + 1}',
-                style: const TextStyle(fontWeight: FontWeight.w700),
+              const SizedBox(width: 8),
+              Tooltip(
+                message: 'Search catalog',
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: OutlinedButton(
+                    onPressed: _searchingOnlineModels || _loadingRecommendations
+                        ? null
+                        : _runCatalogSearch,
+                    style: OutlinedButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(44, 44),
+                    ),
+                    child: const Icon(Icons.search, size: 20),
+                  ),
+                ),
               ),
-              const SizedBox(width: 16),
-              IconButton(
-                tooltip: 'Next page',
-                onPressed: _searchingOnlineModels || !_discoveryHasNextPage
+              const SizedBox(width: 6),
+              PopupMenuButton<String>(
+                tooltip: 'Filter and sort models',
+                onSelected: _searchingOnlineModels || _loadingRecommendations
                     ? null
-                    : () => _searchOnlineModels(
-                          page: _discoveryModelsPage + 1,
+                    : _selectDiscoveryFilter,
+                itemBuilder: (context) => <PopupMenuEntry<String>>[
+                  const PopupMenuItem<String>(
+                    value: 'all',
+                    child: Text('All models'),
+                  ),
+                  const PopupMenuDivider(),
+                  const PopupMenuItem<String>(
+                    value: 'device_match',
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.auto_awesome_outlined),
+                      title: Text('Device match'),
+                    ),
+                  ),
+                  const PopupMenuItem<String>(
+                    value: 'popular',
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.trending_up),
+                      title: Text('Popular'),
+                    ),
+                  ),
+                  const PopupMenuItem<String>(
+                    value: 'most_downloaded',
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(Icons.download_outlined),
+                      title: Text('Most downloaded'),
+                    ),
+                  ),
+                  const PopupMenuDivider(),
+                  const PopupMenuItem<String>(
+                    enabled: false,
+                    child: Text('MODEL SPECIALTY'),
+                  ),
+                  ..._discoveryTaskSpecialties.map(
+                    (specialty) => PopupMenuItem<String>(
+                      value: 'task:$specialty',
+                      child: Text(specialty),
+                    ),
+                  ),
+                ],
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color:
+                        (_showDeviceMatchOnly ||
+                            _discoverySort != 'default' ||
+                            _selectedTaskSpecialty != null)
+                        ? MyAgentTokens.surfaceInset
+                        : null,
+                    border: Border.all(
+                      color:
+                          (_showDeviceMatchOnly ||
+                              _discoverySort != 'default' ||
+                              _selectedTaskSpecialty != null)
+                          ? MyAgentTokens.primary
+                          : MyAgentTokens.glassBorder,
+                    ),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: _loadingRecommendations
+                      ? const Padding(
+                          padding: EdgeInsets.all(12),
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : Icon(
+                          Icons.filter_list_rounded,
+                          size: 20,
+                          color:
+                              (_showDeviceMatchOnly ||
+                                  _discoverySort != 'default' ||
+                                  _selectedTaskSpecialty != null)
+                              ? MyAgentTokens.primary
+                              : null,
                         ),
-                icon: const Icon(Icons.chevron_right),
+                ),
               ),
             ],
           ),
+        ),
+        if (_catalogError != null) ...[
+          const SizedBox(height: 8),
+          Text(
+            _catalogError!,
+            style: const TextStyle(color: MyAgentTokens.danger),
+          ),
+          if (_pendingHuggingFaceGateDetail != null) ...[
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FilledButton.icon(
+                key: const ValueKey<String>('hf-gated-model-review-retry'),
+                onPressed:
+                    _packageStartingModels.contains(
+                      _pendingHuggingFaceGateDetail!['model_id'],
+                    )
+                    ? null
+                    : () => _startHuggingFaceModelPackage(
+                        _pendingHuggingFaceGateDetail!,
+                        forceGatePrompt: true,
+                      ),
+                icon: const Icon(Icons.policy_outlined, size: 17),
+                label: const Text('Review Hugging Face access and retry'),
+              ),
+            ),
+          ],
         ],
-      ],
-      if (_loadingOnlineDetailModelId != null) const LinearProgressIndicator(),
-      if (detail != null) ...[
-        const Divider(height: 24),
-        Text('${detail['model_id']} details', style: const TextStyle(fontWeight: FontWeight.w700)),
-        _statusRow('Pinned revision', detail['revision'].toString()),
-        _statusRow('Access', detail['gated'] == true ? 'Gated · Hugging Face approval required' : 'Public'),
-        _statusRow('License', detail['license_id']?.toString() ?? 'Not provided'),
-        _statusRow('Task', detail['pipeline_tag']?.toString() ?? 'Not specified'),
-        _statusRow('Downloads', detail['downloads']?.toString() ?? 'Unknown'),
-        _statusRow('Source', detail['source_url']?.toString() ?? 'Unavailable'),
-        _statusRow('Provenance', detail['provenance_url']?.toString() ?? 'Unavailable'),
-        if (detail['description'] is String)
-          Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(detail['description'] as String)),
-        if (files.isEmpty) Text(packageType == 'whisper_cpp'
-            ? 'No root-level GGML Whisper model files were listed for this revision.'
-            : packageType == 'mlx_image'
-                ? 'No supported MLX image model files were listed for this revision.'
-                : packageType == 'gguf'
-                    ? 'No GGUF files were listed for this revision.'
-                    : 'No downloadable model package files with verified source digests were listed for this revision.'),
-        if (packageType == 'mlx_image' && files.any((file) => file['downloadable'] != true))
-          const Text('Some supported files lack a verified digest or size. The complete package cannot be downloaded safely.', style: TextStyle(color: MyAgentTokens.warning)),
-        if ((packageType == 'mlx_image' && detail['image_files_truncated'] == true) ||
-            (packageType == 'model_package' && detail['model_files_truncated'] == true))
-          const Text('This repository has more than 256 supported files. It cannot be downloaded as one package.', style: TextStyle(color: MyAgentTokens.warning)),
-        Builder(builder: (context) {
-          final repo = detail['model_id']?.toString() ?? '';
-          final task = _packageTasksByModel[repo];
-          final active = task != null && const {'queued', 'running', 'cancelling'}.contains(task['status']);
-          final progress = task?['progress_percent'] is num ? (task!['progress_percent'] as num).toDouble() : null;
-          final received = task?['bytes_received'] is int ? task!['bytes_received'] as int : 0;
-          final total = task?['total_bytes'] is int ? task!['total_bytes'] as int : null;
-          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('${files.where((f) => f['downloadable'] == true).length} ${packageType == 'mlx_image' ? 'MLX model files' : packageType == 'gguf' ? 'GGUF files' : 'model package files'} · one click downloads the complete pinned set',
-              style: const TextStyle(fontWeight: FontWeight.w600)),
-            ...files.map((file) => ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(file['filename'].toString()),
-              subtitle: Text('Size: ${_humanBytes(file['size_bytes'])} · Digest: ${file['sha256']?.toString() ?? file['git_sha1']?.toString() ?? 'not provided'}'),
-              trailing: const Icon(Icons.verified_user_outlined, size: 18),
-            )),
-            Align(alignment: Alignment.centerLeft, child: active
-              ? Row(mainAxisSize: MainAxisSize.min, children: [
-                  SizedBox(width: 52, height: 52, child: Stack(alignment: Alignment.center, children: [
-                    CircularProgressIndicator(value: progress == null ? null : (progress / 100).clamp(0.0, 1.0), strokeWidth: 3),
-                    Tooltip(
-                      message: progress == null
-                          ? 'Stop download · progress unavailable'
-                          : 'Stop download · ${progress.toStringAsFixed(0)}%',
-                      child: IconButton(
-                        tooltip: null,
-                        onPressed: _packageStoppingModels.contains(repo) ? null : () => _stopHuggingFaceModelPackage(repo),
-                        icon: const Icon(Icons.stop_circle_outlined, size: 22),
-                        padding: EdgeInsets.zero,
+        ...[
+          const Divider(height: 24),
+          if (_showDeviceMatchOnly && _loadingRecommendations)
+            const LinearProgressIndicator(),
+          if (_showDeviceMatchOnly)
+            _modelCardsGrid(
+              glassy: true,
+              models: displayedModels,
+              page: _recommendationsPage,
+              onPageChanged: (page) =>
+                  setState(() => _recommendationsPage = page),
+              emptyMessage: 'No recommended models match this search.',
+              actionBuilder: (model) {
+                final modelId = model['model_id']?.toString() ?? '';
+                return IconButton(
+                  tooltip: 'View details',
+                  onPressed: modelId.isEmpty
+                      ? null
+                      : () => _showOnlineModelDetail(modelId),
+                  icon: const Icon(Icons.info_outline),
+                );
+              },
+            )
+          else
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = constraints.maxWidth >= 790
+                    ? 4
+                    : constraints.maxWidth >= 500
+                    ? 2
+                    : 1;
+                final rows = (8 / columns).ceil();
+                final resultsHeight = rows * 286.0 + (rows - 1) * 20.0;
+                return SizedBox(
+                  height: resultsHeight,
+                  child: _modelCardsGrid(
+                    glassy: true,
+                    models: displayedModels,
+                    page: 0,
+                    onPageChanged: (_) {},
+                    emptyMessage:
+                        'No discovery results. Search the selected library.',
+                    actionBuilder: (model) {
+                      final modelId = model['model_id']?.toString() ?? '';
+                      return Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: 4,
+                        children: [
+                          if (_catalogSource == 'hugging_face') ...[
+                            IconButton(
+                              tooltip: 'View model files and details',
+                              onPressed: modelId.isEmpty
+                                  ? null
+                                  : () => _showOnlineModelDetail(modelId),
+                              icon: const Icon(Icons.info_outline, size: 19),
+                            ),
+                            _huggingFaceCardDownloadAction(modelId),
+                          ] else
+                            IconButton(
+                              tooltip: _pullingOllamaModel
+                                  ? 'Downloading model'
+                                  : 'Download model',
+                              onPressed: _pullingOllamaModel || modelId.isEmpty
+                                  ? null
+                                  : () => _pullOllamaModel(
+                                      modelOverride: modelId,
+                                    ),
+                              icon: _pullingOllamaModel
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                      ),
+                                    )
+                                  : const Icon(
+                                      Icons.download_rounded,
+                                      size: 19,
+                                    ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+          if (_pullingOllamaModel ||
+              _ollamaPullError != null ||
+              _ollamaPullMessage != null) ...[
+            const SizedBox(height: 12),
+            if (_pullingOllamaModel)
+              const Row(
+                children: [
+                  SizedBox(
+                    width: 16,
+                    height: 16,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Downloading through the local Ollama service. Large models may take several minutes.',
+                    ),
+                  ),
+                ],
+              ),
+            if (_ollamaPullMessage != null)
+              Text(
+                _ollamaPullMessage!,
+                style: const TextStyle(
+                  color: MyAgentTokens.success,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            if (_ollamaPullError != null)
+              Text(
+                _ollamaPullError!,
+                style: const TextStyle(
+                  color: MyAgentTokens.danger,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+          ],
+          if (!_showDeviceMatchOnly) ...[
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                IconButton(
+                  tooltip: 'Previous page',
+                  onPressed: _searchingOnlineModels || _discoveryModelsPage == 0
+                      ? null
+                      : () =>
+                            _searchOnlineModels(page: _discoveryModelsPage - 1),
+                  icon: const Icon(Icons.chevron_left),
+                ),
+                const SizedBox(width: 16),
+                Text(
+                  'Page ${_discoveryModelsPage + 1}',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(width: 16),
+                IconButton(
+                  tooltip: 'Next page',
+                  onPressed: _searchingOnlineModels || !_discoveryHasNextPage
+                      ? null
+                      : () =>
+                            _searchOnlineModels(page: _discoveryModelsPage + 1),
+                  icon: const Icon(Icons.chevron_right),
+                ),
+              ],
+            ),
+          ],
+        ],
+        if (_loadingOnlineDetailModelId != null)
+          const LinearProgressIndicator(),
+        if (detail != null) ...[
+          const Divider(height: 24),
+          Text(
+            '${detail['model_id']} details',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          _statusRow('Pinned revision', detail['revision'].toString()),
+          _statusRow(
+            'Access',
+            detail['gated'] == true
+                ? 'Gated · Hugging Face approval required'
+                : 'Public',
+          ),
+          _statusRow(
+            'License',
+            detail['license_id']?.toString() ?? 'Not provided',
+          ),
+          _statusRow(
+            'Task',
+            detail['pipeline_tag']?.toString() ?? 'Not specified',
+          ),
+          _statusRow('Downloads', detail['downloads']?.toString() ?? 'Unknown'),
+          _statusRow(
+            'Source',
+            detail['source_url']?.toString() ?? 'Unavailable',
+          ),
+          _statusRow(
+            'Provenance',
+            detail['provenance_url']?.toString() ?? 'Unavailable',
+          ),
+          if (detail['description'] is String)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(detail['description'] as String),
+            ),
+          if (files.isEmpty)
+            Text(
+              packageType == 'whisper_cpp'
+                  ? 'No root-level GGML Whisper model files were listed for this revision.'
+                  : packageType == 'mlx_image'
+                  ? 'No supported MLX image model files were listed for this revision.'
+                  : packageType == 'gguf'
+                  ? 'No GGUF files were listed for this revision.'
+                  : 'No downloadable model package files with verified source digests were listed for this revision.',
+            ),
+          if (packageType == 'mlx_image' &&
+              files.any((file) => file['downloadable'] != true))
+            const Text(
+              'Some supported files lack a verified digest or size. The complete package cannot be downloaded safely.',
+              style: TextStyle(color: MyAgentTokens.warning),
+            ),
+          if ((packageType == 'mlx_image' &&
+                  detail['image_files_truncated'] == true) ||
+              (packageType == 'model_package' &&
+                  detail['model_files_truncated'] == true))
+            const Text(
+              'This repository has more than 256 supported files. It cannot be downloaded as one package.',
+              style: TextStyle(color: MyAgentTokens.warning),
+            ),
+          Builder(
+            builder: (context) {
+              final repo = detail['model_id']?.toString() ?? '';
+              final task = _packageTasksByModel[repo];
+              final active =
+                  task != null &&
+                  const {
+                    'queued',
+                    'running',
+                    'cancelling',
+                  }.contains(task['status']);
+              final progress = task?['progress_percent'] is num
+                  ? (task!['progress_percent'] as num).toDouble()
+                  : null;
+              final received = task?['bytes_received'] is int
+                  ? task!['bytes_received'] as int
+                  : 0;
+              final total = task?['total_bytes'] is int
+                  ? task!['total_bytes'] as int
+                  : null;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    '${files.where((f) => f['downloadable'] == true).length} ${packageType == 'mlx_image'
+                        ? 'MLX model files'
+                        : packageType == 'gguf'
+                        ? 'GGUF files'
+                        : 'model package files'} · one click downloads the complete pinned set',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  ...files.map(
+                    (file) => ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(file['filename'].toString()),
+                      subtitle: Text(
+                        'Size: ${_humanBytes(file['size_bytes'])} · Digest: ${file['sha256']?.toString() ?? file['git_sha1']?.toString() ?? 'not provided'}',
+                      ),
+                      trailing: const Icon(
+                        Icons.verified_user_outlined,
+                        size: 18,
                       ),
                     ),
-                  ])),
-                  const SizedBox(width: 10),
-                  Text(progress == null ? 'Downloading · ${_humanBytes(received)}' : 'Downloading ${progress.toStringAsFixed(0)}% · ${_humanBytes(received)} / ${_humanBytes(total)}'),
-                ])
-              : FilledButton.icon(
-                  onPressed: repo.isEmpty || _packageStartingModels.contains(repo) || _managedStorage?['model_root_ready'] != true || files.isEmpty || files.length > 256 || (packageType == 'mlx_image' && detail['image_files_truncated'] == true) || (packageType == 'model_package' && detail['model_files_truncated'] == true) || (packageType == 'whisper_cpp' ? !files.any((file) => file['downloadable'] == true) : files.any((file) => file['downloadable'] != true))
-                    ? null : () => _startHuggingFaceModelPackage(detail),
-                  icon: _packageStartingModels.contains(repo) ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.download_outlined),
-                  label: Text(
-                    task?['status'] == 'completed'
-                        ? 'Downloaded'
-                        : const {'cancelled', 'interrupted', 'failed'}.contains(task?['status'])
-                            ? 'Resume'
-                            : packageType == 'whisper_cpp'
-                                ? 'Choose Whisper model file'
-                                : 'Download all',
                   ),
-                )),
-          ]);
-        }),
-        const Text(
-          'Resource estimates are advisory. Actual memory use depends on quantization, context length and runtime overhead.',
-          style: TextStyle(color: MyAgentTokens.textSecondary),
-        ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: active
+                        ? Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                width: 52,
+                                height: 52,
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    CircularProgressIndicator(
+                                      value: progress == null
+                                          ? null
+                                          : (progress / 100).clamp(0.0, 1.0),
+                                      strokeWidth: 3,
+                                    ),
+                                    Tooltip(
+                                      message: progress == null
+                                          ? 'Stop download · progress unavailable'
+                                          : 'Stop download · ${progress.toStringAsFixed(0)}%',
+                                      child: IconButton(
+                                        tooltip: null,
+                                        onPressed:
+                                            _packageStoppingModels.contains(
+                                              repo,
+                                            )
+                                            ? null
+                                            : () =>
+                                                  _stopHuggingFaceModelPackage(
+                                                    repo,
+                                                  ),
+                                        icon: const Icon(
+                                          Icons.stop_circle_outlined,
+                                          size: 22,
+                                        ),
+                                        padding: EdgeInsets.zero,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                progress == null
+                                    ? 'Downloading · ${_humanBytes(received)}'
+                                    : 'Downloading ${progress.toStringAsFixed(0)}% · ${_humanBytes(received)} / ${_humanBytes(total)}',
+                              ),
+                            ],
+                          )
+                        : FilledButton.icon(
+                            onPressed:
+                                repo.isEmpty ||
+                                    _packageStartingModels.contains(repo) ||
+                                    _managedStorage?['model_root_ready'] !=
+                                        true ||
+                                    files.isEmpty ||
+                                    files.length > 256 ||
+                                    (packageType == 'mlx_image' &&
+                                        detail['image_files_truncated'] ==
+                                            true) ||
+                                    (packageType == 'model_package' &&
+                                        detail['model_files_truncated'] ==
+                                            true) ||
+                                    (packageType == 'whisper_cpp'
+                                        ? !files.any(
+                                            (file) =>
+                                                file['downloadable'] == true,
+                                          )
+                                        : files.any(
+                                            (file) =>
+                                                file['downloadable'] != true,
+                                          ))
+                                ? null
+                                : () => _startHuggingFaceModelPackage(detail),
+                            icon: _packageStartingModels.contains(repo)
+                                ? const SizedBox(
+                                    width: 16,
+                                    height: 16,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                    ),
+                                  )
+                                : const Icon(Icons.download_outlined),
+                            label: Text(
+                              task?['status'] == 'completed'
+                                  ? 'Downloaded'
+                                  : const {
+                                      'cancelled',
+                                      'interrupted',
+                                      'failed',
+                                    }.contains(task?['status'])
+                                  ? 'Resume'
+                                  : packageType == 'whisper_cpp'
+                                  ? 'Choose Whisper model file'
+                                  : 'Download all',
+                            ),
+                          ),
+                  ),
+                ],
+              );
+            },
+          ),
+          const Text(
+            'Resource estimates are advisory. Actual memory use depends on quantization, context length and runtime overhead.',
+            style: TextStyle(color: MyAgentTokens.textSecondary),
+          ),
+        ],
       ],
-    ]);
+    );
   }
+
   Widget _huggingFaceDownloadSection() {
     final review = _reviewedArtifact;
     final reviewComplete = review?['review_metadata_complete'] == true;
@@ -3246,7 +3848,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         controller: _repoController,
         enabled: !_reviewingArtifact && !_downloadingArtifact,
         onChanged: (_) => _invalidateArtifactReview(),
-        decoration: const InputDecoration(labelText: 'Repository ID', hintText: 'organization/model'),
+        decoration: const InputDecoration(
+          labelText: 'Repository ID',
+          hintText: 'organization/model',
+        ),
         autocorrect: false,
       ),
       const SizedBox(height: 8),
@@ -3255,7 +3860,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         controller: _revisionController,
         enabled: !_reviewingArtifact && !_downloadingArtifact,
         onChanged: (_) => _invalidateArtifactReview(),
-        decoration: const InputDecoration(labelText: 'Immutable commit SHA', hintText: '40-character commit SHA'),
+        decoration: const InputDecoration(
+          labelText: 'Immutable commit SHA',
+          hintText: '40-character commit SHA',
+        ),
         autocorrect: false,
       ),
       const SizedBox(height: 8),
@@ -3264,7 +3872,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         controller: _filenameController,
         enabled: !_reviewingArtifact && !_downloadingArtifact,
         onChanged: (_) => _invalidateArtifactReview(),
-        decoration: const InputDecoration(labelText: 'Exact artifact filename', hintText: 'model.gguf'),
+        decoration: const InputDecoration(
+          labelText: 'Exact artifact filename',
+          hintText: 'model.gguf',
+        ),
         autocorrect: false,
       ),
       const SizedBox(height: 12),
@@ -3272,11 +3883,19 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         alignment: Alignment.centerLeft,
         child: OutlinedButton.icon(
           key: const ValueKey<String>('hf-model-review-button'),
-          onPressed: _reviewingArtifact || _downloadingArtifact ? null : _reviewArtifact,
+          onPressed: _reviewingArtifact || _downloadingArtifact
+              ? null
+              : _reviewArtifact,
           icon: _reviewingArtifact
-              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+              ? const SizedBox(
+                  width: 16,
+                  height: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
               : const Icon(Icons.fact_check_outlined),
-          label: Text(_reviewingArtifact ? 'Reviewing source…' : 'Review source metadata'),
+          label: Text(
+            _reviewingArtifact ? 'Reviewing source…' : 'Review source metadata',
+          ),
         ),
       ),
       if (review != null) ...[
@@ -3284,18 +3903,30 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _statusRow('Pinned repository', '${review['model_id']}'),
         _statusRow('Commit SHA', '${review['revision']}'),
         _statusRow('Filename', '${review['artifact_filename']}'),
-        _statusRow('Expected SHA-256', '${review['expected_sha256'] ?? 'Unavailable'}'),
+        _statusRow(
+          'Expected SHA-256',
+          '${review['expected_sha256'] ?? 'Unavailable'}',
+        ),
         _statusRow('License', '${review['license_id'] ?? 'Not provided'}'),
         _statusRow('Source', '${review['source_url'] ?? 'Unavailable'}'),
-        _statusRow('Provenance', '${review['provenance_url'] ?? 'Unavailable'}'),
+        _statusRow(
+          'Provenance',
+          '${review['provenance_url'] ?? 'Unavailable'}',
+        ),
         if (reviewComplete)
           CheckboxListTile(
             key: const ValueKey<String>('hf-model-download-consent'),
             contentPadding: EdgeInsets.zero,
             value: _downloadConsent,
-            onChanged: _downloadingArtifact ? null : (value) => setState(() => _downloadConsent = value == true),
-            title: const Text('I reviewed this exact artifact and explicitly consent to downloading it.'),
-            subtitle: const Text('The backend rechecks the pinned source metadata and digest before saving.'),
+            onChanged: _downloadingArtifact
+                ? null
+                : (value) => setState(() => _downloadConsent = value == true),
+            title: const Text(
+              'I reviewed this exact artifact and explicitly consent to downloading it.',
+            ),
+            subtitle: const Text(
+              'The backend rechecks the pinned source metadata and digest before saving.',
+            ),
             controlAffinity: ListTileControlAffinity.leading,
           )
         else
@@ -3319,11 +3950,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       strokeWidth: 3,
                     ),
                     IconButton(
-                      tooltip: _cancellingArtifactDownload ? 'Cancelling download' : 'Stop download',
-                      onPressed: _cancellingArtifactDownload ? null : _cancelReviewedArtifactDownload,
+                      tooltip: _cancellingArtifactDownload
+                          ? 'Cancelling download'
+                          : 'Stop download',
+                      onPressed: _cancellingArtifactDownload
+                          ? null
+                          : _cancelReviewedArtifactDownload,
                       icon: const Icon(Icons.stop_circle_outlined, size: 22),
                       padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                      constraints: const BoxConstraints.tightFor(
+                        width: 32,
+                        height: 32,
+                      ),
                     ),
                   ],
                 ),
@@ -3334,7 +3972,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   _artifactDownloadProgressPercent == null
                       ? 'Downloading… ${_humanBytes(_artifactDownloadBytesReceived)} received'
                       : 'Downloading… $_artifactDownloadProgressPercent% '
-                          '(${_humanBytes(_artifactDownloadBytesReceived)} / ${_humanBytes(_artifactDownloadTotalBytes)})',
+                            '(${_humanBytes(_artifactDownloadBytesReceived)} / ${_humanBytes(_artifactDownloadTotalBytes)})',
                 ),
               ),
             ],
@@ -3354,11 +3992,17 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       ],
       if (_artifactMessage != null) ...[
         const SizedBox(height: 8),
-        Text(_artifactMessage!, style: const TextStyle(color: MyAgentTokens.textSecondary)),
+        Text(
+          _artifactMessage!,
+          style: const TextStyle(color: MyAgentTokens.textSecondary),
+        ),
       ],
       if (_artifactError != null) ...[
         const SizedBox(height: 8),
-        Text(_artifactError!, style: const TextStyle(color: MyAgentTokens.danger)),
+        Text(
+          _artifactError!,
+          style: const TextStyle(color: MyAgentTokens.danger),
+        ),
       ],
     ]);
   }
@@ -3472,7 +4116,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _imageGenerationError = null;
     });
     try {
-      final response = await NativeInferenceService.listDownloadedImageGenerationModels();
+      final response =
+          await NativeInferenceService.listDownloadedImageGenerationModels();
       final rawModels = response['models'];
       if (rawModels is! List) {
         throw const FormatException('Image model inventory is malformed.');
@@ -3480,10 +4125,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       final models = rawModels
           .whereType<Map>()
           .map((model) => Map<String, dynamic>.from(model))
-          .where((model) =>
-              model['repo_id'] is String &&
-              model['revision'] is String &&
-              model['downloaded'] == true)
+          .where(
+            (model) =>
+                model['repo_id'] is String &&
+                model['revision'] is String &&
+                model['downloaded'] == true,
+          )
           .toList(growable: false);
       if (!mounted) return;
       setState(() => _imageGenerationModels = models);
@@ -3491,14 +4138,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (!mounted) return;
       setState(() {
         _imageGenerationModels = const [];
-        _imageGenerationError = 'Could not refresh image model inventory: $exception';
+        _imageGenerationError =
+            'Could not refresh image model inventory: $exception';
       });
     } finally {
       if (mounted) setState(() => _loadingImageGenerationModels = false);
     }
   }
 
-  Future<void> _activateImageGenerationModel(String repoId, String revision) async {
+  Future<void> _activateImageGenerationModel(
+    String repoId,
+    String revision,
+  ) async {
     final key = '$repoId@$revision';
     if (_imageGenerationActivating.contains(key)) return;
     setState(() {
@@ -3516,16 +4167,24 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           result['capability_state'] != 'declared' ||
           result['generation_enabled'] != false ||
           result['model_loaded'] != false) {
-        throw const FormatException('Image activation response violates the declared-capability contract.');
+        throw const FormatException(
+          'Image activation response violates the declared-capability contract.',
+        );
       }
       if (!mounted) return;
       setState(() {
-        _imageGenerationActivations[key] = Map<String, dynamic>.from(activation);
-        _imageGenerationMessage = 'Model activated for this Backend session. A successful local generation is still required to verify capability.';
+        _imageGenerationActivations[key] = Map<String, dynamic>.from(
+          activation,
+        );
+        _imageGenerationMessage =
+            'Model activated for this Backend session. A successful local generation is still required to verify capability.';
       });
     } catch (exception) {
       if (!mounted) return;
-      setState(() => _imageGenerationError = 'Image model activation failed: $exception');
+      setState(
+        () =>
+            _imageGenerationError = 'Image model activation failed: $exception',
+      );
     } finally {
       if (mounted) setState(() => _imageGenerationActivating.remove(key));
     }
@@ -3535,7 +4194,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (_loadingModels) return;
     setState(() => _loadingModels = true);
     try {
-      final inventory = await NativeInferenceService.listManagedModelInventory();
+      final inventory =
+          await NativeInferenceService.listManagedModelInventory();
       if (!mounted) return;
       setState(() {
         _managedModels = inventory['models'] ?? const [];
@@ -3559,176 +4219,215 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         .round()
         .clamp(1, 64);
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      if (_loadingTuning) const LinearProgressIndicator(),
-      _section('Inference target', [
-        _statusRow(
-          'Metal support',
-          metalSupported ? 'Detected by backend' : 'Not reported by backend',
-          color: metalSupported ? MyAgentTokens.success : MyAgentTokens.warning,
-        ),
-        const SizedBox(height: 10),
-        DropdownButtonFormField<String>(
-          initialValue: _hardwareTarget,
-          decoration: const InputDecoration(
-            labelText: 'Inference hardware',
-            border: OutlineInputBorder(),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_loadingTuning) const LinearProgressIndicator(),
+        _section('Inference target', [
+          _statusRow(
+            'Metal support',
+            metalSupported ? 'Detected by backend' : 'Not reported by backend',
+            color: metalSupported
+                ? MyAgentTokens.success
+                : MyAgentTokens.warning,
           ),
-          items: const [
-            DropdownMenuItem(value: 'auto', child: Text('Automatic (recommended)')),
-            DropdownMenuItem(value: 'cpu', child: Text('CPU only')),
-            DropdownMenuItem(value: 'gpu', child: Text('GPU / Metal offload layers')),
-          ],
-          onChanged: _loadingTuning
-              ? null
-              : (value) => setState(() {
-                    _hardwareTarget = value ?? 'auto';
-                    _tuningMessage = null;
-                  }),
-        ),
-        if (_hardwareTarget == 'gpu' && !metalSupported)
-          const Padding(
-            padding: EdgeInsets.only(top: 8),
-            child: Text(
-              'The backend has not reported Metal support. GPU offload is not confirmed on this device.',
-              style: TextStyle(color: MyAgentTokens.warning),
-            ),
-          ),
-        if (_hardwareTarget == 'gpu') ...[
           const SizedBox(height: 10),
-          Text('GPU offload layers: $_gpuLayers'),
-          Slider(
-            value: _gpuLayers.toDouble(),
-            min: 1,
-            max: 999,
-            divisions: 998,
-            label: _gpuLayers.toString(),
+          DropdownButtonFormField<String>(
+            initialValue: _hardwareTarget,
+            decoration: const InputDecoration(
+              labelText: 'Inference hardware',
+              border: OutlineInputBorder(),
+            ),
+            items: const [
+              DropdownMenuItem(
+                value: 'auto',
+                child: Text('Automatic (recommended)'),
+              ),
+              DropdownMenuItem(value: 'cpu', child: Text('CPU only')),
+              DropdownMenuItem(
+                value: 'gpu',
+                child: Text('GPU / Metal offload layers'),
+              ),
+            ],
             onChanged: _loadingTuning
                 ? null
                 : (value) => setState(() {
+                    _hardwareTarget = value ?? 'auto';
+                    _tuningMessage = null;
+                  }),
+          ),
+          if (_hardwareTarget == 'gpu' && !metalSupported)
+            const Padding(
+              padding: EdgeInsets.only(top: 8),
+              child: Text(
+                'The backend has not reported Metal support. GPU offload is not confirmed on this device.',
+                style: TextStyle(color: MyAgentTokens.warning),
+              ),
+            ),
+          if (_hardwareTarget == 'gpu') ...[
+            const SizedBox(height: 10),
+            Text('GPU offload layers: $_gpuLayers'),
+            Slider(
+              value: _gpuLayers.toDouble(),
+              min: 1,
+              max: 999,
+              divisions: 998,
+              label: _gpuLayers.toString(),
+              onChanged: _loadingTuning
+                  ? null
+                  : (value) => setState(() {
                       _gpuLayers = value.round();
                       _tuningMessage = null;
                     }),
+            ),
+          ],
+          const Text(
+            'Engine installation is intentionally unavailable in this build. This panel configures the existing bundled llama.cpp runtime; it does not install drivers or third-party engines.',
+            style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13),
           ),
-        ],
-        const Text(
-          'Engine installation is intentionally unavailable in this build. This panel configures the existing bundled llama.cpp runtime; it does not install drivers or third-party engines.',
-          style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13),
-        ),
-      ]),
-      _section('Resource budget', [
-        Text('CPU thread budget: $_hardwareBudgetPercent% · $threads of $processorCount logical processors'),
-        Slider(
-          value: _hardwareBudgetPercent.toDouble(),
-          min: 10,
-          max: 100,
-          divisions: 18,
-          label: '$_hardwareBudgetPercent%',
-          onChanged: _loadingTuning
-              ? null
-              : (value) => setState(() {
+        ]),
+        _section('Resource budget', [
+          Text(
+            'CPU thread budget: $_hardwareBudgetPercent% · $threads of $processorCount logical processors',
+          ),
+          Slider(
+            value: _hardwareBudgetPercent.toDouble(),
+            min: 10,
+            max: 100,
+            divisions: 18,
+            label: '$_hardwareBudgetPercent%',
+            onChanged: _loadingTuning
+                ? null
+                : (value) => setState(() {
                     _hardwareBudgetPercent = value.round();
                     _tuningMessage = null;
                   }),
-        ),
-        const Text(
-          'Approximate thread allocation, not an operating-system CPU quota. GPU memory and total system load can still limit performance.',
-          style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13),
-        ),
-        const SizedBox(height: 10),
-        Text('Context window: $_contextSize tokens'),
-        Slider(
-          value: _contextSize.toDouble(),
-          min: 512,
-          max: 16384,
-          divisions: 31,
-          label: _contextSize.toString(),
-          onChanged: _loadingTuning
-              ? null
-              : (value) => setState(() {
+          ),
+          const Text(
+            'Approximate thread allocation, not an operating-system CPU quota. GPU memory and total system load can still limit performance.',
+            style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13),
+          ),
+          const SizedBox(height: 10),
+          Text('Context window: $_contextSize tokens'),
+          Slider(
+            value: _contextSize.toDouble(),
+            min: 512,
+            max: 16384,
+            divisions: 31,
+            label: _contextSize.toString(),
+            onChanged: _loadingTuning
+                ? null
+                : (value) => setState(() {
                     _contextSize = value.round();
                     _tuningMessage = null;
                   }),
-        ),
-      ]),
-      _section('Response behavior', [
-        DropdownButtonFormField<String>(
-          initialValue: _responseProfile,
-          decoration: const InputDecoration(
-            labelText: 'Optimization profile',
-            border: OutlineInputBorder(),
           ),
-          items: const [
-            DropdownMenuItem(value: 'fast', child: Text('Fast response · lower token budget')),
-            DropdownMenuItem(value: 'balanced', child: Text('Balanced · default')),
-            DropdownMenuItem(value: 'reasoning', child: Text('Complex reasoning · larger token budget')),
-          ],
-          onChanged: _loadingTuning
-              ? null
-              : (value) => setState(() {
+        ]),
+        _section('Response behavior', [
+          DropdownButtonFormField<String>(
+            initialValue: _responseProfile,
+            decoration: const InputDecoration(
+              labelText: 'Optimization profile',
+              border: OutlineInputBorder(),
+            ),
+            items: const [
+              DropdownMenuItem(
+                value: 'fast',
+                child: Text('Fast response · lower token budget'),
+              ),
+              DropdownMenuItem(
+                value: 'balanced',
+                child: Text('Balanced · default'),
+              ),
+              DropdownMenuItem(
+                value: 'reasoning',
+                child: Text('Complex reasoning · larger token budget'),
+              ),
+            ],
+            onChanged: _loadingTuning
+                ? null
+                : (value) => setState(() {
                     _responseProfile = value ?? 'balanced';
                     _tuningMessage = null;
                   }),
-        ),
-        const SizedBox(height: 8),
-        _statusRow('Effective threads', displayedTuning.threads.toString()),
-        _statusRow('Effective GPU layers', displayedTuning.effectiveGpuLayers.toString()),
-        _statusRow('Effective context size', displayedTuning.effectiveContextSize.toString()),
-        _statusRow('Effective token budget', displayedTuning.maxTokens.toString()),
-        const SizedBox(height: 8),
-        const Text(
-          'Saved settings are passed to llama.cpp on each subsequent local GGUF generation request. Ollama uses a separate runtime and is not controlled by these GGUF-specific parameters.',
-          style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13),
-        ),
-      ]),
-      if (_tuningError != null)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Text(_tuningError!, style: const TextStyle(color: MyAgentTokens.danger)),
-        ),
-      if (_tuningMessage != null)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 10),
-          child: Text(_tuningMessage!, style: const TextStyle(color: MyAgentTokens.success)),
-        ),
-      Row(
-        children: [
-          Expanded(
-            child: OutlinedButton.icon(
-              onPressed: dirty && !_savingTuning && !_loadingTuning
-                  ? _discardHardwareTuning
-                  : null,
-              icon: const Icon(Icons.undo_rounded),
-              label: const Text('Discard changes'),
+          ),
+          const SizedBox(height: 8),
+          _statusRow('Effective threads', displayedTuning.threads.toString()),
+          _statusRow(
+            'Effective GPU layers',
+            displayedTuning.effectiveGpuLayers.toString(),
+          ),
+          _statusRow(
+            'Effective context size',
+            displayedTuning.effectiveContextSize.toString(),
+          ),
+          _statusRow(
+            'Effective token budget',
+            displayedTuning.maxTokens.toString(),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Saved settings are passed to llama.cpp on each subsequent local GGUF generation request. Ollama uses a separate runtime and is not controlled by these GGUF-specific parameters.',
+            style: TextStyle(color: MyAgentTokens.textSecondary, fontSize: 13),
+          ),
+        ]),
+        if (_tuningError != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              _tuningError!,
+              style: const TextStyle(color: MyAgentTokens.danger),
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: FilledButton.icon(
-              onPressed: dirty && !_savingTuning && !_loadingTuning
-                  ? () => _saveHardwareTuning(metalSupported: metalSupported)
-                  : null,
-              icon: _savingTuning
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.save_rounded),
-              label: Text(_savingTuning ? 'Saving…' : 'Save Changes'),
+        if (_tuningMessage != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              _tuningMessage!,
+              style: const TextStyle(color: MyAgentTokens.success),
             ),
           ),
-        ],
-      ),
-      const SizedBox(height: 8),
-      Text(
-        dirty ? 'Unsaved changes' : 'No pending changes · current settings apply to the next GGUF request',
-        style: TextStyle(
-          color: dirty ? MyAgentTokens.warning : MyAgentTokens.success,
-          fontSize: 12,
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: dirty && !_savingTuning && !_loadingTuning
+                    ? _discardHardwareTuning
+                    : null,
+                icon: const Icon(Icons.undo_rounded),
+                label: const Text('Discard changes'),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: FilledButton.icon(
+                onPressed: dirty && !_savingTuning && !_loadingTuning
+                    ? () => _saveHardwareTuning(metalSupported: metalSupported)
+                    : null,
+                icon: _savingTuning
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.save_rounded),
+                label: Text(_savingTuning ? 'Saving…' : 'Save Changes'),
+              ),
+            ),
+          ],
         ),
-      ),
-    ]);
+        const SizedBox(height: 8),
+        Text(
+          dirty
+              ? 'Unsaved changes'
+              : 'No pending changes · current settings apply to the next GGUF request',
+          style: TextStyle(
+            color: dirty ? MyAgentTokens.warning : MyAgentTokens.success,
+            fontSize: 12,
+          ),
+        ),
+      ],
+    );
   }
 
   String _humanBytes(dynamic raw) {
@@ -3744,66 +4443,76 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   Widget _statusRow(String label, String value, {Color? color}) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 7),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 2,
-              child: Text(
-                label,
-                style: const TextStyle(color: MyAgentTokens.textSecondary, fontWeight: FontWeight.w600),
-              ),
+    padding: const EdgeInsets.symmetric(vertical: 7),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 2,
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: MyAgentTokens.textSecondary,
+              fontWeight: FontWeight.w600,
             ),
-            const SizedBox(width: 16),
-            Expanded(
-              flex: 3,
-              child: SelectableText(
-                value,
-                style: TextStyle(color: color ?? MyAgentTokens.textPrimary, fontWeight: FontWeight.w500),
-              ),
-            ),
-          ],
+          ),
         ),
-      );
+        const SizedBox(width: 16),
+        Expanded(
+          flex: 3,
+          child: SelectableText(
+            value,
+            style: TextStyle(
+              color: color ?? MyAgentTokens.textPrimary,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 
   Widget _statusGrid(List<Widget> rows) => LayoutBuilder(
-        builder: (context, constraints) {
-          final columns = constraints.maxWidth >= 760 ? 2 : 1;
-          return GridView.count(
-            crossAxisCount: columns,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisSpacing: 34,
-            mainAxisSpacing: 2,
-            childAspectRatio: columns == 2 ? 10.5 : 5.8,
-            children: rows,
-          );
-        },
+    builder: (context, constraints) {
+      final columns = constraints.maxWidth >= 760 ? 2 : 1;
+      return GridView.count(
+        crossAxisCount: columns,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        crossAxisSpacing: 34,
+        mainAxisSpacing: 2,
+        childAspectRatio: columns == 2 ? 10.5 : 5.8,
+        children: rows,
       );
+    },
+  );
 
-  Widget _section(String title, List<Widget> children, {bool showTitle = true}) => Padding(
-        padding: const EdgeInsets.only(bottom: 28),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (showTitle)
-              Padding(
-                padding: const EdgeInsets.only(left: 2, bottom: 16),
-                child: Text(
-                  title,
-                  style: const TextStyle(
-                    color: MyAgentTokens.textPrimary,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.35,
-                  ),
-                ),
+  Widget _section(
+    String title,
+    List<Widget> children, {
+    bool showTitle = true,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 28),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (showTitle)
+          Padding(
+            padding: const EdgeInsets.only(left: 2, bottom: 16),
+            child: Text(
+              title,
+              style: const TextStyle(
+                color: MyAgentTokens.textPrimary,
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.35,
               ),
-            ...children,
-          ],
-        ),
-      );
+            ),
+          ),
+        ...children,
+      ],
+    ),
+  );
 
   Widget _hardwareAndModelTuningPage({required Map<String, dynamic> system}) {
     return Column(
@@ -3812,14 +4521,32 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _section('Hardware specifications', [
           _statusGrid([
             _statusRow('Operating system', '${system['os_name'] ?? 'Unknown'}'),
-            _statusRow('Architecture', '${system['architecture'] ?? 'Unknown'}'),
+            _statusRow(
+              'Architecture',
+              '${system['architecture'] ?? 'Unknown'}',
+            ),
             _statusRow('Processor', '${system['processor'] ?? 'Unknown'}'),
-            _statusRow('Accelerator', '${system['accelerator'] ?? 'Not detected'}'),
+            _statusRow(
+              'Accelerator',
+              '${system['accelerator'] ?? 'Not detected'}',
+            ),
             _statusRow('Installed RAM', _humanBytes(system['total_ram_bytes'])),
-            _statusRow('Available RAM', _humanBytes(system['available_ram_bytes'])),
-            _statusRow('Available storage on app volume', _humanBytes(system['available_storage_bytes'])),
-            _statusRow('Reported accelerator memory (total)', _humanBytes(system['accelerator_memory_bytes'])),
-            _statusRow('Available accelerator memory', _humanBytes(system['available_device_memory_bytes'])),
+            _statusRow(
+              'Available RAM',
+              _humanBytes(system['available_ram_bytes']),
+            ),
+            _statusRow(
+              'Available storage on app volume',
+              _humanBytes(system['available_storage_bytes']),
+            ),
+            _statusRow(
+              'Reported accelerator memory (total)',
+              _humanBytes(system['accelerator_memory_bytes']),
+            ),
+            _statusRow(
+              'Available accelerator memory',
+              _humanBytes(system['available_device_memory_bytes']),
+            ),
           ]),
         ]),
         const SizedBox(height: 14),
@@ -3828,10 +4555,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     );
   }
 
-  Widget _systemAndEnginesSection({required Map<String, dynamic> runtime, required bool runtimeVerified, required bool runtimeReady, required bool acquisitionEnabled}) {
+  Widget _systemAndEnginesSection({
+    required Map<String, dynamic> runtime,
+    required bool runtimeVerified,
+    required bool runtimeReady,
+    required bool acquisitionEnabled,
+  }) {
     final activeRuntime = _runtimeActivationStatus?['active_runtime'];
-    final whisperRuntimeActive = activeRuntime is Map &&
-        activeRuntime['runtime_id'] == 'whisper.cpp';
+    final whisperRuntimeActive =
+        activeRuntime is Map && activeRuntime['runtime_id'] == 'whisper.cpp';
     return _section('System & Inference Engines', [
       if (error != null) ...[
         Text(error!, style: const TextStyle(color: MyAgentTokens.danger)),
@@ -3846,7 +4578,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ),
         const Divider(height: 28),
       ],
-      const Text('Runtime status', style: TextStyle(fontWeight: FontWeight.w700)),
+      const Text(
+        'Runtime status',
+        style: TextStyle(fontWeight: FontWeight.w700),
+      ),
       const SizedBox(height: 8),
       _statusGrid([
         _statusRow(
@@ -3854,47 +4589,49 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           runtimeReady
               ? 'Ready for generation'
               : runtimeVerified
-                  ? 'Verified; generation not yet proven'
-                  : 'Not bundled/verified',
+              ? 'Verified; generation not yet proven'
+              : 'Not bundled/verified',
           color: runtimeReady || runtimeVerified
               ? MyAgentTokens.success
               : MyAgentTokens.warning,
         ),
-      _statusRow('Runtime reason', '${runtime['reason_code'] ?? 'UNKNOWN'}'),
-      if (runtime['reason'] is String)
-        _statusRow('Details', runtime['reason'] as String),
-      _statusRow(
-        'GGUF runtime',
-        runtimeReady
-            ? 'Real generation smoke test passed'
-            : runtimeVerified
-                ? 'Integrity verified; real generation pending'
-                : 'Bundled engine verification pending',
-        color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning,
-      ),
-      _statusRow(
-        'Managed engine installation',
-        acquisitionEnabled
-            ? 'Legacy signed-candidate path configured'
-            : 'Direct upstream candidate integration pending',
-        color: acquisitionEnabled ? MyAgentTokens.success : MyAgentTokens.warning,
-      ),
-      _statusRow(
-        'Ollama service',
-        _checkingLocalOllama
-            ? 'Checking local service…'
-            : _localOllamaError != null
-                ? 'Not reachable'
-                : 'Available (${_localOllamaModels.length} model(s))',
-        color: !_checkingLocalOllama && _localOllamaError == null
-            ? MyAgentTokens.success
-            : MyAgentTokens.warning,
-      ),
-      if (_localOllamaModels.isNotEmpty)
+        _statusRow('Runtime reason', '${runtime['reason_code'] ?? 'UNKNOWN'}'),
+        if (runtime['reason'] is String)
+          _statusRow('Details', runtime['reason'] as String),
         _statusRow(
-          'Installed Ollama models',
-          _localOllamaModels.map((model) => model['model_id']).join(', '),
+          'GGUF runtime',
+          runtimeReady
+              ? 'Real generation smoke test passed'
+              : runtimeVerified
+              ? 'Integrity verified; real generation pending'
+              : 'Bundled engine verification pending',
+          color: runtimeReady ? MyAgentTokens.success : MyAgentTokens.warning,
         ),
+        _statusRow(
+          'Managed engine installation',
+          acquisitionEnabled
+              ? 'Legacy signed-candidate path configured'
+              : 'Direct upstream candidate integration pending',
+          color: acquisitionEnabled
+              ? MyAgentTokens.success
+              : MyAgentTokens.warning,
+        ),
+        _statusRow(
+          'Ollama service',
+          _checkingLocalOllama
+              ? 'Checking local service…'
+              : _localOllamaError != null
+              ? 'Not reachable'
+              : 'Available (${_localOllamaModels.length} model(s))',
+          color: !_checkingLocalOllama && _localOllamaError == null
+              ? MyAgentTokens.success
+              : MyAgentTokens.warning,
+        ),
+        if (_localOllamaModels.isNotEmpty)
+          _statusRow(
+            'Installed Ollama models',
+            _localOllamaModels.map((model) => model['model_id']).join(', '),
+          ),
       ]),
       if (_runtimeHandoffModelId != null) ...[
         const SizedBox(height: 14),
@@ -3950,7 +4687,8 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     padding: const EdgeInsets.only(top: 10),
                     child: OutlinedButton.icon(
                       key: const ValueKey('review-managed-runtime-candidates'),
-                      onPressed: _checkingRuntimeCompatibility ||
+                      onPressed:
+                          _checkingRuntimeCompatibility ||
                               _reviewingRuntimeCandidates
                           ? null
                           : _reviewRuntimeCandidates,
@@ -4006,8 +4744,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             ),
             modelId: _runtimeHandoffSourceModelId ?? _runtimeHandoffModelId!,
             task: _runtimeHandoffTask!,
-            runtimeId: (_runtimeActivationStatus!['active_runtime'] as Map)['runtime_id'] as String,
-            runtimeVersion: (_runtimeActivationStatus!['active_runtime'] as Map)['version'] as String,
+            runtimeId:
+                (_runtimeActivationStatus!['active_runtime']
+                        as Map)['runtime_id']
+                    as String,
+            runtimeVersion:
+                (_runtimeActivationStatus!['active_runtime'] as Map)['version']
+                    as String,
             busy: _managedRuntimeInferenceBusy,
             error: _managedRuntimeInferenceError,
             response: _managedRuntimeInferenceResponse,
@@ -4085,8 +4828,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       child: const Text('Roll back'),
                     ),
                   ),
-                if (_runtimeActivationBusy)
-                  const LinearProgressIndicator(),
+                if (_runtimeActivationBusy) const LinearProgressIndicator(),
               ],
             ),
           ),
@@ -4108,10 +4850,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         onInstallRuntime: (runtimeId) => runtimeId == 'openvino'
             ? _reviewOpenVinoRuntime()
             : runtimeId == 'mlx-lm'
-                ? _installMlxLmRuntime()
-                : runtimeId == 'diffusers'
-                    ? _reviewDiffusersRuntime()
-                    : _reviewRuntimeCandidates(runtimeId: runtimeId),
+            ? _installMlxLmRuntime()
+            : runtimeId == 'diffusers'
+            ? _reviewDiffusersRuntime()
+            : _reviewRuntimeCandidates(runtimeId: runtimeId),
         runtimeConsentCandidates: _runtimeConsentCandidates,
         reviewRuntimeId: _runtimeConsentRuntimeFilter,
         reviewingRuntime: _reviewingRuntimeCandidates,
@@ -4191,7 +4933,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   boxShadow: _selectedNavigationIndex == index
                       ? [
                           BoxShadow(
-                            color: MyAgentTokens.primary.withValues(alpha: 0.38),
+                            color: MyAgentTokens.primary.withValues(
+                              alpha: 0.38,
+                            ),
                             blurRadius: 16,
                           ),
                         ]
@@ -4245,7 +4989,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     );
   }
 
-  Widget _pageContent({required Map<String, dynamic> runtime, required Map<String, dynamic> system, required bool runtimeVerified, required bool runtimeReady, required bool acquisitionEnabled}) {
+  Widget _pageContent({
+    required Map<String, dynamic> runtime,
+    required Map<String, dynamic> system,
+    required bool runtimeVerified,
+    required bool runtimeReady,
+    required bool acquisitionEnabled,
+  }) {
     switch (_selectedNavigationIndex) {
       case 0:
         return _systemAndInferenceEnginesPage(
@@ -4257,9 +5007,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       case 1:
         return _hardwareAndModelTuningPage(system: system);
       case 2:
-        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _managedStorageSection(),
-        ]);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [_managedStorageSection()],
+        );
       case 3:
         if (_searchingOnlineModels || _loadingRecommendations) {
           return SizedBox(
@@ -4271,102 +5022,107 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             ),
           );
         }
-        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _onlineModelCatalogSection(),
-          if (_catalogSource == 'hugging_face' && _repoController.text.trim().isNotEmpty)
-            _huggingFaceDownloadSection(),
-        ]);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _onlineModelCatalogSection(),
+            if (_catalogSource == 'hugging_face' &&
+                _repoController.text.trim().isNotEmpty)
+              _huggingFaceDownloadSection(),
+          ],
+        );
       case 4:
-        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _downloadedModelsSection(),
-        ]);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [_downloadedModelsSection()],
+        );
       default:
         return const SizedBox.shrink();
     }
   }
 
   Widget _providerSelector() => PopupMenuButton<String>(
-        tooltip: 'Filter model library',
-        position: PopupMenuPosition.under,
-        offset: const Offset(0, 8),
-        color: MyAgentTokens.surfaceRaised,
-        elevation: 10,
-        style: const ButtonStyle(
-          overlayColor: WidgetStatePropertyAll(Colors.transparent),
-          splashFactory: NoSplash.splashFactory,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: MyAgentTokens.glassBorder),
-        ),
-        constraints: const BoxConstraints(minWidth: 184, maxWidth: 200),
-        onSelected: (source) {
-          if (source == _catalogSource || _searchingOnlineModels) return;
-          setState(() {
-            _catalogSource = source;
-            _onlineModels = const [];
-            _discoveryModelsPage = 0;
-            _discoveryHasNextPage = false;
-            _huggingFaceDiscoveryCursors = [null];
-            _recommendationsPage = 0;
-            _onlineModelDetail = null;
-          });
-          if (_catalogQueryController.text.trim().length >= 2) {
-            _searchOnlineModels();
-          }
-        },
-        itemBuilder: (context) => [
-          PopupMenuItem<String>(
-            value: 'hugging_face',
-            height: 44,
-            child: Text(
-              'Hugging Face',
-              style: TextStyle(
-                color: _catalogSource == 'hugging_face'
-                    ? MyAgentTokens.primary
-                    : MyAgentTokens.textPrimary,
-                fontWeight: _catalogSource == 'hugging_face'
-                    ? FontWeight.w700
-                    : FontWeight.w500,
-              ),
-            ),
+    tooltip: 'Filter model library',
+    position: PopupMenuPosition.under,
+    offset: const Offset(0, 8),
+    color: MyAgentTokens.surfaceRaised,
+    elevation: 10,
+    style: const ButtonStyle(
+      overlayColor: WidgetStatePropertyAll(Colors.transparent),
+      splashFactory: NoSplash.splashFactory,
+    ),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(16),
+      side: const BorderSide(color: MyAgentTokens.glassBorder),
+    ),
+    constraints: const BoxConstraints(minWidth: 184, maxWidth: 200),
+    onSelected: (source) {
+      if (source == _catalogSource || _searchingOnlineModels) return;
+      setState(() {
+        _catalogSource = source;
+        _onlineModels = const [];
+        _discoveryModelsPage = 0;
+        _discoveryHasNextPage = false;
+        _huggingFaceDiscoveryCursors = [null];
+        _recommendationsPage = 0;
+        _onlineModelDetail = null;
+      });
+      if (_catalogQueryController.text.trim().length >= 2) {
+        _searchOnlineModels();
+      }
+    },
+    itemBuilder: (context) => [
+      PopupMenuItem<String>(
+        value: 'hugging_face',
+        height: 44,
+        child: Text(
+          'Hugging Face',
+          style: TextStyle(
+            color: _catalogSource == 'hugging_face'
+                ? MyAgentTokens.primary
+                : MyAgentTokens.textPrimary,
+            fontWeight: _catalogSource == 'hugging_face'
+                ? FontWeight.w700
+                : FontWeight.w500,
           ),
-          PopupMenuItem<String>(
-            value: 'ollama',
-            height: 44,
-            child: Text(
-              'Ollama Library',
-              style: TextStyle(
-                color: _catalogSource == 'ollama'
-                    ? MyAgentTokens.primary
-                    : MyAgentTokens.textPrimary,
-                fontWeight: _catalogSource == 'ollama'
-                    ? FontWeight.w700
-                    : FontWeight.w500,
-              ),
-            ),
-          ),
-        ],
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              _catalogSource == 'ollama' ? 'Ollama Library' : 'Hugging Face',
-              style: const TextStyle(
-                color: MyAgentTokens.textSecondary,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(width: 8),
-            const Icon(
-              Icons.filter_list_rounded,
-              size: 20,
-              color: MyAgentTokens.textPrimary,
-            ),
-          ],
         ),
-      );
+      ),
+      PopupMenuItem<String>(
+        value: 'ollama',
+        height: 44,
+        child: Text(
+          'Ollama Library',
+          style: TextStyle(
+            color: _catalogSource == 'ollama'
+                ? MyAgentTokens.primary
+                : MyAgentTokens.textPrimary,
+            fontWeight: _catalogSource == 'ollama'
+                ? FontWeight.w700
+                : FontWeight.w500,
+          ),
+        ),
+      ),
+    ],
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(
+          _catalogSource == 'ollama' ? 'Ollama Library' : 'Hugging Face',
+          style: const TextStyle(
+            color: MyAgentTokens.textSecondary,
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(width: 8),
+        const Icon(
+          Icons.filter_list_rounded,
+          size: 20,
+          color: MyAgentTokens.textPrimary,
+        ),
+      ],
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -4384,8 +5140,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       data: Theme.of(context).copyWith(
         brightness: Brightness.dark,
         scaffoldBackgroundColor: Colors.transparent,
-        colorScheme: ColorScheme.fromSeed(seedColor: MyAgentTokens.primary, brightness: Brightness.dark),
-        textTheme: Theme.of(context).textTheme.apply(bodyColor: MyAgentTokens.textPrimary, displayColor: MyAgentTokens.textPrimary),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: MyAgentTokens.primary,
+          brightness: Brightness.dark,
+        ),
+        textTheme: Theme.of(context).textTheme.apply(
+          bodyColor: MyAgentTokens.textPrimary,
+          displayColor: MyAgentTokens.textPrimary,
+        ),
       ),
       child: MyAgentBackdrop(
         child: Scaffold(
@@ -4398,100 +5160,127 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     children: [
                       _navigationRail(),
                       Expanded(
-                        child: LayoutBuilder(builder: (context, constraints) {
-                          return SingleChildScrollView(
-                            padding: EdgeInsets.fromLTRB(
-                              constraints.maxWidth > 1150 ? 48 : 28,
-                              18,
-                              constraints.maxWidth > 1150 ? 50 : 28,
-                              40,
-                            ),
-                            child: Center(
-                              child: ConstrainedBox(
-                                constraints: const BoxConstraints(maxWidth: 1450),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.only(bottom: 30),
-                                      child: Row(
-                                        children: [
-                                          IconButton(
-                                            key: const ValueKey<String>('local-ai-setup-back-button'),
-                                            tooltip: 'Back to MyAgent',
-                                            onPressed: () => Navigator.of(context).maybePop(),
-                                            icon: const Icon(Icons.arrow_back_rounded),
-                                            color: MyAgentTokens.textPrimary,
-                                          ),
-                                          const SizedBox(width: 12),
-                                          Expanded(
-                                            child: Text(
-                                              _selectedNavigationIndex == 0
-                                                  ? 'System & Inference Engines'
-                                                  : _selectedNavigationIndex == 1
-                                                      ? 'Hardware & Model Tuning'
-                                                      : _selectedNavigationIndex == 2
-                                                          ? 'Model Storage'
-                                                          : _selectedNavigationIndex == 3
-                                                              ? 'Discovery models'
-                                                              : 'Downloaded models',
-                                              style: const TextStyle(
-                                                color: MyAgentTokens.textPrimary,
-                                                fontSize: 27,
-                                                fontWeight: FontWeight.w800,
-                                                letterSpacing: -0.5,
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            return SingleChildScrollView(
+                              padding: EdgeInsets.fromLTRB(
+                                constraints.maxWidth > 1150 ? 48 : 28,
+                                18,
+                                constraints.maxWidth > 1150 ? 50 : 28,
+                                40,
+                              ),
+                              child: Center(
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    maxWidth: 1450,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          bottom: 30,
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            IconButton(
+                                              key: const ValueKey<String>(
+                                                'local-ai-setup-back-button',
                                               ),
+                                              tooltip: 'Back to MyAgent',
+                                              onPressed: () => Navigator.of(
+                                                context,
+                                              ).maybePop(),
+                                              icon: const Icon(
+                                                Icons.arrow_back_rounded,
+                                              ),
+                                              color: MyAgentTokens.textPrimary,
                                             ),
-                                          ),
-                                          if (_selectedNavigationIndex == 3) ...[
-                                            _providerSelector(),
-                                            if (_catalogSource == 'hugging_face') ...[
-                                              const SizedBox(width: 10),
-                                              FilledButton.icon(
-                                                key: const ValueKey<String>('hugging-face-connect-toggle'),
-                                                onPressed: _connectingHuggingFace
-                                                    ? null
-                                                    : _huggingFaceTokenConfigured
-                                                        ? _deleteHuggingFaceCredential
-                                                        : _connectHuggingFace,
-                                                icon: _connectingHuggingFace
-                                                    ? const SizedBox(
-                                                        width: 14,
-                                                        height: 14,
-                                                        child: CircularProgressIndicator(strokeWidth: 2),
-                                                      )
-                                                    : Icon(
-                                                        _huggingFaceTokenConfigured
-                                                            ? Icons.link_off_rounded
-                                                            : Icons.link_rounded,
-                                                        size: 17,
-                                                      ),
-                                                label: Text(
-                                                  _connectingHuggingFace
-                                                      ? 'Connecting…'
-                                                      : _huggingFaceTokenConfigured
-                                                          ? 'Disconnect'
-                                                          : 'Connect',
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: Text(
+                                                _selectedNavigationIndex == 0
+                                                    ? 'System & Inference Engines'
+                                                    : _selectedNavigationIndex ==
+                                                          1
+                                                    ? 'Hardware & Model Tuning'
+                                                    : _selectedNavigationIndex ==
+                                                          2
+                                                    ? 'Model Storage'
+                                                    : _selectedNavigationIndex ==
+                                                          3
+                                                    ? 'Discovery models'
+                                                    : 'Downloaded models',
+                                                style: const TextStyle(
+                                                  color:
+                                                      MyAgentTokens.textPrimary,
+                                                  fontSize: 27,
+                                                  fontWeight: FontWeight.w800,
+                                                  letterSpacing: -0.5,
                                                 ),
                                               ),
+                                            ),
+                                            if (_selectedNavigationIndex ==
+                                                3) ...[
+                                              _providerSelector(),
+                                              if (_catalogSource ==
+                                                  'hugging_face') ...[
+                                                const SizedBox(width: 10),
+                                                FilledButton.icon(
+                                                  key: const ValueKey<String>(
+                                                    'hugging-face-connect-toggle',
+                                                  ),
+                                                  onPressed:
+                                                      _connectingHuggingFace
+                                                      ? null
+                                                      : _huggingFaceTokenConfigured
+                                                      ? _deleteHuggingFaceCredential
+                                                      : _connectHuggingFace,
+                                                  icon: _connectingHuggingFace
+                                                      ? const SizedBox(
+                                                          width: 14,
+                                                          height: 14,
+                                                          child:
+                                                              CircularProgressIndicator(
+                                                                strokeWidth: 2,
+                                                              ),
+                                                        )
+                                                      : Icon(
+                                                          _huggingFaceTokenConfigured
+                                                              ? Icons
+                                                                    .link_off_rounded
+                                                              : Icons
+                                                                    .link_rounded,
+                                                          size: 17,
+                                                        ),
+                                                  label: Text(
+                                                    _connectingHuggingFace
+                                                        ? 'Connecting…'
+                                                        : _huggingFaceTokenConfigured
+                                                        ? 'Disconnect'
+                                                        : 'Connect',
+                                                  ),
+                                                ),
+                                              ],
                                             ],
                                           ],
-                                        ],
+                                        ),
                                       ),
-                                    ),
-                                    _pageContent(
-                                      runtime: runtime,
-                                      system: system,
-                                      runtimeVerified: runtimeVerified,
-                                      runtimeReady: runtimeReady,
-                                      acquisitionEnabled: acquisitionEnabled,
-                                    ),
-                                  ],
+                                      _pageContent(
+                                        runtime: runtime,
+                                        system: system,
+                                        runtimeVerified: runtimeVerified,
+                                        runtimeReady: runtimeReady,
+                                        acquisitionEnabled: acquisitionEnabled,
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                          );
-                        }),
+                            );
+                          },
+                        ),
                       ),
                     ],
                   ),
@@ -4516,15 +5305,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _pendingHuggingFaceDownloadRepo = null;
     });
     try {
-      final detail = await NativeInferenceService.getHuggingFaceCatalogDetail(repoId: repoId);
+      final detail = await NativeInferenceService.getHuggingFaceCatalogDetail(
+        repoId: repoId,
+      );
       if (!mounted) return;
       setState(() => _packageStartingModels.remove(repoId));
       await _startHuggingFaceModelPackage(detail);
     } catch (exception) {
       if (mounted) {
         final rawError = exception.toString();
-        final code =
-            RegExp(r'HUGGING_FACE_[A-Z_]+').firstMatch(rawError)?.group(0);
+        final code = RegExp(
+          r'HUGGING_FACE_[A-Z_]+',
+        ).firstMatch(rawError)?.group(0);
         setState(() {
           if (code == 'HUGGING_FACE_AUTHENTICATION_REQUIRED') {
             _pendingHuggingFaceDownloadRepo = repoId;
@@ -4564,7 +5356,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               child: IconButton(
                 tooltip: null,
                 padding: EdgeInsets.zero,
-                constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+                constraints: const BoxConstraints.tightFor(
+                  width: 32,
+                  height: 32,
+                ),
                 onPressed: _packageStoppingModels.contains(repoId)
                     ? null
                     : () => _stopHuggingFaceModelPackage(repoId),
@@ -4582,7 +5377,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         child: Center(child: CircularProgressIndicator(strokeWidth: 2.2)),
       );
     }
-    final resumable = const {'cancelled', 'interrupted', 'failed'}.contains(status);
+    final resumable = const {
+      'cancelled',
+      'interrupted',
+      'failed',
+    }.contains(status);
     final progressLabel = progress == null
         ? 'Resume download'
         : 'Resume download · ${progress.toStringAsFixed(0)}%';
@@ -4590,17 +5389,20 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       tooltip: completed
           ? 'Model package downloaded'
           : resumable
-              ? progressLabel
-              : 'Download model',
-      onPressed: repoId.isEmpty || completed || _managedStorage?['model_root_ready'] != true
+          ? progressLabel
+          : 'Download model',
+      onPressed:
+          repoId.isEmpty ||
+              completed ||
+              _managedStorage?['model_root_ready'] != true
           ? null
           : () => _downloadHuggingFaceModelFromCard(repoId),
       icon: Icon(
         completed
             ? Icons.check_circle_rounded
             : resumable
-                ? Icons.play_circle_outline_rounded
-                : Icons.download_rounded,
+            ? Icons.play_circle_outline_rounded
+            : Icons.download_rounded,
         size: 20,
         color: completed ? MyAgentTokens.success : null,
       ),
@@ -4620,16 +5422,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           width: 520,
           child: ListView(
             shrinkWrap: true,
-            children: candidates.map((file) {
-              final name = file['filename'] as String;
-              final size = file['size_bytes'] as int;
-              return ListTile(
-                key: ValueKey<String>('whisper-artifact-$name'),
-                title: Text(name),
-                subtitle: Text(_humanBytes(size)),
-                onTap: () => Navigator.of(dialogContext).pop(file),
-              );
-            }).toList(growable: false),
+            children: candidates
+                .map((file) {
+                  final name = file['filename'] as String;
+                  final size = file['size_bytes'] as int;
+                  return ListTile(
+                    key: ValueKey<String>('whisper-artifact-$name'),
+                    title: Text(name),
+                    subtitle: Text(_humanBytes(size)),
+                    onTap: () => Navigator.of(dialogContext).pop(file),
+                  );
+                })
+                .toList(growable: false),
           ),
         ),
         actions: [
@@ -4651,22 +5455,25 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final packageType = detail['package_type'] == 'whisper_cpp'
         ? 'whisper_cpp'
         : detail['package_type'] == 'mlx_image'
-            ? 'mlx_image'
-            : detail['package_type'] == 'gguf'
-                ? 'gguf'
-                : 'model_package';
-    final rawFiles = detail[switch (packageType) {
-      'whisper_cpp' => 'whisper_cpp_files',
-      'mlx_image' => 'image_files',
-      'gguf' => 'gguf_files',
-      _ => 'model_files',
-    }];
+        ? 'mlx_image'
+        : detail['package_type'] == 'gguf'
+        ? 'gguf'
+        : 'model_package';
+    final rawFiles =
+        detail[switch (packageType) {
+          'whisper_cpp' => 'whisper_cpp_files',
+          'mlx_image' => 'image_files',
+          'gguf' => 'gguf_files',
+          _ => 'model_files',
+        }];
     if (repo is! String ||
         revision is! String ||
         rawFiles is! List ||
         !RegExp(r'^[0-9a-f]{40}$').hasMatch(revision)) {
-      setState(() => _catalogError =
-          'Pinned revision or package file list is invalid.');
+      setState(
+        () =>
+            _catalogError = 'Pinned revision or package file list is invalid.',
+      );
       return;
     }
 
@@ -4678,8 +5485,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           .map((file) => Map<String, dynamic>.from(file))
           .toList(growable: false);
       if (candidates.isEmpty) {
-        setState(() => _catalogError =
-            'The official Whisper repository has no root-level GGML artifact with a verified digest and size.');
+        setState(
+          () => _catalogError =
+              'The official Whisper repository has no root-level GGML artifact with a verified digest and size.',
+        );
         return;
       }
       final selected = await _chooseWhisperCppArtifact(candidates);
@@ -4712,8 +5521,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (files.isEmpty ||
         files.length != selectedRawFiles.length ||
         files.length != downloadableCount) {
-      setState(() => _catalogError =
-          'All downloadable model files must include a verified source digest and known size.');
+      setState(
+        () => _catalogError =
+            'All downloadable model files must include a verified source digest and known size.',
+      );
       return;
     }
 
@@ -4731,28 +5542,31 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       _pendingHuggingFaceGateDetail = null;
     });
     try {
-      final task = await NativeInferenceService.startHuggingFaceModelPackageTask(
-        repoId: repo,
-        revision: revision,
-        files: files,
-        packageType: packageType,
-      );
+      final task =
+          await NativeInferenceService.startHuggingFaceModelPackageTask(
+            repoId: repo,
+            revision: revision,
+            files: files,
+            packageType: packageType,
+          );
       if (!mounted) return;
       setState(() => _packageTasksByModel[repo] = task);
       await _pollHuggingFaceModelPackage(repo, task, detail: detail);
     } catch (exception) {
       final rawError = exception.toString();
-      final code = RegExp(r'HUGGING_FACE_[A-Z_]+').firstMatch(rawError)?.group(0);
+      final code = RegExp(
+        r'HUGGING_FACE_[A-Z_]+',
+      ).firstMatch(rawError)?.group(0);
       if (mounted) {
         setState(() {
           if (code == 'HUGGING_FACE_AUTHENTICATION_REQUIRED') {
-            _pendingHuggingFacePackageAuth =
-                Map<String, dynamic>.from(detail);
+            _pendingHuggingFacePackageAuth = Map<String, dynamic>.from(detail);
           } else if (code == 'HUGGING_FACE_ACCESS_DENIED') {
             _pendingHuggingFaceGateDetail = Map<String, dynamic>.from(detail);
           }
-          _catalogError =
-              code == null ? rawError : _huggingFaceDownloadErrorMessage(code);
+          _catalogError = code == null
+              ? rawError
+              : _huggingFaceDownloadErrorMessage(code);
         });
       }
     } finally {
@@ -4766,19 +5580,27 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     required Map<String, dynamic> detail,
   }) async {
     var task = initial;
-    while (mounted && const {'queued', 'running', 'cancelling'}.contains(task['status'])) {
+    while (mounted &&
+        const {'queued', 'running', 'cancelling'}.contains(task['status'])) {
       setState(() => _packageTasksByModel[repo] = task);
       await Future<void>.delayed(const Duration(milliseconds: 750));
       if (!mounted) return;
       try {
         final taskId = task['task_id'];
         if (taskId is! String || taskId.isEmpty) {
-          throw const FormatException('Package task response omitted its task id.');
+          throw const FormatException(
+            'Package task response omitted its task id.',
+          );
         }
-        task = await NativeInferenceService.getHuggingFaceModelPackageTask(taskId: taskId);
+        task = await NativeInferenceService.getHuggingFaceModelPackageTask(
+          taskId: taskId,
+        );
       } catch (exception) {
         if (mounted) {
-          setState(() => _catalogError = 'Could not refresh package download status. Last known progress is retained: $exception');
+          setState(
+            () => _catalogError =
+                'Could not refresh package download status. Last known progress is retained: $exception',
+          );
         }
         return;
       }
@@ -4802,17 +5624,23 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (mounted) {
         final downloadedModels = detail['package_type'] == 'mlx_image'
             ? const <Map<String, dynamic>>[]
-            : _managedModels.where(
-                (model) => model['model_id'] is String &&
-                    !previousModelIds.contains(model['model_id']),
-              ).toList(growable: false);
+            : _managedModels
+                  .where(
+                    (model) =>
+                        model['model_id'] is String &&
+                        !previousModelIds.contains(model['model_id']),
+                  )
+                  .toList(growable: false);
         final requestedModelId = detail['model_id'];
-        final handoffModelId = requestedModelId is String &&
-                _managedModels.any((model) => model['model_id'] == requestedModelId)
+        final handoffModelId =
+            requestedModelId is String &&
+                _managedModels.any(
+                  (model) => model['model_id'] == requestedModelId,
+                )
             ? requestedModelId
             : downloadedModels.length == 1
-                ? downloadedModels.single['model_id'] as String
-                : null;
+            ? downloadedModels.single['model_id'] as String
+            : null;
         final handoffModel = handoffModelId == null
             ? null
             : _managedModels.cast<Map<String, dynamic>?>().firstWhere(
@@ -4832,18 +5660,22 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             sourceRevision is String;
         setState(() {
           _runtimeHandoffModelId = handoffModelId;
-          _runtimeHandoffSourceKind =
-              hasCanonicalHuggingFaceIdentity ? 'hugging_face' : null;
-          _runtimeHandoffSourceModelId =
-              hasCanonicalHuggingFaceIdentity ? sourceModelId : null;
-          _runtimeHandoffRevision =
-              hasCanonicalHuggingFaceIdentity ? sourceRevision : null;
+          _runtimeHandoffSourceKind = hasCanonicalHuggingFaceIdentity
+              ? 'hugging_face'
+              : null;
+          _runtimeHandoffSourceModelId = hasCanonicalHuggingFaceIdentity
+              ? sourceModelId
+              : null;
+          _runtimeHandoffRevision = hasCanonicalHuggingFaceIdentity
+              ? sourceRevision
+              : null;
           _runtimeHandoffArtifactId =
               hasCanonicalHuggingFaceIdentity && sourceArtifactId is String
-                  ? sourceArtifactId
-                  : null;
+              ? sourceArtifactId
+              : null;
           final pipelineTag = detail['pipeline_tag'];
-          _runtimeHandoffTask = pipelineTag is String && pipelineTag.trim().isNotEmpty
+          _runtimeHandoffTask =
+              pipelineTag is String && pipelineTag.trim().isNotEmpty
               ? pipelineTag.trim().toLowerCase()
               : null;
           _runtimeCompatibility = null;
@@ -4851,36 +5683,45 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeConsentReviewTask = null;
           _runtimeConsentCandidates = const [];
           _selectedNavigationIndex = 0;
-          _catalogError = 'Package downloaded and source digests verified. Checking model requirements against the signed Runtime catalog.';
+          _catalogError =
+              'Package downloaded and source digests verified. Checking model requirements against the signed Runtime catalog.';
         });
         if (_runtimeHandoffModelId != null) {
           await _checkRuntimeCompatibility();
         } else if (mounted) {
-          setState(() => _runtimeConsentError =
-              'The source did not publish a reliable task identifier. Runtime selection is withheld; compatibility discovery remains unavailable until reliable task metadata is available.');
+          setState(
+            () => _runtimeConsentError =
+                'The source did not publish a reliable task identifier. Runtime selection is withheld; compatibility discovery remains unavailable until reliable task metadata is available.',
+          );
         }
       }
     } else if (task['status'] == 'cancelled') {
-      setState(() => _catalogError = 'Download stopped. Partial data was retained; use Download / Resume to continue.');
+      setState(
+        () => _catalogError =
+            'Download stopped. Partial data was retained; use Download / Resume to continue.',
+      );
     } else if (task['status'] == 'failed') {
       final code = task['error_code']?.toString() ?? 'unknown';
       setState(() {
         if (code.toUpperCase() == 'HUGGING_FACE_ACCESS_DENIED') {
           _pendingHuggingFaceGateDetail = Map<String, dynamic>.from(detail);
         }
-        _catalogError = '${_huggingFaceDownloadErrorMessage(code)} Download / Resume retries the package; retained partial bytes are reused when safe.';
+        _catalogError =
+            '${_huggingFaceDownloadErrorMessage(code)} Download / Resume retries the package; retained partial bytes are reused when safe.';
       });
     }
   }
 
-  Future<bool?> _showHuggingFaceGateDialog(
-    Map<String, dynamic> detail,
-  ) async {
+  Future<bool?> _showHuggingFaceGateDialog(Map<String, dynamic> detail) async {
     final repo = detail['model_id'];
     if (repo is! String ||
-        !RegExp(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{0,95}$')
-            .hasMatch(repo)) {
-      setState(() => _catalogError = 'The Hugging Face repository identifier is invalid.');
+        !RegExp(
+          r'^[A-Za-z0-9][A-Za-z0-9._-]{0,95}/[A-Za-z0-9][A-Za-z0-9._-]{0,95}$',
+        ).hasMatch(repo)) {
+      setState(
+        () => _catalogError =
+            'The Hugging Face repository identifier is invalid.',
+      );
       return false;
     }
     final license = detail['license_id'] is String
@@ -4891,10 +5732,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     // Use the system browser so the gated review shares the browser profile
     // used by the preceding OAuth sign-in. Never inject the OAuth bearer token
     // into a browser page or attempt to manufacture a web session from it.
-    final opened = await launchUrl(
-      uri,
-      mode: LaunchMode.externalApplication,
-    );
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!opened) {
       if (mounted) {
         setState(() {
@@ -4986,15 +5824,21 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   }
 
   Future<void> _stopHuggingFaceModelPackage(String repo) async {
-    final task = _packageTasksByModel[repo]; final id = task?['task_id'];
+    final task = _packageTasksByModel[repo];
+    final id = task?['task_id'];
     if (id is! String || _packageStoppingModels.contains(repo)) return;
     setState(() => _packageStoppingModels.add(repo));
     try {
-      final stopped = await NativeInferenceService.cancelHuggingFaceModelPackageTask(taskId: id);
+      final stopped =
+          await NativeInferenceService.cancelHuggingFaceModelPackageTask(
+            taskId: id,
+          );
       if (mounted) setState(() => _packageTasksByModel[repo] = stopped);
     } catch (exception) {
       if (mounted) setState(() => _catalogError = exception.toString());
-    } finally { if (mounted) setState(() => _packageStoppingModels.remove(repo)); }
+    } finally {
+      if (mounted) setState(() => _packageStoppingModels.remove(repo));
+    }
   }
 }
 
@@ -5012,8 +5856,16 @@ class _CyberpunkModelArtworkPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final bounds = Offset.zero & size;
     final hue = seed.abs() % 3;
-    final primary = [const Color(0xFF00D9FF), const Color(0xFF9B5CFF), const Color(0xFF00E6B8)][hue];
-    final secondary = [const Color(0xFFB34CFF), const Color(0xFFFF3D9A), const Color(0xFF397BFF)][hue];
+    final primary = [
+      const Color(0xFF00D9FF),
+      const Color(0xFF9B5CFF),
+      const Color(0xFF00E6B8),
+    ][hue];
+    final secondary = [
+      const Color(0xFFB34CFF),
+      const Color(0xFFFF3D9A),
+      const Color(0xFF397BFF),
+    ][hue];
     final base = Paint()
       ..shader = const LinearGradient(
         begin: Alignment.topLeft,
@@ -5026,7 +5878,11 @@ class _CyberpunkModelArtworkPainter extends CustomPainter {
     final radius = size.height * 0.29;
     final glow = Paint()
       ..shader = RadialGradient(
-        colors: [primary.withValues(alpha: 0.34), secondary.withValues(alpha: 0.12), Colors.transparent],
+        colors: [
+          primary.withValues(alpha: 0.34),
+          secondary.withValues(alpha: 0.12),
+          Colors.transparent,
+        ],
       ).createShader(Rect.fromCircle(center: center, radius: radius * 2.4));
     canvas.drawCircle(center, radius * 2.4, glow);
 
@@ -5043,7 +5899,11 @@ class _CyberpunkModelArtworkPainter extends CustomPainter {
 
     final core = Paint()
       ..shader = RadialGradient(
-        colors: [Colors.white.withValues(alpha: 0.95), primary, secondary.withValues(alpha: 0.35)],
+        colors: [
+          Colors.white.withValues(alpha: 0.95),
+          primary,
+          secondary.withValues(alpha: 0.35),
+        ],
       ).createShader(Rect.fromCircle(center: center, radius: radius * 0.68));
     canvas.drawCircle(center, radius * 0.68, core);
 

@@ -81,154 +81,164 @@ void main() {
       'activation_started': false,
     };
 
-
-    test('reviews a locally selected Diffusers offline bundle with exact digest binding', () async {
-      await _initializeLocalBackendAuthForTest();
-      final directory = await Directory.systemTemp.createTemp(
-        'myagent-diffusers-offline-review-test-',
-      );
-      try {
-        final archive = File('${directory.path}/release-bundle.zip');
-        final bytes = utf8.encode('synthetic offline release bundle');
-        await archive.writeAsBytes(bytes);
-        final digest = sha256.convert(bytes).toString();
-        final offlineCandidate = <String, dynamic>{
-          'review_id': 'f' * 32,
-          'source_kind': 'offline_bundle',
-          'python_version': '3.14',
-          'bundle_fingerprint': 'd' * 64,
-          'archive_sha256': digest,
-          'archive_size_bytes': bytes.length,
-          'candidate_fingerprint': 'e' * 64,
-          'runtime_id': 'diffusers',
-          'version': '0.43.0',
-          'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
-          'package_size_bytes': bytes.length,
-          'package_sha256': null,
-          'artifact_url': null,
-          'package_artifacts': <dynamic>[],
-          'trust_status': 'bundle_integrity_verified_only',
-          'publisher_identity_verified': false,
-          'signed_candidate_bound': false,
-          'security_review_status': 'not_approved',
-          'execution_isolation_status': 'preflight_required',
-          'approval_ready': false,
-          'installable': false,
-          'download_started': false,
-          'activation_started': false,
-        };
-        final client = MockClient((request) async {
-          expect(request.method, 'POST');
-          expect(request.url.path, '/api/v1/native-inference/runtime-consent/diffusers-offline-bundle-review');
-          expect(request.headers['authorization']?.startsWith('Bearer '), isTrue);
-          final body = jsonDecode(request.body) as Map<String, dynamic>;
-          expect(body['archive_path'], archive.path);
-          expect(body['archive_sha256'], digest);
-          return http.Response(jsonEncode({
-            'consent_required': true,
-            'download_started': false,
-            'install_started': false,
-            'activation_started': false,
-            'candidates': [offlineCandidate],
-          }), 200);
-        });
-        final result = await NativeInferenceService.reviewDiffusersOfflineBundle(
-          archivePath: archive.path,
-          client: client,
-        );
-        expect(result['source_kind'], 'offline_bundle');
-        expect(result['archive_sha256'], digest);
-        expect(result['installable'], isFalse);
-        expect(result['approval_ready'], isFalse);
-      } finally {
-        await directory.delete(recursive: true);
-      }
-    });
-
-    test('rejects a Diffusers offline review that claims install authority', () async {
-      await _initializeLocalBackendAuthForTest();
-      final directory = await Directory.systemTemp.createTemp(
-        'myagent-diffusers-offline-invalid-test-',
-      );
-      try {
-        final archive = File('${directory.path}/release-bundle.zip');
-        await archive.writeAsString('synthetic bundle');
-        final digest = sha256.convert(await archive.readAsBytes()).toString();
-        final client = MockClient((request) async {
-          return http.Response(jsonEncode({
-            'consent_required': true,
-            'download_started': false,
-            'install_started': false,
-            'activation_started': false,
-            'candidates': [{
-              'review_id': 'f' * 32,
-              'source_kind': 'offline_bundle',
-              'python_version': '3.14',
-              'bundle_fingerprint': 'd' * 64,
-              'archive_sha256': digest,
-              'archive_size_bytes': await archive.length(),
-              'candidate_fingerprint': 'e' * 64,
-              'runtime_id': 'diffusers',
-              'version': '0.43.0',
-              'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
-              'trust_status': 'bundle_integrity_verified_only',
-              'publisher_identity_verified': false,
-              'signed_candidate_bound': false,
-              'security_review_status': 'not_approved',
-              'execution_isolation_status': 'preflight_required',
-              'approval_ready': true,
-              'installable': true,
-              'download_started': false,
-              'activation_started': false,
-            }],
-          }), 200);
-        });
-        await expectLater(
-          NativeInferenceService.reviewDiffusersOfflineBundle(
-            archivePath: archive.path,
-            client: client,
-          ),
-          throwsFormatException,
-        );
-      } finally {
-        await directory.delete(recursive: true);
-      }
-    });
-
-    test('reviews only validated trusted candidates without install authority', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((request) async {
-        expect(request.method, 'POST');
-        expect(request.url.path, '/api/v1/native-inference/runtime-consent/review');
-        expect(request.headers['authorization']?.startsWith('Bearer '), isTrue);
-        expect(request.headers['authorization']?.length, 71);
-        return http.Response(jsonEncode({
-          'consent_required': true,
-          'download_started': false,
-          'install_started': false,
-          'candidates': [candidate],
-        }), 200);
-      });
-
-      final result = await NativeInferenceService.reviewRuntimeCandidates(
-        client: client,
-      );
-      expect(result, hasLength(1));
-      expect(result.single['candidate_fingerprint'], 'c' * 64);
-    });
-
     test(
-      'allows runtime candidate review to exceed the former 15-second timeout',
+      'reviews a locally selected Diffusers offline bundle with exact digest binding',
       () async {
         await _initializeLocalBackendAuthForTest();
-        final client = MockClient((_) async {
-          await Future<void>.delayed(const Duration(seconds: 16));
-          return http.Response(jsonEncode({
-            'consent_required': true,
+        final directory = await Directory.systemTemp.createTemp(
+          'myagent-diffusers-offline-review-test-',
+        );
+        try {
+          final archive = File('${directory.path}/release-bundle.zip');
+          final bytes = utf8.encode('synthetic offline release bundle');
+          await archive.writeAsBytes(bytes);
+          final digest = sha256.convert(bytes).toString();
+          final offlineCandidate = <String, dynamic>{
+            'review_id': 'f' * 32,
+            'source_kind': 'offline_bundle',
+            'python_version': '3.14',
+            'bundle_fingerprint': 'd' * 64,
+            'archive_sha256': digest,
+            'archive_size_bytes': bytes.length,
+            'candidate_fingerprint': 'e' * 64,
+            'runtime_id': 'diffusers',
+            'version': '0.43.0',
+            'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
+            'package_size_bytes': bytes.length,
+            'package_sha256': null,
+            'artifact_url': null,
+            'package_artifacts': <dynamic>[],
+            'trust_status': 'bundle_integrity_verified_only',
+            'publisher_identity_verified': false,
+            'signed_candidate_bound': false,
+            'security_review_status': 'not_approved',
+            'execution_isolation_status': 'preflight_required',
+            'approval_ready': false,
+            'installable': false,
             'download_started': false,
-            'install_started': false,
-            'candidates': [candidate],
-          }), 200);
+            'activation_started': false,
+          };
+          final client = MockClient((request) async {
+            expect(request.method, 'POST');
+            expect(
+              request.url.path,
+              '/api/v1/native-inference/runtime-consent/diffusers-offline-bundle-review',
+            );
+            expect(
+              request.headers['authorization']?.startsWith('Bearer '),
+              isTrue,
+            );
+            final body = jsonDecode(request.body) as Map<String, dynamic>;
+            expect(body['archive_path'], archive.path);
+            expect(body['archive_sha256'], digest);
+            return http.Response(
+              jsonEncode({
+                'consent_required': true,
+                'download_started': false,
+                'install_started': false,
+                'activation_started': false,
+                'candidates': [offlineCandidate],
+              }),
+              200,
+            );
+          });
+          final result =
+              await NativeInferenceService.reviewDiffusersOfflineBundle(
+                archivePath: archive.path,
+                client: client,
+              );
+          expect(result['source_kind'], 'offline_bundle');
+          expect(result['archive_sha256'], digest);
+          expect(result['installable'], isFalse);
+          expect(result['approval_ready'], isFalse);
+        } finally {
+          await directory.delete(recursive: true);
+        }
+      },
+    );
+
+    test(
+      'rejects a Diffusers offline review that claims install authority',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final directory = await Directory.systemTemp.createTemp(
+          'myagent-diffusers-offline-invalid-test-',
+        );
+        try {
+          final archive = File('${directory.path}/release-bundle.zip');
+          await archive.writeAsString('synthetic bundle');
+          final digest = sha256.convert(await archive.readAsBytes()).toString();
+          final client = MockClient((request) async {
+            return http.Response(
+              jsonEncode({
+                'consent_required': true,
+                'download_started': false,
+                'install_started': false,
+                'activation_started': false,
+                'candidates': [
+                  {
+                    'review_id': 'f' * 32,
+                    'source_kind': 'offline_bundle',
+                    'python_version': '3.14',
+                    'bundle_fingerprint': 'd' * 64,
+                    'archive_sha256': digest,
+                    'archive_size_bytes': await archive.length(),
+                    'candidate_fingerprint': 'e' * 64,
+                    'runtime_id': 'diffusers',
+                    'version': '0.43.0',
+                    'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
+                    'trust_status': 'bundle_integrity_verified_only',
+                    'publisher_identity_verified': false,
+                    'signed_candidate_bound': false,
+                    'security_review_status': 'not_approved',
+                    'execution_isolation_status': 'preflight_required',
+                    'approval_ready': true,
+                    'installable': true,
+                    'download_started': false,
+                    'activation_started': false,
+                  },
+                ],
+              }),
+              200,
+            );
+          });
+          await expectLater(
+            NativeInferenceService.reviewDiffusersOfflineBundle(
+              archivePath: archive.path,
+              client: client,
+            ),
+            throwsFormatException,
+          );
+        } finally {
+          await directory.delete(recursive: true);
+        }
+      },
+    );
+
+    test(
+      'reviews only validated trusted candidates without install authority',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient((request) async {
+          expect(request.method, 'POST');
+          expect(
+            request.url.path,
+            '/api/v1/native-inference/runtime-consent/review',
+          );
+          expect(
+            request.headers['authorization']?.startsWith('Bearer '),
+            isTrue,
+          );
+          expect(request.headers['authorization']?.length, 71);
+          return http.Response(
+            jsonEncode({
+              'consent_required': true,
+              'download_started': false,
+              'install_started': false,
+              'candidates': [candidate],
+            }),
+            200,
+          );
         });
 
         final result = await NativeInferenceService.reviewRuntimeCandidates(
@@ -239,91 +249,127 @@ void main() {
       },
     );
 
-    test('accepts direct PyPI wheelhouse review without fabricating manifest identity', () async {
-      await _initializeLocalBackendAuthForTest();
-      final directCandidate = <String, dynamic>{
-        'review_id': 'f' * 32,
-        'source_kind': 'direct_upstream_pypi',
-        'upstream_source': 'https://pypi.org',
-        'wheelhouse_fingerprint': 'd' * 64,
-        'python_version': '3.11',
-        'manifest_sequence': null,
-        'manifest_sha256': null,
-        'candidate_fingerprint': 'e' * 64,
-        'runtime_id': 'openvino',
-        'version': '2026.4.1',
-        'target': ['darwin', 'arm64', 'cpu', 'macos-arm64'],
-        'package_size_bytes': 301,
-        'package_sha256': null,
-        'artifact_url': null,
-        'package_artifacts': [
-          {
-            'project': 'openvino',
-            'version': '2026.4.1',
-            'filename': 'openvino-2026.4.1-cp311-cp311-macosx_14_0_arm64.whl',
-            'artifact_url': 'https://files.pythonhosted.org/packages/test/openvino.whl',
-            'size_bytes': 100,
-            'sha256': 'a' * 64,
-            'digest_source': 'pypi_release_metadata_unverified',
-          },
-          {
-            'project': 'openvino-genai',
-            'version': '2026.4.1.0',
-            'filename': 'openvino_genai-2026.4.1.0-cp311-cp311-macosx_14_0_arm64.whl',
-            'artifact_url': 'https://files.pythonhosted.org/packages/test/openvino-genai.whl',
-            'size_bytes': 100,
-            'sha256': 'b' * 64,
-            'digest_source': 'pypi_release_metadata_unverified',
-          },
-          {
-            'project': 'openvino-tokenizers',
-            'version': '2026.4.1.0',
-            'filename': 'openvino_tokenizers-2026.4.1.0-cp311-cp311-macosx_14_0_arm64.whl',
-            'artifact_url': 'https://files.pythonhosted.org/packages/test/openvino-tokenizers.whl',
-            'size_bytes': 101,
-            'sha256': 'c' * 64,
-            'digest_source': 'pypi_release_metadata_unverified',
-          },
-        ],
-        'license_id': '',
-        'source_url': 'https://pypi.org',
-        'source_revision': '',
-        'provenance_url': '',
-        'dependency_ids': <String>[],
-        'is_update': false,
-        'expires_at': '2026-11-21T12:15:00+00:00',
-        'review_metadata_complete': false,
-        'installable': true,
-        'trust_status': 'pypi_release_metadata_only',
-        'publisher_identity_verified': false,
-        'signed_candidate_bound': false,
-        'installation_status': 'not_installed',
-        'download_started': false,
-        'activation_started': false,
-      };
-      final client = MockClient((request) async {
-        expect(request.method, 'POST');
-        expect(request.url.queryParameters, {'runtime_id': 'openvino'});
-        return http.Response(jsonEncode({
-          'consent_required': true,
-          'download_started': false,
-          'install_started': false,
-          'candidates': [directCandidate],
-        }), 200);
-      });
+    test(
+      'allows runtime candidate review to exceed the former 15-second timeout',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient((_) async {
+          await Future<void>.delayed(const Duration(seconds: 16));
+          return http.Response(
+            jsonEncode({
+              'consent_required': true,
+              'download_started': false,
+              'install_started': false,
+              'candidates': [candidate],
+            }),
+            200,
+          );
+        });
 
-      final result = await NativeInferenceService.reviewRuntimeCandidates(
-        runtimeId: 'openvino',
-        client: client,
-      );
-      expect(result, hasLength(1));
-      expect(result.single['source_kind'], 'direct_upstream_pypi');
-      expect(result.single['manifest_sha256'], isNull);
-      expect(result.single['package_sha256'], isNull);
-      expect(result.single['installable'], isTrue);
-      expect(result.single['review_metadata_complete'], isFalse);
-      expect(result.single['package_artifacts'], hasLength(3));
-    });
+        final result = await NativeInferenceService.reviewRuntimeCandidates(
+          client: client,
+        );
+        expect(result, hasLength(1));
+        expect(result.single['candidate_fingerprint'], 'c' * 64);
+      },
+    );
+
+    test(
+      'accepts direct PyPI wheelhouse review without fabricating manifest identity',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final directCandidate = <String, dynamic>{
+          'review_id': 'f' * 32,
+          'source_kind': 'direct_upstream_pypi',
+          'upstream_source': 'https://pypi.org',
+          'wheelhouse_fingerprint': 'd' * 64,
+          'python_version': '3.11',
+          'manifest_sequence': null,
+          'manifest_sha256': null,
+          'candidate_fingerprint': 'e' * 64,
+          'runtime_id': 'openvino',
+          'version': '2026.4.1',
+          'target': ['darwin', 'arm64', 'cpu', 'macos-arm64'],
+          'package_size_bytes': 301,
+          'package_sha256': null,
+          'artifact_url': null,
+          'package_artifacts': [
+            {
+              'project': 'openvino',
+              'version': '2026.4.1',
+              'filename': 'openvino-2026.4.1-cp311-cp311-macosx_14_0_arm64.whl',
+              'artifact_url':
+                  'https://files.pythonhosted.org/packages/test/openvino.whl',
+              'size_bytes': 100,
+              'sha256': 'a' * 64,
+              'digest_source': 'pypi_release_metadata_unverified',
+            },
+            {
+              'project': 'openvino-genai',
+              'version': '2026.4.1.0',
+              'filename':
+                  'openvino_genai-2026.4.1.0-cp311-cp311-macosx_14_0_arm64.whl',
+              'artifact_url':
+                  'https://files.pythonhosted.org/packages/test/openvino-genai.whl',
+              'size_bytes': 100,
+              'sha256': 'b' * 64,
+              'digest_source': 'pypi_release_metadata_unverified',
+            },
+            {
+              'project': 'openvino-tokenizers',
+              'version': '2026.4.1.0',
+              'filename':
+                  'openvino_tokenizers-2026.4.1.0-cp311-cp311-macosx_14_0_arm64.whl',
+              'artifact_url':
+                  'https://files.pythonhosted.org/packages/test/openvino-tokenizers.whl',
+              'size_bytes': 101,
+              'sha256': 'c' * 64,
+              'digest_source': 'pypi_release_metadata_unverified',
+            },
+          ],
+          'license_id': '',
+          'source_url': 'https://pypi.org',
+          'source_revision': '',
+          'provenance_url': '',
+          'dependency_ids': <String>[],
+          'is_update': false,
+          'expires_at': '2026-11-21T12:15:00+00:00',
+          'review_metadata_complete': false,
+          'installable': true,
+          'trust_status': 'pypi_release_metadata_only',
+          'publisher_identity_verified': false,
+          'signed_candidate_bound': false,
+          'installation_status': 'not_installed',
+          'download_started': false,
+          'activation_started': false,
+        };
+        final client = MockClient((request) async {
+          expect(request.method, 'POST');
+          expect(request.url.queryParameters, {'runtime_id': 'openvino'});
+          return http.Response(
+            jsonEncode({
+              'consent_required': true,
+              'download_started': false,
+              'install_started': false,
+              'candidates': [directCandidate],
+            }),
+            200,
+          );
+        });
+
+        final result = await NativeInferenceService.reviewRuntimeCandidates(
+          runtimeId: 'openvino',
+          client: client,
+        );
+        expect(result, hasLength(1));
+        expect(result.single['source_kind'], 'direct_upstream_pypi');
+        expect(result.single['manifest_sha256'], isNull);
+        expect(result.single['package_sha256'], isNull);
+        expect(result.single['installable'], isTrue);
+        expect(result.single['review_metadata_complete'], isFalse);
+        expect(result.single['package_artifacts'], hasLength(3));
+      },
+    );
 
     test('accepts only MLX-LM Direct Upstream reviews pinned to Metal', () async {
       await _initializeLocalBackendAuthForTest();
@@ -374,12 +420,15 @@ void main() {
       Future<http.Response> responseFor(Map<String, dynamic> candidate) async {
         final client = MockClient((request) async {
           expect(request.url.queryParameters, {'runtime_id': 'mlx-lm'});
-          return http.Response(jsonEncode({
-            'consent_required': true,
-            'download_started': false,
-            'install_started': false,
-            'candidates': [candidate],
-          }), 200);
+          return http.Response(
+            jsonEncode({
+              'consent_required': true,
+              'download_started': false,
+              'install_started': false,
+              'candidates': [candidate],
+            }),
+            200,
+          );
         });
         try {
           final result = await NativeInferenceService.reviewRuntimeCandidates(
@@ -428,7 +477,8 @@ void main() {
               'project': 'torch',
               'version': '2.15.0',
               'filename': 'torch-2.15.0-cp314-cp314-macosx_14_0_arm64.whl',
-              'artifact_url': 'https://files.pythonhosted.org/packages/test/torch-2.15.0-cp314-cp314-macosx_14_0_arm64.whl',
+              'artifact_url':
+                  'https://files.pythonhosted.org/packages/test/torch-2.15.0-cp314-cp314-macosx_14_0_arm64.whl',
               'size_bytes': 100,
               'sha256': 'a' * 64,
               'digest_source': 'pypi_release_metadata_unverified',
@@ -437,7 +487,8 @@ void main() {
               'project': 'diffusers',
               'version': '0.43.0',
               'filename': 'diffusers-0.43.0-py3-none-any.whl',
-              'artifact_url': 'https://files.pythonhosted.org/packages/test/diffusers-0.43.0-py3-none-any.whl',
+              'artifact_url':
+                  'https://files.pythonhosted.org/packages/test/diffusers-0.43.0-py3-none-any.whl',
               'size_bytes': 100,
               'sha256': 'b' * 64,
               'digest_source': 'pypi_release_metadata_unverified',
@@ -446,7 +497,8 @@ void main() {
               'project': 'transformers',
               'version': '5.24.1',
               'filename': 'transformers-5.24.1-py3-none-any.whl',
-              'artifact_url': 'https://files.pythonhosted.org/packages/test/transformers-5.24.1-py3-none-any.whl',
+              'artifact_url':
+                  'https://files.pythonhosted.org/packages/test/transformers-5.24.1-py3-none-any.whl',
               'size_bytes': 100,
               'sha256': 'c' * 64,
               'digest_source': 'pypi_release_metadata_unverified',
@@ -455,7 +507,8 @@ void main() {
               'project': 'accelerate',
               'version': '1.16.0',
               'filename': 'accelerate-1.16.0-py3-none-any.whl',
-              'artifact_url': 'https://files.pythonhosted.org/packages/test/accelerate-1.16.0-py3-none-any.whl',
+              'artifact_url':
+                  'https://files.pythonhosted.org/packages/test/accelerate-1.16.0-py3-none-any.whl',
               'size_bytes': 100,
               'sha256': 'd' * 64,
               'digest_source': 'pypi_release_metadata_unverified',
@@ -508,10 +561,7 @@ void main() {
         final acceptedCandidates = jsonDecode(accepted.body) as List;
         expect(acceptedCandidates, hasLength(1));
         expect(acceptedCandidates.single['installable'], isFalse);
-        expect(
-          acceptedCandidates.single['review_metadata_complete'],
-          isFalse,
-        );
+        expect(acceptedCandidates.single['review_metadata_complete'], isFalse);
 
         final invalidInstallability = Map<String, dynamic>.from(directCandidate)
           ..['installable'] = 'false';
@@ -521,12 +571,7 @@ void main() {
         );
 
         final invalidTarget = Map<String, dynamic>.from(directCandidate)
-          ..['target'] = [
-            'darwin',
-            'arm64',
-            'cpu',
-            'macos-arm64',
-          ];
+          ..['target'] = ['darwin', 'arm64', 'cpu', 'macos-arm64'];
         await expectLater(
           responseFor(invalidTarget),
           throwsA(isA<FormatException>()),
@@ -534,159 +579,55 @@ void main() {
       },
     );
 
-    test('prepares the exact MLX-LM Metal wheelhouse before consent review', () async {
-      await _initializeLocalBackendAuthForTest();
-      final fingerprint = 'a' * 64;
-      final progressMessages = <String>[];
-      var requestIndex = 0;
-      final client = MockClient((request) async {
-        expect(request.headers['authorization']?.startsWith('Bearer '), isTrue);
-        if (requestIndex++ == 0) {
-          expect(request.method, 'GET');
+    test(
+      'prepares the exact MLX-LM Metal wheelhouse before consent review',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final fingerprint = 'a' * 64;
+        final progressMessages = <String>[];
+        var requestIndex = 0;
+        final client = MockClient((request) async {
           expect(
-            request.url.path,
-            '/api/v1/native-inference/runtime-discovery/mlx-lm/pypi/review',
+            request.headers['authorization']?.startsWith('Bearer '),
+            isTrue,
           );
-          return http.Response(jsonEncode({
-            'status': 'review_required',
-            'release_set': {
-              'runtime_id': 'mlx-lm',
-              'target': {
-                'os': 'darwin',
-                'architecture': 'arm64',
-                'backend': 'metal',
-              },
-              'python_implementation': 'cpython',
-              'python_version': '3.14',
-              'wheelhouse_fingerprint': fingerprint,
-              'installable': false,
-              'dependency_closure_complete': true,
-            },
-          }), 200);
-        }
-        expect(request.method, 'POST');
-        expect(
-          request.url.path,
-          '/api/v1/native-inference/runtime-discovery/mlx-lm/pypi/acquire',
-        );
-        expect(jsonDecode(request.body), {
-          'consent': true,
-          'review_fingerprint': fingerprint,
-        });
-        return http.Response(jsonEncode({
-          'status': 'downloaded_and_verified',
-          'installation_status': 'not_installed',
-          'wheelhouse': {
-            'wheelhouse_id': fingerprint,
-            'byte_verification_status':
-                'verified_against_pypi_release_metadata',
-            'trust_status': 'pypi_release_metadata_only',
-            'publisher_identity_verified': false,
-            'signed_candidate_bound': false,
-            'installable': false,
-            'installation_status': 'not_installed',
-          },
-        }), 200);
-      });
-
-      final result = await NativeInferenceService.prepareMlxLmRuntime(
-        client: client,
-        onProgress: progressMessages.add,
-      );
-      expect(progressMessages, [
-        'Resolving the official PyPI dependency closure for MLX-LM on this host.',
-        'Downloading and verifying the exact reviewed MLX-LM wheels from PyPI.',
-      ]);
-      expect(requestIndex, 2);
-      expect(
-        (result['wheelhouse'] as Map)['wheelhouse_id'],
-        fingerprint,
-      );
-    });
-
-    test('runs MLX-LM acquisition, candidate review and approval from one install action',
-        () async {
-      await _initializeLocalBackendAuthForTest();
-      final fingerprint = 'a' * 64;
-      final directCandidate = <String, dynamic>{
-        'review_id': 'f' * 32,
-        'source_kind': 'direct_upstream_pypi',
-        'upstream_source': 'https://pypi.org',
-        'wheelhouse_fingerprint': fingerprint,
-        'python_version': '3.14',
-        'manifest_sequence': null,
-        'manifest_sha256': null,
-        'candidate_fingerprint': 'e' * 64,
-        'runtime_id': 'mlx-lm',
-        'version': '0.32.2',
-        'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
-        'package_size_bytes': 100,
-        'package_sha256': null,
-        'artifact_url': null,
-        'package_artifacts': [
-          {
-            'project': 'mlx-lm',
-            'version': '0.32.2',
-            'filename': 'mlx_lm-0.32.2-py3-none-any.whl',
-            'artifact_url':
-                'https://files.pythonhosted.org/packages/test/mlx_lm.whl',
-            'size_bytes': 100,
-            'sha256': 'b' * 64,
-            'digest_source': 'pypi_release_metadata_unverified',
-          },
-        ],
-        'license_id': 'MIT',
-        'source_url': 'https://pypi.org',
-        'source_revision': '',
-        'provenance_url': '',
-        'dependency_ids': <String>[],
-        'is_update': false,
-        'expires_at': '2026-11-29T12:15:00+00:00',
-        'review_metadata_complete': false,
-        'installable': true,
-        'trust_status': 'pypi_release_metadata_only',
-        'publisher_identity_verified': false,
-        'signed_candidate_bound': false,
-        'installation_status': 'not_installed',
-        'download_started': false,
-        'activation_started': false,
-      };
-      var requestIndex = 0;
-      final client = MockClient((request) async {
-        switch (requestIndex++) {
-          case 0:
+          if (requestIndex++ == 0) {
             expect(request.method, 'GET');
             expect(
               request.url.path,
               '/api/v1/native-inference/runtime-discovery/mlx-lm/pypi/review',
             );
-            return http.Response(jsonEncode({
-              'status': 'review_required',
-              'release_set': {
-                'runtime_id': 'mlx-lm',
-                'target': {
-                  'os': 'darwin',
-                  'architecture': 'arm64',
-                  'backend': 'metal',
+            return http.Response(
+              jsonEncode({
+                'status': 'review_required',
+                'release_set': {
+                  'runtime_id': 'mlx-lm',
+                  'target': {
+                    'os': 'darwin',
+                    'architecture': 'arm64',
+                    'backend': 'metal',
+                  },
+                  'python_implementation': 'cpython',
+                  'python_version': '3.14',
+                  'wheelhouse_fingerprint': fingerprint,
+                  'installable': false,
+                  'dependency_closure_complete': true,
                 },
-                'python_implementation': 'cpython',
-                'python_version': '3.14',
-                'wheelhouse_fingerprint': fingerprint,
-                'installable': false,
-                'dependency_closure_complete': true,
-              },
-            }), 200);
-          case 1:
-            expect(request.method, 'POST');
-            expect(
-              request.url.path,
-              '/api/v1/native-inference/runtime-discovery/mlx-lm/pypi/acquire',
+              }),
+              200,
             );
-            expect(jsonDecode(request.body), {
-              'consent': true,
-              'review_fingerprint': fingerprint,
-            });
-            return http.Response(jsonEncode({
+          }
+          expect(request.method, 'POST');
+          expect(
+            request.url.path,
+            '/api/v1/native-inference/runtime-discovery/mlx-lm/pypi/acquire',
+          );
+          expect(jsonDecode(request.body), {
+            'consent': true,
+            'review_fingerprint': fingerprint,
+          });
+          return http.Response(
+            jsonEncode({
               'status': 'downloaded_and_verified',
               'installation_status': 'not_installed',
               'wheelhouse': {
@@ -699,51 +640,178 @@ void main() {
                 'installable': false,
                 'installation_status': 'not_installed',
               },
-            }), 200);
-          case 2:
-            expect(request.method, 'POST');
-            expect(
-              request.url.path,
-              '/api/v1/native-inference/runtime-consent/review',
-            );
-            expect(request.url.queryParameters, {'runtime_id': 'mlx-lm'});
-            return http.Response(jsonEncode({
-              'consent_required': true,
-              'download_started': false,
-              'install_started': false,
-              'candidates': [directCandidate],
-            }), 200);
-          case 3:
-            expect(request.method, 'POST');
-            expect(
-              request.url.path,
-              '/api/v1/native-inference/runtime-consent/decisions',
-            );
-            expect(jsonDecode(request.body), {
-              'review_id': 'f' * 32,
-              'action': 'approve',
-              'explicit_update_approval': false,
-            });
-            return http.Response(jsonEncode({
-              'status': 'installing',
-              'operation_id': '12345678-1234-1234-1234-123456789abc',
-              'operation_started': true,
-              'download_started': false,
-              'install_started': false,
-              'activation_started': false,
-            }), 202);
-          default:
-            fail('Unexpected MLX-LM install request.');
-        }
-      });
+            }),
+            200,
+          );
+        });
 
-      final result = await NativeInferenceService.installMlxLmRuntime(
-        client: client,
-      );
-      expect(requestIndex, 4);
-      expect(result['status'], 'installing');
-      expect(result['operation_id'], '12345678-1234-1234-1234-123456789abc');
-    });
+        final result = await NativeInferenceService.prepareMlxLmRuntime(
+          client: client,
+          onProgress: progressMessages.add,
+        );
+        expect(progressMessages, [
+          'Resolving the official PyPI dependency closure for MLX-LM on this host.',
+          'Downloading and verifying the exact reviewed MLX-LM wheels from PyPI.',
+        ]);
+        expect(requestIndex, 2);
+        expect((result['wheelhouse'] as Map)['wheelhouse_id'], fingerprint);
+      },
+    );
+
+    test(
+      'runs MLX-LM acquisition, candidate review and approval from one install action',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final fingerprint = 'a' * 64;
+        final directCandidate = <String, dynamic>{
+          'review_id': 'f' * 32,
+          'source_kind': 'direct_upstream_pypi',
+          'upstream_source': 'https://pypi.org',
+          'wheelhouse_fingerprint': fingerprint,
+          'python_version': '3.14',
+          'manifest_sequence': null,
+          'manifest_sha256': null,
+          'candidate_fingerprint': 'e' * 64,
+          'runtime_id': 'mlx-lm',
+          'version': '0.32.2',
+          'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
+          'package_size_bytes': 100,
+          'package_sha256': null,
+          'artifact_url': null,
+          'package_artifacts': [
+            {
+              'project': 'mlx-lm',
+              'version': '0.32.2',
+              'filename': 'mlx_lm-0.32.2-py3-none-any.whl',
+              'artifact_url':
+                  'https://files.pythonhosted.org/packages/test/mlx_lm.whl',
+              'size_bytes': 100,
+              'sha256': 'b' * 64,
+              'digest_source': 'pypi_release_metadata_unverified',
+            },
+          ],
+          'license_id': 'MIT',
+          'source_url': 'https://pypi.org',
+          'source_revision': '',
+          'provenance_url': '',
+          'dependency_ids': <String>[],
+          'is_update': false,
+          'expires_at': '2026-11-29T12:15:00+00:00',
+          'review_metadata_complete': false,
+          'installable': true,
+          'trust_status': 'pypi_release_metadata_only',
+          'publisher_identity_verified': false,
+          'signed_candidate_bound': false,
+          'installation_status': 'not_installed',
+          'download_started': false,
+          'activation_started': false,
+        };
+        var requestIndex = 0;
+        final client = MockClient((request) async {
+          switch (requestIndex++) {
+            case 0:
+              expect(request.method, 'GET');
+              expect(
+                request.url.path,
+                '/api/v1/native-inference/runtime-discovery/mlx-lm/pypi/review',
+              );
+              return http.Response(
+                jsonEncode({
+                  'status': 'review_required',
+                  'release_set': {
+                    'runtime_id': 'mlx-lm',
+                    'target': {
+                      'os': 'darwin',
+                      'architecture': 'arm64',
+                      'backend': 'metal',
+                    },
+                    'python_implementation': 'cpython',
+                    'python_version': '3.14',
+                    'wheelhouse_fingerprint': fingerprint,
+                    'installable': false,
+                    'dependency_closure_complete': true,
+                  },
+                }),
+                200,
+              );
+            case 1:
+              expect(request.method, 'POST');
+              expect(
+                request.url.path,
+                '/api/v1/native-inference/runtime-discovery/mlx-lm/pypi/acquire',
+              );
+              expect(jsonDecode(request.body), {
+                'consent': true,
+                'review_fingerprint': fingerprint,
+              });
+              return http.Response(
+                jsonEncode({
+                  'status': 'downloaded_and_verified',
+                  'installation_status': 'not_installed',
+                  'wheelhouse': {
+                    'wheelhouse_id': fingerprint,
+                    'byte_verification_status':
+                        'verified_against_pypi_release_metadata',
+                    'trust_status': 'pypi_release_metadata_only',
+                    'publisher_identity_verified': false,
+                    'signed_candidate_bound': false,
+                    'installable': false,
+                    'installation_status': 'not_installed',
+                  },
+                }),
+                200,
+              );
+            case 2:
+              expect(request.method, 'POST');
+              expect(
+                request.url.path,
+                '/api/v1/native-inference/runtime-consent/review',
+              );
+              expect(request.url.queryParameters, {'runtime_id': 'mlx-lm'});
+              return http.Response(
+                jsonEncode({
+                  'consent_required': true,
+                  'download_started': false,
+                  'install_started': false,
+                  'candidates': [directCandidate],
+                }),
+                200,
+              );
+            case 3:
+              expect(request.method, 'POST');
+              expect(
+                request.url.path,
+                '/api/v1/native-inference/runtime-consent/decisions',
+              );
+              expect(jsonDecode(request.body), {
+                'review_id': 'f' * 32,
+                'action': 'approve',
+                'explicit_update_approval': false,
+              });
+              return http.Response(
+                jsonEncode({
+                  'status': 'installing',
+                  'operation_id': '12345678-1234-1234-1234-123456789abc',
+                  'operation_started': true,
+                  'download_started': false,
+                  'install_started': false,
+                  'activation_started': false,
+                }),
+                202,
+              );
+            default:
+              fail('Unexpected MLX-LM install request.');
+          }
+        });
+
+        final result = await NativeInferenceService.installMlxLmRuntime(
+          client: client,
+        );
+        expect(requestIndex, 4);
+        expect(result['status'], 'installing');
+        expect(result['operation_id'], '12345678-1234-1234-1234-123456789abc');
+      },
+    );
 
     test('surfaces bounded MLX-LM Simple Index diagnostics', () async {
       await _initializeLocalBackendAuthForTest();
@@ -779,90 +847,113 @@ void main() {
       }
     });
 
-    test('scopes runtime review to the selected model and explicit task', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((request) async {
-        expect(request.url.queryParameters, {
-          'model_id': 'model.gguf',
-          'task': 'video_generation',
+    test(
+      'scopes runtime review to the selected model and explicit task',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient((request) async {
+          expect(request.url.queryParameters, {
+            'model_id': 'model.gguf',
+            'task': 'video_generation',
+          });
+          return http.Response(
+            jsonEncode({
+              'consent_required': true,
+              'download_started': false,
+              'install_started': false,
+              'candidates': [candidate],
+            }),
+            200,
+          );
         });
-        return http.Response(jsonEncode({
-          'consent_required': true,
-          'download_started': false,
-          'install_started': false,
-          'candidates': [candidate],
-        }), 200);
-      });
-      final result = await NativeInferenceService.reviewRuntimeCandidates(
-        modelId: 'model.gguf',
-        task: 'video_generation',
-        client: client,
-      );
-      expect(result.single['runtime_id'], 'runtime.test');
-    });
+        final result = await NativeInferenceService.reviewRuntimeCandidates(
+          modelId: 'model.gguf',
+          task: 'video_generation',
+          client: client,
+        );
+        expect(result.single['runtime_id'], 'runtime.test');
+      },
+    );
 
-    test('reviews candidates using the exact Hugging Face source selector', () async {
-      await _initializeLocalBackendAuthForTest();
-      final revision = 'b' * 40;
-      final client = MockClient((request) async {
-        expect(request.method, 'POST');
-        expect(request.url.path, '/api/v1/native-inference/runtime-consent/review');
-        expect(request.url.queryParameters, {
-          'model_id': 'org/model',
-          'source_kind': 'hugging_face',
-          'revision': revision,
-          'artifact_id': 'model.gguf',
-        });
-        return http.Response(jsonEncode({
-          'consent_required': true,
-          'download_started': false,
-          'install_started': false,
-          'source_identity': {
-            'source_kind': 'hugging_face',
+    test(
+      'reviews candidates using the exact Hugging Face source selector',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final revision = 'b' * 40;
+        final client = MockClient((request) async {
+          expect(request.method, 'POST');
+          expect(
+            request.url.path,
+            '/api/v1/native-inference/runtime-consent/review',
+          );
+          expect(request.url.queryParameters, {
             'model_id': 'org/model',
+            'source_kind': 'hugging_face',
             'revision': revision,
             'artifact_id': 'model.gguf',
-          },
-          'candidates': [candidate],
-        }), 200);
-      });
-      final result = await NativeInferenceService.reviewRuntimeCandidates(
-        modelId: 'org/model',
-        sourceKind: 'hugging_face',
-        revision: revision,
-        artifactId: 'model.gguf',
-        client: client,
-      );
-      expect(result, hasLength(1));
-      expect(result.single['candidate_fingerprint'], 'c' * 64);
-    });
-
-    test('rejects a candidate review response bound to another source revision', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((_) async => http.Response(jsonEncode({
-        'consent_required': true,
-        'download_started': false,
-        'install_started': false,
-        'source_identity': {
-          'source_kind': 'hugging_face',
-          'model_id': 'org/model',
-          'revision': 'c' * 40,
-          'artifact_id': 'model.gguf',
-        },
-        'candidates': [candidate],
-      }), 200));
-
-      await expectLater(
-        NativeInferenceService.reviewRuntimeCandidates(
+          });
+          return http.Response(
+            jsonEncode({
+              'consent_required': true,
+              'download_started': false,
+              'install_started': false,
+              'source_identity': {
+                'source_kind': 'hugging_face',
+                'model_id': 'org/model',
+                'revision': revision,
+                'artifact_id': 'model.gguf',
+              },
+              'candidates': [candidate],
+            }),
+            200,
+          );
+        });
+        final result = await NativeInferenceService.reviewRuntimeCandidates(
           modelId: 'org/model',
           sourceKind: 'hugging_face',
-          revision: 'b' * 40,
+          revision: revision,
           artifactId: 'model.gguf',
           client: client,
-        ),
-        throwsFormatException,
-      );
-    });
+        );
+        expect(result, hasLength(1));
+        expect(result.single['candidate_fingerprint'], 'c' * 64);
+      },
+    );
+
+    test(
+      'rejects a candidate review response bound to another source revision',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient(
+          (_) async => http.Response(
+            jsonEncode({
+              'consent_required': true,
+              'download_started': false,
+              'install_started': false,
+              'source_identity': {
+                'source_kind': 'hugging_face',
+                'model_id': 'org/model',
+                'revision': 'c' * 40,
+                'artifact_id': 'model.gguf',
+              },
+              'candidates': [candidate],
+            }),
+            200,
+          ),
+        );
+
+        await expectLater(
+          NativeInferenceService.reviewRuntimeCandidates(
+            modelId: 'org/model',
+            sourceKind: 'hugging_face',
+            revision: 'b' * 40,
+            artifactId: 'model.gguf',
+            client: client,
+          ),
+          throwsFormatException,
+        );
+      },
+    );
 
     test('rejects invalid source selectors before candidate review', () async {
       await expectLater(
@@ -875,67 +966,89 @@ void main() {
       );
     });
 
-    test('rejects a review response without an installable signed candidate', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((_) async => http.Response(jsonEncode({
-        'consent_required': true,
-        'download_started': false,
-        'install_started': false,
-        'candidates': [{...candidate, 'installable': false}],
-      }), 200));
+    test(
+      'rejects a review response without an installable signed candidate',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient(
+          (_) async => http.Response(
+            jsonEncode({
+              'consent_required': true,
+              'download_started': false,
+              'install_started': false,
+              'candidates': [
+                {...candidate, 'installable': false},
+              ],
+            }),
+            200,
+          ),
+        );
 
-      await expectLater(
-        NativeInferenceService.reviewRuntimeCandidates(client: client),
-        throwsFormatException,
-      );
-    });
+        await expectLater(
+          NativeInferenceService.reviewRuntimeCandidates(client: client),
+          throwsFormatException,
+        );
+      },
+    );
 
-    test('submits explicit decision and receives an operation identity', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((request) async {
-        expect(request.method, 'POST');
-        expect(request.url.path, '/api/v1/native-inference/runtime-consent/decisions');
-        expect(jsonDecode(request.body), {
-          'review_id': 'a' * 32,
-          'action': 'approve',
-          'explicit_update_approval': true,
+    test(
+      'submits explicit decision and receives an operation identity',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient((request) async {
+          expect(request.method, 'POST');
+          expect(
+            request.url.path,
+            '/api/v1/native-inference/runtime-consent/decisions',
+          );
+          expect(jsonDecode(request.body), {
+            'review_id': 'a' * 32,
+            'action': 'approve',
+            'explicit_update_approval': true,
+          });
+          return http.Response(
+            jsonEncode({
+              'status': 'installing',
+              'operation_id': '12345678-1234-1234-1234-123456789abc',
+              'operation_started': true,
+              'download_started': false,
+              'install_started': false,
+              'activation_started': false,
+            }),
+            202,
+          );
         });
-        return http.Response(jsonEncode({
-          'status': 'installing',
-          'operation_id': '12345678-1234-1234-1234-123456789abc',
-          'operation_started': true,
-          'download_started': false,
-          'install_started': false,
-          'activation_started': false,
-        }), 202);
-      });
 
-      final result = await NativeInferenceService.decideRuntimeCandidate(
-        reviewId: 'a' * 32,
-        action: 'approve',
-        explicitUpdateApproval: true,
-        client: client,
-      );
-      expect(result['status'], 'installing');
-      expect(result['operation_id'], '12345678-1234-1234-1234-123456789abc');
-      expect(result['operation_started'], isTrue);
-      expect(result['download_started'], isFalse);
-      expect(result['install_started'], isFalse);
-      expect(result['activation_started'], isFalse);
-    });
+        final result = await NativeInferenceService.decideRuntimeCandidate(
+          reviewId: 'a' * 32,
+          action: 'approve',
+          explicitUpdateApproval: true,
+          client: client,
+        );
+        expect(result['status'], 'installing');
+        expect(result['operation_id'], '12345678-1234-1234-1234-123456789abc');
+        expect(result['operation_started'], isTrue);
+        expect(result['download_started'], isFalse);
+        expect(result['install_started'], isFalse);
+        expect(result['activation_started'], isFalse);
+      },
+    );
 
     test('honors the caller-supplied runtime decision timeout', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((_) async {
         await Future<void>.delayed(const Duration(milliseconds: 50));
-        return http.Response(jsonEncode({
-          'status': 'installing',
-          'operation_id': '12345678-1234-1234-1234-123456789abc',
-          'operation_started': true,
-          'download_started': false,
-          'install_started': false,
-          'activation_started': false,
-        }), 202);
+        return http.Response(
+          jsonEncode({
+            'status': 'installing',
+            'operation_id': '12345678-1234-1234-1234-123456789abc',
+            'operation_started': true,
+            'download_started': false,
+            'install_started': false,
+            'activation_started': false,
+          }),
+          202,
+        );
       });
 
       await expectLater(
@@ -953,239 +1066,309 @@ void main() {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
         expect(request.method, 'POST');
-        expect(request.url.path, '/api/v1/native-inference/models/runtime-compatibility');
+        expect(
+          request.url.path,
+          '/api/v1/native-inference/models/runtime-compatibility',
+        );
         expect(jsonDecode(request.body), {
           'model_id': 'model.gguf',
           'task': 'text_generation',
         });
-        return http.Response(jsonEncode({
-          'model_id': 'model.gguf',
-          'model': {
-            'format': 'gguf',
-            'architecture': 'llama',
-            'task': 'text_generation',
-            'reason_code': 'MODEL_REQUIREMENTS_RESOLVED',
-            'requirements_complete': true,
-          },
-          'compatibility': 'compatible',
-          'reason_code': 'COMPATIBLE_RUNTIME_CANDIDATES_FOUND',
-          'candidates': [
-            {'runtime_id': 'runtime.test', 'version': '1.2.3', 'installable': true},
-          ],
-          'installable': true,
-          'inference_adapter_available': true,
-          'model_ready': false,
-          'readiness': 'runtime_installation_or_activation_required',
-        }), 200);
+        return http.Response(
+          jsonEncode({
+            'model_id': 'model.gguf',
+            'model': {
+              'format': 'gguf',
+              'architecture': 'llama',
+              'task': 'text_generation',
+              'reason_code': 'MODEL_REQUIREMENTS_RESOLVED',
+              'requirements_complete': true,
+            },
+            'compatibility': 'compatible',
+            'reason_code': 'COMPATIBLE_RUNTIME_CANDIDATES_FOUND',
+            'candidates': [
+              {
+                'runtime_id': 'runtime.test',
+                'version': '1.2.3',
+                'installable': true,
+              },
+            ],
+            'installable': true,
+            'inference_adapter_available': true,
+            'model_ready': false,
+            'readiness': 'runtime_installation_or_activation_required',
+          }),
+          200,
+        );
       });
-      final result = await NativeInferenceService.inspectModelRuntimeCompatibility(
-        modelId: 'model.gguf',
-        task: 'text_generation',
-        client: client,
-      );
+      final result =
+          await NativeInferenceService.inspectModelRuntimeCompatibility(
+            modelId: 'model.gguf',
+            task: 'text_generation',
+            client: client,
+          );
       expect(result['installable'], isTrue);
       expect((result['model'] as Map)['architecture'], 'llama');
     });
 
-    test('checks compatibility using exact Hugging Face source identity', () async {
-      await _initializeLocalBackendAuthForTest();
-      final revision = 'b' * 40;
-      final client = MockClient((request) async {
-        expect(jsonDecode(request.body), {
-          'model_id': 'org/model',
-          'task': 'text_generation',
-          'source_kind': 'hugging_face',
-          'revision': revision,
-          'artifact_id': 'model.gguf',
-        });
-        return http.Response(jsonEncode({
-          'model_id': 'org/model',
-          'source_identity': {
+    test(
+      'checks compatibility using exact Hugging Face source identity',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final revision = 'b' * 40;
+        final client = MockClient((request) async {
+          expect(jsonDecode(request.body), {
+            'model_id': 'org/model',
+            'task': 'text_generation',
             'source_kind': 'hugging_face',
             'revision': revision,
             'artifact_id': 'model.gguf',
-          },
-          'model': {
-            'format': 'gguf',
-            'architecture': 'llama',
-            'task': 'text_generation',
-            'reason_code': 'MODEL_REQUIREMENTS_RESOLVED',
-            'requirements_complete': true,
-          },
-          'compatibility': 'compatible',
-          'recommendation_status': 'compatible',
-          'reason_code': 'COMPATIBLE_RUNTIME_CANDIDATES_FOUND',
-          'candidates': <dynamic>[],
-          'installable': false,
-          'inference_adapter_available': false,
-          'model_ready': false,
-          'readiness': 'runtime_compatible_not_installable',
-        }), 200);
-      });
-      final result = await NativeInferenceService.inspectModelRuntimeCompatibility(
-        modelId: 'org/model',
-        task: 'text_generation',
-        sourceKind: 'hugging_face',
-        revision: revision,
-        artifactId: 'model.gguf',
-        client: client,
-      );
-      expect(result['recommendation_status'], 'compatible');
-      expect(result['installable'], isFalse);
-    });
-
-    test('preserves hyphenated source task identifiers in compatibility requests', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((request) async {
-        expect(jsonDecode(request.body), {
-          'model_id': 'org/image-model@revision',
-          'task': 'text-to-image',
+          });
+          return http.Response(
+            jsonEncode({
+              'model_id': 'org/model',
+              'source_identity': {
+                'source_kind': 'hugging_face',
+                'revision': revision,
+                'artifact_id': 'model.gguf',
+              },
+              'model': {
+                'format': 'gguf',
+                'architecture': 'llama',
+                'task': 'text_generation',
+                'reason_code': 'MODEL_REQUIREMENTS_RESOLVED',
+                'requirements_complete': true,
+              },
+              'compatibility': 'compatible',
+              'recommendation_status': 'compatible',
+              'reason_code': 'COMPATIBLE_RUNTIME_CANDIDATES_FOUND',
+              'candidates': <dynamic>[],
+              'installable': false,
+              'inference_adapter_available': false,
+              'model_ready': false,
+              'readiness': 'runtime_compatible_not_installable',
+            }),
+            200,
+          );
         });
-        return http.Response(jsonEncode({
-          'model_id': 'org/image-model@revision',
-          'model': {
-            'format': 'safetensors',
-            'architecture': 'ImageTransformer',
+        final result =
+            await NativeInferenceService.inspectModelRuntimeCompatibility(
+              modelId: 'org/model',
+              task: 'text_generation',
+              sourceKind: 'hugging_face',
+              revision: revision,
+              artifactId: 'model.gguf',
+              client: client,
+            );
+        expect(result['recommendation_status'], 'compatible');
+        expect(result['installable'], isFalse);
+      },
+    );
+
+    test(
+      'preserves hyphenated source task identifiers in compatibility requests',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient((request) async {
+          expect(jsonDecode(request.body), {
+            'model_id': 'org/image-model@revision',
             'task': 'text-to-image',
-          },
-          'compatibility': 'no_compatible_runtime',
-          'reason_code': 'NO_COMPATIBLE_RUNTIME',
-          'candidates': <dynamic>[],
-          'installable': false,
-          'inference_adapter_available': false,
-          'model_ready': false,
-          'readiness': 'no_compatible_runtime',
-        }), 200);
-      });
-      final result = await NativeInferenceService.inspectModelRuntimeCompatibility(
-        modelId: 'org/image-model@revision',
-        task: 'text-to-image',
-        client: client,
-      );
-      expect((result['model'] as Map)['task'], 'text-to-image');
-    });
-
-    test('discovers Runtime compatibility from pinned metadata without client task', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((request) async {
-        expect(jsonDecode(request.body), {'model_id': 'org/model@revision'});
-        return http.Response(jsonEncode({
-          'model_id': 'org/model@revision',
-          'model': {'format': 'safetensors', 'architecture': 'VideoTransformerV2', 'task': 'video_generation', 'reason_code': 'MODEL_REQUIREMENTS_RESOLVED', 'requirements_complete': true},
-          'compatibility': 'no_compatible_runtime',
-          'reason_code': 'NO_COMPATIBLE_RUNTIME',
-          'candidates': <dynamic>[],
-          'installable': false,
-          'inference_adapter_available': false,
-          'model_ready': false,
-          'readiness': 'no_compatible_runtime',
-        }), 200);
-      });
-      final result = await NativeInferenceService.inspectModelRuntimeCompatibility(
-        modelId: 'org/model@revision',
-        client: client,
-      );
-      expect((result['model'] as Map)['task'], 'video_generation');
-    });
-
-    test('routes managed model inference through generic runtime adapter endpoint', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((request) async {
-        expect(request.method, 'POST');
-        expect(request.url.path, '/api/v1/native-inference/models/generate-managed');
-        expect(jsonDecode(request.body), {
-          'model_id': 'org/model@revision',
-          'prompt': 'Generate a short clip',
-          'task': 'video_generation',
-          'max_tokens': 512,
-          'threads': 4,
-          'gpu_layers': 0,
-          'context_size': 4096,
+          });
+          return http.Response(
+            jsonEncode({
+              'model_id': 'org/image-model@revision',
+              'model': {
+                'format': 'safetensors',
+                'architecture': 'ImageTransformer',
+                'task': 'text-to-image',
+              },
+              'compatibility': 'no_compatible_runtime',
+              'reason_code': 'NO_COMPATIBLE_RUNTIME',
+              'candidates': <dynamic>[],
+              'installable': false,
+              'inference_adapter_available': false,
+              'model_ready': false,
+              'readiness': 'no_compatible_runtime',
+            }),
+            200,
+          );
         });
-        return http.Response(jsonEncode({
-          'status': 'completed',
-          'response': 'generated',
-          'runtime_source': 'managed',
-          'runtime_id': 'runtime.video',
-          'runtime_version': '1.0.0',
-          'model_id': 'org/model@revision',
-        }), 200);
-      });
-      final result = await NativeInferenceService.generateManagedModel(
-        modelId: 'org/model@revision',
-        task: 'video_generation',
-        prompt: 'Generate a short clip',
-        client: client,
-      );
-      expect(result['runtime_id'], 'runtime.video');
-    });
-    test('runtime operation status and cancellation use exact operation identity', () async {
-      await _initializeLocalBackendAuthForTest();
-      final operationId = '12345678-1234-1234-1234-123456789abc';
-      final client = MockClient((request) async {
-        expect(request.url.path, contains(operationId));
-        if (request.method == 'GET') {
-          return http.Response(jsonEncode({
-            'operation': {
-              'operation_id': operationId,
-              'status': 'running',
-              'stage': 'downloading',
-              'completed': 1,
-              'total': 2,
-            },
-          }), 200);
-        }
-        expect(request.method, 'POST');
-        return http.Response(jsonEncode({
-          'operation': {
-            'operation_id': operationId,
-            'status': 'running',
-            'stage': 'downloading',
-            'completed': 1,
-            'total': 2,
-            'cancellation_requested': true,
-          },
-        }), 200);
-      });
-      final status = await NativeInferenceService.getRuntimeInstallOperation(
-        operationId: operationId,
-        client: client,
-      );
-      expect(status['stage'], 'downloading');
-      final cancelled = await NativeInferenceService.cancelRuntimeInstallOperation(
-        operationId: operationId,
-        client: client,
-      );
-      expect(cancelled['cancellation_requested'], isTrue);
-    });
+        final result =
+            await NativeInferenceService.inspectModelRuntimeCompatibility(
+              modelId: 'org/image-model@revision',
+              task: 'text-to-image',
+              client: client,
+            );
+        expect((result['model'] as Map)['task'], 'text-to-image');
+      },
+    );
 
-    test('rejects an approval response that did not install the candidate', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((_) async => http.Response(jsonEncode({
-        'status': 'approve',
-        'download_started': false,
-        'install_started': false,
-        'activation_started': false,
-      }), 200));
+    test(
+      'discovers Runtime compatibility from pinned metadata without client task',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient((request) async {
+          expect(jsonDecode(request.body), {'model_id': 'org/model@revision'});
+          return http.Response(
+            jsonEncode({
+              'model_id': 'org/model@revision',
+              'model': {
+                'format': 'safetensors',
+                'architecture': 'VideoTransformerV2',
+                'task': 'video_generation',
+                'reason_code': 'MODEL_REQUIREMENTS_RESOLVED',
+                'requirements_complete': true,
+              },
+              'compatibility': 'no_compatible_runtime',
+              'reason_code': 'NO_COMPATIBLE_RUNTIME',
+              'candidates': <dynamic>[],
+              'installable': false,
+              'inference_adapter_available': false,
+              'model_ready': false,
+              'readiness': 'no_compatible_runtime',
+            }),
+            200,
+          );
+        });
+        final result =
+            await NativeInferenceService.inspectModelRuntimeCompatibility(
+              modelId: 'org/model@revision',
+              client: client,
+            );
+        expect((result['model'] as Map)['task'], 'video_generation');
+      },
+    );
 
-      await expectLater(
-        NativeInferenceService.decideRuntimeCandidate(
-          reviewId: 'a' * 32,
-          action: 'approve',
+    test(
+      'routes managed model inference through generic runtime adapter endpoint',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient((request) async {
+          expect(request.method, 'POST');
+          expect(
+            request.url.path,
+            '/api/v1/native-inference/models/generate-managed',
+          );
+          expect(jsonDecode(request.body), {
+            'model_id': 'org/model@revision',
+            'prompt': 'Generate a short clip',
+            'task': 'video_generation',
+            'max_tokens': 512,
+            'threads': 4,
+            'gpu_layers': 0,
+            'context_size': 4096,
+          });
+          return http.Response(
+            jsonEncode({
+              'status': 'completed',
+              'response': 'generated',
+              'runtime_source': 'managed',
+              'runtime_id': 'runtime.video',
+              'runtime_version': '1.0.0',
+              'model_id': 'org/model@revision',
+            }),
+            200,
+          );
+        });
+        final result = await NativeInferenceService.generateManagedModel(
+          modelId: 'org/model@revision',
+          task: 'video_generation',
+          prompt: 'Generate a short clip',
           client: client,
-        ),
-        throwsFormatException,
-      );
-    });
+        );
+        expect(result['runtime_id'], 'runtime.video');
+      },
+    );
+    test(
+      'runtime operation status and cancellation use exact operation identity',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final operationId = '12345678-1234-1234-1234-123456789abc';
+        final client = MockClient((request) async {
+          expect(request.url.path, contains(operationId));
+          if (request.method == 'GET') {
+            return http.Response(
+              jsonEncode({
+                'operation': {
+                  'operation_id': operationId,
+                  'status': 'running',
+                  'stage': 'downloading',
+                  'completed': 1,
+                  'total': 2,
+                },
+              }),
+              200,
+            );
+          }
+          expect(request.method, 'POST');
+          return http.Response(
+            jsonEncode({
+              'operation': {
+                'operation_id': operationId,
+                'status': 'running',
+                'stage': 'downloading',
+                'completed': 1,
+                'total': 2,
+                'cancellation_requested': true,
+              },
+            }),
+            200,
+          );
+        });
+        final status = await NativeInferenceService.getRuntimeInstallOperation(
+          operationId: operationId,
+          client: client,
+        );
+        expect(status['stage'], 'downloading');
+        final cancelled =
+            await NativeInferenceService.cancelRuntimeInstallOperation(
+              operationId: operationId,
+              client: client,
+            );
+        expect(cancelled['cancellation_requested'], isTrue);
+      },
+    );
+
+    test(
+      'rejects an approval response that did not install the candidate',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient(
+          (_) async => http.Response(
+            jsonEncode({
+              'status': 'approve',
+              'download_started': false,
+              'install_started': false,
+              'activation_started': false,
+            }),
+            200,
+          ),
+        );
+
+        await expectLater(
+          NativeInferenceService.decideRuntimeCandidate(
+            reviewId: 'a' * 32,
+            action: 'approve',
+            client: client,
+          ),
+          throwsFormatException,
+        );
+      },
+    );
 
     test('rejects decision responses with download side effects', () async {
       await _initializeLocalBackendAuthForTest();
-      final client = MockClient((_) async => http.Response(jsonEncode({
-        'status': 'approve',
-        'download_started': true,
-        'install_started': false,
-        'activation_started': false,
-      }), 200));
+      final client = MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'status': 'approve',
+            'download_started': true,
+            'install_started': false,
+            'activation_started': false,
+          }),
+          200,
+        ),
+      );
 
       await expectLater(
         NativeInferenceService.decideRuntimeCandidate(
@@ -1208,15 +1391,19 @@ void main() {
           '/api/v1/native-inference/runtime-activation/inventory',
         );
         expect(request.headers['authorization']?.startsWith('Bearer '), isTrue);
-        return http.Response(jsonEncode({
-          'installed_runtimes': [
-            {'runtime_id': 'llama.cpp-cli', 'version': 'b12846'},
-          ],
-        }), 200);
+        return http.Response(
+          jsonEncode({
+            'installed_runtimes': [
+              {'runtime_id': 'llama.cpp-cli', 'version': 'b12846'},
+            ],
+          }),
+          200,
+        );
       });
 
-      final result =
-          await NativeInferenceService.getManagedRuntimeInventory(client: client);
+      final result = await NativeInferenceService.getManagedRuntimeInventory(
+        client: client,
+      );
       expect(result['installed_runtimes'], [
         {'runtime_id': 'llama.cpp-cli', 'version': 'b12846'},
       ]);
@@ -1224,11 +1411,16 @@ void main() {
 
     test('rejects malformed managed runtime inventory', () async {
       await _initializeLocalBackendAuthForTest();
-      final client = MockClient((_) async => http.Response(jsonEncode({
-        'installed_runtimes': [
-          {'runtime_id': 'llama.cpp-cli'},
-        ],
-      }), 200));
+      final client = MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'installed_runtimes': [
+              {'runtime_id': 'llama.cpp-cli'},
+            ],
+          }),
+          200,
+        ),
+      );
 
       await expectLater(
         NativeInferenceService.getManagedRuntimeInventory(client: client),
@@ -1236,46 +1428,67 @@ void main() {
       );
     });
 
-    test('reads the exact active runtime status with local authentication', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((request) async {
-        expect(request.method, 'GET');
-        expect(request.url.path,
-            '/api/v1/native-inference/runtime-activation/status');
-        expect(request.headers['authorization']?.startsWith('Bearer '), isTrue);
-        return http.Response(jsonEncode({
-          'active_runtime': {'runtime_id': 'runtime.test', 'version': '1.2.3'},
-          'installed_runtimes': [
-            {'runtime_id': 'runtime.test', 'version': '1.2.3'},
-            {'runtime_id': 'runtime.test', 'version': '1.0.0'},
-          ],
-          'rollback_available': true,
-          'recovery_status': 'active',
-        }), 200);
-      });
+    test(
+      'reads the exact active runtime status with local authentication',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient((request) async {
+          expect(request.method, 'GET');
+          expect(
+            request.url.path,
+            '/api/v1/native-inference/runtime-activation/status',
+          );
+          expect(
+            request.headers['authorization']?.startsWith('Bearer '),
+            isTrue,
+          );
+          return http.Response(
+            jsonEncode({
+              'active_runtime': {
+                'runtime_id': 'runtime.test',
+                'version': '1.2.3',
+              },
+              'installed_runtimes': [
+                {'runtime_id': 'runtime.test', 'version': '1.2.3'},
+                {'runtime_id': 'runtime.test', 'version': '1.0.0'},
+              ],
+              'rollback_available': true,
+              'recovery_status': 'active',
+            }),
+            200,
+          );
+        });
 
-      final result = await NativeInferenceService
-          .getManagedRuntimeActivationStatus(client: client);
-      expect(result['active_runtime']['runtime_id'], 'runtime.test');
-      expect(result['rollback_available'], isTrue);
-    });
+        final result =
+            await NativeInferenceService.getManagedRuntimeActivationStatus(
+              client: client,
+            );
+        expect(result['active_runtime']['runtime_id'], 'runtime.test');
+        expect(result['rollback_available'], isTrue);
+      },
+    );
 
     test('activates only the requested exact runtime identity', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
         expect(request.method, 'POST');
-        expect(request.url.path,
-            '/api/v1/native-inference/runtime-activation/activate');
+        expect(
+          request.url.path,
+          '/api/v1/native-inference/runtime-activation/activate',
+        );
         expect(jsonDecode(request.body), {
           'runtime_id': 'runtime.test',
           'version': '1.2.3',
         });
-        return http.Response(jsonEncode({
-          'status': 'active',
-          'runtime_id': 'runtime.test',
-          'version': '1.2.3',
-          'activation_started': true,
-        }), 200);
+        return http.Response(
+          jsonEncode({
+            'status': 'active',
+            'runtime_id': 'runtime.test',
+            'version': '1.2.3',
+            'activation_started': true,
+          }),
+          200,
+        );
       });
 
       final result = await NativeInferenceService.activateManagedRuntime(
@@ -1287,36 +1500,52 @@ void main() {
       expect(result['activation_started'], isTrue);
     });
 
-    test('rejects activation responses for a different runtime identity', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((_) async => http.Response(jsonEncode({
-        'status': 'active',
-        'runtime_id': 'runtime.other',
-        'version': '1.2.3',
-        'activation_started': true,
-      }), 200));
+    test(
+      'rejects activation responses for a different runtime identity',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient(
+          (_) async => http.Response(
+            jsonEncode({
+              'status': 'active',
+              'runtime_id': 'runtime.other',
+              'version': '1.2.3',
+              'activation_started': true,
+            }),
+            200,
+          ),
+        );
 
-      await expectLater(
-        NativeInferenceService.activateManagedRuntime(
-          runtimeId: 'runtime.test',
-          version: '1.2.3',
-          client: client,
-        ),
-        throwsFormatException,
-      );
-    });
+        await expectLater(
+          NativeInferenceService.activateManagedRuntime(
+            runtimeId: 'runtime.test',
+            version: '1.2.3',
+            client: client,
+          ),
+          throwsFormatException,
+        );
+      },
+    );
 
     test('rolls back through the authenticated explicit endpoint', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
         expect(request.method, 'POST');
-        expect(request.url.path,
-            '/api/v1/native-inference/runtime-activation/rollback');
+        expect(
+          request.url.path,
+          '/api/v1/native-inference/runtime-activation/rollback',
+        );
         expect(request.headers['authorization']?.startsWith('Bearer '), isTrue);
-        return http.Response(jsonEncode({
-          'status': 'rolled_back',
-          'active_runtime': {'runtime_id': 'runtime.test', 'version': '1.0.0'},
-        }), 200);
+        return http.Response(
+          jsonEncode({
+            'status': 'rolled_back',
+            'active_runtime': {
+              'runtime_id': 'runtime.test',
+              'version': '1.0.0',
+            },
+          }),
+          200,
+        );
       });
 
       final result = await NativeInferenceService.rollbackManagedRuntime(
@@ -1328,12 +1557,17 @@ void main() {
 
     test('rejects malformed runtime activation status', () async {
       await _initializeLocalBackendAuthForTest();
-      final client = MockClient((_) async => http.Response(jsonEncode({
-        'active_runtime': {'runtime_id': 'runtime.test'},
-        'installed_runtimes': [],
-        'rollback_available': true,
-        'recovery_status': 'active',
-      }), 200));
+      final client = MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'active_runtime': {'runtime_id': 'runtime.test'},
+            'installed_runtimes': [],
+            'rollback_available': true,
+            'recovery_status': 'active',
+          }),
+          200,
+        ),
+      );
 
       await expectLater(
         NativeInferenceService.getManagedRuntimeActivationStatus(
@@ -1353,21 +1587,24 @@ void main() {
         final calls = <MethodCall>[];
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(channel, (call) async {
-          calls.add(call);
-          if (call.method == 'beginManagedModelStorageAccess') {
-            return '12345678-1234-1234-1234-123456789ABC';
-          }
-          if (call.method == 'endManagedModelStorageAccess') return true;
-          return null;
-        });
+              calls.add(call);
+              if (call.method == 'beginManagedModelStorageAccess') {
+                return '12345678-1234-1234-1234-123456789ABC';
+              }
+              if (call.method == 'endManagedModelStorageAccess') return true;
+              return null;
+            });
         addTearDown(
-          () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          () => TestDefaultBinaryMessengerBinding
+              .instance
+              .defaultBinaryMessenger
               .setMockMethodCallHandler(channel, null),
         );
 
-        final token = await NativeInferenceService.beginManagedModelStorageAccess(
-          expectedPath: '/Volumes/SSD/myagent/models',
-        );
+        final token =
+            await NativeInferenceService.beginManagedModelStorageAccess(
+              expectedPath: '/Volumes/SSD/myagent/models',
+            );
         expect(token, '12345678-1234-1234-1234-123456789ABC');
         await NativeInferenceService.endManagedModelStorageAccess(token!);
 
@@ -1390,7 +1627,9 @@ void main() {
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
             .setMockMethodCallHandler(channel, (_) async => null);
         addTearDown(
-          () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          () => TestDefaultBinaryMessengerBinding
+              .instance
+              .defaultBinaryMessenger
               .setMockMethodCallHandler(channel, null),
         );
 
@@ -1733,34 +1972,47 @@ Return only the text actually captured by the trusted local observation mechanis
     },
   );
 
-  test('preserves the dedicated Whisper package and verified artifact list', () async {
-    final revision = 'a' * 40;
-    final client = MockClient((request) async {
-      expect(request.url.path, '/api/v1/native-inference/hugging-face/catalog/detail');
-      return http.Response(jsonEncode({
-        'model_id': 'ggerganov/whisper.cpp',
-        'revision': revision,
-        'package_type': 'whisper_cpp',
-        'gguf_files': [],
-        'whisper_cpp_files': [
-          {
-            'filename': 'ggml-base.bin',
-            'size_bytes': 1024,
-            'sha256': 'b' * 64,
-            'downloadable': true,
-          },
-        ],
-        'download_started': false,
-        'generation_enabled': false,
-      }), 200, headers: {'content-type': 'application/json'});
-    });
-    final detail = await NativeInferenceService.getHuggingFaceCatalogDetail(
-      repoId: 'ggerganov/whisper.cpp',
-      client: client,
-    );
-    expect(detail['package_type'], 'whisper_cpp');
-    expect((detail['whisper_cpp_files'] as List).single['filename'], 'ggml-base.bin');
-  });
+  test(
+    'preserves the dedicated Whisper package and verified artifact list',
+    () async {
+      final revision = 'a' * 40;
+      final client = MockClient((request) async {
+        expect(
+          request.url.path,
+          '/api/v1/native-inference/hugging-face/catalog/detail',
+        );
+        return http.Response(
+          jsonEncode({
+            'model_id': 'ggerganov/whisper.cpp',
+            'revision': revision,
+            'package_type': 'whisper_cpp',
+            'gguf_files': [],
+            'whisper_cpp_files': [
+              {
+                'filename': 'ggml-base.bin',
+                'size_bytes': 1024,
+                'sha256': 'b' * 64,
+                'downloadable': true,
+              },
+            ],
+            'download_started': false,
+            'generation_enabled': false,
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final detail = await NativeInferenceService.getHuggingFaceCatalogDetail(
+        repoId: 'ggerganov/whisper.cpp',
+        client: client,
+      );
+      expect(detail['package_type'], 'whisper_cpp');
+      expect(
+        (detail['whisper_cpp_files'] as List).single['filename'],
+        'ggml-base.bin',
+      );
+    },
+  );
 
   test(
     'downloads only with explicit consent and enforces verified response contract',
@@ -2015,10 +2267,9 @@ Return only the text actually captured by the trusted local observation mechanis
     expect(inventory['models']!.single['path'], '/app/models/downloaded.gguf');
     expect(inventory['projectors'], hasLength(1));
     expect(inventory['projectors']!.single['artifact_type'], 'mmproj');
-    expect(
-      inventory['projectors']!.single['package_model_ids'],
-      ['org/model:downloaded.gguf'],
-    );
+    expect(inventory['projectors']!.single['package_model_ids'], [
+      'org/model:downloaded.gguf',
+    ]);
 
     // Existing Provider-management callers still receive runnable models only.
     final runnableModels = await NativeInferenceService.listManagedGgufModels(
@@ -2028,62 +2279,69 @@ Return only the text actually captured by the trusted local observation mechanis
     expect(runnableModels.single['model_id'], 'downloaded.gguf');
   });
 
-  test('lists generic imported local model packages separately from runnable models', () async {
-    final client = MockClient((request) async {
-      expect(request.method, 'GET');
-      expect(request.url.path, '/api/v1/native-inference/models/local-packages');
-      return http.Response(
-        jsonEncode({
-          'source_kind': 'managed_local_packages',
-          'generation_enabled': false,
-          'packages': [
-            {
-              'package_id': 'local-0123456789abcdef01234567',
-              'display_name': 'Imported package',
-              'source_kind': 'local_package',
-              'status': 'imported_digest_verified',
-              'file_count': 5,
-              'total_size_bytes': 4096,
-              'generation_enabled': false,
-              'runtime_verified': false,
-              'path': '/app/models/local-packages/local-0123456789abcdef01234567',
-            },
-          ],
-          'folders': [
-            {
-              'model_id': 'local-folder:FLUX.2-klein-4B',
-              'display_name': 'FLUX.2-klein-4B',
-              'source_kind': 'managed_model_folder',
-              'artifact_type': 'local_folder',
-              'status': 'discovered_unverified',
-              'file_count': 5,
-              'total_size_bytes': 4096,
-              'inventory_complete': true,
-              'generation_enabled': false,
-              'runtime_verified': false,
-              'path': '/app/models/FLUX.2-klein-4B',
-            },
-          ],
-        }),
-        200,
-        headers: {'content-type': 'application/json'},
+  test(
+    'lists generic imported local model packages separately from runnable models',
+    () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(
+          request.url.path,
+          '/api/v1/native-inference/models/local-packages',
+        );
+        return http.Response(
+          jsonEncode({
+            'source_kind': 'managed_local_packages',
+            'generation_enabled': false,
+            'packages': [
+              {
+                'package_id': 'local-0123456789abcdef01234567',
+                'display_name': 'Imported package',
+                'source_kind': 'local_package',
+                'status': 'imported_digest_verified',
+                'file_count': 5,
+                'total_size_bytes': 4096,
+                'generation_enabled': false,
+                'runtime_verified': false,
+                'path':
+                    '/app/models/local-packages/local-0123456789abcdef01234567',
+              },
+            ],
+            'folders': [
+              {
+                'model_id': 'local-folder:FLUX.2-klein-4B',
+                'display_name': 'FLUX.2-klein-4B',
+                'source_kind': 'managed_model_folder',
+                'artifact_type': 'local_folder',
+                'status': 'discovered_unverified',
+                'file_count': 5,
+                'total_size_bytes': 4096,
+                'inventory_complete': true,
+                'generation_enabled': false,
+                'runtime_verified': false,
+                'path': '/app/models/FLUX.2-klein-4B',
+              },
+            ],
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final result = await NativeInferenceService.listManagedLocalModelPackages(
+        client: client,
       );
-    });
-    final result = await NativeInferenceService.listManagedLocalModelPackages(
-      client: client,
-    );
-    expect(result['source_kind'], 'managed_local_packages');
-    expect(result['generation_enabled'], isFalse);
-    final packages = result['packages'] as List;
-    expect(packages, hasLength(1));
-    expect((packages.single as Map)['source_kind'], 'local_package');
-    expect((packages.single as Map)['runtime_verified'], isFalse);
-    final folders = result['folders'] as List;
-    expect(folders, hasLength(1));
-    expect((folders.single as Map)['display_name'], 'FLUX.2-klein-4B');
-    expect((folders.single as Map)['artifact_type'], 'local_folder');
-    expect((folders.single as Map)['generation_enabled'], isFalse);
-  });
+      expect(result['source_kind'], 'managed_local_packages');
+      expect(result['generation_enabled'], isFalse);
+      final packages = result['packages'] as List;
+      expect(packages, hasLength(1));
+      expect((packages.single as Map)['source_kind'], 'local_package');
+      expect((packages.single as Map)['runtime_verified'], isFalse);
+      final folders = result['folders'] as List;
+      expect(folders, hasLength(1));
+      expect((folders.single as Map)['display_name'], 'FLUX.2-klein-4B');
+      expect((folders.single as Map)['artifact_type'], 'local_folder');
+      expect((folders.single as Map)['generation_enabled'], isFalse);
+    },
+  );
 
   test(
     'sends only an explicitly approved text disclosure with its digest and request identity',
@@ -3183,32 +3441,29 @@ Return only the text actually captured by the trusted local observation mechanis
     },
   );
 
-  test(
-    'keeps an unverified Backend Task completion non-terminal',
-    () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((request) async {
-        expect(request.method, 'POST');
-        return http.Response(
-          jsonEncode({
-            'success': false,
-            'status': 'task_completion_unverified',
-            'reason': 'task_postcondition_not_satisfied',
-          }),
-          200,
-        );
-      });
-
-      final completed = await NativeInferenceService.completeComputerUseSession(
-        requestId: 'local-request-1',
-        conversationId: 'c' * 32,
-        trigger: ComputerUseSessionCompletionTrigger.modelCompletionSignal,
-        client: client,
+  test('keeps an unverified Backend Task completion non-terminal', () async {
+    await _initializeLocalBackendAuthForTest();
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      return http.Response(
+        jsonEncode({
+          'success': false,
+          'status': 'task_completion_unverified',
+          'reason': 'task_postcondition_not_satisfied',
+        }),
+        200,
       );
+    });
 
-      expect(completed, isFalse);
-    },
-  );
+    final completed = await NativeInferenceService.completeComputerUseSession(
+      requestId: 'local-request-1',
+      conversationId: 'c' * 32,
+      trigger: ComputerUseSessionCompletionTrigger.modelCompletionSignal,
+      client: client,
+    );
+
+    expect(completed, isFalse);
+  });
 
   test('does not submit Task completion for non-completion triggers', () async {
     await _initializeLocalBackendAuthForTest();
@@ -3780,39 +4035,46 @@ Return only the text actually captured by the trusted local observation mechanis
     },
   );
 
-  test('starts a dedicated whisper_cpp package task with one selected artifact', () async {
-    final client = MockClient((request) async {
-      final payload = jsonDecode(request.body) as Map<String, dynamic>;
-      expect(payload['package_type'], 'whisper_cpp');
-      expect(payload['repo_id'], 'ggerganov/whisper.cpp');
-      expect(payload['files'], [
-        {
-          'filename': 'ggml-base.bin',
-          'expected_sha256': 'd' * 64,
-          'size_bytes': 1024,
-        },
-      ]);
-      return http.Response(jsonEncode({
-        'download': {'task_id': 'a' * 32, 'status': 'queued'},
-        'generation_enabled': false,
-        'model_loaded': false,
-      }), 202);
-    });
-    final task = await NativeInferenceService.startHuggingFaceModelPackageTask(
-      repoId: 'ggerganov/whisper.cpp',
-      revision: 'b' * 40,
-      packageType: 'whisper_cpp',
-      files: [
-        {
-          'filename': 'ggml-base.bin',
-          'expected_sha256': 'd' * 64,
-          'size_bytes': 1024,
-        },
-      ],
-      client: client,
-    );
-    expect(task['status'], 'queued');
-  });
+  test(
+    'starts a dedicated whisper_cpp package task with one selected artifact',
+    () async {
+      final client = MockClient((request) async {
+        final payload = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(payload['package_type'], 'whisper_cpp');
+        expect(payload['repo_id'], 'ggerganov/whisper.cpp');
+        expect(payload['files'], [
+          {
+            'filename': 'ggml-base.bin',
+            'expected_sha256': 'd' * 64,
+            'size_bytes': 1024,
+          },
+        ]);
+        return http.Response(
+          jsonEncode({
+            'download': {'task_id': 'a' * 32, 'status': 'queued'},
+            'generation_enabled': false,
+            'model_loaded': false,
+          }),
+          202,
+        );
+      });
+      final task =
+          await NativeInferenceService.startHuggingFaceModelPackageTask(
+            repoId: 'ggerganov/whisper.cpp',
+            revision: 'b' * 40,
+            packageType: 'whisper_cpp',
+            files: [
+              {
+                'filename': 'ggml-base.bin',
+                'expected_sha256': 'd' * 64,
+                'size_bytes': 1024,
+              },
+            ],
+            client: client,
+          );
+      expect(task['status'], 'queued');
+    },
+  );
 
   test(
     'lists downloaded image models through the authenticated local API',
@@ -3858,40 +4120,41 @@ Return only the text actually captured by the trusted local observation mechanis
           200,
         );
       });
-      final providers = await NativeInferenceService.listImageGenerationProviders(
-        client: client,
-      );
+      final providers =
+          await NativeInferenceService.listImageGenerationProviders(
+            client: client,
+          );
       expect(providers.single['provider_id'], 'mlxgen-image-provider');
     },
   );
 
-  test(
-    'adds an exact pinned model as a typed image Provider',
-    () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((request) async {
-        expect(request.method, 'POST');
-        expect(request.url.path, '/api/v1/image-generation/providers');
-        final payload = jsonDecode(request.body) as Map<String, dynamic>;
-        expect(payload['model_id'], 'model-id');
-        expect(payload['repo_id'], 'org/flux-model');
-        expect(payload['revision'], List.filled(40, 'a').join());
-        return http.Response(
-          jsonEncode({
-            'provider': {'provider_id': 'mlxgen-image-provider', 'enabled': false},
-          }),
-          201,
-        );
-      });
-      final provider = await NativeInferenceService.addImageGenerationProvider(
-        modelId: 'model-id',
-        repoId: 'org/flux-model',
-        revision: List.filled(40, 'a').join(),
-        client: client,
+  test('adds an exact pinned model as a typed image Provider', () async {
+    await _initializeLocalBackendAuthForTest();
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/image-generation/providers');
+      final payload = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(payload['model_id'], 'model-id');
+      expect(payload['repo_id'], 'org/flux-model');
+      expect(payload['revision'], List.filled(40, 'a').join());
+      return http.Response(
+        jsonEncode({
+          'provider': {
+            'provider_id': 'mlxgen-image-provider',
+            'enabled': false,
+          },
+        }),
+        201,
       );
-      expect(provider['enabled'], isFalse);
-    },
-  );
+    });
+    final provider = await NativeInferenceService.addImageGenerationProvider(
+      modelId: 'model-id',
+      repoId: 'org/flux-model',
+      revision: List.filled(40, 'a').join(),
+      client: client,
+    );
+    expect(provider['enabled'], isFalse);
+  });
 
   test(
     'enables a typed image Provider through its dedicated lifecycle endpoint',
@@ -3909,39 +4172,39 @@ Return only the text actually captured by the trusted local observation mechanis
         );
         return http.Response(
           jsonEncode({
-            'provider': {'provider_id': 'mlxgen-image-provider', 'enabled': true},
+            'provider': {
+              'provider_id': 'mlxgen-image-provider',
+              'enabled': true,
+            },
           }),
           200,
         );
       });
       final provider =
           await NativeInferenceService.setImageGenerationProviderEnabled(
-        providerId: 'mlxgen-image-provider',
-        enabled: true,
-        client: client,
-      );
+            providerId: 'mlxgen-image-provider',
+            enabled: true,
+            client: client,
+          );
       expect(provider['enabled'], isTrue);
     },
   );
 
-  test(
-    'removes only the typed image Provider registry entry',
-    () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((request) async {
-        expect(request.method, 'DELETE');
-        expect(
-          request.url.path,
-          '/api/v1/image-generation/providers/mlxgen-image-provider',
-        );
-        return http.Response('', 204);
-      });
-      await NativeInferenceService.removeImageGenerationProvider(
-        providerId: 'mlxgen-image-provider',
-        client: client,
+  test('removes only the typed image Provider registry entry', () async {
+    await _initializeLocalBackendAuthForTest();
+    final client = MockClient((request) async {
+      expect(request.method, 'DELETE');
+      expect(
+        request.url.path,
+        '/api/v1/image-generation/providers/mlxgen-image-provider',
       );
-    },
-  );
+      return http.Response('', 204);
+    });
+    await NativeInferenceService.removeImageGenerationProvider(
+      providerId: 'mlxgen-image-provider',
+      client: client,
+    );
+  });
 
   test(
     'activates one exact image model revision without claiming verified generation',
@@ -3973,37 +4236,34 @@ Return only the text actually captured by the trusted local observation mechanis
     },
   );
 
-  test(
-    'reads request-scoped local image generation progress',
-    () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((request) async {
-        expect(request.method, 'GET');
-        expect(request.url.path, '/api/v1/image-generation/progress/request-id');
-        expect(request.url.queryParameters['conversation_id'], 'conversation-id');
-        expect(request.headers['authorization'], startsWith('Bearer '));
-        return http.Response(
-          jsonEncode({
-            'request_id': 'request-id',
-            'progress_percent': 41,
-            'phase': 'denoise',
-            'status': 'running',
-            'step': 9,
-            'total_steps': 22,
-          }),
-          200,
-        );
-      });
-      final result = await NativeInferenceService.getImageGenerationProgress(
-        requestId: 'request-id',
-        conversationId: 'conversation-id',
-        client: client,
+  test('reads request-scoped local image generation progress', () async {
+    await _initializeLocalBackendAuthForTest();
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/v1/image-generation/progress/request-id');
+      expect(request.url.queryParameters['conversation_id'], 'conversation-id');
+      expect(request.headers['authorization'], startsWith('Bearer '));
+      return http.Response(
+        jsonEncode({
+          'request_id': 'request-id',
+          'progress_percent': 41,
+          'phase': 'denoise',
+          'status': 'running',
+          'step': 9,
+          'total_steps': 22,
+        }),
+        200,
       );
-      expect(result['progress_percent'], 41);
-      expect(result['step'], 9);
-      expect(result['total_steps'], 22);
-    },
-  );
+    });
+    final result = await NativeInferenceService.getImageGenerationProgress(
+      requestId: 'request-id',
+      conversationId: 'conversation-id',
+      client: client,
+    );
+    expect(result['progress_percent'], 41);
+    expect(result['step'], 9);
+    expect(result['total_steps'], 22);
+  });
 
   test(
     'requests local image generation and returns only a transient asset',
@@ -4129,67 +4389,35 @@ Return only the text actually captured by the trusted local observation mechanis
   );
 
   group('Universal Runtime Discovery API', () {
-    test('preserves Hugging Face identity when task metadata is unknown', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((request) async {
-        expect(request.method, 'GET');
-        expect(request.url.path, '/api/v1/native-inference/runtime-discovery/search');
-        expect(request.url.queryParameters['model_id'], 'org/gemma');
-        expect(request.url.queryParameters['source_kind'], 'hugging_face');
-        expect(request.url.queryParameters['revision'], 'a' * 40);
-        expect(request.url.queryParameters['artifact_id'], 'model.gguf');
-        expect(request.url.queryParameters['q'], 'ollama');
-        expect(request.url.queryParameters['limit'], '30');
-        return http.Response(
-          jsonEncode({
-            'model_context': {
-              'inventory_id': 'hugging_face:org/gemma@' + 'a' * 40 + '#model.gguf',
-              'model_id': 'org/gemma',
-              'source_kind': 'hugging_face',
-              'revision': 'a' * 40,
-              'artifact_id': 'model.gguf',
-              'format': 'gguf',
-              'architecture': 'gemma3',
-              'task': null,
-              'task_status': 'unknown',
-            },
-            'results': [
-              {
-                'runtime_id': 'github:ollama/ollama',
-                'name': 'Ollama',
-                'source_url': 'https://github.com/ollama/ollama',
-                'source_verified': true,
-                'installable': false,
-              },
-            ],
-            'source_status': {'github_public_search': 'available'},
-          }),
-          200,
-        );
-      });
-      final result = await NativeInferenceService.searchRuntimeEngines(
-        modelId: 'org/gemma',
-        sourceKind: 'hugging_face',
-        revision: 'a' * 40,
-        artifactId: 'model.gguf',
-        query: 'ollama',
-        client: client,
-      );
-      expect((result['model_context'] as Map)['task_status'], 'unknown');
-      expect((result['results'] as List).single['name'], 'Ollama');
-    });
-
-    test('merges legacy and Extension discovery without promoting trust or installability', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((request) async {
-        if (request.url.path ==
-            '/api/v1/native-inference/runtime-discovery/search') {
+    test(
+      'preserves Hugging Face identity when task metadata is unknown',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient((request) async {
+          expect(request.method, 'GET');
+          expect(
+            request.url.path,
+            '/api/v1/native-inference/runtime-discovery/search',
+          );
+          expect(request.url.queryParameters['model_id'], 'org/gemma');
+          expect(request.url.queryParameters['source_kind'], 'hugging_face');
+          expect(request.url.queryParameters['revision'], 'a' * 40);
+          expect(request.url.queryParameters['artifact_id'], 'model.gguf');
+          expect(request.url.queryParameters['q'], 'ollama');
+          expect(request.url.queryParameters['limit'], '30');
           return http.Response(
             jsonEncode({
               'model_context': {
+                'inventory_id':
+                    'hugging_face:org/gemma@' + 'a' * 40 + '#model.gguf',
                 'model_id': 'org/gemma',
                 'source_kind': 'hugging_face',
+                'revision': 'a' * 40,
+                'artifact_id': 'model.gguf',
+                'format': 'gguf',
+                'architecture': 'gemma3',
                 'task': null,
+                'task_status': 'unknown',
               },
               'results': [
                 {
@@ -4204,196 +4432,256 @@ Return only the text actually captured by the trusted local observation mechanis
             }),
             200,
           );
-        }
-        expect(request.url.path, '/api/v1/runtime-extensions/discovery');
-        expect(request.url.queryParameters['q'], 'ollama');
-        return http.Response(
-          jsonEncode({
-            'schema_version': 1,
-            'host': {'operating_system': 'macos', 'architecture': 'arm64'},
-            'candidates': [
-              {
-                'descriptor_id': 'descriptor-1',
-                'runtime_id': 'acme:engine',
-                'runtime_name': 'Acme Engine',
-                'version': '1.2.0',
-                'publisher_id': 'acme',
-                'publisher_name': 'Acme',
-                'source_kind': 'github_release',
-                'source_origin': 'https://github.com/acme/engine',
-                'trust_state': 'unverified',
-                'compatibility_state': 'compatible',
-                'plan': {
-                  'blocking_reasons': [],
-                  'warnings': [],
-                },
-                'installable': false,
-              },
-            ],
-            'discovery_is_read_only': true,
-            'installation_authorized': false,
-          }),
-          200,
+        });
+        final result = await NativeInferenceService.searchRuntimeEngines(
+          modelId: 'org/gemma',
+          sourceKind: 'hugging_face',
+          revision: 'a' * 40,
+          artifactId: 'model.gguf',
+          query: 'ollama',
+          client: client,
         );
-      });
-      final result = await NativeInferenceService.searchUnifiedRuntimeEngines(
-        modelId: 'org/gemma',
-        sourceKind: 'hugging_face',
-        query: 'ollama',
-        client: client,
-      );
-      final results = result['results'] as List;
-      expect(results, hasLength(2));
-      expect(results.first['discovery_origin'], 'legacy_runtime_discovery');
-      final extension = results.last as Map;
-      expect(extension['discovery_origin'], 'runtime_extension');
-      expect(extension['trust_state'], 'unverified');
-      expect(extension['source_verified'], isFalse);
-      expect(extension['installable'], isFalse);
-      expect(result['source_status']['runtime_extension_discovery'], 'available');
-    });
+        expect((result['model_context'] as Map)['task_status'], 'unknown');
+        expect((result['results'] as List).single['name'], 'Ollama');
+      },
+    );
 
-    test('keeps Legacy results when Extension discovery is unavailable', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((request) async {
-        if (request.url.path ==
-            '/api/v1/native-inference/runtime-discovery/search') {
+    test(
+      'merges legacy and Extension discovery without promoting trust or installability',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient((request) async {
+          if (request.url.path ==
+              '/api/v1/native-inference/runtime-discovery/search') {
+            return http.Response(
+              jsonEncode({
+                'model_context': {
+                  'model_id': 'org/gemma',
+                  'source_kind': 'hugging_face',
+                  'task': null,
+                },
+                'results': [
+                  {
+                    'runtime_id': 'github:ollama/ollama',
+                    'name': 'Ollama',
+                    'source_url': 'https://github.com/ollama/ollama',
+                    'source_verified': true,
+                    'installable': false,
+                  },
+                ],
+                'source_status': {'github_public_search': 'available'},
+              }),
+              200,
+            );
+          }
+          expect(request.url.path, '/api/v1/runtime-extensions/discovery');
+          expect(request.url.queryParameters['q'], 'ollama');
           return http.Response(
             jsonEncode({
-              'model_context': {
-                'model_id': 'org/gemma',
-                'source_kind': 'hugging_face',
-              },
-              'results': [
+              'schema_version': 1,
+              'host': {'operating_system': 'macos', 'architecture': 'arm64'},
+              'candidates': [
                 {
-                  'runtime_id': 'github:ollama/ollama',
-                  'name': 'Ollama',
-                  'source_url': 'https://github.com/ollama/ollama',
-                  'source_verified': true,
+                  'descriptor_id': 'descriptor-1',
+                  'runtime_id': 'acme:engine',
+                  'runtime_name': 'Acme Engine',
+                  'version': '1.2.0',
+                  'publisher_id': 'acme',
+                  'publisher_name': 'Acme',
+                  'source_kind': 'github_release',
+                  'source_origin': 'https://github.com/acme/engine',
+                  'trust_state': 'unverified',
+                  'compatibility_state': 'compatible',
+                  'plan': {'blocking_reasons': [], 'warnings': []},
                   'installable': false,
                 },
               ],
-              'source_status': {'github_public_search': 'available'},
+              'discovery_is_read_only': true,
+              'installation_authorized': false,
             }),
             200,
           );
-        }
-        return http.Response(
-          jsonEncode({'detail': {'code': 'RUNTIME_EXTENSION_DISCOVERY_UNAVAILABLE'}}),
-          503,
+        });
+        final result = await NativeInferenceService.searchUnifiedRuntimeEngines(
+          modelId: 'org/gemma',
+          sourceKind: 'hugging_face',
+          query: 'ollama',
+          client: client,
         );
-      });
-      final result = await NativeInferenceService.searchUnifiedRuntimeEngines(
-        modelId: 'org/gemma',
-        sourceKind: 'hugging_face',
-        client: client,
-      );
-      expect((result['results'] as List), hasLength(1));
-      expect(
-        result['source_status']['runtime_extension_discovery'],
-        'unavailable',
-      );
-    });
-
-    test('preserves Ollama daemon identity and digest without inventing a task', () async {
-      await _initializeLocalBackendAuthForTest();
-      final digest = 'sha256:' + 'b' * 64;
-      final client = MockClient((request) async {
-        expect(request.url.queryParameters['model_id'], 'qwen2.5:7b');
-        expect(request.url.queryParameters['source_kind'], 'ollama');
-        expect(request.url.queryParameters['revision'], digest);
-        expect(request.url.queryParameters.containsKey('task'), isFalse);
-        return http.Response(
-          jsonEncode({
-            'model_context': {
-              'inventory_id': 'ollama:qwen2.5:7b@' + digest,
-              'model_id': 'qwen2.5:7b',
-              'source_kind': 'ollama',
-              'revision': digest,
-              'artifact_id': null,
-              'format': 'gguf',
-              'architecture': null,
-              'task': null,
-              'task_status': 'unknown',
-            },
-            'results': [],
-            'source_status': {'github_public_search': 'available'},
-          }),
-          200,
+        final results = result['results'] as List;
+        expect(results, hasLength(2));
+        expect(results.first['discovery_origin'], 'legacy_runtime_discovery');
+        final extension = results.last as Map;
+        expect(extension['discovery_origin'], 'runtime_extension');
+        expect(extension['trust_state'], 'unverified');
+        expect(extension['source_verified'], isFalse);
+        expect(extension['installable'], isFalse);
+        expect(
+          result['source_status']['runtime_extension_discovery'],
+          'available',
         );
-      });
-      final result = await NativeInferenceService.searchRuntimeEngines(
-        modelId: 'qwen2.5:7b',
-        sourceKind: 'ollama',
-        revision: digest,
-        client: client,
-      );
-      final context = result['model_context'] as Map;
-      expect(context['source_kind'], 'ollama');
-      expect(context['task_status'], 'unknown');
-    });
+      },
+    );
 
-    test('accepts official Homebrew formula metadata without enabling install', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((_) async => http.Response(
-        jsonEncode({
-          'model_context': {
-            'model_id': 'model.gguf',
-            'source_kind': 'local_file',
-            'task_status': 'unknown',
-          },
-          'results': [
-            {
-              'runtime_id': 'github:ollama/ollama',
-              'name': 'Ollama',
-              'source_url': 'https://github.com/ollama/ollama',
-              'source_verified': true,
-              'installable': false,
-              'version': '0.32.7',
-            },
-          ],
-          'source_status': {'github_official_projects': 'available'},
-        }),
-        200,
-      ));
-      final result = await NativeInferenceService.searchRuntimeEngines(
-        modelId: 'model.gguf',
-        sourceKind: 'local_file',
-        client: client,
-      );
-      expect((result['results'] as List).single['version'], '0.32.7');
-    });
-
-    test('rejects malformed or install-authorized upstream search records', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((_) async => http.Response(
-        jsonEncode({
-          'model_context': {
-            'model_id': 'org/gemma',
-            'source_kind': 'hugging_face',
-          },
-          'results': [
-            {
-              'runtime_id': 'github:bad/runtime',
-              'name': 'Bad',
-              'source_url': 'https://github.com/bad/runtime',
-              'source_verified': true,
-              'installable': true,
-            },
-          ],
-          'source_status': {},
-        }),
-        200,
-      ));
-      await expectLater(
-        NativeInferenceService.searchRuntimeEngines(
+    test(
+      'keeps Legacy results when Extension discovery is unavailable',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient((request) async {
+          if (request.url.path ==
+              '/api/v1/native-inference/runtime-discovery/search') {
+            return http.Response(
+              jsonEncode({
+                'model_context': {
+                  'model_id': 'org/gemma',
+                  'source_kind': 'hugging_face',
+                },
+                'results': [
+                  {
+                    'runtime_id': 'github:ollama/ollama',
+                    'name': 'Ollama',
+                    'source_url': 'https://github.com/ollama/ollama',
+                    'source_verified': true,
+                    'installable': false,
+                  },
+                ],
+                'source_status': {'github_public_search': 'available'},
+              }),
+              200,
+            );
+          }
+          return http.Response(
+            jsonEncode({
+              'detail': {'code': 'RUNTIME_EXTENSION_DISCOVERY_UNAVAILABLE'},
+            }),
+            503,
+          );
+        });
+        final result = await NativeInferenceService.searchUnifiedRuntimeEngines(
           modelId: 'org/gemma',
           sourceKind: 'hugging_face',
           client: client,
-        ),
-        throwsFormatException,
-      );
-    });
+        );
+        expect((result['results'] as List), hasLength(1));
+        expect(
+          result['source_status']['runtime_extension_discovery'],
+          'unavailable',
+        );
+      },
+    );
+
+    test(
+      'preserves Ollama daemon identity and digest without inventing a task',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final digest = 'sha256:' + 'b' * 64;
+        final client = MockClient((request) async {
+          expect(request.url.queryParameters['model_id'], 'qwen2.5:7b');
+          expect(request.url.queryParameters['source_kind'], 'ollama');
+          expect(request.url.queryParameters['revision'], digest);
+          expect(request.url.queryParameters.containsKey('task'), isFalse);
+          return http.Response(
+            jsonEncode({
+              'model_context': {
+                'inventory_id': 'ollama:qwen2.5:7b@' + digest,
+                'model_id': 'qwen2.5:7b',
+                'source_kind': 'ollama',
+                'revision': digest,
+                'artifact_id': null,
+                'format': 'gguf',
+                'architecture': null,
+                'task': null,
+                'task_status': 'unknown',
+              },
+              'results': [],
+              'source_status': {'github_public_search': 'available'},
+            }),
+            200,
+          );
+        });
+        final result = await NativeInferenceService.searchRuntimeEngines(
+          modelId: 'qwen2.5:7b',
+          sourceKind: 'ollama',
+          revision: digest,
+          client: client,
+        );
+        final context = result['model_context'] as Map;
+        expect(context['source_kind'], 'ollama');
+        expect(context['task_status'], 'unknown');
+      },
+    );
+
+    test(
+      'accepts official Homebrew formula metadata without enabling install',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient(
+          (_) async => http.Response(
+            jsonEncode({
+              'model_context': {
+                'model_id': 'model.gguf',
+                'source_kind': 'local_file',
+                'task_status': 'unknown',
+              },
+              'results': [
+                {
+                  'runtime_id': 'github:ollama/ollama',
+                  'name': 'Ollama',
+                  'source_url': 'https://github.com/ollama/ollama',
+                  'source_verified': true,
+                  'installable': false,
+                  'version': '0.32.7',
+                },
+              ],
+              'source_status': {'github_official_projects': 'available'},
+            }),
+            200,
+          ),
+        );
+        final result = await NativeInferenceService.searchRuntimeEngines(
+          modelId: 'model.gguf',
+          sourceKind: 'local_file',
+          client: client,
+        );
+        expect((result['results'] as List).single['version'], '0.32.7');
+      },
+    );
+
+    test(
+      'rejects malformed or install-authorized upstream search records',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient(
+          (_) async => http.Response(
+            jsonEncode({
+              'model_context': {
+                'model_id': 'org/gemma',
+                'source_kind': 'hugging_face',
+              },
+              'results': [
+                {
+                  'runtime_id': 'github:bad/runtime',
+                  'name': 'Bad',
+                  'source_url': 'https://github.com/bad/runtime',
+                  'source_verified': true,
+                  'installable': true,
+                },
+              ],
+              'source_status': {},
+            }),
+            200,
+          ),
+        );
+        await expectLater(
+          NativeInferenceService.searchRuntimeEngines(
+            modelId: 'org/gemma',
+            sourceKind: 'hugging_face',
+            client: client,
+          ),
+          throwsFormatException,
+        );
+      },
+    );
 
     test('forwards canonical task metadata to Runtime Discovery', () async {
       await _initializeLocalBackendAuthForTest();
@@ -4423,60 +4711,65 @@ Return only the text actually captured by the trusted local observation mechanis
         task: 'text_generation',
         client: client,
       );
-      expect(
-        (result['model_context'] as Map)['task'],
-        'text_generation',
-      );
+      expect((result['model_context'] as Map)['task'], 'text_generation');
     });
 
-    test('rejects a Runtime Discovery response for another source kind', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((_) async => http.Response(
-        jsonEncode({
-          'model_context': {
-            'model_id': 'org/gemma',
-            'source_kind': 'ollama',
-          },
-          'results': [],
-          'source_status': {},
-        }),
-        200,
-      ));
-      await expectLater(
-        NativeInferenceService.searchRuntimeEngines(
-          modelId: 'org/gemma',
-          sourceKind: 'hugging_face',
-          client: client,
-        ),
-        throwsFormatException,
-      );
-    });
+    test(
+      'rejects a Runtime Discovery response for another source kind',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient(
+          (_) async => http.Response(
+            jsonEncode({
+              'model_context': {
+                'model_id': 'org/gemma',
+                'source_kind': 'ollama',
+              },
+              'results': [],
+              'source_status': {},
+            }),
+            200,
+          ),
+        );
+        await expectLater(
+          NativeInferenceService.searchRuntimeEngines(
+            modelId: 'org/gemma',
+            sourceKind: 'hugging_face',
+            client: client,
+          ),
+          throwsFormatException,
+        );
+      },
+    );
 
-    test('rejects invalid source identities and oversized search terms', () async {
-      await expectLater(
-        NativeInferenceService.searchRuntimeEngines(
-          modelId: ' ',
-          sourceKind: 'hugging_face',
-        ),
-        throwsArgumentError,
-      );
-      await expectLater(
-        NativeInferenceService.searchRuntimeEngines(
-          modelId: 'qwen2.5:7b',
-          sourceKind: 'ollama',
-          revision: 'not a digest',
-        ),
-        throwsArgumentError,
-      );
-      await expectLater(
-        NativeInferenceService.searchRuntimeEngines(
-          modelId: 'org/gemma',
-          sourceKind: 'hugging_face',
-          query: 'x' * 101,
-        ),
-        throwsArgumentError,
-      );
-    });
+    test(
+      'rejects invalid source identities and oversized search terms',
+      () async {
+        await expectLater(
+          NativeInferenceService.searchRuntimeEngines(
+            modelId: ' ',
+            sourceKind: 'hugging_face',
+          ),
+          throwsArgumentError,
+        );
+        await expectLater(
+          NativeInferenceService.searchRuntimeEngines(
+            modelId: 'qwen2.5:7b',
+            sourceKind: 'ollama',
+            revision: 'not a digest',
+          ),
+          throwsArgumentError,
+        );
+        await expectLater(
+          NativeInferenceService.searchRuntimeEngines(
+            modelId: 'org/gemma',
+            sourceKind: 'hugging_face',
+            query: 'x' * 101,
+          ),
+          throwsArgumentError,
+        );
+      },
+    );
   });
   group('Signed Runtime Extension consent API', () {
     test('reports release-owned trust status', () async {
@@ -4485,140 +4778,176 @@ Return only the text actually captured by the trusted local observation mechanis
         expect(request.method, 'GET');
         expect(request.url.path, '/api/v1/runtime-extensions/consent/status');
         expect(request.headers['authorization']?.startsWith('Bearer '), isTrue);
-        return http.Response(jsonEncode({
-          'configured': true,
-          'consent_enabled': true,
-          'state_store_available': true,
-          'trust_domain': 'runtime-extension-production',
-          'reason_code': null,
-          'supported_capabilities': ['inference.custom_protocol'],
-        }), 200);
+        return http.Response(
+          jsonEncode({
+            'configured': true,
+            'consent_enabled': true,
+            'state_store_available': true,
+            'trust_domain': 'runtime-extension-production',
+            'reason_code': null,
+            'supported_capabilities': ['inference.custom_protocol'],
+          }),
+          200,
+        );
       });
-      final status = await NativeInferenceService.getRuntimeExtensionConsentStatus(
-        client: client,
-      );
+      final status =
+          await NativeInferenceService.getRuntimeExtensionConsentStatus(
+            client: client,
+          );
       expect(status['configured'], isTrue);
       expect(status['trust_domain'], 'runtime-extension-production');
     });
 
-    test('uploads a signed package archive as bounded binary content', () async {
-      await _initializeLocalBackendAuthForTest();
-      final archive = List<int>.generate(128, (index) => index);
-      final client = MockClient((request) async {
-        expect(request.method, 'POST');
-        expect(request.url.path, '/api/v1/runtime-extensions/consent/review');
-        expect(
-          request.headers['content-type'],
-          'application/vnd.myagent.runtime-extension+zip',
-        );
-        expect(request.headers['authorization']?.startsWith('Bearer '), isTrue);
-        expect(request.bodyBytes, archive);
-        return http.Response(jsonEncode({
-          'review_id': 'a' * 32,
-          'extension_id': 'acme.protocol',
-          'version': '1.0.0',
-          'publisher_id': 'acme',
-          'signing_key_id': 'publisher-key',
-          'module_sha256': 'b' * 64,
-          'module_size_bytes': 1024,
-          'abi': 'myagent-runtime-extension/1',
-          'requested_capabilities': ['inference.custom_protocol'],
-          'grantable_capabilities': ['inference.custom_protocol'],
-          'unsupported_capabilities': [],
-          'expires_at': '2026-11-24T12:10:00+00:00',
-          'signature_verified': true,
-          'module_digest_verified': true,
-          'execution_started': false,
-          'installation_started': false,
-          'activation_started': false,
-        }), 200);
-      });
-      final review = await NativeInferenceService.reviewRuntimeExtensionPackage(
-        archiveBytes: archive,
-        client: client,
-      );
-      expect(review['extension_id'], 'acme.protocol');
-      expect(review['signature_verified'], isTrue);
-    });
-
-    test('persists explicit selected capability consent without execution', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((request) async {
-        expect(request.method, 'POST');
-        expect(request.url.path, '/api/v1/runtime-extensions/consent/decisions');
-        expect(jsonDecode(request.body), {
-          'review_id': 'a' * 32,
-          'action': 'approve',
-          'capabilities': ['inference.custom_protocol'],
-          'acknowledged_identity': true,
-        });
-        return http.Response(jsonEncode({
-          'status': 'approved',
-          'extension_id': 'acme.protocol',
-          'version': '1.0.0',
-          'publisher_id': 'acme',
-          'signing_key_id': 'publisher-key',
-          'module_sha256': 'b' * 64,
-          'granted_capabilities': ['inference.custom_protocol'],
-          'consent_persisted': true,
-          'execution_started': false,
-          'installation_started': false,
-          'activation_started': false,
-        }), 200);
-      });
-      final result = await NativeInferenceService.decideRuntimeExtensionConsent(
-        reviewId: 'a' * 32,
-        action: 'approve',
-        capabilities: const ['inference.custom_protocol'],
-        acknowledgedIdentity: true,
-        client: client,
-      );
-      expect(result['consent_persisted'], isTrue);
-      expect(result['execution_started'], isFalse);
-    });
-
-    test('lists only effective persisted Extension capability grants', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((request) async {
-        expect(request.method, 'GET');
-        expect(request.url.path, '/api/v1/runtime-extensions/consent/grants');
-        return http.Response(jsonEncode({
-          'grants': [
-            {
+    test(
+      'uploads a signed package archive as bounded binary content',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final archive = List<int>.generate(128, (index) => index);
+        final client = MockClient((request) async {
+          expect(request.method, 'POST');
+          expect(request.url.path, '/api/v1/runtime-extensions/consent/review');
+          expect(
+            request.headers['content-type'],
+            'application/vnd.myagent.runtime-extension+zip',
+          );
+          expect(
+            request.headers['authorization']?.startsWith('Bearer '),
+            isTrue,
+          );
+          expect(request.bodyBytes, archive);
+          return http.Response(
+            jsonEncode({
+              'review_id': 'a' * 32,
               'extension_id': 'acme.protocol',
               'version': '1.0.0',
               'publisher_id': 'acme',
               'signing_key_id': 'publisher-key',
               'module_sha256': 'b' * 64,
-              'capabilities': ['inference.custom_protocol'],
-              'recorded_at': '2026-11-24T12:00:00+00:00',
-            },
-          ],
-        }), 200);
-      });
-      final grants = await NativeInferenceService.getRuntimeExtensionGrants(
-        client: client,
-      );
-      expect(grants.single['extension_id'], 'acme.protocol');
-      expect(grants.single['capabilities'], ['inference.custom_protocol']);
-    });
+              'module_size_bytes': 1024,
+              'abi': 'myagent-runtime-extension/1',
+              'requested_capabilities': ['inference.custom_protocol'],
+              'grantable_capabilities': ['inference.custom_protocol'],
+              'unsupported_capabilities': [],
+              'expires_at': '2026-11-24T12:10:00+00:00',
+              'signature_verified': true,
+              'module_digest_verified': true,
+              'execution_started': false,
+              'installation_started': false,
+              'activation_started': false,
+            }),
+            200,
+          );
+        });
+        final review =
+            await NativeInferenceService.reviewRuntimeExtensionPackage(
+              archiveBytes: archive,
+              client: client,
+            );
+        expect(review['extension_id'], 'acme.protocol');
+        expect(review['signature_verified'], isTrue);
+      },
+    );
+
+    test(
+      'persists explicit selected capability consent without execution',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient((request) async {
+          expect(request.method, 'POST');
+          expect(
+            request.url.path,
+            '/api/v1/runtime-extensions/consent/decisions',
+          );
+          expect(jsonDecode(request.body), {
+            'review_id': 'a' * 32,
+            'action': 'approve',
+            'capabilities': ['inference.custom_protocol'],
+            'acknowledged_identity': true,
+          });
+          return http.Response(
+            jsonEncode({
+              'status': 'approved',
+              'extension_id': 'acme.protocol',
+              'version': '1.0.0',
+              'publisher_id': 'acme',
+              'signing_key_id': 'publisher-key',
+              'module_sha256': 'b' * 64,
+              'granted_capabilities': ['inference.custom_protocol'],
+              'consent_persisted': true,
+              'execution_started': false,
+              'installation_started': false,
+              'activation_started': false,
+            }),
+            200,
+          );
+        });
+        final result =
+            await NativeInferenceService.decideRuntimeExtensionConsent(
+              reviewId: 'a' * 32,
+              action: 'approve',
+              capabilities: const ['inference.custom_protocol'],
+              acknowledgedIdentity: true,
+              client: client,
+            );
+        expect(result['consent_persisted'], isTrue);
+        expect(result['execution_started'], isFalse);
+      },
+    );
+
+    test(
+      'lists only effective persisted Extension capability grants',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient((request) async {
+          expect(request.method, 'GET');
+          expect(request.url.path, '/api/v1/runtime-extensions/consent/grants');
+          return http.Response(
+            jsonEncode({
+              'grants': [
+                {
+                  'extension_id': 'acme.protocol',
+                  'version': '1.0.0',
+                  'publisher_id': 'acme',
+                  'signing_key_id': 'publisher-key',
+                  'module_sha256': 'b' * 64,
+                  'capabilities': ['inference.custom_protocol'],
+                  'recorded_at': '2026-11-24T12:00:00+00:00',
+                },
+              ],
+            }),
+            200,
+          );
+        });
+        final grants = await NativeInferenceService.getRuntimeExtensionGrants(
+          client: client,
+        );
+        expect(grants.single['extension_id'], 'acme.protocol');
+        expect(grants.single['capabilities'], ['inference.custom_protocol']);
+      },
+    );
 
     test('revokes one exact package-scoped capability', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
         expect(request.method, 'POST');
-        expect(request.url.path, '/api/v1/runtime-extensions/consent/revoke-capability');
+        expect(
+          request.url.path,
+          '/api/v1/runtime-extensions/consent/revoke-capability',
+        );
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         expect(body['extension_id'], 'acme.protocol');
         expect(body['module_sha256'], 'b' * 64);
         expect(body['capability'], 'inference.custom_protocol');
         expect(body['reason'], contains('User withdrew permission'));
-        return http.Response(jsonEncode({
-          'revoked': true,
-          'revocation_persisted': true,
-          'extension_id': 'acme.protocol',
-          'capability': 'inference.custom_protocol',
-        }), 200);
+        return http.Response(
+          jsonEncode({
+            'revoked': true,
+            'revocation_persisted': true,
+            'extension_id': 'acme.protocol',
+            'capability': 'inference.custom_protocol',
+          }),
+          200,
+        );
       });
       await NativeInferenceService.revokeRuntimeExtensionCapability(
         grant: {
@@ -4633,26 +4962,29 @@ Return only the text actually captured by the trusted local observation mechanis
       );
     });
 
-    test('rejects invalid or ambiguous local decisions before network access', () async {
-      await expectLater(
-        NativeInferenceService.decideRuntimeExtensionConsent(
-          reviewId: 'invalid',
-          action: 'approve',
-          capabilities: const ['inference.custom_protocol'],
-          acknowledgedIdentity: true,
-        ),
-        throwsArgumentError,
-      );
-      await expectLater(
-        NativeInferenceService.decideRuntimeExtensionConsent(
-          reviewId: 'a' * 32,
-          action: 'approve',
-          capabilities: const [],
-          acknowledgedIdentity: true,
-        ),
-        throwsArgumentError,
-      );
-    });
+    test(
+      'rejects invalid or ambiguous local decisions before network access',
+      () async {
+        await expectLater(
+          NativeInferenceService.decideRuntimeExtensionConsent(
+            reviewId: 'invalid',
+            action: 'approve',
+            capabilities: const ['inference.custom_protocol'],
+            acknowledgedIdentity: true,
+          ),
+          throwsArgumentError,
+        );
+        await expectLater(
+          NativeInferenceService.decideRuntimeExtensionConsent(
+            reviewId: 'a' * 32,
+            action: 'approve',
+            capabilities: const [],
+            acknowledgedIdentity: true,
+          ),
+          throwsArgumentError,
+        );
+      },
+    );
   });
 
   group('Official upstream Runtime release review', () {
@@ -4662,7 +4994,8 @@ Return only the text actually captured by the trusted local observation mechanis
       'release_tag': 'v0.40.18',
       'release_url': 'https://github.com/ollama/ollama/releases/tag/v0.40.18',
       'asset_name': 'ollama-windows-amd64.zip',
-      'asset_url': 'https://github.com/ollama/ollama/releases/download/v0.40.18/ollama-windows-amd64.zip',
+      'asset_url':
+          'https://github.com/ollama/ollama/releases/download/v0.40.18/ollama-windows-amd64.zip',
       'target': {'os': 'windows', 'architecture': 'x86_64'},
       'size_bytes': 1024,
       'publisher_sha256': null,
@@ -4673,70 +5006,92 @@ Return only the text actually captured by the trusted local observation mechanis
       'installation_status': 'not_installed',
     };
 
-    test('reviews one exact official release without granting install authority', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((request) async {
-        expect(request.method, 'GET');
-        expect(request.url.path, '/api/v1/native-inference/runtime-discovery/releases/review');
-        expect(request.url.queryParameters, {'repository': 'ollama/ollama'});
-        expect(request.headers['authorization']?.startsWith('Bearer '), isTrue);
-        return http.Response(jsonEncode({
-          'status': 'review_required',
-          'review': review,
-        }), 200);
-      });
-      final result = await NativeInferenceService.reviewOfficialRuntimeRelease(
-        repository: 'ollama/ollama',
-        client: client,
-      );
-      expect(result['review_fingerprint'], 'a' * 64);
-      expect(result['installable'], isFalse);
-      expect(result['installation_status'], 'not_installed');
-    });
-
-    test('acquires only the exact reviewed release after explicit consent', () async {
-      await _initializeLocalBackendAuthForTest();
-      final client = MockClient((request) async {
-        expect(request.method, 'POST');
-        expect(request.url.path, '/api/v1/native-inference/runtime-discovery/releases/acquire');
-        expect(request.url.queryParameters, {'repository': 'ollama/ollama'});
-        expect(jsonDecode(request.body), {
-          'consent': true,
-          'review_fingerprint': 'a' * 64,
+    test(
+      'reviews one exact official release without granting install authority',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient((request) async {
+          expect(request.method, 'GET');
+          expect(
+            request.url.path,
+            '/api/v1/native-inference/runtime-discovery/releases/review',
+          );
+          expect(request.url.queryParameters, {'repository': 'ollama/ollama'});
+          expect(
+            request.headers['authorization']?.startsWith('Bearer '),
+            isTrue,
+          );
+          return http.Response(
+            jsonEncode({'status': 'review_required', 'review': review}),
+            200,
+          );
         });
-        return http.Response(jsonEncode({
-          'status': 'downloaded',
-          'installation_status': 'not_installed',
-          'asset': {
-            'repository': 'ollama/ollama',
-            'path': '/tmp/runtime-downloads/ollama.zip',
-            'sha256': 'b' * 64,
-            'publisher_digest_status': 'not_provided',
-          },
-          'review': review,
-        }), 200);
-      });
-      final result = await NativeInferenceService.acquireOfficialRuntimeRelease(
-        repository: 'ollama/ollama',
-        reviewFingerprint: 'a' * 64,
-        consent: true,
-        client: client,
-      );
-      expect(result['status'], 'downloaded');
-      expect(result['installation_status'], 'not_installed');
-      expect((result['review'] as Map)['review_fingerprint'], 'a' * 64);
-    });
+        final result =
+            await NativeInferenceService.reviewOfficialRuntimeRelease(
+              repository: 'ollama/ollama',
+              client: client,
+            );
+        expect(result['review_fingerprint'], 'a' * 64);
+        expect(result['installable'], isFalse);
+        expect(result['installation_status'], 'not_installed');
+      },
+    );
 
-    test('rejects acquisition without an exact review fingerprint before network access', () async {
-      await expectLater(
-        NativeInferenceService.acquireOfficialRuntimeRelease(
-          repository: 'ollama/ollama',
-          reviewFingerprint: 'invalid',
-          consent: true,
-        ),
-        throwsArgumentError,
-      );
-    });
+    test(
+      'acquires only the exact reviewed release after explicit consent',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        final client = MockClient((request) async {
+          expect(request.method, 'POST');
+          expect(
+            request.url.path,
+            '/api/v1/native-inference/runtime-discovery/releases/acquire',
+          );
+          expect(request.url.queryParameters, {'repository': 'ollama/ollama'});
+          expect(jsonDecode(request.body), {
+            'consent': true,
+            'review_fingerprint': 'a' * 64,
+          });
+          return http.Response(
+            jsonEncode({
+              'status': 'downloaded',
+              'installation_status': 'not_installed',
+              'asset': {
+                'repository': 'ollama/ollama',
+                'path': '/tmp/runtime-downloads/ollama.zip',
+                'sha256': 'b' * 64,
+                'publisher_digest_status': 'not_provided',
+              },
+              'review': review,
+            }),
+            200,
+          );
+        });
+        final result =
+            await NativeInferenceService.acquireOfficialRuntimeRelease(
+              repository: 'ollama/ollama',
+              reviewFingerprint: 'a' * 64,
+              consent: true,
+              client: client,
+            );
+        expect(result['status'], 'downloaded');
+        expect(result['installation_status'], 'not_installed');
+        expect((result['review'] as Map)['review_fingerprint'], 'a' * 64);
+      },
+    );
+
+    test(
+      'rejects acquisition without an exact review fingerprint before network access',
+      () async {
+        await expectLater(
+          NativeInferenceService.acquireOfficialRuntimeRelease(
+            repository: 'ollama/ollama',
+            reviewFingerprint: 'invalid',
+            consent: true,
+          ),
+          throwsArgumentError,
+        );
+      },
+    );
   });
-
 }

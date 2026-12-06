@@ -60,9 +60,7 @@ void main() {
 
   Future<void> pumpCatalog(WidgetTester tester, Widget subject) async {
     await tester.pumpWidget(subject);
-    final grid = find.byKey(
-      const ValueKey('bundled-runtime-engine-grid'),
-    );
+    final grid = find.byKey(const ValueKey('bundled-runtime-engine-grid'));
     for (var attempt = 0; attempt < 20; attempt++) {
       if (grid.evaluate().isNotEmpty) return;
       await tester.pump(const Duration(milliseconds: 10));
@@ -70,20 +68,24 @@ void main() {
     fail('Bundled Runtime catalog did not finish loading.');
   }
 
-  testWidgets('renders all 31 official engines as a fixed catalog',
-      (tester) async {
+  testWidgets('renders all 31 official engines as a fixed catalog', (
+    tester,
+  ) async {
     await pumpCatalog(tester, buildSubject());
 
     expect(find.text('Bundled inference engines'), findsOneWidget);
-    expect(find.byKey(const ValueKey('bundled-runtime-engine-grid')),
-        findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('bundled-runtime-engine-grid')),
+      findsOneWidget,
+    );
     expect(find.byType(Card), findsNWidgets(31));
     expect(find.text('Not installed'), findsNWidgets(31));
     expect(find.text('Install'), findsNWidgets(31));
   });
 
-  testWidgets('does not claim not-installed when inventory is unavailable',
-      (tester) async {
+  testWidgets('does not claim not-installed when inventory is unavailable', (
+    tester,
+  ) async {
     await pumpCatalog(
       tester,
       buildSubject(
@@ -110,8 +112,9 @@ void main() {
     }
   });
 
-  testWidgets('marks only an exact managed Registry identity as installed',
-      (tester) async {
+  testWidgets('marks only an exact managed Registry identity as installed', (
+    tester,
+  ) async {
     await pumpCatalog(
       tester,
       buildSubject(
@@ -122,9 +125,7 @@ void main() {
     );
 
     expect(
-      find.byKey(const ValueKey(
-        'runtime-engine-status-ggml-org/llama.cpp',
-      )),
+      find.byKey(const ValueKey('runtime-engine-status-ggml-org/llama.cpp')),
       findsOneWidget,
     );
     expect(find.text('Installed'), findsOneWidget);
@@ -132,12 +133,10 @@ void main() {
     expect(find.text('Install'), findsNWidgets(30));
   });
 
-  testWidgets('highlights the exact engine requested by a downloaded model',
-      (tester) async {
-    await pumpCatalog(
-      tester,
-      buildSubject(focusRuntimeId: 'llama.cpp-cli'),
-    );
+  testWidgets('highlights the exact engine requested by a downloaded model', (
+    tester,
+  ) async {
+    await pumpCatalog(tester, buildSubject(focusRuntimeId: 'llama.cpp-cli'));
     await tester.pumpAndSettle();
 
     final llamaCard = tester.widget<Card>(
@@ -156,12 +155,10 @@ void main() {
     expect(unrelatedCard.elevation, 0);
   });
 
-  testWidgets('scrolls the focused engine card into the visible viewport',
-      (tester) async {
-    await pumpCatalog(
-      tester,
-      buildSubject(focusRuntimeId: 'ray'),
-    );
+  testWidgets('scrolls the focused engine card into the visible viewport', (
+    tester,
+  ) async {
+    await pumpCatalog(tester, buildSubject(focusRuntimeId: 'ray'));
     await tester.pumpAndSettle();
 
     final card = find.byKey(
@@ -170,15 +167,18 @@ void main() {
     expect(card, findsOneWidget);
     final rect = tester.getRect(card);
     expect(rect.top, greaterThanOrEqualTo(0));
-    expect(rect.top, lessThan(tester.view.physicalSize.height /
-        tester.view.devicePixelRatio));
+    expect(
+      rect.top,
+      lessThan(tester.view.physicalSize.height / tester.view.devicePixelRatio),
+    );
     final shape = tester.widget<Card>(card).shape as RoundedRectangleBorder;
     expect(shape.side.color, const Color(0xFFFF8A00));
     expect(shape.side.width, 2);
   });
 
-  testWidgets('offers llama.cpp official-release review from its engine card',
-      (tester) async {
+  testWidgets('offers llama.cpp official-release review from its engine card', (
+    tester,
+  ) async {
     String? selectedRuntimeId;
     await pumpCatalog(
       tester,
@@ -187,9 +187,9 @@ void main() {
       ),
     );
 
-    final installFinder = find.byKey(const ValueKey(
-      'runtime-engine-install-ggml-org/llama.cpp',
-    ));
+    final installFinder = find.byKey(
+      const ValueKey('runtime-engine-install-ggml-org/llama.cpp'),
+    );
     final install = tester.widget<FilledButton>(installFinder);
     expect(install.onPressed, isNotNull);
     await tester.ensureVisible(installFinder);
@@ -197,68 +197,88 @@ void main() {
     expect(selectedRuntimeId, 'llama.cpp-cli');
   });
 
-  testWidgets('keeps Install disabled when no managed installer exists',
-      (tester) async {
+  testWidgets('keeps Install disabled when no managed installer exists', (
+    tester,
+  ) async {
     await pumpCatalog(tester, buildSubject());
 
     final install = tester.widget<FilledButton>(
-      find.byKey(const ValueKey(
-        'runtime-engine-install-ggml-org/llama.cpp',
-      )),
+      find.byKey(const ValueKey('runtime-engine-install-ggml-org/llama.cpp')),
     );
     expect(install.onPressed, isNull);
   });
 
+  testWidgets(
+    'enables the exact compatible engine without enabling unrelated cards',
+    (tester) async {
+      String? selectedRuntimeId;
+      await pumpCatalog(
+        tester,
+        buildSubject(
+          installableRuntimeIds: const {'llama.cpp-cli'},
+          onInstallRuntime: (runtimeId) => selectedRuntimeId = runtimeId,
+        ),
+      );
 
-  testWidgets('enables the exact compatible engine without enabling unrelated cards',
-      (tester) async {
-    String? selectedRuntimeId;
-    await pumpCatalog(
-      tester,
-      buildSubject(
-        installableRuntimeIds: const {'llama.cpp-cli'},
-        onInstallRuntime: (runtimeId) => selectedRuntimeId = runtimeId,
-      ),
-    );
+      final install = tester.widget<FilledButton>(
+        find.byKey(const ValueKey('runtime-engine-install-ggml-org/llama.cpp')),
+      );
+      expect(install.onPressed, isNotNull);
+      await tester.tap(
+        find.byKey(const ValueKey('runtime-engine-install-ggml-org/llama.cpp')),
+      );
+      expect(selectedRuntimeId, 'llama.cpp-cli');
 
-    final install = tester.widget<FilledButton>(
-      find.byKey(const ValueKey(
-        'runtime-engine-install-ggml-org/llama.cpp',
-      )),
-    );
-    expect(install.onPressed, isNotNull);
-    await tester.tap(find.byKey(const ValueKey(
-      'runtime-engine-install-ggml-org/llama.cpp',
-    )));
-    expect(selectedRuntimeId, 'llama.cpp-cli');
+      final unrelated = tester.widget<FilledButton>(
+        find.byKey(const ValueKey('runtime-engine-install-ollama/ollama')),
+      );
+      expect(unrelated.onPressed, isNull);
+    },
+  );
 
-    final unrelated = tester.widget<FilledButton>(
-      find.byKey(const ValueKey(
-        'runtime-engine-install-ollama/ollama',
-      )),
-    );
-    expect(unrelated.onPressed, isNull);
-  });
-
-  testWidgets('keeps install disabled without a review callback',
-      (tester) async {
+  testWidgets('keeps install disabled without a review callback', (
+    tester,
+  ) async {
     await pumpCatalog(
       tester,
       buildSubject(installableRuntimeIds: const {'llama.cpp-cli'}),
     );
 
     final install = tester.widget<FilledButton>(
-      find.byKey(const ValueKey(
-        'runtime-engine-install-ggml-org/llama.cpp',
-      )),
+      find.byKey(const ValueKey('runtime-engine-install-ggml-org/llama.cpp')),
     );
     expect(install.onPressed, isNull);
   });
 
+  testWidgets(
+    'routes OpenVINO Install to its dedicated Direct Upstream review',
+    (tester) async {
+      String? selectedRuntimeId;
+      await pumpCatalog(
+        tester,
+        buildSubject(
+          onInstallRuntime: (runtimeId) => selectedRuntimeId = runtimeId,
+        ),
+      );
 
+      final install = tester.widget<FilledButton>(
+        find.byKey(
+          const ValueKey('runtime-engine-install-openvinotoolkit/openvino'),
+        ),
+      );
+      expect(install.onPressed, isNotNull);
+      final installFinder = find.byKey(
+        const ValueKey('runtime-engine-install-openvinotoolkit/openvino'),
+      );
+      await tester.ensureVisible(installFinder);
+      await tester.tap(installFinder);
+      expect(selectedRuntimeId, 'openvino');
+    },
+  );
 
-  testWidgets('routes OpenVINO Install to its dedicated Direct Upstream review',
-      (tester) async {
+  testWidgets('routes MLX-LM Install to its dedicated Direct Upstream review', (
+    tester,
+  ) async {
     String? selectedRuntimeId;
     await pumpCatalog(
       tester,
@@ -267,40 +287,17 @@ void main() {
       ),
     );
 
-    final install = tester.widget<FilledButton>(
-      find.byKey(const ValueKey(
-        'runtime-engine-install-openvinotoolkit/openvino',
-      )),
+    final installFinder = find.byKey(
+      const ValueKey('runtime-engine-install-ml-explore/mlx-lm'),
     );
-    expect(install.onPressed, isNotNull);
-    final installFinder = find.byKey(const ValueKey(
-      'runtime-engine-install-openvinotoolkit/openvino',
-    ));
-    await tester.ensureVisible(installFinder);
-    await tester.tap(installFinder);
-    expect(selectedRuntimeId, 'openvino');
-  });
-
-  testWidgets('routes MLX-LM Install to its dedicated Direct Upstream review',
-      (tester) async {
-    String? selectedRuntimeId;
-    await pumpCatalog(
-      tester,
-      buildSubject(
-        onInstallRuntime: (runtimeId) => selectedRuntimeId = runtimeId,
-      ),
-    );
-
-    final installFinder = find.byKey(const ValueKey(
-      'runtime-engine-install-ml-explore/mlx-lm',
-    ));
     await tester.ensureVisible(installFinder);
     await tester.tap(installFinder);
     expect(selectedRuntimeId, 'mlx-lm');
   });
 
-  testWidgets('routes Diffusers Install to local offline bundle selection',
-      (tester) async {
+  testWidgets('routes Diffusers Install to local offline bundle selection', (
+    tester,
+  ) async {
     String? selectedRuntimeId;
     await pumpCatalog(
       tester,
@@ -310,9 +307,9 @@ void main() {
       ),
     );
 
-    final installFinder = find.byKey(const ValueKey(
-      'runtime-engine-install-huggingface/diffusers',
-    ));
+    final installFinder = find.byKey(
+      const ValueKey('runtime-engine-install-huggingface/diffusers'),
+    );
     final install = tester.widget<FilledButton>(installFinder);
     expect(install.onPressed, isNotNull);
     expect(find.text('Select offline bundle'), findsOneWidget);
@@ -321,8 +318,9 @@ void main() {
     expect(selectedRuntimeId, 'diffusers');
   });
 
-  testWidgets('keeps Diffusers PyPI Install locked before XPC acceptance',
-      (tester) async {
+  testWidgets('keeps Diffusers PyPI Install locked before XPC acceptance', (
+    tester,
+  ) async {
     String? decision;
     await pumpCatalog(
       tester,
@@ -342,7 +340,11 @@ void main() {
               {'project': 'accelerate', 'version': '1.16.0', 'size_bytes': 10},
               {'project': 'diffusers', 'version': '0.43.0', 'size_bytes': 10},
               {'project': 'torch', 'version': '2.15.0', 'size_bytes': 10},
-              {'project': 'transformers', 'version': '5.24.1', 'size_bytes': 10},
+              {
+                'project': 'transformers',
+                'version': '5.24.1',
+                'size_bytes': 10,
+              },
             ],
           },
         ],
@@ -362,59 +364,69 @@ void main() {
       find.textContaining('Install is locked until macOS Worker sandbox'),
       findsOneWidget,
     );
-    final install = tester.widget<FilledButton>(find.byKey(const ValueKey(
-      'runtime-engine-approve-review-diffusers-pypi-1',
-    )));
-    expect(install.onPressed, isNull);
-    expect(decision, isNull);
-  });
-
-
-  testWidgets('keeps imported Diffusers offline bundle locked before security gates',
-      (tester) async {
-    String? decision;
-    await pumpCatalog(
-      tester,
-      buildSubject(
-        onInstallRuntime: (_) {},
-        reviewRuntimeId: 'diffusers',
-        runtimeConsentCandidates: [
-          {
-            'review_id': 'review-diffusers-offline-1',
-            'runtime_id': 'diffusers',
-            'version': '0.43.0',
-            'source_kind': 'offline_bundle',
-            'python_version': '3.14',
-            'bundle_fingerprint': 'b' * 64,
-            'archive_sha256': 'c' * 64,
-            'archive_size_bytes': 1024 * 1024,
-            'candidate_fingerprint': 'd' * 64,
-            'trust_status': 'bundle_integrity_verified_only',
-            'publisher_identity_verified': false,
-            'signed_candidate_bound': false,
-            'security_review_status': 'not_approved',
-            'execution_isolation_status': 'preflight_required',
-            'approval_ready': false,
-            'installable': false,
-            'package_artifacts': <dynamic>[],
-          },
-        ],
-        onDecideRuntimeCandidate: (_, action) {
-          decision = action;
-        },
+    final install = tester.widget<FilledButton>(
+      find.byKey(
+        const ValueKey('runtime-engine-approve-review-diffusers-pypi-1'),
       ),
     );
-    expect(find.text('Diffusers · 0.43.0'), findsOneWidget);
-    expect(find.textContaining('Local offline bundle'), findsOneWidget);
-    expect(find.textContaining('wheel security review is not approved'), findsOneWidget);
-    final install = tester.widget<FilledButton>(find.byKey(const ValueKey(
-      'runtime-engine-approve-review-diffusers-offline-1',
-    )));
     expect(install.onPressed, isNull);
     expect(decision, isNull);
   });
 
-  testWidgets('renders only the compact MLX-LM candidate identity', (tester) async {
+  testWidgets(
+    'keeps imported Diffusers offline bundle locked before security gates',
+    (tester) async {
+      String? decision;
+      await pumpCatalog(
+        tester,
+        buildSubject(
+          onInstallRuntime: (_) {},
+          reviewRuntimeId: 'diffusers',
+          runtimeConsentCandidates: [
+            {
+              'review_id': 'review-diffusers-offline-1',
+              'runtime_id': 'diffusers',
+              'version': '0.43.0',
+              'source_kind': 'offline_bundle',
+              'python_version': '3.14',
+              'bundle_fingerprint': 'b' * 64,
+              'archive_sha256': 'c' * 64,
+              'archive_size_bytes': 1024 * 1024,
+              'candidate_fingerprint': 'd' * 64,
+              'trust_status': 'bundle_integrity_verified_only',
+              'publisher_identity_verified': false,
+              'signed_candidate_bound': false,
+              'security_review_status': 'not_approved',
+              'execution_isolation_status': 'preflight_required',
+              'approval_ready': false,
+              'installable': false,
+              'package_artifacts': <dynamic>[],
+            },
+          ],
+          onDecideRuntimeCandidate: (_, action) {
+            decision = action;
+          },
+        ),
+      );
+      expect(find.text('Diffusers · 0.43.0'), findsOneWidget);
+      expect(find.textContaining('Local offline bundle'), findsOneWidget);
+      expect(
+        find.textContaining('wheel security review is not approved'),
+        findsOneWidget,
+      );
+      final install = tester.widget<FilledButton>(
+        find.byKey(
+          const ValueKey('runtime-engine-approve-review-diffusers-offline-1'),
+        ),
+      );
+      expect(install.onPressed, isNull);
+      expect(decision, isNull);
+    },
+  );
+
+  testWidgets('renders only the compact MLX-LM candidate identity', (
+    tester,
+  ) async {
     await pumpCatalog(
       tester,
       buildSubject(
@@ -428,7 +440,8 @@ void main() {
             'source_kind': 'direct_upstream_pypi',
             'trust_status': 'pypi_release_metadata_only',
             'python_version': '3.14',
-            'wheelhouse_fingerprint': 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+            'wheelhouse_fingerprint':
+                'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
             'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
             'installable': true,
             'package_artifacts': [
@@ -444,9 +457,9 @@ void main() {
       ),
     );
 
-    final card = find.byKey(const ValueKey(
-      'runtime-engine-card-ml-explore/mlx-lm',
-    ));
+    final card = find.byKey(
+      const ValueKey('runtime-engine-card-ml-explore/mlx-lm'),
+    );
     expect(card, findsOneWidget);
     expect(find.text('MLX-LM · 0.32.2'), findsOneWidget);
     expect(find.text('Install verified candidate'), findsNothing);
@@ -456,17 +469,19 @@ void main() {
     expect(
       find.descendant(
         of: card,
-        matching: find.byKey(const ValueKey(
-          'runtime-engine-candidate-ml-explore/mlx-lm-review-mlx-lm-1',
-        )),
+        matching: find.byKey(
+          const ValueKey(
+            'runtime-engine-candidate-ml-explore/mlx-lm-review-mlx-lm-1',
+          ),
+        ),
       ),
       findsOneWidget,
     );
   });
 
-
-  testWidgets('shows one-time consent controls for llama.cpp direct release',
-      (tester) async {
+  testWidgets('shows one-time consent controls for llama.cpp direct release', (
+    tester,
+  ) async {
     Map<String, dynamic>? decidedCandidate;
     String? decision;
     await pumpCatalog(
@@ -497,15 +512,15 @@ void main() {
       ),
     );
 
-    final card = find.byKey(const ValueKey(
-      'runtime-engine-card-ggml-org/llama.cpp',
-    ));
+    final card = find.byKey(
+      const ValueKey('runtime-engine-card-ggml-org/llama.cpp'),
+    );
     expect(card, findsOneWidget);
     expect(find.text('llama.cpp · b5000'), findsOneWidget);
     expect(find.text('PRE-RELEASE'), findsOneWidget);
-    final install = find.byKey(const ValueKey(
-      'runtime-engine-approve-review-llama-release-1',
-    ));
+    final install = find.byKey(
+      const ValueKey('runtime-engine-approve-review-llama-release-1'),
+    );
     expect(install, findsOneWidget);
     await tester.ensureVisible(install);
     await tester.tap(install);
@@ -513,8 +528,9 @@ void main() {
     expect(decidedCandidate?['source_kind'], 'direct_upstream_release');
   });
 
-  testWidgets('keeps OpenVINO candidate decision in its engine card',
-      (tester) async {
+  testWidgets('keeps OpenVINO candidate decision in its engine card', (
+    tester,
+  ) async {
     Map<String, dynamic>? decidedCandidate;
     String? decision;
     await pumpCatalog(
@@ -530,7 +546,8 @@ void main() {
             'source_kind': 'direct_upstream_pypi',
             'trust_status': 'pypi_release_metadata_only',
             'python_version': '3.14',
-            'wheelhouse_fingerprint': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+            'wheelhouse_fingerprint':
+                'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
             'installable': true,
           },
         ],
@@ -541,32 +558,34 @@ void main() {
       ),
     );
 
-    final card = find.byKey(const ValueKey(
-      'runtime-engine-card-openvinotoolkit/openvino',
-    ));
+    final card = find.byKey(
+      const ValueKey('runtime-engine-card-openvinotoolkit/openvino'),
+    );
     expect(card, findsOneWidget);
     expect(
       find.descendant(
         of: card,
-        matching: find.byKey(const ValueKey(
-          'runtime-engine-candidate-openvinotoolkit/openvino-review-openvino-1',
-        )),
+        matching: find.byKey(
+          const ValueKey(
+            'runtime-engine-candidate-openvinotoolkit/openvino-review-openvino-1',
+          ),
+        ),
       ),
       findsOneWidget,
     );
 
-    final approveFinder = find.byKey(const ValueKey(
-      'runtime-engine-approve-review-openvino-1',
-    ));
+    final approveFinder = find.byKey(
+      const ValueKey('runtime-engine-approve-review-openvino-1'),
+    );
     await tester.ensureVisible(approveFinder);
     await tester.tap(approveFinder);
     expect(decidedCandidate?['runtime_id'], 'openvino');
     expect(decision, 'approve');
   });
 
-
-  testWidgets('keeps install progress scoped to the matching engine card',
-      (tester) async {
+  testWidgets('keeps install progress scoped to the matching engine card', (
+    tester,
+  ) async {
     await pumpCatalog(
       tester,
       buildSubject(
@@ -583,27 +602,32 @@ void main() {
     );
 
     expect(
-      find.byKey(const ValueKey(
-        'runtime-engine-operation-openvinotoolkit/openvino',
-      )),
+      find.byKey(
+        const ValueKey('runtime-engine-operation-openvinotoolkit/openvino'),
+      ),
       findsOneWidget,
     );
     expect(
-      find.byKey(const ValueKey(
-        'runtime-engine-operation-ollama/ollama',
-      )),
+      find.byKey(const ValueKey('runtime-engine-operation-ollama/ollama')),
       findsNothing,
     );
   });
 
-  testWidgets('keeps every engine card the same height across runtime states',
-      (tester) async {
+  testWidgets('keeps every engine card the same height across runtime states', (
+    tester,
+  ) async {
     Future<void> expectUniformHeight(Widget subject) async {
       await pumpCatalog(tester, subject);
       final heights = catalog
-          .map((engine) => tester.getSize(find.byKey(ValueKey(
-                'runtime-engine-card-${engine['repository']}',
-              ))).height)
+          .map(
+            (engine) => tester
+                .getSize(
+                  find.byKey(
+                    ValueKey('runtime-engine-card-${engine['repository']}'),
+                  ),
+                )
+                .height,
+          )
           .toSet();
       expect(heights, {300.0});
     }
@@ -611,10 +635,7 @@ void main() {
     const installedRuntimes = [
       {'runtime_id': 'llama.cpp-cli', 'version': '1.0.0'},
     ];
-    const activeRuntime = {
-      'runtime_id': 'llama.cpp-cli',
-      'version': '1.0.0',
-    };
+    const activeRuntime = {'runtime_id': 'llama.cpp-cli', 'version': '1.0.0'};
 
     await expectUniformHeight(
       buildSubject(
@@ -652,23 +673,24 @@ void main() {
     );
   });
 
+  testWidgets(
+    'marks the exact installed Runtime active without changing status',
+    (tester) async {
+      await pumpCatalog(
+        tester,
+        buildSubject(
+          installedRuntimes: const [
+            {'runtime_id': 'llama.cpp-cli', 'version': '1.0.0'},
+          ],
+          activeRuntime: const {
+            'runtime_id': 'llama.cpp-cli',
+            'version': '1.0.0',
+          },
+        ),
+      );
 
-  testWidgets('marks the exact installed Runtime active without changing status',
-      (tester) async {
-    await pumpCatalog(
-      tester,
-      buildSubject(
-        installedRuntimes: const [
-          {'runtime_id': 'llama.cpp-cli', 'version': '1.0.0'},
-        ],
-        activeRuntime: const {
-          'runtime_id': 'llama.cpp-cli',
-          'version': '1.0.0',
-        },
-      ),
-    );
-
-    expect(find.text('Installed · Active'), findsOneWidget);
-    expect(find.text('Not installed'), findsNWidgets(30));
-  });
+      expect(find.text('Installed · Active'), findsOneWidget);
+      expect(find.text('Not installed'), findsNWidgets(30));
+    },
+  );
 }

@@ -82,14 +82,119 @@
         }
       ],
       "updated_at": "2026-09-10T04:32:53.308819+00:00"
+    },
+    {
+      "task": "create provider e2e file",
+      "time": "2026-12-04T18:24:36.147356+00:00",
+      "status": "completed",
+      "message": "provider execution completed",
+      "result": {
+        "success": true,
+        "provider": "mock_provider",
+        "result": "```json\n{\n  \"action\": \"create_file\",\n  \"path\": \"provider_e2e.txt\",\n  \"content\": \"provider e2e success\"\n}\n```",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_e2e.txt",
+            "data": {
+              "path": "provider_e2e.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": {
+          "result": "```json\n{\n  \"action\": \"create_file\",\n  \"path\": \"provider_e2e.txt\",\n  \"content\": \"provider e2e success\"\n}\n```"
+        },
+        "semantic": {
+          "intent": "explanation_only",
+          "requires_execution": false,
+          "operations": [],
+          "explanation": "```json\n{\n  \"action\": \"create_file\",\n  \"path\": \"provider_e2e.txt\",\n  \"content\": \"provider e2e success\"\n}\n```",
+          "metadata": {}
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_e2e.txt",
+          "data": {
+            "path": "provider_e2e.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-12-04T18:24:36.149043+00:00"
+    },
+    {
+      "task": "create provider e2e file",
+      "time": "2026-12-06T09:54:17.189252+00:00",
+      "status": "completed",
+      "message": "provider execution completed",
+      "result": {
+        "success": true,
+        "provider": "mock_provider",
+        "result": "```json\n{\n  \"action\": \"create_file\",\n  \"path\": \"provider_e2e.txt\",\n  \"content\": \"provider e2e success\"\n}\n```",
+        "actions": [
+          {
+            "name": "create_file",
+            "success": true,
+            "message": "Created file: provider_e2e.txt",
+            "data": {
+              "path": "provider_e2e.txt"
+            }
+          }
+        ],
+        "metadata": {},
+        "raw": {
+          "result": "```json\n{\n  \"action\": \"create_file\",\n  \"path\": \"provider_e2e.txt\",\n  \"content\": \"provider e2e success\"\n}\n```"
+        },
+        "semantic": {
+          "intent": "explanation_only",
+          "requires_execution": false,
+          "operations": [],
+          "explanation": "```json\n{\n  \"action\": \"create_file\",\n  \"path\": \"provider_e2e.txt\",\n  \"content\": \"provider e2e success\"\n}\n```",
+          "metadata": {}
+        }
+      },
+      "actions": [
+        {
+          "name": "create_file",
+          "success": true,
+          "message": "Created file: provider_e2e.txt",
+          "data": {
+            "path": "provider_e2e.txt"
+          }
+        }
+      ],
+      "updated_at": "2026-12-06T09:54:17.195848+00:00"
     }
   ],
-  "decisions": [],
+  "decisions": [
+    {
+      "decision": "action executed: create_file",
+      "time": "2026-12-04T18:24:36.148855+00:00"
+    },
+    {
+      "decision": "action executed: create_file",
+      "time": "2026-12-06T09:54:17.195195+00:00"
+    }
+  ],
   "files_changed": [
     {
       "file": "provider_e2e.txt",
       "action": "create_file",
       "time": "2026-09-10T04:32:53.308595+00:00"
+    },
+    {
+      "file": "provider_e2e.txt",
+      "action": "create_file",
+      "time": "2026-12-04T18:24:36.148746+00:00"
+    },
+    {
+      "file": "provider_e2e.txt",
+      "action": "create_file",
+      "time": "2026-12-06T09:54:17.194722+00:00"
     }
   ],
   "provider_history": [
@@ -102,7 +207,27 @@
       "provider": "mock_provider",
       "event": "execution_started",
       "time": "2026-09-10T04:32:53.307735+00:00"
+    },
+    {
+      "provider": "mock_provider",
+      "event": "execution_started",
+      "time": "2026-12-04T18:24:36.147624+00:00"
+    },
+    {
+      "provider": "mock_provider",
+      "event": "completed",
+      "time": "2026-12-04T18:24:36.148941+00:00"
+    },
+    {
+      "provider": "mock_provider",
+      "event": "execution_started",
+      "time": "2026-12-06T09:54:17.189941+00:00"
+    },
+    {
+      "provider": "mock_provider",
+      "event": "completed",
+      "time": "2026-12-06T09:54:17.195612+00:00"
     }
   ],
-  "updated_at": "2026-09-10T04:32:53.308821+00:00"
+  "updated_at": "2026-12-06T09:54:17.195853+00:00"
 }
