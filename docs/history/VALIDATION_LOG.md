@@ -1,3 +1,20 @@
+## 2026-12-06 — DRX-01.1 Runner streaming relay macOS XCTest PASS (developer-reported)
+
+**Environment:** developer's local macOS host; Xcode Runner scheme; destination `platform=macOS`.
+
+**Command:**
+```bash
+cd desktop && xcodebuild -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS' test
+```
+
+**Result:** developer-reported terminal output ends with `** TEST SUCCEEDED **`. The complete `RunnerTests` suite passed, including the DRX-01.1 regressions for bounded big-endian frame-header parsing, command-specific/exact-EOF input bounds, and inclusive runtime-output limits. The same run also passed the existing Runner/XPC/Worker regression suite. Xcode emitted informational notes that three Run Script build phases execute on every build because dependency-analysis execution is disabled; these were not test failures.
+
+**Scope and limits:** this validates the Runner scheme build and XCTest suite for the committed DRX-01.1 source. It does not validate the Helper's DRX-01.2 stream adapter, Backend integration, live signed Runner→Helper→XPC streaming, real Diffusers installation, sandbox/network confinement, or Registry publication. The Helper still expects the previous request format; the new end-to-end framing is not operational until DRX-01.2 is implemented.
+
+**Status:** focused local Runner XCTest PASS (developer-reported). DRX-01 remains incomplete; DRX-01.2–01.5 and runtime acceptance remain pending.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 bounded response streaming source (LOCAL VALIDATION PENDING)
 
 **Finding:** the Computer Use inference adapter previously called `response.json()` on a fully buffered HTTP response and only checked the assistant content size after parsing. The content check therefore did not bound memory consumed by an oversized or malformed server response.
