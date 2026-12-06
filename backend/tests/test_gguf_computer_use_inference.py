@@ -136,7 +136,7 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def test_runs_verified_server_with_constrained_json_and_reaps_process(self):
+    def test_runs_verified_server_with_prompt_guided_text_completion_and_reaps_process(self):
         process = _Process()
         clients = []
 
@@ -188,12 +188,14 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
             client.headers, {"Authorization": f"Bearer {api_key}"}
         )
         self.assertFalse(Path(socket_path).parent.exists())
-        self.assertEqual(
-            client.request_payload["response_format"], self.response_format
-        )
-        self.assertEqual(client.request_payload["messages"], [
-            {"role": "user", "content": "Open TextEdit"}
-        ])
+        self.assertNotIn("response_format", client.request_payload)
+        self.assertEqual(len(client.request_payload["messages"]), 1)
+        prompt = client.request_payload["messages"][0]["content"]
+        self.assertIn("Tool Intent schema:", prompt)
+        self.assertIn('"observe_application"', prompt)
+        self.assertIn('"application_id"', prompt)
+        self.assertIn("application independently validates", prompt)
+        self.assertTrue(prompt.endswith("Task:\\nOpen TextEdit"))
         self.assertEqual(result["choices"][0]["finish_reason"], "stop")
         process.terminate.assert_called_once()
 
