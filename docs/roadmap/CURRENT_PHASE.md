@@ -1,3 +1,11 @@
+## 2026-12-06 — CU-GGUF.2 ADR-138 acceptance tooling implemented (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The ADR-138 gate now has bounded inert GGUF chat-template extraction and a real-runtime live harness with positive and conflicting-schema negative controls. This is supporting acceptance tooling, not a runtime fix or phase acceptance. The pinned llama.cpp revision, build lock, manifest and verifier remain unchanged. Local parser tests/lint/compile, candidate build, Gemma template/parser review, live positive/negative controls and signed app-bundle verification remain pending. CU-GGUF.2 remains OPEN / BLOCKED.
+
+Canonical procedure: docs/protocols/LOCAL_GGUF_INFERENCE.md.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 Gemma 3 inventory focused local validation PASS (developer-reported)
 
 The focused inspector/package integration pytest passed: **23 passed, 6 subtests passed in 0.24s**. Targeted Ruff reports **All checks passed!** and targeted compileall completed without diagnostics. One non-failing AnyIO `PytestRemovedIn10Warning` for the deprecated `CallSpec2` alias was emitted. Exact commands and evidence classification are recorded in `docs/history/VALIDATION_LOG.md`.
