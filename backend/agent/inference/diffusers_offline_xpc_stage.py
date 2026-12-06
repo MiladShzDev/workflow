@@ -6,6 +6,7 @@ import os
 import plistlib
 import re
 import secrets
+import shutil
 import signal
 import stat
 import struct
@@ -14,7 +15,6 @@ import tempfile
 import threading
 import time
 import zipfile
-import shutil
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
