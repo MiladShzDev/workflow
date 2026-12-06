@@ -1,8 +1,8 @@
 ## 2026-12-06 — CU-GGUF.2 source implementation (VALIDATION PENDING)
 
-**Source commits:** `0be648428334bdd7692026fea27166ba8e8c5c76`, `493e3f0402950c00f85e59d37716f77610a7c047`, `3a2c18f39374fa2157059c3ca86683d7d4c9243e`, `3cc61a5e56cc150af1d79be52e2219235273e929`, `70a9858d3106f650f0b675c38c2a1a56d50e784d`, `b7e503d486f895450b9ccdd347566677c845a422`, `9a810e7a163fff0277a36abdbfbd2e6454c3877c`, `3c9a60d6a0bf65ebbbdae41790d985bf717a7bc2`.
+**Source commits:** `0be648428334bdd7692026fea27166ba8e8c5c76`, `493e3f0402950c00f85e59d37716f77610a7c047`, `3a2c18f39374fa2157059c3ca86683d7d4c9243e`, `3cc61a5e56cc150af1d79be52e2219235273e929`, `70a9858d3106f650f0b675c38c2a1a56d50e784d`, `b7e503d486f895450b9ccdd347566677c845a422`, `9a810e7a163fff0277a36abdbfbd2e6454c3877c`, `3c9a60d6a0bf65ebbbdae41790d985bf717a7bc2`, `b893be20d6f361a53e233ce2b808f29179add5e2`, `46d12732c01852a8a42e65d359ade6871b8b3c61`, `dd40747fdc753f58a830eec372dbff76b2c1e61b`, `fb10784aed6d2c671e9fa0c353eaaadfd562e96f`, `d3795968a264c48937b24aed8ab3bcb0c888dc40`.
 
-**Implemented:** GGUF llama-server constrained structured-output service and API route; local protocol/adapter mapping; exact GGUF model identity and tool endpoint configuration; Desktop primary model selection; resolver/discovery/HTTP transport checks; backend and desktop regression coverage.
+**Implemented:** GGUF llama-server constrained structured-output service and API route; local protocol/adapter mapping; exact GGUF model identity and tool endpoint configuration; Desktop primary model selection; exact legacy GGUF Provider upgrade; resolver/discovery/HTTP transport checks; backend and desktop regression coverage.
 
 **Commands not executed in this environment:** no local pytest, Ruff, compileall, Flutter test, Dart format or Flutter analyzer command was run. Therefore status is **SOURCE COMMITTED — VALIDATION PENDING**, not PASS.
 

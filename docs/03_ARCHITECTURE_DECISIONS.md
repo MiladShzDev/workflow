@@ -6941,6 +6941,12 @@ Strict structured output uses the existing CU-I OpenAI-compatible response decod
 
 New GGUF Providers created through Desktop carry the exact model ID, protocol, adapter, structured-output mode and dedicated same-origin Backend Tool endpoint. Ordinary GGUF generation remains unchanged. GGUF Providers become eligible for primary Computer Use selection when their existing text/chat capability is present. They are not enabled as optional mediators by this decision. Runtime-level JSON-schema support and each checkpoint's ability to produce useful valid intents still require local testing; transport compatibility is not a quality guarantee.
 
+
+
+### Existing GGUF Provider upgrade
+
+When the user selects an already registered GGUF model in Settings → Providers, Desktop upgrades the existing Provider only if the Provider type is Local, its endpoint is the canonical local GGUF generation endpoint, and its configured model path exactly matches the selected package. The upgrade keeps the Provider ID and model path, adds the reviewed llama.cpp structured-output Computer Use protocol and preserves the exact optional projector. A mismatched path or other Provider type is rejected; it is never silently retargeted.
+
 ### Status
 
 Source implementation and regression tests are committed to `main`. Local Backend/Flutter validation and real-model Computer Use acceptance are **PENDING**. This ADR does not claim full CU-GGUF or CU-H acceptance.

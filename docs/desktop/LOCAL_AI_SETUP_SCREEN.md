@@ -1,3 +1,11 @@
+## 2026-12-06 — CU-GGUF.2: existing and new GGUF Providers enabled for CU-I (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+New Local GGUF Providers are registered with the reviewed `llama_cpp_chat_completions` protocol and CU-I strict structured-output mode. When a user selects an already-registered legacy GGUF model in Settings → Providers, Desktop upgrades that exact existing provider in place only when its Provider type, canonical GGUF endpoint and model package path match. The upgrade preserves the Provider ID and package path, adds the exact model ID/protocol/adapter/tool endpoint, and synchronizes the optional mmproj and text/vision capabilities. A different model path or non-GGUF Provider is not overwritten.
+
+Computer Use proposals run through the verified bundled llama-server and return only constrained JSON. The existing CU-I response decoder, Request/Session provenance, durable admission and TrustedProviderToolConsumer remain the only Tool execution path. Ordinary GGUF chat stays on llama-cli. Local Backend/Flutter validation and real-model acceptance remain pending; no PASS is claimed. See ADR-136 and the local GGUF / Computer Use contracts.
+
+---
+
 ## 2026-12-05 — Diffusers Install readiness in Debug builds (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The ordinary Diffusers Install action remains the official PyPI → verified wheelhouse → signed XPC Worker → managed Installer flow; a ZIP is not a prerequisite. In a Debug build, the Direct PyPI review can become approvable only when the app-bundled helper obtains the exact `worker_verified_debug_execution_enabled` capability and the Worker reports staging available, valid Team signature, effective App Sandbox + inheritance, no network-client entitlement and managed CPython ready. Backend repeats this check before consuming the user's one-time consent.
