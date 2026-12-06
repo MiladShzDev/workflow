@@ -135,6 +135,7 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
     def test_runs_verified_server_with_constrained_json_and_reaps_process(self):
         process = _Process()
         client = _Client()
+        transport = Mock()
         with (
             patch(
                 "agent.inference.gguf_computer_use_inference.asyncio.create_subprocess_exec",
