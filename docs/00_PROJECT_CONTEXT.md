@@ -1,3 +1,9 @@
+## 2026-12-06 — Diffusers review-card overflow correction (LOCAL RETEST PENDING)
+
+The expanded Diffusers candidate review card height was increased from 450 px to 456 px to address a developer-reported 2 px bottom RenderFlex overflow reproduced by both the PyPI and offline-bundle locked-review Widget tests. This is a layout-only correction; installation eligibility, security review, consent, and XPC isolation behavior are unchanged. The source update is committed; local Flutter retest, formatter and analyzer evidence remain pending. See docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-06 — Provider HTTP diagnostics implemented (LOCAL VALIDATION PENDING)
 
 Dynamic HTTP Provider failures now preserve only HTTP status and a bounded stable API error code; ProviderBridge surfaces these safe fields instead of the generic execution-failed message. Regression tests cover extraction, unsafe-code rejection and bridge propagation. No raw response body or sensitive request/transport data is exposed. Local pytest/Ruff/compileall and a Debug Desktop retest remain pending; the previous Computer Use HTTP 422 cause is still unknown.
