@@ -1,3 +1,9 @@
+## 2026-12-06 — ADR-137 Gemma 3 inventory focused validation PASS (developer-reported)
+
+The developer reports local macOS/Python 3.14 focused validation from `backend/`: **23 pytest cases passed, 6 subtests passed in 0.24s**; targeted Ruff **All checks passed!**; targeted compileall completed without diagnostics. One non-failing AnyIO `PytestRemovedIn10Warning` for the deprecated `CallSpec2` alias remains. This closes only the focused inspector/package inventory synthetic regression, lint and compile gates. Real Gemma architecture/tensor reconciliation, converter feasibility, tokenizer behavioral parity, Core ML conversion/load/generation and ANE execution remain unaccepted. LGCF-ANE-T1 remains **PARTIAL / BLOCKED**. Exact commands: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 upstream patch reviewed; pin update held
 
 Upstream llama.cpp PR #31862 is a candidate correction, not yet a proven fix for the selected Gemma 3 4B IT model. The patch moves JSON Schema into chat-template parsing and clears the output-format grammar when the template produces no grammar text; if Gemma's embedded template does not consume the schema input, strict enforcement may be removed. The merge commit is 1,184 commits ahead of the current pin, so a revision-only update is unsafe. Build lock, bundled manifest, verifier and tests remain unchanged. Next: isolated candidate build, inspect the exact embedded template, run real strict-schema positive and negative controls, then validate the signed app-bundle runtime. CU-GGUF.2 remains BLOCKED / NOT ACCEPTED. See ADR-138 and `docs/protocols/LOCAL_GGUF_INFERENCE.md`.
