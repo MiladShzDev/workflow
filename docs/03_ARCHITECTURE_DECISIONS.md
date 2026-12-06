@@ -28,6 +28,10 @@ The security property required by Computer Use is that no untrusted model propos
 
 This changes the location of strictness, not the strictness of acceptance: malformed or schema-invalid output remains rejected, with no Tool execution, automatic unconstrained retry, hidden repair, or fallback.
 
+### GGUF text-output envelope normalization amendment (2026-12-06)
+
+A GGUF model may wrap its JSON text in one standalone Markdown fence despite the prompt contract. The GGUF text-completion boundary MAY remove exactly one complete ```json fence with no surrounding prose before handing the content to the unchanged strict Provider decoder. This normalization MUST NOT parse or repair JSON, strip arbitrary text, accept alternate labels, or weaken duplicate-key, schema, Tool allowlist, provenance or admission checks. Any other formatting remains invalid and fails closed.
+
 ### Consequences
 
 - The llama.cpp source pin, build lock, bundled manifest, verifier, upstream fork and engine source remain unchanged by this decision.
