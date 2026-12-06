@@ -1,3 +1,26 @@
+## 2026-12-06 — CU-GGUF.2 focused Backend validation PASS (developer-reported)
+
+**Environment:** macOS, CPython 3.14.6, local virtual environment; commands executed from `backend/`.
+
+**Scope:** CU-GGUF.2 local GGUF Computer Use inference, Provider Tool capability profile resolution/negotiation, and Provider runtime factory.
+
+**Commands and evidence:**
+- `python -m pytest tests/test_gguf_computer_use_inference.py tests/test_provider_tool_capability_profile_resolver.py tests/test_provider_tool_capability_negotiation.py tests/test_provider_runtime_factory.py -q` — **50 passed, 7 subtests passed, 0 failures** (0.28s).
+- Targeted `ruff check` over the 10 related implementation/test files — **PASS: All checks passed!** on the final lint-only corrections.
+- `python -m compileall -q` over the six targeted implementation modules — completed without diagnostics (**PASS**).
+
+The pytest and compileall commands were run immediately before the final two lint-only edits (module import spacing and removal of an unused test import); the final Ruff rerun was performed after those edits. Those two edits do not change runtime behavior. Pytest emitted one non-failing third-party AnyIO `PytestRemovedIn10Warning` because its plugin imports the deprecated `CallSpec2` alias.
+
+**Source corrections in this batch:** invalid input type checks now raise `TypeError`; redundant cancellation re-raise was removed while preserving `finally` cleanup; built-in `TimeoutError` is used; import ordering/spacing and a nested test context manager were corrected; an unused test import was removed. These are narrow correctness/style/test-maintenance changes. No CU-GGUF protocol, provider admission, capability policy, execution authority, or lifecycle boundary was broadened.
+
+**Relevant source commits:** `bbd2c5afd05804d22cda63cbd930667a46b5628b`, `56ae1239e1ec50d001b6a23daed6737cb24dd051`, `be27a68bcbf0e3ad36ce9dcb26491f6f56f39c83`, `89f0cc45376d032be0178ae0ed178889aa4a0976`, `19f74caa67ce29a42d98d51b8454d0436db0c8aa`, `923521b5297ce629c225c808789220d39a3b601b`, `72d3752ca3d09beac143bfc0c68576d9f2b1107d`, `9c7c1f4c4671856a04ad876e773b0802f58804ec`, `6f004e04f128418df57b0e55bf8f301911476f66`, `9c21e4301d8b83b4bd9f6c32079c3ef3826aafb7`.
+
+**Status:** this focused CU-GGUF.2 Backend pytest/Ruff/compile batch is **PASS** on the developer-reported local source state. It does not establish full Backend acceptance, Desktop/Flutter validation, live provider interoperability, or overall Computer Use acceptance. The full Backend baseline and Desktop gates remain separate.
+
+Evidence supplied by the developer on 2026-12-06; commands were not executed by the documentation environment.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 external converter research (LOCAL VALIDATION NOT RUN)
 
 **Repository revision inspected:** `d14dbd8f65e2ad62fb5e6071415522d445587a1c` (`main`) before this documentation update.
