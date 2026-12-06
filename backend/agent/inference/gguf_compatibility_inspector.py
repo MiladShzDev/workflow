@@ -386,14 +386,18 @@ class GGUFCompatibilityInspector:
                 raise GGUFCompatibilityInspectionError(
                     f"{key} must be a finite numeric GGUF scalar"
                 )
-            if key != "gemma3.attention.layer_norm_rms_epsilon" and value <= 0:
+            if key == "gemma3.final_logit_softcapping":
+                if value < 0:
+                    raise GGUFCompatibilityInspectionError(f"{key} must not be negative")
+            elif value <= 0:
                 raise GGUFCompatibilityInspectionError(f"{key} must be positive")
             return
-        if key in GEMMA3_ARRAY_METADATA_KEYS and (
-            not isinstance(value, GGUFArrayFingerprint) or value.element_type != 7
+        if key in GEMMA3_ARRAY_METADATA_KEYS and not (
+            (isinstance(value, int) and not isinstance(value, bool) and value > 0)
+            or (isinstance(value, GGUFArrayFingerprint) and value.element_type == 7)
         ):
             raise GGUFCompatibilityInspectionError(
-                f"{key} must be a boolean array"
+                f"{key} must be a positive scalar or boolean array"
             )
 
     def _validate_value(self, key: str, value: object) -> None:
