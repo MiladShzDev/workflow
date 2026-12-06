@@ -480,7 +480,7 @@ The Backend receiver invokes the signed helper with an exact argument list, vali
 
 ---
 
-## DRX-01 — Diffusers XPC streaming-boundary closure (IMPLEMENTATION IN PROGRESS)
+## DRX-01 — Diffusers XPC streaming-boundary closure (SOURCE IMPLEMENTED; FOCUSED VALIDATION PASS; LIVE RUNTIME ACCEPTANCE OPEN)
 
 **Objective**
 
