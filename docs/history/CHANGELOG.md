@@ -1,3 +1,12 @@
+## 2026-12-06 — CU-GGUF.2 real Gemma live + focused integration validation PASS
+
+- Developer-reported live Gemma 3 4B IT test: **1 passed in 19.62s**. The positive real text-completion request and deterministic unregistered-Tool rejection control both passed.
+- Developer-reported six-module focused suite: **38 passed, 17 subtests passed in 11.08s**, covering GGUF API/inference/live, structured output, ingress provenance and route integration.
+- Both runs emitted one non-failing AnyIO PytestRemovedIn10Warning for the deprecated pytest CallSpec2 alias under CPython 3.14.
+- This is focused developer-local pytest evidence, not signed app-bundle/runtime acceptance. Ruff/compileall reruns on the exact current checkout and broader release gates remain separate; CU-GGUF.2 is not declared fully closed.
+
+---
+
 ## 2026-12-06 — ADR-137 embedded tokenizer inventory consistency check
 
 - Ran a local Python consistency check against the supplied base inventory JSON.
