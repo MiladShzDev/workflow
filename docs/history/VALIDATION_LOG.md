@@ -4,15 +4,17 @@
 
 **Source commit:** `8ec2daf21d11ce0dc24033291b8cd3b01f88e572`.
 
-**Added coverage:** unexpected-field rejection before runtime verification; fail-closed behavior when the bundled runtime is unverified or has no verified `llama-server`; exact model/messages/response-format/tuning/mmproj forwarding after verification; and stable HTTP status/reason-code mapping for invalid input, missing model, timeout, runtime-busy and process-start failures.
+**Added coverage:** unexpected-field rejection before runtime verification; fail-closed behavior when the bundled runtime is unverified or has no verified `llama-server`; exact model/messages/response-format/tuning/mmproj forwarding after verification; stable HTTP status/reason-code mapping for invalid input, missing model, timeout, runtime-busy and process-start failures; and service cleanup escalation when a child ignores graceful termination (SIGTERM → SIGKILL → wait/reap).
+
+**Source commits:** API boundary tests `8ec2daf21d11ce0dc24033291b8cd3b01f88e572`; process cleanup escalation test `dba0440810c3da9b00f977f3ef12da1f68ea8410`.
 
 **Local command — NOT RUN by this environment:**
 
 ```bash
 cd backend
-python -m pytest tests/test_gguf_computer_use_api.py -q
-ruff check tests/test_gguf_computer_use_api.py
-python -m compileall -q tests/test_gguf_computer_use_api.py
+python -m pytest tests/test_gguf_computer_use_api.py tests/test_gguf_computer_use_inference.py -q
+ruff check agent/inference/gguf_computer_use_inference.py tests/test_gguf_computer_use_api.py tests/test_gguf_computer_use_inference.py
+python -m compileall -q agent/inference/gguf_computer_use_inference.py tests/test_gguf_computer_use_api.py tests/test_gguf_computer_use_inference.py
 ```
 
 **Result:** NOT RUN. The GitHub source-editing environment does not execute the project's developer-local Backend virtual environment. No test, Ruff or compileall PASS is claimed for this new file. The developer-local command above is the required validation before this batch can be marked validated.
