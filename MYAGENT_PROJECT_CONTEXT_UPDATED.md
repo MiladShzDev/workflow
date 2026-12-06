@@ -5709,3 +5709,8 @@ Developer-reported Apple Silicon macOS / CPython 3.14 run from `backend/`: `pyth
 ## 2026-12-06 — Diffusers XPC helper diagnostic validation update
 
 The Backend XPC-stage adapter now retains at most 4 KiB of Helper stderr while draining it and exposes only fixed allowlisted Runner/Worker diagnostic tokens. A test-fixture escaping error was corrected; the developer-reported focused macOS unittest selection now passes **22 tests in 7.124s**. This remains unit/fake-transport evidence, not proof of live XPC execution or Diffusers installation. Real wheel installation, Runtime activation, imports, MPS inference and image generation remain open. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-06 — Diffusers XPC helper diagnostic validation completed
+
+The bounded 4 KiB Helper stderr diagnostic change and newline-fixture correction now have developer-reported local focused validation: **22 unittest tests passed** in 7.124s; targeted Ruff returned `All checks passed!`; targeted compileall completed without diagnostics. This closes only the Backend adapter unit/lint/compile gate. Live signed XPC execution, actual wheel installation, Runtime activation, `torch`/`diffusers` imports, MPS inference and image generation remain unvalidated. See `docs/history/VALIDATION_LOG.md` and `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.

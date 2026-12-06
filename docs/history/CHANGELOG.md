@@ -5928,3 +5928,10 @@ Added regression coverage for truncated Runtime Output framing, streamed file di
 - Corrected the diagnostic regression fixture to use actual newline bytes.
 - Developer-reported macOS focused validation: **22 unittest tests passed** in 7.124s.
 - This is Backend adapter unit-test evidence only; live XPC Worker installation, Diffusers/Torch imports, MPS inference and image generation remain unvalidated.
+
+
+## 2026-12-06 — Diffusers XPC helper diagnostics lint/compile validation
+
+- Developer-reported targeted Ruff check passed (`All checks passed!`) for the XPC stage adapter and its tests.
+- Targeted `compileall` completed without diagnostics.
+- Combined with the 22-test focused unittest PASS, this closes the focused Backend adapter unit/lint/compile gate only; live XPC Worker installation, imports, MPS inference and image generation remain unvalidated.

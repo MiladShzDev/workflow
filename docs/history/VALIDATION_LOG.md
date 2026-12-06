@@ -5970,3 +5970,17 @@ python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v
 **Scope:** validates the Backend XPC-stage adapter unittest suite, including reduction of recognized Runner/Worker stderr tokens to fixed allowlisted diagnostic codes. Helper stderr capture remains bounded to 4 KiB and arbitrary paths/free-form text are not surfaced. This is unit/fake-transport coverage, not a live signed Runner→Helper→XPC Service session or actual Worker installation.
 
 **Still unproven:** actual wheel installation from the user's release bundle, live XPC Worker execution and Runtime Output handoff, network denial under package traffic, Registry activation, `torch`/`diffusers` imports, MPS inference and generated image output. Ruff/compileall were not run for this validation. Keep security review, publisher/signature and execution consent gates fail-closed.
+
+
+### DRX-01.6 — Additional local static validation (developer-reported)
+
+**Source baseline:** `95e4bdd56f739baa64832436bccd18e9974d2bd6` plus the test-fixture correction `4677a771de603f278e1e35dda8ad42f928cd2ee0`. The focused 22-test unittest result is recorded above.
+
+**Exact commands** (from `backend/`):
+
+```bash
+ruff check agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py
+python -m compileall -q agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py
+```
+
+**Developer-reported results:** Ruff printed `All checks passed!`; compileall completed with no diagnostics. Together with the 22-test unittest run, this closes the focused Backend adapter unit/lint/compile validation gate. This remains local evidence reported by the developer, not a live XPC or installation acceptance result.
