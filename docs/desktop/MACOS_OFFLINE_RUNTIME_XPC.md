@@ -551,7 +551,7 @@ Additional files may be changed only when the inspected call graph or shared pro
 - Focused Backend unittest/Ruff/compile checks and macOS Runner XCTest/build pass on the developer's local machine.
 - Actual signed Runner/Helper XPC smoke and a real Diffusers installation remain separate runtime acceptance evidence; they are not inferred from source tests.
 
-**Status:** DRX-01.1 through DRX-01.3 source implemented; DRX-01.4 focused Backend regression source added; DRX-01.5 contract/documentation sync completed. DRX-01.1 Runner XCTest has developer-reported PASS evidence in the Validation Log. DRX-01.2 Runner scheme build/XCTest has developer-reported PASS evidence in the Validation Log. DRX-01.3 Backend pytest/Ruff/compileall remain pending; no PASS is claimed for the latest Backend integration. The signed end-to-end stream and real Diffusers installation remain unvalidated.
+**Status:** DRX-01.1 through DRX-01.3 source implemented; DRX-01.4 focused regression additions committed on main; DRX-01.5 contract/documentation sync completed. DRX-01.4 exact-HEAD local validation is pending; no PASS is claimed for the added tests. DRX-01.3 prior focused validation is recorded in the Validation Log, but must be rerun against the latest test/source HEAD. DRX-01.1 Runner XCTest has developer-reported PASS evidence in the Validation Log. DRX-01.2 Runner scheme build/XCTest has developer-reported PASS evidence in the Validation Log. DRX-01.3 Backend pytest/Ruff/compileall remain pending; no PASS is claimed for the latest Backend integration. The signed end-to-end stream and real Diffusers installation remain unvalidated.
 
 ### DRX-01.1 — Runner streaming relay (SOURCE IMPLEMENTED; RUNNER XTEST PASS, DEVELOPER-REPORTED)
 
@@ -584,3 +584,18 @@ collect_runtime_output receives the framed manifest and manifest-ordered file by
 Focused regression source now covers successful streamed wheel transfer, no App Group open, helper-failure stage discard, private Runtime Output reconstruction/modes, traversal rejection, truncated file cleanup, and partial Helper failure cleanup. Runner/XPC/Worker APIs and entitlements were not changed by DRX-01.3.
 
 Developer-reported post-fix local validation from `backend/`: focused unittest **18 tests, OK**; targeted Ruff **All checks passed!**; compileall completed with no diagnostics. No ResourceWarning appeared in the revalidation. This closes the DRX-01.3 focused Backend unittest/Ruff/compileall gate only. Signed Runner→Helper→XPC streaming smoke and a real Diffusers installation remain separate, unvalidated runtime acceptance gates. See `docs/history/VALIDATION_LOG.md`. Source commits include 37118b1af35a612bdfd93a29d6059d33ed332634, 3987b10d40328b2018c3026cf8ce4ff7b349f159, e3333fc93717ee6699d4c015c79a8dccd056c89a, 0f76427c6043cafeb54600058def14de0449b35c, ac0216a4502c3a7aae02ad11bc930c0644646a32, and follow-up bounds/fixture hardening commits. This does not establish signed Runner→Helper→XPC streaming or a real Diffusers install.
+
+
+### DRX-01.4 — Focused regression coverage (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Added Backend regressions for truncated Runtime Output frame prefixes, per-file SHA-256 mismatch, and unexpected trailing stream bytes. Each negative case asserts that collection fails closed and removes only the request-owned Backend temporary output tree. Existing focused tests continue to cover successful bidirectional streaming, the no-App-Group-open invariant for both transfer and collection, helper failure and XPC stage discard, manifest/path traversal rejection, truncated file payload, partial-output cleanup, timeout and cancellation. RunnerTests already cover bounded big-endian framing, command-specific input bounds/exact EOF, wheel inventory framing, and inclusive output limits.
+
+Focused local validation commands (run from `backend/`):
+
+```bash
+python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v
+ruff check agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py
+python -m compileall -q agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py
+```
+
+These commands have not been run for the newly added DRX-01.4 tests in this environment. Do not record PASS until the developer reports exact local results. Runner scheme build/XCTest remains a separate macOS validation command; signed end-to-end XPC transfer and real installation remain separate runtime acceptance gates.
