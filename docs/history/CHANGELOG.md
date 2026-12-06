@@ -5690,3 +5690,8 @@ Completion responses are now consumed through HTTPX streaming and capped at 8 Ki
 ## 2026-12-06 — CU-GGUF.2 private Unix-domain transport
 
 Removed the ephemeral TCP port probe and its port-squatting/TOCTOU window. The Computer Use adapter now gives llama-server a unique socket path inside a private temporary directory and connects through HTTPX's Unix-domain-socket transport. The directory is retained through child termination/reaping and cleaned afterward. Focused regression source verifies transport binding, no TCP --port argument, and cleanup. Source is committed; local pytest/Ruff/compileall and real bundled llama-server UDS compatibility validation are pending.
+
+
+## 2026-12-06 — DRX-01.4 focused regression source
+
+Added regression coverage for truncated Runtime Output framing, streamed file digest mismatch and trailing bytes, including fail-closed error assertions and request-owned temporary output cleanup. Existing Backend and Runner tests cover successful stream paths, App Group isolation, bounded framing/inventory, helper failure/discard, manifest/path validation, timeout and cancellation. Test fixture escaping was corrected in a follow-up commit. Source is committed on `main`; local focused unittest/Ruff/compileall validation is pending and no PASS is claimed.
