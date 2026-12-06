@@ -1,3 +1,11 @@
+## 2026-12-06 — DRX-01.3 stream pump lint/resource correction (SOURCE COMMITTED; REVALIDATION PENDING)
+
+Developer-reported initial Backend command completed the focused unittest stage with **18 tests OK**, then Ruff failed on three BLE001 broad-exception findings and one SIM117 nested-context finding. Because of the `&&` chain, compileall did not run. The unittest run also emitted non-fatal unclosed subprocess pipe ResourceWarnings during cancellation/helper failure.
+
+Committed corrections: stream pump exception handling is narrowed to expected I/O/protocol errors, stdout/stderr readers close their pipe streams, and the nested regression test contexts are combined. Commits: `48f23a65edc28f6f6c4ef2fae036dafadb954479`, `cffec21ea19349aabdbd55b824642c41109a4395`. Unittest PASS is developer-reported for the pre-fix code; Ruff/compileall and post-fix warning-free validation remain pending. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 live smoke preflight correction (SOURCE COMMITTED; LIVE ACCEPTANCE PENDING)
 
 Developer-reported first invocation of the new live smoke used the literal example model path `/absolute/path/to/your-model.gguf`. The 12 existing API/inference tests and 5 subtests passed; the live test failed before process launch because the example path does not exist (`model_file_unavailable`). Therefore this run provides no llama-server/real-GGUF interoperability evidence. The same run found Ruff I001 in the new test's import ordering; compileall completed without diagnostics.
