@@ -2607,6 +2607,7 @@ class _AgentShellState extends State<AgentShell> {
     }
     if (!_computerUseRequestPrompts.store(requestId, prompt)) {
       await TaskService.cancelTaskAndResolve(requestId);
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
