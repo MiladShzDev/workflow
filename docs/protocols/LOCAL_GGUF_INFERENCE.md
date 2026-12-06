@@ -1,3 +1,24 @@
+## 2026-12-06 — CU-GGUF.2 opt-in real-runtime interoperability harness (SOURCE COMMITTED; LOCAL ACCEPTANCE PENDING)
+
+Added `backend/tests/test_gguf_computer_use_live.py`, an opt-in acceptance test that launches the exact supplied llama-server executable against a real local GGUF through the production inference service. It exercises the pinned server's UDS `--host` contract, HTTPX UDS transport, API-key authentication, health readiness, constrained JSON Schema completion, response decoding, and the service's process/socket cleanup. The test is skipped unless both executable and model paths are supplied; it does not download a model or use a fake server. This harness is not evidence that the packaged runtime or any model has passed.
+
+Run from `backend/` on the target macOS machine:
+
+```bash
+export MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER="/Applications/MyAgent.app/Contents/Frameworks/InferenceEngines/llama-server"
+export MYAGENT_GGUF_COMPUTER_USE_MODEL="/absolute/path/to/your-model.gguf"
+# Optional: set values appropriate for the host/model.
+export MYAGENT_GGUF_COMPUTER_USE_MODEL_ID="$(basename "$MYAGENT_GGUF_COMPUTER_USE_MODEL")"
+export MYAGENT_GGUF_COMPUTER_USE_THREADS=4
+export MYAGENT_GGUF_COMPUTER_USE_GPU_LAYERS=0
+export MYAGENT_GGUF_COMPUTER_USE_CONTEXT_SIZE=2048
+python -m pytest tests/test_gguf_computer_use_live.py -q -rs
+```
+
+The test must report **1 passed** (not skipped) for live interoperability evidence. A failure is a real compatibility result and must be retained verbatim for diagnosis. The default model ID is the GGUF filename; override it only when the server's reported model identity requires it. This focused smoke does not validate Desktop routing, provider provenance/admission, model quality beyond the single constrained response, full Backend, or overall Computer Use acceptance.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 bounded completion-response streaming (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Computer Use llama-server completion request now uses HTTPX streaming rather than buffering the complete response through `response.json()`. The adapter enforces an 8 KiB decoded response-body ceiling while consuming chunks and rejects the response as soon as the ceiling is crossed, before JSON parsing. Invalid UTF-8/JSON is mapped to `invalid_llama_server_response`; the assistant content retains its own 8 KiB byte ceiling. The new regression checks that no later chunks are consumed after overflow and that process cleanup still runs. Source commit: cbcd12deb29e96b8f769cf40b14ae4bcb26f3a73. Local pytest/Ruff/compileall remain pending; live llama-server/model acceptance remains separate.
