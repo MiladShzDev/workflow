@@ -1689,6 +1689,7 @@ class RequestStateResponseContractTests(RequestStoreIsolationMixin, unittest.Tes
                 request_id = f"request-feedback-claim-exact-identity-{field}"
                 manager = RequestStateManager()
                 manager.create(
+                    request_id,
                     "provider-a",
                     "Open Calculator",
                     computer_use_enabled=True,
