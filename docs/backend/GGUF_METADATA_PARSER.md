@@ -67,3 +67,8 @@ python -m unittest tests.test_llama_cpp_adapter tests.test_gguf_planning_pipelin
 ```
 
 Then smoke-test with a real GGUF model and a verified llama.cpp build on macOS before enabling it in application routing.
+
+
+## Related T1 compatibility inventory
+
+The existing parser remains metadata-only. For the separate tensor-descriptor/tokenizer fingerprint inventory used by ADR-137 LGCF-ANE-T1, see docs/backend/GGUF_COMPATIBILITY_INSPECTOR.md. The compatibility inspector does not replace this parser and does not read tensor payloads.

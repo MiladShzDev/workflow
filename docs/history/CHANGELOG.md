@@ -1,3 +1,14 @@
+## 2026-12-06 — LGCF-ANE-T1 bounded GGUF compatibility inventory
+
+- Added GGUFCompatibilityInspector as a separate bounded inventory; existing GGUFMetadataParser remains unchanged.
+- Added tensor name/shape/type/offset inventory and tokenizer-array fingerprints, special-token IDs, BOS/EOS flags and template/tokenizer JSON digests.
+- Added 10 focused synthetic-fixture tests; isolated scratch-harness unittest and compileall passed. Ruff and repository Backend regression suites were not run.
+- Pinned/reviewed the external ane-book snapshot and MIT license; rejected converter adoption pending parser hardening, explicit model dimensions, full tensor-type mapping and dependency lock.
+- Corrected the exploratory Phi-4-mini Q8_0 artifact lead to bartowski's immutable file commit and reported SHA-256; no artifact bytes were downloaded or verified locally.
+- T1 remains PARTIAL / BLOCKED; no model family or converter is approved.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 focused Backend validation PASS
 
 - Developer-local focused pytest: **50 passed, 7 subtests passed** across GGUF inference, Provider Tool capability profile resolution/negotiation, and Provider runtime factory.
