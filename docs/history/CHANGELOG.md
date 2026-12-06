@@ -29,7 +29,7 @@ The live test now checks that the configured server path is an existing executab
 - Added aggregate wheelhouse enforcement at 2 GiB and concurrent bounded subprocess pumps for stdin/stdout/stderr, with timeout/cancellation/process-group termination.
 - Runtime Output now arrives as a bounded manifest+payload stream, is spooled to disk, strictly validated and reconstructed under a Backend-owned private temporary root with exact per-file SHA-256, modes, no-follow path creation and owner-bound cleanup.
 - Added Backend regressions for no App Group filesystem access, wheel transfer, manifest/file reconstruction, traversal, truncation and cleanup.
-- Runner/XPC/Worker APIs and entitlements unchanged. Local Backend pytest/Ruff/compileall are pending; signed end-to-end XPC and real Diffusers installation are not validated.
+- Runner/XPC/Worker APIs and entitlements unchanged. Local Backend unittest/Ruff/compileall are pending; signed end-to-end XPC and real Diffusers installation are not validated.
 
 ---
 
