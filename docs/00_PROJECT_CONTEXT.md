@@ -1,3 +1,17 @@
+## 2026-12-06 — ADR-138 GGUF text-completion architecture revised (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+CU-GGUF.2 no longer requires llama.cpp JSON Schema, grammar or constrained decoding. The Backend validates the trusted Tool Intent schema, projects its allowed Tool names and closed argument contracts into bounded prompt text, and sends an ordinary chat completion to the existing unmodified llama-server. The response remains untrusted and is independently decoded by the existing Provider Tool response adapter and validated by the trusted Tool Schema Registry and Request-bound ProviderToolResponseIngress before admission. Existing TrustedProviderToolConsumer, Operation approval and Action execution remain the only execution route.
+
+Source changes:
+- `backend/agent/inference/gguf_computer_use_inference.py`: added `GGUFTextCompletionAdapter`; llama-server request no longer includes `response_format`.
+- `backend/api/native_inference.py`: documents the text-completion and local-validation boundary.
+- `backend/tests/test_gguf_computer_use_inference.py` and `backend/tests/test_gguf_computer_use_live.py`: updated transport and live-test expectations for prompt-guided completion.
+- ADR-138 and `docs/protocols/LOCAL_GGUF_INFERENCE.md`: supersede the engine-constrained acceptance gate.
+
+No llama.cpp source, pin, build lock, bundled manifest, verifier, fork or engine binary was modified. The same developer-selected llama-server remains the live test target. Developer-local pytest/Ruff/compileall and real Gemma 3 4B IT live completion are pending; no PASS is claimed. CU-GGUF.2 remains OPEN pending local evidence. See ADR-138, the Local GGUF protocol and Validation Log.
+
+---
+
 ## 2026-12-06 — ADR-138 pinned developer candidate binary identity confirmed (IDENTITY PASS; RUNTIME GATE STILL BLOCKED)
 
 The developer supplied the exact local binary version and SHA-256 for the executable used in the live Gemma test:
