@@ -146,38 +146,38 @@ void main() {
   test(
     'lists and reads an existing GGUF Operation without Task filtering',
     () async {
-    final legacyOperation = {
-      'operation_id': operationId,
-      'status': 'awaiting_user_approval',
-      'provider_id': 'legacy-local-provider',
-      'model_id': 'gemma-3-4b-it-q4_0.gguf',
-    };
-    final client = MockClient((request) async {
-      if (request.url.path == '/api/v1/computer-use/operations') {
+      final legacyOperation = {
+        'operation_id': operationId,
+        'status': 'awaiting_user_approval',
+        'provider_id': 'legacy-local-provider',
+        'model_id': 'gemma-3-4b-it-q4_0.gguf',
+      };
+      final client = MockClient((request) async {
+        if (request.url.path == '/api/v1/computer-use/operations') {
+          return http.Response(
+            jsonEncode({'success': true, 'operations': [legacyOperation]}),
+            200,
+          );
+        }
+        expect(
+          request.url.path,
+          '/api/v1/computer-use/operations/$operationId',
+        );
         return http.Response(
-          jsonEncode({'success': true, 'operations': [legacyOperation]}),
+          jsonEncode({'success': true, 'operation': legacyOperation}),
           200,
         );
-      }
-      expect(
-        request.url.path,
-        '/api/v1/computer-use/operations/$operationId',
-      );
-      return http.Response(
-        jsonEncode({'success': true, 'operation': legacyOperation}),
-        200,
-      );
-    });
+      });
 
-    final records = await ComputerUseOperationService.list(
-      conversationId: conversationId,
-      client: client,
-    );
-    final loaded = await ComputerUseOperationService.get(
-      operationId: operationId,
-      conversationId: conversationId,
-      client: client,
-    );
+      final records = await ComputerUseOperationService.list(
+        conversationId: conversationId,
+        client: client,
+      );
+      final loaded = await ComputerUseOperationService.get(
+        operationId: operationId,
+        conversationId: conversationId,
+        client: client,
+      );
 
       expect(records.single['provider_id'], 'legacy-local-provider');
       expect(records.single['model_id'], 'gemma-3-4b-it-q4_0.gguf');
