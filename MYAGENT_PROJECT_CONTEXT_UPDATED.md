@@ -1,6 +1,16 @@
+## 2026-12-06 — Diffusers post-approval failure diagnostics (FOCUSED LOCAL VALIDATION PASS; REAL INSTALL PENDING)
+
+Developer-reported local validation from `backend/`: `python -m pytest tests/test_runtime_consent_provider.py -q` — 41 passed, 7 subtests passed, one non-failing AnyIO PytestRemovedIn10Warning; `ruff check agent/inference/runtime_consent_provider.py tests/test_runtime_consent_provider.py` — All checks passed. Targeted compileall and full Backend suite have not been run.
+
+The prior failed operation `6caf6691-b238-40f1-8179-f89426b78f06` used the generic post-approval failure code and cannot be diagnosed retroactively. The corrected provider now retains only bounded allowlisted reason namespaces across the acquisition/XPC boundary; arbitrary exception text, paths and secrets remain redacted. A fresh explicit review/approval is required to exercise it. No retry, consent, trust, download, sandbox, execution or publication gate was relaxed. Real wheel acquisition, XPC install, inactive Registry publication, activation and inference remain unverified.
+
+Validation evidence: `docs/history/VALIDATION_LOG.md`. Source commits: `ac65b5fef013448cb8f413a8e197addf72800bf1`, `157bcba4ee62b88c99b334ce5f58b5cbb2364fe9`, `71dd22ce62d2bf43cf37e190cab6d96e78d296ab`.
+
+---
+
 ## 2026-12-06 — Diffusers install failure diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-The approved Direct PyPI Diffusers install path now preserves only bounded allowlisted failure reason codes across the post-consent acquisition/XPC boundary instead of collapsing every exception to `RUNTIME_INSTALL_FAILED_AFTER_APPROVAL_CONSUMED`. The allowlist includes Diffusers wheelhouse and Offline Runtime XPC reason namespaces; arbitrary exception text, paths and secrets remain redacted. Regression tests cover direct reason preservation, exception-chain traversal and fallback redaction. This is diagnostic visibility only: no retry, consent, trust, download, sandbox, execution or publication gate is relaxed. The currently failed operation cannot be retroactively diagnosed; a fresh explicit approval will be required to exercise the corrected path after local validation. Backend pytest/Ruff/compileall remain pending.
+The approved Direct PyPI Diffusers install path now preserves only bounded allowlisted failure reason codes across the post-consent acquisition/XPC boundary instead of collapsing every exception to `RUNTIME_INSTALL_FAILED_AFTER_APPROVAL_CONSUMED`. The allowlist includes Diffusers wheelhouse and Offline Runtime XPC reason namespaces; arbitrary exception text, paths and secrets remain redacted. Regression tests cover direct reason preservation, exception-chain traversal and fallback redaction. This is diagnostic visibility only: no retry, consent, trust, download, sandbox, execution or publication gate is relaxed. The currently failed operation cannot be retroactively diagnosed; a fresh explicit approval will be required to exercise the corrected path after local validation. Developer-reported focused provider pytest/Ruff PASS: 41 passed, 7 subtests, one non-failing AnyIO deprecation warning; Ruff passed. Targeted compileall, full Backend suite and real Diffusers install remain pending.
 
 Source commits: `ac65b5fef013448cb8f413a8e197addf72800bf1`, `157bcba4ee62b88c99b334ce5f58b5cbb2364fe9`, `71dd22ce62d2bf43cf37e190cab6d96e78d296ab`.
 
