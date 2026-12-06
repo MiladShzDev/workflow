@@ -12,7 +12,6 @@ private enum OfflineRuntimeClientError: Error {
 }
 
 private enum OfflineRuntimeClientSource {
-  static let maximumRequestBytes = OfflineRuntimeWorkerProtocol.maximumRequestBytes
   static let maximumChunkBytes = OfflineRuntimeWorkerProtocol.maximumChunkBytes
 
   static func run(arguments: [String]) async -> Int32 {
