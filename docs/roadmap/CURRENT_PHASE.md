@@ -1,3 +1,9 @@
+## 2026-12-06 — LGCF-ANE-T1 compatibility feasibility inventory (PARTIAL / BLOCKED)
+
+Registered ADR-137 and LGCF-ANE-1 on main and added `docs/protocols/LOCAL_GGUF_COREML_ANE_COMPATIBILITY_MATRIX.md`. The current GGUF parser reads bounded header metadata only; it does not inspect tensor-level quantization/layout, tokenizer vocabulary/special tokens/chat template, or model operators. Official Core ML Tools inputs are TensorFlow/PyTorch graph/model forms; no exact-GGUF converter is pinned or verified in this repository. `llama` is exploratory only; no representative model, quantization profile, tokenizer profile, converter or conversion fixture is approved. T1 remains PARTIAL / BLOCKED. Local tests and Apple Silicon conversion smoke were not run.
+
+See ADR-137, LGCF-ANE-1 and the compatibility matrix.
+
 ## 2026-12-05 — ADR-080 CU-I.8 focused local validation PASS (developer-reported)
 
 The focused Backend route-integration suite now passes locally: **39 pytest cases passed, 9 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning`. The five-file targeted Ruff selection reports **All checks passed!** after the import-only correction; targeted compileall completed without diagnostics. Test contract correction: `54431bdec2920c416429eb63fc2dbc3befec99d6`; Ruff formatting correction: `1bd4572f315434ef290e0f3124e767e8f9246e60`.

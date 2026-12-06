@@ -1,3 +1,18 @@
+## 2026-12-06 — LGCF-ANE-T1 repository feasibility inspection (LOCAL VALIDATION NOT RUN)
+
+**Repository revision inspected:** `205780bc331280d6227c0cd3d5fe3a0bfe4eb92c` (`main`).  
+**Scope:** ADR-137 / LGCF-ANE-1 registration, GGUF parser inventory and conversion-source feasibility.
+
+**Evidence inspected:** `backend/agent/inference/gguf_parser.py`, `backend/tests/test_gguf_metadata_parser.py`, `docs/backend/GGUF_METADATA_PARSER.md`, `docs/protocols/LOCAL_GGUF_INFERENCE.md`, `docs/protocols/UNIFIED_MODEL_INVENTORY_CONTRACT.md`, native inference contracts and official Core ML Tools documentation.
+
+**Result:** The current parser does not expose tensor-level quantization/layout or the complete tokenizer contract. Core ML Tools documents TensorFlow/PyTorch source representations, not direct GGUF input. No reviewed exact-GGUF converter, pinned toolchain, representative model fixture or Core ML adapter was found. `llama` is exploratory only. See `docs/protocols/LOCAL_GGUF_COREML_ANE_COMPATIBILITY_MATRIX.md`.
+
+**Local validation:** NOT RUN. This environment has no checked-out project working tree or Apple Silicon/macOS Core ML toolchain. No pytest, Ruff, Flutter, Xcode, conversion, model-load, generation, ANE telemetry or performance test was executed. No PASS is claimed.
+
+**Disposition:** Documentation-only partial progress. LGCF-ANE-T1 remains PARTIAL / BLOCKED until all matrix evidence gates pass.
+
+---
+
 ## 2026-12-06 — Request State focused rerun: five test-fixture corrections (SOURCE COMMITTED; LOCAL RERUN PENDING)
 
 Developer-reported macOS/Python 3.14 validation from `backend/`:
