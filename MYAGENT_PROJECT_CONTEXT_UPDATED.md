@@ -1,3 +1,9 @@
+## 2026-12-06 — CU-GGUF.2 API boundary regression source added (LOCAL VALIDATION PENDING)
+
+Added `backend/tests/test_gguf_computer_use_api.py` covering strict request-field rejection, fail-closed bundled runtime and llama-server verification, exact inference-option forwarding, and stable HTTP error mapping. Source commit: `8ec2daf21d11ce0dc24033291b8cd3b01f88e572`. The new tests have not been executed in the developer's local Backend environment; no PASS is claimed. Run the exact command recorded in `docs/history/VALIDATION_LOG.md`. Real llama-server/model acceptance remains open.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 focused Backend + Desktop regression validation PASS
 
 Developer-reported local evidence now covers both focused layers: Backend **50 pytest cases + 7 subtests**, targeted Ruff and compileall PASS; Desktop **44 Flutter tests**, targeted analyzer with no issues, and clean `git diff --check`. The Desktop source corrections were validated by the reported test/analyzer run. A Dart formatter run was not reported. Full Backend/Desktop suites, live llama-server/real-model interoperability and overall Computer Use acceptance remain outstanding. Exact commands and evidence: `docs/history/VALIDATION_LOG.md`.
