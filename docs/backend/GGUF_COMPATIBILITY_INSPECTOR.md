@@ -41,6 +41,12 @@ Rejects non-.gguf suffixes, symlinks/non-regular paths, malformed/truncated data
 
 Unknown GGML tensor type codes are preserved as numeric codes and labeled UNKNOWN_<code>; the inspector does not reject them merely because its display-name map is older than GGML.
 
+## Managed package acquisition integration
+
+For the existing explicit-consent package_type=gguf workflow, HuggingFaceModelPackageDownloader runs GGUFCompatibilityInspector after GGUFMetadataParser for each downloaded .gguf file. The completion marker and task result persist tensor names, dimensions, raw GGML type codes/labels, offsets, type counts and tokenizer fingerprints/special-token/template digests. The serialized report is limited to 16 MiB. Inspection or report-size failure prevents completion-marker publication. Existing completion status and non-ready/non-generation semantics remain unchanged.
+
+This is diagnostic inventory only. It does not approve model families or converters, inspect tensor payload bytes, validate tensor storage lengths/overlap, or enable inference. No model is downloaded merely by invoking this inspector; acquisition still requires the existing explicit-consent workflow.
+
 ## Explicit non-goals / remaining validation
 
 - Does not calculate each tensor's encoded byte length or prove that payload ranges are non-overlapping/in-bounds beyond validating each start offset.
