@@ -1,3 +1,9 @@
+## 2026-12-05 — Runner capability stdout banner handling (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Backend now accepts the exact Flutter Debug VM-service localhost banner only when it is the first line preceding the single machine-readable capability JSON line. Unexpected stdout remains fail-closed. Regression tests cover the known banner and arbitrary noise. No readiness, installation, trust or activation gate was relaxed. Local Python validation is pending.
+
+---
+
 ## 2026-12-05 — Runner-owned Offline Runtime helper relay (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The source-checkout Backend no longer launches the App-Sandbox-inheriting OfflineRuntimeClient directly. Capability checks use the Runner-hosted diagnostic; transfer, discard, fixed Worker command and output-collection operations use a bounded fixed-command Runner CLI relay. Runner resolves the embedded helper and App Group container from its own signed app bundle and launches the helper as its child, restoring the required inherited-sandbox parent relationship. The Backend still validates reviewed wheel bytes, request/response contracts, cancellation, deadlines and collected output. This changes only the process launch boundary: it does not prove package execution, network denial, installation, Registry publication, activation, publisher identity or Release/Profile readiness. Local Backend and macOS validation remain pending. See ADR-135 and `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`.
