@@ -5,8 +5,8 @@ import json
 import os
 import plistlib
 import shlex
-import tempfile
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
