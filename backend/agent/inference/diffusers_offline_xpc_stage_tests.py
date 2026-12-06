@@ -224,12 +224,14 @@ print(json.dumps({{"schema_version": 1, "stage_id": sys.argv[2], "status": "veri
         )
         client = self._client()
         from unittest.mock import patch
-        with patch.object(client, "_open_app_group_root", side_effect=AssertionError("App Group must not be opened")):
-            with self.assertRaises(OfflineRuntimeXPCStageError):
-                client.transfer_wheelhouse(
-                    [self.wheel], bundle_fingerprint="c" * 64,
-                    request_id="a" * 32, stage_id="b" * 32,
-                )
+        with (
+            patch.object(client, "_open_app_group_root", side_effect=AssertionError("App Group must not be opened")),
+            self.assertRaises(OfflineRuntimeXPCStageError),
+        ):
+            client.transfer_wheelhouse(
+                [self.wheel], bundle_fingerprint="c" * 64,
+                request_id="a" * 32, stage_id="b" * 32,
+            )
 
     def test_rejects_symlinked_wheel_source(self) -> None:
         self._write_helper("exit 0\n")
