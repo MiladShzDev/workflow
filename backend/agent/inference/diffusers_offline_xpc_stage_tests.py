@@ -573,9 +573,12 @@ print(json.dumps({{"schema_version": 1, "stage_id": sys.argv[2], "status": "veri
     def test_collect_runtime_output_rejects_truncated_frame_prefix_and_cleans_temp(self) -> None:
         request_data, request_id, stage_id, fingerprint = self._output_request()
         self._write_helper(
-            'if [ "$1" = "--collect-runtime-output" ]; then '
-            "printf '\\\\001\\\\002'; exit 0; fi\\n"
-            "exit 64\\n"
+            """if [ "$1" = "--collect-runtime-output" ]; then
+printf '\\001\\002'
+exit 0
+fi
+exit 64
+"""
         )
         with self.assertRaisesRegex(
             OfflineRuntimeXPCStageError,
@@ -613,13 +616,16 @@ print(json.dumps({{"schema_version": 1, "stage_id": sys.argv[2], "status": "veri
         }
         manifest_data = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("ascii")
         prefix = len(manifest_data).to_bytes(4, "big")
-        printf_prefix = "".join(f"\\\\{byte:03o}" for byte in prefix)
-        self._write_helper(
-            'if [ "$1" = "--collect-runtime-output" ]; then\\n'
-            f"printf '{printf_prefix}';\\n"
-            f"printf '%s' '{manifest_data.decode('ascii')}';\\n"
-            "printf 'EXTRA'; exit 0; fi\\nexit 64\\n"
-        )
+        printf_prefix = "".join(f"\\{byte:03o}" for byte in prefix)
+        script = f"""if [ "$1" = "--collect-runtime-output" ]; then
+printf '{printf_prefix}'
+printf '%s' '{manifest_data.decode("ascii")}'
+printf 'EXTRA'
+exit 0
+fi
+exit 64
+"""
+        self._write_helper(script)
         with self.assertRaisesRegex(
             OfflineRuntimeXPCStageError,
             "offline_runtime_xpc_output_trailing_bytes",
