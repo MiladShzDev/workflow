@@ -1,3 +1,13 @@
+## 2026-12-06 — LGCF-ANE-T1 managed GGUF compatibility inventory integration
+
+- Wired the bounded GGUFCompatibilityInspector into the existing explicit-consent GGUF package acquisition path after the unchanged metadata-parser gate.
+- Persisted the bounded tensor descriptor/type inventory and tokenizer fingerprints in package metadata and the completion marker; capped the serialized report at 16 MiB.
+- Inspection/report-bound failures now fail closed before completion-marker publication; existing completion status and non-ready/non-generation semantics are preserved.
+- Added synthetic httpx.MockTransport integration regressions for inventory persistence and duplicate tensor-name rejection. No real model was downloaded.
+- Local pytest, Ruff and compileall are pending; no PASS is claimed. See docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 UDS transport fixture focused pytest PASS
 
 - Developer-reported macOS focused pytest: **1 passed** for the previously failing AsyncClient/UDS transport regression.
