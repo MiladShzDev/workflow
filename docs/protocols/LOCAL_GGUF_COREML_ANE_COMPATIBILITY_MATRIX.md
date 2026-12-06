@@ -1,4 +1,10 @@
-## 2026-12-06 — Developer-reported real Gemma 3 4B IT GGUF inventory (OBSERVATION ONLY; NOT T1 ACCEPTANCE)
+## 2026-12-06 — Gemma 3 4B IT selected as LGCF-ANE-T1 reference model
+
+Gemma 3 4B IT Q4_0 replaces Phi-4-mini Q8_0 as the sole selected T1 reference target. The developer-reported GGUF inventory remains observational evidence; no converter, conversion profile, tokenizer parity, Core ML load or ANE execution is approved. T1 remains PARTIAL / BLOCKED.
+
+---
+
+## 2026-12-06 — ADR-137 T1 reference model decision: Gemma 3 4B IT (SELECTED; FEASIBILITY NOT ACCEPTED)
 
 A developer-local artifact inspection was supplied for `gemma-3-4b-it-q4_0.gguf`. The script compared the computed SHA-256 with the expected digest, inspected the GGUF with `GGUFCompatibilityInspector`, checked that file size and modification time did not change during inspection, and exported a JSON inventory.
 
@@ -9,9 +15,11 @@ A developer-local artifact inspection was supplied for `gemma-3-4b-it-q4_0.gguf`
 - Tokenizer metadata: model `llama`, pre-tokenizer `default`, vocabulary count 262,144; BOS=2, EOS=1, padding=0, unknown=3.
 - Inventory JSON was written to the developer's external model volume as `gemma-3-4b-it-q4_0.inventory.json`.
 
-**Evidence classification:** developer-reported local output; the documentation environment did not independently access or re-hash the model file. This artifact is Gemma 3, not the Phi-4-mini Q8_0 exploratory candidate currently described in this matrix. The inventory does not establish model provenance/license, converter compatibility, tokenizer behavioral parity, operator/graph reconstruction, Core ML conversion, model loading, generation parity, or ANE execution. The `tokenizer_model=llama` field is recorded as GGUF metadata only and must not be interpreted as proof of tokenizer equivalence.
+**Decision:** Gemma 3 4B IT Q4_0 replaces Phi-4-mini Q8_0 as the selected LGCF-ANE-T1 reference model. This is a target-selection decision for the feasibility workstream, not conversion approval or model-family admission.
 
-**Disposition:** real-artifact inventory evidence is now available for this Gemma 3 file, but it is not an admitted T1 representative model. No architecture/quantization profile or converter is approved; LGCF-ANE-T1 remains PARTIAL / BLOCKED.
+**Evidence classification:** developer-reported local output; the documentation environment did not independently access or re-hash the model file. The inventory does not establish model provenance/license, converter compatibility, tokenizer behavioral parity, operator/graph reconstruction, Core ML conversion, model loading, generation parity, or ANE execution. The `tokenizer_model=llama` field is recorded as GGUF metadata only and must not be interpreted as proof of tokenizer equivalence.
+
+**Disposition:** selected reference model: Gemma 3 4B IT Q4_0. Approved conversion profile: none. Approved converter: none. LGCF-ANE-T1 remains PARTIAL / BLOCKED.
 
 ---
 
@@ -48,7 +56,7 @@ Developer-local focused output reported **2 failed, 14 passed, 6 subtests passed
 
 **Contract:** LGCF-ANE-1  
 **Architecture decision:** ADR-137  
-**Status:** PARTIAL / BLOCKED — bounded inspector integrated with managed GGUF package validation; no model family or converter admitted  
+**Status:** PARTIAL / BLOCKED — Gemma 3 4B IT Q4_0 selected as reference target; conversion feasibility and converter admission remain blocked  
 **Date:** 2026-12-06
 
 ## 1. Decision summary
@@ -89,8 +97,8 @@ This is adequate for bounded inspection/planning; it is not a conversion-eligibi
 |---|---|---|---|
 | Host platform | Apple Silicon macOS scope; no Core ML adapter or host probe | Requires native macOS integration and target-host validation | BLOCKED |
 | GGUF container | Parser supports v2/v3 and bounded metadata only | Container recognition does not provide a Core ML source graph | INSPECTABLE, NOT CONVERTIBLE |
-| Architecture | `general.architecture` string; no converter allowlist | Architecture-specific graph/export support must be proven | UNKNOWN; llama exploratory |
-| Model-family variants | Parser's context/block/embedding keys are hard-coded to `llama.*` | Llama-derived architecture IDs are not interchangeable by assumption | UNKNOWN |
+| Architecture | Selected artifact reports `gemma3`; parser's limited model-specific keys are not proof of Gemma support | Gemma 3 graph reconstruction, operator coverage and exact tensor mapping must be proven | SELECTED TARGET; CONVERSION UNKNOWN / BLOCKED |
+| Model-family variants | Selected GGUF reports `gemma3`; existing parser has limited `llama.*` keys | Gemma 3 variant-specific dimensions, attention/positioning and graph semantics require exact inspection | UNKNOWN / BLOCKED |
 | Quantization | Inspector reports raw GGML type codes/histogram and computes expected byte extents for known block layouts; unknown codes remain unmeasurable | Payload contents, mixed-layout semantics, numerical fidelity and converter acceptance remain unproven | PARTIALLY INSPECTABLE; BLOCKED |
 | Tokenizer | Inspector fingerprints tokens/scores/types/merges/added tokens and records model/pre, special IDs, BOS/EOS flags and template/embedded JSON digests | Fingerprints do not prove tokenizer implementation behavior, external tokenizer equivalence or prompt-generation parity | PARTIALLY INSPECTABLE; BLOCKED |
 | Operators / graph | Tensor descriptors are inventoried; GGUF does not supply an executable graph in this path | Architecture-specific graph reconstruction and Core ML MIL/operator coverage remain unproven | BLOCKED |
@@ -100,18 +108,19 @@ This is adequate for bounded inspection/planning; it is not a conversion-eligibi
 | Runtime / generation | Existing adapter is llama.cpp CLI; no Core ML Swift adapter | Model load, tokenizer loop, KV-cache/state and generation are unproven | BLOCKED |
 | ANE placement | No Core ML execution or telemetry | All-compute-units request does not prove ANE placement | NOT VERIFIED |
 
-## 4. Initial candidate policy
+## 4. Selected reference model policy
 
-- **Exploratory family:** Phi-4-mini-instruct / GGUF architecture metadata expected to identify a Phi-3-family implementation; exact artifact metadata is not yet inspected.
-- **Approved families:** none.
-- **Representative candidate (not admitted):** bartowski/microsoft_Phi-4-mini-instruct-GGUF, file microsoft_Phi-4-mini-instruct-Q8_0.gguf.
-- **Reported artifact identity:** file commit a77779a2c9afa2596e34e5bef6518e1bea6ee408; size 4,084,611,456 bytes; SHA-256 a12f242c4ee379b9da91673e5d78b30bfacfe4fd86a0b2259d2ecad5d93cb6c7. This is source-page metadata only; bytes and digest have not been locally verified.
-- **Approved quantizations/tokenizer profiles/operator layouts:** none.
-- **Pinned converter review target (not approved):** videlalvaro/ane-book@3cf5969eda414832e0cb6c58e3372400fc3c6277, MIT license.
+- **Selected T1 reference family:** Gemma 3 4B IT.
+- **Selected representative artifact:** developer-local file `gemma-3-4b-it-q4_0.gguf`; architecture `gemma3`; Q4_0 in the filename.
+- **Reported artifact identity:** 3,155,051,328 bytes; SHA-256 `76aed0a8285b83102f18b5d60e53c70d09eb4e9917a20ce8956bd546452b56e2`. These values are developer-reported and have not been independently re-hashed in this documentation environment.
+- **Reported inventory:** GGUF v3; 444 tensors (F32:205, F16:1, Q4_0:238); inspector reports complete known tensor payload layout and no unknown type codes; tokenizer metadata model `llama`, pre-tokenizer `default`, vocabulary 262,144, BOS=2, EOS=1, padding=0, unknown=3.
+- **Selection status:** selected as the sole reference target for LGCF-ANE-T1 feasibility work. This does not approve Gemma 3 conversion, a quantization profile, tokenizer equivalence, graph reconstruction or runtime support.
+- **Approved model families / conversion profiles:** none until the exact artifact's provenance, architecture variant, tensor mapping, tokenizer behavior and numerical parity are independently reviewed.
+- **Approved converters/toolchains:** none.
 
-The earlier unsloth/Phi-4-mini-instruct-GGUF candidate recorded in the initial research note is superseded: the external converter's Phi-4-mini model README explicitly points to the bartowski repository and the differently named Q8_0 file above. The converter snapshot has an immutable commit and an MIT license, but source review found unsafe/unbounded GGUF parsing, architecture fallbacks, partial tensor-type handling and no pinned dependency lock in the reviewed root. It is not approved for use.
+The previous Phi-4-mini Q8_0 candidate is superseded and must not be treated as the current T1 target. Its model-specific converter research below is retained only as historical evidence and is not evidence for Gemma 3. The previously reviewed `videlalvaro/ane-book` Phi-4 converter snapshot remains unapproved and is not assumed to support Gemma 3.
 
-A model may be selected only after the exact GGUF bytes and SHA-256 are verified, the new inspector inventories that artifact, tensor byte sizes/layouts and architecture variant are reconciled, tokenizer fingerprints and behavior are compared, and a reviewed converter/toolchain produces a Core ML artifact with deterministic parity. An upstream HF checkpoint with similar branding is not an acceptable substitute.
+The selection does not waive the acceptance gates: verify exact artifact bytes and provenance, reconcile all tensor names/shapes/types and architecture metadata, compare tokenizer behavior and chat-template semantics, identify a reviewed Gemma 3 graph reconstruction/conversion path, pin dependencies/toolchain, then demonstrate numerical/logit and generation parity plus Core ML load on Apple Silicon. A similarly named upstream checkpoint is not a substitute for the selected GGUF source artifact.
 
 ## 5. Proposed stable rejection reason codes
 
@@ -167,25 +176,19 @@ The llama.cpp architecture guide documents its own GGUF conversion and graph/bac
 
 The pinned snapshot is suitable for reproducible further review, but it is **not approved as a MYAGENT converter** and no source was copied or executed.
 
-### 8.2 Concrete Phi-4-mini Q8_0 artifact lead (not admitted)
+### 8.2 Superseded Phi-4-mini Q8_0 research (historical; not current T1 target)
 
-| Field | Candidate | Evidence / limitation |
-|---|---|---|
-| Model family | Microsoft Phi-4-mini-instruct; GGUF card identifies phi3 architecture | Does not establish compatibility of every Phi-3-family variant |
-| Artifact | bartowski/microsoft_Phi-4-mini-instruct-GGUF / microsoft_Phi-4-mini-instruct-Q8_0.gguf | File commit a77779a2c9afa2596e34e5bef6518e1bea6ee408; 4,084,611,456 bytes; reported SHA-256 a12f242c4ee379b9da91673e5d78b30bfacfe4fd86a0b2259d2ecad5d93cb6c7; not downloaded/rehashed locally |
-| Quantization | Q8_0 file label | Tensor-level mix/layout must be read from the exact artifact; Q8_0 filename alone is not proof every tensor is Q8_0 |
-| Tokenizer | Phi-4-mini GGUF tokenizer/template | Not inspected on the actual file; tokenizer parity not run |
-| Converter | videlalvaro/ane-book@3cf5969eda414832e0cb6c58e3372400fc3c6277 | Immutable revision and MIT license inspected; rejected for adoption pending hardening and dependency pinning |
-| Toolchain | README says macOS 15+, Xcode 16+, Core ML Tools 9 and Xcode Python | Exact versions/builds and dependency hashes are not pinned |
-| Status | EXPLORATORY ONLY | No model family, quantization or converter is approved |
+The Phi-4-mini Q8_0 artifact lead and its reported source-page identity belong to the prior exploratory direction. It is superseded by the explicit Gemma 3 4B IT reference-model decision recorded in Section 4. No Phi-4 artifact is to be used as the T1 representative fixture unless a future ADR amendment explicitly reselects it.
+
+The reviewed `videlalvaro/ane-book` snapshot was a Phi-specific research target only. Its review findings do not establish Gemma 3 compatibility, and the repository remains unapproved for execution/adoption.
 
 ### 8.3 Review findings that block adoption
 
 1. The converter's GGUFModel parser uses a custom reader without comparable byte/count budgets, strict short-read checks or tensor-info bounds; metadata arrays are materialized as Python lists. This is not acceptable for untrusted model input without a hardened parsing boundary.
 2. GGUFModel.config supplies fallback architecture dimensions and tokenizer IDs when metadata is absent. Silent fallback can build a structurally plausible but semantically incorrect model; MYAGENT requires explicit required metadata and fail-closed rejection.
 3. The reviewed get_tensor implementation handles only a subset of GGML tensor type codes (F32, F16, Q8_0, Q4_K, Q6_K and Q1_0 branches). This does not establish support for all tensors in the selected artifact or for mixed quantization.
-4. The Phi model README distinguishes a 32-head / 96-dimension-head / 100,352-vocabulary export profile from a checked-in runtime manifest with 24 heads / 128-dimension-head / 200,064 vocabulary. The README says these profiles must not be mixed. The exact candidate GGUF must be inspected before selecting a graph profile.
-5. The reviewed repository root does not expose a dependency lock for the converter path. The Phi export script imports NumPy, PyTorch and Core ML Tools and invokes xcrun coremlcompiler; exact Python packages, Xcode build and toolchain hashes are not pinned.
+4. The above architecture/profile mismatch is specific to the superseded Phi-4 research and must not be projected onto Gemma 3. Gemma 3 requires its own exact GGUF-derived graph/profile analysis; no dimensions may be inferred from the Phi README or manifest.
+5. The reviewed repository root does not expose a dependency lock for the Phi-specific converter path. Its dependencies and toolchain are not transferable evidence for Gemma 3.
 6. The external project's ANE-residency and performance statements remain third-party claims. They are not MYAGENT validation evidence and do not replace ADR-137's MLComputeUnits.all request/observed-placement distinction.
 
 ### 8.4 Core ML boundary and acceptance
@@ -198,11 +201,11 @@ The reason codes in Section 5 remain documentation proposals, not runtime consta
 
 ## 9. Next bounded action
 
-1. Complete local Backend validation of the synthetic package-acquisition integration; no real model acquisition is required for this source/test milestone.
-2. When real-artifact evidence is explicitly scheduled, acquire the exact candidate only through the existing consent-gated local model-acquisition workflow and verify byte count/SHA-256 before inspecting it.
-3. Export the bounded inventory from the completion marker for tensor/tokenizer comparison; do not retain model payload bytes in test fixtures.
-4. Compare every tensor type/name/shape against the pinned converter's supported mapping and explicitly reject unsupported or mixed layouts. Resolve the two documented Phi shape profiles from GGUF metadata rather than README defaults.
-5. Do not execute the external converter until its parser is replaced/hardened, architecture defaults are removed, dependency versions are locked and source/license/security review is complete. Any later Apple Silicon conversion/parity experiment remains a separate acceptance gate.
+1. Reconcile the selected Gemma 3 artifact's exact provenance and digest against the original source and preserve the local artifact unchanged.
+2. Validate the current inspector's Gemma 3 architecture coverage and tensor descriptor/layout accounting against the exported inventory; do not infer parser support from `tokenizer_model=llama`.
+3. Establish Gemma 3-specific tokenizer behavioral equivalence, special-token handling and chat-template parity; metadata fingerprints alone are insufficient.
+4. Identify and review a Gemma 3-specific graph reconstruction/conversion implementation. Do not reuse the Phi-specific `ane-book` converter without a separate source, architecture, tensor-type and security review.
+5. Pin and audit the complete converter/toolchain dependency set, then run a bounded Apple Silicon conversion, Core ML load, numerical/logit parity and generation smoke. Keep each gate separately evidenced.
 
 **Acceptance:** T1 remains PARTIAL / BLOCKED. The inspector implementation, managed acquisition integration and converter source review are source-level work only. No exact model file was downloaded/inspected locally, no converter is approved, no conversion fixture/package exists, and no Core ML load/generation or ANE claim is made.
 
@@ -212,4 +215,4 @@ Source: backend/agent/inference/gguf_compatibility_inspector.py
 Tests: backend/tests/test_gguf_compatibility_inspector.py  
 Detailed contract: docs/backend/GGUF_COMPATIBILITY_INSPECTOR.md
 
-The inspector is separate from the existing metadata parser and is exported through agent.inference. It reads only header metadata and tensor descriptors, applies independent metadata/tensor-info byte budgets, and returns immutable tensor inventory and tokenizer fingerprints. It deliberately does not calculate quantized tensor byte lengths or deserialize weight payloads. A successful inspection is not a compatibility approval.
+The inspector is separate from the existing metadata parser and is exported through agent.inference. It reads only header metadata and tensor descriptors, applies independent metadata/tensor-info byte budgets, and returns immutable tensor inventory and tokenizer fingerprints. For known GGML block layouts it computes expected storage extents and validates measurable ranges without reading or dequantizing weight payloads. A successful inspection is not a compatibility approval.
