@@ -548,7 +548,7 @@ Additional files may be changed only when the inspected call graph or shared pro
 - Runtime output reaches Backend through Runner streaming and is reconstructed only in Backend-owned private storage after strict validation.
 - Stage discard remains XPC-owned; Backend cleanup is limited to Backend-owned temporary files.
 - Existing security, bounds, cancellation, timeout and fail-closed invariants remain intact.
-- Focused Backend pytest/Ruff/compile checks and macOS Runner XCTest/build pass on the developer's local machine.
+- Focused Backend unittest/Ruff/compile checks and macOS Runner XCTest/build pass on the developer's local machine.
 - Actual signed Runner/Helper XPC smoke and a real Diffusers installation remain separate runtime acceptance evidence; they are not inferred from source tests.
 
 **Status:** DRX-01.1 through DRX-01.3 source implemented; DRX-01.4 focused Backend regression source added; DRX-01.5 contract/documentation sync completed. DRX-01.1 Runner XCTest has developer-reported PASS evidence in the Validation Log. DRX-01.2 Runner scheme build/XCTest has developer-reported PASS evidence in the Validation Log. DRX-01.3 Backend pytest/Ruff/compileall remain pending; no PASS is claimed for the latest Backend integration. The signed end-to-end stream and real Diffusers installation remain unvalidated.
@@ -587,7 +587,7 @@ Local validation pending:
 
 ```bash
 cd backend
-python -m pytest agent/inference/diffusers_offline_xpc_stage_tests.py -q
+python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v
 ruff check agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py
 python -m compileall -q agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py
 ```
