@@ -850,29 +850,104 @@ class DiffusersOfflineXPCStageClient:
 
     @staticmethod
     def _remove_backend_output_root(root: Path, request_id: str, stage_id: str, fingerprint: str) -> None:
+        parent_fd = root_fd = marker_fd = -1
         try:
-            meta = os.lstat(root)
-            if not stat.S_ISDIR(meta.st_mode) or meta.st_uid != os.geteuid() or stat.S_IMODE(meta.st_mode) != 0o700:
+            before = os.lstat(root)
+            if (
+                not stat.S_ISDIR(before.st_mode)
+                or before.st_uid != os.geteuid()
+                or stat.S_IMODE(before.st_mode) != 0o700
+            ):
                 return
-            fd = os.open(root / _OUTPUT_OWNER_NAME, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
-            try:
-                owner_meta = os.fstat(fd)
-                if (
-                    not stat.S_ISREG(owner_meta.st_mode)
-                    or owner_meta.st_uid != os.geteuid()
-                    or owner_meta.st_nlink != 1
-                    or stat.S_IMODE(owner_meta.st_mode) != 0o600
-                    or owner_meta.st_size > 4096
-                ):
-                    return
-                owner = json.loads(os.read(fd, 4097).decode("utf-8"), object_pairs_hook=DiffusersOfflineXPCStageClient._unique_json_object)
-            finally:
-                os.close(fd)
-            if owner != {"schema_version": 1, "request_id": request_id, "stage_id": stage_id, "bundle_fingerprint": fingerprint}:
+            parent_fd = os.open(
+                root.parent,
+                os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0),
+            )
+            root_fd = os.open(
+                root.name,
+                os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0),
+                dir_fd=parent_fd,
+            )
+            opened = os.fstat(root_fd)
+            if (
+                opened.st_dev != before.st_dev
+                or opened.st_ino != before.st_ino
+                or opened.st_uid != os.geteuid()
+                or stat.S_IMODE(opened.st_mode) != 0o700
+            ):
                 return
-            shutil.rmtree(root)
+            marker_fd = os.open(
+                _OUTPUT_OWNER_NAME,
+                os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0),
+                dir_fd=root_fd,
+            )
+            marker_meta = os.fstat(marker_fd)
+            if (
+                not stat.S_ISREG(marker_meta.st_mode)
+                or marker_meta.st_uid != os.geteuid()
+                or marker_meta.st_nlink != 1
+                or stat.S_IMODE(marker_meta.st_mode) != 0o600
+                or marker_meta.st_size > 4096
+            ):
+                return
+            owner_data = os.read(marker_fd, 4097)
+            owner = json.loads(
+                owner_data.decode("utf-8"),
+                object_pairs_hook=DiffusersOfflineXPCStageClient._unique_json_object,
+            )
+            if owner != {
+                "schema_version": 1,
+                "request_id": request_id,
+                "stage_id": stage_id,
+                "bundle_fingerprint": fingerprint,
+            }:
+                return
+
+            seen = 0
+
+            def clear(directory_fd: int, depth: int) -> None:
+                nonlocal seen
+                if depth > _MAX_OUTPUT_DEPTH + 4:
+                    raise OSError("backend_output_cleanup_depth_limit")
+                for name in os.listdir(directory_fd):
+                    seen += 1
+                    if seen > _MAX_OUTPUT_ENTRIES + 4:
+                        raise OSError("backend_output_cleanup_entry_limit")
+                    metadata = os.stat(name, dir_fd=directory_fd, follow_symlinks=False)
+                    if stat.S_ISDIR(metadata.st_mode):
+                        child_fd = os.open(
+                            name,
+                            os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0),
+                            dir_fd=directory_fd,
+                        )
+                        try:
+                            child_meta = os.fstat(child_fd)
+                            if (
+                                child_meta.st_dev != metadata.st_dev
+                                or child_meta.st_ino != metadata.st_ino
+                                or child_meta.st_uid != os.geteuid()
+                            ):
+                                raise OSError("backend_output_cleanup_directory_changed")
+                            os.fchmod(child_fd, 0o700)
+                            clear(child_fd, depth + 1)
+                        finally:
+                            os.close(child_fd)
+                        os.rmdir(name, dir_fd=directory_fd)
+                    else:
+                        os.unlink(name, dir_fd=directory_fd)
+
+            os.fchmod(root_fd, 0o700)
+            clear(root_fd, 0)
+            os.rmdir(root.name, dir_fd=parent_fd)
         except (OSError, ValueError, UnicodeDecodeError, json.JSONDecodeError):
             return
+        finally:
+            if marker_fd >= 0:
+                os.close(marker_fd)
+            if root_fd >= 0:
+                os.close(root_fd)
+            if parent_fd >= 0:
+                os.close(parent_fd)
 
     def discard_runtime_output(self, request_data: bytes, stage_id: str) -> None:
         request = self._decode_validate_request(
