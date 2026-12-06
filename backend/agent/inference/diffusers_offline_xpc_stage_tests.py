@@ -6,6 +6,7 @@ import os
 import plistlib
 import shlex
 import tempfile
+import sys
 import unittest
 from pathlib import Path
 
@@ -182,10 +183,24 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         )
 
     def test_transfer_streams_wheels_without_opening_app_group(self) -> None:
-        self._write_helper(
-            'if [ "$1" = "--transfer-wheelhouse" ]; then '
-            'printf \'{"schema_version":1,"stage_id":"%s","status":"verified"}\\n\' "$2"; exit 0; fi\\n'
-        )
+        self._write_helper("exit 0\\n")
+        helper_script = f"""#!{sys.executable}
+import hashlib, json, struct, sys
+prefix = sys.stdin.buffer.read(4)
+if len(prefix) != 4:
+    sys.exit(65)
+header_size = struct.unpack(">I", prefix)[0]
+request = json.loads(sys.stdin.buffer.read(header_size))
+for wheel in request["wheels"]:
+    payload = sys.stdin.buffer.read(wheel["size_bytes"])
+    if len(payload) != wheel["size_bytes"] or hashlib.sha256(payload).hexdigest() != wheel["sha256"]:
+        sys.exit(66)
+if sys.stdin.buffer.read(1):
+    sys.exit(67)
+print(json.dumps({{"schema_version": 1, "stage_id": sys.argv[2], "status": "verified"}}))
+"""
+        self.helper.write_text(helper_script, encoding="utf-8")
+        os.chmod(self.helper, 0o755)
         client = self._client()
         from unittest.mock import patch
         with patch.object(client, "_open_app_group_root", side_effect=AssertionError("App Group must not be opened")):
