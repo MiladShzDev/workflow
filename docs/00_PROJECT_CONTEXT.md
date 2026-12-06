@@ -2780,3 +2780,10 @@ The bounded 4 KiB Helper stderr diagnostic change and newline-fixture correction
 ### Computer Use Provider ID validation follow-up — 2026-12-06
 
 A Debug Desktop Computer Use request failed during trusted capability profile composition, before inference, because the profile's Provider ID validator allowed only 64 characters while the Provider API allows 100. The developer's four configured GGUF IDs measured 31, 73, 69 and 71 characters; the three longer IDs triggered the rejection. `provider_tool_capabilities.py` now allows Provider IDs up to 100 characters while preserving the canonical lowercase character set and a separate 64-character adapter ID limit. Regression tests cover observed long IDs and 100/101-character boundaries. No configured IDs or Session/fingerprint bindings were altered. Source/test commits: `d433cebd51373febbd9401ac58d2ca6dbf854002`, `69a5738cb78ac41a5462ecf21b6c06c7697f8800`. Local validation and live Debug Desktop retest are pending; Computer Use remains unaccepted end-to-end.
+
+## 2026-12-06 — Diffusers Desktop offline bundle selection
+
+Source commit `3ca8b59cb230687f280453c154ce2c02a0031e2f` adds a Desktop local ZIP selection path for the existing Diffusers offline-bundle review API. The app stages a temporary copy, computes SHA-256, sends the exact path/digest through local Desktop authentication, and validates the returned offline candidate identity. The candidate UI explicitly separates archive integrity from publisher identity/security approval and keeps installation disabled until the existing wheel review and macOS isolation gates are satisfied.
+
+Validation is pending: no formatter, focused Flutter tests, analyzer or local macOS installation run has been performed after this source change. See `docs/history/VALIDATION_LOG.md` and the offline-install roadmap.
+

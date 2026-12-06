@@ -5940,3 +5940,13 @@ Added regression coverage for truncated Runtime Output framing, streamed file di
 ## 2026-12-06 — Computer Use Provider ID compatibility fix
 
 Aligned trusted Provider capability profile validation with the Provider API's 100-character ID limit. Provider IDs retain the lowercase canonical character set; adapter IDs retain their separate 64-character bound. Added regression coverage for observed long GGUF IDs and boundary/rejection cases. Existing Provider IDs, Session destination identity, fingerprints, runtime configuration and inference engines are unchanged. Local validation and live Debug Desktop retest are pending.
+
+## 2026-12-06 — Diffusers Desktop local offline bundle selection
+
+- Replaced the Diffusers card's primary PyPI acquisition action with a local release-bundle ZIP picker.
+- Added authenticated Desktop service support for the existing offline-bundle review API, including local SHA-256 calculation and strict validation of the returned candidate identity and fail-closed status.
+- Added candidate presentation for offline bundle digest/size and explicit security/isolation blockers.
+- Added focused service and Widget regression tests for exact archive digest binding, rejection of install-authority escalation, local selection routing, and the locked offline candidate state.
+
+Source commit: `3ca8b59cb230687f280453c154ce2c02a0031e2f`. Local formatter, focused Flutter tests and analyzer have not yet been run. This is not a real installation.
+

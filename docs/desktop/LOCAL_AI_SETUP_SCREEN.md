@@ -1281,3 +1281,10 @@ Downloaded-model Runtime identification now uses both artifact format and task m
 ### Follow-up — video Runtime display and installation boundary
 
 The resolver accepts the current Hugging Face-derived display label `Text To Video` (space-separated) as `video_generation`. When `stable-diffusion.cpp` is the required engine but is not in the managed installed inventory, the downloaded-model card displays **Requires stable-diffusion.cpp** with a tooltip explaining that MYAGENT does not currently manage its installation; it does not present a nonfunctional Install engine action.
+
+## 2026-12-06 — Diffusers Desktop offline bundle selection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Diffusers card's primary action is now **Select offline bundle**. Desktop accepts a local ZIP, rejects non-regular/symlink inputs and archives over the bounded size, copies the selected file to an app-temporary directory for Backend access, and invokes the authenticated offline-bundle review API with a SHA-256 digest calculated from the staged bytes. The existing Backend independently stores and verifies the archive. The candidate panel reports bundle integrity separately from publisher identity and human security approval; Install remains disabled until both the wheel-security and isolation gates pass.
+
+Source commit: `3ca8b59cb230687f280453c154ce2c02a0031e2f`. Local formatter, Widget/service tests, analyzer and real macOS review/install validation are pending.
+

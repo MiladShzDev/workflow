@@ -775,3 +775,12 @@ This supersedes the earlier target-host `SIGABRT (-6)` blocker for the narrow Se
 Developer-local Apple Silicon macOS / CPython 3.14 validation from `backend/`: `python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v` — **21 tests, OK**, 7.594s, no warnings. The selection covers Backend-side wheel streaming and identity checks, fixed create/install/validate sequencing, capability-probe validation, request timeout, cancellation/cleanup, and Runtime Output stream integrity/path rejection.
 
 This closes the focused Backend XPC-stage adapter unittest gate only. It does not prove a live signed Runner→Helper→XPC Service connection, Worker package execution, OS-enforced network denial during pip, a real offline installation, Registry publication/activation or MPS inference. Batch 3 remains PARTIAL / NOT ACCEPTED for real installation; execution and security approval gates remain fail-closed. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-12-06 — Batch 4 Desktop offline bundle selection source committed (LOCAL VALIDATION PENDING)
+
+Desktop's Diffusers card now routes its primary action to a local ZIP picker instead of the Direct Upstream PyPI acquisition path. It stages a temporary copy for the sandboxed local Backend, computes SHA-256 over those exact bytes, and calls the existing authenticated `diffusers-offline-bundle-review` API. The Desktop client validates the returned offline-bundle identity, archive digest/size, Apple Silicon macOS arm64/Metal target, and fail-closed trust/installability flags. The UI shows the bundle review and explicitly keeps Install disabled while human wheel security review and the macOS deny-network isolation preflight remain outstanding.
+
+Source commit: `3ca8b59cb230687f280453c154ce2c02a0031e2f`.
+
+**Scope:** This implements Desktop file selection and presentation only. It does not approve any wheel, enable package execution, bypass Seatbelt, install packages, publish a Runtime Registry record, activate Diffusers, or prove inference. Local Flutter formatting, focused tests and analyzer validation are pending.
+

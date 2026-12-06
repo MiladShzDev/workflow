@@ -283,3 +283,16 @@ The returned candidate uses source_kind=offline_bundle and binds bundle_fingerpr
 At decision time, the provider resolves the exact stored digest-addressed archive again. A missing, replaced or changed archive produces review_required and cannot reuse the previous review. Before install, the provider repeats archive verification and installed-version baseline comparison, then consumes the one-time approval for the exact identity. The existing durable install operation invokes the managed offline installer and checks that the returned inactive Registry record carries the exact bundle fingerprint, archive SHA-256/size and Python version. No download is started for this offline source.
 
 Desktop file selection/presentation is intentionally outside this Batch 3 API addition and remains Batch 4. Local validation is pending; target-host Seatbelt SIGABRT still blocks real installation.
+
+## 2026-12-06 — Desktop client for Diffusers offline bundle review
+
+The Desktop integration uses the existing local-authenticated endpoint:
+
+- `POST /api/v1/native-inference/runtime-consent/diffusers-offline-bundle-review`
+- Request body contains the selected staged `archive_path` and SHA-256 computed over that exact staged file.
+- The client accepts exactly one response candidate only when it is `source_kind=offline_bundle`, targets CPython 3.14 on macOS arm64/Metal, and binds the returned archive digest and size to the local bytes.
+- The response must remain fail-closed: `trust_status=bundle_integrity_verified_only`, `security_review_status=not_approved`, `execution_isolation_status=preflight_required`, `approval_ready=false`, and `installable=false`. Any response claiming install authority is rejected.
+- The Desktop UI does not approve or install this candidate. Wheel security approval and the deny-network execution-isolation preflight remain separate mandatory gates.
+
+Desktop source commit: `3ca8b59cb230687f280453c154ce2c02a0031e2f`. Local validation pending.
+

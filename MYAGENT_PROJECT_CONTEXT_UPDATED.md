@@ -5719,3 +5719,10 @@ The bounded 4 KiB Helper stderr diagnostic change and newline-fixture correction
 ## Computer Use Provider ID validation follow-up — 2026-12-06
 
 The Debug Desktop failure `provider_id is invalid` was caused by a concrete length-contract mismatch: Provider API IDs allow up to 100 characters, but the trusted Computer Use capability profile allowed only 64. The four developer-reported GGUF Provider IDs have lengths 31, 73, 69 and 71; three were rejected. The profile now accepts canonical Provider IDs up to 100 characters while adapter IDs remain independently limited to 64. Added regression coverage for the reported long-form IDs, 100/101-character boundaries, invalid characters and adapter bound. No persisted Provider ID, Session destination binding, fingerprint, model configuration or inference engine was changed. Commits: `d433cebd51373febbd9401ac58d2ca6dbf854002`, `69a5738cb78ac41a5462ecf21b6c06c7697f8800`. Local tests/static checks and live Debug Desktop retest are pending; do not mark Computer Use or CU-GGUF.2 fully accepted.
+
+## 2026-12-06 — Diffusers Desktop offline bundle selection source state
+
+Main source commit `3ca8b59cb230687f280453c154ce2c02a0031e2f` wires the Diffusers engine card to a local release-bundle ZIP picker and the existing authenticated offline-bundle review API. Desktop stages a private temporary copy, computes SHA-256 and validates the returned candidate's archive binding, CPython 3.14/macOS arm64/Metal target and non-installable trust state. PyPI acquisition is no longer the primary action from the Diffusers card. Regression tests were added for digest binding, fail-closed response validation and UI lock presentation.
+
+**Validation status:** NOT RUN after this source commit. Flutter format/tests/analyzer and local macOS review remain pending. The UI deliberately does not bypass human wheel security review or the Seatbelt deny-network preflight; actual installation, Registry activation and MPS image generation remain unverified.
+

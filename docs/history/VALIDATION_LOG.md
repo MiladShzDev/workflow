@@ -5989,3 +5989,36 @@ python -m compileall -q agent/inference/diffusers_offline_xpc_stage.py agent/inf
 ## 2026-12-06 — Computer Use Provider ID bound correction (LOCAL VALIDATION PENDING)
 
 The live Debug Desktop failure `ProviderToolCapabilityError: provider_id is invalid` was traced to a contract mismatch: the trusted capability profile accepted Provider IDs of at most 64 characters, while `ProviderDefinitionRequest.id` accepts up to 100. The four configured GGUF Provider IDs reported by the developer have lengths 31, 73, 69 and 71; the three longer IDs were rejected before inference. Source correction on `main` aligns the trusted Provider ID bound to 100 characters while retaining the adapter ID's independent 64-character bound and canonical lowercase identifier character set. No Provider IDs, Session bindings, fingerprints, model configuration or inference engines were changed. Regression coverage accepts 100-character and observed long-form IDs, rejects 101-character/invalid IDs, and keeps adapter IDs bounded. Source commit: `d433cebd51373febbd9401ac58d2ca6dbf854002`; test commit: `69a5738cb78ac41a5462ecf21b6c06c7697f8800`. Developer-local focused pytest, Ruff and compileall have not yet been reported for this correction. Live Debug Desktop retest and packaged runtime acceptance remain open; no Computer Use execution success is claimed.
+
+## 2026-12-06 — Diffusers Desktop offline bundle selection (LOCAL VALIDATION PENDING)
+
+**Source commit:** `3ca8b59cb230687f280453c154ce2c02a0031e2f`.
+
+Desktop Diffusers selection now targets the existing authenticated offline-bundle review endpoint rather than initiating a PyPI wheelhouse acquisition. The selected ZIP is staged in a temporary app directory, hashed locally, and submitted with its path; Backend independently copies and verifies the archive. The client rejects mismatched digest/size, wrong source/target/version, missing identity fingerprints, or any response that claims `approval_ready=true` or `installable=true`. Widget presentation keeps Install disabled while security approval and isolation preflight are pending.
+
+**Validation NOT RUN in this environment.** No Dart formatter, Flutter tests, analyzer, local Backend API run, macOS Seatbelt preflight, wheel installation, Runtime activation, imports, MPS inference or image generation is claimed.
+
+Developer-local commands from `desktop/`:
+
+```bash
+dart format --output=none --set-exit-if-changed \
+  lib/services/native_inference_service.dart \
+  lib/screens/native_inference_screen.dart \
+  lib/screens/bundled_inference_engines_section.dart \
+  test/native_inference_service_test.dart \
+  test/bundled_inference_engines_section_test.dart
+
+flutter test \
+  test/native_inference_service_test.dart \
+  test/bundled_inference_engines_section_test.dart
+
+flutter analyze \
+  lib/services/native_inference_service.dart \
+  lib/screens/native_inference_screen.dart \
+  lib/screens/bundled_inference_engines_section.dart \
+  test/native_inference_service_test.dart \
+  test/bundled_inference_engines_section_test.dart
+```
+
+The feature remains source-implemented but locally unvalidated. Real installation remains blocked by the existing wheel-security approval and macOS deny-network isolation gates.
+
