@@ -31,7 +31,7 @@ from agent.providers.credential_resolver import (
     ProviderCredentialResolutionError,
     ProviderCredentialResolver,
 )
-from agent.providers.http import DynamicHTTPProvider
+from agent.providers.http import DynamicHTTPProvider, ProviderHTTPStatusError
 from agent.providers.intelligence import CapabilityEvidence, EvidenceSource, utc_now
 from agent.providers.registry import ProviderRegistry as DefinitionRegistry
 from agent.response.pipeline import ResponsePipeline
@@ -466,6 +466,22 @@ class ProviderBridge:
                 ),
             }
             await event_manager.publish({"type": "provider_response", "request_id": request_id, "provider": provider_name, "result": result})
+            return result
+        except ProviderHTTPStatusError as exc:
+            latency_ms = (time.perf_counter() - started_at) * 1000.0
+            self._record_task_outcome(provider, request_id, "text-generation", False, latency_ms)
+            reason = f"Provider HTTP error (status={exc.status_code}"
+            if exc.error_code is not None:
+                reason += f", code={exc.error_code}"
+            reason += ")"
+            result = {
+                "success": False, "provider": provider_name, "request_id": request_id,
+                "reason": reason, "result": "", "actions": [],
+            }
+            await event_manager.publish({
+                "type": "provider_error", "request_id": request_id,
+                "provider": provider_name, "result": result,
+            })
             return result
         except ProviderCredentialResolutionError:
             latency_ms = (time.perf_counter() - started_at) * 1000.0
