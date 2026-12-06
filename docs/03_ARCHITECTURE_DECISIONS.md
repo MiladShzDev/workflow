@@ -1,47 +1,46 @@
-## ADR-138 — Strict-schema acceptance gate for bundled llama.cpp revisions (2026-12-06)
+## ADR-138 — Model-agnostic GGUF Tool Intent text completion (2026-12-06)
 
 ### Decision
 
-MYAGENT MUST NOT advance the bundled llama.cpp source pin, build lock, manifest or verifier solely because an upstream change appears to address a grammar-sampler failure. A candidate revision is eligible for pin adoption only after the exact Gemma 3 4B IT GGUF and production Computer Use JSON Schema request prove all of the following on a locally built candidate:
+Local GGUF Computer Use MUST use ordinary text/chat completion on the user's selected, unmodified inference engine. MyAgent MUST NOT require llama.cpp JSON Schema, grammar, constrained decoding, or any engine-specific structured-output feature to generate a Tool Intent.
 
-1. The server starts and serves through the private UDS transport with the expected authentication and lifecycle behavior.
-2. The request completes without grammar/sampler initialization failure.
-3. The returned assistant content parses as JSON and exactly satisfies the closed, strict Tool Intent schema; the live acceptance test must fail for a deliberately schema-invalid result or otherwise independently establish schema enforcement.
-4. Inspection of the selected model's actual chat template and the candidate server's parser path establishes that schema constraints are applied, not silently discarded when the template does not consume a `json_schema` variable.
-5. The exact immutable source revision, recursive submodule gitlinks, toolchain, build outputs, dependency closure, signatures and artifact hashes are recorded and verified before any signed app-bundle pin is promoted.
+The Backend GGUF Text Completion Adapter MUST:
 
-Until these conditions pass, the current source pin remains unchanged and CU-GGUF.2 remains blocked. Strict mode MUST NOT be weakened, and the adapter MUST NOT retry unconstrained or silently accept an unconstrained response.
+1. Validate the trusted, versioned Tool Intent contract before dispatch.
+2. Project the exact negotiated Tool names, schema versions and closed argument schemas into a bounded textual prompt alongside the user's task.
+3. Send a normal OpenAI-compatible chat-completion request to the verified llama-server, without a `response_format`, grammar, JSON-schema or other constrained-generation field.
+4. Return the raw assistant content as untrusted output. It MUST NOT parse the model response into an executable Tool or execute any Tool.
+5. Reject transport failures, oversized responses, malformed completion envelopes and cancellation/timeout failures using the existing bounded error and process-cleanup behavior.
+
+The existing MyAgent response decoder and `ProviderToolResponseIngress` remain the independent validation boundary. They MUST reject malformed JSON, duplicate keys, extra envelope fields, unknown or unnegotiated Tools, schema-version mismatch, invalid arguments, oversized/deep values, stale Request/Session correlation and provenance mismatch. Only a validated proposal may proceed through the existing Request-bound admission, `TrustedProviderToolConsumer`, Operation approval and Action execution path.
+
+Native engine-side structured output MAY be used by other reviewed Provider routes as an optional optimization. It is not a prerequisite for GGUF compatibility and MUST NOT be silently assumed to be active.
 
 ### Context
 
-The developer-reported Gemma 3 4B IT Q4_0 live run against llama.cpp `620d2225cc436ab0b001e3200e590e3b286ef9ab` reaches health readiness over private UDS but fails at JSON grammar sampler initialization. The generated grammar expects the Gemma assistant prefix `<start_of_turn>model\\n`, while the actual generation prompt ends in `<start_of_turn>model `.
+The selected Gemma 3 4B IT Q4_0 model reached readiness on the existing llama-server over private UDS, but its strict JSON-schema request failed before token generation because the generated grammar's assistant-prefix expectation did not match the Gemma chat-template generation prefix. The negative control was not reached. The tested server is the existing developer-selected executable; it is not evidence of the signed app-bundle runtime.
 
-Upstream PR [ggml-org/llama.cpp #31862](https://github.com/ggml-org/llama.cpp/pull/31862), merge commit `57577675aaefbc37119e7246f526843af2f44836`, carries JSON Schema through chat-template parsing. Its diff also clears the output-format grammar when the chat template produces no grammar text. Therefore the patch may avoid the observed initialization failure by having the template consume the schema, but a template that does not consume `json_schema` may instead have the grammar removed. The PR is not, by itself, proof that the selected Gemma 3 template still enforces MYAGENT's strict schema.
-
-The proposed merge commit is 1,184 commits ahead of the project pin, with the current pin as its merge base. Adopting it would be a broad upstream runtime upgrade, not a narrow revision-only correction.
+The prior ADR-138 decision treated engine-side strict-schema enforcement as a GGUF runtime acceptance prerequisite. That coupled MyAgent's safety contract to one inference engine's optional generation feature and prevented use of otherwise ordinary GGUF text-completion runtimes.
 
 ### Rationale
 
-A successful HTTP response or parseable JSON is insufficient for Computer Use: generated Tool Intent is untrusted and must remain bounded by the exact schema contract. A runtime change that resolves a sampler crash by silently dropping grammar would convert a visible failure into an undetected contract violation. The model-specific template path and actual constrained output must therefore be proven before the pin or signed-runtime verifier is changed.
+The security property required by Computer Use is that no untrusted model proposal can reach Tool admission or execution unless it passes MyAgent's exact local contract and Request-bound provenance checks. That property can and MUST be enforced after generation at the MyAgent boundary. Engine-side constrained generation can improve formatting reliability, but it is not an authorization or trust boundary.
+
+This changes the location of strictness, not the strictness of acceptance: malformed or schema-invalid output remains rejected, with no Tool execution, automatic unconstrained retry, hidden repair, or fallback.
 
 ### Consequences
 
-- No source revision, build lock, bundled manifest or verifier pin changes in this decision batch.
-- The current candidate binary remains tied to the old revision and is not promoted or treated as app-bundle acceptance.
-- The next technical experiment is an isolated candidate build of the upstream fix (or a reviewed minimal backport), followed by the existing real-GGUF live test and a schema-enforcement negative control.
-- Any later pin adoption must update the build lock, manifest, verifier constant, verifier fixtures, release metadata and related docs as one coherent batch.
-- The existing strict schema, public error mapping, private UDS, API key and process cleanup contracts remain unchanged.
+- The llama.cpp source pin, build lock, bundled manifest, verifier, upstream fork and engine source remain unchanged by this decision.
+- GGUF requests use ordinary chat completion; the Tool Intent schema is prompt content only and is not sent as an engine-side `response_format`.
+- The selected model's instruction-following and JSON reliability become model-specific compatibility characteristics. A model that fails to emit valid Tool Intent remains incompatible for Computer Use; MyAgent fails closed.
+- The existing response adapter, trusted Tool Schema Registry, Request/Session provenance, durable admission, consumer, Operation approval and Action execution boundaries remain mandatory and unchanged.
+- The live Gemma test MUST verify real text completion on the existing llama-server, then exercise the same local decoder/registry validation contract. A prompt-conflict control measures model instruction-following only; it MUST NOT be described as proof of engine-side schema enforcement.
+- Private UDS, per-process API key, bounded response streaming, timeout/cancellation and child-process reaping remain required.
+- Successful text generation alone does not establish signed app-bundle acceptance, API-key/UDS end-to-end admission, or safe Tool execution.
 
 ### Status
 
-**ACCEPTED — PIN UPDATE ON HOLD PENDING MODEL-SPECIFIC STRICT-SCHEMA EVIDENCE.** This is a release/compatibility gate, not acceptance of the upstream patch or CU-GGUF.2. Evidence and next experiment: `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/history/VALIDATION_LOG.md`.
-
-### Implementation status (2026-12-06)
-
-The acceptance procedure is now supported by source tooling: bounded inert extraction of the exact GGUF chat template (256 KiB maximum; no Jinja execution) and an opt-in real-runtime test containing both a positive strict-schema request and a conflicting-schema negative control. The detailed candidate-build, source/parser review, live-test and signed-app verification sequence is recorded in `docs/protocols/LOCAL_GGUF_INFERENCE.md`.
-
-**SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING.** This does not satisfy the acceptance gate. The old pin, build lock, manifest and verifier remain unchanged; CU-GGUF.2 remains OPEN / BLOCKED until the candidate and signed app-bundle evidence passes.
-
+**ACCEPTED — ARCHITECTURE REVISED; BACKEND SOURCE IMPLEMENTED; LOCAL AND LIVE GEMMA VALIDATION PENDING.** The previous engine-constrained acceptance gate is superseded. CU-GGUF.2 remains OPEN until developer-local regression tests, Ruff, compileall, live Gemma completion and integrated Request-bound admission evidence are recorded. Signed app-bundle acceptance remains a separate release gate.
 
 ---
 
