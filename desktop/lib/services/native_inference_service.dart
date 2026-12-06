@@ -3460,6 +3460,7 @@ Fresh local AX evidence:
     required String reviewId,
     required String action,
     bool explicitUpdateApproval = false,
+    Duration timeout = const Duration(seconds: 20),
     http.Client? client,
   }) async {
     if (!RegExp(r'^[0-9a-f]{32}$').hasMatch(reviewId) ||
@@ -3483,7 +3484,7 @@ Fresh local AX evidence:
               'explicit_update_approval': explicitUpdateApproval,
             }),
           )
-          .timeout(const Duration(seconds: 20));
+          .timeout(timeout);
       final decoded = jsonDecode(response.body);
       final operationId = decoded is Map<String, dynamic>
           ? decoded['operation_id']
