@@ -1,3 +1,19 @@
+## 2026-12-06 — Provider HTTP failure diagnostics (SOURCE + REGRESSION ADDED; LOCAL VALIDATION PENDING)
+
+- Added a typed HTTP transport failure containing only status code and an optional strictly bounded stable API error code.
+- ProviderBridge now surfaces that safe metadata in the existing failure result rather than replacing it with the generic `Provider execution failed` reason.
+- Added regression coverage for extracting a known 422 code, rejecting unsafe diagnostic text, and preserving the safe code through ProviderBridge.
+- No raw response body, upstream message, prompt, request payload, headers, credential, or local path is propagated.
+- Local pytest, Ruff and compileall have not been run in the developer environment. No validation PASS is claimed. The exact cause of the previously observed Computer Use 422 remains unconfirmed pending a Debug retest with this change.
+
+Suggested local validation from `backend/`:
+```bash
+python -m pytest tests/test_provider_http_error_contract.py tests/test_provider_bridge.py -q -rs
+ruff check agent/providers/http.py agent/execution/provider_bridge.py tests/test_provider_http_error_contract.py
+python -m compileall -q agent/providers/http.py agent/execution/provider_bridge.py
+```
+---
+
 ## 2026-12-06 — ADR-137 bounded tokenizer extraction local validation PASS (DEVELOPER-REPORTED; TOKEN REVIEW PENDING)
 
 From backend/ on developer-local macOS / CPython 3.14:
