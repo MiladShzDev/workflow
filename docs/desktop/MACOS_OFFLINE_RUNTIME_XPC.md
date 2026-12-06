@@ -570,7 +570,7 @@ The shared `OfflineRuntimeStreamProtocol` in `OfflineRuntimeWorkerProtocol.swift
 
 **Source commits:** Helper adapter `cfa41ac3b135a71326e5a61f99d95b9e8cca5759` plus cleanup `c6ad8e12e6c3c6102527c43fb3d955b8ddbed367`; shared framing primitives `6a49c9f9ee57093aec9f91a32b71aeca522289f3`; RunnerTests regressions `b6ce73bd088a3a91a94da13735e12794dfc7ed1a`.
 
-**Validation pending:** developer-local macOS Runner scheme build/XCTest must compile the standalone Helper target and run the new shared framing regressions. Signed Runner→Helper→XPC streaming and real Diffusers installation remain separate acceptance gates. DRX-01.3 now sends the matching framed request from Backend; local Backend tests and signed end-to-end XPC smoke are still required before treating the stream as operational.
+**Validation:** developer-reported macOS Runner scheme build/XCTest completed with `** TEST SUCCEEDED **`, including the shared framing and exact wheel-inventory regressions; see `docs/history/VALIDATION_LOG.md`. This confirms the Runner scheme build and focused XCTest only. Signed Runner→Helper→XPC streaming and real Diffusers installation remain separate acceptance gates. DRX-01.3 Backend integration is source implemented; its local validation remains pending.
 
  
 ### DRX-01.3 — Backend stream integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
