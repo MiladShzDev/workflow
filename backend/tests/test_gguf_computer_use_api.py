@@ -8,11 +8,11 @@ from unittest.mock import AsyncMock, patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from agent.inference.runtime import RuntimeRegistry
 from agent.inference.gguf_computer_use_inference import (
     GGUFComputerUseInferenceError,
     GGUFComputerUseInferenceService,
 )
+from agent.inference.runtime import RuntimeRegistry
 from api.native_inference import router
 
 
