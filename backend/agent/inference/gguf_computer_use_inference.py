@@ -64,19 +64,21 @@ class GGUFComputerUseInferenceService:
         self._capture_server_diagnostics = capture_server_diagnostics
 
     @staticmethod
-    def _read_bounded_server_diagnostics(path: Path, limit: int = 8192) -> str | None:
-        """Read only the bounded tail of a private llama-server diagnostic log."""
-        try:
-            with path.open("rb") as stream:
-                stream.seek(0, os.SEEK_END)
-                size = stream.tell()
-                stream.seek(max(0, size - limit))
-                raw = stream.read(limit)
-        except OSError:
-            return None
+    def _format_server_diagnostics(raw: bytes, limit: int = 8192) -> str | None:
+        """Normalize a bounded tail of private llama-server stderr."""
         if not raw:
             return None
         return " ".join(raw.decode("utf-8", errors="replace").split())[-limit:]
+
+    @staticmethod
+    async def _drain_server_diagnostics(
+        stream: asyncio.StreamReader, buffer: bytearray, limit: int = 8192
+    ) -> None:
+        """Drain stderr continuously while retaining only its bounded tail."""
+        while chunk := await stream.read(4096):
+            buffer.extend(chunk)
+            if len(buffer) > limit:
+                del buffer[:-limit]
 
     @staticmethod
     def _validate_messages(value: Any) -> list[dict[str, str]]:
@@ -285,6 +287,8 @@ class GGUFComputerUseInferenceService:
         if not self._capacity.acquire(blocking=False):
             raise GGUFComputerUseInferenceError("gguf_tool_runtime_busy")
         process: asyncio.subprocess.Process | None = None
+        diagnostic_buffer = bytearray()
+        diagnostic_task: asyncio.Task[None] | None = None
         socket_directory: tempfile.TemporaryDirectory | None = None
         try:
             # A private Unix socket removes TCP free-port probing and its TOCTOU
@@ -293,11 +297,6 @@ class GGUFComputerUseInferenceService:
                 prefix="myagent-", dir="/tmp"
             )
             socket_path = Path(socket_directory.name) / "llama-server.sock"
-            diagnostic_log_path = (
-                Path(socket_directory.name) / "llama-server.log"
-                if self._capture_server_diagnostics
-                else None
-            )
             api_key = secrets.token_urlsafe(32)
             base_url = "http://localhost"
             command = [
@@ -309,17 +308,20 @@ class GGUFComputerUseInferenceService:
             ]
             if projector is not None:
                 command.extend(["--mmproj", str(projector)])
-            if diagnostic_log_path is not None:
-                command.extend([
-                    "--log-file", str(diagnostic_log_path),
-                    "--log-verbosity", "3",
-                ])
+            if self._capture_server_diagnostics:
+                # The pinned llama.cpp revision supports this flag; level 1
+                # captures errors only and avoids verbose prompt/debug logging.
+                command.extend(["--log-verbosity", "1"])
             try:
                 process = await asyncio.create_subprocess_exec(
                     *command,
                     stdin=asyncio.subprocess.DEVNULL,
                     stdout=asyncio.subprocess.DEVNULL,
-                    stderr=asyncio.subprocess.DEVNULL,
+                    stderr=(
+                        asyncio.subprocess.PIPE
+                        if self._capture_server_diagnostics
+                        else asyncio.subprocess.DEVNULL
+                    ),
                     env={
                         **{
                             key: os.environ[key]
@@ -331,6 +333,11 @@ class GGUFComputerUseInferenceService:
                 )
             except (OSError, ValueError) as exc:
                 raise GGUFComputerUseInferenceError("llama_server_start_failed") from exc
+
+            if self._capture_server_diagnostics and process.stderr is not None:
+                diagnostic_task = asyncio.create_task(
+                    self._drain_server_diagnostics(process.stderr, diagnostic_buffer)
+                )
 
             async with httpx.AsyncClient(
                 transport=httpx.AsyncHTTPTransport(uds=str(socket_path)),
@@ -397,10 +404,8 @@ class GGUFComputerUseInferenceService:
                                 "gguf_tool_completion_failed",
                                 upstream_status=response.status_code,
                                 upstream_error=upstream_error,
-                                server_diagnostics=(
-                                    self._read_bounded_server_diagnostics(diagnostic_log_path)
-                                    if diagnostic_log_path is not None
-                                    else None
+                                server_diagnostics=self._format_server_diagnostics(
+                                    bytes(diagnostic_buffer)
                                 ),
                             )
                     try:
@@ -437,6 +442,8 @@ class GGUFComputerUseInferenceService:
                 if process is not None:
                     cleanup = asyncio.create_task(self._stop_process(process))
                     await self._await_cleanup(cleanup)
+                if diagnostic_task is not None:
+                    await self._await_cleanup(diagnostic_task)
             finally:
                 try:
                     if socket_directory is not None:
