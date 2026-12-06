@@ -77,12 +77,42 @@ class AppDelegate: FlutterAppDelegate {
       }
     }
   }
+  static let offlineRuntimeRelayMaximumHeaderBytes = 64 * 1024
+  static let offlineRuntimeRelayMaximumInputBytes: UInt64 = 2 * 1024 * 1024 * 1024
+  static let offlineRuntimeRelayMaximumOutputBytes: UInt64 =
+    8 * 1024 * 1024 * 1024 + 8 * 1024 * 1024 + 4 * 1024
+
+  static func offlineRuntimeRelayHeaderLength(prefix: Data) -> Int? {
+    guard prefix.count == 4 else { return nil }
+    let bytes = [UInt8](prefix)
+    let length = (UInt32(bytes[0]) << 24)
+      | (UInt32(bytes[1]) << 16)
+      | (UInt32(bytes[2]) << 8)
+      | UInt32(bytes[3])
+    guard length > 0, length <= offlineRuntimeRelayMaximumHeaderBytes else {
+      return nil
+    }
+    return Int(length)
+  }
+
   static func isOfflineRuntimeRelayOutputWithinLimits(
     stdoutBytes: Int,
     stderrBytes: Int
   ) -> Bool {
-    stdoutBytes >= 0 && stdoutBytes <= 1_024
-      && stderrBytes >= 0 && stderrBytes <= 4_096
+    guard stdoutBytes >= 0, stderrBytes >= 0, stderrBytes <= 4_096 else {
+      return false
+    }
+    return UInt64(stdoutBytes) <= offlineRuntimeRelayMaximumOutputBytes
+  }
+
+  static func isOfflineRuntimeRelayInputWithinLimits(
+    payloadBytes: UInt64,
+    expectedPayloadBytes: UInt64,
+    command: String
+  ) -> Bool {
+    let maximum = command == "--transfer-wheelhouse"
+      ? offlineRuntimeRelayMaximumInputBytes : 0
+    return expectedPayloadBytes <= maximum && payloadBytes <= expectedPayloadBytes
   }
 
   static func isOfflineRuntimeHelperRelayInvocation(_ arguments: [String]) -> Bool {
@@ -102,6 +132,19 @@ class AppDelegate: FlutterAppDelegate {
     func fail(_ code: String, status: Int32 = 69) -> Never {
       FileHandle.standardError.write(Data("\(code)\n".utf8))
       Darwin.exit(status)
+    }
+
+    func readExactly(_ count: Int) throws -> Data? {
+      var data = Data()
+      while data.count < count {
+        guard let chunk = try FileHandle.standardInput.read(
+          upToCount: count - data.count
+        ), !chunk.isEmpty else {
+          return nil
+        }
+        data.append(chunk)
+      }
+      return data
     }
 
     guard Self.isOfflineRuntimeHelperRelayInvocation(arguments) else {
@@ -158,21 +201,21 @@ class AppDelegate: FlutterAppDelegate {
       fail("offline_runtime_runner_helper_signature_invalid")
     }
 
-    var requestData = Data()
+    // The relay protocol is a four-byte big-endian header length, bounded JSON
+    // request, then an optional binary payload. The exact frame is forwarded to
+    // the signed Helper; payload bytes are never accumulated in Runner memory.
+    let prefix: Data
+    let requestData: Data
     do {
-      while let chunk = try FileHandle.standardInput.read(
-        upToCount: min(8_192, 65_537 - requestData.count)
-      ), !chunk.isEmpty {
-        requestData.append(chunk)
-        if requestData.count > 65_536 {
-          fail("offline_runtime_runner_request_too_large", status: 64)
-        }
+      guard let readPrefix = try readExactly(4),
+            let headerLength = Self.offlineRuntimeRelayHeaderLength(prefix: readPrefix),
+            let readHeader = try readExactly(headerLength) else {
+        fail("offline_runtime_runner_request_invalid", status: 64)
       }
+      prefix = readPrefix
+      requestData = readHeader
     } catch {
       fail("offline_runtime_runner_input_unavailable")
-    }
-    guard !requestData.isEmpty else {
-      fail("offline_runtime_runner_request_invalid", status: 64)
     }
 
     let command = arguments[2]
@@ -186,6 +229,22 @@ class AppDelegate: FlutterAppDelegate {
     let timeoutSeconds = (requestObject["timeout_seconds"] as? NSNumber)?.intValue ?? 60
     guard (1...1800).contains(timeoutSeconds) else {
       fail("offline_runtime_runner_timeout_invalid", status: 64)
+    }
+
+    var expectedPayloadBytes: UInt64 = 0
+    if command == "--transfer-wheelhouse" {
+      guard let wheels = requestObject["wheels"] as? [[String: Any]],
+            !wheels.isEmpty, wheels.count <= 128 else {
+        fail("offline_runtime_runner_request_invalid", status: 64)
+      }
+      for wheel in wheels {
+        guard let size = wheel["size_bytes"] as? NSNumber,
+              size.uint64Value > 0,
+              expectedPayloadBytes <= Self.offlineRuntimeRelayMaximumInputBytes - size.uint64Value else {
+          fail("offline_runtime_runner_request_invalid", status: 64)
+        }
+        expectedPayloadBytes += size.uint64Value
+      }
     }
 
     let process = Process()
@@ -206,15 +265,15 @@ class AppDelegate: FlutterAppDelegate {
 
     let exited = DispatchSemaphore(value: 0)
     let outputDrained = DispatchGroup()
-    let outputLock = NSLock()
-    var stdoutData = Data()
+    let inputForwarded = DispatchGroup()
+    let relayLock = NSLock()
+    var stdoutBytes: UInt64 = 0
     var stderrData = Data()
     var outputExceeded = false
+    var inputFailed = false
 
-    // Drain both pipes while the helper is running. Waiting for process exit
-    // before reading either pipe can deadlock when a child fills a pipe.
-    // Keep only the protocol limits in memory and continue draining/discarding
-    // after overflow so the child cannot block on a full pipe.
+    // Stream helper stdout directly to the Backend-facing stdout. Retain only
+    // bounded stderr diagnostics. Both child pipes are drained concurrently.
     outputDrained.enter()
     output.fileHandleForReading.readabilityHandler = { handle in
       let chunk = handle.availableData
@@ -223,16 +282,27 @@ class AppDelegate: FlutterAppDelegate {
         outputDrained.leave()
         return
       }
-      outputLock.lock()
-      if chunk.count > 1_024 || stdoutData.count > 1_024 - chunk.count {
+      relayLock.lock()
+      let next = stdoutBytes.addingReportingOverflow(UInt64(chunk.count))
+      if next.overflow || next.partialValue > Self.offlineRuntimeRelayMaximumOutputBytes {
         outputExceeded = true
-      } else if !outputExceeded {
-        stdoutData.append(chunk)
+      } else {
+        stdoutBytes = next.partialValue
       }
       let shouldTerminate = outputExceeded
-      outputLock.unlock()
-      if shouldTerminate && process.isRunning {
-        process.terminate()
+      relayLock.unlock()
+
+      if shouldTerminate {
+        if process.isRunning { process.terminate() }
+        return
+      }
+      do {
+        try FileHandle.standardOutput.write(contentsOf: chunk)
+      } catch {
+        relayLock.lock()
+        outputExceeded = true
+        relayLock.unlock()
+        if process.isRunning { process.terminate() }
       }
     }
 
@@ -244,14 +314,14 @@ class AppDelegate: FlutterAppDelegate {
         outputDrained.leave()
         return
       }
-      outputLock.lock()
+      relayLock.lock()
       if chunk.count > 4_096 || stderrData.count > 4_096 - chunk.count {
         outputExceeded = true
       } else if !outputExceeded {
         stderrData.append(chunk)
       }
       let shouldTerminate = outputExceeded
-      outputLock.unlock()
+      relayLock.unlock()
       if shouldTerminate && process.isRunning {
         process.terminate()
       }
@@ -260,11 +330,59 @@ class AppDelegate: FlutterAppDelegate {
     process.terminationHandler = { _ in exited.signal() }
     do {
       try process.run()
-      input.fileHandleForWriting.write(requestData)
-      try input.fileHandleForWriting.close()
     } catch {
-      if process.isRunning { process.terminate() }
       fail("offline_runtime_runner_helper_launch_failed")
+    }
+
+    inputForwarded.enter()
+    DispatchQueue.global(qos: .utility).async {
+      defer {
+        try? input.fileHandleForWriting.close()
+        inputForwarded.leave()
+      }
+      do {
+        try input.fileHandleForWriting.write(contentsOf: prefix)
+        let headerPrefix = UInt32(requestData.count).bigEndian
+        let prefixBytes = Data([
+          UInt8((headerPrefix >> 24) & 0xff),
+          UInt8((headerPrefix >> 16) & 0xff),
+          UInt8((headerPrefix >> 8) & 0xff),
+          UInt8(headerPrefix & 0xff),
+        ])
+        try input.fileHandleForWriting.write(contentsOf: prefixBytes)
+        try input.fileHandleForWriting.write(contentsOf: requestData)
+        var forwarded: UInt64 = 0
+        while let chunk = try FileHandle.standardInput.read(upToCount: 64 * 1024),
+              !chunk.isEmpty {
+          let next = forwarded.addingReportingOverflow(UInt64(chunk.count))
+          guard !next.overflow,
+                Self.isOfflineRuntimeRelayInputWithinLimits(
+                  payloadBytes: next.partialValue,
+                  expectedPayloadBytes: expectedPayloadBytes,
+                  command: command
+                ) else {
+            relayLock.lock()
+            inputFailed = true
+            relayLock.unlock()
+            if process.isRunning { process.terminate() }
+            return
+          }
+          try input.fileHandleForWriting.write(contentsOf: chunk)
+          forwarded = next.partialValue
+        }
+        guard forwarded == expectedPayloadBytes else {
+          relayLock.lock()
+          inputFailed = true
+          relayLock.unlock()
+          if process.isRunning { process.terminate() }
+          return
+        }
+      } catch {
+        relayLock.lock()
+        inputFailed = true
+        relayLock.unlock()
+        if process.isRunning { process.terminate() }
+      }
     }
 
     if exited.wait(timeout: .now() + .seconds(timeoutSeconds + 15)) == .timedOut {
@@ -275,26 +393,25 @@ class AppDelegate: FlutterAppDelegate {
       }
       fail("offline_runtime_runner_helper_timeout", status: 70)
     }
-    guard outputDrained.wait(timeout: .now() + .seconds(2)) == .success else {
+    guard inputForwarded.wait(timeout: .now() + .seconds(2)) == .success,
+          outputDrained.wait(timeout: .now() + .seconds(2)) == .success else {
       output.fileHandleForReading.readabilityHandler = nil
       errors.fileHandleForReading.readabilityHandler = nil
       fail("offline_runtime_runner_helper_output_unavailable", status: 70)
     }
 
-    outputLock.lock()
-    let stdout = stdoutData
+    relayLock.lock()
     let stderr = stderrData
     let exceeded = outputExceeded
-    outputLock.unlock()
-    guard !exceeded,
+    let failedInput = inputFailed
+    let forwardedStdoutBytes = stdoutBytes
+    relayLock.unlock()
+    guard !exceeded, !failedInput,
           Self.isOfflineRuntimeRelayOutputWithinLimits(
-            stdoutBytes: stdout.count,
+            stdoutBytes: Int(min(forwardedStdoutBytes, UInt64(Int.max))),
             stderrBytes: stderr.count
           ) else {
-      fail("offline_runtime_runner_helper_output_too_large", status: 70)
-    }
-    if !stdout.isEmpty {
-      FileHandle.standardOutput.write(stdout)
+      fail("offline_runtime_runner_helper_stream_invalid", status: 70)
     }
     if !stderr.isEmpty {
       FileHandle.standardError.write(stderr)

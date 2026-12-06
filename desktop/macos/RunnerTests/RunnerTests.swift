@@ -2546,4 +2546,57 @@ class RunnerTests: XCTestCase {
     )
   }
 
+
+  func testOfflineRuntimeRelayHeaderLengthUsesBoundedBigEndianPrefix() {
+    XCTAssertEqual(AppDelegate.offlineRuntimeRelayHeaderLength(prefix: Data([0, 0, 0, 1])), 1)
+    XCTAssertEqual(
+      AppDelegate.offlineRuntimeRelayHeaderLength(prefix: Data([0, 1, 0, 0])),
+      65_536
+    )
+    XCTAssertNil(AppDelegate.offlineRuntimeRelayHeaderLength(prefix: Data([0, 0, 0])))
+    XCTAssertNil(AppDelegate.offlineRuntimeRelayHeaderLength(prefix: Data([0, 0, 0, 0])))
+    XCTAssertNil(AppDelegate.offlineRuntimeRelayHeaderLength(prefix: Data([0, 1, 0, 1])))
+  }
+
+  func testOfflineRuntimeRelayInputBoundsAreCommandSpecificAndExactAtEOF() {
+    XCTAssertTrue(AppDelegate.isOfflineRuntimeRelayInputWithinLimits(
+      payloadBytes: 2 * 1024 * 1024 * 1024,
+      expectedPayloadBytes: 2 * 1024 * 1024 * 1024,
+      command: "--transfer-wheelhouse"
+    ))
+    XCTAssertFalse(AppDelegate.isOfflineRuntimeRelayInputWithinLimits(
+      payloadBytes: 1,
+      expectedPayloadBytes: 0,
+      command: "--collect-runtime-output"
+    ))
+    XCTAssertFalse(AppDelegate.isOfflineRuntimeRelayInputWithinLimits(
+      payloadBytes: 2,
+      expectedPayloadBytes: 1,
+      command: "--transfer-wheelhouse"
+    ))
+    XCTAssertFalse(AppDelegate.isOfflineRuntimeRelayInputWithinLimits(
+      payloadBytes: 1,
+      expectedPayloadBytes: AppDelegate.offlineRuntimeRelayMaximumInputBytes + 1,
+      command: "--transfer-wheelhouse"
+    ))
+  }
+
+  func testOfflineRuntimeRelayOutputLimitAllowsRuntimeOutputEnvelope() {
+    XCTAssertTrue(AppDelegate.isOfflineRuntimeRelayOutputWithinLimits(
+      stdoutBytes: Int(AppDelegate.offlineRuntimeRelayMaximumOutputBytes),
+      stderrBytes: 4_096
+    ))
+    XCTAssertFalse(AppDelegate.isOfflineRuntimeRelayOutputWithinLimits(
+      stdoutBytes: Int(AppDelegate.offlineRuntimeRelayMaximumOutputBytes + 1),
+      stderrBytes: 0
+    ))
+    XCTAssertFalse(AppDelegate.isOfflineRuntimeRelayOutputWithinLimits(
+      stdoutBytes: 0,
+      stderrBytes: 4_097
+    ))
+    XCTAssertFalse(AppDelegate.isOfflineRuntimeRelayOutputWithinLimits(
+      stdoutBytes: -1,
+      stderrBytes: 0
+    ))
+  }
 }

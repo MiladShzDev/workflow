@@ -1,3 +1,9 @@
+## 2026-12-06 — DRX-01.1 Runner streaming relay source implemented (LOCAL VALIDATION PENDING)
+
+Implemented the Runner-side bounded streaming relay in `desktop/macos/Runner/AppDelegate.swift`: four-byte big-endian header framing, 64 KiB stdin forwarding, exact aggregate wheel payload length enforcement (2 GiB maximum), command-specific zero-payload enforcement, direct stdout streaming under the existing Runtime Output/manifest-derived cap, concurrent stderr draining (4 KiB), and preservation of fixed helper/signature/Team ID/App Group/stage-ID/timeout controls. Added Runner XCTest coverage for frame-length parsing and input/output bounds in `desktop/macos/RunnerTests/RunnerTests.swift`. The Helper still needs DRX-01.2 framing support, so this is not yet end-to-end operational. Local macOS build/XCTest pending; no PASS claimed.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 repeated-cancellation cleanup focused validation PASS
 
 Developer-reported macOS Backend evidence now confirms the latest process-cleanup regression: **11 pytest tests passed, 5 subtests passed**, targeted Ruff passed (All checks passed!), and targeted compileall completed without diagnostics. Pytest emitted one non-failing AnyIO PytestRemovedIn10Warning for the deprecated CallSpec2 alias. This evidence validates only the named GGUF Computer Use API/inference selection; full Backend validation, live llama-server/real-GGUF interoperability and overall Computer Use acceptance remain outstanding. Exact commands and evidence: docs/history/VALIDATION_LOG.md. Source commit: 62b204b2f35e46b20b5eb0035d969e35f85ab5b0.

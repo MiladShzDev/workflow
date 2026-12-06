@@ -541,3 +541,9 @@ Additional files may be changed only when the inspected call graph or shared pro
 - Actual signed Runner/Helper XPC smoke and a real Diffusers installation remain separate runtime acceptance evidence; they are not inferred from source tests.
 
 **Status:** Contract registered; implementation not started. No validation PASS is claimed.
+
+### DRX-01.1 — Runner streaming relay (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The Runner relay now accepts a four-byte big-endian length-prefixed, bounded JSON request header followed by an optional binary payload. It validates the header length, request schema/stage identity/timeout and command-specific payload bounds before launching the fixed signed Helper. Wheel input is forwarded in bounded 64 KiB reads and must match the aggregate declared wheel sizes exactly (maximum 2 GiB); non-transfer commands accept no payload. Helper stdout is streamed directly to the Backend-facing stdout without whole-response buffering, with an aggregate cap derived from the existing 8 GiB Runtime Output and 8 MiB manifest limits plus the bounded response envelope. stderr remains concurrently drained and capped at 4 KiB. Existing Team ID, App Group, helper path/signature, command allowlist, stage-ID, timeout and process-termination checks remain enforced.
+
+This is DRX-01.1 only. The Helper still expects its previous request format until DRX-01.2 is implemented; therefore the end-to-end stream protocol is not yet operational. Local macOS build and Runner XCTest are pending. No runtime acceptance or full DRX-01 completion is claimed.
