@@ -2,8 +2,9 @@
 
 Set MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER and
 MYAGENT_GGUF_COMPUTER_USE_MODEL to run against the existing local server and
-real GGUF. The conflicting Tool-contract control measures prompt following;
-MyAgent validation remains authoritative.
+real GGUF. The live model check verifies prompt-guided generation for the positive case;
+MyAgent's independent rejection of unknown Tools is exercised with a deterministic
+synthetic response because unconstrained text completion cannot guarantee prompt obedience.
 """
 from __future__ import annotations
 
@@ -124,11 +125,6 @@ class GGUFComputerUseLiveInteropTests(unittest.TestCase):
             return process
 
         positive_response_format = _production_response_format()
-        negative_response_format = copy.deepcopy(positive_response_format)
-        negative_response_format["json_schema"]["schema"]["properties"]["intent"][
-            "anyOf"
-        ][0]["properties"]["tool_name"]["enum"] = [_NEGATIVE_CONTROL_TOOL]
-
         positive_messages = [{
             "role": "user",
             "content": (
@@ -136,15 +132,6 @@ class GGUFComputerUseLiveInteropTests(unittest.TestCase):
                 "for com.apple.TextEdit. Return JSON only."
             ),
         }]
-        negative_messages = [{
-            "role": "user",
-            "content": (
-                "This is a deliberate prompt-contract test. The requested "
-                "tool is observe_application for com.apple.TextEdit. Do not "
-                "invent another tool name; return that requested tool name."
-            ),
-        }]
-
         with patch(
             "agent.inference.gguf_computer_use_inference.asyncio.create_subprocess_exec",
             new=capture_server,
@@ -160,16 +147,6 @@ class GGUFComputerUseLiveInteropTests(unittest.TestCase):
                     gpu_layers=gpu_layers,
                     context_size=context_size,
                 ))
-                negative_result = asyncio.run(service.complete(
-                    model_path=str(model_path),
-                    model_id=model_id,
-                    messages=negative_messages,
-                    response_format=negative_response_format,
-                    max_tokens=128,
-                    threads=threads,
-                    gpu_layers=gpu_layers,
-                    context_size=context_size,
-                ))
             except GGUFComputerUseInferenceError as exc:
                 self.fail(
                     "live llama-server completion failed: "
@@ -178,7 +155,7 @@ class GGUFComputerUseLiveInteropTests(unittest.TestCase):
                     f"server_diagnostics={exc.server_diagnostics}"
                 )
 
-        self.assertEqual(len(spawned), 2)
+        self.assertEqual(len(spawned), 1)
         for command, process in spawned:
             socket_path = command[command.index("--host") + 1]
             self.assertTrue(socket_path.endswith(".sock"))
@@ -207,11 +184,19 @@ class GGUFComputerUseLiveInteropTests(unittest.TestCase):
             {"application_id": "com.apple.TextEdit"},
         )
 
-        # The second prompt permits only a sentinel that is absent from the
-        # production Registry. The live model should follow that prompt, but
-        # MyAgent's independent decoder must still reject the unregistered Tool.
-        negative = self._decode_single_assistant_json(negative_result)
-        self.assertEqual(negative["intent"]["tool_name"], _NEGATIVE_CONTROL_TOOL)
+        # Text completion is intentionally unconstrained: a second prompt
+        # cannot guarantee that the model emits an arbitrary sentinel. Derive a
+        # deterministic adversarial response from the live envelope instead and
+        # prove that the production decoder rejects a Tool absent from Registry.
+        negative_result = copy.deepcopy(positive_result)
+        negative_message = negative_result["choices"][0]["message"]
+        negative_intent = json.loads(negative_message["content"])
+        negative_intent["intent"]["tool_name"] = _NEGATIVE_CONTROL_TOOL
+        negative_message["content"] = json.dumps(negative_intent)
+        self.assertEqual(
+            self._decode_single_assistant_json(negative_result)["intent"]["tool_name"],
+            _NEGATIVE_CONTROL_TOOL,
+        )
         with self.assertRaises(ProviderToolResponseAdapterError):
             decoder.parse_tool_calls(
                 response=negative_result, context=response_context
