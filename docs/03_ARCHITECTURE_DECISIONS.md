@@ -6945,7 +6945,7 @@ New GGUF Providers created through Desktop carry the exact model ID, protocol, a
 
 ### Existing GGUF Provider upgrade
 
-When the user selects an already registered GGUF model in Settings → Providers, Desktop upgrades the existing Provider only if the Provider type is Local, its endpoint is the canonical local GGUF generation endpoint, and its configured model path exactly matches the selected package. The upgrade keeps the Provider ID and model path, adds the reviewed llama.cpp structured-output Computer Use protocol and preserves the exact optional projector. A mismatched path or other Provider type is rejected; it is never silently retargeted.
+When Settings → Providers loads, Desktop automatically upgrades each existing GGUF Provider only if the Provider type is Local, its endpoint is the canonical local GGUF generation endpoint, and its configured model path exactly matches the selected package. The upgrade keeps the Provider ID and model path, adds the reviewed llama.cpp structured-output Computer Use protocol and preserves the exact optional projector. A mismatched path or other Provider type is rejected; it is never silently retargeted.
 
 ### Status
 
