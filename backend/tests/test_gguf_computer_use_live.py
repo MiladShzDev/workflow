@@ -1,0 +1,134 @@
+"""Opt-in real llama-server + GGUF interoperability acceptance test.
+
+Set MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER and
+MYAGENT_GGUF_COMPUTER_USE_MODEL to run against the packaged runtime and a
+real local GGUF. The ordinary unit-test suite skips this test when unset.
+"""
+from __future__ import annotations
+
+import asyncio
+import json
+import os
+import unittest
+from pathlib import Path
+
+from agent.inference.gguf_computer_use_inference import (
+    GGUFComputerUseInferenceService,
+)
+
+
+_SERVER = os.environ.get("MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER")
+_MODEL = os.environ.get("MYAGENT_GGUF_COMPUTER_USE_MODEL")
+_ENABLED = bool(_SERVER and _MODEL)
+
+
+@unittest.skipUnless(
+    _ENABLED,
+    "set MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER and "
+    "MYAGENT_GGUF_COMPUTER_USE_MODEL for real-runtime acceptance",
+)
+class GGUFComputerUseLiveInteropTests(unittest.TestCase):
+    def test_packaged_server_completes_strict_schema_over_private_uds(self):
+        model_path = Path(_MODEL or "")
+        model_id = os.environ.get(
+            "MYAGENT_GGUF_COMPUTER_USE_MODEL_ID", model_path.name
+        )
+        threads = int(os.environ.get("MYAGENT_GGUF_COMPUTER_USE_THREADS", "4"))
+        gpu_layers = int(os.environ.get("MYAGENT_GGUF_COMPUTER_USE_GPU_LAYERS", "0"))
+        context_size = int(os.environ.get("MYAGENT_GGUF_COMPUTER_USE_CONTEXT_SIZE", "2048"))
+
+        response_format = {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "myagent_tool_intent_v1",
+                "strict": True,
+                "schema": {
+                    "type": "object",
+                    "properties": {
+                        "intent": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "tool_name": {
+                                            "type": "string",
+                                            "enum": ["observe_application"],
+                                        },
+                                        "tool_schema_version": {
+                                            "type": "string",
+                                            "enum": ["1.0"],
+                                        },
+                                        "arguments": {
+                                            "type": "object",
+                                            "properties": {
+                                                "application_id": {
+                                                    "type": "string",
+                                                    "enum": ["com.apple.TextEdit"],
+                                                }
+                                            },
+                                            "required": ["application_id"],
+                                            "additionalProperties": False,
+                                        },
+                                    },
+                                    "required": [
+                                        "tool_name",
+                                        "tool_schema_version",
+                                        "arguments",
+                                    ],
+                                    "additionalProperties": False,
+                                }
+                            ]
+                        }
+                    },
+                    "required": ["intent"],
+                    "additionalProperties": False,
+                },
+            },
+        }
+
+        service = GGUFComputerUseInferenceService(
+            _SERVER,
+            startup_timeout_seconds=120,
+            generation_timeout_seconds=300,
+        )
+        result = asyncio.run(
+            service.complete(
+                model_path=str(model_path),
+                model_id=model_id,
+                messages=[
+                    {
+                        "role": "user",
+                        "content": (
+                            "Return the only schema-valid intent. Call "
+                            "observe_application for com.apple.TextEdit. "
+                            "Return JSON only."
+                        ),
+                    }
+                ],
+                response_format=response_format,
+                max_tokens=128,
+                threads=threads,
+                gpu_layers=gpu_layers,
+                context_size=context_size,
+            )
+        )
+
+        choices = result.get("choices")
+        self.assertIsInstance(choices, list)
+        self.assertEqual(len(choices), 1)
+        message = choices[0].get("message")
+        self.assertIsInstance(message, dict)
+        self.assertEqual(message.get("role"), "assistant")
+        content = message.get("content")
+        self.assertIsInstance(content, str)
+        decoded = json.loads(content)
+        self.assertEqual(
+            decoded,
+            {
+                "intent": {
+                    "tool_name": "observe_application",
+                    "tool_schema_version": "1.0",
+                    "arguments": {"application_id": "com.apple.TextEdit"},
+                }
+            },
+        )
