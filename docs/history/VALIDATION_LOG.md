@@ -1,3 +1,46 @@
+## 2026-12-06 — CU-GGUF.2 repeated-cancellation cleanup focused Backend validation PASS (developer-reported)
+
+**Environment:** macOS, CPython 3.14, local virtual environment; commands executed from `backend/`.
+
+**Scope:** GGUF Computer Use API boundary and inference-service process lifecycle, including the regression that injects a second cancellation while cleanup is running.
+
+**Commands and results:**
+
+```bash
+python -m pytest \
+  tests/test_gguf_computer_use_api.py \
+  tests/test_gguf_computer_use_inference.py -q
+```
+Result: **11 passed, 5 subtests passed, 0 failures** (0.32s).
+
+```bash
+ruff check \
+  agent/inference/gguf_computer_use_inference.py \
+  tests/test_gguf_computer_use_api.py \
+  tests/test_gguf_computer_use_inference.py
+```
+Result: **PASS — All checks passed!**
+
+```bash
+python -m compileall -q \
+  agent/inference/gguf_computer_use_inference.py \
+  tests/test_gguf_computer_use_api.py \
+  tests/test_gguf_computer_use_inference.py
+```
+Result: completed without diagnostics (**PASS**).
+
+Pytest emitted one non-failing third-party AnyIO PytestRemovedIn10Warning because its plugin imports the deprecated _pytest.python.CallSpec2 alias. This warning did not affect the test result.
+
+**Source under test:** inference cleanup is delegated to a shielded task; a repeated cancellation does not interrupt process termination/escalation/reaping, the original cancellation is propagated after cleanup, and the capacity lease is released in the final guard. Regression: test_reaps_server_when_request_is_cancelled_again_during_cleanup.
+
+**Source commit:** 62b204b2f35e46b20b5eb0035d969e35f85ab5b0. The corresponding protocol/history documentation was previously committed in cd49e6095a74adb796ce06629853ac7c350bf056; this entry records the developer-local evidence after that commit.
+
+**Status:** focused Backend pytest, Ruff and compileall gates are **PASS** for the reported local revision. This is not full Backend validation and does not establish live llama-server/real-GGUF interoperability or overall Computer Use acceptance.
+
+Evidence supplied by the developer on 2026-12-06; commands were not executed by the documentation environment.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 Native API boundary regression source (LOCAL VALIDATION PENDING)
 
 **Scope:** the new `POST /api/v1/native-inference/gguf/computer-use` API boundary and its delegation to the verified bundled llama-server service.

@@ -1,3 +1,9 @@
+## 2026-12-06 — CU-GGUF.2 repeated-cancellation cleanup focused validation PASS
+
+Developer-reported macOS Backend evidence now confirms the latest process-cleanup regression: **11 pytest tests passed, 5 subtests passed**, targeted Ruff passed (All checks passed!), and targeted compileall completed without diagnostics. Pytest emitted one non-failing AnyIO PytestRemovedIn10Warning for the deprecated CallSpec2 alias. This evidence validates only the named GGUF Computer Use API/inference selection; full Backend validation, live llama-server/real-GGUF interoperability and overall Computer Use acceptance remain outstanding. Exact commands and evidence: docs/history/VALIDATION_LOG.md. Source commit: 62b204b2f35e46b20b5eb0035d969e35f85ab5b0.
+
+---
+
 ## 2026-12-06 — DRX-01 Diffusers XPC streaming-boundary batch registered (IMPLEMENTATION NOT STARTED)
 
 Registered the bounded implementation contract for removing Backend's direct App Group filesystem dependency from Diffusers wheel transfer and Runtime Output collection. The batch reuses the existing Runner relay, OfflineRuntimeClient XPC APIs, Worker staging/output and validation gates; it does not redesign XPC or relax sandbox/entitlements. Five tasks: DRX-01.1 Runner streaming relay; DRX-01.2 Helper stream adapter; DRX-01.3 Backend stream integration; DRX-01.4 focused Backend/Runner regression coverage; DRX-01.5 documentation, local validation evidence and delivery. Contract: docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md, section “DRX-01 — Diffusers XPC streaming-boundary closure”. Source implementation and local validation have not started; no PASS is claimed.

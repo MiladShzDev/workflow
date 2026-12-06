@@ -1,3 +1,15 @@
+## 2026-12-06 — CU-GGUF.2 repeated-cancellation cleanup focused Backend validation PASS
+
+Developer-reported local Backend regression evidence:
+- Pytest: **11 passed, 5 subtests passed** across the GGUF Computer Use API and inference modules.
+- Targeted Ruff: **All checks passed!**
+- Targeted compileall: completed without diagnostics.
+- One non-failing AnyIO deprecation warning (PytestRemovedIn10Warning, deprecated CallSpec2 alias).
+
+The new regression covers a second cancellation during process cleanup and verifies termination escalation and reaping. This focused evidence does not establish full Backend acceptance or live llama-server/real-GGUF interoperability. See docs/history/VALIDATION_LOG.md for exact commands and output.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 focused Backend + Desktop regression validation
 
 Developer-reported focused regression evidence:

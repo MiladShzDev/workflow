@@ -1,3 +1,15 @@
+## 2026-12-06 — CU-GGUF.2 repeated-cancellation cleanup focused Backend validation PASS
+
+Developer-reported macOS validation from backend/:
+- Focused pytest for test_gguf_computer_use_api.py and test_gguf_computer_use_inference.py: **11 passed, 5 subtests passed**.
+- Targeted Ruff over the inference adapter and both API/inference test modules: **All checks passed!**
+- Targeted compileall over the same three files: completed without diagnostics.
+- One non-failing AnyIO PytestRemovedIn10Warning reports use of the deprecated pytest CallSpec2 alias.
+
+The regression specifically exercises a second cancellation arriving during child-process cleanup and verifies that the shielded cleanup still escalates termination and reaps the process before the original cancellation is propagated. This is focused Backend validation only; full Backend acceptance and live llama-server/real-model interoperability remain open.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 Native API boundary regression coverage (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added `backend/tests/test_gguf_computer_use_api.py` to exercise the API boundary for `POST /api/v1/native-inference/gguf/computer-use`: request allowlisting, verified-runtime and verified-server fail-closed behavior, exact forwarding of model identity/messages/strict response format/tuning/projector, and stable HTTP error mapping. Extended service tests to verify escalation from graceful termination to kill and reap when llama-server does not exit. Source commits: `8ec2daf21d11ce0dc24033291b8cd3b01f88e572`, `dba0440810c3da9b00f977f3ef12da1f68ea8410` and import-order correction `184cfd7834e10600477df09f152f4997e348347`.
