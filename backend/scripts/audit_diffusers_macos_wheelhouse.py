@@ -327,7 +327,7 @@ def _otool_list_values(output: str) -> list[str]:
     values = []
     for line in output.splitlines()[1:]:
         value = line.strip()
-        if not value or re.fullmatch(r".+ \\(architecture [^)]+\\):", value):
+        if not value or re.fullmatch(r".+ \(architecture [^)]+\):", value):
             continue
         value = value.split(" (compatibility version", 1)[0].strip()
         if value:
