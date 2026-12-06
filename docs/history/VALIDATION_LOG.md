@@ -1,15 +1,15 @@
-## 2026-12-06 — COC-001 T3 focused rerun: tests/compile PASS, Ruff import-order FAIL (developer-reported)
+## 2026-12-06 — COC-001 T3 focused local validation PASS (developer-reported)
 
 **Environment:** macOS, CPython 3.14.6, local virtual environment; commands executed from `backend/`.
 
 **Commands and results:**
 - Exact 12-module `python -m unittest ...` selection covering Memory Context Projection, RequestWorker, ExecutionEngine, ConversationStore, API admission and Computer Use feedback recovery — **150 tests, OK**.
-- Targeted Ruff command for the T3 source/test files — **FAIL: 2 I001 import-order findings**, limited to `tests/test_request_lifecycle.py` and `tests/test_request_worker_reliability.py`.
+- `ruff check` over the 10 targeted T3 source/test files — **PASS: All checks passed!**, after the two import-order-only corrections in commits `c9694bf1a073703525a0dc14c3636a0e6f33bb86` and `413dc33af787be8e472297b081273f87f7eabff8`.
 - `python -m compileall -q agent api tests` — completed without diagnostics (**PASS**).
 
-The lifecycle and feedback messages printed during unittest are expected scenario logs; the test runner concluded `OK`. The two Ruff findings were corrected as formatting-only changes in commits `c9694bf1a073703525a0dc14c3636a0e6f33bb86` and `413dc33af787be8e472297b081273f87f7eabff8`. No production behavior was changed.
+The lifecycle and feedback messages printed during unittest are expected scenario logs; the test runner concluded `OK`. The two Ruff findings from the preceding run were confined to test import ordering. No production behavior was changed.
 
-**Current status:** the 150-test and compile gates are PASS. Ruff after the two import-only corrections is **PENDING developer-local rerun**; do not treat the T3 batch as fully lint-validated until that rerun passes. Full Backend, Flutter/Desktop and live WebView acceptance remain separate.
+**Status:** the focused T3 unittest, Ruff and compile gates are **PASS** on the developer-reported local source state. This does not establish full Backend validation, Flutter/Desktop validation, live WebView behavior or overall COC-001 acceptance.
 
 Evidence supplied by the developer on 2026-12-06; commands were not executed by the documentation environment.
 
