@@ -1,3 +1,9 @@
+## 2026-12-06 — Diffusers expanded review-card overflow correction
+
+- Increased the expanded Diffusers review card height from 450 px to 456 px after the PyPI and offline-bundle Widget cases both reported a 2 px bottom RenderFlex overflow.
+- The change is layout-only; candidate presentation, user decisions, installability checks, security review and XPC isolation gates are unchanged.
+- Local Flutter retest and formatting/analyzer checks are pending.
+
 ## 2026-12-06 — Provider HTTP failure diagnostics
 
 - Dynamic HTTP Provider now preserves safe HTTP status and stable API error-code metadata for non-2xx responses.
