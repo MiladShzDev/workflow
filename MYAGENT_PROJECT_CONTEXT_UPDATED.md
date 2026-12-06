@@ -1,3 +1,9 @@
+## 2026-12-06 — GGUF focused validation and deterministic live rejection correction (RETEST PENDING)
+
+Developer-reported focused pytest now passes **38 tests and 17 subtests**, with one non-failing AnyIO deprecation warning. The live Gemma positive completion generated `observe_application` for TextEdit and passed the production decoder and trusted Registry. The previous live test then failed because it expected unconstrained text completion to emit an arbitrary unregistered sentinel in response to a conflicting prompt; Gemma repeated the valid Tool instead. This is a test-design flaw, not evidence of a security bypass. The live harness now performs one real positive completion and checks deterministic rejection by the production decoder of a synthetic copy whose Tool name is changed to an unregistered sentinel. Commit: `a82c3d11cfcacc9e329e86770b61dfaf5796e49d`. Updated live rerun, Ruff and compileall remain pending. CU-GGUF.2 remains OPEN / BLOCKED.
+
+---
+
 ## 2026-12-06 — GGUF live Gemma fenced-JSON correction (RETEST PENDING)
 
 Developer's local run: 34 passed, 1 failed, 15 subtests passed in the focused suite; Ruff and compileall passed. The sole live failure was the model wrapping its otherwise expected Tool Intent JSON in one standalone ```json Markdown fence. The unchanged strict Provider decoder rejected that wrapper.
