@@ -1,3 +1,11 @@
+## 2026-12-06 — CU-GGUF.2 targeted static checks PASS (DEVELOPER-REPORTED; RELEASE ACCEPTANCE OPEN)
+
+After fast-forwarding to current main, targeted Ruff over the GGUF Computer Use inference/API and related test files reported **All checks passed!** Targeted compileall for the inference module and native inference API exited successfully without diagnostics. Together with the prior real Gemma live test (**1 passed**) and focused integration suite (**38 passed, 17 subtests passed**), the targeted developer-local CU-GGUF.2 checks are green.
+
+The same fast-forward introduced separate GGUF metadata parser and Diffusers XPC files; these were not covered by the reported commands. Signed /Applications/MyAgent.app runtime verification and broader release acceptance remain open. Do not mark CU-GGUF.2 fully closed yet.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 focused pytest and real Gemma live gates PASS (DEVELOPER-REPORTED; RELEASE ACCEPTANCE OPEN)
 
 The developer synchronized to current main (8d29c270a0ba4c8e66e152ae95eb30552271fbc6) and reran the live test against the existing Gemma 3 4B IT GGUF and local llama-server candidate: **1 passed in 19.62s**. The six-module focused Backend selection then reported **38 passed, 17 subtests passed in 11.08s**. Both runs had one non-failing AnyIO PytestRemovedIn10Warning.
