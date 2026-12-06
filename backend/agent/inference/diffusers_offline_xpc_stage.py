@@ -1916,7 +1916,18 @@ class DiffusersOfflineXPCStageClient:
         for thread in threads:
             thread.join(timeout=2)
         if any(thread.is_alive() for thread in threads):
-            self._terminate_process_group(process)
+            for sig in (signal.SIGTERM, signal.SIGKILL):
+                try:
+                    os.killpg(process.pid, sig)
+                except (ProcessLookupError, OSError):
+                    pass
+            for stream in (process.stdin, process.stdout, process.stderr):
+                try:
+                    stream.close()
+                except OSError:
+                    pass
+            for thread in threads:
+                thread.join(timeout=1)
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_stream_stalled")
         if stderr_size > 4096:
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_stderr_too_large")
