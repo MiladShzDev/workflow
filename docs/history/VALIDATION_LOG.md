@@ -1,3 +1,12 @@
+## 2026-12-06 — Gemma fenced-JSON failure and narrow GGUF normalization (VALIDATION PENDING)
+
+**Observed local evidence supplied by developer:** focused suite reported 34 passed, 1 failed, 15 subtests passed; Ruff reported all checks passed; targeted compileall completed successfully. The only failure was the live Gemma test: llama-server returned a normal assistant completion whose content contained the expected Tool Intent JSON wrapped in one standalone ```json fence. The shared strict JSON decoder rejected the Markdown wrapper at JSON parsing. The same live test failed again when run alone.
+
+**Correction committed:** `GGUFTextCompletionAdapter.normalize_completion_payload` removes only one complete standalone JSON-labelled fence at the GGUF transport boundary. It does not parse, repair or validate JSON. The unchanged Provider decoder and trusted Registry remain authoritative. Preambles/trailing prose, alternate labels, malformed or incomplete fences and embedded fences are left unchanged and rejected by strict decoding. Prompt guidance now explicitly forbids Markdown fences. Unit tests cover the normalization allow-case and reject-cases.
+
+**Current validation:** correction is committed; developer-local pytest, Ruff, compileall and repeated live Gemma execution have not yet been run. No PASS is claimed for the correction. Re-run the focused suite and live test, then append exact results here.
+
+---
 ## 2026-12-06 — ADR-138 text-completion source batch (SOURCE COMMITTED; LOCAL VALIDATION NOT RUN)
 
 **Scope:** Backend GGUF Tool Intent prompt projection; removal of engine-side constrained JSON response format; revised ADR-138 and local GGUF protocol; updated inference and live test expectations.
