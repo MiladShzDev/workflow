@@ -1,3 +1,13 @@
+## 2026-12-06 — CU-GGUF.2 upstream JSON Schema / chat-template incompatibility identified
+
+- Developer-local focused API/inference pytest: **14 passed, 5 subtests passed**; targeted Ruff passed; targeted compileall completed without diagnostics. One non-failing AnyIO deprecation warning remains.
+- Real Gemma 3 4B IT live completion still fails with HTTP 400 during llama.cpp grammar sampler initialization.
+- Bounded server diagnostics identify generation-prompt prefill mismatch: generated JSON grammar expects `<start_of_turn>model\\n`, while the runtime prompt ends with `<start_of_turn>model `.
+- The pinned llama.cpp revision unconditionally pre-fills template generation tokens into output-format grammar. Upstream merged PR [#31862](https://github.com/ggml-org/llama.cpp/pull/31862), merge commit `57577675aaefbc37119e7246f526843af2f44836`, routes JSON Schema through chat-template parsing and addresses this class of failure.
+- No MYAGENT schema relaxation or automatic fallback was added. CU-GGUF.2 live acceptance remains blocked pending a controlled runtime source-pin/build decision and successful real-model rerun.
+
+---
+
 ## 2026-12-06 — ADR-137 T1 reference-model selection changed to Gemma 3 4B IT
 
 - Selected `gemma-3-4b-it-q4_0.gguf` (Gemma 3 4B IT, architecture `gemma3`) as the sole LGCF-ANE-T1 reference target, replacing Phi-4-mini Q8_0.
