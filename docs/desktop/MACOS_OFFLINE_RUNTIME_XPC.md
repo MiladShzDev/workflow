@@ -551,7 +551,7 @@ Additional files may be changed only when the inspected call graph or shared pro
 - Focused Backend pytest/Ruff/compile checks and macOS Runner XCTest/build pass on the developer's local machine.
 - Actual signed Runner/Helper XPC smoke and a real Diffusers installation remain separate runtime acceptance evidence; they are not inferred from source tests.
 
-**Status:** DRX-01.1 and DRX-01.2 source implemented; DRX-01.3 through DRX-01.5 remain pending. DRX-01.1 Runner XCTest has developer-reported PASS evidence in the Validation Log. DRX-01.2 local macOS build/XCTest is pending; no DRX-01.2 validation PASS is claimed. The end-to-end stream is not operational until DRX-01.3 Backend integration is complete.
+**Status:** DRX-01.1 through DRX-01.3 source implemented; DRX-01.4 focused Backend regression source added; DRX-01.5 contract/documentation sync completed. DRX-01.1 Runner XCTest has developer-reported PASS evidence in the Validation Log. DRX-01.2/01.3 local validation remains pending; no PASS is claimed for the latest Backend integration. The signed end-to-end stream and real Diffusers installation remain unvalidated.
 
 ### DRX-01.1 — Runner streaming relay (SOURCE IMPLEMENTED; RUNNER XTEST PASS, DEVELOPER-REPORTED)
 
@@ -570,4 +570,26 @@ The shared `OfflineRuntimeStreamProtocol` in `OfflineRuntimeWorkerProtocol.swift
 
 **Source commits:** Helper adapter `cfa41ac3b135a71326e5a61f99d95b9e8cca5759` plus cleanup `c6ad8e12e6c3c6102527c43fb3d955b8ddbed367`; shared framing primitives `6a49c9f9ee57093aec9f91a32b71aeca522289f3`; RunnerTests regressions `b6ce73bd088a3a91a94da13735e12794dfc7ed1a`.
 
-**Validation pending:** developer-local macOS Runner scheme build/XCTest must compile the standalone Helper target and run the new shared framing regressions. Signed Runner→Helper→XPC streaming and real Diffusers installation remain separate acceptance gates. Backend still sends the previous request form until DRX-01.3, so do not treat the combined stream as operational yet.
+**Validation pending:** developer-local macOS Runner scheme build/XCTest must compile the standalone Helper target and run the new shared framing regressions. Signed Runner→Helper→XPC streaming and real Diffusers installation remain separate acceptance gates. DRX-01.3 now sends the matching framed request from Backend; local Backend tests and signed end-to-end XPC smoke are still required before treating the stream as operational.
+
+ 
+### DRX-01.3 — Backend stream integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Replaced the Backend App Group filesystem transfer path with a bounded Runner stream. transfer_wheelhouse retains no-follow wheel source inspection, per-wheel SHA-256, exact sorted inventory and request identity, then streams a four-byte big-endian request frame followed by wheel bytes in descriptor order. Source files are re-opened no-follow and rechecked for device/inode/size/mtime/ctime and digest while streaming. The aggregate wheelhouse is rejected above 2 GiB before Helper launch. Backend no longer creates, opens, enumerates or deletes App Group wheel staging.
+
+The Runner invocation now uses concurrent bounded stdin/stdout/stderr pumps so large wheel input and Runtime Output do not require whole-payload memory buffers or deadlock on full pipes. Request headers remain capped at 64 KiB; helper stderr remains capped at 4 KiB; stdout is bounded by the existing 8 GiB Runtime Output + 8 MiB manifest envelope. Timeout, cancellation, process-group termination, fixed Runner command/argument policy and fail-closed handling are retained.
+
+collect_runtime_output receives the framed manifest and manifest-ordered file bytes through a disk-backed temporary spool capped at the existing aggregate output and manifest limits. It validates the exact manifest identity/schema/path inventory, reconstructs only into a Backend-owned private temporary directory, creates paths descriptor-relatively with no-follow semantics, verifies exact per-file size/SHA-256 and rejects truncation/trailing bytes. The deterministic private output root is bound to the request ID and an owner marker; cleanup removes only that exact Backend-owned tree. The returned runtime_path now points to the Backend temporary venv, preserving the Installer-facing path result. No App Group output directory is read, created or removed by Backend.
+
+Focused regression source now covers successful streamed wheel transfer, no App Group open, helper-failure stage discard, private Runtime Output reconstruction/modes, traversal rejection, truncated file cleanup, and partial Helper failure cleanup. Runner/XPC/Worker APIs and entitlements were not changed by DRX-01.3.
+
+Local validation pending:
+
+```bash
+cd backend
+python -m pytest agent/inference/diffusers_offline_xpc_stage_tests.py -q
+ruff check agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py
+python -m compileall -q agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py
+```
+
+No local PASS is claimed. Source commits include 37118b1af35a612bdfd93a29d6059d33ed332634, 3987b10d40328b2018c3026cf8ce4ff7b349f159, e3333fc93717ee6699d4c015c79a8dccd056c89a, 0f76427c6043cafeb54600058def14de0449b35c, ac0216a4502c3a7aae02ad11bc930c0644646a32, and follow-up bounds/fixture hardening commits. This does not establish signed Runner→Helper→XPC streaming or a real Diffusers install.
