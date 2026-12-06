@@ -11,6 +11,7 @@ import json
 import os
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from agent.inference.gguf_computer_use_inference import (
     GGUFComputerUseInferenceService,
@@ -20,6 +21,7 @@ from agent.inference.gguf_computer_use_inference import (
 _SERVER = os.environ.get("MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER")
 _MODEL = os.environ.get("MYAGENT_GGUF_COMPUTER_USE_MODEL")
 _ENABLED = bool(_SERVER and _MODEL)
+_CREATE_SUBPROCESS_EXEC = asyncio.create_subprocess_exec
 
 
 @unittest.skipUnless(
@@ -91,27 +93,46 @@ class GGUFComputerUseLiveInteropTests(unittest.TestCase):
             startup_timeout_seconds=120,
             generation_timeout_seconds=300,
         )
-        result = asyncio.run(
-            service.complete(
-                model_path=str(model_path),
-                model_id=model_id,
-                messages=[
-                    {
-                        "role": "user",
-                        "content": (
-                            "Return the only schema-valid intent. Call "
-                            "observe_application for com.apple.TextEdit. "
-                            "Return JSON only."
-                        ),
-                    }
-                ],
-                response_format=response_format,
-                max_tokens=128,
-                threads=threads,
-                gpu_layers=gpu_layers,
-                context_size=context_size,
+        spawned = []
+
+        async def capture_server(*args, **kwargs):
+            process = await _CREATE_SUBPROCESS_EXEC(*args, **kwargs)
+            spawned.append((args, process))
+            return process
+
+        with patch(
+            "agent.inference.gguf_computer_use_inference.asyncio.create_subprocess_exec",
+            new=capture_server,
+        ):
+            result = asyncio.run(
+                service.complete(
+                    model_path=str(model_path),
+                    model_id=model_id,
+                    messages=[
+                        {
+                            "role": "user",
+                            "content": (
+                                "Return the only schema-valid intent. Call "
+                                "observe_application for com.apple.TextEdit. "
+                                "Return JSON only."
+                            ),
+                        }
+                    ],
+                    response_format=response_format,
+                    max_tokens=128,
+                    threads=threads,
+                    gpu_layers=gpu_layers,
+                    context_size=context_size,
+                )
             )
-        )
+
+        self.assertEqual(len(spawned), 1)
+        command, process = spawned[0]
+        socket_path = command[command.index("--host") + 1]
+        self.assertTrue(socket_path.endswith(".sock"))
+        self.assertNotIn("--port", command)
+        self.assertIsNotNone(process.returncode)
+        self.assertFalse(Path(socket_path).parent.exists())
 
         choices = result.get("choices")
         self.assertIsInstance(choices, list)
