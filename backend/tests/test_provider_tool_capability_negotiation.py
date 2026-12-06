@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import unittest
+from datetime import UTC, datetime, timedelta, timezone
 from types import SimpleNamespace
-from datetime import datetime, timedelta, timezone
 
 from agent.computer_use.provider_tool_capabilities import (
     TrustedProviderToolCapabilityProfile,
@@ -12,13 +12,13 @@ from agent.computer_use.provider_tool_capability_negotiation import (
     ProviderToolCapabilityNegotiationService,
     ProviderToolDiscoveryAdapterRegistry,
 )
-from agent.computer_use.provider_tool_registry import (
-    ProviderToolDefinition,
-    ProviderToolSchemaRegistry,
-)
 from agent.computer_use.provider_tool_discovery_adapters import (
     OllamaChatToolDiscoveryAdapter,
     OpenAIChatCompletionsToolDiscoveryAdapter,
+)
+from agent.computer_use.provider_tool_registry import (
+    ProviderToolDefinition,
+    ProviderToolSchemaRegistry,
 )
 
 
@@ -107,7 +107,7 @@ def _session():
         "provider_fingerprint": "b" * 64,
         "status": "active",
         "cancellation_state": "not_cancelled",
-        "deadline_at": (datetime.now(timezone.utc) + timedelta(minutes=5)).isoformat(),
+        "deadline_at": (datetime.now(UTC) + timedelta(minutes=5)).isoformat(),
     }
 
 
