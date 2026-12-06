@@ -1,3 +1,19 @@
+## 2026-12-06 — ADR-138 pinned developer candidate binary identity confirmed (IDENTITY PASS; RUNTIME GATE STILL BLOCKED)
+
+The developer supplied the exact local binary version and SHA-256 for the executable used in the live Gemma test:
+
+- Version: `0.7.0-dev (build 11669, commit 620d2225c)`
+- Build target: AppleClang 21.0.0.21000401, Darwin arm64
+- Full source commit represented by the version: `620d2225cc436ab0b001e3200e590e3b286ef9ab` (the unchanged project pin)
+- SHA-256: `cf2f25165b0e6bd8eaf4496fbdc7ea96c4741e95d47ac01e42171d80d00b96d2`
+- Developer-reported path: `/Users/milad/Documents/Develop/myagent/build/macos-arm64-inference-artifacts-macos27-candidate-01/candidate/llama.cpp/bin/llama-server`
+
+This confirms the tested executable is the previously identified developer candidate built from the existing pin; it is not a newly built PR #31862 candidate and is not evidence of the executable embedded in the signed `/Applications/MyAgent.app`. It does not change the previous live result: UDS readiness succeeded, but the positive completion failed before generation with the Gemma grammar/prompt prefix mismatch; the negative control did not run.
+
+Upstream review remains source-only: llama.cpp PR #31862 is merged at `57577675aaefbc37119e7246f526843af2f44836`, 1,184 commits ahead of the pinned baseline. Its patch passes JSON Schema into chat parsing and explicitly drops output-format grammar if the chat template returns no grammar text. Therefore the candidate must be built separately and the exact Gemma schema/template path must be proven with both positive and conflicting-schema negative live controls. No pin/build-lock/manifest/verifier change, schema relaxation, retry/fallback, or signed-app acceptance is authorized by this identity evidence. CU-GGUF.2 / ADR-138 remains OPEN / BLOCKED.
+
+---
+
 ## 2026-12-06 — ADR-138 live Gemma strict-schema test reproduces sampler prefill failure
 
 The developer reran the opt-in live test with valid model/server paths; it executed rather than skipped. The server passed executable/model preflight, started and reached health readiness over private UDS, then returned HTTP 400 on the positive completion before token generation. Stderr reports `common_sampler_init: error initializing grammar sampler`: the grammar expects `<start_of_turn>model\n` but the actual Gemma generation prompt ends `<start_of_turn>model ` (space). The positive request failed first, so the conflicting-schema negative control did not run. This confirms the old pinned-runtime template/grammar-prefix incompatibility remains reproducible; it is not a schema acceptance result. The extracted template has zero literal json_schema mentions, but that fact alone does not establish parser behavior. Next: isolated build and source/parser review of upstream PR #31862, then rerun positive and negative live controls. No pin, build lock, manifest or verifier changes. CU-GGUF.2 remains OPEN / BLOCKED.
