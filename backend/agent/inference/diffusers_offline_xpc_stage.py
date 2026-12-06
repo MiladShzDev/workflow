@@ -716,7 +716,11 @@ class DiffusersOfflineXPCStageClient:
                 finally:
                     os.close(manifest_fd)
 
-                runtime_path = output_root / "venv"
+                output_directory = output_root / _OUTPUT_DIRECTORY
+                os.mkdir(output_directory, 0o700)
+                stage_directory = output_directory / stage_id
+                os.mkdir(stage_directory, 0o700)
+                runtime_path = stage_directory / "venv"
                 os.mkdir(runtime_path, 0o700)
                 root_fd = os.open(
                     runtime_path, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0),
