@@ -2585,6 +2585,85 @@ class RunnerTests: XCTestCase {
     ))
   }
 
+
+
+  func testOfflineRuntimeHelperStreamFramingUsesBoundedBigEndianLengths() {
+    XCTAssertEqual(
+      OfflineRuntimeStreamProtocol.headerLength(
+        prefix: Data([0, 0, 1, 0]),
+        maximum: OfflineRuntimeStreamProtocol.maximumInputHeaderBytes
+      ),
+      256
+    )
+    XCTAssertNil(OfflineRuntimeStreamProtocol.headerLength(
+      prefix: Data([0, 0, 0]),
+      maximum: OfflineRuntimeStreamProtocol.maximumInputHeaderBytes
+    ))
+    XCTAssertNil(OfflineRuntimeStreamProtocol.headerLength(
+      prefix: Data([0, 1, 0, 1]),
+      maximum: OfflineRuntimeStreamProtocol.maximumInputHeaderBytes
+    ))
+    XCTAssertEqual(
+      OfflineRuntimeStreamProtocol.headerPrefix(
+        length: 256,
+        maximum: OfflineRuntimeStreamProtocol.maximumOutputHeaderBytes
+      ),
+      Data([0, 0, 1, 0])
+    )
+    XCTAssertNil(OfflineRuntimeStreamProtocol.headerPrefix(
+      length: OfflineRuntimeStreamProtocol.maximumOutputHeaderBytes + 1,
+      maximum: OfflineRuntimeStreamProtocol.maximumOutputHeaderBytes
+    ))
+  }
+
+  func testOfflineRuntimeHelperStreamWheelPayloadUsesExactDeclaredInventory() throws {
+    let payload: [String: Any] = [
+      "schema_version": 1,
+      "request_id": String(repeating: "a", count: 32),
+      "command": "install_wheels",
+      "stage_id": String(repeating: "b", count: 32),
+      "bundle_fingerprint": String(repeating: "c", count: 64),
+      "timeout_seconds": 300,
+      "wheels": [
+        [
+          "filename": "alpha-1.0-py3-none-any.whl",
+          "size_bytes": 17,
+          "sha256": String(repeating: "d", count: 64),
+        ],
+        [
+          "filename": "beta-1.0-py3-none-any.whl",
+          "size_bytes": 29,
+          "sha256": String(repeating: "e", count: 64),
+        ],
+      ],
+    ]
+    let data = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+    let request = try XCTUnwrap(OfflineRuntimeWorkerProtocol.decodeRequest(data))
+    XCTAssertEqual(
+      OfflineRuntimeStreamProtocol.expectedWheelPayloadBytes(request: request),
+      46
+    )
+    let noWheelPayload: [String: Any] = [
+      "schema_version": 1,
+      "request_id": String(repeating: "a", count: 32),
+      "command": "validate_environment",
+      "stage_id": String(repeating: "b", count: 32),
+      "bundle_fingerprint": String(repeating: "c", count: 64),
+      "timeout_seconds": 300,
+      "wheels": [],
+    ]
+    let noWheelData = try JSONSerialization.data(
+      withJSONObject: noWheelPayload,
+      options: [.sortedKeys]
+    )
+    let noWheelRequest = try XCTUnwrap(
+      OfflineRuntimeWorkerProtocol.decodeRequest(noWheelData)
+    )
+    XCTAssertNil(
+      OfflineRuntimeStreamProtocol.expectedWheelPayloadBytes(request: noWheelRequest)
+    )
+  }
+
   func testOfflineRuntimeRelayOutputLimitAllowsRuntimeOutputEnvelope() {
     XCTAssertTrue(AppDelegate.isOfflineRuntimeRelayOutputWithinLimits(
       stdoutBytes: Int(AppDelegate.offlineRuntimeRelayMaximumOutputBytes),
