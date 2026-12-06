@@ -25,12 +25,21 @@ def _gguf_tensor(name: str, offset: int) -> bytes:
     return _gguf_string(name) + struct.pack("<IQQIQ", 2, 4, 4, 0, offset)
 
 
-def _gguf_fixture(*, duplicate_tensor_names: bool = False) -> bytes:
+def _gguf_fixture(
+    *, duplicate_tensor_names: bool = False, architecture: str = "llama"
+) -> bytes:
     metadata = (
         _gguf_string("general.architecture")
         + struct.pack("<I", 8)
-        + _gguf_string("llama")
+        + _gguf_string(architecture)
     )
+    if architecture == "gemma3":
+        metadata += (
+            _gguf_string("gemma3.block_count") + struct.pack("<I", 4)
+            + struct.pack("<I", 26)
+            + _gguf_string("gemma3.context_length") + struct.pack("<I", 4)
+            + struct.pack("<I", 32768)
+        )
     tensors = [_gguf_tensor("token_embd.weight", 0)]
     if duplicate_tensor_names:
         tensors.append(_gguf_tensor("token_embd.weight", 32))
@@ -96,6 +105,29 @@ class GGUFPackageCompatibilityIntegrationTests(unittest.TestCase):
             self.assertEqual(
                 marker["status"],
                 "downloaded_digest_verified_and_gguf_validated",
+            )
+
+    def test_gemma3_architecture_metadata_is_persisted_in_completion_marker(self):
+        payload = _gguf_fixture(architecture="gemma3")
+        with tempfile.TemporaryDirectory() as temporary:
+            result = self._download(payload, Path(temporary))
+            report = result["gguf_metadata"][0]["compatibility_inventory"]
+            self.assertEqual(report["architecture"], "gemma3")
+            self.assertEqual(report["architecture_metadata"]["gemma3.block_count"], 26)
+            self.assertEqual(
+                report["architecture_metadata"]["gemma3.context_length"], 32768
+            )
+            self.assertEqual(
+                report["architecture_metadata_source_revision"],
+                "c8abb2d842ab729f9a5fb819f6348fd0d62518ef",
+            )
+            marker_path = (
+                Path(result["model_directory"]) / ".myagent-package-complete.json"
+            )
+            marker = json.loads(marker_path.read_text("utf-8"))
+            self.assertEqual(
+                marker["gguf_metadata"][0]["compatibility_inventory"],
+                report,
             )
 
     def test_duplicate_tensor_names_fail_before_completion_marker_publication(self):
