@@ -171,3 +171,8 @@ macOS profiling queries system_profiler -json SPDisplaysDataType with a timeout.
 - The API/backend already validates these numeric inputs and maps them to llama.cpp's `--threads`, `--n-gpu-layers`, and `--ctx-size` arguments. The new Desktop settings layer does not bypass those checks.
 - First-run settings are CPU-only. Automatic GPU offload is resolved from the backend's Metal capability snapshot when the user saves the tuning. Ollama remains on its independent runtime path.
 - Added focused settings-store tests. Local Flutter formatting, tests/analyzer and a real-model GGUF smoke test remain required; source wiring alone does not establish runtime acceptance.
+
+
+## 2026-12-06 — CU-GGUF.2 cancellation-resilient process cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Computer Use llama-server child cleanup runs as a shielded task. Repeated request cancellation during graceful termination no longer interrupts escalation/reaping; the original cancellation is propagated after cleanup, and the single-server capacity lease is released in a final guard. A regression covers a second cancellation during the graceful wait followed by SIGKILL and reap. Local pytest/Ruff/compileall remain pending; live llama-server/model acceptance remains separate.

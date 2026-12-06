@@ -1922,3 +1922,8 @@ The resolver is configuration-only and is not yet wired to dispatch. Mediator in
 ## 2026-12-04 — CU-I.5 mediator attempt event
 
 The Session event ledger now recognizes `MediatorInvocationStarted`. It is valid only for the exact active iteration and Provider interaction, requires the separately bound mediator Provider/model/fingerprint/configuration revision and Task-projection digest, and does not change primary Session destination identity or create an active Tool slot. The lifecycle records it under the owning Request cancellation fence before mediator submission. A second attempt for the same Provider interaction is rejected even when the first transport outcome is uncertain; the event is not rolled back. Existing ToolCallAdmitted and ToolCallCompleted/Rejected events remain the only Tool admission/terminal lifecycle events.
+
+
+## 2026-12-06 — CU-GGUF.2 process cleanup under repeated cancellation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The GGUF Computer Use inference adapter MUST keep child-process cleanup running when an additional cancellation arrives during the cleanup phase. Termination/escalation/reaping is delegated to a shielded cleanup task; the request's original cancellation remains observable after cleanup, and the bounded single-server lease is released in a final guard. Regression coverage injects a second cancellation during graceful shutdown and verifies SIGKILL escalation plus process reaping. Developer-local validation is pending; this does not change Tool admission or execution authority.

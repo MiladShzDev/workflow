@@ -5355,3 +5355,8 @@ The Runner now drains helper stdout and stderr concurrently while the helper pro
 ## CU-GGUF.2 focused API/process-cleanup validation update — 2026-12-06
 
 Developer-reported local macOS/Python 3.14 evidence now closes the previously pending focused API-boundary and child-process cleanup regression checks: **10 pytest tests and 5 subtests passed**, targeted Ruff reports **All checks passed!**, and targeted compileall completed without diagnostics. A single non-failing AnyIO `PytestRemovedIn10Warning` was emitted. This is focused validation only; full Backend suite, live llama-server with a real GGUF model, and integrated Computer Use acceptance remain outstanding. Exact commands and scope are recorded in `docs/history/VALIDATION_LOG.md`.
+
+
+## CU-GGUF.2 process-cleanup hardening — 2026-12-06
+
+A source audit identified that a second cancellation during the cleanup await could interrupt llama-server termination/reaping. The service now runs cleanup in a shielded task, consumes repeated cancellation only while cleanup completes, and retains final capacity release. A focused regression covers the second-cancellation/SIGKILL/reap path. Source is committed; developer-local pytest/Ruff/compileall are pending. See `docs/history/VALIDATION_LOG.md`.

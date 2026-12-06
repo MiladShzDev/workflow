@@ -5500,3 +5500,8 @@ The Runner now drains helper stdout and stderr concurrently while the helper pro
 ## 2026-12-06 — CU-GGUF.2 focused local validation recorded
 
 Developer-reported macOS/Python 3.14 local validation for the new native GGUF Computer Use API boundary and process cleanup regression: **10 pytest tests + 5 subtests passed**, targeted Ruff passed, and targeted compileall completed without diagnostics. One non-failing AnyIO pytest deprecation warning was emitted. This closes the focused regression/lint/compile gates for this batch only; full Backend, live llama-server/real-GGUF, and end-to-end Computer Use acceptance remain open. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-06 — CU-GGUF.2 cancellation-resilient process cleanup
+
+The GGUF Computer Use inference service now shields child-process termination/escalation/reaping from repeated request cancellation. Added a regression for a second cancellation during graceful shutdown and verified intended original cancellation propagation. Source committed; developer-local pytest, Ruff and compileall are pending. See `docs/history/VALIDATION_LOG.md`.

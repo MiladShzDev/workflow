@@ -5194,3 +5194,20 @@ Result: completed without diagnostics (**PASS**).
 **Status:** the previously pending focused CU-GGUF.2 API-boundary/process-cleanup regression batch is now **PASS** for developer-local pytest, targeted Ruff and targeted compileall on the reported local source state. This evidence does not establish full Backend suite acceptance, live llama-server/real-GGUF interoperability, or end-to-end Computer Use acceptance.
 
 Evidence supplied by the developer on 2026-12-06; commands were executed locally by the developer and not by the documentation environment.
+
+
+## 2026-12-06 — CU-GGUF.2 cancellation-resilient child-process cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Audit finding:** the prior cleanup path correctly escalated SIGTERM to SIGKILL and reaped the child when the initial wait timed out, but the cleanup await was not shielded. A second cancellation delivered while the request was already cleaning up could interrupt the wait/reap sequence and leave the llama-server child unreaped.
+
+**Implementation:** process termination/escalation/reaping is now isolated in a cleanup task and awaited through `asyncio.shield`. Repeated cancellation of the request task is consumed only while cleanup is in progress; the original request cancellation still propagates after cleanup. The single-instance capacity lease is released in a final guard. Added a regression that injects a second cancellation during graceful shutdown, forces the SIGKILL escalation path, and asserts both waits complete.
+
+**Local validation — NOT RUN in this environment:**
+```bash
+cd backend
+python -m pytest tests/test_gguf_computer_use_api.py tests/test_gguf_computer_use_inference.py -q
+ruff check agent/inference/gguf_computer_use_inference.py tests/test_gguf_computer_use_api.py tests/test_gguf_computer_use_inference.py
+python -m compileall -q agent/inference/gguf_computer_use_inference.py tests/test_gguf_computer_use_api.py tests/test_gguf_computer_use_inference.py
+```
+
+**Status:** source and regression are committed; local pytest/Ruff/compileall are pending. This change does not establish live llama-server/real-GGUF interoperability or overall Computer Use acceptance.
