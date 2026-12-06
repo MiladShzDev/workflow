@@ -171,6 +171,7 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
             )
 
         command = spawn.await_args.args
+        self.assertIs(spawn.await_args.kwargs["stderr"], asyncio.subprocess.DEVNULL)
         self.assertIn("--jinja", command)
         self.assertIn("--api-key", command)
         socket_path = command[command.index("--host") + 1]
@@ -411,12 +412,23 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
                 )
             )
 
-    def test_formats_bounded_server_stderr_diagnostics(self):
+    def test_drains_server_stderr_while_retaining_only_bounded_tail(self):
+        async def exercise():
+            stream = asyncio.StreamReader()
+            stream.feed_data(b"x" * 100 + b"Failed to initialize samplers")
+            stream.feed_eof()
+            buffer = bytearray()
+            await GGUFComputerUseInferenceService._drain_server_diagnostics(
+                stream, buffer, limit=32
+            )
+            return bytes(buffer)
+
+        raw = asyncio.run(exercise())
+        self.assertEqual(len(raw), 32)
         diagnostics = GGUFComputerUseInferenceService._format_server_diagnostics(
-            b"x" * 100 + b"Failed to initialize samplers", limit=32
+            raw, limit=32
         )
         self.assertIsNotNone(diagnostics)
-        self.assertLessEqual(len(diagnostics), 32)
         self.assertIn("samplers", diagnostics)
 
 
