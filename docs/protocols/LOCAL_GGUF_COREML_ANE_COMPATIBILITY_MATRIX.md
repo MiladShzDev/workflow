@@ -153,9 +153,8 @@ The reason codes in Section 5 remain documentation proposals, not runtime consta
 1. Complete local Backend validation of the synthetic package-acquisition integration; no real model acquisition is required for this source/test milestone.
 2. When real-artifact evidence is explicitly scheduled, acquire the exact candidate only through the existing consent-gated local model-acquisition workflow and verify byte count/SHA-256 before inspecting it.
 3. Export the bounded inventory from the completion marker for tensor/tokenizer comparison; do not retain model payload bytes in test fixtures.
-3. Compare every tensor type/name/shape against the pinned converter's supported mapping and explicitly reject any unsupported/mixed layout. Resolve the two documented Phi shape profiles from the GGUF metadata rather than README defaults.
-4. Do not execute the external converter until its parser is replaced/hardened, architecture defaults are removed, dependency versions are locked and source/license/security review is complete.
-5. On Apple Silicon, run one isolated conversion and compare deterministic logits/tokenizer/generation against Native GGUF using the exact same source artifact. Package compile alone is not acceptance.
+4. Compare every tensor type/name/shape against the pinned converter's supported mapping and explicitly reject unsupported or mixed layouts. Resolve the two documented Phi shape profiles from GGUF metadata rather than README defaults.
+5. Do not execute the external converter until its parser is replaced/hardened, architecture defaults are removed, dependency versions are locked and source/license/security review is complete. Any later Apple Silicon conversion/parity experiment remains a separate acceptance gate.
 
 **Acceptance:** T1 remains PARTIAL / BLOCKED. The inspector implementation, managed acquisition integration and converter source review are source-level work only. No exact model file was downloaded/inspected locally, no converter is approved, no conversion fixture/package exists, and no Core ML load/generation or ANE claim is made.
 
