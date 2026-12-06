@@ -236,6 +236,24 @@ class ProviderToolCapabilityProfileResolverTests(unittest.TestCase):
         self.assertEqual(profile.adapter_id, "openai_chat_completions_v1")
         self.assertEqual(profile.tool_call_mode, "structured_output")
 
+    def test_llama_cpp_protocol_requires_gguf_model_kind(self):
+        invalid = _provider(
+            provider_type=ProviderType.LOCAL,
+            endpoint="http://127.0.0.1:8765/api/v1/native-inference/gguf/generate",
+            configuration={
+                "protocol": "llama_cpp_chat_completions",
+                "model_id": "model-v1",
+                "computer_use_tool_adapter": "openai_chat_completions_v1",
+                "computer_use_tool_mode": "structured_output",
+            },
+        )
+        with self.assertRaises(ProviderToolCapabilityProfileResolverError):
+            self._resolver(invalid).resolve({
+                **self.session,
+                "provider_id": invalid.id,
+                "provider_fingerprint": build_provider_fingerprint(invalid, "model-v1"),
+            })
+
     def test_api_protocols_resolve_without_exact_model_adapter_declarations(self):
         for protocol, adapter_id in (
             ("anthropic_messages", "anthropic_messages_v1"),

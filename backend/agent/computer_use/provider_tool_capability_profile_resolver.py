@@ -168,7 +168,10 @@ class ProviderToolCapabilityProfileResolver:
         protocol = configuration.get("protocol") or configuration.get("vision_protocol")
         if definition.provider_type is ProviderType.LOCAL:
             model_kind = configuration.get("model_kind")
-            if model_kind == "gguf" and protocol != "llama_cpp_chat_completions":
+            if (
+                (model_kind == "gguf" and protocol != "llama_cpp_chat_completions")
+                or (protocol == "llama_cpp_chat_completions" and model_kind != "gguf")
+            ):
                 raise ProviderToolCapabilityProfileResolverError(
                     "Local GGUF requires the reviewed llama.cpp constrained-JSON protocol"
                 )

@@ -3079,7 +3079,6 @@ async def generate_with_local_gguf_vision(
 @router.post("/gguf/computer-use")
 async def computer_use_with_local_gguf(
     payload: dict,
-    request: Request,
     registry: RuntimeRegistry = Depends(get_native_runtime_registry),  # noqa: B008
 ):
     """Run one constrained Tool-intent turn on the verified bundled llama-server.
@@ -3136,6 +3135,11 @@ async def computer_use_with_local_gguf(
             status_code = (
                 422 if code.startswith("invalid_") or code in {
                     "mmproj_path_unsafe", "response_format_too_large",
+                    "model_path_must_be_absolute_and_not_symlink",
+                    "model_file_size_out_of_bounds",
+                    "auxiliary_gguf_artifact_not_runnable",
+                } else 404 if code in {
+                    "model_file_unavailable", "model_file_not_readable",
                 } else 504 if code in {
                     "inference_timeout", "llama_server_start_timeout",
                 } else 409 if code == "gguf_tool_runtime_busy" else 503
