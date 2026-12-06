@@ -1,3 +1,11 @@
+## 2026-12-06 — CU-GGUF.2 focused gates PASS; live strict-schema blocked by pinned llama.cpp defect
+
+Developer-reported local validation: focused API/inference pytest **14 passed, 5 subtests passed**, targeted Ruff **PASS**, and targeted compileall completed without diagnostics (one non-failing AnyIO deprecation warning). The real Gemma 3 4B IT live smoke still fails with HTTP 400 during grammar sampler initialization. Bounded stderr shows a mismatch between the generated JSON grammar's expected Gemma assistant prefix (`<start_of_turn>model\\n`) and the actual generation prompt suffix (`<start_of_turn>model `).
+
+The pinned llama.cpp source unconditionally pre-fills generation-prompt tokens into output-format grammar. Upstream merged PR [#31862](https://github.com/ggml-org/llama.cpp/pull/31862) at `57577675aaefbc37119e7246f526843af2f44836`, changing JSON Schema handling to flow through chat-template parsing. The project pin is older and is an ancestor of that fix. No MYAGENT schema weakening or fallback was added. CU-GGUF.2 focused code gates are PASS; live GGUF strict-schema acceptance remains BLOCKED pending a controlled runtime pin/build update, rebuilt artifact and successful live validation. See `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — ADR-137 T1 reference-model decision: Gemma 3 4B IT (SELECTED; FEASIBILITY BLOCKED)
 
 Gemma 3 4B IT, represented by the developer-inspected `gemma-3-4b-it-q4_0.gguf`, is now the sole LGCF-ANE-T1 reference target and replaces Phi-4-mini Q8_0. Reported SHA-256: `76aed0a8285b83102f18b5d60e53c70d09eb4e9917a20ce8956bd546452b56e2`; reported size: 3,155,051,328 bytes; architecture: `gemma3`; 444 tensors (F32:205, F16:1, Q4_0:238). The inventory and digest are developer-reported and not independently re-hashed in this documentation environment. This selection is not converter or Core ML approval. Tokenizer metadata `llama` does not prove behavioral equivalence. No converter/profile is approved; LGCF-ANE-T1 remains PARTIAL / BLOCKED pending Gemma-specific graph, tokenizer, numerical parity and Apple Silicon conversion/load/generation evidence.
