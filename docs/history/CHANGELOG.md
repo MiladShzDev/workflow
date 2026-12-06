@@ -1,3 +1,7 @@
+## 2026-12-05
+
+- Backend capability probe now tolerates only the exact Flutter Debug VM-service localhost banner preceding Runner capability JSON; unrelated stdout noise remains invalid. Added regression coverage for both cases. Local validation pending.
+
 ## 2026-12-05 — Route Diffusers XPC operations through sandboxed Runner (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Added a fixed Runner CLI relay for OfflineRuntimeClient transfer, discard, Worker-command and output-collection operations. The Runner resolves the helper and App Group from its signed bundle and launches the helper as a sandbox-inherited child.
