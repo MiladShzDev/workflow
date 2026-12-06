@@ -1,3 +1,12 @@
+## 2026-12-06 — Provider HTTP failure diagnostics
+
+The dynamic HTTP Provider transport now converts non-2xx responses into a typed failure carrying only the numeric HTTP status and an optional bounded stable error code. It extracts a code only from `detail.code` or `error.code` when the value matches the canonical uppercase identifier form. Response bodies, upstream messages, request payloads, headers, credentials and filesystem paths are never retained in the exception or exposed through the ProviderBridge result.
+
+ProviderBridge returns this safe diagnostic in its existing failure envelope instead of collapsing a known HTTP response into the generic `Provider execution failed` reason. This makes local GGUF Computer Use API responses such as HTTP 422 actionable while preserving fail-closed behavior: no response body is parsed as a Tool Intent and no Tool admission or execution gate changes.
+
+The latest observed Desktop 422 has not yet been reproduced with this diagnostic path. Its exact API error code therefore remains unknown until developer-local retest.
+---
+
 ## 2026-12-06 — live Gemma positive path and deterministic unknown-Tool rejection
 
 The developer-reported focused Backend suite now passes **38 tests and 17 subtests** (one non-failing AnyIO deprecation warning). The real Gemma live request also generated the expected positive `observe_application` intent, which passed the production response decoder and trusted Registry. The live test then failed because it expected a second unconstrained completion to emit an arbitrary unregistered sentinel Tool; Gemma instead repeated the valid Tool. This is not a security-boundary bypass: prompt obedience is not guaranteed by ordinary text completion.
