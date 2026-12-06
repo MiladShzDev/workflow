@@ -589,45 +589,47 @@ class _BundledInferenceEnginesSectionState
                 ),
               ),
               const SizedBox(height: 12),
-              Row(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: Text(
-                      repository,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: MyAgentTokens.textMuted,
-                        fontSize: 10,
-                      ),
+                  Text(
+                    repository,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: MyAgentTokens.textMuted,
+                      fontSize: 10,
                     ),
                   ),
                   if (!installed)
-                    Tooltip(
-                      message: canInstall
-                          ? runtimeId == 'diffusers'
-                              ? 'Select the locally prepared Diffusers release-bundle ZIP. No PyPI download is started.'
-                              : directUpstreamRuntimeId == 'llama.cpp-cli'
-                                  ? 'Review the official llama.cpp GitHub Release for this Mac before installation.'
-                                  : 'Install this engine and its reviewed dependencies.'
-                          : 'No compatible, installable candidate is available for this engine and host.',
-                      child: FilledButton(
-                        key: ValueKey('runtime-engine-install-$repository'),
-                        onPressed: canInstall
-                            ? () => widget.onInstallRuntime!(runtimeId!)
-                            : null,
-                        child: widget.reviewingRuntime &&
-                                widget.reviewRuntimeId == runtimeId
-                            ? const SizedBox(
-                                width: 16,
-                                height: 16,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : Text(
-                                runtimeId == 'diffusers'
-                                    ? 'Select offline bundle'
-                                    : 'Install',
-                              ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Tooltip(
+                        message: canInstall
+                            ? runtimeId == 'diffusers'
+                                ? 'Select the locally prepared Diffusers release-bundle ZIP. No PyPI download is started.'
+                                : directUpstreamRuntimeId == 'llama.cpp-cli'
+                                    ? 'Review the official llama.cpp GitHub Release for this Mac before installation.'
+                                    : 'Install this engine and its reviewed dependencies.'
+                            : 'No compatible, installable candidate is available for this engine and host.',
+                        child: FilledButton(
+                          key: ValueKey('runtime-engine-install-$repository'),
+                          onPressed: canInstall
+                              ? () => widget.onInstallRuntime!(runtimeId!)
+                              : null,
+                          child: widget.reviewingRuntime &&
+                                  widget.reviewRuntimeId == runtimeId
+                              ? const SizedBox(
+                                  width: 16,
+                                  height: 16,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : Text(
+                                  runtimeId == 'diffusers'
+                                      ? 'Select offline bundle'
+                                      : 'Install',
+                                ),
+                        ),
                       ),
                     ),
                 ],
