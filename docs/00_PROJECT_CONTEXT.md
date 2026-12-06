@@ -1,3 +1,20 @@
+## 2026-12-06 — Developer-reported real Gemma 3 4B IT GGUF inventory (OBSERVATION ONLY; NOT T1 ACCEPTANCE)
+
+A developer-local artifact inspection was supplied for `gemma-3-4b-it-q4_0.gguf`. The script compared the computed SHA-256 with the expected digest, inspected the GGUF with `GGUFCompatibilityInspector`, checked that file size and modification time did not change during inspection, and exported a JSON inventory.
+
+- SHA-256: `76aed0a8285b83102f18b5d60e53c70d09eb4e9917a20ce8956bd546452b56e2` (matched the developer-provided expected digest).
+- File size: 3,155,051,328 bytes; GGUF version 3; architecture `gemma3`.
+- Tensor inventory: 444 tensors — F32: 205, F16: 1, Q4_0: 238.
+- Tensor payload layout: complete according to the inspector; unknown type codes: none.
+- Tokenizer metadata: model `llama`, pre-tokenizer `default`, vocabulary count 262,144; BOS=2, EOS=1, padding=0, unknown=3.
+- Inventory JSON was written to the developer's external model volume as `gemma-3-4b-it-q4_0.inventory.json`.
+
+**Evidence classification:** developer-reported local output; the documentation environment did not independently access or re-hash the model file. This artifact is Gemma 3, not the Phi-4-mini Q8_0 exploratory candidate currently described in this matrix. The inventory does not establish model provenance/license, converter compatibility, tokenizer behavioral parity, operator/graph reconstruction, Core ML conversion, model loading, generation parity, or ANE execution. The `tokenizer_model=llama` field is recorded as GGUF metadata only and must not be interpreted as proof of tokenizer equivalence.
+
+**Disposition:** real-artifact inventory evidence is now available for this Gemma 3 file, but it is not an admitted T1 representative model. No architecture/quantization profile or converter is approved; LGCF-ANE-T1 remains PARTIAL / BLOCKED.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 real-model live request reached llama-server; completion rejected (SOURCE DIAGNOSTICS CORRECTED; REVALIDATION PENDING)
 
 Developer-reported macOS run used the candidate ARM64 llama-server build `11669` at pinned llama.cpp commit `620d2225c` and the local Gemma 3 4B IT Q4_0 GGUF. The live test passed path preflight and server health readiness over private UDS, but `/v1/chat/completions` returned HTTP 400. Combined focused pytest: 12 passed, 1 failed, 5 subtests passed; Ruff found one import-order issue; compileall completed without diagnostics. The inference adapter/test now retain and display bounded upstream rejection diagnostics without changing the public stable error code. A new regression covers diagnostic extraction and process reaping. Source commits: `764b288c8745aec570325b6b95993c8a86da807e`, `f1caca5785f0677594daeec6e0b8da45d46b659a`, `5ede0b6a0b8313eeb5ed9c0894c690c58b25a44d`. Developer-local revalidation is pending; CU-GGUF.2 live acceptance remains open.
