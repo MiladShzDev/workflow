@@ -31,7 +31,7 @@ The new GGUFCompatibilityInspector is separate and:
 - Fingerprints tokenizer tokens, scores, types, merges and added tokens; captures tokenizer model/pre-tokenizer, special-token IDs, BOS/EOS flags, chat-template digest and embedded HF tokenizer JSON digest.
 - Never reads tensor payload bytes. It does not verify block contents, dequantize weights, validate numerical encodings or establish conversion compatibility.
 
-For managed package_type=gguf downloads, the downloader now invokes the inspector after the existing parser gate and stores the bounded inventory in both the task result and completion marker. The serialized report has a 16 MiB ceiling and includes computed storage sizes plus explicit incomplete-layout markers; an inspection or report-bound failure prevents completion-marker publication. Synthetic integration regressions cover successful inventory persistence and fail-closed rejection of duplicate tensor names.
+For managed package_type=gguf downloads, the downloader now invokes the inspector after the existing parser gate and stores the bounded inventory in both the task result and completion marker. The serialized report has a 16 MiB ceiling and includes computed storage sizes, explicit incomplete-layout markers and the exact GGML layout source revision; an inspection or report-bound failure prevents completion-marker publication. Synthetic integration regressions cover successful inventory persistence and fail-closed rejection of duplicate tensor names.
 
 This is bounded compatibility inventory, not conversion eligibility or model validation.
 
