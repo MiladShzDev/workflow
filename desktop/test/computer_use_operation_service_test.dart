@@ -143,6 +143,47 @@ void main() {
     expect(calls, 2);
   });
 
+  test('lists and reads an existing GGUF Operation without Task filtering', () async {
+    final legacyOperation = {
+      'operation_id': operationId,
+      'status': 'awaiting_user_approval',
+      'provider_id': 'legacy-local-provider',
+      'model_id': 'gemma-3-4b-it-q4_0.gguf',
+    };
+    final client = MockClient((request) async {
+      if (request.url.path == '/api/v1/computer-use/operations') {
+        return http.Response(
+          jsonEncode({'success': true, 'operations': [legacyOperation]}),
+          200,
+        );
+      }
+      expect(
+        request.url.path,
+        '/api/v1/computer-use/operations/$operationId',
+      );
+      return http.Response(
+        jsonEncode({'success': true, 'operation': legacyOperation}),
+        200,
+      );
+    });
+
+    final records = await ComputerUseOperationService.list(
+      conversationId: conversationId,
+      client: client,
+    );
+    final loaded = await ComputerUseOperationService.get(
+      operationId: operationId,
+      conversationId: conversationId,
+      client: client,
+    );
+
+    expect(records.single['provider_id'], 'legacy-local-provider');
+    expect(records.single['model_id'], 'gemma-3-4b-it-q4_0.gguf');
+    expect(records.single['status'], 'awaiting_user_approval');
+    expect(loaded['operation']['provider_id'], 'legacy-local-provider');
+    expect(loaded['operation']['model_id'], 'gemma-3-4b-it-q4_0.gguf');
+  });
+
   test(
     'records an explicit decision against the exact approval digest',
     () async {

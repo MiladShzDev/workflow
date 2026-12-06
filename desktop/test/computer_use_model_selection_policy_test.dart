@@ -173,9 +173,20 @@ void main() {
       modelId: 'gemma3:4b',
     );
 
-    expect(ComputerUseModelSelectionPolicy.isEligibleForNewTask(ggufProtocol), isFalse);
-    expect(ComputerUseModelSelectionPolicy.isEligibleForNewTask(ggufSpoofedProtocol), isFalse);
-    expect(ComputerUseModelSelectionPolicy.isEligibleForNewTask(ollama), isTrue);
+    expect(
+      ComputerUseModelSelectionPolicy.isEligibleForNewTask(ggufProtocol),
+      isFalse,
+    );
+    expect(
+      ComputerUseModelSelectionPolicy.isEligibleForNewTask(
+        ggufSpoofedProtocol,
+      ),
+      isFalse,
+    );
+    expect(
+      ComputerUseModelSelectionPolicy.isEligibleForNewTask(ollama),
+      isTrue,
+    );
   });
 
   test('unselected providers are never returned', () {
