@@ -8,10 +8,13 @@ import re
 import secrets
 import signal
 import stat
+import struct
 import subprocess
 import tempfile
+import threading
 import time
 import zipfile
+import shutil
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -140,14 +143,9 @@ class DiffusersOfflineXPCStageClient:
         )
 
     def transfer_wheelhouse(
-        self,
-        wheel_paths: Sequence[str | os.PathLike[str]],
-        *,
-        bundle_fingerprint: str,
-        request_id: str | None = None,
-        stage_id: str | None = None,
-        timeout_seconds: int = 900,
-        cancelled: Callable[[], bool] | None = None,
+        self, wheel_paths: Sequence[str | os.PathLike[str]], *, bundle_fingerprint: str,
+        request_id: str | None = None, stage_id: str | None = None,
+        timeout_seconds: int = 900, cancelled: Callable[[], bool] | None = None,
     ) -> OfflineRuntimeXPCStageResult:
         if not _FINGERPRINT_RE.fullmatch(bundle_fingerprint):
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_bundle_fingerprint")
@@ -159,93 +157,65 @@ class DiffusersOfflineXPCStageClient:
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_timeout")
         if cancelled is not None and not callable(cancelled):
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_cancellation_callback")
-
         self._validate_helper()
-        root_fd = self._open_app_group_root()
-        transfer_fd = -1
-        stage_fd = -1
-        request_data = b""
-        source_stage_created = False
+        sources = self._inspect_wheels(wheel_paths, cancelled=cancelled)
+        request = {
+            "schema_version": 1, "request_id": request_id, "command": "install_wheels",
+            "stage_id": stage_id, "bundle_fingerprint": bundle_fingerprint,
+            "timeout_seconds": timeout_seconds,
+            "wheels": [{"filename": w.filename, "size_bytes": w.size_bytes, "sha256": w.sha256} for w in sources],
+        }
+        request_data = json.dumps(request, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")
+        if not request_data or len(request_data) > _MAX_REQUEST_BYTES:
+            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_request_too_large")
         try:
-            sources = self._inspect_wheels(wheel_paths, cancelled=cancelled)
-            request = {
-                "schema_version": 1,
-                "request_id": request_id,
-                "command": "install_wheels",
-                "stage_id": stage_id,
-                "bundle_fingerprint": bundle_fingerprint,
-                "timeout_seconds": timeout_seconds,
-                "wheels": [
-                    {
-                        "filename": item.filename,
-                        "size_bytes": item.size_bytes,
-                        "sha256": item.sha256,
-                    }
-                    for item in sources
-                ],
-            }
-            request_data = json.dumps(
-                request, sort_keys=True, separators=(",", ":"), ensure_ascii=True
-            ).encode("ascii")
-            if not request_data or len(request_data) > _MAX_REQUEST_BYTES:
-                raise OfflineRuntimeXPCStageError("offline_runtime_xpc_request_too_large")
-
-            transfer_fd = self._open_or_create_private_directory(root_fd, _TRANSFER_DIRECTORY)
-            os.mkdir(stage_id, mode=0o700, dir_fd=transfer_fd)
-            source_stage_created = True
-            stage_fd = os.open(
-                stage_id,
-                os.O_RDONLY | getattr(os, "O_DIRECTORY", 0) | getattr(os, "O_NOFOLLOW", 0),
-                dir_fd=transfer_fd,
-            )
-            self._validate_private_directory_fd(stage_fd)
-            for source in sources:
-                if cancelled is not None:
-                    self._check_cancelled(cancelled)
-                self._copy_wheel(source, stage_fd, cancelled=cancelled)
-            os.fsync(stage_fd)
-            os.fsync(transfer_fd)
-            os.fsync(root_fd)
-
             result = self._invoke_helper(
-                "--transfer-wheelhouse",
-                stage_id,
-                request_data,
-                timeout_seconds=timeout_seconds,
-                cancelled=cancelled,
+                "--transfer-wheelhouse", stage_id, request_data, timeout_seconds=timeout_seconds,
+                cancelled=cancelled, input_chunks=self._wheel_payload_chunks(sources, cancelled=cancelled),
             )
             self._validate_helper_response(result, stage_id, "verified")
             return OfflineRuntimeXPCStageResult(
-                request_id=request_id,
-                stage_id=stage_id,
-                bundle_fingerprint=bundle_fingerprint,
-                wheels=tuple(request["wheels"]),
-                request_data=request_data,
+                request_id=request_id, stage_id=stage_id, bundle_fingerprint=bundle_fingerprint,
+                wheels=tuple(request["wheels"]), request_data=request_data,
             )
         except Exception as exc:
-            if request_data and source_stage_created:
-                try:
-                    self._invoke_helper(
-                        "--discard-stage",
-                        stage_id,
-                        request_data,
-                        timeout_seconds=60,
-                    )
-                except OfflineRuntimeXPCStageError as cleanup_error:
-                    exc.add_note(
-                        f"offline_runtime_xpc_stage_discard_failed: {cleanup_error}"
-                    )
+            try:
+                self._invoke_helper("--discard-stage", stage_id, request_data, timeout_seconds=60)
+            except OfflineRuntimeXPCStageError as cleanup_error:
+                exc.add_note(f"offline_runtime_xpc_stage_discard_failed: {cleanup_error}")
             if isinstance(exc, OfflineRuntimeXPCStageError):
                 raise
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_stage_transfer_failed") from exc
-        finally:
-            if stage_fd >= 0:
-                os.close(stage_fd)
-            if transfer_fd >= 0:
-                if source_stage_created:
-                    self._remove_source_stage_at(transfer_fd, stage_id)
-                os.close(transfer_fd)
-            os.close(root_fd)
+
+    @staticmethod
+    def _wheel_payload_chunks(sources: tuple[_WheelSource, ...], *, cancelled=None):
+        for source in sources:
+            fd = os.open(source.path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
+            try:
+                before = os.fstat(fd)
+                if (not stat.S_ISREG(before.st_mode) or before.st_uid != os.geteuid()
+                    or before.st_nlink != 1 or before.st_dev != source.device
+                    or before.st_ino != source.inode or before.st_size != source.size_bytes):
+                    raise OfflineRuntimeXPCStageError("offline_runtime_xpc_wheel_changed")
+                digest = hashlib.sha256()
+                offset = 0
+                while offset < source.size_bytes:
+                    if cancelled is not None:
+                        DiffusersOfflineXPCStageClient._check_cancelled(cancelled)
+                    chunk = os.pread(fd, min(256 * 1024, source.size_bytes - offset), offset)
+                    if not chunk:
+                        raise OfflineRuntimeXPCStageError("offline_runtime_xpc_wheel_read_failed")
+                    digest.update(chunk)
+                    offset += len(chunk)
+                    yield chunk
+                after = os.fstat(fd)
+                if (before.st_dev != after.st_dev or before.st_ino != after.st_ino
+                    or before.st_size != after.st_size or before.st_mtime_ns != after.st_mtime_ns
+                    or before.st_ctime_ns != after.st_ctime_ns or digest.hexdigest() != source.sha256):
+                    raise OfflineRuntimeXPCStageError("offline_runtime_xpc_wheel_changed")
+            finally:
+                os.close(fd)
+
 
     def execute_verified_bundle(
         self,
