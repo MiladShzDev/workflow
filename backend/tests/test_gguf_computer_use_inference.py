@@ -65,6 +65,7 @@ class _Response:
 class _Client:
     def __init__(self, *args, **kwargs):
         self.headers = kwargs.get("headers")
+        self.kwargs = kwargs
         self.request_payload = None
 
     async def __aenter__(self):
@@ -143,6 +144,10 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
                 "agent.inference.gguf_computer_use_inference.httpx.AsyncClient",
                 return_value=client,
             ),
+            patch(
+                "agent.inference.gguf_computer_use_inference.httpx.AsyncHTTPTransport",
+                return_value=transport,
+            ) as transport_factory,
         ):
             result = asyncio.run(
                 GGUFComputerUseInferenceService(self.executable).complete(
@@ -157,7 +162,13 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
         command = spawn.await_args.args
         self.assertIn("--jinja", command)
         self.assertIn("--api-key", command)
-        self.assertEqual(command[command.index("--host") + 1], "127.0.0.1")
+        socket_path = command[command.index("--host") + 1]
+        self.assertTrue(socket_path.endswith(".sock"))
+        self.assertTrue(socket_path.startswith("/tmp/myagent-"))
+        self.assertNotIn("--port", command)
+        transport_factory.assert_called_once_with(uds=socket_path)
+        self.assertIs(client.kwargs["transport"], transport)
+        self.assertFalse(Path(socket_path).parent.exists())
         self.assertEqual(
             client.request_payload["response_format"], self.response_format
         )

@@ -10,7 +10,7 @@ import asyncio
 import json
 import os
 import secrets
-import socket
+import tempfile
 import threading
 from pathlib import Path
 from typing import Any
@@ -47,13 +47,6 @@ class GGUFComputerUseInferenceService:
         self._executable_path = executable_path
         self._startup_timeout = startup_timeout_seconds
         self._generation_timeout = generation_timeout_seconds
-
-    @staticmethod
-    def _port() -> int:
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as listener:
-            listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 0)
-            listener.bind(("127.0.0.1", 0))
-            return int(listener.getsockname()[1])
 
     @staticmethod
     def _validate_messages(value: Any) -> list[dict[str, str]]:
@@ -262,13 +255,19 @@ class GGUFComputerUseInferenceService:
         if not self._capacity.acquire(blocking=False):
             raise GGUFComputerUseInferenceError("gguf_tool_runtime_busy")
         process: asyncio.subprocess.Process | None = None
+        socket_directory: tempfile.TemporaryDirectory | None = None
         try:
-            port = self._port()
+            # A private Unix socket removes TCP free-port probing and its TOCTOU
+            # window. Keep the directory alive until the child has been reaped.
+            socket_directory = tempfile.TemporaryDirectory(
+                prefix="myagent-", dir="/tmp"
+            )
+            socket_path = Path(socket_directory.name) / "llama-server.sock"
             api_key = secrets.token_urlsafe(32)
-            base_url = f"http://127.0.0.1:{port}"
+            base_url = "http://localhost"
             command = [
                 str(executable), "--model", str(model),
-                "--host", "127.0.0.1", "--port", str(port),
+                "--host", str(socket_path),
                 "--ctx-size", str(context_size), "--threads", str(threads),
                 "--n-gpu-layers", str(gpu_layers), "--parallel", "1",
                 "--jinja", "--api-key", api_key,
@@ -294,6 +293,7 @@ class GGUFComputerUseInferenceService:
                 raise GGUFComputerUseInferenceError("llama_server_start_failed") from exc
 
             async with httpx.AsyncClient(
+                transport=httpx.AsyncHTTPTransport(uds=str(socket_path)),
                 timeout=httpx.Timeout(5.0),
                 trust_env=False,
                 headers={"Authorization": f"Bearer {api_key}"},
@@ -368,4 +368,8 @@ class GGUFComputerUseInferenceService:
                     cleanup = asyncio.create_task(self._stop_process(process))
                     await self._await_cleanup(cleanup)
             finally:
-                self._capacity.release()
+                try:
+                    if socket_directory is not None:
+                        socket_directory.cleanup()
+                finally:
+                    self._capacity.release()
