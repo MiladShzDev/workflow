@@ -145,13 +145,13 @@ class ConfiguredProviderToolDiscoveryAdapter:
         if declarations is None:
             return self._backend_default_declaration()
         if not isinstance(declarations, Mapping):
-            raise ValueError("Provider Tool capability declarations must be model-keyed")
+            raise TypeError("Provider Tool capability declarations must be model-keyed")
         # Exact model lookup only. No wildcard or fallback to another model.
         if model_id not in declarations:
             return self._backend_default_declaration()
         declaration = declarations[model_id]
         if not isinstance(declaration, Mapping):
-            raise ValueError("Exact-model Provider Tool declaration must be an object")
+            raise TypeError("Exact-model Provider Tool declaration must be an object")
         # Validate bounds and exact envelope keys before copying user-managed
         # configuration into the handshake result.
         parsed = ProviderToolCapabilityDeclaration.from_untrusted(declaration)
