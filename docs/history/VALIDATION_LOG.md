@@ -1,3 +1,20 @@
+## 2026-12-06 — DRX-01.3 Backend focused validation PASS (developer-reported)
+
+**Environment:** developer-local macOS host, CPython 3.14 virtual environment; commands executed from `backend/`.
+
+**Exact command:**
+```bash
+python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v && ruff check agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py && python -m compileall -q agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py
+```
+
+**Reported result:** unittest **18 tests, OK** (6.687s); Ruff **All checks passed!**; compileall completed with no diagnostics. No ResourceWarning appeared in this revalidation.
+
+**Scope:** closes the focused DRX-01.3 Backend unittest/Ruff/compileall gate for the current committed source. This does not establish signed Runner→Helper→XPC streaming or a real Diffusers installation; those remain separate runtime acceptance gates.
+
+Evidence supplied by the developer on 2026-12-06; commands were not executed by the documentation environment.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 GGUF tensor-data offset and Ruff correction (SOURCE CORRECTED; LOCAL REVALIDATION PENDING)
 
 Developer-local focused output reported **2 failed, 14 passed, 6 subtests passed**. Both failures came from the inspector adding the fixed 24-byte GGUF header twice: the metadata reader begins at file offset zero, so its `bytes_read` already includes magic, version, tensor count and metadata count. The aligned data offset now uses that absolute consumed-byte count plus tensor descriptors, counting the header exactly once. Existing exact-offset coverage exercises this boundary. Ruff's six RUF012 findings are addressed with explicit `ClassVar` annotations, and RUF007 with `itertools.pairwise`. Developer-local Ruff/pytest revalidation is pending; compileall was reported to complete without diagnostics before these corrections. No model/converter/Core ML/ANE acceptance is claimed.
