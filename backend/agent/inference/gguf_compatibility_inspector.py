@@ -27,15 +27,18 @@ GGML_LAYOUT_SOURCE_REVISION = "c8abb2d842ab729f9a5fb819f6348fd0d62518ef"
 GEMMA3_METADATA_SOURCE_REVISION = "c8abb2d842ab729f9a5fb819f6348fd0d62518ef"
 # Gemma 3 metadata consumed by the pinned llama.cpp loader/writer.
 # Inventory evidence only; this table is not a conversion allowlist.
-GEMMA3_NUMERIC_METADATA_KEYS = {
+GEMMA3_INTEGER_METADATA_KEYS = {
     "gemma3.context_length", "gemma3.embedding_length", "gemma3.block_count",
     "gemma3.feed_forward_length", "gemma3.attention.head_count",
     "gemma3.attention.head_count_kv", "gemma3.attention.key_length",
-    "gemma3.attention.value_length", "gemma3.attention.layer_norm_rms_epsilon",
-    "gemma3.attention.sliding_window", "gemma3.rope.dimension_count",
-    "gemma3.rope.dimension_count_swa", "gemma3.rope.freq_base",
+    "gemma3.attention.value_length", "gemma3.attention.sliding_window",
+    "gemma3.rope.dimension_count", "gemma3.rope.dimension_count_swa",
+}
+GEMMA3_FLOAT_METADATA_KEYS = {
+    "gemma3.attention.layer_norm_rms_epsilon", "gemma3.rope.freq_base",
     "gemma3.rope.freq_base_swa", "gemma3.final_logit_softcapping",
 }
+GEMMA3_NUMERIC_METADATA_KEYS = GEMMA3_INTEGER_METADATA_KEYS | GEMMA3_FLOAT_METADATA_KEYS
 GEMMA3_ARRAY_METADATA_KEYS = {"gemma3.attention.sliding_window_pattern"}
 GEMMA3_METADATA_KEYS = GEMMA3_NUMERIC_METADATA_KEYS | GEMMA3_ARRAY_METADATA_KEYS
 GGML_BLOCK_LAYOUTS = {
@@ -333,7 +336,9 @@ class GGUFCompatibilityInspector:
             ggml_layout_source_revision=GGML_LAYOUT_SOURCE_REVISION,
             architecture_metadata=tuple(
                 (key, values[key]) for key in sorted(GEMMA3_METADATA_KEYS)
-                if key in values and isinstance(values[key], (int, float, GGUFArrayFingerprint))
+                if self._str(values, "general.architecture") == "gemma3"
+                and key in values
+                and isinstance(values[key], (int, float, GGUFArrayFingerprint))
                 and not isinstance(values[key], bool)
             ),
             architecture_metadata_source_revision=(
@@ -379,12 +384,13 @@ class GGUFCompatibilityInspector:
     @staticmethod
     def _validate_gemma3_value(key: str, value: object) -> None:
         if key in GEMMA3_NUMERIC_METADATA_KEYS:
+            expected_type = int if key in GEMMA3_INTEGER_METADATA_KEYS else float
             if (
-                isinstance(value, bool) or not isinstance(value, (int, float))
+                isinstance(value, bool) or not isinstance(value, expected_type)
                 or not math.isfinite(value)
             ):
                 raise GGUFCompatibilityInspectionError(
-                    f"{key} must be a finite numeric GGUF scalar"
+                    f"{key} has an invalid GGUF scalar type or non-finite value"
                 )
             if key == "gemma3.final_logit_softcapping":
                 if value < 0:
