@@ -1,3 +1,9 @@
+## 2026-12-06 — DRX-01.5 documentation and delivery complete (FOCUSED SOURCE VALIDATION PASS; LIVE RUNTIME ACCEPTANCE OPEN)
+
+DRX-01.1 through DRX-01.4 are implemented on `main`: Runner bounded streaming relay, Helper XPC stream adapter, Backend wheel/Runtime Output streaming integration, and focused regression coverage. DRX-01.5 synchronizes the detailed contract, system architecture, project context, changelog and validation evidence. Backend local macOS validation reported by the developer: **21 unittest tests passed**, targeted Ruff passed, and targeted compileall completed without diagnostics. Runner scheme/XCTest PASS evidence for the relay/framing work is recorded separately. Backend no longer directly accesses App Group stage/output files in these two data paths; wheel bytes use Runner/Helper/XPC and Runtime Output is reconstructed only in Backend-owned private temporary storage after strict validation. Signed end-to-end Runner→Helper→XPC streaming and a real Diffusers installation remain unvalidated; no runtime/install acceptance is inferred. See `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — Developer-reported real Gemma 3 4B IT GGUF inventory (OBSERVATION ONLY; NOT T1 ACCEPTANCE)
 
 A developer-local artifact inspection was supplied for `gemma-3-4b-it-q4_0.gguf`. The script compared the computed SHA-256 with the expected digest, inspected the GGUF with `GGUFCompatibilityInspector`, checked that file size and modification time did not change during inspection, and exported a JSON inventory.
