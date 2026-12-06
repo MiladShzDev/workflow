@@ -424,6 +424,73 @@ class ProviderDefinitionService {
     );
   }
 
+  /// Idempotently migrates eligible legacy GGUF Providers before they are
+  /// offered to Chat or Computer Use model selection.
+  static Future<List<Map<String, dynamic>>> upgradeLegacyLocalGgufProviders({
+    required List<Map<String, dynamic>> providers,
+    bool includeDisabled = true,
+  }) async {
+    var upgraded = false;
+    for (final provider in providers) {
+      final rawConfiguration = provider['configuration'];
+      if (provider['provider_type'] != 'local' ||
+          rawConfiguration is! Map ||
+          rawConfiguration['model_kind'] != 'gguf') {
+        continue;
+      }
+      final configuration = Map<String, dynamic>.from(rawConfiguration);
+      final modelPath = (configuration['model_path'] ??
+              (configuration['body'] is Map
+                  ? (configuration['body'] as Map)['model_path']
+                  : null))
+          ?.toString()
+          .trim();
+      final modelId = (configuration['model_id'] ?? provider['display_name'])
+          ?.toString()
+          .trim();
+      final toolBody = configuration['computer_use_tool_body'];
+      final normalBody = configuration['body'];
+      final alreadyUpgraded =
+          configuration['protocol'] == 'llama_cpp_chat_completions' &&
+          configuration['computer_use_tool_adapter'] ==
+              'openai_chat_completions_v1' &&
+          configuration['computer_use_tool_mode'] == 'structured_output' &&
+          configuration['timeout_seconds'] == 300 &&
+          configuration['model_id'] == modelId &&
+          configuration['model_path'] == modelPath &&
+          provider['endpoint'] ==
+              'http://127.0.0.1:8765/api/v1/native-inference/gguf/generate' &&
+          configuration['computer_use_tool_endpoint'] ==
+              'http://127.0.0.1:8765/api/v1/native-inference/gguf/computer-use' &&
+          modelPath != null &&
+          toolBody is Map &&
+          toolBody['model_path'] == modelPath &&
+          toolBody['mmproj_path'] == configuration['mmproj_path'] &&
+          normalBody is Map &&
+          normalBody['model_path'] == modelPath;
+      if (alreadyUpgraded ||
+          modelPath == null ||
+          modelPath.isEmpty ||
+          modelId == null ||
+          modelId.isEmpty) {
+        continue;
+      }
+      try {
+        await configureLocalGgufComputerUse(
+          provider: provider,
+          modelId: modelId,
+          modelPath: modelPath,
+          projectorPath: configuration['mmproj_path']?.toString(),
+        );
+        upgraded = true;
+      } catch (_) {
+        // Non-canonical endpoints, mismatched model paths and unsafe
+        // projectors remain unchanged and therefore fail closed.
+      }
+    }
+    return upgraded ? list(includeDisabled: includeDisabled) : providers;
+  }
+
   static Future<Map<String, dynamic>> createLocalGguf({
     required String modelId,
     required String modelPath,

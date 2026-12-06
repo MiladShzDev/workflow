@@ -205,7 +205,12 @@ class _AgentShellState extends State<AgentShell> {
 
   Future<List<Map<String, dynamic>>> loadChatProviders() async {
     try {
-      final loaded = await ProviderDefinitionService.list(
+      final initialProviders = await ProviderDefinitionService.list(
+        includeDisabled: false,
+      );
+      final loaded =
+          await ProviderDefinitionService.upgradeLegacyLocalGgufProviders(
+        providers: initialProviders,
         includeDisabled: false,
       );
       if (!mounted) return const <Map<String, dynamic>>[];
