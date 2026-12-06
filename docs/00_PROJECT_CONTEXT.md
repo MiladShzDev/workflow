@@ -4,6 +4,12 @@ Corrected the inference regression's HTTPX test double: the test now constructs 
 
 ---
 
+## 2026-12-06 — CU-GGUF.2 UDS transport regression fixture correction (LOCAL VALIDATION PENDING)
+
+Corrected the inference regression's HTTPX test double: the test now constructs _Client through a factory side effect and inspects the actual AsyncClient call arguments, verifying that the UDS transport is injected. Production code is unchanged. Source commit: c3eb53d6ce756fd59d3e2814db69fe94cec8e685. Focused local pytest/Ruff/compileall are pending; real llama-server/model interoperability remains open.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 bounded response streaming (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The GGUF Computer Use inference boundary now streams the llama-server completion response and caps the decoded response body at 8 KiB before JSON parsing. Oversized responses stop being consumed immediately; malformed UTF-8/JSON is rejected with the stable invalid-response reason. The assistant content retains its independent byte limit, and the existing process cleanup/capacity release path remains active on rejection. Regression coverage verifies early stop and child-process cleanup. Source commit: cbcd12deb29e96b8f769cf40b14ae4bcb26f3a73. Local focused pytest/Ruff/compileall are pending; real packaged llama-server/model interoperability remains unverified.
