@@ -1,3 +1,15 @@
+## 2026-12-06 — GGUF text-completion focused validation and live-test correction (PARTIAL PASS; LIVE RETEST PENDING)
+
+**Developer-reported focused command:** the six-module pytest selection documented below completed with **38 passed, 1 non-failing warning, 17 subtests passed in 23.70s**. The warning is the installed AnyIO pytest plugin's deprecated `_pytest.python.CallSpec2` alias under CPython 3.14; it is not a project test failure.
+
+**Developer-reported real-model run:** Gemma 3 4B IT completed the positive request. The returned `observe_application` Tool Intent passed the production decoder and trusted Registry with arguments `{"application_id":"com.apple.TextEdit"}`. The test then failed at its negative control because it expected unconstrained text completion to emit `myagent_prompt_contract_sentinel`; Gemma returned `observe_application` again. This demonstrates that the old negative harness incorrectly depended on model obedience to a conflicting prompt. It does not show that an unregistered Tool was admitted or executed.
+
+**Harness correction committed:** `backend/tests/test_gguf_computer_use_live.py` now performs one real positive completion and creates a deterministic adversarial response by changing the Tool name in a copy of that live envelope to the unregistered sentinel. The unchanged production decoder must reject it. This cleanly separates model interoperability from deterministic fail-closed validation. Source/test commit: `a82c3d11cfcacc9e329e86770b61dfaf5796e49d`.
+
+**Remaining validation:** rerun the updated live test, targeted Ruff and targeted compileall locally. The focused 38-test run was against the previous test harness; it does not validate this latest test edit. CU-GGUF.2 remains OPEN / BLOCKED pending the updated live rerun and remaining integrated/release gates. No signed app-bundle acceptance is claimed.
+
+---
+
 ## 2026-12-06 — Gemma fenced-JSON failure and narrow GGUF normalization (VALIDATION PENDING)
 
 **Observed local evidence supplied by developer:** focused suite reported 34 passed, 1 failed, 15 subtests passed; Ruff reported all checks passed; targeted compileall completed successfully. The only failure was the live Gemma test: llama-server returned a normal assistant completion whose content contained the expected Tool Intent JSON wrapped in one standalone ```json fence. The shared strict JSON decoder rejected the Markdown wrapper at JSON parsing. The same live test failed again when run alone.
