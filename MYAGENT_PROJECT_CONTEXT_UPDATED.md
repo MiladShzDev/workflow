@@ -5619,3 +5619,8 @@ Backend tests now explicitly reject truncated Runtime Output frame prefixes, str
 ## 2026-12-06 — CU-GGUF.2 opt-in bounded runtime diagnostics
 
 The real llama-server acceptance test now has opt-in, error-level stderr capture with continuous draining and an 8 KiB in-memory tail, so a failed strict-schema request can expose the underlying server diagnostic without changing the public error contract. Production inference leaves this capture disabled. The change is committed; local validation and a successful real GGUF completion are still pending. See docs/00_PROJECT_CONTEXT.md, docs/protocols/LOCAL_GGUF_INFERENCE.md and docs/history/VALIDATION_LOG.md.
+
+
+## 2026-12-06 — CU-GGUF.2 API-key binding regression validation
+
+Developer-reported local macOS/Python 3.14 run of `python -m pytest tests/test_gguf_computer_use_inference.py -q`: **9 passed** in 0.20s, with one non-failing AnyIO CallSpec2 deprecation warning. The tested regression verifies the generated per-process API key has the expected minimum length and that the exact key is used in the Bearer Authorization header. This is unit/mock evidence only, not live authentication or strict-schema runtime acceptance. ADR-138 remains OPEN / BLOCKED; the llama.cpp pin, build lock, manifest and verifier remain unchanged. See `docs/history/VALIDATION_LOG.md` and `docs/protocols/LOCAL_GGUF_INFERENCE.md`.
