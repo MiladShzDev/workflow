@@ -11,6 +11,8 @@
 
 ## 2026-12-06 — LGCF-ANE-T1 bounded GGUF compatibility inventory
 
+Implementation commit: f28d1a58a03650e489414945add20b7695749244.
+
 - Added GGUFCompatibilityInspector as a separate bounded inventory; existing GGUFMetadataParser remains unchanged.
 - Added tensor name/shape/type/offset inventory and tokenizer-array fingerprints, special-token IDs, BOS/EOS flags and template/tokenizer JSON digests.
 - Added 10 focused synthetic-fixture tests; isolated scratch-harness unittest and compileall passed. Ruff and repository Backend regression suites were not run.
