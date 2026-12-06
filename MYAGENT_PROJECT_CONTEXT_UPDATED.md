@@ -1,3 +1,13 @@
+## 2026-12-06 — CU-GGUF.2 live strict-schema blocker diagnosed (UPSTREAM FIX IDENTIFIED; NOT ACCEPTED)
+
+The latest developer-reported local validation passes the focused API/inference pytest (**14 passed, 5 subtests**), targeted Ruff and targeted compileall. The opt-in live Gemma 3 4B IT test still receives HTTP 400 before generation. Captured llama-server stderr and inspection of the exact pinned source identify an upstream JSON Schema grammar-prefill/chat-template mismatch: the generated grammar expects `<start_of_turn>model\\n`, but the generation prompt ends in `<start_of_turn>model `.
+
+Upstream llama.cpp PR [#31862](https://github.com/ggml-org/llama.cpp/pull/31862), merged as `57577675aaefbc37119e7246f526843af2f44836`, moves JSON Schema handling through the chat-template parser. The project pin `620d2225cc436ab0b001e3200e590e3b286ef9ab` predates this fix. The MYAGENT strict schema and fail-closed error contract remain unchanged. A controlled source-pin/build-lock/manifest/verifier update and rebuilt signed runtime are required before live acceptance can be retried. Current candidate-binary success is not implied; CU-GGUF.2 remains OPEN / BLOCKED.
+
+Canonical detail: `docs/protocols/LOCAL_GGUF_INFERENCE.md`; exact local evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — ADR-137 T1 reference-model decision: Gemma 3 4B IT (SELECTED; FEASIBILITY BLOCKED)
 
 Gemma 3 4B IT, represented by `gemma-3-4b-it-q4_0.gguf`, is now the sole LGCF-ANE-T1 reference target and replaces Phi-4-mini Q8_0. Developer-reported inventory: SHA-256 `76aed0a8285b83102f18b5d60e53c70d09eb4e9917a20ce8956bd546452b56e2`; size 3,155,051,328 bytes; architecture `gemma3`; GGUF v3; 444 tensors (F32:205, F16:1, Q4_0:238); tokenizer metadata model `llama`, vocabulary 262,144, BOS=2/EOS=1/padding=0/unknown=3. The documentation environment did not independently access or re-hash the model. This decision selects the feasibility target only: no converter, conversion profile, tokenizer equivalence, Core ML conversion/load/generation or ANE execution is approved. LGCF-ANE-T1 remains PARTIAL / BLOCKED. See ADR-137 and the LGCF-ANE-T1 compatibility matrix.
