@@ -1,3 +1,12 @@
+## 2026-12-06 — LGCF-ANE-T1 Gemma 3 architecture metadata inventory
+
+- Added bounded capture of selected Gemma 3 dimensions, attention, sliding-window, RoPE and logit-soft-capping metadata using pinned llama.cpp revision `c8abb2d842ab729f9a5fb819f6348fd0d62518ef`.
+- Persisted the architecture metadata and sliding-window pattern fingerprint in managed GGUF package compatibility reports.
+- Added synthetic inspector and package-marker regressions.
+- Local pytest/Ruff/compileall are pending; no Core ML conversion, tokenizer parity, generation or ANE validation is claimed. T1 remains PARTIAL / BLOCKED.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 upstream JSON Schema / chat-template incompatibility identified
 
 - Developer-local focused API/inference pytest: **14 passed, 5 subtests passed**; targeted Ruff passed; targeted compileall completed without diagnostics. One non-failing AnyIO deprecation warning remains.
