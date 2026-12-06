@@ -1,3 +1,37 @@
+## 2026-12-06 — CU-GGUF.2 focused pytest, Ruff and compileall PASS (developer-reported)
+
+**Environment:** developer-local macOS host, CPython 3.14 virtual environment; commands executed from `backend/`.
+
+**Focused regression:**
+```bash
+python -m pytest tests/test_gguf_computer_use_inference.py::GGUFComputerUseInferenceTests::test_runs_verified_server_with_constrained_json_and_reaps_process -q
+```
+Result: **1 passed** (0.12s).
+
+**API + inference regression selection:**
+```bash
+python -m pytest tests/test_gguf_computer_use_api.py tests/test_gguf_computer_use_inference.py -q
+```
+Result: **12 passed, 5 subtests passed, 0 failures** (0.36s). One non-failing third-party AnyIO `PytestRemovedIn10Warning` was emitted for the deprecated `_pytest.python.CallSpec2` alias.
+
+**Lint:**
+```bash
+ruff check agent/inference/gguf_computer_use_inference.py tests/test_gguf_computer_use_api.py tests/test_gguf_computer_use_inference.py
+```
+Result: **All checks passed!**
+
+**Bytecode compilation:**
+```bash
+python -m compileall -q agent/inference/gguf_computer_use_inference.py tests/test_gguf_computer_use_api.py tests/test_gguf_computer_use_inference.py
+```
+Result: completed with no diagnostics.
+
+**Scope:** developer-reported local evidence closes the focused pytest, Ruff and compileall gates for the GGUF Computer Use API/inference selection and the corrected HTTPX AsyncClient factory-boundary UDS transport assertion. The documentation environment did not execute these commands.
+
+**Remaining acceptance:** full Backend validation and live interoperability with the packaged `llama-server` plus a real GGUF model remain outstanding. This focused validation does not constitute full CU-GGUF.2 acceptance.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 managed GGUF compatibility integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Change:** the existing explicit-consent package_type=gguf downloader now runs GGUFCompatibilityInspector after the unchanged GGUFMetadataParser validation for each .gguf artifact. The completion marker/task result includes tensor name, dimensions, raw type/label, offset, type histogram and bounded tokenizer fingerprints/special-token/template digests. The serialized inventory is capped at 16 MiB. Inspector/report-bound failures raise a stable package error and prevent completion-marker publication. Existing completion status and ready=false / generation_enabled=false behavior are preserved.
