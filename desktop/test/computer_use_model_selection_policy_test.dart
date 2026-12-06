@@ -16,16 +16,16 @@ void main() {
     return {
       'id': id,
       'provider_type': type,
-      if (endpoint != null) 'endpoint': endpoint,
+      'endpoint': ?endpoint,
       'capabilities': capabilities,
       'configuration': {
         'protocol': protocol,
         'model_id': modelId,
-        if (modelKind != null) 'model_kind': modelKind,
-        if (modelPath != null) 'model_path': modelPath,
-        if (modelPath != null) 'computer_use_tool_body': {'model_path': modelPath},
-        if (modelPath != null) 'body': {'model_path': modelPath},
-        if (adapter != null) 'computer_use_tool_adapter': adapter,
+        'model_kind': ?modelKind,
+        'model_path': ?modelPath,
+        'computer_use_tool_body': ?modelPath == null ? null : {'model_path': modelPath},
+        'body': ?modelPath == null ? null : {'model_path': modelPath},
+        'computer_use_tool_adapter': ?adapter,
       },
     };
   }
