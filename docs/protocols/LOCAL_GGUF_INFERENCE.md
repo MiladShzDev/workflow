@@ -1,3 +1,13 @@
+## 2026-12-06 — bounded JSON Markdown fence normalization
+
+The live Gemma 3 4B IT run successfully returned the expected Tool Intent content but wrapped it in one standalone ```json Markdown fence. The generic Provider response decoder correctly rejected that non-JSON wrapper. The GGUF-only text-completion boundary now performs narrowly-scoped transport normalization: it removes exactly one complete, standalone ```json fence and passes only the inner content to the unchanged strict decoder.
+
+This is not JSON repair and does not relax the shared Provider decoder. Preambles, trailing prose, alternate fence labels, unclosed/malformed fences and embedded fences are not normalized and remain subject to strict rejection. No retry or model-output repair is introduced. Unit regression tests cover accepted and rejected wrapper shapes.
+
+Source committed; local tests and the repeated live Gemma run are pending. The prior live evidence remains 34 passed / 1 failed across the focused batch, with Ruff and compileall passing; the failure was the fenced assistant content described above, not an inference-server error.
+
+---
+
 # Local GGUF Computer Use — text-completion contract (ADR-138)
 
 **Current decision:** GGUF Computer Use uses ordinary chat completion on the existing, unmodified llama-server. MyAgent does not send `response_format`, JSON Schema, grammar or constrained-decoding options to the inference engine.
