@@ -1,3 +1,11 @@
+## 2026-12-06 — ADR-138 GGUF text-completion amendment
+
+Local GGUF is now a reviewed Backend Tool proposal route using ordinary text completion on the existing unmodified llama-server. The trusted negotiated Tool names and closed argument schemas are projected into bounded prompt text; no engine-side JSON Schema, grammar or constrained decoding is required. The model response is untrusted and must pass the existing OpenAI-compatible response decoder, trusted Tool Schema Registry, Request/Session provenance and ProviderToolResponseIngress Request-bound admission. The existing TrustedProviderToolConsumer, Operation approval and Action execution path remains the only execution route.
+
+This amendment supersedes earlier CU-I text stating that Local GGUF has no Backend Tool transport adapter. It does not enable WebView Tool transport, expand Tool authority, add fallback/retry, or modify llama.cpp. Implementation and live Gemma validation status is tracked by ADR-138 and `docs/protocols/LOCAL_GGUF_INFERENCE.md`; local validation remains pending.
+
+---
+
 ## 2026-12-05 — ADR-080 CU-I.8 focused local validation PASS (developer-reported)
 
 The developer ran the five-file Backend regression selection from `backend/`: **39 passed, 9 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning`. The five-file targeted Ruff command reports **All checks passed!** after fixing one import-order I001 finding in the mediator orchestrator; targeted compileall completed without diagnostics. Test assertion correction commit: `54431bdec2920c416429eb63fc2dbc3befec99d6`; formatting-only source commit: `1bd4572f315434ef290e0f3124e767e8f9246e60`.
