@@ -18,7 +18,8 @@ from agent.computer_use.provider_tool_registry import (
     ProviderToolSchemaRegistry,
 )
 
-_PROVIDER_ID = re.compile(r"^[a-z][a-z0-9_.-]{0,63}$")
+_PROVIDER_ID = re.compile(r"^[a-z][a-z0-9_.-]{0,99}$")
+_ADAPTER_ID = re.compile(r"^[a-z][a-z0-9_.-]{0,63}$")
 _TOOL_NAME = re.compile(r"^[a-z][a-z0-9_.]{0,63}$")
 _SCHEMA_VERSION = re.compile(r"^[0-9]{1,3}\.[0-9]{1,3}$")
 _FINGERPRINT = re.compile(r"^[0-9a-f]{64}$")
@@ -49,10 +50,10 @@ class TrustedProviderToolCapabilityProfile:
             raise ProviderToolCapabilityError("tool_call_mode is unsupported")
         if self.tool_call_mode == "structured_output" and self.adapter_id != "openai_chat_completions_v1":
             raise ProviderToolCapabilityError("structured_output is supported only by OpenAI Chat Completions")
-        for field_name in ("provider_id", "adapter_id"):
-            value = getattr(self, field_name)
-            if not isinstance(value, str) or not _PROVIDER_ID.fullmatch(value):
-                raise ProviderToolCapabilityError(f"{field_name} is invalid")
+        if not isinstance(self.provider_id, str) or not _PROVIDER_ID.fullmatch(self.provider_id):
+            raise ProviderToolCapabilityError("provider_id is invalid")
+        if not isinstance(self.adapter_id, str) or not _ADAPTER_ID.fullmatch(self.adapter_id):
+            raise ProviderToolCapabilityError("adapter_id is invalid")
         if (
             not isinstance(self.model_id, str)
             or not self.model_id
