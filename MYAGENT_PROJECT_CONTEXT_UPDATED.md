@@ -1,3 +1,9 @@
+## 2026-12-06 — LGCF-ANE-T1 Gemma 3 architecture metadata inventory (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The bounded GGUF inspector now captures selected Gemma 3 architecture metadata and a sliding-window pattern fingerprint from pinned llama.cpp revision `c8abb2d842ab729f9a5fb819f6348fd0d62518ef`. Managed package compatibility reports/completion markers persist these fields. Synthetic regressions were added; local pytest/Ruff/compileall remain pending. This is inventory-only and does not approve a converter or Core ML/ANE execution. LGCF-ANE-T1 remains PARTIAL / BLOCKED. See `docs/backend/GGUF_COMPATIBILITY_INSPECTOR.md` and the compatibility matrix.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 live strict-schema blocker diagnosed (UPSTREAM FIX IDENTIFIED; NOT ACCEPTED)
 
 The latest developer-reported local validation passes the focused API/inference pytest (**14 passed, 5 subtests**), targeted Ruff and targeted compileall. The opt-in live Gemma 3 4B IT test still receives HTTP 400 before generation. Captured llama-server stderr and inspection of the exact pinned source identify an upstream JSON Schema grammar-prefill/chat-template mismatch: the generated grammar expects `<start_of_turn>model\\n`, but the generation prompt ends in `<start_of_turn>model `.
