@@ -1,3 +1,13 @@
+## 2026-12-06 — Provider HTTP failure diagnostics
+
+- Dynamic HTTP Provider now preserves safe HTTP status and stable API error-code metadata for non-2xx responses.
+- ProviderBridge exposes that metadata in its existing failure envelope instead of masking it as `Provider execution failed`.
+- Added regressions for safe code extraction, rejection of untrusted diagnostic content, and bridge propagation.
+- Raw response bodies and sensitive request/transport data remain excluded. Local validation is pending; the observed Computer Use 422 cause is not yet established.
+
+---
+---
+
 ## 2026-12-06 — ADR-137 bounded tokenizer extraction validation PASS
 
 Developer-reported macOS validation from `backend/`: 10 parser unittest tests passed; targeted Ruff passed; targeted compileall completed without diagnostics. The bounded tokenizer CLI extracted a 16-token sample plus 4 special-token entries (vocabulary 262,144), and the inert chat-template CLI extracted 1,322 UTF-8 bytes with the previously inventoried SHA-256. This closes only the parser/tooling and extraction execution gates. Manual sample/template review, canonical tokenizer parity, provenance/license, converter feasibility, Core ML conversion/load/generation and ANE execution remain unproven. LGCF-ANE-T1 remains PARTIAL / BLOCKED. See `docs/history/VALIDATION_LOG.md` and the T1 compatibility matrix.
