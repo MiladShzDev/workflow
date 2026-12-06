@@ -5920,3 +5920,11 @@ Added regression coverage for truncated Runtime Output framing, streamed file di
 - Added a focused inference-service regression asserting the generated per-process API key meets its minimum length and is reused exactly in the HTTP Bearer Authorization header.
 - Developer-reported local pytest: **9 passed**; one non-failing AnyIO deprecation warning.
 - Validation is limited to mocked unit coverage. Live authentication, UDS, strict-schema enforcement and real Gemma 3 completion remain open under ADR-138.
+
+
+## 2026-12-06 — Diffusers XPC helper diagnostics regression validation
+
+- Added bounded Runner/Helper stderr diagnostic reduction: only recognized fixed tokens map to allowlisted error codes; arbitrary paths and free-form stderr are not exposed.
+- Corrected the diagnostic regression fixture to use actual newline bytes.
+- Developer-reported macOS focused validation: **22 unittest tests passed** in 7.124s.
+- This is Backend adapter unit-test evidence only; live XPC Worker installation, Diffusers/Torch imports, MPS inference and image generation remain unvalidated.

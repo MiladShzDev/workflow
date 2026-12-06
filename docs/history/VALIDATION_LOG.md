@@ -5953,3 +5953,20 @@ python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v
 **Coverage represented by this focused suite:** wheel transfer without Backend access to the App Group, rejection of symlinked wheel/helper inputs, duplicate or invalid wheel identities and transferred-wheel drift, fixed `create_environment → install_wheels → validate_environment` sequencing, request deadlines, cancellation and cleanup, capability-probe validation, and Runtime Output streaming with digest, truncation, trailing-byte and path-traversal rejection plus temporary-tree cleanup.
 
 **Scope boundary:** this is the Backend XPC-stage adapter unittest suite. It validates protocol handling and mocked/fake transport behavior; it does not demonstrate a live signed Runner→Helper→XPC Service session, actual Worker package execution, OS-enforced network denial during pip, installation from the user's release bundle, Runtime publication/Registry activation, `torch`/`diffusers` imports, MPS inference or image generation. Keep the existing execution, security-review and publisher/signature consent gates fail-closed. The prior 17-test Seatbelt smoke and 18-test Installer regression results remain separate focused gates; none of these test suites is end-to-end installation acceptance.
+
+## 2026-12-06 — Diffusers XPC helper stderr diagnostic regression validation PASS (developer-reported)
+
+**Source baseline:** XPC helper stderr diagnostic capture from `95e4bdd56f739baa64832436bccd18e9974d2bd6`; test-fixture newline correction from `4677a771de603f278e1e35dda8ad42f928cd2ee0`.
+
+**Environment:** developer-local Apple Silicon macOS host, active CPython 3.14 virtual environment; command executed from `backend/`.
+
+**Exact command:**
+```bash
+python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v
+```
+
+**Reported result:** **22 tests passed** in 7.124s; `OK`. The first run exposed a test-fixture issue: byte strings contained literal backslash-n characters instead of newline bytes. The fixture was corrected without changing the diagnostic allowlist implementation, and the complete 22-test selection then passed.
+
+**Scope:** validates the Backend XPC-stage adapter unittest suite, including reduction of recognized Runner/Worker stderr tokens to fixed allowlisted diagnostic codes. Helper stderr capture remains bounded to 4 KiB and arbitrary paths/free-form text are not surfaced. This is unit/fake-transport coverage, not a live signed Runner→Helper→XPC Service session or actual Worker installation.
+
+**Still unproven:** actual wheel installation from the user's release bundle, live XPC Worker execution and Runtime Output handoff, network denial under package traffic, Registry activation, `torch`/`diffusers` imports, MPS inference and generated image output. Ruff/compileall were not run for this validation. Keep security review, publisher/signature and execution consent gates fail-closed.

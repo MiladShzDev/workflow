@@ -610,3 +610,10 @@ The implementation and source-level validation state for DRX-01.1 through DRX-01
 - Focused local commands are the DRX-01.4 commands above and the Runner command recorded under DRX-01.1/01.2.
 
 **Delivery boundary:** DRX-01.5 closes contract/documentation synchronization and source-batch delivery. It does not claim a signed end-to-end Runner→Helper→XPC transfer, successful real Diffusers installation, Runtime activation, or Release/Profile Worker execution. Those remain separate runtime acceptance gates and execution remains fail-closed under the existing capability policy.
+
+
+### DRX-01.6 — Bounded XPC Helper diagnostics (SOURCE IMPLEMENTED; BACKEND UNIT VALIDATION PASS, DEVELOPER-REPORTED)
+
+The Backend XPC stage adapter drains Helper stderr while retaining no more than 4 KiB. On a stream-write failure, it maps only recognized fixed Runner/Worker tokens to allowlisted diagnostic codes; arbitrary paths and free-form stderr are not surfaced. Regression coverage verifies recognized token mapping and rejection of path/free-form values. The test fixture was corrected to provide actual newline bytes.
+
+Developer-reported focused macOS validation from `backend/`: `python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v` — **22 tests, OK** in 7.124s. This closes the focused Backend adapter unittest gate only. It does not establish a live signed Runner→Helper→XPC session, real Worker package installation, network-denial under package traffic, Registry activation, Diffusers/Torch imports, MPS inference or image generation. See `docs/history/VALIDATION_LOG.md`.

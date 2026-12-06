@@ -5705,3 +5705,7 @@ The focused Seatbelt smoke and Installer regression gates are PASS. Real wheel i
 ## 2026-12-06 — Diffusers XPC stage adapter focused validation
 
 Developer-reported Apple Silicon macOS / CPython 3.14 run from `backend/`: `python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v` completed with **21 tests, OK** in 7.594s and no warnings. Coverage includes streamed wheel transfer, fixed Worker command order, capability-probe checks, cancellation/cleanup, Runtime Output streaming and rejection of digest mismatch, truncation, trailing bytes and traversal. This closes the focused Backend XPC-stage adapter unittest gate only. It is not a live signed XPC Worker execution or real installation; actual wheel installation, network-denial under package traffic, Registry activation, Diffusers/Torch imports and MPS image generation remain unvalidated. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-12-06 — Diffusers XPC helper diagnostic validation update
+
+The Backend XPC-stage adapter now retains at most 4 KiB of Helper stderr while draining it and exposes only fixed allowlisted Runner/Worker diagnostic tokens. A test-fixture escaping error was corrected; the developer-reported focused macOS unittest selection now passes **22 tests in 7.124s**. This remains unit/fake-transport evidence, not proof of live XPC execution or Diffusers installation. Real wheel installation, Runtime activation, imports, MPS inference and image generation remain open. See `docs/history/VALIDATION_LOG.md`.
