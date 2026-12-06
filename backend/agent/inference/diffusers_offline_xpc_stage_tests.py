@@ -99,18 +99,18 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         serialized = json.dumps(payload, separators=(",", ":"))
         self._write_helper(
             'if [ "$1" = "--capabilities" ]; then '
-            'printf "%s\\n" "flutter: The Dart VM service is listening on http://127.0.0.1:59761/abc123=/"; '
-            f"printf '%s\\n' '{serialized}'; exit 0; fi\\n"
-            "exit 64\\n"
+            'printf "%s\n" "flutter: The Dart VM service is listening on http://127.0.0.1:59761/abc123=/"; '
+            f"printf '%s\n' '{serialized}'; exit 0; fi\n"
+            "exit 64\n"
         )
         self.assertEqual(self._client().execution_diagnostic_code(), "none")
         self.assertTrue(self._client().execution_available())
 
         self._write_helper(
             'if [ "$1" = "--capabilities" ]; then '
-            'printf "%s\\n" "unexpected stdout noise"; '
-            f"printf '%s\\n' '{serialized}'; exit 0; fi\\n"
-            "exit 64\\n"
+            'printf "%s\n" "unexpected stdout noise"; '
+            f"printf '%s\n' '{serialized}'; exit 0; fi\n"
+            "exit 64\n"
         )
         self.assertEqual(
             self._client().execution_diagnostic_code(),
@@ -183,7 +183,7 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         )
 
     def test_transfer_streams_wheels_without_opening_app_group(self) -> None:
-        self._write_helper("exit 0\\n")
+        self._write_helper("exit 0\n")
         helper_script = f"""#!{sys.executable}
 import hashlib, json, struct, sys
 prefix = sys.stdin.buffer.read(4)
@@ -217,10 +217,10 @@ print(json.dumps({{"schema_version": 1, "stage_id": sys.argv[2], "status": "veri
 
     def test_helper_failure_attempts_xpc_stage_discard_without_app_group(self) -> None:
         self._write_helper(
-            'if [ "$1" = "--transfer-wheelhouse" ]; then exit 67; fi\\n'
+            'if [ "$1" = "--transfer-wheelhouse" ]; then exit 67; fi\n'
             'if [ "$1" = "--discard-stage" ]; then '
-            'printf \'{"schema_version":1,"stage_id":"%s","status":"discarded"}\\n\' "$2"; exit 0; fi\\n'
-            'exit 64\\n'
+            'printf \'{"schema_version":1,"stage_id":"%s","status":"discarded"}\n\' "$2"; exit 0; fi\n'
+            'exit 64\n'
         )
         client = self._client()
         from unittest.mock import patch
@@ -232,16 +232,16 @@ print(json.dumps({{"schema_version": 1, "stage_id": sys.argv[2], "status": "veri
                 )
 
     def test_rejects_symlinked_wheel_source(self) -> None:
-        self._write_helper("exit 0\\n")
+        self._write_helper("exit 0\n")
         link = self.wheelhouse / "linked.whl"
         link.symlink_to(self.wheel)
         with self.assertRaises(OfflineRuntimeXPCStageError):
             self._client().transfer_wheelhouse([link], bundle_fingerprint="c" * 64)
 
     def test_rejects_symlinked_helper_but_does_not_open_app_group_root(self) -> None:
-        self._write_helper("exit 0\\n")
+        self._write_helper("exit 0\n")
         real_helper = self.root / "real-helper"
-        real_helper.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+        real_helper.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
         os.chmod(real_helper, 0o755)
         self.helper.unlink()
         self.helper.symlink_to(real_helper)
@@ -251,7 +251,7 @@ print(json.dumps({{"schema_version": 1, "stage_id": sys.argv[2], "status": "veri
         self.helper.unlink()
         self._write_helper(
             'if [ "$1" = "--transfer-wheelhouse" ]; then '
-            'printf \'{"schema_version":1,"stage_id":"%s","status":"verified"}\\n\' "$2"; exit 0; fi\\n'
+            'printf \'{"schema_version":1,"stage_id":"%s","status":"verified"}\n\' "$2"; exit 0; fi\n'
         )
         group_link = self.root / "group-link"
         group_link.symlink_to(self.app_group, target_is_directory=True)
@@ -263,7 +263,7 @@ print(json.dumps({{"schema_version": 1, "stage_id": sys.argv[2], "status": "veri
         self.assertEqual(result.stage_id, json.loads(result.request_data)["stage_id"])
 
     def test_rejects_invalid_team_identifier(self) -> None:
-        self._write_helper("exit 0\\n")
+        self._write_helper("exit 0\n")
         client = DiffusersOfflineXPCStageClient(
             helper_path=self.helper, app_group_path=self.app_group,
             expected_team_identifier="not-a-team", app_bundle_path=self.app_bundle,
@@ -272,7 +272,7 @@ print(json.dumps({{"schema_version": 1, "stage_id": sys.argv[2], "status": "veri
             client.transfer_wheelhouse([self.wheel], bundle_fingerprint="c" * 64)
 
     def test_rejects_invalid_bundle_fingerprint_and_duplicate_wheels(self) -> None:
-        self._write_helper("exit 0\\n")
+        self._write_helper("exit 0\n")
         client = self._client()
         with self.assertRaises(OfflineRuntimeXPCStageError):
             client.transfer_wheelhouse([self.wheel], bundle_fingerprint="invalid")
@@ -437,16 +437,16 @@ print(json.dumps({{"schema_version": 1, "stage_id": sys.argv[2], "status": "veri
         prefix = len(manifest_data).to_bytes(4, "big")
         printf_prefix = "".join(f"\\{byte:03o}" for byte in prefix)
         script = (
-            'if [ "$1" = "--collect-runtime-output" ]; then\\n'
-            f"printf '{printf_prefix}';\\n"
-            f"printf '%s' '{manifest_data.decode('ascii')}';\\n"
+            'if [ "$1" = "--collect-runtime-output" ]; then\n'
+            f"printf '{printf_prefix}';\n"
+            f"printf '%s' '{manifest_data.decode('ascii')}';\n"
         )
         payloads = payloads or {"bin/python": b"python"}
         for entry in entries:
             if entry["type"] == "file":
                 data = payloads.get(entry["path"], b"")
-                script += f"printf '%s' '{data.decode('ascii')}';\\n"
-        script += f"exit {exit_code}; fi\\nexit 64\\n"
+                script += f"printf '%s' '{data.decode('ascii')}';\n"
+        script += f"exit {exit_code}; fi\nexit 64\n"
         self._write_helper(script)
 
     def test_collect_runtime_output_streams_manifest_and_files_to_backend_temp(self) -> None:
