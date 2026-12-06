@@ -1,40 +1,59 @@
-## ADR-138 operational acceptance gate — source tooling committed; local validation pending
+# Local GGUF Computer Use — text-completion contract (ADR-138)
 
-The ADR-138 decision now has two concrete source-level instruments:
+**Current decision:** GGUF Computer Use uses ordinary chat completion on the existing, unmodified llama-server. MyAgent does not send `response_format`, JSON Schema, grammar or constrained-decoding options to the inference engine.
 
-1. backend/scripts/inspect_gguf_chat_template.py extracts the selected GGUF tokenizer.chat_template as bounded inert UTF-8 text (maximum 256 KiB), writes it to a new private file, and reports its SHA-256 and literal json_schema mention count. It does not execute Jinja, import model code, read tensor payloads, or treat a string match as proof of schema handling.
-2. backend/tests/test_gguf_computer_use_live.py now runs a positive strict-schema case and a conflicting-schema negative control. The negative control asks for observe_application while the closed strict schema permits only myagent_schema_enforcement_sentinel; the test requires the constrained sentinel result. If the server silently drops the schema, the control is expected to fail.
+## Backend adapter flow
 
-### Local template inspection
+1. The trusted Provider Tool turn builds the exact negotiated Tool Intent contract from the Backend Tool Schema Registry.
+2. `GGUFComputerUseInferenceService` validates that contract and `GGUFTextCompletionAdapter` projects its allowed Tool names, schema versions and closed argument schemas into bounded prompt text alongside the task.
+3. The service sends a normal OpenAI-compatible `/v1/chat/completions` request over its private UDS, with per-process Bearer authentication. No engine-side structured-output field is sent.
+4. The response is returned as untrusted assistant content. The GGUF inference service does not construct a `ProviderToolCall`, admit an intent or execute a Tool.
+5. The existing `OpenAIStructuredOutputToolResponseAdapter` (used here as the OpenAI-compatible response-envelope decoder) parses the JSON content, rejects duplicate keys/extra fields/invalid envelope structure, resolves only negotiated Tools, checks schema version and validates arguments against the trusted Registry.
+6. `ProviderToolResponseIngress` independently validates Session/Request correlation and provenance and performs the existing durable Request-bound admission. Only the existing `TrustedProviderToolConsumer`, Operation approval and Action execution path can continue the Tool lifecycle.
 
-From backend/ on the developer's macOS host:
+The phrase “structured output” in the shared Provider Tool route describes the canonical Tool Intent envelope. For GGUF it does **not** mean the inference engine constrains generation.
+
+## Failure and security rules
+
+- The prompt contract is bounded and generated only from trusted Backend registry data; model output is always untrusted.
+- Malformed JSON, duplicate keys, trailing prose, oversized/deep output, unknown or unnegotiated Tool names, schema-version mismatch, invalid arguments and stale provenance fail closed.
+- Invalid output never reaches admission or execution. No automatic unconstrained retry, hidden repair, or fallback is permitted.
+- A model that cannot reliably follow the prompt may be unusable for Computer Use. This is a model compatibility limitation, not a reason to weaken validation.
+- Private UDS, per-process API key, bounded response streaming, timeout/cancellation propagation and child-process termination/reaping remain mandatory.
+- The inference engine source, pin, build lock, bundled manifest and verifier are not modified by ADR-138.
+
+## Gemma 3 4B IT live acceptance
+
+Run from `backend/` with the exact existing local model and the same already-installed llama-server executable selected for the current developer runtime. Do not build a fork or a modified engine.
 
 ```bash
-mkdir -p /tmp/myagent-adr138
-python -m scripts.inspect_gguf_chat_template \
-  --model "$MYAGENT_GGUF_COMPUTER_USE_MODEL" \
-  --output-template /tmp/myagent-adr138/gemma-3-chat-template.jinja
-grep -n -C 3 'json_schema' /tmp/myagent-adr138/gemma-3-chat-template.jinja
-```
-
-Review the complete extracted template, not just grep output. Confirm whether the template consumes the json_schema input and how the constrained output is produced. The mention count is only a navigation aid: comments, dead branches or unrelated text are not evidence of schema application. Do not evaluate the template as executable code.
-
-### Candidate source/build and live gates
-
-- Build the candidate in an isolated llama.cpp source/build directory. Do not modify the current build lock, manifest, bundled verifier or app resources during this experiment.
-- Record the exact 40-character source commit, clean checkout state, recursive submodule gitlinks, CMake cache/toolchain evidence, build configuration, produced artifact hashes, dependency closure, SBOM and license notices. Existing tools are scripts.build_llama_cpp_runtime, scripts.audit_llama_cpp_build, the build-lock and the release runbook. Their reports explicitly do not claim source/artifact linkage unless the build evidence establishes it.
-- Inspect the candidate's actual chat-template parser path at the same immutable source revision. Verify that the schema is consumed and that a missing template grammar cannot silently clear the strict constraint.
-- Run the live test against the isolated candidate first:
-
-```bash
+MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER="/absolute/path/to/existing/llama-server" \
+MYAGENT_GGUF_COMPUTER_USE_MODEL="/absolute/path/to/gemma-3-4b-it-q4_0.gguf" \
 python -m pytest tests/test_gguf_computer_use_live.py -q -rs
 ```
 
-Set MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER to the isolated candidate executable and MYAGENT_GGUF_COMPUTER_USE_MODEL to the exact Gemma 3 4B IT Q4_0 file. Acceptance requires both the positive response using the exact schema produced by OpenAIStructuredOutputToolResponseAdapter for the negotiated observe_application Tool, plus the conflicting-schema negative control to pass; a skipped test is not evidence.
+The test performs a normal text completion with the production Tool Intent contract and a second prompt with a conflicting Tool-name contract. This is evidence of actual model instruction-following only; it is not evidence of engine-side schema enforcement. The production response decoder and trusted Tool Registry remain authoritative and must reject any non-conforming response before Request-bound admission.
 
-- Only after candidate acceptance, package/sign the runtime and repeat the same live test with MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER pointing inside the signed MyAgent.app. Then run desktop/macos/InferenceEngines/scripts/verify-bundle.sh /Applications/MyAgent.app and retain the exact output, bundle metadata, hashes and signatures.
+## Validation commands
 
-**Current disposition:** implementation source is committed, but no local validation or candidate strict-schema success is claimed by this commit. The last supplied live evidence is still HTTP 400 during sampler initialization on the old pinned revision. The current source pin 620d2225cc436ab0b001e3200e590e3b286ef9ab remains unchanged; CU-GGUF.2 remains **OPEN / BLOCKED**. Do not weaken strict: true, add an unconstrained retry, or promote a candidate build on the basis of parseable JSON alone.
+```bash
+python -m pytest \
+  tests/test_gguf_computer_use_api.py \
+  tests/test_gguf_computer_use_inference.py \
+  tests/test_gguf_computer_use_live.py \
+  tests/test_provider_tool_structured_output.py \
+  tests/test_provider_tool_response_ingress_provenance.py \
+  -q -rs
+ruff check agent/inference/gguf_computer_use_inference.py \
+  api/native_inference.py \
+  tests/test_gguf_computer_use_inference.py \
+  tests/test_gguf_computer_use_live.py
+python -m compileall -q \
+  agent/inference/gguf_computer_use_inference.py \
+  api/native_inference.py
+```
+
+**Current status:** source implementation committed; developer-local pytest/Ruff/compileall and real Gemma live completion are pending. The previous strict-engine-schema candidate-build instructions below are historical evidence for the superseded decision and are not current acceptance requirements. Signed app-bundle verification remains a separate release gate; developer-candidate execution must not be reported as signed-app acceptance.
 
 ---
 
