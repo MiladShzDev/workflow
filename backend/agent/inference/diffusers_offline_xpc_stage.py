@@ -1907,8 +1907,8 @@ class DiffusersOfflineXPCStageClient:
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_launch_failed") from exc
 
         frame = struct.pack(">I", len(request_data)) + request_data
-        writer_errors: list[BaseException] = []
-        reader_errors: list[BaseException] = []
+        writer_errors: list[Exception] = []
+        reader_errors: list[Exception] = []
         stdout_parts: list[bytes] = []
         stdout_size = 0
         stdout_overflow = False
@@ -1924,7 +1924,7 @@ class DiffusersOfflineXPCStageClient:
                             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_stream_chunk_invalid")
                         process.stdin.write(chunk)
                 process.stdin.flush()
-            except BaseException as exc:
+            except (OSError, OfflineRuntimeXPCStageError) as exc:
                 writer_errors.append(exc)
             finally:
                 try:
@@ -1947,8 +1947,10 @@ class DiffusersOfflineXPCStageClient:
                         stdout_sink.write(chunk)
                     else:
                         stdout_parts.append(chunk)
-            except BaseException as exc:
+            except OSError as exc:
                 reader_errors.append(exc)
+            finally:
+                process.stdout.close()
 
         def read_stderr() -> None:
             nonlocal stderr_size
@@ -1958,8 +1960,10 @@ class DiffusersOfflineXPCStageClient:
                     if not chunk:
                         break
                     stderr_size += len(chunk)
-            except BaseException as exc:
+            except OSError as exc:
                 reader_errors.append(exc)
+            finally:
+                process.stderr.close()
 
         threads = [
             threading.Thread(target=write_input, daemon=True),
