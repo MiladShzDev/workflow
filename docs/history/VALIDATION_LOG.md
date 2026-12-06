@@ -1,3 +1,27 @@
+## 2026-12-06 — CU-GGUF.2 UDS transport fixture focused pytest PASS (developer-reported)
+
+**Environment:** developer-local macOS host, CPython 3.14 virtual environment; commands executed from `backend/`.
+
+**Focused regression:**
+```bash
+python -m pytest tests/test_gguf_computer_use_inference.py::GGUFComputerUseInferenceTests::test_runs_verified_server_with_constrained_json_and_reaps_process -q
+```
+Result: **1 passed** (0.12s).
+
+**API + inference regression selection:**
+```bash
+python -m pytest tests/test_gguf_computer_use_api.py tests/test_gguf_computer_use_inference.py -q
+```
+Result: **12 passed, 5 subtests passed, 0 failures** (0.36s).
+
+One non-failing third-party AnyIO `PytestRemovedIn10Warning` was emitted because the installed plugin imports the deprecated `_pytest.python.CallSpec2` alias. This does not affect the pytest result.
+
+**Scope:** validates the AsyncClient factory-boundary UDS transport assertion and the focused GGUF Computer Use API/inference regressions, including streamed request handling and process cleanup. This is developer-reported local evidence; the documentation environment did not execute these commands.
+
+**Status:** focused local pytest gate for the corrected test double is **PASS**. Ruff and compileall were not included in this latest supplied terminal output and are not newly claimed here. Full Backend validation and live packaged llama-server + real-GGUF interoperability remain outstanding; CU-GGUF.2 is not fully accepted.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 UDS transport test-double correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Finding:** the UDS transport implementation already passed httpx.AsyncHTTPTransport(uds=socket_path) into httpx.AsyncClient. The failing regression patched AsyncClient with a preconstructed _Client instance via return_value, so the test inspected the test-double's empty constructor kwargs rather than the arguments passed to the HTTPX client factory.
