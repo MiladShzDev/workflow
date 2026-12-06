@@ -6930,7 +6930,7 @@ Strict structured output uses the existing CU-I OpenAI-compatible response decod
 ### Security and lifecycle
 
 - Only local Provider type + `model_kind=gguf` + exact `llama_cpp_chat_completions` protocol maps to the adapter; an Ollama protocol spoof is rejected.
-- The model ID is bound to the immutable Session destination and Provider fingerprint.
+- The model ID is bound to the immutable Session destination and Provider fingerprint. The Provider endpoint is pinned to the exact Backend loopback origin/path; the model path must match across the Provider's top-level model binding, ordinary inference body and Computer Use body, and the optional mmproj path must match in both configuration locations.
 - The Backend supplies the strict JSON Schema and owns all advertised Tool definitions; incoming response text remains untrusted and must pass CU-I response decoding and Request-bound admission.
 - llama-server binds only to `127.0.0.1`, uses a per-request random API key, disables proxy environment inheritance, and is terminated/reaped after success, error or cancellation.
 - A process-wide one-slot lease bounds model-server resource use. No automatic retry or fallback is introduced.
