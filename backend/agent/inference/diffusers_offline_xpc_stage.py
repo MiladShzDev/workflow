@@ -1447,7 +1447,7 @@ class DiffusersOfflineXPCStageClient:
             lines = capability_output.splitlines()
             if lines and re.fullmatch(
                 r"flutter: The Dart VM service is listening on "
-                r"http://127\\.0\\.0\\.1:[0-9]{1,5}/[A-Za-z0-9_=-]+/",
+                r"http://127\.0\.0\.1:[0-9]{1,5}/[A-Za-z0-9_=-]+/",
                 lines[0],
             ):
                 lines = lines[1:]
