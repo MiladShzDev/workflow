@@ -7,7 +7,7 @@
 
 ## 1. Decision summary
 
-The repository now has a separate bounded inspector for GGUF tensor descriptors and tokenizer metadata fingerprints. For recognized GGML types it derives expected tensor storage extents from a block-layout table pinned to llama.cpp revision `c8abb2d842ab729f9a5fb819f6348fd0d62518ef`, and rejects known extents outside the data region or overlapping measurable ranges. Unknown/deprecated codes remain unmeasurable and make the overall layout incomplete. The inspector still does not read tensor payload bytes, reconstruct an executable graph, or prove tokenizer/model semantics. No verified conversion path is admitted.
+The repository now has a separate bounded inspector for GGUF tensor descriptors and tokenizer metadata fingerprints. For recognized GGML types it derives expected tensor storage extents from a block-layout table pinned to llama.cpp revision `c8abb2d842ab729f9a5fb819f6348fd0d62518ef`, computes the tensor-data start from the complete fixed header/metadata/descriptor length, and rejects known extents outside the data region or overlapping measurable ranges. Unknown/deprecated codes remain unmeasurable and make the overall layout incomplete. The inspector still does not read tensor payload bytes, reconstruct an executable graph, or prove tokenizer/model semantics. No verified conversion path is admitted.
 
 Apple Core ML Tools Unified Conversion API documents TensorFlow and PyTorch graph/model inputs (including TorchScript and ExportedProgram), not GGUF as a source format. Core ML Tools alone is therefore not a GGUF-to-Core-ML converter. A reviewed bridge from the exact GGUF artifact to a supported source representation, preserving semantics and provenance, is missing.
 
