@@ -2,7 +2,7 @@
 
 The dynamic HTTP Provider transport now converts non-2xx responses into a typed failure carrying only the numeric HTTP status and an optional bounded stable error code. It extracts a code only from `detail.code` or `error.code` when the value matches the canonical uppercase identifier form. Response bodies, upstream messages, request payloads, headers, credentials and filesystem paths are never retained in the exception or exposed through the ProviderBridge result.
 
-ProviderBridge returns this safe diagnostic in its existing failure envelope instead of collapsing a known HTTP response into the generic `Provider execution failed` reason. This makes local GGUF Computer Use API responses such as HTTP 422 actionable while preserving fail-closed behavior: no response body is parsed as a Tool Intent and no Tool admission or execution gate changes.
+ProviderBridge returns this safe diagnostic in its existing failure envelope instead of collapsing a known HTTP response into the generic `Provider execution failed` reason. It also emits a warning containing only the HTTP status and validated code (or `unavailable`) so the Backend log can identify the rejected API contract without dumping request or response content. This makes local GGUF Computer Use API responses such as HTTP 422 actionable while preserving fail-closed behavior: no response body is parsed as a Tool Intent and no Tool admission or execution gate changes.
 
 The latest observed Desktop 422 has not yet been reproduced with this diagnostic path. Its exact API error code therefore remains unknown until developer-local retest.
 ---
