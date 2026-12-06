@@ -1,3 +1,13 @@
+## 2026-12-06 — DRX-01.3 Backend streaming integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Replaced Backend wheel staging under App Group with a bounded framed Runner stdin stream; wheel sources are re-opened no-follow and revalidated while streaming in sorted inventory order.
+- Added aggregate wheelhouse enforcement at 2 GiB and concurrent bounded subprocess pumps for stdin/stdout/stderr, with timeout/cancellation/process-group termination.
+- Runtime Output now arrives as a bounded manifest+payload stream, is spooled to disk, strictly validated and reconstructed under a Backend-owned private temporary root with exact per-file SHA-256, modes, no-follow path creation and owner-bound cleanup.
+- Added Backend regressions for no App Group filesystem access, wheel transfer, manifest/file reconstruction, traversal, truncation and cleanup.
+- Runner/XPC/Worker APIs and entitlements unchanged. Local Backend pytest/Ruff/compileall are pending; signed end-to-end XPC and real Diffusers installation are not validated.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 real llama-server/real-GGUF smoke harness (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added opt-in `backend/tests/test_gguf_computer_use_live.py`. With explicit executable and model paths, it exercises the production service against the supplied real llama-server and GGUF, including server startup/readiness, private UDS binding, HTTPX UDS transport, API-key authentication, strict JSON Schema completion, response decoding, and process/socket cleanup. It skips when the two required environment variables are absent; a skipped test is not acceptance evidence. The test does not download model data.
