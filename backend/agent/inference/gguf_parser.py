@@ -2,10 +2,20 @@
 
 from __future__ import annotations
 
+import hashlib
 import struct
 from dataclasses import dataclass
 from pathlib import Path
 from typing import BinaryIO
+
+
+@dataclass(frozen=True, slots=True)
+class GGUFChatTemplate:
+    path: str
+    version: int
+    template: str
+    sha256: str
+    utf8_bytes: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,6 +76,7 @@ class GGUFMetadataParser:
     MAX_METADATA_BYTES = 8 * 1024 * 1024
     MAX_METADATA_KEYS = 4096
     MAX_STRING_BYTES = 1024 * 1024
+    MAX_CHAT_TEMPLATE_BYTES = 256 * 1024
     MAX_ARRAY_ELEMENTS = 1_000_000
     MAX_TENSORS = 10_000_000
 
@@ -86,6 +97,56 @@ class GGUFMetadataParser:
                 raise GGUFParseError("GGUF file is too small to contain a complete header")
             with model_path.open("rb") as handle:
                 return self._parse_handle(model_path, handle)
+        except OSError as exc:
+            raise GGUFParseError("GGUF file could not be read") from exc
+
+    def extract_chat_template(self, path: str | Path) -> GGUFChatTemplate:
+        """Extract the embedded template as inert text; never evaluate Jinja or model code."""
+        model_path = Path(path).expanduser()
+        if model_path.suffix.lower() != ".gguf":
+            raise GGUFParseError("GGUF file must use the .gguf suffix")
+        try:
+            if model_path.is_symlink() or not model_path.is_file():
+                raise GGUFParseError("GGUF path must be a regular, non-symlink file")
+            if model_path.stat().st_size < 24:
+                raise GGUFParseError("GGUF file is too small to contain a complete header")
+            with model_path.open("rb") as handle:
+                reader = _BoundedReader(handle, self.MAX_METADATA_BYTES)
+                if reader.read(4) != self.MAGIC:
+                    raise GGUFParseError("GGUF magic header is invalid")
+                (version,) = reader.unpack("<I")
+                if version not in (2, 3):
+                    raise GGUFParseError("Unsupported GGUF version")
+                tensor_count, metadata_count = reader.unpack("<QQ")
+                if tensor_count > self.MAX_TENSORS:
+                    raise GGUFParseError("GGUF tensor count exceeds the safety limit")
+                if metadata_count > self.MAX_METADATA_KEYS:
+                    raise GGUFParseError("GGUF metadata key count exceeds the safety limit")
+
+                template = None
+                seen: set[str] = set()
+                for _ in range(metadata_count):
+                    key = reader.string(self.MAX_STRING_BYTES)
+                    if key in seen:
+                        raise GGUFParseError("GGUF metadata contains a duplicate key")
+                    seen.add(key)
+                    (value_type,) = reader.unpack("<I")
+                    if key == "tokenizer.chat_template":
+                        if value_type != 8:
+                            raise GGUFParseError("tokenizer.chat_template must be a GGUF string")
+                        template = reader.string(self.MAX_CHAT_TEMPLATE_BYTES)
+                    else:
+                        self._read_value(reader, value_type, 0)
+                if not isinstance(template, str) or not template:
+                    raise GGUFParseError("GGUF chat template is unavailable")
+                encoded = template.encode("utf-8")
+                return GGUFChatTemplate(
+                    path=str(model_path.resolve()),
+                    version=version,
+                    template=template,
+                    sha256=hashlib.sha256(encoded).hexdigest(),
+                    utf8_bytes=len(encoded),
+                )
         except OSError as exc:
             raise GGUFParseError("GGUF file could not be read") from exc
 
