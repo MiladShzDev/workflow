@@ -420,7 +420,7 @@ class DiffusersOfflineXPCStageClientTests(unittest.TestCase):
         }
         manifest_data = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
         prefix = len(manifest_data).to_bytes(4, "big")
-        printf_prefix = "".join(f"\\x{byte:02x}" for byte in prefix)
+        printf_prefix = "".join(f"\\{byte:03o}" for byte in prefix)
         script = (
             'if [ "$1" = "--collect-runtime-output" ]; then\\n'
             f"printf '{printf_prefix}';\\n"
