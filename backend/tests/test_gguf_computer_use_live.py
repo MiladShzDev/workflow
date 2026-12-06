@@ -31,7 +31,20 @@ _CREATE_SUBPROCESS_EXEC = asyncio.create_subprocess_exec
 )
 class GGUFComputerUseLiveInteropTests(unittest.TestCase):
     def test_packaged_server_completes_strict_schema_over_private_uds(self):
-        model_path = Path(_MODEL or "")
+        model_path = Path(_MODEL or "").expanduser()
+        server_path = Path(_SERVER or "").expanduser()
+        self.assertTrue(
+            server_path.is_file() and os.access(server_path, os.X_OK),
+            "MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER must point to an existing "
+            "executable llama-server file; replace the example path with the "
+            "actual executable inside the signed MyAgent.app bundle.",
+        )
+        self.assertTrue(
+            model_path.is_file(),
+            "MYAGENT_GGUF_COMPUTER_USE_MODEL must point to an existing local "
+            "GGUF file; '/absolute/path/to/your-model.gguf' is an example, "
+            "not a real model path.",
+        )
         model_id = os.environ.get(
             "MYAGENT_GGUF_COMPUTER_USE_MODEL_ID", model_path.name
         )
