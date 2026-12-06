@@ -1,3 +1,17 @@
+## 2026-12-06 — LGCF-ANE-T1 converter feasibility research (EXPLORATORY; NOT ACCEPTED)
+
+A public model-specific GGUF-to-Core-ML/ANE porting implementation was identified in `videlalvaro/ane-book`. Its published Phi-4-mini path names a `Phi-4-mini-instruct.Q8_0.gguf` input and describes architecture-specific weight extraction/dequantization, PyTorch graph reconstruction, Core ML Tools 9 conversion, package compilation, residency checks and numerical golden comparison. This is evidence that a bespoke conversion path is technically plausible for one tightly scoped model profile; it is **not** an official/general GGUF importer and is not yet an MYAGENT-approved converter. The external repository's mutable `main` was not pinned to an immutable commit and its converter source/dependencies were not independently reviewed or run.
+
+Exploratory artifact candidate: `unsloth/Phi-4-mini-instruct-GGUF`, file `Phi-4-mini-instruct.Q8_0.gguf`, Hugging Face file revision `78eb92a`, reported SHA-256 `26188c6050d525376a88b04514c236c5e28a36730f1e936f2a00314212b7ba42`; base model `microsoft/Phi-4-mini-instruct`, reported MIT license. This is a **candidate for a controlled feasibility spike only**, not an admitted model or trusted artifact. Artifact bytes, digest, model provenance, tokenizer/special-token/chat-template equivalence, tensor inventory and converter compatibility have not been verified locally.
+
+Apple's Core ML Tools Unified Conversion API documents TensorFlow/PyTorch graph/model inputs (including TorchScript and ExportedProgram), not GGUF. Therefore the external path must reconstruct/export the model graph and map the exact GGUF weights; Core ML Tools alone is not the converter. The published recipe's Q8_0-specific dequantization and graph construction must not be generalized to other quantizations or Phi-family variants.
+
+**Disposition:** retain `llama` as parser-key exploratory metadata only; record Phi-4-mini/Q8_0 as the first concrete external spike candidate. No architecture/quantization pair is approved, no converter/toolchain is pinned, and T1 remains **PARTIAL / BLOCKED**. No external code was copied into MYAGENT. No local pytest/Ruff, download, conversion, Apple Silicon load/generation, ANE residency or performance test was run.
+
+References: https://github.com/videlalvaro/ane-book ; https://alvaro-videla.com/ane-book/02-porting-recipe.html ; https://huggingface.co/unsloth/Phi-4-mini-instruct-GGUF/blob/main/Phi-4-mini-instruct.Q8_0.gguf ; https://apple.github.io/coremltools/docs-guides/source/target-conversion-formats.html .
+
+---
+
 ## 2026-12-06 — COC-001 T3 focused local validation PASS
 
 Developer-reported macOS/Python 3.14.6 results from `backend/`: exact 12-module unittest selection **150 tests, OK**; targeted Ruff across the 10 T3 source/test files **All checks passed!** after two test-only import-order corrections; `python -m compileall -q agent api tests` completed without diagnostics. The focused T3 test/compile/lint gates are PASS. This does not establish full Backend, Flutter/Desktop, live WebView or overall COC-001 acceptance. Evidence: `docs/history/VALIDATION_LOG.md`.

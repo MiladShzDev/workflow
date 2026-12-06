@@ -1,8 +1,8 @@
-## 2026-12-06 — LGCF-ANE-T1 compatibility feasibility inventory (PARTIAL / BLOCKED)
+## 2026-12-06 — LGCF-ANE-T1 external converter feasibility research (PARTIAL / BLOCKED)
 
-Registered ADR-137 and LGCF-ANE-1 on main and added `docs/protocols/LOCAL_GGUF_COREML_ANE_COMPATIBILITY_MATRIX.md`. The current GGUF parser reads bounded header metadata only; it does not inspect tensor-level quantization/layout, tokenizer vocabulary/special tokens/chat template, or model operators. Official Core ML Tools inputs are TensorFlow/PyTorch graph/model forms; no exact-GGUF converter is pinned or verified in this repository. `llama` is exploratory only; no representative model, quantization profile, tokenizer profile, converter or conversion fixture is approved. T1 remains PARTIAL / BLOCKED. Local tests and Apple Silicon conversion smoke were not run.
+Repository-first inspection confirmed the bounded GGUF parser remains header/metadata-only. External research found a model-specific Phi-4-mini Q8_0 GGUF-to-Core-ML porting project that reconstructs a PyTorch graph and then uses Core ML Tools; this demonstrates a plausible bespoke bridge, not a generic or official GGUF importer. The candidate artifact and external converter remain unverified/unpinned; no tokenizer/tensor parity or local Apple Silicon conversion was run. Phi-4-mini Q8_0 is now the first controlled spike candidate only. No model family or converter is admitted, and T1 remains PARTIAL / BLOCKED.
 
-See ADR-137, LGCF-ANE-1 and the compatibility matrix.
+Next gate: pin and review the external converter at an immutable revision, verify the exact source artifact digest, then run bounded metadata/tensor/tokenizer inspection and a deterministic Apple Silicon conversion/parity spike. Do not start T2/T3 before those gates pass. See ADR-137, LGCF-ANE-1 and the compatibility matrix.
 
 ## 2026-12-05 — ADR-080 CU-I.8 focused local validation PASS (developer-reported)
 

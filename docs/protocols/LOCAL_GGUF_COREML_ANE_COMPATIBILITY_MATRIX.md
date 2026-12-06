@@ -99,8 +99,46 @@ The llama.cpp architecture guide documents its own GGUF conversion and graph/bac
 6. Verify tokenizer and generation equivalence against Native GGUF on fixed prompts and documented tolerances.
 7. Record model load/generation smoke. ANE use remains unknown unless supported telemetry proves it.
 
-## 8. Next bounded action
+## 8. External converter feasibility evidence (exploratory; not approved)
 
-Do not start T2 artifact lifecycle or T3 native adapter against an assumed model. Run a converter-feasibility spike on Apple Silicon for exploratory `llama`. If no exact-GGUF conversion toolchain can be verified, revise ADR-137/contract scope before implementation rather than silently converting a different checkpoint.
+### 8.1 Candidate implementation
 
-**Acceptance:** T1 is PARTIAL / BLOCKED. No Core ML model family is supported, no converter is approved, no conversion fixture exists, and no ANE execution/performance claim is made.
+Public research identified `videlalvaro/ane-book` as a model-specific GGUF-to-Core-ML/ANE porting implementation. Its published Phi-4-mini workflow identifies the input as `Phi-4-mini-instruct.Q8_0.gguf` and describes these steps:
+
+1. Read GGUF metadata and tensor inventory using the GGUF reader.
+2. Reconstruct the model's PyTorch graph with model-specific tensor-name/shape mapping.
+3. Dequantize Q8_0 blocks before assigning weights to the reconstructed graph.
+4. Convert graph shards to Core ML `mlprogram` with Core ML Tools 9.
+5. Compile packages with Xcode's `coremlcompiler`, then validate compute placement and numerical parity against a reference implementation.
+
+This is a bespoke model port, not a generic GGUF importer. The source project README reports a Phi-4-mini Q8_0 conversion workflow and macOS 15 / Xcode 16 / Core ML Tools 9 environment. These are third-party claims and have not been independently reproduced in MYAGENT.
+
+### 8.2 First controlled spike candidate (not admitted)
+
+| Field | Candidate | Evidence / limitation |
+|---|---|---|
+| Model family | Microsoft Phi-4-mini-instruct (Phi-3-compatible GGUF architecture metadata) | External converter publishes a Phi-4-mini-specific path; does not prove all Phi-3/Phi-4 variants |
+| Artifact | `unsloth/Phi-4-mini-instruct-GGUF` / `Phi-4-mini-instruct.Q8_0.gguf` | Hugging Face file page reports revision `78eb92a` and SHA-256 `26188c6050d525376a88b04514c236c5e28a36730f1e936f2a00314212b7ba42`; bytes/digest not locally verified |
+| Quantization | Q8_0 only | External recipe explicitly dequantizes Q8_0; no Q4/Q5/Q6 or mixed-layout approval |
+| Tokenizer | Phi-4-mini tokenizer and chat template | Not compared against GGUF metadata/token IDs/special tokens/template in a local fixture |
+| Converter candidate | `videlalvaro/ane-book` Phi-4-mini-specific scripts | Public repository currently referenced by mutable `main`; immutable commit, full source review, dependency lock and license compatibility check remain outstanding |
+| Core ML toolchain candidate | Xcode 16 / macOS 15 / Core ML Tools 9 | External recipe's stated environment only; exact Xcode build, Python runtime and package hashes are not pinned |
+| Status | EXPLORATORY ONLY | No model family, quantization or converter is approved for product use |
+
+### 8.3 Feasibility constraints discovered
+
+- Apple's Unified Conversion API lists TensorFlow and PyTorch graph/model representations (including TorchScript and ExportedProgram) as source inputs; it does not list GGUF. The conversion bridge therefore includes architecture-specific graph reconstruction and exact tensor mapping, not merely a call to `coremltools.convert(GGUF)`.
+- The external recipe's Q8_0 dequantization is quantization-specific. It cannot be used as evidence for other GGUF tensor types, mixed tensor layouts or arbitrary model variants.
+- Successful package compilation alone is insufficient. The spike must prove tensor mapping, tokenizer/chat-template identity, deterministic logits/token parity against the exact source GGUF, package load, generation and supported compute-plan evidence.
+- The published recipe's ANE placement claims are not adopted as MYAGENT acceptance criteria. MYAGENT's ADR-137 contract continues to request `MLComputeUnits.all` and must report observed placement only when supported telemetry establishes it.
+- The external converter's source revision and dependencies have not yet been pinned or reviewed. Do not vendor or execute it in production paths before source/security/license review.
+
+### 8.4 Stable rejection reason-code baseline
+
+The matrix's proposed reason codes are retained as the T1 baseline for review. They remain documentation identifiers only; they are not runtime constants or public API responses until reconciled with the Backend error taxonomy in a later contract review. In particular, the first spike must deterministically distinguish unsupported host, architecture/variant, tensor quantization/layout, tokenizer contract, operator graph, provenance, converter pinning, missing fixture and failed conversion smoke.
+
+## 9. Next bounded action
+
+Do not start T2 artifact lifecycle or T3 native adapter. Run a time-boxed, isolated Apple Silicon feasibility spike for the Phi-4-mini Q8_0 candidate above. First pin an immutable converter commit and dependency set, review its source/license/security posture, and verify the exact GGUF artifact digest. Then inspect tokenizer/tensor metadata and run one deterministic conversion plus source-vs-Core-ML numerical/generation comparison. If any of those gates cannot be satisfied, retain the blocked status and revise ADR-137/contract scope before implementation rather than substituting an upstream checkpoint or another quantization silently.
+
+**Acceptance:** T1 is PARTIAL / BLOCKED. Phi-4-mini Q8_0 is an exploratory spike candidate only; no Core ML model family is supported, no converter is approved or immutably pinned, no MYAGENT conversion fixture exists, and no local conversion/model-load/generation or ANE execution/performance claim is made.

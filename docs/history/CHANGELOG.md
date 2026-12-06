@@ -1,3 +1,13 @@
+## 2026-12-06 — LGCF-ANE-T1 external converter feasibility research (PARTIAL / BLOCKED)
+
+- Identified a public model-specific Phi-4-mini Q8_0 GGUF-to-Core-ML porting project and selected Phi-4-mini Q8_0 as an exploratory feasibility-spike candidate.
+- Recorded the candidate GGUF artifact revision/digest reported by its Hugging Face file page and documented that these values remain unverified locally.
+- Clarified that Core ML Tools accepts TensorFlow/PyTorch graph/model inputs; the candidate path requires architecture-specific graph reconstruction and quantization handling.
+- No external converter was vendored, approved or pinned to an immutable revision. No model family/quantization profile was admitted.
+- No local tests, conversion, Apple Silicon load/generation, ANE residency or performance validation was run. T1 remains PARTIAL / BLOCKED; T2/T3 remain gated.
+
+---
+
 ## 2026-12-06 — COC-001 T3 focused local validation PASS
 
 Developer-local macOS/Python 3.14.6 validation from `backend/` confirms:

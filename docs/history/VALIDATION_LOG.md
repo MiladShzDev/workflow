@@ -1,3 +1,23 @@
+## 2026-12-06 — LGCF-ANE-T1 external converter research (LOCAL VALIDATION NOT RUN)
+
+**Repository revision inspected:** `d14dbd8f65e2ad62fb5e6071415522d445587a1c` (`main`) before this documentation update.
+
+**Scope:** ADR-137 / LGCF-ANE-1 T1; current GGUF parser/tests; external converter and exact model-candidate feasibility.
+
+**Local source evidence inspected:** `backend/agent/inference/gguf_parser.py`, `backend/tests/test_gguf_metadata_parser.py`, `docs/backend/GGUF_METADATA_PARSER.md`, `docs/protocols/LOCAL_GGUF_COREML_ANE_INFERENCE_CONTRACT.md`, and the T1 compatibility matrix. Parser coverage remains synthetic/header-only and does not establish real tensor/tokenizer compatibility.
+
+**External research:** Apple's Core ML Tools Unified Conversion API documents TensorFlow/PyTorch source models, not GGUF. A public `videlalvaro/ane-book` repository documents a bespoke Phi-4-mini Q8_0 GGUF port with graph reconstruction, Q8_0 dequantization, Core ML Tools 9 and model-specific validation. A candidate Hugging Face artifact is `unsloth/Phi-4-mini-instruct-GGUF`, file `Phi-4-mini-instruct.Q8_0.gguf`, reported file revision `78eb92a` and SHA-256 `26188c6050d525376a88b04514c236c5e28a36730f1e936f2a00314212b7ba42`. These external claims/digests were not independently downloaded or verified in the local runtime. The converter repository was not pinned to an immutable commit, source-reviewed or executed.
+
+**Commands:** No local pytest, unittest, Ruff, compileall, conversion, Xcode, Core ML load/generation, ANE residency or performance command was run. No local PASS is claimed. GitHub Actions is not used as local validation evidence.
+
+**Result:** External feasibility lead identified; Phi-4-mini Q8_0 selected as an exploratory spike candidate only. No model/quantization/converter is approved. T1 remains PARTIAL / BLOCKED. T2/T3 remain gated.
+
+**Required next evidence:** immutable converter commit and dependency pins; source/security/license review; exact GGUF bytes and SHA-256 verification; tensor/tokenizer/template inventory; Apple Silicon conversion fixture; numerical and generation parity against the exact source artifact; supported Core ML runtime and placement evidence.
+
+References: https://github.com/videlalvaro/ane-book ; https://alvaro-videla.com/ane-book/02-porting-recipe.html ; https://huggingface.co/unsloth/Phi-4-mini-instruct-GGUF/blob/main/Phi-4-mini-instruct.Q8_0.gguf ; https://apple.github.io/coremltools/docs-guides/source/target-conversion-formats.html .
+
+---
+
 ## 2026-12-06 — COC-001 T3 focused local validation PASS (developer-reported)
 
 **Environment:** macOS, CPython 3.14.6, local virtual environment; commands executed from `backend/`.
