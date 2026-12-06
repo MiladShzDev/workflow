@@ -11,6 +11,7 @@ from unittest.mock import AsyncMock, Mock, patch
 from agent.inference.gguf_computer_use_inference import (
     GGUFComputerUseInferenceError,
     GGUFComputerUseInferenceService,
+    GGUFTextCompletionAdapter,
 )
 
 
@@ -90,6 +91,44 @@ class _Client:
 
 
 class GGUFComputerUseInferenceTests(unittest.TestCase):
+    def test_normalizes_one_standalone_json_markdown_fence(self):
+        payload = {
+            "choices": [{
+                "message": {
+                    "content": (
+                        "```json\\n"
+                        '{"intent":{"tool_name":"observe_application"}}'
+                        "\\n```"
+                    )
+                }
+            }]
+        }
+
+        normalized = GGUFTextCompletionAdapter.normalize_completion_payload(payload)
+
+        self.assertEqual(
+            normalized["choices"][0]["message"]["content"],
+            '{"intent":{"tool_name":"observe_application"}}',
+        )
+
+    def test_does_not_normalize_fence_with_surrounding_prose(self):
+        content = (
+            "Here is the result:\\n"
+            "```json\\n{}\\n```"
+        )
+        payload = {"choices": [{"message": {"content": content}}]}
+
+        normalized = GGUFTextCompletionAdapter.normalize_completion_payload(payload)
+
+        self.assertEqual(normalized["choices"][0]["message"]["content"], content)
+
+    def test_does_not_normalize_other_fence_labels_or_unclosed_fences(self):
+        for content in ("```python\\n{}\\n```", "```json\\n{}"):
+            with self.subTest(content=content):
+                payload = {"choices": [{"message": {"content": content}}]}
+                normalized = GGUFTextCompletionAdapter.normalize_completion_payload(payload)
+                self.assertEqual(normalized["choices"][0]["message"]["content"], content)
+
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         root = Path(self.temp.name)
