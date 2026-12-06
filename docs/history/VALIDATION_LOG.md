@@ -1,3 +1,43 @@
+## 2026-12-06 — CU-GGUF.2 focused Desktop validation PASS (developer-reported)
+
+**Environment:** macOS, Flutter local environment; commands executed from `desktop/`.
+
+**Commands and evidence:**
+
+```bash
+flutter test \
+  test/computer_use_model_selection_policy_test.dart \
+  test/computer_use_operation_model_binding_test.dart \
+  test/computer_use_operation_service_test.dart \
+  test/services/computer_use_operation_runner_test.dart
+```
+Result: **PASS — 44 tests passed, 0 failures**.
+
+```bash
+flutter analyze \
+  lib/main.dart \
+  lib/models/computer_use_model_selection_policy.dart \
+  lib/models/computer_use_operation_model_binding.dart \
+  test/computer_use_model_selection_policy_test.dart \
+  test/computer_use_operation_model_binding_test.dart
+```
+Result: **PASS — No issues found**.
+
+```bash
+git diff --check
+```
+Result: completed with no diagnostics (**PASS**).
+
+The dependency resolver reported 23 packages with newer versions incompatible with the current dependency constraints; this is informational and did not fail the commands. A `dart format` command/result was not included in the supplied evidence and is therefore not claimed.
+
+**Desktop source corrections validated:** post-await widget lifecycle guard and null-aware map fixture construction. Relevant source commits: `066813d5b4a8b7af7f0d4b8b0d12e48eecb11f4f`, `269444000ad55528a38bd6375e0e4bec3533a86e`, `7d75f1a9beb54571493a08efc93d3e4a82545d87`.
+
+**Status:** focused Desktop Flutter tests, targeted analyzer and diff-check are **PASS**. Together with the separately recorded focused Backend pytest/Ruff/compile batch, this establishes focused CU-GGUF.2 Backend + Desktop regression validation only. Formatter evidence, full Backend suite, broader Desktop suite, live llama-server/model interoperability and overall Computer Use acceptance remain outstanding.
+
+Evidence supplied by the developer on 2026-12-06; commands were not executed by the documentation environment.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 bounded compatibility inspector focused validation
 
 **Environment:** CPython 3.13.5, isolated local scratch harness at /mnt/data/lgcf_t1/backend; this was not the repository's developer Backend virtual environment.
