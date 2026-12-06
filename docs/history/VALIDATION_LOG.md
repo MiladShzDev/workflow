@@ -1,3 +1,19 @@
+## 2026-12-06 — DRX-01.3 first Backend validation attempt (PARTIAL; LINT FAILED)
+
+Developer-reported macOS execution from `backend/`:
+
+```bash
+python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v && ruff check agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py && python -m compileall -q agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py
+```
+
+The unittest stage completed **18 tests, OK**. Ruff then reported three BLE001 broad-exception findings in the stream pumps and one SIM117 nested-context finding. Because the command is chained with `&&`, compileall did not execute. Unittest also emitted non-fatal ResourceWarnings for unclosed subprocess pipe readers during cancellation/failure paths.
+
+Source corrections were committed to `main`: stream pumps now catch only expected I/O/protocol exceptions and close stdout/stderr readers, and the nested test contexts were combined. Commits: `48f23a65edc28f6f6c4ef2fae036dafadb954479`, `cffec21ea19349aabdbd55b824642c41109a4395`.
+
+**Status:** focused unittest PASS (developer-reported); Ruff and compileall not yet confirmed after the fix. DRX-01.3 validation remains pending; signed end-to-end XPC smoke and real Diffusers installation remain separate unvalidated acceptance gates.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 live smoke preflight correction (SOURCE COMMITTED; LIVE ACCEPTANCE PENDING)
 
 Developer-reported first invocation of the new live smoke used the literal example model path `/absolute/path/to/your-model.gguf`. The 12 existing API/inference tests and 5 subtests passed; the live test failed before process launch because the example path does not exist (`model_file_unavailable`). Therefore this run provides no llama-server/real-GGUF interoperability evidence. The same run found Ruff I001 in the new test's import ordering; compileall completed without diagnostics.
