@@ -7,7 +7,7 @@
 
 ## 1. Decision summary
 
-The repository now has a separate bounded inspector for GGUF tensor descriptors and tokenizer metadata fingerprints. This closes part of the T1 inventory gap, but it does not inspect tensor payload bytes, derive exact tensor storage sizes, reconstruct an executable graph, or prove tokenizer/model semantics. No verified conversion path is admitted.
+The repository now has a separate bounded inspector for GGUF tensor descriptors and tokenizer metadata fingerprints. For recognized GGML types it derives expected tensor storage extents from a block-layout table pinned to llama.cpp revision `c8abb2d842ab729f9a5fb819f6348fd0d62518ef`, and rejects known extents outside the data region or overlapping measurable ranges. Unknown/deprecated codes remain unmeasurable and make the overall layout incomplete. The inspector still does not read tensor payload bytes, reconstruct an executable graph, or prove tokenizer/model semantics. No verified conversion path is admitted.
 
 Apple Core ML Tools Unified Conversion API documents TensorFlow and PyTorch graph/model inputs (including TorchScript and ExportedProgram), not GGUF as a source format. Core ML Tools alone is therefore not a GGUF-to-Core-ML converter. A reviewed bridge from the exact GGUF artifact to a supported source representation, preserving semantics and provenance, is missing.
 
@@ -26,10 +26,12 @@ The new GGUFCompatibilityInspector is separate and:
 - Limits metadata keys to 4,096, tensor descriptors to 100,000, strings to 1 MiB, arrays to 1,000,000 elements and tensor rank to four.
 - Rejects symlink/non-regular paths, duplicate metadata keys/tensor names, invalid alignment, malformed/truncated metadata, invalid tokenizer-array element types and out-of-range tensor offsets.
 - Inventories each tensor name, dimensions, raw GGML type code and relative offset; returns a per-type histogram/label list.
+- Computes `storage_size_bytes` for known GGML types using the pinned layout table; checks block-dimension divisibility, data-region bounds and overlap between measurable ranges.
+- Reports `tensor_payload_layout_complete` and unknown type codes. Unknown/deprecated codes are preserved but not assigned guessed storage sizes.
 - Fingerprints tokenizer tokens, scores, types, merges and added tokens; captures tokenizer model/pre-tokenizer, special-token IDs, BOS/EOS flags, chat-template digest and embedded HF tokenizer JSON digest.
-- Never reads tensor payloads. It does not calculate tensor storage lengths or validate overlap/content of weight data.
+- Never reads tensor payload bytes. It does not verify block contents, dequantize weights, validate numerical encodings or establish conversion compatibility.
 
-For managed package_type=gguf downloads, the downloader now invokes the inspector after the existing parser gate and stores the bounded inventory in both the task result and completion marker. The serialized report has a 16 MiB ceiling; an inspection or report-bound failure prevents completion-marker publication. Synthetic integration regressions cover successful inventory persistence and fail-closed rejection of duplicate tensor names.
+For managed package_type=gguf downloads, the downloader now invokes the inspector after the existing parser gate and stores the bounded inventory in both the task result and completion marker. The serialized report has a 16 MiB ceiling and includes computed storage sizes plus explicit incomplete-layout markers; an inspection or report-bound failure prevents completion-marker publication. Synthetic integration regressions cover successful inventory persistence and fail-closed rejection of duplicate tensor names.
 
 This is bounded compatibility inventory, not conversion eligibility or model validation.
 
@@ -43,7 +45,7 @@ This is adequate for bounded inspection/planning; it is not a conversion-eligibi
 | GGUF container | Parser supports v2/v3 and bounded metadata only | Container recognition does not provide a Core ML source graph | INSPECTABLE, NOT CONVERTIBLE |
 | Architecture | `general.architecture` string; no converter allowlist | Architecture-specific graph/export support must be proven | UNKNOWN; llama exploratory |
 | Model-family variants | Parser's context/block/embedding keys are hard-coded to `llama.*` | Llama-derived architecture IDs are not interchangeable by assumption | UNKNOWN |
-| Quantization | Inspector reports each tensor's raw GGML type code and histogram; payload bytes/block lengths are not read | Exact per-tensor storage validity, mixed-layout semantics and numerical fidelity remain unproven | PARTIALLY INSPECTABLE; BLOCKED |
+| Quantization | Inspector reports raw GGML type codes/histogram and computes expected byte extents for known block layouts; unknown codes remain unmeasurable | Payload contents, mixed-layout semantics, numerical fidelity and converter acceptance remain unproven | PARTIALLY INSPECTABLE; BLOCKED |
 | Tokenizer | Inspector fingerprints tokens/scores/types/merges/added tokens and records model/pre, special IDs, BOS/EOS flags and template/embedded JSON digests | Fingerprints do not prove tokenizer implementation behavior, external tokenizer equivalence or prompt-generation parity | PARTIALLY INSPECTABLE; BLOCKED |
 | Operators / graph | Tensor descriptors are inventoried; GGUF does not supply an executable graph in this path | Architecture-specific graph reconstruction and Core ML MIL/operator coverage remain unproven | BLOCKED |
 | Source weights / provenance | Local GGUF artifact identity; no validated inverse/export bridge | Converting unrelated upstream PyTorch weights is not conversion of the exact selected GGUF | BLOCKED |
@@ -101,7 +103,7 @@ The llama.cpp architecture guide documents its own GGUF conversion and graph/bac
 ## 7. Evidence required to close T1
 
 1. Select one exact text-generation GGUF model and immutable digest; identify architecture variant and license/provenance.
-2. Implement a separate bounded inspector for tokenizer identity/assets, special-token IDs, chat template, tensor names/shapes/types and quantization layout. **Source implemented** in backend/agent/inference/gguf_compatibility_inspector.py; synthetic tests cover its safety and inventory contract. Real-model inspection and payload-size/layout verification remain pending.
+2. Implement a separate bounded inspector for tokenizer identity/assets, special-token IDs, chat template, tensor names/shapes/types and quantization layout. **Source implemented** in backend/agent/inference/gguf_compatibility_inspector.py; the current source batch derives known-type storage extents and checks bounds/overlaps, with synthetic regressions added. Developer-local validation and real-model inspection remain pending; unknown GGML type codes still prevent a complete layout result.
 3. Identify a fixed, reviewed converter that consumes the exact GGUF artifact (or a rigorously verified derivative); pin immutable source revision and dependencies.
 4. Demonstrate operator/tensor-layout compatibility and deterministic rejection of unsupported features.
 5. Produce a conversion fixture and `.mlpackage` on Apple Silicon macOS without modifying source GGUF.
