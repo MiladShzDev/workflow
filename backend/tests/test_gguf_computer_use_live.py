@@ -105,6 +105,7 @@ class GGUFComputerUseLiveInteropTests(unittest.TestCase):
             _SERVER,
             startup_timeout_seconds=120,
             generation_timeout_seconds=300,
+            capture_server_diagnostics=True,
         )
         spawned = []
 
@@ -143,7 +144,8 @@ class GGUFComputerUseLiveInteropTests(unittest.TestCase):
                 self.fail(
                     "live llama-server completion failed: "
                     f"reason={exc}; upstream_status={exc.upstream_status}; "
-                    f"upstream_error={exc.upstream_error}"
+                    f"upstream_error={exc.upstream_error}; "
+                    f"server_diagnostics={exc.server_diagnostics}"
                 )
 
         self.assertEqual(len(spawned), 1)
