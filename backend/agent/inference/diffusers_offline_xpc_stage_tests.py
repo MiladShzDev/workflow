@@ -612,7 +612,9 @@ exit 64
         request_data, request_id, stage_id, fingerprint = self._output_request()
         manifest = {
             "schema_version": 2, "request_id": request_id, "stage_id": stage_id,
-            "bundle_fingerprint": fingerprint, "entries": [], "total_bytes": 0,
+            "bundle_fingerprint": fingerprint, "entries": [
+                {"path": "bin", "type": "directory", "mode": 0o700, "size_bytes": 0, "sha256": ""},
+            ], "total_bytes": 0,
         }
         manifest_data = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("ascii")
         prefix = len(manifest_data).to_bytes(4, "big")
