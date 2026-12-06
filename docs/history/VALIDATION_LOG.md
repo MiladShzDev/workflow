@@ -42,6 +42,8 @@ Evidence supplied by the developer on 2026-12-06; commands were not executed by 
 
 **Environment:** CPython 3.13.5, isolated local scratch harness at /mnt/data/lgcf_t1/backend; this was not the repository's developer Backend virtual environment.
 
+**Implementation commit:** f28d1a58a03650e489414945add20b7695749244. **Documentation commits:** f4683b6f90962ba126337453d1486320c08af1cc (ADR/matrix/roadmap/validation) and f190ba27c1cb3ea9a8d9687e28d69eb6fa40929e (contract sync).
+
 **Commands and results:**
 - python -m unittest tests.test_gguf_compatibility_inspector -v — **10 tests passed**.
 - python -m compileall -q agent tests — completed without diagnostics.
