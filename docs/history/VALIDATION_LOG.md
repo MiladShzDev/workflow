@@ -1,6 +1,6 @@
 ## 2026-12-06 — CU-GGUF.2 source implementation (VALIDATION PENDING)
 
-**Source commits:** `0be648428334bdd7692026fea27166ba8e8c5c76`, `493e3f0402950c00f85e59d37716f77610a7c047`, `3a2c18f39374fa2157059c3ca86683d7d4c9243e`, `3cc61a5e56cc150af1d79be52e2219235273e929`, `70a9858d3106f650f0b675c38c2a1a56d50e784d`, `b7e503d486f895450b9ccdd347566677c845a422`, `9a810e7a163fff0277a36abdbfbd2e6454c3877c`, `3c9a60d6a0bf65ebbbdae41790d985bf717a7bc2`, `b893be20d6f361a53e233ce2b808f29179add5e2`, `46d12732c01852a8a42e65d359ade6871b8b3c61`, `dd40747fdc753f58a830eec372dbff76b2c1e61b`, `fb10784aed6d2c671e9fa0c353eaaadfd562e96f`, `d3795968a264c48937b24aed8ab3bcb0c888dc40`.
+**Source commits:** `0be648428334bdd7692026fea27166ba8e8c5c76`, `493e3f0402950c00f85e59d37716f77610a7c047`, `3a2c18f39374fa2157059c3ca86683d7d4c9243e`, `3cc61a5e56cc150af1d79be52e2219235273e929`, `70a9858d3106f650f0b675c38c2a1a56d50e784d`, `b7e503d486f895450b9ccdd347566677c845a422`, `9a810e7a163fff0277a36abdbfbd2e6454c3877c`, `3c9a60d6a0bf65ebbbdae41790d985bf717a7bc2`, `b893be20d6f361a53e233ce2b808f29179add5e2`, `46d12732c01852a8a42e65d359ade6871b8b3c61`, `dd40747fdc753f58a830eec372dbff76b2c1e61b`, `fb10784aed6d2c671e9fa0c353eaaadfd562e96f`, `d3795968a264c48937b24aed8ab3bcb0c888dc40`, `64a26d48175dbdfab184d7aea02318530aaaad12`, `ab6b6d193937772c2e8eca0b99f2696795282933`, `8f6730125bf5b8cc52be502d55bc07629ae4a3af`, `2e96ea654656f55b48d134a05fc16174a84eecca`.
 
 **Implemented:** GGUF llama-server constrained structured-output service and API route; local protocol/adapter mapping; exact GGUF model identity and tool endpoint configuration; Desktop primary model selection; exact legacy GGUF Provider upgrade; resolver/discovery/HTTP transport checks; backend and desktop regression coverage.
 
@@ -10,15 +10,15 @@
 
 Backend (run from `backend/`):
 ```bash
-python -m pytest tests/test_gguf_computer_use_inference.py tests/test_provider_tool_capability_profile_resolver.py tests/test_provider_runtime_factory.py -q
-ruff check agent/inference/gguf_computer_use_inference.py agent/computer_use/provider_tool_capability_profile_resolver.py agent/computer_use/provider_tool_discovery_adapters.py agent/providers/http.py agent/provider_capability_matrix.py api/native_inference.py tests/test_gguf_computer_use_inference.py tests/test_provider_tool_capability_profile_resolver.py tests/test_provider_runtime_factory.py
+python -m pytest tests/test_gguf_computer_use_inference.py tests/test_provider_tool_capability_profile_resolver.py tests/test_provider_tool_capability_negotiation.py tests/test_provider_runtime_factory.py -q
+ruff check agent/inference/gguf_computer_use_inference.py agent/computer_use/provider_tool_capability_profile_resolver.py agent/computer_use/provider_tool_discovery_adapters.py agent/providers/http.py agent/provider_capability_matrix.py api/native_inference.py tests/test_gguf_computer_use_inference.py tests/test_provider_tool_capability_profile_resolver.py tests/test_provider_tool_capability_negotiation.py tests/test_provider_runtime_factory.py
 python -m compileall -q agent/inference/gguf_computer_use_inference.py agent/computer_use/provider_tool_capability_profile_resolver.py agent/computer_use/provider_tool_discovery_adapters.py agent/providers/http.py agent/provider_capability_matrix.py api/native_inference.py
 ```
 
 Desktop (run from `desktop/`):
 ```bash
 flutter test test/computer_use_model_selection_policy_test.dart test/computer_use_tool_route_policy_test.dart test/services/provider_definition_service_test.dart
-dart format --output=none --set-exit-if-changed lib/models/computer_use_model_selection_policy.dart lib/models/computer_use_tool_route_policy.dart lib/services/provider_definition_service.dart test/computer_use_model_selection_policy_test.dart test/computer_use_tool_route_policy_test.dart test/services/provider_definition_service_test.dart
+dart format --output=none --set-exit-if-changed lib/models/computer_use_model_selection_policy.dart lib/models/computer_use_tool_route_policy.dart lib/screens/provider_panel.dart lib/services/provider_definition_service.dart test/computer_use_model_selection_policy_test.dart test/computer_use_tool_route_policy_test.dart test/services/provider_definition_service_test.dart
 flutter analyze
 ```
 
