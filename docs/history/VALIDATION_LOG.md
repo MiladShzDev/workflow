@@ -5984,3 +5984,8 @@ python -m compileall -q agent/inference/diffusers_offline_xpc_stage.py agent/inf
 ```
 
 **Developer-reported results:** Ruff printed `All checks passed!`; compileall completed with no diagnostics. Together with the 22-test unittest run, this closes the focused Backend adapter unit/lint/compile validation gate. This remains local evidence reported by the developer, not a live XPC or installation acceptance result.
+
+
+## 2026-12-06 — Computer Use Provider ID bound correction (LOCAL VALIDATION PENDING)
+
+The live Debug Desktop failure `ProviderToolCapabilityError: provider_id is invalid` was traced to a contract mismatch: the trusted capability profile accepted Provider IDs of at most 64 characters, while `ProviderDefinitionRequest.id` accepts up to 100. The four configured GGUF Provider IDs reported by the developer have lengths 31, 73, 69 and 71; the three longer IDs were rejected before inference. Source correction on `main` aligns the trusted Provider ID bound to 100 characters while retaining the adapter ID's independent 64-character bound and canonical lowercase identifier character set. No Provider IDs, Session bindings, fingerprints, model configuration or inference engines were changed. Regression coverage accepts 100-character and observed long-form IDs, rejects 101-character/invalid IDs, and keeps adapter IDs bounded. Source commit: `d433cebd51373febbd9401ac58d2ca6dbf854002`; test commit: `69a5738cb78ac41a5462ecf21b6c06c7697f8800`. Developer-local focused pytest, Ruff and compileall have not yet been reported for this correction. Live Debug Desktop retest and packaged runtime acceptance remain open; no Computer Use execution success is claimed.
