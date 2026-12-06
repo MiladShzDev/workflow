@@ -1,3 +1,11 @@
+## 2026-12-06 — CU-GGUF.2 focused pytest and real Gemma live gates PASS (DEVELOPER-REPORTED; RELEASE ACCEPTANCE OPEN)
+
+The developer synchronized to current main (8d29c270a0ba4c8e66e152ae95eb30552271fbc6) and reran the live test against the existing Gemma 3 4B IT GGUF and local llama-server candidate: **1 passed in 19.62s**. The six-module focused Backend selection then reported **38 passed, 17 subtests passed in 11.08s**. Both runs had one non-failing AnyIO PytestRemovedIn10Warning.
+
+The live test's real positive completion and deterministic unregistered-Tool rejection control passed. Focused API, inference, structured-output, ingress-provenance and route-integration tests passed. These are developer-reported pytest gates, not signed app-bundle acceptance. Targeted Ruff/compileall reruns on this exact checkout and packaged runtime verification remain open. Keep CU-GGUF.2 short of full closure until those remaining gates are resolved; do not modify or fork the inference engine.
+
+---
+
 ## 2026-12-06 — GGUF focused suite PASS; corrected live harness awaiting retest
 
 Developer-reported focused pytest passes **38 tests and 17 subtests** (one non-failing AnyIO warning). The real Gemma positive Tool Intent was generated and passed the production decoder and trusted Registry. The former live negative control incorrectly required an unconstrained model to obey a conflicting prompt and emit an arbitrary sentinel. The harness now checks the same security property deterministically by mutating a copy of the live response to an unregistered Tool and asserting decoder rejection. Test commit: `a82c3d11cfcacc9e329e86770b61dfaf5796e49d`. Rerun the updated live test, Ruff and compileall before changing CU-GGUF.2 status; integrated Request-bound admission and signed app-bundle acceptance remain separate gates.
