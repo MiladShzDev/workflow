@@ -101,7 +101,7 @@ class GGUFCompatibilityInspectorTests(unittest.TestCase):
             _scalar("gemma3.attention.sliding_window", 4, "<I", 1024),
             _array(
                 "gemma3.attention.sliding_window_pattern", 7,
-                [b"\\x01", b"\\x00", b"\\x01"],
+                [b"\x01", b"\x00", b"\x01"],
             ),
         ]
         with TemporaryDirectory() as temp:
