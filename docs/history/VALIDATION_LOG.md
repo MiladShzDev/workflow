@@ -1,3 +1,15 @@
+## 2026-12-06 — CU-GGUF.2 live inference rejection diagnostics (SOURCE CORRECTED; LOCAL REVALIDATION PENDING)
+
+Developer-reported live run with the candidate macOS ARM64 llama-server (`0.7.0-dev`, build `11669`, llama.cpp commit `620d2225c`) and the real Gemma 3 4B IT Q4_0 GGUF passed model-file preflight and server readiness over the private UDS, then received HTTP **400 Bad Request** from `/v1/chat/completions`. The focused API/inference tests reported **12 passed, 1 failed, 5 subtests passed**; the live interoperability case failed at completion. Ruff reported one I001 import-order issue in the live test; targeted compileall completed without diagnostics. AnyIO emitted one non-failing `PytestRemovedIn10Warning`.
+
+The inference adapter now consumes error response bodies only within the existing 8 KiB bound and attaches the upstream HTTP status plus a normalized, 512-character maximum error message to the internal exception. The public stable error code remains `gguf_tool_completion_failed`; upstream details are not returned by the API. The live acceptance test reports these bounded diagnostics on failure. Added a regression for diagnostic extraction and process reaping, and corrected the live-test import ordering.
+
+Source commits: `764b288c8745aec570325b6b95993c8a86da807e`, `f1caca5785f0677594daeec6e0b8da45d46b659a`, `5ede0b6a0b8313eeb5ed9c0894c690c58b25a44d`.
+
+**Developer-local revalidation of these corrections is PENDING.** The prior HTTP 400 does not establish successful strict-schema interoperability. Re-run the focused pytest selection, Ruff and compileall; then rerun the live case to obtain the exact bounded llama-server rejection reason. CU-GGUF.2 remains unaccepted.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 bounded GGUF inventory focused local validation PASS (developer-reported)
 
 **Environment:** developer-local macOS host, CPython 3.14 virtual environment; commands executed from `backend/`.
