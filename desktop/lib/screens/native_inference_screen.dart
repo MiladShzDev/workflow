@@ -957,16 +957,24 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       );
       if (confirmed != true || !mounted) return;
     }
+    final isDiffusersPyPi =
+        candidate['runtime_id'] == 'diffusers' &&
+        candidate['source_kind'] == 'direct_upstream_pypi';
     setState(() {
       _runtimeConsentPending.add(reviewId);
       _runtimeConsentError = null;
-      _runtimeConsentMessage = null;
+      _runtimeConsentMessage = action == 'approve' && isDiffusersPyPi
+          ? 'Revalidating the reviewed Diffusers wheelhouse and macOS XPC Worker readiness. Installation will start automatically when this check succeeds.'
+          : null;
     });
     try {
       final result = await NativeInferenceService.decideRuntimeCandidate(
         reviewId: reviewId,
         action: action,
         explicitUpdateApproval: action == 'approve' && isUpdate,
+        timeout: isDiffusersPyPi
+            ? const Duration(seconds: 180)
+            : const Duration(seconds: 20),
       );
       if (!mounted) return;
       setState(() {
