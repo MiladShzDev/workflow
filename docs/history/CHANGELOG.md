@@ -1,3 +1,13 @@
+## 2026-12-06 — LGCF-ANE-T1 GGML tensor storage layout inventory
+
+- Added pinned GGML block-layout metadata for recognized scalar and quantized tensor types.
+- Inspector computes expected storage byte lengths from tensor dimensions and block layouts, validates block divisibility, known data-region bounds and overlap between measurable ranges.
+- Unknown/deprecated tensor type codes remain represented without guessed sizes and explicitly mark the inventory layout incomplete.
+- Managed GGUF package completion marker/task inventory now persists storage byte lengths and layout-completeness fields.
+- Added synthetic inspector and managed-download integration regressions. Developer-local pytest/Ruff/compileall are pending; no real GGUF, conversion, Core ML runtime or ANE acceptance is claimed. See `docs/history/VALIDATION_LOG.md` and the LGCF-ANE-T1 compatibility matrix.
+
+---
+
 ## 2026-12-06 — DRX-01.3 Backend streaming integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 - Replaced Backend wheel staging under App Group with a bounded framed Runner stdin stream; wheel sources are re-opened no-follow and revalidated while streaming in sorted inventory order.
