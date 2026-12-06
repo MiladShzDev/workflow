@@ -1,3 +1,21 @@
+## 2026-12-06 — CU-GGUF.2 real llama-server/real-GGUF smoke harness (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added opt-in `backend/tests/test_gguf_computer_use_live.py`. With explicit executable and model paths, it exercises the production service against the supplied real llama-server and GGUF, including server startup/readiness, private UDS binding, HTTPX UDS transport, API-key authentication, strict JSON Schema completion, response decoding, and process/socket cleanup. It skips when the two required environment variables are absent; a skipped test is not acceptance evidence. The test does not download model data.
+
+Developer-local execution is pending. On macOS, from `backend/`:
+
+```bash
+export MYAGENT_GGUF_COMPUTER_USE_LLAMA_SERVER="/Applications/MyAgent.app/Contents/Frameworks/InferenceEngines/llama-server"
+export MYAGENT_GGUF_COMPUTER_USE_MODEL="/absolute/path/to/your-model.gguf"
+export MYAGENT_GGUF_COMPUTER_USE_MODEL_ID="$(basename "$MYAGENT_GGUF_COMPUTER_USE_MODEL")"
+export MYAGENT_GGUF_COMPUTER_USE_THREADS=4
+export MYAGENT_GGUF_COMPUTER_USE_GPU_LAYERS=0
+export MYAGENT_GGUF_COMPUTER_USE_CONTEXT_SIZE=2048
+python -m pytest tests/test_gguf_computer_use_live.py -q -rs
+```
+
+Expected acceptance signal: **1 passed, 0 skipped**. Preserve failures verbatim. Optional hardware/model settings may be adjusted to fit the host, but the executable must be the packaged, verified `llama-server` and the model must be a real local GGUF. This smoke does not establish Desktop routing, full Backend validation, model quality generally, or end-to-end CU-I acceptance. Existing focused API/inference pytest (12 passed, 5 subtests), Ruff and compileall PASS evidence remains scoped to the prior test selection; the new live test has not yet been run. See `docs/protocols/LOCAL_GGUF_INFERENCE.md`.
+
 ## 2026-12-06 — CU-GGUF.2 focused Backend validation PASS (pytest/Ruff/compileall)
 
 - Developer-reported macOS focused pytest: **1 passed** for the previously failing UDS transport regression; combined API/inference selection: **12 passed, 5 subtests passed, 0 failures**.
