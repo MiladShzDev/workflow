@@ -1,3 +1,11 @@
+## 2026-12-06 — Diffusers review-card layout overflow correction (SOURCE UPDATED; LOCAL RETEST PENDING)
+
+Developer-reported Flutter Widget tests exposed a 2.0 px bottom RenderFlex overflow in the expanded Diffusers review card. Both the PyPI review-lock and imported offline-bundle review-lock tests reproduced the same layout failure at the card content Column; their assertions still confirmed the install actions remain locked. The card's expanded height was increased from 450 px to 456 px, preserving its content and all install/security gates while adding 6 px of layout headroom. The existing two Widget tests are the direct regression selection. Local Flutter retest, Dart format and targeted analyzer have not yet been run; no PASS is claimed.
+
+Pending commands from desktop/: flutter test test/bundled_inference_engines_section_test.dart; dart format --output=none --set-exit-if-changed lib/screens/bundled_inference_engines_section.dart; flutter analyze lib/screens/bundled_inference_engines_section.dart.
+
+---
+
 ## 2026-12-06 — Provider HTTP failure diagnostics (SOURCE + REGRESSION ADDED; LOCAL VALIDATION PENDING)
 
 - Added a typed HTTP transport failure containing only status code and an optional strictly bounded stable API error code.
