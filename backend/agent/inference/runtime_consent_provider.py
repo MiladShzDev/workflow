@@ -2266,7 +2266,7 @@ class RuntimeConsentCandidateProvider:
                         "runtime_install_cancellation_check_failed"
                     ) from cancellation_error
             raise RuntimeConsentCandidateProviderError(
-                "runtime_install_failed_after_approval_consumed"
+                _safe_runtime_install_failure_code(exc)
             ) from exc
 
     @staticmethod
