@@ -40,11 +40,13 @@ class ComputerUseToolRoutePolicy {
       return false;
     }
     final protocol = _protocol(provider, configuration);
-    final expectedAdapter = switch ((type, protocol)) {
-      ('api', 'openai_chat_completions') => 'openai_chat_completions_v1',
-      ('api', 'anthropic_messages') => 'anthropic_messages_v1',
-      ('api', 'gemini_generate_content') => 'gemini_generate_content_v1',
-      ('local', 'ollama_chat_v1') => 'ollama_chat_v1',
+    final expectedAdapter = switch ((type, protocol, configuration['model_kind'])) {
+      ('api', 'openai_chat_completions', _) => 'openai_chat_completions_v1',
+      ('api', 'anthropic_messages', _) => 'anthropic_messages_v1',
+      ('api', 'gemini_generate_content', _) => 'gemini_generate_content_v1',
+      ('local', 'ollama_chat_v1', 'ollama') => 'ollama_chat_v1',
+      ('local', 'llama_cpp_chat_completions', 'gguf') =>
+        'openai_chat_completions_v1',
       _ => null,
     };
     if (expectedAdapter == null) return false;
@@ -75,7 +77,10 @@ class ComputerUseToolRoutePolicy {
     }
     final protocol = _protocol(provider, configuration);
     if (type == 'api') return _apiProtocols.contains(protocol);
-    return type == 'local' && protocol == 'ollama_chat_v1';
+    final modelKind = configuration['model_kind'];
+    return type == 'local' &&
+        ((protocol == 'ollama_chat_v1' && modelKind == 'ollama') ||
+            (protocol == 'llama_cpp_chat_completions' && modelKind == 'gguf'));
   }
 
   static String displayName(Map<String, dynamic> provider) {

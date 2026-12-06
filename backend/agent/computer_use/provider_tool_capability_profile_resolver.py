@@ -166,6 +166,16 @@ class ProviderToolCapabilityProfileResolver:
             )
 
         protocol = configuration.get("protocol") or configuration.get("vision_protocol")
+        if definition.provider_type is ProviderType.LOCAL:
+            model_kind = configuration.get("model_kind")
+            if model_kind == "gguf" and protocol != "llama_cpp_chat_completions":
+                raise ProviderToolCapabilityProfileResolverError(
+                    "Local GGUF requires the reviewed llama.cpp constrained-JSON protocol"
+                )
+            if model_kind == "ollama" and protocol not in (None, "ollama_chat_v1"):
+                raise ProviderToolCapabilityProfileResolverError(
+                    "Local Ollama requires the reviewed Ollama Chat protocol"
+                )
         if definition.provider_type is ProviderType.LOCAL and protocol is None and configuration.get("model_kind") == "ollama":
             protocol = "ollama_chat_v1"
         protocol_adapter = tool_adapter_for_provider(

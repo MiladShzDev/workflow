@@ -112,6 +112,12 @@ class DynamicHTTPProvider(BaseAIProvider):
             if not isinstance(computer_use_tool_request, ProviderToolTransportRequest):
                 raise TypeError("computer_use_tool_request must be a ProviderToolTransportRequest")
             protocol = configuration.get("protocol") or configuration.get("vision_protocol")
+            if str(self.definition.provider_type) == "local":
+                model_kind = configuration.get("model_kind")
+                if model_kind == "gguf" and protocol != "llama_cpp_chat_completions":
+                    raise ValueError("Local GGUF requires the reviewed llama.cpp constrained-JSON protocol")
+                if model_kind == "ollama" and protocol not in (None, "ollama_chat_v1"):
+                    raise ValueError("Local Ollama requires the reviewed Ollama Chat protocol")
             if (
                 str(self.definition.provider_type) == "local"
                 and configuration.get("model_kind") not in (None, "ollama")
