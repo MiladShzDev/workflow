@@ -1,3 +1,11 @@
+## 2026-12-06 — Bounded tokenizer sample and inert template extraction (TOOLING PASS; MANUAL REVIEW PENDING)
+
+Developer-reported local macOS evidence: the bounded tokenizer extraction command completed against the selected Gemma 3 4B IT Q4_0 GGUF and wrote a 1,461-byte JSON sample with 16 initial vocabulary entries, 4 special-token entries and vocabulary count 262,144. The inert chat-template extractor completed and wrote 1,322 UTF-8 bytes; its SHA-256 matches the enriched inventory fingerprint. The template was not executed. The reported parser unittest selection passed 10 tests; targeted Ruff and compileall passed.
+
+The generated sample JSON and template text have not yet been reviewed here. This establishes that the bounded extraction tooling runs against the real artifact, not tokenizer behavior or equivalence with Google's canonical tokenizer. The original tokenizer.model, tokenizer.json and config.json remain unavailable. Canonical token-ID/normalization/pre-tokenization/special-token/chat-template parity remains BLOCKED; provenance/license, converter feasibility, Core ML conversion/load/generation parity and ANE execution remain unaccepted. LGCF-ANE-T1 remains PARTIAL / BLOCKED. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-06 — Embedded tokenizer inventory internal-consistency check (PASS; metadata-only)
 
 A local Python check against the supplied base inventory JSON passed 10 conditions: architecture gemma3; equal 262,144 counts for tokens, scores and token types; all four special-token IDs within the vocabulary range; add_bos_token=true; add_eos_token=false; no Hugging Face tokenizer JSON fingerprint; and null merges/added-token inventory fields. This verifies consistency of the reported inventory summary only. The inventory stores array counts and SHA-256 fingerprints rather than the underlying token values; the raw GGUF was not available to this check. No tokenization execution or canonical tokenizer comparison was performed. Behavioral parity remains BLOCKED.
