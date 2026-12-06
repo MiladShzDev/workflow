@@ -1,6 +1,6 @@
 # GGUF Metadata Parser
 
-**Status:** Parser and planning pipeline implemented in source; local validation pending.
+**Status:** Parser and planning pipeline implemented in source; bounded tokenizer extraction tests, Ruff, compileall and real-GGUF extraction commands PASS (developer-reported). Manual review of extracted artifacts and broader compatibility gates remain pending.
 
 ## Scope
 
@@ -55,7 +55,7 @@ python -m scripts.inspect_gguf_chat_template \\
 
 Review both outputs as data only. Do not execute Jinja, treat the GGUF tokenizer label as proof of canonical Gemma parity, or infer missing merges/added-token data.
 
-Local validation from backend/ is pending. Required commands:
+Developer-reported local validation from backend/ is PASS for the following commands:
 
 ```bash
 python -m unittest tests.test_gguf_metadata_parser
@@ -63,7 +63,7 @@ ruff check agent/inference/gguf_parser.py scripts/inspect_gguf_tokenizer.py test
 python -m compileall -q agent/inference/gguf_parser.py scripts/inspect_gguf_tokenizer.py tests/test_gguf_metadata_parser.py
 ```
 
-No validation PASS is claimed until these commands run on the developer macOS environment.
+Reported result: 10 unittest tests passed, Ruff reported All checks passed!, and compileall exited without diagnostics. The tokenizer sample and inert chat-template extraction commands also completed successfully against the selected real GGUF. Exact output and remaining review limits are recorded in `docs/history/VALIDATION_LOG.md`. This is not a canonical tokenizer parity or Core ML/ANE validation PASS.
 
 ## Remaining work
 
