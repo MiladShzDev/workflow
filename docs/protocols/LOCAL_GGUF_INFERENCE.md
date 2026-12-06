@@ -1,3 +1,19 @@
+## 2026-12-06 — Upstream llama.cpp schema patch reviewed; pin update held pending Gemma proof
+
+A source-level review of upstream [PR #31862](https://github.com/ggml-org/llama.cpp/pull/31862), merge commit `57577675aaefbc37119e7246f526843af2f44836`, narrows the next experiment but does **not** yet justify changing the project pin.
+
+The PR stores JSON Schema separately and routes it through chat-template parsing. It also changes `common_chat_session::apply_sampling` so that an output-format grammar is cleared when the chat template returns no grammar text. This is intended to avoid applying a JSON grammar to template boilerplate. However, it also means that if the selected Gemma 3 4B IT chat template does not consume the `json_schema` template input, the output-format grammar may be removed rather than enforced. The selected GGUF's actual embedded template has not yet been inspected against this candidate behavior, and no live run on a candidate built from this commit has been supplied.
+
+The merge commit is **1,184 commits ahead** of project pin `620d2225cc436ab0b001e3200e590e3b286ef9ab` (the old pin is the merge base). This is a broad runtime upgrade with source, recursive submodule, toolchain, dependency, build and signing implications; it is not safe to update only the revision string.
+
+**Decision:** leave `desktop/macos/InferenceEngines/build-lock.json`, `desktop/assets/inference_engines/bundled_engines_manifest.json`, `backend/agent/inference/bundled_runtime.py` and verifier fixtures unchanged. Do not weaken `strict: true`, add an unconstrained retry, or treat parseable JSON as sufficient.
+
+**Next experiment:** build the candidate revision in an isolated source/build directory without replacing the current candidate. Inspect the actual Gemma 3 embedded chat template and verify the candidate's template-parser path. Then run the existing opt-in real-GGUF test and add/execute a negative control proving a schema-invalid completion cannot be accepted if the template does not apply the schema. Only after positive constrained generation and the negative control pass should the build-lock/manifest/verifier pin be advanced. The candidate must subsequently be rebuilt and verified from the signed app bundle; a developer-local candidate binary is not packaged-runtime acceptance.
+
+This supersedes the earlier provisional wording in this document that described PR #31862 as a confirmed fix for the selected Gemma model. The patch is a **candidate fix requiring model-specific proof**, not an accepted runtime correction.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 live strict-schema rejection root cause (UPSTREAM RUNTIME FIX IDENTIFIED; ACCEPTANCE BLOCKED)
 
 The developer-reported live Gemma 3 4B IT run passed executable/model preflight and private-UDS health readiness, then failed at chat completion with HTTP 400, `Failed to initialize samplers: std::exception`. The bounded stderr shows `common_sampler_init` attempting to prefill the JSON output-format grammar with the chat template's generation prompt. In this run, the generated grammar requires `<start_of_turn>model\\n`, while the generation prompt is `<start_of_turn>model `; the prompt prefix therefore does not belong to the grammar and sampler initialization aborts before token generation.
