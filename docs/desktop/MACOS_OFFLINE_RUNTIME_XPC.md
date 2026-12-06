@@ -568,6 +568,6 @@ For `--collect-runtime-output`, Helper requires empty stdin after the framed req
 
 The shared `OfflineRuntimeStreamProtocol` in `OfflineRuntimeWorkerProtocol.swift` now owns bounded frame-length/prefix helpers and exact aggregate wheel-payload calculation; RunnerTests cover big-endian framing limits, output-header limits, exact declared wheel inventory and the no-wheel command case.
 
-**Source commits:** Helper adapter `cfa41ac3b135a71326e5a61f99d95b9e8cca5759`; shared framing primitives `6a49c9f9ee57093aec9f91a32b71aeca522289f3`; RunnerTests regressions `b6ce73bd088a3a91a94da13735e12794dfc7ed1a`.
+**Source commits:** Helper adapter `cfa41ac3b135a71326e5a61f99d95b9e8cca5759` plus cleanup `c6ad8e12e6c3c6102527c43fb3d955b8ddbed367`; shared framing primitives `6a49c9f9ee57093aec9f91a32b71aeca522289f3`; RunnerTests regressions `b6ce73bd088a3a91a94da13735e12794dfc7ed1a`.
 
 **Validation pending:** developer-local macOS Runner scheme build/XCTest must compile the standalone Helper target and run the new shared framing regressions. Signed Runner→Helper→XPC streaming and real Diffusers installation remain separate acceptance gates. Backend still sends the previous request form until DRX-01.3, so do not treat the combined stream as operational yet.
