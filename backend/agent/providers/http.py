@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
 
@@ -11,6 +12,39 @@ from agent.provider_capability_matrix import tool_adapter_for_provider
 from agent.providers.core.base_provider import BaseAIProvider
 from agent.providers.credential_resolver import ProviderCredentialResolver
 from agent.providers.models import ProviderDefinition
+
+
+class ProviderHTTPStatusError(RuntimeError):
+    """Safe HTTP failure metadata without retaining or exposing response bodies."""
+
+    def __init__(self, status_code: int, error_code: str | None = None) -> None:
+        if type(status_code) is not int or not 100 <= status_code <= 599:
+            raise ValueError("Provider HTTP status is invalid")
+        if not isinstance(error_code, str) or not re.fullmatch(
+            r"[A-Z][A-Z0-9_]{0,95}", error_code
+        ):
+            error_code = None
+        self.status_code = status_code
+        self.error_code = error_code
+        super().__init__("provider_http_status_error")
+
+
+def _safe_provider_error_code(response: httpx.Response) -> str | None:
+    """Extract only a bounded stable code; never propagate upstream messages."""
+    try:
+        payload = response.json()
+    except (ValueError, json.JSONDecodeError):
+        return None
+    if not isinstance(payload, dict):
+        return None
+    detail = payload.get("detail")
+    candidate = detail.get("code") if isinstance(detail, dict) else None
+    if candidate is None:
+        error = payload.get("error")
+        candidate = error.get("code") if isinstance(error, dict) else None
+    if isinstance(candidate, str) and re.fullmatch(r"[A-Z][A-Z0-9_]{0,95}", candidate):
+        return candidate
+    return None
 
 
 class DynamicHTTPProvider(BaseAIProvider):
@@ -285,7 +319,10 @@ class DynamicHTTPProvider(BaseAIProvider):
                 headers=headers,
                 json=body,
             )
-            response.raise_for_status()
+            if not 200 <= response.status_code < 300:
+                raise ProviderHTTPStatusError(
+                    response.status_code, _safe_provider_error_code(response)
+                )
 
         try:
             payload = response.json()
