@@ -43,7 +43,6 @@ from agent.inference.runtime_inference_adapters import (
     run_with_deadline,
 )
 from agent.inference.system_profiler import SystemProfiler
-
 from api.local_client_auth import require_local_desktop_client
 from api.native_inference_dependencies import get_native_runtime_registry
 
