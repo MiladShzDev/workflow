@@ -120,6 +120,17 @@ class GGUFCompatibilityInspectorTests(unittest.TestCase):
             values["gemma3.attention.sliding_window_pattern"].element_type, 7
         )
 
+    def test_accepts_zero_gemma3_sliding_window_as_disabled(self):
+        metadata = [
+            _string("general.architecture") + struct.pack("<I", 8) + _string("gemma3"),
+            _scalar("gemma3.attention.sliding_window", 4, "<I", 0),
+        ]
+        with TemporaryDirectory() as temp:
+            result = self._inspect(Path(temp), _fixture(metadata, []))
+        self.assertEqual(
+            dict(result.architecture_metadata)["gemma3.attention.sliding_window"], 0
+        )
+
     def test_accepts_gemma3_scalar_sliding_window_pattern(self):
         metadata = [
             _string("general.architecture") + struct.pack("<I", 8) + _string("gemma3"),
