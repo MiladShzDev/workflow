@@ -5764,3 +5764,17 @@ python -m compileall -q agent/inference/diffusers_offline_xpc_stage.py agent/inf
 The opt-in live acceptance path now captures llama-server stderr through a continuously drained pipe, retaining only the latest 8 KiB in memory. It enables the pinned llama.cpp revision's error-only log verbosity (--log-verbosity 1) and includes the bounded diagnostic tail in the live test failure output. Normal production inference keeps stderr redirected to DEVNULL and does not enable diagnostic capture. The response error contract remains the stable gguf_tool_completion_failed; diagnostic text is held on the internal exception for the opt-in live test only.
 
 Source/test commits: c081622332447c986b4fe21bfd53946741f76e9d, 90746f871ee6bb8ec25ed7025873acded1517ac0, aad5d3f435911115da1be3662fa3d7566e1df9d7, 290ae2c68a0c947336c05e35d79409982c0e1c4f, 5a2d137ab859b03d505cfcdde4e830b2cf5422b1, 152b5fc9cecb53386f285d700a8b19deb2e2211c. Developer-local pytest, Ruff and compileall validation on this diagnostic-capture implementation are pending. The prior reported 13-test API/inference pass predates these changes and is not evidence for the current source. The real GGUF strict-schema live acceptance remains blocked on the exact sampler initialization failure and must be rerun to collect the new bounded stderr evidence.
+
+
+## 2026-12-06 — CU-GGUF.2 API-key binding regression validation PASS (developer-reported)
+
+**Environment:** developer-local macOS host, CPython 3.14 virtual environment; command executed from `backend/`.
+
+**Exact command:**
+```bash
+python -m pytest tests/test_gguf_computer_use_inference.py -q
+```
+
+**Reported result:** **9 passed** in 0.20s. One non-failing third-party AnyIO `PytestRemovedIn10Warning` reports the deprecated `_pytest.python.CallSpec2` alias.
+
+**Scope:** validates the focused inference-service regression selection after adding assertions that the per-process API key is sufficiently long and that the exact generated key is bound to the HTTP Bearer Authorization header. This is a mocked service/unit-test result; it does not prove live server authentication, real UDS behavior, schema acceptance, or successful Gemma 3 generation. ADR-138 remains OPEN / BLOCKED pending the full candidate runtime and strict-schema positive/negative live gates.
