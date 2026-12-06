@@ -268,7 +268,7 @@ class GGUFCompatibilityInspector:
             end = tensor.offset + storage_size
             if storage_size <= 0 or end > data_size:
                 raise GGUFCompatibilityInspectionError(
-                    "GGUF tensor storage range exceeds the tensor data region"
+                    "GGUF tensor storage range exceeds the tensor data region (outside declared bounds)"
                 )
             occupied.append((tensor.offset, end))
             measured.append(
