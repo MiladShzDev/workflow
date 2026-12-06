@@ -21,6 +21,10 @@ from urllib.parse import quote, urljoin, urlsplit
 
 import httpx
 
+from agent.inference.gguf_compatibility_inspector import (
+    GGUFCompatibilityInspector,
+    GGUFCompatibilityInventory,
+)
 from agent.inference.model_sources import (
     ModelSourceValidationError,
     validate_hugging_face_repo_id,
@@ -401,6 +405,15 @@ class HuggingFaceModelPackageDownloader:
                     metadata = await asyncio.to_thread(parser.parse, artifact)
                 except (GGUFParseError, OSError, ValueError) as exc:
                     raise ModelPackageDownloadError("model_package_gguf_validation_failed") from exc
+                try:
+                    inventory = await asyncio.to_thread(
+                        GGUFCompatibilityInspector().inspect, artifact
+                    )
+                    compatibility_inventory = _compatibility_inventory_payload(inventory)
+                except (OSError, ValueError) as exc:
+                    raise ModelPackageDownloadError(
+                        "model_package_gguf_compatibility_inspection_failed"
+                    ) from exc
                 prepared.append({
                     "filename": item["filename"], "version": metadata.version,
                     "tensor_count": metadata.tensor_count, "metadata_kv_count": metadata.metadata_kv_count,
@@ -408,6 +421,7 @@ class HuggingFaceModelPackageDownloader:
                     "context_length": metadata.context_length, "block_count": metadata.block_count,
                     "embedding_length": metadata.embedding_length, "file_type": metadata.file_type,
                     "tokenizer_model": metadata.tokenizer_model,
+                    "compatibility_inventory": compatibility_inventory,
                 })
 
         completion = folder / ".myagent-package-complete.json"
@@ -439,6 +453,78 @@ class HuggingFaceModelPackageDownloader:
             "total_bytes": total_expected or None, "generation_enabled": False,
             "model_loaded": False, "ready": False,
         }
+
+
+
+_MAX_COMPATIBILITY_REPORT_BYTES = 16 * 1024 * 1024
+
+
+def _compatibility_inventory_payload(
+    inventory: GGUFCompatibilityInventory,
+) -> dict[str, Any]:
+    """Serialize a bounded, non-authoritative GGUF compatibility inventory."""
+    labels = dict(inventory.tensor_type_labels)
+
+    def fingerprint(value):
+        if value is None:
+            return None
+        return {
+            "element_count": value.element_count,
+            "element_type": value.element_type,
+            "sha256": value.sha256,
+        }
+
+    payload = {
+        "version": inventory.version,
+        "file_size_bytes": inventory.file_size_bytes,
+        "architecture": inventory.architecture,
+        "model_name": inventory.model_name,
+        "alignment": inventory.alignment,
+        "tensor_data_offset": inventory.tensor_data_offset,
+        "tensor_count": inventory.tensor_count,
+        "tensors": [
+            {
+                "name": tensor.name,
+                "dimensions": list(tensor.dimensions),
+                "type_code": tensor.type_code,
+                "type_label": labels.get(tensor.type_code, f"UNKNOWN_{tensor.type_code}"),
+                "offset": tensor.offset,
+            }
+            for tensor in inventory.tensors
+        ],
+        "tensor_type_counts": [
+            {
+                "type_code": code,
+                "type_label": labels.get(code, f"UNKNOWN_{code}"),
+                "count": count,
+            }
+            for code, count in inventory.tensor_type_counts
+        ],
+        "tokenizer": {
+            "model": inventory.tokenizer_model,
+            "pre": inventory.tokenizer_pre,
+            "tokens": fingerprint(inventory.tokenizer_tokens),
+            "scores": fingerprint(inventory.tokenizer_scores),
+            "token_types": fingerprint(inventory.tokenizer_token_types),
+            "merges": fingerprint(inventory.tokenizer_merges),
+            "added_tokens": fingerprint(inventory.tokenizer_added_tokens),
+            "special_token_ids": dict(inventory.special_token_ids),
+            "arrays_consistent": inventory.tokenizer_arrays_consistent,
+            "special_ids_in_range": inventory.tokenizer_special_ids_in_range,
+            "add_bos_token": inventory.add_bos_token,
+            "add_eos_token": inventory.add_eos_token,
+            "chat_template_sha256": inventory.chat_template_sha256,
+            "huggingface_tokenizer_json_sha256": inventory.huggingface_tokenizer_json_sha256,
+        },
+    }
+    encoded = json.dumps(
+        payload, ensure_ascii=False, separators=(",", ":")
+    ).encode("utf-8")
+    if len(encoded) > _MAX_COMPATIBILITY_REPORT_BYTES:
+        raise ModelPackageDownloadError(
+            "model_package_gguf_compatibility_report_too_large"
+        )
+    return payload
 
 
 def _sha256_file(path: Path) -> str:
