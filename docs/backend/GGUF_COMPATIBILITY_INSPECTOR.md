@@ -59,6 +59,7 @@ The caller remains responsible for approved-root path inspection before passing 
 ## Returned inventory
 
 - Container: resolved path, file size, GGUF version, architecture, model name, file type and declared alignment.
+- Gemma 3 architecture metadata: selected dimensions, attention head/key/value parameters, RMS epsilon, sliding-window/SWA pattern, RoPE dimensions/frequencies and final-logit soft-capping. Integer and float metadata types are validated separately; the pattern is represented as a scalar or a boolean-array fingerprint. Source revision is recorded. These fields are not a full model-profile validator.
 - Tensor descriptors: every tensor's name, dimensions, raw GGML type code and relative data offset, plus a type-code histogram and known type labels. Recognized types also include computed `storage_size_bytes`; the inventory reports whether every tensor type was measurable and lists unknown type codes.
 - Tokenizer identity: model/pre-tokenizer, counts and SHA-256 fingerprints for tokens, scores, token types, merges and added tokens.
 - Special-token contract: BOS/EOS/unknown/separator/padding IDs, add-BOS/add-EOS flags, and a computed in-range check when vocabulary and IDs are present.
