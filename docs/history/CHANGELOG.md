@@ -1,3 +1,12 @@
+## 2026-12-06 — deterministic GGUF live unknown-Tool rejection control
+
+- Corrected the opt-in live test to make one real Gemma text-completion request for the positive Tool Intent.
+- The positive live response is checked by the production decoder and trusted Registry.
+- Replaced the second model-prompt negative control with a deterministic adversarial copy of the live envelope whose Tool name is changed to an unregistered sentinel; the production decoder must reject it.
+- Reason: unconstrained text completion cannot guarantee obedience to a conflicting prompt, so the former test conflated model instruction-following with MyAgent's security boundary.
+- Developer-reported focused suite: 38 passed, 17 subtests passed; prior live run confirmed positive generation/decoding but failed the flawed sentinel-obedience assertion. Updated live rerun, Ruff and compileall are pending.
+
+---
 ## 2026-12-06 — GGUF-only normalization for standalone JSON fences
 
 - Added bounded normalization in `GGUFTextCompletionAdapter` for exactly one complete standalone ```json fence returned by text-only GGUF models.
