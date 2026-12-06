@@ -1,3 +1,22 @@
+## 2026-12-06 — Provider API Admission + Request State focused local validation PASS (developer-reported)
+
+**Environment:** macOS, CPython 3.14.6, pytest 9.2.0, local virtual environment; commands executed from `backend/`.
+
+**Commands and results:**
+- `python -m pytest -vv --tb=long tests/test_provider_api_admission.py` — **6 passed, 2 subtests passed, 0 failures** (0.42s).
+- `python -m pytest -vv --tb=long tests/test_request_state_response_contract.py` — **55 passed, 13 subtests passed, 0 failures** (0.20s).
+- `ruff check tests/test_provider_api_admission.py tests/test_request_state_response_contract.py` — **PASS: All checks passed!**
+
+One non-failing third-party AnyIO `PytestRemovedIn10Warning` was emitted by each pytest process; it does not affect the test result.
+
+**Status:** focused Provider API Admission and Request State response-contract batch is **PASS** on the developer-reported local source state. The earlier Request State result (50 passed / 5 failed) is superseded by this successful rerun after test-fixture corrections in `f53f9b16af689d51551f2eceb75361213281a16a`. No Production lifecycle, cancellation, ownership, admission or security fence was changed in that correction.
+
+**Scope limits:** this does not establish full Backend suite acceptance. The previously reported full Backend run (37 failed, 4,987 passed, 17 skipped, 911 subtests passed) remains a separate outstanding validation baseline. Remaining failure groups require their own focused diagnosis and developer-local reruns.
+
+Evidence supplied by the developer on 2026-12-06; commands were not executed by the documentation environment.
+
+---
+
 ## 2026-12-06 — LGCF-ANE-T1 repository feasibility inspection (LOCAL VALIDATION NOT RUN)
 
 **Repository revision inspected:** `205780bc331280d6227c0cd3d5fe3a0bfe4eb92c` (`main`).  
