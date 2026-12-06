@@ -134,7 +134,13 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
 
     def test_runs_verified_server_with_constrained_json_and_reaps_process(self):
         process = _Process()
-        client = _Client()
+        clients = []
+
+        def build_client(*args, **kwargs):
+            client = _Client(*args, **kwargs)
+            clients.append(client)
+            return client
+
         transport = Mock()
         with (
             patch(
@@ -143,8 +149,8 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
             ) as spawn,
             patch(
                 "agent.inference.gguf_computer_use_inference.httpx.AsyncClient",
-                return_value=client,
-            ),
+                side_effect=build_client,
+            ) as client_factory,
             patch(
                 "agent.inference.gguf_computer_use_inference.httpx.AsyncHTTPTransport",
                 return_value=transport,
@@ -168,7 +174,9 @@ class GGUFComputerUseInferenceTests(unittest.TestCase):
         self.assertTrue(socket_path.startswith("/tmp/myagent-"))
         self.assertNotIn("--port", command)
         transport_factory.assert_called_once_with(uds=socket_path)
-        self.assertIs(client.kwargs["transport"], transport)
+        client_factory.assert_called_once()
+        self.assertIs(client_factory.call_args.kwargs["transport"], transport)
+        client = clients[0]
         self.assertFalse(Path(socket_path).parent.exists())
         self.assertEqual(
             client.request_payload["response_format"], self.response_format
