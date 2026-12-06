@@ -67,6 +67,7 @@ class GGUFCompatibilityInventory:
     tensor_type_counts: tuple[tuple[int, int], ...]
     tensor_payload_layout_complete: bool
     tensor_payload_unknown_type_codes: tuple[int, ...]
+    ggml_layout_source_revision: str
     tokenizer_model: str | None
     tokenizer_pre: str | None
     tokenizer_tokens: GGUFArrayFingerprint | None
@@ -305,6 +306,7 @@ class GGUFCompatibilityInspector:
             tensor_type_counts=tuple(sorted(type_counts.items())),
             tensor_payload_layout_complete=not unknown_types,
             tensor_payload_unknown_type_codes=tuple(sorted(unknown_types)),
+            ggml_layout_source_revision=GGML_LAYOUT_SOURCE_REVISION,
             tokenizer_model=self._str(values, "tokenizer.ggml.model"),
             tokenizer_pre=self._str(values, "tokenizer.ggml.pre"),
             tokenizer_tokens=fingerprints["tokenizer.ggml.tokens"],
