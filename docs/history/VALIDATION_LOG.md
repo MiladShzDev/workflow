@@ -1,3 +1,25 @@
+## 2026-12-06 — CU-GGUF.2 UDS transport test-double correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Finding:** the UDS transport implementation already passed httpx.AsyncHTTPTransport(uds=socket_path) into httpx.AsyncClient. The failing regression patched AsyncClient with a preconstructed _Client instance via return_value, so the test inspected the test-double's empty constructor kwargs rather than the arguments passed to the HTTPX client factory.
+
+**Change:** the regression now uses a factory side effect to construct and retain the _Client with the actual constructor arguments. It asserts the transport against client_factory.call_args.kwargs and continues to verify the streamed request payload, constrained response format, UDS path and process cleanup. Production inference code and transport behavior are unchanged.
+
+**Source commit:** c3eb53d6ce756fd59d3e2814db69fe94cec8e685.
+
+**Local validation — PENDING:** developer must run the focused pytest selection, targeted Ruff and compileall commands below. No PASS is claimed by this source-editing environment.
+
+```bash
+cd backend
+python -m pytest tests/test_gguf_computer_use_inference.py::GGUFComputerUseInferenceTests::test_runs_verified_server_with_constrained_json_and_reaps_process -q
+python -m pytest tests/test_gguf_computer_use_api.py tests/test_gguf_computer_use_inference.py -q
+ruff check agent/inference/gguf_computer_use_inference.py tests/test_gguf_computer_use_api.py tests/test_gguf_computer_use_inference.py
+python -m compileall -q agent/inference/gguf_computer_use_inference.py tests/test_gguf_computer_use_api.py tests/test_gguf_computer_use_inference.py
+```
+
+**Status:** source/test-double correction committed to main; focused local validation and live llama-server/real-GGUF interoperability remain pending.
+
+---
+
 ## 2026-12-06 — DRX-01.1 Runner streaming relay macOS XCTest PASS (developer-reported)
 
 **Environment:** developer's local macOS host; Xcode Runner scheme; destination `platform=macOS`.
