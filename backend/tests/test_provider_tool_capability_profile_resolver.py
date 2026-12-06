@@ -221,6 +221,10 @@ class ProviderToolCapabilityProfileResolverTests(unittest.TestCase):
                 "protocol": "llama_cpp_chat_completions",
                 "model_kind": "gguf",
                 "model_id": "gemma-3-4b-it-q4_0.gguf",
+                "model_path": "/models/gemma-main.gguf",
+                "computer_use_tool_body": {
+                    "model_path": "/models/gemma-main.gguf",
+                },
                 "computer_use_tool_adapter": "openai_chat_completions_v1",
                 "computer_use_tool_mode": "structured_output",
             },

@@ -10,6 +10,7 @@ void main() {
     List<String> capabilities = const ['chat', 'text-generation'],
     String? adapter,
     String? modelKind,
+    String? modelPath,
   }) {
     return {
       'id': id,
@@ -19,6 +20,8 @@ void main() {
         'protocol': protocol,
         'model_id': modelId,
         if (modelKind != null) 'model_kind': modelKind,
+        if (modelPath != null) 'model_path': modelPath,
+        if (modelPath != null) 'computer_use_tool_body': {'model_path': modelPath},
         if (adapter != null) 'computer_use_tool_adapter': adapter,
       },
     };
@@ -45,6 +48,7 @@ void main() {
         protocol: 'llama_cpp_chat_completions',
         modelId: 'model.gguf',
         modelKind: 'gguf',
+        modelPath: '/models/model.gguf',
       ),
       provider(
         id: 'api-anthropic-vision',
@@ -157,6 +161,7 @@ void main() {
       protocol: 'llama_cpp_chat_completions',
       modelId: 'gemma-3-4b-it-q4_0.gguf',
       modelKind: 'gguf',
+      modelPath: '/models/gemma-3-4b-it-q4_0.gguf',
     );
     final ggufSpoofedProtocol = {
       ...provider(

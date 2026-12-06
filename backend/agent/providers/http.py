@@ -197,6 +197,8 @@ class DynamicHTTPProvider(BaseAIProvider):
                 and configuration.get("model_kind") == "gguf"
             ):
                 endpoint = self._gguf_tool_endpoint(configuration)
+                if request_id_field != "request_id":
+                    raise ValueError("GGUF Tool transport requires the canonical request_id field")
                 tool_body = configuration.get("computer_use_tool_body", {})
                 if (
                     not isinstance(tool_body, dict)

@@ -52,6 +52,10 @@ void main() {
         model: 'gemma-main.gguf',
         extraConfiguration: {
           'model_kind': 'gguf',
+          'model_path': '/models/gemma-main.gguf',
+          'computer_use_tool_body': {
+            'model_path': '/models/gemma-main.gguf',
+          },
           'computer_use_tool_adapter': 'openai_chat_completions_v1',
           'computer_use_tool_mode': 'structured_output',
         },
