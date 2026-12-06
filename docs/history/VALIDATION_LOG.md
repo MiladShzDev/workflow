@@ -1,3 +1,26 @@
+## 2026-12-06 — CU-GGUF.2 Native API boundary regression source (LOCAL VALIDATION PENDING)
+
+**Scope:** the new `POST /api/v1/native-inference/gguf/computer-use` API boundary and its delegation to the verified bundled llama-server service.
+
+**Source commit:** `8ec2daf21d11ce0dc24033291b8cd3b01f88e572`.
+
+**Added coverage:** unexpected-field rejection before runtime verification; fail-closed behavior when the bundled runtime is unverified or has no verified `llama-server`; exact model/messages/response-format/tuning/mmproj forwarding after verification; and stable HTTP status/reason-code mapping for invalid input, missing model, timeout, runtime-busy and process-start failures.
+
+**Local command — NOT RUN by this environment:**
+
+```bash
+cd backend
+python -m pytest tests/test_gguf_computer_use_api.py -q
+ruff check tests/test_gguf_computer_use_api.py
+python -m compileall -q tests/test_gguf_computer_use_api.py
+```
+
+**Result:** NOT RUN. The GitHub source-editing environment does not execute the project's developer-local Backend virtual environment. No test, Ruff or compileall PASS is claimed for this new file. The developer-local command above is the required validation before this batch can be marked validated.
+
+**Status:** source and regression tests committed to `main`; local validation pending. This does not establish real llama-server/model interoperability or full CU-GGUF.2 acceptance.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 focused Desktop validation PASS (developer-reported)
 
 **Environment:** macOS, Flutter local environment; commands executed from `desktop/`.
