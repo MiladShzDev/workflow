@@ -128,6 +128,7 @@ Tasks are ordered to reduce architectural and model-compatibility risk. Each tas
 - Verify conversion feasibility, tokenizer compatibility, supported operators and quantization constraints.
 - Define fixed converter/toolchain versions and explicit rejection reason codes.
 - Deliverable: reviewed compatibility matrix and conversion fixture; no generic support claim.
+- Current research disposition: Phi-4-mini-instruct Q8_0 is identified only as an exploratory spike candidate based on a public model-specific porting project; neither the model artifact nor converter is approved. T1 remains PARTIAL / BLOCKED until immutable converter/dependency pinning, source review, exact artifact verification, local conversion and numerical/tokenizer parity evidence are complete.
 
 ### LGCF-ANE-T2 — Core ML artifact and conversion lifecycle
 - Define a typed derived-artifact manifest bound to source digest and converter version.

@@ -6981,6 +6981,10 @@ The design preserves the working GGUF path, isolates model-specific conversion r
 - Existing GGUF CPU/Metal and Ollama behavior must remain regression-compatible.
 - Real Apple Silicon model-backed acceptance and local validation are mandatory before enabling the route by default.
 
+### T1 feasibility research update (2026-12-06)
+
+A public model-specific Phi-4-mini Q8_0 GGUF-to-Core-ML porting project has been identified as an exploratory feasibility lead. It reconstructs a PyTorch graph from GGUF weights and uses Core ML Tools; it is not an official or general GGUF importer. The external converter is not immutably pinned or source-reviewed, and the exact model artifact, tokenizer, quantization mapping and conversion parity have not been validated locally. This research does not change the decision boundary or approve a model family.
+
 ### Status
 
-**Accepted design; LGCF-ANE-T1 is PARTIAL / BLOCKED.** No exact model, quantization profile, tokenizer profile, converter/toolchain or conversion fixture has been validated. No source/runtime implementation or local validation PASS is claimed.
+**Accepted design; LGCF-ANE-T1 is PARTIAL / BLOCKED.** Phi-4-mini Q8_0 is an exploratory spike candidate only. No exact model/quantization profile, tokenizer profile, converter/toolchain or MYAGENT conversion fixture has been accepted. No source/runtime implementation or local validation PASS is claimed.
