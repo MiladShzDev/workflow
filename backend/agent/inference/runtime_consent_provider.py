@@ -719,9 +719,15 @@ class RuntimeConsentCandidateProvider:
             if macos_version < Version("15.0"):
                 return None
             python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
-            # The pinned macOS Diffusers wheelhouse currently targets CPython
-            # 3.14; installation will use this Backend interpreter directly.
-            if python_version != "3.14":
+            # The pinned macOS wheelhouse targets CPython 3.14. A frozen
+            # executable is not a Python CLI and cannot bootstrap this venv.
+            if (
+                python_version != "3.14"
+                or sys.implementation.name != "cpython"
+                or getattr(sys, "frozen", False)
+                or not sys.executable
+                or not os.path.isfile(sys.executable)
+            ):
                 return None
             release_set = await DiffusersPyPiReleaseResolver().resolve(
                 os_name=target.os_name,
@@ -1597,6 +1603,9 @@ class RuntimeConsentCandidateProvider:
                 or profile.architecture.strip().lower() not in {"arm64", "aarch64"}
                 or target_tuple != identity.target
                 or sys.implementation.name != "cpython"
+                or getattr(sys, "frozen", False)
+                or not sys.executable
+                or not os.path.isfile(sys.executable)
                 or python_version != identity.python_version
             ):
                 raise RuntimeConsentCandidateProviderError(
@@ -2177,12 +2186,6 @@ class RuntimeConsentCandidateProvider:
                 raise RuntimeConsentCandidateProviderError("runtime_candidate_changed_after_download")
             if checkpoint is not None:
                 checkpoint({"stage": "installing", "completed": 0, "total": len(release_set.wheels)})
-            if checkpoint is not None:
-                checkpoint({
-                    "stage": "validating",
-                    "completed": 0,
-                    "total": len(release_set.wheels),
-                })
             with _RUNTIME_INSTALL_LOCK:
                 return installer.install_diffusers_wheelhouse(
                     candidate=acquired_candidate,
