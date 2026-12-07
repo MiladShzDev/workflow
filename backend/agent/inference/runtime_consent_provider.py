@@ -1676,7 +1676,7 @@ class RuntimeConsentCandidateProvider:
                 )
             if not current_review.approval_ready:
                 raise RuntimeConsentCandidateProviderError(
-                    "diffusers_offline_security_review_required"
+                    "stable_diffusion_cpp_release_review_not_approvable"
                 )
         except RuntimeConsentCandidateProviderError:
             raise
