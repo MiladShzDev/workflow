@@ -2086,6 +2086,27 @@ class RunnerTests: XCTestCase {
       expectedRequest: request
     ))
 
+    let workerFailure = OfflineRuntimeWorkerProtocol.Response(
+      schemaVersion: 1,
+      requestID: request.requestID,
+      worker: OfflineRuntimeWorkerProtocol.identity,
+      command: request.command,
+      status: .failed,
+      errorCode: "worker_process_timed_out",
+      elapsedMilliseconds: 0
+    )
+    let workerFailureData = try XCTUnwrap(
+      OfflineRuntimeWorkerProtocol.encodeResponse(workerFailure)
+    )
+    let decodedFailure = try XCTUnwrap(
+      OfflineRuntimeWorkerProtocol.decodeExecutionResponse(
+        workerFailureData,
+        expectedRequest: request
+      )
+    )
+    XCTAssertEqual(decodedFailure.status, .failed)
+    XCTAssertEqual(decodedFailure.errorCode, "worker_process_timed_out")
+
     let mismatched = OfflineRuntimeWorkerProtocol.Response(
       schemaVersion: 1,
       requestID: String(repeating: "b", count: 32),
