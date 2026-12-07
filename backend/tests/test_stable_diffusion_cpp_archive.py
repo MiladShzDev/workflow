@@ -52,14 +52,14 @@ class StableDiffusionCppArchiveTests(unittest.TestCase):
             destination = root / "stage"
             destination.mkdir(mode=0o700)
             archive.write_bytes(_archive([
-                ("bin/sd-cli", _macho_arm64(), 0o755),
-                ("bin/sd-server", _macho_arm64(), 0o755),
+                ("sd-cli", _macho_arm64(), 0o755),
+                ("sd-server", _macho_arm64(), 0o755),
                 ("README.md", b"stable-diffusion.cpp", 0o644),
             ]))
 
             entrypoint = extract_stable_diffusion_cpp_archive(archive, destination)
 
-            self.assertEqual(entrypoint, "bin/sd-cli")
+            self.assertEqual(entrypoint, "sd-cli")
             self.assertTrue((destination / entrypoint).stat().st_mode & 0o111)
 
     def test_rejects_archive_path_traversal(self):
