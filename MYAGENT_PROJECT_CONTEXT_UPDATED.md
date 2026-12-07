@@ -1,6 +1,6 @@
 ## 2026-12-07 — stable-diffusion.cpp managed macOS release installation
 
-Source implementation committed; local validation pending. The Bundled inference engines card now has a standalone Runtime review/install path for stable-diffusion.cpp on macOS arm64/Metal. Backend resolves the official leejet/stable-diffusion.cpp GitHub Release, obtains one-time candidate-bound consent, downloads the exact macOS arm64 ZIP, validates archive structure and the unique arm64 sd-cli executable, and publishes an inactive managed Runtime record.
+Source implementation committed; local validation pending. The Bundled inference engines card now has a standalone Runtime review/install path for stable-diffusion.cpp on macOS arm64 CPU. Backend resolves the official leejet/stable-diffusion.cpp GitHub Release, obtains one-time candidate-bound consent, downloads the exact macOS arm64 ZIP, validates archive structure and the unique arm64 sd-cli executable, and publishes an inactive managed Runtime record.
 
 Trust is upstream release metadata only. GitHub publisher SHA-256 is checked when supplied; a local SHA-256 alone is not publisher authentication. Engine installation does not download model weights or establish model compatibility, activation, readiness, or a working video inference adapter. Those remain separate roadmap work.
 
@@ -3090,7 +3090,7 @@ The generic `LLAMA_CPP_DIRECT_UPSTREAM_REVIEW_UNAVAILABLE` response was traced t
 
 ## 2026-11-29 — llama.cpp card review failure visibility
 
-The runtime-scoped review now preserves safe prerequisite failure codes instead of silently returning no direct candidate when managed storage or the measured macOS arm64/Metal target is unavailable. The consent API carries those sanitized codes to Desktop, and the standalone card displays errors even when no model runtime is focused. The developer's 57 focused pytest passes were recorded before this diagnostic patch; post-patch validation and a live release review remain pending. No download/install success is claimed. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+The runtime-scoped review now preserves safe prerequisite failure codes instead of silently returning no direct candidate when managed storage or the measured macOS arm64 CPU target is unavailable. The consent API carries those sanitized codes to Desktop, and the standalone card displays errors even when no model runtime is focused. The developer's 57 focused pytest passes were recorded before this diagnostic patch; post-patch validation and a live release review remain pending. No download/install success is claimed. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
 
 ## 2026-11-29 — llama.cpp Direct Upstream native installation source committed (LOCAL VALIDATION PENDING)
 
@@ -3544,7 +3544,7 @@ Developer-local output confirms 13/13 focused unittest tests passed, targeted Ru
 
 ## 2026-11-27 — Batch 2 MLX-LM driver source slice (LOCAL VALIDATION PENDING)
 
-Added and registered a source-specific MLX-LM text-generation driver, restricted to an app-managed Python venv on macOS arm64/Metal. It runs offline via a fixed Python entrypoint and enforces managed model-path checks, bounded generation inputs/output/deadline and process cleanup. Focused tests are authored but not locally executed. Package provisioning, Desktop installation, real model generation smoke and the other Batch 2 completion gates remain open. See `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md` and `docs/history/VALIDATION_LOG.md`.
+Added and registered a source-specific MLX-LM text-generation driver, restricted to an app-managed Python venv on macOS arm64 CPU. It runs offline via a fixed Python entrypoint and enforces managed model-path checks, bounded generation inputs/output/deadline and process cleanup. Focused tests are authored but not locally executed. Package provisioning, Desktop installation, real model generation smoke and the other Batch 2 completion gates remain open. See `docs/roadmap/BUNDLED_INFERENCE_ADAPTERS.md` and `docs/history/VALIDATION_LOG.md`.
 
 ---
 
@@ -3870,7 +3870,7 @@ Source commits: loader `ff789263129ef6ad3ee0989eff0ed61feaa30403`; regression `c
 
 **Validation status: PENDING on developer macOS.** No config, key, manifest, artifact, replay checkpoint, installation, activation or inference was created by this source change. T6 remains OPEN. The developer must supply a real Development public trust config and keep its matching private signing key outside the repository/app bundle, then explicitly provision the sequence-zero replay checkpoint using the existing harness. See the Native Inference Runtime Checklist.
 
-## 2026-11-25 — native macOS arm64/Metal llama.cpp archive created; audit pending
+## 2026-11-25 — native macOS arm64 CPU llama.cpp archive created; audit pending
 
 Developer-reported native build/install succeeded: **331/331** Ninja steps and all enabled Tools installed. Builder created `/private/tmp/myagent-llama-v1.0.0-darwin-arm64-metal/runtime-all-tools-v2.tar.gz` (77 entries, 22,490,805 bytes; unpacked 66,528,009 bytes), entrypoint `bin/llama-cli`, builder-reported SHA-256 `fccead52c56ee345ef37e345bcfb9ba63b77bc98ca231a53e8a3568ebc81e958`. Independent audit, independent digest capture, extraction and CLI smoke are pending. No provenance/trust/release approval is claimed; T6 remains operationally OPEN.
 
@@ -3878,7 +3878,7 @@ Developer-reported native build/install succeeded: **331/331** Ninja steps and a
 
 ## 2026-11-25 — llama.cpp builder focused tests PASS; native build pending
 
-The developer reports `python -m unittest tests.test_build_llama_cpp_runtime` completed successfully on macOS: **5 tests passed**. This is unit-test evidence only; native CMake build/install, archive, independent audit, SHA-256 and CLI smoke checks remain pending. Next step is a fresh native macOS arm64/Metal build using new paths. T6 remains operationally OPEN; acquisition remains fail-closed.
+The developer reports `python -m unittest tests.test_build_llama_cpp_runtime` completed successfully on macOS: **5 tests passed**. This is unit-test evidence only; native CMake build/install, archive, independent audit, SHA-256 and CLI smoke checks remain pending. Next step is a fresh native macOS arm64 CPU build using new paths. T6 remains operationally OPEN; acquisition remains fail-closed.
 
 ---
 
@@ -3892,7 +3892,7 @@ The revised test has not yet been rerun. Native build/archive/audit remain pendi
 
 ## 2026-11-25 — llama.cpp enabled-tools install dependency correction (LOCAL VALIDATION PENDING)
 
-The second developer-run macOS arm64/Metal build passed the five focused builder tests and all 277 Ninja steps, but CMake install expected an unbuilt helper library (`libllama-batched-bench-impl.dylib`) because the builder built only the CLI/server targets while all Tools install rules were enabled. The builder now builds the complete default target set with Tests and Examples disabled and Tools/Server enabled; regression coverage verifies the unrestricted build and build-scope report. The runbook now documents this dependency.
+The second developer-run macOS arm64 CPU build passed the five focused builder tests and all 277 Ninja steps, but CMake install expected an unbuilt helper library (`libllama-batched-bench-impl.dylib`) because the builder built only the CLI/server targets while all Tools install rules were enabled. The builder now builds the complete default target set with Tests and Examples disabled and Tools/Server enabled; regression coverage verifies the unrestricted build and build-scope report. The runbook now documents this dependency.
 
 Commits: builder `44428518e5c04c73d265f2316e9e77c0e216ecec`; test `3f2d22a6709f0718d6255ccf95cef33f826b7d6e`; runbook `9caf7dd13350d07e1c3c1940b18b313c0c9dc2b8`; validation `13ecfbb4b1d8e291ca3e55041929bb4b633b978a`.
 
@@ -3902,7 +3902,7 @@ Latest local validation remains pending. No archive/digest/audit/CLI smoke PASS 
 
 ## 2026-11-25 — llama.cpp native build install correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-The developer's native macOS arm64/Metal build compiled and linked all 277 Ninja steps, then failed during CMake install because `LLAMA_BUILD_EXAMPLES=ON` caused installation to request the unbuilt `llama-batched` example while the builder had built only `llama-cli` and `llama-server`. The builder now disables examples and explicitly enables tools; a regression test asserts the CMake configuration and build-report fields. The native runbook now requires a fresh build directory/output path after a failed partial build.
+The developer's native macOS arm64 CPU build compiled and linked all 277 Ninja steps, then failed during CMake install because `LLAMA_BUILD_EXAMPLES=ON` caused installation to request the unbuilt `llama-batched` example while the builder had built only `llama-cli` and `llama-server`. The builder now disables examples and explicitly enables tools; a regression test asserts the CMake configuration and build-report fields. The native runbook now requires a fresh build directory/output path after a failed partial build.
 
 Commits: builder `62e528d8bc8c5ae5ac4163c678ebfcbd334345f6`; test `fa897cc4e31f70aacaf373090620868ab5e90748`; runbook `9bf17e066926e4a7c4b8d0bab7b530cc100952ba`; validation record `4b60efc08d785eb1f9ec602199d6a861a6f9b54d`; changelog `33a0b817e526d04d6ca28d63da66db7cc429af21`; Project Context `33dd869dcc79bd95b0d81d98e7c4afedd8f883f6`.
 
@@ -5805,7 +5805,7 @@ The Debug Desktop failure `provider_id is invalid` was caused by a concrete leng
 
 ## 2026-12-06 — Diffusers Desktop offline bundle selection source state
 
-Main source commit `3ca8b59cb230687f280453c154ce2c02a0031e2f` wires the Diffusers engine card to a local release-bundle ZIP picker and the existing authenticated offline-bundle review API. Desktop stages a private temporary copy, computes SHA-256 and validates the returned candidate's archive binding, CPython 3.14/macOS arm64/Metal target and non-installable trust state. PyPI acquisition is no longer the primary action from the Diffusers card. Regression tests were added for digest binding, fail-closed response validation and UI lock presentation.
+Main source commit `3ca8b59cb230687f280453c154ce2c02a0031e2f` wires the Diffusers engine card to a local release-bundle ZIP picker and the existing authenticated offline-bundle review API. Desktop stages a private temporary copy, computes SHA-256 and validates the returned candidate's archive binding, CPython 3.14/macOS arm64 CPU target and non-installable trust state. PyPI acquisition is no longer the primary action from the Diffusers card. Regression tests were added for digest binding, fail-closed response validation and UI lock presentation.
 
 **Validation status:** NOT RUN after this source commit. Flutter format/tests/analyzer and local macOS review remain pending. The UI deliberately does not bypass human wheel security review or the Seatbelt deny-network preflight; actual installation, Registry activation and MPS image generation remain unverified.
 
