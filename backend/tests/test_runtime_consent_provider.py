@@ -1579,7 +1579,7 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
         installer_type.assert_not_called()
 
 
-    def test_diffusers_pypi_approval_uses_xpc_worker(self):
+    def test_diffusers_pypi_approval_installs_with_local_backend_python(self):
         from agent.inference.diffusers_pypi_acquisition import (
             DiffusersPyPiReleaseSet,
             DiffusersPyPiWheel,
@@ -1634,7 +1634,6 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
             consume_approval=Mock(return_value=SimpleNamespace(consumed=True))
         )
         installed = (SimpleNamespace(runtime_id="diffusers", version="0.43.0"),)
-        xpc_result = SimpleNamespace(runtime_output=SimpleNamespace())
         provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
         profile = SimpleNamespace(os_name="darwin", architecture="arm64")
         target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
@@ -1682,20 +1681,12 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
                 "agent.inference.diffusers_wheelhouse_acquisition.DiffusersWheelhouseAcquirer"
             ) as acquirer_type,
             patch(
-                "agent.inference.diffusers_offline_xpc_stage.DiffusersOfflineXPCStageClient"
-            ) as xpc_type,
-            patch(
                 "agent.inference.runtime_manifest_v2_installer.RuntimeManifestV2Installer"
             ) as installer_type,
         ):
             resolver_type.return_value.resolve = AsyncMock(return_value=release_set)
             acquirer_type.return_value.acquire = AsyncMock(return_value={})
-            xpc_client = xpc_type.from_environment.return_value
-            xpc_client.execution_diagnostic_code.return_value = "none"
-            xpc_client.execute_install_sequence.return_value = xpc_result
-            installer_type.return_value.install_diffusers_wheelhouse_runtime_output.return_value = (
-                installed
-            )
+            installer_type.return_value.install_diffusers_wheelhouse.return_value = installed
 
             result = provider._install_diffusers_approved(
                 "e" * 32,
@@ -1705,37 +1696,19 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
             )
 
         self.assertEqual(result, installed)
-        xpc_client.execution_diagnostic_code.assert_called_once_with()
-        xpc_client.execution_available.assert_not_called()
         decision_store.consume_approval.assert_called_once_with(
             "e" * 32,
             identity=identity,
             installed_version=None,
         )
         expected_wheelhouse = storage.app_state_root / "diffusers-wheelhouses"
-        expected_paths = tuple(
-            expected_wheelhouse / fingerprint / wheel.filename
-            for wheel in sorted(wheels, key=lambda item: item.filename)
-        )
-        xpc_client.execute_install_sequence.assert_called_once_with(
-            expected_paths,
-            bundle_fingerprint=fingerprint,
-            expected_wheels=tuple({
-                "filename": wheel.filename,
-                "size_bytes": wheel.size_bytes,
-                "sha256": wheel.sha256,
-            } for wheel in sorted(wheels, key=lambda item: item.filename)),
-            cancelled=None,
-        )
-        installer_type.return_value.install_diffusers_wheelhouse_runtime_output.assert_called_once_with(
+        installer_type.return_value.install_diffusers_wheelhouse.assert_called_once_with(
             candidate=candidate,
             release_set=release_set,
             wheelhouse_root=expected_wheelhouse,
-            runtime_output=xpc_result.runtime_output,
             checkpoint=None,
             cancelled=None,
         )
-        xpc_client.discard_install_result.assert_called_once_with(xpc_result)
 
 
 if __name__ == "__main__":
