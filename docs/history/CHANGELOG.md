@@ -1,3 +1,7 @@
+## 2026-12-07 — Worker non-zero exit category diagnostics
+
+Diffusers 0.43.0 live installation reported `create_environment / worker_process_nonzero_exit`. The Service now retains the Worker process's fixed exit-status distinction: status 64 maps to `worker_execution_request_invalid`, status 78 maps to `worker_entitlement_probe_unavailable`, and other statuses remain `worker_process_nonzero_exit`. No stderr or arbitrary process output is surfaced. Added a deterministic RunnerTests regression. Source commits: `49c20aac3cad7f3dceddc60d3aa445aa17cb982c`, `d926c30e112995a1c92b339a74d5df1a8b94107f`; test commit: `8c31c00b68e82ef3496a8dd63f76e51430493613`; XPC documentation: `b446771697fe9f41cfa16665a232047878aac595`. Local validation and live install retry are pending.
+
 ## 2026-12-07 — Diffusers XPC Worker preflight diagnostics
 
 The embedded Worker now returns a request-bound fixed failure response for valid command requests rejected by effective sandbox, inherited-sandbox, network-entitlement or trusted-Service-parent preflight checks, instead of exiting with status 64 and being reported generically as `worker_process_nonzero_exit`. Invalid/unreadable requests remain fail-closed. Added RunnerTests coverage for the preflight classifier. Source commits: `47e70924dea30273c949239919ae93a2b556796e`, `89debab9a6e7e8acbe7ba606144975714340f6f5`, `9233da5067f2acc4650bdcb20d7b91497f1a9a15`, `55e391350a48e3801c9dd2e8ad21d40279c60487`. Local macOS XCTest and live Diffusers installation are pending.
